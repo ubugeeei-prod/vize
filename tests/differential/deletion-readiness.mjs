@@ -111,8 +111,10 @@ export function assessDeletionReadiness({
     }
   }
   const observations = [
-    ...(candidate ? [{ ...candidate, day: today, tiersToCheck: deletionTiers }] : []),
-    ...stable.map((snapshot) => ({ ...snapshot, tiersToCheck: ["T2"] })),
+    ...(candidate
+      ? [{ ...candidate, day: today, tiersToCheck: deletionTiers, scheduledOnly: false }]
+      : []),
+    ...stable.map((snapshot) => ({ ...snapshot, tiersToCheck: ["T2"], scheduledOnly: true })),
   ];
   if (!observations.length) block("evidence", "No T1/T2 observations were supplied");
   for (const snapshot of observations) {
@@ -128,7 +130,14 @@ export function assessDeletionReadiness({
     for (const tier of snapshot.tiersToCheck) {
       if (
         typeof verifyRun === "function" &&
-        verifyRun(snapshot.runs?.[tier], tier, snapshot.sourceRevision, snapshot.day) !== true
+        verifyRun(
+          snapshot.runs?.[tier],
+          tier,
+          snapshot.sourceRevision,
+          snapshot.day,
+          snapshot.runAttempts?.[tier],
+          snapshot.scheduledOnly,
+        ) !== true
       ) {
         block(
           "run-provenance",
@@ -141,80 +150,91 @@ export function assessDeletionReadiness({
         const seenDialects = new Set();
         const entry = snapshot.tiers?.[tier]?.[product];
         const context = `${snapshot.day}/${tier}/${product}`;
-        if (!entry?.loaded || !entry?.report) {
+        const packs = entry?.packs ?? (entry ? { legacy: entry } : {});
+        if (!Object.keys(packs).length) {
           block("missing-result", `${context}: manifest and result are required`);
           continue;
-        }
-        try {
-          validateResultEnvelope(entry.loaded, entry.report, snapshot.sourceRevision);
-        } catch (error) {
-          block("invalid-result", `${context}: ${error.message}`);
-          continue;
-        }
-        const adapter = adapters[product];
-        if (
-          typeof adapter?.verifyBuildReceipt === "function" &&
-          adapter.verifyBuildReceipt(entry.report, snapshot.sourceRevision) !== true
-        ) {
-          block("build-receipt", `${context}: source-built product receipt is unverified`);
         }
         const plannedTargets = new Set(targets[product] ?? []);
         const observedTargets = new Set();
         const observedProjects = new Set();
-        const rows = new Map(
-          entry.report.rows.map((row) => [
-            JSON.stringify([
-              row.id,
-              row.target ?? entry.loaded.cases.find((item) => item.id === row.id)?.targets[0],
-            ]),
-            row,
-          ]),
-        );
-        for (const fixture of entry.loaded.cases) {
-          if (fixture.state !== "active")
-            block("inactive-case", `${context}/${fixture.id}: draft is not deletion evidence`);
-          const coverage = fixture.dialectCoverage;
-          const dialects = coverage?.evidence?.flatMap((item) => item.dialects ?? []) ?? [];
+        for (const [pack, entry] of Object.entries(packs)) {
+          const context = `${snapshot.day}/${tier}/${product}/${pack}`;
+          if (!entry?.loaded || !entry?.report) {
+            block("missing-result", `${context}: manifest and result are required`);
+            continue;
+          }
+          try {
+            validateResultEnvelope(entry.loaded, entry.report, snapshot.sourceRevision);
+          } catch (error) {
+            block("invalid-result", `${context}: ${error.message}`);
+            continue;
+          }
+          const adapter = adapters[product];
           if (
-            coverage?.state !== "verified" ||
-            !dialects.length ||
-            dialects.some((dialect) => !deletionDialects.includes(dialect))
+            typeof adapter?.verifyBuildReceipt === "function" &&
+            adapter.verifyBuildReceipt(entry.report, snapshot.sourceRevision) !== true
           ) {
-            block("unknown-dialect", `${context}/${fixture.id}: verified case dialects required`);
-          } else {
-            for (const dialect of dialects) seenDialects.add(dialect);
+            block("build-receipt", `${context}: source-built product receipt is unverified`);
           }
-          if (tier === "T2") {
-            if (!projects.has(fixture.projectId)) {
-              block("unknown-project", `${context}/${fixture.id}: pinned project ID required`);
-            } else {
-              observedProjects.add(fixture.projectId);
-            }
-          }
-          for (const target of fixture.targets) {
-            observedTargets.add(target);
-            if (!plannedTargets.has(target))
-              block("unplanned-target", `${context}/${fixture.id}/${target}`);
-            const row = rows.get(JSON.stringify([fixture.id, target]));
-            if (!row) continue; // validateResultEnvelope reports a missing row above.
-            if (row.legacy.state !== "completed")
-              block("legacy-observation", `${context}/${fixture.id}/${target}`);
-            if (!adapter?.requiredStages?.length || typeof adapter.verifyObservation !== "function")
-              continue;
-            const native = classifyNativeRow(row, {
-              sourceRevision: snapshot.sourceRevision,
-              buildReceiptSha256: entry.report.buildReceiptSha256,
-              requiredStages: adapter.requiredStages,
-              verifyObservation: (observation) =>
-                adapter.verifyObservation(observation, fixture, row, entry.report),
-            });
-            if (native !== "native-handled")
-              block("non-native", `${context}/${fixture.id}/${target}: ${native}`);
+          const rows = new Map(
+            entry.report.rows.map((row) => [
+              JSON.stringify([
+                row.id,
+                row.target ?? entry.loaded.cases.find((item) => item.id === row.id)?.targets[0],
+              ]),
+              row,
+            ]),
+          );
+          for (const fixture of entry.loaded.cases) {
+            if (fixture.state !== "active")
+              block("inactive-case", `${context}/${fixture.id}: draft is not deletion evidence`);
+            const coverage = fixture.dialectCoverage;
+            const dialects = coverage?.evidence?.flatMap((item) => item.dialects ?? []) ?? [];
             if (
-              typeof adapter.verifyComparison !== "function" ||
-              adapter.verifyComparison(row, fixture, entry.report) !== true
+              coverage?.state !== "verified" ||
+              !dialects.length ||
+              dialects.some((dialect) => !deletionDialects.includes(dialect))
             ) {
-              block("non-equivalent", `${context}/${fixture.id}/${target}`);
+              block("unknown-dialect", `${context}/${fixture.id}: verified case dialects required`);
+            } else {
+              for (const dialect of dialects) seenDialects.add(dialect);
+            }
+            if (tier === "T2") {
+              if (!projects.has(fixture.projectId)) {
+                block("unknown-project", `${context}/${fixture.id}: pinned project ID required`);
+              } else {
+                observedProjects.add(fixture.projectId);
+              }
+            }
+            for (const target of fixture.targets) {
+              observedTargets.add(target);
+              if (!plannedTargets.has(target))
+                block("unplanned-target", `${context}/${fixture.id}/${target}`);
+              const row = rows.get(JSON.stringify([fixture.id, target]));
+              if (!row) continue; // validateResultEnvelope reports a missing row above.
+              if (row.legacy.state !== "completed")
+                block("legacy-observation", `${context}/${fixture.id}/${target}`);
+              if (
+                !adapter?.requiredStages?.length ||
+                typeof adapter.verifyObservation !== "function"
+              )
+                continue;
+              const native = classifyNativeRow(row, {
+                sourceRevision: snapshot.sourceRevision,
+                buildReceiptSha256: entry.report.buildReceiptSha256,
+                requiredStages: adapter.requiredStages,
+                verifyObservation: (observation) =>
+                  adapter.verifyObservation(observation, fixture, row, entry.report),
+              });
+              if (native !== "native-handled")
+                block("non-native", `${context}/${fixture.id}/${target}: ${native}`);
+              if (
+                typeof adapter.verifyComparison !== "function" ||
+                adapter.verifyComparison(row, fixture, entry.report) !== true
+              ) {
+                block("non-equivalent", `${context}/${fixture.id}/${target}`);
+              }
             }
           }
         }

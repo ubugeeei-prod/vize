@@ -168,6 +168,97 @@ void test("missing, forged and fallback evidence never gets native deletion cred
   assert(codes(untrusted).has("run-provenance"));
 });
 
+function splitEvidencePacks(evidence) {
+  for (const snapshot of [evidence.candidate, ...evidence.history]) {
+    for (const products of Object.values(snapshot.tiers)) {
+      for (const [product, entry] of Object.entries(products)) {
+        const middle = Math.ceil(entry.loaded.cases.length / 2);
+        products[product] = {
+          packs: Object.fromEntries(
+            ["first", "second"].map((name, index) => {
+              const cases = entry.loaded.cases.slice(index * middle, (index + 1) * middle);
+              const ids = new Set(cases.map((fixture) => fixture.id));
+              return [
+                name,
+                {
+                  loaded: { ...entry.loaded, cases },
+                  report: {
+                    ...entry.report,
+                    rows: entry.report.rows.filter((row) => ids.has(row.id)),
+                    summary: { plannedCases: cases.length },
+                  },
+                },
+              ];
+            }),
+          ),
+        };
+      }
+    }
+  }
+  return evidence;
+}
+
+void test("all packs are verified independently while tier coverage spans their union", () => {
+  const evidence = splitEvidencePacks(completeEvidence());
+  assert.deepEqual(assessDeletionReadiness(evidence), { ready: true, blockers: [] });
+
+  const fallback = splitEvidencePacks(completeEvidence());
+  fallback.candidate.tiers.T1.compiler.packs.second.report.rows[0].native.provenance.contributions[0].fallback = true;
+  assert(codes(fallback).has("non-native"));
+  assert(
+    assessDeletionReadiness(fallback).blockers.some((blocker) =>
+      blocker.detail.includes("/compiler/second/"),
+    ),
+  );
+
+  const missing = splitEvidencePacks(completeEvidence());
+  delete missing.history[0].tiers.T2.lsp.packs.second;
+  assert(codes(missing).has("missing-project"));
+  delete missing.candidate.tiers.T1.compiler.packs.second;
+  assert(codes(missing).has("missing-dialect"));
+
+  const receipt = splitEvidencePacks(completeEvidence());
+  receipt.adapters = {
+    ...receipt.adapters,
+    compiler: {
+      ...receipt.adapters.compiler,
+      verifyBuildReceipt: (report) => report.rows[0].native.observation.executed === true,
+    },
+  };
+  receipt.candidate.tiers.T1.compiler.packs.second.report.rows[0].native.observation.executed = false;
+  assert(
+    codes(receipt).has("build-receipt"),
+    "a valid first pack cannot authorize the second pack",
+  );
+});
+
+void test("checkpoint source run attempts reach the existing provenance verifier", () => {
+  const evidence = completeEvidence();
+  evidence.candidate.runAttempts = { T1: 2, T2: 3 };
+  evidence.verifyRun = (_id, tier, _sha, _day, attempt) =>
+    tier !== "T1" || attempt === undefined || attempt === 1;
+  assert(codes(evidence).has("run-provenance"));
+});
+
+void test("only stability observations require scheduled source executions", () => {
+  const evidence = completeEvidence(),
+    checks = [];
+  evidence.verifyRun = (...args) => {
+    checks.push(args);
+    return true;
+  };
+  assert.equal(assessDeletionReadiness(evidence).ready, true);
+  assert.deepEqual(
+    checks.map(([id, tier, , , , scheduledOnly]) => [id, tier, scheduledOnly]),
+    [
+      [1, "T1", false],
+      [2, "T2", false],
+      [1, "T2", true],
+      [1, "T2", true],
+    ],
+  );
+});
+
 void test("scope and stability cannot pass on reduced plans or selective projects", () => {
   const scope = completeEvidence();
   scope.policy.targets.typechecker = [];

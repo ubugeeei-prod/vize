@@ -2,9 +2,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
-import { loadProductManifest, sha256 } from "./harness.mjs";
-import { assessDeletionReadiness, deletionProducts, deletionTiers } from "./deletion-readiness.mjs";
+import { sha256 } from "./harness.mjs";
+import { assessDeletionReadiness } from "./deletion-readiness.mjs";
 import { deletionReadinessAdapters } from "./deletion-readiness-adapters.ts";
+import { loadDeletionSnapshot, verifyDeletionSourceRun } from "./deletion-evidence.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const policyPath = path.join(root, "docs/davinci/plan/deletion-readiness-policy.json");
@@ -28,45 +29,15 @@ if (history && (history.schema !== "vize.deletion-readiness.history" || history.
   throw new Error("Unsupported deletion-readiness history");
 }
 
-function withinEvidence(relativePath) {
-  if (typeof relativePath !== "string" || path.isAbsolute(relativePath)) {
-    throw new Error("Evidence path must be relative");
-  }
-  const resolved = path.resolve(evidenceDir, relativePath);
-  const relative = path.relative(evidenceDir, resolved);
-  if (!relative || relative.startsWith("..") || path.isAbsolute(relative)) {
-    throw new Error(`Evidence path leaves bundle: ${relativePath}`);
-  }
-  const real = fs.realpathSync(resolved);
-  const realRelative = path.relative(fs.realpathSync(evidenceDir), real);
-  if (!realRelative || realRelative.startsWith("..") || path.isAbsolute(realRelative)) {
-    throw new Error(`Evidence path leaves bundle: ${relativePath}`);
-  }
-  return real;
-}
-
-function loadSnapshot(snapshot) {
-  const tiers = {};
-  for (const tier of deletionTiers) {
-    tiers[tier] = {};
-    for (const product of deletionProducts) {
-      const item = snapshot.tiers?.[tier]?.[product];
-      if (!item) continue;
-      const manifestPath = withinEvidence(item.manifest);
-      const loaded = loadProductManifest(manifestPath, product);
-      const report = JSON.parse(fs.readFileSync(withinEvidence(item.result)));
-      tiers[tier][product] = { loaded, report };
-    }
-  }
-  return { ...snapshot, tiers };
-}
-const candidate = history?.candidate ? loadSnapshot(history.candidate) : null;
-const observations = (history?.observations ?? []).map(loadSnapshot);
+const candidate = history?.candidate ? loadDeletionSnapshot(history.candidate, evidenceDir) : null;
+const observations = (history?.observations ?? []).map((snapshot) =>
+  loadDeletionSnapshot(snapshot, evidenceDir),
+);
 
 // Product-specific observation and comparison verifiers must be registered
 // only after their real adapters land. An absent verifier is a deletion blocker.
 const runCache = new Map();
-function verifyRun(runId, tier, sourceRevision, day) {
+function verifyRun(runId, tier, sourceRevision, day, runAttempt, scheduledOnly) {
   if (
     !Number.isSafeInteger(runId) ||
     runId <= 0 ||
@@ -86,16 +57,14 @@ function verifyRun(runId, tier, sourceRevision, day) {
       );
       runCache.set(runId, JSON.parse(raw));
     }
-    const run = runCache.get(runId);
-    return (
-      run.head_sha === sourceRevision &&
-      run.conclusion === "success" &&
-      run.created_at?.slice(0, 10) === day &&
-      (tier === "T1"
-        ? run.path === ".github/workflows/check.yml" && run.event === "merge_group"
-        : run.path === ".github/workflows/real-project-matrix.yml" &&
-          ["schedule", "workflow_dispatch"].includes(run.event))
-    );
+    return verifyDeletionSourceRun(runCache.get(runId), {
+      id: runId,
+      tier,
+      sourceRevision,
+      day,
+      runAttempt,
+      scheduledOnly,
+    });
   } catch {
     return false;
   }
