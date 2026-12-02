@@ -1,0 +1,24 @@
+{
+  "schema": "vize.l3-owner-tool-identity-scope.v1",
+  "scope": "source-only-linux-rust-cargo-identity",
+  "product_builds": 0,
+  "product_requests": 0,
+  "measurements": 0,
+  "performance_authorized": false,
+  "source_capsule": {
+    "head": "2efffe37daf8222b2dcf5defbebb8466a6661091",
+    "tree": "cf5b9014a1a5d8371b920ba68a386a63aa39ce0d",
+    "helper_sha256": "227914a5238ad301c3acde1ab721b439dbae91c92557e7024bcbca42f8f9828a",
+    "workflow_sha256": "6b6308c633df21713722ad3764355566c33d125f2edcdde6a0e33c3cd2572bbe"
+  },
+  "workflow_head": "b285b7b2ca905f2614946355d4ca9e9747479bf8",
+  "helper_sha256": "126b2c42bcd78f7cf6523004fa3e6fd85568200f241bca796b5f27c0fec9991b",
+  "total_helper_budget_ms": 720000,
+  "started_ns": "312567946415",
+  "deadline_ns": "1032567946415",
+  "run_id": "46981775067",
+  "run_attempt": "1",
+  "node_version": "v24.14.0",
+  "node_executable": "/opt/hostedtoolcache/node/24.14.0/x64/bin/node",
+  "node_sha256": "e237a2839d0cbdc9a9a2adda1a184afc0f5b20306ffbe923af5686550472d8a8"
+}

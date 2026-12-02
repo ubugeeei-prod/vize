@@ -1,6 +1,8 @@
 /** Authored from owning public Rust fields, never inferred from runtime output. */
 import {readFileSync,writeFileSync} from 'node:fs';
-const base='/tmp/vize-l3-production-perf-driver-20261203/src';
+import {dirname,resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+const base=resolve(dirname(fileURLToPath(import.meta.url)),'../src');
 const s={kind:'string'},u={kind:'unsigned'},b={kind:'boolean'};
 const obj=(fields:Record<string,unknown>)=>({kind:'object',fields});
 const arr=(item:unknown)=>({kind:'array',item});const nil=(item:unknown)=>({kind:'nullable',item});

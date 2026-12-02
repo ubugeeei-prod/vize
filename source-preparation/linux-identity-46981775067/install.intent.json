@@ -1,0 +1,1 @@
+{"argv":["/home/runner/.cargo/bin/rustup","toolchain","install","1.100.0","--profile","minimal","--no-self-update"],"cwd":"/home/runner/work/vize/vize","timeout_ms":600000,"requested_child_timeout_ms":600000,"remaining_budget_ms":715719,"max_buffer_bytes":8388608}

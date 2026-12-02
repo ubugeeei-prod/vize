@@ -1,0 +1,120 @@
+{
+  "schema": "vize.l3-owner-linux-identity-audit.v1",
+  "run": 46981775067,
+  "job": 143824532580,
+  "artifact": 15660553867,
+  "head": "b285b7b2ca905f2614946355d4ca9e9747479bf8",
+  "archive_sha256": "sha256:bcf4d031ca4afa4beb97b6ac72a4d550fa0f4d44a7c12fe37b3f17ed59e17364",
+  "source_authenticated_helper_sha256": "126b2c42bcd78f7cf6523004fa3e6fd85568200f241bca796b5f27c0fec9991b",
+  "raw_files": 34,
+  "actual_commands": [
+    {
+      "id": "checkout",
+      "argv": [
+        "/usr/bin/git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "timeout_ms": 60000,
+      "remaining_budget_ms": 719877
+    },
+    {
+      "id": "helper-authored-source",
+      "argv": [
+        "/usr/bin/git",
+        "show",
+        "b285b7b2ca905f2614946355d4ca9e9747479bf8:source-preparation/host-identity.mts"
+      ],
+      "timeout_ms": 60000,
+      "remaining_budget_ms": 719868
+    },
+    {
+      "id": "rustup-version",
+      "argv": [
+        "/home/runner/.cargo/bin/rustup",
+        "--version"
+      ],
+      "timeout_ms": 60000,
+      "remaining_budget_ms": 719865
+    },
+    {
+      "id": "install",
+      "argv": [
+        "/home/runner/.cargo/bin/rustup",
+        "toolchain",
+        "install",
+        "1.100.0",
+        "--profile",
+        "minimal",
+        "--no-self-update"
+      ],
+      "timeout_ms": 600000,
+      "remaining_budget_ms": 715719
+    },
+    {
+      "id": "which-rustc",
+      "argv": [
+        "/home/runner/.cargo/bin/rustup",
+        "which",
+        "--toolchain",
+        "1.100.0",
+        "rustc"
+      ],
+      "timeout_ms": 60000,
+      "remaining_budget_ms": 708631
+    },
+    {
+      "id": "which-cargo",
+      "argv": [
+        "/home/runner/.cargo/bin/rustup",
+        "which",
+        "--toolchain",
+        "1.100.0",
+        "cargo"
+      ],
+      "timeout_ms": 60000,
+      "remaining_budget_ms": 708625
+    },
+    {
+      "id": "rustc-vv",
+      "argv": [
+        "/home/runner/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/rustc",
+        "--version",
+        "--verbose"
+      ],
+      "timeout_ms": 60000,
+      "remaining_budget_ms": 708621
+    },
+    {
+      "id": "cargo-version",
+      "argv": [
+        "/home/runner/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+        "--version"
+      ],
+      "timeout_ms": 60000,
+      "remaining_budget_ms": 708615
+    }
+  ],
+  "elapsed_ms": 11423,
+  "node_version": "v24.14.0",
+  "node_sha256": "e237a2839d0cbdc9a9a2adda1a184afc0f5b20306ffbe923af5686550472d8a8",
+  "rustc": {
+    "path": "/home/runner/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/rustc",
+    "bytes": 647568,
+    "sha256": "5073422953727c9427a76b7fce03aa9404da46315e5a1e4965389512a41e8db0"
+  },
+  "cargo": {
+    "path": "/home/runner/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+    "bytes": 36100400,
+    "sha256": "84d55d77232a921da96bcf2e1f78532ef5c5221803aae4448d9e220d48ebd808"
+  },
+  "rustc_vv": "rustc 1.100.0 (0ef1bc386 2026-11-09)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.0\nLLVM version: 23.1.5\n",
+  "cargo_version": "cargo 1.100.0 (3acc79c0c 2026-11-05)\n",
+  "authority": "Actual Linux source-authenticated ELF hash receipts; binaries were not downloaded/rehashed locally",
+  "only_tool_identity_credit": true,
+  "performance_authorized": false,
+  "product_builds": 0,
+  "product_metadata": 0,
+  "product_requests": 0,
+  "measurements": 0
+}

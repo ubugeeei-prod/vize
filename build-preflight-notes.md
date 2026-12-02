@@ -1,0 +1,80 @@
+# Source-only build and adapter preflight successor
+
+This successor descends from the accepted external source capsule2efffe37.
+The original capsule and product B629/C5452 worktrees remain unchanged. The
+product correctness receipt46960850465 (113runtime,14docs,2148trackedVue files)
+is retained within its original bounded scope. This driver has not been built
+or executed natively. No new product/performance/native-completion credit exists.
+
+The new executable manifest admits the four real Linux Rust/Cargo identity
+fields from identity-only run46981775067/job143824532580/artifact15660553867.
+The ZIP SHA bcf4d031ca4afa4beb97b6ac72a4d550fa0f4d44a7c12fe37b3f17ed59e17364,
+all34member hashes, all8commands, actual source/Git blob, Node24.14.0 and complete
+version envelopes are independently checked. Its11,423ms successful helper
+observation is tool-identity evidence only. Actual archived ELF hash receipts:
+
+- rustc1.100.0:5073422953727c9427a76b7fce03aa9404da46315e5a1e4965389512a41e8db0
+- Cargo1.100.0:84d55d77232a921da96bcf2e1f78532ef5c5221803aae4448d9e220d48ebd808
+
+Source-only admission never authorizes a build or measurement. The new manifest
+can pass the full closed parser and physical file/graph checks; the old
+performance launcher remains disabled. Historical unavailable manifests are
+retained unchanged and are not executable successor inputs.
+
+## Concrete correctness path
+
+A separate Rust `probe D|S|Q validate` branch returns before performance
+initialization. It rejects measurement-related environment keys and emits the
+closed metric-free `vize.l3-owner-preflight.v1` schema. The actual preflight
+request is checked against a real reset/second response and independently
+labelled real work/route witnesses. No Instant/allocator/Ir measurement helper
+is invoked by this validation runner. Existing shipping-profiler spans inside
+its independent route witness remain ordinary correctness work, with no
+performance claims. All82 descriptors and their wire/work policies are unchanged.
+
+The reviewed external hosted controller is transported under a product-repo
+qualification subtree. Its external activation pins this capsule's exact Git
+tree, executable-manifest SHA and complete tool digest before importing code.
+Those activation files lie outside the pinned capsule, avoiding a hash cycle.
+Publishing/executing it still requires root authorization. No approval boolean,
+authority JSON or empty selector grants execution. The controller CLI is only
+read/hash verification; the external entry can call only build/correctness lane
+or read-only comparison APIs. Its scope cannot activate the408-process campaign.
+
+Six packet×source jobs (D/S/Q×B/C) each build the two exact normal/instruction
+feature recipes. Every target/source/path/feature/release-profile contract is
+preserved. The jobs use full physical B/C checkouts and jobs2; controller35min,
+command15min/minremaining, shellfalse and SIGKILL. The hosted source bounds each
+lane at70min, including bounded source checkout/tool installation/uploads; the
+read-only final join has10min. These are unexecuted review inputs, not deadline
+extensions or results from an earlier run. Separate hosts provide correctness
+receipts, without any measured-host or wall-time equivalence claim.
+
+Actual Cargo metadata, full graph projection, compiler JSON/effective profile,
+staged source/lock hashes, ELF copies and complete validation output are retained
+before any completed target deletion. File and symlink bytes reproduce the exact
+Git blob SHA1, plus a retained SHA256. Gitlinks retain their explicit commit and
+uninitialized/initialized-clean state. Every recipe has fresh source/pin checks
+before deleting only its completed disposable target. Failure never triggers
+cleanup/retry/cap changes. One current target's intermediates per runner bounds
+disk use; copied binaries and full raw receipts remain. All sources and locks
+are checked again at lane completion.
+
+The final comparison requires all6lane artifacts/all12actual builds/all328rows,
+82complete-wire cross-source/feature equalities and164per-source work witnesses.
+It authenticates actual compiler/metadata/raw buffers, copied ELFs, source-before/
+after and cleanup proofs. No timing samples, allocation observations, Ir dumps,
+Valgrind invocation,31pairs or no-regression performance acceptance is produced.
+
+## Preserved acceptance boundaries
+
+Q is the full declared query-product view, not arbitrary raw L2 owner/ExprStore/
+FrameStore serialization. Its actual reports/rows/proofs/contributions/diagnostics
+and provenance remain complete within that view. Host10 remains observational
+with typed-unavailable private pass counts; an independent resident observer
+replay stays explicitly separate. No fallback receives migrated-route credit.
+New cooked-text, JSX callee/RenderExpr and TSRX-map sources remain excluded.
+
+Actual Linux build, native adapter admission and Node24 execution of these new
+controllers are still outstanding. Local pure/type/rustfmt/actionlint checks do
+not replace them. Full performance needs a later exact-source freeze/root go.

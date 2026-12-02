@@ -1,3 +1,5 @@
+> Historical2eff source-preparation notes retained below. Current successor state is in build-preflight-notes.md; actual Linux tool identity is now admitted, while build/performance execution remains unauthorized.
+
 # Source preparation checkpoint: D12/S20/Q50
 
 This capsule is an implementation for review, not a runtime qualification.
