@@ -7,6 +7,7 @@ on:
       n8n_sha: { type: string, required: true }
       source_bindings_sha256: { type: string, required: true }
       reference_only: { type: boolean, default: false }
+      normal_only: { type: boolean, default: false }
 permissions: { contents: read }
 concurrency:
   group: safe-functional-props-${{ github.ref }}
@@ -28,12 +29,15 @@ jobs:
         with: { version: 1.8.0, node-version-file: package.json, run-install: false }
       - name: Require externally reviewed exact source bindings before any heavy job
         run: node .qualification/driver-tools.ts bindings
+      - name: Refuse mutually exclusive replay scopes
+        if: inputs.reference_only && inputs.normal_only
+        run: exit 1
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with: { name: safe-source-admission, path: admission-evidence/, if-no-files-found: error, retention-days: 30 }
   functional:
     needs: admission
-    if: inputs.reference_only != true
+    if: inputs.reference_only != true && inputs.normal_only != true
     defaults:
       run:
         working-directory: source
@@ -124,6 +128,7 @@ jobs:
         with: { name: "safe-functional-${{ inputs.canon_sha }}-${{ github.run_attempt }}", path: source/qualification-evidence/, if-no-files-found: error, retention-days: 30 }
   reference:
     needs: admission
+    if: inputs.normal_only != true
     defaults:
       run:
         working-directory: source
@@ -199,13 +204,13 @@ jobs:
         run: |
           vp install --frozen-lockfile --prefer-offline
           node .qualification/driver-tools.ts tooling
-      - name: Strictly typecheck and require all28 protocol countercases
+      - name: Strictly typecheck and require all33 protocol countercases
         run: |
           set -euo pipefail
           node "${TS6_PACKAGE_JSON%/package.json}/lib/tsc.js" -p .qualification/tsconfig.json
-          node --test --test-reporter=tap .qualification/functional-props/test_campaign.ts .qualification/functional-props/test-sdk-provider.ts .qualification/functional-props/test-sdk-evidence.ts .qualification/functional-props/test-cache-evidence.ts 2>&1 | tee "${EVIDENCE}/protocol-controls.tap"
-          grep -Fx '# tests 28' "${EVIDENCE}/protocol-controls.tap"
-          grep -Fx '# pass 28' "${EVIDENCE}/protocol-controls.tap"
+          node --test --test-reporter=tap .qualification/functional-props/test_campaign.ts .qualification/functional-props/test-sdk-provider.ts .qualification/functional-props/test-sdk-evidence.ts .qualification/functional-props/test-cache-evidence.ts .qualification/functional-props/test-build-capture.ts 2>&1 | tee "${EVIDENCE}/protocol-controls.tap"
+          grep -Fx '# tests 33' "${EVIDENCE}/protocol-controls.tap"
+          grep -Fx '# pass 33' "${EVIDENCE}/protocol-controls.tap"
           grep -Fx '# fail 0' "${EVIDENCE}/protocol-controls.tap"
           grep -Fx '# skipped 0' "${EVIDENCE}/protocol-controls.tap"
       - name: Admit only exact reviewed source Cargo configuration

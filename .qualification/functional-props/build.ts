@@ -1,19 +1,20 @@
 /** Draft normal-CLI build driver; no workflow dispatch or observer injection. */
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { prepareBuildEnvironment, assertNoCompilerInstrumentation } from "./build-environment.ts";
+import { prepareBuildEnvironment } from "./build-environment.ts";
+import { captureBuild, mainCompilerInvocation } from "./build-capture.ts";
 import { readSourceBindings } from "./source-bindings.ts";
 import { readSdkSnapshot } from "./sdk-provider.ts";
 import {
   ROOT,
   array,
   env,
+  fatalUtf8,
   object,
-  parseJson,
   readJson,
   roles,
   save,
@@ -101,36 +102,24 @@ export function main(): void {
             "--config",
             'profile.ci-opt.package.vize.strip="symbols"',
           ];
-    args.push("--message-format=json-render-diagnostics", "--verbose", "--verbose");
+    // Cargo -vv adds build-script text to the JSON stdout stream. One -v
+    // retains compiler command lines on stderr without that extra transcript.
+    args.push("--message-format=json-render-diagnostics", "--verbose");
     const childEnv: NodeJS.ProcessEnv = {
       ...prepared.environment,
       CARGO_TARGET_DIR: target,
       VIZE_RELEASE_VERSION: version,
     };
-    const stdoutPath = path.join(out, `build-${role}.jsonl`),
-      stderrPath = path.join(out, `build-${role}.stderr`);
-    const stdout = fs.openSync(stdoutPath, "wx"),
-      stderr = fs.openSync(stderrPath, "wx");
-    let status: ReturnType<typeof spawnSync>;
-    try {
-      status = spawnSync("cargo", args, {
-        cwd: source,
-        env: childEnv,
-        stdio: ["ignore", stdout, stderr],
-      });
-    } finally {
-      fs.closeSync(stdout);
-      fs.closeSync(stderr);
-    }
-    assert.equal(status.error, undefined);
-    assert.equal(status.signal, null);
-    assert.equal(status.status, 0, `build failed; preserve ${stderrPath}`);
-    assertNoCompilerInstrumentation(fs.readFileSync(stderrPath, "utf8"));
-    const records = fs
-      .readFileSync(stdoutPath, "utf8")
-      .trim()
-      .split("\n")
-      .map((line) => object(parseJson(line)));
+    const records = captureBuild(
+      ["cargo", ...args],
+      source,
+      childEnv,
+      path.join(out, `build-${role}`),
+    );
+    const compilerInvocation = mainCompilerInvocation(
+      fatalUtf8(fs.readFileSync(path.join(out, `build-${role}.stderr`))),
+      profile,
+    );
     const artifacts = records.filter(
       (row) =>
         row.reason === "compiler-artifact" &&
@@ -184,6 +173,7 @@ export function main(): void {
       releaseVersionAuthority: "npm/cli/package.json (both source sides equal)",
       command: ["cargo", ...args],
       cargoArtifact: artifact,
+      mainCompilerInvocation: compilerInvocation,
       rustc: run("rustc", ["-Vv"]),
       cargo: run("cargo", ["--version"]),
       zig: profile === "release" ? run("zig", ["version"]) : null,
@@ -225,6 +215,7 @@ export function main(): void {
     sdkProviderDriverSha256: digest(path.join(ROOT, "sdk-provider.ts")),
     sourceBindingsDriverSha256: digest(path.join(ROOT, "source-bindings.ts")),
     buildDriverSha256: digest(path.join(ROOT, "build.ts")),
+    buildCaptureDriverSha256: digest(path.join(ROOT, "build-capture.ts")),
     buildEnvironmentDriverSha256: digest(path.join(ROOT, "build-environment.ts")),
     roles: receipts,
   });
