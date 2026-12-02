@@ -1,3 +1,4 @@
+import { VITE_DEV_STEPS } from "./compare-tools-vite-dev.mjs";
 import { rerenderData } from "./render-results.mjs";
 
 const REQUIRED_SURFACES = [
@@ -8,6 +9,7 @@ const REQUIRED_SURFACES = [
   "fmt",
   "check",
   "vite",
+  ...VITE_DEV_STEPS.map((step) => step.id),
   "nuxt",
 ];
 const HASH = /^[a-f0-9]{64}$/u;
@@ -78,6 +80,18 @@ export function validatePublishedSnapshot(input) {
       input.surfaces.some((s) => s.id === id),
       `missing ${id} surface`,
     );
+  const outputs = input.surfaces.find((s) => s.id === "vite-dev-type-edit")?.outputsCarryingEdit;
+  for (const id of ["vite-plugin-vue", "vize-vite-plugin"]) {
+    const counts = outputs?.[id];
+    requireValue(
+      Number.isInteger(counts?.outputs) &&
+        counts.outputs > 0 &&
+        [counts.client, counts.ssr].every(
+          (n) => Number.isInteger(n) && n >= 0 && n <= counts.outputs,
+        ),
+      `missing vite-dev-type-edit/${id} outputs carrying the edit`,
+    );
+  }
   const data = rerenderData(input);
   for (const surface of data.surfaces) {
     requireValue(
