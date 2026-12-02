@@ -11,10 +11,13 @@
 //! `_ctx.`. Static hoisting and handler caching default off for predictable,
 //! `@vue/babel-plugin-jsx`-shaped output; callers can opt in.
 
+#[cfg(test)]
+mod import_policy_tests;
 #[cfg(all(test, feature = "legacy-differential"))]
 #[expect(clippy::expect_used, reason = "tests assert by panicking")]
 mod l2_differential;
 mod l2_emit;
+pub(crate) use l2_emit::requires_actual_imports;
 
 use vize_atelier_core::codegen::generate_with_vnode_factory_and_child_values;
 use vize_atelier_core::lane::transform_with_jsx_compatibility;
@@ -127,7 +130,7 @@ pub fn compile_to_vdom(
     lang: JsxLang,
     options: VdomCompileOptions,
 ) -> VdomOutput {
-    compile_to_vdom_with_imports(allocator, source, lang, options).output
+    compile_to_vdom_collecting::<false>(allocator, source, lang, options).output
 }
 
 pub fn compile_to_vdom_with_imports(
@@ -136,7 +139,16 @@ pub fn compile_to_vdom_with_imports(
     lang: JsxLang,
     options: VdomCompileOptions,
 ) -> VdomOutputWithImports {
-    let annotated = crate::lower_source_with_alias_candidates(
+    compile_to_vdom_collecting::<true>(allocator, source, lang, options)
+}
+
+fn compile_to_vdom_collecting<const COLLECT_IMPORTS: bool>(
+    allocator: &Allocator,
+    source: &str,
+    lang: JsxLang,
+    options: VdomCompileOptions,
+) -> VdomOutputWithImports {
+    let annotated = crate::runtime_aliases::lower_source_for_emit::<COLLECT_IMPORTS>(
         allocator,
         allocator.as_oxc(),
         source,
@@ -150,7 +162,6 @@ pub fn compile_to_vdom_with_imports(
             },
             preserve_slot_parameter_types: false,
         },
-        crate::runtime_aliases::CANONICAL_CANDIDATES,
     );
     let lowered = annotated.output;
     let helper_overrides = annotated.aliases.helper_overrides();
@@ -165,7 +176,7 @@ pub fn compile_to_vdom_with_imports(
 
     let mut components = Vec::with_capacity(lowered.roots.len());
     for lowered_root in lowered.roots {
-        let (component, imports) = compile_root_to_vdom_with_imports(
+        let (component, imports) = compile_root_to_vdom_collecting::<COLLECT_IMPORTS>(
             allocator,
             lowered_root,
             script_tables,
@@ -206,7 +217,7 @@ pub(crate) fn compile_root_to_vdom<'a>(
     diagnostics: &mut Vec<JsxDiagnostic>,
     source: &'a str,
 ) -> VdomComponent {
-    compile_root_to_vdom_with_imports(
+    compile_root_to_vdom_collecting::<false>(
         allocator,
         lowered,
         script_tables,
@@ -221,7 +232,7 @@ pub(crate) fn compile_root_to_vdom<'a>(
 }
 
 #[expect(clippy::too_many_arguments, reason = "independent compile inputs")]
-pub(crate) fn compile_root_to_vdom_with_imports<'a>(
+pub(crate) fn compile_root_to_vdom_collecting<'a, const COLLECT_IMPORTS: bool>(
     allocator: &'a Allocator,
     lowered: LoweredRoot<'a>,
     script_tables: &ScriptTables,
@@ -292,7 +303,7 @@ pub(crate) fn compile_root_to_vdom_with_imports<'a>(
                 }
             }
         }
-        l2 => l2_emit::try_emit_l2_vdom_with_aliases(
+        l2 => l2_emit::try_emit_l2_vdom_collecting::<COLLECT_IMPORTS>(
             allocator,
             l2,
             is_ts,
@@ -313,7 +324,7 @@ pub(crate) fn compile_root_to_vdom_with_imports<'a>(
                 map: emit.map,
                 scoped_style,
             },
-            Some(emit.imports),
+            emit.imports,
         );
     }
 

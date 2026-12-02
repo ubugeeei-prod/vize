@@ -6,6 +6,8 @@
 mod authored_module;
 mod babel;
 mod component;
+#[cfg(test)]
+mod import_policy_tests;
 mod preamble;
 mod render_exports;
 #[cfg(test)]
@@ -22,7 +24,7 @@ use crate::runtime_imports::JsxDomRuntimeImports;
 use crate::spread_children::reject_spread_children;
 use crate::ssr::{SsrLane, compile_root_with_origins};
 use crate::vapor::{VaporCompileOptions, compile_root_to_vapor_with_origins};
-use crate::vdom::{VdomCompatOptions, VdomCompileOptions, compile_root_to_vdom_with_imports};
+use crate::vdom::{VdomCompatOptions, VdomCompileOptions, compile_root_to_vdom_collecting};
 use crate::{JsxLang, JsxOutputMode};
 
 use self::preamble::merge_component_preambles;
@@ -140,7 +142,7 @@ pub fn compile_jsx_with_imports(
     lang: JsxLang,
     config: &JsxCompileConfig,
 ) -> JsxCompileWithImports {
-    compile_jsx_with_imports_inner(
+    compile_jsx_collecting::<true>(
         allocator,
         source,
         lang,
@@ -159,7 +161,7 @@ pub fn compile_jsx_with_babel_customizations_and_imports(
     babel_options: &BabelJsxOptions,
     customizations: BabelJsxCustomizations<'_>,
 ) -> JsxCompileWithImports {
-    compile_jsx_with_imports_inner(
+    compile_jsx_collecting::<true>(
         allocator,
         source,
         lang,
@@ -177,7 +179,7 @@ pub(crate) fn compile_jsx_with_babel_customizations_inner(
     babel_options: &BabelJsxOptions,
     customizations: BabelJsxCustomizations<'_>,
 ) -> JsxCompileOutput {
-    compile_jsx_with_imports_inner(
+    compile_jsx_collecting::<false>(
         allocator,
         source,
         lang,
@@ -188,7 +190,7 @@ pub(crate) fn compile_jsx_with_babel_customizations_inner(
     .output
 }
 
-fn compile_jsx_with_imports_inner(
+fn compile_jsx_collecting<const COLLECT_IMPORTS: bool>(
     allocator: &Allocator,
     source: &str,
     lang: JsxLang,
@@ -208,7 +210,7 @@ fn compile_jsx_with_imports_inner(
     } else {
         None
     };
-    let annotated = crate::lower_source_with_alias_candidates(
+    let annotated = crate::runtime_aliases::lower_source_for_emit::<COLLECT_IMPORTS>(
         allocator,
         allocator.as_oxc(),
         source,
@@ -232,7 +234,6 @@ fn compile_jsx_with_imports_inner(
                 vdom_lane: !config.ssr,
             },
         },
-        crate::runtime_aliases::CANONICAL_CANDIDATES,
     );
     let lowered = annotated.output;
     let custom_element_spans = annotated.custom_element_spans;
@@ -321,7 +322,7 @@ fn compile_jsx_with_imports_inner(
             }
             match mode {
                 JsxOutputMode::Vdom => {
-                    let (component, imports) = compile_root_to_vdom_with_imports(
+                    let (component, imports) = compile_root_to_vdom_collecting::<COLLECT_IMPORTS>(
                         allocator,
                         lowered_root,
                         script_tables,

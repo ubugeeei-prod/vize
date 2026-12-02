@@ -80,7 +80,7 @@ pub(in crate::vdom) fn emit<'a>(
         (recorded.emit, Some(map))
     } else {
         (
-            emit_dom_with_imports(&lowered, &facts, &emit_options, aliases)
+            emit_dom_with_imports(&lowered, &facts, &emit_options, compat.dom_aliases)
                 .map_err(|error| refusal(cstr!("render expression refused: {error:?}")))?,
             None,
         )
@@ -89,11 +89,11 @@ pub(in crate::vdom) fn emit<'a>(
         code: emit.code,
         preamble: emit.preamble,
         map,
-        imports: crate::runtime_imports::RootDomRuntimeImports {
+        imports: Some(crate::runtime_imports::RootDomRuntimeImports {
             runtime: emit.runtime,
             imports: emit.imports,
             preamble_imports_len: emit.sections.imports_len,
-        },
+        }),
     })
 }
 

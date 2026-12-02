@@ -5,7 +5,7 @@ use vize_l0::{String, cstr};
 use vize_l4::targets::dom::artifact::{DomEmitAliases, DomHelperAlias, SlotProbeAliases};
 
 mod source;
-pub(crate) use source::lower_source_with_alias_candidates;
+pub(crate) use source::{lower_source_for_emit, lower_source_with_alias_candidates};
 
 const SLOT_PROBE_KEY: &str = "@private-slot-probe";
 pub(crate) const CANONICAL_CANDIDATES: &[(&str, &str)] = &[

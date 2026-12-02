@@ -9,7 +9,9 @@ use vize_l2::expr::ExprRef;
 use vize_l2::op::{
     BindingOp, ComponentOp, DynamicName, ElementOp, ModelOp, Op, Region, VueDirectiveOp,
 };
-use vize_l4::targets::dom::artifact::{DomEmitMode, DomEmitOptions, emit_dom_with_imports};
+use vize_l4::targets::dom::artifact::{
+    DomEmitMode, DomEmitOptions, emit_dom_with_imports, emit_dom_with_options,
+};
 
 use crate::l2::{JsxL2Root, L2Refusal};
 
@@ -20,7 +22,7 @@ pub(super) struct L2VdomEmit {
     pub code: String,
     pub preamble: String,
     pub map: Option<String>,
-    pub imports: crate::runtime_imports::RootDomRuntimeImports,
+    pub imports: Option<crate::runtime_imports::RootDomRuntimeImports>,
 }
 
 #[cfg(test)]
@@ -33,7 +35,7 @@ pub(super) fn try_emit_l2_vdom<'a>(
     options: &VdomCompileOptions,
     compat: &VdomCompatOptions<'_>,
 ) -> Option<L2VdomEmit> {
-    try_emit_l2_vdom_with_aliases(
+    try_emit_l2_vdom_collecting::<false>(
         allocator,
         l2,
         is_ts,
@@ -44,7 +46,7 @@ pub(super) fn try_emit_l2_vdom<'a>(
     )
 }
 
-pub(super) fn try_emit_l2_vdom_with_aliases<'a>(
+pub(super) fn try_emit_l2_vdom_collecting<'a, const COLLECT_IMPORTS: bool>(
     allocator: &'a Allocator,
     l2: Result<JsxL2Root<'a>, L2Refusal>,
     is_ts: bool,
@@ -66,6 +68,7 @@ pub(super) fn try_emit_l2_vdom_with_aliases<'a>(
         return None;
     }
 
+    let actual_imports = requires_actual_imports(&l2);
     let mut lowered: L2Lowered<'a> = L2Lowered {
         allocator,
         artifact: L2TemplateParts {
@@ -86,41 +89,52 @@ pub(super) fn try_emit_l2_vdom_with_aliases<'a>(
             .without_static_analysis()
             .without_complexity_analysis(),
     );
-    let emit = emit_dom_with_imports(
-        &lowered,
-        &facts,
-        &DomEmitOptions {
-            mode: DomEmitMode::Module,
-            runtime_module_name: "vue",
-            runtime_global_name: "Vue",
-            prefix_identifiers: false,
-            hoist_static: false,
-            inline: false,
-            component_name,
-            cache_handlers: false,
-            hoisted_scope_id: None,
-            scope_id,
-            is_ts,
-            comments: false,
-            experimental_in_tag_comments: false,
-            custom_element_patterns: &[],
-            custom_element_predicate: None,
-            bindings: None,
-        },
-        compat.dom_aliases,
-    )
-    .ok()?;
-
-    Some(L2VdomEmit {
-        code: emit.code,
-        preamble: emit.preamble,
-        map: None,
-        imports: crate::runtime_imports::RootDomRuntimeImports {
-            runtime: emit.runtime,
-            imports: emit.imports,
-            preamble_imports_len: emit.sections.imports_len,
-        },
-    })
+    let emit_options = DomEmitOptions {
+        mode: DomEmitMode::Module,
+        runtime_module_name: "vue",
+        runtime_global_name: "Vue",
+        prefix_identifiers: false,
+        hoist_static: false,
+        inline: false,
+        component_name,
+        cache_handlers: false,
+        hoisted_scope_id: None,
+        scope_id,
+        is_ts,
+        comments: false,
+        experimental_in_tag_comments: false,
+        custom_element_patterns: &[],
+        custom_element_predicate: None,
+        bindings: None,
+    };
+    if COLLECT_IMPORTS
+        || actual_imports
+        || !compat.dom_aliases.helpers.is_empty()
+        || compat.dom_aliases.slot_probe.is_some()
+    {
+        let emit =
+            emit_dom_with_imports(&lowered, &facts, &emit_options, compat.dom_aliases).ok()?;
+        Some(L2VdomEmit {
+            code: emit.code,
+            preamble: emit.preamble,
+            map: None,
+            imports: Some(crate::runtime_imports::RootDomRuntimeImports {
+                runtime: emit.runtime,
+                imports: emit.imports,
+                preamble_imports_len: emit.sections.imports_len,
+            }),
+        })
+    } else {
+        // Keep the historical fixed helper mask and preamble. In particular,
+        // this entry never constructs actual-import rows or a runtime source.
+        let emit = emit_dom_with_options(&lowered, &facts, &emit_options).ok()?;
+        Some(L2VdomEmit {
+            code: emit.code,
+            preamble: emit.preamble,
+            map: None,
+            imports: None,
+        })
+    }
 }
 
 impl VdomCompatOptions<'_> {
@@ -136,6 +150,12 @@ impl VdomCompatOptions<'_> {
 
 fn root_is_supported(root: &JsxL2Root<'_>) -> bool {
     region_is_supported(&root.root)
+}
+
+/// The producer's ordinary family flags make intrinsic legacy roots constant
+/// time here. Only slot-bearing roots need the typed policy walk below.
+pub(crate) fn requires_actual_imports(root: &JsxL2Root<'_>) -> bool {
+    root.features.has_render_exprs() || requires_current_semantics(root)
 }
 
 /// Route explicit current use policies without guessing from authored names.
