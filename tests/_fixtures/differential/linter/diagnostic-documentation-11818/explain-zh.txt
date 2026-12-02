@@ -1425,6 +1425,69 @@ ecosystem/router-link-require-to · lint 规则
 类别: ecosystem
 自动修复: 不支持
 文档: docs/content/rules/reference/ecosystem-router-link-require-to.md
+=== ecosystem/tailwind-enforce-canonical-classes
+ecosystem/tailwind-enforce-canonical-classes · lint 规则
+要求使用 Tailwind CSS 的规范写法书写类
+
+精度层级: exact
+适用范围: whole classes of template class lists checked against the Tailwind v4 design system that the project's CSS entry loads through @tailwindcss/node; files without a loadable entry and classes other CSS defines are outside
+严重级别: 警告
+类别: ecosystem
+自动修复: 支持
+文档: docs/content/rules/reference/ecosystem-tailwind-enforce-canonical-classes.md
+
+错误示例:
+  <template>
+    <div class="flex p-[16px]">Tailwind</div>
+  </template>
+
+正确示例:
+  <template>
+    <div class="flex p-4">Tailwind</div>
+  </template>
+=== ecosystem/tailwind-enforce-consistent-class-order
+ecosystem/tailwind-enforce-consistent-class-order · lint 规则
+要求按 Tailwind CSS 自身的顺序排列类
+
+精度层级: exact
+适用范围: whole classes of template class lists checked against the Tailwind v4 design system that the project's CSS entry loads through @tailwindcss/node; files without a loadable entry and classes other CSS defines are outside
+严重级别: 警告
+类别: ecosystem
+自动修复: 支持
+文档: docs/content/rules/reference/ecosystem-tailwind-enforce-consistent-class-order.md
+
+错误示例:
+  <template>
+    <div class="text-sm p-4 flex">Tailwind</div>
+  </template>
+
+正确示例:
+  <template>
+    <div class="flex p-4 text-sm">Tailwind</div>
+  </template>
+=== ecosystem/tailwind-enforce-consistent-line-wrapping
+ecosystem/tailwind-enforce-consistent-line-wrapping · lint 规则
+要求以一致的方式换行较长的 Tailwind CSS 类列表
+
+精度层级: exact
+适用范围: class lists spelled as written in SFC templates: class values, :class strings, template quasis and object keys, and string arguments of configured class helper calls; escaped strings and computed class names are outside
+严重级别: 警告
+类别: ecosystem
+自动修复: 支持
+文档: docs/content/rules/reference/ecosystem-tailwind-enforce-consistent-line-wrapping.md
+
+错误示例:
+  <template>
+    <div class="flex items-center justify-between gap-4 rounded-lg border border-slate-200 bg-white p-4 shadow-sm">Card</div>
+  </template>
+
+正确示例:
+  <template>
+    <div class="
+      flex items-center justify-between gap-4 rounded-lg border border-slate-200
+      bg-white p-4 shadow-sm
+    ">Card</div>
+  </template>
 === ecosystem/tailwind-no-conflicting-classes
 ecosystem/tailwind-no-conflicting-classes · lint 规则
 禁止在同一类列表中出现相互覆盖的 Tailwind CSS 类
@@ -1444,6 +1507,26 @@ ecosystem/tailwind-no-conflicting-classes · lint 规则
 正确示例:
   <template>
     <div class="p-4 text-sm">Tailwind</div>
+  </template>
+=== ecosystem/tailwind-no-deprecated-classes
+ecosystem/tailwind-no-deprecated-classes · lint 规则
+禁止使用 Tailwind v4 已替换的 Tailwind CSS 类名
+
+精度层级: exact
+适用范围: whole classes of template class lists checked against the Tailwind v4 design system that the project's CSS entry loads through @tailwindcss/node; files without a loadable entry and classes other CSS defines are outside
+严重级别: 警告
+类别: ecosystem
+自动修复: 支持
+文档: docs/content/rules/reference/ecosystem-tailwind-no-deprecated-classes.md
+
+错误示例:
+  <template>
+    <div class="flex flex-grow">Tailwind</div>
+  </template>
+
+正确示例:
+  <template>
+    <div class="flex grow">Tailwind</div>
   </template>
 === ecosystem/tailwind-no-duplicate-classes
 ecosystem/tailwind-no-duplicate-classes · lint 规则

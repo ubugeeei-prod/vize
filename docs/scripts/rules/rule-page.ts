@@ -320,6 +320,9 @@ export function ruleConfiguration(rule: RuleMetadata, example: RuleExample) {
 
 /** Rules that read the Tailwind design system of `linter.tailwind.entry`. */
 const TAILWIND_DESIGN_SYSTEM_RULES = new Set([
+  "ecosystem/tailwind-enforce-canonical-classes",
+  "ecosystem/tailwind-enforce-consistent-class-order",
+  "ecosystem/tailwind-no-deprecated-classes",
   "ecosystem/tailwind-no-conflicting-classes",
   "ecosystem/tailwind-no-unknown-classes",
 ]);

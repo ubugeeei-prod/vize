@@ -21,9 +21,9 @@ pub(super) struct Facts {
     pub(super) canonical: Option<String>,
 }
 
-/// The answer to one batch.
-pub(super) enum Answer {
-    Facts(FxHashMap<String, Facts>),
+/// The answer to one request.
+pub(super) enum Reply<T> {
+    Ready(T),
     /// Tailwind is not usable for this entry. `first` is set once per entry
     /// and process, for the caller that reports the notice.
     Unavailable {
@@ -39,16 +39,42 @@ pub(super) use engine::seed;
 #[cfg(not(target_arch = "wasm32"))]
 mod worker;
 
-/// Facts for `classes` under the CSS entry at `entry`.
+/// Facts for `classes` under the CSS entry at `entry`, with a one-time note
+/// when canonical spellings are not available.
 #[cfg(not(target_arch = "wasm32"))]
-pub(super) fn ask(entry: &std::path::Path, classes: &[&str], canonical: bool) -> Answer {
+pub(super) fn ask(
+    entry: &std::path::Path,
+    classes: &[&str],
+    canonical: bool,
+) -> Reply<(FxHashMap<String, Facts>, Option<String>)> {
     engine::ask(entry, classes, canonical)
+}
+
+/// Each class list in Tailwind's order.
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) fn sort(entry: &std::path::Path, lists: &[Vec<&str>]) -> Reply<Vec<Vec<String>>> {
+    engine::sort(entry, lists)
 }
 
 /// The WebAssembly build has no Node.js to ask.
 #[cfg(target_arch = "wasm32")]
-pub(super) fn ask(_entry: &std::path::Path, _classes: &[&str], _canonical: bool) -> Answer {
-    Answer::Unavailable {
+pub(super) fn ask(
+    _entry: &std::path::Path,
+    _classes: &[&str],
+    _canonical: bool,
+) -> Reply<(FxHashMap<String, Facts>, Option<String>)> {
+    unavailable()
+}
+
+/// The WebAssembly build has no Node.js to ask.
+#[cfg(target_arch = "wasm32")]
+pub(super) fn sort(_entry: &std::path::Path, _lists: &[Vec<&str>]) -> Reply<Vec<Vec<String>>> {
+    unavailable()
+}
+
+#[cfg(target_arch = "wasm32")]
+fn unavailable<T>() -> Reply<T> {
+    Reply::Unavailable {
         message: "Tailwind's design system is not available in this build".into(),
         first: false,
     }

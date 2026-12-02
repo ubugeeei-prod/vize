@@ -39,10 +39,30 @@ export const frenchRules1 = {
     "Le RouterLink imbriqué n’a pas de destination `to` ; il ne peut pas compter sur la transmission automatique des attributs racines.",
     '`to="/settings"` fournit explicitement la destination du lien imbriqué.',
   ],
+  "ecosystem/tailwind-enforce-canonical-classes": [
+    "Imposer l’écriture canonique des classes Tailwind CSS",
+    "p-[16px] écrit une valeur du thème comme valeur arbitraire.",
+    "p-4 est l’écriture Tailwind du même padding.",
+  ],
+  "ecosystem/tailwind-enforce-consistent-class-order": [
+    "Imposer l’ordre des classes défini par Tailwind CSS",
+    "text-sm, p-4 et flex ne suivent pas l’ordre de Tailwind.",
+    "flex, p-4 et text-sm suivent l’ordre de Tailwind.",
+  ],
+  "ecosystem/tailwind-enforce-consistent-line-wrapping": [
+    "Imposer un retour à la ligne cohérent pour les longues listes de classes Tailwind CSS",
+    "La liste de classes rend sa ligne plus longue que 80 caractères.",
+    "Les classes passent sur des lignes indentées de moins de 80 caractères.",
+  ],
   "ecosystem/tailwind-no-conflicting-classes": [
     "Interdire les classes Tailwind CSS qui se remplacent dans une même liste",
     "Le p-4 placé après remplace p-2, car les deux définissent padding.",
     "Une seule classe de padding reste, avec la classe de taille de police.",
+  ],
+  "ecosystem/tailwind-no-deprecated-classes": [
+    "Interdire les noms de classes Tailwind CSS remplacés par Tailwind v4",
+    "flex-grow est l’ancien nom que Tailwind v4 a remplacé par grow.",
+    "grow est le nom actuel du même CSS.",
   ],
   "ecosystem/tailwind-no-duplicate-classes": [
     "Interdire les classes en double dans les listes de classes Tailwind CSS",

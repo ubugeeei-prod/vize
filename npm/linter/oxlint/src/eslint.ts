@@ -58,6 +58,9 @@ function run(collected: Collected): void {
   const hasSelectedTypeAwareRule = selection.names.some(isTypeAwareRuleName);
   const settings = collected.settings;
   const { ruleOptions, ...directRuleOptions } = selection.options;
+  const cliRuleOptions = settings.tailwind
+    ? { ...ruleOptions, tailwind: settings.tailwind }
+    : ruleOptions;
   const result = loadBinding().lintPatinaSfc(collected.source, {
     filename: collected.filename,
     locale: settings.locale,
@@ -66,7 +69,7 @@ function run(collected: Collected): void {
     enabledRules: selection.names,
     typeAware: settings.typeAware === true || hasSelectedTypeAwareRule,
     corsaPath: settings.corsaPath,
-    ruleOptionsJson: ruleOptions ? JSON.stringify(ruleOptions) : undefined,
+    ruleOptionsJson: cliRuleOptions ? JSON.stringify(cliRuleOptions) : undefined,
     ...directRuleOptions,
     includeFixes: true,
     // ESLint also runs in editor servers that lint the same files again after edits, so each call reads fresh type sources

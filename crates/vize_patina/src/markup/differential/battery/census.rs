@@ -273,6 +273,8 @@ pub const PINNED_BATTERY_CENSUS: BatteryCensus = BatteryCensus {
         // Tailwind class-list tests add four helper-driven calls.
         + 4
         // The seeded Tailwind project lints through one helper-driven call.
+        + 1
+        // The Tailwind line-wrapping tests lint through one helper-driven call.
         + 1,
     rule_fixture_skipped: 87
         + 4
@@ -346,6 +348,8 @@ pub const PINNED_BATTERY_CENSUS: BatteryCensus = BatteryCensus {
         // Tailwind class-list tests add four helper-driven skips.
         + 4
         // The seeded Tailwind project lints through one helper-driven skip.
+        + 1
+        // The Tailwind line-wrapping tests lint through one helper-driven skip.
         + 1,
     matrix: 90,
     template_lines: 6316 + 233 + 5 + 10 + 25 + 7 - 49

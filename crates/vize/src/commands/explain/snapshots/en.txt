@@ -1412,6 +1412,69 @@ severity: error
 category: ecosystem
 autofix: no
 docs: docs/content/rules/reference/ecosystem-router-link-require-to.md
+=== ecosystem/tailwind-enforce-canonical-classes
+ecosystem/tailwind-enforce-canonical-classes · lint rule
+Enforce Tailwind CSS's canonical spelling of classes
+
+tier: exact
+domain: whole classes of template class lists checked against the Tailwind v4 design system that the project's CSS entry loads through @tailwindcss/node; files without a loadable entry and classes other CSS defines are outside
+severity: warning
+category: ecosystem
+autofix: yes
+docs: docs/content/rules/reference/ecosystem-tailwind-enforce-canonical-classes.md
+
+invalid:
+  <template>
+    <div class="flex p-[16px]">Tailwind</div>
+  </template>
+
+valid:
+  <template>
+    <div class="flex p-4">Tailwind</div>
+  </template>
+=== ecosystem/tailwind-enforce-consistent-class-order
+ecosystem/tailwind-enforce-consistent-class-order · lint rule
+Enforce Tailwind CSS's own order of classes
+
+tier: exact
+domain: whole classes of template class lists checked against the Tailwind v4 design system that the project's CSS entry loads through @tailwindcss/node; files without a loadable entry and classes other CSS defines are outside
+severity: warning
+category: ecosystem
+autofix: yes
+docs: docs/content/rules/reference/ecosystem-tailwind-enforce-consistent-class-order.md
+
+invalid:
+  <template>
+    <div class="text-sm p-4 flex">Tailwind</div>
+  </template>
+
+valid:
+  <template>
+    <div class="flex p-4 text-sm">Tailwind</div>
+  </template>
+=== ecosystem/tailwind-enforce-consistent-line-wrapping
+ecosystem/tailwind-enforce-consistent-line-wrapping · lint rule
+Enforce consistent line wrapping of long Tailwind CSS class lists
+
+tier: exact
+domain: class lists spelled as written in SFC templates: class values, :class strings, template quasis and object keys, and string arguments of configured class helper calls; escaped strings and computed class names are outside
+severity: warning
+category: ecosystem
+autofix: yes
+docs: docs/content/rules/reference/ecosystem-tailwind-enforce-consistent-line-wrapping.md
+
+invalid:
+  <template>
+    <div class="flex items-center justify-between gap-4 rounded-lg border border-slate-200 bg-white p-4 shadow-sm">Card</div>
+  </template>
+
+valid:
+  <template>
+    <div class="
+      flex items-center justify-between gap-4 rounded-lg border border-slate-200
+      bg-white p-4 shadow-sm
+    ">Card</div>
+  </template>
 === ecosystem/tailwind-no-conflicting-classes
 ecosystem/tailwind-no-conflicting-classes · lint rule
 Disallow Tailwind CSS classes that override each other in one class list
@@ -1431,6 +1494,26 @@ invalid:
 valid:
   <template>
     <div class="p-4 text-sm">Tailwind</div>
+  </template>
+=== ecosystem/tailwind-no-deprecated-classes
+ecosystem/tailwind-no-deprecated-classes · lint rule
+Disallow Tailwind CSS class names that Tailwind v4 replaced
+
+tier: exact
+domain: whole classes of template class lists checked against the Tailwind v4 design system that the project's CSS entry loads through @tailwindcss/node; files without a loadable entry and classes other CSS defines are outside
+severity: warning
+category: ecosystem
+autofix: yes
+docs: docs/content/rules/reference/ecosystem-tailwind-no-deprecated-classes.md
+
+invalid:
+  <template>
+    <div class="flex flex-grow">Tailwind</div>
+  </template>
+
+valid:
+  <template>
+    <div class="flex grow">Tailwind</div>
   </template>
 === ecosystem/tailwind-no-duplicate-classes
 ecosystem/tailwind-no-duplicate-classes · lint rule

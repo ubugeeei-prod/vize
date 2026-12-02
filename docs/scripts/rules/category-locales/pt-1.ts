@@ -29,10 +29,30 @@ export const portugueseRules1: Record<string, readonly [string, string, string]>
     "O RouterLink aninhado não tem um destino `to`; ele não pode depender da propagação de atributos do elemento raiz.",
     '`to="/settings"` fornece explicitamente o destino do link aninhado.',
   ],
+  "ecosystem/tailwind-enforce-canonical-classes": [
+    "Exigir a grafia canônica das classes do Tailwind CSS",
+    "p-[16px] escreve um valor do tema como valor arbitrário.",
+    "p-4 é a grafia do Tailwind para o mesmo padding.",
+  ],
+  "ecosystem/tailwind-enforce-consistent-class-order": [
+    "Exigir a ordem de classes do próprio Tailwind CSS",
+    "text-sm, p-4 e flex não estão na ordem do Tailwind.",
+    "flex, p-4 e text-sm seguem a ordem do Tailwind.",
+  ],
+  "ecosystem/tailwind-enforce-consistent-line-wrapping": [
+    "Exigir quebra de linha consistente em listas longas de classes do Tailwind CSS",
+    "A lista de classes deixa a linha com mais de 80 caracteres.",
+    "As classes quebram em linhas recuadas com até 80 caracteres.",
+  ],
   "ecosystem/tailwind-no-conflicting-classes": [
     "Proibir classes do Tailwind CSS que se sobrescrevem na mesma lista",
     "O p-4 posterior sobrescreve p-2, porque ambos definem padding.",
     "Resta uma única classe de padding, junto com a classe de tamanho de fonte.",
+  ],
+  "ecosystem/tailwind-no-deprecated-classes": [
+    "Proibir nomes de classes do Tailwind CSS substituídos pelo Tailwind v4",
+    "flex-grow é o nome antigo que o Tailwind v4 substituiu por grow.",
+    "grow é o nome atual para o mesmo CSS.",
   ],
   "ecosystem/tailwind-no-duplicate-classes": [
     "Proibir classes duplicadas nas listas de classes do Tailwind CSS",

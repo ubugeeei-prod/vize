@@ -19,7 +19,9 @@ pub use i18n_no_missing_key::VueI18nNoMissingKey;
 pub use nuxt_prefer_nuxt_link::NuxtPreferNuxtLink;
 pub use router_link_require_to::RouterLinkRequireTo;
 pub use tailwind::{
-    TailwindNoConflictingClasses, TailwindNoDuplicateClasses, TailwindNoUnknownClasses,
+    TailwindEnforceCanonicalClasses, TailwindEnforceConsistentClassOrder,
+    TailwindEnforceConsistentLineWrapping, TailwindNoConflictingClasses,
+    TailwindNoDeprecatedClasses, TailwindNoDuplicateClasses, TailwindNoUnknownClasses,
     TailwindNoUnnecessaryWhitespace,
 };
 pub use void_link_require_href::VoidLinkRequireHref;

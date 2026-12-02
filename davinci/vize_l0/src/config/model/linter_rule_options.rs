@@ -98,7 +98,8 @@ pub use sfc_element_order::{SfcElementOrderGroup, SfcElementOrderOptions};
 pub use slot_name_casing::SlotNameCasingStyle;
 pub use strict_boolean::StrictBooleanExpressionsOptions;
 pub use tailwind::{
-    TailwindEntry, TailwindRuleOptions, TailwindSettings, TailwindUnknownClassesOptions,
+    TailwindEntry, TailwindLineWrappingOptions, TailwindRuleOptions, TailwindSettings,
+    TailwindUnknownClassesOptions,
 };
 pub use template_rules::{
     NoDuplicateAttributesOptions, NoLoneTemplateOptions, NoMultipleTemplateRootOptions,

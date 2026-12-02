@@ -378,14 +378,18 @@ description: "Vize linter 提供的全部规则，按类别分组。打开规则
 | <span id="vapor-prefer-static-class"></span>[`vapor/prefer-static-class`](./reference/vapor-prefer-static-class.md) | 字符串字面量优先使用静态 class，而不是动态 class 绑定。 | `nuxt`, `opinionated` | ✓ |
 | <span id="vapor-require-vapor-attribute"></span>[`vapor/require-vapor-attribute`](./reference/vapor-require-vapor-attribute.md) | 建议为 script setup 添加 vapor 属性。 | `nuxt`, `opinionated` |  |
 
-## 生态系统与 Nuxt 规则 (17)
+## 生态系统与 Nuxt 规则 (21)
 
 | 规则 | 检查内容 | 预设 | 自动修复 |
 | --- | --- | --- | --- |
 | <span id="ecosystem-nuxt-prefer-nuxt-link"></span>[`ecosystem/nuxt-prefer-nuxt-link`](./reference/ecosystem-nuxt-prefer-nuxt-link.md) | 应用内部链接优先使用 NuxtLink。 | `nuxt` |  |
 | <span id="ecosystem-pinia-prefer-store-to-refs"></span>[`ecosystem/pinia-prefer-store-to-refs`](./reference/ecosystem-pinia-prefer-store-to-refs.md) | 解构 Pinia store 时优先使用 storeToRefs()。 | `ecosystem` |  |
 | <span id="ecosystem-router-link-require-to"></span>[`ecosystem/router-link-require-to`](./reference/ecosystem-router-link-require-to.md) | 要求 RouterLink 和 NuxtLink 组件具有 `to` 目标。 | `ecosystem` |  |
+| <span id="ecosystem-tailwind-enforce-canonical-classes"></span>[`ecosystem/tailwind-enforce-canonical-classes`](./reference/ecosystem-tailwind-enforce-canonical-classes.md) | 要求使用 Tailwind CSS 的规范写法书写类。 | — | ✓ |
+| <span id="ecosystem-tailwind-enforce-consistent-class-order"></span>[`ecosystem/tailwind-enforce-consistent-class-order`](./reference/ecosystem-tailwind-enforce-consistent-class-order.md) | 要求按 Tailwind CSS 自身的顺序排列类。 | — | ✓ |
+| <span id="ecosystem-tailwind-enforce-consistent-line-wrapping"></span>[`ecosystem/tailwind-enforce-consistent-line-wrapping`](./reference/ecosystem-tailwind-enforce-consistent-line-wrapping.md) | 要求以一致的方式换行较长的 Tailwind CSS 类列表。 | — | ✓ |
 | <span id="ecosystem-tailwind-no-conflicting-classes"></span>[`ecosystem/tailwind-no-conflicting-classes`](./reference/ecosystem-tailwind-no-conflicting-classes.md) | 禁止在同一类列表中出现相互覆盖的 Tailwind CSS 类。 | — |  |
+| <span id="ecosystem-tailwind-no-deprecated-classes"></span>[`ecosystem/tailwind-no-deprecated-classes`](./reference/ecosystem-tailwind-no-deprecated-classes.md) | 禁止使用 Tailwind v4 已替换的 Tailwind CSS 类名。 | — | ✓ |
 | <span id="ecosystem-tailwind-no-duplicate-classes"></span>[`ecosystem/tailwind-no-duplicate-classes`](./reference/ecosystem-tailwind-no-duplicate-classes.md) | 禁止 Tailwind CSS 类列表中出现重复的类。 | — | ✓ |
 | <span id="ecosystem-tailwind-no-unknown-classes"></span>[`ecosystem/tailwind-no-unknown-classes`](./reference/ecosystem-tailwind-no-unknown-classes.md) | 禁止使用 Tailwind CSS 不会生成的类。 | — |  |
 | <span id="ecosystem-tailwind-no-unnecessary-whitespace"></span>[`ecosystem/tailwind-no-unnecessary-whitespace`](./reference/ecosystem-tailwind-no-unnecessary-whitespace.md) | 禁止 Tailwind CSS 类列表中出现多余的空白。 | — | ✓ |

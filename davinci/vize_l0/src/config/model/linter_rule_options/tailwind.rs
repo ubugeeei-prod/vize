@@ -87,6 +87,19 @@ pub struct TailwindUnknownClassesOptions {
     pub ignore: Vec<String>,
 }
 
+/// `ecosystem/tailwind-enforce-consistent-line-wrapping`.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields, rename_all = "camelCase")]
+pub struct TailwindLineWrappingOptions {
+    /// The longest line a class list may make. Defaults to 80.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub print_width: Option<u32>,
+    /// At most this many classes per wrapped line; `0` or absent fills lines
+    /// up to the print width.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub classes_per_line: Option<u32>,
+}
+
 /// Flattened Tailwind settings and rule options.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -100,12 +113,18 @@ pub struct TailwindRuleOptions {
         skip_serializing_if = "Option::is_none"
     )]
     pub no_unknown_classes: Option<TailwindUnknownClassesOptions>,
+    /// `ecosystem/tailwind-enforce-consistent-line-wrapping`.
+    #[serde(
+        rename = "ecosystem/tailwind-enforce-consistent-line-wrapping",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub line_wrapping: Option<TailwindLineWrappingOptions>,
 }
 
 impl TailwindRuleOptions {
     /// Whether nothing Tailwind-related is configured.
     pub fn is_empty(&self) -> bool {
-        self.settings.is_none() && self.no_unknown_classes.is_none()
+        self.settings.is_none() && self.no_unknown_classes.is_none() && self.line_wrapping.is_none()
     }
 
     /// Apply a later config layer. Each authored object replaces the earlier one.
@@ -115,6 +134,9 @@ impl TailwindRuleOptions {
         }
         if overlay.no_unknown_classes.is_some() {
             self.no_unknown_classes = overlay.no_unknown_classes.clone();
+        }
+        if overlay.line_wrapping.is_some() {
+            self.line_wrapping = overlay.line_wrapping;
         }
     }
 }

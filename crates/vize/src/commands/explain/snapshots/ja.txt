@@ -1363,6 +1363,69 @@ RouterLink と NuxtLink コンポーネントに遷移先の `to` を必須に�
 カテゴリー: ecosystem
 自動修正: なし
 ドキュメント: docs/content/rules/reference/ecosystem-router-link-require-to.md
+=== ecosystem/tailwind-enforce-canonical-classes
+ecosystem/tailwind-enforce-canonical-classes · lint ルール
+Tailwind CSS の正規の書き方でクラスを書くことを必須にする
+
+精度: exact
+対象: whole classes of template class lists checked against the Tailwind v4 design system that the project's CSS entry loads through @tailwindcss/node; files without a loadable entry and classes other CSS defines are outside
+重大度: 警告
+カテゴリー: ecosystem
+自動修正: あり
+ドキュメント: docs/content/rules/reference/ecosystem-tailwind-enforce-canonical-classes.md
+
+不正な例:
+  <template>
+    <div class="flex p-[16px]">Tailwind</div>
+  </template>
+
+正しい例:
+  <template>
+    <div class="flex p-4">Tailwind</div>
+  </template>
+=== ecosystem/tailwind-enforce-consistent-class-order
+ecosystem/tailwind-enforce-consistent-class-order · lint ルール
+Tailwind CSS 自身の順序でクラスを並べることを必須にする
+
+精度: exact
+対象: whole classes of template class lists checked against the Tailwind v4 design system that the project's CSS entry loads through @tailwindcss/node; files without a loadable entry and classes other CSS defines are outside
+重大度: 警告
+カテゴリー: ecosystem
+自動修正: あり
+ドキュメント: docs/content/rules/reference/ecosystem-tailwind-enforce-consistent-class-order.md
+
+不正な例:
+  <template>
+    <div class="text-sm p-4 flex">Tailwind</div>
+  </template>
+
+正しい例:
+  <template>
+    <div class="flex p-4 text-sm">Tailwind</div>
+  </template>
+=== ecosystem/tailwind-enforce-consistent-line-wrapping
+ecosystem/tailwind-enforce-consistent-line-wrapping · lint ルール
+長い Tailwind CSS のクラスリストを一貫した方法で折り返すことを必須にする
+
+精度: exact
+対象: class lists spelled as written in SFC templates: class values, :class strings, template quasis and object keys, and string arguments of configured class helper calls; escaped strings and computed class names are outside
+重大度: 警告
+カテゴリー: ecosystem
+自動修正: あり
+ドキュメント: docs/content/rules/reference/ecosystem-tailwind-enforce-consistent-line-wrapping.md
+
+不正な例:
+  <template>
+    <div class="flex items-center justify-between gap-4 rounded-lg border border-slate-200 bg-white p-4 shadow-sm">Card</div>
+  </template>
+
+正しい例:
+  <template>
+    <div class="
+      flex items-center justify-between gap-4 rounded-lg border border-slate-200
+      bg-white p-4 shadow-sm
+    ">Card</div>
+  </template>
 === ecosystem/tailwind-no-conflicting-classes
 ecosystem/tailwind-no-conflicting-classes · lint ルール
 1 つのクラスリスト内で互いに上書きし合う Tailwind CSS のクラスを禁止する
@@ -1382,6 +1445,26 @@ ecosystem/tailwind-no-conflicting-classes · lint ルール
 正しい例:
   <template>
     <div class="p-4 text-sm">Tailwind</div>
+  </template>
+=== ecosystem/tailwind-no-deprecated-classes
+ecosystem/tailwind-no-deprecated-classes · lint ルール
+Tailwind v4 で置き換えられた Tailwind CSS のクラス名を禁止する
+
+精度: exact
+対象: whole classes of template class lists checked against the Tailwind v4 design system that the project's CSS entry loads through @tailwindcss/node; files without a loadable entry and classes other CSS defines are outside
+重大度: 警告
+カテゴリー: ecosystem
+自動修正: あり
+ドキュメント: docs/content/rules/reference/ecosystem-tailwind-no-deprecated-classes.md
+
+不正な例:
+  <template>
+    <div class="flex flex-grow">Tailwind</div>
+  </template>
+
+正しい例:
+  <template>
+    <div class="flex grow">Tailwind</div>
   </template>
 === ecosystem/tailwind-no-duplicate-classes
 ecosystem/tailwind-no-duplicate-classes · lint ルール
