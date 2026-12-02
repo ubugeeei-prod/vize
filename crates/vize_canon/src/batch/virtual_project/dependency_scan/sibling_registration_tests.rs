@@ -125,6 +125,12 @@ fn musea_registration_is_an_ordering_barrier_between_broad_groups() {
     let root = directory.path().canonicalize().unwrap();
     let host = root.join("entry.ts");
     let mut children = children(&root, 8);
+    for path in &children {
+        let source = fs::read_to_string(path)
+            .unwrap()
+            .replace("</div>", "{{ defineArt }}</div>");
+        fs::write(path, source).unwrap();
+    }
     fs::write(root.join("api.ts"), BEFORE).unwrap();
     let art = root.join("Example.art.vue");
     fs::write(&art, "<template><div/></template>").unwrap();

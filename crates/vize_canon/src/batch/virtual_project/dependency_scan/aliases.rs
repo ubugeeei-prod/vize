@@ -8,6 +8,7 @@ use std::path::Path;
     reason = "dependency alias API uses std String"
 )]
 impl VirtualProject {
+    /// Effective aliases retain the flattened configuration's original anchors.
     pub(crate) fn dependency_alias_map(&self) -> Vec<(String, String)> {
         let anchored = self.resolved_tsconfig_path();
         let aliases = self.alias_map_of(anchored.as_deref());
@@ -20,7 +21,9 @@ impl VirtualProject {
         let Some(anchored) = anchored else {
             return aliases;
         };
-        for referenced in super::super::tsconfig_gen::references::referenced_project_configs(&anchored) {
+        for referenced in
+            super::super::tsconfig_gen::references::referenced_project_configs(&anchored)
+        {
             let referenced_aliases = self.alias_map_of(Some(&referenced));
             if !referenced_aliases.is_empty() {
                 return referenced_aliases;

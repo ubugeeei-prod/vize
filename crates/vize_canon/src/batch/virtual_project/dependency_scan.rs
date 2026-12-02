@@ -449,9 +449,6 @@ impl VirtualProject {
         Ok(())
     }
 
-    /// The effective `paths` aliases with project-root-relative targets, as
-    /// (pattern, target) pairs. Both come from the flattened chain, so the
-    /// anchors match what the generated tsconfig resolves (#3886).
     /// Opt an editor session into registering reachable in-root scripts (#3915).
     pub(crate) fn set_session_script_registration(&mut self, enabled: bool) {
         self.session_scripts = enabled;

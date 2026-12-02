@@ -35,8 +35,12 @@ impl PendingSources {
         queue: &mut Vec<PathBuf>,
         may_have_authored_vue_ts: &mut bool,
     ) {
-        // Musea adds bindings that subsequent siblings read while building.
-        if !self.batching || is_musea_art_vue_path(&key) {
+        // Scripts remain immediate and allocation-free. Musea adds bindings
+        // that subsequent siblings read while building.
+        if !self.batching
+            || key.extension().is_none_or(|extension| extension != "vue")
+            || is_musea_art_vue_path(&key)
+        {
             self.flush(project, overlays, shared, queue, may_have_authored_vue_ts);
             if register_one(project, &key, overlays, shared) {
                 *may_have_authored_vue_ts |= project.source_has_authored_vue_ts_specifiers(&key);
