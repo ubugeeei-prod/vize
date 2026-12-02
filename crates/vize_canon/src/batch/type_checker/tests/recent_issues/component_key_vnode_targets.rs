@@ -28,11 +28,11 @@ fn vnode_dynamic_targets_do_not_add_component_key_errors() {
         "ordinary component keys and VNode key expressions remain checked"
     );
     assert!(
-        diagnostics[0].2.starts_with("16:11:error "),
+        diagnostics[0].2.starts_with("19:11:error "),
         "{diagnostics:#?}"
     );
     assert!(
-        diagnostics[1].2.starts_with("17:27:error "),
+        diagnostics[1].2.starts_with("20:27:error "),
         "{diagnostics:#?}"
     );
     assert!(

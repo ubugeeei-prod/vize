@@ -9,6 +9,9 @@ const optionalNode = undefined as VNode | undefined
 const nullableNode = null as VNode | null
 const unionNode = {} as VNode | typeof Child
 const nativeNode = {} as VNode | 'div'
+const holder = { node }
+function makeNode() { return node }
+const flag = true
 </script>
 <template>
   <component :is="node" :key="bigintKey" />
@@ -20,4 +23,7 @@ const nativeNode = {} as VNode | 'div'
   <component :is="nullableNode" :key="bigintKey" />
   <component :is="unionNode" :key="bigintKey" label="x" />
   <component :is="nativeNode" :key="bigintKey" />
+  <component :is="makeNode()" :key="bigintKey" />
+  <component :is="flag ? node : holder.node" :key="bigintKey" />
+  <component :is="holder.node" :key="bigintKey" />
 </template>
