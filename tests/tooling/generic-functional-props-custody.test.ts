@@ -7,6 +7,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import {
+  assertGenericFunctionalConstantClosure,
   beforeGenericFunctionalProps,
   beforeGenericFunctionalPropsIn,
 } from "../../tools/support/compat/content-mapper/generic-functional-props-transition.ts";
@@ -29,6 +30,10 @@ type Record = {
   source: { before: string; after: string };
   files: Entry[];
   compiledPreambles: Entry[];
+  observation: {
+    capturedAt: { source: string; runId: number };
+    unchangedConstantClosure: { files: { path: string; bytes: number; sha256: string }[] };
+  };
 };
 const repository = fileURLToPath(new URL("../../", import.meta.url));
 const recordFile = "tests/_fixtures/tooling/generic-functional-props-14306.json";
@@ -46,7 +51,28 @@ const read = (file: string) => fs.readFileSync(path.join(repository, file), "utf
 
 await test("the finite source layer reconstructs every exact predecessor without native credit", () => {
   assert.deepEqual(record.credit, { compiled: false, native: false, performance: false });
-  assert.equal(record.files.length, 7);
+  assert.equal(record.files.length, 8);
+  assert.deepEqual(record.observation.capturedAt, {
+    source: "5907c9bd575c8a73b1c1c29c4b46379de3410d51",
+    runId: 46924847118,
+    sourceUri: "https://github.com/ubugeeei-prod/vize/actions/runs/46924847118",
+  });
+  assertGenericFunctionalConstantClosure(read);
+  for (const file of record.observation.unchangedConstantClosure.files) {
+    const text = read(file.path);
+    for (const changed of [text + "\n", "foreign\n" + text, text.slice(1)])
+      assert.throws(() =>
+        assertGenericFunctionalConstantClosure((path) =>
+          path === file.path ? changed : read(path),
+        ),
+      );
+    assert.throws(() =>
+      assertGenericFunctionalConstantClosure((path) => {
+        if (path === file.path) throw new Error("missing owning closure input");
+        return read(path);
+      }),
+    );
+  }
   for (const file of record.files) {
     const current = read(file.path);
     assert.deepEqual(identity(current), file.after);

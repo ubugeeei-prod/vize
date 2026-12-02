@@ -4,7 +4,7 @@ use serde_json::{Value, json};
 use std::fs;
 
 const RECORD: &str = "tests/_fixtures/tooling/generic-functional-props-14306.json";
-const RECORD_SHA: &str = "6153acea541d7f1ebf1372754a2a88edcf073570151e880596b6c3a65b1645a3";
+const RECORD_SHA: &str = "a98d3780794081729692bec857972105e888e430181a478443423d1726105161";
 
 fn record() -> Value {
     let bytes = fs::read(support::repository().join(RECORD)).unwrap();
@@ -19,9 +19,23 @@ fn record() -> Value {
         record["source"],
         json!({
             "before": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
-            "after": "c081d2f18a8e33e23d01b634dc6f65c6db6a7f1c",
+            "after": "9d4c24ab2ec8491497ca9dfb966deff4240e0c22",
         })
     );
+    assert_eq!(
+        record["observation"]["capturedAt"],
+        json!({
+            "source": "5907c9bd575c8a73b1c1c29c4b46379de3410d51",
+            "runId": 46924847118_u64,
+            "sourceUri": "https://github.com/ubugeeei-prod/vize/actions/runs/46924847118",
+        })
+    );
+    let closure = &record["observation"]["unchangedConstantClosure"];
+    assert_eq!(
+        closure["sourceBefore"],
+        record["observation"]["capturedAt"]["source"]
+    );
+    assert_eq!(closure["sourceAfter"], record["source"]["after"]);
     record
 }
 
@@ -78,7 +92,7 @@ mod tests {
     #[test]
     fn complete_source_images_restore_exact_predecessors_and_refuse_foreign_bytes() {
         let record = record();
-        assert_eq!(record["files"].as_array().unwrap().len(), 7);
+        assert_eq!(record["files"].as_array().unwrap().len(), 8);
         for file in record["files"].as_array().unwrap() {
             let path = file["path"].as_str().unwrap();
             let current = fs::read_to_string(support::repository().join(path)).unwrap();
@@ -101,6 +115,17 @@ mod tests {
     #[test]
     fn actual_compiled_preambles_reconstruct_both_immutable_listener_images() {
         let record = record();
+        // These are source-identity witnesses, not a replacement for the real
+        // compiled constants asserted below after the final native build.
+        for file in record["observation"]["unchangedConstantClosure"]["files"]
+            .as_array()
+            .unwrap()
+        {
+            let bytes =
+                fs::read(support::repository().join(file["path"].as_str().unwrap())).unwrap();
+            assert_eq!(json!(bytes.len()), file["bytes"]);
+            assert_eq!(support::hash(&bytes), file["sha256"]);
+        }
         let predecessor: Value = serde_json::from_slice(
             &fs::read(
                 support::repository().join("tests/_fixtures/tooling/component-listener-keys.json"),
@@ -118,6 +143,7 @@ mod tests {
         .enumerate()
         {
             let file = &entries[index];
+            assert_eq!(file["capturedAt"], record["observation"]["capturedAt"]);
             assert_eq!(
                 file["before"],
                 predecessor["compiledPreambles"][index]["after"]
