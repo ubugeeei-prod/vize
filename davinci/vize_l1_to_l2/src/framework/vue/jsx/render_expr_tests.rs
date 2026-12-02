@@ -67,7 +67,7 @@ fn nontrivial_callbacks_keep_exact_host_syntax_after_the_parse_arena_drops() {
         "items.map(function*(item) { return <li>{item}</li>; })",
     ] {
         let output = Allocator::new();
-        let component = lower(&output, &alloc::format!("<ul>{{{expression}}}</ul>"));
+        let component = lower(&output, &vize_l0::cstr!("<ul>{{{expression}}}</ul>"));
         let retained = host(&component);
         let ExprRef::Js(js) = retained.expression else {
             panic!("retained AST");
@@ -174,8 +174,29 @@ fn formerly_refused_map_shapes_are_positive_original_host_contracts() {
         "xs.map?.(x => <li />)",
     ] {
         let output = Allocator::new();
-        let component = lower(&output, &alloc::format!("<ul>{{{expression}}}</ul>"));
+        let component = lower(&output, &vize_l0::cstr!("<ul>{{{expression}}}</ul>"));
         assert_eq!(host(&component).expression.source(), expression);
         assert_eq!(host(&component).regions.len(), 1);
     }
+}
+
+#[test]
+fn ordinarily_nested_calls_and_statements_keep_their_original_host_and_region() {
+    let mut body = vize_l0::String::from("return <li>{item}</li>;");
+    for _ in 0..16 {
+        body = vize_l0::cstr!("if (item) {{ {body} }}");
+    }
+    let mut expression = vize_l0::cstr!("items.map(item => {{ {body} return null; }})");
+    for _ in 0..16 {
+        expression = vize_l0::cstr!("identity({expression})");
+    }
+    let output = Allocator::new();
+    let component = lower(&output, &vize_l0::cstr!("<ul>{{{expression}}}</ul>"));
+    let host = host(&component);
+    assert_eq!(host.expression.source(), expression);
+    assert_eq!(host.regions.len(), 1);
+    assert!(matches!(
+        host.regions[0].region.ops.as_slice(),
+        [Op::Element(_)]
+    ));
 }
