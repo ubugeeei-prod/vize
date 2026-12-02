@@ -7,7 +7,11 @@ git config user.name "github-actions[bot]"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 git add README.md tools/benchmarks/results/tool-benchmark-latest.json \
   docs/content/architecture/performance{,-blacksmith}.md \
-  docs/content/{ja,zh-CN,fr,pt-BR}/architecture/performance{,-blacksmith}.md
+  docs/content/{ja,zh-CN,fr,pt-BR}/architecture/performance{,-blacksmith}.md \
+  docs/content/benchmarks.md docs/content/{ja,zh-CN,fr,pt-BR}/benchmarks.md \
+  docs/public/benchmarks/tool-comparison-{en,ja,zh-CN,fr,pt-BR}{,-mobile}.svg \
+  tools/benchmarks/results/portable-public-{darwin,win32}.json \
+  tools/benchmarks/results/portable-public-{darwin,win32}/package-lock.json
 if git diff --cached --quiet; then
   echo "No benchmark snapshot changes to commit."
 else

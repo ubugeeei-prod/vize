@@ -1,0 +1,11 @@
+.benchmark-chart {
+  display: block;
+  width: 100%;
+  max-width: 960px;
+}
+
+@media (max-width: 1279px) {
+  .benchmark-chart {
+    max-width: 480px;
+  }
+}

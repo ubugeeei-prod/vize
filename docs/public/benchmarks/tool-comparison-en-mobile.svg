@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="840" viewBox="0 0 320 840" role="img" aria-labelledby="title desc">
+<title id="title">Benchmarks</title><desc id="desc">Time within each workload; shorter is faster. Bar widths are normalized separately for each row.</desc>
+<style>text{font:16px system-ui,sans-serif;fill:#e2e8f0}.label{font-weight:600}.muted{fill:#cbd5e1;}.meta{font-size:16px}</style>
+<rect width="320" height="840" rx="16" fill="#0f172a"/>
+<text class="meta" x="24" y="28">blacksmith-32vcpu-ubuntu-2404</text>
+<text class="meta" x="24" y="50">2026-12-02</text>
+<text class="label" x="24" y="80">SFC compile · 15,000</text>
+<text class="muted" x="24" y="104">@vue/compiler-sfc (1T)</text>
+<rect x="24" y="112" width="272.00" height="12" rx="3" fill="#64748b"/>
+<text class="muted" x="24" y="141">15.78s</text>
+<text class="muted" x="24" y="166">Vize native batch results (max)</text>
+<rect x="24" y="174" width="5.87" height="12" rx="3" fill="#38bdf8"/>
+<text class="muted" x="24" y="203">340.4ms · 46.3× faster</text>
+<text class="label" x="24" y="232">Lint · 15,000</text>
+<text class="muted" x="24" y="256">eslint-plugin-vue (1T)</text>
+<rect x="24" y="264" width="272.00" height="12" rx="3" fill="#64748b"/>
+<text class="muted" x="24" y="293">96.52s</text>
+<text class="muted" x="24" y="318">Vize lint (max)</text>
+<rect x="24" y="326" width="1.24" height="12" rx="3" fill="#38bdf8"/>
+<text class="muted" x="24" y="355">440.9ms · 218.9× faster</text>
+<text class="label" x="24" y="384">Format · 15,000</text>
+<text class="muted" x="24" y="408">Prettier CLI</text>
+<rect x="24" y="416" width="272.00" height="12" rx="3" fill="#64748b"/>
+<text class="muted" x="24" y="445">140.11s</text>
+<text class="muted" x="24" y="470">Vize fmt (max)</text>
+<rect x="24" y="478" width="2.03" height="12" rx="3" fill="#38bdf8"/>
+<text class="muted" x="24" y="507">1.05s · 133.7× faster</text>
+<text class="label" x="24" y="536">Vite build · 1,000</text>
+<text class="muted" x="24" y="560">@vitejs/plugin-vue</text>
+<rect x="24" y="568" width="272.00" height="12" rx="3" fill="#64748b"/>
+<text class="muted" x="24" y="597">1.27s</text>
+<text class="muted" x="24" y="622">@vizejs/vite-plugin</text>
+<rect x="24" y="630" width="101.06" height="12" rx="3" fill="#38bdf8"/>
+<text class="muted" x="24" y="659">473.3ms · 2.7× faster</text>
+<text class="label" x="24" y="688">Nuxt build · 500</text>
+<text class="muted" x="24" y="712">Nuxt default compiler</text>
+<rect x="24" y="720" width="272.00" height="12" rx="3" fill="#64748b"/>
+<text class="muted" x="24" y="749">3.54s</text>
+<text class="muted" x="24" y="774">@vizejs/nuxt</text>
+<rect x="24" y="782" width="238.93" height="12" rx="3" fill="#38bdf8"/>
+<text class="muted" x="24" y="811">3.11s · 1.1× faster</text>
+</svg>

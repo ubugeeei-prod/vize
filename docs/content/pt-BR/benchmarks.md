@@ -1,0 +1,109 @@
+---
+title: Benchmarks
+description: "Veja em quais tarefas o Vize economiza tempo e em quais ainda demora mais. Os dados vêm de cargas sintéticas; sua aplicação pode ter resultados diferentes."
+---
+
+<!-- Reviewed translation; source: benchmarks.md; scope: complete document -->
+
+# Benchmarks
+
+<!-- Generated from benchmark JSON. Do not edit numbers by hand. -->
+
+Veja em quais tarefas o Vize economiza tempo e em quais ainda demora mais. Os dados vêm de cargas sintéticas; sua aplicação pode ter resultados diferentes.
+
+## Linux: cadeia completa
+
+<a id="sfc-compile"></a>
+
+Compilado a partir do commit registrado. A versão informada pela própria compilação é `vize 0.474.0-dev`.
+
+**Medição:** 2026-12-02T06:51:16.091Z · **Ambiente:** `blacksmith-32vcpu-ubuntu-2404` (32 CPU, x64) · **Medições / aquecimentos:** 3 / 1.
+
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/46826004440) · [Commit do código](https://github.com/ubugeeei-prod/vize/commit/70da12bb7dab271730fe5bc73c29bcc37d0edbc7) · [JSON bruto](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
+
+As linhas do Linux comparam a configuração máxima registrada do Vize à configuração padrão ou de uma thread da ferramenta existente. O snapshot completo também inclui as variantes de uma thread e com workers. A compilação portável usa um loop sequencial de uma thread para as duas ferramentas.
+
+Tempo em cada tarefa: uma barra menor é mais rápida. As larguras são normalizadas separadamente por linha.
+
+<picture class="benchmark-chart"><source media="(max-width: 1279px)" srcset="/benchmarks/tool-comparison-pt-BR-mobile.svg"><img src="/benchmarks/tool-comparison-pt-BR.svg" alt="Tempo em cada tarefa: uma barra menor é mais rápida. As larguras são normalizadas separadamente por linha." style="width:100%;height:auto"></picture>
+
+| Tarefa                                                             | Arquivos | Ferramenta existente   | Existente | Vize    | Comparação                                                      |
+| ------------------------------------------------------------------ | -------- | ---------------------- | --------- | ------- | --------------------------------------------------------------- |
+| Compilação SFC                                                     | 15,000   | @vue/compiler-sfc (1T) | 15.78s    | 340.4ms | 46.3× mais rápido                                               |
+| Compilação de SFC grande                                           | 1        | @vue/compiler-sfc (1T) | 173.8ms   | 31.4ms  | 5.5× mais rápido                                                |
+| Tipos em SFC grande                                                | 1        | vue-tsc                | 2.75s     | 429.1ms | 6.4× mais rápido                                                |
+| Lint                                                               | 15,000   | eslint-plugin-vue (1T) | 96.52s    | 440.9ms | 218.9× mais rápido                                              |
+| Formatação                                                         | 15,000   | Prettier CLI           | 140.11s   | 1.05s   | 133.7× mais rápido                                              |
+| Verificação de tipos                                               | 500      | vue-tsc                | 7.20s     | 498.5ms | Diagnósticos diferentes; sem comparação (450 vs 0 diagnósticos) |
+| Build Vite                                                         | 1,000    | @vitejs/plugin-vue     | 1.27s     | 473.3ms | 2.7× mais rápido                                                |
+| Vite dev: início do servidor                                       | 1,000    | @vitejs/plugin-vue     | 115.4ms   | 101.6ms | 1.1× mais rápido                                                |
+| Vite dev: primeiro carregamento, client                            | 1,000    | @vitejs/plugin-vue     | 879.4ms   | 438.2ms | 2.0× mais rápido                                                |
+| Vite dev: primeiro carregamento, ssr                               | 1,000    | @vitejs/plugin-vue     | 619.1ms   | 317.4ms | 2.0× mais rápido                                                |
+| Vite dev: edição de componente, hooks de hot update                | 1,000    | @vitejs/plugin-vue     | 6.5ms     | 33.3ms  | 5.1× mais lento                                                 |
+| Vite dev: componente editado servido de novo, client + ssr         | 1,000    | @vitejs/plugin-vue     | 4.3ms     | 2.7ms   | 1.6× mais rápido                                                |
+| Vite dev: edição do tipo compartilhado, hooks de hot update        | 1,000    | @vitejs/plugin-vue     | 3.5ms     | 26.0ms  | 7.4× mais lento                                                 |
+| Vite dev: tipo compartilhado editado servido de novo, client + ssr | 1,000    | @vitejs/plugin-vue     | 977.7ms   | 444.9ms | 2.2× mais rápido                                                |
+| Build Nuxt                                                         | 500      | Nuxt default compiler  | 3.54s     | 3.11s   | 1.1× mais rápido                                                |
+| Musea                                                              | 240      | —                      | n/a       | 119.8ms | indisponível                                                    |
+
+**Type check: Diagnósticos diferentes; sem comparação.** Os valores indicam diagnósticos / código de saída. Os tempos são preservados sem razão de velocidade ou classificação, pois os diagnósticos diferem até no mesmo mecanismo. Os testes com erros injetados não demonstram verificação equivalente.
+
+vue-tsc: 450 / 2; verter-tsc: 200 / 1; Golar typecheck: 450 / 1; Golar (lint+check): 450 / 1; Vize check (1T): 0 / 0; Vize check (max): 0 / 0; Vize check (--checkers 4): 0 / 0; Vize check (--checkers 8): 0 / 0; Vize check (--checkers 16): 0 / 0; Vize check (--checkers 32): 0 / 0; tsc + Vize mapper: 0 / 0; tsc + Vize mapper (--checkers 4): 0 / 0; tsc + Vize mapper (--checkers 8): 0 / 0; tsc + Vize mapper (--checkers 16): 0 / 0; tsc + Vize mapper (--checkers 32): 0 / 0; tsc + Vue mapper: 450 / 2; tsc + Vue mapper (--checkers 4): 450 / 2; tsc + Vue mapper (--checkers 8): 450 / 2; tsc + Vue mapper (--checkers 16): 450 / 2; tsc + Vue mapper (--checkers 32): 450 / 2; tsrs + Vize mapper: 0 / 0; tsrs + Vize mapper (--fast): 0 / 0; tsrs + Vue mapper: 450 / 2; tsrs + Vue mapper (--fast): 450 / 2.
+
+Cada razão é o tempo da ferramenta existente dividido pelo tempo do Vize. Todas as tarefas medidas aparecem, inclusive aquelas em que o Vize foi mais lento. O snapshot completo também inclui comparadores rejeitados e etapas do Musea, sem ferramenta equivalente.
+
+As razões da verificação de tipos comparam Vize e vue-tsc, o verificador que os projetos Vue usam hoje. O vue-tsc executa o compilador TypeScript em JavaScript enquanto o Vize executa o tsgo nativo, portanto a razão cobre toda a cadeia de ferramentas e não apenas a camada Vue; as tabelas por classe de motor do instantâneo completo classificam ferramentas do mesmo motor entre si para isolar essa camada. Cada execução cronometrada valida o trabalho de diagnóstico, mas a cobertura varia entre ferramentas. Essas razões não demonstram precisão equivalente nem uma melhoria sobre uma versão anterior do Vize. Comparadores rejeitados não recebem tempo publicado nem classificação.
+
+[Metodologia, variantes e amostras brutas](./architecture/performance-blacksmith.md)
+
+## Versão pública no npm: cargas portáveis: macOS · 0.830.0
+
+**Medição:** 2026-12-02T06:57:24.292Z · **Ambiente:** `blacksmith-12vcpu-macos-15` (12 CPU, arm64) · **Medições / aquecimentos:** 3 / 1.
+
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/46828422000) · [Commit do código](https://github.com/ubugeeei-prod/vize/commit/70da12bb7dab271730fe5bc73c29bcc37d0edbc7) · [JSON bruto](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-darwin.json)
+
+**Versões exatas dos pacotes:** `@vizejs/native@0.830.0` · `@vizejs/vite-plugin@0.830.0` · `@vitejs/plugin-vue@6.0.10` · `vite@8.0.0` · `vue@3.5.46` · `typescript@6.0.3`.
+
+[Lockfile npm](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-darwin/package-lock.json) · SHA-256: `eda026de5cfabf5c0517910fb13122da88f1dfe790d7fe2b1b25c5816d2c2e20`
+
+| Tarefa                                                             | Arquivos | Ferramenta existente   | Existente | Vize    | Comparação       |
+| ------------------------------------------------------------------ | -------- | ---------------------- | --------- | ------- | ---------------- |
+| Compilação SFC                                                     | 1,000    | @vue/compiler-sfc (1T) | 41.7ms    | 16.9ms  | 2.5× mais rápido |
+| Vite build                                                         | 1,000    | @vitejs/plugin-vue     | 205.7ms   | 173.4ms | 1.2× mais rápido |
+| Vite dev: início do servidor                                       | 1,000    | @vitejs/plugin-vue     | 62.2ms    | 67.0ms  | 1.1× mais lento  |
+| Vite dev: primeiro carregamento, client                            | 1,000    | @vitejs/plugin-vue     | 604.9ms   | 387.2ms | 1.6× mais rápido |
+| Vite dev: primeiro carregamento, ssr                               | 1,000    | @vitejs/plugin-vue     | 380.2ms   | 275.1ms | 1.4× mais rápido |
+| Vite dev: edição de componente, hooks de hot update                | 1,000    | @vitejs/plugin-vue     | 0.7ms     | 4.2ms   | 6.1× mais lento  |
+| Vite dev: componente editado servido de novo, client + ssr         | 1,000    | @vitejs/plugin-vue     | 10.1ms    | 6.1ms   | 1.7× mais rápido |
+| Vite dev: edição do tipo compartilhado, hooks de hot update        | 1,000    | @vitejs/plugin-vue     | 9.2ms     | 49.1ms  | 5.3× mais lento  |
+| Vite dev: tipo compartilhado editado servido de novo, client + ssr | 1,000    | @vitejs/plugin-vue     | 608.1ms   | 425.1ms | 1.4× mais rápido |
+
+## Versão pública no npm: cargas portáveis: Windows · 0.830.0
+
+**Medição:** 2026-12-02T06:58:10.308Z · **Ambiente:** `blacksmith-32vcpu-windows-2025` (32 CPU, x64) · **Medições / aquecimentos:** 3 / 1.
+
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/46828422000) · [Commit do código](https://github.com/ubugeeei-prod/vize/commit/70da12bb7dab271730fe5bc73c29bcc37d0edbc7) · [JSON bruto](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-win32.json)
+
+**Versões exatas dos pacotes:** `@vizejs/native@0.830.0` · `@vizejs/vite-plugin@0.830.0` · `@vitejs/plugin-vue@6.0.10` · `vite@8.0.0` · `vue@3.5.46` · `typescript@6.0.3`.
+
+[Lockfile npm](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-win32/package-lock.json) · SHA-256: `eda026de5cfabf5c0517910fb13122da88f1dfe790d7fe2b1b25c5816d2c2e20`
+
+| Tarefa                                                             | Arquivos | Ferramenta existente   | Existente | Vize    | Comparação       |
+| ------------------------------------------------------------------ | -------- | ---------------------- | --------- | ------- | ---------------- |
+| Compilação SFC                                                     | 1,000    | @vue/compiler-sfc (1T) | 157.1ms   | 24.7ms  | 6.4× mais rápido |
+| Vite build                                                         | 1,000    | @vitejs/plugin-vue     | 615.0ms   | 353.3ms | 1.7× mais rápido |
+| Vite dev: início do servidor                                       | 1,000    | @vitejs/plugin-vue     | 105.6ms   | 86.0ms  | 1.2× mais rápido |
+| Vite dev: primeiro carregamento, client                            | 1,000    | @vitejs/plugin-vue     | 1.26s     | 631.1ms | 2.0× mais rápido |
+| Vite dev: primeiro carregamento, ssr                               | 1,000    | @vitejs/plugin-vue     | 838.1ms   | 399.2ms | 2.1× mais rápido |
+| Vite dev: edição de componente, hooks de hot update                | 1,000    | @vitejs/plugin-vue     | 21.4ms    | 27.5ms  | 1.3× mais lento  |
+| Vite dev: componente editado servido de novo, client + ssr         | 1,000    | @vitejs/plugin-vue     | 4.9ms     | 3.3ms   | 1.5× mais rápido |
+| Vite dev: edição do tipo compartilhado, hooks de hot update        | 1,000    | @vitejs/plugin-vue     | 3.6ms     | 29.3ms  | 8.3× mais lento  |
+| Vite dev: tipo compartilhado editado servido de novo, client + ssr | 1,000    | @vitejs/plugin-vue     | 1.40s     | 547.5ms | 2.6× mais rápido |
+
+## Como ler os resultados
+
+A suíte completa roda no Linux. macOS e Windows executam apenas as cargas portáveis de compilação, build do Vite e servidor de desenvolvimento, com os pacotes da versão indicada instalados pelo registro público do npm. Compare ferramentas na mesma linha, sem comparar diretamente tempos entre ambientes, versões ou tarefas.
+
+Cada servidor inicia em um processo separado com caches vazios. As requisições seguem os imports SFC transformados, incluindo as URLs ?vue&vize do Vize. Edições de componentes, de tipos compartilhados e suas restaurações precisam produzir saídas client e SSR atualizadas antes de aceitar os tempos. O tempo dos hooks e o de servir as saídas medem partes distintas da edição, não a latência HMR vista no navegador.
+
+[Metodologia, variantes e amostras brutas](./architecture/performance-blacksmith.md)
