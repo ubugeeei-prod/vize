@@ -247,7 +247,14 @@ export function isCompilerIdentity(value: unknown): value is CompilerIdentity {
 }
 export type LibraryEvidence = { path: string; sha256: string; artifact: Artifact };
 export function isLibraryEvidence(value: unknown): value is LibraryEvidence {
-  return object(value) && string(value.path) && hash(value.sha256) && isArtifact(value.artifact);
+  return (
+    object(value) &&
+    string(value.path) &&
+    hash(value.sha256) &&
+    isArtifact(value.artifact) &&
+    value.artifact.reason === "compiler-artifact" &&
+    value.artifact.filenames?.includes(value.path) === true
+  );
 }
 export type RetainedCli = {
   source: string;
@@ -270,6 +277,16 @@ export function isRetainedCli(value: unknown): value is RetainedCli {
     natural(value.cli.bytes) &&
     value.cli.bytes > 0 &&
     isArtifact(value.artifact) &&
+    value.artifact.reason === "compiler-artifact" &&
+    value.artifact.target?.name === "vize" &&
+    value.artifact.target.kind?.length === 1 &&
+    value.artifact.target.kind[0] === "bin" &&
+    value.artifact.executable === value.cli.sourcePath &&
+    value.artifact.features?.join(",") === "default,glyph,maestro" &&
+    value.artifact.profile?.test === false &&
+    value.artifact.profile.opt_level === "3" &&
+    value.artifact.profile.debug_assertions === false &&
+    value.artifact.profile.overflow_checks === false &&
     isCompilerIdentity(value.compiler) &&
     object(value.libraries) &&
     Object.values(value.libraries).every(isLibraryEvidence) &&
