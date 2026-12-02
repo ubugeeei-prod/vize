@@ -1,7 +1,7 @@
 {
   "schema": "vize.reviewedLegalSdkSources.v1",
-  "reviewed": false,
-  "status": "awaiting-root-source-pair-review",
+  "reviewed": true,
+  "status": "root-reviewed-source-pair",
   "sources": {
     "base": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
     "head": "95426bdfc4fc012a2da05240e58785731bc2a5e5"
@@ -492,5 +492,5 @@
       "inventorySha256": "d61abef37a37528e275ca9d38fade058075fe458bd1c5f60670fb65cecbabe90"
     }
   },
-  "legalRepinAuthority": "Pending root review of the four-lock and actual native CLI qualification of609a688ae09c01a52a3c2ffa22c2acef742691d1; no execution authorization conferred"
+  "legalRepinAuthority": "Root reviewed the exact609-derived95426bdf Canon and2a867084 reference sources, inverse patches, all four unchanged609 locks and complete eighteen-declaration SDK role identities;609 four-lock audit and actual normal native CLI cleared dependency-only composition. Root conditionally authorized one functional/reference/both-profile normal CLI preflight after the three focused20e48c driver fixes and independent clearance. Timing disabled; observed full packets require independent review before any oracle lock or performance campaign. Central UI and merge hold remains."
 }
