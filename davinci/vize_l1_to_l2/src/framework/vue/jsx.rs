@@ -13,14 +13,14 @@ mod children;
 mod control_flow;
 mod directives;
 mod model;
-pub mod quoted;
 mod module;
 #[cfg(test)]
 mod module_tests;
+pub mod quoted;
 mod slots;
-pub mod string_literal;
 #[cfg(test)]
 mod slots_tests;
+pub mod string_literal;
 mod syntax;
 #[cfg(test)]
 mod tests;
