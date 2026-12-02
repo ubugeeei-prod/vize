@@ -1,0 +1,2797 @@
+{
+  "sourceAuditRef": "8353b9248b7d7e1093f213a8be3db9985c2233d9",
+  "observer": "Babel optimize:false; separately pinned production/development with-vapor Vue entries; no Vize invocation",
+  "versions": {
+    "babel": "7.29.0",
+    "jsx": "2.0.1",
+    "vue": "3.6.0-rc.10"
+  },
+  "runtimes": {
+    "production": {
+      "entry": "vue/dist/vue.runtime-with-vapor.esm-browser.prod.js",
+      "sha256": "4fcba319add798e54d3f74d214b3b6f278d7fd783bb856d9ccd89576e2702530"
+    },
+    "development": {
+      "entry": "vue/dist/vue.runtime-with-vapor.esm-browser.js",
+      "sha256": "e6755d6ba8a8e7d765751f8efe05124bfd9b9a4af95fb362b9d09537e47a9c53"
+    }
+  },
+  "developmentImportMessages": [
+    "You are running a development build of Vue.\nMake sure to use the production build (*.prod.js) when deploying for production."
+  ],
+  "cases": [
+    {
+      "id": "classic-default-function-retains-arguments-and-array-return",
+      "source": "const Local = ObjectComponent; const render = () => receive(<Local id={read(\"id\")}>{function () { events.push(\"classic:arguments:\" + arguments.length); return [read(\"classic\")]; }}</Local>);",
+      "reference": "import { createVNode as _createVNode } from \"vue\";\nconst Local = ObjectComponent;\nconst render = () => receive(_createVNode(Local, {\n  \"id\": read(\"id\")\n}, {\n  default: function () {\n    events.push(\"classic:arguments:\" + arguments.length);\n    return [read(\"classic\")];\n  }\n}));",
+      "expected": {
+        "production": [
+          {
+            "phase": "initial",
+            "html": "<strong id=\"id:0\">missingclassic:0</strong>",
+            "events": [
+              "prop:id",
+              "receive",
+              "invoke-one",
+              "classic:arguments:0",
+              "prop:classic",
+              "invoke-two",
+              "classic:arguments:0",
+              "prop:classic",
+              "object-render",
+              "classic:arguments:0",
+              "prop:classic"
+            ],
+            "observations": [
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": false,
+                  "first": [
+                    "classic:0"
+                  ],
+                  "second": [
+                    "classic:0"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:0",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-1",
+            "html": "<strong id=\"id:1\">missingclassic:1</strong>",
+            "events": [
+              "prop:id",
+              "receive",
+              "invoke-one",
+              "classic:arguments:0",
+              "prop:classic",
+              "invoke-two",
+              "classic:arguments:0",
+              "prop:classic",
+              "object-render",
+              "classic:arguments:0",
+              "prop:classic",
+              "prop:id",
+              "receive",
+              "invoke-one",
+              "classic:arguments:0",
+              "prop:classic",
+              "invoke-two",
+              "classic:arguments:0",
+              "prop:classic",
+              "object-render",
+              "classic:arguments:0",
+              "prop:classic"
+            ],
+            "observations": [
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": false,
+                  "first": [
+                    "classic:0"
+                  ],
+                  "second": [
+                    "classic:0"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:0",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": false,
+                  "first": [
+                    "classic:1"
+                  ],
+                  "second": [
+                    "classic:1"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:1",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-2",
+            "html": "<strong id=\"id:2\">missingclassic:2</strong>",
+            "events": [
+              "prop:id",
+              "receive",
+              "invoke-one",
+              "classic:arguments:0",
+              "prop:classic",
+              "invoke-two",
+              "classic:arguments:0",
+              "prop:classic",
+              "object-render",
+              "classic:arguments:0",
+              "prop:classic",
+              "prop:id",
+              "receive",
+              "invoke-one",
+              "classic:arguments:0",
+              "prop:classic",
+              "invoke-two",
+              "classic:arguments:0",
+              "prop:classic",
+              "object-render",
+              "classic:arguments:0",
+              "prop:classic",
+              "prop:id",
+              "receive",
+              "invoke-one",
+              "classic:arguments:0",
+              "prop:classic",
+              "invoke-two",
+              "classic:arguments:0",
+              "prop:classic",
+              "object-render",
+              "classic:arguments:0",
+              "prop:classic"
+            ],
+            "observations": [
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": false,
+                  "first": [
+                    "classic:0"
+                  ],
+                  "second": [
+                    "classic:0"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:0",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": false,
+                  "first": [
+                    "classic:1"
+                  ],
+                  "second": [
+                    "classic:1"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:1",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": false,
+                  "first": [
+                    "classic:2"
+                  ],
+                  "second": [
+                    "classic:2"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:2",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "unmount",
+            "html": "",
+            "events": [
+              "prop:id",
+              "receive",
+              "invoke-one",
+              "classic:arguments:0",
+              "prop:classic",
+              "invoke-two",
+              "classic:arguments:0",
+              "prop:classic",
+              "object-render",
+              "classic:arguments:0",
+              "prop:classic",
+              "prop:id",
+              "receive",
+              "invoke-one",
+              "classic:arguments:0",
+              "prop:classic",
+              "invoke-two",
+              "classic:arguments:0",
+              "prop:classic",
+              "object-render",
+              "classic:arguments:0",
+              "prop:classic",
+              "prop:id",
+              "receive",
+              "invoke-one",
+              "classic:arguments:0",
+              "prop:classic",
+              "invoke-two",
+              "classic:arguments:0",
+              "prop:classic",
+              "object-render",
+              "classic:arguments:0",
+              "prop:classic"
+            ],
+            "observations": [
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": false,
+                  "first": [
+                    "classic:0"
+                  ],
+                  "second": [
+                    "classic:0"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:0",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": false,
+                  "first": [
+                    "classic:1"
+                  ],
+                  "second": [
+                    "classic:1"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:1",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": false,
+                  "first": [
+                    "classic:2"
+                  ],
+                  "second": [
+                    "classic:2"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:2",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          }
+        ],
+        "development": [
+          {
+            "phase": "initial",
+            "html": "<strong id=\"id:0\">missingclassic:0</strong>",
+            "events": [
+              "prop:id",
+              "receive",
+              "invoke-one",
+              "classic:arguments:0",
+              "prop:classic",
+              "invoke-two",
+              "classic:arguments:0",
+              "prop:classic",
+              "object-render",
+              "classic:arguments:0",
+              "prop:classic"
+            ],
+            "observations": [
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": false,
+                  "first": [
+                    "classic:0"
+                  ],
+                  "second": [
+                    "classic:0"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:0",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-1",
+            "html": "<strong id=\"id:1\">missingclassic:1</strong>",
+            "events": [
+              "prop:id",
+              "receive",
+              "invoke-one",
+              "classic:arguments:0",
+              "prop:classic",
+              "invoke-two",
+              "classic:arguments:0",
+              "prop:classic",
+              "object-render",
+              "classic:arguments:0",
+              "prop:classic",
+              "prop:id",
+              "receive",
+              "invoke-one",
+              "classic:arguments:0",
+              "prop:classic",
+              "invoke-two",
+              "classic:arguments:0",
+              "prop:classic",
+              "object-render",
+              "classic:arguments:0",
+              "prop:classic"
+            ],
+            "observations": [
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": false,
+                  "first": [
+                    "classic:0"
+                  ],
+                  "second": [
+                    "classic:0"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:0",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": false,
+                  "first": [
+                    "classic:1"
+                  ],
+                  "second": [
+                    "classic:1"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:1",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-2",
+            "html": "<strong id=\"id:2\">missingclassic:2</strong>",
+            "events": [
+              "prop:id",
+              "receive",
+              "invoke-one",
+              "classic:arguments:0",
+              "prop:classic",
+              "invoke-two",
+              "classic:arguments:0",
+              "prop:classic",
+              "object-render",
+              "classic:arguments:0",
+              "prop:classic",
+              "prop:id",
+              "receive",
+              "invoke-one",
+              "classic:arguments:0",
+              "prop:classic",
+              "invoke-two",
+              "classic:arguments:0",
+              "prop:classic",
+              "object-render",
+              "classic:arguments:0",
+              "prop:classic",
+              "prop:id",
+              "receive",
+              "invoke-one",
+              "classic:arguments:0",
+              "prop:classic",
+              "invoke-two",
+              "classic:arguments:0",
+              "prop:classic",
+              "object-render",
+              "classic:arguments:0",
+              "prop:classic"
+            ],
+            "observations": [
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": false,
+                  "first": [
+                    "classic:0"
+                  ],
+                  "second": [
+                    "classic:0"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:0",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": false,
+                  "first": [
+                    "classic:1"
+                  ],
+                  "second": [
+                    "classic:1"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:1",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": false,
+                  "first": [
+                    "classic:2"
+                  ],
+                  "second": [
+                    "classic:2"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:2",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "unmount",
+            "html": "",
+            "events": [
+              "prop:id",
+              "receive",
+              "invoke-one",
+              "classic:arguments:0",
+              "prop:classic",
+              "invoke-two",
+              "classic:arguments:0",
+              "prop:classic",
+              "object-render",
+              "classic:arguments:0",
+              "prop:classic",
+              "prop:id",
+              "receive",
+              "invoke-one",
+              "classic:arguments:0",
+              "prop:classic",
+              "invoke-two",
+              "classic:arguments:0",
+              "prop:classic",
+              "object-render",
+              "classic:arguments:0",
+              "prop:classic",
+              "prop:id",
+              "receive",
+              "invoke-one",
+              "classic:arguments:0",
+              "prop:classic",
+              "invoke-two",
+              "classic:arguments:0",
+              "prop:classic",
+              "object-render",
+              "classic:arguments:0",
+              "prop:classic"
+            ],
+            "observations": [
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": false,
+                  "first": [
+                    "classic:0"
+                  ],
+                  "second": [
+                    "classic:0"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:0",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": false,
+                  "first": [
+                    "classic:1"
+                  ],
+                  "second": [
+                    "classic:1"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:1",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": false,
+                  "first": [
+                    "classic:2"
+                  ],
+                  "second": [
+                    "classic:2"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:2",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "sole-object-retains-default-getter",
+      "source": "const Local = ObjectComponent; const render = () => receive(<Local id={read(\"id\")}>{{ get default() { events.push(\"object:get\"); return getSlotValue(\"function\"); } }}</Local>);",
+      "reference": "import { createVNode as _createVNode } from \"vue\";\nconst Local = ObjectComponent;\nconst render = () => receive(_createVNode(Local, {\n  \"id\": read(\"id\")\n}, {\n  get default() {\n    events.push(\"object:get\");\n    return getSlotValue(\"function\");\n  }\n}));",
+      "expected": {
+        "production": [
+          {
+            "phase": "initial",
+            "html": "<strong id=\"id:0\">missingfunction-slot:0</strong>",
+            "events": [
+              "prop:id",
+              "receive",
+              "object:get",
+              "slot:get:function",
+              "object:get",
+              "slot:get:function",
+              "invoke-one",
+              "slot:function",
+              "prop:function-slot",
+              "invoke-two",
+              "slot:function",
+              "prop:function-slot",
+              "object:get",
+              "slot:get:function",
+              "object-render",
+              "slot:function",
+              "prop:function-slot"
+            ],
+            "observations": [
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": true,
+                  "first": [
+                    "function-slot:0"
+                  ],
+                  "second": [
+                    "function-slot:0"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:0",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-1",
+            "html": "<strong id=\"id:1\">missingfunction-slot:1</strong>",
+            "events": [
+              "prop:id",
+              "receive",
+              "object:get",
+              "slot:get:function",
+              "object:get",
+              "slot:get:function",
+              "invoke-one",
+              "slot:function",
+              "prop:function-slot",
+              "invoke-two",
+              "slot:function",
+              "prop:function-slot",
+              "object:get",
+              "slot:get:function",
+              "object-render",
+              "slot:function",
+              "prop:function-slot",
+              "prop:id",
+              "receive",
+              "object:get",
+              "slot:get:function",
+              "object:get",
+              "slot:get:function",
+              "invoke-one",
+              "slot:function",
+              "prop:function-slot",
+              "invoke-two",
+              "slot:function",
+              "prop:function-slot",
+              "object:get",
+              "slot:get:function",
+              "object:get",
+              "slot:get:function",
+              "object-render",
+              "slot:function",
+              "prop:function-slot"
+            ],
+            "observations": [
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": true,
+                  "first": [
+                    "function-slot:0"
+                  ],
+                  "second": [
+                    "function-slot:0"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:0",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": true,
+                  "first": [
+                    "function-slot:1"
+                  ],
+                  "second": [
+                    "function-slot:1"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:1",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-2",
+            "html": "<strong id=\"id:2\">missingfunction-slot:2</strong>",
+            "events": [
+              "prop:id",
+              "receive",
+              "object:get",
+              "slot:get:function",
+              "object:get",
+              "slot:get:function",
+              "invoke-one",
+              "slot:function",
+              "prop:function-slot",
+              "invoke-two",
+              "slot:function",
+              "prop:function-slot",
+              "object:get",
+              "slot:get:function",
+              "object-render",
+              "slot:function",
+              "prop:function-slot",
+              "prop:id",
+              "receive",
+              "object:get",
+              "slot:get:function",
+              "object:get",
+              "slot:get:function",
+              "invoke-one",
+              "slot:function",
+              "prop:function-slot",
+              "invoke-two",
+              "slot:function",
+              "prop:function-slot",
+              "object:get",
+              "slot:get:function",
+              "object:get",
+              "slot:get:function",
+              "object-render",
+              "slot:function",
+              "prop:function-slot",
+              "prop:id",
+              "receive",
+              "object:get",
+              "slot:get:function",
+              "object:get",
+              "slot:get:function",
+              "invoke-one",
+              "slot:function",
+              "prop:function-slot",
+              "invoke-two",
+              "slot:function",
+              "prop:function-slot",
+              "object:get",
+              "slot:get:function",
+              "object:get",
+              "slot:get:function",
+              "object-render",
+              "slot:function",
+              "prop:function-slot"
+            ],
+            "observations": [
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": true,
+                  "first": [
+                    "function-slot:0"
+                  ],
+                  "second": [
+                    "function-slot:0"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:0",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": true,
+                  "first": [
+                    "function-slot:1"
+                  ],
+                  "second": [
+                    "function-slot:1"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:1",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": true,
+                  "first": [
+                    "function-slot:2"
+                  ],
+                  "second": [
+                    "function-slot:2"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:2",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "unmount",
+            "html": "",
+            "events": [
+              "prop:id",
+              "receive",
+              "object:get",
+              "slot:get:function",
+              "object:get",
+              "slot:get:function",
+              "invoke-one",
+              "slot:function",
+              "prop:function-slot",
+              "invoke-two",
+              "slot:function",
+              "prop:function-slot",
+              "object:get",
+              "slot:get:function",
+              "object-render",
+              "slot:function",
+              "prop:function-slot",
+              "prop:id",
+              "receive",
+              "object:get",
+              "slot:get:function",
+              "object:get",
+              "slot:get:function",
+              "invoke-one",
+              "slot:function",
+              "prop:function-slot",
+              "invoke-two",
+              "slot:function",
+              "prop:function-slot",
+              "object:get",
+              "slot:get:function",
+              "object:get",
+              "slot:get:function",
+              "object-render",
+              "slot:function",
+              "prop:function-slot",
+              "prop:id",
+              "receive",
+              "object:get",
+              "slot:get:function",
+              "object:get",
+              "slot:get:function",
+              "invoke-one",
+              "slot:function",
+              "prop:function-slot",
+              "invoke-two",
+              "slot:function",
+              "prop:function-slot",
+              "object:get",
+              "slot:get:function",
+              "object:get",
+              "slot:get:function",
+              "object-render",
+              "slot:function",
+              "prop:function-slot"
+            ],
+            "observations": [
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": true,
+                  "first": [
+                    "function-slot:0"
+                  ],
+                  "second": [
+                    "function-slot:0"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:0",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": true,
+                  "first": [
+                    "function-slot:1"
+                  ],
+                  "second": [
+                    "function-slot:1"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:1",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": true,
+                  "first": [
+                    "function-slot:2"
+                  ],
+                  "second": [
+                    "function-slot:2"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:2",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          }
+        ],
+        "development": [
+          {
+            "phase": "initial",
+            "html": "<strong id=\"id:0\">missingfunction-slot:0</strong>",
+            "events": [
+              "prop:id",
+              "receive",
+              "object:get",
+              "slot:get:function",
+              "object:get",
+              "slot:get:function",
+              "invoke-one",
+              "slot:function",
+              "prop:function-slot",
+              "invoke-two",
+              "slot:function",
+              "prop:function-slot",
+              "object:get",
+              "slot:get:function",
+              "object-render",
+              "slot:function",
+              "prop:function-slot"
+            ],
+            "observations": [
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": true,
+                  "first": [
+                    "function-slot:0"
+                  ],
+                  "second": [
+                    "function-slot:0"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:0",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-1",
+            "html": "<strong id=\"id:1\">missingfunction-slot:1</strong>",
+            "events": [
+              "prop:id",
+              "receive",
+              "object:get",
+              "slot:get:function",
+              "object:get",
+              "slot:get:function",
+              "invoke-one",
+              "slot:function",
+              "prop:function-slot",
+              "invoke-two",
+              "slot:function",
+              "prop:function-slot",
+              "object:get",
+              "slot:get:function",
+              "object-render",
+              "slot:function",
+              "prop:function-slot",
+              "prop:id",
+              "receive",
+              "object:get",
+              "slot:get:function",
+              "object:get",
+              "slot:get:function",
+              "invoke-one",
+              "slot:function",
+              "prop:function-slot",
+              "invoke-two",
+              "slot:function",
+              "prop:function-slot",
+              "object:get",
+              "slot:get:function",
+              "object:get",
+              "slot:get:function",
+              "object-render",
+              "slot:function",
+              "prop:function-slot"
+            ],
+            "observations": [
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": true,
+                  "first": [
+                    "function-slot:0"
+                  ],
+                  "second": [
+                    "function-slot:0"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:0",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": true,
+                  "first": [
+                    "function-slot:1"
+                  ],
+                  "second": [
+                    "function-slot:1"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:1",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-2",
+            "html": "<strong id=\"id:2\">missingfunction-slot:2</strong>",
+            "events": [
+              "prop:id",
+              "receive",
+              "object:get",
+              "slot:get:function",
+              "object:get",
+              "slot:get:function",
+              "invoke-one",
+              "slot:function",
+              "prop:function-slot",
+              "invoke-two",
+              "slot:function",
+              "prop:function-slot",
+              "object:get",
+              "slot:get:function",
+              "object-render",
+              "slot:function",
+              "prop:function-slot",
+              "prop:id",
+              "receive",
+              "object:get",
+              "slot:get:function",
+              "object:get",
+              "slot:get:function",
+              "invoke-one",
+              "slot:function",
+              "prop:function-slot",
+              "invoke-two",
+              "slot:function",
+              "prop:function-slot",
+              "object:get",
+              "slot:get:function",
+              "object:get",
+              "slot:get:function",
+              "object-render",
+              "slot:function",
+              "prop:function-slot",
+              "prop:id",
+              "receive",
+              "object:get",
+              "slot:get:function",
+              "object:get",
+              "slot:get:function",
+              "invoke-one",
+              "slot:function",
+              "prop:function-slot",
+              "invoke-two",
+              "slot:function",
+              "prop:function-slot",
+              "object:get",
+              "slot:get:function",
+              "object:get",
+              "slot:get:function",
+              "object-render",
+              "slot:function",
+              "prop:function-slot"
+            ],
+            "observations": [
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": true,
+                  "first": [
+                    "function-slot:0"
+                  ],
+                  "second": [
+                    "function-slot:0"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:0",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": true,
+                  "first": [
+                    "function-slot:1"
+                  ],
+                  "second": [
+                    "function-slot:1"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:1",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": true,
+                  "first": [
+                    "function-slot:2"
+                  ],
+                  "second": [
+                    "function-slot:2"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:2",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "unmount",
+            "html": "",
+            "events": [
+              "prop:id",
+              "receive",
+              "object:get",
+              "slot:get:function",
+              "object:get",
+              "slot:get:function",
+              "invoke-one",
+              "slot:function",
+              "prop:function-slot",
+              "invoke-two",
+              "slot:function",
+              "prop:function-slot",
+              "object:get",
+              "slot:get:function",
+              "object-render",
+              "slot:function",
+              "prop:function-slot",
+              "prop:id",
+              "receive",
+              "object:get",
+              "slot:get:function",
+              "object:get",
+              "slot:get:function",
+              "invoke-one",
+              "slot:function",
+              "prop:function-slot",
+              "invoke-two",
+              "slot:function",
+              "prop:function-slot",
+              "object:get",
+              "slot:get:function",
+              "object:get",
+              "slot:get:function",
+              "object-render",
+              "slot:function",
+              "prop:function-slot",
+              "prop:id",
+              "receive",
+              "object:get",
+              "slot:get:function",
+              "object:get",
+              "slot:get:function",
+              "invoke-one",
+              "slot:function",
+              "prop:function-slot",
+              "invoke-two",
+              "slot:function",
+              "prop:function-slot",
+              "object:get",
+              "slot:get:function",
+              "object:get",
+              "slot:get:function",
+              "object-render",
+              "slot:function",
+              "prop:function-slot"
+            ],
+            "observations": [
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": true,
+                  "first": [
+                    "function-slot:0"
+                  ],
+                  "second": [
+                    "function-slot:0"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:0",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": true,
+                  "first": [
+                    "function-slot:1"
+                  ],
+                  "second": [
+                    "function-slot:1"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:1",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": true,
+                  "first": [
+                    "function-slot:2"
+                  ],
+                  "second": [
+                    "function-slot:2"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:2",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "inline-object-getter-overrides-unread-lazy-default",
+      "source": "const Local = ObjectComponent; const render = () => receive(<Local id={read(\"id\")} v-slots={{ get default() { events.push(\"forward:get\"); return getSlotValue(\"function\"); } }}>{(events.push(\"default:child\"), read(\"child\"))}</Local>);",
+      "reference": "import { createVNode as _createVNode } from \"vue\";\nconst Local = ObjectComponent;\nconst render = () => receive(_createVNode(Local, {\n  \"id\": read(\"id\")\n}, {\n  default: () => [(events.push(\"default:child\"), read(\"child\"))],\n  get default() {\n    events.push(\"forward:get\");\n    return getSlotValue(\"function\");\n  }\n}));",
+      "expected": {
+        "production": [
+          {
+            "phase": "initial",
+            "html": "<strong id=\"id:0\">missingfunction-slot:0</strong>",
+            "events": [
+              "prop:id",
+              "receive",
+              "forward:get",
+              "slot:get:function",
+              "forward:get",
+              "slot:get:function",
+              "invoke-one",
+              "slot:function",
+              "prop:function-slot",
+              "invoke-two",
+              "slot:function",
+              "prop:function-slot",
+              "forward:get",
+              "slot:get:function",
+              "object-render",
+              "slot:function",
+              "prop:function-slot"
+            ],
+            "observations": [
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": true,
+                  "first": [
+                    "function-slot:0"
+                  ],
+                  "second": [
+                    "function-slot:0"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:0",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-1",
+            "html": "<strong id=\"id:1\">missingfunction-slot:1</strong>",
+            "events": [
+              "prop:id",
+              "receive",
+              "forward:get",
+              "slot:get:function",
+              "forward:get",
+              "slot:get:function",
+              "invoke-one",
+              "slot:function",
+              "prop:function-slot",
+              "invoke-two",
+              "slot:function",
+              "prop:function-slot",
+              "forward:get",
+              "slot:get:function",
+              "object-render",
+              "slot:function",
+              "prop:function-slot",
+              "prop:id",
+              "receive",
+              "forward:get",
+              "slot:get:function",
+              "forward:get",
+              "slot:get:function",
+              "invoke-one",
+              "slot:function",
+              "prop:function-slot",
+              "invoke-two",
+              "slot:function",
+              "prop:function-slot",
+              "forward:get",
+              "slot:get:function",
+              "forward:get",
+              "slot:get:function",
+              "object-render",
+              "slot:function",
+              "prop:function-slot"
+            ],
+            "observations": [
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": true,
+                  "first": [
+                    "function-slot:0"
+                  ],
+                  "second": [
+                    "function-slot:0"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:0",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": true,
+                  "first": [
+                    "function-slot:1"
+                  ],
+                  "second": [
+                    "function-slot:1"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:1",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-2",
+            "html": "<strong id=\"id:2\">missingfunction-slot:2</strong>",
+            "events": [
+              "prop:id",
+              "receive",
+              "forward:get",
+              "slot:get:function",
+              "forward:get",
+              "slot:get:function",
+              "invoke-one",
+              "slot:function",
+              "prop:function-slot",
+              "invoke-two",
+              "slot:function",
+              "prop:function-slot",
+              "forward:get",
+              "slot:get:function",
+              "object-render",
+              "slot:function",
+              "prop:function-slot",
+              "prop:id",
+              "receive",
+              "forward:get",
+              "slot:get:function",
+              "forward:get",
+              "slot:get:function",
+              "invoke-one",
+              "slot:function",
+              "prop:function-slot",
+              "invoke-two",
+              "slot:function",
+              "prop:function-slot",
+              "forward:get",
+              "slot:get:function",
+              "forward:get",
+              "slot:get:function",
+              "object-render",
+              "slot:function",
+              "prop:function-slot",
+              "prop:id",
+              "receive",
+              "forward:get",
+              "slot:get:function",
+              "forward:get",
+              "slot:get:function",
+              "invoke-one",
+              "slot:function",
+              "prop:function-slot",
+              "invoke-two",
+              "slot:function",
+              "prop:function-slot",
+              "forward:get",
+              "slot:get:function",
+              "forward:get",
+              "slot:get:function",
+              "object-render",
+              "slot:function",
+              "prop:function-slot"
+            ],
+            "observations": [
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": true,
+                  "first": [
+                    "function-slot:0"
+                  ],
+                  "second": [
+                    "function-slot:0"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:0",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": true,
+                  "first": [
+                    "function-slot:1"
+                  ],
+                  "second": [
+                    "function-slot:1"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:1",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": true,
+                  "first": [
+                    "function-slot:2"
+                  ],
+                  "second": [
+                    "function-slot:2"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:2",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "unmount",
+            "html": "",
+            "events": [
+              "prop:id",
+              "receive",
+              "forward:get",
+              "slot:get:function",
+              "forward:get",
+              "slot:get:function",
+              "invoke-one",
+              "slot:function",
+              "prop:function-slot",
+              "invoke-two",
+              "slot:function",
+              "prop:function-slot",
+              "forward:get",
+              "slot:get:function",
+              "object-render",
+              "slot:function",
+              "prop:function-slot",
+              "prop:id",
+              "receive",
+              "forward:get",
+              "slot:get:function",
+              "forward:get",
+              "slot:get:function",
+              "invoke-one",
+              "slot:function",
+              "prop:function-slot",
+              "invoke-two",
+              "slot:function",
+              "prop:function-slot",
+              "forward:get",
+              "slot:get:function",
+              "forward:get",
+              "slot:get:function",
+              "object-render",
+              "slot:function",
+              "prop:function-slot",
+              "prop:id",
+              "receive",
+              "forward:get",
+              "slot:get:function",
+              "forward:get",
+              "slot:get:function",
+              "invoke-one",
+              "slot:function",
+              "prop:function-slot",
+              "invoke-two",
+              "slot:function",
+              "prop:function-slot",
+              "forward:get",
+              "slot:get:function",
+              "forward:get",
+              "slot:get:function",
+              "object-render",
+              "slot:function",
+              "prop:function-slot"
+            ],
+            "observations": [
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": true,
+                  "first": [
+                    "function-slot:0"
+                  ],
+                  "second": [
+                    "function-slot:0"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:0",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": true,
+                  "first": [
+                    "function-slot:1"
+                  ],
+                  "second": [
+                    "function-slot:1"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:1",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": true,
+                  "first": [
+                    "function-slot:2"
+                  ],
+                  "second": [
+                    "function-slot:2"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:2",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          }
+        ],
+        "development": [
+          {
+            "phase": "initial",
+            "html": "<strong id=\"id:0\">missingfunction-slot:0</strong>",
+            "events": [
+              "prop:id",
+              "receive",
+              "forward:get",
+              "slot:get:function",
+              "forward:get",
+              "slot:get:function",
+              "invoke-one",
+              "slot:function",
+              "prop:function-slot",
+              "invoke-two",
+              "slot:function",
+              "prop:function-slot",
+              "forward:get",
+              "slot:get:function",
+              "object-render",
+              "slot:function",
+              "prop:function-slot"
+            ],
+            "observations": [
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": true,
+                  "first": [
+                    "function-slot:0"
+                  ],
+                  "second": [
+                    "function-slot:0"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:0",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-1",
+            "html": "<strong id=\"id:1\">missingfunction-slot:1</strong>",
+            "events": [
+              "prop:id",
+              "receive",
+              "forward:get",
+              "slot:get:function",
+              "forward:get",
+              "slot:get:function",
+              "invoke-one",
+              "slot:function",
+              "prop:function-slot",
+              "invoke-two",
+              "slot:function",
+              "prop:function-slot",
+              "forward:get",
+              "slot:get:function",
+              "object-render",
+              "slot:function",
+              "prop:function-slot",
+              "prop:id",
+              "receive",
+              "forward:get",
+              "slot:get:function",
+              "forward:get",
+              "slot:get:function",
+              "invoke-one",
+              "slot:function",
+              "prop:function-slot",
+              "invoke-two",
+              "slot:function",
+              "prop:function-slot",
+              "forward:get",
+              "slot:get:function",
+              "forward:get",
+              "slot:get:function",
+              "object-render",
+              "slot:function",
+              "prop:function-slot"
+            ],
+            "observations": [
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": true,
+                  "first": [
+                    "function-slot:0"
+                  ],
+                  "second": [
+                    "function-slot:0"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:0",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": true,
+                  "first": [
+                    "function-slot:1"
+                  ],
+                  "second": [
+                    "function-slot:1"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:1",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "tick-2",
+            "html": "<strong id=\"id:2\">missingfunction-slot:2</strong>",
+            "events": [
+              "prop:id",
+              "receive",
+              "forward:get",
+              "slot:get:function",
+              "forward:get",
+              "slot:get:function",
+              "invoke-one",
+              "slot:function",
+              "prop:function-slot",
+              "invoke-two",
+              "slot:function",
+              "prop:function-slot",
+              "forward:get",
+              "slot:get:function",
+              "object-render",
+              "slot:function",
+              "prop:function-slot",
+              "prop:id",
+              "receive",
+              "forward:get",
+              "slot:get:function",
+              "forward:get",
+              "slot:get:function",
+              "invoke-one",
+              "slot:function",
+              "prop:function-slot",
+              "invoke-two",
+              "slot:function",
+              "prop:function-slot",
+              "forward:get",
+              "slot:get:function",
+              "forward:get",
+              "slot:get:function",
+              "object-render",
+              "slot:function",
+              "prop:function-slot",
+              "prop:id",
+              "receive",
+              "forward:get",
+              "slot:get:function",
+              "forward:get",
+              "slot:get:function",
+              "invoke-one",
+              "slot:function",
+              "prop:function-slot",
+              "invoke-two",
+              "slot:function",
+              "prop:function-slot",
+              "forward:get",
+              "slot:get:function",
+              "forward:get",
+              "slot:get:function",
+              "object-render",
+              "slot:function",
+              "prop:function-slot"
+            ],
+            "observations": [
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": true,
+                  "first": [
+                    "function-slot:0"
+                  ],
+                  "second": [
+                    "function-slot:0"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:0",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": true,
+                  "first": [
+                    "function-slot:1"
+                  ],
+                  "second": [
+                    "function-slot:1"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:1",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": true,
+                  "first": [
+                    "function-slot:2"
+                  ],
+                  "second": [
+                    "function-slot:2"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:2",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          },
+          {
+            "phase": "unmount",
+            "html": "",
+            "events": [
+              "prop:id",
+              "receive",
+              "forward:get",
+              "slot:get:function",
+              "forward:get",
+              "slot:get:function",
+              "invoke-one",
+              "slot:function",
+              "prop:function-slot",
+              "invoke-two",
+              "slot:function",
+              "prop:function-slot",
+              "forward:get",
+              "slot:get:function",
+              "object-render",
+              "slot:function",
+              "prop:function-slot",
+              "prop:id",
+              "receive",
+              "forward:get",
+              "slot:get:function",
+              "forward:get",
+              "slot:get:function",
+              "invoke-one",
+              "slot:function",
+              "prop:function-slot",
+              "invoke-two",
+              "slot:function",
+              "prop:function-slot",
+              "forward:get",
+              "slot:get:function",
+              "forward:get",
+              "slot:get:function",
+              "object-render",
+              "slot:function",
+              "prop:function-slot",
+              "prop:id",
+              "receive",
+              "forward:get",
+              "slot:get:function",
+              "forward:get",
+              "slot:get:function",
+              "invoke-one",
+              "slot:function",
+              "prop:function-slot",
+              "invoke-two",
+              "slot:function",
+              "prop:function-slot",
+              "forward:get",
+              "slot:get:function",
+              "forward:get",
+              "slot:get:function",
+              "object-render",
+              "slot:function",
+              "prop:function-slot"
+            ],
+            "observations": [
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": true,
+                  "first": [
+                    "function-slot:0"
+                  ],
+                  "second": [
+                    "function-slot:0"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:0",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": true,
+                  "first": [
+                    "function-slot:1"
+                  ],
+                  "second": [
+                    "function-slot:1"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:1",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              },
+              {
+                "children": {
+                  "keys": [
+                    "default",
+                    "_ctx"
+                  ],
+                  "objectIdentity": false,
+                  "functionIdentity": true,
+                  "first": [
+                    "function-slot:2"
+                  ],
+                  "second": [
+                    "function-slot:2"
+                  ],
+                  "freshArray": true
+                },
+                "type": {
+                  "kind": "object",
+                  "identity": "ObjectComponent"
+                },
+                "props": {
+                  "keys": [
+                    "id"
+                  ],
+                  "id": "id:2",
+                  "hasIs": false,
+                  "is": null
+                },
+                "patchFlag": 0,
+                "dynamicProps": null
+              }
+            ],
+            "warnings": []
+          }
+        ]
+      }
+    }
+  ]
+}

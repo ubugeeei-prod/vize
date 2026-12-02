@@ -366,3 +366,22 @@ export async function observeComponentChildPolicyCandidate(code: string) {
     development: await trace(linked, development, true),
   };
 }
+
+export const retainedSlotPolicyInputs = [
+  {
+    id: "classic-default-function-retains-arguments-and-array-return",
+    source: `const Local = ObjectComponent; const render = () => receive(<Local id={read("id")}>{function () { events.push("classic:arguments:" + arguments.length); return [read("classic")]; }}</Local>);`,
+  },
+  {
+    id: "sole-object-retains-default-getter",
+    source: `const Local = ObjectComponent; const render = () => receive(<Local id={read("id")}>{{ get default() { events.push("object:get"); return getSlotValue("function"); } }}</Local>);`,
+  },
+  {
+    id: "inline-object-getter-overrides-unread-lazy-default",
+    source: `const Local = ObjectComponent; const render = () => receive(<Local id={read("id")} v-slots={{ get default() { events.push("forward:get"); return getSlotValue("function"); } }}>{(events.push("default:child"), read("child"))}</Local>);`,
+  },
+] as const;
+
+export function captureRetainedSlotPolicyContract() {
+  return captureModules(retainedSlotPolicyInputs, true);
+}
