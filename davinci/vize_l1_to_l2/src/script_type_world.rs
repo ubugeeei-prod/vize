@@ -20,11 +20,11 @@ use oxc_span::SourceType;
 use vize_l0::{CompactString, Span};
 use vize_l1::embed::authored_program::{
     AuthoredProgram,
-    declarations::{DeclarationSyntaxError, ScriptDeclarations},
+    declarations::{DeclarationSyntaxError, ScriptDeclarationKind, ScriptDeclarations},
 };
 use vize_l2::analysis::type_contracts::{
     TypeBinders, TypeDeclarationExport, TypeDeclarationSyntax, TypeDeclarationSyntaxKind,
-    TypeExpression, TypeExpressionKind,
+    TypeExpression, TypeExpressionKind, TypeScopeBinding, TypeScopeBindingKind,
 };
 
 /// Only an original Program can create this immutable declaration carrier.
@@ -34,6 +34,8 @@ pub struct OriginalTypeDeclarations {
     block_span: Span,
     requested_profile: SourceType,
     declarations: Vec<TypeDeclarationSyntax>,
+    scope_bindings: Vec<TypeScopeBinding>,
+    scope_issues: Vec<Span>,
 }
 
 /// A query borrows its actual carrier; its constructor and row index are private.
@@ -57,10 +59,33 @@ impl OriginalTypeDeclarations {
             block_span: original.block().span(),
             requested_profile: original.source_type(),
             declarations: Vec::new(),
+            scope_bindings: Vec::new(),
+            scope_issues: Vec::new(),
         };
         let start = observed.block_span.start;
+        let mut scope_bindings = Vec::new();
         heads.visit_with_statements(
-            |_| {},
+            |declaration| {
+                let kind = match declaration.kind {
+                    ScriptDeclarationKind::Import { type_only } => {
+                        TypeScopeBindingKind::Import { type_only }
+                    }
+                    ScriptDeclarationKind::ImportEquals { type_only } => {
+                        TypeScopeBindingKind::ImportEquals { type_only }
+                    }
+                    ScriptDeclarationKind::Class => TypeScopeBindingKind::Class,
+                    ScriptDeclarationKind::Enum => TypeScopeBindingKind::Enum,
+                    ScriptDeclarationKind::Namespace => TypeScopeBindingKind::Namespace,
+                    ScriptDeclarationKind::TypeAlias => TypeScopeBindingKind::Alias,
+                    ScriptDeclarationKind::Interface => TypeScopeBindingKind::Interface,
+                    ScriptDeclarationKind::Variable(_) | ScriptDeclarationKind::Function => return,
+                };
+                scope_bindings.push(TypeScopeBinding {
+                    name: CompactString::new(declaration.name),
+                    span: declaration.span,
+                    kind,
+                });
+            },
             |statement| match statement {
                 Statement::TSInterfaceDeclaration(decl) => {
                     observed.interface(decl, TypeDeclarationExport::Local, start);
@@ -84,14 +109,26 @@ impl OriginalTypeDeclarations {
                         observed.interface(decl, TypeDeclarationExport::Default, start);
                     }
                 }
+                Statement::TSGlobalDeclaration(global) => observed
+                    .scope_issues
+                    .push(expression::span(global.span, start)),
                 _ => {}
             },
         );
+        observed.scope_bindings = scope_bindings;
         Ok(observed)
     }
 
     pub fn declarations(&self) -> &[TypeDeclarationSyntax] {
         &self.declarations
+    }
+    pub fn scope_bindings(&self) -> &[TypeScopeBinding] {
+        &self.scope_bindings
+    }
+    /// Original ranges whose global augmentation prevents an unbound name
+    /// from proving that a built-in utility is unshadowed.
+    pub fn scope_issues(&self) -> &[Span] {
+        &self.scope_issues
     }
 
     pub const fn block_span(&self) -> Span {

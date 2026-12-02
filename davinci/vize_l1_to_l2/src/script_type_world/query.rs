@@ -6,7 +6,8 @@ use vize_l0::CompactString;
 use vize_l2::analysis::{
     type_contracts::{
         ContractText, ScopedTypeEvents, ScopedTypeProperties, TypeContractInput, TypeContractWorld,
-        TypeDeclarationContract, resolve_declaration_events, resolve_declaration_properties,
+        TypeDeclarationContract, TypeScopeBindingKind, resolve_declaration_events,
+        resolve_declaration_properties,
     },
     type_world::{TypeDeclarationId, TypeLookup, UnknownTypeReason, UnknownTypeReference},
 };
@@ -73,9 +74,40 @@ impl TypeContractWorld for LocalWorld<'_> {
             .iter()
             .filter(|declaration| declaration.name == name);
         if matches.next().is_none() {
+            if let Some(binding) = self
+                .owner
+                .scope_bindings
+                .iter()
+                .find(|binding| binding.name == name)
+            {
+                return self.unknown(
+                    module,
+                    name,
+                    match binding.kind {
+                        TypeScopeBindingKind::Import { .. }
+                        | TypeScopeBindingKind::ImportEquals { .. } => {
+                            UnknownTypeReason::MissingModule
+                        }
+                        _ => UnknownTypeReason::UnsupportedDeclaration,
+                    },
+                );
+            }
+            if !self.owner.scope_issues.is_empty() {
+                return self.unknown(module, name, UnknownTypeReason::UnsupportedDeclaration);
+            }
             return self.unknown(module, name, UnknownTypeReason::Unbound);
         }
         if matches.next().is_some() {
+            return self.unknown(module, name, UnknownTypeReason::UnsupportedDeclaration);
+        }
+        if self
+            .owner
+            .scope_bindings
+            .iter()
+            .filter(|binding| binding.name == name)
+            .count()
+            != 1
+        {
             return self.unknown(module, name, UnknownTypeReason::UnsupportedDeclaration);
         }
         TypeLookup::Found(TypeDeclarationId {
@@ -97,6 +129,16 @@ impl TypeContractWorld for LocalWorld<'_> {
             .filter(|declaration| declaration.name == id.name);
         let declaration = matches.next()?;
         if matches.next().is_some() {
+            return None;
+        }
+        if self
+            .owner
+            .scope_bindings
+            .iter()
+            .filter(|binding| binding.name == id.name)
+            .count()
+            != 1
+        {
             return None;
         }
         Some(TypeDeclarationContract {

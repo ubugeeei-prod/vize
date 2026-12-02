@@ -124,3 +124,22 @@ pub struct TypeBinders {
     pub span: Span,
     pub names: Vec<CompactString>,
 }
+
+/// Type-space heads from the original Program. Value-only variable/function
+/// declarations are deliberately absent; they do not shadow global type utilities.
+#[derive(Debug, PartialEq, Eq)]
+pub struct TypeScopeBinding {
+    pub name: CompactString,
+    pub span: Span,
+    pub kind: TypeScopeBindingKind,
+}
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TypeScopeBindingKind {
+    Import { type_only: bool },
+    ImportEquals { type_only: bool },
+    Class,
+    Enum,
+    Namespace,
+    Alias,
+    Interface,
+}

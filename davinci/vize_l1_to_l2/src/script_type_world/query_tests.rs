@@ -181,3 +181,130 @@ fn separate_original_blocks_keep_distinct_property_types_and_foreign_query_refus
         Err(OriginalTypeQueryError::ForeignOwner)
     );
 }
+
+#[test]
+fn imported_utilities_refuse_while_genuine_unshadowed_and_value_only_utilities_stay_supported() {
+    for (name, arguments) in [
+        ("Partial", "<{ value: string }>"),
+        ("Required", "<{ value?: string }>"),
+        ("Readonly", "<{ value: string }>"),
+        ("Pick", "<{ value: string; other: number }, 'value'>"),
+        ("Omit", "<{ value: string; other: number }, 'other'>"),
+    ] {
+        for prefix in [
+            format!("const {name} = 0;"),
+            format!("function {name}() {{}}"),
+            alloc::string::String::new(),
+        ] {
+            let body = format!("{prefix} type Root = {name}{arguments};");
+            let owner = observe(&body);
+            let world = ScriptCompileContext::new(&body)
+                .resolve_type_world("/native-type-queries/Utility.vue", None);
+            let result = owner
+                .local_properties(
+                    &owner.query(index(&owner, "Root")).unwrap(),
+                    &world.root_module,
+                )
+                .unwrap();
+            assert_eq!(
+                result,
+                world.resolve_properties("Root"),
+                "whole unshadowed/value-only {name} result"
+            );
+            assert!(result.complete);
+            assert_eq!(result.properties.len(), 1);
+            assert_eq!(result.properties[0].name, "value");
+        }
+        for import in [
+            format!("import type {{ {name} }} from './not-a-real-native-type-module';"),
+            format!("import {{ {name} }} from './not-a-real-native-type-module';"),
+        ] {
+            let body = format!("{import} type Root = {name}{arguments};");
+            let owner = observe(&body);
+            let world = ScriptCompileContext::new(&body)
+                .resolve_type_world("/native-type-queries/Utility.vue", None);
+            let result = owner
+                .local_properties(
+                    &owner.query(index(&owner, "Root")).unwrap(),
+                    &world.root_module,
+                )
+                .unwrap();
+            assert_eq!(
+                result,
+                world.resolve_properties("Root"),
+                "whole unresolved imported {name} result"
+            );
+            assert!(!result.complete);
+            assert!(result.properties.is_empty());
+        }
+    }
+}
+
+#[test]
+fn unsupported_type_bindings_and_global_augmentations_expose_the_legacy_false_complete_result() {
+    use vize_l2::analysis::type_contracts::{ScopedTypeProperties, ScopedTypeProperty};
+    for prefix in [
+        "class Partial {}",
+        "enum Partial { Value }",
+        "namespace Partial { export type Nested = string }",
+        "import Partial = require('./not-a-real-native-type-module');",
+        "export {}; declare global { type Partial<T> = T }",
+    ] {
+        let body = format!("{prefix} type Root = Partial<{{ value: string }}>;");
+        let owner = observe(&body);
+        let world = ScriptCompileContext::new(&body)
+            .resolve_type_world("/native-type-queries/UnsupportedUtility.vue", None);
+        let native = owner
+            .local_properties(
+                &owner.query(index(&owner, "Root")).unwrap(),
+                &world.root_module,
+            )
+            .unwrap();
+        assert_eq!(
+            native,
+            ScopedTypeProperties::default(),
+            "native query cannot mint utility authority for {prefix}"
+        );
+        // Preserve and expose this compatibility limitation instead of treating
+        // the existing string parser as proof of native completeness.
+        assert_eq!(
+            world.resolve_properties("Root"),
+            ScopedTypeProperties {
+                complete: true,
+                properties: alloc::vec![ScopedTypeProperty {
+                    name: vize_l0::CompactString::new("value"),
+                    prop_type: Some(vize_l0::CompactString::new("string")),
+                    optional: true,
+                    module: world.root_module.clone()
+                }]
+            },
+            "whole known legacy contrast for {prefix}"
+        );
+    }
+}
+
+#[test]
+fn original_scope_binding_names_spans_kinds_and_global_refusal_ranges_are_retained() {
+    use vize_l2::analysis::type_contracts::TypeScopeBindingKind;
+    let body = "import type { Partial as \\u0050artial } from './missing'; class Required {} enum Readonly { A } namespace Pick {} const Omit = 0; function ValueOnly() {} type Root = Partial<{ value: string }>; declare global { interface GlobalName {} }";
+    let owner = observe(body);
+    let rows = owner.scope_bindings();
+    assert_eq!(
+        rows.iter()
+            .map(|row| (row.name.as_str(), row.kind))
+            .collect::<alloc::vec::Vec<_>>(),
+        [
+            ("Partial", TypeScopeBindingKind::Import { type_only: true }),
+            ("Required", TypeScopeBindingKind::Class),
+            ("Readonly", TypeScopeBindingKind::Enum),
+            ("Pick", TypeScopeBindingKind::Namespace),
+            ("Root", TypeScopeBindingKind::Alias),
+        ]
+    );
+    assert_eq!(owner.text(rows[0].span), Some("\\u0050artial"));
+    assert_eq!(owner.scope_issues().len(), 1);
+    assert_eq!(
+        owner.text(owner.scope_issues()[0]),
+        Some("declare global { interface GlobalName {} }")
+    );
+}
