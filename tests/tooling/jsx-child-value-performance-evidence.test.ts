@@ -16,10 +16,17 @@ test("the child-value summary retains exact complete A/B and A/A measurements", 
   const bytes = fs.readFileSync(path.join(root, summary.rawEvidence.path));
   assert.equal(createHash("sha256").update(bytes).digest("hex"), summary.rawEvidence.sha256);
   const raw = JSON.parse(bytes.toString("utf8"));
-  const { rawEvidence, ...projection } = summary;
+  const projection = { ...summary };
+  delete projection.rawEvidence;
   assert.deepEqual(projection, {
     ...raw,
-    rows: raw.rows.map(({ pairedRatios, aaRatios, abSamplesNs, aaSamplesNs, ...row }) => row),
+    rows: raw.rows.map((row) => {
+      const aggregate = { ...row };
+      for (const key of ["pairedRatios", "aaRatios", "abSamplesNs", "aaSamplesNs"]) {
+        delete aggregate[key];
+      }
+      return aggregate;
+    }),
   });
   assert.equal(raw.rows.length, 15);
   for (const row of raw.rows) {
