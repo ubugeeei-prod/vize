@@ -43,6 +43,8 @@ and #6830 remain open.
 records all six unrounded samples, packet and observation hashes, and the
 artifact identities. The driver is measurement-only and is not merged into the
 normal CI graph.
+The two gate hashes are registered as record-only measurement provenance; they
+do not freeze the live gate sources for future maintenance.
 
 ## Validation
 
