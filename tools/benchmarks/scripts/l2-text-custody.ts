@@ -55,6 +55,13 @@ function diagnostics(stderr: string): Diagnostic[] {
 export function validateNegative(rows: Diagnostic[], source: string, intention: Pick<Negative, "codes" | "message" | "operation">): void {
   const errors = rows.filter((r) => r.level === "error" && r.code !== null);
   assert(errors.length > 0, "no coded Rust error");
+  const uncoded = rows.filter((r) => r.level === "error" && r.code === null);
+  assert(uncoded.length <= 1, "unexpected uncoded Rust errors");
+  for (const row of uncoded) {
+    const summary = /^aborting due to ([1-9][0-9]*) previous errors?(?:; [1-9][0-9]* warnings? emitted)?$/.exec(row.message);
+    assert(summary && row.spans.length === 0, "unrelated uncoded Rust error");
+    assert.equal(Number(summary[1]), errors.length, "terminal error count disagrees with the coded diagnostics");
+  }
   assert.deepEqual([...new Set(errors.map((r) => r.code))].sort(), [...intention.codes].sort(), "unrelated or missing Rust error code");
   for (const error of errors) {
     assert(error.message.includes(intention.message), "wrong Rust diagnostic meaning");
@@ -68,15 +75,18 @@ function protocolControls(): void {
   const valid: Diagnostic[] = [{ level: "error", code: "E0505", message: "cannot move out of complete because it is borrowed", spans: [{ file: source, primary: true, text: ["let parts = complete.into_parts();"] }] }];
   const first = valid[0]; assert(first);
   validateNegative(valid, source, intention);
+  validateNegative([...valid, { level: "error", code: null, message: "aborting due to 1 previous error; 2 warnings emitted", spans: [] }], source, intention);
   assert.throws(() => validateNegative([], source, intention));
   assert.throws(() => validateNegative([{ ...first, code: "E0432" }], source, intention));
   assert.throws(() => validateNegative([{ ...first, message: "other failure" }], source, intention));
   assert.throws(() => validateNegative([{ ...first, spans: [{ file: "/tmp/foreign.rs", primary: true, text: ["complete.into_parts"] }] }], source, intention));
   assert.throws(() => validateNegative([{ ...first, spans: [{ file: source, primary: true, text: ["unrelated()"] }] }], source, intention));
   assert.throws(() => validateNegative([...valid, { ...first, code: "E0432" }], source, intention));
+  assert.throws(() => validateNegative([...valid, { level: "error", code: null, message: "unrelated uncoded error", spans: [] }], source, intention));
+  assert.throws(() => validateNegative([...valid, { level: "error", code: null, message: "aborting due to 2 previous errors", spans: [] }], source, intention));
 }
 async function main(): Promise<void> {
-  if (process.argv.includes("--protocol-controls")) { protocolControls(); console.log("diagnostic validator:1positive/6negative controls passed"); return; }
+  if (process.argv.includes("--protocol-controls")) { protocolControls(); console.log("diagnostic validator:2positive/8negative controls passed"); return; }
   const root = resolve(required("GITHUB_WORKSPACE")), source = join(root, "head"), out = join(root, "l2-text-custody");
   mkdirSync(out, { recursive: true });
   const phase = process.argv.includes("--preflight-only") ? "preflight" : "correctness";
@@ -105,7 +115,7 @@ async function main(): Promise<void> {
     assert.deepEqual(locks, a.filter((r) => isLock(r.path))); assert.deepEqual(manifests, a.filter((r) => basename(r.path) === "Cargo.toml"));
     const patch = join(out, `${phase}-product.patch`); writeFileSync(patch, git("product-diff", ["diff", "--binary", "--no-renames", BASE, HEAD]));
     const inverseDir = mkdtempSync(join(out, `${phase}-inverse-`)), index = join(inverseDir, "index");
-    const inverseEnv = { ...process.env, GIT_INDEX_FILE: index, GIT_CONFIG_COUNT: "2", GIT_CONFIG_KEY_0: "core.sparseCheckout", GIT_CONFIG_VALUE_0: "false", GIT_CONFIG_KEY_1: "index.sparse", GIT_CONFIG_VALUE_1: "false" };
+    const inverseEnv = { ...process.env, GIT_INDEX_FILE: index, GIT_CONFIG_COUNT: "3", GIT_CONFIG_KEY_0: "core.sparseCheckout", GIT_CONFIG_VALUE_0: "false", GIT_CONFIG_KEY_1: "index.sparse", GIT_CONFIG_VALUE_1: "false", GIT_CONFIG_KEY_2: "core.splitIndex", GIT_CONFIG_VALUE_2: "false" };
     git("inverse-read", ["read-tree", HEAD], inverseEnv); git("inverse-apply", ["apply", "--cached", "--reverse", patch], inverseEnv);
     const recovered = git("inverse-tree", ["write-tree"], inverseEnv).trim(); assert.equal(recovered, BASE_TREE);
     const planPath = join(root, "tools/benchmarks/scripts/l2-text-custody-contracts.json"); const plan = parsePlan(JSON.parse(readFileSync(planPath, "utf8")));
@@ -156,7 +166,7 @@ async function main(): Promise<void> {
     assert.equal(git("source-clean-after-build", ["status", "--porcelain=v1", "--untracked-files=all"]), "");
     assert.equal(artifact.profile.test, true); assert.equal(artifact.profile.opt_level, "3"); assert.equal(artifact.profile.debug_assertions, false);
     const binary = join(out, "vize_l2-unit-controls"); copyFileSync(artifact.executable, binary);
-    receipt.builds = { libraries, nativeSearch, artifact, unitBinary: binary, unitBinarySha256: sha256(readFileSync(binary)) }; save();
+    receipt.builds = { libraries, nativeSearch, artifact, unitBinary: binary, unitBinarySha256: sha256(readFileSync(binary)), directRustcLinker: "host default linker; Cargo uses its pinned config separately; no identical-linker or performance claim" }; save();
     const expected = plan.units.flatMap((r) => r.tests.map((t) => t.name)).sort();
     stage("artifact-unit-controls", () => {
       const list = checked("unit-list", [binary, "artifact::", "--list"], env).split(/\r?\n/).filter((l) => l.endsWith(": test")).map((l) => l.slice(0, -6)).sort(); assert.deepEqual(list, expected);
