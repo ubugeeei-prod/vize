@@ -1,0 +1,153 @@
+{
+  "schema": "vize.composed-report-real-docs-only",
+  "run": 46887775172,
+  "runUrl": "https://github.com/ubugeeei-prod/vize/actions/runs/46887775172",
+  "pullRequest": 14292,
+  "head": "ba02f54d9fddd844b21fa383b191aa5ab57222a9",
+  "event": "pull_request",
+  "jobIds": {
+    "rustSource": 143484938219,
+    "rustProducts": 143484482631,
+    "source": 143485897377,
+    "outer": 143486062950
+  },
+  "contexts": {
+    "rustSource": {
+      "needs": {
+        "merge-rust-differential": {
+          "result": "skipped",
+          "outputs": {}
+        },
+        "pr-rust-build": {
+          "result": "success",
+          "outputs": {}
+        }
+      },
+      "message": "test-report gate: all 2 needed jobs are accounted for. 1 succeeded; 1 skipped on a pull request by design: merge-rust-differential.",
+      "runRust": "true"
+    },
+    "rustProducts": {
+      "needs": {
+        "pr-rust-shard": {
+          "result": "success",
+          "outputs": {}
+        },
+        "rust-feature-tests": {
+          "result": "skipped",
+          "outputs": {}
+        }
+      },
+      "message": "test-report gate: all 2 needed jobs are accounted for. 1 succeeded; 1 skipped on a pull request by design: rust-feature-tests.",
+      "runRust": "true",
+      "featureTests": "false"
+    },
+    "source": {
+      "needs": {
+        "pr-source-plan": {
+          "result": "success",
+          "outputs": {
+            "comparison-base": "4a5515f110d01f8a7638e657203c3e0c924112a3",
+            "heavy": "false",
+            "canonical-corpus": "false",
+            "js": "false",
+            "tooling": "false",
+            "affected-tooling": "true",
+            "rust": "true",
+            "rust-plan": "{\"schemaVersion\":1,\"scope\":\"affected\",\"packages\":[\"vize_relief\"],\"cargoArgs\":[\"--package\",\"vize_relief\"],\"changedPackages\":[],\"reasons\":[\"required PR compiler baseline: vize_relief\"],\"excludedPaths\":[],\"differentialMatrix\":{\"include\":[{\"lane\":\"none\",\"elementPlus\":false}]},\"testMatrix\":{\"include\":[{\"cohort\":\"compiler\",\"name\":\"Compiler\",\"filter\":\"package(=vize_l0) | package(=vize_l0_derive) | package(=vize_l1) | package(=vize_l2) | package(=vize_l3) | package(=vize_l4) | package(=vize_l1_to_l2) | package(=vize_l2_to_l3) | package(=vize_armature) | package(=vize_relief) | package(=vize_carton) | package(=vize_croquis) | package(=vize_atelier_core) | package(=vize_atelier_dom) | package(=vize_atelier_jsx) | package(=vize_atelier_ssr) | package(=vize_oxc_parser) | package(=vize_lightningcss) | package(=vize_parcel_sourcemap) | package(=vize_incremental) | package(=poc-moonbit) | package(=poc-coffeescript) | package(=poc-astro) | package(=poc-angular) | package(=poc-support) | package(=poc-python) | package(=poc-solid) | package(=poc-svelte)\"}]},\"featureTests\":false,\"featureMatrix\":{\"include\":[]}}",
+            "source-contracts": "true",
+            "js-plan": "{\"schemaVersion\":1,\"scope\":\"none\",\"packages\":[],\"groups\":[],\"matrix\":{\"group\":[\"none\"]},\"conformance\":{\"fresco\":false,\"ui\":false},\"native\":false,\"reasons\":[]}",
+            "native-runtime-matrix": "{\"lane\":[\"none\"]}",
+            "playground": "false",
+            "affected-tooling-matrix": "{\"include\":[{\"index\":1,\"total\":4,\"name\":\"davinci-formatter-deletion-verifier + 31 files\",\"runner\":\"blacksmith-4vcpu-ubuntu-2404\"},{\"index\":2,\"total\":4,\"name\":\"tooling-test-selection + 32 files\",\"runner\":\"blacksmith-16vcpu-ubuntu-2404\"},{\"index\":3,\"total\":4,\"name\":\"ecosystem-producer-qualification + 34 files\",\"runner\":\"blacksmith-4vcpu-ubuntu-2404\"},{\"index\":4,\"total\":4,\"name\":\"rust-cache-docs-wasm-consumers + 34 files\",\"runner\":\"blacksmith-4vcpu-ubuntu-2404\"}]}"
+          }
+        },
+        "pr-rust-source": {
+          "result": "success",
+          "outputs": {}
+        },
+        "pr-rust-products": {
+          "result": "success",
+          "outputs": {}
+        },
+        "pr-js-packages": {
+          "result": "success",
+          "outputs": {}
+        },
+        "pr-native-runtime": {
+          "result": "success",
+          "outputs": {}
+        },
+        "pr-playground-test": {
+          "result": "success",
+          "outputs": {}
+        },
+        "nuxt-module-qualification": {
+          "result": "skipped",
+          "outputs": {}
+        },
+        "canonical-corpus": {
+          "result": "skipped",
+          "outputs": {}
+        },
+        "ci-selection-tests": {
+          "result": "success",
+          "outputs": {}
+        },
+        "wasm-release-check": {
+          "result": "success",
+          "outputs": {}
+        },
+        "affected-tooling-report": {
+          "result": "success",
+          "outputs": {}
+        }
+      },
+      "message": "test-report gate: all 10 needed jobs are accounted for. 9 succeeded; 1 skipped on a pull request by design: nuxt-module-qualification."
+    },
+    "outer": {
+      "needs": {
+        "iteration-plan": {
+          "result": "success",
+          "outputs": {
+            "apps": "false",
+            "dependencies": "false",
+            "engines": "false"
+          }
+        },
+        "fmt-rust": {
+          "result": "success",
+          "outputs": {}
+        },
+        "check-js": {
+          "result": "success",
+          "outputs": {}
+        },
+        "security-audit": {
+          "result": "success",
+          "outputs": {}
+        },
+        "node-engine-compat": {
+          "result": "success",
+          "outputs": {}
+        },
+        "check-vize-apps": {
+          "result": "success",
+          "outputs": {}
+        },
+        "pr-source-checks": {
+          "result": "success",
+          "outputs": {}
+        },
+        "instruction-counts": {
+          "result": "success",
+          "outputs": {}
+        },
+        "level-dependency-direction": {
+          "result": "success",
+          "outputs": {}
+        }
+      },
+      "message": "test-report gate: all 9 needed jobs are accounted for. 9 succeeded; 0 skipped on a pull request by design."
+    }
+  }
+}
