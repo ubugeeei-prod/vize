@@ -1,8 +1,8 @@
 //! [`MarkupText`] and the [`MarkupNode`] child view.
 
 use super::element::MarkupElement;
-use super::loc_to_range;
 use super::l2::L2Markup;
+use super::loc_to_range;
 use crate::ir::ByteRange;
 use std::marker::PhantomData;
 use vize_relief::{TemplateChildNode, TextNode};
@@ -10,7 +10,10 @@ use vize_relief::{TemplateChildNode, TextNode};
 #[derive(Clone, Copy)]
 enum MarkupTextInner<'a> {
     Relief(&'a TextNode<'a>),
-    Static { content: &'a str, range: ByteRange },
+    Static {
+        content: &'a str,
+        range: ByteRange,
+    },
     Encoded {
         content: &'a str,
         document: &'a L2Markup<'a>,
@@ -47,7 +50,11 @@ impl<'a> MarkupText<'a> {
         document: &'a L2Markup<'a>,
         range: ByteRange,
     ) -> Self {
-        Self::from_inner(MarkupTextInner::Encoded { content, document, range })
+        Self::from_inner(MarkupTextInner::Encoded {
+            content,
+            document,
+            range,
+        })
     }
 
     /// Raw text content.
@@ -55,7 +62,9 @@ impl<'a> MarkupText<'a> {
         match self.inner {
             MarkupTextInner::Relief(node) => node.content,
             MarkupTextInner::Static { content, .. } => content,
-            MarkupTextInner::Encoded { content, document, .. } => document.static_part_text(content),
+            MarkupTextInner::Encoded {
+                content, document, ..
+            } => document.static_part_text(content),
         }
     }
 
