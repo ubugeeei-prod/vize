@@ -19,6 +19,8 @@ const names = [
   "all 16 advisory pairs authenticate complete packets outside timing in the same stable caches",
   "a format-only probe that rewrites either build-info or receipt bytes fails with both raw receipts",
   "physical cache admission rejects direct and symlinked roots inside the corpus",
+  "source custody retains exact patch bytes under ambient Git abbreviation widths eight and eleven",
+  "a wrong source head is refused before any custody receipt is written",
 ];
 const lines = readFileSync(path, "utf8").split(/\r?\n/u);
 const passed = lines.filter((line) => /^ok [0-9]+ - /u.test(line));

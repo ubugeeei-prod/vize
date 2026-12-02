@@ -68,7 +68,15 @@ object(receipt.historicalSupplier, "historical supplier");
 const patch = readFileSync(join(directory, "source-delta.patch"));
 assert.equal(sha(patch), field(receipt.historicalSupplier, "deltaSha256"));
 assert.deepEqual(
-  git(headRoot, ["diff", "--no-ext-diff", "--binary", plan.baseSource, plan.headSource]),
+  git(headRoot, [
+    "-c",
+    "core.abbrev=11",
+    "diff",
+    "--no-ext-diff",
+    "--binary",
+    plan.baseSource,
+    plan.headSource,
+  ]),
   patch,
   "successor delta differs from the frozen original product delta",
 );

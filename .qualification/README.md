@@ -1,16 +1,18 @@
 # Component key cache qualification successor
 
-This is preparation only: no successor native build, measurement, dispatch, merge decision, or runtime qualification has occurred. The new execution sources are safe base `609a688ae09c01a52a3c2ffa22c2acef742691d1` and isolated product head `34043e0bed37a741b54ab9c6c4935a14d013777b`. `source-composition.json` and `source-delta.patch` bind the exact 26-file product delta, whose inverse recovers the complete safe base tree and all four safe lockfiles. The reporter-document deletion in the historical performance comparison is excluded from that product delta.
+This rendering-only child retains the first successor's execution sources and measurement schedule. It makes no automatic merge or performance decision. The execution sources are safe base `609a688ae09c01a52a3c2ffa22c2acef742691d1` and isolated product head `34043e0bed37a741b54ab9c6c4935a14d013777b`. `source-composition.json` and `source-delta.patch` bind the exact 26-file product delta, whose inverse recovers the complete safe base tree and all four safe lockfiles. The reporter-document deletion in the historical performance comparison is excluded from that product delta.
+
+The first successor driver `b909d288f35835e01f92fefe0634d02fca411127` ran as `46941082128`. Its hosted strict TypeScript check and all 15 named protocol controls passed, then source custody stopped before normal Rust builds or timed product calls: automatic Git abbreviation used 8 hex digits on the shallow host while the frozen patch used 11. That failed run and its raw artifact remain preserved. This rendering-only child explicitly uses `git -c core.abbrev=11 diff`; the original patch bytes, hash, source trees, locks, corpus and 916-call schedule remain unchanged. Two added controls require complete source/inverse custody under ambient abbreviation widths 8 and 11 and require wrong-head refusal before writing a receipt. The hosted named-control guard now requires all 17 controls with zero skips. This repairs the observer's portability; it provides no product-performance qualification by itself.
 
 The historical product head `7f5e8fd0008479c1d6f56e0b9912d866fd72df68`, frozen controlled driver `b6972c61228`, original run `46912894237`, its complete packet, and the original +31% candidate remain visible. This successor does not erase or replace them. `advisory-matching-preregistration.json` preserves the exact original preregistration bytes; separately pinned `original-advisory-invocation.json` and `original-advisory-stdout.txt` authenticate details recovered from the original run. No historical frozen ref is modified.
 
 The three lanes use the same canonical corpus and explicit pinned runtime:
 
-| Lane | Timed reporting | Rayon | Go | Servers | `VIZE_BENCH` |
-| --- | --- | --- | --- | --- | --- |
-| `check-1` | Existing JSON argv | 1 | 1 | 1 | Absent |
-| `check-max` | Existing JSON argv | Default | 8 | Default | Absent |
-| `check-1-advisory` | Original default reporting and exact original argv order | 1 | 8 | 1 | `1`, as in the original receipt |
+| Lane               | Timed reporting                                          | Rayon   | Go  | Servers | `VIZE_BENCH`                    |
+| ------------------ | -------------------------------------------------------- | ------- | --- | ------- | ------------------------------- |
+| `check-1`          | Existing JSON argv                                       | 1       | 1   | 1       | Absent                          |
+| `check-max`        | Existing JSON argv                                       | Default | 8   | Default | Absent                          |
+| `check-1-advisory` | Original default reporting and exact original argv order | 1       | 8   | 1       | `1`, as in the original receipt |
 
 The advisory command is `check . --quiet --servers 1 --tsconfig <canonical-corpus>/tsconfig.json --no-config --corsa-path <pinned-runtime>`. It contains no format flag. Its text summary must match the source-owned formatter, file/error/warning counts, status and every other character. Only the five named total/collect/imports/gen/corsa `Duration` fields may vary, using finite nonnegative values in the formatter's two-decimal `ns`, `µs`, `ms` or `s` grammar. The formatter source has identical SHA-256 bytes on both execution sources and is pinned in the plan.
 

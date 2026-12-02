@@ -48,7 +48,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p ../evidence
-          node --test --test-reporter=tap .qualification/cache-campaign.test.ts .qualification/cache-campaign-advisory.test.ts | tee ../evidence/protocol-controls.tap
+          VIZE_SOURCE_CONTROL_EVIDENCE="$GITHUB_WORKSPACE/evidence/source-rendering-controls" node --test --test-reporter=tap .qualification/cache-campaign.test.ts .qualification/cache-campaign-advisory.test.ts .qualification/source-composition.test.ts | tee ../evidence/protocol-controls.tap
           node .qualification/verify-cache-controls.ts ../evidence/protocol-controls.tap
       - name: Freeze source, campaign, runtime and CPU identities
         run: |

@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "previousDriver": "b909d288f35835e01f92fefe0634d02fca411127",
+  "previousRun": {
+    "id": 46941082128,
+    "url": "https://github.com/ubugeeei-prod/vize/actions/runs/46941082128",
+    "job": 143675487017,
+    "conclusion": "failure",
+    "failedStep": "Authenticate exact source trees, inverse product delta and all safe locks",
+    "hostedStrictTypeScript": "pass",
+    "hostedNamedControls": 15,
+    "normalRustBuilds": 0,
+    "timedProductCalls": 0,
+    "productSummaries": 0,
+    "artifact": {
+      "id": 15640002779,
+      "sha256": "97c4af0869382cc6fd96e9491625d83166769e49d8ff6351273beb5a3d642492"
+    }
+  },
+  "observedRendering": {
+    "frozenPatchIndexHexDigits": 11,
+    "hostedAutomaticIndexHexDigits": 8,
+    "frozenPatchBytes": 113960,
+    "hostedDiffBytes": 113804,
+    "localAmbientEightReproductionBytes": 113804
+  },
+  "prospectiveChange": {
+    "command": ["git", "-c", "core.abbrev=11", "diff", "--no-ext-diff", "--binary"],
+    "assertion": "exact existing frozen patch bytes and hash; complete source tree inverse and all four safe locks remain required",
+    "positiveAmbientWidths": [8, 11],
+    "wrongHeadRefusalRetained": true,
+    "requiredNamedControls": 17
+  },
+  "unchangedHashes": {
+    "cache-campaign.json": "72316bae8e2291f1c3f7641183294d785a993ab4f425f998b847ce39d0752792",
+    "source-delta.patch": "9ef033062c3dab75c7d488b27bcc7d3c8c3c14000859301b751f7257e3ffa1f6",
+    "source-composition.json": "528439da5e9d2498705abf7e7d7c68299cf9c878665afbc55216a4c9142e7d41",
+    "observer-composition.json": "3b56202ff1759a777ce2cbd13403fbf676522fc6628726eb1aafcdb303d8b984"
+  },
+  "sourceBase": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+  "sourceHead": "34043e0bed37a741b54ab9c6c4935a14d013777b",
+  "primaryCalls": 688,
+  "formatAuthenticationCalls": 228,
+  "totalCampaignCalls": 916,
+  "summaries": 18,
+  "interpretation": "observer rendering portability only; first failed run retained; no product performance data or qualification inferred; historical +31% remains held"
+}
