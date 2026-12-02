@@ -204,13 +204,13 @@ jobs:
         run: |
           vp install --frozen-lockfile --prefer-offline
           node .qualification/driver-tools.ts tooling
-      - name: Strictly typecheck and require all33 protocol countercases
+      - name: Strictly typecheck and require all41 protocol countercases
         run: |
           set -euo pipefail
           node "${TS6_PACKAGE_JSON%/package.json}/lib/tsc.js" -p .qualification/tsconfig.json
           node --test --test-reporter=tap .qualification/functional-props/test_campaign.ts .qualification/functional-props/test-sdk-provider.ts .qualification/functional-props/test-sdk-evidence.ts .qualification/functional-props/test-cache-evidence.ts .qualification/functional-props/test-build-capture.ts .qualification/functional-props/test-native-semantic-state.ts 2>&1 | tee "${EVIDENCE}/protocol-controls.tap"
-          grep -Fx '# tests 33' "${EVIDENCE}/protocol-controls.tap"
-          grep -Fx '# pass 33' "${EVIDENCE}/protocol-controls.tap"
+          grep -Fx '# tests 41' "${EVIDENCE}/protocol-controls.tap"
+          grep -Fx '# pass 41' "${EVIDENCE}/protocol-controls.tap"
           grep -Fx '# fail 0' "${EVIDENCE}/protocol-controls.tap"
           grep -Fx '# skipped 0' "${EVIDENCE}/protocol-controls.tap"
       - name: Admit only exact reviewed source Cargo configuration
