@@ -1,9 +1,4 @@
 //! Real checked Program and Vue factories; no fixture AST reconstruction.
-#![expect(
-    clippy::unwrap_used,
-    reason = "test-only native factories panic when the authored fixture cannot be constructed"
-)]
-
 use vize_l0::{Allocator, SourceBlock, SourceRoot};
 use vize_l1::embed::syntax::{EmbedSyntax, ProgramOptions, parse_program_once};
 use vize_l1::embed::{EmbedSource, Lang};
