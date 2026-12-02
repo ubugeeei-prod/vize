@@ -63549,6 +63549,54 @@
       }
     },
     {
+      "id": "typechecker/component-custom-properties-lazy-14325",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "component-custom-properties-lazy-14325/App.vue.txt",
+          "sha256": "7e6f2971260e90005a232495e8e9015b2d36e1dc7515b9d04396f6f176929e24",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "component-custom-properties-lazy-14325/globals.d.ts.txt",
+          "sha256": "9b565e6c07d888ca53041456a7f990ed055d0e5cfef72b60a3c536f0bb5d7102",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "component-custom-properties-lazy-14325/main.ts.txt",
+          "sha256": "385756de4b09b36581c298fd2a022956186e25d4431942c65e5aaf193cb95da7",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "component-custom-properties-lazy-14325/tsconfig.json.txt",
+          "sha256": "07fd5ce063416c89d0f1bb15734ac7c936eb73c3345d5a57c5cd63c2b390a67a",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "Original #14325 project and recursive ComponentCustomProperties declaration; exact-host Content Mapper tests cover unused instances, actual recursive property reads, and strict prop/event controls."
+          }
+        ]
+      },
+      "provenance": {
+        "issue": "https://github.com/ubugeeei-prod/vize/issues/14325",
+        "reporter": "AndreyYolkin"
+      }
+    },
+    {
       "id": "typechecker/component-fallthrough-attributes-13685/fallthrough-listener",
       "state": "active",
       "targets": [
