@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
-import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { fixtures, orderedRules } from "./literal-style-inputs.ts";
 import { expectedCapture } from "./literal-style-expectations.ts";
+import { metadataCounts, validateMetadata, verifyCreusot } from "./literal-style-creusot.ts";
 import {
   array,
   boolean,
@@ -262,6 +263,23 @@ function testSummary(bytes: Buffer, passed: number, ignored: number, label: stri
   assert.equal(Number(summary.at(4)), 0, `${label} measured count`);
   if (label !== "neutral-doc") assert.equal(Number(summary.at(5)), 0, `${label} filtered count`);
 }
+export function preserveNativeCapture(capturePath: string, artifacts: string): void {
+  if (!existsSync(capturePath)) {
+    writeJson(join(artifacts, "native-capture.file.json"), {
+      exists: false,
+      producerStatusFile: "native-capture.status.json",
+    });
+    return;
+  }
+  const bytes = readFileSync(capturePath);
+  writeFileSync(join(artifacts, "native-capture.bin"), bytes);
+  writeJson(join(artifacts, "native-capture.file.json"), {
+    exists: true,
+    producerStatusFile: "native-capture.status.json",
+    bytes: bytes.length,
+    sha256: sha(bytes),
+  });
+}
 async function main(): Promise<void> {
   assert.equal(process.version, nodeVersion, "actual owner Node");
   const [mode, sourceArg, artifactArg] = process.argv.slice(2);
@@ -344,12 +362,12 @@ async function main(): Promise<void> {
     source,
     artifacts,
     "driver-guards",
-    { ...process.env, VIZE_LITERAL_SOURCE_ROOT: source },
+    { ...process.env, VIZE_LITERAL_SOURCE_ROOT: source, VIZE_LITERAL_ARTIFACT_ROOT: artifacts },
   );
   const guardText = decode(guardBytes);
   if (
-    !/^# tests 3$/m.test(guardText) ||
-    !/^# pass 3$/m.test(guardText) ||
+    !/^# tests 5$/m.test(guardText) ||
+    !/^# pass 5$/m.test(guardText) ||
     !/^# fail 0$/m.test(guardText) ||
     !/^# skipped 0$/m.test(guardText)
   )
@@ -370,23 +388,41 @@ async function main(): Promise<void> {
     VIZE_LITERAL_STYLE_CAPTURE: capturePath,
     CARGO_TARGET_DIR: join(artifacts, "target"),
   };
-  for (const [name] of Object.entries(locks)) {
+  const standard = verifyCreusot(source, artifacts);
+  const lockedContexts: Json[] = [];
+  for (const [name, expectedCount] of Object.entries(metadataCounts)) {
     const manifest = name.replace(/Cargo\.lock$/, "Cargo.toml");
     const label = manifest.replaceAll("/", "-");
+    const contextArgs =
+      name === "tests/formal/creusot/Cargo.lock"
+        ? ["--config", "patch.crates-io.creusot-std.path=" + JSON.stringify(standard)]
+        : [];
     const bytes = run(
       "cargo",
-      ["metadata", "--locked", "--format-version", "1", "--manifest-path", manifest],
+      [
+        ...contextArgs,
+        "metadata",
+        "--locked",
+        "--format-version",
+        "1",
+        "--manifest-path",
+        manifest,
+      ],
       source,
       artifacts,
       `metadata-${label}`,
       environment,
     );
-    const metadata = object(parse(bytes), `full locked context ${manifest}`);
-    if (
-      array(metadata.packages, "full packages").length === 0 ||
-      array(object(metadata.resolve, "full resolve").nodes, "full resolve nodes").length === 0
-    )
-      throw new Error(`Incomplete locked metadata ${manifest}`);
+    lockedContexts.push(
+      json({
+        lock: name,
+        metadata: validateMetadata(
+          parse(bytes),
+          expectedCount,
+          name === "tests/formal/creusot/Cargo.lock" ? standard : undefined,
+        ),
+      }),
+    );
   }
   verifyLocks(source);
   const prefix = ["test", "--locked", "--profile", "ci-opt"];
@@ -449,21 +485,16 @@ async function main(): Promise<void> {
       1,
       0,
     ],
-  ] as const)
-    testSummary(
-      run("cargo", [...prefix, ...args], source, artifacts, label, environment),
-      passed,
-      ignored,
-      label,
-    );
+  ] as const) {
+    let bytes: Buffer;
+    try {
+      bytes = run("cargo", [...prefix, ...args], source, artifacts, label, environment);
+    } finally {
+      if (label === "native-capture") preserveNativeCapture(capturePath, artifacts);
+    }
+    testSummary(bytes, passed, ignored, label);
+  }
   const captureBytes = readFileSync(capturePath);
-  writeFileSync(join(artifacts, "native-capture.bin"), captureBytes);
-  writeJson(join(artifacts, "native-capture.status.json"), {
-    producerCommand: "native-capture",
-    producerStatus: 0,
-    bytes: captureBytes.length,
-    sha256: sha(captureBytes),
-  });
   const actual = compareCapture(parse(captureBytes), json(bundle.expectedCapture));
   const capturedRows = array(object(actual, "validated capture").rows, "validated rows");
   let positive = 0;
@@ -500,6 +531,7 @@ async function main(): Promise<void> {
     bundleSha256: sha(bundleBytes),
     pins: json(pins),
     lockfileSha256: json(locks),
+    lockedContexts,
     providerRows: 9,
     nativeOutputRows: positive,
     nativeRefusalRows: 37,
@@ -512,6 +544,7 @@ async function main(): Promise<void> {
     ordinaryTestPasses: 10,
     compileFailPasses: 1,
     existingIgnored: 3,
+    driverGuardPasses: 5,
     fallbackCount: 0,
     performanceQualified: false,
     defaultChanged: false,

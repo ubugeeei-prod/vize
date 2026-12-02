@@ -4,7 +4,8 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { compareCapture } from "./literal-style-driver.ts";
+import { compareCapture, preserveNativeCapture } from "./literal-style-driver.ts";
+import { validateMetadata } from "./literal-style-creusot.ts";
 import { array, json, object, readJson, run } from "./literal-style-io.ts";
 
 const root = process.env.VIZE_LITERAL_SOURCE_ROOT;
@@ -14,6 +15,12 @@ const bundle = object(
   "frozen bundle",
 );
 const expected = json(bundle.expectedCapture);
+function guardDirectory(name: string): string {
+  const artifacts = process.env.VIZE_LITERAL_ARTIFACT_ROOT;
+  return artifacts === undefined
+    ? mkdtempSync(join(tmpdir(), "vize-literal-guard-"))
+    : join(artifacts, "guards", name);
+}
 function packet(): Record<string, unknown> {
   const value = object(structuredClone(expected), "packet");
   for (const row of array(value.rows, "packet rows")) {
@@ -69,7 +76,7 @@ test("malformed, missing and altered full contracts fail closed", () => {
   assert.throws(() => compareCapture(fallback, expected));
 });
 test("failed invalid-UTF8 process preserves raw bytes and status before decode", () => {
-  const custody = mkdtempSync(join(tmpdir(), "vize-literal-guard-"));
+  const custody = guardDirectory("failure");
   const fixture = join(dirname(fileURLToPath(import.meta.url)), "literal-style-process-fixture.ts");
   assert.throws(
     () => run(process.execPath, [fixture], custody, custody, "failure"),
@@ -80,4 +87,75 @@ test("failed invalid-UTF8 process preserves raw bytes and status before decode",
   const status = object(readJson(join(custody, "failure.status.json")), "raw process status");
   assert.equal(status.status, 23);
   assert.equal(status.signal, null);
+});
+test("failed producer retains partial capture and its original nonzero process status", () => {
+  const custody = guardDirectory("capture");
+  const capture = join(custody, "native-capture.raw.json");
+  const fixture = join(dirname(fileURLToPath(import.meta.url)), "literal-style-process-fixture.ts");
+  assert.throws(() => {
+    try {
+      run(process.execPath, [fixture], custody, custody, "native-capture", {
+        ...process.env,
+        VIZE_LITERAL_PROCESS_PARTIAL_CAPTURE: capture,
+      });
+    } finally {
+      preserveNativeCapture(capture, custody);
+    }
+  }, /process failed/);
+  assert.deepEqual(readFileSync(join(custody, "native-capture.bin")), Buffer.from([0xff, 0x00]));
+  assert.equal(
+    object(readJson(join(custody, "native-capture.status.json")), "original producer status")
+      .status,
+    23,
+  );
+  assert.equal(
+    object(readJson(join(custody, "native-capture.file.json")), "capture custody")
+      .producerStatusFile,
+    "native-capture.status.json",
+  );
+});
+test("locked metadata requires exact graph counts, pin19 and the owning Creusot path", () => {
+  const id = "registry+https://github.com/rust-lang/crates.io-index#pin-project-lite@0.2.19";
+  const pin = {
+    id,
+    name: "pin-project-lite",
+    version: "0.2.19",
+    source: "registry+https://github.com/rust-lang/crates.io-index",
+  };
+  const valid = { packages: [pin], resolve: { nodes: [{ id, deps: [] }] } };
+  assert.equal(object(validateMetadata(valid, 1), "metadata result").pinProjectLite, "0.2.19");
+  assert.throws(() => validateMetadata(valid, 2));
+  assert.throws(() => validateMetadata({ ...valid, packages: [{ ...pin, version: "0.2.18" }] }, 1));
+  assert.throws(() =>
+    validateMetadata({ ...valid, resolve: { nodes: [{ id, deps: [{ pkg: "foreign" }] }] } }, 1),
+  );
+  const standard = "/owner/creusot-context/creusot-std";
+  const stdId = "path+file:///owner/creusot-context/creusot-std#0.14.0";
+  const std = {
+    id: stdId,
+    name: "creusot-std",
+    version: "0.14.0",
+    source: null,
+    manifest_path: join(standard, "Cargo.toml"),
+  };
+  const context = {
+    packages: [pin, std],
+    resolve: {
+      nodes: [
+        { id, deps: [] },
+        { id: stdId, deps: [] },
+      ],
+    },
+  };
+  assert.equal(
+    object(validateMetadata(context, 2, standard), "Creusot metadata").creusotStdPath,
+    standard,
+  );
+  assert.throws(() =>
+    validateMetadata(
+      { ...context, packages: [pin, { ...std, manifest_path: "/unlocked/substitute/Cargo.toml" }] },
+      2,
+      standard,
+    ),
+  );
 });

@@ -27,13 +27,30 @@ jobs {
       VIZE_LITERAL_SOURCE_SHA = "${{ inputs.source_sha }}"
       VIZE_LITERAL_SOURCE_TREE = "${{ inputs.source_tree }}"
       VIZE_LITERAL_DRIVER_SHA = "${{ github.workflow_sha }}"
+      VIZE_LITERAL_CREUSOT_SOURCE = "${{ github.workspace }}/creusot-context"
     }
     steps = new Listing {
       ...ci.stageWorkflow("07-literal-style-input-correctness")
-      ci.checkoutAt("${{ inputs.source_sha }}")
+      new Dynamic {
+        uses = ci.checkout
+        with {
+          ref = "${{ inputs.source_sha }}"
+          path = "source"
+          `persist-credentials` = false
+        }
+      }
+      new Dynamic {
+        uses = ci.checkout
+        with {
+          repository = "creusot-rs/creusot"
+          ref = "65349025c67e69fcd7479f1f420fa5904f69bc27"
+          path = "creusot-context"
+          `persist-credentials` = false
+        }
+      }
       ci.rust("1.100.0")
       new Dynamic {
-        uses = "./.github/actions/setup-wild-http-recovery"
+        uses = "./source/.github/actions/setup-wild-http-recovery"
         with { `wild-version` = "0.9.0" }
       }
       new Dynamic {
@@ -43,14 +60,14 @@ jobs {
           `package-manager-cache` = false
         }
       }
-      ci.command("Check exact sources, locked contexts and complete reference contracts", #"node "$VIZE_CI_FILES/literal-style-driver.ts" correctness "$GITHUB_WORKSPACE" "$RUNNER_TEMP/literal-style-correctness""#)
+      ci.command("Check exact sources, locked contexts and complete reference contracts", #"node "$VIZE_CI_FILES/literal-style-driver.ts" correctness "$GITHUB_WORKSPACE/source" "$RUNNER_TEMP/literal-style-correctness""#)
       new Dynamic {
         name = "Retain full raw process results and reference custody"
         `if` = "always()"
         uses = ci.uploadArtifact
         with {
           name = "literal-style-correctness-${{ github.run_id }}"
-          path = "${{ runner.temp }}/literal-style-correctness/*.json\n${{ runner.temp }}/literal-style-correctness/*.bin\n${{ runner.temp }}/literal-style-correctness/archives/*\n${{ runner.temp }}/literal-style-correctness/references/package.json\n${{ runner.temp }}/literal-style-correctness/references/package-lock.json"
+          path = "${{ runner.temp }}/literal-style-correctness/*.json\n${{ runner.temp }}/literal-style-correctness/*.bin\n${{ runner.temp }}/literal-style-correctness/archives/*\n${{ runner.temp }}/literal-style-correctness/guards/**\n${{ runner.temp }}/literal-style-correctness/references/package.json\n${{ runner.temp }}/literal-style-correctness/references/package-lock.json"
           `if-no-files-found` = "error"
           `retention-days` = 14
         }
