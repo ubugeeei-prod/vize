@@ -43,6 +43,9 @@ pub(super) fn generate_slot_outlet(ctx: &mut GenerateContext, slot: &SlotOutletI
             }
         }
     }
+    if props::needs_merged_listeners(&slot.props) {
+        ctx.use_helper("mergeProps");
+    }
     let slot_props = build_slot_props(ctx, slot);
     let flags = if slot.flags == 0 {
         String::default()

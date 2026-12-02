@@ -12,20 +12,24 @@ use super::super::component_props::{
 use super::quote_key;
 
 pub(super) fn needs_structured_props(props: &[IRProp<'_>]) -> bool {
-    props.iter().enumerate().any(|(index, prop)| {
-        prop.key.is_handler_key
-            || !prop.key.is_static
-            || prop.values.is_empty()
-            || prop.key.content.contains('-')
-            || matches!(prop.key.content, "class" | "style")
-                && props
-                    .iter()
-                    .take(index)
-                    .any(|prior| prior.key.content == prop.key.content)
-    })
+    needs_merged_listeners(props)
+        || props.iter().enumerate().any(|(index, prop)| {
+            prop.key.is_handler_key
+                || !prop.key.is_static
+                || prop.values.is_empty()
+                || prop.key.content.contains('-')
+                || matches!(prop.key.content, "class" | "style")
+                    && props
+                        .iter()
+                        .take(index)
+                        .any(|prior| prior.key.content == prop.key.content)
+        })
 }
 
 pub(super) fn ordered_props(ctx: &GenerateContext, props: &[IRProp<'_>]) -> String {
+    if needs_merged_listeners(props) {
+        return merged_listener_props(ctx, props);
+    }
     let mut head = None;
     let mut sources = Vec::new();
     let mut group = Vec::new();
@@ -72,6 +76,57 @@ pub(super) fn ordered_props(ctx: &GenerateContext, props: &[IRProp<'_>]) -> Stri
         Some(head) if !head.is_empty() => cstr!("{{ {head}, {tail} }}"),
         _ => cstr!("{{ {tail} }}"),
     }
+}
+
+pub(super) fn needs_merged_listeners(props: &[IRProp<'_>]) -> bool {
+    props
+        .iter()
+        .any(|prop| prop.key.is_handler_key || crate::ir::is_on(prop.key.content))
+        && props
+            .iter()
+            .any(|prop| !prop.key.is_static || prop.key.content == "$")
+}
+
+/// Dynamic slot sources use last-wins lookup. Merge resolved values inside one
+/// getter so handlers on opposite sides of a spread retain mergeProps ordering.
+fn merged_listener_props(ctx: &GenerateContext, props: &[IRProp<'_>]) -> String {
+    let mut sources = Vec::new();
+    for prop in props {
+        if prop.key.content == "$" {
+            if let Some(value) = prop.values.first() {
+                let value = ctx.resolve_expression_node(value);
+                sources.push(if prop.key.is_handler_key {
+                    cstr!("_toHandlers({value})")
+                } else {
+                    value
+                });
+            }
+            continue;
+        }
+        let suffix = handler_option_suffix(prop);
+        let key = if prop.key.is_static {
+            quote_key(&cstr!("{}{suffix}", camelize(prop.key.content)))
+        } else {
+            let key = ctx.resolve_expression_node(&prop.key);
+            let key = if prop.key.is_handler_key {
+                cstr!("_toHandlerKey({key})")
+            } else {
+                key
+            };
+            if suffix.is_empty() {
+                cstr!("[({key})]")
+            } else {
+                cstr!("[({key}) + \"{suffix}\"]")
+            }
+        };
+        let value = if prop.key.is_handler_key || crate::ir::is_on(prop.key.content) {
+            component_prop_expression_value(ctx, prop)
+        } else {
+            values(ctx, prop.values.iter().map(|value| value.as_ref()))
+        };
+        sources.push(cstr!("{{ {key}: {value} }}"));
+    }
+    cstr!("{{ $: [() => (_mergeProps({}))] }}", sources.join(", "))
 }
 
 fn flush(

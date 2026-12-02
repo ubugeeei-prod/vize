@@ -12,7 +12,7 @@ async function observe(code: string) {
     onPick: () => calls.push("pick"),
     onShown: () => calls.push("shown"),
     listeners: { pick: () => calls.push("object") },
-    extra: { title: "first" },
+    extra: { title: "first", onPick: () => calls.push("spread") },
   });
   const compiled = await loadClient(code);
   const Child = vue.defineVaporComponent({ setup: () => state, render: compiled.render });
@@ -54,7 +54,7 @@ async function observe(code: string) {
     state.event = "shown";
     state.onPick = () => calls.push("updated");
     state.listeners = { pick: () => calls.push("object-updated") };
-    state.extra = { title: "second" };
+    state.extra = { title: "second", onPick: () => calls.push("spread-updated") };
     await inspect();
     return { snapshots, calls, count: state.count, warnings, html: host.innerHTML };
   } finally {
@@ -75,6 +75,16 @@ for (const [index, { source, code }] of cases.entries()) {
   }
   if (source === '<slot @pick="onShown" :onPick="onPick"/>') {
     assert.deepEqual(expected.calls, ["shown", "pick", "shown", "updated"]);
+  }
+  if (source === '<slot label="literal" @pick="onPick" v-bind="extra" v-on:pick="onShown"/>') {
+    assert.deepEqual(expected.calls, [
+      "pick",
+      "spread",
+      "shown",
+      "updated",
+      "spread-updated",
+      "shown",
+    ]);
   }
   assert.deepEqual(await observe(code), expected, source);
   if (index === 0) {
