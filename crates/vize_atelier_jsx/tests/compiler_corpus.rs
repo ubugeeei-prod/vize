@@ -113,6 +113,7 @@ fn jsx_entry_cases_match_their_pinned_modules() {
         .expect("jsxEntryCases is an array");
     let capture = std::env::var_os("VIZE_JSX_ENTRY_CAPTURE").map(PathBuf::from);
     let mut drifted = Vec::new();
+    let mut observed_deltas = serde_json::Map::new();
     for case in cases {
         let id = text(case, "id");
         assert_eq!(text(case, "adapter"), ADAPTER, "{id}");
@@ -141,10 +142,15 @@ fn jsx_entry_cases_match_their_pinned_modules() {
         let reference = &case["reference"];
         if pinned(&root, text(reference, "path"), reference) != observed {
             drifted.push(id);
+            observed_deltas.insert(
+                id.into(),
+                serde_json::from_slice(&observed).expect("complete observed modules"),
+            );
         }
     }
     assert!(
         drifted.is_empty(),
-        "JSX entry modules differ from their pinned references (capture with VIZE_JSX_ENTRY_CAPTURE): {drifted:?}"
+        "JSX entry modules differ from their pinned references (capture with VIZE_JSX_ENTRY_CAPTURE): {drifted:?}; complete observed packets: {}",
+        serde_json::to_string(&observed_deltas).expect("complete delta packets")
     );
 }
