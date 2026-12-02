@@ -82,6 +82,33 @@ export const rustDifferentialLanes: readonly Lane[] = [
         "davinci_remarks_corpus",
         "davinci_pug_corpus",
       ]),
+      {
+        ...test("vize_l3", [
+          "--features",
+          "static-hoist-decisions,client-server-decisions",
+          "--test",
+          "static_hoist_decisions",
+          "--",
+          "--nocapture",
+        ]),
+        workspaceCorpus: true,
+      },
+      {
+        package: "vize_l3",
+        args: [
+          "clippy",
+          "--locked",
+          "-p",
+          "vize_l3",
+          "--features",
+          "static-hoist-decisions,client-server-decisions",
+          "--lib",
+          "--tests",
+          "--",
+          "-D",
+          "warnings",
+        ],
+      },
     ],
   },
   {
