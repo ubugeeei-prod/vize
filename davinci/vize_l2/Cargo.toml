@@ -39,7 +39,8 @@ template-operand-queries = ["expression-queries"]
 observed-queries = []
 # Read a descriptor’s retained L1 Programs when producing Vue facts.
 script-queries = ["observed-queries", "vize_l1/script-queries"]
-# Compute compiler static facts and tooling complexity in a single requested traversal.
+# Build-selection compatibility only; the unconditional shared query is now
+# vize_l3::decision::template_queries. This selector installs no L2 producer.
 composed-template-analysis = []
 # Direct declaration names of one original script, including destructuring.
 script-declaration-queries = ["vize_l1/authored-script-queries"]

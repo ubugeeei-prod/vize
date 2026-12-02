@@ -14,6 +14,8 @@ static/complexity query. The old L2 static producer is removed. Retained
 expression classification and the existing complexity rules remain in L2.
 The optional target-decision column remains feature-gated, so this move does
 not enable unrelated target analysis on a DOM or tooling request.
+The old `vize_l2/composed-template-analysis` selector remains empty for Cargo
+selection compatibility; it installs no L2 producer or native authority.
 
 Conversion still selects and executes mandatory legalization below L2.
 `mandatory_obligations` derives semantic work from the actual lowering;
