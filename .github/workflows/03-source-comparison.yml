@@ -292,14 +292,20 @@ jobs:
         run: |
           set -o pipefail
           cargo test --locked --profile ci-opt -p vize_patina --lib linter::config::fixes::tests -- --nocapture 2>&1 | tee autofix-evidence/patina-parity.log
+          grep -E "test result: ok. 3 passed" autofix-evidence/patina-parity.log
       - name: Original committed fixed-byte history
         run: |
           set -o pipefail
-          cargo test --locked --profile ci-opt -p vize --bin vize existing_fix_history_replays_cli_edits_and_all_fixed_bytes -- --nocapture 2>&1 | tee autofix-evidence/fix-history.log
+          cargo test --locked --profile ci-opt -p vize --lib existing_fix_history_replays_cli_edits_and_all_fixed_bytes -- --nocapture 2>&1 | tee autofix-evidence/fix-history.log
+          grep -F "existing_fix_history_replays_cli_edits_and_all_fixed_bytes ... ok" autofix-evidence/fix-history.log
+          grep -E "test result: ok. 1 passed" autofix-evidence/fix-history.log
       - name: Alternating optimized independent-original and actual shared batches
         run: |
           set -o pipefail
-          cargo test --locked --profile ci-opt -p vize --bin vize paired_fix_batches -- --ignored --nocapture 2>&1 | tee autofix-evidence/optimized-pairs.log
+          cargo test --locked --profile ci-opt -p vize --lib paired_fix_batches -- --ignored --nocapture 2>&1 | tee autofix-evidence/optimized-pairs.log
+          grep -F "paired_fix_batches ... ok" autofix-evidence/optimized-pairs.log
+          grep -E "test result: ok. 1 passed" autofix-evidence/optimized-pairs.log
+          test "$(grep -c median_ratio= autofix-evidence/optimized-pairs.log)" -eq 7
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
