@@ -1,0 +1,76 @@
+import "../../lib/Actions.pkl" as ci
+
+name = "Original JavaScript context source correctness (NONMERGE)"
+on { push { branches = new Listing { "ci/checkjs-source-qualification-20261203" } } }
+permissions { contents = "read" }
+concurrency {
+  group = "original-javascript-context-${{ github.sha }}"
+  `cancel-in-progress` = false
+}
+env {
+  NODE_OPTIONS = ""
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true
+  JS_CONTEXT_DRIVER_SHA = "${{ github.workflow_sha }}"
+  JS_CONTEXT_DRIVER = "driver/tools/ci/workflows/07-original-javascript-context-correctness/scripts/js-context/runner.ts"
+}
+jobs {
+  correctness {
+    name = "27 runtime tests and seven paired source ownership refusals"
+    `runs-on` = "ubuntu-24.04"
+    `timeout-minutes` = 35
+    steps = new Listing {
+      new Dynamic {
+        uses = ci.checkout
+        `timeout-minutes` = 3
+        with {
+          ref = "${{ github.workflow_sha }}"
+          path = "driver"
+          `persist-credentials` = false
+        }
+      }
+      new Dynamic {
+        uses = ci.setupNode
+        `timeout-minutes` = 2
+        with { `node-version` = "24.14.0"; `package-manager-cache` = false }
+      }
+      ci.command("Reserve the remaining work and archive budget", #"node driver/tools/ci/workflows/07-original-javascript-context-correctness/scripts/js-context/deadline.ts "$RUNNER_TEMP/original-js-context-budget""#)
+      ci.command("Verify the exact source-only plan", "node driver/tools/ci/workflows/07-original-javascript-context-correctness/scripts/js-context/runner.ts --verify-plan-only")
+      ci.command("Require explicit reviewed admission", "node driver/tools/ci/workflows/07-original-javascript-context-correctness/scripts/js-context/runner.ts --admit")
+      new Dynamic {
+        uses = ci.checkout
+        `timeout-minutes` = 3
+        with { ref = "3b551e342945928d30eefa600089b880e593c1d1"; path = "source"; `fetch-depth` = 0; `persist-credentials` = false }
+      }
+      new Dynamic {
+        uses = ci.checkout
+        `timeout-minutes` = 3
+        with {
+          ref = "8a15781296b725703de6f5c0931f89635aa9f62e"
+          path = "qualified-budget"
+          `persist-credentials` = false
+          `sparse-checkout-cone-mode` = false
+          `sparse-checkout` = "/tools/ci/workflows/07-native-script-checker-products/scripts/native-facts/"
+        }
+      }
+      new Dynamic {
+        uses = ci.setupRust
+        `timeout-minutes` = 5
+        with { toolchain = "1.100.0" }
+      }
+      ci.command("Require raw process custody and exact source ownership witnesses", #"node "$JS_CONTEXT_DRIVER" --run"#)
+      new Dynamic {
+        name = "Retain all raw outcomes, actual source-built libraries and poststate"
+        `if` = "always()"
+        uses = ci.uploadArtifact
+        `timeout-minutes` = 3
+        with {
+          name = "original-js-context-correctness-${{ github.run_id }}-${{ github.run_attempt }}"
+          path = "${{ runner.temp }}/original-js-context-correctness\n${{ runner.temp }}/original-js-context-budget"
+          `include-hidden-files` = true
+          `if-no-files-found` = "error"
+          `retention-days` = 30
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,349 @@
+{
+  "schema": "admitted-original-js-source-review.v1",
+  "ref": "fix/davinci-admitted-javascript-context-20261203",
+  "source": "3b551e342945928d30eefa600089b880e593c1d1",
+  "tree": "14e95781669b5b647f26ce83f1b1fe351657b329",
+  "base": "de46a57b25f796c1b494ec12f0011c130f19c954",
+  "baseTree": "690f5adef2ca50a1a10f1eeb1be70fc913b0d94b",
+  "composition": [
+    "272a09b0a2",
+    "cedf4144e9",
+    "3b551e3429"
+  ],
+  "original41": "41bd8d6ff1e78edb4097b851788a9c293a492f54",
+  "scope": "Source-only ownership: L1 actual admitted Program + unchanged shared traversal; File-bound context preserves its refusals; DISTINCT parser-only context exposes no File/unit/scope/type/checkJs/emission authority",
+  "paths": [
+    {
+      "file": "davinci/vize_l1/src/embed/authored_program/declarations.rs",
+      "sha256": "21d9b18a1a3f4f75421619ea5ccd12babe4e2abe0183a773a8b156e676b73937",
+      "lines": 222
+    },
+    {
+      "file": "davinci/vize_l1/src/embed/authored_program/declarations/admitted.rs",
+      "sha256": "71acfd1506afa84afb8d2f3d0da4c96057969db50bfd54718d28b617058554ae",
+      "lines": 136
+    },
+    {
+      "file": "davinci/vize_l1/src/embed/authored_program/declarations/admitted/tests.rs",
+      "sha256": "5dcd5b56ffd5a277f7be2d4f2a653b42f5e67d9ea1fff5cbb47baa03fd4853cf",
+      "lines": 175
+    },
+    {
+      "file": "davinci/vize_l1_to_l2/Cargo.toml",
+      "sha256": "fcabf7f258d9faddbd9e2a87aafbc89646a3382efde42ba4c182e02f5bf7fc68",
+      "lines": 188
+    },
+    {
+      "file": "davinci/vize_l1_to_l2/src/lib.rs",
+      "sha256": "de0d4e34389c406021755d0dbb0f7f1b1384857c8adc53a7bc122d025eab69cc",
+      "lines": 87
+    },
+    {
+      "file": "davinci/vize_l1_to_l2/src/original_script_context.rs",
+      "sha256": "6427b252f24e668741fa19d30ffafd73682d9493475d0d020d7eb335cc929891",
+      "lines": 110
+    },
+    {
+      "file": "davinci/vize_l1_to_l2/src/original_script_context/admitted.rs",
+      "sha256": "d10f9b955af16a7b128a5f6e0712e2b3b83b8dd61a014bca294bff1867c55bb3",
+      "lines": 163
+    },
+    {
+      "file": "davinci/vize_l1_to_l2/src/original_script_context/admitted/tests.rs",
+      "sha256": "0a6141d833a6e96d4125a5c2c1e671b9e63ecc636807768b02d7e34bafd7d102",
+      "lines": 150
+    },
+    {
+      "file": "davinci/vize_l1_to_l2/src/original_script_context/source.rs",
+      "sha256": "1bc2ddcfb63335dcefe4e4bff36b053adbd22c2a2ae572611d2b9a73f7e32cd7",
+      "lines": 163
+    },
+    {
+      "file": "davinci/vize_l1_to_l2/src/original_script_context/source/tests.rs",
+      "sha256": "de5b1b8e0bf59c7af1259986643398609da8bff8e44a439993a4fa1252d29ec4",
+      "lines": 119
+    },
+    {
+      "file": "davinci/vize_l1_to_l2/src/original_script_context/tests.rs",
+      "sha256": "2766be133e4f23c12d9624117abb1998c53dd1df23c8ff4c11bbc49fcd3692db",
+      "lines": 156
+    },
+    {
+      "file": "davinci/vize_l2/src/analysis.rs",
+      "sha256": "4a37a9318edd0ecd288bee35689b34a9556496deb801695b2315ea98b18472a0",
+      "lines": 20
+    },
+    {
+      "file": "davinci/vize_l2/src/analysis/script_context.rs",
+      "sha256": "bdfd433f7744f7bf5313c29a38c27a99ea48e92579b551abe48fcf8bbb33aacb",
+      "lines": 25
+    }
+  ],
+  "locks": [
+    {
+      "file": "Cargo.lock",
+      "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
+      "byteEqualDe46": true
+    },
+    {
+      "file": "crates/vize_incremental/providers/graph/Cargo.lock",
+      "sha256": "bdb491981cca8de76aec50b5d5226e8168bff0800ee3af9e596b971bedb487ff",
+      "byteEqualDe46": true
+    },
+    {
+      "file": "editors/zed/Cargo.lock",
+      "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
+      "byteEqualDe46": true
+    },
+    {
+      "file": "tests/formal/creusot/Cargo.lock",
+      "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274",
+      "byteEqualDe46": true
+    }
+  ],
+  "inverseReconstructsDe46": true,
+  "patchSha256": "fbcfc76790e697cadf962bdbdd808085749819551947e8972fb884cbf31bb476",
+  "sharedTraversalBodySha256": "33227734b287229927926d9ba3638870e5be310d0a4a162b796da41baee86c4a",
+  "requiredRuntimeNames": [
+    {
+      "crate": "vize_l1",
+      "name": "embed::authored_program::declarations::admitted::tests::actual_program_comments_names_and_statement_order_keep_the_same_owner",
+      "file": "davinci/vize_l1/src/embed/authored_program/declarations/admitted/tests.rs"
+    },
+    {
+      "crate": "vize_l1",
+      "name": "embed::authored_program::declarations::admitted::tests::declaration_transport_preserves_each_actual_compiler_profile",
+      "file": "davinci/vize_l1/src/embed/authored_program/declarations/admitted/tests.rs"
+    },
+    {
+      "crate": "vize_l1",
+      "name": "embed::authored_program::declarations::admitted::tests::equal_text_from_a_foreign_root_cannot_mint_original_admission",
+      "file": "davinci/vize_l1/src/embed/authored_program/declarations/admitted/tests.rs"
+    },
+    {
+      "crate": "vize_l1",
+      "name": "embed::authored_program::declarations::admitted::tests::decoded_attribute_programs_cannot_stand_in_for_verbatim_script_bytes",
+      "file": "davinci/vize_l1/src/embed/authored_program/declarations/admitted/tests.rs"
+    },
+    {
+      "crate": "vize_l1",
+      "name": "embed::authored_program::declarations::admitted::tests::an_expression_wrapper_cannot_supply_a_whole_script_program",
+      "file": "davinci/vize_l1/src/embed/authored_program/declarations/admitted/tests.rs"
+    },
+    {
+      "crate": "vize_l1",
+      "name": "embed::authored_program::declarations::admitted::tests::recovered_native_observations_remain_visible_without_declaration_admission",
+      "file": "davinci/vize_l1/src/embed/authored_program/declarations/admitted/tests.rs"
+    },
+    {
+      "crate": "vize_l1",
+      "name": "embed::authored_program::declarations::admitted::tests::original_flow_refusal_cannot_be_promoted_to_plain_javascript",
+      "file": "davinci/vize_l1/src/embed/authored_program/declarations/admitted/tests.rs"
+    },
+    {
+      "crate": "vize_l1",
+      "name": "embed::authored_program::declarations::statement::tests::complete_statement_heads_precede_their_optional_original_names",
+      "file": "davinci/vize_l1/src/embed/authored_program/declarations/statement.rs"
+    },
+    {
+      "crate": "vize_l1_to_l2",
+      "name": "original_script_context::tests::original_jsdoc_module_and_global_binding_spans_survive_without_reparsing",
+      "file": "davinci/vize_l1_to_l2/src/original_script_context/tests.rs"
+    },
+    {
+      "crate": "vize_l1_to_l2",
+      "name": "original_script_context::tests::equal_bytes_in_a_different_authored_root_cannot_supply_the_context",
+      "file": "davinci/vize_l1_to_l2/src/original_script_context/tests.rs"
+    },
+    {
+      "crate": "vize_l1_to_l2",
+      "name": "original_script_context::tests::requested_ts_jsx_script_and_unambiguous_grammars_do_not_become_js_modules",
+      "file": "davinci/vize_l1_to_l2/src/original_script_context/tests.rs"
+    },
+    {
+      "crate": "vize_l1_to_l2",
+      "name": "original_script_context::tests::a_terminated_parse_cannot_publish_its_earlier_binding",
+      "file": "davinci/vize_l1_to_l2/src/original_script_context/tests.rs"
+    },
+    {
+      "crate": "vize_l1_to_l2",
+      "name": "original_script_context::tests::nonfatal_parser_diagnostics_cannot_publish_recovered_bindings",
+      "file": "davinci/vize_l1_to_l2/src/original_script_context/tests.rs"
+    },
+    {
+      "crate": "vize_l1_to_l2",
+      "name": "original_script_context::tests::a_flow_reinterpretation_cannot_supply_plain_javascript_context",
+      "file": "davinci/vize_l1_to_l2/src/original_script_context/tests.rs"
+    },
+    {
+      "crate": "vize_l1_to_l2",
+      "name": "original_script_context::tests::a_clean_empty_js_module_has_a_complete_empty_name_list",
+      "file": "davinci/vize_l1_to_l2/src/original_script_context/tests.rs"
+    },
+    {
+      "crate": "vize_l1_to_l2",
+      "name": "original_script_context::admitted::tests::setup_context_borrows_the_actual_nonzero_file_unit_and_original_jsdoc",
+      "file": "davinci/vize_l1_to_l2/src/original_script_context/admitted/tests.rs"
+    },
+    {
+      "crate": "vize_l1_to_l2",
+      "name": "original_script_context::admitted::tests::shared_source_bytes_do_not_merge_distinct_original_observations",
+      "file": "davinci/vize_l1_to_l2/src/original_script_context/admitted/tests.rs"
+    },
+    {
+      "crate": "vize_l1_to_l2",
+      "name": "original_script_context::admitted::tests::typescript_setup_is_not_reclassified_as_javascript",
+      "file": "davinci/vize_l1_to_l2/src/original_script_context/admitted/tests.rs"
+    },
+    {
+      "crate": "vize_l1_to_l2",
+      "name": "original_script_context::admitted::tests::ordinary_only_file_does_not_invent_a_setup_context",
+      "file": "davinci/vize_l1_to_l2/src/original_script_context/admitted/tests.rs"
+    },
+    {
+      "crate": "vize_l1_to_l2",
+      "name": "original_script_context::admitted::tests::empty_or_invalid_whole_owners_keep_their_actual_refusals",
+      "file": "davinci/vize_l1_to_l2/src/original_script_context/admitted/tests.rs"
+    },
+    {
+      "crate": "vize_l1_to_l2",
+      "name": "original_script_context::admitted::tests::script_calls_keep_the_file_refusal_distinct_from_original_parser_admission",
+      "file": "davinci/vize_l1_to_l2/src/original_script_context/admitted/tests.rs"
+    },
+    {
+      "crate": "vize_l1_to_l2",
+      "name": "original_script_context::source::tests::original_ref_and_jsdoc_factory_sources_keep_the_file_refusal_without_reparsing",
+      "file": "davinci/vize_l1_to_l2/src/original_script_context/source/tests.rs"
+    },
+    {
+      "crate": "vize_l1_to_l2",
+      "name": "original_script_context::source::tests::shared_input_bytes_remain_attached_to_their_actual_observation",
+      "file": "davinci/vize_l1_to_l2/src/original_script_context/source/tests.rs"
+    },
+    {
+      "crate": "vize_l1_to_l2",
+      "name": "original_script_context::source::tests::typed_missing_and_empty_setup_sources_are_explicit_refusals",
+      "file": "davinci/vize_l1_to_l2/src/original_script_context/source/tests.rs"
+    },
+    {
+      "crate": "vize_l1_to_l2",
+      "name": "original_script_context::source::tests::syntax_recovery_cannot_mint_a_source_context",
+      "file": "davinci/vize_l1_to_l2/src/original_script_context/source/tests.rs"
+    },
+    {
+      "crate": "vize_l2",
+      "name": "query::script::tests::ordered_direct_names_keep_forms_raw_spans_and_declaration_merging",
+      "file": "davinci/vize_l2/src/query/script/tests.rs"
+    },
+    {
+      "crate": "vize_l2",
+      "name": "query::script::tests::parser_recovery_cannot_publish_an_earlier_declaration",
+      "file": "davinci/vize_l2/src/query/script/tests.rs"
+    }
+  ],
+  "requiredRuntimeCounts": {
+    "vize_l1": 8,
+    "vize_l1_to_l2": 17,
+    "vize_l2": 2,
+    "total": 27
+  },
+  "requiredNegativeExamples": [
+    {
+      "file": "davinci/vize_l1/src/embed/authored_program/declarations/admitted.rs",
+      "negativeExamples": 3
+    },
+    {
+      "file": "davinci/vize_l1_to_l2/src/original_script_context/admitted.rs",
+      "negativeExamples": 2
+    },
+    {
+      "file": "davinci/vize_l1_to_l2/src/original_script_context/source.rs",
+      "negativeExamples": 2
+    }
+  ],
+  "requiredDocNegativeCount": 7,
+  "checks": {
+    "rustfmtCheck": true,
+    "diffCheck": true,
+    "sourceReviewClear": true,
+    "cargoExecuted": false,
+    "compiledQualification": false,
+    "defaultCanonActivation": false,
+    "performanceQualified": false,
+    "fullFrozenCorsaCorpusQualified": false
+  },
+  "independentReviews": {
+    "admittedStage": "16864bdbd8cb59be86f5ea6be8d8d6d1203fd1dac6413aee5395d031be941848",
+    "parserOnlyChild": "adddef85c8f2ac5cf63121951ad32e7586c1360984b2d7fc8b98a52eb15a7cf5"
+  },
+  "futureBoundedProtocol": {
+    "authorization": false,
+    "sourceCheckoutMustEqual": "3b551e342945928d30eefa600089b880e593c1d1",
+    "testListsMustEqualExactNamedClosureBeforeExecution": true,
+    "neverLowerObservedCounts": true,
+    "commands": [
+      [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "vize_l1",
+        "--features",
+        "authored-script-queries",
+        "--lib",
+        "embed::authored_program::declarations"
+      ],
+      [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "vize_l1_to_l2",
+        "--features",
+        "original-javascript-context",
+        "--lib",
+        "original_script_context"
+      ],
+      [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "vize_l2",
+        "--features",
+        "script-declaration-queries",
+        "--lib",
+        "query::script::tests"
+      ],
+      [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "vize_l1",
+        "--features",
+        "authored-script-queries",
+        "--doc",
+        "AdmittedScriptDeclarations"
+      ],
+      [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "vize_l1_to_l2",
+        "--features",
+        "original-javascript-context",
+        "--doc",
+        "original_script_context"
+      ]
+    ],
+    "retainRawListsAndOutputs": true,
+    "INSTA_UPDATE": "no",
+    "INSTA_FORCE_PASS": "0",
+    "freshTargetAndSourceReceiptsRequired": true,
+    "sourceStructureAndStrictClippyMustNotBeWaived": true
+  },
+  "published": false,
+  "actionsDispatched": false
+}

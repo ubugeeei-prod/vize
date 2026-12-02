@@ -1,0 +1,9 @@
+{
+  "name": "original-js-context-qualification-tooling",
+  "version": "0.0.0",
+  "private": true,
+  "dependencies": {
+    "@types/node": "25.9.2",
+    "typescript": "6.0.3"
+  }
+}
