@@ -40,7 +40,7 @@ function project(t, files) {
   return root;
 }
 
-test("the immutable reference uses its historical directory and preserves every Git blob", async (t) => {
+await test("the immutable reference uses its historical directory and preserves every Git blob", async (t) => {
   assert.equal(referenceDirectory, "npm/oxlint/");
   const exists = spawnSync("git", ["cat-file", "-e", `${referenceSource.head}^{commit}`], {
     cwd: repository,
@@ -84,14 +84,14 @@ test("the immutable reference uses its historical directory and preserves every 
   assert.equal(fs.existsSync(path.join(root, "node_modules")), false);
 });
 
-test("an empty historical directory fails before any package build can start", async (t) => {
+await test("an empty historical directory fails before any package build can start", async (t) => {
   const source = project(t, ["npm/linter/oxlint/package.json"]);
   const root = temporary(t);
   await assert.rejects(materializeReferenceTree(source, root, "HEAD"), /source must not be empty/);
   assert.deepEqual(fs.readdirSync(root), []);
 });
 
-test("a partial historical package cannot supply reference build evidence", async (t) => {
+await test("a partial historical package cannot supply reference build evidence", async (t) => {
   const source = project(t, ["npm/oxlint/package.json"]);
   const root = temporary(t);
   await assert.rejects(materializeReferenceTree(source, root, "HEAD"), /include vite\.config\.ts/);
