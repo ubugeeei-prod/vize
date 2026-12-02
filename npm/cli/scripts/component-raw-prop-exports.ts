@@ -57,6 +57,16 @@ export async function componentRawPropExports(root: string, pending: ReadonlyMap
   };
   const previousBody = await propCheckerBody(previousAlias, previousChecker);
   const canonicalBody = await propCheckerBody(propChecker, parsed);
+  const forwardedChecker = "export type $PropChecker<C, P, T> = __raw.$PropChecker<C, P, T>;";
+  const forwardedSource = ts.createSourceFile(
+    "forwarded.d.ts",
+    forwardedChecker,
+    ts.ScriptTarget.Latest,
+    true,
+  );
+  const forwardedAlias = forwardedSource.statements[0];
+  assert.ok(forwardedAlias && ts.isTypeAliasDeclaration(forwardedAlias));
+  const forwardedBody = await propCheckerBody(forwardedAlias, forwardedSource);
   const body = [
     "// Generated from canonical component raw-prop helpers. Do not edit.",
     'import type { $IsAny } from "./generated/content-mapper-types.js" with { "resolution-mode": "import" };',
@@ -65,6 +75,12 @@ export async function componentRawPropExports(root: string, pending: ReadonlyMap
       assert.ok(node, `canonical ${name}`);
       return node.getText(parsed).replace(/^export\s+/u, "");
     }),
+    ...["$ComponentCheckProps", "$IsLibraryGenericExport"].map((name) => {
+      const node = declarations.get(name);
+      assert.ok(node, `canonical ${name}`);
+      return node.getText(parsed).replace(/^export\s+/u, "");
+    }),
+    propChecker.getText(parsed),
     "export type { $ComponentRawProps };",
   ].join("\n");
   const generated = await format("virtual-ts-raw-props.d.ts", body, { printWidth: 100 });
@@ -82,12 +98,14 @@ export async function componentRawPropExports(root: string, pending: ReadonlyMap
     const publicChecker = publicCheckers[0]!;
     const currentBody = await propCheckerBody(publicChecker, publicSource);
     assert.ok(
-      currentBody === previousBody || currentBody === canonicalBody,
+      currentBody === previousBody ||
+        currentBody === canonicalBody ||
+        currentBody === forwardedBody,
       `${file} has an unknown prop checker; refuse to overwrite drift`,
     );
     original =
       original.slice(0, publicChecker.getStart(publicSource)) +
-      propChecker.getText(parsed).replace(literalKeys, "$LiteralKeys<T>") +
+      forwardedChecker +
       original.slice(publicChecker.end);
     // Preserve the entry point's existing implicit SDK exports.
     for (const name of ["$HasInstanceRawProps", "$HasStaticRawProps"]) {

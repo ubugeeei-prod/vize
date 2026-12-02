@@ -296,43 +296,7 @@ export type $UsageNativeFallthroughBox<C> =
         : [__F]
       : []
     : [];
-export type $PropChecker<C, P, T> =
-  $IsAny<C> extends true
-    ? (props: { readonly [K in keyof P]: P[K] } & Record<string, unknown>) => void
-    : C extends { __vizeCheck: infer __F }
-      ? $IsAny<__F> extends true
-        ? (props: $ComponentCheckProps<P, T>) => void
-        : unknown extends __F
-          ? (props: $ComponentCheckProps<P, T>) => void
-          : __F extends (...args: any[]) => any
-            ? __F
-            : (props: $ComponentCheckProps<P, T>) => void
-      : (
-            $IsLibraryGenericExport<C> extends true
-              ? true
-              : C extends { readonly __vizeComponentMarker: true }
-                ? false
-                : C extends abstract new (...args: any[]) => any
-                  ? false
-                  : C extends (...args: any[]) => infer __R
-                    ? 0 extends 1 & __R
-                      ? false
-                      : __R extends {
-                            type: unknown;
-                            props: unknown;
-                            key: unknown;
-                            children: unknown;
-                            component: unknown;
-                            el: unknown;
-                          }
-                        ? true
-                        : false
-                    : false
-          ) extends true
-        ? [$LiteralKeys<T>] extends [never]
-          ? C | ((props: T) => void)
-          : C
-        : (props: $ComponentCheckProps<P, T>) => void;
+export type $PropChecker<C, P, T> = __raw.$PropChecker<C, P, T>;
 export type $PropValue<
   P,
   K extends PropertyKey,
