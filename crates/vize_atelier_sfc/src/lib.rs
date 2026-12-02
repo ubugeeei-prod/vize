@@ -163,6 +163,8 @@ mod template_tests;
 
 #[cfg(feature = "original-scss-products")]
 pub mod scss;
+#[cfg(feature = "original-preprocessor-products")]
+pub mod preprocessor;
 #[cfg(feature = "native-scoped-scss")]
 pub use native::style_products::{NativeStyleOptions, NativeStyleOutput, compile_native_styles};
 #[cfg(feature = "native-sfc-scss")]

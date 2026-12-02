@@ -437,6 +437,13 @@ mod tests;
 
 #[cfg(feature = "observed-styles")]
 impl StyleSheet<'_> {
+    /// Whether the selected dialect read blocks by indentation. Stylus owns
+    /// this choice; structural consumers do not need to guess from its bytes.
+    #[must_use]
+    pub const fn is_indented(&self) -> bool {
+        self.lexis.indented
+    }
+
     /// File-absolute start of this style's authored content.
     #[must_use]
     pub const fn source_start(&self) -> u32 {

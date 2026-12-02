@@ -2,6 +2,11 @@
 use alloc::vec::Vec;
 use vize_l0::{Span, String};
 
+#[cfg(feature = "end-scoped-rule-program")]
+mod end_scoped;
+#[cfg(feature = "end-scoped-rule-program")]
+pub use end_scoped::{EndScopedRuleIssue, EndScopedRuleProgram};
+
 #[derive(Debug)]
 pub struct RuleRun<'a> {
     pub selector: String,

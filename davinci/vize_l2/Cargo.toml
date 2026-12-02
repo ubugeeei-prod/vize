@@ -26,6 +26,7 @@ sparse-region-walk = []
 # Prepare input-neutral modules for explicit analysis and projection.
 module-ir = ["vize_l1/module-ir"]
 expanded-css = []
+end-scoped-rule-program = ["expanded-css"]
 scss-rules = ["expanded-css", "vize_l0/lsp-line-break-search", "vize_l1/observed-styles"]
 # Retain original callee and literal ranges for explicit component checks.
 component-sites = ["module-ir", "vize_l1/component-sites"]
@@ -73,3 +74,7 @@ required-features = ["position-index"]
 
 [lints]
 workspace = true
+
+[[test]]
+name = "end_scoped_rule_program"
+required-features = ["end-scoped-rule-program"]

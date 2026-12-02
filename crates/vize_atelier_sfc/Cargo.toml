@@ -9,6 +9,12 @@ description = "Atelier SFC - The Single File Component workshop for Vize"
 metadata.vize.stability = "alpha-supported"
 
 [features]
+# Explicit original Sass/SCSS/Less/Stylus literal-rule products; no default switch.
+original-preprocessor-products = [
+  "vize_l1_to_l2/literal-preprocessor-rules",
+  "vize_l4/scoped-expanded-css",
+  "vize_l1/observed-styles",
+]
 # Compare complete original SCSS products before admitting a source edit.
 verified-scss-edits = ["original-scss-products"]
 native-scoped-scss = [

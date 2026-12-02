@@ -76,6 +76,9 @@ pub mod pass;
 pub mod registry;
 pub mod vue_file;
 
+#[cfg(feature = "literal-preprocessor-rules")]
+pub mod style;
+
 pub use lower::{
     ForeignDialect, Lowered, lower, lower_preserving_comments, lower_source_block,
     lower_source_block_with_caps, lower_source_block_with_foreign_expressions, lower_style_block,
