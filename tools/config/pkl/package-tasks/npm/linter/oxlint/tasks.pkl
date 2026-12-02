@@ -45,5 +45,6 @@ tasks {
     module.run("node", List("src/component-name-eslint.test.ts"))
     module.run("node", List("src/attribute-ignore-tags-eslint.test.ts"))
     module.run("node", List("src/attribute-ignore-tags-oxlint.test.ts"))
+    module.run("node", List("--test", "src/tailwind-rules.test.ts"))
   }
 }

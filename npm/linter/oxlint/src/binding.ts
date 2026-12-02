@@ -20,7 +20,11 @@ export function lintPatina(
   ruleOptions?: PatinaRuleOptions,
 ): PatinaLintResult {
   const resolvedRuleOptions = withVueRouterComponentGlobals(filename, enabledRules, ruleOptions);
-  const { ruleOptions: cliRuleOptions, ...directRuleOptions } = resolvedRuleOptions ?? {};
+  const { ruleOptions: authoredRuleOptions, ...directRuleOptions } = resolvedRuleOptions ?? {};
+  // `settings.vize.tailwind` travels with the rule options, as `linter.tailwind` does.
+  const cliRuleOptions = settings.tailwind
+    ? { ...authoredRuleOptions, tailwind: settings.tailwind }
+    : authoredRuleOptions;
   return loadBinding().lintPatinaSfc(source, {
     filename,
     locale: settings.locale,

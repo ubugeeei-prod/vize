@@ -36,6 +36,9 @@ const ECOSYSTEM: Domain = Domain::new(
 const TAILWIND_CLASSES: Domain = Domain::new(
     "class lists spelled as written in SFC templates: class values, :class strings, template quasis and object keys, and string arguments of configured class helper calls; escaped strings and computed class names are outside",
 );
+const TAILWIND_DESIGN: Domain = Domain::new(
+    "whole classes of template class lists checked against the Tailwind v4 design system that the project's CSS entry loads through @tailwindcss/node; files without a loadable entry and classes other CSS defines are outside",
+);
 const HTML: Domain =
     Domain::new("HTML conformance of native elements with static attributes in SFC templates");
 const MACROS: Domain = Domain::new(
@@ -124,7 +127,9 @@ pub static RULE_CONTRACTS: &[RuleEntry] = &[
     row!("ecosystem/nuxt-prefer-nuxt-link", Exact, ECOSYSTEM, Warning),
     row!("ecosystem/pinia-prefer-store-to-refs", Complete, ECOSYSTEM, Warning),
     row!("ecosystem/router-link-require-to", Exact, ECOSYSTEM, Error),
+    row!("ecosystem/tailwind-no-conflicting-classes", Exact, TAILWIND_DESIGN, Warning),
     row!("ecosystem/tailwind-no-duplicate-classes", Exact, TAILWIND_CLASSES, Warning),
+    row!("ecosystem/tailwind-no-unknown-classes", Exact, TAILWIND_DESIGN, Warning),
     row!("ecosystem/tailwind-no-unnecessary-whitespace", Exact, TAILWIND_CLASSES, Warning),
     row!("ecosystem/void-link-require-href", Exact, ECOSYSTEM, Error),
     row!("ecosystem/void-link-valid-method", Exact, ECOSYSTEM, Warning),

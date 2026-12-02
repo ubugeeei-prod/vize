@@ -21,11 +21,11 @@ fn complete_product_sources_and_native_assembly_keep_their_exact_postimages() {
     );
     assert_eq!(
         digest(super::super::VITE_RUNTIME.as_bytes()),
-        "8b60fd3eb144a5cd0b3b60b20e43932a958d96b756a4c43c6606a295deff4a2c"
+        "b412a473452c663ccfebe05bf18307ad08b20c36e3e5eacad26cd603629417a4"
     );
     assert_eq!(
         digest(vite_runtime().unwrap().as_bytes()),
-        "ee0bdea59f471e64a7c0ea85cf317caee719c9d8d8ff16f0950f3dd81969f2a8"
+        "90e62aa976634412f0c07ddaf5d199eab59dc0e467ad1ddda660f372e941f9db"
     );
 }
 

@@ -313,7 +313,6 @@ class LinterConfig {
   typeAware: Boolean? = null
   /// Analyze relationships between input components.
   crossFile: Boolean? = null
-
   /// Display the provide/inject tree; enables cross-file analysis.
   crossFileTree: Boolean? = null
 
@@ -332,6 +331,7 @@ class LinterConfig {
   rules: Mapping<String, RuleSeverity>? = null
   ruleOptions: LintRuleOptions? = null
   categories: Mapping<String, RuleSeverity>? = null
+  tailwind: LintRuleOptionTypes.TailwindSettings? = null
 }
 
 class TypeCheckerConfig {

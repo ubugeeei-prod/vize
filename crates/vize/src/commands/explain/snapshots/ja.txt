@@ -1363,6 +1363,26 @@ RouterLink と NuxtLink コンポーネントに遷移先の `to` を必須に�
 カテゴリー: ecosystem
 自動修正: なし
 ドキュメント: docs/content/rules/reference/ecosystem-router-link-require-to.md
+=== ecosystem/tailwind-no-conflicting-classes
+ecosystem/tailwind-no-conflicting-classes · lint ルール
+1 つのクラスリスト内で互いに上書きし合う Tailwind CSS のクラスを禁止する
+
+精度: exact
+対象: whole classes of template class lists checked against the Tailwind v4 design system that the project's CSS entry loads through @tailwindcss/node; files without a loadable entry and classes other CSS defines are outside
+重大度: 警告
+カテゴリー: ecosystem
+自動修正: なし
+ドキュメント: docs/content/rules/reference/ecosystem-tailwind-no-conflicting-classes.md
+
+不正な例:
+  <template>
+    <div class="p-2 text-sm p-4">Tailwind</div>
+  </template>
+
+正しい例:
+  <template>
+    <div class="p-4 text-sm">Tailwind</div>
+  </template>
 === ecosystem/tailwind-no-duplicate-classes
 ecosystem/tailwind-no-duplicate-classes · lint ルール
 Tailwind CSS のクラスリストで同じクラスの重複を禁止する
@@ -1382,6 +1402,26 @@ Tailwind CSS のクラスリストで同じクラスの重複を禁止する
 正しい例:
   <template>
     <div :class="cn('flex p-2', active && 'font-bold')">Tailwind</div>
+  </template>
+=== ecosystem/tailwind-no-unknown-classes
+ecosystem/tailwind-no-unknown-classes · lint ルール
+Tailwind CSS が生成しないクラスを禁止する
+
+精度: exact
+対象: whole classes of template class lists checked against the Tailwind v4 design system that the project's CSS entry loads through @tailwindcss/node; files without a loadable entry and classes other CSS defines are outside
+重大度: 警告
+カテゴリー: ecosystem
+自動修正: なし
+ドキュメント: docs/content/rules/reference/ecosystem-tailwind-no-unknown-classes.md
+
+不正な例:
+  <template>
+    <div class="flex rounded-wer">Tailwind</div>
+  </template>
+
+正しい例:
+  <template>
+    <div class="flex rounded-lg">Tailwind</div>
   </template>
 === ecosystem/tailwind-no-unnecessary-whitespace
 ecosystem/tailwind-no-unnecessary-whitespace · lint ルール

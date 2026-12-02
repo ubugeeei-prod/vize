@@ -1425,6 +1425,26 @@ ecosystem/router-link-require-to · lint 规则
 类别: ecosystem
 自动修复: 不支持
 文档: docs/content/rules/reference/ecosystem-router-link-require-to.md
+=== ecosystem/tailwind-no-conflicting-classes
+ecosystem/tailwind-no-conflicting-classes · lint 规则
+禁止在同一类列表中出现相互覆盖的 Tailwind CSS 类
+
+精度层级: exact
+适用范围: whole classes of template class lists checked against the Tailwind v4 design system that the project's CSS entry loads through @tailwindcss/node; files without a loadable entry and classes other CSS defines are outside
+严重级别: 警告
+类别: ecosystem
+自动修复: 不支持
+文档: docs/content/rules/reference/ecosystem-tailwind-no-conflicting-classes.md
+
+错误示例:
+  <template>
+    <div class="p-2 text-sm p-4">Tailwind</div>
+  </template>
+
+正确示例:
+  <template>
+    <div class="p-4 text-sm">Tailwind</div>
+  </template>
 === ecosystem/tailwind-no-duplicate-classes
 ecosystem/tailwind-no-duplicate-classes · lint 规则
 禁止 Tailwind CSS 类列表中出现重复的类
@@ -1444,6 +1464,26 @@ ecosystem/tailwind-no-duplicate-classes · lint 规则
 正确示例:
   <template>
     <div :class="cn('flex p-2', active && 'font-bold')">Tailwind</div>
+  </template>
+=== ecosystem/tailwind-no-unknown-classes
+ecosystem/tailwind-no-unknown-classes · lint 规则
+禁止使用 Tailwind CSS 不会生成的类
+
+精度层级: exact
+适用范围: whole classes of template class lists checked against the Tailwind v4 design system that the project's CSS entry loads through @tailwindcss/node; files without a loadable entry and classes other CSS defines are outside
+严重级别: 警告
+类别: ecosystem
+自动修复: 不支持
+文档: docs/content/rules/reference/ecosystem-tailwind-no-unknown-classes.md
+
+错误示例:
+  <template>
+    <div class="flex rounded-wer">Tailwind</div>
+  </template>
+
+正确示例:
+  <template>
+    <div class="flex rounded-lg">Tailwind</div>
   </template>
 === ecosystem/tailwind-no-unnecessary-whitespace
 ecosystem/tailwind-no-unnecessary-whitespace · lint 规则

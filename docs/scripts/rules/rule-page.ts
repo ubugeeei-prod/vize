@@ -312,8 +312,17 @@ export function ruleConfiguration(rule: RuleMetadata, example: RuleExample) {
     ...(example.reportUnusedDisableDirectives ? { reportUnusedDisableDirectives: true } : {}),
     ...(example.typeAware || rule.name.startsWith("type/") ? { typeAware: true } : {}),
     ...(example.ruleOptions ? { ruleOptions: { [rule.name]: example.ruleOptions } } : {}),
+    ...(TAILWIND_DESIGN_SYSTEM_RULES.has(rule.name)
+      ? { tailwind: { entry: "./src/app.css" } }
+      : {}),
   };
 }
+
+/** Rules that read the Tailwind design system of `linter.tailwind.entry`. */
+const TAILWIND_DESIGN_SYSTEM_RULES = new Set([
+  "ecosystem/tailwind-no-conflicting-classes",
+  "ecosystem/tailwind-no-unknown-classes",
+]);
 
 interface RuleCopy {
   purpose: string;

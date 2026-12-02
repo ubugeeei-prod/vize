@@ -29,10 +29,20 @@ export const portugueseRules1: Record<string, readonly [string, string, string]>
     "O RouterLink aninhado não tem um destino `to`; ele não pode depender da propagação de atributos do elemento raiz.",
     '`to="/settings"` fornece explicitamente o destino do link aninhado.',
   ],
+  "ecosystem/tailwind-no-conflicting-classes": [
+    "Proibir classes do Tailwind CSS que se sobrescrevem na mesma lista",
+    "O p-4 posterior sobrescreve p-2, porque ambos definem padding.",
+    "Resta uma única classe de padding, junto com a classe de tamanho de fonte.",
+  ],
   "ecosystem/tailwind-no-duplicate-classes": [
     "Proibir classes duplicadas nas listas de classes do Tailwind CSS",
     "A lista passada para cn() repete a classe flex.",
     "Cada classe aparece uma única vez na lista.",
+  ],
+  "ecosystem/tailwind-no-unknown-classes": [
+    "Proibir classes que o Tailwind CSS não gera",
+    "rounded-wer é um erro de digitação para o qual o Tailwind não gera CSS.",
+    "rounded-lg é uma classe que o sistema de design do Tailwind gera.",
   ],
   "ecosystem/tailwind-no-unnecessary-whitespace": [
     "Proibir espaços desnecessários nas listas de classes do Tailwind CSS",
