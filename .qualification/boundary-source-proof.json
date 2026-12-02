@@ -1,0 +1,59 @@
+{
+  "base": {
+    "source": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+    "tree": "f3acb5eab85933160eafb049f044261ac3e4e519"
+  },
+  "autofix": {
+    "source": "a52e92e8e80b8758015532a0de7ee2037ae6ebba",
+    "tree": "50edc3843f1b784a00d52938a73f508f1c43e5e7",
+    "parent": "6bdd22205c97beefb67f222be5b75b6b481151d6",
+    "previousCandidatePreserved": "6bdd22205c97beefb67f222be5b75b6b481151d6",
+    "deltaSha256": "664383f9e0f4c57da3d6901005dc7cca29fcd27fb57e33ee17f04748e17783b9",
+    "changedFiles": [
+      {
+        "path": "crates/vize_patina/src/linter/config/fixes/tests.rs",
+        "sha256": "65798e14cf45312834bfbf8ae06a1168ea0c42f8b1bcd1032c22e43c6e7920a6"
+      },
+      {
+        "path": "davinci/vize_l1/src/edit.rs",
+        "sha256": "857ac756e919e785241b6b1d913966932222f65d07b8055bc641dc6c8ab3bd34"
+      },
+      {
+        "path": "davinci/vize_l1/src/edit/selection.rs",
+        "sha256": "bfaa89fac19a98b677ad922bcc41775b2a217147b6ac37d1a1408319e90e4e4e"
+      },
+      {
+        "path": "davinci/vize_l1/src/edit/selection/tests.rs",
+        "sha256": "fe5fb842de8355d91ac416cb87bbdca48145b609d6db914cdca6da6409be1a1b"
+      },
+      {
+        "path": "docs/davinci/plan/storage-inventory.tsv",
+        "sha256": "1f4b32daa95f8248a2b6da1d45ed456a79ac950eda75fede543f474e68a256db"
+      }
+    ]
+  },
+  "lsp": {
+    "source": "53fe2d1a1e162b052eea92aa76de672c4c178507",
+    "tree": "c486c0d6cc461fe5f1e11fba69a989758b4f1134",
+    "parent": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+    "productionUnchangedSincePriorCampaign": true
+  },
+  "locks": [
+    {
+      "path": "Cargo.lock",
+      "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941"
+    },
+    {
+      "path": "crates/vize_incremental/providers/graph/Cargo.lock",
+      "sha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282"
+    },
+    {
+      "path": "editors/zed/Cargo.lock",
+      "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726"
+    },
+    {
+      "path": "tests/formal/creusot/Cargo.lock",
+      "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
+    }
+  ]
+}

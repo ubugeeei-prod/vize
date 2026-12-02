@@ -3,20 +3,22 @@ import { createHash } from "node:crypto";
 import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
-function record(value: unknown): Record<string, unknown> {
-  assert.ok(value !== null && typeof value === "object" && !Array.isArray(value));
-  return value as Record<string, unknown>;
-}
+import { parseCargoBuildOutput, record } from "./release-cargo-output.ts";
 const [role, sourceArg, buildLog, buildStderr, targetArg, evidenceArg] = process.argv.slice(2);
 assert.ok(role && sourceArg && buildLog && buildStderr && targetArg && evidenceArg);
 assert.ok(role === "base" || role === "head");
 const source = resolve(sourceArg),
   target = resolve(targetArg),
   evidence = resolve(evidenceArg);
-const rows = readFileSync(buildLog, "utf8")
-  .split("\n")
-  .filter(Boolean)
-  .map((line) => record(JSON.parse(line) as unknown));
+const { rows, buildScriptText } = parseCargoBuildOutput(readFileSync(buildLog, "utf8"));
+writeFileSync(
+  join(evidence, `${role}-cargo-build-script-text.json`),
+  JSON.stringify(
+    { rawLog: resolve(buildLog), jsonMessages: rows.length, buildScriptText },
+    null,
+    2,
+  ) + "\n",
+);
 const artifacts = rows.filter((row) => {
   if (row.reason !== "compiler-artifact") return false;
   const kind = record(row.target).kind;

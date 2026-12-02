@@ -1,76 +1,132 @@
 {
-  "schemaVersion": 1,
-  "status": "Conditionally authorized by root after degenerate-uncertainty guard controls; one dispatch only; normalCI/merge remain held",
+  "schemaVersion": 2,
+  "status": "PROSPECTIVE ONLY: no push/dispatch before root review of new source/controller. No new Rust build or native/timing run.",
+  "predecessor": {
+    "controller": "c860af0d9f373dc02a239201cd55c0200a3cb6f3",
+    "run": 46940100023,
+    "preserve": "All source refs,old217533B packet/stale product fixture,failed protocols,all timed/RSS/kernel/codegen raw retained unchanged"
+  },
   "sources": {
-    "status": "Composed locally only; no pushes, runtime, Rust builds, or campaigns",
-    "base": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
-    "baseTree": "f3acb5eab85933160eafb049f044261ac3e4e519",
-    "sources": [
-      {
-        "role": "autofix",
-        "path": "/tmp/vize-davinci-completion-20261202",
-        "branch": "refactor/checked-autofix-composed-20261203",
-        "source": "6bdd22205c97beefb67f222be5b75b6b481151d6",
-        "tree": "8bdc6e997f015d14d522e0c17f39766267ead152",
-        "parent": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
-        "frozenSource": "3997fcb6e03b02919050a7220801ddccc5ebae13",
-        "changedFiles": [
-          "crates/vize/src/commands/lint/fix.rs",
-          "crates/vize/src/commands/lint/tests/edit_selection.rs",
-          "crates/vize/src/commands/lint/tests/edit_selection/profile.rs",
-          "crates/vize_patina/Cargo.toml",
-          "crates/vize_patina/src/linter/config.rs",
-          "crates/vize_patina/src/linter/config/fixes.rs",
-          "crates/vize_patina/src/linter/config/fixes/tests.rs",
-          "crates/vize_vitrine/src/napi/lint_fix.rs",
-          "davinci/vize_l0/src/source_frame.rs",
-          "davinci/vize_l1/src/edit.rs",
-          "davinci/vize_l1/src/edit/selection.rs",
-          "davinci/vize_l1/src/edit/selection/tests.rs",
-          "docs/davinci/decisions/2026-11-19-6876-one-fix-type.md",
-          "docs/davinci/plan/storage-inventory.tsv"
-        ],
-        "lockSha256": {
-          "Cargo.lock": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
-          "crates/vize_incremental/providers/graph/Cargo.lock": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282",
-          "editors/zed/Cargo.lock": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
-          "tests/formal/creusot/Cargo.lock": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
+    "base": {
+      "source": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+      "tree": "f3acb5eab85933160eafb049f044261ac3e4e519"
+    },
+    "autofix": {
+      "source": "a52e92e8e80b8758015532a0de7ee2037ae6ebba",
+      "tree": "50edc3843f1b784a00d52938a73f508f1c43e5e7",
+      "parent": "6bdd22205c97beefb67f222be5b75b6b481151d6",
+      "previousCandidatePreserved": "6bdd22205c97beefb67f222be5b75b6b481151d6",
+      "deltaSha256": "664383f9e0f4c57da3d6901005dc7cca29fcd27fb57e33ee17f04748e17783b9",
+      "changedFiles": [
+        {
+          "path": "crates/vize_patina/src/linter/config/fixes/tests.rs",
+          "sha256": "65798e14cf45312834bfbf8ae06a1168ea0c42f8b1bcd1032c22e43c6e7920a6"
+        },
+        {
+          "path": "davinci/vize_l1/src/edit.rs",
+          "sha256": "857ac756e919e785241b6b1d913966932222f65d07b8055bc641dc6c8ab3bd34"
+        },
+        {
+          "path": "davinci/vize_l1/src/edit/selection.rs",
+          "sha256": "bfaa89fac19a98b677ad922bcc41775b2a217147b6ac37d1a1408319e90e4e4e"
+        },
+        {
+          "path": "davinci/vize_l1/src/edit/selection/tests.rs",
+          "sha256": "fe5fb842de8355d91ac416cb87bbdca48145b609d6db914cdca6da6409be1a1b"
+        },
+        {
+          "path": "docs/davinci/plan/storage-inventory.tsv",
+          "sha256": "1f4b32daa95f8248a2b6da1d45ed456a79ac950eda75fede543f474e68a256db"
         }
+      ]
+    },
+    "lsp": {
+      "source": "53fe2d1a1e162b052eea92aa76de672c4c178507",
+      "tree": "c486c0d6cc461fe5f1e11fba69a989758b4f1134",
+      "parent": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+      "productionUnchangedSincePriorCampaign": true
+    },
+    "locks": [
+      {
+        "path": "Cargo.lock",
+        "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941"
       },
       {
-        "role": "scriptSuppressions",
-        "path": "/tmp/vize-script-suppressions-20261202",
-        "branch": "fix/versioned-script-suppressions-composed-20261203",
-        "source": "53fe2d1a1e162b052eea92aa76de672c4c178507",
-        "tree": "c486c0d6cc461fe5f1e11fba69a989758b4f1134",
-        "parent": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
-        "frozenSource": "4c8057b82ef69b3ea74839dd99c8950bbdfb3f8d",
-        "changedFiles": [
-          "crates/vize_maestro/src/ide/code_action.rs",
-          "crates/vize_maestro/src/ide/code_action/script_lint.rs",
-          "crates/vize_maestro/src/ide/code_action/script_lint/versioned_tests.rs",
-          "crates/vize_maestro/src/ide/code_action/script_lint_tests.rs",
-          "docs/davinci/decisions/2026-11-19-6876-one-fix-type.md",
-          "tests/_fixtures/differential/lsp/manifest.json",
-          "tests/_fixtures/differential/lsp/versioned-script-suppression-6876/App.vue.txt",
-          "tests/_fixtures/differential/lsp/versioned-script-suppression-6876/case.json",
-          "tests/_fixtures/differential/lsp/versioned-script-suppression-6876/responses.expected.json",
-          "tests/_fixtures/differential/lsp/versioned-script-suppression-6876/vite.config.mjs.txt"
-        ],
-        "lockSha256": {
-          "Cargo.lock": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
-          "crates/vize_incremental/providers/graph/Cargo.lock": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282",
-          "editors/zed/Cargo.lock": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
-          "tests/formal/creusot/Cargo.lock": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
-        }
+        "path": "crates/vize_incremental/providers/graph/Cargo.lock",
+        "sha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282"
+      },
+      {
+        "path": "editors/zed/Cargo.lock",
+        "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726"
+      },
+      {
+        "path": "tests/formal/creusot/Cargo.lock",
+        "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
       }
     ]
+  },
+  "jobs": [
+    "checked-autofix",
+    "normal-cli-fixes",
+    "release-cli-size",
+    "normal-lsp-actions"
+  ],
+  "unchangedCodegen": "Previous combined/helper-only21-pair diagnostic and ELF raw remain retained;unchanged53fe diagnostic is not rerun as favorable confirmation or used to erase its independent hold",
+  "kernel": {
+    "shapes": 10,
+    "pairsPerShape": 31,
+    "controlsPerShape": 31,
+    "allOldShapesAndOriginalMixtureRetained": true,
+    "requiredLaws": "11 explicit named L1 laws incl1–5 identity/version/buffer refusals,5 explicit named Patina laws inclindependent3/4catalogs,1 original fixed-byte history,2 serialized benchmark tests"
+  },
+  "cli": {
+    "scenarios": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      16,
+      128,
+      "mixed"
+    ],
+    "filesEach": 512,
+    "triplets": 18,
+    "blocks": 3,
+    "sixPermutationsPerBlock": true,
+    "fullFixedBytesAndStreams": true,
+    "endpoints": [
+      "unchanged outer wall time withGNUtimewrapper",
+      "unchanged GNUtime waited-command maxRSSKiB,notaggregate tree RSS"
+    ],
+    "noDataDependentExtension": true
+  },
+  "lsp": {
+    "scenarios": 8,
+    "triplets": 24,
+    "blocks": 4,
+    "warmups": 16,
+    "calls": 128,
+    "timing": "Original open7 only,warmed serialRPC;changed8/reopened1 checks outside timer;normal user caches not separately isolated",
+    "oracles": "New218157-byte static current609 packet differs solely48 source-proven HTMLElement help substrings;allgeometry/source/actionfields unchanged;old217533-byte packet andproductfixtures preserved asstale;completepublishedsets remain paired baselineparity"
+  },
+  "statistics": "Unchangedc860 independent endpoint one-sided95% block-log Student-t hold;zero/degenerate uncertainty holds;no subtraction,tolerance,trimming,extra trials;historicalhelperholdindependent",
+  "release": {
+    "parser": "All463 JSON record shapes guarded;only executed-source-known Cargo-vv instructions andpinnedcc-variable probes classifiedseparately;unknown/malformed text/JSON fails;allrawretained",
+    "controls": "4parsercontrols pass;retained actualbaseline replay463JSON+387sourceknowntext=850lines;no build/size credit",
+    "gate": "Unchanged actual fatLTO/cgu1/opt3/stripSymbols receipt andcandidate bytes<=baseline bytes"
+  },
+  "framework": {
+    "strict": "Exact portable strictTS passes",
+    "oraclePreflight": "/tmp/vize-next-current-oracle-preflight-stable,current609/53fe owningbytes andonly48 helpdelta verified;initialattempt correctlyrefused unrelatedmutable609sourceworktreeafteritadvanced",
+    "storage": "6/6 controls pass fornewsource;Rustnewlawsunrun",
+    "scope": "No localRustbuild,noproductruntime,newtimings,ornewdispatch"
   },
   "files": [
     {
       "path": ".github/workflows/pr-performance-observation.yml",
-      "bytes": 18835,
-      "sha256": "4d81c367a85d07c953febc17c54eff5329dea470d71d677b1fb0710e4ea91b94"
+      "bytes": 18320,
+      "sha256": "ee88403724466b2a142bc735da8114bea8c12576f6202ff52c20ab621c8339f0"
     },
     {
       "path": ".qualification/balanced.test.ts",
@@ -83,6 +139,11 @@
       "sha256": "d9d87275ab311fa7079e7f926186fa52060417b96551e3280bbb9648ba6cff89"
     },
     {
+      "path": ".qualification/boundary-source-proof.json",
+      "bytes": 2148,
+      "sha256": "7ed6910bfb474f40d55cb84a9b37e8693140282ed652501ee964d2c718bcda5e"
+    },
+    {
       "path": ".qualification/build-pair.ts",
       "bytes": 1136,
       "sha256": "6faeda5e6c242ca7f63bcbcc222152bfb3d7afedc6b019ce448e06bb2da647f4"
@@ -91,6 +152,11 @@
       "path": ".qualification/cli-fix-driver.ts",
       "bytes": 10459,
       "sha256": "0738de94a30ae721a384739a3b2925d0d8eb93a624a537542e5b2dc00e818a50"
+    },
+    {
+      "path": ".qualification/current-rule-oracle.ts",
+      "bytes": 2999,
+      "sha256": "d03bc359f9f7292fa6a61ad785ad8842d20b0a83dc489719f82eae640e70672c"
     },
     {
       "path": ".qualification/lsp-cases.ts",
@@ -109,8 +175,8 @@
     },
     {
       "path": ".qualification/lsp-revisions.ts",
-      "bytes": 2852,
-      "sha256": "a6bff1b2b5b29b6d10954bac52dc939be8bf3b8635f5d3322013200bf9970e57"
+      "bytes": 3165,
+      "sha256": "501f9e2a03fb6f045acfca2e107f1c5a76c7f10b3986ca7c062bd30263eed967"
     },
     {
       "path": ".qualification/lsp-session.test.ts",
@@ -139,8 +205,18 @@
     },
     {
       "path": ".qualification/protocol-preflight.ts",
-      "bytes": 3209,
-      "sha256": "2d9b5cf669c20417530009501b648dbcef964729dc42138f5f59c606f783eb7f"
+      "bytes": 3405,
+      "sha256": "e3fbe6e8b92d6c65cfb284e8fe81d631f28bd1f641ffa6c8f76fe5b9b73da582"
+    },
+    {
+      "path": ".qualification/release-cargo-output.test.ts",
+      "bytes": 4164,
+      "sha256": "6003702034b12776f5d74d657bb49d4b2b80499eb26b973d6fd8bfcc3d405e85"
+    },
+    {
+      "path": ".qualification/release-cargo-output.ts",
+      "bytes": 6061,
+      "sha256": "648d5ef3f0229d26ba17306726c2865b97c1358350822cddf2db0abca7a65e03"
     },
     {
       "path": ".qualification/release-pair.ts",
@@ -149,8 +225,8 @@
     },
     {
       "path": ".qualification/release-receipt.ts",
-      "bytes": 4072,
-      "sha256": "4cd0996c49839a52242faa63383e9e332101b4b21ef6b04e0c141da6560acf17"
+      "bytes": 4118,
+      "sha256": "15fe5551d2edc62e9e2603f7f62dc67ed67467f3c484f691c79bd7efdef34a26"
     },
     {
       "path": ".qualification/tsconfig.json",
@@ -158,76 +234,19 @@
       "sha256": "ce6c8f27630f2622672583ac74e6e4c0e6d8573623cbd90c5a73541a4fa1e1b1"
     },
     {
+      "path": ".qualification/oracles/current-rule-help-proof.json",
+      "bytes": 1936,
+      "sha256": "f523a457c3da70692bc343edd7a1675c7827d45b0ddbb955a200ec28d159f6c0"
+    },
+    {
+      "path": ".qualification/oracles/lsp-revisions-current-609.json",
+      "bytes": 218157,
+      "sha256": "765f57a536fe4311d1f3540b61400aa01501801896ce2c60b3017b361722a78c"
+    },
+    {
       "path": ".qualification/oracles/lsp-revisions.json",
       "bytes": 217533,
       "sha256": "7040388ec2588e08003949d9c95ce3ed011783f6f8da5e7e9e361f5b75da1314"
     }
-  ],
-  "kernel": {
-    "source": "6bdd22205c97beefb67f222be5b75b6b481151d6",
-    "tests": "4 Patina laws +1 original fixed-byte history +2 serialized ignored benchmark tests",
-    "shapes": 10,
-    "ABPairs": 31,
-    "AAControls": 31,
-    "guards": "all10 named,31 samples/control perlabel,positive timings,old8 and mixture retained"
-  },
-  "cli": {
-    "scenarios": [
-      0,
-      1,
-      2,
-      3,
-      4,
-      16,
-      128,
-      "mixed"
-    ],
-    "files": 512,
-    "triplets": 18,
-    "blocks": 3,
-    "plan": "All6 A1/A2/B permutations per block;A1/A2 use baseline executable,B candidate;2 process warmups",
-    "endpoints": [
-      "outer normal CLI process wall time with identical GNU time wrapper",
-      "GNU time waited-command maximum RSS in Linux KiB;not aggregate tree RSS"
-    ],
-    "fixedBytesAndFullStreams": true
-  },
-  "lsp": {
-    "scenarios": 8,
-    "triplets": 24,
-    "blocks": 4,
-    "warmups": 16,
-    "timedCalls": 128,
-    "timedSource": "Original open7",
-    "freshness": "Distinct changed8/reopened1 sources,positions,comment text outside timer;causal close ACK;complete EOF",
-    "oracles": "Target diagnostics and side-specific full actions frozen in pinned217533-byte packet;whole published sets are exact paired baseline parity with full/target counts at all3 revisions",
-    "runtime": "Normal default runtime workers;typecheck=false;user caches not separately isolated;no cold/startup performance claim"
-  },
-  "statistics": {
-    "estimator": "Balanced6-order block means of log(B/sqrt(A1*A2));no control subtraction",
-    "uncertainty": "One-sided95% Student-t upper bound on mean block log ratio;df2 CLI3blocks,df3 LSP4blocks;independent representative approximately normal block means assumed",
-    "hold": "Any endpoint upper95>1, degenerate constant block means/zero variance/standard error, nonfinite uncertainty, invalid/missing trial, or functional mismatch holds. Every scenario and endpoint independently qualifies before parent review. Raw A1/A2/B and same-binary ratios retained. No tolerance/outliers/trialextension."
-  },
-  "release": {
-    "recipe": "Independent fresh actual --release -vv builds;actual compiler fatLTO/cgu1/opt3/stripSymbols invocation checked",
-    "gate": "candidate bytes<=baseline bytes;no tolerance"
-  },
-  "codegenDiagnostic": {
-    "authority": "Same test-only observer on independent fresh source builds;not normal-product evidence",
-    "modes": [
-      "combined4collectors+24helpers",
-      "isolated24helpers sameELF"
-    ],
-    "pairs": 21,
-    "ELFAndCallerInstructions": true,
-    "hold": "Known helper regressions remain independent;normal stdio aggregate cannot clear them"
-  },
-  "validation": {
-    "strict": "Native TS7.0.2 strict/noEmit/erasableSyntaxOnly,exact portable layout",
-    "controls": "12 transport +6 statistical controls verified18/18; includes exact-constant parity/improvement refusal and nondegenerate positive; local initial transport startup failure from missing Node PATH retained separately, corrected environment then all18passed; no productruntime/Rustbuild",
-    "preflight": "Static original CRLF versioned envelope matches committed product fixture;all8 distinct revision packets pinned/reviewed",
-    "peerReview": "matrix_correctness cleared freshness/causal close ACK/EOF read-only; root reviewed statistics and conditionally authorized only the degenerate-uncertainty guard delta before one campaign"
-  },
-  "retainedFailures": "Original zero-test,stale-artifact,bad-config-admission,kernelregression,and FX3helper-regression evidence retained;no old evidence overwritten",
-  "predecessor": "9d7bccce31d3160a84c880d75265686289bd9286 preserved; only final safety guard/control-count/manifest delta"
+  ]
 }

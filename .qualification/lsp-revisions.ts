@@ -17,10 +17,25 @@ export interface Revision {
   requests: FrozenRequest[];
 }
 export const revisionPacketSha256 =
-  "7040388ec2588e08003949d9c95ce3ed011783f6f8da5e7e9e361f5b75da1314";
-export function loadRevisions(repo: string): Map<string, Revision[]> {
-  const bytes = readFileSync(join(repo, ".qualification/oracles/lsp-revisions.json"));
-  assert.equal(sha256(bytes), revisionPacketSha256);
+  "765f57a536fe4311d1f3540b61400aa01501801896ce2c60b3017b361722a78c";
+export function loadRevisions(
+  repo: string,
+  packetKind: "current" | "historical" = "current",
+): Map<string, Revision[]> {
+  const bytes = readFileSync(
+    join(
+      repo,
+      packetKind === "historical"
+        ? ".qualification/oracles/lsp-revisions.json"
+        : ".qualification/oracles/lsp-revisions-current-609.json",
+    ),
+  );
+  assert.equal(
+    sha256(bytes),
+    packetKind === "historical"
+      ? "7040388ec2588e08003949d9c95ce3ed011783f6f8da5e7e9e361f5b75da1314"
+      : revisionPacketSha256,
+  );
   const packet = object(parse(bytes.toString("utf8")));
   for (const value of array(packet.jsxDiagnosticSourcePins)) {
     const pin = object(value);

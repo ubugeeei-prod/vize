@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "base": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+  "head": "53fe2d1a1e162b052eea92aa76de672c4c178507",
+  "owners": [
+    {
+      "path": "crates/vize_patina/src/rules/script/prefer_use_template_ref.rs",
+      "sha256": "128c9dbdaf2717dbebaaa772acdfe6e35e0c43d7b8d7f6045499456d2c4339b6"
+    },
+    {
+      "path": "crates/vize_patina/src/rules/script/prefer_use_template_ref/declarations.rs",
+      "sha256": "672770d563a0e59e00ca44aa9ead4f10c54b9565cbedc9330b42ec7970377617"
+    },
+    {
+      "path": "crates/vize_patina/src/rules/script/prefer_use_template_ref/snapshots/vize_patina__rules__script__prefer_use_template_ref__tests__reports_ref_null_paired_with_a_template_ref.snap",
+      "sha256": "b015c9341b3fe0a91e471f5e81056c101a9e7f9dbcc0b86ce2dbe07552420d8c"
+    }
+  ],
+  "stale": {
+    "path": ".qualification/oracles/lsp-revisions.json",
+    "bytes": 217533,
+    "sha256": "7040388ec2588e08003949d9c95ce3ed011783f6f8da5e7e9e361f5b75da1314",
+    "authority": "Preserved historical217533-byte packet;stale609 help expectation,never rewritten"
+  },
+  "prospective": {
+    "path": ".qualification/oracles/lsp-revisions-current-609.json",
+    "bytes": 218157,
+    "sha256": "765f57a536fe4311d1f3540b61400aa01501801896ce2c60b3017b361722a78c"
+  },
+  "onlyDelta": {
+    "before": "Help: Replace with: const boxRef = useTemplateRef('boxRef')",
+    "after": "Help: Replace with: const boxRef = useTemplateRef<HTMLElement>('boxRef')",
+    "occurrences": 48,
+    "source": "ref<HTMLElement | null>(null) carries HTMLElement after null removal;owning report formats useTemplateRef<T>;committed typed-help snapshot independently confirms generic retention"
+  },
+  "geometry": "All24 source strings,positions,ranges,versions,full action envelopes and diagnostic counts remain byte-identical except48 exact known help substrings. Runtime reads this new static packet;no wildcard/dynamic expectation rewriting."
+}

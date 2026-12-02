@@ -5,6 +5,7 @@ import { expected, loadCases, sha256 } from "./lsp-cases.ts";
 import { array, object, parse } from "./lsp-session.ts";
 import { loadRevisions, revisionExpected, revisionPacketSha256 } from "./lsp-revisions.ts";
 import { planFor, inferenceProtocol } from "./balanced.ts";
+import { verifyCurrentRuleOracle } from "./current-rule-oracle.ts";
 const [driverArg, headArg, evidenceArg] = process.argv.slice(2);
 assert.ok(driverArg && headArg && evidenceArg, "driver-root candidate-root evidence-directory");
 const driver = resolve(driverArg),
@@ -12,9 +13,10 @@ const driver = resolve(driverArg),
   evidence = resolve(evidenceArg);
 const cases = loadCases(driver);
 const revisions = loadRevisions(driver);
+const historical = loadRevisions(driver, "historical");
 assert.equal(cases.scenarios.length, 8);
 for (const candidate of cases.scenarios) {
-  const records = revisions.get(candidate.id);
+  const records = historical.get(candidate.id);
   assert.ok(records);
   assert.equal(records[0].source, candidate.source);
   assert.equal(records[0].requests.length, candidate.requests.length);
@@ -45,6 +47,7 @@ assert.deepEqual(
   "CRLF supporting-client envelope must match the committed complete oracle",
 );
 mkdirSync(evidence, { recursive: true });
+verifyCurrentRuleOracle(driver, join(driver, "base"), head, evidence);
 writeFileSync(
   join(evidence, "protocol-preflight.json"),
   JSON.stringify(
