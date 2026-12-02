@@ -269,6 +269,66 @@ fn caught_nested_unwind_cannot_certify_an_unclosed_identity_header() {
 }
 
 #[test]
+fn an_ignored_nested_error_blocks_publication_even_when_the_outer_close_succeeds() {
+    let arena = Allocator::new();
+    let mut builder = SemanticBuilder::new(&arena, SOURCE).unwrap();
+    let attrs = builder.attributes();
+    let outer = builder
+        .region()
+        .element("section", Namespace::Html, attrs, SPAN, |region, _| {
+            let mut attrs = region.attributes();
+            attrs.boolean("hidden", Span::new(0, u32::MAX));
+            let _ = region.component("Child", attrs, SPAN, |_, _| {});
+            region.text("kept", SPAN).unwrap();
+        });
+    assert!(
+        outer.is_ok(),
+        "the outer owner really completed its normal close"
+    );
+    let rejected = builder.finish().unwrap_err();
+    assert!(matches!(
+        rejected.error,
+        TextBuildError::Tree(L2TemplateError::InvalidSpan { .. })
+    ));
+    let Some(Op::Element(outer)) = rejected.parts.root.ops.first() else {
+        panic!("retained outer")
+    };
+    assert!(matches!(outer.children.ops.first(), Some(Op::Text(_))));
+}
+
+#[test]
+fn an_outer_unwind_after_a_changed_child_close_cannot_publish_retained_rows() {
+    let arena = Allocator::new();
+    let mut builder = SemanticBuilder::new(&arena, SOURCE).unwrap();
+    let attrs = builder.attributes();
+    let failed = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        let _ = builder
+            .region()
+            .element("section", Namespace::Html, attrs, SPAN, |region, _| {
+                let mut attrs = region.attributes();
+                attrs.text("title", "&amp;", JsStringValue::Utf8("&"), SPAN);
+                region.component("Child", attrs, SPAN, |_, _| {}).unwrap();
+                panic!("interrupted outer after completed changed child");
+            });
+    }));
+    assert!(failed.is_err());
+    builder.region().text("later", SPAN).unwrap();
+    let rejected = builder.finish().unwrap_err();
+    assert!(matches!(
+        rejected.error,
+        TextBuildError::Tree(L2TemplateError::UnfinishedOwner { .. })
+    ));
+    let Some(Op::Element(outer)) = rejected.parts.root.ops.first() else {
+        panic!("retained outer")
+    };
+    let Some(Op::Component(child)) = outer.children.ops.first() else {
+        panic!("retained changed child")
+    };
+    assert_eq!(child.attributes.first().unwrap().value, Some("&amp;"));
+    assert!(matches!(outer.children.ops.last(), Some(Op::Text(_))));
+}
+
+#[test]
 fn an_empty_complete_root_cannot_mint_a_phantom_header_or_projected_value() {
     let arena = Allocator::new();
     let owner = SemanticBuilder::new(&arena, "").unwrap().finish().unwrap();
