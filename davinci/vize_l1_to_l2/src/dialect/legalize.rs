@@ -13,6 +13,7 @@ use vize_l2::analysis::pass_facts::FilterAssets;
 
 use super::LegacyCaps;
 use crate::lower::Lowered;
+use vize_l2::op::{ComponentCallee, FrameworkSelection, FrameworkSelectorKind};
 use vize_l2::provenance::ProvenanceSink;
 
 mod filter;
@@ -66,11 +67,31 @@ pub fn run(lowered: &mut Lowered<'_, impl ProvenanceSink>) -> FilterAssets {
     let allocator = lowered.allocator;
     let patterns = crate::registry::legalization_patterns(lowered.caps);
     let sync_ids = ids::collect_sync_ids(&lowered.artifact.root.ops);
-    tree::map_binding_lists(&mut lowered.artifact.root.ops, &mut |bindings| {
-        sync::expand(allocator, bindings);
+    tree::map_binding_lists(&mut lowered.artifact.root.ops, &mut |bindings, callee| {
+        let selection = callee.as_deref().and_then(|callee| match callee {
+            ComponentCallee::FrameworkSelection(selection)
+                if selection.kind() == FrameworkSelectorKind::Binding =>
+            {
+                Some(*selection)
+            }
+            _ => None,
+        });
+        if selection.is_some_and(|selection| selection.validate(&[], bindings).is_err()) {
+            // Keep malformed ordinary compatibility data invalid for the
+            // checked consumer, rather than retargeting it during insertion.
+            return;
+        }
+        let mut index = selection.map(FrameworkSelection::index);
+        sync::expand(allocator, bindings, index.as_mut());
         slot::convert(allocator, bindings);
         if patterns.vue2_events() {
             on::rewrite(allocator, bindings);
+        }
+        if let (Some(ComponentCallee::FrameworkSelection(callee)), Some(selected), Some(index)) =
+            (callee, selection, index)
+            && let Ok(remapped) = FrameworkSelection::binding(bindings, index)
+        {
+            *callee = remapped.with_transport_spelling(selected.transport_spelling());
         }
     });
     ids::rekey(lowered, &sync_ids);

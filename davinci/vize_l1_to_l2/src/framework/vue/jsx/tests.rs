@@ -7,7 +7,7 @@ use oxc_span::SourceType;
 use vize_l0::Allocator;
 use vize_l0::dialect::JsxSemantics;
 use vize_l2::component::{Exec, RenderScope};
-use vize_l2::op::{BindingOp, DynamicName, Op};
+use vize_l2::op::{BindingOp, ComponentCallee, DynamicName, Op};
 
 use super::{
     BABEL, BooleanBindings, JsxComponent, JsxDialect, JsxL2Ir, JsxRefusal, JsxRoot, VIZE,
@@ -80,7 +80,16 @@ fn describe(op: &Op<'_>, out: &mut vize_l0::String) {
             (&element.bindings, &element.children)
         }
         Op::Component(component) => {
-            write!(out, "<C:{}", component.name).unwrap();
+            match &component.callee {
+                ComponentCallee::Asset(name) => write!(out, "<C:{name}"),
+                ComponentCallee::DirectValue(value) => {
+                    write!(out, "<C:value({})", value.expression.source())
+                }
+                ComponentCallee::FrameworkSelection(selection) => {
+                    write!(out, "<C:{}", selection.transport_spelling().name())
+                }
+            }
+            .unwrap();
             (&component.bindings, &component.children)
         }
         Op::Text(text) => {
@@ -219,7 +228,7 @@ fn component_tags_resolve_through_lexical_bindings() {
             Exec::ReRender
         )
         .as_deref(),
-        Ok("ops=6 <C:component :is> <C:Free :x> <C:component :is> ")
+        Ok("ops=6 <C:value(Bound)> <C:Free :x> <C:value(ui.Item)> ")
     );
 }
 
@@ -456,7 +465,7 @@ fn models_and_directives_become_the_template_ops() {
             Exec::ReRender
         )
         .as_deref(),
-        Ok("ops=6 <C:component :is model=t:title|component model=u:label|component.m model=x|component model=y:y|component.n> ")
+        Ok("ops=6 <C:value(B) model=t:title|component model=u:label|component.m model=x|component model=y:y|component.n> ")
     );
     assert_eq!(
         lower(

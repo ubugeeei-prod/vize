@@ -128,6 +128,10 @@ impl FrameworkSelection {
                 {
                     Ok(())
                 }
+                // The public compatibility IR also retains mandatory sugar.
+                // This grants only the current operand; canonical consumers
+                // require the actual rewritten Bind after legalization.
+                Some(BindingOp::VueSync(sync)) if sync.name == "is" => Ok(()),
                 Some(_) => Err(InvalidCallee::NotValueBinding),
                 None => Err(InvalidCallee::MissingBinding),
             },
@@ -136,6 +140,16 @@ impl FrameworkSelection {
 }
 
 impl<'a> ComponentCallee<'a> {
+    /// One-way historical transport/rule-view spelling, never call policy.
+    /// Direct operands project to the former synthetic `component :is` shape.
+    pub const fn legacy_transport_name(&self) -> &'a str {
+        match self {
+            Self::Asset(name) => name,
+            Self::DirectValue(_) => "component",
+            Self::FrameworkSelection(selection) => selection.transport_spelling().name(),
+        }
+    }
+
     pub fn direct_value(&self) -> Option<&CalleeValue<'a>> {
         match self {
             Self::DirectValue(value) => Some(value),

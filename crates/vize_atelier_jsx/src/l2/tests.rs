@@ -54,7 +54,7 @@ fn lower_source_attaches_component_l2_root() {
     let Op::Component(component) = &l2.root.ops[0] else {
         panic!("root is a component");
     };
-    assert_eq!(component.name, "Panel");
+    assert_eq!(component.callee.asset_name(), Some("Panel"));
     assert_eq!(component.attributes[0].name, "title");
 }
 
@@ -310,7 +310,10 @@ fn lowercase_component_with_is_projects_as_a_dynamic_component() {
     let Op::Component(dynamic) = &root.children.ops[0] else {
         panic!("`<component is>` is a component op");
     };
-    assert_eq!(dynamic.name, "component");
+    assert!(matches!(
+        &dynamic.callee,
+        vize_l2::op::ComponentCallee::FrameworkSelection(_)
+    ));
     // Without `is` there is no dynamic component to resolve.
     assert!(matches!(&root.children.ops[1], Op::Element(element) if element.tag == "component"));
 }

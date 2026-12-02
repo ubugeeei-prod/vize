@@ -71,9 +71,25 @@ fn both_actual_producers_retain_original_slot_range_and_intrinsic_classification
         );
         assert!(!slot_root.component_was_intrinsic(component(slot_root)));
         assert!(roots[1].component_was_intrinsic(component(roots[1])));
-        assert_eq!(component(roots[1]).name, "component");
+        assert!(matches!(
+            &component(roots[1]).callee,
+            vize_l2::op::ComponentCallee::FrameworkSelection(_)
+        ));
         for root in &roots[2..] {
-            assert_eq!(component(*root).name, "component");
+            assert_eq!(
+                matches!(
+                    &component(*root).callee,
+                    vize_l2::op::ComponentCallee::DirectValue(_)
+                ),
+                native
+            );
+            assert_eq!(
+                matches!(
+                    &component(*root).callee,
+                    vize_l2::op::ComponentCallee::FrameworkSelection(_)
+                ),
+                !native
+            );
             assert!(!root.component_was_intrinsic(component(*root)));
         }
     }

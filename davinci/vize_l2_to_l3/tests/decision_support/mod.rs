@@ -79,7 +79,7 @@ pub fn component<'a>(
 ) -> Op<'a> {
     Op::Component(Box::new_in(
         ComponentOp {
-            name: "Widget",
+            callee: vize_l2::op::ComponentCallee::Asset("Widget"),
             attributes: Vec::new_in(&allocator),
             bindings: Vec::from_iter_in(bindings, &allocator),
             children: region(allocator, []),

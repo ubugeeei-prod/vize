@@ -429,7 +429,7 @@ impl<'a> L2ElementOp<'a> {
     pub(super) fn tag(self) -> &'a str {
         match self {
             Self::Element(element) => element.tag,
-            Self::Component(component) => component.name,
+            Self::Component(component) => component.callee.legacy_transport_name(),
             Self::Slot(_) => "slot",
         }
     }

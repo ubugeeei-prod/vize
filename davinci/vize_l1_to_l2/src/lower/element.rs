@@ -15,7 +15,9 @@ use vize_l2::artifact::OpFamily;
 use vize_l0::{Box, String, Vec, cstr, is_platform_tag};
 use vize_l1::markup::Element;
 
-use vize_l2::op::{Attribute, BindingOp, ComponentOp, ElementOp, Namespace, Op, Region};
+use vize_l2::op::{
+    Attribute, BindingOp, ComponentCallee, ComponentOp, ElementOp, Namespace, Op, Region,
+};
 use vize_l2::provenance::ProvenanceSink;
 
 pub(super) mod identity;
@@ -425,9 +427,18 @@ pub(crate) fn element_core<'a>(
         cx.pop_condense_suppression();
     }
     if component {
+        let callee = if cast.is_none() {
+            crate::framework::vue::callee::framework_selector(authored_tag, &attributes, &bindings)
+                .map_or(
+                    ComponentCallee::Asset(tag),
+                    ComponentCallee::FrameworkSelection,
+                )
+        } else {
+            ComponentCallee::Asset(tag)
+        };
         Op::Component(Box::new_in(
             ComponentOp {
-                name: tag,
+                callee,
                 attributes,
                 bindings,
                 children,

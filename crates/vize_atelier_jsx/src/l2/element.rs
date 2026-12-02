@@ -1,6 +1,9 @@
 use vize_l0::{Allocator, Box};
 use vize_l2::artifact::OpFamily;
-use vize_l2::op::{BindingOp, ComponentOp, DynamicName, ElementOp, Namespace, Op, Region};
+use vize_l2::op::{
+    BindingOp, ComponentCallee, ComponentOp, ComponentTransportSpelling, DynamicName, ElementOp,
+    FrameworkSelection, Namespace, Op, Region,
+};
 use vize_relief::{ElementNode, ElementType, Namespace as ReliefNamespace};
 
 use super::native_model::native_model_kind;
@@ -45,9 +48,17 @@ pub(super) fn lower_element<'a>(
         ))),
         ElementType::Element | ElementType::Component => {
             cx.observe(OpFamily::SlotCarrier);
+            // Relief's existing dynamic selector is a compatibility operation.
+            // Its original JSX value-tag role is unavailable here; only the
+            // direct AST producer can attach a DirectValue callee.
+            let callee = framework_selector(element.tag, &props.attributes, &props.bindings)
+                .map_or(
+                    ComponentCallee::Asset(element.tag),
+                    ComponentCallee::FrameworkSelection,
+                );
             let component = Box::new_in(
                 ComponentOp {
-                    name: element.tag,
+                    callee,
                     attributes: props.attributes,
                     bindings: props.bindings,
                     children,
@@ -79,6 +90,27 @@ pub(super) fn lower_element<'a>(
         }
         ElementType::Slot | ElementType::Template => Err(L2Refusal::UnsupportedElement),
     }
+}
+
+fn framework_selector(
+    name: &str,
+    attributes: &[vize_l2::op::Attribute<'_>],
+    bindings: &[BindingOp<'_>],
+) -> Option<FrameworkSelection> {
+    let spelling = match name {
+        "component" => ComponentTransportSpelling::Lowercase,
+        "Component" => ComponentTransportSpelling::Capitalized,
+        _ => return None,
+    };
+    let selected = if let Some(index) = bindings.iter().position(is_binding) {
+        FrameworkSelection::binding(bindings, index).ok()?
+    } else {
+        let index = attributes
+            .iter()
+            .position(|attribute| attribute.name == "is")?;
+        FrameworkSelection::attribute(attributes, index).ok()?
+    };
+    Some(selected.with_transport_spelling(spelling))
 }
 
 fn is_binding(binding: &BindingOp<'_>) -> bool {

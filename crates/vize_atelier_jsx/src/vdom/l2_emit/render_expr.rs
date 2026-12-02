@@ -98,10 +98,12 @@ fn supported(region: &Region<'_>) -> bool {
             super::element_bindings_are_supported(element) && supported(&element.children)
         }
         Op::Component(component) => {
-            let dynamic = super::component_is_dynamic(component);
-            (dynamic || !super::component_name_needs_component_semantics(component.name))
+            component
+                .callee
+                .asset_name()
+                .is_none_or(|name| !super::component_name_needs_component_semantics(name))
                 && component.bindings.iter().all(|binding| {
-                    super::component_binding_is_supported(binding, dynamic)
+                    super::component_binding_is_supported(binding)
                         || matches!(binding, vize_l2::op::BindingOp::Bind(bind)
                             if matches!(bind.name, Some(vize_l2::op::DynamicName::Static("key")))
                                 && bind.value.is_some() && bind.modifiers.is_empty())

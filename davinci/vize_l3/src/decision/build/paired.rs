@@ -139,13 +139,25 @@ impl<'owner, 'arena> RenderPass<'owner, 'arena> {
                 };
                 self.server.binding(id, binding, owner);
             }
+            NodeEvent::Enter {
+                id,
+                node: NodeRef::Callee(_),
+                parent,
+                ..
+            } => {
+                if !self.binding_owner.is_some_and(|(owner, kind)| {
+                    Some(owner) == parent && kind == BindingOwner::Component
+                }) {
+                    return Err(DecisionBuildError::InvalidTraversal { node: id });
+                }
+            }
             NodeEvent::Leave {
                 id,
                 node: NodeRef::Op(_),
                 ..
             } => self.server.leave(id),
             NodeEvent::Leave {
-                node: NodeRef::Binding(_),
+                node: NodeRef::Binding(_) | NodeRef::Callee(_),
                 ..
             } => {}
         }

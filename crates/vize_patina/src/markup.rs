@@ -71,6 +71,8 @@ mod authored;
 mod batch;
 mod binding;
 mod branches;
+#[cfg(test)]
+mod callee_compat_tests;
 mod context;
 #[cfg(any(test, feature = "legacy-differential"))]
 pub mod differential;

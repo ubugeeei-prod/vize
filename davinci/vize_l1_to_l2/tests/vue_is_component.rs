@@ -29,7 +29,7 @@ fn original_native_element_is_a_component_in_public_semantic_ir() {
         let [Op::Component(component)] = outer.children.ops.as_slice() else {
             panic!("reported inner div must be a ComponentOp")
         };
-        assert_eq!(component.name, "my-thing");
+        assert_eq!(component.callee.asset_name(), Some("my-thing"));
         assert!(component.attributes.is_empty());
         let [Op::Text(text)] = component.children.ops.as_slice() else {
             panic!("default-slot text")
@@ -48,7 +48,7 @@ fn props_bindings_slots_and_source_spans_remain_on_the_component() {
         let [Op::Component(component)] = outer.children.ops.as_slice() else {
             panic!("cast button")
         };
-        assert_eq!(component.name, "my-thing");
+        assert_eq!(component.callee.asset_name(), Some("my-thing"));
         assert_eq!(component.attributes.len(), 1);
         assert_eq!(component.attributes[0].name, "title");
         assert_eq!(component.attributes[0].value, Some("before"));
@@ -72,7 +72,7 @@ fn encoded_static_component_names_are_decoded_once() {
         let [Op::Component(component)] = lowered.artifact.root.ops.as_slice() else {
             panic!("decoded vue prefix")
         };
-        assert_eq!(component.name, "my-thing");
+        assert_eq!(component.callee.asset_name(), Some("my-thing"));
         assert_eq!(component.attributes.len(), 1);
         assert_eq!(component.attributes[0].name, "title");
         assert_eq!(component.attributes[0].value, Some("a&amp;b"));
@@ -81,7 +81,7 @@ fn encoded_static_component_names_are_decoded_once() {
         let [Op::Component(component)] = lowered.artifact.root.ops.as_slice() else {
             panic!("encoded component name")
         };
-        assert_eq!(component.name, "my&amp;thing");
+        assert_eq!(component.callee.asset_name(), Some("my&amp;thing"));
     });
 }
 
@@ -136,7 +136,7 @@ fn native_construction_casts_from_once_prepared_attributes() {
             };
             component
         };
-        assert_eq!(component.name, "my-thing");
+        assert_eq!(component.callee.asset_name(), Some("my-thing"));
         assert!(
             component
                 .attributes
@@ -155,7 +155,7 @@ fn empty_rest_is_a_component_name_and_plain_native_attributes_are_retained() {
         let [Op::Component(component)] = lowered.artifact.root.ops.as_slice() else {
             panic!("prefix alone still selects a component")
         };
-        assert_eq!(component.name, "");
+        assert_eq!(component.callee.asset_name(), Some(""));
         assert!(component.attributes.is_empty());
     });
     let allocator = Allocator::default();
@@ -197,7 +197,7 @@ fn reserved_static_casts_keep_authored_identity_in_both_semantic_paths() {
             let [Op::Component(component)] = lowered.artifact.root.ops.as_slice() else {
                 panic!("static component {name}")
             };
-            assert_eq!(component.name, name);
+            assert_eq!(component.callee.asset_name(), Some(name));
             assert_eq!(component.span.slice(source), source);
             assert!(!vize_l0::general::is_authored_tag(
                 source,
@@ -217,7 +217,7 @@ fn reserved_static_casts_keep_authored_identity_in_both_semantic_paths() {
         let [Op::Component(component)] = lowered.artifact.root().ops.as_slice() else {
             panic!("native static component {name}")
         };
-        assert_eq!(component.name, name);
+        assert_eq!(component.callee.asset_name(), Some(name));
         assert_eq!(component.span.slice(source), source);
         assert_eq!(component.attributes.len(), 1);
         assert_eq!(component.attributes[0].name, "title");
@@ -272,7 +272,7 @@ fn cast_text_policy_belongs_to_the_authored_tag() {
             let [Op::Component(component)] = lowered.artifact.root.ops.as_slice() else {
                 panic!("static cast")
             };
-            assert_eq!(component.name, name);
+            assert_eq!(component.callee.asset_name(), Some(name));
             let [Op::Text(text)] = component.children.ops.as_slice() else {
                 panic!("text")
             };
@@ -290,7 +290,7 @@ fn ordinary_template_casts_and_special_authored_tags_keep_distinct_kinds() {
         let [Op::Component(component)] = lowered.artifact.root.ops.as_slice() else {
             panic!("ordinary template cast")
         };
-        assert_eq!(component.name, "my-thing");
+        assert_eq!(component.callee.asset_name(), Some("my-thing"));
         assert!(component.attributes.is_empty());
         let [Op::Text(text)] = component.children.ops.as_slice() else {
             panic!("slot text")
@@ -303,7 +303,7 @@ fn ordinary_template_casts_and_special_authored_tags_keep_distinct_kinds() {
     let [Op::Component(component)] = lowered.artifact.root().ops.as_slice() else {
         panic!("native ordinary template cast")
     };
-    assert_eq!(component.name, "my-thing");
+    assert_eq!(component.callee.asset_name(), Some("my-thing"));
     assert!(component.attributes.is_empty());
     for source in [
         "<template v-if=\"ok\" is=\"vue:my-thing\">x</template>",

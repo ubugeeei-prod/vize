@@ -31,6 +31,10 @@ pub enum OperandRole {
     Params,
     /// An opaque JSX child expression, not a text or attached binding value.
     ChildValue,
+    /// The exact static attribute selected by a framework component header.
+    ComponentAttributeSelector,
+    /// The exact attached binding selected by a framework component header.
+    ComponentBindingSelector,
 }
 
 impl OperandRole {
@@ -55,11 +59,13 @@ impl OperandRole {
             | Self::ForValue
             | Self::ForKey
             | Self::ForIndex
-            | Self::ChildValue => !present,
+            | Self::ChildValue
+            | Self::ComponentAttributeSelector
+            | Self::ComponentBindingSelector => !present,
         }
     }
 
-    pub const ALL: [Self; 19] = [
+    pub const ALL: [Self; 21] = [
         Self::Tag,
         Self::Namespace,
         Self::Attribute,
@@ -79,6 +85,8 @@ impl OperandRole {
         Self::ModelAttribute,
         Self::Params,
         Self::ChildValue,
+        Self::ComponentAttributeSelector,
+        Self::ComponentBindingSelector,
     ];
 
     #[must_use]
@@ -108,6 +116,8 @@ impl OperandRole {
             Self::ModelAttribute => "model-attribute",
             Self::Params => "params",
             Self::ChildValue => "child-value",
+            Self::ComponentAttributeSelector => "component-attribute-selector",
+            Self::ComponentBindingSelector => "component-binding-selector",
         }
     }
 }

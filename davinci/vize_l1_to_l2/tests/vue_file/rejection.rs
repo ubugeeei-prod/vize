@@ -159,6 +159,35 @@ fn component_node_is_retained_but_tag_exposure_cannot_be_claimed_complete() {
     assert!(issue.node.is_some());
 }
 
+#[test]
+fn framework_selector_factories_preserve_raw_pages_without_native_admission() {
+    for source in [
+        "<component :is=\"choose()\" id=\"x\"><span/></component>",
+        "<Component is=\"Widget\"><span/></Component>",
+    ] {
+        let arena = Allocator::default();
+        let mut producer = VueL2IrProducer::new(&arena, source).unwrap();
+        let native = construct(&arena, source, source, &mut producer).unwrap();
+        assert!(native.is_supported(), "bounded construction: {source}");
+        let rejected = producer.finish().unwrap_err();
+        let file = rejected.file().unwrap();
+        assert!(
+            file.template_issues()
+                .iter()
+                .any(|issue| issue.kind == L2IrIssueKind::UnsupportedComponent)
+        );
+        let (surface, errors) = vize_l1::markup::parse(&arena, source);
+        assert!(errors.is_empty());
+        let ordinary = vize_l1_to_l2::lower(&arena, &surface, &errors);
+        assert!(ordinary.diagnostics.is_empty());
+        assert_eq!(
+            vize_l2::dump::Page::of(&file.artifact().root().ops),
+            vize_l2::dump::Page::of(&ordinary.artifact.root.ops),
+            "complete old transport stays exact without inventing native role completeness: {source}"
+        );
+    }
+}
+
 struct Unwind;
 impl<'a> ComponentBody<'a> for Unwind {
     fn run<R: ComponentFactory<'a>>(self, _: &mut R, _: vize_l0::id::NodeId) {

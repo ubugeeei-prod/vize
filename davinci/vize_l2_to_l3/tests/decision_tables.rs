@@ -66,7 +66,7 @@ fn every_attached_family_is_accounted_for_in_authored_order() {
         .visit_nodes(&mut |node, borrowed| {
             match borrowed {
                 NodeRef::Op(_) => region_ops += 1,
-                NodeRef::Binding(_) => attached_ops += 1,
+                NodeRef::Binding(_) | NodeRef::Callee(_) => attached_ops += 1,
             }
             for table in [&dom, &ssr, &vapor] {
                 let row = table

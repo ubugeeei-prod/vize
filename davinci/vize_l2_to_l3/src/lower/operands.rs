@@ -1,3 +1,4 @@
+use alloc::string::ToString;
 use vize_l0::Span;
 use vize_l2::{expr::ExprRef, op as l2};
 use vize_l3::op::{OpId, RegionId};
@@ -110,12 +111,27 @@ impl<'a> Cx<'a> {
     }
 
     pub(super) fn capture_component(&mut self, op: OpId, component: &l2::ComponentOp<'_>) {
-        self.add_operand(
-            op,
-            Role::Tag,
-            None,
-            self.literal(Some(component.name), component.span),
-        );
+        match &component.callee {
+            l2::ComponentCallee::Asset(name) => self.add_operand(
+                op,
+                Role::Tag,
+                None,
+                self.literal(Some(name), component.span),
+            ),
+            l2::ComponentCallee::DirectValue(_) => {}
+            l2::ComponentCallee::FrameworkSelection(selection) => {
+                let role = match selection.kind() {
+                    l2::FrameworkSelectorKind::Attribute => Role::ComponentAttributeSelector,
+                    l2::FrameworkSelectorKind::Binding => Role::ComponentBindingSelector,
+                };
+                self.add_operand(
+                    op,
+                    role,
+                    None,
+                    self.literal(Some(&selection.index().to_string()), component.span),
+                );
+            }
+        }
         self.capture_attributes(op, Role::Attribute, None, &component.attributes);
     }
 

@@ -239,13 +239,20 @@ fn visit<'a>(
             }
         }
         Op::Component(component) => {
+            walk.skip_callee(&component.callee);
             let own = bindings(walk, channels, &component.bindings);
             let children = region(walk, channels, &component.children.ops);
             let implicit = own.is_empty();
             group::component(
                 channels,
                 id,
-                component.name,
+                match &component.callee {
+                    vize_l2::op::ComponentCallee::Asset(name) => name,
+                    vize_l2::op::ComponentCallee::DirectValue(_) => "component",
+                    vize_l2::op::ComponentCallee::FrameworkSelection(selection) => {
+                        selection.transport_spelling().name()
+                    }
+                },
                 component.span,
                 &own,
                 &children,

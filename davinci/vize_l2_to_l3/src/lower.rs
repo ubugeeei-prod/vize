@@ -122,6 +122,20 @@ impl<'a> Cx<'a> {
                 let kind = inherited.join(PartitionKind::Dynamic);
                 let id = self.push_op(OpKind::CreateComponent, target_region, component.span, kind);
                 self.capture_component(id, component);
+                if let l2::ComponentCallee::DirectValue(value) = &component.callee {
+                    let callee = self.push_op(
+                        OpKind::EvaluateCallee,
+                        target_region,
+                        value.span,
+                        PartitionKind::Dynamic,
+                    );
+                    self.add_operand(
+                        callee,
+                        vize_l3::operand::OperandRole::Value,
+                        Some(id),
+                        self.expression(Some(value.expression), value.span),
+                    );
+                }
                 self.lower_bindings(&component.bindings, target_region, id, kind);
                 self.lower_region(&component.children, target_region, id, component.span, kind);
                 id

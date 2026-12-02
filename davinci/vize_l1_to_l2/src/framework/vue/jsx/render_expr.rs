@@ -47,7 +47,7 @@ pub(super) fn fragment<'a>(
     })
 }
 
-fn retain<'a>(
+pub(super) fn retain<'a>(
     cx: &Cx<'a, '_, impl SyntaxSink>,
     ast: Expression<'a>,
 ) -> Result<ExprRef<'a>, JsxRefusal> {

@@ -170,7 +170,27 @@ fn check_regions(program: &Tables<'_, '_>, out: &mut Vec<Violation>) {
 }
 
 fn check_ops(program: &Tables<'_, '_>, out: &mut Vec<Violation>) {
+    let mut callee_counts = None;
     for item in &program.ops {
+        if item.kind == crate::op::OpKind::EvaluateCallee {
+            let counts = callee_counts.get_or_insert_with(|| operands::callee_counts(program));
+            let operand = counts.by_op.get(&item.id);
+            if item.effect.is_none()
+                || !operand.is_some_and(|(count, target)| {
+                    *count == 1
+                        && target.is_some_and(|target| counts.by_target.get(&target) == Some(&1))
+                })
+            {
+                out.push(Violation {
+                    code: ViolationCode::Operand,
+                    span: item.span,
+                    message: cstr!(
+                        "{} requires one dynamic callee value for one component header",
+                        item.id
+                    ),
+                });
+            }
+        }
         match region(program, item.region) {
             Some(owner) if !contains(owner.span, item.span) => {
                 out.push(Violation {

@@ -218,19 +218,15 @@ fn bind_may_set_type(binding: &BindingOp<'_>) -> bool {
 }
 
 fn component_is_supported(component: &ComponentOp<'_>) -> bool {
-    let dynamic_component = component_is_dynamic(component);
     region_is_supported(&component.children)
-        && (dynamic_component || !component_name_needs_component_semantics(component.name))
+        && component
+            .callee
+            .asset_name()
+            .is_none_or(|name| !component_name_needs_component_semantics(name))
         && component
             .bindings
             .iter()
-            .all(|binding| component_binding_is_supported(binding, dynamic_component))
-}
-
-fn component_is_dynamic(component: &ComponentOp<'_>) -> bool {
-    matches!(component.name, "component" | "Component")
-        && (component.attributes.iter().any(|attr| attr.name == "is")
-            || component.bindings.iter().any(binding_is_is))
+            .all(component_binding_is_supported)
 }
 
 fn component_name_needs_component_semantics(name: &str) -> bool {
@@ -253,20 +249,10 @@ fn component_name_needs_component_semantics(name: &str) -> bool {
     ) || name.contains('.')
 }
 
-fn binding_is_is(binding: &BindingOp<'_>) -> bool {
-    matches!(
-        binding,
-        BindingOp::Bind(bind) if matches!(bind.name, Some(DynamicName::Static("is")))
-    )
-}
-
-fn component_binding_is_supported(binding: &BindingOp<'_>, dynamic_component: bool) -> bool {
+fn component_binding_is_supported(binding: &BindingOp<'_>) -> bool {
     match binding {
         BindingOp::Bind(bind) if bind.name.is_none() => {
             bind.value.is_some() && bind.modifiers.is_empty()
-        }
-        BindingOp::Bind(bind) if binding_is_is(binding) => {
-            dynamic_component && bind.value.is_some() && bind.modifiers.is_empty()
         }
         BindingOp::Bind(bind) => {
             bind.value.is_some()
@@ -274,7 +260,7 @@ fn component_binding_is_supported(binding: &BindingOp<'_>, dynamic_component: bo
                 && matches!(
                     bind.name,
                     Some(DynamicName::Static(name))
-                        if !matches!(name, "is" | "key" | "ref")
+                        if !matches!(name, "key" | "ref")
                 )
         }
         BindingOp::On(on) => {

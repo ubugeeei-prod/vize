@@ -28,6 +28,7 @@ fn collect_ops(walk: &mut PageWalk, ops: &[Op<'_>], ids: &mut StdVec<NodeId>) {
                 collect_ops(walk, &element.children.ops, ids);
             }
             Op::Component(component) => {
+                walk.skip_callee(&component.callee);
                 collect_bindings(walk, &component.bindings, ids);
                 collect_ops(walk, &component.children.ops, ids);
             }

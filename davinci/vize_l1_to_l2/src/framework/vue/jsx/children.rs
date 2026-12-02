@@ -8,8 +8,7 @@ use oxc_span::GetSpan;
 use vize_l0::{Box, Vec};
 use vize_l2::artifact::OpFamily;
 use vize_l2::op::{
-    BindOp, BindingOp, ComponentOp, DynamicName, ElementOp, InterpolationOp, Namespace, Op, Region,
-    TextOp,
+    ComponentCallee, ComponentOp, ElementOp, InterpolationOp, Namespace, Op, Region, TextOp,
 };
 
 use super::attributes::{Owner, Props, props};
@@ -24,9 +23,8 @@ enum Tag<'a> {
     Element(&'a str),
     /// A resolved-by-name component (`<Foo/>` with no lexical binding).
     Named(&'a str),
-    /// A component value: a bound identifier or a member expression,
-    /// rendered as `<component is={value}>`.
-    Value(oxc_span::Span),
+    /// A component value: a bound identifier or a member expression.
+    Value,
 }
 
 pub(super) fn element<'a>(
@@ -37,25 +35,19 @@ pub(super) fn element<'a>(
     let opening = &element.opening_element;
     let tag = tag(cx, &opening.name)?;
     let mut lowered = Props::new(cx.allocator);
-    if let Tag::Value(value) = tag {
+    let direct = if let Tag::Value = tag {
         cx.mint();
-        lowered.bindings.push(BindingOp::Bind(Box::new_in(
-            BindOp {
-                name: Some(DynamicName::Static("is")),
-                modifiers: Vec::new_in(&cx.allocator),
-                value: Some(cx.expr(value)?),
-                span: span(value),
-            },
-            &cx.allocator,
-        )));
-    }
+        Some(super::callee::direct(cx, &opening.name)?)
+    } else {
+        None
+    };
     // A lowercase `<component is>` keeps element directives, as in templates.
     let owner = match tag {
         Tag::Element(tag) => Owner::Element {
             tag,
             items: &opening.attributes,
         },
-        Tag::Named(_) | Tag::Value(_) => Owner::Component,
+        Tag::Named(_) | Tag::Value => Owner::Component,
     };
     props(cx, &opening.attributes, owner, &mut lowered)?;
     let mut ops = Vec::new_in(&cx.allocator);
@@ -63,7 +55,7 @@ pub(super) fn element<'a>(
         Tag::Element(_) => element_children(cx, &element.children, &mut ops)?,
         // A component's children are slot templates for the slot idioms (a
         // sole function or object child), else its implicit default slot.
-        Tag::Named(_) | Tag::Value(_) => {
+        Tag::Named(_) | Tag::Value => {
             if !slot_children(cx, &element.children, &mut ops)? {
                 push_children(cx, &element.children, &mut ops)?;
             }
@@ -89,12 +81,19 @@ pub(super) fn element<'a>(
             )));
         }
         Tag::Element(name) | Tag::Named(name) => name,
-        Tag::Value(_) => DYNAMIC_COMPONENT,
+        Tag::Value => DYNAMIC_COMPONENT,
     };
     cx.observe(OpFamily::SlotCarrier);
+    let callee = direct.unwrap_or_else(|| {
+        super::super::callee::framework_selector(name, &lowered.attributes, &lowered.bindings)
+            .map_or(
+                ComponentCallee::Asset(name),
+                ComponentCallee::FrameworkSelection,
+            )
+    });
     let component = Box::new_in(
         ComponentOp {
-            name,
+            callee,
             attributes: lowered.attributes,
             bindings: lowered.bindings,
             children,
@@ -131,13 +130,9 @@ fn tag<'a>(
                         .scoping
                         .is_some_and(|scoping| scoping.has_binding(reference))
                 });
-            Ok(if bound {
-                Tag::Value(reference.span)
-            } else {
-                Tag::Named(name)
-            })
+            Ok(if bound { Tag::Value } else { Tag::Named(name) })
         }
-        JSXElementName::MemberExpression(member) => Ok(Tag::Value(member.span)),
+        JSXElementName::MemberExpression(_) => Ok(Tag::Value),
         JSXElementName::NamespacedName(_) | JSXElementName::ThisExpression(_) => {
             Err(JsxRefusal::Tag)
         }

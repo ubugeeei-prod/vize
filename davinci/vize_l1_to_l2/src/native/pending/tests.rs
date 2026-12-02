@@ -364,7 +364,7 @@ fn a_component_selector_keeps_the_text_policy_of_the_authored_tag_and_namespace(
         let [Op::Component(component)] = region.ops.as_slice() else {
             panic!("{template}: expected one lowered component");
         };
-        assert_eq!(component.name, "CodeBlock");
+        assert_eq!(component.callee.asset_name(), Some("CodeBlock"));
         let [Op::Text(text)] = component.children.ops.as_slice() else {
             panic!("{tag}: expected one original slot text operation");
         };

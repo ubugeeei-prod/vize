@@ -129,7 +129,7 @@ fn component_default_children_project_to_l2_regions() {
     let Op::Component(component) = &l2.root.ops[0] else {
         panic!("root is a component");
     };
-    assert_eq!(component.name, "Panel");
+    assert_eq!(component.callee.asset_name(), Some("Panel"));
     assert_eq!(component.attributes.len(), 1);
     assert_eq!(component.attributes[0].name, "title");
     assert_eq!(component.attributes[0].value, Some("Hi"));
@@ -165,7 +165,7 @@ fn forwarded_v_slots_projects_to_l2_slots_spread() {
     let Op::Component(component) = l2.root.ops.first().expect("root component") else {
         panic!("root is a component");
     };
-    assert_eq!(component.name, "Panel");
+    assert_eq!(component.callee.asset_name(), Some("Panel"));
     assert_eq!(component.bindings.len(), 1);
     let binding = component.bindings.first().expect("one binding");
     let BindingOp::SlotsObject(object) = binding else {

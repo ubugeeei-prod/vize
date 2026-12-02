@@ -1,6 +1,6 @@
 //! Shared walks over region ops and attached binding lists.
 
-use vize_l2::op::{BindingOp, Op};
+use vize_l2::op::{BindingOp, ComponentCallee, Op};
 
 use vize_l0::Vec;
 
@@ -8,20 +8,20 @@ use vize_l0::Vec;
 /// component, slot outlet), then the owned regions.
 pub(super) fn map_binding_lists<'a>(
     ops: &mut [Op<'a>],
-    visit: &mut impl FnMut(&mut Vec<'a, BindingOp<'a>>),
+    visit: &mut impl FnMut(&mut Vec<'a, BindingOp<'a>>, Option<&mut ComponentCallee<'a>>),
 ) {
     for op in ops.iter_mut() {
         match op {
             Op::Element(element) => {
-                visit(&mut element.bindings);
+                visit(&mut element.bindings, None);
                 map_binding_lists(&mut element.children.ops, visit);
             }
             Op::Component(component) => {
-                visit(&mut component.bindings);
+                visit(&mut component.bindings, Some(&mut component.callee));
                 map_binding_lists(&mut component.children.ops, visit);
             }
             Op::Slot(slot) => {
-                visit(&mut slot.bindings);
+                visit(&mut slot.bindings, None);
                 map_binding_lists(&mut slot.fallback.ops, visit);
             }
             Op::If(if_op) => {

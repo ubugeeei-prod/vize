@@ -55,6 +55,13 @@ fn rewrite_ops<'a>(
                 );
             }
             Op::Component(component) => {
+                if let vize_l2::op::ComponentCallee::DirectValue(value) = &mut component.callee {
+                    if matches!(value.expression, ExprRef::Filter(_)) {
+                        facts.resolve_before_components = true;
+                    }
+                    rewrite_expr(allocator, &mut value.expression, &mut facts.names);
+                }
+                walk.skip_callee(&component.callee);
                 if bindings_contain_filter(&component.bindings) {
                     facts.resolve_before_components = true;
                 }

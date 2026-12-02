@@ -17,6 +17,8 @@
     reason = "N-API values cross the boundary as std `String`s"
 )]
 
+#[cfg(test)]
+mod component_callees;
 mod render_expr;
 
 use serde::Serialize;
@@ -209,9 +211,17 @@ impl Walk {
             }
             Op::Component(component) => {
                 let at = self.push(parent, op.mnemonic(), component.span, |node| {
-                    node.name = Some(component.name.to_owned());
+                    node.name = Some(component.callee.legacy_transport_name().to_owned());
                     node.attrs = attrs(&component.attributes);
                 });
+                if let Some(value) = component.callee.direct_value() {
+                    // Preserve this public raw packet's former first binding.
+                    // The typed compiler consumes the direct operand itself.
+                    self.push(Some(at as u32), "ui.bind", value.span, |node| {
+                        node.name = Some("is".to_owned());
+                        node.value = Some(value.expression.source().to_owned());
+                    });
+                }
                 self.bindings(&component.bindings, at as u32);
                 self.region(&component.children, Some(at as u32));
             }

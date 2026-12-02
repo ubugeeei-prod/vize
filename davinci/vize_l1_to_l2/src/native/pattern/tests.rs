@@ -23,6 +23,7 @@ fn actual_const_bind_patterns_preserve_once_ast_entities_and_attached_order() {
                 match node {
                     NodeRef::Op(op) => op.mnemonic(),
                     NodeRef::Binding(binding) => binding.mnemonic(),
+                    NodeRef::Callee(_) => "ui.callee",
                 },
             ));
         })

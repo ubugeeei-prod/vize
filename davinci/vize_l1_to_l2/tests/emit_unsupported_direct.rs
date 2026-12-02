@@ -256,7 +256,7 @@ fn comp<'a>(
     Op::Component(ab(
         a,
         ComponentOp {
-            name,
+            callee: vize_l2::op::ComponentCallee::Asset(name),
             attributes: av(a),
             bindings,
             children,

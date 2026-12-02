@@ -10,7 +10,11 @@ use vize_l2::op::{BindOp, BindingOp, DynamicName, OnOp, VueSyncOp};
 /// the bind). The handler uses the **authored** value text so a still-
 /// wrapped filter chain stays the assignment target (filter rewrite
 /// runs after this expand).
-pub(super) fn expand<'a>(allocator: &'a Allocator, bindings: &mut Vec<'a, BindingOp<'a>>) {
+pub(super) fn expand<'a>(
+    allocator: &'a Allocator,
+    bindings: &mut Vec<'a, BindingOp<'a>>,
+    mut selected: Option<&mut usize>,
+) {
     let extra = bindings
         .iter()
         .filter(|binding| matches!(binding, BindingOp::VueSync(_)))
@@ -21,7 +25,13 @@ pub(super) fn expand<'a>(allocator: &'a Allocator, bindings: &mut Vec<'a, Bindin
     let mut out = Vec::with_capacity_in(bindings.len() + extra, &allocator);
     let mut old = Vec::new_in(&allocator);
     core::mem::swap(bindings, &mut old);
-    for binding in old {
+    let old_selected = selected.as_deref().copied();
+    for (index, binding) in old.into_iter().enumerate() {
+        if old_selected == Some(index)
+            && let Some(selected) = selected.as_deref_mut()
+        {
+            *selected = out.len();
+        }
         match binding {
             BindingOp::VueSync(sync) => {
                 out.push(to_bind(allocator, &sync));

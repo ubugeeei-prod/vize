@@ -195,6 +195,7 @@ fn visit<'a>(
             });
         }
         Op::Component(component) => {
+            walk.skip_callee(&component.callee);
             let slot_name = owner_bindings(walk, channels, env, &component.bindings);
             let scoped = !component.children.ops.is_empty();
             with_slot_scope(env, scoped.then_some(slot_name).flatten(), |env| {

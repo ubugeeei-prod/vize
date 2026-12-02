@@ -52,6 +52,7 @@ impl<'owner, 'arena, F: DomExpressionAnalysis, R: FileReads<'owner, 'arena>>
                 match node {
                     NodeRef::Op(op) => self.enter_op(id, op, owner_span)?,
                     NodeRef::Binding(binding) => self.binding(id, binding)?,
+                    NodeRef::Callee(_) => self.callee(id)?,
                 }
             }
             NodeEvent::Leave {
@@ -60,7 +61,7 @@ impl<'owner, 'arena, F: DomExpressionAnalysis, R: FileReads<'owner, 'arena>>
                 ..
             } => self.leave_op(id)?,
             NodeEvent::Leave {
-                node: NodeRef::Binding(_),
+                node: NodeRef::Binding(_) | NodeRef::Callee(_),
                 ..
             } => {}
         }
@@ -129,6 +130,30 @@ impl<'owner, 'arena, F: DomExpressionAnalysis, R: FileReads<'owner, 'arena>>
             child_control,
             dynamic_bindings: Vec::new(),
         });
+        Ok(())
+    }
+
+    fn callee(&mut self, id: NodeId) -> Result<(), DecisionBuildError> {
+        let frame = self
+            .frames
+            .last_mut()
+            .ok_or(DecisionBuildError::InvalidTraversal { node: id })?;
+        if frame.owner != Some(BindingOwner::Component) {
+            return Err(DecisionBuildError::InvalidTraversal { node: id });
+        }
+        frame.levels = frame.levels.join(Levels::DYNAMIC);
+        frame.dynamic_bindings.push(id);
+        let control = frame.child_control;
+        self.insert_node(
+            id,
+            NodeDecision {
+                static_level: StaticLevel::Dynamic,
+                output_level: StaticLevel::Dynamic,
+                dynamic_bindings: Vec::new(),
+                placement: Placement::Inline,
+                control,
+            },
+        )?;
         Ok(())
     }
 

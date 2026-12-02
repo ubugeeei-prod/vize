@@ -22,6 +22,9 @@ pub enum OpKind {
     SetChildValue = 16,
     /// Evaluate a host expression; its owned render regions execute lazily.
     RenderExpr = 17,
+    /// Evaluate one direct component operand for its containing call assembly.
+    /// The owner is a header; runtime creation consumes this value after props.
+    EvaluateCallee = 18,
 }
 
 impl OpKind {
@@ -47,6 +50,7 @@ impl OpKind {
             Self::NextRef => "l3.next-ref",
             Self::SetChildValue => "l3.set-child-value",
             Self::RenderExpr => "l3.render-expr",
+            Self::EvaluateCallee => "l3.evaluate-callee",
         }
     }
 
@@ -72,6 +76,7 @@ impl OpKind {
             b"l3.next-ref" => Some(Self::NextRef),
             b"l3.set-child-value" => Some(Self::SetChildValue),
             b"l3.render-expr" => Some(Self::RenderExpr),
+            b"l3.evaluate-callee" => Some(Self::EvaluateCallee),
             _ => None,
         }
     }
