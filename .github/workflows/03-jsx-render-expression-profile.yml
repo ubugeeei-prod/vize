@@ -1,0 +1,64 @@
+# DO NOT EDIT. Generated from tools/ci/workflows/03-jsx-render-expression-profile/workflow.pkl.
+# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+name: JSX render expression profile (one-off)
+run-name: JSX legacy workloads 7b86a16...8d2f03d / ${{ github.run_id }}
+'on':
+  push:
+    branches:
+    - ci/render-expression-profile-observer
+permissions:
+  contents: read
+concurrency:
+  group: jsx-render-expression-profile-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  CARGO_TERM_COLOR: never
+  CARGO_BUILD_JOBS: '2'
+  CARGO_INCREMENTAL: '0'
+jobs:
+  observe:
+    name: Observe all five JSX backends without changing legacy output
+    runs-on: blacksmith-32vcpu-ubuntu-2404
+    timeout-minutes: 90
+    env:
+      PROFILE_BASE_SHA: 7b86a16a69e9e6c0e8c7e6b783c2963c2e91f674
+      PROFILE_HEAD_SHA: 8d2f03d5685574b15b6c160f769a06351f7e2959
+      PROFILE_OBSERVER_SHA256: 17af4279aaf194226325c7268def05e67a5f2d545bb5dfde9b160113a641b8c7
+      PROFILE_BASE_CHECKOUT: ${{ github.workspace }}/profile-base
+      PROFILE_HEAD_CHECKOUT: ${{ github.workspace }}/profile-head
+      PROFILE_EVIDENCE_DIR: ${{ runner.temp }}/jsx-render-expression-profile
+    steps:
+    - name: Check out the isolated observer revision
+      uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      with:
+        ref: ${{ github.sha }}
+        persist-credentials: false
+    - name: Check out the frozen accepted baseline
+      uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      with:
+        ref: 7b86a16a69e9e6c0e8c7e6b783c2963c2e91f674
+        path: profile-base
+        persist-credentials: false
+    - name: Check out the frozen render-expression source
+      uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      with:
+        ref: 8d2f03d5685574b15b6c160f769a06351f7e2959
+        path: profile-head
+        persist-credentials: false
+    - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+      with:
+        toolchain: 1.100.0
+    - name: Check the strict observer protocol
+      run: python3 -m unittest discover -s tools/ci/workflows/03-jsx-render-expression-profile/scripts -p 'test_*.py'
+    - name: Build only the identical observer and retain every paired round
+      run: python3 tools/ci/workflows/03-jsx-render-expression-profile/scripts/driver.py
+    - name: Upload immutable raw outputs, timings, binaries and provenance
+      if: always()
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      with:
+        name: jsx-render-expression-profile-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/jsx-render-expression-profile/
+        if-no-files-found: error
+        retention-days: 30
+        overwrite: false
