@@ -221,6 +221,7 @@ jobs:
         env:
           CORSA_PATH: ${{ github.workspace }}/node_modules/@typescript/typescript-linux-x64/lib/tsc
           REAL_PROJECT_LSP_TIMEOUT_MS: "600000"
+          VIZE_TRACE_EDITOR_PREPARATION: "1"
           VIZE_LSP_BIN: target/ci/vize
           VIZE_LSP_REQUIRE_SOURCE_BUILD: "1"
           VIZE_LSP_BUILD_RECIPE: "cargo build --profile ci -p vize"
