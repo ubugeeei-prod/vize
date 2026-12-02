@@ -25,12 +25,13 @@ use vize_l3::decision::{StaticLevel, StaticOwner, StaticOwnerAnalysis};
 /// ```compile_fail
 /// use vize_l1_to_l2::lower::Lowered;
 /// use vize_l2::analysis::pass_facts::L2Analyses;
-/// use vize_l3::decision::StaticOwnerAnalysis;
+/// use vize_l0::side_table::SideTable;
+/// use vize_l3::decision::StaticOwner;
 /// use vize_l4::targets::dom::artifact::PreparedDom;
 /// fn forge<'owner, 'arena, P>(
 ///     lower: &'owner Lowered<'arena, P>,
 ///     facts: L2Analyses,
-///     statics: StaticOwnerAnalysis<'owner, 'arena>,
+///     statics: SideTable<StaticOwner>,
 /// ) -> PreparedDom<'owner, 'arena, P> {
 ///     PreparedDom { lower, facts, statics }
 /// }
@@ -38,7 +39,7 @@ use vize_l3::decision::{StaticLevel, StaticOwner, StaticOwnerAnalysis};
 pub struct PreparedDom<'owner, 'arena, P> {
     lower: &'owner Lowered<'arena, P>,
     facts: L2Analyses,
-    statics: StaticOwnerAnalysis<'owner, 'arena>,
+    statics: SideTable<StaticOwner>,
 }
 
 impl<'owner, 'arena, P> PreparedDom<'owner, 'arena, P> {
@@ -59,7 +60,7 @@ impl<'owner, 'arena, P> PreparedDom<'owner, 'arena, P> {
         Self {
             lower,
             facts,
-            statics,
+            statics: statics.into_owners(),
         }
     }
 
@@ -75,7 +76,7 @@ impl<'owner, 'arena, P> PreparedDom<'owner, 'arena, P> {
 
     #[must_use]
     pub fn static_owners(&self) -> &SideTable<StaticOwner> {
-        self.statics.owners()
+        &self.statics
     }
 
     /// Exercise mandatory-fact refusals in the retained differential battery.
@@ -100,7 +101,7 @@ impl<'owner, 'arena, P> PreparedDom<'owner, 'arena, P> {
     /// Retain owned analysis rows after the prepared emitter borrow ends.
     #[must_use]
     pub fn into_facts(self) -> (L2Analyses, SideTable<StaticOwner>) {
-        (self.facts, self.statics.into_owners())
+        (self.facts, self.statics)
     }
 }
 
