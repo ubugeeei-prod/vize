@@ -44,9 +44,7 @@ export function enumerateT1WriterPaths(repoRoot: string): string[] {
   // Search the source separately from the artifact inventory. A newly added
   // writer requires an explicit source review, even if it publishes no bundle.
   return validateT1WriterPaths(
-    git(repoRoot, ["grep", "-l", "-F", "writeBundleEntry", "--", "*.ts", "*.mjs", "*.js"])
-      .split("\n")
-      .filter(Boolean),
+    git(repoRoot, ["grep", "-l", "-F", "writeBundleEntry"]).split("\n").filter(Boolean),
   );
 }
 

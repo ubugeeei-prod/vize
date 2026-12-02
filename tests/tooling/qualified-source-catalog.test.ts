@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import { test } from "node:test";
 import {
+  enumerateT1WriterPaths,
   t1WriterPaths,
   t1WriterCallsite,
   validateT1WriterPaths,
@@ -43,4 +48,25 @@ test("missing or new writer cannot define its own source scope through collected
     /unreviewed or missing source bundle writer/,
   );
   assert.throws(() => validateT1WriterPaths([...t1WriterPaths, t1WriterPaths[0]]));
+});
+
+test("writer discovery cannot omit a newly tracked source extension", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "vize-writer-catalog-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const git = (...args: string[]) =>
+    execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: "pipe" });
+  git("init", "--quiet");
+  for (const file of t1WriterPaths) {
+    mkdirSync(dirname(join(root, file)), { recursive: true });
+    writeFileSync(join(root, file), "writeBundleEntry(originalPack);\n");
+  }
+  git("add", ".");
+  assert.deepEqual(enumerateT1WriterPaths(root), [...t1WriterPaths]);
+  for (const extension of ["mts", "cts", "tsx", "jsx", "cjs", "rs"]) {
+    const file = `tests/tooling/unreviewed-writer.${extension}`;
+    writeFileSync(join(root, file), "writeBundleEntry(unreviewedPack);\n");
+    git("add", file);
+    assert.throws(() => enumerateT1WriterPaths(root), /unreviewed or missing source bundle writer/);
+    git("rm", "--force", file);
+  }
 });
