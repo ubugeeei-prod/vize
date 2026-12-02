@@ -1,0 +1,559 @@
+{
+  "head": "0ac919354085e686c71c6c08a63b145704e8ad24",
+  "units": [
+    {
+      "source": "davinci/vize_l2/src/artifact/builder/binding/tests.rs",
+      "prefix": "artifact::builder::binding::tests::",
+      "tests": [
+        {
+          "name": "artifact::builder::binding::tests::attached_bindings_are_numbered_before_children_and_retain_the_ast",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::builder::binding::tests::root_and_late_bindings_are_rejected_without_consuming_ids",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::builder::binding::tests::names_payloads_and_failed_children_are_checked_before_phase_or_mint",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::builder::binding::tests::nested_owner_closes_parent_binding_phase",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::builder::binding::tests::caught_unwind_preserves_already_attached_bindings_in_the_partial_owner",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        }
+      ],
+      "sourceSha256": "5fc67896df9719612ff783cb5d6bd7436163a07365aa8a54dd6ad0bdef5e9a23"
+    },
+    {
+      "source": "davinci/vize_l2/src/artifact/builder/original_for/tests.rs",
+      "prefix": "artifact::builder::original_for::tests::",
+      "tests": [
+        {
+          "name": "artifact::builder::original_for::tests::foreign_equal_source_and_invalid_owner_do_not_mint_nodes_or_scopes",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::builder::original_for::tests::canonical_recheck_rejects_missing_scope_invalid_tags_and_detached_authored_origins",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::builder::original_for::tests::caught_original_owner_interruption_retains_scope_and_whole_rejected_node",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        }
+      ],
+      "sourceSha256": "eb6221cc34189072c770d3dee6c31114f130804dcb5195a529d7a52a175596c4"
+    },
+    {
+      "source": "davinci/vize_l2/src/artifact/builder/semantic/tests.rs",
+      "prefix": "artifact::builder::semantic::tests::",
+      "tests": [
+        {
+          "name": "artifact::builder::semantic::tests::zero_change_identity_and_boolean_headers_require_the_actual_rooted_slots",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::builder::semantic::tests::foreign_equal_and_copied_attributes_cannot_read_identity_or_changed_text",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::builder::semantic::tests::final_slots_survive_prepared_vector_growth_nested_close_and_owner_move",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::builder::semantic::tests::raw_conversion_allows_mutation_but_returns_only_the_ordinary_artifact",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::builder::semantic::tests::a_missing_staged_slot_permanently_poisoned_close_cannot_publish_identity",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::builder::semantic::tests::ignored_invalid_producer_results_permanently_block_the_semantic_finish",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::builder::semantic::tests::caught_nested_unwind_cannot_certify_an_unclosed_identity_header",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::builder::semantic::tests::an_ignored_nested_error_blocks_publication_even_when_the_outer_close_succeeds",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::builder::semantic::tests::an_outer_unwind_after_a_changed_child_close_cannot_publish_retained_rows",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::builder::semantic::tests::an_empty_complete_root_cannot_mint_a_phantom_header_or_projected_value",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::builder::semantic::tests::scoped_observations_receive_the_actual_nested_closed_allocations_in_order",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::builder::semantic::tests::a_caught_post_close_observer_unwind_cannot_publish_the_completed_raw_header",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::builder::semantic::tests::an_observation_unwind_preserves_the_first_ignored_child_error",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        }
+      ],
+      "sourceSha256": "b503c458232fd6ed428be207af901103e8ff5ca53f74240f8f24a4dd6b65c9fe"
+    },
+    {
+      "source": "davinci/vize_l2/src/artifact/builder/tests.rs",
+      "prefix": "artifact::builder::tests::",
+      "tests": [
+        {
+          "name": "artifact::builder::tests::construction_mints_exact_preorder_and_seals_without_a_second_walk",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::builder::tests::rejected_nodes_never_consume_an_id_or_replace_supported_fragments",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::builder::tests::owner_spans_and_static_attribute_spans_are_checked_at_construction",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::builder::tests::failed_decisions_remain_ordered_with_the_actual_partial_tree",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::builder::tests::caught_callback_unwind_cannot_publish_a_false_seal_or_lose_partial_nodes",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::builder::tests::caught_nested_unwind_cannot_report_an_outer_owner_as_complete",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::builder::tests::conditional_branches_child_values_and_spreads_seal_canonical_ops",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::builder::tests::conditional_shapes_and_branch_order_are_checked_as_branches_open",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::builder::tests::host_loops_keep_the_authored_head_and_mint_empty_after_body",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::builder::tests::host_loops_need_a_body_before_their_empty_region",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        }
+      ],
+      "sourceSha256": "eaebed861ddc151381e6da9a90b8a19971929acab306b11727e7b5815160e277"
+    },
+    {
+      "source": "davinci/vize_l2/src/artifact/check/original_for_tests.rs",
+      "prefix": "artifact::check::original_for_tests::",
+      "tests": [
+        {
+          "name": "artifact::check::original_for_tests::actual_original_for_tree_revalidates_with_file_owned_scope_custody",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::check::original_for_tests::nested_original_for_tags_are_dense_canonical_sites_not_file_scope_ids",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::check::original_for_tests::composed_template_facts_use_the_original_file_loop_id",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        }
+      ],
+      "sourceSha256": "51b57555ecd91147bb8f9587ecdc585409e8ea834188bc89abc8f1f72a95e288"
+    },
+    {
+      "source": "davinci/vize_l2/src/artifact/tests.rs",
+      "prefix": "artifact::tests::",
+      "tests": [
+        {
+          "name": "artifact::tests::retained_js_carrier_and_ast_are_the_original_once_parsed_payload",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::tests::attached_ids_and_mutable_pass_accounting_share_exact_page_order",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::tests::scope_origin_order_and_failed_provenance_survive_sealing_and_rejection",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::tests::empty_artifact_has_no_numbered_nodes_and_preserves_source_identity",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::tests::every_side_table_fact_must_key_a_numbered_node",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::tests::debug_prints_only_populated_side_tables",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        }
+      ],
+      "sourceSha256": "9fdbc0d542acbb4035cbbd47c0ddd65ff6eb51ab2ce8e29bceeaaeda2e06d819"
+    },
+    {
+      "source": "davinci/vize_l2/src/artifact/tests/invariants.rs",
+      "prefix": "artifact::tests::invariants::",
+      "tests": [
+        {
+          "name": "artifact::tests::invariants::source_spans_reject_inversion_outside_and_utf8_cuts",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::tests::invariants::child_and_expression_ranges_must_stay_in_their_source_owner",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::tests::invariants::canonical_if_shapes_are_checked_on_native_branches",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::tests::invariants::stale_provenance_and_non_introducing_scope_keys_are_rejected",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::tests::invariants::every_scope_site_has_a_unique_dense_tag_even_without_enumerated_names",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::tests::invariants::retained_js_root_uses_its_own_text_coordinates_without_reparsing",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::tests::invariants::skipped_attached_ids_do_not_dispatch_extra_region_op_visits",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::tests::invariants::id_exhaustion_is_reported_without_wrapping_or_unbalanced_fake_nodes",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        }
+      ],
+      "sourceSha256": "5175911b3331b8ce92a89a5952bebca97ddf1503130a2c396aadafb31229a6ca"
+    },
+    {
+      "source": "davinci/vize_l2/src/artifact/features.rs",
+      "prefix": "artifact::features::tests::",
+      "sourceSha256": "0a2f1e6d1e842d636fc9e56776d21349955352c90cb5f46eaf1984b017ba84e6",
+      "tests": [
+        {
+          "name": "artifact::features::tests::empty_holds_no_family",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::features::tests::each_family_owns_one_distinct_bit",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::features::tests::observing_is_additive_and_idempotent",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "artifact::features::tests::built_child_values_record_the_jsx_child_family",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        }
+      ]
+    }
+  ],
+  "negative": [
+    {
+      "id": "raw-attribute-bypass",
+      "source": "davinci/vize_l2/src/artifact/builder/semantic.rs",
+      "sourceLine": 60,
+      "sourceSha256": "00e369024302d1b62c42eb4678b8df6ffa4d3c8e9fb449793b4beb27b09bfadd",
+      "snippet": "use vize_l0::{Allocator, Span, Vec};\nuse vize_l2::{attribute_text::SemanticBuilder, op::{Attribute, Namespace}};\nlet arena = Allocator::new();\nlet mut builder = SemanticBuilder::new(&arena, \"\").unwrap();\nlet raw = Vec::<Attribute<'_>>::new_in(&&arena);\nbuilder.region().element(\"x\", Namespace::Html, raw, Span::new(0, 0), |_, _| {});\n",
+      "snippetSha256": "94d66c9b9492f62695971c98ad310d015d766f187dad9080cf5803120042584c",
+      "codes": [
+        "E0308"
+      ],
+      "message": "mismatched types",
+      "operation": "builder.region().element"
+    },
+    {
+      "id": "ordinary-cannot-restore-view",
+      "source": "davinci/vize_l2/src/artifact/builder/semantic.rs",
+      "sourceLine": 104,
+      "sourceSha256": "00e369024302d1b62c42eb4678b8df6ffa4d3c8e9fb449793b4beb27b09bfadd",
+      "snippet": "use vize_l0::Allocator;\nuse vize_l2::{artifact::L2Template, attribute_text::SemanticBuilder};\nlet arena = Allocator::new();\nlet complete = SemanticBuilder::new(&arena, \"\").unwrap().finish().unwrap();\nlet ordinary = L2Template::try_new(complete.into_parts()).unwrap();\nordinary.view();\n",
+      "snippetSha256": "befb77b11d9de193d2ea2f0546c387c17493cfffc2548a031e55573e941f2fa6",
+      "codes": [
+        "E0599"
+      ],
+      "message": "no method named",
+      "operation": "ordinary.view"
+    },
+    {
+      "id": "complete-borrow-is-immutable",
+      "source": "davinci/vize_l2/src/artifact/builder/semantic.rs",
+      "sourceLine": 115,
+      "sourceSha256": "00e369024302d1b62c42eb4678b8df6ffa4d3c8e9fb449793b4beb27b09bfadd",
+      "snippet": "use vize_l0::Allocator;\nuse vize_l2::attribute_text::SemanticBuilder;\nlet arena = Allocator::new();\nlet complete = SemanticBuilder::new(&arena, \"\").unwrap().finish().unwrap();\ncomplete.template().root().ops.clear();\n",
+      "snippetSha256": "5f4e5ef39cba9b2fb8b48eb19150a11717ddf243a332669795d73e365a76125f",
+      "codes": [
+        "E0596"
+      ],
+      "message": "cannot borrow",
+      "operation": "complete.template().root().ops.clear"
+    },
+    {
+      "id": "retained-slot-cannot-outlive-conversion",
+      "source": "davinci/vize_l2/src/artifact/builder/semantic.rs",
+      "sourceLine": 145,
+      "sourceSha256": "00e369024302d1b62c42eb4678b8df6ffa4d3c8e9fb449793b4beb27b09bfadd",
+      "snippet": "use vize_l0::{Allocator, Span};\nuse vize_l2::{attribute_text::SemanticBuilder, op::Namespace};\nlet arena = Allocator::new();\nlet mut builder = SemanticBuilder::new(&arena, \"\").unwrap();\nlet mut attrs = builder.attributes();\nattrs.boolean(\"hidden\", Span::new(0, 0));\nbuilder.region().element(\"x\", Namespace::Html, attrs, Span::new(0, 0), |_, _| {}).unwrap();\nlet complete = builder.finish().unwrap();\nlet slot = complete.view().region().ops().next().unwrap().header().unwrap().attributes().next().unwrap();\nlet parts = complete.into_parts();\nslot.value();\n",
+      "snippetSha256": "be0788c1d58523cd165fd32010be2a7445ad426fe225640337ec45f8f015e3c4",
+      "codes": [
+        "E0505"
+      ],
+      "message": "cannot move out",
+      "operation": "complete.into_parts"
+    },
+    {
+      "id": "retained-slot-cannot-survive-replacement",
+      "source": "davinci/vize_l2/src/artifact/builder/semantic.rs",
+      "sourceLine": 161,
+      "sourceSha256": "00e369024302d1b62c42eb4678b8df6ffa4d3c8e9fb449793b4beb27b09bfadd",
+      "snippet": "use vize_l0::{Allocator, Span};\nuse vize_l2::{attribute_text::SemanticBuilder, op::Namespace};\nlet arena = Allocator::new();\nlet mut builder = SemanticBuilder::new(&arena, \"\").unwrap();\nlet mut attrs = builder.attributes();\nattrs.boolean(\"hidden\", Span::new(0, 0));\nbuilder.region().element(\"x\", Namespace::Html, attrs, Span::new(0, 0), |_, _| {}).unwrap();\nlet mut complete = builder.finish().unwrap();\nlet slot = complete.view().region().ops().next().unwrap().header().unwrap().attributes().next().unwrap();\ncomplete = SemanticBuilder::new(&arena, \"\").unwrap().finish().unwrap();\nslot.value();\n",
+      "snippetSha256": "d6369e24e3e0a034768e3fe5370c7900cedb5f33d4ab1b1a9c65e7fc631ec626",
+      "codes": [
+        "E0506"
+      ],
+      "message": "cannot assign",
+      "operation": "complete = SemanticBuilder"
+    },
+    {
+      "id": "finish-refuses-arbitrary-parts",
+      "source": "davinci/vize_l2/src/artifact/builder/semantic.rs",
+      "sourceLine": 192,
+      "sourceSha256": "00e369024302d1b62c42eb4678b8df6ffa4d3c8e9fb449793b4beb27b09bfadd",
+      "snippet": "use vize_l0::{Allocator, Vec};\nuse vize_l2::{artifact::L2TemplateParts, attribute_text::SemanticBuilder, op::Region};\nlet arena = Allocator::new();\nlet parts: L2TemplateParts<'_> = L2TemplateParts::new(\"\", Region { ops: Vec::new_in(&&arena) });\nSemanticBuilder::new(&arena, \"\").unwrap().finish(parts);\n",
+      "snippetSha256": "de6cf1783222cf2f1807201239beafafcb16ff03bd5b2a8b8108495e28b7b77c",
+      "codes": [
+        "E0061"
+      ],
+      "message": "takes 0 arguments",
+      "operation": "finish(parts)"
+    },
+    {
+      "id": "closed-header-cannot-be-forged",
+      "source": "davinci/vize_l2/src/artifact/builder/semantic.rs",
+      "sourceLine": 277,
+      "sourceSha256": "00e369024302d1b62c42eb4678b8df6ffa4d3c8e9fb449793b4beb27b09bfadd",
+      "snippet": "use vize_l2::attribute_text::ClosedTextHeader;\nlet observation = ClosedTextHeader { actual: todo!() };\n",
+      "snippetSha256": "179e4d2871d3c678c919dd4d1de647e6d4f59eab42fcccaadac8052caf19b71f",
+      "codes": [
+        "E0451"
+      ],
+      "message": "private",
+      "operation": "ClosedTextHeader {"
+    },
+    {
+      "id": "observed-owner-is-immutable",
+      "source": "davinci/vize_l2/src/artifact/builder/semantic.rs",
+      "sourceLine": 346,
+      "sourceSha256": "00e369024302d1b62c42eb4678b8df6ffa4d3c8e9fb449793b4beb27b09bfadd",
+      "snippet": "use vize_l0::{Allocator, Span};\nuse vize_l2::attribute_text::SemanticBuilder;\nuse vize_l2::op::Namespace;\nlet arena = Allocator::new();\nlet mut builder = SemanticBuilder::new(&arena, \"\").unwrap();\nlet attrs = builder.attributes();\nbuilder.region().element_observed(\"x\", Namespace::Html, attrs,\n    Span::new(0, 0), |_, _| {}, |closed| {\n        closed.element().unwrap().attributes.clear();\n    }).unwrap();\n",
+      "snippetSha256": "0848ccc07e4f8be45755f763b512eb1180b22940492786542a56d208fad07518",
+      "codes": [
+        "E0596"
+      ],
+      "message": "cannot borrow",
+      "operation": "closed.element().unwrap().attributes.clear"
+    },
+    {
+      "id": "observed-borrow-cannot-escape",
+      "source": "davinci/vize_l2/src/artifact/builder/semantic.rs",
+      "sourceLine": 361,
+      "sourceSha256": "00e369024302d1b62c42eb4678b8df6ffa4d3c8e9fb449793b4beb27b09bfadd",
+      "snippet": "use vize_l0::{Allocator, Span};\nuse vize_l2::attribute_text::SemanticBuilder;\nuse vize_l2::op::Namespace;\nlet arena = Allocator::new();\nlet mut builder = SemanticBuilder::new(&arena, \"\").unwrap();\nlet attrs = builder.attributes();\nlet mut retained = None;\nbuilder.region().element_observed(\"x\", Namespace::Html, attrs,\n    Span::new(0, 0), |_, _| {}, |closed| {\n        retained = closed.element();\n    }).unwrap();\nlet complete = builder.finish().unwrap();\nretained.unwrap().attributes.len();\n",
+      "snippetSha256": "1a9d3b753c254e21c1954d2f75687f98223767d0c23d38556d1d597f342e49e6",
+      "codes": [
+        "E0521"
+      ],
+      "message": "borrowed data escapes",
+      "operation": "retained = closed.element"
+    },
+    {
+      "id": "rooted-slot-cannot-be-forged",
+      "source": "davinci/vize_l2/src/attribute_text.rs",
+      "sourceLine": 47,
+      "sourceSha256": "434de72d9b64bf7cb1f1be0fdb66b73ae42e2f1b2e8223af3b556335d5335d5d",
+      "snippet": "use vize_l0::{Allocator, Span};\nuse vize_l2::{attribute_text::{SemanticBuilder, TextSlot}, op::Attribute};\nlet arena = Allocator::new();\nlet complete = SemanticBuilder::new(&arena, \"\").unwrap().finish().unwrap();\nlet foreign = Attribute { name: \"x\", value: Some(\"&amp;\"), span: Span::new(0, 0) };\nlet slot = TextSlot { root: complete.view(), actual: &foreign };\nslot.value();\n",
+      "snippetSha256": "112367df829185febfbac2873009840cfb73f2776621cc9bc3ca0c0a482897fc",
+      "codes": [
+        "E0451"
+      ],
+      "message": "private",
+      "operation": "TextSlot {"
+    }
+  ],
+  "positive": "use vize_l0::{Allocator, Span, js_string::JsStringValue};\nuse vize_l2::{artifact::L2Template, attribute_text::{SemanticBuilder, AttributeTextValue}, op::Namespace};\nfn main() {\n    let arena = Allocator::new();\n    let mut builder = SemanticBuilder::new(&arena, \"\").unwrap();\n    let mut attrs = builder.attributes();\n    attrs.text(\"x\", \"&amp;\", JsStringValue::Utf8(\"&\"), Span::new(0, 0));\n    let observed = core::cell::Cell::new(0);\n    builder.region().element_observed(\"x\", Namespace::Html, attrs, Span::new(0, 0),\n        |region, _| {\n            let attrs = region.attributes();\n            region.component_observed(\"Child\", attrs, Span::new(0, 0), |_, _| {}, |closed| {\n                assert!(closed.component().is_some());\n                assert!(closed.element().is_none());\n                observed.set(observed.get() + 1);\n            }).unwrap();\n        }, |closed| {\n            assert!(closed.element().is_some());\n            assert!(closed.component().is_none());\n            observed.set(observed.get() + 1);\n        }).unwrap();\n    let complete = builder.finish().unwrap();\n    assert_eq!(observed.get(), 2);\n    {\n        let slot = complete.view().region().ops().next().unwrap().header().unwrap().attributes().next().unwrap();\n        assert_eq!(slot.value(), AttributeTextValue::Text(JsStringValue::Utf8(\"&\")));\n        assert_eq!(slot.attribute().value, Some(\"&amp;\"));\n    }\n    let ordinary = L2Template::try_new(complete.into_parts()).unwrap();\n    assert_eq!(ordinary.node_count(), 2);\n    let mut replacement = SemanticBuilder::new(&arena, \"\").unwrap().finish().unwrap();\n    { assert_eq!(replacement.view().region().ops().count(), 0); }\n    replacement = SemanticBuilder::new(&arena, \"\").unwrap().finish().unwrap();\n    assert_eq!(replacement.view().region().ops().count(), 0);\n}\n",
+  "positiveSha256": "9392d103696009cd2d93998a04f624638b9890eb5ba010df3002a9c9e535b0b0"
+}

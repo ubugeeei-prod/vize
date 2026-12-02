@@ -1,4 +1,4 @@
-name: Neutral JavaScript string semantics
+name: Closed L2 text custody correctness (NONMERGE)
 on:
   workflow_dispatch:
 permissions: { contents: read }
@@ -15,28 +15,28 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       - name: Initialize evidence before tool setup
         run: |
-          mkdir -p js-string-semantics
-          git rev-parse HEAD > js-string-semantics/driver-revision.txt
-          sha256sum tools/benchmarks/scripts/js-string-semantics.ts tools/benchmarks/scripts/patina-profile-support.ts tools/benchmarks/scripts/patina-qualification-tsconfig.json .github/workflows/js-string-semantics.yml .github/workflows/patina-entity-correctness.yml .github/actions/qualify-patina-observers/action.yml > js-string-semantics/driver-files.sha256
+          mkdir -p l2-text-custody
+          git rev-parse HEAD > l2-text-custody/driver-revision.txt
+          sha256sum tools/benchmarks/scripts/l2-text-custody.ts tools/benchmarks/scripts/l2-text-custody-contracts.json tools/benchmarks/scripts/l2-text-custody-tsconfig.json tools/benchmarks/scripts/patina-command.ts tools/benchmarks/scripts/patina-profile-support.ts .github/workflows/patina-entity-correctness.yml .github/actions/qualify-patina-observers/action.yml > l2-text-custody/driver-files.sha256
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: 7301c447d38f26f23e6f5d7c78c8d3c59114fa26
+          ref: 0ac919354085e686c71c6c08a63b145704e8ad24
           path: head
           fetch-depth: 0
       - uses: ./.github/actions/qualify-patina-observers
       - name: Record exact source, dependency blobs and protocol controls before Rust
-        run: node tools/benchmarks/scripts/js-string-semantics.ts --preflight-only
+        run: node tools/benchmarks/scripts/l2-text-custody.ts --preflight-only
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
         with: { toolchain: '1.100.0', components: clippy }
       - uses: ./head/.github/actions/setup-wild-http-recovery
         with: { wild-version: '0.9.0' }
-      - name: Build focused units, verify exact JavaScript code units and run Clippy
-        run: node tools/benchmarks/scripts/js-string-semantics.ts
+      - name: Run frozen units, positive ownership control and exact Rust diagnostic contracts
+        run: node tools/benchmarks/scripts/l2-text-custody.ts
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
-          name: js-string-semantics-${{ github.run_id }}
-          path: js-string-semantics/
+          name: l2-text-custody-${{ github.run_id }}
+          path: l2-text-custody/
           retention-days: 30
           if-no-files-found: error
           include-hidden-files: true

@@ -1,0 +1,276 @@
+import assert from "node:assert/strict";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { basename, dirname, join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { cargoArtifacts, executableArtifact, object, array, string, number, sha256, writeJson } from "./patina-profile-support.ts";
+import type { JsonValue } from "./patina-profile-support.ts";
+import { assertFreshTarget, retainedCommand } from "./patina-command.ts";
+import type { CommandEvidence } from "./patina-command.ts";
+
+const BASE = "609a688ae09c01a52a3c2ffa22c2acef742691d1";
+const BASE_TREE = "f3acb5eab85933160eafb049f044261ac3e4e519";
+const HEAD = "0ac919354085e686c71c6c08a63b145704e8ad24";
+const HEAD_TREE = "00bfcef394ee2311ec503e40483968ca3f5c57d2";
+const CLOSED_PARENT = "6d794f6c5f7e9810e0b967341c04a9e968db8dae";
+const ALLOWED = [
+  "davinci/vize_l0/src/js_string.rs", "davinci/vize_l0/src/js_string/tests.rs",
+  "davinci/vize_l1_to_l2/src/framework/vue/jsx.rs", "davinci/vize_l1_to_l2/src/framework/vue/jsx/quoted.rs",
+  "davinci/vize_l1_to_l2/src/framework/vue/jsx/quoted/entities.rs", "davinci/vize_l1_to_l2/src/framework/vue/jsx/quoted/tests.rs",
+  "davinci/vize_l1_to_l2/src/framework/vue/jsx/string_literal.rs", "davinci/vize_l1_to_l2/src/framework/vue/jsx/string_literal/tests.rs",
+  "davinci/vize_l2/src/artifact.rs", "davinci/vize_l2/src/artifact/builder.rs",
+  "davinci/vize_l2/src/artifact/builder/semantic.rs", "davinci/vize_l2/src/artifact/builder/semantic/tests.rs",
+  "davinci/vize_l2/src/attribute_text.rs", "davinci/vize_l2/src/lib.rs", "docs/davinci/plan/storage-inventory.tsv",
+];
+interface UnitPlan { source: string; prefix: string; sourceSha256: string; tests: { name: string; attributes: string[]; ignored: boolean }[] }
+interface Negative { id: string; source: string; sourceLine: number; sourceSha256: string; snippet: string; snippetSha256: string; codes: string[]; message: string; operation: string }
+interface Plan { units: UnitPlan[]; negative: Negative[]; positive: string; positiveSha256: string }
+interface Diagnostic { level: string; message: string; code: string | null; spans: { file: string; primary: boolean; text: string[] }[] }
+function parsePlan(raw: JsonValue): Plan {
+  const p = object(raw); assert.equal(p.head, HEAD);
+  const units = array(p.units).map((raw) => { const r = object(raw); return {
+    source: string(r.source), prefix: string(r.prefix), sourceSha256: string(r.sourceSha256),
+    tests: array(r.tests).map((raw) => { const t = object(raw); assert(typeof t.ignored === "boolean"); return { name: string(t.name), attributes: array(t.attributes).map(string), ignored: t.ignored }; }),
+  }; });
+  const negative = array(p.negative).map((raw) => { const r = object(raw); return {
+    id: string(r.id), source: string(r.source), sourceLine: number(r.sourceLine), sourceSha256: string(r.sourceSha256), snippet: string(r.snippet), snippetSha256: string(r.snippetSha256), codes: array(r.codes).map(string), message: string(r.message), operation: string(r.operation),
+  }; });
+  const plan = { units, negative, positive: string(p.positive), positiveSha256: string(p.positiveSha256) };
+  assert.equal(units.length, 8); assert.equal(units.flatMap((r) => r.tests).length, 52);
+  assert.equal(units.find((r) => r.prefix === "artifact::builder::semantic::tests::")?.tests.length, 13);
+  assert(units.every((r) => r.tests.every((t) => !t.ignored && t.attributes.length === 1 && t.attributes[0] === "#[test]")));
+  assert.equal(new Set(units.flatMap((r) => r.tests.map((t) => t.name))).size, 52);
+  assert.equal(negative.length, 10); assert.equal(new Set(negative.map((r) => r.id)).size, 10);
+  assert.equal(sha256(plan.positive), plan.positiveSha256);
+  return plan;
+}
+function diagnostics(stderr: string): Diagnostic[] {
+  return stderr.split(/\r?\n/).filter(Boolean).map((line) => {
+    const r = object(JSON.parse(line));
+    const code = r.code === null ? null : string(object(r.code).code);
+    return { level: string(r.level), message: string(r.message), code,
+      spans: array(r.spans).map((raw) => { const s = object(raw); assert(typeof s.is_primary === "boolean"); return { file: string(s.file_name), primary: s.is_primary, text: array(s.text).map((raw) => string(object(raw).text)) }; }),
+    };
+  });
+}
+export function validateNegative(rows: Diagnostic[], source: string, intention: Pick<Negative, "codes" | "message" | "operation">): void {
+  const errors = rows.filter((r) => r.level === "error" && r.code !== null);
+  assert(errors.length > 0, "no coded Rust error");
+  assert.deepEqual([...new Set(errors.map((r) => r.code))].sort(), [...intention.codes].sort(), "unrelated or missing Rust error code");
+  for (const error of errors) {
+    assert(error.message.includes(intention.message), "wrong Rust diagnostic meaning");
+    const primary = error.spans.filter((s) => s.primary);
+    assert(primary.length > 0 && primary.every((s) => resolve(s.file) === resolve(source)), "error is not rooted at the generated contract");
+    assert(primary.some((s) => s.text.some((line) => line.includes(intention.operation))), "intended forbidden operation did not cause the error");
+  }
+}
+function protocolControls(): void {
+  const source = "/tmp/exact-contract.rs", intention = { codes: ["E0505"], message: "cannot move out", operation: "complete.into_parts" };
+  const valid: Diagnostic[] = [{ level: "error", code: "E0505", message: "cannot move out of complete because it is borrowed", spans: [{ file: source, primary: true, text: ["let parts = complete.into_parts();"] }] }];
+  const first = valid[0]; assert(first);
+  validateNegative(valid, source, intention);
+  assert.throws(() => validateNegative([], source, intention));
+  assert.throws(() => validateNegative([{ ...first, code: "E0432" }], source, intention));
+  assert.throws(() => validateNegative([{ ...first, message: "other failure" }], source, intention));
+  assert.throws(() => validateNegative([{ ...first, spans: [{ file: "/tmp/foreign.rs", primary: true, text: ["complete.into_parts"] }] }], source, intention));
+  assert.throws(() => validateNegative([{ ...first, spans: [{ file: source, primary: true, text: ["unrelated()"] }] }], source, intention));
+  assert.throws(() => validateNegative([...valid, { ...first, code: "E0432" }], source, intention));
+}
+async function main(): Promise<void> {
+  if (process.argv.includes("--protocol-controls")) { protocolControls(); console.log("diagnostic validator:1positive/6negative controls passed"); return; }
+  const root = resolve(required("GITHUB_WORKSPACE")), source = join(root, "head"), out = join(root, "l2-text-custody");
+  mkdirSync(out, { recursive: true });
+  const phase = process.argv.includes("--preflight-only") ? "preflight" : "correctness";
+  const failures: { phase: string; message: string; stack: string | null }[] = [];
+  const receipt: Record<string, unknown> = { scope: "NONMERGE closed semantic text API correctness only; no source/native/completeness migration or performance credit", driver: required("GITHUB_SHA"), source: HEAD, base: BASE, phase, outcome: "running", commands: [] as CommandEvidence[], failures };
+  const save = (): void => writeJson(join(out, `${phase}-receipt.json`), receipt, true);
+  const command = (label: string, argv: readonly string[], env = process.env): { status: number | null; stdout: string; stderr: string } => retainedCommand(out, `${phase}-${label}`, argv, { cwd: source, env }, (record) => { (receipt.commands as CommandEvidence[]).push(record); save(); });
+  const checked = (label: string, argv: readonly string[], env = process.env): string => { const r = command(label, argv, env); assert.equal(r.status, 0, `${label}: ${r.stderr.slice(-7000)}`); return r.stdout; };
+  const git = (label: string, args: string[], env = process.env): string => checked(label, ["git", ...args], env);
+  const stage = (name: string, action: () => void): void => { try { action(); } catch (error: unknown) { failures.push({ phase: name, message: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack ?? null : null }); save(); } };
+  try {
+    assert.equal(process.version, "v24.14.0");
+    assert.equal(git("source-head", ["rev-parse", "HEAD"]).trim(), HEAD);
+    assert.equal(git("source-tree", ["rev-parse", "HEAD^{tree}"]).trim(), HEAD_TREE);
+    assert.equal(git("base-tree", ["rev-parse", `${BASE}^{tree}`]).trim(), BASE_TREE);
+    git("closed-parent", ["merge-base", "--is-ancestor", CLOSED_PARENT, HEAD]);
+    const changed = git("source-paths", ["diff", "--name-only", "-z", BASE, HEAD]).split("\0").filter(Boolean).sort();
+    assert.deepEqual(changed, [...ALLOWED].sort());
+    const sourceFiles = changed.map((path, i) => { const raw = git(`source-file-${i}`, ["show", `${HEAD}:${path}`]); const retained = join(out, "source", path); mkdirSync(dirname(retained), { recursive: true }); writeFileSync(retained, raw); return { path, sha256: sha256(raw) }; });
+    const entries = (revision: string, label: string): { path: string; blob: string }[] => git(label, ["ls-tree", "-r", "-z", revision]).split("\0").filter(Boolean).map((entry) => { const at = entry.indexOf("\t"); assert(at > 0); const blob = entry.slice(0, at).split(" ")[2]; assert(blob); return { path: entry.slice(at + 1), blob }; });
+    const a = entries(BASE, "base-entries"), b = entries(HEAD, "head-entries");
+    const isLock = (path: string): boolean => /^(Cargo\.lock|pnpm-lock\.yaml|package-lock\.json|yarn\.lock|bun\.lockb?|npm-shrinkwrap\.json)$/.test(basename(path));
+    const locks = b.filter((r) => isLock(r.path)), manifests = b.filter((r) => basename(r.path) === "Cargo.toml");
+    assert.equal(locks.length, 52); assert.equal(manifests.length, 77);
+    assert.deepEqual(locks, a.filter((r) => isLock(r.path))); assert.deepEqual(manifests, a.filter((r) => basename(r.path) === "Cargo.toml"));
+    const patch = join(out, `${phase}-product.patch`); writeFileSync(patch, git("product-diff", ["diff", "--binary", "--no-renames", BASE, HEAD]));
+    const inverseDir = mkdtempSync(join(out, `${phase}-inverse-`)), index = join(inverseDir, "index");
+    const inverseEnv = { ...process.env, GIT_INDEX_FILE: index, GIT_CONFIG_COUNT: "2", GIT_CONFIG_KEY_0: "core.sparseCheckout", GIT_CONFIG_VALUE_0: "false", GIT_CONFIG_KEY_1: "index.sparse", GIT_CONFIG_VALUE_1: "false" };
+    git("inverse-read", ["read-tree", HEAD], inverseEnv); git("inverse-apply", ["apply", "--cached", "--reverse", patch], inverseEnv);
+    const recovered = git("inverse-tree", ["write-tree"], inverseEnv).trim(); assert.equal(recovered, BASE_TREE);
+    const planPath = join(root, "tools/benchmarks/scripts/l2-text-custody-contracts.json"); const plan = parsePlan(JSON.parse(readFileSync(planPath, "utf8")));
+    for (const [i, unit] of plan.units.entries()) {
+      const actual = git(`unit-source-${i}`, ["show", `${HEAD}:${unit.source}`]); assert.equal(sha256(actual), unit.sourceSha256);
+      const names = rustTests(actual).map((r) => ({ ...r, name: unit.prefix + r.name })); assert.deepEqual(names, unit.tests);
+    }
+    for (const [i, negative] of plan.negative.entries()) {
+      const actual = git(`negative-source-${i}`, ["show", `${HEAD}:${negative.source}`]); assert.equal(sha256(actual), negative.sourceSha256);
+      const lines = actual.split("\n"); assert.match(lines[negative.sourceLine - 2] ?? "", /\/\/\/ ```compile_fail/);
+      const snippet = lines.slice(negative.sourceLine - 1).slice(0, negative.snippet.trimEnd().split("\n").length).map((line) => line.replace(/^\s*\/\/\/ ?/, "")).join("\n") + "\n";
+      assert.equal(snippet, negative.snippet); assert.equal(sha256(snippet), negative.snippetSha256); assert(snippet.includes(negative.operation));
+    }
+    const semanticDocs = git("semantic-doc-count", ["show", `${HEAD}:davinci/vize_l2/src/artifact/builder/semantic.rs`]);
+    const textDocs = git("text-doc-count", ["show", `${HEAD}:davinci/vize_l2/src/attribute_text.rs`]);
+    assert.equal([...semanticDocs.matchAll(/```compile_fail/g)].length + [...textDocs.matchAll(/```compile_fail/g)].length, 10);
+    receipt.sourceProof = { tree: HEAD_TREE, changed, sourceFiles, locks, manifests, inverse: { index, sha256: sha256(readFileSync(index)), recovered, patchSha256: sha256(readFileSync(patch)) } };
+    receipt.contracts = { planSha256: sha256(readFileSync(planPath)), units: 52, newSemanticUnits: 13, existingPrimitiveUnits: 39, negative: plan.negative, positiveSha256: plan.positiveSha256 };
+    const driverRepo = fileURLToPath(new URL("../../../", import.meta.url));
+    assert.equal(git("driver-head", ["-C", driverRepo, "rev-parse", "HEAD"]).trim(), receipt.driver);
+    receipt.driverFiles = ["tools/benchmarks/scripts/l2-text-custody.ts", "tools/benchmarks/scripts/l2-text-custody-contracts.json", "tools/benchmarks/scripts/l2-text-custody-tsconfig.json", "tools/benchmarks/scripts/patina-command.ts", "tools/benchmarks/scripts/patina-command.test.ts", "tools/benchmarks/scripts/patina-profile-support.ts", ".github/workflows/patina-entity-correctness.yml", ".github/actions/qualify-patina-observers/action.yml"].map((path, i) => {
+      const actual = readFileSync(join(root, path));
+      const frozen = git(`driver-file-${i}`, ["-C", driverRepo, "show", `${String(receipt.driver)}:${path}`]);
+      assert.equal(sha256(actual), sha256(frozen), `uncommitted driver file: ${path}`);
+      return { path, sha256: sha256(actual) };
+    });
+    protocolControls(); save();
+    if (phase === "preflight") { receipt.outcome = "passed"; return; }
+    const target = join(required("RUNNER_TEMP"), "l2-text-custody-target"); assertFreshTarget(target);
+    const env = { ...process.env, CARGO_TARGET_DIR: target, CARGO_INCREMENTAL: "0", CARGO_BUILD_JOBS: "2" };
+    assert.deepEqual(Object.keys(env).filter((key) => /^CARGO_PROFILE_CI_OPT_/.test(key)), []);
+    receipt.buildEnvironment = { target, fresh: true, jobs: 2, incremental: 0, featureRequest: [], rustflags: process.env.RUSTFLAGS ?? null, encodedRustflags: process.env.CARGO_ENCODED_RUSTFLAGS ?? null };
+    receipt.rustc = checked("rustc-version", ["rustc", "-Vv"]); save();
+    const normal = checked("normal-build", ["cargo", "build", "--locked", "--profile", "ci-opt", "-p", "vize_l2", "--lib", "--message-format=json-render-diagnostics"], env);
+    const messages = normal.split(/\r?\n/).filter(Boolean).map((line) => object(JSON.parse(line)));
+    const libraries = ["vize_l0", "vize_l2"].map((name) => {
+      const matching = messages.filter((r) => r.reason === "compiler-artifact" && object(r.target).name === name); assert.equal(matching.length, 1);
+      const row = matching[0]; assert(row); const profile = object(row.profile);
+      assert.equal(profile.test, false); assert.equal(profile.opt_level, "3"); assert.equal(profile.debug_assertions, false);
+      assert.deepEqual(row.features, name === "vize_l0" ? ["default"] : []);
+      const files = array(row.filenames).map(string).filter((p) => p.endsWith(".rlib")); assert.equal(files.length, 1); const path = files[0]; assert(path);
+      const retained = join(out, basename(path)); copyFileSync(path, retained); return { name, path, retained, sha256: sha256(readFileSync(path)), features: row.features, profile };
+    });
+    const nativeSearch = [...new Set(messages.filter((r) => r.reason === "build-script-executed").flatMap((r) => array(r.linked_paths).map(string)))];
+    const units = checked("unit-build", ["cargo", "test", "--locked", "--profile", "ci-opt", "-p", "vize_l2", "--lib", "--no-run", "--message-format=json-render-diagnostics"], env);
+    const artifact = executableArtifact(cargoArtifacts(units), "vize_l2"); assert.deepEqual(artifact.features, []);
+    assert.equal(artifact.profile.test, true); assert.equal(artifact.profile.opt_level, "3"); assert.equal(artifact.profile.debug_assertions, false);
+    const binary = join(out, "vize_l2-unit-controls"); copyFileSync(artifact.executable, binary);
+    receipt.builds = { libraries, nativeSearch, artifact, unitBinary: binary, unitBinarySha256: sha256(readFileSync(binary)) }; save();
+    const expected = plan.units.flatMap((r) => r.tests.map((t) => t.name)).sort();
+    stage("artifact-unit-controls", () => {
+      const list = checked("unit-list", [binary, "artifact::", "--list"], env).split(/\r?\n/).filter((l) => l.endsWith(": test")).map((l) => l.slice(0, -6)).sort(); assert.deepEqual(list, expected);
+      const run = command("unit-execution", [binary, "artifact::", "--show-output", "--test-threads=1"], env);
+      assert.equal(run.status, 0); assert.match(run.stdout, /test result: ok\. 52 passed; 0 failed; 0 ignored;/);
+      const executed = [...run.stdout.matchAll(/^test ([^\n]+) \.\.\. ok$/gm)].map((m) => m[1]).sort(); assert.deepEqual(executed, expected); receipt.executedUnits = executed; save();
+    });
+    const controls = join(out, "compiler-contracts"); mkdirSync(controls);
+    const rustcBase = ["--edition=2024", "-C", "opt-level=3", "-C", "debug-assertions=off", "--error-format=json", ...libraries.flatMap((r) => ["--extern", `${r.name}=${r.path}`, "-L", `dependency=${dirname(r.path)}`]), ...nativeSearch.flatMap((path) => ["-L", path])];
+    for (const library of libraries) assert.equal(sha256(readFileSync(library.path)), library.sha256);
+    stage("positive-ownership-and-lifetime", () => {
+      const path = join(controls, "positive.rs"), executable = join(controls, "positive"); writeFileSync(path, plan.positive);
+      const build = command("positive-compile", ["rustc", ...rustcBase, "--crate-name", "text_custody_positive", path, "-o", executable], env); assert.equal(build.status, 0, build.stderr);
+      const run = command("positive-execution", [executable], env); assert.equal(run.status, 0, run.stderr); receipt.positiveControl = { sha256: sha256(readFileSync(executable)), executed: true }; save();
+    });
+    const negatives: unknown[] = []; receipt.negativeResults = negatives;
+    for (const negative of plan.negative) stage(negative.id, () => {
+      const path = join(controls, `${negative.id}.rs`); writeFileSync(path, `fn main() {\n${negative.snippet}}\n`);
+      const result = command(`negative-${negative.id}`, ["rustc", ...rustcBase, "--crate-name", negative.id.replaceAll("-", "_"), path, "-o", join(controls, negative.id)], env);
+      assert.equal(result.status, 1, "negative contract must fail compilation with a retained Rust error");
+      const rows = diagnostics(result.stderr); validateNegative(rows, path, negative); assert(!existsSync(join(controls, negative.id)), "negative contract produced an executable");
+      negatives.push({ id: negative.id, source: path, sourceSha256: sha256(readFileSync(path)), expectedCodes: negative.codes, diagnostics: rows }); save();
+    });
+    assert.equal(negatives.length, 10, "not every exact diagnostic contract passed");
+    assert.equal(failures.length, 0, JSON.stringify(failures)); receipt.outcome = "passed";
+  } catch (error: unknown) { failures.push({ phase: "driver", message: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack ?? null : null }); receipt.outcome = "failed"; throw error; }
+  finally { save(); }
+}
+function required(name: string): string { const value = process.env[name]; assert(value, `missing ${name}`); return value; }
+
+interface SourceTest { name: string; attributes: string[]; ignored: boolean; source?: string }
+function rustLex(source: string): { masked: string; literals: string[] } {
+  const masked = source.split("");
+  const literals: string[] = [];
+  let index = 0;
+  while (index < source.length) {
+    let end: number | undefined;
+    let literal = false;
+    if (source.startsWith("//", index)) {
+      const newline = source.indexOf("\n", index);
+      end = newline < 0 ? source.length : newline;
+    } else if (source.startsWith("/*", index)) {
+      let depth = 1;
+      let cursor = index + 2;
+      while (cursor < source.length && depth > 0) {
+        if (source.startsWith("/*", cursor)) { depth++; cursor += 2; }
+        else if (source.startsWith("*/", cursor)) { depth--; cursor += 2; }
+        else cursor++;
+      }
+      assert.equal(depth, 0, "unterminated Rust comment in source receipt");
+      end = cursor;
+    } else {
+      const tail = source.slice(index);
+      const raw = /^(?:br|r)(#*)"/.exec(tail);
+      const character = /^(?:b)?'(?:\\(?:u\{[a-fA-F0-9]+\}|[^\n])|[^'\n\\])'/.exec(tail);
+      if (raw) {
+        const hashes = raw[1]; assert(hashes !== undefined);
+        const closing = '"' + hashes;
+        const close = source.indexOf(closing, index + raw[0].length);
+        assert(close >= 0, "unterminated Rust raw string in source receipt");
+        end = close + closing.length; literal = true;
+      } else if (character) {
+        end = index + character[0].length; literal = true;
+      } else if (source[index] === '"') {
+        let cursor = index + 1;
+        let closed = false;
+        while (cursor < source.length) {
+          if (source[cursor] === "\\") { cursor += 2; continue; }
+          if (source[cursor++] === '"') { closed = true; break; }
+        }
+        assert(closed, "unterminated Rust string in source receipt");
+        end = cursor; literal = true;
+      }
+    }
+    if (end === undefined) { index++; continue; }
+    if (literal) literals.push(source.slice(index, end));
+    for (let cursor = index; cursor < end; cursor++) if (masked[cursor] !== "\n") masked[cursor] = " ";
+    index = end;
+  }
+  return { masked: masked.join(""), literals };
+}
+
+function rustTests(source: string, lexed = rustLex(source)): SourceTest[] {
+  const found: SourceTest[] = [];
+  for (const match of lexed.masked.matchAll(/\bfn\s+([A-Za-z_][A-Za-z_0-9]*)\s*\(/g)) {
+    const name = match[1]; assert(name);
+    let start = match.index;
+    const attributes: string[] = [];
+    for (;;) {
+      let cursor = start;
+      while (cursor > 0 && /\s/.test(lexed.masked[cursor - 1] ?? "")) cursor--;
+      if (lexed.masked[cursor - 1] !== "]") break;
+      const end = cursor;
+      let depth = 1; cursor--;
+      while (cursor > 0 && depth > 0) {
+        cursor--;
+        if (lexed.masked[cursor] === "]") depth++;
+        if (lexed.masked[cursor] === "[") depth--;
+      }
+      if (depth !== 0 || lexed.masked[cursor - 1] !== "#") break;
+      start = cursor - 1;
+      attributes.unshift(source.slice(start, end));
+    }
+    if (!attributes.some((attribute) => /^#\[\s*test\s*\]$/.test(attribute))) continue;
+    const open = lexed.masked.indexOf("{", match.index + match[0].length);
+    assert(open >= 0);
+    let depth = 1, cursor = open + 1;
+    while (cursor < lexed.masked.length && depth > 0) {
+      if (lexed.masked[cursor] === "{") depth++;
+      if (lexed.masked[cursor] === "}") depth--;
+      cursor++;
+    }
+    assert.equal(depth, 0, `unclosed Rust test ${name}`);
+    found.push({ name, attributes, ignored: attributes.some((attribute) => /^#\[\s*ignore\b/.test(attribute)) });
+  }
+  return found;
+}
+
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) await main();
