@@ -48,7 +48,7 @@ mod component_keys;
 mod dom_types;
 
 pub(crate) use bindings::collect_native_prop_bindings;
-pub(crate) use component_keys::emit_vnode_import;
+pub(crate) use component_keys::{DynamicKeyTarget, emit_vnode_import};
 
 pub(crate) type NativePropBindings = FxHashMap<(u32, u32), NativePropBinding>;
 
@@ -59,7 +59,7 @@ pub(crate) struct NativePropBinding {
 }
 
 impl NativePropBinding {
-    pub(super) fn dynamic_key_target(&self) -> Option<(&str, &str)> {
+    pub(super) fn dynamic_key_target(&self) -> Option<DynamicKeyTarget<'_>> {
         match &self.target {
             NativePropTarget::ComponentKey { dynamic_target } => dynamic_target
                 .as_ref()
@@ -170,7 +170,7 @@ pub(super) fn generate_native_prop_statement(
         bool,
         bool,
         Option<u32>,
-        Option<(&str, &str)>,
+        Option<DynamicKeyTarget<'_>>,
     ),
     template_offset: u32,
     indent: &str,
