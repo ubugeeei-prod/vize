@@ -1,5 +1,8 @@
 import "../../lib/Actions.pkl" as ci
 
+// Correctness-only host successor: run46948099451 was cancelled with runner0
+// and zero steps after the dedicated host remained unavailable. No samples ran.
+
 name = "JSX fixed-source correctness (one-off)"
 `run-name` = "JSX correctness source859ae6b / ${{ github.run_id }}"
 on {
@@ -20,7 +23,7 @@ env {
 jobs {
   correctness {
     name = "Capture complete unchanged JSX compiler and runtime contracts"
-    `runs-on` = ci.linux
+    `runs-on` = "ubuntu-24.04"
     `timeout-minutes` = 90
     env {
       CORRECTNESS_SOURCE_CHECKOUT = "${{ github.workspace }}/correctness-source"
