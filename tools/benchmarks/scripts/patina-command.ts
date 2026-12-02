@@ -1,7 +1,7 @@
 /** Retain child bytes and exit metadata before strict output decoding. */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { sha256, writeJson } from "./patina-profile-support.ts";
 
@@ -9,6 +9,41 @@ export interface CommandEvidence {
   label: string; argv: string[]; cwd: string;
   status: number | null; signal: string | null; error: string | null;
   stdoutBytes: number; stderrBytes: number; stdoutSha256: string; stderrSha256: string;
+}
+
+export interface OutputSpec { source: string; name: string }
+export interface CapturedOutput {
+  source: string; retained: string; available: boolean; kind: string;
+  files: { path: string; kind: string; bytes: number; sha256: string }[];
+}
+
+/** Copy every available output before interpreting any output's contents. */
+export function captureProcessOutputs(directory: string, label: string, outputs: readonly OutputSpec[]): CapturedOutput[] {
+  const destination = join(directory, `${label}-outputs`);
+  mkdirSync(destination, { recursive: true });
+  const captured: CapturedOutput[] = [];
+  for (const output of outputs) {
+    const retained = join(destination, output.name);
+    const metadata = lstatSync(output.source, { throwIfNoEntry: false });
+    const row: CapturedOutput = { source: output.source, retained, available: metadata !== undefined, kind: "missing", files: [] };
+    captured.push(row);
+    if (metadata !== undefined) {
+      row.kind = metadata.isDirectory() ? "directory" : metadata.isFile() ? "file" : metadata.isSymbolicLink() ? "symlink" : "other";
+      cpSync(output.source, retained, { recursive: true, dereference: false, verbatimSymlinks: true, errorOnExist: true, force: false });
+      const collect = (path: string, relative: string): void => {
+        const stat = lstatSync(path);
+        if (stat.isDirectory()) {
+          for (const child of readdirSync(path).sort()) collect(join(path, child), relative ? `${relative}/${child}` : child);
+        } else if (stat.isFile() || stat.isSymbolicLink()) {
+          const bytes = stat.isSymbolicLink() ? readlinkSync(path, { encoding: "buffer" }) : readFileSync(path);
+          row.files.push({ path: relative, kind: stat.isSymbolicLink() ? "symlink" : "file", bytes: bytes.byteLength, sha256: sha256(bytes) });
+        }
+      };
+      collect(retained, "");
+    }
+    writeJson(join(destination, "outputs.json"), captured, true);
+  }
+  return captured;
 }
 
 export function assertFreshTarget(target: string): void {
@@ -19,6 +54,7 @@ export function retainedCommand(
   directory: string, label: string, argv: readonly string[],
   options: { cwd: string; env: NodeJS.ProcessEnv },
   save: (record: CommandEvidence) => void,
+  capture?: (record: CommandEvidence) => void,
 ): { status: number | null; stdout: string; stderr: string } {
   assert(/^[a-zA-Z0-9._-]+$/.test(label), "unsafe evidence label");
   const executable = argv[0]; assert(executable);
@@ -33,6 +69,18 @@ export function retainedCommand(
   };
   writeJson(join(directory, `${label}.command.json`), record, true);
   save(record);
+  const captureFailures: unknown[] = [];
+  try { capture?.(record); } catch (error: unknown) { captureFailures.push(error); }
   const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
-  return { status: child.status, stdout: decoder.decode(stdout), stderr: decoder.decode(stderr) };
+  let decoded: { status: number | null; stdout: string; stderr: string };
+  try { decoded = { status: child.status, stdout: decoder.decode(stdout), stderr: decoder.decode(stderr) }; }
+  catch (error: unknown) {
+    if (captureFailures.length > 0) throw new AggregateError([error, ...captureFailures], "command transport failed and output capture also failed");
+    throw error;
+  }
+  if (captureFailures.length > 0) {
+    const commandFailure = child.error ?? (child.status !== 0 ? new Error(`${label}: command exited with status ${child.status}, signal ${child.signal}`) : null);
+    throw new AggregateError(commandFailure === null ? captureFailures : [commandFailure, ...captureFailures], "process output capture failed");
+  }
+  return decoded;
 }

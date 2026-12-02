@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import {
-  cargoArtifacts, checked, checkoutClean, copyExecutable, executableArtifact,
+  array, cargoArtifacts, checked, checkoutClean, copyExecutable, executableArtifact,
   firstAllowedCpu, median, number, object, pairedRatios, positiveNumber,
   readJson, readText, requiredEnv, sha256, string, writeJson,
 } from "./patina-profile-support.ts";
 import type { BuildReceipt, JsonValue } from "./patina-profile-support.ts";
-import { assertFreshTarget, retainedCommand } from "./patina-command.ts";
-import type { CommandEvidence } from "./patina-command.ts";
+import { assertFreshTarget, captureProcessOutputs, retainedCommand } from "./patina-command.ts";
+import type { CapturedOutput, CommandEvidence } from "./patina-command.ts";
 import { directiveInstructions } from "./patina-directive-instructions.ts";
 
 const BASE = "609a688ae09c01a52a3c2ffa22c2acef742691d1";
@@ -21,11 +21,11 @@ interface DirectiveReport {
   allocs: number;
   fixture: JsonValue;
   harness_version: JsonValue;
-  wall_ns: { p50: number };
+  wall_ns: { p50: number; p95: number };
   alloc_bytes_peak: number;
   rss_peak_bytes: number;
 }
-interface ProcessReceipt { role: Role; pair: number; argv: string[]; returncode: number | null }
+interface ProcessReceipt { role: Role; pair: number; argv: string[]; returncode: number | null; outputs: CapturedOutput[] }
 interface Summary {
   bench: string;
   baseAAWallRatio: number;
@@ -53,10 +53,30 @@ function directiveReport(path: string): DirectiveReport {
   assert(fixture !== undefined && harnessVersion !== undefined, "missing benchmark fixture/harness identity");
   return {
     bench_id: string(value.bench_id), allocs: number(value.allocs), fixture,
-    harness_version: harnessVersion, wall_ns: { p50: positiveNumber(object(value.wall_ns).p50) },
+    harness_version: harnessVersion, wall_ns: { p50: positiveNumber(object(value.wall_ns).p50), p95: positiveNumber(object(value.wall_ns).p95) },
     alloc_bytes_peak: number(value.alloc_bytes_peak),
     rss_peak_bytes: number(value.rss_peak_bytes),
   };
+}
+
+function originalCriterionSamples(directory: string, bench: string, report: DirectiveReport): { iterations: number[]; timesNs: number[]; perIterationNs: number[]; sampleSha256: string } {
+  const path = join(directory, bench, "run/new/sample.json");
+  const identity = object(readJson(join(directory, bench, "run/new/benchmark.json")));
+  assert.equal(identity.group_id, bench); assert.equal(identity.function_id, "run");
+  assert.equal(identity.full_id, `${bench}/run`);
+  const raw = object(readJson(path));
+  const iterations = array(raw.iters).map(positiveNumber), timesNs = array(raw.times).map(positiveNumber);
+  assert.equal(iterations.length, 60); assert.equal(timesNs.length, 60);
+  assert(iterations.every(Number.isSafeInteger), "Criterion iteration counts must be exact positive integers");
+  const perIterationNs = timesNs.map((time, index) => { const count = iterations[index]; assert(count !== undefined); return time / count; });
+  const sorted = [...perIterationNs].sort((a, b) => a - b);
+  const percentile = (q: number): number => {
+    const value = sorted[Math.max(1, Math.ceil(q * sorted.length)) - 1]; assert(value !== undefined);
+    return Math.round(value);
+  };
+  assert.equal(report.wall_ns.p50, percentile(0.50), "original raw Criterion samples disagree with Davinci p50");
+  assert.equal(report.wall_ns.p95, percentile(0.95), "original raw Criterion samples disagree with Davinci p95");
+  return { iterations, timesNs, perIterationNs, sampleSha256: sha256(readFileSync(path)) };
 }
 
 const root = requiredEnv("GITHUB_WORKSPACE");
@@ -78,8 +98,8 @@ const receipt = {
 };
 const save = (): void => writeJson(join(out, "receipt.json"), receipt, true);
 const recordCommand = (row: CommandEvidence): void => { receipt.commands.push(row); save(); };
-function command(label: string, argv: string[], cwd: string, env = process.env): { stdout: string; stderr: string; status: number | null } {
-  return retainedCommand(out, label, argv, { cwd, env }, recordCommand);
+function command(label: string, argv: string[], cwd: string, env = process.env, capture?: (record: CommandEvidence) => void): { stdout: string; stderr: string; status: number | null } {
+  return retainedCommand(out, label, argv, { cwd, env }, recordCommand, capture);
 }
 function git(args: string[]): string { return checked(["git", ...args], { cwd: join(root, "head") }); }
 assert.equal(git(["rev-parse", "HEAD"]).trim(), HEAD);
@@ -196,27 +216,48 @@ for (const role of ["base", "head"] as const) {
 }
 const reports: Record<Role, Record<string, DirectiveReport[]>> = { base: {}, head: {}, "base-twin": {}, "head-twin": {} };
 const ids = ["patina_jsx_markup_one_root", "patina_s2_markup_one_root"];
+const criterionLive = join(source, "criterion-raw");
+assert(!existsSync(criterionLive), "Criterion outputs must start absent");
+Object.assign(receipt, { criterionHome: criterionLive, rawWallSamples: "Original Criterion60 iteration/time pairs per case; exact nearest-rank p50/p95 reconciled without harness modification" });
+save();
 for (let pair = 0; pair < 6; pair++) {
   for (const role of pair % 2 === 0 ? roles : [...roles].reverse()) {
     const build = receipt.roles[role];
     assert(build);
     const argv = ["taskset", "-c", String(receipt.affinityCpu), build.binary, "--bench", "--measurement-time", "0.2", "--warm-up-time", "0.2"];
-    const child = command(`${role}-${pair}`, argv, source);
+    assert(!existsSync(criterionLive), "a previous process left Criterion output behind");
+    let outputs: CapturedOutput[] = [];
+    const child = command(`${role}-${pair}`, argv, source, { ...process.env, CRITERION_HOME: criterionLive }, (record) => {
+      outputs = captureProcessOutputs(out, `${role}-${pair}`, [
+        ...ids.map((bench) => ({ source: join(source, "tools/benchmarks/results/davinci", `${bench}.json`), name: `${bench}.json` })),
+        { source: criterionLive, name: "criterion" },
+      ]);
+      for (const bench of ids) {
+        const report = outputs.find((row) => row.source === join(source, "tools/benchmarks/results/davinci", `${bench}.json`));
+        if (report?.available && report.kind === "file") writeFileSync(join(out, `${role}-${pair}-${bench}.json`), readFileSync(report.retained));
+      }
+      receipt.processes.push({ role, pair, argv, returncode: record.status, outputs });
+      save();
+    });
     writeFileSync(join(out, `${role}-${pair}.stdout.txt`), child.stdout);
     writeFileSync(join(out, `${role}-${pair}.stderr.txt`), child.stderr);
-    receipt.processes.push({ role, pair, argv, returncode: child.status });
-    writeJson(join(out, "receipt.json"), receipt, true);
     assert.equal(child.status, 0, child.stdout.slice(-5000) + child.stderr.slice(-5000));
+    const criterion = outputs.find((row) => row.source === criterionLive);
+    assert(criterion?.available && criterion.kind === "directory", "original Criterion output directory is missing");
     for (const bench of ids) {
       const report = join(source, "tools/benchmarks/results/davinci", `${bench}.json`);
-      assert(existsSync(report) && statSync(report).isFile(), report);
-      writeFileSync(join(out, `${role}-${pair}-${bench}.json`), readFileSync(report));
-      const data = directiveReport(report);
+      const captured = outputs.find((row) => row.source === report);
+      assert(captured?.available && captured.kind === "file", report);
+      assert(statSync(captured.retained).isFile());
+      const data = directiveReport(captured.retained);
       assert.equal(data.bench_id, bench);
       assert(data.rss_peak_bytes >= 0);
+      const samples = originalCriterionSamples(criterion.retained, bench, data);
+      writeJson(join(out, `${role}-${pair}-${bench}-raw-wall.json`), samples, true);
       (reports[role][bench] ??= []).push(data);
       unlinkSync(report);
     }
+    rmSync(criterionLive, { recursive: true });
   }
 }
 const summary: Summary[] = [];

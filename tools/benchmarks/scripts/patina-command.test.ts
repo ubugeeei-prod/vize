@@ -3,8 +3,8 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { assertFreshTarget, retainedCommand } from "./patina-command.ts";
-import type { CommandEvidence } from "./patina-command.ts";
+import { assertFreshTarget, captureProcessOutputs, retainedCommand } from "./patina-command.ts";
+import type { CapturedOutput, CommandEvidence } from "./patina-command.ts";
 
 test("command output retains exact UTF-8 bytes and exit metadata", () => {
   const out = mkdtempSync(join(tmpdir(), "patina-command-valid-"));
@@ -37,5 +37,56 @@ test("clean build targets reject existing directories instead of silently reusin
   const target = join(root, "target");
   try {
     assertFreshTarget(target); mkdirSync(target); assert.throws(() => assertFreshTarget(target));
+  } finally { rmSync(root, { recursive: true }); }
+});
+
+test("all produced raw reports survive transport, partial and malformed-output failures", () => {
+  const root = mkdtempSync(join(tmpdir(), "patina-produced-output-"));
+  try {
+    for (const scenario of [
+      { id: "invalid-utf8", first: true, status: 17, invalidUtf8: true },
+      { id: "nonzero-partial", first: false, status: 17, invalidUtf8: false },
+      { id: "malformed-first", first: true, status: 0, invalidUtf8: false },
+      { id: "missing-first", first: false, status: 0, invalidUtf8: false },
+    ]) {
+      const out = join(root, scenario.id); mkdirSync(out);
+      const source = join(out, "source"); mkdirSync(source);
+      const records: CommandEvidence[] = [];
+      let captured: CapturedOutput[] = [];
+      const program = `const fs=require('node:fs'),path=require('node:path');
+const root=process.argv[1],scenario=JSON.parse(process.argv[2]);
+if(scenario.first)fs.writeFileSync(path.join(root,'first.json'),'{malformed');
+fs.writeFileSync(path.join(root,'second.json'),'second raw report');
+fs.mkdirSync(path.join(root,'criterion','case','run','new'),{recursive:true});
+fs.writeFileSync(path.join(root,'criterion','case','run','new','sample.json'),'raw sample before failure');
+process.stdout.write(scenario.invalidUtf8?Uint8Array.from([255]):'visible stdout');
+process.stderr.write('original stderr');process.exitCode=scenario.status;`;
+      let failure: unknown;
+      try {
+        const child = retainedCommand(out, "process", [process.execPath, "-e", program, source, JSON.stringify(scenario)], { cwd: out, env: process.env }, (record) => records.push(record), () => {
+          captured = captureProcessOutputs(out, "process", [
+            { source: join(source, "first.json"), name: "first.json" },
+            { source: join(source, "second.json"), name: "second.json" },
+            { source: join(source, "criterion"), name: "criterion" },
+          ]);
+        });
+        assert.equal(child.status, 0, "original process status");
+        const first = captured[0]; assert(first?.available, "first original report missing");
+        JSON.parse(readFileSync(first.retained, "utf8"));
+      } catch (error: unknown) { failure = error; }
+      assert(failure instanceof Error, "a malformed/failed producer must fail closed");
+      if (scenario.invalidUtf8) assert(failure instanceof TypeError);
+      else if (scenario.status !== 0 || !scenario.first) assert(failure instanceof assert.AssertionError);
+      else assert(failure instanceof SyntaxError);
+      assert.equal(records.length, 1); assert.equal(records[0]?.status, scenario.status);
+      assert.equal(captured.length, 3);
+      const first = captured[0], second = captured[1], criterion = captured[2]; assert(first && second && criterion);
+      assert.equal(first.available, scenario.first);
+      if (scenario.first) assert.equal(readFileSync(first.retained, "utf8"), "{malformed");
+      assert.equal(readFileSync(second.retained, "utf8"), "second raw report");
+      assert.equal(readFileSync(join(criterion.retained, "case/run/new/sample.json"), "utf8"), "raw sample before failure");
+      assert.deepEqual(readFileSync(join(out, "process.stdout.bin")), scenario.invalidUtf8 ? Buffer.from([255]) : Buffer.from("visible stdout"));
+      assert.equal(readFileSync(join(out, "process.stderr.bin"), "utf8"), "original stderr");
+    }
   } finally { rmSync(root, { recursive: true }); }
 });
