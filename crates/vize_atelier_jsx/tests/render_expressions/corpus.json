@@ -84,6 +84,10 @@
     {
       "id": "intrinsic-ref-is-not-a-template-loop",
       "source": "const inspect = node => { state.record('ref-for:' + Boolean(node.ref.f)); return node; }; const App = () => <ul>{state.items.map(item => { const label = item.name; return inspect(<li key={item.id} ref=\"entry\">{label}</li>); })}</ul>;"
+    },
+    {
+      "id": "raw-component-slot-closures",
+      "source": "const Item = (props, { slots }) => <li>{props.name}:{slots.default?.()}</li>; const inspect = node => { const slots = node.children; const fn = slots.default; state.record('slots:' + Object.keys(slots).sort().join(',') + ':' + ['_', '_c', '_d', '_n'].map(key => Object.hasOwn(key === '_' ? slots : fn, key)).join(',')); const first = fn(); const second = fn(); state.record('slot-values:' + first.join(',') + ':' + second.join(',') + ':' + (first === second)); return node; }; const App = () => <ul>{state.items.map(item => { state.record('item:' + item.id); return inspect(<Item key={item.id} name={item.name}>{(state.record('slot-read:' + item.id), item.name)}</Item>); })}</ul>;"
     }
   ]
 }
