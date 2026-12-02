@@ -91,7 +91,7 @@ function lint(): Array<{ code: string; message: string }> {
     .diagnostics;
 }
 
-test(
+void test(
   "theme values, @utility and @custom-variant are known; typos and overrides are reported",
   { skip },
   () => {
@@ -107,7 +107,7 @@ test(
   },
 );
 
-test("a missing entry is reported once instead of guessing", { skip }, () => {
+void test("a missing entry is reported once instead of guessing", { skip }, () => {
   prepareProject({ tailwind: { entry: "src/missing.css" } });
   const notices = lint().filter((diagnostic) => diagnostic.message.includes("checks are skipped"));
   assert.equal(notices.length, 1, JSON.stringify(notices));

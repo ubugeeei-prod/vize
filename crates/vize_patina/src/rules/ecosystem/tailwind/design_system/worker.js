@@ -172,7 +172,8 @@ function signature(candidate, nodes) {
     for (const child of node.nodes ?? []) visit(child, context);
   };
   for (const node of nodes) visit(node, "");
-  return parts.size === 0 ? null : [...parts].sort().join("\u0003");
+  const sorted = [...parts].sort((left, right) => (left < right ? -1 : left > right ? 1 : 0));
+  return sorted.length === 0 ? null : sorted.join("\u0003");
 }
 
 function classFacts(design, classes, canonical) {
