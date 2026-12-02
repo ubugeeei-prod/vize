@@ -137,15 +137,39 @@ function forwardCapturedStderr(value: unknown, retain: (value: string) => void):
   }
 }
 
+/**
+ * Divide the machine's Go CPU budget across the existing Node workers.
+ *
+ * @param environment Parent environment, including any explicit Go tuning.
+ * @param index Zero-based worker index.
+ * @param total Number of workers actually launched.
+ * @param parallelism CPUs available to the parent process.
+ */
+export function sfcLintWorkerEnvironment(
+  environment: NodeJS.ProcessEnv,
+  index: number,
+  total: number,
+  parallelism: number,
+): NodeJS.ProcessEnv {
+  return {
+    ...environment,
+    [shardVariable]: `${index}/${total}`,
+    // Each native TypeScript process otherwise uses the whole machine while
+    // the other shards start equally wide runtimes. Preserve caller tuning.
+    GOMAXPROCS: environment.GOMAXPROCS ?? String(Math.max(1, Math.floor(parallelism / total))),
+  };
+}
+
 // Each file's type-aware lint is synchronous and mostly waits on Corsa, so the
 // CLI re-runs its own script over disjoint shards and merges them in path order.
 async function lintInShards(): Promise<readonly LintedFile[]> {
-  const total = Math.min(8, availableParallelism());
+  const parallelism = availableParallelism();
+  const total = Math.min(8, parallelism);
   const shards = await Promise.all(
     Array.from({ length: total }, async (_, index) => {
       const { stdout } = await retainCapturedWorkerStderr(
         promisify(execFile)(process.execPath, [...process.execArgv, ...process.argv.slice(1)], {
-          env: { ...process.env, [shardVariable]: `${index}/${total}` },
+          env: sfcLintWorkerEnvironment(process.env, index, total, parallelism),
           maxBuffer: 256 * 1024 * 1024,
         }),
       );
