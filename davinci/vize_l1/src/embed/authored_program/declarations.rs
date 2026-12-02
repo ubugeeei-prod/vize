@@ -3,10 +3,12 @@
 //! This demand reads statement heads and binding patterns. The containing
 //! source frame, parser grammar and diagnostics belong to the L1 owner.
 use super::AuthoredProgram;
+mod admitted;
 mod statement;
+pub use admitted::{AdmittedDeclarationError, AdmittedScriptDeclarations};
 use oxc_ast::ast::{
     BindingIdentifier, Declaration, ExportDefaultDeclarationKind, ImportDeclarationSpecifier,
-    Statement, TSModuleDeclarationName, VariableDeclarationKind,
+    Program, Statement, TSModuleDeclarationName, VariableDeclarationKind,
 };
 pub use statement::DeclarationStatement;
 use vize_l0::{SourceBlock, Span};
@@ -87,79 +89,93 @@ impl<'p, 'a> ScriptDeclarations<'p, 'a> {
     /// Declarations keep their authored ordering and original ranges.
     pub fn visit_with_statements(
         &self,
-        mut report: impl FnMut(ScriptDeclaration<'a>),
-        mut observe: impl FnMut(&'p Statement<'a>),
+        report: impl FnMut(ScriptDeclaration<'a>),
+        observe: impl FnMut(&'p Statement<'a>),
     ) {
-        let start = self.block().start();
-        let mut name = |id: &BindingIdentifier<'a>, kind, export| {
-            report(ScriptDeclaration {
-                name: id.name.as_str(),
-                span: Span::new(start + id.span.start, start + id.span.end),
-                kind,
-                export,
-            });
-        };
-        for statement in &self.original.parsed().program.body {
-            match statement {
-                Statement::ImportDeclaration(import) => {
-                    for specifier in import.specifiers.iter().flatten() {
-                        let (id, type_only) = match specifier {
-                            ImportDeclarationSpecifier::ImportSpecifier(named) => {
-                                (&named.local, named.import_kind.is_type())
-                            }
-                            ImportDeclarationSpecifier::ImportDefaultSpecifier(default) => {
-                                (&default.local, false)
-                            }
-                            ImportDeclarationSpecifier::ImportNamespaceSpecifier(namespace) => {
-                                (&namespace.local, false)
-                            }
-                        };
-                        name(
-                            id,
-                            ScriptDeclarationKind::Import {
-                                type_only: import.import_kind.is_type() || type_only,
-                            },
-                            DeclarationExport::Local,
-                        );
-                    }
-                }
-                Statement::ExportNamedDeclaration(named) => {
-                    if let Some(decl) = &named.declaration {
-                        let export = if named.export_kind.is_type() {
-                            DeclarationExport::TypeOnly
-                        } else {
-                            DeclarationExport::Named
-                        };
-                        visit_declaration(decl, export, &mut name);
-                    }
-                }
-                Statement::ExportDefaultDeclaration(default) => {
-                    let declared = match &default.declaration {
-                        ExportDefaultDeclarationKind::FunctionDeclaration(function) => function
-                            .id
-                            .as_ref()
-                            .map(|id| (id, ScriptDeclarationKind::Function)),
-                        ExportDefaultDeclarationKind::ClassDeclaration(class) => class
-                            .id
-                            .as_ref()
-                            .map(|id| (id, ScriptDeclarationKind::Class)),
-                        ExportDefaultDeclarationKind::TSInterfaceDeclaration(interface) => {
-                            Some((&interface.id, ScriptDeclarationKind::Interface))
+        visit_program(
+            &self.original.parsed().program,
+            self.block().start(),
+            report,
+            observe,
+        );
+    }
+}
+
+/// Both views borrow their real owner; the statement/name traversal stays one.
+fn visit_program<'p, 'a>(
+    program: &'p Program<'a>,
+    start: u32,
+    mut report: impl FnMut(ScriptDeclaration<'a>),
+    mut observe: impl FnMut(&'p Statement<'a>),
+) {
+    let mut name = |id: &BindingIdentifier<'a>, kind, export| {
+        report(ScriptDeclaration {
+            name: id.name.as_str(),
+            span: Span::new(start + id.span.start, start + id.span.end),
+            kind,
+            export,
+        });
+    };
+    for statement in &program.body {
+        match statement {
+            Statement::ImportDeclaration(import) => {
+                for specifier in import.specifiers.iter().flatten() {
+                    let (id, type_only) = match specifier {
+                        ImportDeclarationSpecifier::ImportSpecifier(named) => {
+                            (&named.local, named.import_kind.is_type())
                         }
-                        _ => None,
+                        ImportDeclarationSpecifier::ImportDefaultSpecifier(default) => {
+                            (&default.local, false)
+                        }
+                        ImportDeclarationSpecifier::ImportNamespaceSpecifier(namespace) => {
+                            (&namespace.local, false)
+                        }
                     };
-                    if let Some((id, kind)) = declared {
-                        name(id, kind, DeclarationExport::Default);
-                    }
-                }
-                stmt => {
-                    if let Some(decl) = stmt.as_declaration() {
-                        visit_declaration(decl, DeclarationExport::Local, &mut name);
-                    }
+                    name(
+                        id,
+                        ScriptDeclarationKind::Import {
+                            type_only: import.import_kind.is_type() || type_only,
+                        },
+                        DeclarationExport::Local,
+                    );
                 }
             }
-            observe(statement);
+            Statement::ExportNamedDeclaration(named) => {
+                if let Some(decl) = &named.declaration {
+                    let export = if named.export_kind.is_type() {
+                        DeclarationExport::TypeOnly
+                    } else {
+                        DeclarationExport::Named
+                    };
+                    visit_declaration(decl, export, &mut name);
+                }
+            }
+            Statement::ExportDefaultDeclaration(default) => {
+                let declared = match &default.declaration {
+                    ExportDefaultDeclarationKind::FunctionDeclaration(function) => function
+                        .id
+                        .as_ref()
+                        .map(|id| (id, ScriptDeclarationKind::Function)),
+                    ExportDefaultDeclarationKind::ClassDeclaration(class) => class
+                        .id
+                        .as_ref()
+                        .map(|id| (id, ScriptDeclarationKind::Class)),
+                    ExportDefaultDeclarationKind::TSInterfaceDeclaration(interface) => {
+                        Some((&interface.id, ScriptDeclarationKind::Interface))
+                    }
+                    _ => None,
+                };
+                if let Some((id, kind)) = declared {
+                    name(id, kind, DeclarationExport::Default);
+                }
+            }
+            stmt => {
+                if let Some(decl) = stmt.as_declaration() {
+                    visit_declaration(decl, DeclarationExport::Local, &mut name);
+                }
+            }
         }
+        observe(statement);
     }
 }
 
