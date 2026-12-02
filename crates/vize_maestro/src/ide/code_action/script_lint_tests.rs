@@ -1,4 +1,4 @@
-use super::script_lint::script_suppression_edit;
+use super::script_lint::{lsp_suppression_edit, script_suppression_edit};
 use super::*;
 use crate::{
     ide::{DiagnosticService, position_to_offset},
@@ -142,13 +142,14 @@ fn script_suppression_edits_preserve_crlf_indentation_and_merge_rules() {
     let relative_start = block_content.find("const value").unwrap();
 
     let edit = script_suppression_edit(
-        source,
         block_content,
         block_start,
         relative_start,
         "script/first-rule",
         "\r\n",
-    );
+    )
+    .unwrap();
+    let edit = lsp_suppression_edit(source, edit);
     assert_eq!(
         edit.range,
         Range::new(Position::new(2, 0), Position::new(2, 0))
@@ -168,13 +169,14 @@ fn script_suppression_edits_preserve_crlf_indentation_and_merge_rules() {
     let block_content = with_directive.get(block_start..block_end).unwrap();
     let relative_start = block_content.find("const value").unwrap();
     let edit = script_suppression_edit(
-        &with_directive,
         block_content,
         block_start,
         relative_start,
         "script/second-rule",
         "\r\n",
-    );
+    )
+    .unwrap();
+    let edit = lsp_suppression_edit(&with_directive, edit);
     assert_eq!(
         edit.range,
         Range::new(Position::new(2, 0), Position::new(2, 47))
