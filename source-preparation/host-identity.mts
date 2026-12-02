@@ -39,7 +39,7 @@ export function main(args:readonly string[]):void {
   let effective:number;
   try{effective=boundedChildTimeout(timeout,remaining);}catch(error:unknown){writeFileSync(join(output,id+'.budget-refusal.json'),JSON.stringify({total_helper_budget_ms:TOTAL_HELPER_BUDGET_MS,remaining_ms:remaining,requested_child_timeout_ms:timeout,error:error instanceof Error?error.message:String(error)})+'\n',{flag:'wx'});throw error;}
   writeFileSync(join(output,id+'.intent.json'),JSON.stringify({argv,cwd:process.cwd(),timeout_ms:effective,requested_child_timeout_ms:timeout,remaining_budget_ms:remaining,max_buffer_bytes:8388608})+'\n',{flag:'wx'});
-  const result=spawnSync(argv[0]??'',argv.slice(1),{shell:false,maxBuffer:8388608,timeout:effective});
+  const result=spawnSync(argv[0]??'',argv.slice(1),{shell:false,maxBuffer:8388608,timeout:effective,killSignal:'SIGKILL'});
   const stdout=result.stdout??Buffer.alloc(0),stderr=result.stderr??Buffer.alloc(0);
   writeFileSync(join(output,id+'.stdout'),stdout,{flag:'wx'});writeFileSync(join(output,id+'.stderr'),stderr,{flag:'wx'});
   writeFileSync(join(output,id+'.completion.json'),JSON.stringify({status:result.status,signal:result.signal,error:result.error?String(result.error):null,stdout_bytes:stdout.byteLength,stderr_bytes:stderr.byteLength,stdout_sha256:digest(stdout),stderr_sha256:digest(stderr)})+'\n',{flag:'wx'});
