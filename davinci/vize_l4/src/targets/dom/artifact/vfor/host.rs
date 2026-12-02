@@ -7,13 +7,13 @@
 //!
 //! `@empty` renders when the collection has no items, as the reference tests
 //! it: `(items).length !== 0 ? <loop> : <empty>`, a keyed branch pair like
-//! `v-if`/`v-else`, whose empty branch is one element or component.
+//! `v-if`/`v-else`. A multi-node empty branch renders a keyed fragment.
 //!
 //! Refused (`HostForLoop`): `for await`, an assignment left side, a key on
 //! both the head and the item, a destructured item without a key or an index
 //! (its value has no name), items a loop key cannot reach (slot outlets,
-//! `v-memo` items, `<template>` wrappers), and an `@empty` region of other
-//! shapes or on a loop that is itself a branch.
+//! `v-memo` items, `<template>` wrappers), an empty `@empty` region, or a
+//! loop with `@empty` that is itself a branch.
 
 use crate::targets::dom::artifact::buf::DomLinks;
 use oxc_span::GetSpan;
@@ -71,10 +71,9 @@ pub(super) fn emit_for<L: DomLinks>(
     let Some(empty) = &host.empty else {
         return emit_loop(cx, for_op, id, fragment_key, source, value, index);
     };
-    let empty_root = match empty.ops.as_slice() {
-        [root @ (Op::Element(_) | Op::Component(_))] => root,
-        _ => return Err(refuse()),
-    };
+    if empty.ops.is_empty() {
+        return Err(refuse());
+    }
     cx.use_open_block();
     let loop_key = next_branch_key(cx);
     let empty_key = next_branch_key(cx);
@@ -88,17 +87,18 @@ pub(super) fn emit_for<L: DomLinks>(
     cx.buf.newline();
     cx.buf.push(": ");
     // The walk visits the empty region after the body.
-    let empty_id = cx.walk.mint();
-    match empty_root {
-        Op::Element(element) => {
+    match empty.ops.as_slice() {
+        [Op::Element(element)] => {
+            let empty_id = cx.walk.mint();
             cx.walk.skip(element.bindings.len());
             super::super::emit_if_branch_call(cx, element, &empty_key, empty_id)?;
         }
-        Op::Component(component) => {
+        [Op::Component(component)] => {
+            let empty_id = cx.walk.mint();
             cx.walk.skip(component.bindings.len());
             super::super::component::emit_if_branch(cx, component, &empty_key, empty_id)?;
         }
-        _ => return Err(refuse()),
+        ops => super::super::tpl::emit_branch_fragment(cx, ops, &empty_key, L::at(|| for_op.span))?,
     }
     cx.buf.deindent();
     Ok(())
