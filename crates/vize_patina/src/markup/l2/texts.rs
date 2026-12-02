@@ -87,7 +87,10 @@ mod tests {
                     }
                 }
                 Op::And(and) => walk_interpolations(&and.region.ops, visit),
-                Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => {
+                Op::RenderExpr(host)
+                | Op::RenderSlotProbeOnce(host)
+                | Op::DefaultSlotValue(host)
+                | Op::SlotObjectProperties(host) => {
                     for region in &host.regions {
                         walk_interpolations(&region.region.ops, visit);
                     }

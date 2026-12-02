@@ -46,4 +46,49 @@ mod tests {
         assert_eq!(document.as_str(), "choose(<p>{value}</p>)\nvalue");
         assert_eq!(document.links().len(), 2);
     }
+    #[test]
+    fn retained_slot_values_project_zero_roots_and_every_owned_region() {
+        for (source, object, nested) in [
+            ("() => value", false, false),
+            ("{ get head() { return value; } }", true, false),
+            ("() => <i>{value}</i>", false, true),
+            ("{ head: () => <i>{value}</i> }", true, true),
+        ] {
+            let arena = Allocator::default();
+            let whole = Span::new(0, source.len() as u32);
+            let host = ExprRef::Js(JsExpr::parse_render_in(&arena, source, whole).unwrap());
+            let mut builder = Builder::new(&arena, source).unwrap();
+            let roots = |regions: &mut vize_l2::artifact::RenderExprBuilder<'_, '_>, _| {
+                if nested {
+                    let start = source.find("<i>").unwrap() as u32;
+                    let end = source.find("</i>").unwrap() as u32 + 4;
+                    let value = source.find("value").unwrap() as u32;
+                    regions
+                        .region(Span::new(start, end), |children, _| {
+                            let span = Span::new(value, value + 5);
+                            let value =
+                                ExprRef::Js(JsExpr::parse_in(&arena, "value", span).unwrap());
+                            children.child_value(value, span).unwrap();
+                        })
+                        .unwrap();
+                }
+            };
+            if object {
+                builder.slot_object_properties(host, whole, roots).unwrap();
+            } else {
+                builder.default_slot_value(host, whole, roots).unwrap();
+            }
+            let artifact = builder.finish().unwrap();
+            let document = project_template_expression_document(artifact.root());
+            assert_eq!(
+                document.as_str(),
+                if nested {
+                    format!("{source}\nvalue")
+                } else {
+                    source.to_owned()
+                }
+            );
+            assert_eq!(document.links().len(), if nested { 2 } else { 1 });
+        }
+    }
 }

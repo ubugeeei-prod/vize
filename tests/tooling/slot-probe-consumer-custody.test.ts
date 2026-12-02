@@ -1,3 +1,4 @@
+import { recoverRetainedSlotExtensions } from "./helpers/retained-slot-consumer-custody.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -15,7 +16,10 @@ for (const entry of slotProbeConsumerCases) {
   test(`${entry.source}: exact probe additions recover the frozen ${baseCommit} owner`, () => {
     const before = read(entry.before);
     assert.equal(createHash("sha256").update(before).digest("hex"), entry.digest);
-    const current = read(entry.source).toString("utf8");
+    const current = recoverRetainedSlotExtensions(
+      entry.source,
+      read(entry.source).toString("utf8"),
+    );
     assert.deepEqual(Buffer.from(recoverSlotProbeExtensions(entry.source, current)), before);
     assert.notDeepEqual(
       Buffer.from(recoverSlotProbeExtensions(entry.source, `${current}\n// unreviewed edit\n`)),

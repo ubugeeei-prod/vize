@@ -55,3 +55,67 @@ fn direct_callee_precedes_props_and_declared_probe_reads_in_the_index() {
     );
     assert_eq!(elements.len(), 1);
 }
+
+#[test]
+fn retained_slot_host_and_regions_remain_ordered_without_runtime_callee_operands() {
+    use vize_l2::op::{ComponentRuntimeValue, Namespace};
+    for object in [false, true] {
+        let arena = Allocator::default();
+        let source = if object {
+            "{ head: () => <i>{value}</i> }"
+        } else {
+            "() => <i>{value}</i>"
+        };
+        let whole = Span::new(0, source.len() as u32);
+        let host = ExprRef::Js(JsExpr::parse_render_in(&arena, source, whole).unwrap());
+        let value = ExprRef::Js(JsExpr::parse_in(&arena, "value", at(source, "value")).unwrap());
+        let mut builder = Builder::new(&arena, source).unwrap();
+        builder
+            .component_callee(
+                ComponentCallee::RuntimeValue(
+                    ComponentRuntimeValue::Fragment,
+                    ComponentChildren::Array,
+                ),
+                ArenaVec::new_in(&&arena),
+                whole,
+                |children, _| {
+                    let roots = |regions: &mut vize_l2::artifact::RenderExprBuilder<'_, '_>, _| {
+                        regions
+                            .region(at(source, "<i>{value}</i>"), |region, _| {
+                                region
+                                    .element(
+                                        "i",
+                                        Namespace::Html,
+                                        ArenaVec::new_in(&&arena),
+                                        at(source, "<i>{value}</i>"),
+                                        |children, _| {
+                                            children.child_value(value, value.span()).unwrap();
+                                        },
+                                    )
+                                    .unwrap();
+                            })
+                            .unwrap();
+                    };
+                    if object {
+                        children.slot_object_properties(host, whole, roots).unwrap();
+                    } else {
+                        children.default_slot_value(host, whole, roots).unwrap();
+                    }
+                },
+            )
+            .unwrap();
+        let tree = builder.finish().unwrap();
+        let mut expressions = std::vec::Vec::new();
+        let mut elements = std::vec::Vec::new();
+        collect_region(tree.root(), &mut expressions, &mut elements);
+        assert_eq!(
+            expressions
+                .iter()
+                .map(|expr| expr.source())
+                .collect::<std::vec::Vec<_>>(),
+            [source, "value"]
+        );
+        assert_eq!(elements.len(), 2);
+        assert_eq!(tree.node_count(), 4);
+    }
+}

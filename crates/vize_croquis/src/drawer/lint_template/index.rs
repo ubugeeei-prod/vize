@@ -67,7 +67,10 @@ pub(super) fn collect_region<'a>(
                 expressions.push(and.left);
                 collect_region(&and.region, expressions, elements);
             }
-            Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => {
+            Op::RenderExpr(host)
+            | Op::RenderSlotProbeOnce(host)
+            | Op::DefaultSlotValue(host)
+            | Op::SlotObjectProperties(host) => {
                 expressions.push(host.expression);
                 for region in &host.regions {
                     collect_region(&region.region, expressions, elements);

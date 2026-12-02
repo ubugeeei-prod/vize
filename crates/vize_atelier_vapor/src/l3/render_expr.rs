@@ -54,4 +54,46 @@ mod tests {
             Err(AdmissionFailure::UnsupportedRenderExpression { span }) if span == whole)
         );
     }
+    #[test]
+    fn new_zero_root_slot_roles_keep_the_existing_typed_native_host_refusal() {
+        use crate::l3::{AdmissionFailure, native::NativeArtifact, retained::Retained};
+        use vize_l0::Allocator;
+        use vize_l2::{
+            artifact::Builder,
+            expr::{ExprRef, JsExpr},
+        };
+        for (source, object) in [
+            ("() => value", false),
+            ("{ get head() { return value; } }", true),
+        ] {
+            let arena = Allocator::default();
+            let whole = Span::new(0, source.len() as u32);
+            let host = ExprRef::Js(JsExpr::parse_render_in(&arena, source, whole).unwrap());
+            let mut builder = Builder::new(&arena, source).unwrap();
+            if object {
+                builder
+                    .slot_object_properties(host, whole, |_, _| {})
+                    .unwrap();
+            } else {
+                builder.default_slot_value(host, whole, |_, _| {}).unwrap();
+            }
+            let artifact = builder.finish().unwrap();
+            let retained = Retained::collect(&arena, artifact.root());
+            let lowered = vize_l2_to_l3::lower(&arena, artifact.root());
+            assert!(
+                matches!(NativeArtifact::admit(&lowered, &retained, &[], source),
+                Err(AdmissionFailure::UnsupportedRenderExpression { span }) if span == whole)
+            );
+            let VaporL3BridgeStatus::Rejected(messages) = refused(whole) else {
+                panic!("typed refusal bridge");
+            };
+            assert_eq!(
+                messages,
+                [vize_carton::cstr!(
+                    "Native Vapor does not support ui.render-expr @0:{}",
+                    whole.end
+                )]
+            );
+        }
+    }
 }

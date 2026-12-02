@@ -147,7 +147,10 @@ fn l2<'a>(
                 );
                 path.pop();
             }
-            Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => {
+            Op::RenderExpr(host)
+            | Op::RenderSlotProbeOnce(host)
+            | Op::DefaultSlotValue(host)
+            | Op::SlotObjectProperties(host) => {
                 // Authored regions may execute together, repeatedly, or never.
                 // Do not manufacture mutually exclusive branch choices.
                 for region in &host.regions {

@@ -80,6 +80,9 @@ fn project_op<D: ExprDialect>(document: &mut EmitDocument, dialect: &D, op: &Op<
             slot_probe::project(document, dialect, probe)
         }
         Op::RenderSlotProbeOnce(host) => render_expr::project(document, dialect, host),
+        Op::DefaultSlotValue(host) | Op::SlotObjectProperties(host) => {
+            render_expr::project(document, dialect, host)
+        }
         Op::For(for_op) => {
             project_expr(document, dialect, for_op.binding.source);
             for region in for_op.regions() {

@@ -256,6 +256,9 @@ impl Walk {
             Op::RenderExpr(host) => self.render_expr(host, parent),
             Op::SlotProbeLate(probe) | Op::SlotProbeOnce(probe) => self.slot_probe(probe, parent),
             Op::RenderSlotProbeOnce(host) => self.render_expr(host, parent),
+            Op::DefaultSlotValue(host) | Op::SlotObjectProperties(host) => {
+                self.render_expr(host, parent)
+            }
             Op::For(for_op) => {
                 let binding = &for_op.binding;
                 let at = self.push(parent, op.mnemonic(), for_op.span, |node| {

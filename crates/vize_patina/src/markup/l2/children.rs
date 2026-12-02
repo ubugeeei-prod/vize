@@ -44,7 +44,10 @@ pub(in crate::markup) fn walk_nodes<'a>(
             | Op::SlotProbeLate(interpolation)
             | Op::SlotProbeOnce(interpolation) => walk_interpolation(doc, interpolation, visitor),
             Op::Comment(comment) => visitor(MarkupNode::Comment(l2_range(comment.span))),
-            Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => {
+            Op::RenderExpr(host)
+            | Op::RenderSlotProbeOnce(host)
+            | Op::DefaultSlotValue(host)
+            | Op::SlotObjectProperties(host) => {
                 visitor(MarkupNode::Interpolation(l2_range(host.span)))
             }
             Op::If(if_op) if doc.is_template() => {

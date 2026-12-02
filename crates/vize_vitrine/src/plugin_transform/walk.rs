@@ -42,7 +42,10 @@ fn visit_guarded<'a>(
                 }
             }
             Op::And(owner) => visit(&mut owner.region, next, visitor),
-            Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => {
+            Op::RenderExpr(host)
+            | Op::RenderSlotProbeOnce(host)
+            | Op::DefaultSlotValue(host)
+            | Op::SlotObjectProperties(host) => {
                 for region in &mut host.regions {
                     visit(&mut region.region, next, visitor);
                 }

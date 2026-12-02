@@ -78,6 +78,9 @@ impl<'s, 'a> Retained<'s, 'a> {
                         retained.slot_probe(probe)
                     }
                     Op::RenderSlotProbeOnce(host) => retained.render_expr(host, &mut pending),
+                    Op::DefaultSlotValue(host) | Op::SlotObjectProperties(host) => {
+                        retained.render_expr(host, &mut pending)
+                    }
                     Op::For(each) => {
                         retained.insert(each.binding.source, false);
                         pending.extend(each.regions());

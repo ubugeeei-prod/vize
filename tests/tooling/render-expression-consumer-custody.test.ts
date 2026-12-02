@@ -1,3 +1,4 @@
+import { recoverRetainedSlotExtensions } from "./helpers/retained-slot-consumer-custody.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -93,7 +94,10 @@ for (const entry of cases) {
     assert.equal(createHash("sha256").update(before).digest("hex"), entry.digest);
     let recovered = recoverParentCalleeExtensions(
       entry.source,
-      recoverSlotProbeExtensions(entry.source, read(entry.source).toString("utf8")),
+      recoverSlotProbeExtensions(
+        entry.source,
+        recoverRetainedSlotExtensions(entry.source, read(entry.source).toString("utf8")),
+      ),
     );
     for (const addition of entry.additions) {
       const at = recovered.indexOf(addition);

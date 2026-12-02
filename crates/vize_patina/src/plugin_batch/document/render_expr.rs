@@ -62,4 +62,57 @@ mod tests {
         assert_eq!((walk.nodes[2].start, walk.nodes[2].end), (8, 12));
         assert!(walk.nodes.iter().all(|node| node.alias.is_none()));
     }
+    #[test]
+    fn retained_zero_root_hosts_keep_full_legacy_packets_without_callee_attachments() {
+        use vize_l0::Vec;
+        use vize_l2::op::{ComponentCallee, ComponentChildren, ComponentRuntimeValue};
+        for (source, object) in [
+            ("() => value", false),
+            ("{ get head() { return value; } }", true),
+        ] {
+            for callee in [
+                ComponentCallee::ResolvedAssetSlots("Free"),
+                ComponentCallee::ResolvedAssetArray("Free"),
+                ComponentCallee::RuntimeValue(
+                    ComponentRuntimeValue::Fragment,
+                    ComponentChildren::Array,
+                ),
+            ] {
+                let arena = Allocator::default();
+                let whole = Span::new(0, source.len() as u32);
+                let name = callee.legacy_transport_name();
+                let host = ExprRef::Js(JsExpr::parse_render_in(&arena, source, whole).unwrap());
+                let mut builder = Builder::new(&arena, source).unwrap();
+                builder
+                    .component_callee(callee, Vec::new_in(&&arena), whole, |children, _| {
+                        if object {
+                            children
+                                .slot_object_properties(host, whole, |_, _| {})
+                                .unwrap();
+                        } else {
+                            children.default_slot_value(host, whole, |_, _| {}).unwrap();
+                        }
+                    })
+                    .unwrap();
+                let tree = builder.finish().unwrap();
+                let mut walk = Walk::default();
+                walk.region(tree.root(), None);
+                assert_eq!(walk.nodes.len(), 2);
+                assert_eq!(
+                    serde_json::to_value(&walk.nodes).unwrap(),
+                    serde_json::json!([
+                        { "id": 0, "kind": "ui.component", "name": name },
+                        { "id": 1, "parent": 0, "kind": "ui.render-expr", "value": source },
+                    ])
+                );
+                for node in &walk.nodes {
+                    assert_eq!((node.start, node.end), (whole.start, whole.end));
+                    assert!(node.modifiers.is_empty());
+                    assert!(node.alias.is_none());
+                    assert!(node.attrs.is_empty());
+                }
+                assert_eq!(tree.node_count(), 2);
+            }
+        }
+    }
 }

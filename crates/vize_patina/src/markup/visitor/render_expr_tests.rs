@@ -107,3 +107,107 @@ fn lazy_regions_are_visited_without_inventing_branch_exclusivity_or_static_child
         ["element", "dynamic", "element", "element"]
     );
 }
+
+#[test]
+fn retained_slots_are_dynamic_facades_and_owned_regions_do_not_invent_branch_choices() {
+    for (expression, object, nested) in [
+        ("() => value", false, false),
+        ("{ get head() { return value; } }", true, false),
+        ("() => flag ? <a/> : <b/>", false, true),
+        ("{ head: () => <a/>, other: () => <b/> }", true, true),
+    ] {
+        let arena = Allocator::default();
+        let source = format!("<div>{{{expression}}}</div>");
+        let whole = Span::new(0, source.len() as u32);
+        let host_span = at(&source, expression);
+        let host = ExprRef::Js(JsExpr::parse_render_in(&arena, expression, host_span).unwrap());
+        let mut builder = Builder::new(&arena, &source).unwrap();
+        builder
+            .element(
+                "div",
+                Namespace::Html,
+                Vec::new_in(&&arena),
+                whole,
+                |children, _| {
+                    let roots = |regions: &mut vize_l2::artifact::RenderExprBuilder<'_, '_>, _| {
+                        if nested {
+                            for tag in ["a", "b"] {
+                                let span = at(&source, if tag == "a" { "<a/>" } else { "<b/>" });
+                                regions
+                                    .region(span, |children, _| {
+                                        children
+                                            .element(
+                                                tag,
+                                                Namespace::Html,
+                                                Vec::new_in(&&arena),
+                                                span,
+                                                |_, _| {},
+                                            )
+                                            .unwrap();
+                                    })
+                                    .unwrap();
+                            }
+                        }
+                    };
+                    if object {
+                        children
+                            .slot_object_properties(host, host_span, roots)
+                            .unwrap();
+                    } else {
+                        children.default_slot_value(host, host_span, roots).unwrap();
+                    }
+                },
+            )
+            .unwrap();
+        let tree = builder.finish().unwrap();
+        let markup = L2Markup::from_artifact(&tree);
+        let document = MarkupDocument::from_l2(&markup, TemplateSyntax::Vue);
+        let mut elements = std::vec::Vec::new();
+        document.walk_elements(&mut |element| elements.push(element));
+        assert_eq!(
+            elements
+                .iter()
+                .map(|element| element.tag())
+                .collect::<std::vec::Vec<_>>(),
+            if nested {
+                vec!["div", "a", "b"]
+            } else {
+                vec!["div"]
+            }
+        );
+        let mut children = std::vec::Vec::new();
+        elements
+            .first()
+            .unwrap()
+            .walk_children(&mut |node| children.push(node));
+        assert!(
+            matches!(children.as_slice(), [MarkupNode::Interpolation(range)] if *range == ByteRange::new(host_span.start, host_span.end))
+        );
+        let mut paths = std::vec::Vec::new();
+        document.walk_branched_elements(&mut |_, path| paths.push(path.to_vec()));
+        assert!(paths.iter().all(|path| path.is_empty()));
+        if nested {
+            assert!(MarkupBranch::can_coexist(
+                paths.get(1).unwrap(),
+                paths.get(2).unwrap()
+            ));
+        }
+        let probe = Probe::default();
+        let mut lint = LintContext::new(&arena, &source, "slots.tsx");
+        let mut context = MarkupContext::new(&mut lint, &document);
+        MarkupDocumentVisitor::new(&probe, &mut context, MarkupTraversal::Full).run(&document);
+        assert_eq!(
+            probe
+                .0
+                .borrow()
+                .iter()
+                .map(|(kind, _)| *kind)
+                .collect::<std::vec::Vec<_>>(),
+            if nested {
+                vec!["element", "dynamic", "element", "element"]
+            } else {
+                vec!["element", "dynamic"]
+            }
+        );
+    }
+}

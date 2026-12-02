@@ -186,7 +186,10 @@ impl<'rule, 'ctx, 'mc, 'a, R: MarkupRule + ?Sized> MarkupDocumentVisitor<'rule, 
                     self.conditional(MarkupConditional::from_l2_and(and, doc));
                     self.visit_l2_step(doc, scope_region(doc, and.span, &and.region.ops));
                 }
-                Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => {
+                Op::RenderExpr(host)
+                | Op::RenderSlotProbeOnce(host)
+                | Op::DefaultSlotValue(host)
+                | Op::SlotObjectProperties(host) => {
                     self.interpolation(super::l2_range(host.span));
                     for region in &host.regions {
                         self.visit_l2_region(doc, &region.region.ops);

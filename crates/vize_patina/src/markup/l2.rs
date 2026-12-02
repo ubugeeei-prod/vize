@@ -424,6 +424,8 @@ impl<'a> L2ElementOp<'a> {
             | Op::And(_)
             | Op::RenderExpr(_)
             | Op::RenderSlotProbeOnce(_)
+            | Op::DefaultSlotValue(_)
+            | Op::SlotObjectProperties(_)
             | Op::For(_)
             | Op::OriginalFor(_) => None,
         }
