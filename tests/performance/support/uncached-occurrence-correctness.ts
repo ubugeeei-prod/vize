@@ -4,6 +4,8 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expected } from "./uncached-occurrence-inventory.ts";
+import { budget } from "./uncached-occurrence-budget/budget.ts";
+import { assertHosted, childEnvironment } from "./uncached-occurrence-runtime.ts";
 import {
   hash,
   listed,
@@ -26,12 +28,22 @@ function newPath(argument: string): string {
 }
 function checkSource(repository: string, output: string, phase: string): void {
   const git = (args: string[], suffix: string) =>
-    run("git", args, path.join(output, phase + "-" + suffix), repository).stdout.trim();
+    run(
+      "git",
+      args,
+      path.join(output, phase + "-" + suffix),
+      repository,
+      childEnvironment(process.env),
+    ).stdout.trim();
   assert.equal(git(["rev-parse", "HEAD"], "revision"), expected.source);
   assert.equal(git(["rev-parse", "HEAD^{tree}"], "tree"), expected.tree);
   assert.equal(git(["status", "--porcelain=v1", "--untracked-files=all"], "status"), "");
   for (const [file, digest] of [...expected.files, ...expected.locks]) {
-    assert.equal(sha256(path.join(repository, file)), digest, file);
+    const bytes = fs.readFileSync(path.join(repository, file));
+    assert.equal(hash(bytes), digest, file);
+    const retained = path.join(output, phase + "-source", file);
+    fs.mkdirSync(path.dirname(retained), { recursive: true });
+    fs.writeFileSync(retained, bytes, { flag: "wx" });
   }
 }
 export function cargoArtifact(stdout: string, repository: string, target: string) {
@@ -77,6 +89,7 @@ export function qualify(
   assert.ok(outside(target, repository) && outside(output, repository));
   assert.ok(outside(output, target) && outside(target, output));
   fs.mkdirSync(output); // Reused evidence/output roots are rejected.
+  const driverIdentity = assertHosted(output);
   writeJson(path.join(output, "protocol.json"), {
     source: expected.source,
     tree: expected.tree,
@@ -88,8 +101,12 @@ export function qualify(
     oldNineHoldsUnchanged: true,
     realProjectStageAuthorized: false,
     build: "cargo test --locked --profile ci -p vize_canon --lib --no-run --message-format=json",
-    deadline: "unchanged prospective Actions job deadline; no internal per-test timeout or retry",
-    outputCaptureMaxBytes: 64 * 1024 * 1024,
+    budget,
+    deadlineEpochSeconds: process.env.VIZE_UNCACHED_WORK_DEADLINE_EPOCH_SECONDS,
+    rawCapture:
+      "direct regular file descriptors; original status precedes decoding; owned GNU timeout group required fully drained without forced cleanup",
+    driverIdentity,
+    groupControls: driverIdentity.controls,
     host: {
       platform: process.platform,
       arch: process.arch,
@@ -112,12 +129,15 @@ export function qualify(
     inode: empty.ino,
     empty: true,
   });
-  const environment = { ...process.env, CARGO_TARGET_DIR: fs.realpathSync(target) };
+  const environment = childEnvironment(process.env, fs.realpathSync(target));
   for (const [command, args, name] of [
     ["rustc", ["-Vv"], "rustc"],
     ["cargo", ["-V"], "cargo"],
-  ] as const)
-    run(command, args, path.join(output, name), repository, environment);
+  ] as const) {
+    const version = run(command, args, path.join(output, name), repository, environment).stdout;
+    assert.match(version, command === "rustc" ? /^rustc 1\.100\.0 \(/u : /^cargo 1\.100\.0 \(/u);
+    if (command === "rustc") assert.match(version, /^release: 1\.100\.0$/mu);
+  }
   const build = run(
     "cargo",
     [
@@ -152,7 +172,7 @@ export function qualify(
     locks: expected.locks,
     target: fs.realpathSync(target),
     mode: "0755",
-    buildMessagesSha256: sha256(path.join(output, "build.stdout.bin")),
+    buildMessagesSha256: sha256(path.join(output, "build/stdout.bin")),
   });
   checkSource(repository, output, "after-build");
   const names = listed(
@@ -218,6 +238,30 @@ export function qualify(
     environment,
   );
   checkSource(repository, output, "after");
+  assert.equal(
+    run(
+      "git",
+      ["rev-parse", "HEAD"],
+      path.join(output, "final-driver-head"),
+      driverIdentity.driver,
+      childEnvironment(process.env),
+    ).stdout.trim(),
+    driverIdentity.head,
+  );
+  assert.equal(
+    run(
+      "git",
+      ["status", "--porcelain=v1", "--untracked-files=all"],
+      path.join(output, "final-driver-status"),
+      driverIdentity.driver,
+      childEnvironment(process.env),
+    ).stdout.trim(),
+    "",
+  );
+  assert.equal(
+    sha256(path.join(driverIdentity.driver, ".github/workflows/check.yml")),
+    driverIdentity.workflowSha256,
+  );
   assert.equal(sha256(binary), image.sha256);
   writeJson(path.join(output, "summary.json"), {
     source: expected.source,
@@ -234,7 +278,7 @@ export function qualify(
     realProjectStageAuthorized: false,
   });
 }
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   assert.equal(
     process.argv.length,
     5,

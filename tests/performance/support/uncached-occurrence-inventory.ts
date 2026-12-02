@@ -92,3 +92,19 @@ export const expected = {
     },
   ],
 } as const;
+
+export const guardNames = [
+  "prospective source inventory pins eight exact and21/nine named surrounding positives",
+  "exact libtest names and positive footer are accepted",
+  "missing, substituted and duplicate test names cannot satisfy a scope",
+  "empty scopes and a zero-test successful process cannot pass",
+  "ignored, failed, measured and duplicated result summaries are rejected",
+  "a failing process preserves raw invalid UTF8 and status before decoding",
+  "successful invalid UTF8 is still retained before the strict decoder rejects it",
+  "spawn errors and original error properties survive as retained evidence",
+  "evidence destinations cannot be overwritten",
+  "the real CLI cannot silently succeed through a linked driver path",
+  "artifact parser binds the actual image bytes to source/profile/independent target",
+  "fresh or multiple compiler images cannot satisfy source custody",
+  "wrong profile, source, target or nonELF bytes cannot satisfy image custody",
+] as const;
