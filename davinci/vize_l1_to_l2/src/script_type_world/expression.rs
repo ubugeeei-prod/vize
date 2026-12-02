@@ -51,6 +51,14 @@ pub(super) fn lower(ty: &TSType<'_>, start: u32) -> TypeExpression {
                 .qualifier
                 .as_ref()
                 .map(|name| span(name.span(), start)),
+            arguments: import
+                .type_arguments
+                .as_ref()
+                .map(|arguments| arguments.params.iter().map(|ty| lower(ty, start)).collect()),
+            options: import
+                .options
+                .as_ref()
+                .map(|options| span(options.span, start)),
         },
         TSType::TSLiteralType(literal) => TypeExpressionKind::Literal(match &literal.literal {
             TSLiteral::StringLiteral(literal) => {

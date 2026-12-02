@@ -25,6 +25,9 @@ pub enum TypeExpressionKind {
     Import {
         specifier: CompactString,
         qualifier: Option<Span>,
+        arguments: Option<Vec<TypeExpression>>,
+        /// Retain attributes/options without claiming semantic support.
+        options: Option<Span>,
     },
     Literal(TypeLiteral),
     /// The exact unsupported syntax stays observable through `span`.

@@ -238,3 +238,36 @@ fn opaque_queries_reject_a_different_owner_even_for_the_same_original_program() 
     );
     assert!(first.query(1).is_none());
 }
+
+#[test]
+fn original_import_arguments_and_attributes_remain_observable_without_completeness_authority() {
+    let source = "type Imported = import('./lib', { with: { 'resolution-mode': 'import' } }).Props<{ title: string }>";
+    let arena = Allocator::new();
+    let original = AuthoredProgram::parse(
+        &arena,
+        SourceRoot::new(source).unwrap().whole_block(),
+        SourceType::ts(),
+    );
+    let observed = OriginalTypeDeclarations::observe(&original).unwrap();
+    let TypeExpressionKind::Import {
+        specifier,
+        qualifier,
+        arguments,
+        options,
+    } = &observed.declarations()[0].body.kind
+    else {
+        panic!("expected the original import type");
+    };
+    assert_eq!(specifier, "./lib");
+    assert_eq!(
+        qualifier.and_then(|span| observed.text(span)),
+        Some("Props")
+    );
+    let arguments = arguments.as_ref().unwrap();
+    assert_eq!(arguments.len(), 1);
+    assert_eq!(observed.text(arguments[0].span), Some("{ title: string }"));
+    assert_eq!(
+        options.and_then(|span| observed.text(span)),
+        Some("{ with: { 'resolution-mode': 'import' } }")
+    );
+}
