@@ -104,12 +104,13 @@ fn nuxt_builder_declaration_imports_keep_typed_glob_and_program_boundaries() {
         ("other-program", Some("[TS2339]")),
     ] {
         let directory = tempfile::tempdir().unwrap();
+        let cache_home = tempfile::tempdir().unwrap();
         let root = directory.path().canonicalize().unwrap();
         prepare(&root, case);
         let output = Command::new(env!("CARGO_BIN_EXE_vize"))
             .current_dir(&root)
             .env("CORSA_PATH", &backend)
-            .env("XDG_CACHE_HOME", root.join("cache"))
+            .env("XDG_CACHE_HOME", cache_home.path())
             .args(["check", "--format", "json"])
             .output()
             .unwrap();
@@ -137,8 +138,9 @@ fn nuxt_builder_declaration_imports_keep_typed_glob_and_program_boundaries() {
             "{case}: {report}"
         );
         if let Some(code) = diagnostic {
-            assert!(
-                errors[0].as_str().unwrap().contains(code),
+            assert_eq!(
+                errors[0].as_str().unwrap().split_whitespace().nth(1),
+                Some(code),
                 "{case}: {report}"
             );
         }

@@ -37,13 +37,18 @@ fn owned_nuxt_reference_imports_are_kept_without_admitting_hidden_siblings() {
         Some(&root.join("tsconfig.json")),
         &mut TsconfigInputCache::default(),
     );
-    assert!(files.contains(&root.join(".nuxt/types/builder-env.d.ts")));
-    assert!(!files.contains(&root.join(".nuxt/types/unowned.d.ts")));
+    assert_eq!(
+        files,
+        vec![
+            root.join(".nuxt/types/builder-env.d.ts"),
+            root.join(".nuxt/nuxt.d.ts"),
+        ]
+    );
     std::fs::write(root.join(".nuxt/nuxt.d.ts"), "export {};\n").unwrap();
     let without_reference = collect_hidden_ambient_declaration_files(
         &root,
         Some(&root.join("tsconfig.json")),
         &mut TsconfigInputCache::default(),
     );
-    assert!(!without_reference.contains(&root.join(".nuxt/types/builder-env.d.ts")));
+    assert_eq!(without_reference, Vec::<std::path::PathBuf>::new());
 }
