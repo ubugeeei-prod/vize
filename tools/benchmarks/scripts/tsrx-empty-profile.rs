@@ -53,10 +53,22 @@ fn main() {
             emitted_bytes += black_box(output(name, source)).len();
         }
     }
+    let elapsed_ns = started.elapsed().as_nanos();
+    let smaps = fs::read_to_string("/proc/self/smaps_rollup").unwrap();
+    let memory = |name: &str| -> u64 {
+        smaps.lines().find_map(|line| {
+            line.strip_prefix(name).map(|value| {
+                value.split_whitespace().next().unwrap().parse().unwrap()
+            })
+        }).unwrap()
+    };
     println!(
         "{}",
         serde_json::json!({
-            "elapsed_ns": started.elapsed().as_nanos(),
+            "elapsed_ns": elapsed_ns,
+            "resident_rss_kib": memory("Rss:"),
+            "private_dirty_kib": memory("Private_Dirty:"),
+            "anonymous_kib": memory("Anonymous:"),
             "iterations": iterations,
             "modules": inputs.len(),
             "emitted_bytes": emitted_bytes,

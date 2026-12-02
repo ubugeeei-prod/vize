@@ -38,7 +38,7 @@ for label, source_sha in [("base", base_sha), ("head", head_sha)]:
     with (evidence / f"build-{label}.jsonl").open("w") as stdout:
         with (evidence / f"build-{label}.stderr").open("w") as stderr:
             subprocess.run(
-                ["cargo", "build", "--locked", "-p", "vize_l4", "--profile", "ci-opt",
+                ["cargo", "build", "--locked", "-p", "vize_l4", "--profile", "release",
                  "--features", "typescript", "--example", "tsrx_empty_profile", "--message-format=json"],
                 cwd=source, env=env, check=True, stdout=stdout, stderr=stderr,
             )
@@ -87,22 +87,30 @@ for lane, iterations in [("all", 10000), ("empty", 200000), ("all-aa", 10000)]:
                    "head_median_ns": statistics.median(sample["head"]["elapsed_ns"] for sample in samples)}
 
 instructions = {}
-for lane, iterations in [("all", 500), ("empty", 5000)]:
-    observed = {}
-    for label, binary in binaries.items():
-        counts = evidence / f"callgrind-{lane}-{label}.out"
-        run(["valgrind", "--tool=callgrind", "--quiet", f"--callgrind-out-file={counts}",
-             str(binary), "measure", str(corpus), lane, str(iterations)])
-        totals = [int(line.split()[1]) for line in counts.read_text().splitlines()
-                  if line.startswith("summary:")]
-        assert len(totals) == 1
-        observed[label] = totals[0]
-    observed["ratio"] = observed["head"] / observed["base"]
-    instructions[lane] = observed
+for lane, iterations in [("all", 500), ("empty", 5000), ("all-aa", 500), ("empty-aa", 5000)]:
+    pairs = []
+    probe_lane = lane.removesuffix("-aa")
+    for pair in range(3):
+        observed = {}
+        order = ["base", "head"] if pair % 2 == 0 else ["head", "base"]
+        for label in order:
+            binary = binaries["base" if lane.endswith("-aa") else label]
+            counts = evidence / f"callgrind-{lane}-{pair}-{label}.out"
+            run(["valgrind", "--tool=callgrind", "--quiet", f"--callgrind-out-file={counts}",
+                 str(binary), "measure", str(corpus), probe_lane, str(iterations)])
+            totals = [int(line.split()[1]) for line in counts.read_text().splitlines()
+                      if line.startswith("summary:")]
+            assert len(totals) == 1
+            observed[label] = totals[0]
+        pairs.append({"order": order, **observed, "ratio": observed["head"] / observed["base"]})
+    instructions[lane] = {"pairs": pairs,
+                          "base": statistics.median(p["base"] for p in pairs),
+                          "head": statistics.median(p["head"] for p in pairs),
+                          "median_paired_ratio": statistics.median(p["ratio"] for p in pairs)}
 
 report = {"base_sha": base_sha, "head_sha": head_sha,
           "driver_sha": os.environ["DRIVER_SHA"], "driver_rs_sha256": sha256(driver),
-          "profile": "ci-opt (release, opt-level=3, thin LTO, 16 codegen units)",
+          "profile": "shipped release (opt-level=3, fat LTO, one codegen unit)",
           "platform": platform.platform(), "rustc": run(["rustc", "--version"]).strip(),
           "binaries": {label: sha256(binary) for label, binary in binaries.items()},
           "same_existing_output_packets": True, "corpus_module_count": len(inputs), "lanes": lanes,
@@ -119,9 +127,10 @@ for lane, observed in lanes.items():
 summary.extend(["", "Nine alternating process pairs per workload; 100 warmup iterations per process.",
                 "The all lane repeats 18 existing TSRX modules 10,000 times; empty repeats the existing @empty module 200,000 times.",
                 "The all-aa lane compares the baseline executable against itself as a noise control.",
+                "Native resident and dirty memory are read from smaps_rollup after the timed region; maxrss is also retained.",
                 "Newly admitted inputs have no successful baseline output and are qualified by exact mounted parity separately."])
-summary.extend(["", "Whole-process Callgrind instructions (warmup, compile loop, IO and startup included):"])
+summary.extend(["", "Whole-process Callgrind instructions (three alternating pairs per lane, warmup/IO/startup included):"])
 for lane, observed in instructions.items():
-    summary.append(f"- {lane}: {observed['base']:,} -> {observed['head']:,}; H/B {observed['ratio']:.6f}")
+    summary.append(f"- {lane}: {observed['base']:,} -> {observed['head']:,}; H/B {observed['median_paired_ratio']:.6f}")
 (evidence / "summary.md").write_text("\n".join(summary) + "\n")
 print("\n".join(summary))
