@@ -44,7 +44,7 @@ pub(super) fn try_emit_l2_vdom<'a>(
         return None;
     }
 
-    let mut lowered = L2Lowered {
+    let mut lowered: L2Lowered<'a> = L2Lowered {
         allocator,
         artifact: L2TemplateParts {
             scopes: l2.scopes,
