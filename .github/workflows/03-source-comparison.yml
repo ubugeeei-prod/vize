@@ -35,7 +35,7 @@ jobs:
         run: |
           mkdir -p record-profile
           python3 - <<'PYTHON'
-          import hashlib,itertools,json,os,pathlib,shutil,statistics,subprocess
+          import hashlib,itertools,json,os,pathlib,random,shutil,statistics,subprocess
           root=pathlib.Path.cwd(); out=root/'record-profile'; source=root/'measurement-source'; binaries=pathlib.Path(os.environ['RUNNER_TEMP'])/'configuration-profile-binaries'; binaries.mkdir()
           fixture_path='crates/vize_maestro/src/server/state/project_contexts/freshness/profile.rs'
           module_path='crates/vize_maestro/src/server/state/project_contexts/freshness.rs'
@@ -66,8 +66,11 @@ jobs:
           (out/'metadata.json').write_text(json.dumps(metadata,indent=2))
           observations=[]
           orders=list(itertools.permutations(['base','candidate','base_control']))
-          for pair in range(84):
-              order=orders[pair%len(orders)]
+          random.Random(841616).shuffle(orders)
+          schedule=orders*13+[('base','candidate','base_control'),('candidate','base_control','base'),('base_control','base','candidate')]
+          assert len(schedule)==81
+          assert all(sum(order[position]==label for order in schedule)==27 for position in range(3) for label in ['base','candidate','base_control'])
+          for pair,order in enumerate(schedule):
               for label in order:
                   packet=out/(str(pair)+'-'+label+'.json'); local_env=dict(env,VIZE_CONFIGURATION_COPY_PROFILE=str(packet))
                   executable='base' if label=='base_control' else label
@@ -92,11 +95,11 @@ jobs:
               a=statistics.median(p[key]['base_ns'] for p in observations); b=statistics.median(p[key]['candidate_ns'] for p in observations); rows.append({'metric':key,'base_ns':a,'candidate_ns':b,'ratio':b/a})
           for key in ['admission','cold_owner']:
               a=statistics.median(p[key]['base_ns'] for p in observations); b=statistics.median(p[key]['base_control_ns'] for p in observations); rows.append({'metric':'A/A '+key,'base_ns':a,'candidate_ns':b,'ratio':b/a})
-          report={'schema':'vize.configuration-record-paired.v2','metadata':metadata,'pairs':observations,'summary':rows,'packet_mismatches':0,'experiment':'84 triplets; six equally balanced orders; base_control executes the exact base binary; all earlier runs remain retained','scope':'record copies and two-package configuration admission only; no native project or complete LSP session claim'}
+          report={'schema':'vize.configuration-record-paired.v2','metadata':metadata,'pairs':observations,'summary':rows,'packet_mismatches':0,'experiment':'81 triplets; deterministic seed841616; each label occupies each position27 times; base_control executes the exact base binary; all earlier runs remain retained','scope':'record copies and two-package configuration admission only; no native project or complete LSP session claim'}
           (out/'report.json').write_text(json.dumps(report,indent=2)); print(json.dumps(rows,indent=2))
           summary='| Metric | Inputs | Base (us) | Candidate (us) | Ratio |\n| --- | ---: | ---: | ---: | ---: |\n'+''.join('| {metric} | {paths} | {a:.3f} | {b:.3f} | {ratio:.5f} |\n'.format(**{**row,'paths':row.get('paths',''),'a':row['base_ns']/1000,'b':row['candidate_ns']/1000})for row in rows)
           (out/'summary.md').write_text(summary)
-          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as stream: stream.write(summary+'\nComplete normalized packets equal in all 84 triplets, using all six balanced orders and an identical-baseline-binary control. Scope is bounded configuration work; full LSP latency remains separate.\n')
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as stream: stream.write(summary+'\nComplete normalized packets equal in all 81 triplets, using deterministically balanced orders and an identical-baseline-binary control. Scope is bounded configuration work; full LSP latency remains separate.\n')
           PYTHON
       - name: Retain complete source-qualified observations
         if: ${{ always() }}
