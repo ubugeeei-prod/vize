@@ -34,6 +34,7 @@ jobs {
           `persist-credentials` = false
         }
       }
+      ci.command("Fetch the exact original UI helper revision", "git fetch --no-tags --depth=1 origin c773ec34518e1eb325a48efa28cb49c8394ec1e9")
       new Dynamic { uses = "./.github/actions/cache-vp-bootstrap" }
       new Dynamic {
         uses = ci.setupVp121

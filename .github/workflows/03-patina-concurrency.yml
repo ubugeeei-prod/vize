@@ -34,6 +34,8 @@ jobs:
         with:
           ref: ${{ env.SOURCE_SHA }}
           persist-credentials: false
+      - name: Fetch the exact original UI helper revision
+        run: git fetch --no-tags --depth=1 origin c773ec34518e1eb325a48efa28cb49c8394ec1e9
       - uses: ./.github/actions/cache-vp-bootstrap
       - uses: voidzero-dev/setup-vp@68f39c78aaf39be468cabd2afb09c162574c84af
         with:
