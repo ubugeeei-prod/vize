@@ -1,0 +1,51 @@
+name: Report chain same-source qualification
+on:
+  push:
+    branches: [ci/measure-composed-report-chain-20261202]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  sample-1:
+    uses: ./.github/workflows/report-chain-profile.yml
+    with:
+      repetition: "1"
+  sample-2:
+    uses: ./.github/workflows/report-chain-profile.yml
+    with:
+      repetition: "2"
+  sample-3:
+    uses: ./.github/workflows/report-chain-profile.yml
+    with:
+      repetition: "3"
+  compare:
+    needs: [sample-1, sample-2, sample-3]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package.json
+            /tools/benchmarks/scripts/report-chain-profile.ts
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          pattern: report-chain-*
+          path: report-chain-artifacts
+      - name: Compare exact CLI packets and actual critical-path job timestamps
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node tools/benchmarks/scripts/report-chain-profile.ts compare report-chain-artifacts
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: ${{ always() }}
+        with:
+          name: report-chain-summary
+          path: |
+            report-chain-summary.*
+            report-chain-jobs.json
+          if-no-files-found: error

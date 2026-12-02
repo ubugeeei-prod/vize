@@ -1,0 +1,215 @@
+name: Same-source report chain profile
+on:
+  workflow_call:
+    inputs:
+      repetition:
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  producer:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo 'Mock leaf work completed; report graphs share this exact completion event.'
+  legacy-rust-source-report:
+    needs: producer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: a0417ae69c15f1f849a45954c074d1e188535070
+          path: measurement-source
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package.json
+            /tools/support/compat/github/require-rust-tier.ts
+            /tools/support/compat/github/require-needs-success.ts
+            /tools/support/compat/github/canonical-corpus-selection.mjs
+            /tools/support/compat/github/plan-source-checks.ts
+            /tools/support/compat/github/composed-check-report.ts
+            /tools/support/compat/github/composed-check-packet.ts
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: measurement-driver
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /tools/benchmarks/scripts/report-chain-profile.ts
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: measurement-source/package.json
+          package-manager-cache: false
+      - name: Execute the actual source-pinned gate entrypoint
+        working-directory: measurement-source
+        env:
+          REPETITION: ${{ inputs.repetition }}
+          LEAF_RESULT: ${{ needs.producer.result }}
+        run: node ../measurement-driver/tools/benchmarks/scripts/report-chain-profile.ts rust-source
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: ${{ always() }}
+        with:
+          name: report-chain-rust-source-${{ inputs.repetition }}
+          path: measurement-source/report-chain-observation.json
+          if-no-files-found: error
+  legacy-rust-product-report:
+    needs: producer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: a0417ae69c15f1f849a45954c074d1e188535070
+          path: measurement-source
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package.json
+            /tools/support/compat/github/require-rust-tier.ts
+            /tools/support/compat/github/require-needs-success.ts
+            /tools/support/compat/github/canonical-corpus-selection.mjs
+            /tools/support/compat/github/plan-source-checks.ts
+            /tools/support/compat/github/composed-check-report.ts
+            /tools/support/compat/github/composed-check-packet.ts
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: measurement-driver
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /tools/benchmarks/scripts/report-chain-profile.ts
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: measurement-source/package.json
+          package-manager-cache: false
+      - name: Execute the actual source-pinned gate entrypoint
+        working-directory: measurement-source
+        env:
+          REPETITION: ${{ inputs.repetition }}
+          LEAF_RESULT: ${{ needs.producer.result }}
+        run: node ../measurement-driver/tools/benchmarks/scripts/report-chain-profile.ts rust-products
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: ${{ always() }}
+        with:
+          name: report-chain-rust-products-${{ inputs.repetition }}
+          path: measurement-source/report-chain-observation.json
+          if-no-files-found: error
+  legacy-source-report:
+    needs: [legacy-rust-source-report, legacy-rust-product-report]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: a0417ae69c15f1f849a45954c074d1e188535070
+          path: measurement-source
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package.json
+            /tools/support/compat/github/require-rust-tier.ts
+            /tools/support/compat/github/require-needs-success.ts
+            /tools/support/compat/github/canonical-corpus-selection.mjs
+            /tools/support/compat/github/plan-source-checks.ts
+            /tools/support/compat/github/composed-check-report.ts
+            /tools/support/compat/github/composed-check-packet.ts
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: measurement-driver
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /tools/benchmarks/scripts/report-chain-profile.ts
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: measurement-source/package.json
+          package-manager-cache: false
+      - name: Execute the actual source-pinned gate entrypoint
+        working-directory: measurement-source
+        env:
+          REPETITION: ${{ inputs.repetition }}
+          RUST_SOURCE_RESULT: ${{ needs.legacy-rust-source-report.result }}
+          RUST_PRODUCT_RESULT: ${{ needs.legacy-rust-product-report.result }}
+        run: node ../measurement-driver/tools/benchmarks/scripts/report-chain-profile.ts source
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: ${{ always() }}
+        with:
+          name: report-chain-source-${{ inputs.repetition }}
+          path: measurement-source/report-chain-observation.json
+          if-no-files-found: error
+  legacy-test-report:
+    needs: legacy-source-report
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: a0417ae69c15f1f849a45954c074d1e188535070
+          path: measurement-source
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package.json
+            /tools/support/compat/github/require-rust-tier.ts
+            /tools/support/compat/github/require-needs-success.ts
+            /tools/support/compat/github/canonical-corpus-selection.mjs
+            /tools/support/compat/github/plan-source-checks.ts
+            /tools/support/compat/github/composed-check-report.ts
+            /tools/support/compat/github/composed-check-packet.ts
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: measurement-driver
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /tools/benchmarks/scripts/report-chain-profile.ts
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: measurement-source/package.json
+          package-manager-cache: false
+      - name: Execute the actual source-pinned gate entrypoint
+        working-directory: measurement-source
+        env:
+          REPETITION: ${{ inputs.repetition }}
+          SOURCE_REPORT_RESULT: ${{ needs.legacy-source-report.result }}
+        run: node ../measurement-driver/tools/benchmarks/scripts/report-chain-profile.ts outer
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: ${{ always() }}
+        with:
+          name: report-chain-outer-${{ inputs.repetition }}
+          path: measurement-source/report-chain-observation.json
+          if-no-files-found: error
+  composed-test-report:
+    needs: producer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: a0417ae69c15f1f849a45954c074d1e188535070
+          path: measurement-source
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package.json
+            /tools/support/compat/github/require-rust-tier.ts
+            /tools/support/compat/github/require-needs-success.ts
+            /tools/support/compat/github/canonical-corpus-selection.mjs
+            /tools/support/compat/github/plan-source-checks.ts
+            /tools/support/compat/github/composed-check-report.ts
+            /tools/support/compat/github/composed-check-packet.ts
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: measurement-driver
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /tools/benchmarks/scripts/report-chain-profile.ts
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: measurement-source/package.json
+          package-manager-cache: false
+      - name: Execute the actual source-pinned gate entrypoint
+        working-directory: measurement-source
+        env:
+          REPETITION: ${{ inputs.repetition }}
+          LEAF_RESULT: ${{ needs.producer.result }}
+        run: node ../measurement-driver/tools/benchmarks/scripts/report-chain-profile.ts composed
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: ${{ always() }}
+        with:
+          name: report-chain-composed-${{ inputs.repetition }}
+          path: measurement-source/report-chain-observation.json
+          if-no-files-found: error
