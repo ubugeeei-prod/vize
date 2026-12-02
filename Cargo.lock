@@ -5054,6 +5054,7 @@ dependencies = [
  "oxc_codegen",
  "oxc_diagnostics",
  "oxc_semantic",
+ "oxc_sourcemap",
  "oxc_span",
  "oxc_syntax",
  "oxc_transformer",

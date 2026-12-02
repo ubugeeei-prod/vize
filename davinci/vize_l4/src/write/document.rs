@@ -19,8 +19,10 @@ use vize_l0::{Span, String};
 
 use super::source_map::SourceMapBuilder;
 
+mod copied;
 mod escape;
 mod expression_links;
+mod remap;
 pub use expression_links::expression_links;
 
 /// One generated↔authored link.

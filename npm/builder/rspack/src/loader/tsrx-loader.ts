@@ -34,11 +34,13 @@ export default function vizeTsrxLoader(
     return;
   }
   try {
-    const { code } = compileTsrxModule(compileTsrx, resourcePath, source, {
+    const { code, map } = compileTsrxModule(compileTsrx, resourcePath, source, {
       ssr: options.ssr ?? false,
       vapor: options.vapor ?? false,
+      sourceMap: this.sourceMap,
     });
-    this.callback(null, code);
+    if (map === null) this.callback(null, code);
+    else this.callback(null, code, map);
   } catch (error) {
     this.callback(error as Error);
   }

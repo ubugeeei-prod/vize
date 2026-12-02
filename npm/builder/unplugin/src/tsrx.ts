@@ -7,6 +7,7 @@ import {
 } from "../../shared/tsrx.ts";
 import { createFilter } from "./filter.ts";
 import { stripTypeScript } from "./strip-types.ts";
+import type { SourceMapV3 } from "../../shared/mapped-module.ts";
 import type { NormalizedVizeUnpluginOptions } from "./types.ts";
 
 const { compileTsrx } = native as unknown as { compileTsrx: CompileTsrxFn };
@@ -32,13 +33,20 @@ export async function compileTsrxRequest(
   id: string,
   source: string,
   options: NormalizedVizeUnpluginOptions,
-): Promise<{ code: string; map: null }> {
+): Promise<{ code: string; map: SourceMapV3 | null }> {
   const compiled = compileTsrxModule(compileTsrx, id, source, {
     ssr: options.ssr,
     vapor: options.vapor,
+    sourceMap: options.sourceMap,
   });
-  // No map: the entry maps no span yet (#13131), and a map of the strip alone
-  // would point at the compiled module instead of the authored source.
-  const stripped = await stripTypeScript(id, compiled.code, false);
-  return { code: stripped.code, map: null };
+  const stripped = await stripTypeScript(id, compiled.code, options.sourceMap);
+  const map =
+    options.sourceMap && compiled.map !== null
+      ? (await import("../../shared/tsrx-map-compose.ts")).composeTsrxMap(
+          id,
+          { code: compiled.code, map: compiled.map },
+          stripped,
+        )
+      : null;
+  return { code: stripped.code, map };
 }

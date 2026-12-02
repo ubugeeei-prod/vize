@@ -50,6 +50,31 @@ fn a_compiled_module_is_the_compile_entry_output() {
 }
 
 #[test]
+fn requested_maps_retain_original_unicode_crlf_source_and_plain_code_bytes() {
+    let source =
+        "// é😀\r\nexport function Badge({ text }: { text: string }) @{ <p>{text}</p> }\r\n";
+    for erase_types in [false, true] {
+        let plain = compile_tsrx_impl(source, options(Some("dom"), erase_types));
+        let mut selected = options(Some("dom"), erase_types);
+        selected.source_map = Some(true);
+        let mapped = compile_tsrx_impl(source, selected);
+        assert!(plain.errors.is_empty());
+        assert!(mapped.errors.is_empty());
+        assert_eq!(mapped.code, plain.code);
+        let map: serde_json::Value = serde_json::from_str(mapped.map.as_ref().unwrap()).unwrap();
+        assert_eq!(map["sources"], serde_json::json!(["/src/Badge.tsrx"]));
+        assert_eq!(map["sourcesContent"], serde_json::json!([source]));
+        assert!(!map["mappings"].as_str().unwrap().is_empty());
+    }
+    let mut selected = options(Some("dom"), false);
+    selected.source_map = Some(true);
+    let refused = compile_tsrx_impl("export const outside = <p/>;", selected);
+    assert!(!refused.errors.is_empty());
+    assert_eq!(refused.code, None);
+    assert_eq!(refused.map, None);
+}
+
+#[test]
 fn a_refused_module_has_every_diagnostic_and_no_code() {
     let source = include_str!("../../../../../tests/_fixtures/tsrx/errors/code-block-return.tsrx");
     let result = compile_tsrx_impl(source, TsrxCompileOptionsNapi::default());

@@ -20,6 +20,7 @@ mod component;
 mod dom;
 #[cfg(feature = "typescript")]
 mod erase;
+mod maps;
 mod names;
 mod props;
 mod scopes;
@@ -92,8 +93,7 @@ pub enum Code {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum EmitIssue {
-    /// [`CompileOptions::source_map`] was requested. The shared DOM emitter
-    /// records no span links, so render code would stay unmapped.
+    /// The source-map composition could not retain a valid original position.
     SourceMap,
     /// [`CompileOptions::erase_types`] was requested without the
     /// `typescript` feature, or the compiled module could not be erased.
@@ -188,12 +188,6 @@ pub fn compile(source: &str, options: &CompileOptions<'_>) -> Result<Compiled, F
             ),
         ));
     }
-    if options.source_map {
-        diagnostics.push(whole(
-            Code::Emit(EmitIssue::SourceMap),
-            cstr!("source maps of TSRX modules are not supported yet"),
-        ));
-    }
     if options.erase_types && !cfg!(feature = "typescript") {
         diagnostics.push(whole(
             Code::Emit(EmitIssue::TypeErasure),
@@ -202,6 +196,9 @@ pub fn compile(source: &str, options: &CompileOptions<'_>) -> Result<Compiled, F
     }
     if !diagnostics.is_empty() {
         return Err(Failure { diagnostics });
+    }
+    if options.source_map {
+        return maps::module(&allocator, &module, artifacts, options);
     }
     let code = dom::module(&allocator, &module, artifacts)?;
     #[cfg(feature = "typescript")]
@@ -284,12 +281,6 @@ pub fn compile_prepared(
             ),
         ));
     }
-    if options.source_map {
-        diagnostics.push(whole(
-            Code::Emit(EmitIssue::SourceMap),
-            cstr!("source maps of TSRX modules are not supported yet"),
-        ));
-    }
     if options.erase_types && !cfg!(feature = "typescript") {
         diagnostics.push(whole(
             Code::Emit(EmitIssue::TypeErasure),
@@ -298,6 +289,9 @@ pub fn compile_prepared(
     }
     if !diagnostics.is_empty() {
         return Err(Failure { diagnostics });
+    }
+    if options.source_map {
+        return maps::module(arena, module, artifacts, options);
     }
     let code = dom::module(arena, module, artifacts)?;
     #[cfg(feature = "typescript")]

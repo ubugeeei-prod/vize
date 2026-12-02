@@ -11,6 +11,7 @@ import { rspack } from "@rspack/core";
 import { compileTsrx } from "@vizejs/native";
 import "./test/setup.ts";
 import { packageLoaderAliases, workspaceRoot } from "./test/helpers.ts";
+import { assertOriginalTsrxPoint, mappedTsrxSource } from "../../shared/test/tsrx-map-oracle.ts";
 
 const require = createRequire(import.meta.url);
 const vueRuntime = require.resolve("vue");
@@ -29,10 +30,10 @@ function project(files: Record<string, string>): string {
   return root;
 }
 
-function compile(root: string) {
+function compile(root: string, sourceMap = false) {
   const compiler = rspack({
     mode: "development",
-    devtool: false,
+    devtool: sourceMap ? "source-map" : false,
     context: root,
     entry: { main: path.join(root, "entry.js") },
     output: {
@@ -76,6 +77,22 @@ function compile(root: string) {
     },
   );
 }
+
+void test("rspack: SWC and final bundle retain original UTF-8/CRLF native TSRX positions", async (t) => {
+  const root = project({
+    "MapBadge.tsrx": mappedTsrxSource,
+    "entry.js": 'export { MapBadge } from "./MapBadge.tsrx";\n',
+  });
+  try {
+    const stats = await compile(root, true);
+    t.assert.equal(stats.hasErrors(), false, JSON.stringify(stats.toJson({ errors: true }).errors));
+    const code = fs.readFileSync(path.join(root, "dist/bundle.mjs"), "utf8");
+    const map = fs.readFileSync(path.join(root, "dist/bundle.mjs.map"), "utf8");
+    assertOriginalTsrxPoint(code, map, "rspack");
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
 
 void test("rspack: a .tsrx module loads through the native entry and renders", async (t) => {
   const root = project({

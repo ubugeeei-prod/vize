@@ -32,6 +32,8 @@ mod diagnostic;
 mod directive;
 mod element;
 mod grammar;
+#[cfg(test)]
+mod source_span_tests;
 mod tree;
 
 pub use tree::{
@@ -91,6 +93,27 @@ impl<'a> TsrxModule<'a> {
     #[must_use]
     pub fn program(&self) -> &Program<'a> {
         &self.parsed.program
+    }
+
+    /// Recover coordinates of a nonempty slice physically borrowed from this
+    /// module's original bytes. Equal foreign text is not an original slice.
+    /// This is byte provenance only, not an AST-membership or semantic claim.
+    #[must_use]
+    pub fn borrowed_source_span(&self, text: &str) -> Option<Span> {
+        if text.is_empty() {
+            return None;
+        }
+        let source = self.parsed.program.source_text;
+        let start = (text.as_ptr() as usize).checked_sub(source.as_ptr() as usize)?;
+        let end = start.checked_add(text.len())?;
+        let actual = source.get(start..end)?;
+        if !core::ptr::eq(actual, text) {
+            return None;
+        }
+        Some(Span::new(
+            u32::try_from(start).ok()?,
+            u32::try_from(end).ok()?,
+        ))
     }
 
     /// Every region, nested ones included, in source order.

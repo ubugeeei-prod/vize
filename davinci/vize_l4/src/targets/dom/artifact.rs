@@ -102,6 +102,7 @@ mod props_object;
 mod props_object_merge;
 mod props_static;
 mod props_value;
+mod recorded;
 mod run;
 mod slot_root;
 mod slots;
@@ -137,7 +138,7 @@ use vize_l2::walk::PageWalk;
 use vize_l3::decision::StaticOwner;
 
 pub use self::budget::{
-    DomEmitBudget, ObservedDomEmit, RecordedDomEmit, emit_dom_source_observed,
+    DomEmitBudget, ObservedDomEmit, emit_dom_source_observed,
     emit_dom_source_observed_with_options, emit_dom_source_observed_with_options_captured,
     emit_dom_source_observed_with_options_captured_and_slot_scope,
     emit_dom_source_observed_with_options_captured_slot_scope_and_environment,
@@ -168,6 +169,7 @@ pub use self::js::parse_rejected_expression_is_raw_js;
 pub use self::options::ReactiveRead;
 pub use self::options::{BindingKind, BindingTable, DomEmitMode, DomEmitOptions};
 pub use self::prepared::PreparedDom;
+pub use self::recorded::{RecordedDomEmit, emit_dom_recorded_with_options};
 pub use self::run::{emit_dom, emit_dom_with_options};
 pub use self::transform_expr::{
     TransformContent, TransformExpressions, TransformRefusal, TransformScopeMark, TransformedExpr,

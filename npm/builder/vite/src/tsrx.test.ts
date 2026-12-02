@@ -14,6 +14,7 @@ import { compileTsrx } from "@vizejs/native";
 import { build, type Rollup } from "vite";
 
 import { vize } from "./index.ts";
+import { assertOriginalTsrxPoint, mappedTsrxSource } from "../../shared/test/tsrx-map-oracle.ts";
 
 const require = createRequire(import.meta.url);
 const vueRuntime = require.resolve("vue");
@@ -23,8 +24,8 @@ const counter = fs.readFileSync(path.join(fixtures, "mount/counter.tsrx"), "utf8
 
 async function bundle(
   files: Record<string, string>,
-  options: { ssr?: boolean; exclude?: RegExp } = {},
-): Promise<{ root: string; code: string }> {
+  options: { ssr?: boolean; exclude?: RegExp; sourceMap?: boolean } = {},
+): Promise<{ root: string; code: string; map: unknown }> {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-vite-tsrx-"));
   for (const [name, source] of Object.entries(files)) {
     fs.writeFileSync(path.join(root, name), source);
@@ -36,11 +37,16 @@ async function bundle(
       configFile: false,
       logLevel: "silent",
       plugins: [
-        vize({ configMode: false, ...(options.exclude ? { exclude: options.exclude } : {}) }),
+        vize({
+          configMode: false,
+          sourceMap: options.sourceMap ?? false,
+          ...(options.exclude ? { exclude: options.exclude } : {}),
+        }),
       ],
       build: {
         write: false,
         minify: false,
+        sourcemap: options.sourceMap ?? false,
         ...(options.ssr ? { ssr: entry } : { lib: { entry, formats: ["es"], fileName: "app" } }),
         rollupOptions: { external: [/^vue/] },
       },
@@ -48,12 +54,27 @@ async function bundle(
     const chunk = (Array.isArray(result) ? result[0] : result).output.find(
       (item): item is Rollup.OutputChunk => item.type === "chunk",
     );
-    return { root, code: chunk?.code ?? "" };
+    return { root, code: chunk?.code ?? "", map: chunk?.map };
   } catch (error) {
     fs.rmSync(root, { recursive: true, force: true });
     throw error;
   }
 }
+
+void test("vite client: final bundle maps native erased prop reads to original UTF-8/CRLF TSRX", async () => {
+  const { root, code, map } = await bundle(
+    {
+      "MapBadge.tsrx": mappedTsrxSource,
+      "entry.js": 'export { MapBadge } from "./MapBadge.tsrx";\n',
+    },
+    { sourceMap: true },
+  );
+  try {
+    assertOriginalTsrxPoint(code, map, "vite");
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
 
 async function renderCounter(root: string, code: string): Promise<string> {
   const file = path.join(root, "app.mjs");

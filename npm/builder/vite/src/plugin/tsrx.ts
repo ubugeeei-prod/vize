@@ -1,6 +1,7 @@
 import * as native from "@vizejs/native";
+import { requireOriginalTsrxMap } from "../../../shared/tsrx-map.ts";
 import { classifyVitePluginRequest } from "@vizejs/native";
-import type { TransformResult } from "vite";
+import type { SourceMapV3 } from "../../../shared/mapped-module.ts";
 
 import {
   compileTsrxModule,
@@ -35,7 +36,7 @@ export function transformTsrxRequest(
   code: string,
   id: string,
   options?: { ssr?: boolean },
-): TransformResult | undefined {
+): { code: string; map: SourceMapV3 | null } | undefined {
   if (id.startsWith("\0") || !id.includes(".tsrx")) return undefined;
   const request = classifyVitePluginRequest(id);
   if (!isTsrxFile(request.path) || isAssetRequest(request.querySuffix)) return undefined;
@@ -50,6 +51,10 @@ export function transformTsrxRequest(
     ssr: options?.ssr ?? false,
     vapor: fileOptions.vapor ?? false,
     eraseTypes: true,
+    sourceMap: fileOptions.sourceMap ?? false,
   });
-  return { code: compiled.code, map: null };
+  return {
+    code: compiled.code,
+    map: compiled.map === null ? null : requireOriginalTsrxMap(compiled.map, realPath, code),
+  };
 }

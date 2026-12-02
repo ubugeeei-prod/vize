@@ -44,6 +44,21 @@ mod cases {
                 Ok(compiled) => compiled.code,
                 Err(failure) => panic!("{module}: {:?}", failure.diagnostics),
             };
+            let mapped = compile(
+                &source,
+                &CompileOptions {
+                    source_map: true,
+                    ..options
+                },
+            )
+            .unwrap_or_else(|failure| panic!("{module}: mapped compilation failed: {failure:?}"));
+            assert_eq!(
+                mapped.code, code,
+                "{module}: maps changed committed output bytes"
+            );
+            let map: serde_json::Value =
+                serde_json::from_str(mapped.map.as_ref().unwrap().as_str()).unwrap();
+            assert_eq!(map["sourcesContent"], serde_json::json!([source]));
             let committed = root.join(format!("{module}.dom.ts"));
             if write {
                 std::fs::write(&committed, code.as_str()).unwrap();

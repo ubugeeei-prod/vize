@@ -77,23 +77,31 @@ fn unsupported_targets_and_options_are_each_refused_over_the_module() {
         erase_types: true,
         ..OPTIONS
     };
-    let mut expected = vec![(Code::Emit(EmitIssue::SourceMap), whole)];
-    if !cfg!(feature = "typescript") {
-        expected.push((Code::Emit(EmitIssue::TypeErasure), whole));
+    #[cfg(not(feature = "typescript"))]
+    assert_eq!(
+        refused(&options),
+        [(Code::Emit(EmitIssue::TypeErasure), whole)]
+    );
+    #[cfg(feature = "typescript")]
+    {
+        let mapped = compile(source, &options).unwrap();
+        let plain = compile(
+            source,
+            &CompileOptions {
+                source_map: false,
+                ..options
+            },
+        )
+        .unwrap();
+        assert!(mapped.map.is_some());
+        assert_eq!(mapped.code, plain.code);
     }
-    assert_eq!(refused(&options), expected);
     let options = CompileOptions {
         target: Target::Ssr,
         source_map: true,
         ..OPTIONS
     };
-    assert_eq!(
-        refused(&options),
-        [
-            (Code::Target(Target::Ssr), whole),
-            (Code::Emit(EmitIssue::SourceMap), whole),
-        ]
-    );
+    assert_eq!(refused(&options), [(Code::Target(Target::Ssr), whole)]);
 }
 
 #[test]

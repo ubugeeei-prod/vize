@@ -6,6 +6,7 @@
  * every diagnostic at its authored line and column; there is never partial
  * output.
  */
+import { requireOriginalTsrxMap } from "./tsrx-map.ts";
 
 /** Options of the native `compileTsrx`. */
 export interface TsrxCompileOptions {
@@ -70,6 +71,7 @@ export interface TsrxModuleOptions {
   vapor?: boolean;
   /** Return JavaScript; otherwise the module is TypeScript without JSX. */
   eraseTypes?: boolean;
+  sourceMap?: boolean;
 }
 
 /** The target a plugin request selects: SSR wins over Vapor, as in `vize build`. */
@@ -94,13 +96,17 @@ export function compileTsrxModule(
   const result = compileTsrx(source, {
     filename: filePath,
     target: tsrxTarget(options),
-    // The DOM target records no span links yet, so the entry refuses source
-    // maps (#13131); requesting one would refuse every module.
-    sourceMap: false,
+    sourceMap: options.sourceMap ?? false,
     eraseTypes: options.eraseTypes ?? false,
   });
   if (result.errors.length > 0 || typeof result.code !== "string") {
     throw new TsrxCompileError(filePath, result.errors);
+  }
+  if (options.sourceMap) {
+    requireOriginalTsrxMap(result.map, filePath, source);
+    if (typeof result.map !== "string")
+      throw new Error("[vize] TSRX native source map is not JSON text");
+    return { code: result.code, map: result.map };
   }
   return { code: result.code, map: null };
 }

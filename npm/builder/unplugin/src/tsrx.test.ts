@@ -1,6 +1,7 @@
 // `.tsrx` modules through Rollup and esbuild compile with the native TSRX entry
 // (#13140): the bundle holds the stripped entry output and renders, a refused
 // module fails with every diagnostic, and `exclude` leaves a module alone.
+import assert from "node:assert/strict";
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import os from "node:os";
@@ -11,6 +12,7 @@ import { build } from "esbuild";
 import { rollup } from "rollup";
 import vizeEsbuild from "./esbuild.ts";
 import vizeRollup from "./rollup.ts";
+import { assertOriginalTsrxPoint, mappedTsrxSource } from "../../shared/test/tsrx-map-oracle.ts";
 
 const require = createRequire(import.meta.url);
 const vueRuntime = require.resolve("vue");
@@ -47,6 +49,27 @@ const counterFiles = {
   "entry.js": 'export { Counter } from "./Counter.tsrx";\n',
 };
 
+void test("rollup: final bundle composes stripped native output to original UTF-8/CRLF TSRX", async () => {
+  const root = project({
+    "MapBadge.tsrx": mappedTsrxSource,
+    "entry.js": 'export { MapBadge } from "./MapBadge.tsrx";\n',
+  });
+  try {
+    const bundle = await rollup({
+      input: path.join(root, "entry.js"),
+      external: [/^vue/],
+      plugins: [vizeRollup({ isProduction: true, sourceMap: true })],
+    });
+    const output = await bundle.generate({ format: "esm", sourcemap: true });
+    const chunk = output.output.find((item) => item.type === "chunk");
+    assert.ok(chunk && chunk.type === "chunk");
+    assertOriginalTsrxPoint(chunk.code, chunk.map, "rollup");
+    await bundle.close();
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 void test("rollup: a .tsrx module bundles as JavaScript and renders", async (t) => {
   const root = project(counterFiles);
   try {
@@ -80,6 +103,31 @@ void test("esbuild: a .tsrx module bundles as JavaScript and renders", async (t)
     const [js] = result.outputFiles;
     t.assert.ok(js);
     t.assert.equal(await renderCounter(root, js.text), rendered);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+void test("esbuild: final bundle composes original TSRX UTF-8/CRLF positions", async () => {
+  const root = project({
+    "MapBadge.tsrx": mappedTsrxSource,
+    "entry.js": 'export { MapBadge } from "./MapBadge.tsrx";\n',
+  });
+  try {
+    const output = await build({
+      entryPoints: [path.join(root, "entry.js")],
+      bundle: true,
+      write: false,
+      sourcemap: "external",
+      format: "esm",
+      outdir: path.join(root, "out"),
+      external: ["vue"],
+      plugins: [vizeEsbuild({ isProduction: true, sourceMap: true })],
+    });
+    const code = output.outputFiles.find((file) => file.path.endsWith(".js"));
+    const map = output.outputFiles.find((file) => file.path.endsWith(".js.map"));
+    assert.ok(code && map, "actual final JavaScript and external map both exist");
+    assertOriginalTsrxPoint(code.text, map.text, "esbuild");
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
