@@ -6,6 +6,7 @@ mod authored_vue_ambient;
 mod auto_imported_type_reexports;
 mod beyond_vue_tsc;
 mod component_event_assignment_scope;
+mod component_key_vnode_targets;
 mod component_function_ref_contract;
 mod component_function_ref_instance;
 mod component_listener_alias_scope;

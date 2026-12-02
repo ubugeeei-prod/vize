@@ -30,6 +30,8 @@ pub(crate) use native_props::{binds_dom_property, dom_property_key, push_dom_ele
 #[cfg(test)]
 mod native_props_tests;
 #[cfg(test)]
+mod component_key_mapping_tests;
+#[cfg(test)]
 mod prop_name_casing_tests;
 mod prop_sources;
 mod props_literal;
