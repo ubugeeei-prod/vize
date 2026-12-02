@@ -52,7 +52,23 @@ export function enumerateT1WriterPaths(repoRoot: string): string[] {
 
 export interface T1SourceCatalog {
   scope: VerifiedSourceScope;
-  writers: { path: string; sha256: string }[];
+  writers: { path: string; sha256: string; callsite: { line: number; column: number } }[];
+}
+
+export function t1WriterCallsite(source: string): { line: number; column: number } {
+  // Current producers use one direct named import/call, with the compiler API
+  // template expanding its three source contracts. New calls, aliases or writer
+  // reference shapes require explicit review instead of silently retaining an
+  // old expected pack set. This is deliberately stricter than arbitrary JS.
+  const references = source.match(/\bwriteBundleEntry\b/g) ?? [];
+  const calls = [...source.matchAll(/(?<![\w$.])writeBundleEntry\s*\(/g)];
+  assert.equal(references.length, 2, "unreviewed writer references in source file");
+  assert.equal(calls.length, 1, "unreviewed writer callsite in source file");
+  const offset = calls[0]!.index;
+  return {
+    line: source.slice(0, offset).split("\n").length,
+    column: offset - source.lastIndexOf("\n", offset - 1),
+  };
 }
 
 export async function buildT1SourceCatalog(input: {
@@ -72,10 +88,14 @@ export async function buildT1SourceCatalog(input: {
     "",
     "source catalog requires unchanged tracked source",
   );
-  const writers = enumerateT1WriterPaths(input.repoRoot).map((file) => ({
-    path: file,
-    sha256: sha256(fs.readFileSync(path.join(input.repoRoot, file))),
-  }));
+  const writers = enumerateT1WriterPaths(input.repoRoot).map((file) => {
+    const bytes = fs.readFileSync(path.join(input.repoRoot, file));
+    return {
+      path: file,
+      sha256: sha256(bytes),
+      callsite: t1WriterCallsite(bytes.toString("utf8")),
+    };
+  });
   const { t1SourcePackPlans } = await import("./deletion-source-plan-inputs.ts");
   const packs = t1SourcePackPlans().map((plan) =>
     sourcePackScope(
