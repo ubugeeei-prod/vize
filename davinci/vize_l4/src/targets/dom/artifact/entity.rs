@@ -247,6 +247,25 @@ mod tests {
     }
 
     #[test]
+    fn preserves_every_named_reference_expansion_in_both_contexts() {
+        for (spelling, expansion) in htmlize::ENTITIES.entries() {
+            let Ok(source) = core::str::from_utf8(spelling) else {
+                panic!("named-reference spellings are UTF-8");
+            };
+            let Ok(expected) = core::str::from_utf8(expansion) else {
+                panic!("named-reference expansions are UTF-8");
+            };
+            assert_eq!(decode_html_entities(source), expected, "text {source}");
+            assert_eq!(
+                decode_html_attribute_entities(source),
+                expected,
+                "attribute {source}"
+            );
+            assert_eq!(decode_ssr_static_text(source), expected, "SSR {source}");
+        }
+    }
+
+    #[test]
     fn sparse_references_keep_unicode_and_context_specific_decoding() {
         let prefix = "雪😀<text ".repeat(4096);
         let suffix = " Ελληνικά😀 ".repeat(4096);

@@ -79,6 +79,34 @@ fn standalone_markup_batch_preserves_selected_rules_and_unused_suppressions() {
 }
 
 #[test]
+fn standalone_complete_named_expansions_preserve_packets() {
+    let linter = Linter::with_all().with_enabled_rules(Some(vec![
+        "html/no-duplicate-class".into(),
+        "a11y/aria-role".into(),
+        "vue/no-bare-strings-in-template".into(),
+    ]));
+    let mut reports = 0;
+    for body in [
+        "<div class=\"&fjlig; fj\" title=\"&fjlig;\">&fjlig;</div>",
+        "<div class=\"&NotEqualTilde; ≂̸\" aria-label=\"&NotEqualTilde;\">&NotEqualTilde;</div>",
+        "<div v-pre class=\"&fjlig; fj\"><span title=\"&NotEqualTilde;\">&fjlig; &NotEqualTilde;</span></div>",
+        "<table><div class=\"&fjlig; fj\">&NotEqualTilde;</div><tr><td class=\"&NotEqualTilde; ≂̸\">&fjlig;</td></tr></table>",
+    ] {
+        for runtime in [
+            "",
+            "<script src=\"https://unpkg.com/petite-vue\" init></script>",
+        ] {
+            let source = format!("<!DOCTYPE html><html><body>{body}{runtime}</body></html>");
+            reports += compare(&linter, &source, "complete-entities.html");
+        }
+    }
+    assert!(
+        reports > 0,
+        "the fixture must report decoded-value findings"
+    );
+}
+
+#[test]
 #[ignore = "NUL-delimited original standalone-HTML corpus"]
 fn standalone_html_external_corpus_preserves_complete_packets() {
     let manifest = std::env::var_os("VIZE_STANDALONE_HTML_MANIFEST").unwrap();

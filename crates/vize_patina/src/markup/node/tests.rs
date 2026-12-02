@@ -39,6 +39,8 @@ fn deferred_text_preserves_decoding_and_entity_only_whitespace() {
         ("&unknown;", "&unknown;", true),
         ("&amp;#40;", "(", true),
         ("&timesX", "×X", true),
+        ("&fjlig;", "fj", true),
+        ("&NotEqualTilde;", "≂̸", true),
     ] {
         let source = format!("<p>{source}</p>");
         let allocator = Allocator::new();
