@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "noUncheckedIndexedAccess": true
+  },
+  "files": ["types.ts", "rng.ts", "prepare.ts", "build-probes.ts", "driver.ts"],
+  "include": [],
+  "exclude": [],
+  "references": []
+}

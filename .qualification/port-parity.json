@@ -1,0 +1,14 @@
+{
+  "randomFloatDrawsEqual": 2000,
+  "positionBalancedOrdersEqual": 20,
+  "bootstrapResamplesEqual": 10000,
+  "bootstrapCI": [
+    0.99,
+    1.011
+  ],
+  "fullSourceReceiptsByteEqual": true,
+  "oldSourceReceiptSha256": "6129885bd76f3c662e10caad6a5b0ac617b9589395bebf764de4d2ede9015781",
+  "tsSourceReceiptSha256": "6129885bd76f3c662e10caad6a5b0ac617b9589395bebf764de4d2ede9015781",
+  "strictNativeTypeScript": "7.0.2; strict + noUncheckedIndexedAccess; all5hosts pass",
+  "node": "24.14.0"
+}

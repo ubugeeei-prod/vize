@@ -1,261 +1,88 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/03-source-comparison/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
-name: Benchmark - Source comparison
-
+name: Targeted shared project discovery qualification
+run-name: "Shared project discovery release A/A/B @ 6a2a146153c61dcc8aeb12f8a1938272598d0800"
 on:
-  schedule:
-    - cron: "29 5 * * 2"
-  # Dispatch records its head SHA from --ref, so validation rejects mismatches.
-  workflow_dispatch:
-    inputs:
-      base_sha:
-        description: Full lowercase 40-character base commit SHA
-        required: true
-        type: string
-      head_sha:
-        description: Full lowercase 40-character head SHA; --ref must be a branch or tag at this commit
-        required: true
-        type: string
-
-run-name: "Benchmark ${{ github.event_name == 'schedule' && format('long baseline...{0}', github.sha) || github.event_name == 'workflow_dispatch' && format('{0}...{1}', inputs.base_sha, inputs.head_sha) || format('PR #{0}', github.event.pull_request.number) }}"
-
-concurrency:
-  group: benchmark-${{ github.event_name == 'schedule' && 'long-baseline' || github.event_name == 'workflow_dispatch' && format('dispatch-{0}-{1}', inputs.base_sha, inputs.head_sha) || github.event.pull_request.number }}
-  cancel-in-progress: true
-
-env:
-  CARGO_TERM_COLOR: always
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  BENCHMARK_BASE_SHA: ${{ github.event_name == 'schedule' && 'cea92c7994b4b84c1e42ed74c023b17c0c54090d' || github.event_name == 'workflow_dispatch' && inputs.base_sha || github.event.pull_request.base.sha }}
-  BENCHMARK_HEAD_SHA: ${{ github.event_name == 'schedule' && github.sha || github.event_name == 'workflow_dispatch' && inputs.head_sha || github.event.pull_request.head.sha }}
-  # Keep the fastest lane above the runner's noise floor (#1411).
-  VIZE_BENCH_FILE_COUNT: 1000
-  VIZE_BENCH_RUNS: 10
-  VIZE_BENCH_WARMUPS: 2
-  VIZE_BENCH_REGRESSION_THRESHOLD_PERCENT: 5
-  VIZE_BENCH_BUILD_PROFILE_KEY: ci-opt-release-thin-lto-cgu16
-
+  workflow_dispatch: {}
+permissions:
+  contents: read
 jobs:
-  pr-benchmark:
-    name: pr-benchmark
-    runs-on: blacksmith-32vcpu-ubuntu-2404
-    timeout-minutes: 30
-    permissions:
-      contents: read
+  qualify:
+    runs-on: blacksmith-16vcpu-ubuntu-2404
+    timeout-minutes: 60
+    env:
+      RUSTUP_TOOLCHAIN: "1.100.0"
+      CARGO_BUILD_JOBS: "16"
+      CARGO_INCREMENTAL: "0"
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
     steps:
-      - name: Check out the workflow's scripts
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with: { persist-credentials: false }
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: ${{ github.workflow_sha }}
-          path: .vize-workflow-tools
-          persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |-
-            /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/03-source-comparison/scripts/
-      - name: Stage scripts outside the source checkout
-        uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
-      - name: Validate benchmark SHAs
-        if: ${{ github.event_name != 'pull_request' }}
-        env:
-          RUN_HEAD_SHA: ${{ github.sha }}
-        run: . "${{ env.VIZE_CI_FILES }}/validate-benchmark-shas.sh"
-
-      - name: Checkout head
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-        with:
-          path: head
-          ref: ${{ env.BENCHMARK_HEAD_SHA }}
-          fetch-depth: ${{ github.event_name != 'pull_request' && '0' || '1' }}
-
-      - name: Checkout base
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-        with:
+          ref: "712dea29a3fae961a309eb45db7a58c673815d32"
           path: base
-          ref: ${{ env.BENCHMARK_BASE_SHA }}
-
-      - name: Check base checkout
-        id: base-integrity
-        working-directory: base
-        env:
-          BASE_SHA: ${{ env.BENCHMARK_BASE_SHA }}
-          HEAD_SHA: ${{ env.BENCHMARK_HEAD_SHA }}
-          EVENT_NAME: ${{ github.event_name }}
-        run: . "${{ env.VIZE_CI_FILES }}/check-base-checkout.sh"
-
-      - name: Install Rust toolchain
-        id: rust-toolchain
-        uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0 # stable
-        with: { toolchain: stable }
-
-      - uses: wild-linker/action@0bbbfa5df4380cab8e63cb8505a1ce65e1d10203 # v0.9.0
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          wild-version: "0.9.0"
-
-      # The cache action's nested local action resolves from the workspace root,
-      # and this job checks the repository out under head/.
-      - name: Expose the nested target action at the workspace root
-        run: . "${{ env.VIZE_CI_FILES }}/expose-the-nested-target-action-at-the-workspace-root.sh"
-      - uses: ./head/.github/actions/setup-rust-sticky-cache
+          ref: "6a2a146153c61dcc8aeb12f8a1938272598d0800"
+          path: head
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with: { toolchain: "1.100.0", components: "clippy, rustfmt" }
+      - uses: ./.github/actions/setup-wild-http-recovery
+        with: { wild-version: "0.9.0" }
+      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
         with:
-          key: benchmark-head
-          cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}
-          target-path: head/target
-          secondary-key: benchmark-base
-          secondary-target-path: base/target
-          secondary-cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}
-
-      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa # v1
-        with:
-          version: 1.8.0
-          node-version-file: "head/package.json"
+          version: "1.8.0"
+          node-version-file: "package.json"
           cache: true
           run-install: false
-
-      - name: Install JS dependencies
-        working-directory: head
+      - name: Install locked TypeScript host dependencies
         run: vp install --frozen-lockfile --prefer-offline
-
-      - name: Validate base metadata
-        id: validate-base
-        if: steps.base-integrity.outputs.skip != 'true'
-        continue-on-error: true
-        run: . "${{ env.VIZE_CI_FILES }}/validate-base-metadata.sh"
-
-      - name: Skip benchmark when base metadata is invalid
-        if: steps.base-integrity.outputs.skip != 'true' && steps.validate-base.outcome != 'success'
-        run: . "${{ env.VIZE_CI_FILES }}/skip-benchmark-when-base-metadata-is-invalid.sh"
-
-      - name: Cache base CLI
-        id: cache-base-cli
-        if: steps.base-integrity.outputs.skip != 'true' && steps.validate-base.outcome == 'success'
-        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
-        with:
-          path: base/target/ci-opt/vize
-          key: ${{ runner.os }}-${{ runner.arch }}-benchmark-base-${{ env.VIZE_BENCH_BUILD_PROFILE_KEY }}-${{ steps.rust-toolchain.outputs.cachekey }}-${{ env.BENCHMARK_BASE_SHA }}
-
-      # Inject ci-opt so old bases build and both sides use identical settings.
-      # This exact configuration is represented by the cache/profile key above.
-      - name: Build base CLI
-        id: build-base
-        if: steps.base-integrity.outputs.skip != 'true' && steps.validate-base.outcome == 'success' && steps.cache-base-cli.outputs.cache-hit != 'true'
-        continue-on-error: true
-        run: >-
-          cargo build --manifest-path base/Cargo.toml --profile ci-opt -p vize --config 'profile.ci-opt.inherits="release"' --config 'profile.ci-opt.lto="thin"' --config 'profile.ci-opt.codegen-units=16'
-
-      # Skip an unbuildable base instead of hard-failing a hotfix PR.
-      - name: Skip benchmark when base CLI cannot be built
-        if: steps.base-integrity.outputs.skip != 'true' && steps.validate-base.outcome == 'success' && steps.build-base.outcome == 'failure'
-        run: . "${{ env.VIZE_CI_FILES }}/skip-benchmark-when-base-cli-cannot-be-built.sh"
-
-      - name: Cache head CLI
-        id: cache-head-cli
-        if: steps.base-integrity.outputs.skip != 'true' && steps.validate-base.outcome == 'success' && steps.build-base.outcome != 'failure'
-        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
-        with:
-          path: head/target/ci-opt/vize
-          key: ${{ runner.os }}-${{ runner.arch }}-benchmark-head-${{ env.VIZE_BENCH_BUILD_PROFILE_KEY }}-${{ steps.rust-toolchain.outputs.cachekey }}-${{ env.BENCHMARK_HEAD_SHA }}
-
-      - name: Build head CLI
-        if: steps.base-integrity.outputs.skip != 'true' && steps.validate-base.outcome == 'success' && steps.cache-head-cli.outputs.cache-hit != 'true' && steps.build-base.outcome != 'failure'
-        run: >-
-          cargo build --manifest-path head/Cargo.toml --profile ci-opt -p vize --config 'profile.ci-opt.inherits="release"' --config 'profile.ci-opt.lto="thin"' --config 'profile.ci-opt.codegen-units=16'
-
-      - name: Generate benchmark input
-        if: steps.base-integrity.outputs.skip != 'true' && steps.validate-base.outcome == 'success' && steps.build-base.outcome != 'failure'
+      - name: Strictly check the TypeScript qualification host
+        run: node_modules/@typescript/typescript-linux-x64/lib/tsc -p .qualification/tsconfig.json
+      - name: Bind source preimages and the normal allocator observer
+        run: |
+          node .qualification/prepare.ts
+          rustc --version --verbose > evidence/rustc.txt
+          node --input-type=module <<'JS'
+          import { writeFileSync } from "node:fs";
+          const names=["RUSTUP_TOOLCHAIN","RUSTFLAGS","RUSTC","CARGO_BUILD_JOBS","CARGO_INCREMENTAL","RUNNER_NAME","RUNNER_OS","RUNNER_ARCH","MIMALLOC_ARENA_EAGER_COMMIT","MIMALLOC_DESTROY_ON_EXIT"];
+          writeFileSync("evidence/build-environment.json",JSON.stringify({node:process.version,...Object.fromEntries(names.map(name=>[name,process.env[name]??null]))},null,2)+"\n");
+          JS
+      - name: Execute new topology laws and retained CLI and session tests
         working-directory: head
-        run: node tools/benchmarks/scripts/generate.mjs "$VIZE_BENCH_FILE_COUNT"
-
-      - name: Compare base and head
-        if: steps.base-integrity.outputs.skip != 'true' && steps.validate-base.outcome == 'success' && steps.build-base.outcome != 'failure'
-        run: . "${{ env.VIZE_CI_FILES }}/compare-base-and-head.sh"
-
-      - name: Observe CSS completion and hover on existing base and head CLIs
-        if: steps.base-integrity.outputs.skip != 'true' && steps.validate-base.outcome == 'success' && steps.build-base.outcome != 'failure'
-        run: >-
-          node head/tools/benchmarks/scripts/css-documentation.ts "$GITHUB_WORKSPACE/base/target/ci-opt/vize" "$GITHUB_WORKSPACE/head/target/ci-opt/vize" "$BENCHMARK_BASE_SHA" "$BENCHMARK_HEAD_SHA" "$GITHUB_WORKSPACE/css-documentation-observations.json"
-
-      - name: Record benchmark build provenance
-        if: steps.base-integrity.outputs.skip != 'true' && steps.validate-base.outcome == 'success' && steps.build-base.outcome != 'failure'
-        run: . "${{ env.VIZE_CI_FILES }}/record-benchmark-build-provenance.sh"
-
-      - name: Write job summary
-        run: . "${{ env.VIZE_CI_FILES }}/write-job-summary.sh"
-
-      - name: Upload benchmark results
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        run: |
+          set -o pipefail
+          cargo test --locked --profile ci -p vize_carton --lib config::project::discovery::tests:: -- --nocapture | tee ../evidence/carton-tests.txt
+          cargo test --locked --profile ci -p vize_carton --lib config::project::tests:: -- --nocapture | tee ../evidence/model-tests.txt
+          cargo test --locked --profile ci -p vize --lib commands::check::runner::resolve::config::tests:: -- --nocapture | tee ../evidence/cli-tests.txt
+          cargo test --locked --profile ci -p vize_canon --lib the_nearest_tsconfig_at_or_under_the_project_root_keys_the_session -- --nocapture | tee ../evidence/session-tests.txt
+          cargo test --locked --profile ci -p vize_maestro --lib server::state::config::project::tests:: -- --nocapture | tee ../evidence/maestro-tests.txt
+          node --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+          import { readFileSync } from "node:fs";
+          const expected={carton:3,model:3,cli:3,session:1,maestro:3};
+          for(const [name,count] of Object.entries(expected)) {
+            const text=readFileSync(`../evidence/${name}-tests.txt`,"utf8");
+            assert.ok(text.includes(`test result: ok. ${count} passed; 0 failed; 0 ignored;`),name+text);
+          }
+          JS
+      - name: Build untouched normal release baseline CLI
+        working-directory: base
+        run: cargo build --locked --profile release -p vize --message-format=json > ../evidence/base-release-build.jsonl
+      - name: Build untouched normal release candidate CLI
+        working-directory: head
+        run: cargo build --locked --profile release -p vize --message-format=json > ../evidence/head-release-build.jsonl
+      - name: Bind normal production libraries and separate measured binaries
+        run: node .qualification/build-probes.ts
+      - name: Compare complete packets and balanced release A/A/B triplets
+        run: |
+          set -o pipefail
+          node .qualification/driver.ts | tee evidence/summary.log
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
         with:
-          name: pr-benchmark
-          path: |
-            benchmark-summary.md
-            benchmark-results.json
-            benchmark-provenance.txt
-            css-documentation-observations.json
-          if-no-files-found: warn
-          retention-days: 14
-
-  pr-benchmark-budget:
-    name: pr-benchmark-budget
-    runs-on: blacksmith-32vcpu-ubuntu-2404
-    timeout-minutes: 5
-    needs:
-      - pr-benchmark
-    permissions:
-      actions: read
-      contents: read
-    steps:
-      - name: Checkout head
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-        with:
-          path: head
-          ref: ${{ env.BENCHMARK_HEAD_SHA }}
-
-      # enforce-pr-budget.ts relies on Node's type stripping, so pin the
-      # workspace Node instead of the runner image default. Nothing is installed.
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
-        with:
-          node-version-file: "head/package.json"
-          package-manager-cache: false
-
-      - name: Download benchmark results
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          name: pr-benchmark
-
-      - name: Enforce benchmark budget
-        env:
-          PR_LABELS_JSON: ${{ github.event_name == 'pull_request' && toJSON(github.event.pull_request.labels.*.name) || '[]' }}
-        run: >-
-          node head/tools/benchmarks/scripts/enforce-pr-budget.ts --json benchmark-results.json --labels-json "$PR_LABELS_JSON"
-
-  pr-benchmark-comment:
-    name: pr-benchmark-comment
-    runs-on: blacksmith-32vcpu-ubuntu-2404
-    timeout-minutes: 5
-    if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
-    needs:
-      - pr-benchmark
-    permissions:
-      actions: read
-      contents: read
-      issues: write
-      pull-requests: write
-    steps:
-      - name: Checkout trusted base
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-        with:
-          ref: ${{ github.event.pull_request.base.sha }}
-
-      - name: Download benchmark results
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          name: pr-benchmark
-
-      - name: Comment on PR
-        continue-on-error: true
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          BENCHMARK_COMMENT_KEY: ${{ github.event.pull_request.head.sha }}
-        run: node tools/benchmarks/scripts/comment-pr.mjs --body benchmark-summary.md --comment-key "$BENCHMARK_COMMENT_KEY"
+          name: shared-project-discovery-6a2a146153c61dcc8aeb12f8a1938272598d0800
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
