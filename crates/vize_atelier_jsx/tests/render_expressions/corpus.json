@@ -1,0 +1,53 @@
+{
+  "issue": 12477,
+  "cases": [
+    {
+      "id": "statements-before-return",
+      "source": "const App = () => <ul>{state.items.map((item) => { state.record('before:' + item.id); const label = item.name.toUpperCase(); return <li key={item.id}>{label}</li>; })}</ul>;"
+    },
+    {
+      "id": "third-array-parameter",
+      "source": "const App = () => <ul>{state.items.map((item, index, all) => <li key={item.id}>{index}:{all.length}:{item.name}</li>)}</ul>;"
+    },
+    {
+      "id": "rest-parameters",
+      "source": "const App = () => <ul>{state.items.map((...args) => <li key={args[0].id}>{args[0].name}:{args[1]}:{args[2].length}</li>)}</ul>;"
+    },
+    {
+      "id": "function-this-argument",
+      "source": "const App = () => <ul>{state.items.map(function (item, index, all) { state.record(this.prefix + ':' + item.id); return <li key={item.id}>{this.prefix}:{item.name}:{index}:{all.length}</li>; }, state.receiver)}</ul>;"
+    },
+    {
+      "id": "early-return-and-order",
+      "source": "const App = () => <ul>{state.items.map((item) => { state.record('before:' + item.id); if (item.hidden) { state.record('skip:' + item.id); return null; } const label = item.name.toUpperCase(); state.record('return:' + item.id); return <li key={item.id}>{label}</li>; })}</ul>;"
+    },
+    {
+      "id": "nested-render-call",
+      "source": "const identity = (node) => { state.record('identity'); return node; }; const App = () => <ul>{state.items.map((item) => { const label = item.name; state.record('item:' + item.id); return identity(<li key={item.id}>{label}</li>); })}</ul>;"
+    },
+    {
+      "id": "nested-arrow-scope",
+      "source": "const App = () => <ul>{state.items.map((item) => { const label = item.name; const render = (suffix) => <li key={item.id}>{label}:{suffix}</li>; state.record('render:' + item.id); return render('tail'); })}</ul>;"
+    },
+    {
+      "id": "optional-call",
+      "source": "const App = () => <ul>{state.items.map?.((item) => { const label = item.name; state.record('optional:' + item.id); return <li key={item.id}>{label}</li>; })}</ul>;"
+    },
+    {
+      "id": "custom-map-receiver",
+      "source": "const items = { get map() { state.record('get-map'); return function (callback) { state.record(this === items ? 'receiver' : 'lost-receiver'); return state.items.map(callback); }; } }; const App = () => <ul>{items.map((item) => { const label = item.name; state.record('item:' + item.id); return <li key={item.id}>{label}</li>; })}</ul>;"
+    },
+    {
+      "id": "non-jsx-return-values",
+      "source": "const App = () => <ul>{state.items.map((item) => { state.record('item:' + item.id); if (item.hidden) return false; if (item.id === 2) return item.name; return <li key={item.id}>{item.name}</li>; })}</ul>;"
+    },
+    {
+      "id": "flat-map-call",
+      "source": "const App = () => <ul>{state.items.flatMap((item) => { const label = item.name; state.record('flat:' + item.id); return [<li key={item.id}>{label}</li>]; })}</ul>;"
+    },
+    {
+      "id": "multiple-roots-in-expression",
+      "source": "const App = () => <ul>{state.items.map((item) => { const label = item.name; state.record('pair:' + item.id); return item.hidden ? <li key={item.id}>hidden</li> : <li key={item.id}>{label}</li>; })}</ul>;"
+    }
+  ]
+}
