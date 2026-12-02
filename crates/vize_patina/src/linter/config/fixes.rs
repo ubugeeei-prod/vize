@@ -16,16 +16,13 @@ impl LintResult {
         if self.diagnostics.is_empty() {
             return None;
         }
-        let mut fixes = self
-            .diagnostics
-            .iter()
-            .filter_map(|diagnostic| diagnostic.fix.as_ref());
-        let first = fixes.next()?;
         // CLI and native API callers apply synchronously within one lint pass.
         // The borrowed source is their snapshot; it cannot change during this call.
         let snapshot = VersionedSource::new((), 0, SourceRoot::new(source).ok()?);
-        let edits = core::iter::once(first)
-            .chain(fixes)
+        let edits = self
+            .diagnostics
+            .iter()
+            .filter_map(|diagnostic| diagnostic.fix.as_ref())
             .flat_map(|fix| &fix.edits)
             .map(|edit| (Span::new(edit.start, edit.end), edit.new_text.as_str()));
         snapshot.apply_selected_edits(edits, snapshot).ok()?
