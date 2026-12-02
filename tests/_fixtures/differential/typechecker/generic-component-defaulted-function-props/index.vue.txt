@@ -1,0 +1,5 @@
+<script setup lang="ts">
+import List from "../components/List.vue";
+import { useThings } from "../things";
+</script>
+<template><List :list-hook="useThings" :columns="[{ key: 'name' }]" /></template>

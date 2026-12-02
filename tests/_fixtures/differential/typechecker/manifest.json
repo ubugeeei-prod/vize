@@ -68903,6 +68903,50 @@
       }
     },
     {
+      "id": "typechecker/regression/generic-component-defaulted-function-props",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "generic-component-defaulted-function-props/things.ts.txt",
+          "sha256": "51c3ad972650dc9459e08c6394353d7d4e8ce2141dadf4e59dc74ac59ead24ae",
+          "role": "issue-authored-reproduction"
+        },
+        {
+          "path": "generic-component-defaulted-function-props/List.vue.txt",
+          "sha256": "92ec37715fb48e82947dac2d0da9cb1e81e51adf2fb9381887d7933e08c0b460",
+          "role": "issue-authored-reproduction"
+        },
+        {
+          "path": "generic-component-defaulted-function-props/index.vue.txt",
+          "sha256": "aa6131b93299524950e2aef2789fbe4311be21909c44a950a40c3fd8d72db275",
+          "role": "issue-authored-reproduction"
+        },
+        {
+          "path": "generic-component-defaulted-function-props/Controls.vue.txt",
+          "sha256": "c50f9a352f244cf1eb13b611ae6fa46799c65779563b5907c2dec0cf9363e59c",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "generic_component_infers_from_a_defaulted_function_prop: reported defaulted hook prop, both column keys, explicit instantiation and a vue-tsc 3.3.14 negative key."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/generic-emit-overload-order-11435",
       "state": "active",
       "targets": [

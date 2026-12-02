@@ -1,0 +1,9 @@
+<script setup lang="ts" generic="TRow extends object">
+import type { Ref } from "vue";
+const props = defineProps<{
+  listHook: () => { data: Ref<{ items?: TRow[] } | undefined> };
+  columns: readonly { key: keyof NoInfer<TRow> }[];
+}>();
+const q = props.listHook();
+</script>
+<template><div v-for="(r, i) in q.data.value?.items ?? []" :key="i">{{ r }}</div></template>
