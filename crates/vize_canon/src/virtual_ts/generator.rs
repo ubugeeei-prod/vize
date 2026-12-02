@@ -100,7 +100,6 @@ pub(crate) fn generate_virtual_ts_with_shared_parses(
 ) -> VirtualTsOutput {
     let _bindings_scope = super::script_facts::cache_bindings(summary);
     let check_options = generation_options.check_options;
-    let check_props = check_options.check_props;
     let script_source_offset =
         |offset| generation_options.script_source_offset(script_offset, offset);
     let dialect = generation_options.dialect;
@@ -562,7 +561,7 @@ pub(crate) fn generate_virtual_ts_with_shared_parses(
                 setup_props_plan.generate_props_variables(
                     &mut ts,
                     src,
-                    check_props && !legacy_vue2,
+                    check_options.check_props && !legacy_vue2,
                     &mut semantic_links,
                     &mut prop_default_key_links,
                     crate::virtual_ts::props::TemplatePropsScope::new(
@@ -680,10 +679,7 @@ pub(crate) fn generate_virtual_ts_with_shared_parses(
         }
         #("\n\n")
     }
-    if needs_key_vnode_import {
-        super::expressions::emit_vnode_import(&mut ts, summary);
-    }
-    ts.push_str("// Invoke setup to verify types\n");
+    preamble::emit_post_setup_preamble(&mut ts, summary, needs_key_vnode_import);
     semantic_links.extend(script_module::emit_exports(
         &mut ts,
         &mut mappings,

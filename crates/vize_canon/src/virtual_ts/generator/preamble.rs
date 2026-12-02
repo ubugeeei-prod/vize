@@ -89,6 +89,18 @@ pub(super) fn emit_module_preamble(
     emit_slot_payload_helpers(ts, summary, !options.hoist_shared_preamble);
 }
 
+/// Imports needed by retained template checks stay at module scope.
+pub(super) fn emit_post_setup_preamble(
+    ts: &mut crate::virtual_ts::TextBuf,
+    summary: &Croquis,
+    needs_key_vnode_import: bool,
+) {
+    if needs_key_vnode_import {
+        crate::virtual_ts::expressions::emit_vnode_import(ts, summary);
+    }
+    ts.push_str("// Invoke setup to verify types\n");
+}
+
 /// Standalone native documents cannot rely on the program-wide ambient file.
 fn emit_embedded_helpers(
     ts: &mut crate::virtual_ts::TextBuf,
