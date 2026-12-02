@@ -80,6 +80,25 @@ impl<'a> Builder<'a> {
                 },
                 &self.allocator,
             )),
+            Owner::RenderExpr {
+                expression,
+                regions,
+            } => Op::RenderExpr(Box::new_in(
+                crate::op::RenderExprOp {
+                    expression,
+                    regions,
+                    span,
+                },
+                &self.allocator,
+            )),
+            Owner::RenderRegion => {
+                self.close_render_region(children, span);
+                return ClosedFrame {
+                    native_if: None,
+                    original_for: None,
+                    element: None,
+                };
+            }
             // Host loops close in `host_for`, which owns both of their regions.
             Owner::HostFor { .. } | Owner::HostRegion => {
                 return ClosedFrame {

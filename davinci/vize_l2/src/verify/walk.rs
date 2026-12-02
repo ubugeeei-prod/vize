@@ -43,6 +43,7 @@ fn keyword(op: &DumpOp) -> &'static str {
         DumpOp::Comment(_) => "ui.comment",
         DumpOp::If(_) => "ui.if",
         DumpOp::And(_) => "ui.and",
+        DumpOp::RenderExpr(_) => "ui.render-expr",
         DumpOp::For(_) | DumpOp::OriginalFor(_) => "ui.for",
         DumpOp::Slot(_) => "ui.slot",
     }
@@ -60,6 +61,7 @@ fn op_span(op: &DumpOp) -> Span {
         DumpOp::Comment(comment) => comment.span,
         DumpOp::If(if_op) => if_op.span,
         DumpOp::And(and) => and.span,
+        DumpOp::RenderExpr(host) => host.span,
         DumpOp::For(for_op) => for_op.span,
         DumpOp::OriginalFor(for_op) => for_op.span,
         DumpOp::Slot(slot) => slot.span,
@@ -118,6 +120,22 @@ fn visit_op(op: &DumpOp, owner: Owner, rigor: Rigor, out: &mut Vec<Violation>) {
         DumpOp::Text(_) | DumpOp::Interpolation(_) | DumpOp::ChildValue(_) | DumpOp::Comment(_) => {
         }
         DumpOp::If(if_op) => visit_if(if_op, rigor, out),
+        DumpOp::RenderExpr(host) => {
+            let allocator = vize_l0::Allocator::default();
+            if host.load_expression_in(&allocator).is_err() {
+                out.push(Violation {
+                    code: ViolationCode::RenderRegions,
+                    span,
+                    message: cstr!("`ui.render-expr` host and maximal regions disagree"),
+                });
+            }
+            for region in &host.regions {
+                line_checks("region", region.span, Some((kw, span)), out);
+                for child in &region.ops {
+                    visit_op(child, Some(("region", region.span)), rigor, out);
+                }
+            }
+        }
         DumpOp::For(for_op) => {
             let empty = for_op
                 .host

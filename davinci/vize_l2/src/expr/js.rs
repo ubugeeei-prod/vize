@@ -16,6 +16,9 @@
 //! retains no ASTs, so the lowering is where a template expression first
 //! parses on the Davinci lane - through this one admission rule, never a
 //! private variant of it. The deviation is recorded in the P2-8 record.
+//! The single exception is the `ui.render-expr` host position: its dedicated
+//! [`JsExpr::parse_render_in`] folio entry admits complete TSX while retaining
+//! every maximal JSX root as a lazily executed replacement region.
 //!
 //! Unlike armature's site, a parse here does **not** increment the
 //! `davinci.expr.parses` profiler counter: the P1-5 counter law
@@ -70,6 +73,11 @@ pub struct JsExpr<'a> {
 
 impl<'a> JsExpr<'a> {
     /// Transfer an existing AST, retaining its children without parsing or walking.
+    ///
+    /// This borrows both the supplied AST and source. A producer promising an
+    /// independent output arena must clone both into that arena first. As with
+    /// the public payload fields, syntax identity remains a low-level producer
+    /// contract; source-facing factories must retain authoritative original syntax.
     pub fn from_retained_in(
         allocator: &'a Allocator,
         ast: &'a oxc_ast::ast::Expression<'a>,
@@ -164,11 +172,45 @@ impl<'a> JsExpr<'a> {
         allocator: &'a Allocator,
         source: &'a str,
     ) -> Result<oxc_ast::ast::Expression<'a>, OpaqueReason> {
+        Self::parse_ast_with_type(allocator, source, EXPR_SOURCE_TYPE)
+    }
+
+    /// Folio re-entry for a `ui.render-expr` host, admitting complete TSX only
+    /// in that op's expression position. Ordinary expression admission is unchanged.
+    /// Source lowering transfers its original AST through [`Self::from_retained_in`]
+    /// instead of calling this tooling load entry.
+    pub fn parse_render_in(
+        allocator: &'a Allocator,
+        source: &'a str,
+        span: Span,
+    ) -> Result<&'a Self, OpaqueReason> {
+        let parsed = Self::parse_render_ast_in(allocator, source)?;
+        Ok(allocator.alloc(Self {
+            ast: allocator.alloc(parsed),
+            source,
+            span,
+            coordinates: None,
+        }))
+    }
+
+    /// Owned AST form of the dedicated complete TSX host-expression entry.
+    pub fn parse_render_ast_in(
+        allocator: &'a Allocator,
+        source: &'a str,
+    ) -> Result<oxc_ast::ast::Expression<'a>, OpaqueReason> {
+        Self::parse_ast_with_type(allocator, source, SourceType::tsx())
+    }
+
+    fn parse_ast_with_type(
+        allocator: &'a Allocator,
+        source: &'a str,
+        source_type: SourceType,
+    ) -> Result<oxc_ast::ast::Expression<'a>, OpaqueReason> {
         if !expression_is_safe_to_parse(source) {
             return Err(OpaqueReason::NestingRefused);
         }
-        let oxc = allocator.as_oxc();
-        let Ok(parsed) = oxc_parser::Parser::new(oxc, source, EXPR_SOURCE_TYPE).parse_expression()
+        let Ok(parsed) =
+            oxc_parser::Parser::new(allocator.as_oxc(), source, source_type).parse_expression()
         else {
             return Err(OpaqueReason::ParseRejected);
         };

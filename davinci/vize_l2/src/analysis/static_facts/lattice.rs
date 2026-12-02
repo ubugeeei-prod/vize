@@ -98,10 +98,23 @@ pub(super) fn visit_region<P: ProvenanceSink, R: RemarkSink>(
     facts: &mut SideTable<StaticAnalysis>,
     remarks: &mut R,
 ) -> RegionSummary {
-    ensure_sufficient_stack(|| visit_region_guarded(walk, ops, ns, provenance, facts, remarks))
+    visit_region_with::<false, P, R>(walk, ops, ns, provenance, facts, remarks)
 }
 
-fn visit_region_guarded<P: ProvenanceSink, R: RemarkSink>(
+fn visit_region_with<const LAZY: bool, P: ProvenanceSink, R: RemarkSink>(
+    walk: &mut PageWalk,
+    ops: &[Op<'_>],
+    ns: Namespace,
+    provenance: &mut P,
+    facts: &mut SideTable<StaticAnalysis>,
+    remarks: &mut R,
+) -> RegionSummary {
+    ensure_sufficient_stack(|| {
+        visit_region_guarded::<LAZY, P, R>(walk, ops, ns, provenance, facts, remarks)
+    })
+}
+
+fn visit_region_guarded<const LAZY: bool, P: ProvenanceSink, R: RemarkSink>(
     walk: &mut PageWalk,
     ops: &[Op<'_>],
     ns: Namespace,
@@ -117,7 +130,7 @@ fn visit_region_guarded<P: ProvenanceSink, R: RemarkSink>(
                 for _ in element.bindings.iter() {
                     let _ = walk.mint();
                 }
-                let children = visit_region(
+                let children = visit_region_with::<LAZY, P, R>(
                     walk,
                     &element.children.ops,
                     children_ns(element.namespace, element.tag),
@@ -125,9 +138,9 @@ fn visit_region_guarded<P: ProvenanceSink, R: RemarkSink>(
                     facts,
                     remarks,
                 );
-                let fact = element_facts(element, &children);
+                let fact = host_barrier::<LAZY>(element_facts(element, &children));
                 publish(provenance, facts, id, "ui.element", element.span, fact);
-                if R::ENABLED {
+                if R::ENABLED && !LAZY {
                     super::remarks::element(remarks, element, fact, &children);
                 }
                 element_contribution(element, fact)
@@ -136,7 +149,7 @@ fn visit_region_guarded<P: ProvenanceSink, R: RemarkSink>(
                 for _ in component.bindings.iter() {
                     let _ = walk.mint();
                 }
-                let children = visit_region(
+                let children = visit_region_with::<LAZY, P, R>(
                     walk,
                     &component.children.ops,
                     ns,
@@ -144,9 +157,9 @@ fn visit_region_guarded<P: ProvenanceSink, R: RemarkSink>(
                     facts,
                     remarks,
                 );
-                let fact = component_facts(component, ns, &children);
+                let fact = host_barrier::<LAZY>(component_facts(component, ns, &children));
                 publish(provenance, facts, id, "ui.component", component.span, fact);
-                if R::ENABLED {
+                if R::ENABLED && !LAZY {
                     super::remarks::component(remarks, component, fact);
                 }
                 // The legacy lattice: a component child is dynamic, is
@@ -180,7 +193,14 @@ fn visit_region_guarded<P: ProvenanceSink, R: RemarkSink>(
             },
             Op::If(if_op) => {
                 for branch in if_op.branches.iter() {
-                    visit_region(walk, &branch.region.ops, ns, provenance, facts, remarks);
+                    visit_region_with::<LAZY, P, R>(
+                        walk,
+                        &branch.region.ops,
+                        ns,
+                        provenance,
+                        facts,
+                        remarks,
+                    );
                 }
                 Contribution {
                     level: ChildLevel::Dynamic,
@@ -189,7 +209,31 @@ fn visit_region_guarded<P: ProvenanceSink, R: RemarkSink>(
                 }
             }
             Op::And(and) => {
-                visit_region(walk, &and.region.ops, ns, provenance, facts, remarks);
+                visit_region_with::<LAZY, P, R>(
+                    walk,
+                    &and.region.ops,
+                    ns,
+                    provenance,
+                    facts,
+                    remarks,
+                );
+                Contribution {
+                    level: ChildLevel::Dynamic,
+                    nested: false,
+                    native: false,
+                }
+            }
+            Op::RenderExpr(host) => {
+                for region in &host.regions {
+                    visit_region_with::<true, P, R>(
+                        walk,
+                        &region.region.ops,
+                        ns,
+                        provenance,
+                        facts,
+                        remarks,
+                    );
+                }
                 Contribution {
                     level: ChildLevel::Dynamic,
                     nested: false,
@@ -198,7 +242,14 @@ fn visit_region_guarded<P: ProvenanceSink, R: RemarkSink>(
             }
             Op::For(for_op) => {
                 for region in for_op.regions() {
-                    visit_region(walk, &region.ops, ns, provenance, facts, remarks);
+                    visit_region_with::<LAZY, P, R>(
+                        walk,
+                        &region.ops,
+                        ns,
+                        provenance,
+                        facts,
+                        remarks,
+                    );
                 }
                 Contribution {
                     level: ChildLevel::Dynamic,
@@ -207,7 +258,14 @@ fn visit_region_guarded<P: ProvenanceSink, R: RemarkSink>(
                 }
             }
             Op::OriginalFor(for_op) => {
-                visit_region(walk, &for_op.region.ops, ns, provenance, facts, remarks);
+                visit_region_with::<LAZY, P, R>(
+                    walk,
+                    &for_op.region.ops,
+                    ns,
+                    provenance,
+                    facts,
+                    remarks,
+                );
                 Contribution {
                     level: ChildLevel::Dynamic,
                     nested: false,
@@ -218,7 +276,14 @@ fn visit_region_guarded<P: ProvenanceSink, R: RemarkSink>(
                 for _ in slot.bindings.iter() {
                     let _ = walk.mint();
                 }
-                visit_region(walk, &slot.fallback.ops, ns, provenance, facts, remarks);
+                visit_region_with::<LAZY, P, R>(
+                    walk,
+                    &slot.fallback.ops,
+                    ns,
+                    provenance,
+                    facts,
+                    remarks,
+                );
                 // An outlet is dynamic and non-native, but counts as a
                 // static nested child when its whole props surface is
                 // static (the shipped `is_plain_static_nested_element`
@@ -357,3 +422,19 @@ fn publish(
 
 #[cfg(any(test, feature = "composed-template-analysis"))]
 pub(crate) mod composed;
+
+/// A lazy host is an execution boundary, even for literal nested elements.
+#[inline]
+fn host_barrier<const LAZY: bool>(fact: StaticAnalysis) -> StaticAnalysis {
+    if LAZY {
+        StaticAnalysis {
+            level: StaticLevel::NotStatic,
+            props_hoistable: false,
+            nested_static: false,
+            native_descendants: false,
+            foreign: fact.foreign,
+        }
+    } else {
+        fact
+    }
+}

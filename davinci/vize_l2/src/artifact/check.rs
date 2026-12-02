@@ -101,6 +101,15 @@ fn check_node(
     if let Some(error) = error {
         return Err(error);
     }
+    if let NodeRef::Op(Op::RenderExpr(host)) = node {
+        render_expression(
+            parts.source,
+            id,
+            host.expression,
+            host.span,
+            host.regions.iter().map(|region| region.span),
+        )?;
+    }
     if let NodeRef::Op(Op::If(if_op)) = node {
         if if_op.branches.is_empty() {
             return Err(L2TemplateError::InvalidIf {
@@ -248,6 +257,26 @@ pub(super) fn span(source: &str, node: Option<NodeId>, range: Span) -> Result<()
             .is_none()
     {
         return Err(L2TemplateError::InvalidSpan { node, span: range });
+    }
+    Ok(())
+}
+
+/// A host must refer to exact authored bytes and exactly its maximal render roots.
+pub(super) fn render_expression(
+    source: &str,
+    id: NodeId,
+    expression: ExprRef<'_>,
+    owner: Span,
+    spans: impl IntoIterator<Item = Span>,
+) -> Result<(), L2TemplateError> {
+    self::expression(source, id, expression, owner)?;
+    if !matches!(expression, ExprRef::Js(js) if js.matches_authored_source(source) && source.get(js.span.start as usize..js.span.end as usize) == Some(js.source))
+        || crate::op::render_expr::validate_render_regions(expression, spans).is_err()
+    {
+        return Err(L2TemplateError::InvalidRenderExpr {
+            node: id,
+            span: owner,
+        });
     }
     Ok(())
 }

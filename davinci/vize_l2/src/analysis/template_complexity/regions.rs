@@ -44,6 +44,12 @@ fn visit_region_guarded(
             }
             Op::If(if_op) => visit_if(walk, if_op, id, depth, facts),
             Op::And(and) => visit_and(walk, and, id, depth, facts),
+            Op::RenderExpr(host) => {
+                score(host.expression, id, depth, facts);
+                for region in &host.regions {
+                    visit_nested(walk, &region.region.ops, depth, facts);
+                }
+            }
             Op::For(for_op) => {
                 // Rule `for`: one decision (continue or exit), a structure.
                 // The source evaluates once, outside the repeated body.

@@ -17,6 +17,8 @@ use crate::op::{Attribute as IrAttribute, DynamicName, Namespace, Op as IrOp, Re
 
 mod binding;
 mod expr;
+mod render_expr;
+pub use render_expr::{RenderExpr, RenderExprRegion};
 
 pub use crate::dump::owned::binding::{
     Bind, Binding, Model, On, SlotContent, SlotsObject, VueCloak, VueCssBind, VueDirective,
@@ -52,6 +54,8 @@ pub enum Op {
     OriginalFor(OriginalFor),
     /// `ui.slot`.
     Slot(Slot),
+    /// `ui.render-expr`.
+    RenderExpr(RenderExpr),
 }
 
 /// Mirror of [`DynamicName`].
@@ -304,6 +308,18 @@ fn own_op_guarded(op: &IrOp<'_>) -> Op {
             ops: own_region(&and.region),
             span: and.span,
         }),
+        IrOp::RenderExpr(host) => Op::RenderExpr(RenderExpr {
+            expression: own_expr(&host.expression),
+            regions: host
+                .regions
+                .iter()
+                .map(|region| RenderExprRegion {
+                    span: region.span,
+                    ops: own_region(&region.region),
+                })
+                .collect(),
+            span: host.span,
+        }),
         IrOp::For(for_op) => Op::For(For {
             binding: ForBinding {
                 source: own_expr(&for_op.binding.source),
@@ -384,6 +400,14 @@ fn count_op_guarded(op: &Op) -> u64 {
         }
         Op::OriginalFor(for_op) => 1 + for_op.ops.iter().map(count_op).sum::<u64>(),
         Op::And(and) => 1 + and.ops.iter().map(count_op).sum::<u64>(),
+        Op::RenderExpr(host) => {
+            1 + host
+                .regions
+                .iter()
+                .flat_map(|region| &region.ops)
+                .map(count_op)
+                .sum::<u64>()
+        }
         Op::Slot(slot) => {
             1 + slot.bindings.len() as u64 + slot.fallback.iter().map(count_op).sum::<u64>()
         }

@@ -144,6 +144,11 @@ fn visit_ops_guarded<'a>(
                 }
             }
             Op::And(and) => visit_ops(walk, &mut and.region.ops, visit),
+            Op::RenderExpr(host) => {
+                for region in &mut host.regions {
+                    visit_ops(walk, &mut region.region.ops, visit);
+                }
+            }
             Op::For(for_op) => {
                 visit_ops(walk, &mut for_op.region.ops, visit);
                 if let Some(empty) = for_op.host.as_mut().and_then(|host| host.empty.as_mut()) {

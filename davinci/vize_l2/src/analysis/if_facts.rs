@@ -109,6 +109,7 @@ fn carrier_surface<'w, 'a>(
         | Op::ChildValue(_)
         | Op::If(_)
         | Op::And(_)
+        | Op::RenderExpr(_)
         | Op::For(_)
         | Op::OriginalFor(_) => None,
     }

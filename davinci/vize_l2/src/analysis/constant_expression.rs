@@ -88,6 +88,15 @@ impl ConstWalk {
 }
 
 impl<'a> Visit<'a> for ConstWalk {
+    // Render roots execute under their host and can never justify a hoist.
+    fn visit_jsx_element(&mut self, _: &js::JSXElement<'a>) {
+        self.dynamic = true;
+    }
+
+    fn visit_jsx_fragment(&mut self, _: &js::JSXFragment<'a>) {
+        self.dynamic = true;
+    }
+
     fn visit_identifier_reference(&mut self, ident: &js::IdentifierReference<'a>) {
         if !self.is_local(ident.name.as_str()) {
             self.dynamic = true;

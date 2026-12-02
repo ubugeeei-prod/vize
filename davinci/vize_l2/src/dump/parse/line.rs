@@ -14,9 +14,9 @@ use vize_l0::{Span, String, cstr};
 use crate::dump::codec::Grammar;
 use crate::dump::owned::{
     And, Attribute, Bind, Branch, Comment, Component, Element, For, ForBinding, HostFor, If,
-    Interpolation, Model, Name, On, Op, OriginalFor, Slot, SlotContent, SlotsObject, Text,
-    VueCloak, VueCssBind, VueDirective, VueHtml, VueMemo, VueOnce, VueShow, VueSlotScope, VueSync,
-    VueText,
+    Interpolation, Model, Name, On, Op, OriginalFor, RenderExpr, RenderExprRegion, Slot,
+    SlotContent, SlotsObject, Text, VueCloak, VueCssBind, VueDirective, VueHtml, VueMemo, VueOnce,
+    VueShow, VueSlotScope, VueSync, VueText,
 };
 use crate::dump::parse::expr_token::take_expr;
 use crate::op::Namespace;
@@ -40,6 +40,7 @@ pub(in crate::dump) enum Item {
     VueText(VueText),
     Cloak(VueCloak),
     Branch(Branch),
+    RenderRegion(RenderExprRegion),
     /// `empty`: the `@empty` region of the enclosing host `ui.for`.
     Empty,
     Op(Op),
@@ -113,6 +114,12 @@ pub(in crate::dump) fn parse_item(
     match keyword {
         "attr" => attr(rest, line_no),
         "branch" => branch(rest, line_no),
+        "region" if matches!(grammar, Grammar::CurrentV2) => {
+            Ok(Item::RenderRegion(RenderExprRegion {
+                span: final_span(rest, line_no)?,
+                ops: alloc::vec::Vec::new(),
+            }))
+        }
         "empty" if rest.is_empty() => Ok(Item::Empty),
         "ui.element" => element(rest, line_no, grammar),
         "ui.component" => component(rest, line_no, grammar),
@@ -125,6 +132,14 @@ pub(in crate::dump) fn parse_item(
             span: final_span(rest, line_no)?,
         }))),
         "ui.and" => and(rest, line_no),
+        "ui.render-expr" if matches!(grammar, Grammar::CurrentV2) => {
+            let (expression, tail) = take_expr(rest, line_no)?;
+            Ok(Item::Op(Op::RenderExpr(RenderExpr {
+                expression,
+                regions: alloc::vec::Vec::new(),
+                span: tail_span(tail, line_no)?,
+            })))
+        }
         "ui.for" => for_op(rest, line_no),
         "ui.slot" => slot(rest, line_no),
         "ui.bind" => crate::dump::parse::binding_line::bind(rest, line_no),
