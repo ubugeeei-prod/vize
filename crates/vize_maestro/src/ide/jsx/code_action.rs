@@ -37,6 +37,45 @@ impl JsxCodeActionService {
     /// Collect quickfix code actions for the fixable diagnostics overlapping
     /// `range` in a `.jsx`/`.tsx` document.
     pub fn code_actions(content: &str, uri: &Url, range: Range) -> Vec<CodeActionOrCommand> {
+        Self::collect_actions(
+            content,
+            uri,
+            range,
+            #[cfg(feature = "native")]
+            None,
+        )
+    }
+
+    /// Publish authored JSX fixes against the server's captured open document.
+    #[cfg(feature = "native")]
+    pub(crate) fn code_actions_for_snapshot(
+        state: &crate::server::ServerState,
+        content: &str,
+        uri: &Url,
+        range: Range,
+        revision: u64,
+        version: i32,
+    ) -> Vec<CodeActionOrCommand> {
+        Self::collect_actions(
+            content,
+            uri,
+            range,
+            Some((
+                state,
+                super::super::code_action::LintEditStamp { revision, version },
+            )),
+        )
+    }
+
+    fn collect_actions(
+        content: &str,
+        uri: &Url,
+        range: Range,
+        #[cfg(feature = "native")] snapshot: Option<(
+            &crate::server::ServerState,
+            super::super::code_action::LintEditStamp,
+        )>,
+    ) -> Vec<CodeActionOrCommand> {
         let lang = JsxLang::from_path(uri.path());
         let result = vize_patina::lint_jsx(content, uri.path(), lang);
 
@@ -53,17 +92,19 @@ impl JsxCodeActionService {
                 continue;
             }
 
-            let edits: Vec<TextEdit> = fix
-                .edits
-                .iter()
-                .map(|edit| TextEdit {
-                    range: offsets_to_range(content, edit.start, edit.end),
-                    new_text: edit.new_text.to_string(),
-                })
-                .collect();
-
-            let mut changes = HashMap::new();
-            changes.insert(uri.clone(), edits);
+            #[cfg(feature = "native")]
+            let workspace_edit = if let Some((state, stamp)) = snapshot {
+                let Some(edit) = super::super::code_action::workspace_edit_for_snapshot(
+                    state, uri, content, stamp, content, 0, &fix.edits,
+                ) else {
+                    continue;
+                };
+                edit
+            } else {
+                unversioned_edit(content, uri, &fix.edits)
+            };
+            #[cfg(not(feature = "native"))]
+            let workspace_edit = unversioned_edit(content, uri, &fix.edits);
 
             #[expect(
                 clippy::disallowed_macros,
@@ -73,11 +114,7 @@ impl JsxCodeActionService {
                 title: format!("Fix: {}", fix.message),
                 kind: Some(CodeActionKind::QUICKFIX),
                 diagnostics: None,
-                edit: Some(WorkspaceEdit {
-                    changes: Some(changes),
-                    document_changes: None,
-                    change_annotations: None,
-                }),
+                edit: Some(workspace_edit),
                 command: None,
                 is_preferred: Some(true),
                 disabled: None,
@@ -89,6 +126,26 @@ impl JsxCodeActionService {
         actions
     }
 }
+
+fn unversioned_edit(content: &str, uri: &Url, edits: &[vize_patina::TextEdit]) -> WorkspaceEdit {
+    let edits = edits
+        .iter()
+        .map(|edit| TextEdit {
+            range: offsets_to_range(content, edit.start, edit.end),
+            new_text: edit.new_text.to_string(),
+        })
+        .collect();
+    let mut changes = HashMap::new();
+    changes.insert(uri.clone(), edits);
+    WorkspaceEdit {
+        changes: Some(changes),
+        document_changes: None,
+        change_annotations: None,
+    }
+}
+
+#[cfg(all(test, feature = "native"))]
+mod versioned_tests;
 
 /// Convert an original-source byte range into an LSP [`Range`] (UTF-16 columns).
 fn offsets_to_range(content: &str, start: u32, end: u32) -> Range {

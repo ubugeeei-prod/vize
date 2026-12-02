@@ -44,6 +44,8 @@ mod template_lint;
 mod versioned_auto_import_tests;
 #[cfg(feature = "native")]
 mod versioned_lint_edits;
+#[cfg(feature = "native")]
+pub(in crate::ide) use versioned_lint_edits::{LintEditStamp, workspace_edit_for_snapshot};
 
 use script_bindings::sfc_script_declares;
 

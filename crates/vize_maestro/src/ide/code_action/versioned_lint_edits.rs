@@ -2,7 +2,7 @@
 
 use tower_lsp::lsp_types::{
     CodeActionOrCommand, Diagnostic, DocumentChanges, OneOf,
-    OptionalVersionedTextDocumentIdentifier, Position, Range, TextDocumentEdit, TextEdit,
+    OptionalVersionedTextDocumentIdentifier, Position, Range, TextDocumentEdit, TextEdit, Url,
     WorkspaceEdit,
 };
 use vize_l0::line_index::offset_to_line_col;
@@ -10,12 +10,13 @@ use vize_l0::{SourceRoot, Span};
 use vize_l1::edit::{EditSet, VersionedSource};
 
 use super::{CodeActionService, IdeContext};
+use crate::server::ServerState;
 
 /// Supplied together with the request's real URI and shared authored buffer.
 #[derive(Clone, Copy)]
-pub(super) struct LintEditStamp {
-    pub(super) revision: u64,
-    pub(super) version: i32,
+pub(in crate::ide) struct LintEditStamp {
+    pub(in crate::ide) revision: u64,
+    pub(in crate::ide) version: i32,
 }
 
 impl CodeActionService {
@@ -46,14 +47,37 @@ pub(super) fn workspace_edit(
     body_start: usize,
     edits: &[vize_l0::diag::TextEdit],
 ) -> Option<WorkspaceEdit> {
+    workspace_edit_for_snapshot(
+        ctx.state,
+        ctx.uri,
+        &ctx.content,
+        stamp,
+        body,
+        body_start,
+        edits,
+    )
+}
+
+/// Shared publication boundary for a captured SFC or standalone JSX snapshot.
+/// The current document must still have its actual revision, client version,
+/// and the physical source buffer that produced the authored byte edits.
+pub(in crate::ide) fn workspace_edit_for_snapshot(
+    state: &ServerState,
+    uri: &Url,
+    content: &str,
+    stamp: LintEditStamp,
+    body: &str,
+    body_start: usize,
+    edits: &[vize_patina::TextEdit],
+) -> Option<WorkspaceEdit> {
     let body_end = body_start.checked_add(body.len())?;
-    if ctx.content.get(body_start..body_end)? != body {
+    if content.get(body_start..body_end)? != body {
         return None;
     }
     let frame = VersionedSource::new(
-        (ctx.uri, stamp.revision),
+        (uri, stamp.revision),
         stamp.version,
-        SourceRoot::new(&ctx.content).ok()?,
+        SourceRoot::new(content).ok()?,
     );
     let checked = edits
         .iter()
@@ -72,7 +96,7 @@ pub(super) fn workspace_edit(
     let set = EditSet::new(frame, &checked).ok()?;
 
     // No guard escapes this synchronous boundary or crosses an await.
-    let document = ctx.state.documents.get(ctx.uri)?;
+    let document = state.documents.get(uri)?;
     let current_source = document.text_snapshot();
     let current = VersionedSource::new(
         (&document.uri, document.revision()),
@@ -85,9 +109,8 @@ pub(super) fn workspace_edit(
         .iter()
         .map(|edit| {
             let span = edit.span();
-            let (start_line, start_character) =
-                offset_to_line_col(&ctx.content, span.start as usize);
-            let (end_line, end_character) = offset_to_line_col(&ctx.content, span.end as usize);
+            let (start_line, start_character) = offset_to_line_col(content, span.start as usize);
+            let (end_line, end_character) = offset_to_line_col(content, span.end as usize);
             OneOf::Left(TextEdit {
                 range: Range::new(
                     Position::new(start_line, start_character),
@@ -101,7 +124,7 @@ pub(super) fn workspace_edit(
         changes: None,
         document_changes: Some(DocumentChanges::Edits(vec![TextDocumentEdit {
             text_document: OptionalVersionedTextDocumentIdentifier {
-                uri: ctx.uri.clone(),
+                uri: uri.clone(),
                 version: Some(stamp.version),
             },
             edits,

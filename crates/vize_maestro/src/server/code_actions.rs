@@ -43,6 +43,22 @@ pub(super) async fn code_actions(
     } else if crate::utils::is_jsx_path(uri.path()) {
         // `.jsx`/`.tsx`: surface the fixable Patina/JSX-compiler diagnostics.
         // Lint-based (parse-only), so not gated on `typeChecker.jsxTypecheck`.
+        #[cfg(feature = "native")]
+        {
+            if server.state.supports_versioned_lint_edits() {
+                crate::ide::JsxCodeActionService::code_actions_for_snapshot(
+                    &server.state,
+                    content,
+                    uri,
+                    range,
+                    snapshot.revision,
+                    snapshot.version,
+                )
+            } else {
+                crate::ide::JsxCodeActionService::code_actions(content, uri, range)
+            }
+        }
+        #[cfg(not(feature = "native"))]
         crate::ide::JsxCodeActionService::code_actions(content, uri, range)
     } else {
         let ctx = context
@@ -201,6 +217,8 @@ fn code_action_kind_is_requested(kind: &CodeActionKind, requested: &[CodeActionK
 #[cfg(test)]
 #[cfg(feature = "native")]
 mod versioned_auto_import_tests;
+#[cfg(all(test, feature = "native"))]
+mod versioned_jsx_tests;
 #[cfg(test)]
 #[cfg(feature = "native")]
 mod versioned_template_suppression_tests;
