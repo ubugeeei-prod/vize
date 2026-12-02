@@ -14,6 +14,7 @@ mod constructor_emit_export;
 mod constructor_export;
 mod constructor_noinfer_return;
 mod current_loose_emit;
+mod dashed_attribute_camel;
 mod default_export_projection;
 mod dependency_ownership;
 mod dom_property_shared_types;

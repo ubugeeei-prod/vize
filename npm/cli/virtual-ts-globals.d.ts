@@ -336,7 +336,11 @@ declare global {
   type $ComponentGlobalHtmlAttrs =
     $IsAny<$NativeElements> extends true
       ? {}
-      : { [K in $ComponentNativeAttrNames as K | $ComponentAttrCamel<K>]?: unknown } & {
+      : {
+          [
+            K in $ComponentNativeAttrNames as K | $ComponentAttrCamel<K & `${string}-${string}`>
+          ]?: unknown;
+        } & {
           [K in `data-${string}` | `data${Capitalize<string>}`]?: unknown;
         };
   function __vizeComponentGlobalHtmlAttrs(value: $ComponentGlobalHtmlAttrs): void;

@@ -89,7 +89,7 @@ declare function __vizeNativeElementProp<__Tag extends PropertyKey, __Prop exten
 type $ComponentAttrCamel<S extends string> = S extends `${infer __H}-${infer __T}` ? `${__H}${Capitalize<$ComponentAttrCamel<__T>>}` : S;
 type $ComponentNativeElementNames = Extract<keyof $NativeElements, string>;
 type $ComponentNativeAttrNames = { [K in $ComponentNativeElementNames]: keyof $NativeElements[K] & string }[$ComponentNativeElementNames];
-type $ComponentGlobalHtmlAttrs = $IsAny<$NativeElements> extends true ? {} : { [K in $ComponentNativeAttrNames as K | $ComponentAttrCamel<K>]?: unknown } & { [K in `data-${string}` | `data${Capitalize<string>}`]?: unknown };
+type $ComponentGlobalHtmlAttrs = $IsAny<$NativeElements> extends true ? {} : { [K in $ComponentNativeAttrNames as K | $ComponentAttrCamel<K & `${string}-${string}`>]?: unknown } & { [K in `data-${string}` | `data${Capitalize<string>}`]?: unknown };
 declare function __vizeComponentGlobalHtmlAttrs(value: $ComponentGlobalHtmlAttrs): void;
 // The key witness of a generic export's fallthrough surface. Shared, it is
 // computed once per surface instead of once per generic instantiation; the
@@ -137,7 +137,7 @@ function __setup() {
 
 const slots = useSlots()
 
-  // @vize-map: 16873:16901 -> 0:58
+  // @vize-map: 16897:16925 -> 0:58
 
   // ========== Template Scope (inherits from setup) ==========
   const __vize_template = (function __template() {
