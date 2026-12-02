@@ -22,7 +22,9 @@ of one workflow remain separate executions. Every source cell must complete
 successfully before the producer starts; its receipt must match the real API job
 IDs. A saved artifact from a later failed/cancelled producer is refused. A queued
 or in-progress parent stays nonterminal; neither status is called success. A
-failed/cancelled completed parent is refused.
+failed/cancelled completed parent is refused. Queued leaf started_at values can
+be queue timestamps; execution ordering applies to running/completed consumers,
+while contradictory queued conclusions/completion times are refused.
 
 The pre-run T1 catalog independently enumerates the six existing writer files
 that produce eight packs. It uses the original manifest loaders and every case,

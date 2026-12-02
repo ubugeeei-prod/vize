@@ -195,6 +195,21 @@ test("real matrix cells share their owning call path and retain independent coor
   assert.equal(verifyQualifiedProducer(input).ready, true);
 });
 
+test("queued consumers retain GitHub queue timestamps without claiming execution", () => {
+  const input = fixture();
+  const queued = input.jobs.jobs[7]!;
+  queued.status = "queued";
+  queued.started_at = "2026-12-02T00:00:00Z";
+  assert.equal(verifyQualifiedProducer(input).ready, true);
+  for (const conclusion of ["success", "failure", "cancelled"]) {
+    queued.conclusion = conclusion;
+    assert.equal(verifyQualifiedProducer(input).ready, false);
+  }
+  queued.conclusion = null;
+  queued.completed_at = "2026-12-02T00:05:00Z";
+  assert.equal(verifyQualifiedProducer(input).ready, false);
+});
+
 const negatives: [string, (input: ReturnType<typeof fixture>) => void][] = [
   [
     "missing last matrix cell",

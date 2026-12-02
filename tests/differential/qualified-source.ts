@@ -188,14 +188,32 @@ export function verifyQualifiedProducer(
     ]);
     for (const job of jobs) {
       assert(allowedNames.has(job.name), `unplanned API job: ${job.name}`);
-      if (
-        plan.afterBoundaryJobs.some((planned) => planned.name === job.name) &&
-        job.startedAt !== null
-      )
-        assert(
-          producer.completedAt !== null && job.startedAt >= producer.completedAt,
-          `post-boundary job started before successful producer: ${job.name}`,
-        );
+      if (plan.afterBoundaryJobs.some((planned) => planned.name === job.name)) {
+        if (job.status === "queued") {
+          // GitHub can report created_at as started_at for a queued leaf. This
+          // is a queue timestamp, not proof that the consumer executed early.
+          assert.equal(job.conclusion, null, `queued consumer has a conclusion: ${job.name}`);
+          assert.equal(job.completedAt, null, `queued consumer has completed: ${job.name}`);
+        } else {
+          assert(
+            job.status === "in_progress" || job.status === "completed",
+            `unknown post-boundary job state: ${job.name}`,
+          );
+          assert.equal(
+            job.conclusion,
+            job.status === "completed" ? "success" : null,
+            `post-boundary consumer failed/cancelled: ${job.name}`,
+          );
+          assert(
+            producer.completedAt !== null &&
+              job.startedAt !== null &&
+              job.startedAt >= producer.completedAt,
+            `post-boundary job started before successful producer: ${job.name}`,
+          );
+          if (job.status === "in_progress") assert.equal(job.completedAt, null);
+          else assert(job.completedAt !== null && job.completedAt >= job.startedAt);
+        }
+      }
     }
     return { ready: true, blockers: [], scope: plan.scope };
   } catch (error) {
