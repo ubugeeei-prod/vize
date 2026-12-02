@@ -239,14 +239,24 @@ export function verifyPlan(): Record<string, unknown> {
   equal(
     protocol.witnesses,
     {
-      baselineTests: 21,
-      candidateTests: 25,
+      baselineTests: 59,
+      candidateTests: 71,
       observationCasesPerLane: 48,
       cacheGroupsPerLane: 8,
       cacheFullSnapshotsPerLane: 23,
       fullMetadataContextsPerLane: 4,
+      publicTypeWorldsPerLane: 8,
+      publicTypeLookupsPerLane: 64,
+      publicTypeImportLookupsPerLane: 32,
+      publicTypePropertyResultsPerLane: 64,
+      publicTypeEventResultsPerLane: 24,
     },
     "frozen positive counts changed",
+  );
+  invariant(
+    protocol.typeWorldScope ===
+      "opt-in original fact custody and neutral lookup; compatibility string properties/events retained",
+    "native type-world scope changed",
   );
   equal(
     protocol.commands,
@@ -641,7 +651,7 @@ export function compare(baselineRoot: string, candidateRoot: string, output: str
     performanceEvidence: false,
     exactFullObservationSha256: sha(baseline),
     counts,
-    requiredPassedTests: { baseline: 21, candidate: 25 },
+    requiredPassedTests: { baseline: 59, candidate: 71 },
   });
 }
 export function main(argv: string[]): void {

@@ -13,6 +13,11 @@ import {
   validateHarness,
   validateMetadata,
   validateObservation,
+  validateTypeWorld,
+  typeWorldNames,
+  typeQueryNames,
+  typePropertyExpressions,
+  typeEventExpressions,
 } from "./evidence.ts";
 import { childEnvironment, verifyPlan } from "./runner.ts";
 import { cacheNames, fixtures } from "./fixtures.ts";
@@ -103,7 +108,49 @@ function syntheticObservation(): Record<string, unknown> {
         () => "synthetic full cache snapshot",
       ),
     })),
+    typeWorld: syntheticTypeWorld(),
   };
+}
+function syntheticTypeWorld(): Record<string, unknown>[] {
+  return typeWorldNames.map((name) => ({
+    name,
+    rootModule: "root",
+    sharedBeforeMutation: true,
+    initialLookup: name === "incomplete" ? "Unknown(synthetic)" : "Found(synthetic)",
+    retainedDeclaration: "Some(TypeDeclaration { synthetic })",
+    modules: ["api", "barrel", "duplicate", "root"].map((name) => ({
+      name,
+      complete: true,
+      declarations: [],
+      unsupportedDeclarations: [],
+      unsupportedContracts: [],
+      imports: [],
+      exports: [],
+      starExports: "[]",
+      directImports: [],
+    })),
+    queries: typeQueryNames.map((query, index) => ({
+      name: query,
+      fullLookup:
+        name === "mutable-facade" && index === 0 ? "Unknown(synthetic)" : "Found(synthetic)",
+      fullDeclaration: null,
+      unknownContract: null,
+    })),
+    imports: [
+      ["api", "PrivateName"],
+      ["api", "Events"],
+      ["missing", "Missing"],
+      ["api", "Unbound"],
+    ].map(([specifier, name]) => ({ specifier, name, fullLookup: "Unknown(synthetic)" })),
+    properties: typePropertyExpressions.map((expression) => ({
+      expression,
+      fullResult: "ScopedTypeProperties { synthetic }",
+    })),
+    events: typeEventExpressions.map((expression) => ({
+      expression,
+      fullResult: "ScopedTypeEvents { synthetic }",
+    })),
+  }));
 }
 function changedObservation(
   mutate: (report: Record<string, unknown>) => void,
@@ -124,8 +171,8 @@ function harness(names: readonly string[]): Uint8Array {
 }
 test("the frozen correctness plan pins both source histories and all positive identities", () => {
   verifyPlan();
-  assert.equal(commands("baseline").flatMap((row) => row.tests).length, 21);
-  assert.equal(commands("candidate").flatMap((row) => row.tests).length, 25);
+  assert.equal(commands("baseline").flatMap((row) => row.tests).length, 59);
+  assert.equal(commands("candidate").flatMap((row) => row.tests).length, 71);
   assert.equal(validateObservation(syntheticObservation()).cases, 48);
 });
 test("child environment preserves HOME and excludes ambient wrappers, corpus and profile mutations", () => {
@@ -188,6 +235,44 @@ test("every selected test name and count is required, including the eight moved 
     Buffer.from(utf8(harness(command.tests)).replace("0 failed", "1 failed")),
   ])
     assert.throws(() => validateHarness(output, command.tests));
+});
+test("whole world results require ordered positive lookups, mutable facade state and every original fact test", () => {
+  const worlds = syntheticTypeWorld();
+  assert.deepEqual(validateTypeWorld(worlds), {
+    typeWorlds: 8,
+    typeLookups: 64,
+    typeImportLookups: 32,
+    typeProperties: 64,
+    typeEvents: 24,
+  });
+  for (const key of ["queries", "imports", "properties", "events", "modules"]) {
+    const changed = syntheticTypeWorld();
+    const first = changed[0];
+    if (first === undefined) throw new Error("missing synthetic world");
+    first[key] = [];
+    assert.throws(() => validateTypeWorld(changed));
+  }
+  const stale = syntheticTypeWorld();
+  const mutated = stale.find((row) => row.name === "mutable-facade");
+  if (mutated === undefined) throw new Error("missing mutation world");
+  const query = record(rows(mutated, "queries")[0], "first mutated query");
+  query.fullLookup = "Found(stale)";
+  assert.throws(() => validateTypeWorld(stale));
+  const command = commands("candidate").find((row) => row.id === "original-type-contracts");
+  if (command === undefined) throw new Error("missing original facts command");
+  assert.equal(command.tests.length, 7);
+  validateHarness(harness(command.tests), command.tests);
+  assert.throws(() => validateHarness(harness(command.tests.slice(0, 6)), command.tests));
+  const changed = syntheticObservation();
+  const first = record(rows(changed, "typeWorld")[0], "first world");
+  record(rows(first, "properties")[0], "first property").fullResult =
+    "ScopedTypeProperties { different whole result }";
+  assert.throws(() =>
+    requireFullObservationEquality(
+      Buffer.from(JSON.stringify(syntheticObservation())),
+      Buffer.from(JSON.stringify(changed)),
+    ),
+  );
 });
 test("all fixture outcomes, original ranges, full diagnostics and native cache snapshots are mandatory", () => {
   const mutations: ((report: Record<string, unknown>) => void)[] = [

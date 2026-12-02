@@ -7,11 +7,11 @@ export const source = {
     tree: "f3acb5eab85933160eafb049f044261ac3e4e519",
   },
   candidate: {
-    head: "de46a57b25f796c1b494ec12f0011c130f19c954",
-    tree: "690f5adef2ca50a1a10f1eeb1be70fc913b0d94b",
+    head: "5fe2149571a0075ee44759072139c729f8c0d679",
+    tree: "0e688fdbe1dae245e92d566fa36a298d32c4b8bd",
   },
 } as const;
-export const patchSha256 = "6ebc59a3e6c6ef87b2ed9012c16d2e698a6bfbaf0289e580eb65d8839ce233d0";
+export const patchSha256 = "b4f4a2342c0238449170d92a26f956c4e898e0f8b9be5a81b8a9bd5e7ff1ee1c";
 export const diffArgv = [
   "-c",
   "core.quotePath=true",
@@ -183,6 +183,11 @@ export interface Counts {
   cacheSnapshots: number;
   compileSuccess: number;
   compileFailure: number;
+  typeWorlds: number;
+  typeLookups: number;
+  typeImportLookups: number;
+  typeProperties: number;
+  typeEvents: number;
 }
 export function requireFullObservationEquality(left: Uint8Array, right: Uint8Array): Counts {
   const counts = validateObservation(json(left));
@@ -223,6 +228,11 @@ export function validateObservation(value: unknown): Counts {
     cacheSnapshots: 0,
     compileSuccess: 0,
     compileFailure: 0,
+    typeWorlds: 0,
+    typeLookups: 0,
+    typeImportLookups: 0,
+    typeProperties: 0,
+    typeEvents: 0,
   };
   for (const [index, value] of observations.entries()) {
     const fixture = fixtures[index];
@@ -411,6 +421,181 @@ export function validateObservation(value: unknown): Counts {
     counts.cache === 8 && counts.cacheSnapshots === 23,
     "native cache positive counts changed",
   );
+  Object.assign(counts, validateTypeWorld(report.typeWorld));
+  return counts;
+}
+export const typeWorldNames = [
+  "nominal",
+  "missing-star",
+  "duplicate-star",
+  "ambiguous-star",
+  "cycle",
+  "incomplete",
+  "mutable-facade",
+  "unsupported-merge",
+] as const;
+export const typeQueryNames = [
+  "Public",
+  "Api.Exported",
+  "Api.PrivateName",
+  "Api.Loop",
+  "Local",
+  "Generic",
+  "Missing",
+  "Merged",
+] as const;
+export const typePropertyExpressions = [
+  "Public",
+  "Partial<Public>",
+  "Required<Public>",
+  "Readonly<Public>",
+  "Pick<Public, 'value' | 'inherited'>",
+  "Omit<Public, 'value'>",
+  "Local | { common: string }",
+  "{ get skipped(): string; set skipped(value: string); footer(props: { count: number }): unknown; 'quoted-key'?: string }",
+] as const;
+export const typeEventExpressions = ["Events", "PartialEvents", "{ (e: 'inline'): void }"] as const;
+export function validateTypeWorld(
+  value: unknown,
+): Pick<
+  Counts,
+  "typeWorlds" | "typeLookups" | "typeImportLookups" | "typeProperties" | "typeEvents"
+> {
+  const worlds = array(value, "whole public type-world observations").map((row) =>
+    record(row, "type-world"),
+  );
+  equal(
+    worlds.map((row) => row.name),
+    typeWorldNames,
+    "ordered world cases changed",
+  );
+  const counts = {
+    typeWorlds: worlds.length,
+    typeLookups: 0,
+    typeImportLookups: 0,
+    typeProperties: 0,
+    typeEvents: 0,
+  };
+  for (const world of worlds) {
+    invariant(
+      world.rootModule === "root" && world.sharedBeforeMutation === true,
+      "public two-field facade/shared Arc row identity changed",
+    );
+    invariant(
+      string(world.initialLookup, "initial public lookup").startsWith(
+        world.name === "incomplete" ? "Unknown(" : "Found(",
+      ),
+      "initial named import/completion identity absent",
+    );
+    invariant(
+      string(world.retainedDeclaration, "retained row").startsWith("Some(TypeDeclaration {"),
+      "retained immutable row lost after facade mutation",
+    );
+    const modules = array(world.modules, "full module rows").map((row) => record(row, "module"));
+    equal(
+      modules.map((row) => row.name),
+      ["api", "barrel", "duplicate", "root"],
+      "full module identity/order changed",
+    );
+    for (const module of modules) {
+      invariant(typeof module.complete === "boolean", "missing module completion state");
+      for (const key of [
+        "declarations",
+        "unsupportedContracts",
+        "imports",
+        "exports",
+        "directImports",
+      ]) {
+        const rows = array(module[key], `module ${key}`).map((row) => record(row, key));
+        const rowNames = rows.map((row) => string(row.name, "row name"));
+        equal(rowNames, [...rowNames].sort(), "module row serialization is not explicitly ordered");
+        invariant(new Set(rowNames).size === rowNames.length, "duplicate module rows");
+        for (const row of rows)
+          invariant(string(row.fullRow, "whole module row").length > 0, "truncated module row");
+      }
+      names(module.unsupportedDeclarations, "unsupported names");
+      invariant(
+        string(module.starExports, "whole ordered stars").length > 0,
+        "ordered reexports absent",
+      );
+    }
+    const queries = array(world.queries, "type lookups").map((row) => record(row, "type lookup"));
+    equal(
+      queries.map((row) => row.name),
+      typeQueryNames,
+      "ordered lookup inputs changed",
+    );
+    for (const query of queries) {
+      const lookup = string(query.fullLookup, "whole lookup");
+      invariant(lookup.startsWith("Found(") || lookup.startsWith("Unknown("), "type lookup absent");
+      invariant(
+        query.fullDeclaration === null ||
+          string(query.fullDeclaration, "whole declaration").length > 0,
+        "declaration observation absent",
+      );
+      invariant(
+        query.unknownContract === null ||
+          names(query.unknownContract, "whole ordered unsupported contracts").length > 0,
+        "unsupported contract observation absent",
+      );
+    }
+    if (world.name === "mutable-facade")
+      invariant(
+        string(queries[0]?.fullLookup, "mutated lookup").startsWith("Unknown("),
+        "mutable facade reused stale native authority",
+      );
+    const imports = array(world.imports, "type import lookups").map((row) =>
+      record(row, "import lookup"),
+    );
+    equal(
+      imports.map((row) => [row.specifier, row.name]),
+      [
+        ["api", "PrivateName"],
+        ["api", "Events"],
+        ["missing", "Missing"],
+        ["api", "Unbound"],
+      ],
+      "ordered direct-import inputs changed",
+    );
+    for (const query of imports)
+      invariant(
+        /^(Found|Unknown)\(/.test(string(query.fullLookup, "whole import lookup")),
+        "whole import lookup absent",
+      );
+    const properties = array(world.properties, "property results").map((row) =>
+      record(row, "property result"),
+    );
+    equal(
+      properties.map((row) => row.expression),
+      typePropertyExpressions,
+      "ordered whole property inputs changed",
+    );
+    for (const row of properties)
+      invariant(
+        string(row.fullResult, "whole property result").startsWith("ScopedTypeProperties {"),
+        "full property result absent",
+      );
+    const events = array(world.events, "event results").map((row) => record(row, "event result"));
+    equal(
+      events.map((row) => row.expression),
+      typeEventExpressions,
+      "ordered whole event inputs changed",
+    );
+    for (const row of events)
+      invariant(
+        string(row.fullResult, "whole event result").startsWith("ScopedTypeEvents {"),
+        "full event result absent",
+      );
+    counts.typeLookups += queries.length;
+    counts.typeImportLookups += imports.length;
+    counts.typeProperties += properties.length;
+    counts.typeEvents += events.length;
+  }
+  equal(
+    counts,
+    { typeWorlds: 8, typeLookups: 64, typeImportLookups: 32, typeProperties: 64, typeEvents: 24 },
+    "positive whole type-result counts changed",
+  );
   return counts;
 }
 export interface TestCommand {
@@ -535,9 +720,91 @@ export function commands(lane: Lane): TestCommand[] {
         ["script-effect-queries"],
       ),
     );
+  result.push(
+    command(
+      "public-type-world",
+      "vize_croquis",
+      "types::world::tests::",
+      [
+        "aliases_and_namespace_members_keep_declaration_identity",
+        "public_world_literals_share_native_rows_and_observe_later_facade_mutation",
+        "missing_star_does_not_prove_a_unique_export",
+        "duplicate_stars_accept_the_same_identity_and_reject_distinct_declarations",
+        "reexport_cycles_are_bounded_and_explicit",
+        "imported_call_signatures_resolve_event_names",
+        "accessor_members_are_not_props",
+      ]
+        .filter(
+          (name) =>
+            lane === "candidate" ||
+            name !== "public_world_literals_share_native_rows_and_observe_later_facade_mutation",
+        )
+        .map((name) => "types::world::tests::" + name),
+    ),
+  );
+  result.push(
+    command(
+      "compiler-type-world",
+      "vize_atelier_sfc",
+      "script::context::type_world::",
+      [
+        "script::context::type_world::tests::nested_imports_keep_scope_exports_and_generic_metadata",
+        "script::context::type_world::tests::direct_import_types_and_external_edits_refresh_without_flat_alias_changes",
+        "script::context::type_world::tests::expose_only_sfc_receives_the_world_before_the_props_early_return",
+        "script::context::type_world::tests::resolved_world_does_not_mutate_legacy_type_maps",
+        "script::context::type_world::tests::namespace_heritage_and_exported_namespaces_follow_their_real_modules",
+        "script::context::type_world::tests::imported_tsx_uses_its_declared_syntax_without_breaking_ts_assertions",
+        "script::context::type_world::tests::declaration_merging_is_unknown_without_hiding_a_part_or_poisoning_siblings",
+        "script::context::type_world::tests::normal_script_only_sfc_preserves_legacy_metadata_with_a_scoped_world",
+        "script::context::type_world::snapshot_cache_tests::warm_dependencies_preserve_root_buffers_and_private_lexical_bindings",
+        "script::context::type_world::snapshot_cache_tests::shared_snapshot_freezes_dependency_text_and_new_revision_refreshes_it",
+        "script::context::type_world::snapshot_cache_tests::parallel_consumers_keep_cycles_and_missing_exports_explicit",
+        "script::context::type_world::snapshot_cache_tests::warmed_dependency_facts_do_not_expand_the_world_admission_limit",
+        "script::context::type_world::snapshot_cache_tests::a_capped_world_admits_modules_in_depth_first_stack_order",
+        "script::context::type_world::snapshot_cache_tests::dependency_modules_are_resolved_once_per_snapshot_and_shared_between_worlds",
+        "script::context::type_world::snapshot_cache_tests::barrel_dependencies_are_resolved_once_however_many_worlds_import_them",
+        "script::context::type_world::scoped_props_tests::actual_import_alias_expands_fields_with_their_foreign_type_scope",
+        "script::context::type_world::scoped_props_tests::actual_imported_interface_inherits_foreign_names_and_not_root_collisions",
+        "script::context::type_world::scoped_props_tests::unresolved_inheritance_keeps_known_fields_and_marks_the_catalog_incomplete",
+        "script::context::type_world::scoped_props_tests::generic_shape_binders_never_capture_a_same_named_type_declaration",
+        "script::context::type_world::scoped_props_tests::generic_field_projection_keeps_authored_types_identical_to_the_legacy_context",
+        "script::context::type_world::scoped_props_tests::scoped_numeric_property_names_use_the_cooked_key_and_inline_catalog_is_complete",
+        "script::context::type_world::scoped_props_tests::scoped_numeric_keys_follow_javascript_exponent_thresholds",
+        "script::context::type_world::concurrent_walk_tests::concurrent_walks_resolve_each_dependency_once_into_the_sequential_worlds",
+        "script::context::type_world::overlay_tests::unsaved_external_props_names_and_public_emit_expose_aliases_override_saved_text",
+        "script::context::type_world::overlay_tests::one_publication_keeps_world_and_compatibility_props_on_the_same_disk_snapshot",
+        "script::context::type_world::overlay_tests::unsaved_new_module_and_unsaved_barrel_alias_resolve_without_creating_disk_files",
+        "script::context::type_world::with_defaults_tests::imported_props_expanded_after_macro_extraction_receive_authored_defaults",
+        "script::context::type_world::union_props_tests::scoped_union_retains_accessible_names_and_combines_common_member_types",
+        "script::context::type_world::union_props_tests::union_branch_local_keys_keep_vues_authored_runtime_optionality",
+        "script::context::type_world::union_props_tests::imported_union_fields_reach_real_croquis_and_keep_their_lexical_scope",
+        "script::context::type_world::union_props_tests::union_shared_foreign_keys_never_capture_equal_alias_names",
+        "script::context::type_world::union_props_tests::unresolved_union_branch_keeps_observed_fields_and_incomplete_status",
+      ],
+      ["script-binding-products"],
+    ),
+  );
+  if (lane === "candidate")
+    result.push(
+      command(
+        "original-type-contracts",
+        "vize_l1_to_l2",
+        "script_type_world::tests::",
+        [
+          "original_declarations_keep_ordered_raw_ranges_profiles_and_generic_binders",
+          "original_member_facts_preserve_distinct_property_and_event_key_policies",
+          "unsupported_syntax_is_retained_and_duplicate_declarations_are_not_deduplicated",
+          "recovered_program_cannot_publish_even_an_earlier_valid_contract",
+          "opaque_queries_reject_a_different_owner_even_for_the_same_original_program",
+          "original_import_arguments_and_attributes_remain_observable_without_completeness_authority",
+          "ordinary_and_setup_contracts_keep_their_actual_selected_blocks_and_query_owners",
+        ].map((name) => "script_type_world::tests::" + name),
+        ["original-type-contracts"],
+      ),
+    );
   invariant(
-    result.length === (lane === "baseline" ? 7 : 8) &&
-      result.flatMap((command) => command.tests).length === (lane === "baseline" ? 21 : 25),
+    result.length === (lane === "baseline" ? 9 : 11) &&
+      result.flatMap((command) => command.tests).length === (lane === "baseline" ? 59 : 71),
     "frozen test command/name counts changed",
   );
   return result;

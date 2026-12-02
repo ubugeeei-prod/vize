@@ -95,6 +95,7 @@ struct Report {
     schema: &'static str,
     observations: Vec<Observation>,
     cache: Vec<CacheObservation>,
+    type_world: Vec<Value>,
 }
 
 fn grammar(lang: Option<&str>) -> SourceType {
@@ -357,6 +358,181 @@ fn cache() -> Vec<CacheObservation> {
     });
     result
 }
+fn type_world() -> Vec<Value> {
+    use std::sync::Arc;
+    use vize_carton::FxHashMap;
+    use vize_croquis::types::world::{
+        ResolvedTypeWorld, TypeDeclaration, TypeDeclarationKind, TypeExportBinding, TypeImport,
+        TypeLookup, TypeModule, TypeModuleReference,
+    };
+    fn target(name: &str) -> TypeModuleReference {
+        TypeModuleReference {
+            specifier: CompactString::new(name),
+            module: Some(CompactString::new(name)),
+        }
+    }
+    fn module() -> TypeModule {
+        TypeModule {
+            complete: true,
+            ..TypeModule::default()
+        }
+    }
+    fn declaration(row: &mut TypeModule, name: &str, body: &str) {
+        row.declarations.insert(
+            CompactString::new(name),
+            TypeDeclaration {
+                kind: TypeDeclarationKind::Alias,
+                body: CompactString::new(body),
+                extends: Vec::new(),
+                type_parameters: None,
+                declaration_source: cstr!("type {name} = {body}"),
+            },
+        );
+        row.exports.insert(
+            CompactString::new(name),
+            TypeExportBinding::Local(CompactString::new(name)),
+        );
+    }
+    fn sorted<T: core::fmt::Debug>(rows: &FxHashMap<CompactString, T>) -> Vec<Value> {
+        let mut rows: Vec<_> = rows.iter().collect();
+        rows.sort_by(|left, right| left.0.cmp(right.0));
+        rows.into_iter()
+            .map(|(name, row)| serde_json::json!({"name": name, "fullRow": format!("{row:?}")}))
+            .collect()
+    }
+    let mut output = Vec::new();
+    for scenario in [
+        "nominal",
+        "missing-star",
+        "duplicate-star",
+        "ambiguous-star",
+        "cycle",
+        "incomplete",
+        "mutable-facade",
+        "unsupported-merge",
+    ] {
+        let mut root = module();
+        for (name, exported) in [("Public", Some("Exported")), ("Api", None)] {
+            root.imports.insert(
+                CompactString::new(name),
+                TypeImport {
+                    target: target("barrel"),
+                    exported: exported.map(CompactString::new),
+                },
+            );
+        }
+        root.direct_imports
+            .insert(CompactString::new("api"), target("api"));
+        declaration(&mut root, "Local", "{ local: boolean; nested: 'x' | 'y' }");
+        declaration(&mut root, "Generic", "{ generic: T }");
+        root.declarations
+            .get_mut("Generic")
+            .unwrap()
+            .type_parameters = Some(CompactString::new("<T extends string = 'default'>"));
+        let mut barrel = module();
+        barrel.exports.insert(
+            CompactString::new("Exported"),
+            TypeExportBinding::Forward {
+                target: target("api"),
+                exported: CompactString::new("PrivateName"),
+            },
+        );
+        let mut api = module();
+        declaration(&mut api, "Base", "{ inherited: string }");
+        declaration(
+            &mut api,
+            "PrivateName",
+            "{ value: number; optional?: string; 1e21: boolean; method(arg: number): string; get skipped(): string }",
+        );
+        let inherited = api.declarations.get_mut("PrivateName").unwrap();
+        inherited.kind = TypeDeclarationKind::Interface;
+        inherited.extends.push(CompactString::new("Base"));
+        declaration(
+            &mut api,
+            "Events",
+            "{ (e: 'open' | 'close', value: string): void; save: [id: number] }",
+        );
+        declaration(
+            &mut api,
+            "PartialEvents",
+            "((e: 'known') => void) | ((e: string) => void)",
+        );
+        for name in ["Events", "PartialEvents"] {
+            root.imports.insert(
+                CompactString::new(name),
+                TypeImport {
+                    target: target("api"),
+                    exported: Some(CompactString::new(name)),
+                },
+            );
+        }
+        let mut duplicate = module();
+        declaration(&mut duplicate, "PrivateName", "{ collision: never }");
+        match scenario {
+            "missing-star" => barrel.star_exports = vec![target("api"), target("missing")],
+            "duplicate-star" => barrel.star_exports = vec![target("api"), target("api")],
+            "ambiguous-star" => barrel.star_exports = vec![target("api"), target("duplicate")],
+            "cycle" => {
+                barrel.exports.insert(
+                    CompactString::new("Loop"),
+                    TypeExportBinding::Forward {
+                        target: target("barrel"),
+                        exported: CompactString::new("Loop"),
+                    },
+                );
+            }
+            "incomplete" => api.complete = false,
+            "unsupported-merge" => {
+                root.unsupported_declarations
+                    .insert(CompactString::new("Merged"));
+                root.unsupported_contracts.insert(
+                    CompactString::new("Merged"),
+                    vec![
+                        CompactString::new("interface Merged { first: string }"),
+                        CompactString::new("interface Merged { second: number }"),
+                    ],
+                );
+            }
+            _ => {}
+        }
+        let mut world = ResolvedTypeWorld {
+            root_module: CompactString::new("root"),
+            modules: FxHashMap::from_iter([
+                (CompactString::new("root"), Arc::new(root)),
+                (CompactString::new("barrel"), Arc::new(barrel)),
+                (CompactString::new("api"), Arc::new(api)),
+                (CompactString::new("duplicate"), Arc::new(duplicate)),
+            ]),
+        };
+        let retained = Arc::clone(&world.modules["api"]);
+        let initial = world.resolve("root", "Public");
+        let shared_before_mutation =
+            core::ptr::eq(world.modules["api"].as_ref(), retained.as_ref());
+        if scenario == "mutable-facade" {
+            Arc::make_mut(world.modules.get_mut("api").unwrap())
+                .declarations
+                .remove("PrivateName");
+        }
+        let queries: Vec<_> = ["Public", "Api.Exported", "Api.PrivateName", "Api.Loop", "Local", "Generic", "Missing", "Merged"].into_iter().map(|name| {
+            let lookup = world.resolve("root", name);
+            let declaration = match &lookup { TypeLookup::Found(id) => world.declaration(id).map(|value| format!("{value:?}")), TypeLookup::Unknown(_) => None };
+            let unknown_contract = match &lookup { TypeLookup::Unknown(reference) => world.unknown_contract(reference), TypeLookup::Found(_) => None };
+            serde_json::json!({"name": name, "fullLookup": format!("{lookup:?}"), "fullDeclaration": declaration, "unknownContract": unknown_contract})
+        }).collect();
+        let imports: Vec<_> = [("api", "PrivateName"), ("api", "Events"), ("missing", "Missing"), ("api", "Unbound")].into_iter().map(|(specifier,name)| serde_json::json!({"specifier":specifier,"name":name,"fullLookup": format!("{:?}", world.resolve_import("root",specifier,name))})).collect();
+        let properties: Vec<_> = ["Public", "Partial<Public>", "Required<Public>", "Readonly<Public>", "Pick<Public, 'value' | 'inherited'>", "Omit<Public, 'value'>", "Local | { common: string }", "{ get skipped(): string; set skipped(value: string); footer(props: { count: number }): unknown; 'quoted-key'?: string }"]
+            .into_iter().map(|expression| serde_json::json!({"expression": expression, "fullResult":format!("{:?}",world.resolve_properties(expression))})).collect();
+        let events: Vec<_> = ["Events", "PartialEvents", "{ (e: 'inline'): void }"].into_iter().map(|expression| serde_json::json!({"expression":expression,"fullResult":format!("{:?}",world.resolve_events(expression))})).collect();
+        let mut modules: Vec<_> = world.modules.iter().collect();
+        modules.sort_by(|left, right| left.0.cmp(right.0));
+        let modules: Vec<_> = modules.into_iter().map(|(name,row)| {
+            let mut unsupported:Vec<_> = row.unsupported_declarations.iter().collect(); unsupported.sort();
+            serde_json::json!({"name":name,"complete":row.complete,"declarations":sorted(&row.declarations),"unsupportedDeclarations":unsupported,"unsupportedContracts":sorted(&row.unsupported_contracts),"imports":sorted(&row.imports),"exports":sorted(&row.exports),"starExports":format!("{:?}",row.star_exports),"directImports":sorted(&row.direct_imports)})
+        }).collect();
+        output.push(serde_json::json!({"name":scenario,"rootModule":world.root_module,"initialLookup":format!("{initial:?}"),"sharedBeforeMutation":shared_before_mutation,"retainedDeclaration":format!("{:?}",retained.declarations.get("PrivateName")),"modules":modules,"queries":queries,"imports":imports,"properties":properties,"events":events}));
+    }
+    output
+}
 fn main() -> Result<(), Box<dyn Error>> {
     let input = env::args_os()
         .nth(1)
@@ -374,6 +550,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         schema: "vize.native-script-facts-observation.v1",
         observations,
         cache: cache(),
+        type_world: type_world(),
     };
     serde_json::to_writer(io::stdout().lock(), &report)?;
     Ok(())

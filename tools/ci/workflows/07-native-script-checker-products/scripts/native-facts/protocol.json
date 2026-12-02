@@ -3,14 +3,15 @@
   "scope": "bounded correctness only",
   "closureEvidence": false,
   "performanceEvidence": false,
+  "typeWorldScope": "opt-in original fact custody and neutral lookup; compatibility string properties/events retained",
   "source": {
     "baseline": {
       "head": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
       "tree": "f3acb5eab85933160eafb049f044261ac3e4e519"
     },
     "candidate": {
-      "head": "de46a57b25f796c1b494ec12f0011c130f19c954",
-      "tree": "690f5adef2ca50a1a10f1eeb1be70fc913b0d94b"
+      "head": "5fe2149571a0075ee44759072139c729f8c0d679",
+      "tree": "0e688fdbe1dae245e92d566fa36a298d32c4b8bd"
     }
   },
   "diffArgv": [
@@ -31,9 +32,9 @@
     "--src-prefix=a/",
     "--dst-prefix=b/",
     "609a688ae09c01a52a3c2ffa22c2acef742691d1",
-    "de46a57b25f796c1b494ec12f0011c130f19c954"
+    "5fe2149571a0075ee44759072139c729f8c0d679"
   ],
-  "patchSha256": "6ebc59a3e6c6ef87b2ed9012c16d2e698a6bfbaf0289e580eb65d8839ce233d0",
+  "patchSha256": "b4f4a2342c0238449170d92a26f956c4e898e0f8b9be5a81b8a9bd5e7ff1ee1c",
   "locks": {
     "baseline": {
       "Cargo.lock": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
@@ -136,7 +137,7 @@
     "sourceMap": true,
     "comparison": "complete serialized SFC result and full original syntax/fact/cache byte stream"
   },
-  "observerSha256": "46a57ca9890ceacc4ef3a042f26bd1054a1aecc90122b1081430a533b4477d12",
+  "observerSha256": "7360f7fa0cc2252f304ec224958dfc19f77bf0c432b3db68e73b78de12b46161",
   "outcomes": {
     "complete": 40,
     "syntax": 4,
@@ -144,12 +145,17 @@
     "container": 2
   },
   "witnesses": {
-    "baselineTests": 21,
-    "candidateTests": 25,
+    "baselineTests": 59,
+    "candidateTests": 71,
     "observationCasesPerLane": 48,
     "cacheGroupsPerLane": 8,
     "cacheFullSnapshotsPerLane": 23,
-    "fullMetadataContextsPerLane": 4
+    "fullMetadataContextsPerLane": 4,
+    "publicTypeWorldsPerLane": 8,
+    "publicTypeLookupsPerLane": 64,
+    "publicTypeImportLookupsPerLane": 32,
+    "publicTypePropertyResultsPerLane": 64,
+    "publicTypeEventResultsPerLane": 24
   },
   "commands": {
     "baseline": [
@@ -311,6 +317,82 @@
         ],
         "tests": [
           "compile_script::binding_products::tests::owned_descriptors_reuse_their_original_frame_and_external_scripts_refuse"
+        ]
+      },
+      {
+        "id": "public-type-world",
+        "argv": [
+          "test",
+          "--locked",
+          "--profile",
+          "ci",
+          "-p",
+          "vize_croquis",
+          "--lib",
+          "types::world::tests::",
+          "--",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "tests": [
+          "types::world::tests::aliases_and_namespace_members_keep_declaration_identity",
+          "types::world::tests::missing_star_does_not_prove_a_unique_export",
+          "types::world::tests::duplicate_stars_accept_the_same_identity_and_reject_distinct_declarations",
+          "types::world::tests::reexport_cycles_are_bounded_and_explicit",
+          "types::world::tests::imported_call_signatures_resolve_event_names",
+          "types::world::tests::accessor_members_are_not_props"
+        ]
+      },
+      {
+        "id": "compiler-type-world",
+        "argv": [
+          "test",
+          "--locked",
+          "--profile",
+          "ci",
+          "-p",
+          "vize_atelier_sfc",
+          "--features",
+          "script-binding-products",
+          "--lib",
+          "script::context::type_world::",
+          "--",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "tests": [
+          "script::context::type_world::tests::nested_imports_keep_scope_exports_and_generic_metadata",
+          "script::context::type_world::tests::direct_import_types_and_external_edits_refresh_without_flat_alias_changes",
+          "script::context::type_world::tests::expose_only_sfc_receives_the_world_before_the_props_early_return",
+          "script::context::type_world::tests::resolved_world_does_not_mutate_legacy_type_maps",
+          "script::context::type_world::tests::namespace_heritage_and_exported_namespaces_follow_their_real_modules",
+          "script::context::type_world::tests::imported_tsx_uses_its_declared_syntax_without_breaking_ts_assertions",
+          "script::context::type_world::tests::declaration_merging_is_unknown_without_hiding_a_part_or_poisoning_siblings",
+          "script::context::type_world::tests::normal_script_only_sfc_preserves_legacy_metadata_with_a_scoped_world",
+          "script::context::type_world::snapshot_cache_tests::warm_dependencies_preserve_root_buffers_and_private_lexical_bindings",
+          "script::context::type_world::snapshot_cache_tests::shared_snapshot_freezes_dependency_text_and_new_revision_refreshes_it",
+          "script::context::type_world::snapshot_cache_tests::parallel_consumers_keep_cycles_and_missing_exports_explicit",
+          "script::context::type_world::snapshot_cache_tests::warmed_dependency_facts_do_not_expand_the_world_admission_limit",
+          "script::context::type_world::snapshot_cache_tests::a_capped_world_admits_modules_in_depth_first_stack_order",
+          "script::context::type_world::snapshot_cache_tests::dependency_modules_are_resolved_once_per_snapshot_and_shared_between_worlds",
+          "script::context::type_world::snapshot_cache_tests::barrel_dependencies_are_resolved_once_however_many_worlds_import_them",
+          "script::context::type_world::scoped_props_tests::actual_import_alias_expands_fields_with_their_foreign_type_scope",
+          "script::context::type_world::scoped_props_tests::actual_imported_interface_inherits_foreign_names_and_not_root_collisions",
+          "script::context::type_world::scoped_props_tests::unresolved_inheritance_keeps_known_fields_and_marks_the_catalog_incomplete",
+          "script::context::type_world::scoped_props_tests::generic_shape_binders_never_capture_a_same_named_type_declaration",
+          "script::context::type_world::scoped_props_tests::generic_field_projection_keeps_authored_types_identical_to_the_legacy_context",
+          "script::context::type_world::scoped_props_tests::scoped_numeric_property_names_use_the_cooked_key_and_inline_catalog_is_complete",
+          "script::context::type_world::scoped_props_tests::scoped_numeric_keys_follow_javascript_exponent_thresholds",
+          "script::context::type_world::concurrent_walk_tests::concurrent_walks_resolve_each_dependency_once_into_the_sequential_worlds",
+          "script::context::type_world::overlay_tests::unsaved_external_props_names_and_public_emit_expose_aliases_override_saved_text",
+          "script::context::type_world::overlay_tests::one_publication_keeps_world_and_compatibility_props_on_the_same_disk_snapshot",
+          "script::context::type_world::overlay_tests::unsaved_new_module_and_unsaved_barrel_alias_resolve_without_creating_disk_files",
+          "script::context::type_world::with_defaults_tests::imported_props_expanded_after_macro_extraction_receive_authored_defaults",
+          "script::context::type_world::union_props_tests::scoped_union_retains_accessible_names_and_combines_common_member_types",
+          "script::context::type_world::union_props_tests::union_branch_local_keys_keep_vues_authored_runtime_optionality",
+          "script::context::type_world::union_props_tests::imported_union_fields_reach_real_croquis_and_keep_their_lexical_scope",
+          "script::context::type_world::union_props_tests::union_shared_foreign_keys_never_capture_equal_alias_names",
+          "script::context::type_world::union_props_tests::unresolved_union_branch_keeps_observed_fields_and_incomplete_status"
         ]
       }
     ],
@@ -497,6 +579,110 @@
           "script_effects::tests::setup_shadowing_replaces_ordinary_sources_and_aliases_without_reordering_edges",
           "script_effects::tests::hoisted_scope_and_first_argument_reads_match_the_independent_compatibility_builder",
           "script_effects::tests::original_source_grammar_recovery_and_cross_role_selection_are_typed_refusals"
+        ]
+      },
+      {
+        "id": "public-type-world",
+        "argv": [
+          "test",
+          "--locked",
+          "--profile",
+          "ci",
+          "-p",
+          "vize_croquis",
+          "--lib",
+          "types::world::tests::",
+          "--",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "tests": [
+          "types::world::tests::aliases_and_namespace_members_keep_declaration_identity",
+          "types::world::tests::public_world_literals_share_native_rows_and_observe_later_facade_mutation",
+          "types::world::tests::missing_star_does_not_prove_a_unique_export",
+          "types::world::tests::duplicate_stars_accept_the_same_identity_and_reject_distinct_declarations",
+          "types::world::tests::reexport_cycles_are_bounded_and_explicit",
+          "types::world::tests::imported_call_signatures_resolve_event_names",
+          "types::world::tests::accessor_members_are_not_props"
+        ]
+      },
+      {
+        "id": "compiler-type-world",
+        "argv": [
+          "test",
+          "--locked",
+          "--profile",
+          "ci",
+          "-p",
+          "vize_atelier_sfc",
+          "--features",
+          "script-binding-products",
+          "--lib",
+          "script::context::type_world::",
+          "--",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "tests": [
+          "script::context::type_world::tests::nested_imports_keep_scope_exports_and_generic_metadata",
+          "script::context::type_world::tests::direct_import_types_and_external_edits_refresh_without_flat_alias_changes",
+          "script::context::type_world::tests::expose_only_sfc_receives_the_world_before_the_props_early_return",
+          "script::context::type_world::tests::resolved_world_does_not_mutate_legacy_type_maps",
+          "script::context::type_world::tests::namespace_heritage_and_exported_namespaces_follow_their_real_modules",
+          "script::context::type_world::tests::imported_tsx_uses_its_declared_syntax_without_breaking_ts_assertions",
+          "script::context::type_world::tests::declaration_merging_is_unknown_without_hiding_a_part_or_poisoning_siblings",
+          "script::context::type_world::tests::normal_script_only_sfc_preserves_legacy_metadata_with_a_scoped_world",
+          "script::context::type_world::snapshot_cache_tests::warm_dependencies_preserve_root_buffers_and_private_lexical_bindings",
+          "script::context::type_world::snapshot_cache_tests::shared_snapshot_freezes_dependency_text_and_new_revision_refreshes_it",
+          "script::context::type_world::snapshot_cache_tests::parallel_consumers_keep_cycles_and_missing_exports_explicit",
+          "script::context::type_world::snapshot_cache_tests::warmed_dependency_facts_do_not_expand_the_world_admission_limit",
+          "script::context::type_world::snapshot_cache_tests::a_capped_world_admits_modules_in_depth_first_stack_order",
+          "script::context::type_world::snapshot_cache_tests::dependency_modules_are_resolved_once_per_snapshot_and_shared_between_worlds",
+          "script::context::type_world::snapshot_cache_tests::barrel_dependencies_are_resolved_once_however_many_worlds_import_them",
+          "script::context::type_world::scoped_props_tests::actual_import_alias_expands_fields_with_their_foreign_type_scope",
+          "script::context::type_world::scoped_props_tests::actual_imported_interface_inherits_foreign_names_and_not_root_collisions",
+          "script::context::type_world::scoped_props_tests::unresolved_inheritance_keeps_known_fields_and_marks_the_catalog_incomplete",
+          "script::context::type_world::scoped_props_tests::generic_shape_binders_never_capture_a_same_named_type_declaration",
+          "script::context::type_world::scoped_props_tests::generic_field_projection_keeps_authored_types_identical_to_the_legacy_context",
+          "script::context::type_world::scoped_props_tests::scoped_numeric_property_names_use_the_cooked_key_and_inline_catalog_is_complete",
+          "script::context::type_world::scoped_props_tests::scoped_numeric_keys_follow_javascript_exponent_thresholds",
+          "script::context::type_world::concurrent_walk_tests::concurrent_walks_resolve_each_dependency_once_into_the_sequential_worlds",
+          "script::context::type_world::overlay_tests::unsaved_external_props_names_and_public_emit_expose_aliases_override_saved_text",
+          "script::context::type_world::overlay_tests::one_publication_keeps_world_and_compatibility_props_on_the_same_disk_snapshot",
+          "script::context::type_world::overlay_tests::unsaved_new_module_and_unsaved_barrel_alias_resolve_without_creating_disk_files",
+          "script::context::type_world::with_defaults_tests::imported_props_expanded_after_macro_extraction_receive_authored_defaults",
+          "script::context::type_world::union_props_tests::scoped_union_retains_accessible_names_and_combines_common_member_types",
+          "script::context::type_world::union_props_tests::union_branch_local_keys_keep_vues_authored_runtime_optionality",
+          "script::context::type_world::union_props_tests::imported_union_fields_reach_real_croquis_and_keep_their_lexical_scope",
+          "script::context::type_world::union_props_tests::union_shared_foreign_keys_never_capture_equal_alias_names",
+          "script::context::type_world::union_props_tests::unresolved_union_branch_keeps_observed_fields_and_incomplete_status"
+        ]
+      },
+      {
+        "id": "original-type-contracts",
+        "argv": [
+          "test",
+          "--locked",
+          "--profile",
+          "ci",
+          "-p",
+          "vize_l1_to_l2",
+          "--features",
+          "original-type-contracts",
+          "--lib",
+          "script_type_world::tests::",
+          "--",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "tests": [
+          "script_type_world::tests::original_declarations_keep_ordered_raw_ranges_profiles_and_generic_binders",
+          "script_type_world::tests::original_member_facts_preserve_distinct_property_and_event_key_policies",
+          "script_type_world::tests::unsupported_syntax_is_retained_and_duplicate_declarations_are_not_deduplicated",
+          "script_type_world::tests::recovered_program_cannot_publish_even_an_earlier_valid_contract",
+          "script_type_world::tests::opaque_queries_reject_a_different_owner_even_for_the_same_original_program",
+          "script_type_world::tests::original_import_arguments_and_attributes_remain_observable_without_completeness_authority",
+          "script_type_world::tests::ordinary_and_setup_contracts_keep_their_actual_selected_blocks_and_query_owners"
         ]
       }
     ]
