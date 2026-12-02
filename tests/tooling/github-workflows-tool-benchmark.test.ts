@@ -102,7 +102,7 @@ test("tool benchmark workflow produces docs artifacts, PR comments, and conventi
         (suffix) => `docs/public/benchmarks/tool-comparison-${locale}${suffix}.svg`,
       ),
     ),
-    ...["darwin", "win32"].flatMap((platform) => [
+    ...["linux", "darwin", "win32"].flatMap((platform) => [
       `tools/benchmarks/results/portable-public-${platform}.json`,
       `tools/benchmarks/results/portable-public-${platform}/package-lock.json`,
     ]),

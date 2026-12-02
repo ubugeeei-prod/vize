@@ -56,6 +56,28 @@ vue-tsc: 450 / 2; verter-tsc: 200 / 1; Golar typecheck: 450 / 1; Golar (lint+che
 
 [計測方法・全バリアント・生のサンプル](./architecture/performance-blacksmith.md)
 
+## 公開 npm リリース: 移植可能なワークロード: Linux · 0.830.0
+
+**計測日時:** 2026-12-02T07:53:43.344Z · **実行環境:** `blacksmith-32vcpu-ubuntu-2404` (32 CPU, x64) · **計測回数 / ウォームアップ回数:** 3 / 1.
+
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/46835569125) · [ソースコミット](https://github.com/ubugeeei-prod/vize/commit/8fee73b203d1d5f3ccead6890d1eff13bbb376a2) · [生の JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-linux.json)
+
+**パッケージの正確なバージョン:** `@vizejs/native@0.830.0` · `@vizejs/vite-plugin@0.830.0` · `@vitejs/plugin-vue@6.0.10` · `vite@8.0.0` · `vue@3.5.46` · `typescript@6.0.3`.
+
+[npm ロックファイル](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-linux/package-lock.json) · SHA-256: `eda026de5cfabf5c0517910fb13122da88f1dfe790d7fe2b1b25c5816d2c2e20`
+
+| 処理                                                  | ファイル数 | 既存ツール             | 既存ツールの時間 | Vize の時間 | 比較      |
+| ----------------------------------------------------- | ---------- | ---------------------- | ---------------- | ----------- | --------- |
+| SFC コンパイル                                        | 1,000      | @vue/compiler-sfc (1T) | 56.3ms           | 21.3ms      | 2.6× 高速 |
+| Vite build                                            | 1,000      | @vitejs/plugin-vue     | 297.1ms          | 156.2ms     | 1.9× 高速 |
+| Vite dev: サーバー起動                                | 1,000      | @vitejs/plugin-vue     | 93.1ms           | 114.3ms     | 1.2× 低速 |
+| Vite dev: 初回ロード (client)                         | 1,000      | @vitejs/plugin-vue     | 837.6ms          | 433.6ms     | 1.9× 高速 |
+| Vite dev: 初回ロード (ssr)                            | 1,000      | @vitejs/plugin-vue     | 589.2ms          | 286.2ms     | 2.1× 高速 |
+| Vite dev: コンポーネント編集の HMR フック             | 1,000      | @vitejs/plugin-vue     | 8.4ms            | 13.8ms      | 1.6× 低速 |
+| Vite dev: コンポーネント編集後の再配信 (client + ssr) | 1,000      | @vitejs/plugin-vue     | 3.4ms            | 2.2ms       | 1.6× 高速 |
+| Vite dev: 共有型編集の HMR フック                     | 1,000      | @vitejs/plugin-vue     | 3.6ms            | 24.0ms      | 6.6× 低速 |
+| Vite dev: 共有型編集後の再配信 (client + ssr)         | 1,000      | @vitejs/plugin-vue     | 964.7ms          | 421.4ms     | 2.3× 高速 |
+
 ## 公開 npm リリース: 移植可能なワークロード: macOS · 0.830.0
 
 **計測日時:** 2026-12-02T06:57:24.292Z · **実行環境:** `blacksmith-12vcpu-macos-15` (12 CPU, arm64) · **計測回数 / ウォームアップ回数:** 3 / 1.

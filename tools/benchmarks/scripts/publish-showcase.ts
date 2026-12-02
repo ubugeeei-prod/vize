@@ -13,7 +13,7 @@ export async function prepareShowcase(
   read: (path: string) => string,
 ): Promise<Map<string, string>> {
   const records = new Map<string, string>();
-  const portable = ["darwin", "win32"].map((platform) => {
+  const portable = ["linux", "darwin", "win32"].map((platform) => {
     const path = `tools/benchmarks/results/portable-public-${platform}.json`;
     const lockPath = path.replace(/\.json$/, "/package-lock.json");
     const json = read(path);

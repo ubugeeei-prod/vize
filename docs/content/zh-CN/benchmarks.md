@@ -56,6 +56,28 @@ vue-tsc: 450 / 2; verter-tsc: 200 / 1; Golar typecheck: 450 / 1; Golar (lint+che
 
 [完整方法、配置与原始样本](./architecture/performance-blacksmith.md)
 
+## 公开 npm 版本：可移植工作负载: Linux · 0.830.0
+
+**测量时间:** 2026-12-02T07:53:43.344Z · **运行环境:** `blacksmith-32vcpu-ubuntu-2404` (32 CPU, x64) · **测量次数 / 预热次数:** 3 / 1.
+
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/46835569125) · [源代码提交](https://github.com/ubugeeei-prod/vize/commit/8fee73b203d1d5f3ccead6890d1eff13bbb376a2) · [原始 JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-linux.json)
+
+**精确的软件包版本:** `@vizejs/native@0.830.0` · `@vizejs/vite-plugin@0.830.0` · `@vitejs/plugin-vue@6.0.10` · `vite@8.0.0` · `vue@3.5.46` · `typescript@6.0.3`.
+
+[npm 锁文件](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-linux/package-lock.json) · SHA-256: `eda026de5cfabf5c0517910fb13122da88f1dfe790d7fe2b1b25c5816d2c2e20`
+
+| 任务                                             | 文件数 | 现有工具               | 现有工具耗时 | Vize 耗时 | 比较      |
+| ------------------------------------------------ | ------ | ---------------------- | ------------ | --------- | --------- |
+| SFC 编译                                         | 1,000  | @vue/compiler-sfc (1T) | 56.3ms       | 21.3ms    | 2.6× 更快 |
+| Vite build                                       | 1,000  | @vitejs/plugin-vue     | 297.1ms      | 156.2ms   | 1.9× 更快 |
+| Vite dev：服务器启动                             | 1,000  | @vitejs/plugin-vue     | 93.1ms       | 114.3ms   | 1.2× 更慢 |
+| Vite dev：首次加载（client）                     | 1,000  | @vitejs/plugin-vue     | 837.6ms      | 433.6ms   | 1.9× 更快 |
+| Vite dev：首次加载（ssr）                        | 1,000  | @vitejs/plugin-vue     | 589.2ms      | 286.2ms   | 2.1× 更快 |
+| Vite dev：组件编辑的热更新钩子                   | 1,000  | @vitejs/plugin-vue     | 8.4ms        | 13.8ms    | 1.6× 更慢 |
+| Vite dev：组件编辑后重新提供（client + ssr）     | 1,000  | @vitejs/plugin-vue     | 3.4ms        | 2.2ms     | 1.6× 更快 |
+| Vite dev：共享类型编辑的热更新钩子               | 1,000  | @vitejs/plugin-vue     | 3.6ms        | 24.0ms    | 6.6× 更慢 |
+| Vite dev：共享类型编辑后重新提供（client + ssr） | 1,000  | @vitejs/plugin-vue     | 964.7ms      | 421.4ms   | 2.3× 更快 |
+
 ## 公开 npm 版本：可移植工作负载: macOS · 0.830.0
 
 **测量时间:** 2026-12-02T06:57:24.292Z · **运行环境:** `blacksmith-12vcpu-macos-15` (12 CPU, arm64) · **测量次数 / 预热次数:** 3 / 1.

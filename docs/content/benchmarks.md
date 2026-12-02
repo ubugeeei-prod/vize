@@ -54,6 +54,28 @@ Type-check ratios compare Vize with vue-tsc, the type checker Vue projects run t
 
 [Full methodology, variants and raw samples](./architecture/performance-blacksmith.md)
 
+## Public npm release: portable workloads: Linux · 0.830.0
+
+**Measured:** 2026-12-02T07:53:43.344Z · **Runner:** `blacksmith-32vcpu-ubuntu-2404` (32 CPU, x64) · **Measured runs / warmups:** 3 / 1.
+
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/46835569125) · [Source commit](https://github.com/ubugeeei-prod/vize/commit/8fee73b203d1d5f3ccead6890d1eff13bbb376a2) · [Raw JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-linux.json)
+
+**Exact package versions:** `@vizejs/native@0.830.0` · `@vizejs/vite-plugin@0.830.0` · `@vitejs/plugin-vue@6.0.10` · `vite@8.0.0` · `vue@3.5.46` · `typescript@6.0.3`.
+
+[npm lock](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-linux/package-lock.json) · SHA-256: `eda026de5cfabf5c0517910fb13122da88f1dfe790d7fe2b1b25c5816d2c2e20`
+
+| Workload                                        | Files | Existing tool          | Existing | Vize    | Comparison  |
+| ----------------------------------------------- | ----- | ---------------------- | -------- | ------- | ----------- |
+| SFC compile                                     | 1,000 | @vue/compiler-sfc (1T) | 56.3ms   | 21.3ms  | 2.6× faster |
+| Vite build                                      | 1,000 | @vitejs/plugin-vue     | 297.1ms  | 156.2ms | 1.9× faster |
+| Vite dev: server start                          | 1,000 | @vitejs/plugin-vue     | 93.1ms   | 114.3ms | 1.2× slower |
+| Vite dev: first load, client                    | 1,000 | @vitejs/plugin-vue     | 837.6ms  | 433.6ms | 1.9× faster |
+| Vite dev: first load, ssr                       | 1,000 | @vitejs/plugin-vue     | 589.2ms  | 286.2ms | 2.1× faster |
+| Vite dev: component edit, hot-update hooks      | 1,000 | @vitejs/plugin-vue     | 8.4ms    | 13.8ms  | 1.6× slower |
+| Vite dev: component edit served, client + ssr   | 1,000 | @vitejs/plugin-vue     | 3.4ms    | 2.2ms   | 1.6× faster |
+| Vite dev: shared type edit, hot-update hooks    | 1,000 | @vitejs/plugin-vue     | 3.6ms    | 24.0ms  | 6.6× slower |
+| Vite dev: shared type edit served, client + ssr | 1,000 | @vitejs/plugin-vue     | 964.7ms  | 421.4ms | 2.3× faster |
+
 ## Public npm release: portable workloads: macOS · 0.830.0
 
 **Measured:** 2026-12-02T06:57:24.292Z · **Runner:** `blacksmith-12vcpu-macos-15` (12 CPU, arm64) · **Measured runs / warmups:** 3 / 1.

@@ -20,7 +20,7 @@ const data = JSON.parse(
     "utf8",
   ),
 );
-const portable = ["darwin", "win32"].map(
+const portable = ["linux", "darwin", "win32"].map(
   (platform) =>
     JSON.parse(
       readFileSync(
@@ -49,7 +49,7 @@ test("every locale publishes every measured workload and its exact source identi
     for (const result of portable) {
       const section = page
         .split(
-          `## ${SHOWCASE_LOCALES[locale].portable}: ${result.runner.platform === "darwin" ? "macOS" : "Windows"}`,
+          `## ${SHOWCASE_LOCALES[locale].portable}: ${{ linux: "Linux", darwin: "macOS", win32: "Windows" }[result.runner.platform]}`,
         )[1]
         ?.split("\n## ")[0];
       assert.ok(section);

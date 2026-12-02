@@ -107,7 +107,7 @@ export function showcasePage(
   for (const result of portable) {
     const rawPath = `tools/benchmarks/results/portable-public-${result.runner.platform}.json`;
     const lockPath = rawPath.replace(/\.json$/, "/package-lock.json");
-    const platform = result.runner.platform === "darwin" ? "macOS" : "Windows";
+    const platform = { linux: "Linux", darwin: "macOS", win32: "Windows" }[result.runner.platform];
     lines.push(
       `## ${t.portable}: ${platform} · ${result.release}`,
       "",
