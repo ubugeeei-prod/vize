@@ -5,6 +5,7 @@
 //! Construct source preparation uses native entity decoding with checked coordinates.
 //! Existing markup parsing does not select grammars or produce typed trees yet.
 
+pub mod shared_program;
 pub mod source;
 pub mod syntax;
 

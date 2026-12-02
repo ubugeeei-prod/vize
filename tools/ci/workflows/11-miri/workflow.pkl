@@ -64,11 +64,11 @@ jobs {
       }
     }
   }
-  // Shared script parses (`vize_croquis/src/script_parser/shared.rs`) live in
+  // Shared script parses (`vize_l1/src/embed/shared_program.rs`) live in
   // an arena the handle borrows, so the borrow checker proves their lifetimes.
   // The tests keep parses past nested reads, list growth and the handle's
   // drop; Miri runs them as a check of safe code. Only the
-  // `script_parser::shared::tests` module runs.
+  // `embed::shared_program::tests` module runs.
   `croquis-shared-parse` {
     `runs-on` = ci.linux
     `timeout-minutes` = 10
@@ -90,7 +90,7 @@ jobs {
         }
       }
       ci.command("Setup Miri", "cargo +nightly miri setup")
-      ci.command("Test shared script parses with Miri", "cargo +nightly miri test -p vize_croquis --lib -- script_parser::shared::tests")
+      ci.command("Test shared script parses with Miri", "cargo +nightly miri test -p vize_l1 --lib -- embed::shared_program::tests")
     }
   }
   // A rolled-back sigaction may leave an earlier handler in flight. Exercise

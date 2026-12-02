@@ -27,9 +27,9 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use vize_carton::{FxHashSet, cstr};
-use vize_croquis::script_parser::ScriptParses;
 use vize_croquis::types::ResolvedTypeWorld;
 use vize_croquis::types::world::{TypeExportBinding, TypeModule, TypeModuleReference};
+use vize_l1::embed::shared_program::ScriptParses;
 
 use super::external_types::resolution::path_key;
 use super::{ScriptCompileContext, TypeSourceSnapshot};

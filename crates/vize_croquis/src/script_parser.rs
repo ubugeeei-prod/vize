@@ -32,7 +32,6 @@ mod prop_options;
 mod recovery;
 mod reexecution;
 mod result;
-mod shared;
 mod ssr_calls;
 mod ssr_functions;
 mod ssr_guards;
@@ -76,13 +75,13 @@ pub use recovery::{
 };
 pub(crate) use result::{ReactiveGetterContext, ReactiveValueOrigin, RuntimeObjectLiteral};
 pub use result::{ScriptParseResult, ScriptParserOptions};
-pub use shared::{ScriptParses, SharedProgram, with_shared_parse};
 pub(crate) use typeof_refs::{
     annotation_has_value_reads, arguments_have_value_reads, has_value_type_reads,
     parameters_have_value_reads,
 };
 pub use unused::setup_generic_reads;
 pub(crate) use unused::unused_setup_bindings;
+pub use vize_l1::embed::shared_program::{ScriptParses, SharedProgram, with_shared_parse};
 
 #[cfg(test)]
 #[expect(clippy::string_slice, reason = "tests assert by panicking")]

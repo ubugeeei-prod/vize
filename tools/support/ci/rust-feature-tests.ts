@@ -343,6 +343,7 @@ export const rustFeatureRows: readonly RustFeatureRow[] = [
     commands: [
       "clippy --lib -p vize_l1 -p vize_l1_to_l2 -p vize_l2 -p vize_croquis -p vize_atelier_sfc --features vize_atelier_sfc/script-binding-products --no-deps",
       "test -p vize_l1 --features authored-script-queries --lib embed::authored_program::",
+      "test -p vize_l1 --lib embed::shared_program::",
       "test -p vize_l1_to_l2 --features script-effect-queries --lib script_effects::",
       "test -p vize_l2 --lib analysis::effect_graph::",
       "test -p vize_l2 --features script-declaration-queries --lib query::script::",

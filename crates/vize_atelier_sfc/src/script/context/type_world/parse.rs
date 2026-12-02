@@ -7,11 +7,11 @@ use oxc_ast_visit::{Visit, walk};
 use oxc_parser::{Parser, ParserReturn};
 use oxc_span::{GetSpan, SourceType, Span};
 use vize_carton::{CompactString, FxHashSet};
-use vize_croquis::script_parser::{ScriptParses, with_shared_parse};
 use vize_croquis::types::world::{
     TypeDeclaration, TypeDeclarationKind, TypeExportBinding, TypeImport, TypeModule,
     TypeModuleReference,
 };
+use vize_l1::embed::shared_program::{ScriptParses, with_shared_parse};
 
 pub(super) fn parse_module(
     source: &str,

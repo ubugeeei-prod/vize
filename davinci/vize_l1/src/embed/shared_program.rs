@@ -24,8 +24,8 @@
     reason = "a lent parse outlives the handle's borrow of its list, so a nested read can add one"
 )]
 
-use std::cell::RefCell;
-use std::rc::Rc;
+use alloc::{rc::Rc, vec::Vec};
+use core::cell::RefCell;
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::Statement;
@@ -45,8 +45,8 @@ pub struct ScriptParses<'p> {
     parses: RefCell<Vec<Rc<SharedParse<'p>>>>,
 }
 
-impl std::fmt::Debug for ScriptParses<'_> {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl core::fmt::Debug for ScriptParses<'_> {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         f.debug_struct("ScriptParses")
             .field("parses", &self.parses.borrow().len())
             .finish_non_exhaustive()

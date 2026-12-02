@@ -1,11 +1,15 @@
 //! Shared parses are lent across reads, kept past their handle and read
 //! back. The Miri lane runs these tests as a check of safe code.
 
-use super::*;
+use super::{
+    Allocator, Parser, ParserReturn, ScriptParses, SourceType, Vec, program_source_type,
+    with_shared_parse,
+};
+use alloc::boxed::Box;
 
 fn tree_address(parses: Option<&ScriptParses<'_>>, text: &str, source_type: SourceType) -> usize {
     with_shared_parse(parses, text, source_type, |parsed| {
-        std::ptr::from_ref(&parsed.program) as usize
+        core::ptr::from_ref(&parsed.program) as usize
     })
 }
 
@@ -104,16 +108,16 @@ fn a_ts_or_tsx_extension_shares_the_dialect_parse_and_others_stay_apart() {
     );
 }
 
-fn parse_debug(text: &str, source_type: SourceType) -> vize_carton::String {
-    use vize_carton::ToCompactString;
+fn parse_debug(text: &str, source_type: SourceType) -> vize_l0::String {
+    use vize_l0::ToCompactString;
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, text, source_type).parse();
-    let diagnostics: Vec<vize_carton::String> = parsed
+    let diagnostics: Vec<vize_l0::String> = parsed
         .diagnostics
         .iter()
         .map(ToCompactString::to_compact_string)
         .collect();
-    vize_carton::cstr!(
+    vize_l0::cstr!(
         "{:?}\n{:?}\n{}",
         parsed.program,
         diagnostics,
@@ -179,15 +183,15 @@ fn a_lent_parse_stays_readable_while_the_handle_grows() {
     let body = parsed.program.body.len();
     // Enough new parses to reallocate the handle's list several times while
     // `parsed` still borrows the first one.
-    let mut addresses = std::vec::Vec::new();
+    let mut addresses = Vec::new();
     for index in 0..40u32 {
-        let other = vize_carton::cstr!("let value{} = {};\n", index, index);
+        let other = vize_l0::cstr!("let value{} = {};\n", index, index);
         addresses.push(tree_address(Some(&parses), &other, SourceType::ts()));
     }
     assert_eq!(parsed.program.body.len(), body);
     assert_eq!(parsed.program.source_text, text);
     assert_eq!(
-        std::ptr::from_ref(&parsed.program) as usize,
+        core::ptr::from_ref(&parsed.program) as usize,
         tree_address(Some(&parses), text, SourceType::ts())
     );
     assert_eq!(addresses.len(), 40);
@@ -225,7 +229,7 @@ fn a_reader_of_one_parse_can_start_another_inside_its_callback() {
                 with_shared_parse(parses, inner_text, SourceType::ts(), |inner| {
                     (
                         inner.program.body.len(),
-                        std::ptr::from_ref(&inner.program) as usize,
+                        core::ptr::from_ref(&inner.program) as usize,
                     )
                 });
             (outer.program.body.len(), inner_body, inner_address)
