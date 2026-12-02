@@ -1,7 +1,7 @@
 /** Unmerged whole-CLI diagnostic campaign. Completion is evidence, not a regression waiver. */
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, symlinkSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { generateCorpus } from "./generate.mjs";
@@ -48,17 +48,43 @@ const binaries = Object.fromEntries(["base", "head"].map(side => {
 const affinity = execFileSync("python3", ["-c", "import os;print(','.join(map(str,sorted(os.sched_getaffinity(0)))))"], { encoding: "utf8" }).trim();
 const cpu = affinity.split(",")[0];
 const ephemeral = join(work, "invocation");
-const fresh = (cwd: string, threads: number | "max") => {
-  rmSync(ephemeral, { recursive: true, force: true });
-  for (const name of ["home", "tmp", "cache"]) mkdirSync(join(ephemeral, name), { recursive: true });
-  for (const path of [".vize", "node_modules/.vize", ".vize-cache"]) rmSync(join(cwd, path), { recursive: true, force: true });
-  return { ...observationEnvironment(threads), HOME: join(ephemeral, "home"),
-    TMPDIR: join(ephemeral, "tmp"), XDG_CACHE_HOME: join(ephemeral, "cache") };
+function cacheState(directory: string) {
+  const files: { path: string; bytes: number; sha256: string; key: string | null }[] = [];
+  if (!existsSync(directory)) return files;
+  const walk = (cwd: string) => {
+    for (const entry of readdirSync(cwd, { withFileTypes: true })) {
+      const path = join(cwd, entry.name);
+      if (entry.isDirectory()) walk(path);
+      else if (entry.isFile() && entry.name.endsWith(".tsbuildinfo")) {
+        files.push({ path: path.slice(directory.length + 1), bytes: statSync(path).size,
+          sha256: sha256(path), key: entry.name.endsWith(".receipt.tsbuildinfo")
+            ? JSON.parse(readFileSync(path, "utf8")).key : null });
+      }
+    }
+  };
+  walk(directory);
+  return files.sort((a, b) => a.path.localeCompare(b.path));
+}
+const environment = (cwd: string, threads: number | "max", warmRoot?: string) => {
+  const cacheRoot = warmRoot ?? ephemeral;
+  if (!warmRoot) {
+    rmSync(cacheRoot, { recursive: true, force: true });
+    for (const path of [".vize", "node_modules/.vize", ".vize-cache"])
+      rmSync(join(cwd, path), { recursive: true, force: true });
+  }
+  for (const name of ["tmp", "cache", "canon"]) mkdirSync(join(cacheRoot, name), { recursive: true });
+  return { ...observationEnvironment(threads), VIZE_CANON_CACHE_ROOT: join(cacheRoot, "canon"),
+    TMPDIR: join(cacheRoot, "tmp"), XDG_CACHE_HOME: join(cacheRoot, "cache") };
 };
-function invoke(side: string, args: string[], cwd: string, threads: number | "max", id: string, memory = false) {
-  return runObservation({ executable: "/usr/bin/taskset",
+function invoke(side: string, args: string[], cwd: string, threads: number | "max", id: string, memory = false, warmRoot?: string) {
+  const env = environment(cwd, threads, warmRoot), before = cacheState(env.VIZE_CANON_CACHE_ROOT);
+  if (!warmRoot) assert.equal(before.length, 0, "fresh cache must start empty");
+  const result = runObservation({ executable: "/usr/bin/taskset",
     args: ["-c", threads === "max" ? affinity : cpu, binaries[side], ...args],
-    cwd, env: fresh(cwd, threads), rawDir: join(out, "raw", id), timeoutMs: 120_000, memory });
+    cwd, env, rawDir: join(out, "raw", id), timeoutMs: 120_000, memory });
+  const after = cacheState(env.VIZE_CANON_CACHE_ROOT);
+  writeJson(join(out, "raw", id, "cache-state.json"), { root: env.VIZE_CANON_CACHE_ROOT, before, after });
+  return { ...result, cache: { before, after } };
 }
 function outputPacket(side: string, cwd: string, id: string, expected: number) {
   const written = join(work, "build-output");
@@ -135,7 +161,7 @@ for (const task of tasks.filter(task => task.id.startsWith("check"))) {
   const controls = Object.fromEntries(["base", "head"].map(side => [side, qualifyCheck({
     binary: binaries[side], backend, vueDir: vue, inputDir: sfc,
     out: join(out, "controls", task.id, side), expectedFiles: inputs.sfc.sfcFiles,
-    threads: task.threads ?? 1, args, env: fresh(sfc, task.threads ?? 1), timeoutMs: 120_000,
+    threads: task.threads ?? 1, args, env: environment(sfc, task.threads ?? 1), timeoutMs: 120_000,
   })]));
   assert.ok(controls.base.qualified && controls.head.qualified, JSON.stringify(controls));
   assert.deepEqual(controls.head.baseline, controls.base.baseline);
@@ -146,18 +172,29 @@ const median = (values: number[]) => [...values].sort((a, b) => a - b)[Math.floo
 const lanes: Record<string, unknown> = {};
 for (const task of tasks) {
   const threads = task.threads ?? 1, block = task.id === "no-props" || task.id === "tsrx" ? 40 : 5;
-  for (const control of [false, true]) {
-    const id = task.id + (control ? "-aa" : "");
+  const check = task.id.startsWith("check");
+  for (const mode of check ? ["fresh", "warm"] : ["fresh"]) {
+  for (const control of check ? ["ab", "aa", "hh"] : ["ab", "aa"]) {
+    const id = task.id + (mode === "warm" ? "-warm" : "") + (control !== "ab" ? `-${control}` : "");
     const expectedStatus: Record<string, number> = {};
     const call = (label: string, phase: string, pair: number, iteration: number, memory = false) => {
-      const run = invoke(control ? "base" : label, task.args, task.cwd, threads,
-        `${id}/${phase}-${pair}-${label}-${iteration}`, memory);
+      const side = control === "aa" ? "base" : control === "hh" ? "head" : label;
+      const run = invoke(side, task.args, task.cwd, threads,
+        `${id}/${phase}-${pair}-${label}-${iteration}`, memory,
+        mode === "warm" ? join(work, "warm", id, label) : undefined);
       assert.ok(run.receipt.status === 0 || (task.allowNonZeroExit && run.receipt.status === 1), run.stderr);
       if (phase === "warmup") expectedStatus[label] = run.receipt.status!;
       else assert.equal(run.receipt.status, expectedStatus[label]);
+      if (mode === "warm" && phase !== "warmup") {
+        const keys = files => files.filter(file => file.key !== null).map(file => [file.path, file.key]);
+        assert.ok(run.cache.before.some(file => file.key === null), "warm build info must already exist");
+        assert.ok(keys(run.cache.before).length > 0, "warm receipt must already exist");
+        assert.deepEqual(keys(run.cache.after), keys(run.cache.before), "warm receipt key changed");
+      }
       return run.receipt;
     };
     call("base", "warmup", 0, 0); call("head", "warmup", 0, 0);
+    if (mode === "warm") { call("base", "warmup", 0, 1); call("head", "warmup", 0, 1); }
     assert.equal(expectedStatus.base, expectedStatus.head);
     const pairs = [];
     for (let pair = 0; pair < 9; pair++) {
@@ -175,9 +212,10 @@ for (const task of tasks) {
       for (const side of order) values[side] = call(side, "memory", pair, 0, true);
       memory.push({ order, ...values });
     }
-    lanes[id] = { label: task.label, threads, args: task.args, cwd: task.cwd, block,
+    lanes[id] = { label: task.label, threads, args: task.args, cwd: task.cwd, block, mode, control,
       pairedMedian: median(pairs.map(pair => pair.ratio)), pairs, memory };
     writeJson(join(out, "partial-lanes.json"), lanes);
+  }
   }
 }
 for (const [name, cwd, count] of [["sfc", sfc, 1000], ["tsrx", tsrx, 18], ["no-props", noProps, 1]] as const) {
@@ -191,6 +229,6 @@ for (const [name, cwd, count] of [["sfc", sfc, 1000], ["tsrx", tsrx, 18], ["no-p
 const report = { baseSha: process.env.BASE_SHA, headSha: process.env.HEAD_SHA,
   driverSha: process.env.DRIVER_SHA, profile: build.profile, builds: build.roles,
   affinity, singleCpu: cpu, inputPackets: parity, checkControls, lanes,
-  scope: "normal whole CLI, fresh process and application caches, warm OS file cache; exact output and diagnostic packets; no threshold-based acceptance" };
+  scope: "normal whole CLI, preserved HOME/toolchain, fresh process; fresh application cache for all lanes plus independent per-side warm check roots; warm OS file cache; exact output and diagnostic packets; no threshold-based acceptance" };
 writeJson(join(out, "report.json"), report);
 console.log(JSON.stringify(Object.fromEntries(Object.entries(lanes).map(([id, value]) => [id, value.pairedMedian])), null, 2));
