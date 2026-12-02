@@ -19,7 +19,7 @@ pub(super) fn open(ts: &mut TextBuf, dynamic_target: Option<&str>) -> KeyAnchors
         // a VNode unchecked, including nullable and constructor/VNode targets.
         // The retained component usage supplies the target's actual scope alias.
         append!(
-            ts,
+            *ts,
             "[{}<typeof {target}, {{ readonly __v_isVNode: true }}>] extends [never] ? ",
             crate::virtual_ts::generated_names::lib("Extract")
         );
