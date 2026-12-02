@@ -39,6 +39,8 @@ generated-TypeScript parse/transform/codegen pass, then composes those byte
 positions through the original document. The original no-map erasure body is
 kept unchanged. Tab-to-two-space printing is reflected in generated offsets.
 Both sides use UTF-16 columns and preserve original UTF-8/CRLF source content.
+Every retained link range and subsequent writer anchor must fit scalar
+boundaries in its actual source/output; malformed ranges refuse composition.
 
 ## API and builders
 
@@ -73,7 +75,7 @@ agreement and actual Vite/unplugin/Rspack chains. No snapshots are updated.
 
 The concrete source adds five public compiler v3-consumer cases (the retained
 owner case is feature gated), one real prepared-owner recording case, two
-assembly layout/range cases, one UTF-8 remapping case, one original-byte owner
+assembly layout/range cases, two UTF-8 remapping/range cases, one original-byte owner
 case and one NAPI case. All four real bundle map cases (Vite, Rollup, esbuild
 and Rspack) independently query the actual final output with Node's v3 consumer;
 they require the exact original CRLF text and original prop-read coordinates.
