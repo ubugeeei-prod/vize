@@ -97,6 +97,11 @@ UTF-8 on both streams, so decoding a failed process cannot obscure its status.
 Provider custody filenames include the row ordinal, so case-only aliases keep
 distinct raw results on case-insensitive filesystems. Any nonempty provider
 stderr fails before JSON decoding; the fixed reference contract permits none.
+Capture retention runs in `finally`: a nonzero producer cannot discard an
+already-written partial capture. The original process status file is never
+overwritten by a file receipt; the separate `.file.json` points to it. Upload
+globs cover root raw/status/capture records, archive proofs, reference locks
+and every guard-process record under `guards/**`.
 
 The driver validates reviewed checkout and workflow SHAs, the exact tree,
 an allowlisted observer-only diff from the owning production source and all
@@ -153,10 +158,26 @@ Before native tests, the driver runs full `cargo metadata --locked` for the
 root, incremental graph, Zed and Creusot manifests, retaining every complete
 graph and process result. It never substitutes `--no-deps` output for these
 four actual contexts. Exact lock hashes are checked before and afterward.
+The actual audited owner is [run 46934025055](https://github.com/ubugeeei-prod/vize/actions/runs/46934025055),
+whose artifact SHA256 is
+`f246dc2352d0bb3b2dff68ee594f6890bfdaffcd8ce177a22e9ec3d8ff0b75d8`.
+Its exact package/resolver counts are 497/497, 203/203, 86/86 and 44/44.
+The driver rechecks each count, complete matching ID sets, in-graph dependency
+IDs and exactly one resolved `pin-project-lite@0.2.19`.
 
-Three Node driver tests pass under the actual Node 24.14 owner: a complete
+Creusot is checked out beside, outside the source checkout at
+`65349025c67e69fcd7479f1f420fa5904f69bc27`, matching the owning flake lock.
+The exact `nix/creusot/mkCreusotWrapped.nix` SHA256 is
+`b4bdf19b4c3abbdeb51a3b22bdce58d2e517bdc78f01349fcb2497d5c0bdb2e6`.
+Only that metadata context receives its owning
+`patch.crates-io.creusot-std.path` configuration. It must resolve one
+`creusot-std@0.14.0` path package at that checkout; an unlocked registry or
+foreign path substitute fails. No Nix or Creusot compiler build is needed.
+
+Five Node driver tests pass under the actual Node 24.14 owner: a complete
 frozen packet, malformed/altered contracts, and raw invalid-UTF-8 failure
-custody. Strict TypeScript checks, Rustfmt, the generated workflow's
+custody, partial capture preservation with the real nonzero status, and exact
+metadata counts/pin19/Creusot path checks. Strict TypeScript checks, Rustfmt, the generated workflow's
 actionlint 1.7.12 validation and a fresh independent reference replay pass.
 
 No native Rust test has run or been reported as passed here. Source diff

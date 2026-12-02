@@ -30,6 +30,7 @@ jobs:
       VIZE_LITERAL_SOURCE_SHA: ${{ inputs.source_sha }}
       VIZE_LITERAL_SOURCE_TREE: ${{ inputs.source_tree }}
       VIZE_LITERAL_DRIVER_SHA: ${{ github.workflow_sha }}
+      VIZE_LITERAL_CREUSOT_SOURCE: ${{ github.workspace }}/creusot-context
     steps:
       - name: Check out the workflow's scripts
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
@@ -47,11 +48,18 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           ref: ${{ inputs.source_sha }}
+          path: source
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: creusot-rs/creusot
+          ref: 65349025c67e69fcd7479f1f420fa5904f69bc27
+          path: creusot-context
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
         with:
           toolchain: 1.100.0
-      - uses: ./.github/actions/setup-wild-http-recovery
+      - uses: ./source/.github/actions/setup-wild-http-recovery
         with:
           wild-version: 0.9.0
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
@@ -59,7 +67,7 @@ jobs:
           node-version: 24.14.0
           package-manager-cache: false
       - name: Check exact sources, locked contexts and complete reference contracts
-        run: node "$VIZE_CI_FILES/literal-style-driver.ts" correctness "$GITHUB_WORKSPACE" "$RUNNER_TEMP/literal-style-correctness"
+        run: node "$VIZE_CI_FILES/literal-style-driver.ts" correctness "$GITHUB_WORKSPACE/source" "$RUNNER_TEMP/literal-style-correctness"
       - name: Retain full raw process results and reference custody
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
@@ -69,6 +77,7 @@ jobs:
             ${{ runner.temp }}/literal-style-correctness/*.json
             ${{ runner.temp }}/literal-style-correctness/*.bin
             ${{ runner.temp }}/literal-style-correctness/archives/*
+            ${{ runner.temp }}/literal-style-correctness/guards/**
             ${{ runner.temp }}/literal-style-correctness/references/package.json
             ${{ runner.temp }}/literal-style-correctness/references/package-lock.json
           if-no-files-found: error
