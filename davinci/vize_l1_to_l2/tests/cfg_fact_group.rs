@@ -6,9 +6,10 @@
 
 #![expect(clippy::string_slice, reason = "tests assert by panicking")]
 
+#[cfg(debug_assertions)]
+use vize_l0::analysis::AnalysisError;
 use vize_l0::analysis::{
-    Analysis, AnalysisConsumer, AnalysisError, AnalysisManager, Demand, produced_count,
-    undeclared_accesses,
+    Analysis, AnalysisConsumer, AnalysisManager, Demand, produced_count, undeclared_accesses,
 };
 use vize_l0::{Allocator, SourceRoot};
 use vize_l1_to_l2::pass::cfg::{self, TEMPLATE_FACTS, TemplateComplexityGroup};
@@ -26,7 +27,9 @@ impl AnalysisConsumer for Report {
     const DEMAND: Demand = Demand::NONE.with(TemplateComplexityGroup::ID);
 }
 
+#[cfg(debug_assertions)]
 struct Stranger;
+#[cfg(debug_assertions)]
 impl AnalysisConsumer for Stranger {
     const NAME: &'static str = "test/stranger";
     const DEMAND: Demand = Demand::NONE;

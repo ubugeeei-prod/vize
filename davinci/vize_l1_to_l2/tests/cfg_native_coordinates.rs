@@ -1,7 +1,7 @@
 //! Exact native facts from the real L1 parse/retained-expression handoff.
 //! Compatibility product paths are separate controls, not native adoption.
 
-use vize_l0::{Allocator, Span, id::NodeId};
+use vize_l0::{Allocator, id::NodeId};
 use vize_l1::embed::Lang;
 use vize_l1_to_l2::native::lower_component_native;
 use vize_l2::analysis::template_complexity::{
