@@ -27,7 +27,8 @@
  * event that adds or removes something drops all of them. An edit of one
  * component therefore asks about its own file again, not about the hundreds
  * of type modules behind its props, which no edit of a file's contents can
- * move. A config resolution or a new type project revision still drops them.
+ * move. The identities derived from those answers are kept with them. A
+ * config resolution or a new type project revision still drops both.
  *
  * Ending an epoch early only costs the questions again, so each plugin
  * instance ends the shared epoch on its own signals. A reader therefore sees
@@ -76,6 +77,12 @@ export function fileEventKind(event: string | undefined): FileEventKind {
   return event === "update" ? "change" : "structure";
 }
 
+/** The identities of one path, and the paths whose answers they were derived from. */
+interface PathIdentities {
+  identities: readonly string[];
+  asked: readonly string[];
+}
+
 /** One kept `realpath` answer, with the spellings an event is matched against. */
 interface PhysicalPath {
   answer: string | null | false;
@@ -85,7 +92,8 @@ interface PhysicalPath {
 
 export class FilesystemEpoch {
   #typeResolution: TypeResolutionWindow | null = null;
-  readonly #identities = new Map<string, readonly string[]>();
+  readonly #identities = new Map<string, PathIdentities>();
+  #identitiesComputed = 0;
   readonly #physicalPaths = new Map<string, PhysicalPath>();
   readonly #typeProjects = new Map<string, string>();
   readonly #sourceMetadata = new Map<string, PrecompileFileMetadata>();
@@ -110,9 +118,15 @@ export class FilesystemEpoch {
     return this.#generation;
   }
 
+  /** How many times this epoch has derived a path's identities instead of reusing them. */
+  get identitiesComputed(): number {
+    return this.#identitiesComputed;
+  }
+
   /** The filesystem may have changed: ask every question again. */
   advance(): void {
     this.#physicalPaths.clear();
+    this.#identities.clear();
     this.#endEpoch();
   }
 
@@ -123,16 +137,28 @@ export class FilesystemEpoch {
    * or the place it leads to. Unanswerable paths go as well, since whatever
    * stopped them may have passed. Any other event drops every answer, so an
    * entry that appears or goes anywhere, a link included, is asked about again.
+   *
+   * A path's identities are derived from answers alone, so they are kept
+   * exactly as long as every answer they were derived from.
    */
   advanceForFile(file: string, kind: FileEventKind): void {
     if (kind === "change") {
       const changed = comparable(path.resolve(withoutVerbatimPrefix(file)));
+      const dropped = new Set<string>();
       for (const [asked, { answer, names }] of this.#physicalPaths) {
-        if (answer === false || names.some((name) => isAtOrBelow(name, changed)))
+        if (answer === false || names.some((name) => isAtOrBelow(name, changed))) {
           this.#physicalPaths.delete(asked);
+          dropped.add(asked);
+        }
+      }
+      if (dropped.size) {
+        for (const [derived, { asked }] of this.#identities) {
+          if (asked.some((probed) => dropped.has(probed))) this.#identities.delete(derived);
+        }
       }
     } else {
       this.#physicalPaths.clear();
+      this.#identities.clear();
     }
     this.#endEpoch();
   }
@@ -140,7 +166,6 @@ export class FilesystemEpoch {
   #endEpoch(): void {
     this.#generation++;
     this.releaseTypeResolution();
-    this.#identities.clear();
     this.#typeProjects.clear();
     this.#sourceMetadata.clear();
     this.#sources.clear();
@@ -165,14 +190,18 @@ export class FilesystemEpoch {
     window?.close();
   }
 
-  /** `filesystemPathIdentities`, probing each path once in this epoch. */
+  /** `filesystemPathIdentities`, probing each path once while its answer holds. */
   pathIdentities(file: string): readonly string[] {
-    let identities = this.#identities.get(file);
-    if (identities === undefined) {
-      identities = filesystemPathIdentities(file, this.#probe);
-      // A relative path also names the working directory, which is not a filesystem fact.
-      if (path.isAbsolute(file)) this.#identities.set(file, identities);
-    }
+    const known = this.#identities.get(file);
+    if (known !== undefined) return known.identities;
+    this.#identitiesComputed++;
+    const asked: string[] = [];
+    const identities = filesystemPathIdentities(file, (probed) => {
+      asked.push(probed);
+      return this.#probe(probed);
+    });
+    // A relative path also names the working directory, which is not a filesystem fact.
+    if (path.isAbsolute(file)) this.#identities.set(file, { identities, asked });
     return identities;
   }
 
