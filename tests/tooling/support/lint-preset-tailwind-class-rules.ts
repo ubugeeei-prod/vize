@@ -27,7 +27,7 @@ export function inverseTailwindClassRules(name: string, body: Buffer): Buffer {
   for (const [preset, entries] of Object.entries(table)) {
     if (!Array.isArray(entries)) continue;
     for (const rule of rules) {
-      const count = entries.filter((entry) => entry === rule).length;
+      const count: number = entries.filter((entry: unknown) => entry === rule).length;
       assert.equal(count, preset === "opt_in" ? 1 : 0, `${preset} ${rule}`);
       if (count === 1) entries.splice(entries.indexOf(rule), 1);
     }
