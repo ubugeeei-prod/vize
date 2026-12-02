@@ -159,7 +159,25 @@ void test("a compiler error fails only its own file's hot update", async () => {
     assert.deepEqual(edited2, [moduleOf(toPluginVisibleVirtualId(project.file("Item2.vue")))]);
     assert.equal(errors.length, 1);
     assert.match(String(errors[0]), /Compilation failed in .*Item1\.vue/u);
-    assert.equal(state.cache.get(project.file("Item1.vue")), previous);
+    assert.ok(previous, "the failed file had a served revision");
+    assert.equal(
+      state.cache.has(project.file("Item1.vue")),
+      false,
+      "discard the failed file so exact undo cannot reuse its last good revision",
+    );
+    const healthy0 = state.cache.get(project.file("Item0.vue"));
+    const healthy2 = state.cache.get(project.file("Item2.vue"));
+    project.write("Item1.vue", labelledComponent("Item1.vue"));
+    assert.deepEqual(await hotUpdate(project.file("Item1.vue")), [
+      moduleOf(toPluginVisibleVirtualId(project.file("Item1.vue"))),
+    ]);
+    assert.deepEqual(takeNativeCompileCalls(project.root), [
+      { api: "single", ssr: false, files: ["Item1.vue"] },
+    ]);
+    assert.deepEqual(state.cache.get(project.file("Item1.vue")), previous);
+    assert.equal(state.cache.get(project.file("Item0.vue")), healthy0);
+    assert.equal(state.cache.get(project.file("Item2.vue")), healthy2);
+    assert.equal(errors.length, 1, "exact undo introduces no error");
   } finally {
     project.cleanup();
   }
