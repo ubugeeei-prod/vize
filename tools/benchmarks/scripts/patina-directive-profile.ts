@@ -81,6 +81,7 @@ function originalCriterionSamples(directory: string, bench: string, report: Dire
 
 const root = requiredEnv("GITHUB_WORKSPACE");
 const out = join(root, "patina-directive-performance");
+const phase = process.argv.includes("--preflight-only") ? "preflight" : "measurement";
 const jobStartedSeconds = Number(requiredEnv("VIZE_QUALIFICATION_STARTED_SECONDS"));
 assert(Number.isSafeInteger(jobStartedSeconds) && jobStartedSeconds > 0);
 const deadlineAtMs = jobStartedSeconds * 1000 + 64 * 60 * 1000;
@@ -100,14 +101,14 @@ const receipt = {
   sourceDateEpoch: "",
   budget: { jobStartedSeconds, deadlineAtMs, workMinutes: 64, originalJobMinutes: 75, reservedCleanupAndArtifactMinutes: 11 },
 };
-const save = (): void => writeJson(join(out, "receipt.json"), receipt, true);
+const save = (): void => writeJson(join(out, phase === "preflight" ? "preflight-receipt.json" : "receipt.json"), receipt, true);
 const recordCommand = (row: CommandEvidence): void => { receipt.commands.push(row); save(); };
 function command(label: string, argv: string[], cwd: string, env = process.env, capture?: (record: CommandEvidence) => void): { stdout: string; stderr: string; status: number | null } {
   return retainedCommand(out, label, argv, { cwd, env, deadlineAtMs }, recordCommand, capture);
 }
 let metadataCommand = 0;
 function checked(argv: readonly string[], options: { cwd?: string } = {}): string {
-  const child = command(`metadata-${metadataCommand++}`, [...argv], options.cwd ?? process.cwd());
+  const child = command(`${phase}-metadata-${metadataCommand++}`, [...argv], options.cwd ?? process.cwd());
   assert.equal(child.status, 0, child.stdout.slice(-8000) + child.stderr.slice(-8000));
   return child.stdout;
 }
@@ -155,7 +156,7 @@ assert.match(git(["show", `${HEAD}:tools/benchmarks/crates/davinci_harness/src/l
 receipt.source = { baseTree: git(["rev-parse", `${BASE}^{tree}`]).trim(), headTree: git(["rev-parse", `${HEAD}^{tree}`]).trim(), changed, common, locks, manifests };
 writeFileSync(join(out, "product.patch"), git(["diff", "--no-renames", BASE, HEAD]));
 save();
-if (process.argv.includes("--preflight-only")) process.exit(0);
+if (phase === "preflight") process.exit(0);
 assert.equal(process.platform, "linux", "directive CPU affinity requires Linux /proc/self/status");
 receipt.rustc = checked(["rustc", "-Vv"]);
 receipt.cpu = checked(["lscpu"]);
