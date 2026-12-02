@@ -2,13 +2,9 @@ use super::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
 
 #[test]
 fn reported_comment_does_not_split_a_props_object_at_its_union() {
-    let reported = r#"<script setup lang="ts">
-defineProps<{
-  /** id -> name */
-  k: 'a' | 'b';
-}>();
-</script>
-<template><div/></template>"#;
+    let reported = include_str!(
+        "../../../../../../tests/_fixtures/differential/compiler/comment-union-props-14312/Layout.vue.txt"
+    );
     for comment in [
         "/** id -> name */",
         "// a -) b",

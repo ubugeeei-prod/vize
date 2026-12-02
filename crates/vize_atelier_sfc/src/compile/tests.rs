@@ -1,6 +1,7 @@
 mod custom_elements;
 mod define_props_regressions;
 mod inline_handlers;
+mod memo_key_regressions;
 mod options_api_events;
 mod page_meta;
 mod props_rest;
@@ -3200,4 +3201,3 @@ const { count } = useThing()
         "authored handlers must match Vue 3.5.43 exactly"
     );
 }
-mod memo_key_regressions;
