@@ -6,7 +6,16 @@ use vize_relief::options::{ParseMode, ParserOptions};
 fn closing_tag_capture_preserves_ordinary_tree_and_diagnostics() {
     let source = r#"<MyCard :title="'</MyCard>'"><!-- </MyCard> -->{{ '</MyCard>' }}<MyCard /><MyCard>x</MyCard></MyCard>"#;
     let arena = Allocator::new();
-    let parser = || Parser::with_options(&arena, source, ParserOptions { mode: ParseMode::Sfc, ..Default::default() });
+    let parser = || {
+        Parser::with_options(
+            &arena,
+            source,
+            ParserOptions {
+                mode: ParseMode::Sfc,
+                ..Default::default()
+            },
+        )
+    };
     let (root, errors, tags) = parser().parse_with_component_closing_tags();
     let (ordinary, ordinary_errors, _, _, ordinary_tags) = parser().parse_inner();
     assert!(errors.is_empty(), "{errors:?}");
