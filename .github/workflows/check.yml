@@ -124,6 +124,7 @@ jobs:
           name: lsp-parser-controls-${{ github.sha }}-${{ github.run_id }}
           path: |
             ${{ runner.temp }}/route-builds
+            ${{ runner.temp }}/route-build.jsonl
             ${{ runner.temp }}/route-frozen
             ${{ runner.temp }}/route-results
           if-no-files-found: error

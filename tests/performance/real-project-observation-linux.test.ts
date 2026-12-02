@@ -9,11 +9,13 @@ import { fileURLToPath } from "node:url";
 import {
   assertNoSurvivors,
   auditRssFile,
+  boundedSamplerCleanup,
   readProc,
   samplerSha256,
   sha256,
   startSampler,
   stopSampler,
+  type Sampler,
   type Status,
 } from "./support/real-project-observation-rss.ts";
 
@@ -32,17 +34,135 @@ async function waitFor(operation: () => boolean): Promise<void> {
     await sleep(25);
   }
 }
-function launch(mode: string) {
+async function launch(mode: string) {
   const spawnNs = process.hrtime.bigint().toString();
   const child = spawn(process.execPath, [actor, mode], { stdio: ["pipe", "pipe", "pipe"] });
   const closed = exited(child);
   assert.ok(child.pid);
-  const proc = readProc(child.pid);
-  const anchor = { pid: child.pid, startTicks: proc.startTicks, spawnNs };
   let stdout = "";
   child.stdout.setEncoding("utf8").on("data", (chunk: string) => (stdout += chunk));
   child.stderr.resume();
-  return { child, closed, anchor, output: () => stdout };
+  try {
+    const proc = readProc(child.pid);
+    const anchor = { pid: child.pid, startTicks: proc.startTicks, spawnNs };
+    return { child, closed, anchor, output: () => stdout };
+  } catch (error) {
+    // Root has not received "start", so it cannot own a native fixture yet.
+    const cleanup = await boundedSamplerCleanup(
+      {
+        closed,
+        anchor: null,
+        stop: () => {
+          child.kill("SIGKILL");
+        },
+        killSampler: () => {
+          child.kill("SIGKILL");
+        },
+      },
+      () => {},
+    );
+    assert.equal(cleanup.deathConfirmed, true, "failed fixture setup must confirm child close");
+    throw error;
+  }
+}
+async function cleanupFixture(root: Awaited<ReturnType<typeof launch>>): Promise<void> {
+  let native: ReturnType<typeof readProc> | null = null;
+  const failures: unknown[] = [];
+  const captureNative = () => {
+    const pid = Number(root.output().trim());
+    if (!Number.isSafeInteger(pid) || pid <= 0) return;
+    try {
+      const observed = readProc(pid);
+      assert.equal(observed.parentPid, root.anchor.pid);
+      assert.ok(BigInt(observed.startTicks) >= BigInt(root.anchor.startTicks));
+      native = observed;
+    } catch (error) {
+      if (
+        error &&
+        typeof error === "object" &&
+        "code" in error &&
+        (error.code === "ENOENT" || error.code === "ESRCH")
+      )
+        return;
+      failures.push({ stage: "fixture-native-capture", error });
+    }
+  };
+  captureNative();
+  try {
+    const cleanup = await boundedSamplerCleanup(
+      {
+        closed: root.closed,
+        anchor: root.anchor,
+        stop: () => {
+          if (
+            !root.child.stdin.writableEnded &&
+            root.child.exitCode === null &&
+            root.child.signalCode === null
+          )
+            root.child.stdin.end("stop\n");
+        },
+        killSampler: () => {
+          captureNative();
+          root.child.kill("SIGKILL");
+        },
+      },
+      (stage, error) => failures.push({ stage, error }),
+    );
+    assert.equal(cleanup.deathConfirmed, true, "fixture Root death must be confirmed");
+    assert.equal(cleanup.cleanupFailed, false);
+  } catch (error) {
+    failures.push({ stage: "fixture-root-cleanup", error });
+  }
+  if (native !== null) {
+    try {
+      const observed: ReturnType<typeof readProc> = native;
+      try {
+        const current = readProc(observed.pid);
+        if (current.startTicks === observed.startTicks && current.state !== "Z")
+          process.kill(observed.pid, "SIGKILL");
+      } catch (error) {
+        if (
+          !(
+            error &&
+            typeof error === "object" &&
+            "code" in error &&
+            (error.code === "ENOENT" || error.code === "ESRCH")
+          )
+        )
+          throw error;
+      }
+      const deadline = performance.now() + 1_000;
+      for (;;) {
+        try {
+          const current = readProc(observed.pid);
+          if (current.startTicks !== observed.startTicks || current.state === "Z") break;
+        } catch (error) {
+          if (
+            error &&
+            typeof error === "object" &&
+            "code" in error &&
+            (error.code === "ENOENT" || error.code === "ESRCH")
+          )
+            break;
+          throw error;
+        }
+        assert.ok(performance.now() < deadline, "owned native fixture survived finite cleanup");
+        await sleep(10);
+      }
+    } catch (error) {
+      failures.push({ stage: "fixture-native-cleanup", error });
+    }
+  }
+  try {
+    assertNoSurvivors([root.anchor]);
+  } catch (error) {
+    failures.push({ stage: "fixture-root-final-inspection", error });
+  }
+  if (failures.length > 0)
+    throw new AggregateError(
+      failures,
+      "finite fixture cleanup failed after inspecting owned anchors",
+    );
 }
 
 void test(
@@ -53,26 +173,42 @@ void test(
     assert.ok(samplerPath, "exact pinned sampler path is mandatory on Linux");
     assert.equal(sha256(samplerPath), samplerSha256);
     const output = fs.mkdtempSync(path.join(os.tmpdir(), "vize-observer-linux-clean-"));
-    const root = launch("root");
+    const root = await launch("root");
     let auditCompleted = false;
+    let owner: Sampler | null = null;
     const failures: string[] = [];
     const failure = (stage: string) => failures.push(stage);
-    const owner = startSampler({
+    t.after(async () => {
+      try {
+        await cleanupFixture(root);
+      } finally {
+        auditCompleted = true;
+        if (owner !== null) {
+          const cleanup =
+            owner.child.exitCode === null && owner.child.signalCode === null
+              ? await stopSampler(owner, failure)
+              : await boundedSamplerCleanup(
+                  {
+                    closed: owner.closed,
+                    anchor: owner.samplerAnchor,
+                    stop: () => {},
+                    killSampler: () => {
+                      owner?.child.kill("SIGKILL");
+                    },
+                  },
+                  failure,
+                );
+          assert.equal(cleanup.deathConfirmed, true);
+        }
+      }
+    });
+    root.child.stdin.write("start\n");
+    owner = startSampler({
       samplerPath,
       anchor: root.anchor,
       output,
       auditCompleted: () => auditCompleted,
       failure,
-    });
-    t.after(async () => {
-      if (root.child.exitCode === null && root.child.signalCode === null)
-        root.child.stdin.end("stop\n");
-      await root.closed;
-      auditCompleted = true;
-      if (owner.child.exitCode === null && owner.child.signalCode === null) {
-        owner.child.kill("SIGKILL");
-        await owner.closed;
-      }
     });
     await waitFor(() => root.output().includes("\n"));
     const nativePid = Number(root.output().trim());
@@ -112,12 +248,9 @@ void test(
 
 void test("real premature sampler close remains an observation failure", options, async (t) => {
   const output = fs.mkdtempSync(path.join(os.tmpdir(), "vize-observer-linux-early-"));
-  const root = launch("root");
-  t.after(async () => {
-    if (root.child.exitCode === null && root.child.signalCode === null)
-      root.child.stdin.end("stop\n");
-    await root.closed;
-  });
+  const root = await launch("root");
+  t.after(() => cleanupFixture(root));
+  root.child.stdin.write("start\n");
   const failures: string[] = [];
   const owner = startSampler({
     samplerPath: actor,
@@ -139,15 +272,10 @@ void test(
   "real hanging sampler is killed within shared cleanup bound and death is verified",
   options,
   async (t) => {
-    const standin = launch("hang");
-    t.after(async () => {
-      if (standin.child.exitCode === null && standin.child.signalCode === null)
-        standin.child.kill("SIGKILL");
-      await standin.closed;
-    });
+    const standin = await launch("hang");
+    t.after(() => cleanupFixture(standin));
     const failures: string[] = [];
     const started = performance.now();
-    const { boundedSamplerCleanup } = await import("./support/real-project-observation-rss.ts");
     const result = await boundedSamplerCleanup(
       {
         closed: standin.closed,
