@@ -1,0 +1,31 @@
+name: L3 owner source-only Linux tool identity
+on:
+  push:
+    branches: [test/l3-owner-tool-identity-20261203]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  identity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /source-preparation/host-identity.mts
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24.14.0
+      - name: Record exact Linux tools without any product build
+        run: node source-preparation/host-identity.mts --output "$RUNNER_TEMP/l3-owner-tool-identity"
+      - name: Retain source-only identity and every first failure
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: l3-owner-tool-identity-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/l3-owner-tool-identity
+          if-no-files-found: error
+          retention-days: 7
