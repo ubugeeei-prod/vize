@@ -41,9 +41,9 @@ use super::{
 
 /// An SVG `pre` needs DOM namespace creation rather than HTML template parsing.
 pub(in crate::lower) fn uses_plain_element(el: &ElementNode<'_>) -> bool {
-    el.tag_type == ElementType::Element
-        && el.ns == vize_atelier_core::Namespace::Svg
+    el.ns == vize_atelier_core::Namespace::Svg
         && el.tag == "pre"
+        && el.tag_type == ElementType::Element
 }
 
 /// Lower an element-like AST node into Vapor IR operations.
