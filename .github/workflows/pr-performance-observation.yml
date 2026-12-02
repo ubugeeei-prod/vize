@@ -51,4 +51,4 @@ jobs:
         run: node .qualification/checkjs-baseline/baseline.ts collect
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
-        with: { name: "original609-checkjs-baseline-${{ github.run_attempt }}", path: checkjs-baseline-evidence/, if-no-files-found: error, retention-days: 30 }
+        with: { name: "original609-checkjs-baseline-${{ github.run_attempt }}", path: checkjs-baseline-evidence/, if-no-files-found: error, retention-days: 30, include-hidden-files: true }
