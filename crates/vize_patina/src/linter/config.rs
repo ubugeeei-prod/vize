@@ -19,6 +19,7 @@ use vize_l0::{FxHashMap, FxHashSet, String};
 use vize_relief::options::CustomElementMatcher;
 
 mod constructors;
+mod fixes;
 
 /// Lint result for a single file.
 #[derive(Debug, Clone)]

@@ -27,14 +27,14 @@ fn profile(label: &str, source: &str, messages: Vec<LintDiagnostic>) {
     let mut old = vec![];
     let mut new = vec![];
     let mut ratios = vec![];
-    time(apply_lint_fixes);
+    time(original);
     time(selected);
     for i in 0..31 {
         let (a, b) = if i % 2 == 0 {
-            (time(apply_lint_fixes), time(selected))
+            (time(original), time(selected))
         } else {
             let b = time(selected);
-            (time(apply_lint_fixes), b)
+            (time(original), b)
         };
         old.push(a);
         new.push(b);
