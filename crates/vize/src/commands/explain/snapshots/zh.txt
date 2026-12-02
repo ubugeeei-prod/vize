@@ -1435,6 +1435,16 @@ ecosystem/tailwind-no-duplicate-classes · lint 规则
 类别: ecosystem
 自动修复: 支持
 文档: docs/content/rules/reference/ecosystem-tailwind-no-duplicate-classes.md
+
+错误示例:
+  <template>
+    <div :class="cn('flex p-2 flex', active && 'font-bold')">Tailwind</div>
+  </template>
+
+正确示例:
+  <template>
+    <div :class="cn('flex p-2', active && 'font-bold')">Tailwind</div>
+  </template>
 === ecosystem/tailwind-no-unnecessary-whitespace
 ecosystem/tailwind-no-unnecessary-whitespace · lint 规则
 禁止 Tailwind CSS 类列表中出现多余的空白
@@ -1445,6 +1455,16 @@ ecosystem/tailwind-no-unnecessary-whitespace · lint 规则
 类别: ecosystem
 自动修复: 支持
 文档: docs/content/rules/reference/ecosystem-tailwind-no-unnecessary-whitespace.md
+
+错误示例:
+  <template>
+    <div class=" flex  items-center ">Tailwind</div>
+  </template>
+
+正确示例:
+  <template>
+    <div class="flex items-center">Tailwind</div>
+  </template>
 === ecosystem/void-link-require-href
 ecosystem/void-link-require-href · lint 规则
 要求 Void Vue 的 Link 组件提供 `href`

@@ -1422,6 +1422,16 @@ severity: warning
 category: ecosystem
 autofix: yes
 docs: docs/content/rules/reference/ecosystem-tailwind-no-duplicate-classes.md
+
+invalid:
+  <template>
+    <div :class="cn('flex p-2 flex', active && 'font-bold')">Tailwind</div>
+  </template>
+
+valid:
+  <template>
+    <div :class="cn('flex p-2', active && 'font-bold')">Tailwind</div>
+  </template>
 === ecosystem/tailwind-no-unnecessary-whitespace
 ecosystem/tailwind-no-unnecessary-whitespace · lint rule
 Disallow unnecessary whitespace in Tailwind CSS class lists
@@ -1432,6 +1442,16 @@ severity: warning
 category: ecosystem
 autofix: yes
 docs: docs/content/rules/reference/ecosystem-tailwind-no-unnecessary-whitespace.md
+
+invalid:
+  <template>
+    <div class=" flex  items-center ">Tailwind</div>
+  </template>
+
+valid:
+  <template>
+    <div class="flex items-center">Tailwind</div>
+  </template>
 === ecosystem/void-link-require-href
 ecosystem/void-link-require-href · lint rule
 Require `href` on Void Vue Link components

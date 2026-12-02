@@ -1373,6 +1373,16 @@ Tailwind CSS のクラスリストで同じクラスの重複を禁止する
 カテゴリー: ecosystem
 自動修正: あり
 ドキュメント: docs/content/rules/reference/ecosystem-tailwind-no-duplicate-classes.md
+
+不正な例:
+  <template>
+    <div :class="cn('flex p-2 flex', active && 'font-bold')">Tailwind</div>
+  </template>
+
+正しい例:
+  <template>
+    <div :class="cn('flex p-2', active && 'font-bold')">Tailwind</div>
+  </template>
 === ecosystem/tailwind-no-unnecessary-whitespace
 ecosystem/tailwind-no-unnecessary-whitespace · lint ルール
 Tailwind CSS のクラスリストで不要な空白を禁止する
@@ -1383,6 +1393,16 @@ Tailwind CSS のクラスリストで不要な空白を禁止する
 カテゴリー: ecosystem
 自動修正: あり
 ドキュメント: docs/content/rules/reference/ecosystem-tailwind-no-unnecessary-whitespace.md
+
+不正な例:
+  <template>
+    <div class=" flex  items-center ">Tailwind</div>
+  </template>
+
+正しい例:
+  <template>
+    <div class="flex items-center">Tailwind</div>
+  </template>
 === ecosystem/void-link-require-href
 ecosystem/void-link-require-href · lint ルール
 Void Vue の Link コンポーネントに `href` を必須にする

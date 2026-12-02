@@ -7,6 +7,7 @@ import { inverseJadeProfile } from "./lint-preset-jade-profile.ts";
 import { inverseMatrixRuleOptions12336 } from "./lint-matrix-rule-options-12336.ts";
 import { inverseRuleOptions12944 } from "./lint-preset-rule-options-12944.ts";
 import { inverseScriptUnusedAndTypeAwarePresets } from "./lint-preset-script-unused-type-aware.ts";
+import { inverseTailwindClassRules } from "./lint-preset-tailwind-class-rules.ts";
 import { inverseTemplateRefOutsideInstance } from "./lint-preset-template-ref-outside-instance.ts";
 import { inverseTemplateRuleOptions } from "./lint-preset-template-rule-options.ts";
 
@@ -149,7 +150,7 @@ export function inversePatinaCurrentSource(name: string, body: Buffer): Buffer {
                         name,
                         inverseTemplateRefOutsideInstance(
                           name,
-                          inverseTemplateRuleOptions(name, body),
+                          inverseTemplateRuleOptions(name, inverseTailwindClassRules(name, body)),
                         ),
                       ),
                     ),
