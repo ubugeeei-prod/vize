@@ -18,7 +18,7 @@ The [comparison receipt](../plan/jsx-mixed-child-values-20261202.json) compares
 frozen main `4a5515f110d01f8a7638e657203c3e0c924112a3` with this implementation:
 
 - All 167 mounted rows retain identical reference compiler code and traces.
-- All 167 Vapor traces remain exact.
+- All 165 executed Vapor traces remain exact; two typed refusals are unchanged.
 - VDOM equivalence with the pinned Babel reference improves from 85/97 to 92/97.
   No formerly equivalent row diverges; no row gains a divergent observation field.
 - The optimized Babel slot row retains its primitive-slot and header-update
@@ -32,7 +32,27 @@ frozen main `4a5515f110d01f8a7638e657203c3e0c924112a3` with this implementation:
 - Historical nested runtime packets remain intact; additive VDOM successors
   record the intended normalization changes and complete source maps.
 
-The optimized before/after observer `child_value_profile.rs` covers plain,
-mixed-text and slot workloads on native VDOM, Babel VDOM, Vapor and both SSR
-targets. Actions qualification and performance evidence must pass before merge.
+## Optimized performance
+
+The [raw paired samples](../plan/jsx-mixed-child-values-performance-20261202.json)
+use the same `child_value_profile.rs` observer for frozen main and this change,
+with the shipped release profile: optimization level 3, fat LTO and one codegen
+unit. Twelve randomized A/B pairs and six A/A controls cover three workloads
+and all five configurations. Each side has three samples of 500 complete
+compiler calls. The source identity, complete output hashes, binary hashes,
+host, observer hash and every raw timing are retained.
+
+| Workload     | Native VDOM | Babel VDOM |  Vapor | VDOM SSR | Vapor SSR |
+| ------------ | ----------: | ---------: | -----: | -------: | --------: |
+| Plain        |      1.0028 |     1.0040 | 1.0025 |   0.9985 |    0.9892 |
+| Mixed text   |      0.9630 |     0.9528 | 0.9959 |   0.9956 |    0.9863 |
+| Slot returns |      0.8900 |     0.8749 | 0.9795 |   0.9863 |    0.9985 |
+
+Numbers are median paired head/base latency ratios. Mixed-text VDOM improves
+about 3.7–4.7%; slot VDOM improves about 11.0–12.5%. The plain VDOM 95%
+intervals include 1, and no measured row shows a resolved slowdown. A/A controls
+record the local variation; unchanged Vapor/SSR output does not establish an
+independent backend speedup. These are local macOS release-profile observations.
+Actions qualification, including the standing instruction ceilings, must pass
+before merge.
 This slice does not close #12322 or the overall JSX migration gates.
