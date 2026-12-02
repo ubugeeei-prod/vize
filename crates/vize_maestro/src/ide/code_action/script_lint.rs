@@ -97,7 +97,7 @@ impl CodeActionService {
             #[cfg(feature = "native")]
             let workspace = match stamp {
                 Some(stamp) => {
-                    let Some(workspace) = versioned_suppression_edit(ctx, stamp, &edit) else {
+                    let Some(workspace) = versioned_suppression_edit(ctx, stamp, edit) else {
                         continue;
                     };
                     workspace
@@ -220,7 +220,7 @@ fn unversioned_suppression_edit(ctx: &IdeContext, edit: TextEdit) -> WorkspaceEd
 fn versioned_suppression_edit(
     ctx: &IdeContext,
     stamp: super::versioned_lint_edits::LintEditStamp,
-    edit: &TextEdit,
+    edit: TextEdit,
 ) -> Option<WorkspaceEdit> {
     let offset = |position: Position| {
         crate::ide::position_to_offset(&ctx.content, position.line, position.character)
@@ -229,7 +229,7 @@ fn versioned_suppression_edit(
     let authored = vize_patina::TextEdit::new(
         offset(edit.range.start)?,
         offset(edit.range.end)?,
-        edit.new_text.as_str(),
+        edit.new_text,
     );
     super::versioned_lint_edits::workspace_edit(ctx, stamp, &ctx.content, 0, &[authored])
 }
