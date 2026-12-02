@@ -88,12 +88,16 @@ function protocolControls(): void {
 async function main(): Promise<void> {
   if (process.argv.includes("--protocol-controls")) { protocolControls(); console.log("diagnostic validator:2positive/8negative controls passed"); return; }
   const root = resolve(required("GITHUB_WORKSPACE")), source = join(root, "head"), out = join(root, "l2-text-custody");
+  const jobStartedSeconds = Number(required("VIZE_QUALIFICATION_STARTED_SECONDS"));
+  assert(Number.isSafeInteger(jobStartedSeconds) && jobStartedSeconds > 0);
+  const workDeadlineAtMs = jobStartedSeconds * 1000 + 31 * 60 * 1000;
   mkdirSync(out, { recursive: true });
   const phase = process.argv.includes("--preflight-only") ? "preflight" : "correctness";
   const failures: { phase: string; message: string; stack: string | null }[] = [];
-  const receipt: Record<string, unknown> = { scope: "NONMERGE closed semantic text API correctness only; no source/native/completeness migration or performance credit", driver: required("GITHUB_SHA"), source: HEAD, base: BASE, phase, outcome: "running", commands: [] as CommandEvidence[], failures };
+  const receipt: Record<string, unknown> = { scope: "NONMERGE closed semantic text API correctness only; no source/native/completeness migration or performance credit", driver: required("GITHUB_SHA"), source: HEAD, base: BASE, phase, outcome: "running", commands: [] as CommandEvidence[], failures,
+    budget: { jobStartedSeconds, workDeadlineAtMs, workMinutes: 31, originalJobMinutes: 40, reservedCleanupAndArtifactMinutes: 9 } };
   const save = (): void => writeJson(join(out, `${phase}-receipt.json`), receipt, true);
-  const command = (label: string, argv: readonly string[], env = process.env): { status: number | null; stdout: string; stderr: string } => retainedCommand(out, `${phase}-${label}`, argv, { cwd: source, env }, (record) => { (receipt.commands as CommandEvidence[]).push(record); save(); });
+  const command = (label: string, argv: readonly string[], env = process.env): { status: number | null; stdout: string; stderr: string } => retainedCommand(out, `${phase}-${label}`, argv, { cwd: source, env, deadlineAtMs: workDeadlineAtMs }, (record) => { (receipt.commands as CommandEvidence[]).push(record); save(); });
   const checked = (label: string, argv: readonly string[], env = process.env): string => { const r = command(label, argv, env); assert.equal(r.status, 0, `${label}: ${r.stderr.slice(-7000)}`); return r.stdout; };
   const git = (label: string, args: string[], env = process.env): string => checked(label, ["git", ...args], env);
   const stage = (name: string, action: () => void): void => { try { action(); } catch (error: unknown) { failures.push({ phase: name, message: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack ?? null : null }); save(); } };
@@ -136,7 +140,7 @@ async function main(): Promise<void> {
     receipt.contracts = { planSha256: sha256(readFileSync(planPath)), units: 52, newSemanticUnits: 13, existingPrimitiveUnits: 39, negative: plan.negative, positiveSha256: plan.positiveSha256 };
     const driverRepo = fileURLToPath(new URL("../../../", import.meta.url));
     assert.equal(git("driver-head", ["-C", driverRepo, "rev-parse", "HEAD"]).trim(), receipt.driver);
-    receipt.driverFiles = ["tools/benchmarks/scripts/l2-text-custody.ts", "tools/benchmarks/scripts/l2-text-custody-contracts.json", "tools/benchmarks/scripts/l2-text-custody-tsconfig.json", "tools/benchmarks/scripts/patina-command.ts", "tools/benchmarks/scripts/patina-command.test.ts", "tools/benchmarks/scripts/patina-profile-support.ts", ".github/workflows/patina-entity-correctness.yml", ".github/actions/qualify-patina-observers/action.yml"].map((path, i) => {
+    receipt.driverFiles = ["tools/benchmarks/scripts/l2-text-custody.ts", "tools/benchmarks/scripts/l2-text-custody-contracts.json", "tools/benchmarks/scripts/l2-text-custody-tsconfig.json", "tools/benchmarks/scripts/patina-command.ts", "tools/benchmarks/scripts/patina-command-worker.ts", "tools/benchmarks/scripts/patina-command.test.ts", "tools/benchmarks/scripts/patina-profile-support.ts", ".github/workflows/patina-entity-correctness.yml", ".github/actions/qualify-patina-observers/action.yml"].map((path, i) => {
       const actual = readFileSync(join(root, path));
       const frozen = git(`driver-file-${i}`, ["-C", driverRepo, "show", `${String(receipt.driver)}:${path}`]);
       assert.equal(sha256(actual), sha256(frozen), `uncommitted driver file: ${path}`);

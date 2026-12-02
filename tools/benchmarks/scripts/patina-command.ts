@@ -1,14 +1,18 @@
 /** Retain child bytes and exit metadata before strict output decoding. */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync, writeFileSync } from "node:fs";
+import type { SpawnSyncOptions } from "node:child_process";
+import { closeSync, cpSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, readlinkSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { sha256, writeJson } from "./patina-profile-support.ts";
 
 export interface CommandEvidence {
   label: string; argv: string[]; cwd: string;
   status: number | null; signal: string | null; error: string | null;
   stdoutBytes: number; stderrBytes: number; stdoutSha256: string; stderrSha256: string;
+  state: string; startedAtMs: number; finishedAtMs: number | null; deadlineAtMs: number; timedOut: boolean;
+  watchdog: { pid: number | null; status: number | null; signal: string | null; error: string | null; metadata: unknown; groupCleanupAttempted: boolean };
 }
 
 export interface OutputSpec { source: string; name: string }
@@ -60,36 +64,97 @@ export function assertFreshTarget(target: string): void {
   assert(!existsSync(target), `target directory must be absent before a clean build: ${target}`);
 }
 
+function atomicJson(path: string, value: unknown): void {
+  const temporary = path + ".tmp";
+  writeFileSync(temporary, JSON.stringify(value, null, 2) + "\n"); renameSync(temporary, path);
+}
+
 export function retainedCommand(
   directory: string, label: string, argv: readonly string[],
-  options: { cwd: string; env: NodeJS.ProcessEnv },
+  options: { cwd: string; env: NodeJS.ProcessEnv; deadlineAtMs: number; killGraceMs?: number },
   save: (record: CommandEvidence) => void,
   capture?: (record: CommandEvidence) => void,
 ): { status: number | null; stdout: string; stderr: string } {
   assert(/^[a-zA-Z0-9._-]+$/.test(label), "unsafe evidence label");
+  assert(process.platform !== "win32", "qualification watchdogs require owned POSIX process groups");
   const executable = argv[0]; assert(executable);
-  const child = spawnSync(executable, argv.slice(1), { ...options, maxBuffer: 256 * 1024 * 1024 });
-  const stdout = child.stdout ?? Buffer.alloc(0), stderr = child.stderr ?? Buffer.alloc(0);
-  writeFileSync(join(directory, `${label}.stdout.bin`), stdout);
-  writeFileSync(join(directory, `${label}.stderr.bin`), stderr);
+  const killGraceMs = options.killGraceMs ?? 2000;
+  assert(Number.isSafeInteger(options.deadlineAtMs));
+  assert(Number.isSafeInteger(killGraceMs) && killGraceMs > 0 && killGraceMs <= 5000);
+  const stdoutPath = join(directory, label + ".stdout.bin"), stderrPath = join(directory, label + ".stderr.bin");
+  const commandPath = join(directory, label + ".command.json"), watchdogPath = join(directory, label + ".watchdog.json");
+  const stdoutFd = openSync(stdoutPath, "wx");
+  let stderrFd: number;
+  try { stderrFd = openSync(stderrPath, "wx"); }
+  catch (error: unknown) { closeSync(stdoutFd); throw error; }
   const record: CommandEvidence = {
-    label, argv: [...argv], cwd: options.cwd, status: child.status, signal: child.signal,
-    error: child.error?.message ?? null, stdoutBytes: stdout.byteLength, stderrBytes: stderr.byteLength,
-    stdoutSha256: sha256(stdout), stderrSha256: sha256(stderr),
+    label, argv: [...argv], cwd: options.cwd, status: null, signal: null, error: null,
+    stdoutBytes: 0, stderrBytes: 0, stdoutSha256: sha256(Buffer.alloc(0)), stderrSha256: sha256(Buffer.alloc(0)),
+    state: "running", startedAtMs: Date.now(), finishedAtMs: null, deadlineAtMs: options.deadlineAtMs, timedOut: false,
+    watchdog: { pid: null, status: null, signal: null, error: null, metadata: null, groupCleanupAttempted: false },
   };
-  writeJson(join(directory, `${label}.command.json`), record, true);
-  save(record);
+  atomicJson(commandPath, record);
+  try {
+    const remaining = options.deadlineAtMs - Date.now();
+    if (remaining <= 0) {
+      record.timedOut = true; record.error = "absolute qualification work deadline expired before launch";
+    } else {
+      const worker = fileURLToPath(new URL("./patina-command-worker.ts", import.meta.url));
+      // Node24.14's embedded child_process normalizeSpawnArguments validates
+      // and forwards detached for spawnSync; the pinned @types omits it here.
+      // The worker verifies group ownership before it starts the command.
+      const spawnOptions: SpawnSyncOptions & { detached: boolean } = {
+        cwd: options.cwd, env: options.env, detached: true, stdio: ["ignore", stdoutFd, stderrFd],
+        timeout: remaining + killGraceMs + 2000, killSignal: "SIGKILL",
+      };
+      const child = spawnSync(process.execPath, [worker, watchdogPath, String(options.deadlineAtMs), String(killGraceMs), JSON.stringify(argv)], spawnOptions);
+      record.watchdog = { pid: child.pid ?? null, status: child.status, signal: child.signal,
+        error: child.error?.message ?? null, metadata: null, groupCleanupAttempted: false };
+      let metadata: Record<string, unknown> | null = null;
+      if (existsSync(watchdogPath)) {
+        const raw: unknown = JSON.parse(readFileSync(watchdogPath, "utf8"));
+        assert(raw !== null && typeof raw === "object" && !Array.isArray(raw)); metadata = raw as Record<string, unknown>;
+        record.watchdog.metadata = metadata;
+      }
+      record.timedOut = metadata?.timedOut === true || child.error?.message.includes("ETIMEDOUT") === true;
+      const childStatus = metadata?.childStatus, childSignal = metadata?.childSignal, childError = metadata?.error;
+      assert(childStatus === undefined || childStatus === null || typeof childStatus === "number");
+      assert(childSignal === undefined || childSignal === null || typeof childSignal === "string");
+      assert(childError === undefined || childError === null || typeof childError === "string");
+      record.status = record.timedOut ? null : metadata !== null && "childStatus" in metadata ? childStatus ?? null : child.status;
+      record.signal = record.timedOut ? child.signal ?? childSignal ?? null : childSignal ?? child.signal;
+      record.error = childError ?? child.error?.message ?? (metadata === null ? "watchdog did not produce a started receipt" : null);
+      if (!record.timedOut && metadata !== null && metadata.state !== "completed" && metadata.state !== "spawn-error") {
+        record.error ??= "watchdog did not publish a terminal child status"; record.status = null;
+      }
+      if (record.timedOut || child.error || child.signal) {
+        const pid = child.pid;
+        if (pid !== undefined && pid > 0) {
+          record.watchdog.groupCleanupAttempted = true;
+          try { process.kill(-pid, "SIGKILL"); }
+          catch (error: unknown) { if (!(error instanceof Error && "code" in error && error.code === "ESRCH")) throw error; }
+        }
+      }
+    }
+  } catch (error: unknown) {
+    record.error = error instanceof Error ? error.message : String(error);
+  } finally { closeSync(stdoutFd); closeSync(stderrFd); }
+  const stdout = readFileSync(stdoutPath), stderr = readFileSync(stderrPath);
+  record.state = "completed"; record.finishedAtMs = Date.now();
+  record.stdoutBytes = stdout.byteLength; record.stderrBytes = stderr.byteLength;
+  record.stdoutSha256 = sha256(stdout); record.stderrSha256 = sha256(stderr);
+  atomicJson(commandPath, record); save(record);
   const captureFailures: unknown[] = [];
   try { capture?.(record); } catch (error: unknown) { captureFailures.push(error); }
   const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
   let decoded: { status: number | null; stdout: string; stderr: string };
-  try { decoded = { status: child.status, stdout: decoder.decode(stdout), stderr: decoder.decode(stderr) }; }
+  try { decoded = { status: record.status, stdout: decoder.decode(stdout), stderr: decoder.decode(stderr) }; }
   catch (error: unknown) {
     if (captureFailures.length > 0) throw new AggregateError([error, ...captureFailures], "command transport failed and output capture also failed");
     throw error;
   }
   if (captureFailures.length > 0) {
-    const commandFailure = child.error ?? (child.status !== 0 ? new Error(`${label}: command exited with status ${child.status}, signal ${child.signal}`) : null);
+    const commandFailure = record.error !== null ? new Error(record.error) : (record.status !== 0 ? new Error(label + ": command exited with status " + record.status + ", signal " + record.signal) : null);
     throw new AggregateError(commandFailure === null ? captureFailures : [commandFailure, ...captureFailures], "process output capture failed");
   }
   return decoded;

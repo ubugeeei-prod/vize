@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -10,7 +10,7 @@ test("command output retains exact UTF-8 bytes and exit metadata", () => {
   const out = mkdtempSync(join(tmpdir(), "patina-command-valid-"));
   const records: CommandEvidence[] = [];
   try {
-    const result = retainedCommand(out, "valid", [process.execPath, "-e", 'process.stdout.write("雪😀"); process.stderr.write("stderr");'], { cwd: out, env: process.env }, (row) => records.push(row));
+    const result = retainedCommand(out, "valid", [process.execPath, "-e", 'process.stdout.write("雪😀"); process.stderr.write("stderr");'], { cwd: out, env: process.env, deadlineAtMs: Date.now() + 30_000 }, (row) => records.push(row));
     assert.equal(result.status, 0); assert.equal(result.stdout, "雪😀"); assert.equal(result.stderr, "stderr");
     assert.equal(records.length, 1);
     assert.deepEqual(readFileSync(join(out, "valid.stdout.bin")), Buffer.from("雪😀"));
@@ -22,7 +22,7 @@ test("malformed child bytes fail only after raw output and nonzero status are re
   const out = mkdtempSync(join(tmpdir(), "patina-command-invalid-"));
   const records: CommandEvidence[] = [];
   try {
-    assert.throws(() => retainedCommand(out, "malformed", [process.execPath, "-e", 'process.stdout.write(Uint8Array.from([255])); process.stderr.write("raw"); process.exitCode=17;'], { cwd: out, env: process.env }, (row) => records.push(row)), TypeError);
+    assert.throws(() => retainedCommand(out, "malformed", [process.execPath, "-e", 'process.stdout.write(Uint8Array.from([255])); process.stderr.write("raw"); process.exitCode=17;'], { cwd: out, env: process.env, deadlineAtMs: Date.now() + 30_000 }, (row) => records.push(row)), TypeError);
     assert.equal(records.length, 1);
     const row = records[0]; assert(row);
     assert.equal(row.status, 17); assert.equal(row.signal, null); assert.equal(row.error, null);
@@ -63,7 +63,7 @@ process.stdout.write(scenario.invalidUtf8?Uint8Array.from([255]):'visible stdout
 process.stderr.write('original stderr');process.exitCode=scenario.status;`;
       let failure: unknown;
       try {
-        const child = retainedCommand(out, "process", [process.execPath, "-e", program, source, JSON.stringify(scenario)], { cwd: out, env: process.env }, (record) => records.push(record), () => {
+        const child = retainedCommand(out, "process", [process.execPath, "-e", program, source, JSON.stringify(scenario)], { cwd: out, env: process.env, deadlineAtMs: Date.now() + 30_000 }, (record) => records.push(record), () => {
           captured = captureProcessOutputs(out, "process", [
             { source: join(source, "first.json"), name: "first.json" },
             { source: join(source, "second.json"), name: "second.json" },
@@ -104,7 +104,7 @@ fs.mkdirSync(path.join(root,'criterion'),{recursive:true});
 fs.writeFileSync(path.join(root,'criterion','sample.json'),'raw sample');
 process.stdout.write('stdout before exit');process.exitCode=17;`;
     const records: CommandEvidence[] = [];
-    assert.throws(() => retainedCommand(out, "process", [process.execPath, "-e", program, source], { cwd: out, env: process.env }, (record) => records.push(record), () => {
+    assert.throws(() => retainedCommand(out, "process", [process.execPath, "-e", program, source], { cwd: out, env: process.env, deadlineAtMs: Date.now() + 30_000 }, (record) => records.push(record), () => {
       captureProcessOutputs(out, "process", [
         { source: join(source, "first.json"), name: "first.json" },
         { source: join(source, "second.json"), name: "second.json" },
@@ -125,4 +125,48 @@ process.stdout.write('stdout before exit');process.exitCode=17;`;
     assert.equal(outputs[1]?.error, null); assert.equal(outputs[2]?.error, null);
     assert.equal(readFileSync(join(out, "process.stdout.bin"), "utf8"), "stdout before exit");
   } finally { rmSync(out, { recursive: true }); }
+});
+
+test("a deadline retains live partial bytes and a started receipt before process-group cleanup", () => {
+  const out = mkdtempSync(join(tmpdir(), "patina-command-timeout-"));
+  const records: CommandEvidence[] = [];
+  try {
+    const program = `const fs=require('node:fs'),path=require('node:path'),root=process.argv[1];
+fs.writeSync(1,'partial stdout before deadline');
+const started=JSON.parse(fs.readFileSync(path.join(root,'timeout.command.json'),'utf8'));
+if(started.state!=='running')throw new Error('started receipt was not persisted before launch');
+if(fs.readFileSync(path.join(root,'timeout.stdout.bin'),'utf8')!=='partial stdout before deadline')throw new Error('stdout is not live file-backed output');
+fs.writeSync(2,'started receipt and live spool verified');
+const grandchild=require('node:child_process').spawn(process.execPath,['-e',
+  "const fs=require('node:fs');process.on('SIGTERM',()=>{});setInterval(()=>fs.appendFileSync(process.argv[1],'x'),10);",
+  path.join(root,'grandchild-heartbeat')],{stdio:'ignore',detached:false});
+fs.writeFileSync(path.join(root,'grandchild-pid'),String(grandchild.pid));
+process.on('SIGTERM',()=>{});setInterval(()=>{},1000);`;
+    const started = Date.now();
+    const result = retainedCommand(out, "timeout", [process.execPath, "-e", program, out], {
+      cwd: out, env: process.env, deadlineAtMs: started + 2000, killGraceMs: 100,
+    }, (record) => records.push(record));
+    assert.notEqual(result.status, 0);
+    assert.equal(result.stdout, "partial stdout before deadline");
+    assert.equal(result.stderr, "started receipt and live spool verified");
+    assert.equal(records.length, 1);
+    const record = records[0]; assert(record);
+    assert.equal(record.timedOut, true); assert.equal(record.state, "completed");
+    assert.equal(record.watchdog.groupCleanupAttempted, true);
+    assert.equal(record.signal, "SIGKILL");
+    assert(Date.now() - started < 6000, "deadline cleanup did not finish within its reserved grace");
+    assert.equal(readFileSync(join(out, "timeout.stdout.bin"), "utf8"), result.stdout);
+    assert.equal(readFileSync(join(out, "timeout.stderr.bin"), "utf8"), result.stderr);
+    const heartbeat = join(out, "grandchild-heartbeat"), bytes = statSync(heartbeat).size;
+    assert(bytes > 0, "the descendant never actually ran");
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
+    assert.equal(statSync(heartbeat).size, bytes, "the descendant survived the owned process-group deadline");
+  } finally {
+    const pid = records[0]?.watchdog.pid;
+    if (pid !== null && pid !== undefined) {
+      try { process.kill(-pid, "SIGKILL"); }
+      catch (error: unknown) { if (!(error instanceof Error && "code" in error && error.code === "ESRCH")) throw error; }
+    }
+    rmSync(out, { recursive: true });
+  }
 });
