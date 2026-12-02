@@ -8900,7 +8900,6 @@ tests/tooling/native-vapor-sfc-reference.test.mjs	0	0	0	0	0	1	0
 tests/tooling/native-vapor-static-class-reference.test.mjs	0	0	0	0	0	1	0
 tests/tooling/native-vapor-static-class-successor.test.ts	0	0	0	0	0	1	0
 tests/tooling/native-vue-is-component-8328.test.ts	0	0	0	3	0	1	0
-tests/tooling/native-vue1-text-document-capture-workflow.test.ts	0	0	0	0	0	1	0
 tests/tooling/native-vue1-text-document-oracle.test.ts	0	0	0	0	0	1	0
 tests/tooling/native-vue2-ir-lexical.test.ts	0	0	0	0	0	1	0
 tests/tooling/native-vue2-runtime-oracle.test.ts	0	0	0	0	0	1	0
