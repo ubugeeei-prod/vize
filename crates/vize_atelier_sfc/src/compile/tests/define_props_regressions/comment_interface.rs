@@ -1,4 +1,6 @@
-use super::{SfcCompileOptions, SfcParseOptions, TemplateCompileOptions, compile_sfc, parse_sfc};
+use super::{SfcCompileOptions, SfcParseOptions, TemplateCompileOptions, parse_sfc};
+
+use crate::{SfcScriptOutputMode, compile_sfc_for_adapter_with_project};
 
 const REPORTED: &str = include_str!(
     "../../../../../../tests/_fixtures/differential/compiler/comment-props-interface-14323/App.vue.txt"
@@ -34,17 +36,23 @@ fn reported_interface_props_ignore_comment_delimiters() {
                 ..Default::default()
             };
             let descriptor = parse_sfc(&source, parse.clone()).expect("reported SFC");
-            let result = compile_sfc(
+            let result = compile_sfc_for_adapter_with_project(
                 &descriptor,
                 SfcCompileOptions {
                     parse,
-                    inline_template: false,
                     template: TemplateCompileOptions {
                         ssr,
                         ..Default::default()
                     },
                     ..Default::default()
                 },
+                Default::default(),
+                Default::default(),
+                Default::default(),
+                SfcScriptOutputMode::SeparateTemplate,
+                Default::default(),
+                false,
+                None,
             )
             .expect("compile interface props");
             assert!(result.errors.is_empty(), "{:?}", result.errors);
