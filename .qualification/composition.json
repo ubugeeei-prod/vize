@@ -1,0 +1,116 @@
+{
+  "base": {
+    "sha": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+    "tree": "f3acb5eab85933160eafb049f044261ac3e4e519"
+  },
+  "composition": {
+    "sha": "96a067b03dae28c6ffdd7aec7d90b604a9a16219",
+    "tree": "170e4ab7f9737c1cd8c7778becd974da43789064",
+    "branch": "refactor/project-discovery-safe-deps-20261203"
+  },
+  "original": {
+    "sha": "6a2a146153c61dcc8aeb12f8a1938272598d0800",
+    "tree": "a48d82d6ae2330cb8cd87dd366d685c788109f41",
+    "base": "712dea29a3fae961a309eb45db7a58c673815d32"
+  },
+  "patchSha256": "0a72764302b2fd08cbdb8160d3a91c03e667237b316e925a7c21d8c6a866fe85",
+  "originalPatchSha256": "0a72764302b2fd08cbdb8160d3a91c03e667237b316e925a7c21d8c6a866fe85",
+  "patchByteIdentical": true,
+  "changedPaths": [
+    {
+      "file": "crates/vize/src/commands/check/runner/resolve/config.rs",
+      "originalBlob": "51337a2a9b4e8c49c53698afd9db65e575973613",
+      "composedBlob": "51337a2a9b4e8c49c53698afd9db65e575973613",
+      "sha256": "ec1d49b03cb3cc00b7ddcdefed8cd331048c85a420559c455b87764d3374aeb0"
+    },
+    {
+      "file": "crates/vize_canon/src/corsa_session_cache/lifecycle.rs",
+      "originalBlob": "a9d22c5823f4d7ff1661b2917293e9573caac131",
+      "composedBlob": "a9d22c5823f4d7ff1661b2917293e9573caac131",
+      "sha256": "84c279b00af3d5cb049d5ec4b739f4116326cc6faba66e9cce0ab86ba78d4ff9"
+    },
+    {
+      "file": "crates/vize_carton/src/config/project.rs",
+      "originalBlob": "901b8bb38cba11690efca40082678ca888049c53",
+      "composedBlob": "901b8bb38cba11690efca40082678ca888049c53",
+      "sha256": "9276d8f9602118458ee41210a4b606b728a2fb01a4185b93466f9d0a69f8bff5"
+    },
+    {
+      "file": "crates/vize_carton/src/config/project/discovery.rs",
+      "originalBlob": "b6c4dabe503dc6734e477cbad126ab860def9009",
+      "composedBlob": "b6c4dabe503dc6734e477cbad126ab860def9009",
+      "sha256": "d1e6359873b490c9866d1493da1c5f2c840b6bab1cf07ea4a5bd150dbbc7cce2"
+    },
+    {
+      "file": "crates/vize_carton/src/config/project/discovery/tests.rs",
+      "originalBlob": "0265fcc8174727480553ccc40413d2f795266982",
+      "composedBlob": "0265fcc8174727480553ccc40413d2f795266982",
+      "sha256": "9980659dbda392c605befb17a64e6624a85d95cdb6efdad35183cb479324a4a6"
+    },
+    {
+      "file": "crates/vize_maestro/src/server/state/config/project.rs",
+      "originalBlob": "f632d2809ee0a0eebccb7e9ebeca0dc235e471a4",
+      "composedBlob": "f632d2809ee0a0eebccb7e9ebeca0dc235e471a4",
+      "sha256": "fe8917e2d95f12ecff83ca4061d1f1c9302b72a1f1e9c1b59d80d82a0c192f32"
+    },
+    {
+      "file": "crates/vize_maestro/src/server/state/config/project/tests.rs",
+      "originalBlob": "6ec1d7978ab7cc7b0be81694007020837f51ba08",
+      "composedBlob": "6ec1d7978ab7cc7b0be81694007020837f51ba08",
+      "sha256": "4e8175b15e4c33e329bb58659c93eb8748619fcb6b7ea68d0a975b4b039e70c8"
+    },
+    {
+      "file": "docs/davinci/decisions/2026-09-28-shared-project-model.md",
+      "originalBlob": "0dca21678d3b5fcaaafb9aadce7a227978e95db6",
+      "composedBlob": "0dca21678d3b5fcaaafb9aadce7a227978e95db6",
+      "sha256": "c346f0e82aa348e2256a2d1d908db694739538de632b9ff65c215a14070e6fb3"
+    }
+  ],
+  "locks": [
+    {
+      "file": "Cargo.lock",
+      "beforeRepairSha256": "4745494b003738ea1a92f4489525f3f1bb491a04ee3b84efc62df12db54b6c5c",
+      "safeBaseSha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
+      "compositionSha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
+      "diffNumstat": "2\t2\tCargo.lock"
+    },
+    {
+      "file": "crates/vize_incremental/providers/graph/Cargo.lock",
+      "beforeRepairSha256": "b69e1a5ae2c84f988e04af3177e9832152d623d8c24e178ccd250db49ab08f18",
+      "safeBaseSha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282",
+      "compositionSha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282",
+      "diffNumstat": "2\t2\tcrates/vize_incremental/providers/graph/Cargo.lock"
+    },
+    {
+      "file": "editors/zed/Cargo.lock",
+      "beforeRepairSha256": "311d7c42c84dd2a8e740a867cc206b3aa9779bc04a63f29d551d6ec71495f761",
+      "safeBaseSha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
+      "compositionSha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
+      "diffNumstat": "8\t8\teditors/zed/Cargo.lock"
+    },
+    {
+      "file": "tests/formal/creusot/Cargo.lock",
+      "beforeRepairSha256": "8661845f79f0375f627d7182bf63e9d7cd21b01f8743a81f4ad8694f5d9fef93",
+      "safeBaseSha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274",
+      "compositionSha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274",
+      "diffNumstat": "2\t2\ttests/formal/creusot/Cargo.lock"
+    }
+  ],
+  "lockRepairScope": "14 insertions/14 deletions across the exact four owning locks; no other lock mutation in composition",
+  "inverseScope": "reversing the source-exact original patch restores the entire 609 base tree; all other entries identical by git diff",
+  "oldFailedDiagnostic": {
+    "run": 46925840090,
+    "artifact": 15634470879,
+    "timingSamples": 0
+  },
+  "separateFollowup": {
+    "sha": "1d673e286324ae5f7f300c6391cbff0fa4b20743",
+    "included": false
+  },
+  "inverseTree": {
+    "method": "alternate index read-tree composed HEAD; git apply --cached --reverse exact source.patch; git write-tree",
+    "actual": "f3acb5eab85933160eafb049f044261ac3e4e519",
+    "expected": "f3acb5eab85933160eafb049f044261ac3e4e519",
+    "equal": true
+  }
+}
