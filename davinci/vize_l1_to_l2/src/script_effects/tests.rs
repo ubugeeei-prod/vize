@@ -1,11 +1,39 @@
 use super::{ScriptEffectError, ScriptEffectInput, visit_sfc_effect_facts};
 use alloc::{format, string::String, vec::Vec};
 use oxc_span::SourceType;
-use vize_l0::{Allocator, SourceRoot};
+use vize_l0::{Allocator, SourceRoot, Span};
 use vize_l1::{
     container::vue::ScriptRole,
-    embed::authored_program::{AuthoredProgram, declarations::ScriptDeclarations},
+    embed::authored_program::{
+        AuthoredProgram,
+        declarations::{
+            DeclarationExport, ScriptDeclaration, ScriptDeclarationKind, ScriptDeclarations,
+        },
+    },
 };
+
+#[derive(Debug, PartialEq, Eq)]
+struct OwnedDeclaration {
+    name: String,
+    span: Span,
+    kind: ScriptDeclarationKind,
+    export: DeclarationExport,
+}
+
+fn own_declaration(row: ScriptDeclaration<'_>) -> OwnedDeclaration {
+    let ScriptDeclaration {
+        name,
+        span,
+        kind,
+        export,
+    } = row;
+    OwnedDeclaration {
+        name: String::from(name),
+        span,
+        kind,
+        export,
+    }
+}
 
 #[test]
 fn original_roles_keep_ordered_edges_and_declaration_coordinates_in_every_grammar() {
@@ -35,7 +63,7 @@ fn original_roles_keep_ordered_edges_and_declaration_coordinates_in_every_gramma
         });
         let mut rows = Vec::new();
         let native = visit_sfc_effect_facts(Some(&selected[0]), Some(&selected[1]), |role, row| {
-            rows.push((role, row));
+            rows.push((role, own_declaration(row)));
         })
         .unwrap();
         let mut expected_rows = Vec::new();
@@ -45,11 +73,11 @@ fn original_roles_keep_ordered_edges_and_declaration_coordinates_in_every_gramma
         ] {
             ScriptDeclarations::new(original)
                 .unwrap()
-                .visit(|row| expected_rows.push((role, row)));
+                .visit(|row| expected_rows.push((role, own_declaration(row))));
         }
         assert_eq!(rows, expected_rows);
         for (_, row) in &rows {
-            assert_eq!(row.span.slice(&text), row.name);
+            assert_eq!(row.span.slice(&text), row.name.as_str());
         }
         let old = vize_croquis::build_effect_graph_from_sfc_scripts(
             Some(vize_croquis::EffectGraphScript::new(ordinary, Some(lang))),
