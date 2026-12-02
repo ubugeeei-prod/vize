@@ -13,7 +13,7 @@ use super::ErrorCode;
 
 impl ErrorCode {
     /// Every code, in declaration order.
-    pub const ALL: [Self; 66] = [
+    pub const ALL: [Self; 67] = [
         Self::AbruptClosingOfEmptyComment,
         Self::CdataInHtmlContent,
         Self::DuplicateAttribute,
@@ -68,6 +68,7 @@ impl ErrorCode {
         Self::ModuleModeNotSupported,
         Self::CacheHandlerNotSupported,
         Self::ScopeIdNotSupported,
+        Self::IgnoredSideEffectTag,
         Self::UnhandledCodePath,
         Self::ExtendPoint,
         Self::MissingSemicolonAfterCharacterReference,
@@ -156,6 +157,7 @@ impl ErrorCode {
             Self::ModuleModeNotSupported => "compiler/module-mode-not-supported",
             Self::CacheHandlerNotSupported => "compiler/cache-handler-not-supported",
             Self::ScopeIdNotSupported => "compiler/scope-id-not-supported",
+            Self::IgnoredSideEffectTag => "compiler/ignored-side-effect-tag",
             Self::UnhandledCodePath => "compiler/unhandled-code-path",
             Self::ExtendPoint => "compiler/extend-point",
             Self::MissingSemicolonAfterCharacterReference => {

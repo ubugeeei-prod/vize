@@ -5,6 +5,18 @@
 /// `(key, en, ja, zh)`.
 pub(crate) static ENTRIES: &[(&str, &str, &str, &str)] = &[
     (
+        "compiler/ignored-side-effect-tag.message",
+        "Tags with side effect (<script> and <style>) are ignored in client component templates.",
+        "副作用を持つタグ (<script> と <style>) はクライアントコンポーネントのテンプレートでは無視されます。",
+        "客户端组件模板会忽略带有副作用的标签（<script> 和 <style>）。",
+    ),
+    (
+        "compiler/ignored-side-effect-tag.help",
+        "move scripts into the component script block and styles into an SFC style block",
+        "スクリプトをコンポーネントの script ブロックに、スタイルを SFC の style ブロックに移してください",
+        "请将脚本移到组件的 script 块中，并将样式移到 SFC 的 style 块中",
+    ),
+    (
         "compiler/v-slot-misplaced.message",
         "v-slot can only be used on components or <template> tags.",
         "v-slot はコンポーネントか <template> タグにしか使えません。",
