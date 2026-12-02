@@ -328,7 +328,7 @@ test("the isolated provider pins every process in the Vue stack", () => {
     "@vue/typescript-plugin": "3.3.13",
     typescript: "6.0.3",
     "typescript-language-server": "6.0.2",
-    vue: "3.6.0-rc.11",
+    vue: "3.6.0-rc.17",
   });
   assert.match(receipt.packageJson.sha256, /^[0-9a-f]{64}$/u);
   assert.match(receipt.lockfile.sha256, /^[0-9a-f]{64}$/u);

@@ -1247,7 +1247,7 @@
     "vue": "catalog:vue-stable",
     "vue-tsc": "catalog:typescript",
     "vue-vapor-runtime": "npm:vue@3.6.0-rc.9",
-    "vue-vapor-runtime-supported": "npm:vue@3.6.0-rc.11"
+    "vue-vapor-runtime-supported": "npm:vue@3.6.0-rc.17"
   },
   "peerDependencies": {
     "vue": "^3.5.0 || ^3.6.0-rc.11"

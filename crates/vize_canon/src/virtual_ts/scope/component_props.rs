@@ -89,10 +89,10 @@ pub(super) fn generate_component_props(
             ts,
             original_usages,
             ctx.check_unknown_props,
+            ctx.check_unknown_events,
             ctx.check_unknown_fallthrough_props,
             ctx.strict_component_attrs,
-            ctx.typed_fallthrough_values,
-            ctx.hoist_shared_preamble,
+            (ctx.typed_fallthrough_values, ctx.hoist_shared_preamble),
         );
         append_component_slot_check_helpers(
             ts,

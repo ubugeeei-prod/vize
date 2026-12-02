@@ -314,6 +314,13 @@ fn emit_usage_event_references(
     }
 }
 
+pub(in crate::virtual_ts::scope) fn has_event_name_checks(usage: &ComponentUsage) -> bool {
+    usage
+        .events
+        .iter()
+        .any(|event| !event.name_is_dynamic && !super::event_scope::is_vnode_hook(&event.name))
+}
+
 fn emit_event_name_checks(
     ts: &mut crate::virtual_ts::TextBuf,
     mappings: &mut Vec<VizeMapping>,
@@ -325,15 +332,10 @@ fn emit_event_name_checks(
 ) {
     // A vnode hook is a `VNodeProps` key every component accepts, not an
     // event the component declares.
-    let declared_event = |event: &&EventListener| !super::event_scope::is_vnode_hook(&event.name);
-    if !usage
-        .events
-        .iter()
-        .filter(declared_event)
-        .any(|event| !event.name_is_dynamic)
-    {
+    if !has_event_name_checks(usage) {
         return;
     }
+    let declared_event = |event: &&EventListener| !super::event_scope::is_vnode_hook(&event.name);
     let listener_keys = crate::virtual_ts::helpers::shared_types::COMPONENT_LISTENER_KEYS
         .select(ctx.hoist_shared_preamble);
     // Handler values are checked separately. The listener keys come from the

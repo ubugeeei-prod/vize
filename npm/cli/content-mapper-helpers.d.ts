@@ -18,7 +18,9 @@ export type VizeComponentGlobalHtmlAttrs =
   VizeIsAny<VizeNativeElements> extends true
     ? {}
     : {
-        [K in VizeComponentNativeAttrNames as K | VizeComponentAttrCamel<K>]?: unknown;
+        [
+          K in VizeComponentNativeAttrNames as K | VizeComponentAttrCamel<K & `${string}-${string}`>
+        ]?: unknown;
       } & {
         [K in `data-${string}` | `data${Capitalize<string>}`]?: unknown;
       };

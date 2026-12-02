@@ -2,7 +2,7 @@
   "issue": 6100,
   "compilerFixHistoryIssue": 6880,
   "serverVue": "3.5.35",
-  "supportedVue": "3.6.0-rc.11",
+  "supportedVue": "3.6.0-rc.17",
   "inputs": [
     {
       "path": "Imported.vue.txt",
