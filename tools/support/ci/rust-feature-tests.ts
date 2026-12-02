@@ -40,6 +40,7 @@ const arrowFeatures = "lexical-arrow-initializers,template-operand-queries,vize_
 const importFeatures = "template-operand-queries,setup-component-imports,vize_l2/position-index";
 const composedQueryTests = "test -p vize_l3 --lib decision::template_queries::";
 const staticOwnerTests = "test -p vize_l3 --test static_hoist_decisions -- --test-threads=1";
+const preparedOwnerTests = "test -p vize_l4 --lib targets::dom::artifact::prepared::tests::";
 
 export const rustFeatureRows: readonly RustFeatureRow[] = [
   {
@@ -465,6 +466,11 @@ export const rustFeatureRows: readonly RustFeatureRow[] = [
         "static_hoist_decisions::observed::original_hoist_remark_fixtures_preserve_every_observer_record",
         "static_hoist_decisions::original_for::composed_template_facts_use_the_original_file_loop_id",
       ],
+      [preparedOwnerTests]: [
+        "targets::dom::artifact::prepared::tests::normal_preparation_keeps_original_static_rows_usable_by_emission",
+        "targets::dom::artifact::prepared::tests::genuine_empty_owner_can_be_prepared_and_emitted",
+        "targets::dom::artifact::prepared::tests::same_count_empty_analysis_from_foreign_owner_is_rejected",
+      ],
     },
     commands: [
       "clippy -p vize_l0 --features streamed-pass-groups --lib --no-deps",
@@ -474,6 +480,7 @@ export const rustFeatureRows: readonly RustFeatureRow[] = [
       "test -p vize_l1 --features independent-template-block --doc CheckedTemplateBlock",
       composedQueryTests,
       staticOwnerTests,
+      preparedOwnerTests,
       "clippy -p vize_l1_to_l2 --features original-template-queries --lib --no-deps",
       "test -p vize_l1_to_l2 --features original-template-queries --doc ParsedTemplate",
       "test -p vize_l1_to_l2 --features original-template-queries --doc FrozenTemplate",

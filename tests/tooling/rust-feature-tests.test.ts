@@ -56,8 +56,8 @@ test("moved feature guards name a real test command and nonempty distinct cases"
     }
   }
   const row = rustFeatureRow("template-passes");
-  assert.equal(Object.keys(row.requiredTests ?? {}).length, 2);
-  assert.equal(Object.values(row.requiredTests ?? {}).flat().length, 10);
+  assert.equal(Object.keys(row.requiredTests ?? {}).length, 3);
+  assert.equal(Object.values(row.requiredTests ?? {}).flat().length, 13);
   assert.ok(row.packages.includes("vize_l4"));
   assert.ok(row.commands.every((command) => !command.includes("lattice::composed::")));
 });
