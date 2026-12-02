@@ -72,8 +72,9 @@ pub(super) fn emit_for<L: DomLinks>(
         return emit_loop(cx, for_op, id, fragment_key, source, value, index);
     };
     let empty_root = match empty.ops.as_slice() {
-        [root @ (Op::Element(_) | Op::Component(_))] => root,
-        ops => return emit_empty_fragment(cx, for_op, id, source, value, index, ops),
+        [root @ (Op::Element(_) | Op::Component(_))] => Some(root),
+        [] => return Err(refuse()),
+        _ => None,
     };
     cx.use_open_block();
     let loop_key = next_branch_key(cx);
@@ -88,53 +89,33 @@ pub(super) fn emit_for<L: DomLinks>(
     cx.buf.newline();
     cx.buf.push(": ");
     // The walk visits the empty region after the body.
-    let empty_id = cx.walk.mint();
     match empty_root {
-        Op::Element(element) => {
+        Some(Op::Element(element)) => {
+            let empty_id = cx.walk.mint();
             cx.walk.skip(element.bindings.len());
             super::super::emit_if_branch_call(cx, element, &empty_key, empty_id)?;
         }
-        Op::Component(component) => {
+        Some(Op::Component(component)) => {
+            let empty_id = cx.walk.mint();
             cx.walk.skip(component.bindings.len());
             super::super::component::emit_if_branch(cx, component, &empty_key, empty_id)?;
         }
-        _ => return Err(refuse()),
+        _ => emit_empty_fragment(cx, &empty.ops, &empty_key, for_op.span)?,
     }
     cx.buf.deindent();
     Ok(())
 }
 
-/// Other empty bodies stay out of the existing single-root emission path.
+/// Only the uncommon empty-body emission stays outside the existing path.
 #[cold]
 #[inline(never)]
 fn emit_empty_fragment<L: DomLinks>(
     cx: &mut EmitCx<'_, L>,
-    for_op: &ForOp<'_>,
-    id: Option<NodeId>,
-    source: &str,
-    value: &str,
-    index: Option<&str>,
     ops: &[Op<'_>],
+    key: &str,
+    span: vize_l0::Span,
 ) -> Result<(), EmitError> {
-    if ops.is_empty() {
-        return Err(EmitError::unsupported_at(Reason::HostForLoop, for_op.span));
-    }
-    cx.use_open_block();
-    let loop_key = next_branch_key(cx);
-    let empty_key = next_branch_key(cx);
-    cx.buf.push("(");
-    cx.buf.push(source);
-    cx.buf.push(").length !== 0");
-    cx.buf.indent();
-    cx.buf.newline();
-    cx.buf.push("? ");
-    emit_loop(cx, for_op, id, Some(&loop_key), source, value, index)?;
-    cx.buf.newline();
-    cx.buf.push(": ");
-    // The body walk has ended; the fragment walks every empty-region node.
-    super::super::tpl::emit_branch_fragment(cx, ops, &empty_key, L::at(|| for_op.span))?;
-    cx.buf.deindent();
-    Ok(())
+    super::super::tpl::emit_branch_fragment(cx, ops, key, L::at(|| span))
 }
 
 fn emit_loop<L: DomLinks>(
