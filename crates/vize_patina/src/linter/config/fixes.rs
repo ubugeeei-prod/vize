@@ -28,8 +28,7 @@ impl LintResult {
             .chain(fixes)
             .flat_map(|fix| &fix.edits)
             .map(|edit| (Span::new(edit.start, edit.end), edit.new_text.as_str()));
-        let selected = snapshot.select_edits(edits).ok()??;
-        selected.as_edit_set().apply(snapshot).ok()
+        snapshot.apply_selected_edits(edits, snapshot).ok()?
     }
 }
 
