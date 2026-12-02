@@ -57,6 +57,29 @@ if (process.argv[2] === "--worker") {
     { index, total },
   );
   write(target, rows);
+} else if (process.argv[2] === "--corpus") {
+  const mode = process.argv[3]!;
+  const target = process.argv[4]!;
+  const workers = await Promise.all(
+    Array.from({ length: 8 }, async (_, index) => {
+      const destination = `${target}.worker-${index}.json`;
+      const env =
+        mode === "candidate"
+          ? sfcLintWorkerEnvironment(process.env, index, 8, availableParallelism())
+          : { ...process.env, VIZE_UI_SFC_LINT_SHARD: `${index}/8` };
+      const child = spawn(process.execPath, [script, "--worker", String(index), "8", destination], {
+        env,
+        stdio: "inherit",
+      });
+      const [status] = await once(child, "exit");
+      assert.equal(status, 0, `${mode} worker ${index}`);
+      return JSON.parse(fs.readFileSync(destination, "utf8")) as Row[];
+    }),
+  );
+  write(
+    target,
+    workers.flat().sort((a, b) => a.packet.filename.localeCompare(b.packet.filename)),
+  );
 } else if (process.argv[2] === "--adversarial") {
   const fixture = process.argv[3]!;
   const target = process.argv[4]!;
@@ -256,28 +279,14 @@ if (process.argv[2] === "--worker") {
 
   const samples: { mode: string; rows: Row[]; milliseconds: number }[] = [];
   for (const [iteration, mode] of ["baseline", "candidate", "candidate", "baseline"].entries()) {
-    const started = performance.now();
-    const workers = await Promise.all(
-      Array.from({ length: 8 }, async (_, index) => {
-        const name = `packets-${iteration}-${mode}-${index}`;
-        const env =
-          mode === "candidate"
-            ? sfcLintWorkerEnvironment(process.env, index, 8, availableParallelism())
-            : { ...process.env, VIZE_UI_SFC_LINT_SHARD: `${index}/8` };
-        const result = await capture(
-          name,
-          process.execPath,
-          [script, "--worker", String(index), "8", path.join(output, `${name}.json`)],
-          env,
-        );
-        assert.equal(result.status, 0, name);
-        return JSON.parse(fs.readFileSync(path.join(output, `${name}.json`), "utf8")) as Row[];
-      }),
-    );
+    const name = `packets-${iteration}-${mode}`;
+    const target = path.join(output, `${name}.json`);
+    const result = await capture(name, process.execPath, [script, "--corpus", mode, target]);
+    assert.equal(result.status, 0, name);
     samples.push({
       mode,
-      rows: workers.flat().sort((a, b) => a.packet.filename.localeCompare(b.packet.filename)),
-      milliseconds: performance.now() - started,
+      rows: JSON.parse(fs.readFileSync(target, "utf8")) as Row[],
+      milliseconds: result.milliseconds,
     });
   }
   // Retain every raw result before checking equivalence or performance.
