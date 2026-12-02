@@ -2907,7 +2907,7 @@
         "sha256": "953b1cc2871d125a7274ff2babd1a787c6b97e4df2d19574a9cf1f38d49ac45b",
         "cssPath": "scoped-css-string-ends/style.expected.css",
         "cssSha256": "b50e3f4fafe34258c4b3a3436a810d6389dd5888ed3cbee68279be510c7b7107",
-        "source": "compiler-cli-ssr-v1 on Layout.vue at the fix. Before it, `.title` stayed unscoped after the escaped backslash in `\"\\\\\"` (plain scoped style), and every CSS-module rule after `\"\u0122\"` stayed unscoped because U+0122's low byte is `\"`. crates/vize_atelier_sfc/src/css/tests/string_bodies.rs pins both scanners on the same strings."
+        "source": "compiler-cli-ssr-v1 on Layout.vue at the fix. Before it, `.title` stayed unscoped after the escaped backslash in `\"\\\\\"` (plain scoped style), and every CSS-module rule after `\"Ģ\"` stayed unscoped because U+0122's low byte is `\"`. crates/vize_atelier_sfc/src/css/tests/string_bodies.rs pins both scanners on the same strings."
       },
       "adapters": {
         "legacy": "compiler-cli-ssr-v1",
@@ -6922,6 +6922,28 @@
         "path": "jsx-babel-block-child-values/modules.expected.json",
         "sha256": "a7ce9a7b1c49bd2d1e6f35c464412821866337170c4f91011a0550eea6fa045d",
         "source": "Complete compile_jsx packets for the original Babel-compatible fragment reproduction. Raw child roots use full runtime normalization and patching. Mounted explicit Babel cases and original ten-value block/map/getter/disposal controls reject the real parent and pass on head. Complete Vapor and both SSR packets stay identical, including the existing Vapor-compat and expression-bodied VDOM SSR diagnostics. This scheduling flag does not grant native L2 child facts."
+      }
+    },
+    {
+      "id": "compiler/jsx/mixed-child-values-12322",
+      "state": "active",
+      "adapter": "compiler-jsx-entry-source-v1",
+      "compat": "native",
+      "targets": ["vdom", "vapor", "vdom-ssr", "vapor-ssr"],
+      "inputs": {
+        "root": "jsx-mixed-child-values-12322",
+        "files": [
+          {
+            "path": "App.jsx.txt",
+            "role": "entry",
+            "sha256": "323ebd65f0e151960e48f6741fb256527986aa85cfbfc0fbf2b0fc42579c9dc1"
+          }
+        ]
+      },
+      "reference": {
+        "path": "jsx-mixed-child-values-12322/modules.expected.json",
+        "sha256": "df75e17e9e72e7ed8d6327b03117f4a64fd6af17ab30c310d788111789561db6",
+        "source": "Complete compile_jsx packets for mixed-text JSX child values and plain slot returns. The native VDOM target normalizes every value through the renderer; Vapor and both SSR target packets retain the frozen-main semantics. Independent mounted Babel comparisons cover ten value/update phases in Native and Babel modes with and without source maps."
       }
     }
   ],

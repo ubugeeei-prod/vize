@@ -23,7 +23,7 @@ Case {
     errors: 0,
 }
 Observation {
-    module: "import { toDisplayString as _toDisplayString, createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock, createTextVNode as _createTextVNode } from \"vue\"\n\nconst App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"div\", { id: \"x\" }, [\n    _createTextVNode(\"hello \" + _toDisplayString(name), 1 /* TEXT */),\n    _createElementVNode(\"span\", { hidden: \"\" })\n  ]))\n})(undefined, [])\n})()",
+    module: "import { createElementVNode as _createElementVNode, createTextVNode as _createTextVNode } from \"vue\"\n\nconst App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"div\", { id: \"x\" }, [\n    _createTextVNode(\"hello \"),\n    name,\n    _createElementVNode(\"span\", { hidden: \"\" })\n  ]))\n})(undefined, [])\n})()",
     module_map: None,
     components: [
         Component {
@@ -32,8 +32,8 @@ Observation {
             ),
             mode: Vdom,
             setup: None,
-            preamble: "import { toDisplayString as _toDisplayString, createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock, createTextVNode as _createTextVNode } from \"vue\"\n",
-            code: "export function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", { id: \"x\" }, [\n    _createTextVNode(\"hello \" + _toDisplayString(name), 1 /* TEXT */),\n    _createElementVNode(\"span\", { hidden: \"\" })\n  ]))\n}",
+            preamble: "import { createElementVNode as _createElementVNode, createTextVNode as _createTextVNode } from \"vue\"\n",
+            code: "export function render(_ctx, _cache) {\n  return (_createElementVNode(\"div\", { id: \"x\" }, [\n    _createTextVNode(\"hello \"),\n    name,\n    _createElementVNode(\"span\", { hidden: \"\" })\n  ]))\n}",
             map: None,
         },
     ],

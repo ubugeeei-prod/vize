@@ -23,15 +23,15 @@ Case {
     errors: 0,
 }
 Observation {
-    module: "import { toDisplayString as _toDisplayString, createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock, createTextVNode as _createTextVNode } from \"vue\"\n\nconst a = (() => {\nreturn ((_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    _createTextVNode(_toDisplayString(lead), 1 /* TEXT */),\n    _createElementVNode(\"p\"),\n    _createElementVNode(\"i\"),\n    _createTextVNode(_toDisplayString(tail), 1 /* TEXT */)\n  ]))\n})(undefined, [])\n})();",
+    module: "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst a = (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"div\", null, [\n    lead,\n    _createElementVNode(\"p\"),\n    _createElementVNode(\"i\"),\n    tail\n  ]))\n})(undefined, [])\n})();",
     module_map: None,
     components: [
         Component {
             name: None,
             mode: Vdom,
             setup: None,
-            preamble: "import { toDisplayString as _toDisplayString, createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock, createTextVNode as _createTextVNode } from \"vue\"\n",
-            code: "export function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    _createTextVNode(_toDisplayString(lead), 1 /* TEXT */),\n    _createElementVNode(\"p\"),\n    _createElementVNode(\"i\"),\n    _createTextVNode(_toDisplayString(tail), 1 /* TEXT */)\n  ]))\n}",
+            preamble: "import { createElementVNode as _createElementVNode } from \"vue\"\n",
+            code: "export function render(_ctx, _cache) {\n  return (_createElementVNode(\"div\", null, [\n    lead,\n    _createElementVNode(\"p\"),\n    _createElementVNode(\"i\"),\n    tail\n  ]))\n}",
             map: None,
         },
     ],

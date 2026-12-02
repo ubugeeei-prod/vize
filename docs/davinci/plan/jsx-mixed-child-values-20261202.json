@@ -1,0 +1,86 @@
+{
+  "baseline": "4a5515f110d01f8a7638e657203c3e0c924112a3",
+  "cases": 167,
+  "vaporExact": 167,
+  "referencesExact": 167,
+  "vdomEquivalentBefore": 85,
+  "vdomEquivalentAfter": 92,
+  "improved": [
+    {
+      "id": "slots/object-children-value",
+      "before": [
+        "dom",
+        "text",
+        "elementIdentities"
+      ],
+      "after": []
+    },
+    {
+      "id": "slots/render-prop-value",
+      "before": [
+        "dom",
+        "text",
+        "elementIdentities"
+      ],
+      "after": []
+    },
+    {
+      "id": "slots/scoped-param-value",
+      "before": [
+        "dom",
+        "text",
+        "elementIdentities"
+      ],
+      "after": []
+    },
+    {
+      "id": "slots/v-slots-object-literal-value",
+      "before": [
+        "dom",
+        "text",
+        "elementIdentities"
+      ],
+      "after": []
+    },
+    {
+      "id": "slots/v-slots-object-with-children-value",
+      "before": [
+        "dom",
+        "text",
+        "elementIdentities"
+      ],
+      "after": []
+    },
+    {
+      "id": "children/text-mix-value",
+      "before": [
+        "dom",
+        "text",
+        "elementIdentities"
+      ],
+      "after": []
+    },
+    {
+      "id": "optimize/slots-stability-value",
+      "before": [
+        "dom",
+        "text",
+        "elementIdentities"
+      ],
+      "after": [
+        "dom",
+        "text"
+      ]
+    },
+    {
+      "id": "optimize/scoped-slot-stability-value",
+      "before": [
+        "dom",
+        "text",
+        "elementIdentities"
+      ],
+      "after": []
+    }
+  ],
+  "regressed": []
+}

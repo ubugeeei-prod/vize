@@ -23,15 +23,15 @@ Case {
     errors: 0,
 }
 Observation {
-    module: "import { resolveComponent as _resolveComponent, toDisplayString as _toDisplayString, openBlock as _openBlock, createBlock as _createBlock, createTextVNode as _createTextVNode, withCtx as _withCtx } from \"vue\"\n\nconst a = (() => {\nreturn ((_ctx, _cache) => {\n  const _component_B = _resolveComponent(\"B\")\n  \n  return (_openBlock(), _createBlock(_component_B, null, {\n    default: _withCtx(() => [\n      _createTextVNode(_toDisplayString(label), 1 /* TEXT */)\n    ]),\n    _: 1 /* STABLE */\n  }))\n})(undefined, [])\n})();",
+    module: "import { resolveComponent as _resolveComponent, createVNode as _createVNode, withCtx as _withCtx } from \"vue\"\n\nconst a = (() => {\nreturn ((_ctx, _cache) => {\n  const _component_B = _resolveComponent(\"B\")\n  \n  return (_createVNode(_component_B, null, {\n    default: _withCtx(() => [\n      label\n    ]),\n    _: 2 /* DYNAMIC */\n  }, 1024 /* DYNAMIC_SLOTS */))\n})(undefined, [])\n})();",
     module_map: None,
     components: [
         Component {
             name: None,
             mode: Vdom,
             setup: None,
-            preamble: "import { resolveComponent as _resolveComponent, toDisplayString as _toDisplayString, openBlock as _openBlock, createBlock as _createBlock, createTextVNode as _createTextVNode, withCtx as _withCtx } from \"vue\"\n",
-            code: "export function render(_ctx, _cache) {\n  const _component_B = _resolveComponent(\"B\")\n  \n  return (_openBlock(), _createBlock(_component_B, null, {\n    default: _withCtx(() => [\n      _createTextVNode(_toDisplayString(label), 1 /* TEXT */)\n    ]),\n    _: 1 /* STABLE */\n  }))\n}",
+            preamble: "import { resolveComponent as _resolveComponent, createVNode as _createVNode, withCtx as _withCtx } from \"vue\"\n",
+            code: "export function render(_ctx, _cache) {\n  const _component_B = _resolveComponent(\"B\")\n  \n  return (_createVNode(_component_B, null, {\n    default: _withCtx(() => [\n      label\n    ]),\n    _: 2 /* DYNAMIC */\n  }, 1024 /* DYNAMIC_SLOTS */))\n}",
             map: None,
         },
     ],

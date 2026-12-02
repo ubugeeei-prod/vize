@@ -176,7 +176,11 @@ export function render(_ctx, _cache) {
 const A = () => <div>Hi {name}!</div>;
 ### output
 export function render(_ctx, _cache) {
-  return (_openBlock(), _createElementBlock("div", null, "Hi " + _toDisplayString(name) + "!", 1 /* TEXT */))
+  return (_createElementVNode("div", null, [
+    _createTextVNode("Hi "),
+    name,
+    _createTextVNode("!")
+  ]))
 }
 
 ## logical and child

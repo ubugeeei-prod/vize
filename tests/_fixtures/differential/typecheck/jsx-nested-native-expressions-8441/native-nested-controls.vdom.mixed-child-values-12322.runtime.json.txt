@@ -1,0 +1,16 @@
+{
+  "components": [
+    {
+      "code": "export function render(_ctx, _cache) {\n  const _component_Host = _resolveComponent(\"Host\")\n  \n  return (_createVNode(_component_Host, null, {\n    content: _withCtx(() => [\n      _createElementVNode(\"div\", null, [\n        Array.from({ length: 3 }, (_, i) => <p>{i.toFixed(1)}{(() => <span>{i + 1}</span>)()}</p>),\n        (() => <aside>{42}</aside>)(),\n        _createTextVNode(\"<p>literal</p>\")\n      ])\n    ]),\n    _: 2 /* DYNAMIC */\n  }, 1024 /* DYNAMIC_SLOTS */))\n}",
+      "map": "{\"file\":\"template.vue\",\"mappings\":\"AACa;6CAAC;;SAAD;IAAS,SAAS;2BAAO;QAAK;QAA4F;0BAA+B\",\"names\":[],\"sources\":[\"template.vue\"],\"sourcesContent\":[\"// 日本語 😀\\r\\nconst view = <Host>{{ content: () => <div>{Array.from({ length: 3 }, (_, i) => <p>{i.toFixed(1)}{(() => <span>{i + 1}</span>)()}</p>)}{(() => <aside>{42}</aside>)()}{\\\"<p>literal</p>\\\"}<style scoped>{`p { color: ${color}; }`}</style></div> }}</Host>;\\r\\n\"],\"version\":3}",
+      "mode": "Vdom",
+      "name": null,
+      "preamble": "import { resolveComponent as _resolveComponent, createElementVNode as _createElementVNode, createVNode as _createVNode, createTextVNode as _createTextVNode, withCtx as _withCtx } from \"vue\"\n",
+      "setup": "None",
+      "style": "Some(ScopedStyle { scope_id: \"data-v-1e1c1096\", css: \"p[data-v-1e1c1096]{ color: ; }\" })"
+    }
+  ],
+  "diagnostics": "[]",
+  "module": "import { resolveComponent as _resolveComponent, createElementVNode as _createElementVNode, createVNode as _createVNode, createTextVNode as _createTextVNode, withCtx as _withCtx } from \"vue\"\n\n// 日本語 😀\r\nconst view = (() => {\nreturn ((_ctx, _cache) => {\n  const _component_Host = _resolveComponent(\"Host\")\n  \n  return (_createVNode(_component_Host, null, {\n    content: _withCtx(() => [\n      _createElementVNode(\"div\", null, [\n        Array.from({ length: 3 }, (_, i) => <p>{i.toFixed(1)}{(() => <span>{i + 1}</span>)()}</p>),\n        (() => <aside>{42}</aside>)(),\n        _createTextVNode(\"<p>literal</p>\")\n      ])\n    ]),\n    _: 2 /* DYNAMIC */\n  }, 1024 /* DYNAMIC_SLOTS */))\n})(undefined, [])\n})();\r\n",
+  "moduleMap": "{\"file\":\"module.tsx\",\"mappings\":\";;AAAA,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,EAAE,CAAC;AACV,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;;6CAAE;;SAAD;IAAS,SAAS;2BAAO;QAAK;QAA4F;0BAA+B;;;;;;IAAiF,CAAC,CAAC\",\"names\":[],\"sources\":[\"module.tsx\"],\"sourcesContent\":[\"// 日本語 😀\\r\\nconst view = <Host>{{ content: () => <div>{Array.from({ length: 3 }, (_, i) => <p>{i.toFixed(1)}{(() => <span>{i + 1}</span>)()}</p>)}{(() => <aside>{42}</aside>)()}{\\\"<p>literal</p>\\\"}<style scoped>{`p { color: ${color}; }`}</style></div> }}</Host>;\\r\\n\"],\"version\":3}"
+}
