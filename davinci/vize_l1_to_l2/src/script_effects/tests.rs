@@ -39,12 +39,13 @@ fn own_declaration(row: ScriptDeclaration<'_>) -> OwnedDeclaration {
 fn original_roles_keep_ordered_edges_and_declaration_coordinates_in_every_grammar() {
     let ordinary = "import {ref as r,computed as c,watch as w} from 'vue'; export const source=r(0); const left=c(()=>right.value); const right=c(()=>left.value);";
     let setup = "const inherited=c(()=>source.value); const {deep:[definePageMeta],...rest}=input; const local=r(1); const after=c(()=>local.value); w(()=>[source.value,local.value],()=>{});";
-    for (lang, grammar) in [
-        ("js", SourceType::mjs()),
-        ("jsx", SourceType::jsx()),
-        ("ts", SourceType::ts()),
-        ("tsx", SourceType::tsx()),
+    for (lang, path) in [
+        ("js", "script.js"),
+        ("jsx", "script.jsx"),
+        ("ts", "script.ts"),
+        ("tsx", "script.tsx"),
     ] {
+        let grammar = SourceType::from_path(path).unwrap();
         let text =
             format!("<!--帧🧪-->\r\n<script>{ordinary}</script><script setup>{setup}</script>");
         let root = SourceRoot::new(&text).unwrap();
@@ -126,7 +127,7 @@ fn setup_shadowing_replaces_ordinary_sources_and_aliases_without_reordering_edge
                 &arena,
                 root.block(&source[start..start + block.len()], start as u32)
                     .unwrap(),
-                SourceType::ts(),
+                SourceType::from_path("script.ts").unwrap(),
             )
         });
         let input = syntax.each_ref().map(|original| {
@@ -172,7 +173,7 @@ fn hoisted_scope_and_first_argument_reads_match_the_independent_compatibility_bu
         let original = AuthoredProgram::parse(
             &arena,
             SourceRoot::new(body).unwrap().whole_block(),
-            SourceType::ts(),
+            SourceType::from_path("script.ts").unwrap(),
         );
         let input = ScriptEffectInput::new(body, Some("ts"), &original).unwrap();
         let native = visit_sfc_effect_facts(None, Some(&input), |_, _| {}).unwrap();
@@ -194,7 +195,7 @@ fn original_source_grammar_recovery_and_cross_role_selection_are_typed_refusals(
     let original = AuthoredProgram::parse(
         &arena,
         SourceRoot::new(source).unwrap().whole_block(),
-        SourceType::ts(),
+        SourceType::from_path("script.ts").unwrap(),
     );
     assert!(matches!(
         ScriptEffectInput::new(&copied, Some("ts"), &original),
@@ -212,7 +213,7 @@ fn original_source_grammar_recovery_and_cross_role_selection_are_typed_refusals(
     let separate = AuthoredProgram::parse(
         &arena,
         SourceRoot::new(&copied).unwrap().whole_block(),
-        SourceType::ts(),
+        SourceType::from_path("script.ts").unwrap(),
     );
     let other = ScriptEffectInput::new(&copied, Some("ts"), &separate).unwrap();
     assert!(matches!(
@@ -223,7 +224,7 @@ fn original_source_grammar_recovery_and_cross_role_selection_are_typed_refusals(
     let recovered = AuthoredProgram::parse(
         &arena,
         SourceRoot::new(malformed).unwrap().whole_block(),
-        SourceType::ts(),
+        SourceType::from_path("script.ts").unwrap(),
     );
     assert!(matches!(
         ScriptEffectInput::new(malformed, Some("ts"), &recovered),
@@ -232,7 +233,7 @@ fn original_source_grammar_recovery_and_cross_role_selection_are_typed_refusals(
     let empty = AuthoredProgram::parse(
         &arena,
         SourceRoot::new("").unwrap().whole_block(),
-        SourceType::ts(),
+        SourceType::from_path("script.ts").unwrap(),
     );
     let input = ScriptEffectInput::new(empty.block().source(), Some("ts"), &empty).unwrap();
     let graph = visit_sfc_effect_facts(None, Some(&input), |_, _| panic!("empty script")).unwrap();
