@@ -1,6 +1,6 @@
 use super::{InvalidStringCarrier, InvalidStringCarrierKind, from_js_literal};
-use oxc_ast::AstBuilder;
 use oxc_ast::ast::{Expression, Statement, StringLiteral};
+use oxc_ast::builder::AstBuilder;
 use oxc_parser::Parser;
 use oxc_span::{SourceType, Span};
 use vize_l0::Allocator;
