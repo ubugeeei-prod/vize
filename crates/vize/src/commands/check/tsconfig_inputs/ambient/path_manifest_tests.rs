@@ -35,6 +35,11 @@ fn hidden_path_manifests_keep_module_and_missing_reference_roots() {
             Some(&root.join("tsconfig.json")),
             &mut TsconfigInputCache::default(),
         );
-        assert_eq!(files, vec![root.join(".nuxt/env.d.ts")]);
+        let mut expected = Vec::new();
+        if reference == "types/builder-env.d.ts" {
+            expected.push(root.join(".nuxt/types/builder-env.d.ts"));
+        }
+        expected.push(root.join(".nuxt/env.d.ts"));
+        assert_eq!(files, expected);
     }
 }
