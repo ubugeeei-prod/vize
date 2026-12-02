@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -52,7 +53,10 @@ function findOxlintBin(): string {
 }
 
 /** Copy the project and link the workspace's Tailwind install into it. */
-function prepareProject(settings: Record<string, unknown>): void {
+function prepareProject(
+  settings: Record<string, unknown>,
+  rules: Record<string, unknown> = {},
+): void {
   resetFixtureDir(fixtureDir);
   fs.cpSync(projectSource, fixtureDir, { recursive: true });
   for (const [name, installed] of Object.entries(tailwind)) {
@@ -69,19 +73,22 @@ function prepareProject(settings: Record<string, unknown>): void {
       rules: {
         "vize/ecosystem/tailwind-no-unknown-classes": ["error", { ignore: ["^js-"] }],
         "vize/ecosystem/tailwind-no-conflicting-classes": "error",
+        "vize/ecosystem/tailwind-no-deprecated-classes": "error",
+        "vize/ecosystem/tailwind-enforce-canonical-classes": "error",
+        ...rules,
       },
     }),
   );
 }
 
-function lint(): Array<{ code: string; message: string }> {
+function lint(file = "src/components/Card.vue"): Array<{ code: string; message: string }> {
   let output: string;
   try {
-    output = execFileSync(
-      findOxlintBin(),
-      ["-c", ".oxlintrc.json", "-f", "json", "src/components/Card.vue"],
-      { cwd: fixtureDir, encoding: "utf8", stdio: "pipe" },
-    );
+    output = execFileSync(findOxlintBin(), ["-c", ".oxlintrc.json", "-f", "json", file], {
+      cwd: fixtureDir,
+      encoding: "utf8",
+      stdio: "pipe",
+    });
   } catch (error) {
     const failure = error as { stdout?: string; stderr?: string };
     output = `${failure.stdout ?? ""}${failure.stderr ?? ""}`;
@@ -97,7 +104,7 @@ void test(
   () => {
     prepareProject({ tailwind: { entry: "src/app.css", callees: ["tw"] } });
     const messages = lint()
-      .filter((diagnostic) => diagnostic.code.startsWith("vize(ecosystem/tailwind-"))
+      .filter((diagnostic) => /tailwind-no-(unknown|conflicting)-classes/u.test(diagnostic.code))
       .map(
         (diagnostic) => `${diagnostic.code} ${diagnostic.message.replace(/ \(at [^)]*\)$/u, "")}`,
       )
@@ -115,3 +122,106 @@ void test("a missing entry is reported once instead of guessing", { skip }, () =
   assert.equal(notices.length, 1, JSON.stringify(notices));
   assert.match(notices[0]!.message, /`src\/missing\.css` was not found/u);
 });
+
+void test("legacy names and arbitrary values get Tailwind's own spelling", { skip }, () => {
+  prepareProject({ tailwind: { entry: "src/app.css" } });
+  const messages = lint("src/components/Legacy.vue")
+    .filter((diagnostic) => diagnostic.code.startsWith("vize(ecosystem/tailwind-"))
+    .map((diagnostic) => `${diagnostic.code} ${diagnostic.message.replace(/ \(at [^)]*\)$/u, "")}`)
+    .sort();
+  assert.deepEqual(messages, [
+    "vize(ecosystem/tailwind-enforce-canonical-classes) `flex-grow` is written `grow` in Tailwind CSS",
+    "vize(ecosystem/tailwind-enforce-canonical-classes) `p-[16px]` is written `p-4` in Tailwind CSS",
+    "vize(ecosystem/tailwind-no-deprecated-classes) `flex-grow` is a legacy Tailwind CSS class; use `grow`",
+  ]);
+});
+
+const layoutRules = {
+  "vize/ecosystem/tailwind-enforce-consistent-class-order": "error",
+  "vize/ecosystem/tailwind-enforce-consistent-line-wrapping": [
+    "error",
+    { printWidth: 80, classesPerLine: 2 },
+  ],
+};
+
+void test("Oxlint diagnoses real Tailwind order and configured wrapping", { skip }, () => {
+  prepareProject({ tailwind: { entry: "src/app.css", callees: ["tw"] } }, layoutRules);
+  const codes = lint("src/components/Fixes.vue").map((diagnostic) => diagnostic.code);
+  for (const rule of [
+    "no-deprecated-classes",
+    "enforce-canonical-classes",
+    "enforce-consistent-class-order",
+    "enforce-consistent-line-wrapping",
+  ]) {
+    assert.ok(codes.includes(`vize(ecosystem/tailwind-${rule})`), `${rule}: ${codes.join(", ")}`);
+  }
+  assert.ok(!codes.includes("vize(ecosystem/tailwind-no-unknown-classes)"));
+});
+
+void test(
+  "ESLint fixes all four rules on unsaved template text and reaches a stable result",
+  { skip },
+  async () => {
+    prepareProject({ tailwind: { entry: "src/app.css", callees: ["tw"] } }, layoutRules);
+    const require = createRequire(import.meta.url);
+    const { Linter } = require("eslint");
+    const parser = require("vue-eslint-parser");
+    const { default: plugin } = await import("../dist/eslint.mjs");
+    const filename = path.join(fixtureDir, "src/components/Fixes.vue");
+    const source = fs.readFileSync(filename, "utf8");
+    const authored = JSON.parse(fs.readFileSync(path.join(fixtureDir, ".oxlintrc.json"), "utf8"));
+    const config = [
+      {
+        files: ["**/*.vue"],
+        languageOptions: { parser },
+        plugins: { vize: plugin },
+        settings: authored.settings,
+        rules: authored.rules,
+      },
+    ];
+    const linter = new Linter({ cwd: workspaceRoot });
+    const messages = linter.verify(source, config, { filename });
+    for (const rule of [
+      "no-deprecated-classes",
+      "enforce-canonical-classes",
+      "enforce-consistent-class-order",
+      "enforce-consistent-line-wrapping",
+    ]) {
+      assert.ok(
+        messages.some(
+          (message: { ruleId: string }) => message.ruleId === `vize/ecosystem/tailwind-${rule}`,
+        ),
+        rule,
+      );
+    }
+    for (const message of messages) {
+      assert.ok(message.fix, JSON.stringify(message));
+      if (/tailwind-(no-deprecated|enforce-canonical)-classes$/u.test(message.ruleId)) {
+        assert.equal(message.endLine, message.line);
+        const target = source
+          .split("\n")
+          [message.line - 1]!.slice(message.column - 1, message.endColumn - 1);
+        assert.ok(["flex-grow", "hover:flex-grow", "p-[16px]"].includes(target), target);
+      }
+    }
+    // Keep the physical file different: fixes must use the complete unsaved source.
+    fs.writeFileSync(filename, "<template><div /></template>\n");
+    const expected = `<template>
+  😀<div class="
+    flex grow
+    p-4 text-sm
+  " :class="tw('flex p-4 text-sm')">Card</div>
+  <div :class="{ 'hover:grow': active, 'p-4': !active }" />
+</template>
+`;
+    const fixed = linter.verifyAndFix(source, config, { filename });
+    assert.equal(fixed.fixed, true);
+    assert.equal(fixed.output, expected);
+    assert.deepEqual(fixed.messages, []);
+    const again = linter.verifyAndFix(fixed.output, config, { filename });
+    assert.equal(again.fixed, false);
+    assert.equal(again.output, expected);
+    assert.deepEqual(again.messages, []);
+    assert.equal(fs.readFileSync(filename, "utf8"), "<template><div /></template>\n");
+  },
+);

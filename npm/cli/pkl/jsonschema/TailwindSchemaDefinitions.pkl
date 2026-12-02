@@ -41,4 +41,20 @@ ruleOptionProperties: Mapping<String, JsonSchema> = new {
     }
     additionalProperties = false
   }
+  ["ecosystem/tailwind-enforce-consistent-line-wrapping"] = new JsonSchema {
+    type = "object"
+    properties {
+      ["printWidth"] = new JsonSchema {
+        description = "The longest line a class list may make; defaults to 80"
+        type = "integer"
+        minimum = 1
+      }
+      ["classesPerLine"] = new JsonSchema {
+        description = "At most this many classes per wrapped line; 0 fills lines up to the print width"
+        type = "integer"
+        minimum = 0
+      }
+    }
+    additionalProperties = false
+  }
 }

@@ -44,7 +44,11 @@ css/require-font-display	L1 css	style-l1	native	-	-	css/require_font_display.rs
 ecosystem/nuxt-prefer-nuxt-link	L1 syntax	markup-l2	legacy-rule	relief	-	ecosystem/nuxt_prefer_nuxt_link.rs
 ecosystem/pinia-prefer-store-to-refs	L1 script	script-oxc	legacy-engine	-	-	script/pinia_prefer_store_to_refs.rs
 ecosystem/router-link-require-to	L2 semantic	markup-l2	legacy-rule	relief	-	ecosystem/router_link_require_to.rs
+ecosystem/tailwind-enforce-canonical-classes	L1 syntax	markup-relief	legacy-rule	relief	-	ecosystem/tailwind/enforce_canonical_classes.rs
+ecosystem/tailwind-enforce-consistent-class-order	L1 syntax	markup-relief	legacy-rule	relief	-	ecosystem/tailwind/enforce_consistent_class_order.rs
+ecosystem/tailwind-enforce-consistent-line-wrapping	L1 syntax	markup-relief	legacy-rule	relief	-	ecosystem/tailwind/enforce_consistent_line_wrapping.rs
 ecosystem/tailwind-no-conflicting-classes	L1 syntax	markup-relief	legacy-rule	relief	-	ecosystem/tailwind/no_conflicting_classes.rs
+ecosystem/tailwind-no-deprecated-classes	L1 syntax	markup-relief	legacy-rule	relief	-	ecosystem/tailwind/no_deprecated_classes.rs
 ecosystem/tailwind-no-duplicate-classes	L1 syntax	markup-relief	legacy-rule	relief	-	ecosystem/tailwind/no_duplicate_classes.rs
 ecosystem/tailwind-no-unknown-classes	L1 syntax	markup-relief	legacy-rule	relief	-	ecosystem/tailwind/no_unknown_classes.rs
 ecosystem/tailwind-no-unnecessary-whitespace	L1 syntax	markup-relief	legacy-rule	relief	-	ecosystem/tailwind/no_unnecessary_whitespace.rs

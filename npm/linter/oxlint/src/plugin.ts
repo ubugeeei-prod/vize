@@ -218,6 +218,13 @@ function ruleOptionsSchema(ruleName: string): unknown[] | Record<string, unknown
       return [designTokensSchema()];
     case "ecosystem/tailwind-no-unknown-classes":
       return [objectSchema({ ignore: stringArraySchema() })];
+    case "ecosystem/tailwind-enforce-consistent-line-wrapping":
+      return [
+        objectSchema({
+          printWidth: { type: "integer", minimum: 1 },
+          classesPerLine: { type: "integer", minimum: 0 },
+        }),
+      ];
     case "vue/block-lang":
       return [blockLangSchema()];
     case "max-lines":

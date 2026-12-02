@@ -238,14 +238,20 @@ helper calls in any `v-bind` expression. `linter.tailwind` holds the settings th
 | `entry` | none | The Tailwind v4 CSS entry, the file that has `@import "tailwindcss"`. A relative path is found from the linted file's directory upwards. A map from file globs to entries gives each app of a monorepo its own entry; the first matching glob wins. |
 | `callees` | `cc`, `clb`, `clsx`, `cn`, `cnb`, `ctl`, `cva`, `cx`, `dcnb`, `objstr`, `tv`, `twJoin`, `twMerge` | Helper functions whose arguments are class lists. A list replaces the built-in names. |
 
-`ecosystem/tailwind-no-unknown-classes` and `ecosystem/tailwind-no-conflicting-classes` ask
-Tailwind's own design system for the entry, through the project's `tailwindcss` and
-`@tailwindcss/node` (installed with `@tailwindcss/vite`, `@tailwindcss/postcss` or
-`@tailwindcss/cli`). Theme values, `@utility`, `@custom-variant` and plugins all count. Vize starts
-Node.js once for the run (`VIZE_NODE` overrides the `node` on `PATH`), loads each entry once, and
-asks about each class once. Without `entry` those two rules check nothing. When Tailwind cannot be
-loaded (a missing entry file, Tailwind not installed, or Tailwind v3), the first affected file shows
-one notice and those two rules skip their checks. The other Tailwind rules keep running.
+The unknown, conflicting, deprecated, canonical and class-order rules ask Tailwind's own design
+system for the entry, through the project's `tailwindcss` and `@tailwindcss/node` (installed with
+`@tailwindcss/vite`, `@tailwindcss/postcss` or `@tailwindcss/cli`). Theme values, `@utility`,
+`@custom-variant` and plugins all count, and the class order is the one prettier-plugin-tailwindcss
+and oxfmt use. Vize starts Node.js once for the run (`VIZE_NODE` overrides the `node` on `PATH`),
+loads each entry once, and asks about each class once. Canonical spellings need Tailwind 4.1.15 or
+later; Tailwind builds their tables once per entry, which takes about two seconds. Without `entry`
+these rules check nothing. When Tailwind cannot be loaded (a missing entry file, Tailwind not
+installed, or Tailwind v3), the first affected file shows one notice and these rules skip their
+checks. The whitespace, duplicate and line-wrapping rules need no Tailwind and keep running.
+
+`ecosystem/tailwind-enforce-consistent-line-wrapping` takes `{ printWidth?: number;
+classesPerLine?: number }` (80 and no limit by default). It wraps static `class` values only, and
+suits projects whose formatter leaves class values alone.
 
 `ecosystem/tailwind-no-unknown-classes` also takes `{ ignore: string[] }`: regular expressions for
 classes that other CSS defines. Classes the component's own `<style>` blocks select, and the

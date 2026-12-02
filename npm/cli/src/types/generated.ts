@@ -966,6 +966,16 @@ export interface LintRuleOptions {
      */
     ignore?: string[];
   };
+  "ecosystem/tailwind-enforce-consistent-line-wrapping"?: {
+    /**
+     * The longest line a class list may make; defaults to 80
+     */
+    printWidth?: number;
+    /**
+     * At most this many classes per wrapped line; 0 fills lines up to the print width
+     */
+    classesPerLine?: number;
+  };
 }
 export interface NoRestrictedGlobalsOptions {
   globals?: RestrictedGlobal[];
