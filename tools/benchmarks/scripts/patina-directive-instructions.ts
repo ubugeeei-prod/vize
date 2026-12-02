@@ -4,16 +4,18 @@ import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "nod
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
-  cargoArtifacts, copyExecutable, executableArtifact,
+  copyExecutable,
   readText, sha256, writeJson,
 } from "./patina-profile-support.ts";
 import type { JsonObject } from "./patina-profile-support.ts";
 import { assertFreshTarget, retainedCommand } from "./patina-command.ts";
 import type { CommandEvidence } from "./patina-command.ts";
+import { directiveArtifacts } from "./patina-directive-artifacts.ts";
+import type { DirectiveArtifactEvidence } from "./patina-directive-artifacts.ts";
 
 type Role = "base" | "head";
 type UnknownFunction = (...args: unknown[]) => unknown;
-interface InstructionBuild { revision: string; binary: string; sha256: string; argv: string[]; profile: JsonObject; features: string[]; harnessFeatures: string[] }
+interface InstructionBuild { revision: string; binary: string; sha256: string; argv: string[]; profile: JsonObject; features: string[]; harnessFeatures: string[]; normalArtifacts: DirectiveArtifactEvidence }
 interface InstructionProcess { role: Role; round: number; argv: string[]; counts: Record<string, number> }
 
 function record(value: unknown): Record<string, unknown> {
@@ -90,16 +92,10 @@ export async function directiveInstructions(
     writeFileSync(join(directory, `${role}-build.stdout.jsonl`), child.stdout);
     writeFileSync(join(directory, `${role}-build.stderr.txt`), child.stderr);
     assert.equal(child.status, 0, child.stderr.slice(-8000));
-    const artifacts = cargoArtifacts(child.stdout);
-    const artifact = executableArtifact(artifacts, "davinci_markup");
-    const harness = artifacts.filter((item) => item.target.name === "davinci_harness");
-    assert.equal(harness.length, 1);
-    const harnessArtifact = harness[0]; assert(harnessArtifact);
-    assert(harnessArtifact.features.includes("instruction-counts"), "client requests must be compiled in");
-    assert.equal(artifact.profile.test, false); assert.equal(artifact.profile.opt_level, "3");
+    const { artifact, evidence, harnessFeatures } = directiveArtifacts(child.stdout, source, readText(join(source, "crates/vize_patina/Cargo.toml")), true);
     const binary = join(directory, `${role}-instruction-bench`);
     copyExecutable(artifact.executable, binary);
-    receipt.builds[role] = { revision, binary, sha256: sha256(readFileSync(binary)), argv, profile: artifact.profile, features: artifact.features, harnessFeatures: harnessArtifact.features };
+    receipt.builds[role] = { revision, binary, sha256: sha256(readFileSync(binary)), argv, profile: artifact.profile, features: artifact.features, harnessFeatures, normalArtifacts: evidence };
     save();
     rmSync(target, { recursive: true });
   }

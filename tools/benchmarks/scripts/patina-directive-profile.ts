@@ -10,12 +10,15 @@ import type { BuildReceipt, JsonValue } from "./patina-profile-support.ts";
 import { assertFreshTarget, captureProcessOutputs, retainedCommand } from "./patina-command.ts";
 import type { CapturedOutput, CommandEvidence } from "./patina-command.ts";
 import { directiveInstructions } from "./patina-directive-instructions.ts";
+import { directiveArtifacts } from "./patina-directive-artifacts.ts";
+import type { DirectiveArtifactEvidence } from "./patina-directive-artifacts.ts";
 
 const BASE = "609a688ae09c01a52a3c2ffa22c2acef742691d1";
 const HEAD = "16a3bd8173edcadf3d5ee1dafc941ee6b8b86b45";
 const PRODUCT_PATH = "crates/vize_patina/src/markup/batch.rs";
 
 type Role = "base" | "head" | "base-twin" | "head-twin";
+interface DirectiveBuildReceipt extends BuildReceipt { normalArtifacts: DirectiveArtifactEvidence }
 interface DirectiveReport {
   bench_id: string;
   allocs: number;
@@ -91,7 +94,7 @@ const receipt = {
   base: BASE, head: HEAD,
   commands: [] as CommandEvidence[],
   source: {} as Record<string, unknown>,
-  roles: {} as Partial<Record<Role, BuildReceipt>>,
+  roles: {} as Partial<Record<Role, DirectiveBuildReceipt>>,
   processes: [] as ProcessReceipt[],
   rustc: "", cpu: "", affinityCpu: -1,
   profile: "release; workspace fat LTO / one codegen unit; uninstrumented normal timing",
@@ -177,12 +180,10 @@ for (const role of roles) {
   writeFileSync(join(out, `${role}-build.stderr.txt`), child.stderr);
   writeFileSync(join(out, `${role}-build.stdout.jsonl`), child.stdout);
   assert.equal(child.status, 0, child.stderr.slice(-10000));
-  const artifact = executableArtifact(cargoArtifacts(child.stdout), "davinci_markup");
-  assert.equal(artifact.profile.test, false); assert.equal(artifact.profile.opt_level, "3");
-  assert.equal(artifact.profile.debug_assertions, false);
+  const { artifact, evidence } = directiveArtifacts(child.stdout, source, readText(join(source, "crates/vize_patina/Cargo.toml")), false);
   const retained = join(out, `${role}-directive-bench`);
   copyExecutable(artifact.executable, retained);
-  receipt.roles[role] = { revision, binary: retained, sha256: sha256(readFileSync(retained)), argv, features: artifact.features, profile: artifact.profile };
+  receipt.roles[role] = { revision, binary: retained, sha256: sha256(readFileSync(retained)), argv, features: artifact.features, profile: artifact.profile, normalArtifacts: evidence };
   save();
   if (role === "head-twin") {
     const unitArgv = ["cargo", "test", "--locked", "--profile", "ci-opt", "-p", "vize_patina", "--lib", "--no-run", "--message-format=json-render-diagnostics"];

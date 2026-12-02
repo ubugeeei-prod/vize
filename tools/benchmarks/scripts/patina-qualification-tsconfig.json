@@ -23,6 +23,8 @@
     "standalone-html-callgrind.ts",
     "patina-directive-profile.ts",
     "patina-directive-instructions.ts",
+    "patina-directive-artifacts.ts",
+    "patina-directive-artifacts.test.ts",
     "patina-command.ts",
     "patina-command-worker.ts",
     "patina-command-child.ts",
