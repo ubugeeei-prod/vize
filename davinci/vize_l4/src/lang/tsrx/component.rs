@@ -13,6 +13,7 @@
 //! ([`super::props`]).
 
 use alloc::vec::Vec;
+use core::cell::OnceCell;
 use oxc_ast::ast::{
     ArrowFunctionExpression, BindingPattern, Class, Declaration, ExportDefaultDeclarationKind,
     Expression, FormalParameters, Function, FunctionBody, ReturnStatement, Statement,
@@ -25,6 +26,7 @@ use vize_l1::markup::tsrx::{Node, Region, RegionSite, TsrxModule};
 use vize_l2::lang::tsrx::TsrxRegion;
 
 use super::EmitIssue;
+use super::names::Names;
 use super::props::{self, Props};
 
 /// One component whose body region is emitted.
@@ -46,9 +48,22 @@ pub(super) struct Component<'a> {
     /// An arrow whose body is its returned expression.
     pub expression: bool,
     pub props: Props<'a>,
+    /// The immutable parse owner of the body and all nested markup regions.
+    module: &'a TsrxModule<'a>,
+    /// Shared by prop admission and DOM binding emission for this component.
+    names: OnceCell<Names<'a>>,
 }
 
 impl<'a> Component<'a> {
+    /// Both readers inspect the same immutable host body and region borrowed
+    /// from this module. Admission changes only props, which the collector
+    /// never reads; neither caller receives mutable access to these names.
+    /// The cache belongs to this compile's component and remains demand-only.
+    pub(super) fn names(&self) -> &Names<'a> {
+        self.names
+            .get_or_init(|| Names::of_component(self.module, self))
+    }
+
     /// The rendered node: the returned region, or a `@{ … }` body's output.
     pub(super) fn render(&self) -> Option<&'a Node<'a>> {
         match (self.body, &self.region.node) {
@@ -226,6 +241,8 @@ fn component<'a>(
         body: host_body,
         expression,
         props: Props::None,
+        module,
+        names: OnceCell::new(),
     };
     // Setup statements, without the host body's final `return`.
     let setup = match (host_body, &region.node) {
