@@ -1,5 +1,6 @@
 //! Authored host expressions with exclusively owned, lazy JSX substitutions.
 pub(super) mod children;
+pub(super) mod slots;
 
 use super::{EmitCx, EmitError, UnsupportedReason as Reason, buf::DomLinks};
 use vize_l0::Span;

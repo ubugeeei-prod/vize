@@ -80,6 +80,7 @@ async function trace(code: string, mutate: boolean) {
       assert.ok(node.props);
       node.props.class = state.className;
     }
+    assert.ok("dynamicProps" in node);
     nodes.push({
       ref: normalizedRef(node.ref),
       hasRefFor: node.props != null && Object.hasOwn(node.props, "ref_for"),
@@ -104,7 +105,7 @@ async function trace(code: string, mutate: boolean) {
   };
   const host = window.document.createElement("div");
   window.document.body.append(host);
-  const vm = app.mount(host);
+  const vm = app.mount(host as unknown as Parameters<typeof app.mount>[0]);
   const rows: unknown[] = [];
   function snapshot(phase: string) {
     rows.push({

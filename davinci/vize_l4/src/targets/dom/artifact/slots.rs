@@ -421,6 +421,9 @@ pub(super) fn emit_slots<L: DomLinks>(
         }
         return Err(EmitError::unsupported(Reason::SlotNameUnderscore));
     }
+    if cx.lazy_render_children {
+        return super::render_expr::slots::emit(cx, children, facts, spread);
+    }
     cx.buf.use_with_ctx();
     cx.buf.indent();
     cx.buf.indent();
