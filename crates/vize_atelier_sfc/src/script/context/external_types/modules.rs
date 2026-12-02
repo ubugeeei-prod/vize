@@ -110,6 +110,15 @@ pub(super) struct Edge {
 const READ_AHEAD_PER_THREAD: usize = 32;
 const READ_AHEAD_THREADS: usize = 8;
 
+/// The read-ahead threads this process may use, asked of the system once.
+fn read_ahead_threads() -> usize {
+    static THREADS: OnceLock<usize> = OnceLock::new();
+    *THREADS.get_or_init(|| {
+        std::thread::available_parallelism()
+            .map_or(1, |threads| threads.get().min(READ_AHEAD_THREADS))
+    })
+}
+
 /// Slots of the first chunk; each later chunk doubles the one before it.
 const FIRST_CHUNK: usize = 16;
 const CHUNKS: usize = 32;
@@ -296,10 +305,10 @@ impl ModuleGraph {
             .iter()
             .filter(|(_, edge)| edge.target.get().is_none() && !edge.taken.load(Ordering::Acquire))
             .collect();
-        let threads = std::thread::available_parallelism()
-            .map_or(1, usize::from)
-            .min(READ_AHEAD_THREADS)
-            .min(unread.len() / READ_AHEAD_PER_THREAD);
+        let threads = match unread.len() / READ_AHEAD_PER_THREAD {
+            0 | 1 => 1,
+            wide => read_ahead_threads().min(wide),
+        };
         if threads <= 1 {
             for (dependency, edge) in edges {
                 self.read_ahead(module, dependency, edge, project);
@@ -313,12 +322,15 @@ impl ModuleGraph {
             }
         };
         std::thread::scope(|scope| {
+            // A helper the system cannot start leaves its share to the others.
             let helpers: Vec<_> = (1..threads)
-                .map(|_| {
-                    scope.spawn(|| {
-                        drain();
-                        work::hand_off()
-                    })
+                .map_while(|_| {
+                    std::thread::Builder::new()
+                        .spawn_scoped(scope, || {
+                            drain();
+                            work::hand_off()
+                        })
+                        .ok()
                 })
                 .collect();
             drain();
