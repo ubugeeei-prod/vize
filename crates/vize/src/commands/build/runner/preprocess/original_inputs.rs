@@ -1,6 +1,4 @@
 //! Source-only observer for the existing CLI's complete upstream job boundary.
-#![expect(clippy::unwrap_used, reason = "fixed whole-job equivalence rows")]
-
 use super::{Job, pending_blocks};
 use vize_l0::Allocator;
 use vize_l1::container::vue::{DescriptorIssueCode, DescriptorOptions, Vue};

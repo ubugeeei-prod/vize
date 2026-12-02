@@ -1,5 +1,3 @@
-#![expect(clippy::unwrap_used, reason = "fixed original-source custody controls")]
-
 use super::{OriginalPreprocessorInput, PreprocessorInputIssue, PreprocessorResultIssue};
 use alloc::{format, string::String, vec::Vec};
 use vize_l0::Allocator;
