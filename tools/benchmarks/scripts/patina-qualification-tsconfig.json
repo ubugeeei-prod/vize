@@ -25,6 +25,7 @@
     "patina-directive-layout.ts",
     "patina-entity-correctness.ts",
     "patina-entity-vue-oracle.ts",
-    "patina-entity-ssr.ts"
+    "patina-entity-ssr.ts",
+    "js-string-semantics.ts"
   ]
 }
