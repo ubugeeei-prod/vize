@@ -9,13 +9,13 @@ on:
       task:
         description: Bounded source qualification
         type: choice
-        options: [coverage, l3-static]
+        options: [coverage, l3-static, source-toolchain]
         default: coverage
 permissions:
   contents: read
 jobs:
   coverage:
-    if: ${{ inputs.task != 'l3-static' }}
+    if: ${{ inputs.task == 'coverage' }}
     runs-on: blacksmith-16vcpu-ubuntu-2404
     timeout-minutes: 30
     env:
@@ -75,6 +75,82 @@ jobs:
             fixture-coverage.log
             authority-controls.log
             upstream-authorities.log
+          if-no-files-found: error
+          retention-days: 14
+  source-toolchain:
+    if: ${{ inputs.task == 'source-toolchain' }}
+    runs-on: blacksmith-16vcpu-ubuntu-2404
+    timeout-minutes: 30
+    env:
+      SOURCE_SHA: ${{ inputs.source }}
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ inputs.source }}
+          persist-credentials: false
+      - name: Bind source and use a fresh Rust installation
+        run: |
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          git rev-parse HEAD | tee source-sha.txt
+          test ! -e "$RUNNER_TEMP/source-cli-clean-rustup"
+          echo "RUSTUP_HOME=$RUNNER_TEMP/source-cli-clean-rustup" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with:
+          toolchain: stable
+      - name: Execute the exact checkout preflight before its bounded identity call
+        run: |
+          set -o pipefail
+          node --input-type=module <<'JS' 2>&1 | tee source-toolchain-proof.log
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import {spawnSync} from 'node:child_process';
+          import {rustcIdentity} from './tools/support/compat/github/source-cli-identity.ts';
+          const root = process.cwd();
+          const manifest = fs.readFileSync('rust-toolchain.toml', 'utf8');
+          const channel = manifest.match(/^channel\s*=\s*"([^"]+)"/m)?.[1];
+          assert.ok(channel);
+          const checked = (program, args) => {
+            const result = spawnSync(program, args, {cwd: root, encoding: 'utf8', timeout: 30000});
+            assert.equal(result.error, undefined);
+            assert.equal(result.status, 0, result.stderr);
+            return result.stdout;
+          };
+          const before = checked('rustup', ['toolchain', 'list']);
+          assert.match(before, /stable-/);
+          assert.ok(!before.includes(`${channel}-`), 'pinned toolchain must be absent initially');
+          console.log('before:', before);
+          const action = fs.readFileSync('.github/actions/restore-source-cli/action.yml', 'utf8');
+          const command = action.match(/- name: Install the checkout-selected Rust toolchain before identity verification\n\s+shell: bash\n\s+run: ([^\n]+)/)?.[1];
+          assert.equal(command, 'rustup toolchain install');
+          const install = spawnSync('/bin/bash', ['--noprofile', '--norc', '-e', '-o', 'pipefail', '-c', command], {cwd: root, stdio: 'inherit', timeout: 1200000});
+          assert.equal(install.error, undefined);
+          assert.equal(install.status, 0);
+          const start = performance.now();
+          const identity = rustcIdentity(root);
+          assert.equal(identity.split('\n')[0].split(' ')[1], channel);
+          console.log('bounded identity milliseconds:', performance.now() - start);
+          console.log(identity);
+          for (const [field, args] of [['components', ['component', 'list', '--installed']], ['targets', ['target', 'list', '--installed']]]) {
+            const expected = [...manifest.match(new RegExp(`^${field}\\s*=\\s*\\[([^\\]]+)\\]`, 'm'))[1].matchAll(/"([^"]+)"/g)].map(match => match[1]);
+            const installed = checked('rustup', args);
+            for (const item of expected) assert.ok(installed.split('\n').some(line => line === item || line.startsWith(`${item}-`)), `${field}: ${item}`);
+            console.log(field, installed);
+          }
+          console.log('Exact source preflight + bounded identity + required components/targets: PASS');
+          JS
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: source-toolchain-${{ inputs.source }}-${{ github.run_attempt }}
+          path: |
+            source-sha.txt
+            source-toolchain-proof.log
           if-no-files-found: error
           retention-days: 14
   l3-static:
