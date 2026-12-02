@@ -10,6 +10,9 @@ use crate::op::{BindingOp, ForOp, HostFor, Op};
 use crate::scope::ScopeOrigin;
 use crate::walk::{NodeEvent, NodeRef, PageWalk};
 
+mod host;
+pub(super) use host::retained_slot_expression;
+
 pub(super) fn check(parts: &L2TemplateParts<'_>) -> Result<u32, L2TemplateError> {
     u32::try_from(parts.source.len()).map_err(|_| L2TemplateError::SourceLimit)?;
     let mut walk = PageWalk::new();
@@ -108,15 +111,7 @@ fn check_node(
     if let Some(error) = error {
         return Err(error);
     }
-    if let NodeRef::Op(Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host)) = node {
-        render_expression(
-            parts.source,
-            id,
-            host.expression,
-            host.span,
-            host.regions.iter().map(|region| region.span),
-        )?;
-    }
+    host::validate(parts, id, node)?;
     if let NodeRef::Op(Op::If(if_op)) = node {
         if if_op.branches.is_empty() {
             return Err(L2TemplateError::InvalidIf {

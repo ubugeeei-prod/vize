@@ -130,7 +130,10 @@ fn regions<'s, 'a>(
                     }
                 }
                 Op::And(and) => regions(walk, &and.region.ops, Some(id), Some(span), visit)?,
-                Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => {
+                Op::RenderExpr(host)
+                | Op::RenderSlotProbeOnce(host)
+                | Op::DefaultSlotValue(host)
+                | Op::SlotObjectProperties(host) => {
                     for region in &host.regions {
                         regions(walk, &region.region.ops, Some(id), Some(region.span), visit)?;
                     }

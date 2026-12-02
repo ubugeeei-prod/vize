@@ -88,6 +88,8 @@ impl<'s, 'a> CalleeOp<'s, 'a> {
             | Op::And(_)
             | Op::RenderExpr(_)
             | Op::RenderSlotProbeOnce(_)
+            | Op::DefaultSlotValue(_)
+            | Op::SlotObjectProperties(_)
             | Op::For(_)
             | Op::OriginalFor(_)
             | Op::Slot(_) => None,
@@ -109,7 +111,10 @@ impl<'s, 'a> CalleeOp<'s, 'a> {
                 }
             }
             Op::And(it) => region(&it.region),
-            Op::RenderExpr(it) | Op::RenderSlotProbeOnce(it) => {
+            Op::RenderExpr(it)
+            | Op::RenderSlotProbeOnce(it)
+            | Op::DefaultSlotValue(it)
+            | Op::SlotObjectProperties(it) => {
                 for part in &it.regions {
                     region(&part.region);
                 }

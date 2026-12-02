@@ -30,6 +30,8 @@ enum SemanticRole {
     SlotProbeOnce,
     RenderExpr,
     RenderSlotProbeOnce,
+    DefaultSlotValue,
+    SlotObjectProperties,
 }
 
 impl SemanticPage {
@@ -117,6 +119,8 @@ impl KeyedArtifact for SemanticPage {
                 SemanticRole::SlotProbeOnce => sink.feed_tag(5),
                 SemanticRole::RenderExpr => sink.feed_tag(6),
                 SemanticRole::RenderSlotProbeOnce => sink.feed_tag(7),
+                SemanticRole::DefaultSlotValue => sink.feed_tag(8),
+                SemanticRole::SlotObjectProperties => sink.feed_tag(9),
             }
         }
     }
@@ -156,6 +160,18 @@ fn collect(ops: &[Op<'_>], roles: &mut Vec<SemanticRole>) {
                 }
                 Op::RenderSlotProbeOnce(host) => {
                     roles.push(SemanticRole::RenderSlotProbeOnce);
+                    for region in &host.regions {
+                        collect(&region.region.ops, roles);
+                    }
+                }
+                Op::DefaultSlotValue(host) => {
+                    roles.push(SemanticRole::DefaultSlotValue);
+                    for region in &host.regions {
+                        collect(&region.region.ops, roles);
+                    }
+                }
+                Op::SlotObjectProperties(host) => {
+                    roles.push(SemanticRole::SlotObjectProperties);
                     for region in &host.regions {
                         collect(&region.region.ops, roles);
                     }

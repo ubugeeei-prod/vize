@@ -194,7 +194,10 @@ impl<P: ProvenanceSink, R: RemarkSink> Walk<'_, P, R> {
                 self.region::<LAZY>(&and.region.ops, ns, depth + 1);
                 dynamic
             }
-            Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => {
+            Op::RenderExpr(host)
+            | Op::RenderSlotProbeOnce(host)
+            | Op::DefaultSlotValue(host)
+            | Op::SlotObjectProperties(host) => {
                 complexity::score(host.expression, id, depth, &mut self.complexity);
                 for region in &host.regions {
                     self.region::<true>(&region.region.ops, ns, depth);

@@ -10,6 +10,8 @@ use vize_l0::{Span, id::NodeId};
 pub(super) enum RenderExprKind {
     Child,
     SlotProbeOnce,
+    DefaultSlotValue,
+    SlotObjectProperties,
 }
 
 /// The lazy regions of one host expression, in authored order.
@@ -47,6 +49,31 @@ impl<'a> Builder<'a> {
         regions: impl FnOnce(&mut RenderExprBuilder<'_, 'a>, NodeId),
     ) -> Result<NodeId, L2TemplateError> {
         self.render_host(RenderExprKind::SlotProbeOnce, expression, span, regions)
+    }
+
+    /// Preserve the original classic or arrow function as a default slot value.
+    pub fn default_slot_value(
+        &mut self,
+        expression: ExprRef<'a>,
+        span: Span,
+        regions: impl FnOnce(&mut RenderExprBuilder<'_, 'a>, NodeId),
+    ) -> Result<NodeId, L2TemplateError> {
+        self.render_host(RenderExprKind::DefaultSlotValue, expression, span, regions)
+    }
+
+    /// Preserve an original object property sequence, including accessors.
+    pub fn slot_object_properties(
+        &mut self,
+        expression: ExprRef<'a>,
+        span: Span,
+        regions: impl FnOnce(&mut RenderExprBuilder<'_, 'a>, NodeId),
+    ) -> Result<NodeId, L2TemplateError> {
+        self.render_host(
+            RenderExprKind::SlotObjectProperties,
+            expression,
+            span,
+            regions,
+        )
     }
 
     fn render_host(
@@ -93,13 +120,28 @@ impl<'a> Builder<'a> {
         if self.frames.len() != depth || frame.id != id {
             return Err(L2TemplateError::UnfinishedOwner { node: id });
         }
-        check::render_expression(
-            self.parts.source,
-            id,
-            *expression,
-            span,
-            regions.iter().map(|region| region.span),
-        )?;
+        let spans = regions.iter().map(|region| region.span);
+        match kind {
+            RenderExprKind::Child | RenderExprKind::SlotProbeOnce => {
+                check::render_expression(self.parts.source, id, *expression, span, spans)?
+            }
+            RenderExprKind::DefaultSlotValue => check::retained_slot_expression(
+                self.parts.source,
+                id,
+                *expression,
+                span,
+                spans,
+                crate::op::render_expr::RetainedSlotRole::DefaultValue,
+            )?,
+            RenderExprKind::SlotObjectProperties => check::retained_slot_expression(
+                self.parts.source,
+                id,
+                *expression,
+                span,
+                spans,
+                crate::op::render_expr::RetainedSlotRole::ObjectProperties,
+            )?,
+        }
         let frame = self
             .frames
             .pop()

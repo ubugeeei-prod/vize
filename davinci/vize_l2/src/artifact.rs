@@ -30,6 +30,13 @@ mod check;
 pub use callee::{
     CalleeAttribute, CalleeBinding, CalleeOp, CalleeRegion, CalleeRoot, ComponentCalleeRef,
 };
+/// Readonly structural validation of current immutable Parts and retained ASTs.
+/// Returns the checked dense node count without moving or sealing the tree.
+/// This creates no original-source, native-admission or cooked-text certificate.
+pub fn validate_current(parts: &L2TemplateParts<'_>) -> Result<u32, L2TemplateError> {
+    check::check(parts)
+}
+
 mod features;
 pub(crate) use builder::ElementAllocation;
 pub use builder::{

@@ -98,6 +98,12 @@ impl<'a> Builder<'a> {
                     super::render_expr::RenderExprKind::SlotProbeOnce => {
                         Op::RenderSlotProbeOnce(payload)
                     }
+                    super::render_expr::RenderExprKind::DefaultSlotValue => {
+                        Op::DefaultSlotValue(payload)
+                    }
+                    super::render_expr::RenderExprKind::SlotObjectProperties => {
+                        Op::SlotObjectProperties(payload)
+                    }
                 }
             }
             Owner::RenderRegion => {

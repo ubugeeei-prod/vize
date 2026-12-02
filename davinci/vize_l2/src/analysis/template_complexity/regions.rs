@@ -50,7 +50,10 @@ fn visit_region_guarded(
             }
             Op::If(if_op) => visit_if(walk, if_op, id, depth, facts),
             Op::And(and) => visit_and(walk, and, id, depth, facts),
-            Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => {
+            Op::RenderExpr(host)
+            | Op::RenderSlotProbeOnce(host)
+            | Op::DefaultSlotValue(host)
+            | Op::SlotObjectProperties(host) => {
                 score(host.expression, id, depth, facts);
                 for region in &host.regions {
                     visit_nested(walk, &region.region.ops, depth, facts);

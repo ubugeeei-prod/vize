@@ -187,6 +187,23 @@ impl<'a> RegionBuilder<'_, 'a> {
         self.builder
             .render_slot_probe_once(expression, span, regions)
     }
+    pub fn default_slot_value(
+        &mut self,
+        expression: ExprRef<'a>,
+        span: Span,
+        regions: impl FnOnce(&mut super::RenderExprBuilder<'_, 'a>, NodeId),
+    ) -> Result<NodeId, L2TemplateError> {
+        self.builder.default_slot_value(expression, span, regions)
+    }
+    pub fn slot_object_properties(
+        &mut self,
+        expression: ExprRef<'a>,
+        span: Span,
+        regions: impl FnOnce(&mut super::RenderExprBuilder<'_, 'a>, NodeId),
+    ) -> Result<NodeId, L2TemplateError> {
+        self.builder
+            .slot_object_properties(expression, span, regions)
+    }
     /// Create one `ui.if`; the callback adds its branches in authored order.
     pub fn conditional(
         &mut self,

@@ -113,6 +113,10 @@ pub enum Op<'a> {
     SlotProbeOnce(Box<'a, InterpolationOp<'a>>),
     /// `ui.render-slot-probe-once` - capture one lazy-host result after props.
     RenderSlotProbeOnce(Box<'a, RenderExprOp<'a>>),
+    /// `ui.default-slot-value` - retain an original function as the default slot.
+    DefaultSlotValue(Box<'a, RenderExprOp<'a>>),
+    /// `ui.slot-object-properties` - splice the original object property sequence.
+    SlotObjectProperties(Box<'a, RenderExprOp<'a>>),
 }
 
 impl Op<'_> {
@@ -133,6 +137,8 @@ impl Op<'_> {
             Self::SlotProbeLate(_) => "ui.slot-probe-late",
             Self::SlotProbeOnce(_) => "ui.slot-probe-once",
             Self::RenderSlotProbeOnce(_) => "ui.render-slot-probe-once",
+            Self::DefaultSlotValue(_) => "ui.default-slot-value",
+            Self::SlotObjectProperties(_) => "ui.slot-object-properties",
             Self::For(_) => "ui.for",
             Self::OriginalFor(_) => "ui.for",
             Self::Slot(_) => "ui.slot",

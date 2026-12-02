@@ -1,9 +1,11 @@
 //! A host-language expression whose nested render roots execute lazily.
 
 mod roots;
+mod slots;
 mod typescript;
 
 pub use roots::fragments;
+pub use slots::{RetainedSlotRole, object_properties, validate_retained_slot_regions};
 pub use typescript::contains_typescript;
 
 use oxc_ast::ast::{JSXElement, JSXFragment};
@@ -16,14 +18,16 @@ use super::Region;
 use crate::expr::{ExprRef, JsExpr};
 
 /// Retain the complete host expression and replace only its maximal render roots.
+/// The enclosing op declares child/probe, default-function or property-sequence use.
 ///
 /// The host owns evaluation order, callbacks, parameters, receivers and control
 /// flow. Regions substitute at their authored spans only when that host syntax
 /// executes. Neither the expression nor its regions may escape into a hoist or
-/// evaluate eagerly. The final host value receives complete child normalization.
+/// evaluate eagerly. Child/probe uses receive complete child normalization;
+/// retained-slot uses preserve the original function or property sequence.
 #[derive(Debug)]
 pub struct RenderExprOp<'a> {
-    /// A retained host AST; this position alone admits JSX inside JavaScript.
+    /// A retained host AST; explicit host-use ops alone admit nested JSX.
     pub expression: ExprRef<'a>,
     /// Every maximal JSX element/fragment, in disjoint authored order.
     pub regions: Vec<'a, RenderExprRegion<'a>>,
@@ -43,9 +47,10 @@ pub struct RenderExprRegion<'a> {
 /// A host expression and its region coordinates do not describe the same syntax.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RenderExprError {
-    /// The payload is not a retained JS expression with exact authored bytes.
+    /// The payload lacks retained JS, exact authored bytes or its declared
+    /// retained-slot root shape.
     Expression,
-    /// At least one JSX replacement is required; plain values use `ui.jsx-child`.
+    /// Ordinary render/probe uses require a JSX root; plain values use `ui.jsx-child`.
     Empty,
     /// A region is empty, unordered, overlapping, out of bounds or cuts UTF-8.
     Region,
@@ -57,6 +62,14 @@ pub enum RenderExprError {
 pub fn validate_render_regions<'a>(
     expression: ExprRef<'a>,
     spans: impl IntoIterator<Item = Span>,
+) -> Result<(), RenderExprError> {
+    validate_regions(expression, spans, true)
+}
+
+fn validate_regions<'a>(
+    expression: ExprRef<'a>,
+    spans: impl IntoIterator<Item = Span>,
+    require_region: bool,
 ) -> Result<(), RenderExprError> {
     let ExprRef::Js(js) = expression else {
         return Err(RenderExprError::Expression);
@@ -85,7 +98,7 @@ pub fn validate_render_regions<'a>(
         return Err(RenderExprError::Expression);
     }
     let mut spans = spans.into_iter().peekable();
-    if spans.peek().is_none() {
+    if require_region && spans.peek().is_none() {
         return Err(RenderExprError::Empty);
     }
     let mut roots = Roots {

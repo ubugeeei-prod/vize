@@ -153,7 +153,7 @@ impl<'a> ComponentCallee<'a> {
     pub const fn legacy_transport_name(&self) -> &'a str {
         match self {
             Self::Asset(name) => name,
-            Self::DirectValue(_) => "component",
+            Self::DirectValue(_, _) => "component",
             Self::FrameworkSelection(selection) => selection.transport_spelling().name(),
         }
     }

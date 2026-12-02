@@ -155,7 +155,10 @@ fn visit_ops_guarded<'a>(
                 }
             }
             Op::And(and) => visit_ops(walk, &mut and.region.ops, visit),
-            Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => {
+            Op::RenderExpr(host)
+            | Op::RenderSlotProbeOnce(host)
+            | Op::DefaultSlotValue(host)
+            | Op::SlotObjectProperties(host) => {
                 for region in &mut host.regions {
                     visit_ops(walk, &mut region.region.ops, visit);
                 }

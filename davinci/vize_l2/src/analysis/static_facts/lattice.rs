@@ -224,7 +224,10 @@ fn visit_region_guarded<const LAZY: bool, P: ProvenanceSink, R: RemarkSink>(
                     native: false,
                 }
             }
-            Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => {
+            Op::RenderExpr(host)
+            | Op::RenderSlotProbeOnce(host)
+            | Op::DefaultSlotValue(host)
+            | Op::SlotObjectProperties(host) => {
                 for region in &host.regions {
                     visit_region_with::<true, P, R>(
                         walk,

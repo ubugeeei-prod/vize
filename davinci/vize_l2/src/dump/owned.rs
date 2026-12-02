@@ -311,7 +311,10 @@ fn own_op_guarded(op: &IrOp<'_>) -> Op {
             ops: own_region(&and.region),
             span: and.span,
         }),
-        IrOp::RenderExpr(host) | IrOp::RenderSlotProbeOnce(host) => Op::RenderExpr(RenderExpr {
+        IrOp::RenderExpr(host)
+        | IrOp::RenderSlotProbeOnce(host)
+        | IrOp::DefaultSlotValue(host)
+        | IrOp::SlotObjectProperties(host) => Op::RenderExpr(RenderExpr {
             expression: own_expr(&host.expression),
             regions: host
                 .regions

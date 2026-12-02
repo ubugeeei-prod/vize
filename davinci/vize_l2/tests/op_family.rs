@@ -45,6 +45,8 @@ fn op_keyword(op: &Op<'_>) -> &'static str {
         Op::SlotProbeLate(_) => "ui.slot-probe-late",
         Op::SlotProbeOnce(_) => "ui.slot-probe-once",
         Op::RenderSlotProbeOnce(_) => "ui.render-slot-probe-once",
+        Op::DefaultSlotValue(_) => "ui.default-slot-value",
+        Op::SlotObjectProperties(_) => "ui.slot-object-properties",
     }
 }
 
@@ -227,6 +229,22 @@ fn every_op<'a>(allocator: &'a Allocator) -> Vec<'a, Op<'a>> {
                 },
                 &allocator,
             )),
+            Op::DefaultSlotValue(Box::new_in(
+                RenderExprOp {
+                    expression: expr,
+                    regions: Vec::new_in(&allocator),
+                    span,
+                },
+                &allocator,
+            )),
+            Op::SlotObjectProperties(Box::new_in(
+                RenderExprOp {
+                    expression: expr,
+                    regions: Vec::new_in(&allocator),
+                    span,
+                },
+                &allocator,
+            )),
         ],
         &allocator,
     )
@@ -357,6 +375,8 @@ fn every_region_op_variant_is_matched_without_a_wildcard() {
             "ui.slot-probe-late",
             "ui.slot-probe-once",
             "ui.render-slot-probe-once",
+            "ui.default-slot-value",
+            "ui.slot-object-properties",
         ]
     );
     for op in &ops {
