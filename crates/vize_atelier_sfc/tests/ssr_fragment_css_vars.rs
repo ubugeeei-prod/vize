@@ -23,7 +23,9 @@ fn strip_vapor_marker(code: &str) -> String {
 }
 
 fn without_fragment_anchors(code: &str) -> String {
-    code.replace("<!--[-->", "").replace("<!--]-->", "")
+    code.replace("<!--[-->", "")
+        .replace("<!--[$-->", "")
+        .replace("<!--]-->", "")
 }
 
 fn compile(source: &str, target: &str) -> SfcCompileResult {
@@ -82,7 +84,8 @@ fn original_fragment_css_variables_keep_complete_public_result_packets() {
         let ssr = compile(source, "ssr");
         let client = compile(source, "client");
         // A Vapor component renders the same server markup apart from the
-        // fragment anchors Vapor hydration claims (around Suspense slots), and
+        // fragment anchors Vapor hydration claims (around Suspense slots, and
+        // the `<!--[$-->` range around a multi-root template), and
         // is marked to hydrate as Vapor.
         let vapor = compile(source, "vapor-ssr");
         assert_eq!(vapor.code.matches("__vapor").count(), 1, "{}", vapor.code);

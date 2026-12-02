@@ -4,6 +4,7 @@ use super::{Checked, Roots, support};
 use serde_json::{Value, json};
 use std::{fs, path::Path};
 
+mod dependency_audit;
 mod dependency_refresh;
 mod dependency_update;
 mod qualification_graph;
@@ -91,12 +92,15 @@ pub(super) fn apply(manifest: &mut Value, members: &mut Vec<Value>) {
         successor(members, &record).expect("only the six complete declared paths relocate");
     let (dependency_update, previous) = dependency_update::successor(&previous, &record)
         .expect("only the one complete dependency provider path relocates");
-    let (dependency_refresh, current, provider_record) =
+    let (dependency_refresh, previous, provider_record) =
         dependency_refresh::successor(&previous, &dependency_update)
             .expect("only the six complete dependency refresh paths relocate");
+    let (dependency_audit, current, provider_record) =
+        dependency_audit::successor(&previous, &dependency_refresh, provider_record)
+            .expect("only the six complete dependency audit paths relocate");
     *members = current;
     manifest["provenance"]["currentProviderRoster"] = provider_record;
-    manifest["provenance"]["currentProviderDependencyUpdate"] = dependency_refresh;
+    manifest["provenance"]["currentProviderDependencyUpdate"] = dependency_audit;
     if let Some(qualification) = qualification {
         manifest["provenance"]["currentProviderQualificationGraph"] = qualification;
     }

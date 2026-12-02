@@ -253,7 +253,7 @@ export type $ComponentEvents<C> = C extends {
           ? __P
           : {})[K];
     };
-export type $ComponentListenerKeys<C> = $ComponentListenerKeyMap<C>;
+export type $ComponentListenerKeys<C> = $ComponentListenerKeyMap<$ComponentEvents<C>>;
 export type $IsLibraryGenericExport<C> = C extends
   | { __vizeCheck: any }
   | { readonly __vizeComponentMarker: true }

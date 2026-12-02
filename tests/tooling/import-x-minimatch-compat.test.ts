@@ -42,7 +42,7 @@ function assertInstalledIdentity(): void {
     record(JSON.parse(fs.readFileSync(importManifest, "utf8")) as unknown).version,
     "4.18.0",
   );
-  assert.equal(record(provider("minimatch/package.json") as unknown).version, "11.0.1");
+  assert.equal(record(provider("minimatch/package.json") as unknown).version, "11.0.10");
   assert.equal(record(provider("eslint/package.json") as unknown).version, "10.14.0");
   assert.equal(record(provider("minimatch") as unknown).makeRe, undefined);
   const constructor = record(provider("minimatch") as unknown).Minimatch;

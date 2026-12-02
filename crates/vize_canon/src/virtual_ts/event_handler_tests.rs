@@ -4,6 +4,49 @@ use super::{
 };
 use vize_croquis::{Analyzer, AnalyzerOptions};
 
+#[test]
+fn listener_key_helper_is_declared_only_for_checked_event_names() {
+    for (template, check_unknown_events, expected) in [
+        (r#"<Child @click="() => {}" />"#, false, (0, 0)),
+        (r#"<Child @click="() => {}" />"#, true, (1, 1)),
+        (r#"<Child @vue:mounted="() => {}" />"#, true, (0, 0)),
+        (r#"<Child @[name]="() => {}" />"#, true, (0, 0)),
+    ] {
+        let script = "import Child from './Child.vue'; const name = 'click';";
+        let allocator = vize_carton::Allocator::new();
+        let (root, errors) = vize_armature::parse(&allocator, template);
+        assert!(errors.is_empty());
+        let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
+        analyzer.analyze_script_setup(script);
+        analyzer.analyze_template(&root);
+        let code = generate_virtual_ts_with_offsets_and_checks(
+            &analyzer.finish(),
+            Some(script),
+            Some(&root),
+            0,
+            0,
+            &VirtualTsOptions::default(),
+            VirtualTsGenerationOptions {
+                check_options: VirtualTsCheckOptions {
+                    check_unknown_events,
+                    ..Default::default()
+                },
+                ..Default::default()
+            },
+        )
+        .code;
+        assert_parseable(&code);
+        assert_eq!(
+            (
+                code.matches("type $ComponentListenerKeys<").count(),
+                code.matches("($ComponentListenerKeys<typeof").count(),
+            ),
+            expected,
+            "{template}, checkUnknownEvents={check_unknown_events}",
+        );
+    }
+}
+
 fn generate_unchecked_emit_handler(script: &str, template: &str) -> vize_carton::String {
     let allocator = vize_carton::Allocator::new();
     let (root, _) = vize_armature::parse(&allocator, template);

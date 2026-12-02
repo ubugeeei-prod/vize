@@ -83,6 +83,8 @@ mod tests_template_refs;
 mod tests_v_pre_tags;
 #[cfg(test)]
 mod tests_valueless_attr;
+#[cfg(test)]
+mod tests_vnode_hooks;
 
 pub use compile::{
     VaporCompileResult, VaporCompilerExperimentalOptions, VaporCompilerOptions, compile_vapor,

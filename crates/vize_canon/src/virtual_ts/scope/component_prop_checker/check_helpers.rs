@@ -69,20 +69,20 @@ pub(in crate::virtual_ts::scope) fn append_prop_check_helpers(
     ts: &mut crate::virtual_ts::TextBuf,
     usages: &[(usize, &ComponentUsage)],
     check_unknown_props: bool,
+    check_unknown_events: bool,
     check_unknown_fallthrough_props: bool,
     strict_component_attrs: bool,
-    typed_fallthrough_values: bool,
-    hoist_shared_preamble: bool,
+    (typed_fallthrough_values, hoist_shared_preamble): (bool, bool),
 ) {
     if !crate::virtual_ts::generated_names::rewrites_lib_text() {
         append_prop_check_helpers_text(
             ts,
             usages,
             check_unknown_props,
+            check_unknown_events,
             check_unknown_fallthrough_props,
             strict_component_attrs,
-            typed_fallthrough_values,
-            hoist_shared_preamble,
+            (typed_fallthrough_values, hoist_shared_preamble),
         );
         return;
     }
@@ -91,10 +91,10 @@ pub(in crate::virtual_ts::scope) fn append_prop_check_helpers(
         &mut helpers,
         usages,
         check_unknown_props,
+        check_unknown_events,
         check_unknown_fallthrough_props,
         strict_component_attrs,
-        typed_fallthrough_values,
-        hoist_shared_preamble,
+        (typed_fallthrough_values, hoist_shared_preamble),
     );
     crate::virtual_ts::generated_names::push_lib_text(ts, &helpers);
 }
@@ -103,10 +103,10 @@ fn append_prop_check_helpers_text(
     ts: &mut crate::virtual_ts::TextBuf,
     usages: &[(usize, &ComponentUsage)],
     check_unknown_props: bool,
+    check_unknown_events: bool,
     check_unknown_fallthrough_props: bool,
     strict_component_attrs: bool,
-    typed_fallthrough_values: bool,
-    hoist_shared_preamble: bool,
+    (typed_fallthrough_values, hoist_shared_preamble): (bool, bool),
 ) {
     let needs_aria_prop_value = usages.iter().any(|(_, usage)| {
         usage
@@ -287,8 +287,14 @@ fn append_prop_check_helpers_text(
         ts.push_str(
             "  type $ComponentEvents<C> = C extends { __vizeRawEmits?: infer __R; __vizeEventMap?: infer __E } ? [keyof NonNullable<__R>] extends [never] ? NonNullable<__E> : NonNullable<__R> & $KebabEventAliases<NonNullable<__R>> : { [K in keyof (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {}) & string as $EventName<K>]: (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {})[K] };\n",
         );
+    }
+    if check_unknown_events
+        && usages.iter().any(|(_, usage)| {
+            super::super::component_event_navigation::has_event_name_checks(usage)
+        })
+    {
         ts.push_str(
-            "  type $ComponentListenerKeys<C> = C extends { __vizeRawEmits?: infer __R; __vizeEventMap?: infer __E } ? [keyof NonNullable<__R>] extends [never] ? { [K in keyof NonNullable<__E> & string as `on${Capitalize<$ComponentAttrCamel<K>>}`]?: unknown } : { [K in keyof NonNullable<__R> & string as `on${Capitalize<$ComponentAttrCamel<K>>}`]?: unknown } : { [K in keyof (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {}) & string as K extends `on${infer __N}` ? `on${Capitalize<$ComponentAttrCamel<Uncapitalize<__N>>>}` : never]?: unknown };\n",
+            "  type $ComponentListenerKeys<C> = keyof $ComponentEvents<C> extends infer __K ? { [K in __K & string as `on${Capitalize<$ComponentAttrCamel<K>>}`]?: unknown } : never;\n",
         );
     }
     // A generic SFC compiled by vue-tsc (a library such as reka-ui) is a

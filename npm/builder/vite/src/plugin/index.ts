@@ -324,6 +324,8 @@ export function vize(
         }>,
       );
       patchVoidIslandTransform(resolvedConfig.plugins);
+      // The answers a dev server keeps about module ids follow this config.
+      state.requestFacts = undefined;
       state.initialized = true;
     },
 
