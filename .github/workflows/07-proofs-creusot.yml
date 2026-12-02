@@ -15,6 +15,7 @@ on:
       - "tools/nix/creusot/**"
       - tools/ci/commands/editor-projection-mutants.ts
       - tools/ci/commands/creusot-toolchain-custody.ts
+      - tools/ci/commands/creusot-metadata-capture.ts
       - tests/tooling/creusot-toolchain-custody.test.ts
       - tests/tooling/creusot-toolchain-workflow.test.ts
       - tests/_fixtures/tooling/creusot/workflow-before-toolchain.json
@@ -73,6 +74,7 @@ on:
       - "tools/nix/creusot/**"
       - tools/ci/commands/editor-projection-mutants.ts
       - tools/ci/commands/creusot-toolchain-custody.ts
+      - tools/ci/commands/creusot-metadata-capture.ts
       - tests/tooling/creusot-toolchain-custody.test.ts
       - tests/tooling/creusot-toolchain-workflow.test.ts
       - tests/_fixtures/tooling/creusot/workflow-before-toolchain.json
@@ -182,10 +184,11 @@ jobs:
           TOOLCHAIN_OPERATION: create
         run: node tools/ci/commands/creusot-toolchain-custody.ts
       - name: Retain the same-run toolchain custody metadata
+        if: ${{ always() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: creusot-toolchain-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/creusot-toolchain-custody/toolchain.json
+          path: ${{ runner.temp }}/creusot-toolchain-custody
           if-no-files-found: error
           retention-days: 7
   prove:
@@ -238,6 +241,14 @@ jobs:
         # for new ones; why3find exits non-zero on any unproved goal.
         working-directory: tests/formal/creusot
         run: nix develop 'path:../../../tools/nix/creusot' --command cargo creusot --replay -- --locked
+      - name: Retain proof-shell custody diagnostics
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: creusot-proof-shell-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/creusot-toolchain-custody
+          if-no-files-found: error
+          retention-days: 7
   editor-projection-discovery:
     name: Discover editor projection certificates
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.discover_editor_projection }}

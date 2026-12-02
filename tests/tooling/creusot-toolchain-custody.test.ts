@@ -6,6 +6,7 @@ import {
   mkdtempSync,
   mkdirSync,
   readFileSync,
+  readdirSync,
   realpathSync,
   rmSync,
   symlinkSync,
@@ -15,6 +16,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { captureMetadata } from "../../tools/ci/commands/creusot-metadata-capture.ts";
 import {
   closureDigest,
   digest,
@@ -23,6 +25,7 @@ import {
   parseProofShell,
   evaluateProofShell,
   validateProofShell,
+  verifyShellSerializer,
   requirePrerequisite,
   ROOT_DRV,
   ROOT_OUT,
@@ -69,11 +72,11 @@ const closure = [
 ].sort((a, b) => a.path.localeCompare(b.path));
 const proofShell = {
   drvPath: `/nix/store/${"2".repeat(32)}-nix-shell.drv`,
-  nativeBuildInputs: [{ drvPath: ROOT_DRV, outPath: ROOT_OUT }],
+  nativeBuildInputs: [{ drvPath: ROOT_DRV, outputPath: ROOT_OUT }],
 };
 const manifest: Manifest = {
   schema: "vize.creusot.toolchain-prerequisite",
-  version: 3,
+  version: 4,
   role: "build-only",
   proofReplayed: false,
   context,
@@ -194,11 +197,11 @@ for (const [name, field, value] of [
   ["newline-in-source", "source", `${SOURCE}\n`],
 ] as const)
   mutations.push([name, (row) => setContext(row, field, value)]);
-test("inert complete metadata positive grants no built-output or proof credit", () => {
+void test("inert complete metadata positive grants no built-output or proof credit", () => {
   assert.deepEqual(parseManifest(manifest, context, recipeSha, closure), manifest);
 });
 for (const [name, mutate] of mutations)
-  test(`rejects ${name}`, () => {
+  void test(`rejects ${name}`, () => {
     const changed = clone();
     mutate(changed);
     assert.throws(() => parseManifest(changed, context, recipeSha, closure));
@@ -244,17 +247,17 @@ function runController(expectedSha: string, job = "prove") {
     },
   });
 }
-test("valid CLI metadata reaches only an inert Nix trap, never a build", () => {
+void test("valid CLI metadata reaches only an inert Nix trap, never a build", () => {
   const body = JSON.stringify(manifest);
   writeFileSync(join(artifact, "toolchain.json"), body);
   const result = runController(digest(body));
   assert.notEqual(result.status, 0);
   assert.equal(existsSync(marker), true);
-  assert.match(result.stderr, /nix eval/);
+  assert.match(result.stderr, /metadata command failed/);
   rmSync(marker);
 });
 for (const [name, mutate] of mutations)
-  test(`${name} rejects in CLI before Nix`, () => {
+  void test(`${name} rejects in CLI before Nix`, () => {
     const changed = clone();
     mutate(changed);
     const body = JSON.stringify(changed);
@@ -265,12 +268,12 @@ for (const [name, mutate] of mutations)
     assert.equal(existsSync(marker), false, `Nix ran before ${name} was rejected`);
     assert.match(result.stderr, /AssertionError/, "failure must be schema authentication");
   });
-test("protected payload digest rejects replacement before Nix", () => {
+void test("protected payload digest rejects replacement before Nix", () => {
   writeFileSync(join(artifact, "toolchain.json"), JSON.stringify(manifest));
   assert.notEqual(runController("0".repeat(64)).status, 0);
   assert.equal(existsSync(marker), false);
 });
-test("missing or symlinked payload rejects before Nix", () => {
+void test("missing or symlinked payload rejects before Nix", () => {
   const body = JSON.stringify(manifest),
     file = join(artifact, "toolchain.json");
   rmSync(file);
@@ -283,7 +286,7 @@ test("missing or symlinked payload rejects before Nix", () => {
   rmSync(file);
   writeFileSync(file, body);
 });
-test("a foreign job never acquires the proof consumer role", () => {
+void test("a foreign job never acquires the proof consumer role", () => {
   const body = JSON.stringify(manifest);
   writeFileSync(join(artifact, "toolchain.json"), body);
   assert.notEqual(runController(digest(body), "foreign-job").status, 0);
@@ -304,7 +307,7 @@ const physicalCommand =
     }
     throw new Error(`unexpected command ${args.join(" ")}`);
   };
-test("every declared runtime path is physically hashed", () => {
+void test("every declared runtime path is physically hashed", () => {
   const calls: string[] = [];
   assert.deepEqual(storeClosure(physicalCommand(calls)), closure);
   assert.deepEqual(
@@ -312,7 +315,7 @@ test("every declared runtime path is physically hashed", () => {
     closure.map((row) => row.path),
   );
 });
-test("registered hash cannot hide changed physical NAR bytes", () => {
+void test("registered hash cannot hide changed physical NAR bytes", () => {
   const normal = physicalCommand([]);
   assert.throws(
     () => storeClosure((args) => (args[0] === "nix-hash" ? "1".repeat(52) : normal(args))),
@@ -329,17 +332,17 @@ for (const value of [
   { ...manifest, closure: [null] },
   { ...manifest, closureSha256: "bad" },
 ])
-  test(`unknown schema rejects ${JSON.stringify(value)?.slice(0, 90)}`, () => {
+  void test(`unknown schema rejects ${JSON.stringify(value)?.slice(0, 90)}`, () => {
     assert.throws(() => parseManifest(value, context, recipeSha));
   });
-test("actual pinned source recipe rejects changed compiler/solver or wrapper bytes", () => {
+void test("actual pinned source recipe rejects changed compiler/solver or wrapper bytes", () => {
   const flake = execFileSync("git", ["show", `${SOURCE}:tools/nix/creusot/flake.nix`]);
   const lock = execFileSync("git", ["show", `${SOURCE}:tools/nix/creusot/flake.lock`]);
   assert.equal(validateSourceRecipe(flake, lock), recipeSha);
   assert.throws(() => validateSourceRecipe(Buffer.from("foreign"), lock));
   assert.throws(() => validateSourceRecipe(flake, Buffer.from("foreign")));
 });
-test("one native TypeScript controller is used by both actual production jobs", () => {
+void test("one native TypeScript controller is used by both actual production jobs", () => {
   const workflow = readFileSync(join(repo, ".github/workflows/07-proofs-creusot.yml"), "utf8");
   assert.equal(
     (workflow.match(/node tools\/ci\/commands\/creusot-toolchain-custody.ts/g) ?? []).length,
@@ -356,7 +359,7 @@ for (const [event, ref, repository] of [
   ["push", "refs/heads/main", "ubugeeei-prod/vize"],
   ["workflow_dispatch", "refs/tags/v1.0.0", "ubugeeei-prod/vize"],
 ])
-  test(`actual ${event} ${repository} context remains supported`, () => {
+  void test(`actual ${event} ${repository} context remains supported`, () => {
     const changed = {
       ...context,
       event,
@@ -366,21 +369,21 @@ for (const [event, ref, repository] of [
     };
     assert.deepEqual(parseContext(changed), changed);
   });
-test("a missing last runtime path never inherits producer completeness", () => {
+void test("a missing last runtime path never inherits producer completeness", () => {
   assert.throws(() => parseManifest(manifest, context, recipeSha, closure.slice(0, -1)));
 });
 
 for (const result of ["failure", "cancelled", "skipped", "", null, undefined])
-  test(`required proof context rejects prerequisite ${String(result)}`, () => {
+  void test(`required proof context rejects prerequisite ${String(result)}`, () => {
     assert.throws(() => requirePrerequisite(result, "0".repeat(64)));
   });
-test("successful prerequisite still requires its protected manifest digest", () => {
+void test("successful prerequisite still requires its protected manifest digest", () => {
   for (const digest of [undefined, "", "bad", `${"0".repeat(64)}\n`])
     assert.throws(() => requirePrerequisite("success", digest));
   requirePrerequisite("success", "0".repeat(64));
 });
 
-test("actual shell metadata binds only the complete free-toolchain input", () => {
+void test("actual shell metadata binds only the complete free-toolchain input", () => {
   assert.deepEqual(parseProofShell(proofShell), proofShell);
   const calls: string[][] = [];
   const actual = evaluateProofShell((args) => {
@@ -400,13 +403,13 @@ for (const value of [
     ...proofShell,
     nativeBuildInputs: [...proofShell.nativeBuildInputs, ...proofShell.nativeBuildInputs],
   },
-  { ...proofShell, nativeBuildInputs: [{ drvPath: ROOT_DRV, outPath: "foreign" }] },
+  { ...proofShell, nativeBuildInputs: [{ drvPath: ROOT_DRV, outputPath: "foreign" }] },
   { ...proofShell, ignored: true },
 ])
-  test("malformed or unbound proof shell fails", () => {
+  void test("malformed or unbound proof shell fails", () => {
     assert.throws(() => parseProofShell(value));
   });
-test("shell validation uses the original nix-develop target before any proof", () => {
+void test("shell validation uses the original nix-develop target before any proof", () => {
   let calls = 0;
   validateProofShell((args, options) => {
     calls++;
@@ -426,4 +429,71 @@ test("shell validation uses the original nix-develop target before any proof", (
       throw new Error("invalid actual shell");
     }),
   );
+});
+void test("actual command raw bytes and status precede failed decoding or assertions", () => {
+  const directory = join(temp, "raw-control");
+  mkdirSync(directory);
+  assert.throws(() =>
+    captureMetadata(
+      [
+        process.execPath,
+        "-e",
+        "process.stdout.write(Buffer.from([255]));process.stderr.write('raw-error');process.exit(7)",
+      ],
+      directory,
+    ),
+  );
+  const file = readdirSync(directory).find((name) => name.endsWith(".status.json"));
+  assert(file);
+  const status: unknown = JSON.parse(readFileSync(join(directory, file), "utf8"));
+  const row = record(status);
+  assert.equal(row.exitCode, 7);
+  assert.equal(row.signal, null);
+  assert(typeof row.stdout === "string" && typeof row.stderr === "string");
+  assert.deepEqual(readFileSync(row.stdout), Buffer.from([255]));
+  assert.equal(readFileSync(row.stderr, "utf8"), "raw-error");
+});
+
+void test("serializer controls require the exact two known Nix output shapes", () => {
+  let calls = 0;
+  verifyShellSerializer((args) => {
+    calls++;
+    assert.deepEqual(args.slice(0, 4), ["nix", "eval", "--json", "--expr"]);
+    assert(args[4]?.includes(calls === 1 ? "outputPath = dep.outPath" : "outPath = dep.outPath"));
+    return JSON.stringify(
+      calls === 1 ? proofShell : { ...proofShell, nativeBuildInputs: [ROOT_OUT] },
+    );
+  });
+  assert.equal(calls, 2);
+});
+for (const failure of ["process", "invalid-json", "unexpected-success"])
+  void test(`serializer controls do not mistake ${failure} for the expected refusal`, () => {
+    let calls = 0;
+    assert.throws(() =>
+      verifyShellSerializer(() => {
+        if (++calls === 1) return JSON.stringify(proofShell);
+        if (failure === "process") throw new Error("Nix command failed");
+        if (failure === "invalid-json") return "{";
+        return JSON.stringify(proofShell);
+      }),
+    );
+    assert.equal(calls, 2);
+  });
+void test("successful malformed JSON still retains raw bytes before parsing", () => {
+  const directory = join(temp, "json-control");
+  mkdirSync(directory);
+  const bytes = captureMetadata(
+    [process.execPath, "-e", "process.stdout.write('{');process.stderr.write('warning')"],
+    directory,
+  );
+  assert.throws(() => JSON.parse(bytes.toString("utf8")));
+  const file = readdirSync(directory).find((name) => name.endsWith(".status.json"));
+  assert(file);
+  const row = record(JSON.parse(readFileSync(join(directory, file), "utf8")));
+  assert.equal(row.exitCode, 0);
+  assert.equal(row.signal, null);
+  assert.equal(row.error, null);
+  assert(typeof row.stdout === "string" && typeof row.stderr === "string");
+  assert.equal(readFileSync(row.stdout, "utf8"), "{");
+  assert.equal(readFileSync(row.stderr, "utf8"), "warning");
 });

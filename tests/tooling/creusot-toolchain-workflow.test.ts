@@ -78,6 +78,7 @@ function validateWorkflow(value: Record<string, unknown>): void {
     "Require the actual successful toolchain prerequisite",
     "Download the exact same-run toolchain custody metadata",
     "Verify the restored physical toolchain closure",
+    "Retain proof-shell custody diagnostics",
   ]);
   const restored = { ...proof };
   delete restored.needs;
@@ -124,9 +125,19 @@ function validateWorkflow(value: Record<string, unknown>): void {
     path: "${{ runner.temp }}/creusot-toolchain-custody",
     "digest-mismatch": "error",
   });
+  assert.equal(upload.if, "${{ always() }}");
+  const diagnostics = step(proof, "Retain proof-shell custody diagnostics");
+  assert.equal(diagnostics.if, "${{ always() }}");
+  assert.equal(diagnostics.uses, upload.uses);
+  assert.deepEqual(record(diagnostics.with), {
+    name: "creusot-proof-shell-${{ github.run_id }}-${{ github.run_attempt }}",
+    path: "${{ runner.temp }}/creusot-toolchain-custody",
+    "if-no-files-found": "error",
+    "retention-days": 7,
+  });
   assert.deepEqual(record(upload.with), {
     name,
-    path: "${{ runner.temp }}/creusot-toolchain-custody/toolchain.json",
+    path: "${{ runner.temp }}/creusot-toolchain-custody",
     "if-no-files-found": "error",
     "retention-days": 7,
   });
@@ -141,6 +152,7 @@ function validateWorkflow(value: Record<string, unknown>): void {
     assert(Array.isArray(actual.paths));
     const additions = [
       "tools/ci/commands/creusot-toolchain-custody.ts",
+      "tools/ci/commands/creusot-metadata-capture.ts",
       "tests/tooling/creusot-toolchain-custody.test.ts",
       "tests/tooling/creusot-toolchain-workflow.test.ts",
       "tests/_fixtures/tooling/creusot/workflow-before-toolchain.json",
@@ -157,7 +169,7 @@ function validateWorkflow(value: Record<string, unknown>): void {
     record(originalWorkflow.on).workflow_dispatch,
   );
 }
-test("compiled owning workflow preserves all original recipes and same-ref custody", () =>
+void test("compiled owning workflow preserves all original recipes and same-ref custody", () =>
   validateWorkflow(actualWorkflow));
 for (const [name, mutate] of [
   [
@@ -187,7 +199,7 @@ for (const [name, mutate] of [
     },
   ],
 ] as const)
-  test(`owning workflow rejects ${name}`, () => {
+  void test(`owning workflow rejects ${name}`, () => {
     const changed = record(structuredClone(actualWorkflow)),
       jobs = record(changed.jobs);
     mutate(jobs);
