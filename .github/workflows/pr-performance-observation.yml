@@ -48,6 +48,7 @@ jobs:
         run: |
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict';
+          import { execFileSync } from 'node:child_process';
           import fs from 'node:fs';
           import path from 'node:path';
           import { prepareReferenceSource, referenceSource } from './npm/linter/oxlint/scripts/n8n-reference-source.mjs';
@@ -59,7 +60,8 @@ jobs:
           assert.ok(fs.existsSync(result.wrapper));
           fs.writeFileSync('qualification-evidence/proof.json', JSON.stringify({
             kind: 'source-and-reference-package-build-only',
-            source: process.env.GITHUB_SHA,
+            source: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
+            driver: process.env.GITHUB_SHA,
             reference: result.source,
             sourceFileCount: result.physicalSource.length,
             bundleCount: result.bundles.length,
