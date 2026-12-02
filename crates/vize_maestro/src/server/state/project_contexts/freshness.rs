@@ -6,11 +6,17 @@ use super::{
 };
 use vize_canon::ConfigurationObservations;
 
-#[derive(Clone, Eq, PartialEq)]
-pub(in crate::server::state) struct ConfigurationObservation {
+/// Retained input identities are immutable; operation snapshots share their bytes.
+#[derive(Eq, PartialEq)]
+struct ConfigurationObservationInputs {
     observations: ConfigurationObservations,
     before_inputs: ConfigurationObservations,
     vite_paths: Vec<PathBuf>,
+}
+
+#[derive(Clone, Eq, PartialEq)]
+pub(in crate::server::state) struct ConfigurationObservation {
+    inputs: Arc<ConfigurationObservationInputs>,
     unverified: bool,
     retry_unobservable: bool,
     notified_error: Option<vize_l0::String>,
@@ -40,9 +46,11 @@ impl ConfigurationObservation {
             &loaded.watch_dependencies,
         ));
         Self {
-            observations,
-            before_inputs: ConfigurationObservations::default(),
-            vite_paths: raw.watch_dependencies.clone(),
+            inputs: Arc::new(ConfigurationObservationInputs {
+                observations,
+                before_inputs: ConfigurationObservations::default(),
+                vite_paths: raw.watch_dependencies.clone(),
+            }),
             // Public Vite bundling reports paths after evaluation, not consumed
             // bytes. Confirm these paths once at the next operation boundary.
             unverified: !raw.watch_dependencies.is_empty(),
@@ -82,9 +90,11 @@ impl ConfigurationObservation {
             None => ConfigurationObservations::capture(&applied.watch_dependencies),
         });
         Self {
-            observations,
-            before_inputs: before.clone(),
-            vite_paths: raw.watch_dependencies.clone(),
+            inputs: Arc::new(ConfigurationObservationInputs {
+                observations,
+                before_inputs: before.clone(),
+                vite_paths: raw.watch_dependencies.clone(),
+            }),
             unverified,
             retry_unobservable: false,
             notified_error: None,
@@ -105,9 +115,11 @@ impl ConfigurationObservation {
         Self {
             // A rejected attempt's end-state is only a suppression/repair
             // baseline. It never supplies compiler options or source authority.
-            observations: ConfigurationObservations::capture(&paths),
-            before_inputs: observed.clone(),
-            vite_paths: raw.watch_dependencies.clone(),
+            inputs: Arc::new(ConfigurationObservationInputs {
+                observations: ConfigurationObservations::capture(&paths),
+                before_inputs: observed.clone(),
+                vite_paths: raw.watch_dependencies.clone(),
+            }),
             // A rejection caused by changed consumed inputs must confirm the
             // now-stable revision, even when the end-state no longer changes.
             unverified: needs_confirmation,
@@ -132,14 +144,14 @@ impl ConfigurationObservation {
     }
 
     pub(super) fn changes(&self) -> Vec<PathBuf> {
-        self.observations.changed_paths()
+        self.inputs.observations.changed_paths()
     }
 
     pub(super) fn input_observations(&self) -> &ConfigurationObservations {
-        &self.observations
+        &self.inputs.observations
     }
     pub(super) fn before_observations(&self) -> ConfigurationObservations {
-        self.before_inputs.clone()
+        self.inputs.before_inputs.clone()
     }
     pub(super) fn needs_confirmation(&self) -> bool {
         self.unverified
@@ -148,7 +160,7 @@ impl ConfigurationObservation {
         self.unverified
             && !self.rejected
             && !self.retry_unobservable
-            && self.observations.changed_paths().is_empty()
+            && self.inputs.observations.changed_paths().is_empty()
     }
     pub(super) fn require_confirmation(&mut self) {
         self.unverified = true;
@@ -163,7 +175,7 @@ impl ConfigurationObservation {
             (Some(previous), Some(current)) => previous == current,
             _ => self.notified_error.as_deref() == Some(error),
         };
-        same_failure && self.observations.changed_paths().is_empty()
+        same_failure && self.inputs.observations.changed_paths().is_empty()
     }
 
     pub(super) fn mark_failure_notified(
@@ -176,7 +188,7 @@ impl ConfigurationObservation {
     }
 
     pub(super) fn paths(&self) -> Vec<PathBuf> {
-        self.observations.paths()
+        self.inputs.observations.paths()
     }
 }
 
@@ -296,7 +308,7 @@ impl ServerState {
             .configuration_records()
             .into_iter()
             .filter(|(key, _)| key.root == root)
-            .flat_map(|(_, record)| record.vite_paths)
+            .flat_map(|(_, record)| record.inputs.vite_paths.clone())
             .collect::<Vec<_>>();
         paths.sort();
         paths.dedup();

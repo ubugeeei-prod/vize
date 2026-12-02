@@ -15,8 +15,8 @@ fn profile_configuration_record_copies() {
     for count in [0, 8, 128, 1024] {
         let paths = (0..count)
             .map(|index| {
-                let path = root.join(format!("input-{index}.json"));
-                std::fs::write(&path, format!("{{\"value\":{index}}}")).unwrap();
+                let path = root.join(vize_l0::cstr!("input-{index}.json"));
+                std::fs::write(&path, vize_l0::cstr!("{{\"value\":{index}}}").as_bytes()).unwrap();
                 path
             })
             .collect::<Vec<_>>();
@@ -50,14 +50,88 @@ fn profile_configuration_record_copies() {
             "changed_paths": changed_paths.iter().map(|path| path.strip_prefix(&root).unwrap()).collect::<Vec<_>>(),
         }));
     }
+    let admission = profile_stable_admission();
     std::fs::write(
         output,
         serde_json::to_vec_pretty(&serde_json::json!({
             "schema": "vize.configuration-record-copies.v1",
-            "scope": "immutable admission record copies only; not complete LSP latency",
+            "scope": "immutable record copies and configuration admission; no native query or complete LSP latency claim",
             "rows": rows,
+            "admission": admission,
         }))
         .unwrap(),
     )
     .unwrap();
+}
+
+fn profile_stable_admission() -> serde_json::Value {
+    use futures::executor::block_on;
+    use std::sync::Arc;
+
+    let (directory, state, a, b) = super::super::tests::fixture();
+    let root = directory.path().canonicalize().unwrap();
+    let started = Instant::now();
+    let first = state.document_project_state(&a).unwrap();
+    let sibling = state.document_project_state(&b).unwrap();
+    let cold_owner_ns = started.elapsed().as_nanos();
+    for _ in 0..3 {
+        assert!(
+            block_on(state.refresh_document_configuration_async(&a))
+                .errors
+                .is_empty()
+        );
+    }
+    let first = state.document_project_state(&a).unwrap_or(first);
+    let generation = state.project_routing_generation();
+    let mut elapsed_ns = Vec::new();
+    for _ in 0..31 {
+        let started = Instant::now();
+        for _ in 0..32 {
+            let result = block_on(state.refresh_document_configuration_async(&a));
+            assert!(result.errors.is_empty());
+            assert!(result.documents.is_empty());
+            assert_eq!(result.checked_roots, [root.join("packages/a")]);
+            black_box(result);
+        }
+        elapsed_ns.push(started.elapsed().as_nanos());
+    }
+    assert_eq!(state.project_routing_generation(), generation);
+    assert!(Arc::ptr_eq(
+        &first,
+        &state.document_project_state(&a).unwrap()
+    ));
+    assert!(Arc::ptr_eq(
+        &sibling,
+        &state.document_project_state(&b).unwrap()
+    ));
+    assert!(!first.has_corsa_bridge());
+    let records = state.configuration_records().len();
+    std::fs::write(
+        root.join("packages/a/vite.config.mjs"),
+        "export default {vue:{languageServer:{hover:true}}};",
+    )
+    .unwrap();
+    assert!(
+        block_on(state.refresh_document_configuration_async(&a))
+            .errors
+            .is_empty()
+    );
+    let changed = state.document_project_state(&a).unwrap();
+    assert!(changed.lsp_features().hover);
+    assert!(!Arc::ptr_eq(&first, &changed));
+    assert!(Arc::ptr_eq(
+        &sibling,
+        &state.document_project_state(&b).unwrap()
+    ));
+    serde_json::json!({
+        "scope": "two isolated packages, unchanged physical configuration validated at each operation, followed by a real changed-policy admission",
+        "cold_owner_ns": cold_owner_ns,
+        "operations_per_sample": 32,
+        "elapsed_ns": elapsed_ns,
+        "records": records,
+        "stable_owner_retained": true,
+        "changed_owner_replaced": true,
+        "unaffected_sibling_retained": true,
+        "native_backend_started": false,
+    })
 }
