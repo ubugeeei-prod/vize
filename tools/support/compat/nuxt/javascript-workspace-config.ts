@@ -15,6 +15,8 @@ import {
 import type { JsonRecord } from "../../json-value.ts";
 import { lexical, save, sha } from "./javascript-workspace-project.ts";
 import type { FilePin, WorkspaceContext } from "./javascript-workspace-project.ts";
+import { importedDeclarationMembership } from "./javascript-workspace-owned-imports.ts";
+import type { DeclarationParser } from "./javascript-workspace-owned-imports.ts";
 
 /** The subset of the installed `typescript` package this evidence reads. */
 interface ParseHost {
@@ -26,7 +28,7 @@ interface ParseHost {
     depth?: number,
   ): string[];
 }
-interface TypeScriptApi {
+interface TypeScriptApi extends DeclarationParser {
   version: string;
   sys: ParseHost & Record<string, unknown>;
   ScriptKind: { Deferred: number };
@@ -46,7 +48,7 @@ interface TypeScriptApi {
     source: string,
     readImports: boolean,
     detectJavaScriptImports: boolean,
-  ): { referencedFiles: { fileName: string }[] };
+  ): { referencedFiles: { fileName: string }[]; importedFiles: { fileName: string }[] };
 }
 
 function loadTypeScript(root: string): TypeScriptApi {
@@ -57,9 +59,13 @@ function loadTypeScript(root: string): TypeScriptApi {
     "flattenDiagnosticMessageText",
     "resolveModuleName",
     "preProcessFile",
+    "createSourceFile",
   ])
     assert.equal(typeof at(module, name), "function", `typescript.${name}`);
   assert.equal(typeof at(module, "version"), "string");
+  for (const name of ["ImportDeclaration", "ExportDeclaration", "EmptyStatement"])
+    assert.equal(typeof at(module, "SyntaxKind", name), "number");
+  assert.equal(typeof at(module, "ScriptTarget", "Latest"), "number");
   return module as TypeScriptApi;
 }
 
@@ -319,6 +325,14 @@ export function projectEvidence(root: string, context: WorkspaceContext, applica
     warningCount: 0,
     fileCount: names.length,
   };
+  const imported = importedDeclarationMembership(
+    ts,
+    application,
+    stockPrograms,
+    stockOptions,
+    original,
+  );
+  save(artifacts, "owned-import-declaration-membership.json", imported);
   save(artifacts, "independent-project-inputs.json", {
     typescript: ts.version,
     original,
@@ -359,6 +373,7 @@ export function projectEvidence(root: string, context: WorkspaceContext, applica
   }
   return {
     original,
+    importQualified: imported.current,
     stockPrograms,
     missingModuleFiles: asStringArray(membership.missingModuleFiles, "missingModuleFiles")
       .map(display)

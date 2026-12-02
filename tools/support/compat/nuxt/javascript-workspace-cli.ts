@@ -261,7 +261,11 @@ export async function cliProducts(root: string, context: WorkspaceContext, provi
   }
   save(context.artifacts, "compiled-whole-packets.json", compiled);
   packageDeclarations(root, context, command);
-  const { original, stockPrograms, missingModuleFiles } = projectEvidence(root, context, app);
+  const { original, importQualified, stockPrograms, missingModuleFiles } = projectEvidence(
+    root,
+    context,
+    app,
+  );
   const oldMain = fs.readFileSync(main, "utf8");
   const oldPricing = fs.readFileSync(pricing, "utf8");
   const records: unknown[] = [];
@@ -311,7 +315,7 @@ export async function cliProducts(root: string, context: WorkspaceContext, provi
   ];
   try {
     const mismatches: { id: string; error: string }[] = [];
-    let qualifiedOriginal = original;
+    let qualifiedOriginal = importQualified;
     if (context.cohort.id === "nuxt3") {
       try {
         probeHiddenMembership({
@@ -322,7 +326,7 @@ export async function cliProducts(root: string, context: WorkspaceContext, provi
           provider,
           vueTsc,
           stockPrograms,
-          original,
+          original: importQualified,
           command,
         });
       } catch (error) {
@@ -331,12 +335,13 @@ export async function cliProducts(root: string, context: WorkspaceContext, provi
           error: error instanceof Error ? (error.stack ?? error.message) : String(error),
         });
       }
-      qualifiedOriginal = configuredHiddenMembership(original);
+      qualifiedOriginal = configuredHiddenMembership(importQualified);
       save(context.artifacts, "wildcard-membership-transition.json", {
         authority:
           "Six stock vue-tsc and native typed mutations must qualify before the bounded three-root transition is admitted.",
         qualified: mismatches.length === 0,
         historical: original,
+        importedDeclarations: importQualified,
         current: qualifiedOriginal,
       });
     }
