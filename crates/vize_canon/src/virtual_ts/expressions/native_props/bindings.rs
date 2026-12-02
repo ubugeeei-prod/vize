@@ -129,7 +129,14 @@ fn collect_element_bindings(
                     (location.span.start, location.span.end),
                     NativePropBinding {
                         target: NativePropTarget::ComponentKey {
-                            dynamic_target: (element.tag == "component")
+                            dynamic_target: (element.tag == "component"
+                                && element.props.iter().any(|prop| {
+                                    matches!(prop, PropNode::Directive(directive)
+                                        if directive.name == "bind"
+                                            && matches!(&directive.arg,
+                                                Some(ExpressionNode::Simple(argument))
+                                                    if argument.is_static && argument.content == "is"))
+                                }))
                                 .then(|| targets.name(element.loc.span.start))
                                 .flatten()
                                 .map(Into::into),
