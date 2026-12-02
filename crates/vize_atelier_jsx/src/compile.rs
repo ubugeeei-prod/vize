@@ -171,7 +171,7 @@ pub(crate) fn compile_jsx_with_babel_customizations_inner(
     let mut diagnostics = lowered.diagnostics;
     let child_admission_error = lowered.roots.iter().any(|root| {
         resolve_mode(root.mode, config.default_mode) == JsxOutputMode::Vdom
-            && crate::vdom::has_child_admission_error(root, &diagnostics)
+            && crate::vdom::has_child_admission_error(root, &diagnostics, config.compat)
     });
     let is_ts = lang.is_typescript();
     let has_vdom_root = !config.ssr
@@ -268,6 +268,7 @@ pub(crate) fn compile_jsx_with_babel_customizations_inner(
                         merge_props,
                         allow_static_v_model_arg_on_element: config.compat.is_babel(),
                         custom_element_spans: &custom_element_spans,
+                        jsx_compat: config.compat,
                     },
                     &mut diagnostics,
                     source,
