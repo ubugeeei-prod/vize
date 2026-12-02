@@ -103,7 +103,7 @@ jobs:
           SNAPSHOT_OBSERVE_ALL="${{ inputs.observe_all }}" node --input-type=module <<'JS' || snapshot_failure=1
           import fs from 'node:fs';
           const files = fs.readdirSync('crates/vize_canon', {recursive:true}).filter(file=>file.endsWith('.snap.new'));
-          fs.writeFileSync('qualification-evidence/snapshot-mode.json', JSON.stringify({source:process.env.GITHUB_SHA,observeAll:process.env.SNAPSHOT_OBSERVE_ALL,update:process.env.INSTA_UPDATE,forcePass:process.env.INSTA_FORCE_PASS,newSnapshotCount:files.length,files},null,2)+'\n');
+          fs.writeFileSync('qualification-evidence/snapshot-mode.json', JSON.stringify({source:fs.readFileSync('qualification-evidence/source.txt','utf8').trim(),driver:process.env.GITHUB_SHA,observeAll:process.env.SNAPSHOT_OBSERVE_ALL,update:process.env.INSTA_UPDATE,forcePass:process.env.INSTA_FORCE_PASS,newSnapshotCount:files.length,files},null,2)+'\n');
           if(files.length) { console.error('Unaccepted actual snapshot packets remain: '+files.length); process.exitCode=1; }
           JS
           exit "$snapshot_failure"
