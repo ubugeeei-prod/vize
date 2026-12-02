@@ -14,6 +14,8 @@ mod attribute_entity_sink;
 mod attribute_entity_witness;
 mod callbacks;
 #[cfg(test)]
+mod closing_tags_tests;
+#[cfg(test)]
 mod compat_reference;
 mod constructor;
 mod delimiters;
@@ -139,6 +141,8 @@ pub struct Parser<'a> {
     v_pre_elements: Option<Vec<'a, vize_l0::Span>>,
     /// Demand-only syntax custody; native owners contain normally dropped diagnostics.
     template_syntax_facts: Option<template_syntax::TemplateSyntaxCapture<'a>>,
+    /// Editor-only end-tag coordinates recorded by the original close callback.
+    component_closing_tags: Option<ClosingTagCapture>,
     open_table_count: usize,
     open_p_count: usize,
     open_a_count: usize,
@@ -210,10 +214,30 @@ pub(super) struct CurrentDirective<'a> {
     pub(super) _marker: std::marker::PhantomData<&'a ()>,
 }
 
+type ClosingTagCapture = std::boxed::Box<vize_l0::FxHashMap<u32, vize_l0::Span>>;
+
 impl<'a> Parser<'a> {
+    /// Record component end tags without a second markup parse or a larger AST.
+    #[doc(hidden)]
+    pub fn parse_with_component_closing_tags(
+        mut self,
+    ) -> (
+        RootNode<'a>,
+        std::vec::Vec<CompilerError>,
+        vize_l0::FxHashMap<u32, vize_l0::Span>,
+    ) {
+        self.component_closing_tags = Some(std::boxed::Box::default());
+        let (root, errors, _, _, closing_tags) = self.parse_inner();
+        (
+            root,
+            errors,
+            closing_tags.map(|tags| *tags).unwrap_or_default(),
+        )
+    }
+
     /// Parse the source and return the AST
     pub fn parse(self) -> (RootNode<'a>, std::vec::Vec<CompilerError>) {
-        let (root, errors, _, _) = self.parse_inner();
+        let (root, errors, _, _, _) = self.parse_inner();
         (root, errors)
     }
 
@@ -224,6 +248,7 @@ impl<'a> Parser<'a> {
         std::vec::Vec<CompilerError>,
         FrozenElements<'a>,
         Option<TemplateSyntaxFacts<'a>>,
+        Option<ClosingTagCapture>,
     ) {
         // Initialize root node
         let allocator = self.allocator;

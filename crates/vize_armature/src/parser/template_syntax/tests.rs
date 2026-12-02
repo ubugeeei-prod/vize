@@ -37,7 +37,7 @@ fn ordinary_capture_is_disabled_and_demand_reuses_exact_expression_and_slot_root
     let arena = Allocator::new();
     let source = "<Panel :value=\"$listeners\" #default=\"{ value = fallback }\"/>";
     assert!(Parser::new(&arena, source).template_syntax_facts.is_none());
-    let (_, _, _, ordinary_facts) = Parser::new(&arena, source).parse_inner();
+    let (_, _, _, ordinary_facts, _) = Parser::new(&arena, source).parse_inner();
     assert!(
         ordinary_facts.is_none(),
         "ordinary parsing constructs no sidecar packet"
