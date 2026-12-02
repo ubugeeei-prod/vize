@@ -89,6 +89,7 @@ pub struct MarkupRules<'r> {
 
 impl<'r> MarkupRules<'r> {
     /// Rules in rank order; hooks forward in slice order.
+    #[inline]
     pub fn new(rules: &'r [RankedMarkupRule<'r>]) -> Self {
         let mut batch = Self {
             rules,
