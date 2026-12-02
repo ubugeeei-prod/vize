@@ -1,0 +1,15 @@
+<script setup lang="ts">
+import type { VNode } from 'vue'
+import Child from './Child.vue'
+const node = {} as VNode
+const bigintKey: bigint = 1n
+const objectKey = { id: 1 }
+const rows: { node: VNode; key: bigint }[] = []
+</script>
+<template>
+  <component :is="node" :key="bigintKey" />
+  <component v-for="{ node: entry, key } in rows" :is="entry" :key="key" />
+  <Child :key="bigintKey" label="x" />
+  <component :is="Child" :key="objectKey" label="x" />
+  <component :is="node" :key="objectKey.missing" />
+</template>
