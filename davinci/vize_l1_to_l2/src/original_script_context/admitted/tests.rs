@@ -106,8 +106,8 @@ fn ordinary_only_file_does_not_invent_a_setup_context() {
 fn empty_or_invalid_whole_owners_keep_their_actual_refusals() {
     let arena = Allocator::default();
     for source in [
-        "<script setup></script><template/>",
-        "<script setup>const value=;</script><template/>",
+        "<script setup></script><template></template>",
+        "<script setup>const value=;</script><template></template>",
     ] {
         let owner = lower_sfc_native(&arena, source, options());
         assert_eq!(
