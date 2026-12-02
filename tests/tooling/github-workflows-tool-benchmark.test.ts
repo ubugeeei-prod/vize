@@ -118,3 +118,18 @@ test("tool benchmark workflow publishes scheduled artifacts without pushing to p
   assert.match(workflow, /\n  schedule:\n/);
   assert.match(workflow, /- cron:\s*"41 5 \* \* 1"/);
 });
+
+test("portable public-release lanes run independently without building source products", () => {
+  const source = readAutomationPrograms(".github", "workflows", "03-tool-comparison.yml");
+  const workflow = parse(source);
+  const portable = workflow.jobs["portable-release"];
+  assert.deepEqual(
+    portable.strategy.matrix.include.map((row: { os: string }) => row.os),
+    ["macos", "windows"],
+  );
+  assert.match(portable.if, /inputs.public_version != ''/);
+  assert.match(workflow.jobs["tool-benchmark"].if, /inputs.portable_only != true/);
+  assert.match(workflow.concurrency.group, /inputs.portable_only/);
+  assert.match(JSON.stringify(portable.steps), /portable-release-ci.mjs/);
+  assert.doesNotMatch(JSON.stringify(portable.steps), /cargo|build:native|build:vite-plugin/);
+});
