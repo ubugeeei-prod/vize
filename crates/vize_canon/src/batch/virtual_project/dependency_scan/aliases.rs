@@ -20,7 +20,7 @@ impl VirtualProject {
         let Some(anchored) = anchored else {
             return aliases;
         };
-        for referenced in super::tsconfig_gen::references::referenced_project_configs(&anchored) {
+        for referenced in super::super::tsconfig_gen::references::referenced_project_configs(&anchored) {
             let referenced_aliases = self.alias_map_of(Some(&referenced));
             if !referenced_aliases.is_empty() {
                 return referenced_aliases;
