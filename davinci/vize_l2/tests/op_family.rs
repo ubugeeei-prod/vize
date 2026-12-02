@@ -12,8 +12,9 @@ use vize_l2::expr::{ExprRef, OpaqueExpr, OpaqueReason};
 use vize_l2::op::{
     AndOp, Attribute, BindOp, BindingContract, BindingOp, CommentOp, ComponentOp, DynamicName,
     ElementOp, ForBinding, ForOp, IfBranch, IfOp, InterpolationOp, ModelOp, Namespace, OnOp, Op,
-    Region, SlotContentOp, SlotOp, SlotsObjectOp, TextOp, VueCloakOp, VueCssBindOp, VueDirectiveOp,
-    VueHtmlOp, VueMemoOp, VueOnceOp, VueShowOp, VueSlotScopeOp, VueSyncOp, VueTextOp,
+    Region, RenderExprOp, SlotContentOp, SlotOp, SlotsObjectOp, TextOp, VueCloakOp, VueCssBindOp,
+    VueDirectiveOp, VueHtmlOp, VueMemoOp, VueOnceOp, VueShowOp, VueSlotScopeOp, VueSyncOp,
+    VueTextOp,
 };
 
 /// The escape payload standing in for "some expression" wherever the op
@@ -40,6 +41,7 @@ fn op_keyword(op: &Op<'_>) -> &'static str {
         Op::And(_) => "ui.and",
         Op::For(_) | Op::OriginalFor(_) => "ui.for",
         Op::Slot(_) => "ui.slot",
+        Op::RenderExpr(_) => "ui.render-expr",
     }
 }
 
@@ -190,6 +192,14 @@ fn every_op<'a>(allocator: &'a Allocator) -> Vec<'a, Op<'a>> {
                 },
                 &allocator,
             )),
+            Op::RenderExpr(Box::new_in(
+                RenderExprOp {
+                    expression: expr,
+                    regions: Vec::new_in(&allocator),
+                    span,
+                },
+                &allocator,
+            )),
         ],
         &allocator,
     )
@@ -316,6 +326,7 @@ fn every_region_op_variant_is_matched_without_a_wildcard() {
             "ui.and",
             "ui.for",
             "ui.slot",
+            "ui.render-expr",
         ]
     );
     for op in &ops {

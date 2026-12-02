@@ -119,7 +119,20 @@ fn builder_roundtrip_keeps_host_bytes_and_dense_region_ids() {
     assert_eq!(ids, [0, 1, 2]);
     let page = Page::of(&artifact.root().ops);
     let printed = page.print_to_string(Mode::Full);
-    assert!(printed.contains("ui.render-expr js("));
+    assert_eq!(
+        printed,
+        r#"[l2-dump-v2]
+ops=3
+
+[l2-dump-v2.ops]
+ui.render-expr js("xs.map((x, i, all) => { effect(i, all); return x ? <A/> : <B/>; })" @0:66) @0:66
+  region @51:55
+    ui.text "<A/>" @51:55
+  region @58:62
+    ui.text "<B/>" @58:62
+
+"#
+    );
     assert_eq!(Page::parse(&printed).unwrap(), page);
     let legacy = vize_l2::dump::historical::v1::Page::from_current(page.clone());
     assert!(

@@ -114,7 +114,8 @@ fn unrepresented_render_expression_options_and_scopes_refuse_explicitly() {
             "{source}: {:?}",
             output.diagnostics
         );
-        assert!(!output.module_code().contains("<li>"));
-        assert!(!output.module_code().contains("<Unbound>"));
+        assert_eq!(output.module_code(), "");
+        assert_eq!(output.components.len(), 1);
+        assert_eq!(output.components[0].code(), "");
     }
 }

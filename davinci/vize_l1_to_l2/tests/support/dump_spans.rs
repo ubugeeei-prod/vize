@@ -39,6 +39,14 @@ fn assert_op(source: &str, root: SourceRoot<'_>, op: &DumpOp, context: &str) {
             assert_span(source, root, child.span, "jsx child value", context);
             assert_expr(source, root, &child.expression, context);
         }
+        DumpOp::RenderExpr(host) => {
+            assert_span(source, root, host.span, "render expression", context);
+            assert_expr(source, root, &host.expression, context);
+            for region in &host.regions {
+                assert_span(source, root, region.span, "render root", context);
+                assert_ops(source, root, &region.ops, context);
+            }
+        }
         DumpOp::If(if_op) => {
             assert_span(source, root, if_op.span, "if", context);
             for branch in &if_op.branches {

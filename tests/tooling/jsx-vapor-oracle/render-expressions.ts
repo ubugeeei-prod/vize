@@ -50,7 +50,7 @@ async function trace(code: string) {
     { id: 1, name: "alpha", hidden: false },
     { id: 2, name: "beta", hidden: false },
   ];
-  const state = Vue.shallowReactive({
+  const state = Vue.shallowReactive<Record<string, unknown>>({
     items: initial,
     receiver: { prefix: "receiver" },
     record: (value: string) => events.push(value),
@@ -147,6 +147,10 @@ for (const item of cases) {
       const entry = new SourceMap(payload).findEntry(
         generated.length - 1,
         generated.at(-1)!.length,
+      );
+      assert.ok(
+        "originalLine" in entry && "originalColumn" in entry,
+        "the retained host expression has an authored source-map entry",
       );
       assert.equal(entry.originalLine, authored.length - 1, "host expression source line");
       assert.equal(entry.originalColumn, authored.at(-1)!.length, "host expression source column");

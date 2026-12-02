@@ -78,6 +78,11 @@ fn walk_region(ops: &mut [DumpOp]) {
             DumpOp::And(and) => walk_region(&mut and.ops),
             DumpOp::For(for_op) => walk_region(&mut for_op.ops),
             DumpOp::OriginalFor(for_op) => walk_region(&mut for_op.ops),
+            DumpOp::RenderExpr(host) => {
+                for region in &mut host.regions {
+                    walk_region(&mut region.ops);
+                }
+            }
             DumpOp::Slot(slot) => {
                 // The outlet's props surface (P2-9 series 5): static
                 // slot props sort under the same reorder quotient as
@@ -106,4 +111,36 @@ fn sort_binding_attrs(bindings: &mut [DumpBinding]) {
             sort_attrs(&mut model.attributes);
         }
     }
+}
+
+#[test]
+fn reorder_quotient_reaches_lazy_roots_without_changing_the_host() {
+    let page = L2Page::parse(
+        r#"[l2-dump-v2]
+ops=2
+
+[l2-dump-v2.ops]
+ui.render-expr js("f(<b z='2' a='1'/>)" @0:19) @0:19
+  region @2:18
+    ui.element b @2:18
+      attr z="2" @5:10
+      attr a="1" @11:16
+
+"#,
+    )
+    .unwrap();
+    assert_eq!(
+        normalized_display(&page, Normalization::REORDER),
+        r#"[l2-dump-v2]
+ops=2
+
+[l2-dump-v2.ops]
+ui.render-expr js("f(<b z='2' a='1'/>)")
+  region
+    ui.element b
+      attr a="1"
+      attr z="2"
+
+"#
+    );
 }
