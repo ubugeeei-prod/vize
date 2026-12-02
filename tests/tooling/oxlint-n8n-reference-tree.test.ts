@@ -3,20 +3,24 @@ import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { test } from "node:test";
+import { test, type TestContext } from "node:test";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { materializeReferenceTree, referenceDirectory } from "./n8n-reference-tree.mjs";
-import { referenceSource } from "./n8n-reference-source.mjs";
+import {
+  materializeReferenceTree,
+  referenceDirectory,
+} from "../../npm/linter/oxlint/scripts/n8n-reference-tree.ts";
+import { referenceSource } from "../../npm/linter/oxlint/scripts/n8n-reference-source.mjs";
 
-const repository = fileURLToPath(new URL("../../../../", import.meta.url));
-const git = (cwd, ...args) => execFileSync("git", args, { cwd, timeout: 120_000 });
-function temporary(t) {
+const repository = fileURLToPath(new URL("../../", import.meta.url));
+const git = (cwd: string, ...args: string[]) =>
+  execFileSync("git", args, { cwd, timeout: 120_000 });
+function temporary(t: TestContext): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-reference-tree-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   return root;
 }
-function project(t, files) {
+function project(t: TestContext, files: readonly string[]): string {
   const root = temporary(t);
   git(root, "init", "--quiet");
   for (const file of files) {

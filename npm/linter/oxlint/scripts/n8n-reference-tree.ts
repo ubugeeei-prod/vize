@@ -7,7 +7,19 @@ import { captureProjectCommand } from "./project-command-capture.mjs";
 // The immutable reference predates the npm/linter/ directory migration.
 export const referenceDirectory = "npm/oxlint/";
 
-export async function materializeReferenceTree(repository, root, revision) {
+export type ReferenceTreeEntry = {
+  filename: string;
+  mode: string;
+  blob: string;
+  sha256: string;
+  bytes: number;
+};
+
+export async function materializeReferenceTree(
+  repository: string,
+  root: string,
+  revision: string,
+): Promise<ReferenceTreeEntry[]> {
   const listing = await captureProjectCommand(
     "git",
     ["ls-tree", "-rz", revision, "--", referenceDirectory],
@@ -18,7 +30,7 @@ export async function materializeReferenceTree(repository, root, revision) {
   assert.equal(listing.status, 0, listing.stderr);
   const names = listing.stdout.split("\0").filter(Boolean);
   assert.ok(names.length > 0, "the pinned reference package source must not be empty");
-  const entries = [];
+  const entries: ReferenceTreeEntry[] = [];
   for (const entry of names) {
     const [metadata, filename] = entry.split("\t");
     const [mode, kind, blob] = metadata.split(" ");

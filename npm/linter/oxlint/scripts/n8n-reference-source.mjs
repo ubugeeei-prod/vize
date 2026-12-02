@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { repository, sha256 } from "./n8n-replay-inputs.mjs";
-import { materializeReferenceTree, referenceDirectory } from "./n8n-reference-tree.mjs";
+import { materializeReferenceTree, referenceDirectory } from "./n8n-reference-tree.ts";
 
 // The real parent of this performance slice, never a projected main or a
 // redistributed n8n branch. Compare its JS against the same current addon.

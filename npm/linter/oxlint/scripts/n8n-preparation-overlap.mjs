@@ -5,7 +5,7 @@ import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { setTimeout as delay } from "node:timers/promises";
 import { referenceSource } from "./n8n-reference-source.mjs";
-import { referenceDirectory } from "./n8n-reference-tree.mjs";
+import { referenceDirectory } from "./n8n-reference-tree.ts";
 import { runQualificationBranches } from "./project-qualification-branches.mjs";
 
 const schema = "vize.oxlint.n8n-preparation";
