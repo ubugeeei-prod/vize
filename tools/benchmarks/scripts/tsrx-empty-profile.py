@@ -63,7 +63,7 @@ for label, binary in binaries.items():
 assert packets["base"] == packets["head"], "existing complete output packets changed"
 
 lanes = {}
-for lane, iterations in [("all", 500), ("empty", 5000), ("all-aa", 500)]:
+for lane, iterations in [("all", 10000), ("empty", 200000), ("all-aa", 10000)]:
     samples = []
     for pair in range(9):
         observed = {}
@@ -72,6 +72,7 @@ for lane, iterations in [("all", 500), ("empty", 5000), ("all-aa", 500)]:
             rss_file = evidence / f"rss-{lane}-{pair}-{label}.txt"
             result = json.loads(run([
                 "/usr/bin/time", "-f", "%M", "-o", str(rss_file),
+                "taskset", "-c", str(min(os.sched_getaffinity(0))),
                 str(binaries["base" if lane == "all-aa" else label]), "measure", str(corpus),
                 "all" if lane == "all-aa" else lane, str(iterations),
             ]))
@@ -85,12 +86,28 @@ for lane, iterations in [("all", 500), ("empty", 5000), ("all-aa", 500)]:
                    "base_median_ns": statistics.median(sample["base"]["elapsed_ns"] for sample in samples),
                    "head_median_ns": statistics.median(sample["head"]["elapsed_ns"] for sample in samples)}
 
+instructions = {}
+for lane, iterations in [("all", 500), ("empty", 5000)]:
+    observed = {}
+    for label, binary in binaries.items():
+        counts = evidence / f"callgrind-{lane}-{label}.out"
+        run(["valgrind", "--tool=callgrind", "--quiet", f"--callgrind-out-file={counts}",
+             str(binary), "measure", str(corpus), lane, str(iterations)])
+        totals = [int(line.split()[1]) for line in counts.read_text().splitlines()
+                  if line.startswith("summary:")]
+        assert len(totals) == 1
+        observed[label] = totals[0]
+    observed["ratio"] = observed["head"] / observed["base"]
+    instructions[lane] = observed
+
 report = {"base_sha": base_sha, "head_sha": head_sha,
           "driver_sha": os.environ["DRIVER_SHA"], "driver_rs_sha256": sha256(driver),
           "profile": "ci-opt (release, opt-level=3, thin LTO, 16 codegen units)",
           "platform": platform.platform(), "rustc": run(["rustc", "--version"]).strip(),
           "binaries": {label: sha256(binary) for label, binary in binaries.items()},
-          "same_existing_output_packets": True, "corpus_module_count": len(inputs), "lanes": lanes}
+          "same_existing_output_packets": True, "corpus_module_count": len(inputs), "lanes": lanes,
+          "whole_process_instructions": instructions, "valgrind": run(["valgrind", "--version"]).strip(),
+          "measurement_cpu": min(os.sched_getaffinity(0))}
 write_json("report.json", report)
 summary = [f"Base: `{base_sha}`; head: `{head_sha}`; driver: `{report['driver_sha']}`.",
            "", "Existing outputs: 18/18 complete packets byte-identical.", "",
@@ -100,8 +117,11 @@ for lane, observed in lanes.items():
     summary.append(f"| {lane} | {observed['base_median_ns'] / 1e6:.3f} | "
                    f"{observed['head_median_ns'] / 1e6:.3f} | {observed['median_paired_ratio']:.4f} |")
 summary.extend(["", "Nine alternating process pairs per workload; 100 warmup iterations per process.",
-                "The all lane repeats 18 existing TSRX modules 500 times; empty repeats the existing @empty module 5,000 times.",
+                "The all lane repeats 18 existing TSRX modules 10,000 times; empty repeats the existing @empty module 200,000 times.",
                 "The all-aa lane compares the baseline executable against itself as a noise control.",
                 "Newly admitted inputs have no successful baseline output and are qualified by exact mounted parity separately."])
+summary.extend(["", "Whole-process Callgrind instructions (warmup, compile loop, IO and startup included):"])
+for lane, observed in instructions.items():
+    summary.append(f"- {lane}: {observed['base']:,} -> {observed['head']:,}; H/B {observed['ratio']:.6f}")
 (evidence / "summary.md").write_text("\n".join(summary) + "\n")
 print("\n".join(summary))
