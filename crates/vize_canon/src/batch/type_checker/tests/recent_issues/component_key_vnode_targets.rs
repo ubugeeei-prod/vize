@@ -12,6 +12,13 @@ fn vnode_dynamic_targets_do_not_add_component_key_errors() {
         "component-key-vnode-targets",
         &[("src/Child.vue", CHILD), ("src/App.vue", APP)],
     );
+    std::fs::write(
+        project.join("tsconfig.json"),
+        include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../tests/_fixtures/differential/typechecker/component-key-vnode-targets-20261202/tsconfig.json.txt"
+        )),
+    ).expect("write the pinned key-check configuration");
     let diagnostics = snapshot_project_diagnostics(&project).expect("check VNode key targets");
     let _ = std::fs::remove_dir_all(&project);
     assert_eq!(diagnostics.len(), 3, "{diagnostics:#?}");
@@ -34,25 +41,12 @@ fn vnode_dynamic_targets_do_not_add_component_key_errors() {
     );
 }
 
-const CHILD: &str = r#"<script setup lang="ts">
-const props = defineProps<{ label: string }>()
-</script>
-<template><span>{{ props.label }}</span></template>
-"#;
+const CHILD: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../tests/_fixtures/differential/typechecker/component-key-vnode-targets-20261202/Child.vue.txt"
+));
 
-const APP: &str = r#"<script setup lang="ts">
-import type { VNode } from 'vue'
-import Child from './Child.vue'
-const node = {} as VNode
-const bigintKey: bigint = 1n
-const objectKey = { id: 1 }
-const rows: { node: VNode; key: bigint }[] = []
-</script>
-<template>
-  <component :is="node" :key="bigintKey" />
-  <component v-for="{ node: entry, key } in rows" :is="entry" :key="key" />
-  <Child :key="bigintKey" label="x" />
-  <component :is="Child" :key="objectKey" label="x" />
-  <component :is="node" :key="objectKey.missing" />
-</template>
-"#;
+const APP: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../tests/_fixtures/differential/typechecker/component-key-vnode-targets-20261202/App.vue.txt"
+));

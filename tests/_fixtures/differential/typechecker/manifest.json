@@ -67618,6 +67618,45 @@
       }
     },
     {
+      "id": "typechecker/regression/component-key-vnode-targets-20261202",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "component-key-vnode-targets-20261202/App.vue.txt",
+          "sha256": "f938513b3a699085257ab822fa46848892c5fbc6413f03c1c1f34ae4c1e5047d",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "component-key-vnode-targets-20261202/Child.vue.txt",
+          "sha256": "512cabf2a36678c1adbd75b7c9392d18851da8c7349ac758c94e8d7d4b74f9a9",
+          "role": "component-dependency"
+        },
+        {
+          "path": "component-key-vnode-targets-20261202/tsconfig.json.txt",
+          "sha256": "97fe2cd88a02b6ee5680212cba048feac1cb807d26fd4a5ef3c2dede7874117e",
+          "role": "regression-configuration"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "vnode_dynamic_targets_do_not_add_component_key_errors: pinned constructor and dynamic VNode keys, scoped v-for target aliases, and invalid key member reads; component_key_property_name_maps_to_the_authored_key checks the generated property source anchor."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/component-listener-branch-narrowing-11730",
       "state": "active",
       "targets": [
