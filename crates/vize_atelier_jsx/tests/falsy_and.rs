@@ -191,6 +191,9 @@ fn renderer_producers_match_complete_frozen_legacy_bytes_and_metadata() {
         std::fs::write(path, actual.to_string()).expect("capture writes");
     }
     let expected = &golden["fixtures"];
+    if actual != *expected {
+        eprintln!("VIZE_FALSY_AND_SOURCE_CAPTURE={actual}");
+    }
     assert_eq!(
         actual.as_object().expect("complete object").len(),
         expected.as_object().expect("complete object").len()
