@@ -13,8 +13,8 @@ pub(super) fn memo_item_key_js<L: DomLinks>(
     ops: &[Op<'_>],
 ) -> Result<Option<String>, EmitError> {
     match ops {
-        [Op::Element(element)] => dynamic_item_key_js(cx, &element.bindings),
-        [Op::Component(component)] => dynamic_item_key_js(cx, &component.bindings),
+        [Op::Element(element)] => dynamic_item_key_js(cx, &element.bindings, true),
+        [Op::Component(component)] => dynamic_item_key_js(cx, &component.bindings, true),
         _ => Ok(None),
     }
 }
@@ -22,17 +22,36 @@ pub(super) fn memo_item_key_js<L: DomLinks>(
 fn dynamic_item_key_js<L: DomLinks>(
     cx: &EmitCx<'_, L>,
     bindings: &[BindingOp<'_>],
+    memo_comparison: bool,
 ) -> Result<Option<String>, EmitError> {
     for binding in bindings {
         if let BindingOp::Bind(bind) = binding
             && crate::targets::dom::artifact::props_bind::is_key_bind_name(bind)
         {
             let js = crate::targets::dom::artifact::props::js_value(bind)?;
-            if cx.prefixing() {
-                return Ok(Some(cx.prefixed_js(js, Site::Expression)?));
-            }
-            let source = js_expr_source(js);
-            return Ok(Some(String::from(source.as_str())));
+            let source = if cx.prefixing() {
+                cx.prefixed_js(js, Site::Expression)?
+            } else {
+                String::from(js_expr_source(js).as_str())
+            };
+            use oxc_ast::ast::{ChainElement, Expression};
+            let reference = match js.ast.get_inner_expression() {
+                Expression::Identifier(_)
+                | Expression::StaticMemberExpression(_)
+                | Expression::ComputedMemberExpression(_)
+                | Expression::PrivateFieldExpression(_) => true,
+                Expression::ChainExpression(chain) => matches!(
+                    chain.expression,
+                    ChainElement::StaticMemberExpression(_)
+                        | ChainElement::ComputedMemberExpression(_)
+                ),
+                _ => false,
+            };
+            return Ok(Some(if memo_comparison && !reference {
+                vize_l0::cstr!("({source})")
+            } else {
+                source
+            }));
         }
     }
     Ok(None)
@@ -67,7 +86,7 @@ pub(super) fn item_key_js<L: DomLinks>(
     attributes: &[Attribute<'_>],
     bindings: &[BindingOp<'_>],
 ) -> Result<Option<String>, EmitError> {
-    if let Some(key) = dynamic_item_key_js(cx, bindings)? {
+    if let Some(key) = dynamic_item_key_js(cx, bindings, false)? {
         return Ok(Some(key));
     }
     for attr in attributes {

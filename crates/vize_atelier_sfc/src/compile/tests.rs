@@ -3200,3 +3200,4 @@ const { count } = useThing()
         "authored handlers must match Vue 3.5.43 exactly"
     );
 }
+mod memo_key_regressions;

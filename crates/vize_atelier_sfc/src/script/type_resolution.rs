@@ -388,7 +388,43 @@ fn split_top_level(input: &str, delimiter: char) -> Vec<String> {
     let mut depth = 0i32;
     let mut prev = '\0';
 
-    for ch in input.chars() {
+    let mut chars = input.chars().peekable();
+    while let Some(ch) = chars.next() {
+        // Comments and literal contents cannot change type nesting or split a union.
+        // Keep their original bytes in each part for subsequent parsing and diagnostics.
+        if matches!(ch, '\'' | '"' | '`') {
+            current.push(ch);
+            while let Some(quoted) = chars.next() {
+                current.push(quoted);
+                if quoted == '\\' {
+                    if let Some(escaped) = chars.next() {
+                        current.push(escaped);
+                    }
+                } else if quoted == ch {
+                    break;
+                }
+            }
+            prev = ch;
+            continue;
+        }
+        if ch == '/' && matches!(chars.peek(), Some('/' | '*')) {
+            current.push(ch);
+            let block = chars.next() == Some('*');
+            current.push(if block { '*' } else { '/' });
+            while let Some(comment) = chars.next() {
+                current.push(comment);
+                if block && comment == '*' && chars.peek() == Some(&'/') {
+                    current.push('/');
+                    chars.next();
+                    break;
+                }
+                if !block && matches!(comment, '\n' | '\r' | '\u{2028}' | '\u{2029}') {
+                    break;
+                }
+            }
+            prev = '\0';
+            continue;
+        }
         match ch {
             '{' | '<' | '(' | '[' => depth += 1,
             '}' | ')' | ']' if depth > 0 => depth -= 1,

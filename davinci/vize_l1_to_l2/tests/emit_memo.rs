@@ -135,6 +135,27 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
 }
 
 #[test]
+fn memo_compound_keys_keep_their_precedence() {
+    for key in [
+        "order.id ?? index",
+        "order.id || index",
+        "c ? order.id : index",
+        "order.id &amp;&amp; index",
+        "(order.id, index)",
+    ] {
+        let template = format!(
+            r#"<p v-for="(order, index) in orders" :key="{key}" v-memo="[order.state]">x</p>"#
+        );
+        let code = assembled(&template);
+        let decoded = key.replace("&amp;", "&");
+        assert!(
+            code.contains(&format!("_cached.key === ({decoded}) && _isMemoSame")),
+            "{code}"
+        );
+    }
+}
+
+#[test]
 fn opaque_memo_expression_has_a_typed_refusal() {
     assert_eq!(
         refused(r#"<div v-memo="%">x</div>"#).reason(),
