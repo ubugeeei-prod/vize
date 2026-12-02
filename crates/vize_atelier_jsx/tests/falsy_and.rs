@@ -190,7 +190,20 @@ fn renderer_producers_match_complete_frozen_legacy_bytes_and_metadata() {
     if let Some(path) = std::env::var_os("VIZE_FALSY_AND_CAPTURE") {
         std::fs::write(path, actual.to_string()).expect("capture writes");
     }
-    let expected = &golden["fixtures"];
+    let successor: Value = serde_json::from_str(include_str!(
+        "../../../tests/_fixtures/differential/jsx/falsy-and.rc17-renderers.json"
+    ))
+    .expect("complete source-built rc.17 renderer packet");
+    let expected = &successor["fixtures"];
+    for (id, _) in FIXTURES {
+        assert_eq!(expected[id]["source"], golden["fixtures"][id]["source"]);
+        for backend in ["vdom", "ssr"] {
+            assert_eq!(
+                expected[id]["outputs"][backend],
+                golden["fixtures"][id]["outputs"][backend]
+            );
+        }
+    }
     assert_eq!(
         actual.as_object().expect("complete object").len(),
         expected.as_object().expect("complete object").len()

@@ -249,6 +249,7 @@
       "/architecture/crates",
       "/architecture/source-guide",
       "/architecture/language-engineering-practices",
+      "/benchmarks",
       "/architecture/performance",
       "/architecture/performance-blacksmith",
     ]),

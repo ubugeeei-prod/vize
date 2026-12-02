@@ -102,6 +102,7 @@
       "/architecture/crates": "Crates",
       "/architecture/source-guide": "Source guide",
       "/architecture/language-engineering-practices": "Language engineering",
+      "/benchmarks": "Benchmarks",
       "/architecture/performance": "Performance",
       "/architecture/performance-blacksmith": "Benchmark snapshot",
       "/philosophy": "Philosophy",

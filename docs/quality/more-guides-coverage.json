@@ -268,6 +268,13 @@
       "locales": ["en", "ja"],
       "entry": "revised",
       "note": "Reviewed canonical Vue API and options-first drop-in recipes retain exact bilingual code, native scoped limits and next-minor availability."
+    },
+    {
+      "route": "/benchmarks",
+      "locales": ["en", "ja"],
+      "entry": "audited",
+      "capture": true,
+      "note": "Generated from validated source and public-release JSON; reviewed complete tables, diagnostic-mismatch labels, provenance links and independently scaled paired charts. Native docs renderer and browser checks cover desktop, tablet and mobile widths; SVG text bounds are verified in both layouts."
     }
   ]
 }

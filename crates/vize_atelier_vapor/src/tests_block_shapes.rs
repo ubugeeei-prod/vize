@@ -73,7 +73,7 @@ fn branch_shapes_follow_their_roots() {
         ),
         (
             r#"<p v-if="a">a</p><p v-else-if="b">b</p>"#,
-            "5 /* TRUE_SINGLE_ROOT, FALSE_SINGLE_ROOT */)",
+            "13 /* TRUE_SINGLE_ROOT, FALSE_ELSE_IF */)",
         ),
     ];
     for (source, flags) in cases {

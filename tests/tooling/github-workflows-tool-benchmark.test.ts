@@ -95,6 +95,17 @@ test("tool benchmark workflow produces docs artifacts, PR comments, and conventi
     (step: { name?: string }) => step.name === "Commit benchmark snapshot",
   );
   const expectedFiles = [
+    "docs/content/benchmarks.md",
+    ...["ja", "zh-CN", "fr", "pt-BR"].map((locale) => `docs/content/${locale}/benchmarks.md`),
+    ...["en", "ja", "zh-CN", "fr", "pt-BR"].flatMap((locale) =>
+      ["", "-mobile"].map(
+        (suffix) => `docs/public/benchmarks/tool-comparison-${locale}${suffix}.svg`,
+      ),
+    ),
+    ...["linux", "darwin", "win32"].flatMap((platform) => [
+      `tools/benchmarks/results/portable-public-${platform}.json`,
+      `tools/benchmarks/results/portable-public-${platform}/package-lock.json`,
+    ]),
     "README.md",
     "tools/benchmarks/results/tool-benchmark-latest.json",
     ...["", "ja/", "zh-CN/", "fr/", "pt-BR/"].flatMap((locale) =>
