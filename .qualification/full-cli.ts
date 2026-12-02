@@ -1,6 +1,5 @@
 import {
   readJson,
-  isBinaryRecords,
   isTsconfig,
   isCorpusReference,
   isSchedule,
@@ -35,7 +34,9 @@ import { packet as fullPacket } from "./cache-campaign-packet.ts";
 import { encoded, sha as digest } from "./cache-campaign-schema.ts";
 import { invoke, type Packet, type NativeSample } from "./invoke.ts";
 import { summary, type Label, type Triplet } from "./metrics.ts";
-import { median, sides, sha, type BinaryRecord, type Side } from "./types.ts";
+import { median, sides, sha, type Side } from "./types.ts";
+import { readReusedRecords } from "./reuse-producer.ts";
+import { createQualificationProxy, verifyQualificationProxy } from "./qualify-proxy.ts";
 
 export async function runFullCli() {
   const checkModule: unknown = await import(
@@ -48,7 +49,7 @@ export async function runFullCli() {
       typeof checkModule.qualifyCheck === "function",
   );
   const qualifyCheck = checkModule.qualifyCheck;
-  const records = readJson("evidence/binaries.json", isBinaryRecords);
+  const records = readReusedRecords();
   const out = resolve("evidence/full-cli");
   mkdirSync(out, { recursive: true });
   const input = join(out, "input");
@@ -162,12 +163,15 @@ export async function runFullCli() {
     ];
     if (isCheck)
       for (const side of sides) {
+        const qualificationOut = join(out, "qualification", task.id, side);
+        const proxyOwner = join(out, "qualification-native", task.id, side);
+        const proxy = createQualificationProxy(side, records[side], proxyOwner);
         const q: unknown = qualifyCheck({
-          binary: records[side].cli.path,
+          binary: proxy,
           backend,
           vueDir: vue,
           inputDir: input,
-          out: join(out, "qualification", task.id, side),
+          out: qualificationOut,
           expectedFiles: corpus.sfcFiles,
           threads: width,
           args: args.filter(
@@ -182,6 +186,7 @@ export async function runFullCli() {
             (q.reason === null || typeof q.reason === "string"),
         );
         assert(q.qualified, `${task.id} ${side}: ${q.reason}`);
+        verifyQualificationProxy(proxyOwner, qualificationOut, proxy, records[side]);
         const owner = join(out, "native-control", task.id, side);
         mkdirSync(owner, { recursive: true });
         const witness = join(owner, "native-cache");
@@ -200,9 +205,9 @@ export async function runFullCli() {
         });
         assert(invocationSucceeded(control, true));
         assert.equal(control.receipt.status, 1);
-        const controlBytes=readFileSync(join(witness,"stdout.bin"));
-        new TextDecoder("utf-8",{fatal:true}).decode(controlBytes);
-        assert.equal(readFileSync(join(witness,"stderr.bin")).length,0);
+        const controlBytes = readFileSync(join(witness, "stdout.bin"));
+        new TextDecoder("utf-8", { fatal: true }).decode(controlBytes);
+        assert.equal(readFileSync(join(witness, "stderr.bin")).length, 0);
         assert.deepEqual(fullPacket(controlBytes), expected);
         const w = readJson(join(witness, "cache-witness.json"), isControlWitness);
         assert.equal(w.cliBefore, records[side].cli.sha256);

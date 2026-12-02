@@ -1,21 +1,17 @@
-name: Targeted shared project discovery scoped-negative shipping qualification
-run-name: "Shared project discovery scoped-negative A/A/B @ 96a067b03dae28c6ffdd7aec7d90b604a9a16219"
+name: Targeted shared project discovery retained normal CLI observations
+run-name: "Retained f29 normal CLI A/A/B @ 96a067b03dae28c6ffdd7aec7d90b604a9a16219"
 on:
   workflow_dispatch: {}
 permissions:
   contents: read
+  actions: read
 jobs:
   qualify:
     runs-on: blacksmith-16vcpu-ubuntu-2404
     timeout-minutes: 90
     env:
-      RUSTUP_TOOLCHAIN: "1.100.0"
-      CARGO_BUILD_JOBS: "16"
-      CARGO_INCREMENTAL: "0"
       GOMAXPROCS: "8"
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-      VIZE_RELEASE_VERSION: "0.474.0"
-      RELEASE_TARGET: x86_64-unknown-linux-gnu
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with: { persist-credentials: false }
@@ -29,69 +25,36 @@ jobs:
           ref: "96a067b03dae28c6ffdd7aec7d90b604a9a16219"
           path: head
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
-        with: { toolchain: "1.100.0", targets: x86_64-unknown-linux-gnu }
-      - uses: goto-bus-stop/setup-zig@abea47f85e598557f500fa1fd2ab7464fcb39406
-        with: { version: 0.15.1 }
-      - uses: ./.github/actions/setup-cargo-zigbuild
       - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
         with:
           version: "1.8.0"
           node-version-file: "package.json"
           cache: true
           run-install: false
-      - name: Install locked TypeScript host dependencies
+      - name: Install unchanged locked TypeScript host dependencies
         run: vp install --frozen-lockfile --prefer-offline
-      - name: Strictly check the typed qualification host
-        run: node_modules/@typescript/typescript-linux-x64/lib/tsc -p .qualification/tsconfig.json
-      - name: Bind exact source preimages, observer helpers, four locks, and shipping recipes
+      - name: Strictly check the typed observer and pure negative controls
         run: |
-          node .qualification/prepare.ts
-          node .qualification/bind-build.ts
+          node_modules/@typescript/typescript-linux-x64/lib/tsc -p .qualification/tsconfig.json
           node .qualification/host-controls.ts
           node .qualification/scoped-status-controls.ts
-      - name: Execute 13 topology, configuration, CLI, Canon, and actual Maestro tests
-        working-directory: head
+          node .qualification/reuse-controls.ts
+      - name: Download and authenticate the complete original failed producer archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node .qualification/reuse-producer.ts download
+          node .qualification/reuse-producer.ts bind
+      - name: Inspect source-owned GLIBC compatibility and exact normal native versions
+        run: node .qualification/reuse-native-gates.ts
+      - name: Observe eleven actual shipping workloads with the original balanced schedules
         run: |
           set -o pipefail
-          cargo test --locked --profile ci -p vize_carton --lib config::project::discovery::tests:: -- --nocapture | tee ../evidence/carton-tests.txt
-          cargo test --locked --profile ci -p vize_carton --lib config::project::tests:: -- --nocapture | tee ../evidence/model-tests.txt
-          cargo test --locked --profile ci -p vize --lib commands::check::runner::resolve::config::tests:: -- --nocapture | tee ../evidence/cli-tests.txt
-          cargo test --locked --profile ci -p vize_canon --lib the_nearest_tsconfig_at_or_under_the_project_root_keys_the_session -- --nocapture | tee ../evidence/session-tests.txt
-          cargo test --locked --profile ci -p vize_maestro --lib server::state::config::project::tests:: -- --nocapture | tee ../evidence/maestro-tests.txt
-          node --input-type=module <<'JS'
-          import assert from "node:assert/strict";
-          import { readFileSync } from "node:fs";
-          for(const [name,count] of Object.entries({carton:3,model:3,cli:3,session:1,maestro:3})) assert.ok(readFileSync(`../evidence/${name}-tests.txt`,"utf8").includes(`test result: ok. ${count} passed; 0 failed; 0 ignored;`),name);
-          JS
-      - name: Build untouched shipping Linux GNU baseline CLI in a fresh target
-        working-directory: base
-        run: |
-          set -o pipefail
-          test ! -e target/x86_64-unknown-linux-gnu/release
-          floor_target="$(node tools/support/github/glibc-floor.ts target "$RELEASE_TARGET")"
-          cargo zigbuild --locked --release -p vize --target "$floor_target" --message-format=json > ../evidence/base-release-build.jsonl
-          node ../.qualification/retain-cli.ts base ..
-          node tools/ci/commands/github/verify-glibc-symbols.ts "target/$RELEASE_TARGET/release/vize" | tee ../evidence/base-glibc-symbols.txt
-      - name: Build untouched shipping Linux GNU candidate CLI in an independent fresh target
-        working-directory: head
-        run: |
-          set -o pipefail
-          test ! -e target/x86_64-unknown-linux-gnu/release
-          floor_target="$(node tools/support/github/glibc-floor.ts target "$RELEASE_TARGET")"
-          cargo zigbuild --locked --release -p vize --target "$floor_target" --message-format=json > ../evidence/head-release-build.jsonl
-          node ../.qualification/retain-cli.ts head ..
-          node tools/ci/commands/github/verify-glibc-symbols.ts "target/$RELEASE_TARGET/release/vize" | tee ../evidence/head-glibc-symbols.txt
-      - name: Build source-bound diagnostic Cargo examples after normal shipping artifact retention
-        run: node .qualification/build-probes.ts
-      - name: Compare full packets, fresh native cache witnesses, and frozen 18-triplet schedules
-        run: |
-          set -o pipefail
-          node .qualification/driver.ts | tee evidence/summary.log
+          node .qualification/shipping-reuse-driver.ts | tee evidence/shipping-summary.log
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
-          name: shared-project-discovery-shipping-96a067b03dae28c6ffdd7aec7d90b604a9a16219
+          name: shared-project-discovery-retained-cli-96a067b03dae28c6ffdd7aec7d90b604a9a16219
           path: evidence/
           if-no-files-found: error
           retention-days: 90

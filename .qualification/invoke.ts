@@ -32,6 +32,34 @@ export const SAFE_ENV_KEYS = [
   "GOMAXPROCS",
   "RAYON_NUM_THREADS",
 ] as const;
+export type NativeWitnessMode =
+  | "required-positive-check"
+  | "required-negative-absence"
+  | "not-observed";
+export function assertNativeWitnesses(
+  mode: NativeWitnessMode,
+  files: { key: string | null }[],
+  namedSymlinks: string[] = [],
+): void {
+  if (mode === "not-observed") return;
+  assert.equal(namedSymlinks.length, 0, "native witness names cannot be substituted by symlinks");
+  if (mode === "required-negative-absence") {
+    assert.equal(
+      files.length,
+      0,
+      "source-bound negative exits before Corsa; no native buildinfo/receipt credit",
+    );
+    return;
+  }
+  assert(
+    files.some((file) => file.key !== null),
+    "actual native receipt required",
+  );
+  assert(
+    files.some((file) => file.key === null),
+    "actual native build info required",
+  );
+}
 export function invoke(options: {
   binary: string;
   args: string[];
@@ -41,6 +69,10 @@ export function invoke(options: {
   checkWitness?: boolean;
   negativeOutcome?: NegativeScope;
 }): NativeSample {
+  assert(
+    !(options.negativeOutcome && options.checkWitness),
+    "negative absence and positive native witness requirements are distinct",
+  );
   assert.equal(existsSync(options.owner), false, "fresh raw owner");
   mkdirSync(options.owner, { recursive: true });
   const allowed = new Set<string>(SAFE_ENV_KEYS);
@@ -92,8 +124,14 @@ export function invoke(options: {
       key: string | null;
     }[] = [];
     let captureError: string | null = null;
+    const nativeWitnessMode: NativeWitnessMode = options.negativeOutcome
+      ? "required-negative-absence"
+      : options.checkWitness
+        ? "required-positive-check"
+        : "not-observed";
+    const namedSymlinks: string[] = [];
     try {
-      if (options.checkWitness)
+      if (nativeWitnessMode !== "not-observed")
         for (const [name, root] of Object.entries(cache.env).filter(([name]) =>
           ["VIZE_CANON_CACHE_ROOT", "XDG_CACHE_HOME", "TMPDIR"].includes(name),
         )) {
@@ -101,7 +139,11 @@ export function invoke(options: {
             for (const entry of readdirSync(directory).sort()) {
               const file = path.join(directory, entry),
                 info = lstatSync(file);
-              if (info.isSymbolicLink()) continue;
+              if (info.isSymbolicLink()) {
+                if (entry.endsWith(".tsbuildinfo"))
+                  namedSymlinks.push(`${name}/${path.relative(root, file)}`);
+                continue;
+              }
               if (info.isDirectory()) walk(file);
               else if (info.isFile() && entry.endsWith(".tsbuildinfo")) {
                 const bytes = readFileSync(file),
@@ -158,6 +200,18 @@ export function invoke(options: {
             before,
             files,
             captureError,
+            nativeWitness: {
+              mode: nativeWitnessMode,
+              supportedRootsScanned:
+                nativeWitnessMode === "not-observed"
+                  ? []
+                  : ["VIZE_CANON_CACHE_ROOT", "XDG_CACHE_HOME", "TMPDIR"],
+              namedSymlinks,
+              negativeNativeCredit: options.negativeOutcome ? 0 : null,
+              authority: options.negativeOutcome
+                ? "complete source-bound original negative outcome plus observed absence; no type-check/native credit"
+                : "positive checks require actual native receipt and buildinfo; other lanes make no witness claim",
+            },
           },
           timingScope:
             "direct native CLI under GNU time and process-group timeout; cache roots created before timer; output/cache/declared-negative-input witness IO after timer; OS page cache not excluded",
@@ -182,16 +236,7 @@ export function invoke(options: {
     assert(run.status !== null);
     assert.equal(captureError, null);
     assert(peakRssKiB !== null && Number.isSafeInteger(peakRssKiB) && peakRssKiB > 0);
-    if (options.checkWitness) {
-      assert(
-        files.some((file) => file.key !== null),
-        "actual native receipt required",
-      );
-      assert(
-        files.some((file) => file.key === null),
-        "actual native build info required",
-      );
-    }
+    assertNativeWitnesses(nativeWitnessMode, files, namedSymlinks);
     const decode = new TextDecoder("utf-8", { fatal: true });
     return {
       nanos,

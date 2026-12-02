@@ -21,7 +21,13 @@
     "cargo-artifacts.ts",
     "retain-cli.ts",
     "scoped-status.ts",
-    "scoped-status-controls.ts"
+    "scoped-status-controls.ts",
+    "reuse-producer.ts",
+    "qualify-proxy.ts",
+    "reuse-native-gates.ts",
+    "reuse-counts.ts",
+    "shipping-reuse-driver.ts",
+    "reuse-controls.ts"
   ],
   "include": [],
   "exclude": [],

@@ -1,0 +1,586 @@
+{
+  "driver": "f29bab8a27b6fe46aaad318beffc1c8fd9db531f",
+  "run": 46953042604,
+  "terminal": "failure",
+  "artifact": {
+    "id": 15657008244,
+    "zipSha256": "c1b0a2c41af334378d2cfe29936a8733548897c5f8debb5e2108212ab3d1de72",
+    "files": 2870,
+    "bytes": 140007546,
+    "inventorySha256": "503f93b84187ad9009e5985764773c6938b02478d38883e658749548d14c3f12"
+  },
+  "firstFailure": {
+    "kind": "observer rejects established original negative outcome",
+    "workload": "cli-empty-typescript",
+    "side": "base",
+    "argv": [
+      "check",
+      "--no-config",
+      "--quiet"
+    ],
+    "cwd": "/tmp/vize-project-discovery-nbpAPa/typescript",
+    "status": 2,
+    "signal": null,
+    "error": null,
+    "stdoutBytes": 0,
+    "stderr": "Error: No supported source files were selected by TypeScript project `/tmp/vize-project-discovery-nbpAPa/typescript/tsconfig.json`; no files were checked. Check the project's files/include/exclude and Vize ignores.\n",
+    "rawRetainedBeforeAssertion": true
+  },
+  "normalBinaries": [
+    {
+      "side": "base",
+      "source": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+      "tree": "f3acb5eab85933160eafb049f044261ac3e4e519",
+      "sha256": "e00332293e26c220dfb04eace16d8f687f7c4c4c3889e53a6e1087f4df069cae",
+      "bytes": 68251736,
+      "defaultFeatures": [
+        "default",
+        "glyph",
+        "maestro"
+      ],
+      "glibc": "target/x86_64-unknown-linux-gnu/release/vize: x86_64, GLIBC_2.17 <= glibc 2.17 floor; needs libm.so.6, libpthread.so.0, libc.so.6, libdl.so.2",
+      "probeSha256": "cdf9fff048c880a0837c531a917d4def42cc273df2f5929e6e684b85df301d8f"
+    },
+    {
+      "side": "head",
+      "source": "96a067b03dae28c6ffdd7aec7d90b604a9a16219",
+      "tree": "170e4ab7f9737c1cd8c7778becd974da43789064",
+      "sha256": "fcab8b01c5d2fd54ef8b84ca16ac37d5a0a26831958d84798fbec6ff7d4ec275",
+      "bytes": 68251736,
+      "defaultFeatures": [
+        "default",
+        "glyph",
+        "maestro"
+      ],
+      "glibc": "target/x86_64-unknown-linux-gnu/release/vize: x86_64, GLIBC_2.17 <= glibc 2.17 floor; needs libm.so.6, libpthread.so.0, libc.so.6, libdl.so.2",
+      "probeSha256": "c2d35a7f5ac963d9575e29a789792d007aafef7ddc34cf6d282b3672aeeb2bbf"
+    }
+  ],
+  "sizeDelta": 0,
+  "sourceChecks": [
+    {
+      "side": "base",
+      "name": "project_config_path",
+      "file": "crates/vize/src/commands/check/runner/resolve/config.rs",
+      "sha256": "14680c16de8f61a9cc2cba50ba8f623e36f20e2922e437c2fd5d10a6df66b54c"
+    },
+    {
+      "side": "base",
+      "name": "find_nearest_tsconfig_path",
+      "file": "crates/vize/src/commands/check/runner/resolve/config.rs",
+      "sha256": "d5b966eb71c9ee2250a50f1e14abd12e302391be3bbc7cbc4da85e14af180c9f"
+    },
+    {
+      "side": "base",
+      "name": "find_nearest_tsconfig_path_within",
+      "file": "crates/vize/src/commands/check/runner/resolve/config.rs",
+      "sha256": "33c525c9d6dec6a79afe58c0da0f92ec8350a54277eadd61868a2fd152869a64"
+    },
+    {
+      "side": "base",
+      "name": "project_tsconfig",
+      "file": "crates/vize_canon/src/corsa_session_cache/lifecycle.rs",
+      "sha256": "7fc38d6d8006aaa5985c830275e620c9a800985e25d4f8f4ab17875690e95001"
+    },
+    {
+      "side": "base",
+      "name": "admission_configured_path_expression",
+      "file": "crates/vize_maestro/src/server/state/config/project.rs",
+      "sha256": "9710a47bde16ba9cf566487accfc2152537f9d260edfe34d0c953e8ae6f1d5e3"
+    },
+    {
+      "side": "head",
+      "name": "project_config_path",
+      "file": "crates/vize/src/commands/check/runner/resolve/config.rs",
+      "sha256": "ff3853cd1313df012df068050789b464ce3bcebf383d5a951f22fca133913f1a"
+    },
+    {
+      "side": "head",
+      "name": "find_nearest_tsconfig_path",
+      "file": "crates/vize/src/commands/check/runner/resolve/config.rs",
+      "sha256": "01b514820febbc802a5b8bf1b964a489386a4497e6cf637ecac2996d0f2e0f17"
+    },
+    {
+      "side": "head",
+      "name": "find_nearest_tsconfig_path_within",
+      "file": "crates/vize/src/commands/check/runner/resolve/config.rs",
+      "sha256": "35171efb416eb132b00c6ed5ced1c200740781174711422a40aa733f06b099f2"
+    },
+    {
+      "side": "head",
+      "name": "project_tsconfig",
+      "file": "crates/vize_canon/src/corsa_session_cache/lifecycle.rs",
+      "sha256": "3ac0f69f67109723dd40964cdcdafd866e0a303b4a32c4109c968d6b5070abb5"
+    },
+    {
+      "side": "head",
+      "name": "admission_configured_path_expression",
+      "file": "crates/vize_maestro/src/server/state/config/project.rs",
+      "sha256": "ab1f46d55052046edcfdfe4e5db8895140447d83b0c0a5e4de37a3c176991d39"
+    }
+  ],
+  "locksPerSource": 4,
+  "shippingRecipesPerSource": 11,
+  "unitTestsPassed": 13,
+  "hostControls": {
+    "passed": true,
+    "negativePacketMutants": 4,
+    "failedMetadataStillRetainsBinary": true,
+    "rejectedSchemas": 54,
+    "rawFailureControls": 3,
+    "rawFailurePlatform": "linux",
+    "actualFreshCacheOwners": 2,
+    "cacheBoundaryNegative": 1,
+    "corpusFiles": 1005,
+    "sfcFiles": 1000,
+    "sourceScheduleSha256": "6ff052e06523ec828ca54eeffad37e68bc1584e3c7945c9e136a1a2e776d11b2"
+  },
+  "kernel": {
+    "scenarios": 16,
+    "triplets": 288,
+    "timedObservations": 864,
+    "untimedPreflightObservations": 80,
+    "rawInvocations": 944,
+    "allOriginalPacketsEqual": true,
+    "allBalancedSchedulesMatch": true,
+    "cases": [
+      {
+        "name": "command-deep-ts",
+        "iterations": 12520,
+        "triplets": 18,
+        "candidateRatio": 1.0136344749879744,
+        "candidateCI": [
+          0.9958323971318116,
+          1.0284360513579598
+        ],
+        "sameBinaryRatio": 0.9986892830815033,
+        "sameBinaryCI": [
+          0.9734172242114013,
+          1.0042313500468092
+        ],
+        "authority": "bench-only-cargo-example-source-bound-diagnostic"
+      },
+      {
+        "name": "bounded-deep-ts",
+        "iterations": 10518,
+        "triplets": 18,
+        "candidateRatio": 1.0039956745551935,
+        "candidateCI": [
+          0.9842244524583215,
+          1.0365709271265287
+        ],
+        "sameBinaryRatio": 1.002335349726302,
+        "sameBinaryCI": [
+          0.9982244184445325,
+          1.0360744193376301
+        ],
+        "authority": "bench-only-cargo-example-source-bound-diagnostic"
+      },
+      {
+        "name": "session-deep-ts",
+        "iterations": 17730,
+        "triplets": 18,
+        "candidateRatio": 0.9742601285200119,
+        "candidateCI": [
+          0.9500680302541631,
+          0.9951195740371602
+        ],
+        "sameBinaryRatio": 1.010773052286076,
+        "sameBinaryCI": [
+          0.9736066672795433,
+          1.024591781733368
+        ],
+        "authority": "bench-only-cargo-example-source-bound-diagnostic"
+      },
+      {
+        "name": "command-nearest-js",
+        "iterations": 103487,
+        "triplets": 18,
+        "candidateRatio": 1.0042485677368975,
+        "candidateCI": [
+          0.993142922148009,
+          1.0252763672168923
+        ],
+        "sameBinaryRatio": 1.0055861705699285,
+        "sameBinaryCI": [
+          0.9724045557054715,
+          1.0239320918861967
+        ],
+        "authority": "bench-only-cargo-example-source-bound-diagnostic"
+      },
+      {
+        "name": "command-deep-js",
+        "iterations": 12423,
+        "triplets": 18,
+        "candidateRatio": 0.9998555445963503,
+        "candidateCI": [
+          0.9731697385674289,
+          1.026824212371293
+        ],
+        "sameBinaryRatio": 1.0084039233537176,
+        "sameBinaryCI": [
+          0.971641420054299,
+          1.0525458625904176
+        ],
+        "authority": "bench-only-cargo-example-source-bound-diagnostic"
+      },
+      {
+        "name": "session-js-shell",
+        "iterations": 17906,
+        "triplets": 18,
+        "candidateRatio": 0.9614065287286717,
+        "candidateCI": [
+          0.9316741277909395,
+          0.9770914939483466
+        ],
+        "sameBinaryRatio": 0.9740670957093598,
+        "sameBinaryCI": [
+          0.9554561837031234,
+          1.0000097747614616
+        ],
+        "authority": "bench-only-cargo-example-source-bound-diagnostic"
+      },
+      {
+        "name": "bounded-miss",
+        "iterations": 10471,
+        "triplets": 18,
+        "candidateRatio": 1.0115057390749587,
+        "candidateCI": [
+          0.9895941163743404,
+          1.0366331087746117
+        ],
+        "sameBinaryRatio": 0.9902070425668854,
+        "sameBinaryCI": [
+          0.9698040868249123,
+          1.034393819473497
+        ],
+        "authority": "bench-only-cargo-example-source-bound-diagnostic"
+      },
+      {
+        "name": "session-miss",
+        "iterations": 18227,
+        "triplets": 18,
+        "candidateRatio": 0.9770184960312338,
+        "candidateCI": [
+          0.9556246402997897,
+          0.9939439925603688
+        ],
+        "sameBinaryRatio": 0.9841391795521661,
+        "sameBinaryCI": [
+          0.943108087028401,
+          1.0144908883413506
+        ],
+        "authority": "bench-only-cargo-example-source-bound-diagnostic"
+      },
+      {
+        "name": "bounded-outside",
+        "iterations": 242428,
+        "triplets": 18,
+        "candidateRatio": 0.9998362254401355,
+        "candidateCI": [
+          0.9814999416877614,
+          1.0128590136641362
+        ],
+        "sameBinaryRatio": 1.002978584799854,
+        "sameBinaryCI": [
+          0.9911822668253919,
+          1.0199564713704152
+        ],
+        "authority": "bench-only-cargo-example-source-bound-diagnostic"
+      },
+      {
+        "name": "directory-invalid",
+        "iterations": 417258,
+        "triplets": 18,
+        "candidateRatio": 1.0028917689148162,
+        "candidateCI": [
+          0.9774951494159296,
+          1.043411722694096
+        ],
+        "sameBinaryRatio": 1.0101819177086155,
+        "sameBinaryCI": [
+          0.9915022438703227,
+          1.038429896497051
+        ],
+        "authority": "bench-only-cargo-example-source-bound-diagnostic"
+      },
+      {
+        "name": "constructor-relative",
+        "iterations": 2680127,
+        "triplets": 18,
+        "candidateRatio": 1.0069749259864433,
+        "candidateCI": [
+          0.9919627481783961,
+          1.051412252558816
+        ],
+        "sameBinaryRatio": 0.9953577036162946,
+        "sameBinaryCI": [
+          0.9784590010414973,
+          1.0151746862858542
+        ],
+        "authority": "bench-only-cargo-example-source-bound-diagnostic"
+      },
+      {
+        "name": "constructor-absolute",
+        "iterations": 3772399,
+        "triplets": 18,
+        "candidateRatio": 1.0139787871588863,
+        "candidateCI": [
+          0.9866172602328236,
+          1.0233036246917733
+        ],
+        "sameBinaryRatio": 1.0033274461146364,
+        "sameBinaryCI": [
+          0.9857710113330278,
+          1.0285079566821662
+        ],
+        "authority": "bench-only-cargo-example-source-bound-diagnostic"
+      },
+      {
+        "name": "constructor-unrooted",
+        "iterations": 8729812,
+        "triplets": 18,
+        "candidateRatio": 1.008036254207137,
+        "candidateCI": [
+          0.9875171327351067,
+          1.0234721513742815
+        ],
+        "sameBinaryRatio": 1.0037127480669978,
+        "sameBinaryCI": [
+          0.9966285706907771,
+          1.0133447922618752
+        ],
+        "authority": "bench-only-cargo-example-source-bound-diagnostic"
+      },
+      {
+        "name": "admission-relative",
+        "iterations": 6527060,
+        "triplets": 18,
+        "candidateRatio": 1.231438151496493,
+        "candidateCI": [
+          1.1972896930904728,
+          1.2446533548119616
+        ],
+        "sameBinaryRatio": 0.9827344801454592,
+        "sameBinaryCI": [
+          0.9655492061324014,
+          1.0129401868103622
+        ],
+        "authority": "bench-only-cargo-example-source-bound-diagnostic"
+      },
+      {
+        "name": "admission-absolute",
+        "iterations": 6537728,
+        "triplets": 18,
+        "candidateRatio": 0.69471502165719,
+        "candidateCI": [
+          0.675530694156525,
+          0.7102609395622382
+        ],
+        "sameBinaryRatio": 0.9881547464403324,
+        "sameBinaryCI": [
+          0.9645678586263209,
+          1.013337402117544
+        ],
+        "authority": "bench-only-cargo-example-source-bound-diagnostic"
+      },
+      {
+        "name": "admission-none",
+        "iterations": 149625935,
+        "triplets": 18,
+        "candidateRatio": 0.7836218785961222,
+        "candidateCI": [
+          0.7759634941768339,
+          0.829236154128642
+        ],
+        "sameBinaryRatio": 0.9999769959526899,
+        "sameBinaryCI": [
+          0.970685163808459,
+          1.0352897476775316
+        ],
+        "authority": "bench-only-cargo-example-source-bound-diagnostic"
+      }
+    ],
+    "graphs": [
+      {
+        "side": "base",
+        "core": [
+          {
+            "name": "vize_carton",
+            "featuresEqual": true,
+            "sha256Equal": false,
+            "normalFeatures": [
+              "default",
+              "lint-glob"
+            ],
+            "observerFeatures": [
+              "default",
+              "lint-glob"
+            ]
+          },
+          {
+            "name": "mimalloc",
+            "featuresEqual": true,
+            "sha256Equal": true,
+            "normalFeatures": [
+              "default"
+            ],
+            "observerFeatures": [
+              "default"
+            ]
+          },
+          {
+            "name": "serde_json",
+            "featuresEqual": true,
+            "sha256Equal": false,
+            "normalFeatures": [
+              "default",
+              "raw_value",
+              "std"
+            ],
+            "observerFeatures": [
+              "default",
+              "raw_value",
+              "std"
+            ]
+          },
+          {
+            "name": "serde",
+            "featuresEqual": true,
+            "sha256Equal": false,
+            "normalFeatures": [
+              "alloc",
+              "default",
+              "derive",
+              "serde_derive",
+              "std"
+            ],
+            "observerFeatures": [
+              "alloc",
+              "default",
+              "derive",
+              "serde_derive",
+              "std"
+            ]
+          },
+          {
+            "name": "vize_l0",
+            "featuresEqual": true,
+            "sha256Equal": false,
+            "normalFeatures": [
+              "default"
+            ],
+            "observerFeatures": [
+              "default"
+            ]
+          },
+          {
+            "name": "vize_l1",
+            "featuresEqual": false,
+            "sha256Equal": false,
+            "normalFeatures": [],
+            "observerFeatures": [
+              "diagnostic-edit-selection"
+            ]
+          }
+        ],
+        "normalCompilerSha256": "5073422953727c9427a76b7fce03aa9404da46315e5a1e4965389512a41e8db0",
+        "observerCompilerSha256": "5073422953727c9427a76b7fce03aa9404da46315e5a1e4965389512a41e8db0"
+      },
+      {
+        "side": "head",
+        "core": [
+          {
+            "name": "vize_carton",
+            "featuresEqual": true,
+            "sha256Equal": false,
+            "normalFeatures": [
+              "default",
+              "lint-glob"
+            ],
+            "observerFeatures": [
+              "default",
+              "lint-glob"
+            ]
+          },
+          {
+            "name": "mimalloc",
+            "featuresEqual": true,
+            "sha256Equal": true,
+            "normalFeatures": [
+              "default"
+            ],
+            "observerFeatures": [
+              "default"
+            ]
+          },
+          {
+            "name": "serde_json",
+            "featuresEqual": true,
+            "sha256Equal": false,
+            "normalFeatures": [
+              "default",
+              "raw_value",
+              "std"
+            ],
+            "observerFeatures": [
+              "default",
+              "raw_value",
+              "std"
+            ]
+          },
+          {
+            "name": "serde",
+            "featuresEqual": true,
+            "sha256Equal": false,
+            "normalFeatures": [
+              "alloc",
+              "default",
+              "derive",
+              "serde_derive",
+              "std"
+            ],
+            "observerFeatures": [
+              "alloc",
+              "default",
+              "derive",
+              "serde_derive",
+              "std"
+            ]
+          },
+          {
+            "name": "vize_l0",
+            "featuresEqual": true,
+            "sha256Equal": false,
+            "normalFeatures": [
+              "default"
+            ],
+            "observerFeatures": [
+              "default"
+            ]
+          },
+          {
+            "name": "vize_l1",
+            "featuresEqual": false,
+            "sha256Equal": false,
+            "normalFeatures": [],
+            "observerFeatures": [
+              "diagnostic-edit-selection"
+            ]
+          }
+        ],
+        "normalCompilerSha256": "5073422953727c9427a76b7fce03aa9404da46315e5a1e4965389512a41e8db0",
+        "observerCompilerSha256": "5073422953727c9427a76b7fce03aa9404da46315e5a1e4965389512a41e8db0"
+      }
+    ]
+  },
+  "shipping": {
+    "initialBaselineInvocations": 1,
+    "candidateInvocations": 0,
+    "measuredTriplets": 0,
+    "fullCliInvocations": 0,
+    "full1000SfcPackets": 0,
+    "qualified": false
+  },
+  "conclusion": "Frozen attempt held. Diagnostic kernels are not shipping CLI or actual LSP qualification. No source/fixture/oracle edit, no retry, no performance equivalence claim."
+}
