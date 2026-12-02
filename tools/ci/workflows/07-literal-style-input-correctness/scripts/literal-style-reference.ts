@@ -1,7 +1,15 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  closeSync,
+  existsSync,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  writeFileSync,
+  writeSync,
+} from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { fixtures, orderedRules } from "./literal-style-inputs.ts";
@@ -16,6 +24,7 @@ import {
   object,
   parse,
   readJson,
+  remainingWorkMs,
   run,
   sha,
   string,
@@ -57,16 +66,41 @@ export async function archives(directory: string): Promise<Json> {
   mkdirSync(directory, { recursive: true });
   const results = [];
   for (const pin of pins) {
-    const response = await fetch(pin.tarball);
-    const bytes = Buffer.from(await response.arrayBuffer());
     const name = pin.name.replaceAll("/", "_").replaceAll("@", "");
-    writeFileSync(join(directory, `${name}-${pin.version}.tgz`), bytes);
+    const path = join(directory, `${name}-${pin.version}.tgz`);
+    const fd = openSync(path, "w");
+    let status: number | null = null;
+    let failure: string | null = null;
+    writeJson(join(directory, `${name}-${pin.version}.http-started.json`), {
+      url: pin.tarball,
+      startedAt: Date.now(),
+    });
+    try {
+      const response = await fetch(pin.tarball, {
+        signal: AbortSignal.timeout(Math.min(120000, remainingWorkMs())),
+      });
+      status = response.status;
+      if (response.body === null) throw new Error("Archive response has no body");
+      const reader = response.body.getReader();
+      while (true) {
+        const chunk = await reader.read();
+        if (chunk.done) break;
+        writeSync(fd, chunk.value);
+      }
+    } catch (error: unknown) {
+      failure = error instanceof Error ? error.message : String(error);
+    } finally {
+      closeSync(fd);
+    }
+    const bytes = readFileSync(path);
     writeJson(join(directory, `${name}-${pin.version}.http.json`), {
-      status: response.status,
+      status,
       bytes: bytes.length,
       sha256: sha(bytes),
+      failure,
     });
-    if (response.status !== 200) throw new Error(`Archive HTTP failure for ${pin.name}`);
+    if (failure !== null || status !== 200)
+      throw new Error(`Archive HTTP failure for ${pin.name}; inspect raw partial body/status`);
     const integrity = "sha512-" + createHash("sha512").update(bytes).digest("base64");
     assert.equal(integrity, pin.integrity, `${pin.name} archive integrity`);
     results.push({ ...pin, sha256: sha(bytes), bytes: bytes.length });

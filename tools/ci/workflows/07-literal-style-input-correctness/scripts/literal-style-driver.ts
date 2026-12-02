@@ -15,6 +15,7 @@ import {
   object,
   parse,
   readJson,
+  remainingWorkMs,
   run,
   sha,
   string,
@@ -292,6 +293,14 @@ async function main(): Promise<void> {
   const source = resolve(sourceArg);
   const artifacts = resolve(artifactArg);
   mkdirSync(artifacts, { recursive: true });
+  if (mode === "correctness" && process.env.VIZE_LITERAL_WORK_DEADLINE_MS === undefined)
+    throw new Error("Workflow absolute work deadline required");
+  writeJson(join(artifacts, "work-started.json"), {
+    startedAt: Date.now(),
+    remainingWorkMs: remainingWorkMs(),
+    hardJobMinutes: 60,
+    minimumPackagingMinutes: 9,
+  });
   const sourceState = mode === "correctness" ? sourceGuard(source, artifacts) : null;
   const frozen = join(source, frozenPath);
   const bundleBytes = readFileSync(join(frozen, "bundle.json"));
@@ -366,8 +375,8 @@ async function main(): Promise<void> {
   );
   const guardText = decode(guardBytes);
   if (
-    !/^# tests 5$/m.test(guardText) ||
-    !/^# pass 5$/m.test(guardText) ||
+    !/^# tests 6$/m.test(guardText) ||
+    !/^# pass 6$/m.test(guardText) ||
     !/^# fail 0$/m.test(guardText) ||
     !/^# skipped 0$/m.test(guardText)
   )
@@ -544,7 +553,7 @@ async function main(): Promise<void> {
     ordinaryTestPasses: 13,
     compileFailPasses: 1,
     existingIgnored: 3,
-    driverGuardPasses: 5,
+    driverGuardPasses: 6,
     fallbackCount: 0,
     performanceQualified: false,
     defaultChanged: false,

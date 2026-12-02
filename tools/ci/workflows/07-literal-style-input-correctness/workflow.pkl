@@ -30,9 +30,35 @@ jobs {
       VIZE_LITERAL_CREUSOT_SOURCE = "${{ github.workspace }}/creusot-context"
     }
     steps = new Listing {
-      ...ci.stageWorkflow("07-literal-style-input-correctness")
+      new Dynamic {
+        name = "Check out the workflow's scripts"
+        uses = ci.checkout
+        `timeout-minutes` = 2
+        with {
+          ref = "${{ github.workflow_sha }}"
+          path = ".vize-workflow-tools"
+          `persist-credentials` = false
+          `sparse-checkout-cone-mode` = false
+          `sparse-checkout` = "/.github/actions/stage-workflow-scripts/\n/tools/ci/lib/scripts/\n/tools/ci/workflows/07-literal-style-input-correctness/scripts/"
+        }
+      }
+      new Dynamic {
+        name = "Stage scripts outside the source checkout"
+        uses = "./.vize-workflow-tools/.github/actions/stage-workflow-scripts"
+        `timeout-minutes` = 2
+      }
+      new Dynamic {
+        uses = ci.setupNode
+        `timeout-minutes` = 2
+        with {
+          `node-version` = "24.14.0"
+          `package-manager-cache` = false
+        }
+      }
+      ci.command("Reserve artifact packaging time", #"node "$VIZE_CI_FILES/literal-style-deadline.ts" "$RUNNER_TEMP/literal-style-correctness""#)
       new Dynamic {
         uses = ci.checkout
+        `timeout-minutes` = 3
         with {
           ref = "${{ inputs.source_sha }}"
           path = "source"
@@ -41,6 +67,7 @@ jobs {
       }
       new Dynamic {
         uses = ci.checkout
+        `timeout-minutes` = 3
         with {
           repository = "creusot-rs/creusot"
           ref = "65349025c67e69fcd7479f1f420fa5904f69bc27"
@@ -48,17 +75,15 @@ jobs {
           `persist-credentials` = false
         }
       }
-      ci.rust("1.100.0")
       new Dynamic {
-        uses = "./source/.github/actions/setup-wild-http-recovery"
-        with { `wild-version` = "0.9.0" }
+        uses = ci.setupRust
+        `timeout-minutes` = 5
+        with { toolchain = "1.100.0" }
       }
       new Dynamic {
-        uses = ci.setupNode
-        with {
-          `node-version` = "24.14.0"
-          `package-manager-cache` = false
-        }
+        uses = "./source/.github/actions/setup-wild-http-recovery"
+        `timeout-minutes` = 3
+        with { `wild-version` = "0.9.0" }
       }
       ci.command("Check exact sources, locked contexts and complete reference contracts", #"node "$VIZE_CI_FILES/literal-style-driver.ts" correctness "$GITHUB_WORKSPACE/source" "$RUNNER_TEMP/literal-style-correctness""#)
       new Dynamic {
