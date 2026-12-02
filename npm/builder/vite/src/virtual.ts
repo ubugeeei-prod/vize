@@ -68,11 +68,14 @@ function mayBePluginVisibleVirtualId(id: string): boolean {
   return !id.startsWith("\0") && id.includes(".vue") && id.includes("?");
 }
 
-export function fromPluginVisibleVirtualId(id: string): string | null {
+export function fromPluginVisibleVirtualId(
+  id: string,
+  classify: typeof classifyVitePluginRequest = classifyVitePluginRequest,
+): string | null {
   if (!mayBePluginVisibleVirtualId(id)) {
     return null;
   }
-  const request = classifyVitePluginRequest(id);
+  const request = classify(id);
   if (!isPluginVisibleVueVirtualPath(request.path) || !request.querySuffix) {
     return null;
   }

@@ -10,7 +10,6 @@ import {
   normalizeViteResolvedVuePath,
   resolveViteAliasRequest,
   resolveViteRelativeImport,
-  resolveViteVuePath,
   splitViteIdQuery,
 } from "@vizejs/native";
 
@@ -34,15 +33,20 @@ import {
 import { toNativeCssAliasRule } from "../utils/css.ts";
 import { resolveStyleVirtualId } from "./style-request.ts";
 import { resolveTemplateOnlySfcId, type ResolvedSfcId } from "./tree-shaking.ts";
+import { devRequestFacts, requestClassifier, resolveVuePathFacts } from "./request-facts.ts";
+import {
+  VUE_PEER_RUNTIME_ESM_ENTRIES,
+  VUE_PEER_RUNTIME_PACKAGES,
+  getBarePackageName,
+  isProjectVueRuntimeRequest,
+  isVuePeerRuntimeRequest,
+  isVueRuntimeRequest,
+} from "./vue-runtime-requests.ts";
 export function resolveVuePath(state: VizePluginState, id: string, importer?: string): string {
-  return resolveViteVuePath(state.root, id, importer);
+  return resolveVuePathFacts(state, id, importer);
 }
 
 const EMPTY_NATIVE_ALIAS_RULES: ReturnType<typeof toNativeCssAliasRule>[] = [];
-const VUE_PEER_RUNTIME_PACKAGES = new Set(["vue-router"]);
-const VUE_PEER_RUNTIME_ESM_ENTRIES = new Map<string, string[]>([
-  ["vue-router", ["dist/vue-router.mjs", "dist/vue-router.js", "index.mjs", "index.js"]],
-]);
 
 interface ResolveContext {
   environment?: {
@@ -92,22 +96,14 @@ function resolveWithVite(
 }
 
 function resolveAliasRequest(
-  state: Pick<VizePluginState, "cssAliasRules">,
+  state: Pick<VizePluginState, "cssAliasRules" | "server" | "requestFacts">,
   id: string,
 ): string | null {
-  return resolveViteAliasRequest(id, nativeCssAliasRules(state));
-}
-
-function getBarePackageName(id: string): string | null {
-  if (!isViteBareSpecifier(id)) {
-    return null;
-  }
-
-  const segments = id.split("/");
-  if (id.startsWith("@")) {
-    return segments.length >= 2 ? `${segments[0]}/${segments[1]}` : null;
-  }
-  return segments[0] || null;
+  // No rule can rewrite the request.
+  if (state.cssAliasRules.length === 0) return null;
+  const facts = devRequestFacts(state);
+  if (!facts) return resolveViteAliasRequest(id, nativeCssAliasRules(state));
+  return facts.remember("alias", id, () => resolveViteAliasRequest(id, nativeCssAliasRules(state)));
 }
 
 function resolveBareImportFromPnpmHoist(request: string, base: string): string | null {
@@ -304,21 +300,6 @@ function resolveVueBundlerEntryFromPnpmHoist(
   }
 
   return null;
-}
-
-function isVueRuntimeRequest(id: string): boolean {
-  const request = splitViteIdQuery(id).request;
-  return request === "vue" || (request.startsWith("vue/dist/") && request.endsWith(".js"));
-}
-
-function isVuePeerRuntimeRequest(id: string): boolean {
-  const request = splitViteIdQuery(id).request;
-  const packageName = getBarePackageName(request);
-  return packageName ? VUE_PEER_RUNTIME_PACKAGES.has(packageName) : false;
-}
-
-function isProjectVueRuntimeRequest(id: string): boolean {
-  return isVueRuntimeRequest(id) || isVuePeerRuntimeRequest(id);
 }
 
 function isVueServerRendererRequest(request: string): boolean {
@@ -832,8 +813,9 @@ export async function resolveIdHook(
     (importer
       ? isPluginVisibleSsrVirtualId(importer, isBuild ? undefined : (importerRequest ?? undefined))
       : false);
-  const request = classifyVitePluginRequest(id);
-  const pluginVisibleVirtualPath = fromPluginVisibleVirtualId(id);
+  const classify = requestClassifier(state);
+  const request = classify(id);
+  const pluginVisibleVirtualPath = fromPluginVisibleVirtualId(id, classify);
 
   const projectVueRuntime = await resolveProjectVueRuntime(ctx, state, id, importer, isSsrRequest);
   if (projectVueRuntime) {
@@ -942,7 +924,7 @@ export async function resolveIdHook(
       ? (importerRequest?.strippedVirtualPath ?? "")
       : isVizeVirtualImporter
         ? (importerRequest?.vizeVirtualPath ?? "")
-        : cleanVueSfcImporter(importer, importerRequest);
+        : cleanVueSfcImporter(importer, importerRequest, classify);
 
     state.logger.log(`resolveId from virtual: id=${id}, cleanImporter=${cleanImporter}`);
 

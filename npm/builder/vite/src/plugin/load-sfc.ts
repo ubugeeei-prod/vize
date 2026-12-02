@@ -34,11 +34,12 @@ function shouldLoadVueSfcRequest(request: ReturnType<typeof classifyVitePluginRe
 
 export function getLoadableVueSfcPath(
   request: ReturnType<typeof classifyVitePluginRequest>,
+  classify: typeof classifyVitePluginRequest = classifyVitePluginRequest,
 ): string | null {
   if (!shouldLoadVueSfcRequest(request)) {
     return null;
   }
-  return classifyVitePluginRequest(request.normalizedFsId ?? request.path).normalizedVuePath;
+  return classify(request.normalizedFsId ?? request.path).normalizedVuePath;
 }
 
 export function shouldLoadCompiledVueSfcPath(

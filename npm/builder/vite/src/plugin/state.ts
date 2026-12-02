@@ -16,6 +16,7 @@ import { createLogger } from "../transform.ts";
 import type { HmrUpdateType } from "../hmr.ts";
 import type { FilesystemEpoch } from "./filesystem-epoch.ts";
 import type { PrecompileFileMetadata } from "./precompile.ts";
+import type { DevRequestFacts } from "./request-facts.ts";
 import {
   resolvePluginVueCompileOptions,
   type PluginVueCompileOptions,
@@ -52,6 +53,8 @@ export interface VizePluginState {
   viteResolveCache?: Map<string, Promise<{ id: string; external?: boolean } | null>>;
   /** One classification for adjacent dev imports from the same module. */
   viteImporterRequest?: { id: string; request: ReturnType<typeof classifyVitePluginRequest> };
+  /** A dev server's answers about its module ids (`request-facts.ts`). */
+  requestFacts?: DevRequestFacts;
   isProduction: boolean;
   /**
    * Whether Vite's own `build.sourcemap` asks for source maps (#3399).

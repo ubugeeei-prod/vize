@@ -25,6 +25,7 @@ type ResolveWithVite = (
 export function cleanVueSfcImporter(
   importer: string,
   request: ReturnType<typeof classifyVitePluginRequest> | null,
+  classify: typeof classifyVitePluginRequest = classifyVitePluginRequest,
 ): string {
   let cleanImporter = request?.normalizedFsId ?? request?.normalizedVuePath ?? importer;
 
@@ -34,7 +35,7 @@ export function cleanVueSfcImporter(
     cleanImporter = cleanImporter.slice("__x00__".length);
   }
 
-  return classifyVitePluginRequest(cleanImporter).normalizedVuePath;
+  return classify(cleanImporter).normalizedVuePath;
 }
 
 export async function resolveRelativeVueSfcImport(

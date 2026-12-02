@@ -30,6 +30,7 @@ import { CUSTOM_BLOCK_SRC_MODULE } from "../custom-blocks.ts";
 import { loadCustomBlock } from "./custom-block-load.ts";
 import { isServedFileAllowed, servedStylesheetRoots } from "./served-files.ts";
 import { getSfcModuleRequest, loadSfcModuleSource } from "./sfc-module.ts";
+import { requestClassifier } from "./request-facts.ts";
 
 export { normalizeVueServerRendererImport };
 export { getBoundaryPlaceholderCode } from "./sfc-module.ts";
@@ -108,9 +109,10 @@ export function loadHook(
 ): string | { code: string; map: SourceMapV3 | null } | null {
   if (!LOAD_ID_FILTER.some((pattern) => pattern.test(id))) return null;
 
-  const request = classifyVitePluginRequest(id);
-  const pluginVisibleVirtualPath = fromPluginVisibleVirtualId(id);
-  const loadableVueSfcPath = getLoadableVueSfcPath(request);
+  const classify = requestClassifier(state);
+  const request = classify(id);
+  const pluginVisibleVirtualPath = fromPluginVisibleVirtualId(id, classify);
+  const loadableVueSfcPath = getLoadableVueSfcPath(request, classify);
 
   // Pick the correct viteBase for URL resolution based on the build environment.
   const currentBase = loadOptions?.ssr ? state.serverViteBase : state.clientViteBase;
@@ -131,7 +133,7 @@ export function loadHook(
   // Strip the \0 prefix and the appended extension suffix for style virtual IDs.
   const styleId = normalizeStyleVirtualId(id);
 
-  const styleRequest = classifyVitePluginRequest(styleId);
+  const styleRequest = classify(styleId);
   if (styleRequest.isVueStyleQuery) {
     const isRootRelative =
       !!styleRequest.querySuffix &&
@@ -296,7 +298,7 @@ export function transformJsxRequest(
   id: string,
   options?: { ssr?: boolean },
 ): TransformResult | undefined {
-  const request = classifyVitePluginRequest(id);
+  const request = requestClassifier(state)(id);
   if (!shouldTransformJsxRequest(state, request)) {
     return undefined;
   }
@@ -346,7 +348,8 @@ export async function transformHook(
     return tsrxResult;
   }
 
-  const pluginVisibleVirtualPath = fromPluginVisibleVirtualId(id);
+  const classify = requestClassifier(state);
+  const pluginVisibleVirtualPath = fromPluginVisibleVirtualId(id, classify);
 
   // Compile `.jsx`/`.tsx` Vue components through Vize. Unlike SFCs, JSX/TSX
   // modules are real files Vite hands directly to the transform hook, so they
@@ -360,7 +363,7 @@ export async function transformHook(
     return null;
   }
 
-  const request = classifyVitePluginRequest(id);
+  const request = classify(id);
   // An SFC main module is still SFC text here; its compile stage applies these.
   if (!request.isMacroVirtualId && getSfcModuleRequest(state, id)) return null;
   if (request.isVizeVirtual || request.isMacroVirtualId || pluginVisibleVirtualPath) {
