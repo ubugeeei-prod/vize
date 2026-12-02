@@ -1,0 +1,282 @@
+{
+  "schema": "vize.checkJs609BaselineCapture.v1",
+  "reviewed": false,
+  "status": "root-protocol-review-pending",
+  "source": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+  "tree": "f3acb5eab85933160eafb049f044261ac3e4e519",
+  "mode": "four normal CLI observations only;no source modification;no timings;no parity qualification",
+  "binary": {
+    "artifact": 15635402396,
+    "archiveBytes": 32694133,
+    "archiveSha256": "54b83dce32fb6d97e8db029a2894e730aa965cb6290f986b102a6a37c56b52de",
+    "file": "vize",
+    "sha256": "7a7d5e0c654c5480dc336550756938a30473e555a0388d9d99f6541eb5570a53",
+    "bytes": 82360472,
+    "buildReceiptSha256": "f1565bde256b593478f0609fe3e36fa0e07881271eacd320a332e0c251fde00a",
+    "profile": "ci-opt;normaldefaultmimalloc;default+glyph+maestro;no profiling",
+    "versionOutput": "vize 0.474.0-dev"
+  },
+  "integrity": {
+    "artifact": 15635702931,
+    "archiveBytes": 1311064,
+    "archiveSha256": "7f45491fd12f5208731cf54fdbd8ed693c1a21e3de2c9a29d0aa97519fa3a092",
+    "reusedCorpusCredit": "inheritedsinglecorpusonly;no newJS/fullpolicy/UI credit"
+  },
+  "provider": {
+    "corsaVersion": "7.0.2",
+    "corsaSha256": "4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4",
+    "vueVersion": "3.6.0-beta.10",
+    "vuePackageJsonSha256": "cee6c3f39c78ad85415fa0afbfd19fd3f9fdee0f04d92f1d33ce1fcc3ad757b9",
+    "corsaVersionOutput": "Version 7.0.2"
+  },
+  "datasets": [
+    {
+      "name": "core",
+      "files": [
+        {
+          "path": "scripts/js-authored-push.js",
+          "stored": "inputs/core/scripts/js-authored-push.js.txt",
+          "sha256": "092685c41afa7f60d72ccbb7c1e10cb71e980a347106aa967c7000e2227ef12d",
+          "bytes": 75
+        },
+        {
+          "path": "scripts/ts-authored-push.ts",
+          "stored": "inputs/core/scripts/ts-authored-push.ts.txt",
+          "sha256": "092685c41afa7f60d72ccbb7c1e10cb71e980a347106aa967c7000e2227ef12d",
+          "bytes": 75
+        },
+        {
+          "path": "src/js-authored-push.vue",
+          "stored": "inputs/core/src/js-authored-push.vue.txt",
+          "sha256": "002fda8e5965afa937b6d01e4c87895e5134b6d32503a20f835655ae7abe0cbf",
+          "bytes": 133
+        },
+        {
+          "path": "src/js-implicit-ref.vue",
+          "stored": "inputs/core/src/js-implicit-ref.vue.txt",
+          "sha256": "d7207807191c13604b0c10a21ad2fb08b9093d7051c128aaff52af7d65035eb8",
+          "bytes": 240
+        },
+        {
+          "path": "src/js-jsdoc-concrete-array.vue",
+          "stored": "inputs/core/src/js-jsdoc-concrete-array.vue.txt",
+          "sha256": "528b68b75db0a20e1d990eae69bdfeb8d6c6672cdb41975cb93c8f4eb536b8a6",
+          "bytes": 295
+        },
+        {
+          "path": "src/js-jsdoc-concrete-ref.vue",
+          "stored": "inputs/core/src/js-jsdoc-concrete-ref.vue.txt",
+          "sha256": "9ee4e48f1a0f4b3e7c0438d0e8ead7cb54cd42ff15bc14ed16304a311492f630",
+          "bytes": 289
+        },
+        {
+          "path": "src/js-jsdoc-never-argument-cast.vue",
+          "stored": "inputs/core/src/js-jsdoc-never-argument-cast.vue.txt",
+          "sha256": "c6a72f7d93d82a3143030e9591c4095cb45ec5be5538c5689d375551e49a269c",
+          "bytes": 265
+        },
+        {
+          "path": "src/js-jsdoc-never-array.vue",
+          "stored": "inputs/core/src/js-jsdoc-never-array.vue.txt",
+          "sha256": "d23510e4a0c4ad9313ade87e733b34ed330b485e3648a0bd6890ef904194e24c",
+          "bytes": 288
+        },
+        {
+          "path": "src/js-jsdoc-never-ref.vue",
+          "stored": "inputs/core/src/js-jsdoc-never-ref.vue.txt",
+          "sha256": "6c5c9b313331af53debd71d6b64275d113d176e0c51e01252ec4f09863a44478",
+          "bytes": 282
+        },
+        {
+          "path": "src/ts-authored-push.vue",
+          "stored": "inputs/core/src/ts-authored-push.vue.txt",
+          "sha256": "5ad300aa8c5bd002d88fbe00f0e1aefcb87c864f9edd44ff4a519b9a2e26510a",
+          "bytes": 143
+        },
+        {
+          "path": "src/ts-concrete-ref.vue",
+          "stored": "inputs/core/src/ts-concrete-ref.vue.txt",
+          "sha256": "b99ce32cbbc309db28d396cedb15b7349848dc9fd74677f6b7982d5c0197e9b5",
+          "bytes": 266
+        },
+        {
+          "path": "src/ts-explicit-never-array.vue",
+          "stored": "inputs/core/src/ts-explicit-never-array.vue.txt",
+          "sha256": "8c467f8bc0391fbecf76b5bb0e6c84dd7f7754c6d1ecafdaed11ec9fdbfde438",
+          "bytes": 284
+        },
+        {
+          "path": "src/ts-explicit-never-ref.vue",
+          "stored": "inputs/core/src/ts-explicit-never-ref.vue.txt",
+          "sha256": "a8759b9d13041511225a5982765cf06882902dd6c0f32abd3db8608c3b9ada89",
+          "bytes": 278
+        },
+        {
+          "path": "src/ts-implicit-ref.vue",
+          "stored": "inputs/core/src/ts-implicit-ref.vue.txt",
+          "sha256": "0cd7c96a3d19dc184be28753add25f6d99822e32f014cd994c69a0e31c2fdc2f",
+          "bytes": 250
+        }
+      ],
+      "configs": {
+        "check-on": {
+          "stored": "inputs/core/check-on.json",
+          "sha256": "db9b4a3a0351fed4e2df9c6823972cb1ffce24a00d1efd4c355374283f49580c",
+          "bytes": 323
+        },
+        "check-off": {
+          "stored": "inputs/core/check-off.json",
+          "sha256": "5f6da9c39a651a621463a1a8cf20166bb8ec5525a438323c17628f449b4a2fe5",
+          "bytes": 324
+        }
+      },
+      "expectedCheckedFiles": [
+        "scripts/js-authored-push.js",
+        "scripts/ts-authored-push.ts",
+        "src/js-authored-push.vue",
+        "src/js-implicit-ref.vue",
+        "src/js-jsdoc-concrete-array.vue",
+        "src/js-jsdoc-concrete-ref.vue",
+        "src/js-jsdoc-never-argument-cast.vue",
+        "src/js-jsdoc-never-array.vue",
+        "src/js-jsdoc-never-ref.vue",
+        "src/ts-authored-push.vue",
+        "src/ts-concrete-ref.vue",
+        "src/ts-explicit-never-array.vue",
+        "src/ts-explicit-never-ref.vue",
+        "src/ts-implicit-ref.vue"
+      ],
+      "oracle": {
+        "path": "core-oracle-observations.json",
+        "sha256": "df2b131eaa2c13cec3113fd8e7cec0b2bee140cb171ee2a2c68770356799d81f"
+      },
+      "inputFreeze": {
+        "path": "core-inputs-frozen.json",
+        "sha256": "5621b8c93acc9afd2ba276f79b0f3ff6fd6c4e06d541f13c5af0090d3262244a"
+      }
+    },
+    {
+      "name": "successor",
+      "files": [
+        {
+          "path": "src/js-alias-explicit-ref.vue",
+          "stored": "inputs/successor/src/js-alias-explicit-ref.vue.txt",
+          "sha256": "bf1825d75d519460a1d6db152cb36793c5e8e3445f9580c66997376ea408cf9c",
+          "bytes": 309
+        },
+        {
+          "path": "src/js-alias-implicit-ref.vue",
+          "stored": "inputs/successor/src/js-alias-implicit-ref.vue.txt",
+          "sha256": "9bc31371ccb35ec929b6c53ff73c041eaecfd069a81ac81edac151c86ecdf6fc",
+          "bytes": 267
+        },
+        {
+          "path": "src/js-factory-explicit-return.vue",
+          "stored": "inputs/successor/src/js-factory-explicit-return.vue.txt",
+          "sha256": "c833eb97d91470c5fe06996fe83d692aa73d585f8076a9d1f09a398b3dcc1bc4",
+          "bytes": 307
+        },
+        {
+          "path": "src/js-import-explicit-ref.vue",
+          "stored": "inputs/successor/src/js-import-explicit-ref.vue.txt",
+          "sha256": "b35c8ff1f89a6f03a6c29e056b3af61be19a7b10c2dd54f922221d20e4264004",
+          "bytes": 265
+        },
+        {
+          "path": "src/js-import-implicit-ref.vue",
+          "stored": "inputs/successor/src/js-import-implicit-ref.vue.txt",
+          "sha256": "8401cd01c54aee0322e6ad79031d8248d97f6afb023b331427702fa941036436",
+          "bytes": 265
+        },
+        {
+          "path": "src/provider-explicit.js",
+          "stored": "inputs/successor/src/provider-explicit.js.txt",
+          "sha256": "a0be7de250a10d6bb781e8d90f8513f2d34368832b4c68493bd6cb83ae242238",
+          "bytes": 98
+        },
+        {
+          "path": "src/provider-implicit.js",
+          "stored": "inputs/successor/src/provider-implicit.js.txt",
+          "sha256": "fc5e0130a8b7de914a8bbb54d9870d739a80b4a1871e00cde637cbb1bc8ea9c8",
+          "bytes": 56
+        },
+        {
+          "path": "src/ts-import-explicit-js-ref.vue",
+          "stored": "inputs/successor/src/ts-import-explicit-js-ref.vue.txt",
+          "sha256": "cc199723389d86f1c730cc66245e1b49aeb187b9baa9b9eeb148ca394a22878a",
+          "bytes": 275
+        },
+        {
+          "path": "src/ts-import-implicit-js-ref.vue",
+          "stored": "inputs/successor/src/ts-import-implicit-js-ref.vue.txt",
+          "sha256": "c2fb7287102fe52b11485b8fdf20ab26a53084d6bc2b0a4329cac588d58b6c4c",
+          "bytes": 275
+        }
+      ],
+      "configs": {
+        "check-on": {
+          "stored": "inputs/successor/check-on.json",
+          "sha256": "db9b4a3a0351fed4e2df9c6823972cb1ffce24a00d1efd4c355374283f49580c",
+          "bytes": 323
+        },
+        "check-off": {
+          "stored": "inputs/successor/check-off.json",
+          "sha256": "5f6da9c39a651a621463a1a8cf20166bb8ec5525a438323c17628f449b4a2fe5",
+          "bytes": 324
+        }
+      },
+      "expectedCheckedFiles": [
+        "src/js-alias-explicit-ref.vue",
+        "src/js-alias-implicit-ref.vue",
+        "src/js-factory-explicit-return.vue",
+        "src/js-import-explicit-ref.vue",
+        "src/js-import-implicit-ref.vue",
+        "src/provider-explicit.js",
+        "src/provider-implicit.js",
+        "src/ts-import-explicit-js-ref.vue",
+        "src/ts-import-implicit-js-ref.vue"
+      ],
+      "oracle": {
+        "path": "successor-oracle-observations.json",
+        "sha256": "8c816c3333273d7e910c9bf0ba456507d8e075ae40106e786ece28462431d223"
+      },
+      "inputFreeze": {
+        "path": "successor-inputs-frozen.json",
+        "sha256": "d03cb3d3123840884bbbe78123b5ccd7d14e1394295afb830b4b91be5d83352b"
+      }
+    }
+  ],
+  "observations": 4,
+  "timeoutSeconds": 60,
+  "credit": {
+    "newSource": false,
+    "parity": false,
+    "performance": false
+  },
+  "inheritedCustody": {
+    "path": "inherited-custody.json",
+    "sha256": "a99bacecb1ed27217ab39f7bc319dd67a71186c7849f33602dc4260134575072",
+    "credit": "original singlecorpus only;no JS,new fullpolicy,UI or performance qualification"
+  },
+  "fileCoverageAuthority": {
+    "scope": "explicit check . with allowJs true includes every copied authoredVue/JS/TS file; both imported JS providers remain named coverage members",
+    "source": "609:crates/vize/src/commands/check/runner/program_inputs.rs filter_for_program +runner.rs authored_imports/reporting +runner/output/json.rs exact sorted file/program vectors",
+    "core": 14,
+    "successor": 9
+  },
+  "sourceOutput": {
+    "mechanism": "--quiet +repeat --save-virtual-ts-for for every14/9originalsource and__vize_helpers.d.ts;no --show-virtual-ts",
+    "producer": "609:runner/output.rs139-150 +runner/diagnostics.rs166-231",
+    "generatedPerCore": 15,
+    "generatedPerSuccessor": 10,
+    "totalGeneratedFiles": 50,
+    "sharedMeaning": "exported SHARED_PREAMBLE_DTS constant, not assumed effective/strict variant",
+    "postCheckSave": true,
+    "fullSourceBytesBeforeValidation": true
+  },
+  "setupVp": {
+    "action": "voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa",
+    "version": "1.8.0",
+    "authority": "exact owning609normal CLI driver4b08 setup pin; node-version-file rootpackage equals owningdriverpackage"
+  }
+}

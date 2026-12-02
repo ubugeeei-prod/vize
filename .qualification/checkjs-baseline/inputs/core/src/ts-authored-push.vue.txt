@@ -1,0 +1,8 @@
+<script setup lang="ts">
+import { ref } from "vue";
+const rows = ref([]);
+rows.value.push({id: 1});
+</script>
+<template>
+  <div />
+</template>

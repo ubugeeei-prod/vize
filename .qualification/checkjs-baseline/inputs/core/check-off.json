@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": false,
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "target": "ESNext",
+    "types": []
+  },
+  "include": [
+    "src/**/*.vue",
+    "scripts/**/*.js",
+    "scripts/**/*.ts"
+  ]
+}

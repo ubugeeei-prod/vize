@@ -1,0 +1,3 @@
+import { ref } from "vue";
+/** @type {import("vue").Ref<never[]>} */
+export const rows = ref([]);

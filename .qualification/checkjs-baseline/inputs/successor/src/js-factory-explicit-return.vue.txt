@@ -1,0 +1,14 @@
+<script setup>
+import { ref } from "vue";
+/** @returns {never[]} */
+function factory() { return []; }
+const rows = ref(factory());
+</script>
+<template>
+  <div v-for="row in rows">
+    {{ row.id }}
+    {{ row.id.toFixed(0) }}
+    {{ row.noSuchMember }}
+    {{ row.id.toFixed("wrong") }}
+  </div>
+</template>

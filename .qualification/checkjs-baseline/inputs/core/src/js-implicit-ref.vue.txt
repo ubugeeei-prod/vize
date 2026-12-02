@@ -1,0 +1,12 @@
+<script setup>
+import { ref } from "vue";
+const rows = ref([]);
+</script>
+<template>
+  <div v-for="row in rows">
+    {{ row.id }}
+    {{ row.id.toFixed(0) }}
+    {{ row.noSuchMember }}
+    {{ row.id.toFixed("wrong") }}
+  </div>
+</template>

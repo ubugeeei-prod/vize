@@ -1,0 +1,333 @@
+{
+  "kind": "bounded-successor-independent-observations-frozen-before-product-edits",
+  "inputFreezeSha256": "d03cb3d3123840884bbbe78123b5ccd7d14e1394295afb830b4b91be5d83352b",
+  "inputsFrozenAt": "2026-12-02T19:58:10.651Z",
+  "observedAt": "2026-12-02T19:58:35.467Z",
+  "harness": [
+    {
+      "file": "prepare.ts",
+      "sha256": "01971556c1f06ff15e0aca5228181d2450573f44435932ef045aa5d6874d04ef",
+      "bytes": 7820
+    },
+    {
+      "file": "observe.ts",
+      "sha256": "8bc4a90763147d948a01ac43a2feee66751f9a10e91dc97a24fa001b9e565845",
+      "bytes": 9870
+    },
+    {
+      "file": "package.json",
+      "sha256": "a90fc33418afa2b9cbf4768524b021135b965ecdf993457505bfae3ac44a8428",
+      "bytes": 33
+    },
+    {
+      "file": "tsconfig.json",
+      "sha256": "f7cadc60851a823871287424af2de9539c7e04c8c3f14571a98564a9698124c7",
+      "bytes": 450
+    }
+  ],
+  "node": {
+    "version": "v24.14.0",
+    "executable": "/Users/ubugeeei/.vite-plus/js_runtime/node/24.14.0/bin/node",
+    "sha256": "20a18709f0154d668f1bd6f6ea8c2a7ae001447b4b2c339732f22e57a8767a55"
+  },
+  "results": [
+    {
+      "mode": "check-off",
+      "process": {
+        "command": [
+          "/Users/ubugeeei/.vite-plus/js_runtime/node/24.14.0/bin/node",
+          "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc/bin/vue-tsc.js",
+          "--project",
+          "tsconfig.json",
+          "--noEmit",
+          "--pretty",
+          "false"
+        ],
+        "cwd": "/private/tmp/vize-checkjs-original-program-oracle-20261203/successor/observations/check-off",
+        "exitCode": 2,
+        "signal": null,
+        "spawnError": null,
+        "stdoutSha256": "bc8ddadf237f54c24705dffbcdcb6976480020e19fd990501186a5dcc8cceeb8",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "configSha256": "5f6da9c39a651a621463a1a8cf20166bb8ec5525a438323c17628f449b4a2fe5",
+        "checkJs": false,
+        "strict": true,
+        "allowJs": true
+      },
+      "diagnostics": [
+        {
+          "file": "src/ts-import-explicit-js-ref.vue",
+          "line": 7,
+          "column": 12,
+          "code": 2339,
+          "message": "Property 'id' does not exist on type 'never'.",
+          "caseId": "ts-import-explicit-js-ref/id"
+        },
+        {
+          "file": "src/ts-import-explicit-js-ref.vue",
+          "line": 8,
+          "column": 12,
+          "code": 2339,
+          "message": "Property 'id' does not exist on type 'never'.",
+          "caseId": "ts-import-explicit-js-ref/valid-number-operation"
+        },
+        {
+          "file": "src/ts-import-explicit-js-ref.vue",
+          "line": 9,
+          "column": 12,
+          "code": 2339,
+          "message": "Property 'noSuchMember' does not exist on type 'never'.",
+          "caseId": "ts-import-explicit-js-ref/unknown-property"
+        },
+        {
+          "file": "src/ts-import-explicit-js-ref.vue",
+          "line": 10,
+          "column": 12,
+          "code": 2339,
+          "message": "Property 'id' does not exist on type 'never'.",
+          "caseId": "ts-import-explicit-js-ref/invalid-number-argument"
+        },
+        {
+          "file": "src/ts-import-implicit-js-ref.vue",
+          "line": 7,
+          "column": 12,
+          "code": 2339,
+          "message": "Property 'id' does not exist on type 'never'.",
+          "caseId": "ts-import-implicit-js-ref/id"
+        },
+        {
+          "file": "src/ts-import-implicit-js-ref.vue",
+          "line": 8,
+          "column": 12,
+          "code": 2339,
+          "message": "Property 'id' does not exist on type 'never'.",
+          "caseId": "ts-import-implicit-js-ref/valid-number-operation"
+        },
+        {
+          "file": "src/ts-import-implicit-js-ref.vue",
+          "line": 9,
+          "column": 12,
+          "code": 2339,
+          "message": "Property 'noSuchMember' does not exist on type 'never'.",
+          "caseId": "ts-import-implicit-js-ref/unknown-property"
+        },
+        {
+          "file": "src/ts-import-implicit-js-ref.vue",
+          "line": 10,
+          "column": 12,
+          "code": 2339,
+          "message": "Property 'id' does not exist on type 'never'.",
+          "caseId": "ts-import-implicit-js-ref/invalid-number-argument"
+        }
+      ],
+      "unparsedLines": [],
+      "originalProgramFactsSha256": "de882f8939c1eb1ebcbdb54da5830e1ec1e86841b22b1c9a291faf5008e9e24a",
+      "credit": {
+        "product": false,
+        "native": false,
+        "performance": false
+      }
+    },
+    {
+      "mode": "check-on",
+      "process": {
+        "command": [
+          "/Users/ubugeeei/.vite-plus/js_runtime/node/24.14.0/bin/node",
+          "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc/bin/vue-tsc.js",
+          "--project",
+          "tsconfig.json",
+          "--noEmit",
+          "--pretty",
+          "false"
+        ],
+        "cwd": "/private/tmp/vize-checkjs-original-program-oracle-20261203/successor/observations/check-on",
+        "exitCode": 2,
+        "signal": null,
+        "spawnError": null,
+        "stdoutSha256": "278ffd57c3773f54ce544419b11a2ea6688d11678dc5ff33dd6f9d52802752f1",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "configSha256": "db9b4a3a0351fed4e2df9c6823972cb1ffce24a00d1efd4c355374283f49580c",
+        "checkJs": true,
+        "strict": true,
+        "allowJs": true
+      },
+      "diagnostics": [
+        {
+          "file": "src/js-alias-explicit-ref.vue",
+          "line": 9,
+          "column": 12,
+          "code": 2339,
+          "message": "Property 'id' does not exist on type 'never'.",
+          "caseId": "js-alias-explicit-ref/id"
+        },
+        {
+          "file": "src/js-alias-explicit-ref.vue",
+          "line": 10,
+          "column": 12,
+          "code": 2339,
+          "message": "Property 'id' does not exist on type 'never'.",
+          "caseId": "js-alias-explicit-ref/valid-number-operation"
+        },
+        {
+          "file": "src/js-alias-explicit-ref.vue",
+          "line": 11,
+          "column": 12,
+          "code": 2339,
+          "message": "Property 'noSuchMember' does not exist on type 'never'.",
+          "caseId": "js-alias-explicit-ref/unknown-property"
+        },
+        {
+          "file": "src/js-alias-explicit-ref.vue",
+          "line": 12,
+          "column": 12,
+          "code": 2339,
+          "message": "Property 'id' does not exist on type 'never'.",
+          "caseId": "js-alias-explicit-ref/invalid-number-argument"
+        },
+        {
+          "file": "src/js-factory-explicit-return.vue",
+          "line": 9,
+          "column": 12,
+          "code": 2339,
+          "message": "Property 'id' does not exist on type 'never'.",
+          "caseId": "js-factory-explicit-return/id"
+        },
+        {
+          "file": "src/js-factory-explicit-return.vue",
+          "line": 10,
+          "column": 12,
+          "code": 2339,
+          "message": "Property 'id' does not exist on type 'never'.",
+          "caseId": "js-factory-explicit-return/valid-number-operation"
+        },
+        {
+          "file": "src/js-factory-explicit-return.vue",
+          "line": 11,
+          "column": 12,
+          "code": 2339,
+          "message": "Property 'noSuchMember' does not exist on type 'never'.",
+          "caseId": "js-factory-explicit-return/unknown-property"
+        },
+        {
+          "file": "src/js-factory-explicit-return.vue",
+          "line": 12,
+          "column": 12,
+          "code": 2339,
+          "message": "Property 'id' does not exist on type 'never'.",
+          "caseId": "js-factory-explicit-return/invalid-number-argument"
+        },
+        {
+          "file": "src/js-import-explicit-ref.vue",
+          "line": 7,
+          "column": 12,
+          "code": 2339,
+          "message": "Property 'id' does not exist on type 'never'.",
+          "caseId": "js-import-explicit-ref/id"
+        },
+        {
+          "file": "src/js-import-explicit-ref.vue",
+          "line": 8,
+          "column": 12,
+          "code": 2339,
+          "message": "Property 'id' does not exist on type 'never'.",
+          "caseId": "js-import-explicit-ref/valid-number-operation"
+        },
+        {
+          "file": "src/js-import-explicit-ref.vue",
+          "line": 9,
+          "column": 12,
+          "code": 2339,
+          "message": "Property 'noSuchMember' does not exist on type 'never'.",
+          "caseId": "js-import-explicit-ref/unknown-property"
+        },
+        {
+          "file": "src/js-import-explicit-ref.vue",
+          "line": 10,
+          "column": 12,
+          "code": 2339,
+          "message": "Property 'id' does not exist on type 'never'.",
+          "caseId": "js-import-explicit-ref/invalid-number-argument"
+        },
+        {
+          "file": "src/ts-import-explicit-js-ref.vue",
+          "line": 7,
+          "column": 12,
+          "code": 2339,
+          "message": "Property 'id' does not exist on type 'never'.",
+          "caseId": "ts-import-explicit-js-ref/id"
+        },
+        {
+          "file": "src/ts-import-explicit-js-ref.vue",
+          "line": 8,
+          "column": 12,
+          "code": 2339,
+          "message": "Property 'id' does not exist on type 'never'.",
+          "caseId": "ts-import-explicit-js-ref/valid-number-operation"
+        },
+        {
+          "file": "src/ts-import-explicit-js-ref.vue",
+          "line": 9,
+          "column": 12,
+          "code": 2339,
+          "message": "Property 'noSuchMember' does not exist on type 'never'.",
+          "caseId": "ts-import-explicit-js-ref/unknown-property"
+        },
+        {
+          "file": "src/ts-import-explicit-js-ref.vue",
+          "line": 10,
+          "column": 12,
+          "code": 2339,
+          "message": "Property 'id' does not exist on type 'never'.",
+          "caseId": "ts-import-explicit-js-ref/invalid-number-argument"
+        },
+        {
+          "file": "src/ts-import-implicit-js-ref.vue",
+          "line": 7,
+          "column": 12,
+          "code": 2339,
+          "message": "Property 'id' does not exist on type 'never'.",
+          "caseId": "ts-import-implicit-js-ref/id"
+        },
+        {
+          "file": "src/ts-import-implicit-js-ref.vue",
+          "line": 8,
+          "column": 12,
+          "code": 2339,
+          "message": "Property 'id' does not exist on type 'never'.",
+          "caseId": "ts-import-implicit-js-ref/valid-number-operation"
+        },
+        {
+          "file": "src/ts-import-implicit-js-ref.vue",
+          "line": 9,
+          "column": 12,
+          "code": 2339,
+          "message": "Property 'noSuchMember' does not exist on type 'never'.",
+          "caseId": "ts-import-implicit-js-ref/unknown-property"
+        },
+        {
+          "file": "src/ts-import-implicit-js-ref.vue",
+          "line": 10,
+          "column": 12,
+          "code": 2339,
+          "message": "Property 'id' does not exist on type 'never'.",
+          "caseId": "ts-import-implicit-js-ref/invalid-number-argument"
+        }
+      ],
+      "unparsedLines": [],
+      "originalProgramFactsSha256": "1074a7947585a1e8dba0fc560c0800b27d8b51a26805e44c2e77364cc8ebfc9f",
+      "credit": {
+        "product": false,
+        "native": false,
+        "performance": false
+      }
+    }
+  ],
+  "expectedCountsBeforeObservation": null,
+  "productClassification": null,
+  "productSourcesLoaded": false,
+  "credit": {
+    "product": false,
+    "native": false,
+    "performance": false
+  }
+}

@@ -1,0 +1,2094 @@
+{
+  "schema": "vize.reused609NormalCliReadOnlyCustody.v1",
+  "createdAt": "2026-12-02T20:07:24.476Z",
+  "source": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+  "tree": "f3acb5eab85933160eafb049f044261ac3e4e519",
+  "driver": "4b08aaa810e7b9977c4904275fc0a363935c4716",
+  "commonObserverOwner": "392b2e363fc3cbf3b3b5b45990d91963b9d6fc75",
+  "officialArtifacts": [
+    {
+      "id": 15635702931,
+      "name": "native-observer-integrity-1",
+      "archive": "/tmp/vize-checkjs-baseline-609-custody-20261203/archives/native-observer-integrity-1-15635702931.zip",
+      "bytes": 1311064,
+      "sha256": "7f45491fd12f5208731cf54fdbd8ed693c1a21e3de2c9a29d0aa97519fa3a092",
+      "officialDigestMatched": true,
+      "target": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931",
+      "entryCount": 1
+    },
+    {
+      "id": 15635402396,
+      "name": "native-control-normal-cli",
+      "archive": "/tmp/vize-checkjs-baseline-609-custody-20261203/archives/native-control-normal-cli-15635402396.zip",
+      "bytes": 32694133,
+      "sha256": "54b83dce32fb6d97e8db029a2894e730aa965cb6290f986b102a6a37c56b52de",
+      "officialDigestMatched": true,
+      "target": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635402396",
+      "entryCount": 5
+    }
+  ],
+  "sourceCustody": {
+    "path": "/tmp/vize-checkjs-baseline-609-custody-20261203/source-custody.json",
+    "bytes": 10817,
+    "sha256": "fbdcf5173728b981b57a4ddbdb5ba2f4d0b8450dc4ea21a31a06097e9d655ce9"
+  },
+  "buildReceipt": {
+    "path": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635402396/build.json",
+    "bytes": 4024,
+    "sha256": "f1565bde256b593478f0609fe3e36fa0e07881271eacd320a332e0c251fde00a"
+  },
+  "payload": {
+    "path": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635402396/payload.json",
+    "bytes": 3972,
+    "sha256": "2b01082b508a344e5d756d6674d83401ff634afc9b01e31ea776e60bea33fce0"
+  },
+  "normalCli": {
+    "local": {
+      "path": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635402396/vize",
+      "bytes": 82360472,
+      "sha256": "7a7d5e0c654c5480dc336550756938a30473e555a0388d9d99f6541eb5570a53"
+    },
+    "originalPath": "/home/runner/_work/vize/vize/normal-cli/vize",
+    "artifactVersion": "vize 0.474.0-dev",
+    "format": "ELF64 little-endian x86_64",
+    "profile": "ci-opt",
+    "lto": "thin",
+    "codegenUnits": 16,
+    "features": [
+      "default",
+      "glyph",
+      "maestro"
+    ],
+    "artifactProfile": {
+      "opt_level": "3",
+      "debuginfo": 0,
+      "debug_assertions": false,
+      "overflow_checks": false,
+      "test": false
+    },
+    "allocation": false
+  },
+  "corsa": {
+    "inherited": {
+      "path": "/home/runner/_work/vize/vize/driver/node_modules/.pnpm/@typescript+typescript-linux-x64@7.0.2/node_modules/@typescript/typescript-linux-x64/lib/tsc",
+      "bytes": 24101026,
+      "sha256": "4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4",
+      "version": "Version 7.0.2",
+      "versionStatus": 0
+    },
+    "localSameByteCandidate": {
+      "path": "/tmp/vize-functional-cli-campaign-next-20261203/provider-bytes/tsc-linux-x64",
+      "bytes": 24101026,
+      "sha256": "4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4"
+    },
+    "localManifest": {
+      "path": "/tmp/vize-functional-cli-campaign-next-20261203/provider-bytes/package.json",
+      "bytes": 1042,
+      "sha256": "d229521d1ab1d09e60eeb887c8be8e9454a1ea184fe801dcbfa276da3c569cf7"
+    },
+    "actualBinaryNotIncludedInDownloadedArtifacts": true,
+    "executedHere": false
+  },
+  "vue": {
+    "recordedOriginalPath": "/home/runner/_work/vize/vize/driver/node_modules/.pnpm/vue@3.6.0-beta.10_typescript@6.0.3/node_modules/vue",
+    "version": "3.6.0-beta.10",
+    "manifestSha256": "cee6c3f39c78ad85415fa0afbfd19fd3f9fdee0f04d92f1d33ce1fcc3ad757b9"
+  },
+  "inheritedProof": {
+    "scope": "one unchanged1000SFC corpus, complete1001-file native packet/cache integrity only",
+    "calls": 12,
+    "nativeAndReceiptFiles": 108,
+    "buildInfoFiles": 54,
+    "receiptFiles": 54,
+    "corpusPhysicalFiles": 1005,
+    "corpusSha256": "36ea34653dfe8c5d80ffb029b3b9d3af3a903d8c17eb30090676a2f31cad24cc",
+    "packet": {
+      "fileCount": 1001,
+      "errorCount": 700,
+      "warningCount": 0,
+      "canonicalSha256": "8d47ad622a47eeff768bba141d2492cf84d6d56ca6631ecd92492ad4dae9e029",
+      "rawDerived": {
+        "path": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/expected-derived-packet.json",
+        "bytes": 181421,
+        "sha256": "4374f6b91ea3030a1f89d655dbce2ace3fb2168d2964d997296cc3df69c5f807"
+      }
+    },
+    "originalReference": {
+      "originalRun": 46912894237,
+      "originalSource": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+      "originalFileSha256": "4374f6b91ea3030a1f89d655dbce2ace3fb2168d2964d997296cc3df69c5f807",
+      "providerAdaptation": {
+        "field": "programs[0].compilerOptions.paths.vue[0]",
+        "before": "/home/runner/_work/vize/vize/driver/node_modules/.pnpm/vue@3.6.0-beta.10_typescript@6.0.3/node_modules/vue",
+        "after": "/home/runner/_work/vize/vize/driver/node_modules/.pnpm/vue@3.6.0-beta.10_typescript@6.0.3/node_modules/vue",
+        "version": "3.6.0-beta.10",
+        "packageJsonSha256": "cee6c3f39c78ad85415fa0afbfd19fd3f9fdee0f04d92f1d33ce1fcc3ad757b9"
+      },
+      "policy": "no other field rewrites/drops; retain programs/options/diagnostics/duplicates"
+    },
+    "performanceQualified": false
+  },
+  "calls": [
+    {
+      "lane": "check-1",
+      "phase": "A1",
+      "invocation": {
+        "path": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-1/A1/raw/invocation.json",
+        "bytes": 3337,
+        "sha256": "930cc45951cd11263bcb03eb80bdd81ccc93f960d0872b9f4ad4c6ff4ce99de7"
+      },
+      "stdout": {
+        "path": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-1/A1/raw/stdout.txt",
+        "bytes": 181421,
+        "sha256": "4374f6b91ea3030a1f89d655dbce2ace3fb2168d2964d997296cc3df69c5f807"
+      },
+      "nativeCache": {
+        "path": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-1/A1/native-cache/cache-witness.json",
+        "bytes": 1787,
+        "sha256": "fd76d47a1457f994435ea2518ef941a60559bcf9d79dce8012e0995ea73b9070"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "error": null,
+      "cacheFiles": 2,
+      "fullPacketExact": true,
+      "originalRoot": "/tmp/vize-observer-cache-UNHyFp",
+      "home": "/home/runner",
+      "processCommand": {
+        "executable": "/home/runner/.vite-plus/js_runtime/node/24.14.0/bin/node",
+        "args": [
+          "/home/runner/_work/vize/vize/driver/.qualification/native-cache/execute-native.ts",
+          "/home/runner/_work/vize/vize/normal-cli/vize",
+          "/home/runner/_work/vize/vize/native-integrity/result/check-1/A1/native-cache",
+          "check",
+          ".",
+          "--quiet",
+          "--no-config",
+          "--format",
+          "json",
+          "--tsconfig",
+          "/home/runner/_work/vize/vize/native-integrity/input/tsconfig.json",
+          "--corsa-path",
+          "/home/runner/_work/vize/vize/driver/node_modules/.pnpm/@typescript+typescript-linux-x64@7.0.2/node_modules/@typescript/typescript-linux-x64/lib/tsc",
+          "--servers",
+          "1"
+        ],
+        "cwd": "/home/runner/_work/vize/vize/native-integrity/input",
+        "env": {
+          "NO_COLOR": "1",
+          "VIZE_BENCH": "1",
+          "LC_ALL": "C",
+          "LANG": "C",
+          "PATH": "/home/runner/.vite-plus/js_runtime/node/24.14.0/bin:/home/runner/.vite-plus/bin:/snap/bin:/home/runner/.local/bin:/opt/pipx_bin:/home/runner/.cargo/bin:/home/runner/.config/composer/vendor/bin:/home/runner/.dotnet/tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin",
+          "HOME": "/home/runner",
+          "RAYON_NUM_THREADS": "1",
+          "GOMAXPROCS": "8",
+          "VIZE_CANON_CACHE_ROOT": "/tmp/vize-observer-cache-UNHyFp/canon",
+          "XDG_CACHE_HOME": "/tmp/vize-observer-cache-UNHyFp/xdg",
+          "TMPDIR": "/tmp/vize-observer-cache-UNHyFp/tmp",
+          "TMP": "/tmp/vize-observer-cache-UNHyFp/tmp",
+          "TEMP": "/tmp/vize-observer-cache-UNHyFp/tmp"
+        }
+      }
+    },
+    {
+      "lane": "check-1",
+      "phase": "A2",
+      "invocation": {
+        "path": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-1/A2/raw/invocation.json",
+        "bytes": 3336,
+        "sha256": "f854c50465dd99a176160f7095c3798cd5242cc6b5689f8099ec97e339755423"
+      },
+      "stdout": {
+        "path": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-1/A2/raw/stdout.txt",
+        "bytes": 181421,
+        "sha256": "4374f6b91ea3030a1f89d655dbce2ace3fb2168d2964d997296cc3df69c5f807"
+      },
+      "nativeCache": {
+        "path": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-1/A2/native-cache/cache-witness.json",
+        "bytes": 1787,
+        "sha256": "5d68595df43a5933fe5dd4fa7394f37938de9afb1331e3aca9146095aa993891"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "error": null,
+      "cacheFiles": 2,
+      "fullPacketExact": true,
+      "originalRoot": "/tmp/vize-observer-cache-THxyST",
+      "home": "/home/runner",
+      "processCommand": {
+        "executable": "/home/runner/.vite-plus/js_runtime/node/24.14.0/bin/node",
+        "args": [
+          "/home/runner/_work/vize/vize/driver/.qualification/native-cache/execute-native.ts",
+          "/home/runner/_work/vize/vize/normal-cli/vize",
+          "/home/runner/_work/vize/vize/native-integrity/result/check-1/A2/native-cache",
+          "check",
+          ".",
+          "--quiet",
+          "--no-config",
+          "--format",
+          "json",
+          "--tsconfig",
+          "/home/runner/_work/vize/vize/native-integrity/input/tsconfig.json",
+          "--corsa-path",
+          "/home/runner/_work/vize/vize/driver/node_modules/.pnpm/@typescript+typescript-linux-x64@7.0.2/node_modules/@typescript/typescript-linux-x64/lib/tsc",
+          "--servers",
+          "1"
+        ],
+        "cwd": "/home/runner/_work/vize/vize/native-integrity/input",
+        "env": {
+          "NO_COLOR": "1",
+          "VIZE_BENCH": "1",
+          "LC_ALL": "C",
+          "LANG": "C",
+          "PATH": "/home/runner/.vite-plus/js_runtime/node/24.14.0/bin:/home/runner/.vite-plus/bin:/snap/bin:/home/runner/.local/bin:/opt/pipx_bin:/home/runner/.cargo/bin:/home/runner/.config/composer/vendor/bin:/home/runner/.dotnet/tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin",
+          "HOME": "/home/runner",
+          "RAYON_NUM_THREADS": "1",
+          "GOMAXPROCS": "8",
+          "VIZE_CANON_CACHE_ROOT": "/tmp/vize-observer-cache-THxyST/canon",
+          "XDG_CACHE_HOME": "/tmp/vize-observer-cache-THxyST/xdg",
+          "TMPDIR": "/tmp/vize-observer-cache-THxyST/tmp",
+          "TMP": "/tmp/vize-observer-cache-THxyST/tmp",
+          "TEMP": "/tmp/vize-observer-cache-THxyST/tmp"
+        }
+      }
+    },
+    {
+      "lane": "check-1",
+      "phase": "A2-repeat",
+      "invocation": {
+        "path": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-1/A2-repeat/raw/invocation.json",
+        "bytes": 3365,
+        "sha256": "9465b1a1e78c752707f21efe493cda649d1ac6018ca39ec8c1318b1d370d0a13"
+      },
+      "stdout": {
+        "path": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-1/A2-repeat/raw/stdout.txt",
+        "bytes": 181421,
+        "sha256": "4374f6b91ea3030a1f89d655dbce2ace3fb2168d2964d997296cc3df69c5f807"
+      },
+      "nativeCache": {
+        "path": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-1/A2-repeat/native-cache/cache-witness.json",
+        "bytes": 1787,
+        "sha256": "dd484123d9cb604cede7c1d9f59f60e8c9a9c2c25db7a2ef098d5f21ab4fed3d"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "error": null,
+      "cacheFiles": 2,
+      "fullPacketExact": true,
+      "originalRoot": "/tmp/vize-observer-cache-Bcq3qh",
+      "home": "/home/runner",
+      "processCommand": {
+        "executable": "/home/runner/.vite-plus/js_runtime/node/24.14.0/bin/node",
+        "args": [
+          "/home/runner/_work/vize/vize/driver/.qualification/native-cache/execute-native.ts",
+          "/home/runner/_work/vize/vize/normal-cli/vize",
+          "/home/runner/_work/vize/vize/native-integrity/result/check-1/A2-repeat/native-cache",
+          "check",
+          ".",
+          "--quiet",
+          "--no-config",
+          "--format",
+          "json",
+          "--tsconfig",
+          "/home/runner/_work/vize/vize/native-integrity/input/tsconfig.json",
+          "--corsa-path",
+          "/home/runner/_work/vize/vize/driver/node_modules/.pnpm/@typescript+typescript-linux-x64@7.0.2/node_modules/@typescript/typescript-linux-x64/lib/tsc",
+          "--servers",
+          "1"
+        ],
+        "cwd": "/home/runner/_work/vize/vize/native-integrity/input",
+        "env": {
+          "NO_COLOR": "1",
+          "VIZE_BENCH": "1",
+          "LC_ALL": "C",
+          "LANG": "C",
+          "PATH": "/home/runner/.vite-plus/js_runtime/node/24.14.0/bin:/home/runner/.vite-plus/bin:/snap/bin:/home/runner/.local/bin:/opt/pipx_bin:/home/runner/.cargo/bin:/home/runner/.config/composer/vendor/bin:/home/runner/.dotnet/tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin",
+          "HOME": "/home/runner",
+          "RAYON_NUM_THREADS": "1",
+          "GOMAXPROCS": "8",
+          "VIZE_CANON_CACHE_ROOT": "/tmp/vize-observer-cache-Bcq3qh/canon",
+          "XDG_CACHE_HOME": "/tmp/vize-observer-cache-Bcq3qh/xdg",
+          "TMPDIR": "/tmp/vize-observer-cache-Bcq3qh/tmp",
+          "TMP": "/tmp/vize-observer-cache-Bcq3qh/tmp",
+          "TEMP": "/tmp/vize-observer-cache-Bcq3qh/tmp"
+        }
+      }
+    },
+    {
+      "lane": "check-1",
+      "phase": "A1-repeat",
+      "invocation": {
+        "path": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-1/A1-repeat/raw/invocation.json",
+        "bytes": 3365,
+        "sha256": "a08ab624dbfb4a1bab437e9ab7a52c0651e4e2558de1133739e72b9fcdc91a3b"
+      },
+      "stdout": {
+        "path": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-1/A1-repeat/raw/stdout.txt",
+        "bytes": 181421,
+        "sha256": "4374f6b91ea3030a1f89d655dbce2ace3fb2168d2964d997296cc3df69c5f807"
+      },
+      "nativeCache": {
+        "path": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-1/A1-repeat/native-cache/cache-witness.json",
+        "bytes": 1787,
+        "sha256": "76cbbd37ea641af26a81b9ebb6373627c3af94e639061772239716ec78368cd6"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "error": null,
+      "cacheFiles": 2,
+      "fullPacketExact": true,
+      "originalRoot": "/tmp/vize-observer-cache-QLRnXn",
+      "home": "/home/runner",
+      "processCommand": {
+        "executable": "/home/runner/.vite-plus/js_runtime/node/24.14.0/bin/node",
+        "args": [
+          "/home/runner/_work/vize/vize/driver/.qualification/native-cache/execute-native.ts",
+          "/home/runner/_work/vize/vize/normal-cli/vize",
+          "/home/runner/_work/vize/vize/native-integrity/result/check-1/A1-repeat/native-cache",
+          "check",
+          ".",
+          "--quiet",
+          "--no-config",
+          "--format",
+          "json",
+          "--tsconfig",
+          "/home/runner/_work/vize/vize/native-integrity/input/tsconfig.json",
+          "--corsa-path",
+          "/home/runner/_work/vize/vize/driver/node_modules/.pnpm/@typescript+typescript-linux-x64@7.0.2/node_modules/@typescript/typescript-linux-x64/lib/tsc",
+          "--servers",
+          "1"
+        ],
+        "cwd": "/home/runner/_work/vize/vize/native-integrity/input",
+        "env": {
+          "NO_COLOR": "1",
+          "VIZE_BENCH": "1",
+          "LC_ALL": "C",
+          "LANG": "C",
+          "PATH": "/home/runner/.vite-plus/js_runtime/node/24.14.0/bin:/home/runner/.vite-plus/bin:/snap/bin:/home/runner/.local/bin:/opt/pipx_bin:/home/runner/.cargo/bin:/home/runner/.config/composer/vendor/bin:/home/runner/.dotnet/tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin",
+          "HOME": "/home/runner",
+          "RAYON_NUM_THREADS": "1",
+          "GOMAXPROCS": "8",
+          "VIZE_CANON_CACHE_ROOT": "/tmp/vize-observer-cache-QLRnXn/canon",
+          "XDG_CACHE_HOME": "/tmp/vize-observer-cache-QLRnXn/xdg",
+          "TMPDIR": "/tmp/vize-observer-cache-QLRnXn/tmp",
+          "TMP": "/tmp/vize-observer-cache-QLRnXn/tmp",
+          "TEMP": "/tmp/vize-observer-cache-QLRnXn/tmp"
+        }
+      }
+    },
+    {
+      "lane": "check-1",
+      "phase": "A1-rss",
+      "invocation": {
+        "path": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-1/A1-rss/raw/invocation.json",
+        "bytes": 3502,
+        "sha256": "1323046cc4825c02fb3e5e1bf38557759a4bc8ea77caa5c3fbd42ba258b148e3"
+      },
+      "stdout": {
+        "path": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-1/A1-rss/raw/stdout.txt",
+        "bytes": 181421,
+        "sha256": "4374f6b91ea3030a1f89d655dbce2ace3fb2168d2964d997296cc3df69c5f807"
+      },
+      "nativeCache": {
+        "path": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-1/A1-rss/native-cache/cache-witness.json",
+        "bytes": 1787,
+        "sha256": "9a277d240abff010b7ea02371daed477c721a1b21099d139c07bc80010c9886e"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "error": null,
+      "cacheFiles": 2,
+      "fullPacketExact": true,
+      "originalRoot": "/tmp/vize-observer-cache-SQgwJ7",
+      "home": "/home/runner",
+      "processCommand": {
+        "executable": "/home/runner/.vite-plus/js_runtime/node/24.14.0/bin/node",
+        "args": [
+          "/home/runner/_work/vize/vize/driver/.qualification/native-cache/execute-native.ts",
+          "/home/runner/_work/vize/vize/normal-cli/vize",
+          "/home/runner/_work/vize/vize/native-integrity/result/check-1/A1-rss/native-cache",
+          "check",
+          ".",
+          "--quiet",
+          "--no-config",
+          "--format",
+          "json",
+          "--tsconfig",
+          "/home/runner/_work/vize/vize/native-integrity/input/tsconfig.json",
+          "--corsa-path",
+          "/home/runner/_work/vize/vize/driver/node_modules/.pnpm/@typescript+typescript-linux-x64@7.0.2/node_modules/@typescript/typescript-linux-x64/lib/tsc",
+          "--servers",
+          "1"
+        ],
+        "cwd": "/home/runner/_work/vize/vize/native-integrity/input",
+        "env": {
+          "NO_COLOR": "1",
+          "VIZE_BENCH": "1",
+          "LC_ALL": "C",
+          "LANG": "C",
+          "PATH": "/home/runner/.vite-plus/js_runtime/node/24.14.0/bin:/home/runner/.vite-plus/bin:/snap/bin:/home/runner/.local/bin:/opt/pipx_bin:/home/runner/.cargo/bin:/home/runner/.config/composer/vendor/bin:/home/runner/.dotnet/tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin",
+          "HOME": "/home/runner",
+          "RAYON_NUM_THREADS": "1",
+          "GOMAXPROCS": "8",
+          "VIZE_CANON_CACHE_ROOT": "/tmp/vize-observer-cache-SQgwJ7/canon",
+          "XDG_CACHE_HOME": "/tmp/vize-observer-cache-SQgwJ7/xdg",
+          "TMPDIR": "/tmp/vize-observer-cache-SQgwJ7/tmp",
+          "TMP": "/tmp/vize-observer-cache-SQgwJ7/tmp",
+          "TEMP": "/tmp/vize-observer-cache-SQgwJ7/tmp"
+        }
+      }
+    },
+    {
+      "lane": "check-1",
+      "phase": "A2-rss",
+      "invocation": {
+        "path": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-1/A2-rss/raw/invocation.json",
+        "bytes": 3495,
+        "sha256": "3e67af27f91cd8a73189d18a484d40d3c342706877d208e219a47481a9964683"
+      },
+      "stdout": {
+        "path": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-1/A2-rss/raw/stdout.txt",
+        "bytes": 181421,
+        "sha256": "4374f6b91ea3030a1f89d655dbce2ace3fb2168d2964d997296cc3df69c5f807"
+      },
+      "nativeCache": {
+        "path": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-1/A2-rss/native-cache/cache-witness.json",
+        "bytes": 1787,
+        "sha256": "d18fa9e7c1f22dcbc96a8bede49598fa132e70481c45040b5ecef54839aa3f59"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "error": null,
+      "cacheFiles": 2,
+      "fullPacketExact": true,
+      "originalRoot": "/tmp/vize-observer-cache-KsouVf",
+      "home": "/home/runner",
+      "processCommand": {
+        "executable": "/home/runner/.vite-plus/js_runtime/node/24.14.0/bin/node",
+        "args": [
+          "/home/runner/_work/vize/vize/driver/.qualification/native-cache/execute-native.ts",
+          "/home/runner/_work/vize/vize/normal-cli/vize",
+          "/home/runner/_work/vize/vize/native-integrity/result/check-1/A2-rss/native-cache",
+          "check",
+          ".",
+          "--quiet",
+          "--no-config",
+          "--format",
+          "json",
+          "--tsconfig",
+          "/home/runner/_work/vize/vize/native-integrity/input/tsconfig.json",
+          "--corsa-path",
+          "/home/runner/_work/vize/vize/driver/node_modules/.pnpm/@typescript+typescript-linux-x64@7.0.2/node_modules/@typescript/typescript-linux-x64/lib/tsc",
+          "--servers",
+          "1"
+        ],
+        "cwd": "/home/runner/_work/vize/vize/native-integrity/input",
+        "env": {
+          "NO_COLOR": "1",
+          "VIZE_BENCH": "1",
+          "LC_ALL": "C",
+          "LANG": "C",
+          "PATH": "/home/runner/.vite-plus/js_runtime/node/24.14.0/bin:/home/runner/.vite-plus/bin:/snap/bin:/home/runner/.local/bin:/opt/pipx_bin:/home/runner/.cargo/bin:/home/runner/.config/composer/vendor/bin:/home/runner/.dotnet/tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin",
+          "HOME": "/home/runner",
+          "RAYON_NUM_THREADS": "1",
+          "GOMAXPROCS": "8",
+          "VIZE_CANON_CACHE_ROOT": "/tmp/vize-observer-cache-KsouVf/canon",
+          "XDG_CACHE_HOME": "/tmp/vize-observer-cache-KsouVf/xdg",
+          "TMPDIR": "/tmp/vize-observer-cache-KsouVf/tmp",
+          "TMP": "/tmp/vize-observer-cache-KsouVf/tmp",
+          "TEMP": "/tmp/vize-observer-cache-KsouVf/tmp"
+        }
+      }
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1",
+      "invocation": {
+        "path": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1/raw/invocation.json",
+        "bytes": 3257,
+        "sha256": "7b271e8de30f3301b044a5381848f83883eba0d45180c3c78d9416c0bff63bef"
+      },
+      "stdout": {
+        "path": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1/raw/stdout.txt",
+        "bytes": 181421,
+        "sha256": "4374f6b91ea3030a1f89d655dbce2ace3fb2168d2964d997296cc3df69c5f807"
+      },
+      "nativeCache": {
+        "path": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1/native-cache/cache-witness.json",
+        "bytes": 6702,
+        "sha256": "f90b13b126b14d570f95ff6384889d0a2a307163d696c2aaf08b3120f5e28125"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "error": null,
+      "cacheFiles": 16,
+      "fullPacketExact": true,
+      "originalRoot": "/tmp/vize-observer-cache-SwJjce",
+      "home": "/home/runner",
+      "processCommand": {
+        "executable": "/home/runner/.vite-plus/js_runtime/node/24.14.0/bin/node",
+        "args": [
+          "/home/runner/_work/vize/vize/driver/.qualification/native-cache/execute-native.ts",
+          "/home/runner/_work/vize/vize/normal-cli/vize",
+          "/home/runner/_work/vize/vize/native-integrity/result/check-max/A1/native-cache",
+          "check",
+          ".",
+          "--quiet",
+          "--no-config",
+          "--format",
+          "json",
+          "--tsconfig",
+          "/home/runner/_work/vize/vize/native-integrity/input/tsconfig.json",
+          "--corsa-path",
+          "/home/runner/_work/vize/vize/driver/node_modules/.pnpm/@typescript+typescript-linux-x64@7.0.2/node_modules/@typescript/typescript-linux-x64/lib/tsc"
+        ],
+        "cwd": "/home/runner/_work/vize/vize/native-integrity/input",
+        "env": {
+          "NO_COLOR": "1",
+          "VIZE_BENCH": "1",
+          "LC_ALL": "C",
+          "LANG": "C",
+          "PATH": "/home/runner/.vite-plus/js_runtime/node/24.14.0/bin:/home/runner/.vite-plus/bin:/snap/bin:/home/runner/.local/bin:/opt/pipx_bin:/home/runner/.cargo/bin:/home/runner/.config/composer/vendor/bin:/home/runner/.dotnet/tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin",
+          "HOME": "/home/runner",
+          "GOMAXPROCS": "8",
+          "VIZE_CANON_CACHE_ROOT": "/tmp/vize-observer-cache-SwJjce/canon",
+          "XDG_CACHE_HOME": "/tmp/vize-observer-cache-SwJjce/xdg",
+          "TMPDIR": "/tmp/vize-observer-cache-SwJjce/tmp",
+          "TMP": "/tmp/vize-observer-cache-SwJjce/tmp",
+          "TEMP": "/tmp/vize-observer-cache-SwJjce/tmp"
+        }
+      }
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2",
+      "invocation": {
+        "path": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2/raw/invocation.json",
+        "bytes": 3257,
+        "sha256": "4313996e6f84f7e691213ac4ce1fde184ecb3811661508c7aabe09041f14a2ed"
+      },
+      "stdout": {
+        "path": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2/raw/stdout.txt",
+        "bytes": 181421,
+        "sha256": "4374f6b91ea3030a1f89d655dbce2ace3fb2168d2964d997296cc3df69c5f807"
+      },
+      "nativeCache": {
+        "path": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2/native-cache/cache-witness.json",
+        "bytes": 6702,
+        "sha256": "418b6c8a67e7eb5bb4185bbb7f47b9e333181d02e6b930e67b4d2dc99b903e87"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "error": null,
+      "cacheFiles": 16,
+      "fullPacketExact": true,
+      "originalRoot": "/tmp/vize-observer-cache-NNMcyG",
+      "home": "/home/runner",
+      "processCommand": {
+        "executable": "/home/runner/.vite-plus/js_runtime/node/24.14.0/bin/node",
+        "args": [
+          "/home/runner/_work/vize/vize/driver/.qualification/native-cache/execute-native.ts",
+          "/home/runner/_work/vize/vize/normal-cli/vize",
+          "/home/runner/_work/vize/vize/native-integrity/result/check-max/A2/native-cache",
+          "check",
+          ".",
+          "--quiet",
+          "--no-config",
+          "--format",
+          "json",
+          "--tsconfig",
+          "/home/runner/_work/vize/vize/native-integrity/input/tsconfig.json",
+          "--corsa-path",
+          "/home/runner/_work/vize/vize/driver/node_modules/.pnpm/@typescript+typescript-linux-x64@7.0.2/node_modules/@typescript/typescript-linux-x64/lib/tsc"
+        ],
+        "cwd": "/home/runner/_work/vize/vize/native-integrity/input",
+        "env": {
+          "NO_COLOR": "1",
+          "VIZE_BENCH": "1",
+          "LC_ALL": "C",
+          "LANG": "C",
+          "PATH": "/home/runner/.vite-plus/js_runtime/node/24.14.0/bin:/home/runner/.vite-plus/bin:/snap/bin:/home/runner/.local/bin:/opt/pipx_bin:/home/runner/.cargo/bin:/home/runner/.config/composer/vendor/bin:/home/runner/.dotnet/tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin",
+          "HOME": "/home/runner",
+          "GOMAXPROCS": "8",
+          "VIZE_CANON_CACHE_ROOT": "/tmp/vize-observer-cache-NNMcyG/canon",
+          "XDG_CACHE_HOME": "/tmp/vize-observer-cache-NNMcyG/xdg",
+          "TMPDIR": "/tmp/vize-observer-cache-NNMcyG/tmp",
+          "TMP": "/tmp/vize-observer-cache-NNMcyG/tmp",
+          "TEMP": "/tmp/vize-observer-cache-NNMcyG/tmp"
+        }
+      }
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2-repeat",
+      "invocation": {
+        "path": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2-repeat/raw/invocation.json",
+        "bytes": 3278,
+        "sha256": "d5d5b3f629cdc487ed4091bc18eca5a543fa5eb6c178f7afd22feacafcaa4cdf"
+      },
+      "stdout": {
+        "path": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2-repeat/raw/stdout.txt",
+        "bytes": 181421,
+        "sha256": "4374f6b91ea3030a1f89d655dbce2ace3fb2168d2964d997296cc3df69c5f807"
+      },
+      "nativeCache": {
+        "path": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2-repeat/native-cache/cache-witness.json",
+        "bytes": 6702,
+        "sha256": "00480df4f1a348a0a0daa1482744f34b6e202c3d22a49989b37282fa74c61037"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "error": null,
+      "cacheFiles": 16,
+      "fullPacketExact": true,
+      "originalRoot": "/tmp/vize-observer-cache-SO4TyR",
+      "home": "/home/runner",
+      "processCommand": {
+        "executable": "/home/runner/.vite-plus/js_runtime/node/24.14.0/bin/node",
+        "args": [
+          "/home/runner/_work/vize/vize/driver/.qualification/native-cache/execute-native.ts",
+          "/home/runner/_work/vize/vize/normal-cli/vize",
+          "/home/runner/_work/vize/vize/native-integrity/result/check-max/A2-repeat/native-cache",
+          "check",
+          ".",
+          "--quiet",
+          "--no-config",
+          "--format",
+          "json",
+          "--tsconfig",
+          "/home/runner/_work/vize/vize/native-integrity/input/tsconfig.json",
+          "--corsa-path",
+          "/home/runner/_work/vize/vize/driver/node_modules/.pnpm/@typescript+typescript-linux-x64@7.0.2/node_modules/@typescript/typescript-linux-x64/lib/tsc"
+        ],
+        "cwd": "/home/runner/_work/vize/vize/native-integrity/input",
+        "env": {
+          "NO_COLOR": "1",
+          "VIZE_BENCH": "1",
+          "LC_ALL": "C",
+          "LANG": "C",
+          "PATH": "/home/runner/.vite-plus/js_runtime/node/24.14.0/bin:/home/runner/.vite-plus/bin:/snap/bin:/home/runner/.local/bin:/opt/pipx_bin:/home/runner/.cargo/bin:/home/runner/.config/composer/vendor/bin:/home/runner/.dotnet/tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin",
+          "HOME": "/home/runner",
+          "GOMAXPROCS": "8",
+          "VIZE_CANON_CACHE_ROOT": "/tmp/vize-observer-cache-SO4TyR/canon",
+          "XDG_CACHE_HOME": "/tmp/vize-observer-cache-SO4TyR/xdg",
+          "TMPDIR": "/tmp/vize-observer-cache-SO4TyR/tmp",
+          "TMP": "/tmp/vize-observer-cache-SO4TyR/tmp",
+          "TEMP": "/tmp/vize-observer-cache-SO4TyR/tmp"
+        }
+      }
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1-repeat",
+      "invocation": {
+        "path": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1-repeat/raw/invocation.json",
+        "bytes": 3278,
+        "sha256": "1250b61aec16641b38d119dac859ff309c3b360285e60e7a77cb16ed9fe894a0"
+      },
+      "stdout": {
+        "path": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1-repeat/raw/stdout.txt",
+        "bytes": 181421,
+        "sha256": "4374f6b91ea3030a1f89d655dbce2ace3fb2168d2964d997296cc3df69c5f807"
+      },
+      "nativeCache": {
+        "path": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1-repeat/native-cache/cache-witness.json",
+        "bytes": 6702,
+        "sha256": "3a9426639100fcf8550a1dac1c3cbb89fa192c61d72d7b77926be1ba188be491"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "error": null,
+      "cacheFiles": 16,
+      "fullPacketExact": true,
+      "originalRoot": "/tmp/vize-observer-cache-pFkkiP",
+      "home": "/home/runner",
+      "processCommand": {
+        "executable": "/home/runner/.vite-plus/js_runtime/node/24.14.0/bin/node",
+        "args": [
+          "/home/runner/_work/vize/vize/driver/.qualification/native-cache/execute-native.ts",
+          "/home/runner/_work/vize/vize/normal-cli/vize",
+          "/home/runner/_work/vize/vize/native-integrity/result/check-max/A1-repeat/native-cache",
+          "check",
+          ".",
+          "--quiet",
+          "--no-config",
+          "--format",
+          "json",
+          "--tsconfig",
+          "/home/runner/_work/vize/vize/native-integrity/input/tsconfig.json",
+          "--corsa-path",
+          "/home/runner/_work/vize/vize/driver/node_modules/.pnpm/@typescript+typescript-linux-x64@7.0.2/node_modules/@typescript/typescript-linux-x64/lib/tsc"
+        ],
+        "cwd": "/home/runner/_work/vize/vize/native-integrity/input",
+        "env": {
+          "NO_COLOR": "1",
+          "VIZE_BENCH": "1",
+          "LC_ALL": "C",
+          "LANG": "C",
+          "PATH": "/home/runner/.vite-plus/js_runtime/node/24.14.0/bin:/home/runner/.vite-plus/bin:/snap/bin:/home/runner/.local/bin:/opt/pipx_bin:/home/runner/.cargo/bin:/home/runner/.config/composer/vendor/bin:/home/runner/.dotnet/tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin",
+          "HOME": "/home/runner",
+          "GOMAXPROCS": "8",
+          "VIZE_CANON_CACHE_ROOT": "/tmp/vize-observer-cache-pFkkiP/canon",
+          "XDG_CACHE_HOME": "/tmp/vize-observer-cache-pFkkiP/xdg",
+          "TMPDIR": "/tmp/vize-observer-cache-pFkkiP/tmp",
+          "TMP": "/tmp/vize-observer-cache-pFkkiP/tmp",
+          "TEMP": "/tmp/vize-observer-cache-pFkkiP/tmp"
+        }
+      }
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1-rss",
+      "invocation": {
+        "path": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1-rss/raw/invocation.json",
+        "bytes": 3417,
+        "sha256": "e11b53850b23237105779523668c92089cf106b62dc0ca119a9a2f0b67854173"
+      },
+      "stdout": {
+        "path": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1-rss/raw/stdout.txt",
+        "bytes": 181421,
+        "sha256": "4374f6b91ea3030a1f89d655dbce2ace3fb2168d2964d997296cc3df69c5f807"
+      },
+      "nativeCache": {
+        "path": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1-rss/native-cache/cache-witness.json",
+        "bytes": 6702,
+        "sha256": "d1456e888be48f0fe3902d52eb1bd0e1d63b29d6bf251f2e54a73b7b20c0db71"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "error": null,
+      "cacheFiles": 16,
+      "fullPacketExact": true,
+      "originalRoot": "/tmp/vize-observer-cache-CRVu0l",
+      "home": "/home/runner",
+      "processCommand": {
+        "executable": "/home/runner/.vite-plus/js_runtime/node/24.14.0/bin/node",
+        "args": [
+          "/home/runner/_work/vize/vize/driver/.qualification/native-cache/execute-native.ts",
+          "/home/runner/_work/vize/vize/normal-cli/vize",
+          "/home/runner/_work/vize/vize/native-integrity/result/check-max/A1-rss/native-cache",
+          "check",
+          ".",
+          "--quiet",
+          "--no-config",
+          "--format",
+          "json",
+          "--tsconfig",
+          "/home/runner/_work/vize/vize/native-integrity/input/tsconfig.json",
+          "--corsa-path",
+          "/home/runner/_work/vize/vize/driver/node_modules/.pnpm/@typescript+typescript-linux-x64@7.0.2/node_modules/@typescript/typescript-linux-x64/lib/tsc"
+        ],
+        "cwd": "/home/runner/_work/vize/vize/native-integrity/input",
+        "env": {
+          "NO_COLOR": "1",
+          "VIZE_BENCH": "1",
+          "LC_ALL": "C",
+          "LANG": "C",
+          "PATH": "/home/runner/.vite-plus/js_runtime/node/24.14.0/bin:/home/runner/.vite-plus/bin:/snap/bin:/home/runner/.local/bin:/opt/pipx_bin:/home/runner/.cargo/bin:/home/runner/.config/composer/vendor/bin:/home/runner/.dotnet/tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin",
+          "HOME": "/home/runner",
+          "GOMAXPROCS": "8",
+          "VIZE_CANON_CACHE_ROOT": "/tmp/vize-observer-cache-CRVu0l/canon",
+          "XDG_CACHE_HOME": "/tmp/vize-observer-cache-CRVu0l/xdg",
+          "TMPDIR": "/tmp/vize-observer-cache-CRVu0l/tmp",
+          "TMP": "/tmp/vize-observer-cache-CRVu0l/tmp",
+          "TEMP": "/tmp/vize-observer-cache-CRVu0l/tmp"
+        }
+      }
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2-rss",
+      "invocation": {
+        "path": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2-rss/raw/invocation.json",
+        "bytes": 3417,
+        "sha256": "3413ea109877305efd6c4828439c1cc28d07c920e291819edb28c3c609dd022a"
+      },
+      "stdout": {
+        "path": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2-rss/raw/stdout.txt",
+        "bytes": 181421,
+        "sha256": "4374f6b91ea3030a1f89d655dbce2ace3fb2168d2964d997296cc3df69c5f807"
+      },
+      "nativeCache": {
+        "path": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2-rss/native-cache/cache-witness.json",
+        "bytes": 6702,
+        "sha256": "6a2a6e06a2908dbd1af38e6b0995628a890c536f3264133c215013330c679cf7"
+      },
+      "exitCode": 1,
+      "signal": null,
+      "error": null,
+      "cacheFiles": 16,
+      "fullPacketExact": true,
+      "originalRoot": "/tmp/vize-observer-cache-ndlcKn",
+      "home": "/home/runner",
+      "processCommand": {
+        "executable": "/home/runner/.vite-plus/js_runtime/node/24.14.0/bin/node",
+        "args": [
+          "/home/runner/_work/vize/vize/driver/.qualification/native-cache/execute-native.ts",
+          "/home/runner/_work/vize/vize/normal-cli/vize",
+          "/home/runner/_work/vize/vize/native-integrity/result/check-max/A2-rss/native-cache",
+          "check",
+          ".",
+          "--quiet",
+          "--no-config",
+          "--format",
+          "json",
+          "--tsconfig",
+          "/home/runner/_work/vize/vize/native-integrity/input/tsconfig.json",
+          "--corsa-path",
+          "/home/runner/_work/vize/vize/driver/node_modules/.pnpm/@typescript+typescript-linux-x64@7.0.2/node_modules/@typescript/typescript-linux-x64/lib/tsc"
+        ],
+        "cwd": "/home/runner/_work/vize/vize/native-integrity/input",
+        "env": {
+          "NO_COLOR": "1",
+          "VIZE_BENCH": "1",
+          "LC_ALL": "C",
+          "LANG": "C",
+          "PATH": "/home/runner/.vite-plus/js_runtime/node/24.14.0/bin:/home/runner/.vite-plus/bin:/snap/bin:/home/runner/.local/bin:/opt/pipx_bin:/home/runner/.cargo/bin:/home/runner/.config/composer/vendor/bin:/home/runner/.dotnet/tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin",
+          "HOME": "/home/runner",
+          "GOMAXPROCS": "8",
+          "VIZE_CANON_CACHE_ROOT": "/tmp/vize-observer-cache-ndlcKn/canon",
+          "XDG_CACHE_HOME": "/tmp/vize-observer-cache-ndlcKn/xdg",
+          "TMPDIR": "/tmp/vize-observer-cache-ndlcKn/tmp",
+          "TMP": "/tmp/vize-observer-cache-ndlcKn/tmp",
+          "TEMP": "/tmp/vize-observer-cache-ndlcKn/tmp"
+        }
+      }
+    }
+  ],
+  "cacheFiles": [
+    {
+      "lane": "check-1",
+      "phase": "A1",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-1/A1/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "dc27768244d077aeecf28fd4517fc94efb3dc7ba61607a595ec430aa682101fd",
+      "kind": "receipt",
+      "key": "9860cdf7efdfa3875d5556833b1765890d747a049ab1a3a4e9cc336fb394dc6a"
+    },
+    {
+      "lane": "check-1",
+      "phase": "A1",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-1/A1/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.tsbuildinfo",
+      "bytes": 856540,
+      "sha256": "817ec2ac39260a059db9c880a1e7fd24934c905b116182289e72a0b966131527",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-1",
+      "phase": "A2",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-1/A2/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "dc27768244d077aeecf28fd4517fc94efb3dc7ba61607a595ec430aa682101fd",
+      "kind": "receipt",
+      "key": "9860cdf7efdfa3875d5556833b1765890d747a049ab1a3a4e9cc336fb394dc6a"
+    },
+    {
+      "lane": "check-1",
+      "phase": "A2",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-1/A2/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.tsbuildinfo",
+      "bytes": 856540,
+      "sha256": "817ec2ac39260a059db9c880a1e7fd24934c905b116182289e72a0b966131527",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-1",
+      "phase": "A2-repeat",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-1/A2-repeat/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "dc27768244d077aeecf28fd4517fc94efb3dc7ba61607a595ec430aa682101fd",
+      "kind": "receipt",
+      "key": "9860cdf7efdfa3875d5556833b1765890d747a049ab1a3a4e9cc336fb394dc6a"
+    },
+    {
+      "lane": "check-1",
+      "phase": "A2-repeat",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-1/A2-repeat/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.tsbuildinfo",
+      "bytes": 856540,
+      "sha256": "817ec2ac39260a059db9c880a1e7fd24934c905b116182289e72a0b966131527",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-1",
+      "phase": "A1-repeat",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-1/A1-repeat/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "dc27768244d077aeecf28fd4517fc94efb3dc7ba61607a595ec430aa682101fd",
+      "kind": "receipt",
+      "key": "9860cdf7efdfa3875d5556833b1765890d747a049ab1a3a4e9cc336fb394dc6a"
+    },
+    {
+      "lane": "check-1",
+      "phase": "A1-repeat",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-1/A1-repeat/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.tsbuildinfo",
+      "bytes": 856540,
+      "sha256": "817ec2ac39260a059db9c880a1e7fd24934c905b116182289e72a0b966131527",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-1",
+      "phase": "A1-rss",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-1/A1-rss/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "dc27768244d077aeecf28fd4517fc94efb3dc7ba61607a595ec430aa682101fd",
+      "kind": "receipt",
+      "key": "9860cdf7efdfa3875d5556833b1765890d747a049ab1a3a4e9cc336fb394dc6a"
+    },
+    {
+      "lane": "check-1",
+      "phase": "A1-rss",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-1/A1-rss/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.tsbuildinfo",
+      "bytes": 856540,
+      "sha256": "817ec2ac39260a059db9c880a1e7fd24934c905b116182289e72a0b966131527",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-1",
+      "phase": "A2-rss",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-1/A2-rss/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "dc27768244d077aeecf28fd4517fc94efb3dc7ba61607a595ec430aa682101fd",
+      "kind": "receipt",
+      "key": "9860cdf7efdfa3875d5556833b1765890d747a049ab1a3a4e9cc336fb394dc6a"
+    },
+    {
+      "lane": "check-1",
+      "phase": "A2-rss",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-1/A2-rss/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.tsbuildinfo",
+      "bytes": 856540,
+      "sha256": "817ec2ac39260a059db9c880a1e7fd24934c905b116182289e72a0b966131527",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard0.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard0.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard0.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard0.tsbuildinfo",
+      "bytes": 242520,
+      "sha256": "bb9afb14970d6895635802450e463cb09a51f43f2c9d6a5b7285dd947c010a3b",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard1.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard1.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard1.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard1.tsbuildinfo",
+      "bytes": 101678,
+      "sha256": "6ca756eaa2b9cba218621fffe1b5b3f90ec4bc473faa76a59a54c82055ea1a6a",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard2.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard2.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard2.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard2.tsbuildinfo",
+      "bytes": 98748,
+      "sha256": "8319ea7cc65a6a1d4248c4a85fc171891eb44266c1f3b1656bd1e35339f4b15c",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard3.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard3.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard3.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard3.tsbuildinfo",
+      "bytes": 108352,
+      "sha256": "6bba3ecc8166c9736926485d6da068be5b305db1ae7d083a8085ed2cf67921b6",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard4.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard4.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard4.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard4.tsbuildinfo",
+      "bytes": 108797,
+      "sha256": "a387b300facaf4a35fe0db40009ccdd7b7f89a65a0ed0fceb9f1489157066b34",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard5.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard5.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard5.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard5.tsbuildinfo",
+      "bytes": 108797,
+      "sha256": "ee10299877421d27c253d0c93638b96a58c946912831776109d4f3c2e06fe169",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard6.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard6.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard6.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard6.tsbuildinfo",
+      "bytes": 108797,
+      "sha256": "6814c6a8223ebc5f111a11614480d1b5d6b19c16ce1bf21bb57b388ea3489487",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard7.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard7.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard7.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard7.tsbuildinfo",
+      "bytes": 108689,
+      "sha256": "8ce0642baa229c4df6cc0672898268cc31ead54cb662fb852fdfce79c0f63fdc",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard0.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard0.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard0.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard0.tsbuildinfo",
+      "bytes": 242520,
+      "sha256": "bb9afb14970d6895635802450e463cb09a51f43f2c9d6a5b7285dd947c010a3b",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard1.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard1.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard1.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard1.tsbuildinfo",
+      "bytes": 101678,
+      "sha256": "6ca756eaa2b9cba218621fffe1b5b3f90ec4bc473faa76a59a54c82055ea1a6a",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard2.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard2.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard2.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard2.tsbuildinfo",
+      "bytes": 98748,
+      "sha256": "8319ea7cc65a6a1d4248c4a85fc171891eb44266c1f3b1656bd1e35339f4b15c",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard3.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard3.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard3.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard3.tsbuildinfo",
+      "bytes": 108352,
+      "sha256": "6bba3ecc8166c9736926485d6da068be5b305db1ae7d083a8085ed2cf67921b6",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard4.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard4.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard4.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard4.tsbuildinfo",
+      "bytes": 108797,
+      "sha256": "a387b300facaf4a35fe0db40009ccdd7b7f89a65a0ed0fceb9f1489157066b34",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard5.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard5.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard5.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard5.tsbuildinfo",
+      "bytes": 108797,
+      "sha256": "ee10299877421d27c253d0c93638b96a58c946912831776109d4f3c2e06fe169",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard6.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard6.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard6.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard6.tsbuildinfo",
+      "bytes": 108797,
+      "sha256": "6814c6a8223ebc5f111a11614480d1b5d6b19c16ce1bf21bb57b388ea3489487",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard7.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard7.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard7.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard7.tsbuildinfo",
+      "bytes": 108689,
+      "sha256": "8ce0642baa229c4df6cc0672898268cc31ead54cb662fb852fdfce79c0f63fdc",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2-repeat",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard0.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2-repeat/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard0.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2-repeat",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard0.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2-repeat/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard0.tsbuildinfo",
+      "bytes": 242520,
+      "sha256": "bb9afb14970d6895635802450e463cb09a51f43f2c9d6a5b7285dd947c010a3b",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2-repeat",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard1.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2-repeat/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard1.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2-repeat",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard1.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2-repeat/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard1.tsbuildinfo",
+      "bytes": 101678,
+      "sha256": "6ca756eaa2b9cba218621fffe1b5b3f90ec4bc473faa76a59a54c82055ea1a6a",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2-repeat",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard2.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2-repeat/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard2.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2-repeat",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard2.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2-repeat/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard2.tsbuildinfo",
+      "bytes": 98748,
+      "sha256": "8319ea7cc65a6a1d4248c4a85fc171891eb44266c1f3b1656bd1e35339f4b15c",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2-repeat",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard3.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2-repeat/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard3.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2-repeat",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard3.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2-repeat/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard3.tsbuildinfo",
+      "bytes": 108352,
+      "sha256": "6bba3ecc8166c9736926485d6da068be5b305db1ae7d083a8085ed2cf67921b6",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2-repeat",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard4.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2-repeat/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard4.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2-repeat",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard4.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2-repeat/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard4.tsbuildinfo",
+      "bytes": 108797,
+      "sha256": "a387b300facaf4a35fe0db40009ccdd7b7f89a65a0ed0fceb9f1489157066b34",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2-repeat",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard5.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2-repeat/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard5.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2-repeat",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard5.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2-repeat/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard5.tsbuildinfo",
+      "bytes": 108797,
+      "sha256": "ee10299877421d27c253d0c93638b96a58c946912831776109d4f3c2e06fe169",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2-repeat",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard6.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2-repeat/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard6.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2-repeat",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard6.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2-repeat/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard6.tsbuildinfo",
+      "bytes": 108797,
+      "sha256": "6814c6a8223ebc5f111a11614480d1b5d6b19c16ce1bf21bb57b388ea3489487",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2-repeat",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard7.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2-repeat/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard7.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2-repeat",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard7.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2-repeat/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard7.tsbuildinfo",
+      "bytes": 108689,
+      "sha256": "8ce0642baa229c4df6cc0672898268cc31ead54cb662fb852fdfce79c0f63fdc",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1-repeat",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard0.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1-repeat/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard0.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1-repeat",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard0.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1-repeat/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard0.tsbuildinfo",
+      "bytes": 242520,
+      "sha256": "bb9afb14970d6895635802450e463cb09a51f43f2c9d6a5b7285dd947c010a3b",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1-repeat",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard1.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1-repeat/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard1.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1-repeat",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard1.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1-repeat/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard1.tsbuildinfo",
+      "bytes": 101678,
+      "sha256": "6ca756eaa2b9cba218621fffe1b5b3f90ec4bc473faa76a59a54c82055ea1a6a",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1-repeat",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard2.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1-repeat/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard2.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1-repeat",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard2.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1-repeat/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard2.tsbuildinfo",
+      "bytes": 98748,
+      "sha256": "8319ea7cc65a6a1d4248c4a85fc171891eb44266c1f3b1656bd1e35339f4b15c",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1-repeat",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard3.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1-repeat/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard3.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1-repeat",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard3.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1-repeat/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard3.tsbuildinfo",
+      "bytes": 108352,
+      "sha256": "6bba3ecc8166c9736926485d6da068be5b305db1ae7d083a8085ed2cf67921b6",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1-repeat",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard4.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1-repeat/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard4.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1-repeat",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard4.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1-repeat/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard4.tsbuildinfo",
+      "bytes": 108797,
+      "sha256": "a387b300facaf4a35fe0db40009ccdd7b7f89a65a0ed0fceb9f1489157066b34",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1-repeat",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard5.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1-repeat/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard5.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1-repeat",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard5.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1-repeat/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard5.tsbuildinfo",
+      "bytes": 108797,
+      "sha256": "ee10299877421d27c253d0c93638b96a58c946912831776109d4f3c2e06fe169",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1-repeat",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard6.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1-repeat/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard6.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1-repeat",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard6.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1-repeat/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard6.tsbuildinfo",
+      "bytes": 108797,
+      "sha256": "6814c6a8223ebc5f111a11614480d1b5d6b19c16ce1bf21bb57b388ea3489487",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1-repeat",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard7.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1-repeat/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard7.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1-repeat",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard7.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1-repeat/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard7.tsbuildinfo",
+      "bytes": 108689,
+      "sha256": "8ce0642baa229c4df6cc0672898268cc31ead54cb662fb852fdfce79c0f63fdc",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1-rss",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard0.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1-rss/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard0.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1-rss",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard0.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1-rss/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard0.tsbuildinfo",
+      "bytes": 242520,
+      "sha256": "bb9afb14970d6895635802450e463cb09a51f43f2c9d6a5b7285dd947c010a3b",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1-rss",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard1.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1-rss/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard1.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1-rss",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard1.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1-rss/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard1.tsbuildinfo",
+      "bytes": 101678,
+      "sha256": "6ca756eaa2b9cba218621fffe1b5b3f90ec4bc473faa76a59a54c82055ea1a6a",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1-rss",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard2.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1-rss/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard2.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1-rss",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard2.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1-rss/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard2.tsbuildinfo",
+      "bytes": 98748,
+      "sha256": "8319ea7cc65a6a1d4248c4a85fc171891eb44266c1f3b1656bd1e35339f4b15c",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1-rss",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard3.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1-rss/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard3.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1-rss",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard3.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1-rss/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard3.tsbuildinfo",
+      "bytes": 108352,
+      "sha256": "6bba3ecc8166c9736926485d6da068be5b305db1ae7d083a8085ed2cf67921b6",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1-rss",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard4.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1-rss/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard4.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1-rss",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard4.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1-rss/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard4.tsbuildinfo",
+      "bytes": 108797,
+      "sha256": "a387b300facaf4a35fe0db40009ccdd7b7f89a65a0ed0fceb9f1489157066b34",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1-rss",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard5.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1-rss/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard5.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1-rss",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard5.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1-rss/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard5.tsbuildinfo",
+      "bytes": 108797,
+      "sha256": "ee10299877421d27c253d0c93638b96a58c946912831776109d4f3c2e06fe169",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1-rss",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard6.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1-rss/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard6.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1-rss",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard6.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1-rss/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard6.tsbuildinfo",
+      "bytes": 108797,
+      "sha256": "6814c6a8223ebc5f111a11614480d1b5d6b19c16ce1bf21bb57b388ea3489487",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1-rss",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard7.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1-rss/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard7.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A1-rss",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard7.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A1-rss/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard7.tsbuildinfo",
+      "bytes": 108689,
+      "sha256": "8ce0642baa229c4df6cc0672898268cc31ead54cb662fb852fdfce79c0f63fdc",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2-rss",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard0.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2-rss/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard0.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2-rss",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard0.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2-rss/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard0.tsbuildinfo",
+      "bytes": 242520,
+      "sha256": "bb9afb14970d6895635802450e463cb09a51f43f2c9d6a5b7285dd947c010a3b",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2-rss",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard1.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2-rss/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard1.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2-rss",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard1.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2-rss/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard1.tsbuildinfo",
+      "bytes": 101678,
+      "sha256": "6ca756eaa2b9cba218621fffe1b5b3f90ec4bc473faa76a59a54c82055ea1a6a",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2-rss",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard2.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2-rss/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard2.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2-rss",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard2.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2-rss/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard2.tsbuildinfo",
+      "bytes": 98748,
+      "sha256": "8319ea7cc65a6a1d4248c4a85fc171891eb44266c1f3b1656bd1e35339f4b15c",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2-rss",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard3.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2-rss/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard3.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2-rss",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard3.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2-rss/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard3.tsbuildinfo",
+      "bytes": 108352,
+      "sha256": "6bba3ecc8166c9736926485d6da068be5b305db1ae7d083a8085ed2cf67921b6",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2-rss",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard4.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2-rss/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard4.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2-rss",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard4.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2-rss/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard4.tsbuildinfo",
+      "bytes": 108797,
+      "sha256": "a387b300facaf4a35fe0db40009ccdd7b7f89a65a0ed0fceb9f1489157066b34",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2-rss",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard5.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2-rss/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard5.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2-rss",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard5.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2-rss/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard5.tsbuildinfo",
+      "bytes": 108797,
+      "sha256": "ee10299877421d27c253d0c93638b96a58c946912831776109d4f3c2e06fe169",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2-rss",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard6.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2-rss/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard6.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2-rss",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard6.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2-rss/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard6.tsbuildinfo",
+      "bytes": 108797,
+      "sha256": "6814c6a8223ebc5f111a11614480d1b5d6b19c16ce1bf21bb57b388ea3489487",
+      "kind": "native",
+      "key": null
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2-rss",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard7.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2-rss/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard7.receipt.tsbuildinfo",
+      "bytes": 1663,
+      "sha256": "680a6334edeb20b6b39c815fdd11f412765dbf31d52586e7cf4526878155ac45",
+      "kind": "receipt",
+      "key": "a2db6c915ee8f26cf6afe69d6f2ebad7e7dae8ea947bd5a82ce04b1e6c113e78"
+    },
+    {
+      "lane": "check-max",
+      "phase": "A2-rss",
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "relative": "canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard7.tsbuildinfo",
+      "retained": "/tmp/vize-checkjs-baseline-609-custody-20261203/extracted/15635702931/native-integrity/result/check-max/A2-rss/native-cache/cache-files/VIZE_CANON_CACHE_ROOT/canon/projects/26b15465eb6b869d3c9577a7b93579eddb1791b2c582638e030280a7624170c0/.vize-buildinfo/tsconfig.shard7.tsbuildinfo",
+      "bytes": 108689,
+      "sha256": "8ce0642baa229c4df6cc0672898268cc31ead54cb662fb852fdfce79c0f63fdc",
+      "kind": "native",
+      "key": null
+    }
+  ],
+  "independentOraclePins": [
+    {
+      "kind": "core-inputs",
+      "path": "/tmp/vize-checkjs-original-program-oracle-20261203/inputs-frozen.json",
+      "bytes": 77899,
+      "sha256": "5621b8c93acc9afd2ba276f79b0f3ff6fd6c4e06d541f13c5af0090d3262244a"
+    },
+    {
+      "kind": "core-observations",
+      "path": "/tmp/vize-checkjs-original-program-oracle-20261203/oracle-observations.json",
+      "bytes": 17567,
+      "sha256": "df2b131eaa2c13cec3113fd8e7cec0b2bee140cb171ee2a2c68770356799d81f"
+    },
+    {
+      "kind": "successor-inputs",
+      "path": "/tmp/vize-checkjs-original-program-oracle-20261203/successor/inputs-frozen.json",
+      "bytes": 74345,
+      "sha256": "d03cb3d3123840884bbbe78123b5ccd7d14e1394295afb830b4b91be5d83352b"
+    },
+    {
+      "kind": "successor-observations",
+      "path": "/tmp/vize-checkjs-original-program-oracle-20261203/successor/oracle-observations.json",
+      "bytes": 11635,
+      "sha256": "8c816c3333273d7e910c9bf0ba456507d8e075ae40106e786ece28462431d223"
+    }
+  ],
+  "originalReceiptsAndSourcesPreserved": true,
+  "newProductExecutions": 0,
+  "rustBuilds": 0,
+  "actionsDispatches": 0,
+  "commits": 0,
+  "pushes": 0,
+  "credit": {
+    "inheritedSingleCorpusCacheIntegrity": true,
+    "newJsPolicy": false,
+    "newFullPolicy": false,
+    "ui": false,
+    "performance": false
+  },
+  "limits": [
+    "Inherited12calls include Node wrapper and witness IO, not product latency",
+    "Actual Corsa payload not part of these two artifacts; local candidate separately checksum matched without execution",
+    "No JS/checkJs fixture or new full-policy observation is inherited",
+    "Future native execution requires separately frozen root-reviewed protocol; no authorization is inferred from these files"
+  ]
+}
