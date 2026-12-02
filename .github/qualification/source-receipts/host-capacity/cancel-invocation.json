@@ -1,0 +1,12 @@
+{
+  "observedAt": "2026-12-02T19:05:59.236Z",
+  "cancelledFor": "unassigned32vcpu capacity only; root authorized16vcpu correctness successor; no product result",
+  "argv": [
+    "gh",
+    "run",
+    "cancel",
+    "46944473612",
+    "--repo",
+    "ubugeeei-prod/vize"
+  ]
+}

@@ -5,7 +5,7 @@ permissions:
   contents: read
 jobs:
   correctness:
-    runs-on: blacksmith-32vcpu-ubuntu-2404
+    runs-on: blacksmith-16vcpu-ubuntu-2404
     timeout-minutes: 45
     env:
       CARGO_TERM_COLOR: never
@@ -41,6 +41,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/l3-evidence"
           printf '%s\n' "$DRIVER_SHA" > "$RUNNER_TEMP/l3-evidence/driver-sha.txt"
           cp -R driver/.github/qualification/source-receipts "$RUNNER_TEMP/l3-evidence/source-composition"
+          lscpu --json > "$RUNNER_TEMP/l3-evidence/host-lscpu.json"
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: "24"
