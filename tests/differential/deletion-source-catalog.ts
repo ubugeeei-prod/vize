@@ -43,8 +43,10 @@ function git(repoRoot: string, args: readonly string[]): string {
 export function enumerateT1WriterPaths(repoRoot: string): string[] {
   // Search the source separately from the artifact inventory. A newly added
   // writer requires an explicit source review, even if it publishes no bundle.
+  // The index includes tracked files outside a sparse working cone; the source
+  // catalog's clean-checkout predicate binds that index to the intended HEAD.
   return validateT1WriterPaths(
-    git(repoRoot, ["grep", "-l", "-F", "writeBundleEntry"]).split("\n").filter(Boolean),
+    git(repoRoot, ["grep", "--cached", "-l", "-F", "writeBundleEntry"]).split("\n").filter(Boolean),
   );
 }
 

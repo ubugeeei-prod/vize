@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
@@ -69,4 +69,22 @@ test("writer discovery cannot omit a newly tracked source extension", (t) => {
     assert.throws(() => enumerateT1WriterPaths(root), /unreviewed or missing source bundle writer/);
     git("rm", "--force", file);
   }
+  const outside = "outside-cone/unreviewed-writer.mts";
+  mkdirSync(dirname(join(root, outside)), { recursive: true });
+  writeFileSync(join(root, outside), "writeBundleEntry(unreviewedPack);\n");
+  git("add", outside);
+  git(
+    "-c",
+    "user.name=Fixture",
+    "-c",
+    "user.email=fixture@example.invalid",
+    "commit",
+    "--quiet",
+    "-m",
+    "fixture",
+  );
+  git("sparse-checkout", "set", "--cone", "tests");
+  assert.equal(existsSync(join(root, outside)), false, "writer is outside the working cone");
+  assert.equal(git("status", "--porcelain", "--untracked-files=no"), "");
+  assert.throws(() => enumerateT1WriterPaths(root), /unreviewed or missing source bundle writer/);
 });
