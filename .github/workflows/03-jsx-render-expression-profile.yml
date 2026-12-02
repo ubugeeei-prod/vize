@@ -1,7 +1,7 @@
 # DO NOT EDIT. Generated from tools/ci/workflows/03-jsx-render-expression-profile/workflow.pkl.
 # Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
 name: JSX render expression profile (one-off)
-run-name: JSX legacy workloads 7b86a16...8d2f03d / ${{ github.run_id }}
+run-name: JSX legacy workloads 7b86a16...d918ae4 / ${{ github.run_id }}
 'on':
   push:
     branches:
@@ -23,7 +23,7 @@ jobs:
     timeout-minutes: 90
     env:
       PROFILE_BASE_SHA: 7b86a16a69e9e6c0e8c7e6b783c2963c2e91f674
-      PROFILE_HEAD_SHA: 8d2f03d5685574b15b6c160f769a06351f7e2959
+      PROFILE_HEAD_SHA: d918ae420ca52261c7cbe72dcc82bb182c91909f
       PROFILE_OBSERVER_SHA256: 17af4279aaf194226325c7268def05e67a5f2d545bb5dfde9b160113a641b8c7
       PROFILE_BASE_CHECKOUT: ${{ github.workspace }}/profile-base
       PROFILE_HEAD_CHECKOUT: ${{ github.workspace }}/profile-head
@@ -43,7 +43,7 @@ jobs:
     - name: Check out the frozen render-expression source
       uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       with:
-        ref: 8d2f03d5685574b15b6c160f769a06351f7e2959
+        ref: d918ae420ca52261c7cbe72dcc82bb182c91909f
         path: profile-head
         persist-credentials: false
     - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0

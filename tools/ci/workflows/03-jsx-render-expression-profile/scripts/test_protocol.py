@@ -1,7 +1,10 @@
 """Protocol checks use synthetic packets; they perform no compiler measurements."""
 
+from collections import Counter
+from contextlib import redirect_stdout
 from copy import deepcopy
 import hashlib
+from io import StringIO
 import json
 from pathlib import Path
 import subprocess
@@ -9,7 +12,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from protocol import BASE, CASES, OBSERVER, TARGETS, campaign, plan, summarize, validate_rows
+from protocol import BASE, CASES, OBSERVER, TARGETS, campaign, plan, sha, summarize, validate_rows
 
 
 def fixture():
@@ -65,12 +68,30 @@ class StrictLegacyOutputs(unittest.TestCase):
 
 
 class RetainedRounds(unittest.TestCase):
-    def test_preregistered_plan_contains_all_pairs_and_both_execution_orders(self):
+    def test_preregistered_plan_is_exact_balanced_and_interleaves_controls(self):
         planned = plan()
         self.assertEqual(planned, plan())
         self.assertEqual([row["index"] for row in planned if row["kind"] == "ab"], list(range(12)))
         self.assertEqual([row["index"] for row in planned if row["kind"] == "aa"], list(range(6)))
-        self.assertEqual({tuple(row["order"]) for row in planned}, {("base", "head"), ("head", "base")})
+        self.assertEqual(
+            [(row["block"], row["kind"], row["index"], "".join(side[0] for side in row["order"]))
+             for row in planned],
+            [(0, "aa", 0, "bh"), (0, "ab", 0, "hb"), (0, "ab", 1, "bh"),
+             (1, "ab", 2, "hb"), (1, "ab", 3, "hb"), (1, "aa", 1, "bh"),
+             (2, "aa", 2, "bh"), (2, "ab", 4, "bh"), (2, "ab", 5, "hb"),
+             (3, "ab", 6, "bh"), (3, "ab", 7, "bh"), (3, "aa", 3, "hb"),
+             (4, "ab", 8, "bh"), (4, "aa", 4, "hb"), (4, "ab", 9, "hb"),
+             (5, "ab", 10, "hb"), (5, "aa", 5, "hb"), (5, "ab", 11, "bh")])
+        for kind, count in [("ab", 6), ("aa", 3)]:
+            self.assertEqual(Counter(tuple(row["order"]) for row in planned if row["kind"] == kind),
+                             {("base", "head"): count, ("head", "base"): count})
+        control_positions = []
+        for block in range(6):
+            rows = planned[block * 3:block * 3 + 3]
+            self.assertTrue(all(row["block"] == block for row in rows))
+            self.assertEqual(Counter(row["kind"] for row in rows), {"ab": 2, "aa": 1})
+            control_positions.append(next(index for index, row in enumerate(rows) if row["kind"] == "aa"))
+        self.assertEqual(Counter(control_positions), {0: 2, 1: 2, 2: 2})
 
     def test_summary_keeps_slowdown_and_all_null_variation(self):
         rows, reference = fixture()
@@ -105,6 +126,7 @@ class SyntheticCampaign(unittest.TestCase):
         invocations = []
 
         def capture(command, **kwargs):
+            self.assertEqual(json.loads((root / "plan.json").read_text())["plannedPairs"], plan())
             invocations.append(command)
             packet = deepcopy(rows)
             if mutation:
@@ -112,7 +134,8 @@ class SyntheticCampaign(unittest.TestCase):
             Path(kwargs["env"]["VIZE_JSX_CHILD_VALUE_PROFILE_CAPTURE"]).write_text(json.dumps(packet))
             return subprocess.CompletedProcess(command, 0, stdout="retained observer stdout", stderr="")
 
-        with patch("protocol.subprocess.run", side_effect=capture), patch("protocol.compilers", return_value=[]), \
+        with redirect_stdout(StringIO()), \
+                patch("protocol.subprocess.run", side_effect=capture), patch("protocol.compilers", return_value=[]), \
                 patch.dict("os.environ", {"GITHUB_STEP_SUMMARY": ""}):
             campaign(root, {"base": Path("/fake/base"), "head": Path("/fake/head")}, reference, {})
         return invocations
@@ -125,6 +148,8 @@ class SyntheticCampaign(unittest.TestCase):
             self.assertEqual(raw["status"], "complete")
             self.assertEqual(len(raw["pairs"]), 18)
             self.assertEqual(len(calls), 36)
+            self.assertEqual(raw["plannedPairs"], plan())
+            self.assertEqual(raw["planSha256"], sha(root / "plan.json"))
             self.assertEqual(sum(call[0] == "/fake/base" for call in calls), 24)
             self.assertEqual(sum(call[0] == "/fake/head" for call in calls), 12)
             for pair in raw["pairs"]:

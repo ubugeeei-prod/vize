@@ -11,7 +11,7 @@ import subprocess
 import time
 
 BASE = "7b86a16a69e9e6c0e8c7e6b783c2963c2e91f674"
-HEAD = "8d2f03d5685574b15b6c160f769a06351f7e2959"
+HEAD = "d918ae420ca52261c7cbe72dcc82bb182c91909f"
 OBSERVER = "17af4279aaf194226325c7268def05e67a5f2d545bb5dfde9b160113a641b8c7"
 REFERENCE = "bce6813137fd397511a9d4b925b06a69b872b805a00ab32736b0aa6b3a874886"
 CASES = ["plain", "mixed", "slots"]
@@ -44,13 +44,22 @@ def compilers():
 
 
 def plan():
-    randomizer = random.Random(SEED)
+    ab_orders = [["base", "head"] for _ in range(6)] + [["head", "base"] for _ in range(6)]
+    aa_orders = [["base", "head"] for _ in range(3)] + [["head", "base"] for _ in range(3)]
+    random.Random(SEED).shuffle(ab_orders)
+    random.Random(SEED + 2).shuffle(aa_orders)
+    positions = [0, 0, 1, 1, 2, 2]
+    random.Random(SEED + 3).shuffle(positions)
     result = []
-    for kind, count in [("ab", 12), ("aa", 6)]:
-        for index in range(count):
-            order = ["base", "head"]
-            randomizer.shuffle(order)
-            result.append({"kind": kind, "index": index, "order": order})
+    ab_index = 0
+    for block in range(6):
+        kinds = ["ab", "ab"]
+        kinds.insert(positions[block], "aa")
+        for kind in kinds:
+            index = ab_index if kind == "ab" else block
+            order = ab_orders[index] if kind == "ab" else aa_orders[index]
+            result.append({"block": block, "kind": kind, "index": index, "order": order})
+            ab_index += kind == "ab"
     return result
 
 
@@ -113,6 +122,9 @@ def summarize(raw):
     return {"rows": rows, "backends": backends,
             "method": {"abPairs": 12, "aaPairs": 6, "samplesPerRow": 3, "callsPerSample": 500,
                        "warmupCallsPerRowPerRun": 50, "orderSeed": SEED, "bootstrapSeed": SEED + 1,
+                       "controlOrderSeed": SEED + 2, "controlPositionSeed": SEED + 3,
+                       "orderBalance": "six AB / six BA; three A/A pseudo-orders in each direction",
+                       "interleaving": "six blocks, each with two comparisons and one seeded-position A/A control",
                        "bootstrapDraws": 5000, "statistic": "median paired ratio of three-sample means",
                        "confidenceInterval": "bootstrap median percentiles, indices 125 and 4875 of 5000",
                        "backendAggregation": "per-pair geometric mean across the three old workloads",
@@ -142,8 +154,15 @@ def markdown(summary):
 
 def campaign(out, binaries, reference, provenance):
     assert not (out / "raw.json").exists(), "never overwrite a timing attempt"
+    planned = {"baselineCommit": BASE, "candidateCommit": HEAD, "observerSourceSha256": OBSERVER,
+               "comparisonOrderSeed": SEED, "controlOrderSeed": SEED + 2, "controlPositionSeed": SEED + 3,
+               "plannedPairs": plan()}
+    with (out / "plan.json").open("x") as stream:
+        stream.write(json.dumps(planned, indent=2) + "\n")
+    print("Immutable preregistered timing plan:\n" + json.dumps(planned, indent=2), flush=True)
     raw = {"schema": "vize.jsx-render-expression-profile.raw.v1", "baselineCommit": BASE, "candidateCommit": HEAD,
-           "observerSourceSha256": OBSERVER, "provenance": provenance, "plannedPairs": plan(), "pairs": [],
+           "observerSourceSha256": OBSERVER, "provenance": provenance, "plannedPairs": planned["plannedPairs"],
+           "planSha256": sha(out / "plan.json"), "pairs": [],
            "equalityFields": FIELDS, "acceptedOutputs": None, "status": "running", "startUtc": now(),
            "loadAtStart": list(os.getloadavg()), "timedCallsPlanned": 810000}
     write(out / "raw.json", raw)

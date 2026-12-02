@@ -7,7 +7,7 @@ It does not change the source branch for #14315. Further pushes or manual reruns
 separate immutable artifacts; they must not replace or filter an earlier attempt.
 
 The driver checks out accepted baseline `7b86a16a69e9e6c0e8c7e6b783c2963c2e91f674`
-and candidate `8d2f03d5685574b15b6c160f769a06351f7e2959`. Both must be clean, and the
+and candidate `d918ae420ca52261c7cbe72dcc82bb182c91909f`. Both must be clean, and the
 existing `child_value_profile.rs` observer must have SHA256
 `17af4279aaf194226325c7268def05e67a5f2d545bb5dfde9b160113a641b8c7`.
 Each checkout receives a separate fresh target and the same command:
@@ -26,8 +26,13 @@ observation; if one appears, the driver preserves the partial attempt and stops.
 The unchanged observer exercises `plain`, `mixed`, and `slots` across native VDOM,
 Babel VDOM, Vapor, VDOM SSR, and Vapor SSR. Each process warms each row with 50 calls,
 then records three samples of 500 calls. Twelve A/B pairs and six A/A pairs are fixed
-in advance; seed 12477 randomizes the execution order within each pair. A/A executes
-the same baseline binary twice. All samples, process outputs, timestamps and loads are
+in advance, interleaved in six blocks with two comparisons and one control each.
+Seed 12477 shuffles a balanced six AB / six BA comparison order list; seed 12479
+shuffles three A/A pseudo-orders in each direction. Seed 12480 shuffles a balanced
+list of control positions (twice each at start, middle and end of a block).
+The complete `plan.json` is created exclusively before timing,
+printed to the log, and hashed in the raw packet. A/A executes the same baseline
+binary twice. All samples, process outputs, timestamps and loads are
 retained, with no retry or excluded round.
 
 All fifteen rows must retain the exact case, backend, complete generated code, source,
