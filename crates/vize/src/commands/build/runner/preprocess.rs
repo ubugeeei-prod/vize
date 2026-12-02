@@ -213,3 +213,6 @@ fn outcome(block: &Pending, result: &JobResult) -> StyleOutcome {
         result.missing.as_deref().unwrap_or("its preprocessor")
     ))
 }
+
+#[cfg(test)]
+mod original_inputs;
