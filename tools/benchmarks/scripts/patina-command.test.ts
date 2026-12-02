@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdtempSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import test from "node:test";
 import { assertFreshTarget, captureProcessOutputs, retainedCommand } from "./patina-command.ts";
 import type { CapturedOutput, CommandEvidence } from "./patina-command.ts";
@@ -211,4 +212,44 @@ process.exit(Number(process.argv[2]));`;
     rmSync(out, { recursive: true });
   }
   }
+});
+
+test("an abnormal guardian exit cannot publish the original child's zero status", async () => {
+  const out = mkdtempSync(join(tmpdir(), "patina-command-guardian-failure-"));
+  const records: CommandEvidence[] = [];
+  try {
+    for (const name of ["patina-command.ts", "patina-command-worker.ts", "patina-profile-support.ts"]) {
+      copyFileSync(fileURLToPath(new URL(name, import.meta.url)), join(out, name));
+    }
+    // Run the actual command and persist its real status, then inject an
+    // abnormal guardian exit after that status was saved. The original
+    // watchdog/helper copies remain byte-identical to the production files.
+    writeFileSync(join(out, "patina-command-child.ts"), `
+import { spawn } from 'node:child_process';
+import { writeFileSync, renameSync } from 'node:fs';
+const [path, argvText] = process.argv.slice(2), argv = JSON.parse(argvText);
+process.stdin.setEncoding('utf8');
+process.stdin.once('data', (handshake) => {
+  if (handshake !== 'start\\n') throw new Error('missing actual owner handshake');
+  process.stdin.destroy();
+  const child = spawn(argv[0], argv.slice(1), {stdio:['ignore','inherit','inherit']});
+  child.once('close', (status, signal) => {
+    writeFileSync(path+'.tmp', JSON.stringify({childPid:child.pid,childStatus:status,childSignal:signal,error:null}));
+    renameSync(path+'.tmp', path);
+    process.exitCode = 17;
+  });
+});
+`);
+    const copied = await import(pathToFileURL(join(out, "patina-command.ts")).href) as { retainedCommand: typeof retainedCommand };
+    const child = copied.retainedCommand(out, "guardian-failure", [process.execPath, "-e", 'process.stdout.write("actual child completed");'], {
+      cwd: out, env: process.env, deadlineAtMs: Date.now() + 30_000,
+    }, (record) => records.push(record));
+    assert.notEqual(child.status, 0);
+    assert.equal(child.stdout, "actual child completed");
+    const row = records[0]; assert(row); assert.match(row.error ?? "", /exit status/);
+    const metadata = row.watchdog.metadata; assert(metadata !== null && typeof metadata === "object");
+    assert("childStatus" in metadata && metadata.childStatus === 0);
+    assert("guardianStatus" in metadata && metadata.guardianStatus === 17);
+    assert.equal(row.watchdog.status, 17);
+  } finally { rmSync(out, { recursive: true }); }
 });
