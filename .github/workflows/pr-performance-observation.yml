@@ -23,7 +23,7 @@ env:
   APPROVED_PROTOCOL_SHA: ${{ inputs.approved_protocol_sha }}
 jobs:
   inputs-and-controls:
-    runs-on: blacksmith-32vcpu-ubuntu-2404
+    runs-on: ${{ inputs.qualification_mode == 'controls' && 'ubuntu-24.04' || 'blacksmith-32vcpu-ubuntu-2404' }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
@@ -41,7 +41,7 @@ jobs:
           FORMATTER_CONTROL_OUTPUT: ${{ github.workspace }}/formatter-controls
         run: |
           node_modules/@typescript/typescript-linux-x64/lib/tsc -p .qualification/tsconfig.json
-          node --test .qualification/native-cache/test-execute-native.ts .qualification/test-formatter-host.ts .qualification/test-formatter-host-state-schema.ts .qualification/test-formatter-runtime-schema.ts .qualification/test-formatter-inputs.ts .qualification/test-formatter-invocation.ts .qualification/test-formatter-packet.ts .qualification/stats-family16/statistics.test.ts .qualification/stats-family16/protocol-guards.test.ts .qualification/registration/prepare-registration.test.ts
+          node --test .qualification/native-cache/test-execute-native.ts .qualification/test-formatter-host.ts .qualification/test-formatter-host-state-schema.ts .qualification/test-formatter-runtime-schema.ts .qualification/test-formatter-plan-binding.ts .qualification/test-formatter-preparation-schema.ts .qualification/test-formatter-physical-roots.ts .qualification/test-formatter-inputs.ts .qualification/test-formatter-invocation.ts .qualification/test-formatter-packet.ts .qualification/stats-family16/statistics.test.ts .qualification/stats-family16/protocol-guards.test.ts .qualification/registration/prepare-registration.test.ts
           node .qualification/linux-supervisor-controls.ts
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
@@ -117,7 +117,11 @@ jobs:
         run: node driver/.qualification/formatter-driver.ts register
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         id: registration-upload
+        if: always()
         with: { name: formatter-global-registration, path: registration/, if-no-files-found: error, retention-days: 90 }
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: failure()
+        with: { name: formatter-registration-failure, path: formatter-assessment/, if-no-files-found: warn, retention-days: 90 }
   measure:
     needs: register
     runs-on: blacksmith-32vcpu-ubuntu-2404

@@ -1,6 +1,6 @@
 /** A-only calibration and host-plan freeze; never invokes a candidate executable. */
 import assert from "node:assert/strict";
-import { cpSync, existsSync, mkdirSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import {
   observationEnvironment,
@@ -12,7 +12,10 @@ import {
   formatterCorpusInventory,
   formatterVueInventory,
   materializeFormatterInputs,
+  validateFormatterInputArtifact,
+  copyFormatterInputDirectory,
 } from "./formatter-inputs.ts";
+import { createPhysicalFormatterDirectory } from "./formatter-physical-roots.ts";
 import { runFormatterInvocation } from "./formatter-invocation.ts";
 import { formatterPacket } from "./formatter-packet.ts";
 import {
@@ -60,11 +63,17 @@ export async function freezeFormatterVariant(options: CalibrationOptions) {
   object(global.manifest.correctnessAndWorkloadProtocol, "frozen workloads required");
   const inputManifestSha256 = global.manifest.correctnessAndWorkloadProtocol.inputManifestSha256;
   assert(typeof inputManifestSha256 === "string" && /^[0-9a-f]{64}$/u.test(inputManifestSha256));
-  mkdirSync(options.output, { recursive: true });
+  const expectedInputs = {
+    workloads: global.manifest.correctnessAndWorkloadProtocol.workloads,
+    providerInventorySha256: global.manifest.correctnessAndWorkloadProtocol.providerInventorySha256,
+  };
+  validateFormatterInputArtifact(options.inputArtifact, inputManifestSha256, expectedInputs);
+  createPhysicalFormatterDirectory(options.output);
   const inputs = materializeFormatterInputs(
     options.inputArtifact,
     join(options.output, "inputs"),
     inputManifestSha256,
+    expectedInputs,
   );
   object(
     global.manifest.correctnessAndWorkloadProtocol.workloads,
@@ -98,7 +107,13 @@ export async function freezeFormatterVariant(options: CalibrationOptions) {
       const key = `${workload}/${lane}`,
         owner = join(options.output, "calibration", workload, lane);
       const witness = join(owner, "baseline-write");
-      cpSync(context.input, witness, { recursive: true, dereference: false });
+      copyFormatterInputDirectory({
+        source: context.input,
+        sourceOwner: options.output,
+        destination: witness,
+        destinationOwner: options.output,
+        kind: "corpus",
+      });
       const write = runFormatterInvocation({
         executable: "/usr/bin/taskset",
         args: ["--cpu-list", cpuList, baseline.path, "fmt", "*.vue", "--write"],
@@ -107,7 +122,7 @@ export async function freezeFormatterVariant(options: CalibrationOptions) {
         rawDir: join(owner, "write-raw"),
         timeoutMs: 120000,
       });
-      const output = formatterCorpusInventory(witness);
+      const output = formatterCorpusInventory(witness, options.output);
       assert.deepEqual(output.links, []);
       assert.deepEqual(
         output.files.map((file) => file.path),
@@ -164,7 +179,10 @@ export async function freezeFormatterVariant(options: CalibrationOptions) {
         repetitions * median >= 2000,
         "fixed repetition cap cannot reach calibration target; HOLD before B",
       );
-      assert.equal(formatterCorpusInventory(context.input).sha256, context.inventory.sha256);
+      assert.equal(
+        formatterCorpusInventory(context.input, options.output).sha256,
+        context.inventory.sha256,
+      );
       assert.equal(sha256(baseline.path), baseline.sha256);
       cells.push({ workload, lane, repetitions, expectedExitCode: 1 });
       references[key] = {
@@ -184,7 +202,10 @@ export async function freezeFormatterVariant(options: CalibrationOptions) {
     "candidate bytes changed without being invoked",
   );
   verifyFormatterHost(host);
-  assert.equal(formatterVueInventory(inputs.provider).sha256, inputs.manifest.vue.inventory.sha256);
+  assert.equal(
+    formatterVueInventory(inputs.provider, options.output).sha256,
+    inputs.manifest.vue.inventory.sha256,
+  );
   const manifest = join(options.output, "host-plan-manifest.json");
   const state = {
     variant: options.variant,

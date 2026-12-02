@@ -196,12 +196,28 @@ test("a correctly hashed but malformed external manifest is rejected before inpu
     const artifact = join(owner, "artifact"),
       destination = join(owner, "input-copy");
     mkdirSync(artifact);
-    const bad: unknown = inputFixture();
+    const reference = inputFixture();
+    const bad: unknown = structuredClone(reference);
     change(bad, ["corpora", "c2", "definition", "args"], ["fmt", "elsewhere", "--write"]);
     const bytes = JSON.stringify(bad, null, 2) + "\n";
     writeFileSync(join(artifact, "manifest.json"), bytes);
     assert.throws(
-      () => materializeFormatterInputs(artifact, destination, sha(bytes)),
+      () =>
+        materializeFormatterInputs(artifact, destination, sha(bytes), {
+          providerInventorySha256: reference.vue.inventory.sha256,
+          workloads: {
+            c2: {
+              definitionSha256: reference.corpora.c2.definitionSha256,
+              configContextSha256: reference.corpora.c2.configContextSha256,
+              sfcCount: 1000,
+            },
+            "optional-observer": {
+              definitionSha256: reference.corpora["optional-observer"].definitionSha256,
+              configContextSha256: reference.corpora["optional-observer"].configContextSha256,
+              sfcCount: 1000,
+            },
+          },
+        }),
       /normal argv changed/u,
     );
     assert.equal(existsSync(destination), false);

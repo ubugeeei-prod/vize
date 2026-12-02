@@ -12,6 +12,7 @@ import {
   assertPreparedFormatterArtifact,
 } from "./formatter-host-state-schema.ts";
 import { globalRegistrationBytes } from "./stats-family16/statistics.ts";
+import { assertFormatterPreparationManifest } from "./formatter-preparation-schema.ts";
 
 export function readGlobalRegistration(
   directory: string,
@@ -32,13 +33,7 @@ export function readGlobalRegistration(
     `${registration.freezeManifestSha256}  manifest.json\n${sha256(registrationFile)}  registration.json\n`,
   );
   const manifest: unknown = JSON.parse(readFileSync(join(directory, "manifest.json"), "utf8"));
-  object(manifest, "preparation manifest required");
-  assert.equal(manifest.schema, "vize.formatter-registration-preparation");
-  assert.equal(manifest.version, 1);
-  object(manifest.pipeline, "source pipeline required");
-  assert.deepEqual(manifest.pipeline.sources, SOURCES);
-  object(manifest.pipeline.driver, "exact driver inspection required");
-  assert.equal(manifest.pipeline.driver.sourceSha, expectedDriverSource);
+  assertFormatterPreparationManifest(manifest, registration, expectedDriverSource);
   for (const variant of registration.variants) {
     assert.equal(variant.binding.driverSourceSha, expectedDriverSource);
     assert.equal(variant.binding.baselineSourceSha, SOURCES.base.sha);
@@ -67,6 +62,7 @@ export function readGlobalRegistration(
     ),
   ];
   const relocated: { role: string; original: string; actual: string; sha256: string }[] = [];
+  const knownHashes: Readonly<Partial<Record<string, string>>> = KNOWN_FROZEN_HASHES;
   for (const [role, unknownBinding] of bindings) {
     object(unknownBinding, "file binding required");
     assert(typeof unknownBinding.path === "string" && typeof unknownBinding.sha256 === "string");
@@ -74,7 +70,13 @@ export function readGlobalRegistration(
     assert(local && !isAbsolute(local) && local !== ".." && !local.startsWith(`..${sep}`));
     const actual = resolve(driverRoot, local);
     assert.equal(sha256(actual), unknownBinding.sha256, `executed ${role} code changed`);
-    const known = KNOWN_FROZEN_HASHES[role as keyof typeof KNOWN_FROZEN_HASHES];
+    if ("bytes" in unknownBinding)
+      assert.equal(
+        statSync(actual).size,
+        unknownBinding.bytes,
+        `executed ${role} byte count changed`,
+      );
+    const known = knownHashes[role];
     if (known) assert.equal(unknownBinding.sha256, known);
     relocated.push({ role, original: unknownBinding.path, actual, sha256: unknownBinding.sha256 });
   }

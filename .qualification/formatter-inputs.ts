@@ -1,16 +1,7 @@
 /** Preserve both existing 1000-SFC input recipes; no CLI invocation or seed draw. */
 import assert from "node:assert/strict";
-import {
-  cpSync,
-  existsSync,
-  lstatSync,
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  realpathSync,
-  writeFileSync,
-} from "node:fs";
-import { join, relative } from "node:path";
+import { cpSync, lstatSync, readFileSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   sha256,
@@ -29,6 +20,12 @@ import {
   assertFormatterInputManifest,
   assertFormatterTsconfig,
 } from "./formatter-runtime-schema.ts";
+import {
+  assertFreshFormatterDirectory,
+  assertPhysicalFormatterDirectory,
+  assertPhysicalFormatterFile,
+  createPhysicalFormatterDirectory,
+} from "./formatter-physical-roots.ts";
 export { FORMATTER_GENERATOR_SHA, FORMATTER_SFC_INVENTORY_SHA, FORMATTER_VUE_PACKAGE_SHA };
 export type { Inventory, InputManifest };
 const generator = fileURLToPath(
@@ -52,9 +49,15 @@ export function replaceVueProvider(configBytes: Uint8Array, before: string, afte
   return Buffer.from(JSON.stringify(config, null, 2) + "\n");
 }
 
-function physicalInventory(directory: string, kind: "corpus" | "provider") {
+function physicalInventory(
+  directory: string,
+  kind: "corpus" | "provider",
+  boundary = dirname(directory),
+) {
+  assertPhysicalFormatterDirectory(directory, boundary);
   const files: Inventory["files"] = [];
   const walk = (owner: string) => {
+    assertPhysicalFormatterDirectory(owner, boundary);
     for (const name of readdirSync(owner).sort()) {
       const file = join(owner, name),
         info = lstatSync(file);
@@ -82,42 +85,98 @@ function physicalInventory(directory: string, kind: "corpus" | "provider") {
 }
 
 /** No skipped directories: hidden/new cache or output files also change custody. */
-export function formatterCorpusInventory(directory: string): Inventory {
-  return physicalInventory(directory, "corpus");
+export function formatterCorpusInventory(
+  directory: string,
+  boundary = dirname(directory),
+): Inventory {
+  return physicalInventory(directory, "corpus", boundary);
 }
 
-export function formatterVueInventory(directory: string): Inventory {
-  assert.equal(sha256(join(directory, "package.json")), FORMATTER_VUE_PACKAGE_SHA);
+export function formatterVueInventory(directory: string, boundary = dirname(directory)): Inventory {
+  const inventory = physicalInventory(directory, "provider", boundary);
+  assert.equal(
+    inventory.files.find((file) => file.path === "package.json")?.sha256,
+    FORMATTER_VUE_PACKAGE_SHA,
+  );
   const metadata: unknown = JSON.parse(readFileSync(join(directory, "package.json"), "utf8"));
   object(metadata, "Vue package metadata required");
   assert.equal(metadata.name, "vue");
   assert.equal(metadata.version, "3.6.0-beta.10");
-  return physicalInventory(directory, "provider");
+  return inventory;
+}
+
+export function copyFormatterInputDirectory(options: {
+  source: string;
+  sourceOwner: string;
+  destination: string;
+  destinationOwner: string;
+  kind: "corpus" | "provider";
+}) {
+  const source = assertPhysicalFormatterDirectory(options.source, options.sourceOwner);
+  const before = physicalInventory(options.source, options.kind, options.sourceOwner);
+  assertFreshFormatterDirectory(options.destination, options.destinationOwner);
+  const canonicalOwner = assertPhysicalFormatterDirectory(
+    options.destinationOwner,
+    options.destinationOwner,
+  );
+  const expectedDestination = resolve(
+    canonicalOwner,
+    relative(options.destinationOwner, options.destination),
+  );
+  const relation = relative(source, expectedDestination);
+  assert(
+    isAbsolute(relation) || relation === ".." || relation.startsWith(`..${sep}`),
+    "destination must not alias or lie inside the source input",
+  );
+  const destination = createPhysicalFormatterDirectory(
+    options.destination,
+    options.destinationOwner,
+  );
+  assert.equal(destination, expectedDestination);
+  cpSync(source, destination, { recursive: true, dereference: false });
+  assertPhysicalFormatterDirectory(options.destination, options.destinationOwner);
+  const after = physicalInventory(options.destination, options.kind, options.destinationOwner);
+  assert.deepEqual(after.files, before.files, "complete directory copy changed source bytes");
+  assert.equal(
+    physicalInventory(options.source, options.kind, options.sourceOwner).sha256,
+    before.sha256,
+    "source directory changed while it was copied",
+  );
 }
 
 export async function prepareFormatterInputs(owner: string, physicalVue: string) {
-  assert(!existsSync(owner), "fresh input artifact owner required");
+  assertFreshFormatterDirectory(owner);
   assert.equal(sha256(generator), FORMATTER_GENERATOR_SHA);
+  assertPhysicalFormatterDirectory(physicalVue);
   const vueRoot = realpathSync(physicalVue),
     originalVue = formatterVueInventory(vueRoot);
   const module: unknown = await import(pathToFileURL(generator).href);
   object(module, "frozen generator module required");
   assert(typeof module.generateCorpus === "function");
   const generateCorpus = module.generateCorpus;
-  mkdirSync(owner, { recursive: true });
+  createPhysicalFormatterDirectory(owner);
   const provider = join(owner, "provider", "vue");
-  cpSync(vueRoot, provider, { recursive: true, dereference: false });
-  assert.equal(formatterVueInventory(provider).sha256, originalVue.sha256);
+  copyFormatterInputDirectory({
+    source: vueRoot,
+    sourceOwner: dirname(vueRoot),
+    destination: provider,
+    destinationOwner: owner,
+    kind: "provider",
+  });
+  assert.equal(formatterVueInventory(provider, owner).sha256, originalVue.sha256);
   const prepareContext = (context: InputWorkload) => {
     const input = join(owner, context);
+    createPhysicalFormatterDirectory(input, owner);
     generateCorpus({ fileCount: 1000, benchDir: input });
+    assertPhysicalFormatterDirectory(input, owner);
     const config: unknown = JSON.parse(readFileSync(join(input, "tsconfig.json"), "utf8"));
     assertFormatterTsconfig(config, "../node_modules/vue");
     if (context === "optional-observer") {
       config.compilerOptions.paths.vue = [vueRoot];
+      assertPhysicalFormatterFile(join(input, "tsconfig.json"), owner);
       writeFileSync(join(input, "tsconfig.json"), JSON.stringify(config, null, 2) + "\n");
     }
-    const inventory = formatterCorpusInventory(input);
+    const inventory = formatterCorpusInventory(input, owner);
     assert.equal(inventory.files.length, 1005);
     assert.equal(inventory.sfcFiles.length, 1000);
     assert.deepEqual(inventory.links, []);
@@ -156,17 +215,48 @@ export async function prepareFormatterInputs(owner: string, physicalVue: string)
   return manifest;
 }
 
-export function materializeFormatterInputs(
+export type ExpectedFormatterInputs = {
+  workloads: Record<
+    InputWorkload,
+    { definitionSha256: string; configContextSha256: string; sfcCount: 1000 }
+  >;
+  providerInventorySha256: string;
+};
+
+/** Complete source preflight; it creates no destination or output owner. */
+export function validateFormatterInputArtifact(
   artifact: string,
-  owner: string,
   expectedManifestSha256: string,
+  expected: ExpectedFormatterInputs,
 ) {
-  assert(!existsSync(owner), "fresh host input owner required");
+  assertPhysicalFormatterDirectory(artifact);
+  assertPhysicalFormatterFile(join(artifact, "manifest.json"), artifact);
   assert.equal(sha256(join(artifact, "manifest.json")), expectedManifestSha256);
   const raw: unknown = JSON.parse(readFileSync(join(artifact, "manifest.json"), "utf8"));
   assertFormatterInputManifest(raw);
   const manifest = raw;
+  assert.equal(
+    manifest.vue.inventory.sha256,
+    expected.providerInventorySha256,
+    "provider differs from global preparation before copy",
+  );
+  assert.equal(
+    formatterVueInventory(join(artifact, "provider", "vue"), artifact).sha256,
+    manifest.vue.inventory.sha256,
+  );
   for (const context of ["c2", "optional-observer"] as const) {
+    assert.deepEqual(
+      expected.workloads[context],
+      {
+        definitionSha256: manifest.corpora[context].definitionSha256,
+        configContextSha256: manifest.corpora[context].configContextSha256,
+        sfcCount: 1000,
+      },
+      "actual input context differs from global preparation before copy",
+    );
+    const sourceInventory = formatterCorpusInventory(join(artifact, context), artifact);
+    assert.deepEqual(sourceInventory.files, manifest.corpora[context].inventory.files);
+    assertPhysicalFormatterFile(join(artifact, context, "tsconfig.json"), artifact);
     const bytes = readFileSync(join(artifact, context, "tsconfig.json"));
     const config: unknown = JSON.parse(bytes.toString("utf8"));
     assertFormatterTsconfig(
@@ -178,18 +268,42 @@ export function materializeFormatterInputs(
       "complete original tsconfig bytes/order changed",
     );
   }
-  mkdirSync(owner, { recursive: true });
+  return manifest;
+}
+
+export function materializeFormatterInputs(
+  artifact: string,
+  owner: string,
+  expectedManifestSha256: string,
+  expected: ExpectedFormatterInputs,
+) {
+  assertFreshFormatterDirectory(owner);
+  const manifest = validateFormatterInputArtifact(artifact, expectedManifestSha256, expected);
+  createPhysicalFormatterDirectory(owner);
   const provider = join(owner, "provider", "vue");
-  cpSync(join(artifact, "provider", "vue"), provider, { recursive: true, dereference: false });
-  assert.equal(formatterVueInventory(provider).sha256, manifest.vue.inventory.sha256);
+  copyFormatterInputDirectory({
+    source: join(artifact, "provider", "vue"),
+    sourceOwner: artifact,
+    destination: provider,
+    destinationOwner: owner,
+    kind: "provider",
+  });
+  assert.equal(formatterVueInventory(provider, owner).sha256, manifest.vue.inventory.sha256);
   const contexts: Record<string, { input: string; inventory: Inventory }> = {};
   for (const context of ["c2", "optional-observer"] as const) {
     const original = manifest.corpora[context];
-    const originalInventory = formatterCorpusInventory(join(artifact, context));
+    const originalInventory = formatterCorpusInventory(join(artifact, context), artifact);
     assert.deepEqual(originalInventory.files, original.inventory.files);
     assert.deepEqual(originalInventory.links, []);
     const input = join(owner, context);
-    cpSync(join(artifact, context), input, { recursive: true, dereference: false });
+    copyFormatterInputDirectory({
+      source: join(artifact, context),
+      sourceOwner: artifact,
+      destination: input,
+      destinationOwner: owner,
+      kind: "corpus",
+    });
+    assertPhysicalFormatterDirectory(input, owner);
     if (context === "optional-observer") {
       const path = join(input, "tsconfig.json"),
         before = readFileSync(path);
@@ -197,6 +311,7 @@ export function materializeFormatterInputs(
       assert(
         replaceVueProvider(after, realpathSync(provider), manifest.vue.originalRoot).equals(before),
       );
+      assertPhysicalFormatterFile(path, owner);
       writeFileSync(path, after);
       writeJson(join(owner, "provider-map.json"), {
         field: "compilerOptions.paths.vue[0]",
@@ -207,7 +322,7 @@ export function materializeFormatterInputs(
         packageJsonSha256: FORMATTER_VUE_PACKAGE_SHA,
       });
     }
-    const inventory = formatterCorpusInventory(input);
+    const inventory = formatterCorpusInventory(input, owner);
     assert.equal(inventory.sfcFiles.length, 1000);
     assert.equal(
       sha(encoded(inventory.files.filter((file) => file.path.endsWith(".vue")))),

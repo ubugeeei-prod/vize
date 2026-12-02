@@ -27,6 +27,10 @@ import {
 } from "./registration/prepare-registration.ts";
 import * as family16 from "./stats-family16/statistics.ts";
 import { assessProtocolGuards } from "./stats-family16/protocol-guards.ts";
+import {
+  FORMATTER_EXTRA_FILE_PATHS,
+  assertFormatterPreparationManifest,
+} from "./formatter-preparation-schema.ts";
 
 function required(name: string) {
   const value = process.env[name];
@@ -34,8 +38,9 @@ function required(name: string) {
   return value;
 }
 const repoFile = (root: string, file: string) => ({
-  path: join(root, file),
+  path: realpathSync(join(root, file)),
   sha256: sha256(join(root, file)),
+  bytes: statSync(join(root, file)).size,
 });
 
 export async function formatterDriver(mode: string) {
@@ -106,18 +111,10 @@ export async function formatterDriver(mode: string) {
           "prospectively accepted conditional assumptions, not empirical proof; all registered diagnostics may add HOLD",
       },
       additionalExecutedFiles: Object.fromEntries(
-        [
-          "formatter-host.ts",
-          "formatter-calibration.ts",
-          "formatter-campaign-collect.ts",
-          "formatter-registration-reader.ts",
-          "formatter-packet.ts",
-          "formatter-input-contract.ts",
-          "formatter-runtime-schema.ts",
-          "formatter-host-state-schema.ts",
-          "stats-family16/protocol-guards.ts",
-          "native-cache/cache-campaign-schema.ts",
-        ].map((name) => [name, repoFile(driver, `.qualification/${name}`)]),
+        Object.entries(FORMATTER_EXTRA_FILE_PATHS).map(([name, file]) => [
+          name,
+          repoFile(driver, file),
+        ]),
       ),
     };
     const prepared = await prepareRegistration(
@@ -141,6 +138,7 @@ export async function formatterDriver(mode: string) {
       },
       { drawSeed: makeOsSeedSource() },
     );
+    assertFormatterPreparationManifest(prepared.manifest, prepared.registration, driverSource);
     process.stdout.write(`Immutable pre-B global registration ${prepared.registrationSha256}\n`);
     return;
   }

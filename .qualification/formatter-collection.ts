@@ -13,6 +13,7 @@ import { formatterCorpusInventory } from "./formatter-inputs.ts";
 import type { Observation, Slot } from "./stats-family16/statistics.ts";
 
 export type RoleContext = {
+  inputOwner: string;
   binary: string;
   binarySha256: string;
   cwd: string;
@@ -34,7 +35,10 @@ export function collectRole(slot: Slot, context: RoleContext): Observation {
   );
   assert.match(context.cpuList, /^\d+(?:,\d+)*$/u);
   assert.equal(sha256(context.binary), context.binarySha256);
-  assert.equal(formatterCorpusInventory(context.cwd).sha256, context.corpusSha256);
+  assert.equal(
+    formatterCorpusInventory(context.cwd, context.inputOwner).sha256,
+    context.corpusSha256,
+  );
   const receipts: unknown[] = [];
   const durations: number[] = [];
   const statuses: number[] = [];
@@ -87,7 +91,7 @@ export function collectRole(slot: Slot, context: RoleContext): Observation {
   const rss = invoke("rss", true);
   assert(rss.maxRssBytes !== null && Number.isSafeInteger(rss.maxRssBytes) && rss.maxRssBytes > 0);
   assert.equal(rss.status, 1);
-  const after = formatterCorpusInventory(context.cwd);
+  const after = formatterCorpusInventory(context.cwd, context.inputOwner);
   assert.equal(after.sha256, context.corpusSha256, "complete role session changed frozen inputs");
   assert.equal(sha256(context.binary), context.binarySha256);
   const evidence = join(context.out, "role-evidence.json");
