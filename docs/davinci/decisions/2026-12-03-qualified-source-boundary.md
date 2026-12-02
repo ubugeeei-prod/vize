@@ -1,0 +1,43 @@
+# Authenticate a completed source producer
+
+The deletion audit must not wait for the success of a Check that itself waits
+for deletion authorization. A separate source boundary can authenticate terminal
+successful source jobs while the real parent remains nonterminal. It grants no
+native acceptance or deletion permission by itself.
+
+The typed validator takes a source plan, producer receipt, independently trusted
+expectation, original run, complete attempt-specific job API inventory and Git
+commit/tree response. The trusted expectation includes the original pre-run plan
+digest and source/workflow closure digest. An artifact cannot define these values
+for itself. Source SHA/tree, repository, workflow path/ref/SHA, event and original
+run/attempt must agree. Nested workflow references bind their source SHA and ref.
+Top-level workflow context comes from the authenticated production job; REST
+does not supply a universal workflow_ref field. Run-name/display names are not
+workflow identities.
+
+The source plan separates required successful leaves, explicitly inapplicable
+jobs and post-boundary audit/guard/report jobs. Reusable call paths and explicit
+matrix coordinates are independent of API display paths. Repeated invocations
+of one workflow remain separate executions. Every source cell must complete
+successfully before the producer starts; its receipt must match the real API job
+IDs. A saved artifact from a later failed/cancelled producer is refused. A queued
+or in-progress parent stays nonterminal; neither status is called success. A
+failed/cancelled completed parent is refused.
+
+The pre-run T1 catalog independently enumerates the six existing writer files
+that produce eight packs. It uses the original manifest loaders and every case,
+including compiler CLI valid/error behavior. It reads no observed result bundle.
+Missing or unreviewed writer paths fail. Source revision, unchanged tracked files,
+writer digests, original manifests, full case-plan digests and every coordinate
+are retained. Conditional workspace/full-suite writers cannot disappear because
+they happened to publish nothing. Original comparison verifiers must still
+authenticate the actual valid/error observations; no negative case is deleted.
+
+This source-only change does not register a production authority or alter workflow
+ordering. CI orchestration must first bind the actual transitive source closure,
+all dynamic planners, exact leaf API paths, production workflow definitions and
+physical source checkout to the trusted expectation. Callable audit authority and
+independent exact-base/exact-candidate guard checks remain separate integration
+work. T2 original scheduled 30-day history, seven-day maximum gap, product
+verifiers and exact-candidate evidence are unchanged. The explicit missing-scope
+blocker remains until these authorities are implemented and qualified.

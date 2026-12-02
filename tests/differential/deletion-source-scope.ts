@@ -81,7 +81,7 @@ export function observedSourcePacks(value: unknown, tier: Tier): SourcePackScope
   return result;
 }
 
-function catalogFromUnknown(value: unknown): VerifiedSourceScope {
+export function deletionSourceScopeFromUnknown(value: unknown): VerifiedSourceScope {
   const catalog = jsonRecord(value, "trusted canonical source scope");
   assert.equal(catalog.schema, "vize.deletion-source-scope");
   assert.equal(catalog.version, 1);
@@ -135,7 +135,7 @@ export function assessDeletionSourceScope(
 ): string[] {
   try {
     const snapshot = jsonRecord(value, "source-scope snapshot"),
-      catalog = catalogFromUnknown(trustedCatalog);
+      catalog = deletionSourceScopeFromUnknown(trustedCatalog);
     assert.equal(
       catalog.sourceRevision,
       snapshot.sourceRevision,
