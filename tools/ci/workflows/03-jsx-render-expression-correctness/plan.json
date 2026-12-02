@@ -204,7 +204,9 @@
     "nativeOriginalAdmissionRoutes": 20,
     "originalAdmissionExact": 14,
     "originalAdmissionFatalSuppressed": 4,
-    "originalAdmissionPromoted": 2
+    "originalAdmissionPromoted": 2,
+    "rustPositiveTests": 1560,
+    "historicalUnexecuted": 6
   },
   "snapshotPolicy": {
     "INSTA_UPDATE": "no",
@@ -219,9 +221,9 @@
   "performanceMeasurements": false,
   "scripts": {
     "commands.ts": "d6e14ef5a9502a4cbb3bdd4da88c3788e3d1ecb203fd7c6f45c35670d40982a7",
-    "contract.test.ts": "23635132745994cbc6dbb830810324dbd7d3d4cc81e81902e474e1a363cef0ac",
-    "contract.ts": "c1bb726e137f1e9e3d2afe67655df4a8ef62c4f1e0b8953b9aaa66be25fcd205",
-    "driver.ts": "f76c5de1979edb6bc2f3b917aa2c3bcd4c143e9bca2a2725a0cb08056d5d2f68",
+    "contract.test.ts": "1bed0c36c3167225641d33f5d391a71cd06d2877ccfb26ca266ff1cfd2134121",
+    "contract.ts": "2db0faa8bf2fa1affa5fae99229a149d0da90c3bbc7a3123464801763c2c84e7",
+    "driver.ts": "bed264674b4897a1cc09ca3959e37892fb7c465b99cddea8ff24dc73644ff573",
     "napi-probe.ts": "6e2fc004a6ccd5a67a41db82ab3afd771fb20dce1859c37c2a6a254b94b169b9",
     "typecheck.ts": "0d293e2f0947fcec6bc317542c6c44f9b05db48edc10a6821df7a5296922f772",
     "capture-process.ts": "b79d2b903dd7baaf7acd9458099ea8ea49dea57325a499bfe00d2d2ce41a1a8b"
@@ -581,6 +583,19 @@
       "artifact": 15661930034,
       "artifactSha256": "71feea27b0050c267e067fbe1534534d6ebdd83eab8999f31da9ab98fa46fb27",
       "kind": "original640 source tree identical to609; native public-output replay only; no runtime or performance credit"
+    },
+    {
+      "observerRef": "008cf3249354a72e91a65c0b50de2625efe83715",
+      "run": 46993192840,
+      "artifact": 15667091761,
+      "artifactSha256": "7218835f7f937d82f5e55f9f46b9936698d38a54f80facc3d3e0e3cd833e804c",
+      "sourceRef": "d8440544139f004a86b546d6c86c96e1b2a6e188",
+      "sourceTree": "7bd030b5712162655166485dcbb89e22a286d0a3",
+      "commandCount": 35,
+      "allPayloadStatuses": 0,
+      "positiveTests": 1560,
+      "historicalUnexecuted": 6,
+      "result": "FAILURE retained unchanged: focused-bin census omitted three byte-identical pre-existing CFG corpus/profiling cases; no product failure, no native/performance closure credit"
     }
   ],
   "executionBudget": {
@@ -594,7 +609,7 @@
     "cleanupReserve": "min(2000ms,floor(remainingWorkMs/4)); included in each child cap",
     "pipes": "none; raw file descriptors stay open through bounded owned-group drain",
     "residualAtClose": "failure even after successful group cleanup",
-    "controlTests": 8,
+    "controlTests": 9,
     "protocolEvidence": "protocol-controls: exact raw stdout/stderr and terminal command/group receipts for nonzero, late, timeout, exit0orphan and invalidUTF8 controls"
   },
   "ownedGroupCapture": {
@@ -603,5 +618,23 @@
     "originSha256": "65a5fef536bb65a271f2b4e20b5207bd3a7e8cd3982e0a30a76a6fb56f632df5",
     "localPath": "scripts/capture-process.ts",
     "coreBytesUnchanged": true
+  },
+  "rustInventorySha256": "2ca6805f3683b3e544cc32e3e4879d55c7ad3b8bbc79be6c663119acf49b6349",
+  "historicalCfgUnexecuted": {
+    "composed::original_templates": {
+      "file": "davinci/vize_l1_to_l2/tests/cfg_complexity_oracle/composed.rs",
+      "sourceSha256": "e7b660d021441f811f5f57305f8ed2285fec7deeadae1a4f039789e223cd9619",
+      "reason": "NUL-delimited list of original Vue files"
+    },
+    "composed::profile::paired_owner_queries": {
+      "file": "davinci/vize_l1_to_l2/tests/cfg_complexity_oracle/composed/profile.rs",
+      "sourceSha256": "d5041f3c2095c92400956287ffe8118b2b02ebfed5f383ba0c56e37344df5a5b",
+      "reason": "paired lookup of published owner facts, ci-opt"
+    },
+    "composed::profile::paired_template_observations": {
+      "file": "davinci/vize_l1_to_l2/tests/cfg_complexity_oracle/composed/profile.rs",
+      "sourceSha256": "d5041f3c2095c92400956287ffe8118b2b02ebfed5f383ba0c56e37344df5a5b",
+      "reason": "paired time over an already lowered original artifact, ci-opt"
+    }
   }
 }

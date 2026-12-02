@@ -1,0 +1,271 @@
+{
+  "schema": "vize.jsx-correctness.rust-inventory/v1",
+  "sourceRef": "d8440544139f004a86b546d6c86c96e1b2a6e188",
+  "sourceTree": "7bd030b5712162655166485dcbb89e22a286d0a3",
+  "prior": {
+    "run": 46993192840,
+    "artifact": 15667091761,
+    "artifactSha256": "7218835f7f937d82f5e55f9f46b9936698d38a54f80facc3d3e0e3cd833e804c",
+    "auditSha256": "9d133e7884ed43e01d4cf891dfa8172ea1afe18fed93d320a5eba24f2a82d696",
+    "historicalProposalSha256": "ba0b0275ddd79419a8da9f943ad4d63ff33993b6874dc80a43b0564cf46c12b4"
+  },
+  "canonicalNames": "sha256(UTF-8(JSON.stringify([...names].sort()) + \"\\n\"))",
+  "total": {
+    "positive": 1560,
+    "unexecuted": 6
+  },
+  "groups": {
+    "l1-lib": {
+      "package": "vize_l1",
+      "selector": [
+        "--lib"
+      ],
+      "listedCount": 731,
+      "listedSha256": "ec7802eb2676ea2c92a32095bd5f8acb73f1bc1fc957ea3c975e8f1a3720e0b8",
+      "positiveCount": 730,
+      "positiveSha256": "0c61a310185c415d63a75d998a45289aeb443ecd9315d5470bfc8e52c839fbe4",
+      "unexecuted": [
+        {
+          "name": "css::lang::observation::tests::corpus::external_style_corpus",
+          "reason": "NUL-delimited repository or pinned Vue and standalone style paths",
+          "classification": "UNEXECUTED"
+        }
+      ]
+    },
+    "l1-to-l2-lib": {
+      "package": "vize_l1_to_l2",
+      "selector": [
+        "--lib"
+      ],
+      "listedCount": 200,
+      "listedSha256": "85402ff159cb09e33f1d6e58f286ed4cbd1328edec3c802f8c073f6e39dea577",
+      "positiveCount": 200,
+      "positiveSha256": "85402ff159cb09e33f1d6e58f286ed4cbd1328edec3c802f8c073f6e39dea577",
+      "unexecuted": []
+    },
+    "l2-lib": {
+      "package": "vize_l2",
+      "selector": [
+        "--lib"
+      ],
+      "listedCount": 334,
+      "listedSha256": "365d60351e764760b476cac1f08cbdbc594ab2d9befd12f2bef9eacefa2dd93d",
+      "positiveCount": 332,
+      "positiveSha256": "e984bbe47574d8af7d8fcf1514d541115a160ba807e1250cff6a01c72e99b6fd",
+      "unexecuted": [
+        {
+          "name": "query::vue::tests::corpus::external_vue_corpus",
+          "reason": "accepts a NUL-delimited manifest of pinned real project Vue files",
+          "classification": "UNEXECUTED"
+        },
+        {
+          "name": "query::vue::tests::profile::paired_ordinary_passes",
+          "reason": "paired opt-in observations, run in the optimized ci-opt profile",
+          "classification": "UNEXECUTED"
+        }
+      ]
+    },
+    "l2-to-l3-lib": {
+      "package": "vize_l2_to_l3",
+      "selector": [
+        "--lib"
+      ],
+      "listedCount": 4,
+      "listedSha256": "dee4dc04e8626fe9637d2414251a3d5b74ba22281c7fd022cc66890905a0ef3a",
+      "positiveCount": 4,
+      "positiveSha256": "dee4dc04e8626fe9637d2414251a3d5b74ba22281c7fd022cc66890905a0ef3a",
+      "unexecuted": []
+    },
+    "l3-lib": {
+      "package": "vize_l3",
+      "selector": [
+        "--lib"
+      ],
+      "listedCount": 61,
+      "listedSha256": "babd12b80e12a47b633eedea94cef38fc76617873ce88a80e9b23bfeff67318d",
+      "positiveCount": 61,
+      "positiveSha256": "babd12b80e12a47b633eedea94cef38fc76617873ce88a80e9b23bfeff67318d",
+      "unexecuted": []
+    },
+    "l4-lib": {
+      "package": "vize_l4",
+      "selector": [
+        "--lib"
+      ],
+      "listedCount": 185,
+      "listedSha256": "7aee6ecd66fbd790a7215a46de9680cc01eed7e87dd8002d1e465360c6ce07a3",
+      "positiveCount": 185,
+      "positiveSha256": "7aee6ecd66fbd790a7215a46de9680cc01eed7e87dd8002d1e465360c6ce07a3",
+      "unexecuted": []
+    },
+    "l2-render": {
+      "package": "vize_l2",
+      "selector": [
+        "--test",
+        "render_expr"
+      ],
+      "listedCount": 10,
+      "listedSha256": "ec82378634d93200b2015db79a404b768c4c8332558053e50ddf991fdd3ad4b4",
+      "positiveCount": 10,
+      "positiveSha256": "ec82378634d93200b2015db79a404b768c4c8332558053e50ddf991fdd3ad4b4",
+      "unexecuted": []
+    },
+    "l2-op-family": {
+      "package": "vize_l2",
+      "selector": [
+        "--test",
+        "op_family"
+      ],
+      "listedCount": 3,
+      "listedSha256": "37f400d416c5cbdf76e2b4caa192bd800a0ae9a09cc4e68e35bb138a89328b2b",
+      "positiveCount": 3,
+      "positiveSha256": "37f400d416c5cbdf76e2b4caa192bd800a0ae9a09cc4e68e35bb138a89328b2b",
+      "unexecuted": []
+    },
+    "cfg-oracle": {
+      "package": "vize_l1_to_l2",
+      "selector": [
+        "--test",
+        "cfg_complexity_oracle"
+      ],
+      "listedCount": 16,
+      "listedSha256": "50a22a07fce8ce3614f64565e184d34f9a49ccf2d84aafd87fa7da989a60acbb",
+      "positiveCount": 13,
+      "positiveSha256": "aef78db61286ad7a670c6812996e52fd87e1cb68e420e60fd0748d702bc6a17c",
+      "unexecuted": [
+        {
+          "name": "composed::original_templates",
+          "reason": "NUL-delimited list of original Vue files",
+          "classification": "UNEXECUTED"
+        },
+        {
+          "name": "composed::profile::paired_owner_queries",
+          "reason": "paired lookup of published owner facts, ci-opt",
+          "classification": "UNEXECUTED"
+        },
+        {
+          "name": "composed::profile::paired_template_observations",
+          "reason": "paired time over an already lowered original artifact, ci-opt",
+          "classification": "UNEXECUTED"
+        }
+      ]
+    },
+    "metamorphic": {
+      "package": "vize_l1_to_l2",
+      "selector": [
+        "--test",
+        "metamorphic"
+      ],
+      "listedCount": 8,
+      "listedSha256": "b5ca78e959e5db9d4ea6b4658906ca0c2c426af58268c0e9c1f1371bb0bea58e",
+      "positiveCount": 8,
+      "positiveSha256": "b5ca78e959e5db9d4ea6b4658906ca0c2c426af58268c0e9c1f1371bb0bea58e",
+      "unexecuted": []
+    },
+    "l4-render": {
+      "package": "vize_l4",
+      "selector": [
+        "--test",
+        "render_expressions"
+      ],
+      "listedCount": 10,
+      "listedSha256": "4ff6bb5fcafd3873d528652a949103952e00acf5b36711c7fea9d5eaecdd939e",
+      "positiveCount": 10,
+      "positiveSha256": "4ff6bb5fcafd3873d528652a949103952e00acf5b36711c7fea9d5eaecdd939e",
+      "unexecuted": []
+    },
+    "frontend-render": {
+      "package": "vize_atelier_jsx",
+      "selector": [
+        "--test",
+        "render_expressions"
+      ],
+      "listedCount": 2,
+      "listedSha256": "1dace2ab24307c5d21c851d671cdee5696d867e6179b5c8844af405643b9e1ef",
+      "positiveCount": 2,
+      "positiveSha256": "1dace2ab24307c5d21c851d671cdee5696d867e6179b5c8844af405643b9e1ef",
+      "unexecuted": []
+    },
+    "historical-oracle": {
+      "package": "vize_atelier_jsx",
+      "selector": [
+        "--test",
+        "vue_jsx_vapor_compat_oracle"
+      ],
+      "listedCount": 1,
+      "listedSha256": "09636bc7b29f3399a24495b19f3462580968a191e8875475bb2153a1741993b8",
+      "positiveCount": 1,
+      "positiveSha256": "09636bc7b29f3399a24495b19f3462580968a191e8875475bb2153a1741993b8",
+      "unexecuted": []
+    },
+    "compiler-corpus": {
+      "package": "vize_atelier_jsx",
+      "selector": [
+        "--test",
+        "compiler_corpus"
+      ],
+      "listedCount": 1,
+      "listedSha256": "93a865ff54e6a8306f99147fcb0319e5468123843fc316d257d5538fa0ec3ed0",
+      "positiveCount": 1,
+      "positiveSha256": "93a865ff54e6a8306f99147fcb0319e5468123843fc316d257d5538fa0ec3ed0",
+      "unexecuted": []
+    }
+  },
+  "rawCfg": {
+    "listed": {
+      "path": "historical-cfg/listed.txt",
+      "bytes": 959,
+      "sha256": "88cb722a5f479e8ed0fc2800c46b0a73fb76532eca87ca6d773113d205a19327"
+    },
+    "results": {
+      "path": "historical-cfg/results.txt",
+      "bytes": 1314,
+      "sha256": "c37fa68052ff9db153b99ae6f96066af89d677e49d8b1bd92efe3cbed41bd0cd"
+    }
+  },
+  "sourceOwnership": [
+    {
+      "file": "davinci/vize_l1_to_l2/tests/cfg_complexity_oracle/composed.rs",
+      "byteEqual": true,
+      "rows": [
+        {
+          "ref": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+          "sha256": "e7b660d021441f811f5f57305f8ed2285fec7deeadae1a4f039789e223cd9619",
+          "blob": "bd76b9d2d0310836d4401c21ee08329af542fa5a"
+        },
+        {
+          "ref": "859ae6b26c9360bedec2b066deb568df8c391863",
+          "sha256": "e7b660d021441f811f5f57305f8ed2285fec7deeadae1a4f039789e223cd9619",
+          "blob": "bd76b9d2d0310836d4401c21ee08329af542fa5a"
+        },
+        {
+          "ref": "d8440544139f004a86b546d6c86c96e1b2a6e188",
+          "sha256": "e7b660d021441f811f5f57305f8ed2285fec7deeadae1a4f039789e223cd9619",
+          "blob": "bd76b9d2d0310836d4401c21ee08329af542fa5a"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1_to_l2/tests/cfg_complexity_oracle/composed/profile.rs",
+      "byteEqual": true,
+      "rows": [
+        {
+          "ref": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+          "sha256": "d5041f3c2095c92400956287ffe8118b2b02ebfed5f383ba0c56e37344df5a5b",
+          "blob": "c7527e2fcdafc45149002b183c48f4ae33a5fba4"
+        },
+        {
+          "ref": "859ae6b26c9360bedec2b066deb568df8c391863",
+          "sha256": "d5041f3c2095c92400956287ffe8118b2b02ebfed5f383ba0c56e37344df5a5b",
+          "blob": "c7527e2fcdafc45149002b183c48f4ae33a5fba4"
+        },
+        {
+          "ref": "d8440544139f004a86b546d6c86c96e1b2a6e188",
+          "sha256": "d5041f3c2095c92400956287ffe8118b2b02ebfed5f383ba0c56e37344df5a5b",
+          "blob": "c7527e2fcdafc45149002b183c48f4ae33a5fba4"
+        }
+      ]
+    }
+  ],
+  "classification": "Closed historical census only. Six UNEXECUTED entries grant no correctness, performance, source/native admission, shipping or merge credit."
+}

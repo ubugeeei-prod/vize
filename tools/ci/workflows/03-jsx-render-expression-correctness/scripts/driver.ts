@@ -8,13 +8,16 @@ import { Commands } from "./commands.ts";
 import {
   array,
   hash,
+  historicalCfgUnexecuted,
   listedTests,
+  loadRustInventory,
   locks,
   read,
   rawUtf8,
   record,
   rustCases,
   rustResults,
+  rustInventorySha256,
   sourceControls,
   sourceRef,
   sourceTree,
@@ -139,6 +142,15 @@ async function rust(spec: (typeof rustCases)[number]) {
     const rows = rustResults(text, names, spec, source);
     write(path.join(evidence, "test-names", `${spec.id}.results.json`), rows);
     successful(result);
+    const positives = rows.filter((row) => row.outcome === "ok");
+    const unexecuted = rows.filter((row) => row.outcome === "ignored");
+    counts.rustPositiveTests = (counts.rustPositiveTests ?? 0) + positives.length;
+    counts.historicalUnexecuted = (counts.historicalUnexecuted ?? 0) + unexecuted.length;
+    write(path.join(evidence, "test-names", `${spec.id}.coverage.json`), {
+      executedPositiveNames: positives.map((row) => row.name),
+      historicalUnexecuted: unexecuted,
+      unexecutedTestsGrantNoPositiveOrPerformanceCredit: true,
+    });
   });
 }
 
@@ -169,7 +181,14 @@ try {
   assert.equal(plan.sourceTree, sourceTree);
   assert.deepEqual(plan.locks, locks);
   assert.deepEqual(plan.rustCases, rustCases);
+  assert.deepEqual(plan.historicalCfgUnexecuted, historicalCfgUnexecuted);
   assert.deepEqual(plan.sourceControls, sourceControls);
+  assert.equal(plan.rustInventorySha256, rustInventorySha256);
+  loadRustInventory();
+  fs.copyFileSync(
+    path.join(scripts, "../rust-inventory.json"),
+    path.join(evidence, "rust-inventory.json"),
+  );
   record(plan.expected);
   assert.equal(plan.expected.sourceTests, sourceTestCount);
   assert.equal(plan.expected.nativeOriginalAdmissionRoutes, 20);
@@ -261,6 +280,10 @@ try {
     );
   });
   for (const spec of rustCases) await rust(spec);
+  await check("positive-rust-inventory", () => {
+    assert.equal(counts.rustPositiveTests, 1560);
+    assert.equal(counts.historicalUnexecuted, 6);
+  });
   await check("native-artifact-custody", async () => {
     const file = path.join(nativeDir, ".artifacts/native/formatter-history/build-receipt.json");
     const receipt = read(file);
@@ -470,6 +493,8 @@ try {
       compilerEntries: 9,
       compilerModules: 36,
       nativeOriginalAdmissionRoutes: 20,
+      rustPositiveTests: 1560,
+      historicalUnexecuted: 6,
     },
   });
   write(path.join(evidence, "result.json"), {

@@ -10,9 +10,12 @@ import {
   errorDetails,
   rawUtf8,
   listedTests,
+  historicalCfgUnexecuted,
   read,
   repairDiffArgs,
   rustResults,
+  rustCases,
+  sourceRef,
   verifyRepairStep,
   workDeadline,
   type RustCase,
@@ -270,6 +273,59 @@ test("causal repair custody is independent of Git abbreviation and rejects chang
       assert.throws(() => verifyRepairStep({ ...row, ...changed }, root));
     assert.equal(git("status", "--porcelain=v1").toString(), originalStatus);
     assert.equal(git("rev-parse", "HEAD").toString().trim(), candidateRef);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+test("authenticated CFG inventory keeps13positive names and only3original UNEXECUTED cases", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "jsx-cfg-inventory-"));
+  try {
+    for (const file of new Set(Object.values(historicalCfgUnexecuted).map((row) => row.file))) {
+      const current = path.join(process.cwd(), file);
+      const bytes = fs.existsSync(current)
+        ? fs.readFileSync(current)
+        : execFileSync("git", ["show", `HEAD:${file}`], { cwd: process.cwd() });
+      fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+      fs.writeFileSync(path.join(root, file), bytes);
+    }
+    const listBytes = fs.readFileSync(new URL("../historical-cfg/listed.txt", import.meta.url));
+    const resultBytes = fs.readFileSync(new URL("../historical-cfg/results.txt", import.meta.url));
+    assert.equal(
+      hash(listBytes),
+      "88cb722a5f479e8ed0fc2800c46b0a73fb76532eca87ca6d773113d205a19327",
+    );
+    assert.equal(
+      hash(resultBytes),
+      "c37fa68052ff9db153b99ae6f96066af89d677e49d8b1bd92efe3cbed41bd0cd",
+    );
+    const listed = listedTests(listBytes.toString("utf8"));
+    const text = resultBytes.toString("utf8");
+    const spec = rustCases.find((row) => row.id === "cfg-oracle")!;
+    const rows = rustResults(text, listed, spec, root);
+    assert.equal(rows.filter((row) => row.outcome === "ok").length, 13);
+    assert.equal(rows.filter((row) => row.outcome === "ignored").length, 3);
+    const positive = rows.find((row) => row.outcome === "ok")!.name;
+    for (const changed of [
+      text.replace(
+        `test ${positive} ... ok`,
+        `test ${positive} ... ignored, NUL-delimited list of original Vue files`,
+      ),
+      text.replace(`test ${positive} ... ok\n`, ""),
+      text.replace(`test ${positive} ... ok`, "test unreviewed ... ok"),
+      text.replace("ignored, NUL-delimited list of original Vue files", "ignored, changed reason"),
+      text.replace(
+        "test composed::original_templates ... ignored, NUL-delimited list of original Vue files",
+        "test composed::original_templates ... ok",
+      ),
+      text.replace("0 filtered out", "1 filtered out"),
+    ])
+      assert.throws(() => rustResults(changed, listed, spec, root));
+    assert.throws(() => rustResults(text, listed.slice(1), spec, root));
+    assert.throws(() => rustResults(text, listed, { ...spec, selector: ["--lib"] }, root));
+    const file = path.join(root, historicalCfgUnexecuted["composed::original_templates"].file);
+    fs.appendFileSync(file, "\n");
+    assert.throws(() => rustResults(text, listed, spec, root));
+    assert.equal(sourceRef, "d8440544139f004a86b546d6c86c96e1b2a6e188");
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

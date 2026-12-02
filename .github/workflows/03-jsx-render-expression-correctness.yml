@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 90
     env:
       CORRECTNESS_SOURCE_CHECKOUT: ${{ github.workspace }}/correctness-source
-      CORRECTNESS_PLAN_SHA256: 60bdbfca805cce9fa6f7dad965ab32ed6f0a9b5f7478cace1ea2910df48a85c1
+      CORRECTNESS_PLAN_SHA256: 0816191bd2a70694e1f8da92fe8a0c507f53c44283485c04d95777bd0979b8d2
     steps:
     - name: Initialize retained failure evidence before tool setup
       run: |-

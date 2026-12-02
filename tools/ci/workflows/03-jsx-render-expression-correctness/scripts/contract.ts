@@ -109,7 +109,54 @@ export const existingIgnores = {
     reason: "paired opt-in observations, run in the optimized ci-opt profile",
   },
 };
+/** These unchanged source cases remain UNEXECUTED, never positive coverage. */
+export const historicalCfgUnexecuted = {
+  "composed::original_templates": {
+    file: "davinci/vize_l1_to_l2/tests/cfg_complexity_oracle/composed.rs",
+    sourceSha256: "e7b660d021441f811f5f57305f8ed2285fec7deeadae1a4f039789e223cd9619",
+    reason: "NUL-delimited list of original Vue files",
+  },
+  "composed::profile::paired_owner_queries": {
+    file: "davinci/vize_l1_to_l2/tests/cfg_complexity_oracle/composed/profile.rs",
+    sourceSha256: "d5041f3c2095c92400956287ffe8118b2b02ebfed5f383ba0c56e37344df5a5b",
+    reason: "paired lookup of published owner facts, ci-opt",
+  },
+  "composed::profile::paired_template_observations": {
+    file: "davinci/vize_l1_to_l2/tests/cfg_complexity_oracle/composed/profile.rs",
+    sourceSha256: "d5041f3c2095c92400956287ffe8118b2b02ebfed5f383ba0c56e37344df5a5b",
+    reason: "paired time over an already lowered original artifact, ci-opt",
+  },
+};
 export const hash = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
+export const rustInventorySha256 =
+  "2ca6805f3683b3e544cc32e3e4879d55c7ad3b8bbc79be6c663119acf49b6349";
+interface RustInventoryGroup {
+  package: string;
+  selector: string[];
+  listedCount: number;
+  listedSha256: string;
+  positiveCount: number;
+  positiveSha256: string;
+  unexecuted: { name: string; reason: string; classification: "UNEXECUTED" }[];
+}
+interface RustInventory {
+  sourceRef: string;
+  sourceTree: string;
+  total: { positive: number; unexecuted: number };
+  groups: Record<string, RustInventoryGroup>;
+}
+export function loadRustInventory(): RustInventory {
+  const bytes = fs.readFileSync(new URL("../rust-inventory.json", import.meta.url));
+  assert.equal(hash(bytes), rustInventorySha256, "authenticated complete Rust inventory");
+  const value = JSON.parse(bytes.toString("utf8")) as RustInventory;
+  assert.equal(value.sourceRef, sourceRef);
+  assert.equal(value.sourceTree, sourceTree);
+  assert.deepEqual(value.total, { positive: 1560, unexecuted: 6 });
+  assert.deepEqual(Object.keys(value.groups).sort(), rustCases.map((row) => row.id).sort());
+  return value;
+}
+export const namesHash = (names: readonly string[]) =>
+  hash(Buffer.from(JSON.stringify([...names].sort()) + "\n"));
 export function read(file: string): unknown {
   return JSON.parse(fs.readFileSync(file, "utf8"));
 }
@@ -284,6 +331,15 @@ export function listedTests(text: string): string[] {
   return names.sort();
 }
 export function rustResults(text: string, listed: string[], spec: RustCase, root: string) {
+  const inventory = rustCases.some((row) => row.id === spec.id)
+    ? loadRustInventory().groups[spec.id]!
+    : undefined;
+  if (inventory) {
+    assert.equal(inventory.package, spec.package);
+    assert.deepEqual(inventory.selector, spec.selector);
+    assert.equal(listed.length, inventory.listedCount);
+    assert.equal(namesHash(listed), inventory.listedSha256, "every selected name stays exact");
+  }
   const rows = [...text.matchAll(/^test (.+?) \.\.\. (ok|FAILED|ignored)(?:, (.*))?$/gm)].map(
     (m) => ({ name: m[1]!, outcome: m[2]!, reason: m[3] ?? null }),
   );
@@ -307,6 +363,21 @@ export function rustResults(text: string, listed: string[], spec: RustCase, root
       name,
     );
   for (const row of rows.filter((row) => row.outcome === "ignored")) {
+    if (spec.id === "cfg-oracle") {
+      assert.equal(spec.package, "vize_l1_to_l2");
+      assert.deepEqual(spec.selector, ["--test", "cfg_complexity_oracle"]);
+      assert.ok(
+        Object.hasOwn(historicalCfgUnexecuted, row.name),
+        `new ignored CFG test: ${row.name}`,
+      );
+      const original = historicalCfgUnexecuted[row.name as keyof typeof historicalCfgUnexecuted];
+      assert.equal(row.reason, original.reason);
+      const source = fs.readFileSync(path.join(root, original.file));
+      assert.equal(hash(source), original.sourceSha256, "unchanged 609/859 source ownership");
+      const leaf = row.name.split("::").at(-1)!;
+      assert.ok(source.toString("utf8").includes(`#[ignore = "${original.reason}"]\nfn ${leaf}(`));
+      continue;
+    }
     assert.deepEqual(spec.selector, ["--lib"], "focused bins cannot ignore tests");
     assert.ok(Object.hasOwn(existingIgnores, row.name), `new ignored test: ${row.name}`);
     const declared = existingIgnores[row.name as keyof typeof existingIgnores];
@@ -323,5 +394,25 @@ export function rustResults(text: string, listed: string[], spec: RustCase, root
     rows.some((row) => row.outcome !== "ignored"),
     "zero executed tests",
   );
+  if (inventory) {
+    const positives = rows.filter((row) => row.outcome === "ok").map((row) => row.name);
+    assert.equal(positives.length, inventory.positiveCount, "no positive test may disappear");
+    assert.equal(
+      namesHash(positives),
+      inventory.positiveSha256,
+      "every positive outcome stays exact",
+    );
+    for (const row of inventory.unexecuted) assert.equal(row.classification, "UNEXECUTED");
+    assert.deepEqual(
+      rows
+        .filter((row) => row.outcome === "ignored")
+        .map(({ name, reason }) => ({ name, reason }))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+      inventory.unexecuted
+        .map(({ name, reason }) => ({ name, reason }))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+      "only the authenticated historical UNEXECUTED cases are permitted",
+    );
+  }
   return rows;
 }

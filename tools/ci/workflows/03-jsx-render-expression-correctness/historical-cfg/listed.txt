@@ -1,0 +1,18 @@
+a_degenerate_run_fails: test
+an_operator_tree_inside_a_leaf_is_its_own_tree: test
+composed::original_templates: test
+composed::profile::paired_owner_queries: test
+composed::profile::paired_template_observations: test
+composed::root_text_and_comments_keep_the_next_owner_ids_and_exact_observer_order: test
+coordinates::byte_ranges_cover_whole_references_and_respect_their_html_context: test
+coordinates::historical_html_expressions_keep_the_authored_range_of_each_operator: test
+deep_left_and_right_logical_runs_keep_full_naive_agreement: test
+every_rule_matches_its_hand_computed_value: test
+parenthesized_mixed_operator_trees_keep_all_independent_rows: test
+past_guard_logical_runs_never_invent_retained_ast_facts: test
+percentiles_are_nearest_rank: test
+render_expr::host_and_lazy_child_keep_separate_decision_owners: test
+the_corpus_shard_agrees_with_the_naive_evaluator: test
+the_matrix_plane_agrees_with_the_naive_evaluator: test
+
+16 tests, 0 benchmarks
