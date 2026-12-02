@@ -56,7 +56,9 @@ jobs:
               Path(f'evidence/{side}-binary.json').write_text(json.dumps({'path':str(path),'sha256':hashlib.sha256(path.read_bytes()).hexdigest(),'bytes':path.stat().st_size},indent=2)+'\n')
           PYEXE
       - name: Alternate real collector batches and same-binary controls
-        run: python3 .qualification/driver.py | tee evidence/summary.log
+        run: |
+          set -o pipefail
+          python3 .qualification/driver.py | tee evidence/summary.log
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
