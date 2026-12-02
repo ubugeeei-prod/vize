@@ -110,31 +110,59 @@ fn is_marker(class: &str) -> bool {
     })
 }
 
-/// Class names the SFC's `<style>` blocks select.
+/// Class names the SFC's `<style>` blocks select. Hosts that lint only the
+/// template hand over no descriptor, so the SFC is read from its file.
 fn style_classes(ctx: &LintContext<'_>) -> FxHashSet<String> {
     let mut classes = FxHashSet::default();
-    let Some(descriptor) = ctx.sfc_descriptor() else {
+    if let Some(descriptor) = ctx.sfc_descriptor() {
+        for style in &descriptor.styles {
+            selected_classes(style.content.as_ref(), &mut classes);
+        }
+        return classes;
+    }
+    let file;
+    let source = if ctx.source.contains("<style") {
+        ctx.source
+    } else if ctx.filename.ends_with(".vue")
+        && let Ok(text) = std::fs::read_to_string(ctx.filename)
+    {
+        file = text;
+        file.as_str()
+    } else {
         return classes;
     };
-    for style in &descriptor.styles {
-        let content = style.content.as_ref();
-        let mut rest = content;
-        while let Some(dot) = rest.find('.') {
-            let after = rest.get(dot + 1..).unwrap_or("");
-            let name_end = after
-                .find(|c: char| !(c.is_ascii_alphanumeric() || c == '-' || c == '_' || c == '\\'))
-                .unwrap_or(after.len());
-            if let Some(name) = after.get(..name_end).filter(|name| {
-                name.chars()
-                    .next()
-                    .is_some_and(|c| c.is_ascii_alphabetic() || c == '-' || c == '_')
-            }) {
-                classes.insert(name.replace('\\', "").as_str().into());
-            }
-            rest = after.get(name_end..).unwrap_or("");
+    let mut rest = source;
+    while let Some(open) = rest.find("<style") {
+        let block = rest.get(open..).unwrap_or("");
+        let body_start = block.find('>').map_or(block.len(), |index| index + 1);
+        let body_end = block.find("</style").unwrap_or(block.len());
+        selected_classes(block.get(body_start..body_end).unwrap_or(""), &mut classes);
+        rest = block.get(body_end.max(body_start)..).unwrap_or("");
+        if rest.is_empty() {
+            break;
         }
+        rest = rest.get(1..).unwrap_or("");
     }
     classes
+}
+
+/// Every `.name` a style sheet selects.
+fn selected_classes(content: &str, classes: &mut FxHashSet<String>) {
+    let mut rest = content;
+    while let Some(dot) = rest.find('.') {
+        let after = rest.get(dot + 1..).unwrap_or("");
+        let name_end = after
+            .find(|c: char| !(c.is_ascii_alphanumeric() || c == '-' || c == '_' || c == '\\'))
+            .unwrap_or(after.len());
+        if let Some(name) = after.get(..name_end).filter(|name| {
+            name.chars()
+                .next()
+                .is_some_and(|c| c.is_ascii_alphabetic() || c == '-' || c == '_')
+        }) {
+            classes.insert(name.replace('\\', "").as_str().into());
+        }
+        rest = after.get(name_end..).unwrap_or("");
+    }
 }
 
 impl MarkupRule for TailwindNoUnknownClasses {

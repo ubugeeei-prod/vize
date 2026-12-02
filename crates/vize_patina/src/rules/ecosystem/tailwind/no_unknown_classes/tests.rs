@@ -139,3 +139,22 @@ fn a_glob_selects_the_entry_of_its_app() {
     );
     assert!(project.entry.is_file());
 }
+
+#[test]
+fn a_template_only_host_reads_style_classes_from_the_file() {
+    let project = Project::new(FACTS, None);
+    std::fs::write(
+        &project.component,
+        "<template><div class=\"btn\">x</div></template>\n<style>\n.btn { color: red; }\n</style>\n",
+    )
+    .expect("component");
+    let source = r#"<div class="btn rounded-wer">x</div>"#;
+    let result = project.lint(rule(&[]), source);
+    assert_eq!(
+        found(source, &result),
+        [(
+            "rounded-wer",
+            "Unknown Tailwind CSS class `rounded-wer`".into()
+        )]
+    );
+}

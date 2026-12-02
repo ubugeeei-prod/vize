@@ -98,7 +98,10 @@ void test(
     prepareProject({ tailwind: { entry: "src/app.css", callees: ["tw"] } });
     const messages = lint()
       .filter((diagnostic) => diagnostic.code.startsWith("vize(ecosystem/tailwind-"))
-      .map((diagnostic) => `${diagnostic.code} ${diagnostic.message}`)
+      .map(
+        (diagnostic) =>
+          `${diagnostic.code} ${diagnostic.message.replace(/ \(at [^)]*\)$/u, "")}`,
+      )
       .sort();
     assert.deepEqual(messages, [
       "vize(ecosystem/tailwind-no-conflicting-classes) `p-4` overrides `p-2`: both set `padding`",
