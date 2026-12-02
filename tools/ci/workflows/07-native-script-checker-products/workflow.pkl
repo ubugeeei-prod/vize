@@ -1,63 +1,94 @@
 import "../../lib/Actions.pkl" as ci
 
-name = "Native script checker products"
-on {
-  pull_request {
-    paths = new Listing {
-      ".github/workflows/07-native-script-checker-products.yml"
-      "tools/ci/workflows/07-native-script-checker-products/**"
-      "crates/vize_maestro/src/source_project/script_queries.rs"
-      "crates/vize_maestro/src/source_project/script_queries/**"
-      "crates/vize_canon/src/script_parse/**"
-      "davinci/vize_l1/src/embed/syntax/program.rs"
-      "davinci/vize_l1_to_l2/src/native_file/script.rs"
-    }
-  }
-  workflow_dispatch {}
-}
+name = "Native script fact correctness"
+on { workflow_dispatch {} }
 permissions { contents = "read" }
 concurrency {
-  group = "native-script-checker-products-${{ github.event.pull_request.number || github.sha }}"
-  `cancel-in-progress` = true
+  group = "native-script-facts-${{ github.sha }}"
+  `cancel-in-progress` = false
 }
 env {
-  CARGO_TERM_COLOR = "always"
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true
+  NODE_OPTIONS = ""
+  NATIVE_SCRIPT_DRIVER = "tools/ci/workflows/07-native-script-checker-products/scripts/native-facts/runner.ts"
+  NATIVE_SCRIPT_DRIVER_SHA = "${{ github.workflow_sha }}"
 }
 jobs {
-  `native-script-checker-products` {
-    name = "Native script checker parity and paired resource measurements"
-    `runs-on` = ci.linuxValidation
-    `timeout-minutes` = 30
-    env {
-      CARGO_BUILD_JOBS = "12"
-      CARGO_INCREMENTAL = "0"
-      RUST_MIN_STACK = "16777216"
-      RUSTUP_TOOLCHAIN = "1.100.0"
+  `fact-lanes` {
+    name = "Original script facts (${{ matrix.lane }})"
+    `runs-on` = "blacksmith-16vcpu-ubuntu-2404"
+    `timeout-minutes` = 35
+    strategy {
+      `fail-fast` = false
+      matrix { lane = new Listing { "baseline"; "candidate" } }
     }
     steps = new Listing {
-      ...ci.stageWorkflow("07-native-script-checker-products")
-      ci.checkoutAt("${{ github.event.pull_request.head.sha || github.sha }}")
-      ci.rust("1.100.0")
       new Dynamic {
-        uses = "./.github/actions/setup-wild-http-recovery"
-        with { `wild-version` = "0.9.0" }
-      }
-      new Dynamic {
-        uses = "./.github/actions/setup-rust-sticky-cache"
+        uses = ci.checkout
         with {
-          key = "native-script-checker-products"
-          `cache-key-suffix` = "${{ runner.os }}-${{ runner.arch }}"
+          ref = "${{ github.workflow_sha }}"
+          `fetch-depth` = 0
+          `persist-credentials` = false
         }
       }
-      ci.command("Compare complete original script products and measure their resources", ci.workflowScript("measure-native-script-checker-products.sh"))
       new Dynamic {
-        name = "Retain exact-source parity and raw paired measurements"
-        uses = ci.uploadArtifact
+        uses = "actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38"
+        with { `node-version` = "26.14.0"; `package-manager-cache` = false }
+      }
+      new Dynamic {
+        uses = ci.setupRust
+        with { toolchain = "1.100.0" }
+      }
+      ci.command("Validate the frozen native correctness protocol", "node \"$NATIVE_SCRIPT_DRIVER\" --verify-plan-only")
+      ci.command("Run strict source-custody rejection controls", "node --test tools/ci/workflows/07-native-script-checker-products/scripts/native-facts/evidence.test.ts")
+      ci.command("Build fresh source and compare complete native observations", "node \"$NATIVE_SCRIPT_DRIVER\" \"${{ matrix.lane }}\" \"$RUNNER_TEMP/native-script-facts-${{ matrix.lane }}\"")
+      new Dynamic {
+        name = "Retain full source, raw process and native executable evidence"
         `if` = "always()"
+        uses = "actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a"
         with {
-          name = "native-script-checker-products-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}"
-          path = "${{ runner.temp }}/native-script-checker-products"
+          name = "native-script-facts-${{ matrix.lane }}-${{ github.run_id }}-${{ github.run_attempt }}"
+          path = "${{ runner.temp }}/native-script-facts-${{ matrix.lane }}"
+          `if-no-files-found` = "error"
+          `retention-days` = 30
+        }
+      }
+    }
+  }
+  `exact-comparison` {
+    name = "Exact original script fact comparison"
+    needs = new Listing { "fact-lanes" }
+    `if` = "always()"
+    `runs-on` = "blacksmith-16vcpu-ubuntu-2404"
+    `timeout-minutes` = 5
+    env {
+      NATIVE_SCRIPT_BASELINE = "${{ runner.temp }}/native-script-artifacts/native-script-facts-baseline-${{ github.run_id }}-${{ github.run_attempt }}"
+      NATIVE_SCRIPT_CANDIDATE = "${{ runner.temp }}/native-script-artifacts/native-script-facts-candidate-${{ github.run_id }}-${{ github.run_attempt }}"
+    }
+    steps = new Listing {
+      new Dynamic {
+        uses = ci.checkout
+        with { ref = "${{ github.workflow_sha }}"; `persist-credentials` = false }
+      }
+      new Dynamic {
+        uses = "actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38"
+        with { `node-version` = "26.14.0"; `package-manager-cache` = false }
+      }
+      new Dynamic {
+        uses = "actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c"
+        with {
+          pattern = "native-script-facts-*-${{ github.run_id }}-${{ github.run_attempt }}"
+          path = "${{ runner.temp }}/native-script-artifacts"
+          `merge-multiple` = false
+        }
+      }
+      ci.command("Require byte-identical facts, recovery, compile products and cache custody", "node \"$NATIVE_SCRIPT_DRIVER\" compare \"$NATIVE_SCRIPT_BASELINE\" \"$NATIVE_SCRIPT_CANDIDATE\" \"$RUNNER_TEMP/native-script-comparison.json\"")
+      new Dynamic {
+        `if` = "always()"
+        uses = "actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a"
+        with {
+          name = "native-script-facts-comparison-${{ github.run_id }}-${{ github.run_attempt }}"
+          path = "${{ runner.temp }}/native-script-comparison.json*"
           `if-no-files-found` = "error"
           `retention-days` = 30
         }

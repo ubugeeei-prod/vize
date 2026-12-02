@@ -1,0 +1,427 @@
+{
+  "schema": "vize.native-script-facts-protocol.v1",
+  "scope": "bounded correctness only",
+  "closureEvidence": false,
+  "performanceEvidence": false,
+  "source": {
+    "baseline": {
+      "head": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+      "tree": "f3acb5eab85933160eafb049f044261ac3e4e519"
+    },
+    "candidate": {
+      "head": "4a5bfb62a5b4f4d62360dab9c26956eff604780c",
+      "tree": "e737f634b612507868e6590aeb7ec579c1cbc712"
+    }
+  },
+  "diffArgv": [
+    "-c",
+    "core.quotePath=true",
+    "-c",
+    "core.abbrev=40",
+    "-c",
+    "diff.renames=true",
+    "diff",
+    "--binary",
+    "--full-index",
+    "--find-renames=50%",
+    "--no-ext-diff",
+    "--no-textconv",
+    "--diff-algorithm=myers",
+    "--indent-heuristic",
+    "--src-prefix=a/",
+    "--dst-prefix=b/",
+    "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+    "4a5bfb62a5b4f4d62360dab9c26956eff604780c"
+  ],
+  "patchSha256": "cf70b555d0d4617cdeefea7533208b8683c0dcbffbe688405b83d8c81517dba9",
+  "locks": {
+    "Cargo.lock": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
+    "crates/vize_incremental/providers/graph/Cargo.lock": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282",
+    "editors/zed/Cargo.lock": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
+    "tests/formal/creusot/Cargo.lock": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
+  },
+  "fixtureCount": 48,
+  "fixtureSha256": "2b682f90712e63b951367f2e7ee92e75d855fe6fdbc733921795964ea59026dd",
+  "compileOptions": {
+    "filenamePattern": "/native-script-facts/{fixture-name}.vue",
+    "sourceMap": true,
+    "comparison": "complete serialized SFC result and full original syntax/fact/cache byte stream"
+  },
+  "observerSha256": "46a57ca9890ceacc4ef3a042f26bd1054a1aecc90122b1081430a533b4477d12",
+  "outcomes": {
+    "complete": 40,
+    "syntax": 4,
+    "external": 2,
+    "container": 2
+  },
+  "witnesses": {
+    "baselineTests": 21,
+    "candidateTests": 25,
+    "observationCasesPerLane": 48,
+    "cacheGroupsPerLane": 8,
+    "cacheFullSnapshotsPerLane": 23
+  },
+  "commands": {
+    "baseline": [
+      {
+        "id": "cache-custody",
+        "argv": [
+          "test",
+          "--locked",
+          "--profile",
+          "ci",
+          "-p",
+          "vize_croquis",
+          "--lib",
+          "script_parser::shared::tests::",
+          "--",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "tests": [
+          "script_parser::shared::tests::a_handle_parses_equal_text_and_dialect_once",
+          "script_parser::shared::tests::a_shared_parse_matches_a_private_one",
+          "script_parser::shared::tests::without_a_handle_every_read_parses_privately_and_handles_share_nothing",
+          "script_parser::shared::tests::a_ts_or_tsx_extension_shares_the_dialect_parse_and_others_stay_apart",
+          "script_parser::shared::tests::a_module_goal_reuses_the_unambiguous_parse_only_where_they_are_identical",
+          "script_parser::shared::tests::a_lent_parse_stays_readable_while_the_handle_grows",
+          "script_parser::shared::tests::a_kept_parse_outlives_its_handle",
+          "script_parser::shared::tests::a_reader_of_one_parse_can_start_another_inside_its_callback"
+        ]
+      },
+      {
+        "id": "graph-model",
+        "argv": [
+          "test",
+          "--locked",
+          "--profile",
+          "ci",
+          "-p",
+          "vize_croquis",
+          "--lib",
+          "effect_graph::tests::",
+          "--",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "tests": [
+          "effect_graph::tests::detects_two_node_cycle",
+          "effect_graph::tests::no_cycle_in_dag",
+          "effect_graph::tests::add_edge_is_idempotent",
+          "effect_graph::tests::summary_counts_each_cyclic_component_and_self_loop",
+          "effect_graph::tests::summary_merge_is_order_independent_and_saturating"
+        ]
+      },
+      {
+        "id": "declaration-query",
+        "argv": [
+          "test",
+          "--locked",
+          "--profile",
+          "ci",
+          "-p",
+          "vize_l2",
+          "--features",
+          "script-declaration-queries",
+          "--lib",
+          "query::script::tests::",
+          "--",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "tests": [
+          "query::script::tests::ordered_direct_names_keep_forms_raw_spans_and_declaration_merging",
+          "query::script::tests::parser_recovery_cannot_publish_an_earlier_declaration"
+        ]
+      },
+      {
+        "id": "prop-contract",
+        "argv": [
+          "test",
+          "--locked",
+          "--profile",
+          "ci",
+          "-p",
+          "vize_atelier_sfc",
+          "--features",
+          "script-binding-products",
+          "--lib",
+          "script::context::props::tests::",
+          "--",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "tests": [
+          "script::context::props::tests::resolve_type_prop_names_keeps_union_members_nested",
+          "script::context::props::tests::resolve_type_props_preserves_types_requiredness_and_quoted_names",
+          "script::context::props::tests::runtime_props_only_register_top_level_ast_keys"
+        ]
+      },
+      {
+        "id": "bindings-4",
+        "argv": [
+          "test",
+          "--locked",
+          "--profile",
+          "ci",
+          "-p",
+          "vize_atelier_sfc",
+          "--features",
+          "script-binding-products",
+          "--lib",
+          "compile_script::binding_products::tests::role_inheritance_shadowing_and_reactive_cycles_match_the_public_graph",
+          "--",
+          "--exact",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "tests": [
+          "compile_script::binding_products::tests::role_inheritance_shadowing_and_reactive_cycles_match_the_public_graph"
+        ]
+      },
+      {
+        "id": "bindings-5",
+        "argv": [
+          "test",
+          "--locked",
+          "--profile",
+          "ci",
+          "-p",
+          "vize_atelier_sfc",
+          "--features",
+          "script-binding-products",
+          "--lib",
+          "compile_script::binding_products::tests::different_bytes_profiles_and_overlapping_scripts_refuse",
+          "--",
+          "--exact",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "tests": [
+          "compile_script::binding_products::tests::different_bytes_profiles_and_overlapping_scripts_refuse"
+        ]
+      },
+      {
+        "id": "bindings-6",
+        "argv": [
+          "test",
+          "--locked",
+          "--profile",
+          "ci",
+          "-p",
+          "vize_atelier_sfc",
+          "--features",
+          "script-binding-products",
+          "--lib",
+          "compile_script::binding_products::tests::owned_descriptors_reuse_their_original_frame_and_external_scripts_refuse",
+          "--",
+          "--exact",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "tests": [
+          "compile_script::binding_products::tests::owned_descriptors_reuse_their_original_frame_and_external_scripts_refuse"
+        ]
+      }
+    ],
+    "candidate": [
+      {
+        "id": "cache-custody",
+        "argv": [
+          "test",
+          "--locked",
+          "--profile",
+          "ci",
+          "-p",
+          "vize_l1",
+          "--lib",
+          "embed::shared_program::tests::",
+          "--",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "tests": [
+          "embed::shared_program::tests::a_handle_parses_equal_text_and_dialect_once",
+          "embed::shared_program::tests::a_shared_parse_matches_a_private_one",
+          "embed::shared_program::tests::without_a_handle_every_read_parses_privately_and_handles_share_nothing",
+          "embed::shared_program::tests::a_ts_or_tsx_extension_shares_the_dialect_parse_and_others_stay_apart",
+          "embed::shared_program::tests::a_module_goal_reuses_the_unambiguous_parse_only_where_they_are_identical",
+          "embed::shared_program::tests::a_lent_parse_stays_readable_while_the_handle_grows",
+          "embed::shared_program::tests::a_kept_parse_outlives_its_handle",
+          "embed::shared_program::tests::a_reader_of_one_parse_can_start_another_inside_its_callback"
+        ]
+      },
+      {
+        "id": "graph-model",
+        "argv": [
+          "test",
+          "--locked",
+          "--profile",
+          "ci",
+          "-p",
+          "vize_l2",
+          "--lib",
+          "analysis::effect_graph::tests::",
+          "--",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "tests": [
+          "analysis::effect_graph::tests::detects_two_node_cycle",
+          "analysis::effect_graph::tests::no_cycle_in_dag",
+          "analysis::effect_graph::tests::add_edge_is_idempotent",
+          "analysis::effect_graph::tests::summary_counts_each_cyclic_component_and_self_loop",
+          "analysis::effect_graph::tests::summary_merge_is_order_independent_and_saturating"
+        ]
+      },
+      {
+        "id": "declaration-query",
+        "argv": [
+          "test",
+          "--locked",
+          "--profile",
+          "ci",
+          "-p",
+          "vize_l2",
+          "--features",
+          "script-declaration-queries",
+          "--lib",
+          "query::script::tests::",
+          "--",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "tests": [
+          "query::script::tests::ordered_direct_names_keep_forms_raw_spans_and_declaration_merging",
+          "query::script::tests::parser_recovery_cannot_publish_an_earlier_declaration"
+        ]
+      },
+      {
+        "id": "prop-contract",
+        "argv": [
+          "test",
+          "--locked",
+          "--profile",
+          "ci",
+          "-p",
+          "vize_atelier_sfc",
+          "--features",
+          "script-binding-products",
+          "--lib",
+          "script::context::props::tests::",
+          "--",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "tests": [
+          "script::context::props::tests::resolve_type_prop_names_keeps_union_members_nested",
+          "script::context::props::tests::resolve_type_props_preserves_types_requiredness_and_quoted_names",
+          "script::context::props::tests::runtime_props_only_register_top_level_ast_keys"
+        ]
+      },
+      {
+        "id": "bindings-4",
+        "argv": [
+          "test",
+          "--locked",
+          "--profile",
+          "ci",
+          "-p",
+          "vize_atelier_sfc",
+          "--features",
+          "script-binding-products",
+          "--lib",
+          "compile_script::binding_products::tests::role_inheritance_shadowing_and_reactive_cycles_match_the_public_graph",
+          "--",
+          "--exact",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "tests": [
+          "compile_script::binding_products::tests::role_inheritance_shadowing_and_reactive_cycles_match_the_public_graph"
+        ]
+      },
+      {
+        "id": "bindings-5",
+        "argv": [
+          "test",
+          "--locked",
+          "--profile",
+          "ci",
+          "-p",
+          "vize_atelier_sfc",
+          "--features",
+          "script-binding-products",
+          "--lib",
+          "compile_script::binding_products::tests::different_bytes_profiles_and_overlapping_scripts_refuse",
+          "--",
+          "--exact",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "tests": [
+          "compile_script::binding_products::tests::different_bytes_profiles_and_overlapping_scripts_refuse"
+        ]
+      },
+      {
+        "id": "bindings-6",
+        "argv": [
+          "test",
+          "--locked",
+          "--profile",
+          "ci",
+          "-p",
+          "vize_atelier_sfc",
+          "--features",
+          "script-binding-products",
+          "--lib",
+          "compile_script::binding_products::tests::owned_descriptors_reuse_their_original_frame_and_external_scripts_refuse",
+          "--",
+          "--exact",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "tests": [
+          "compile_script::binding_products::tests::owned_descriptors_reuse_their_original_frame_and_external_scripts_refuse"
+        ]
+      },
+      {
+        "id": "native-effect-facts",
+        "argv": [
+          "test",
+          "--locked",
+          "--profile",
+          "ci",
+          "-p",
+          "vize_l1_to_l2",
+          "--features",
+          "script-effect-queries",
+          "--lib",
+          "script_effects::tests::",
+          "--",
+          "--test-threads=1",
+          "--show-output"
+        ],
+        "tests": [
+          "script_effects::tests::original_roles_keep_ordered_edges_and_declaration_coordinates_in_every_grammar",
+          "script_effects::tests::setup_shadowing_replaces_ordinary_sources_and_aliases_without_reordering_edges",
+          "script_effects::tests::hoisted_scope_and_first_argument_reads_match_the_independent_compatibility_builder",
+          "script_effects::tests::original_source_grammar_recovery_and_cross_role_selection_are_typed_refusals"
+        ]
+      }
+    ]
+  },
+  "buildArgv": [
+    "build",
+    "--locked",
+    "--profile",
+    "ci",
+    "-p",
+    "vize_atelier_sfc",
+    "--features",
+    "script-binding-products",
+    "--example",
+    "native_script_facts_observer",
+    "--message-format=json-render-diagnostics"
+  ]
+}

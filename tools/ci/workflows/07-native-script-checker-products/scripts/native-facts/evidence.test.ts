@@ -1,0 +1,277 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  buildArtifact,
+  commands,
+  json,
+  record,
+  requireExit,
+  requireFullObservationEquality,
+  utf8,
+  validateHarness,
+  validateObservation,
+} from "./evidence.ts";
+import { childEnvironment, verifyPlan } from "./runner.ts";
+import { cacheNames, fixtures } from "./fixtures.ts";
+function syntheticObservation(): Record<string, unknown> {
+  const observations = fixtures.map((fixture) => {
+    const programs = [...fixture.source.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)].map(
+      (match) => {
+        const attrs = match[1],
+          text = match[2];
+        assert.notEqual(attrs, undefined);
+        assert.notEqual(text, undefined);
+        if (attrs === undefined || text === undefined || match.index === undefined)
+          throw new Error("synthetic fixture parse");
+        const opener = match[0].indexOf(">") + 1;
+        const start = Buffer.byteLength(fixture.source.slice(0, match.index + opener));
+        const end = start + Buffer.byteLength(text);
+        const recovered = text.includes("broken=");
+        return {
+          role: attrs.includes("setup") ? "setup" : "ordinary",
+          source: text,
+          start,
+          end,
+          requestedProfile: "profile",
+          programProfile: "profile",
+          panicked: false,
+          diagnosticsCount: recovered ? 1 : 0,
+          statements: text.length ? 1 : 0,
+          fullProgram: "synthetic Program for pure guard control",
+          fullDiagnostics: recovered ? "[diagnostic]" : "[]",
+          declarationStatus: recovered ? "Recovered" : "complete",
+          declarations:
+            text.length > 0 && !recovered
+              ? [
+                  {
+                    name: "synthetic",
+                    source: text.slice(0, 1),
+                    start,
+                    end: start + Buffer.byteLength(text.slice(0, 1)),
+                    kind: "Variable(Const)",
+                    export: "Local",
+                  },
+                ]
+              : [],
+        };
+      },
+    );
+    const container = fixture.expected === "container";
+    return {
+      name: fixture.name,
+      expected: fixture.expected,
+      source: fixture.source,
+      containerStatus: container ? "refused" : "complete",
+      containerDiagnostics: container ? "synthetic diagnostic" : null,
+      programs: container ? [] : programs,
+      products: {
+        status: container ? "container" : fixture.expected === "complete" ? "complete" : "refused",
+        refusal: container
+          ? "container unavailable"
+          : fixture.expected === "syntax"
+            ? "Effect(Syntax(Recovered))"
+            : fixture.expected === "external"
+              ? "ExternalScript"
+              : null,
+        ordinary: [],
+        setup: [],
+        edges: fixture.expected === "complete" ? [{ from: "next", to: "source" }] : [],
+        summary:
+          fixture.expected === "complete"
+            ? { edgeCount: 1, nodeCount: 2, cycleCount: 0, cycleNodeCount: 0 }
+            : null,
+        cycle: null,
+      },
+      compile: container
+        ? null
+        : fixture.expected === "syntax"
+          ? { Err: { message: "synthetic compile diagnostic" } }
+          : { Ok: { code: "synthetic complete result", errors: [], warnings: [] } },
+    };
+  });
+  return {
+    schema: "vize.native-script-facts-observation.v1",
+    observations,
+    cache: cacheNames.map((name, index) => ({
+      name,
+      passed: true,
+      fullPrograms: Array.from(
+        { length: index === 0 ? 16 : 1 },
+        () => "synthetic full cache snapshot",
+      ),
+    })),
+  };
+}
+function changedObservation(
+  mutate: (report: Record<string, unknown>) => void,
+): Record<string, unknown> {
+  const result = syntheticObservation();
+  mutate(result);
+  return result;
+}
+function rows(report: Record<string, unknown>, name: string): unknown[] {
+  const value = report[name];
+  assert.ok(Array.isArray(value));
+  return value;
+}
+function harness(names: readonly string[]): Uint8Array {
+  return Buffer.from(
+    `running ${names.length} tests\n${names.map((name) => `test ${name} ... ok`).join("\n")}\n\ntest result: ok. ${names.length} passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.00s\n`,
+  );
+}
+test("the frozen correctness plan pins both source histories and all positive identities", () => {
+  verifyPlan();
+  assert.equal(commands("baseline").flatMap((row) => row.tests).length, 21);
+  assert.equal(commands("candidate").flatMap((row) => row.tests).length, 25);
+  assert.equal(validateObservation(syntheticObservation()).cases, 48);
+});
+test("child environment preserves HOME and excludes ambient wrappers, corpus and profile mutations", () => {
+  const env = childEnvironment(
+    {
+      HOME: "/home/native",
+      PATH: "/bin",
+      RUSTFLAGS: "unsafe",
+      RUSTC_WRAPPER: "wrapper",
+      VIZE_SCRIPT_QUERY_INPUTS: "wrong",
+      CARGO_PROFILE_CI_OPT_LEVEL: "3",
+      CARGO_TARGET_DIR: "stale",
+    },
+    "/fresh",
+  );
+  assert.equal(env.HOME, "/home/native");
+  assert.equal(env.CARGO_TARGET_DIR, "/fresh");
+  for (const name of [
+    "RUSTFLAGS",
+    "RUSTC_WRAPPER",
+    "VIZE_SCRIPT_QUERY_INPUTS",
+    "CARGO_PROFILE_CI_OPT_LEVEL",
+  ])
+    assert.equal(Object.hasOwn(env, name), false);
+  assert.throws(() => childEnvironment({ PATH: "/bin" }));
+});
+test("nonzero exits, signals and spawn failures cannot receive native observation credit", () => {
+  requireExit({ exitCode: 0, signal: null, spawnError: null });
+  for (const status of [
+    { exitCode: 1, signal: null, spawnError: null },
+    { exitCode: 0, signal: "SIGTERM", spawnError: null },
+    { exitCode: 0, signal: null, spawnError: "failed" },
+    {},
+  ])
+    assert.throws(() => requireExit(status));
+});
+test("raw JSON decoding rejects malformed UTF-8, BOM, truncation and trailing payload", () => {
+  for (const bytes of [
+    Buffer.from([0xff]),
+    Buffer.from([0xef, 0xbb, 0xbf, 0x7b, 0x7d]),
+    Buffer.from('{"schema":'),
+    Buffer.from("{}{}"),
+  ])
+    assert.throws(() => json(bytes));
+  assert.equal(utf8(Buffer.from("帧")), "帧");
+});
+test("every selected test name and count is required, including the eight moved custody cases", () => {
+  const command = commands("candidate")[0];
+  assert.notEqual(command, undefined);
+  if (command === undefined) throw new Error("missing frozen command");
+  validateHarness(harness(command.tests), command.tests);
+  for (const output of [
+    Buffer.from(
+      "running 0 tests\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;\n",
+    ),
+    harness(command.tests.slice(1)),
+    Buffer.from(utf8(harness(command.tests)).replace(" ... ok", " ... ignored")),
+    Buffer.concat([harness(command.tests), harness(command.tests)]),
+    Buffer.from(utf8(harness(command.tests)).replace("0 failed", "1 failed")),
+  ])
+    assert.throws(() => validateHarness(output, command.tests));
+});
+test("all fixture outcomes, original ranges, full diagnostics and native cache snapshots are mandatory", () => {
+  const mutations: ((report: Record<string, unknown>) => void)[] = [
+    (report) => rows(report, "observations").pop(),
+    (report) => rows(report, "observations").reverse(),
+    (report) => {
+      record(rows(report, "observations")[0], "first").source = "different";
+    },
+    (report) => {
+      const program = record(
+        rows(record(rows(report, "observations")[0], "first"), "programs")[0],
+        "program",
+      );
+      program.start = 0;
+    },
+    (report) => {
+      const program = record(
+        rows(record(rows(report, "observations")[0], "first"), "programs")[0],
+        "program",
+      );
+      program.fullDiagnostics = "";
+    },
+    (report) => {
+      record(rows(report, "cache")[0], "cache").passed = false;
+    },
+    (report) => rows(report, "cache").pop(),
+    (report) => {
+      record(rows(report, "cache")[0], "cache").fullPrograms = [];
+    },
+    (report) => {
+      record(rows(report, "observations")[38], "syntax").expected = "complete";
+    },
+  ];
+  for (const [index, mutation] of mutations.entries())
+    assert.throws(() => validateObservation(changedObservation(mutation)), `mutation ${index}`);
+});
+function cargo(overrides: Record<string, unknown> = {}): Buffer {
+  return Buffer.from(
+    JSON.stringify({
+      reason: "compiler-artifact",
+      target: {
+        name: "native_script_facts_observer",
+        kind: ["example"],
+        src_path: "/source/observer.rs",
+      },
+      executable: "/target/ci/examples/native_script_facts_observer",
+      fresh: false,
+      ...overrides,
+    }) + '\n{"reason":"build-finished","success":true}\n',
+  );
+}
+test("the actual fresh native artifact must name the exact injected source and copied executable", () => {
+  const overlay = "/source/observer.rs",
+    binary = "/target/ci/examples/native_script_facts_observer";
+  buildArtifact(cargo(), overlay, binary);
+  for (const bytes of [
+    cargo({ fresh: true }),
+    cargo({ executable: "/stale/binary" }),
+    cargo({
+      target: {
+        name: "native_script_facts_observer",
+        kind: ["example"],
+        src_path: "/wrong/source.rs",
+      },
+    }),
+    Buffer.from('{"reason":"build-finished","success":true}\n'),
+    Buffer.concat([cargo(), cargo()]),
+    Buffer.from(utf8(cargo()).replace('"success":true', '"success":false')),
+    Buffer.from("not cargo JSON\n"),
+  ])
+    assert.throws(() => buildArtifact(bytes, overlay, binary));
+});
+test("whole native snapshots are compared beyond counters and include compiler maps and recovery text", () => {
+  const baseline = Buffer.from(JSON.stringify(syntheticObservation()));
+  requireFullObservationEquality(baseline, baseline);
+  const changed = syntheticObservation();
+  const first = record(rows(changed, "observations")[0], "first");
+  const program = record(rows(first, "programs")[0], "Program");
+  program.fullProgram = "different complete Program dump";
+  validateObservation(changed);
+  assert.throws(() =>
+    requireFullObservationEquality(baseline, Buffer.from(JSON.stringify(changed))),
+  );
+  const compiled = syntheticObservation();
+  const result = record(record(rows(compiled, "observations")[0], "first").compile, "compile");
+  record(result.Ok, "compiled result").map = { mappings: "different complete source map" };
+  validateObservation(compiled);
+  assert.throws(() =>
+    requireFullObservationEquality(baseline, Buffer.from(JSON.stringify(compiled))),
+  );
+});

@@ -180,7 +180,7 @@ Davinci migration, Canon ownership, Level lowering, and cross-file graph contrac
 | 07.07 | Davinci IR graph queries               | [`07-ir-graph.yml`](./07-ir-graph.yml)                                             |
 | 07.08 | IR pass composition                    | [`07-ir-pass-composition.yml`](./07-ir-pass-composition.yml)                       |
 | 07.09 | Level dependencies                     | [`07-level-dependencies.yml`](./07-level-dependencies.yml)                         |
-| 07.10 | Native script checker products         | [`07-native-script-checker-products.yml`](./07-native-script-checker-products.yml) |
+| 07.10 | Native script fact correctness         | [`07-native-script-checker-products.yml`](./07-native-script-checker-products.yml) |
 | 07.11 | Native template products               | [`07-native-template-products.yml`](./07-native-template-products.yml)             |
 | 07.12 | Davinci Plugin SDK                     | [`07-plugin-sdk.yml`](./07-plugin-sdk.yml)                                         |
 | 07.13 | Davinci Creusot                        | [`07-proofs-creusot.yml`](./07-proofs-creusot.yml)                                 |

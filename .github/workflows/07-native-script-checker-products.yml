@@ -1,70 +1,86 @@
 # DO NOT EDIT. Generated from tools/ci/workflows/07-native-script-checker-products/workflow.pkl.
 # Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
-name: Native script checker products
+name: Native script fact correctness
 on:
-  pull_request:
-    paths:
-      - .github/workflows/07-native-script-checker-products.yml
-      - tools/ci/workflows/07-native-script-checker-products/**
-      - crates/vize_maestro/src/source_project/script_queries.rs
-      - crates/vize_maestro/src/source_project/script_queries/**
-      - crates/vize_canon/src/script_parse/**
-      - davinci/vize_l1/src/embed/syntax/program.rs
-      - davinci/vize_l1_to_l2/src/native_file/script.rs
   workflow_dispatch: {}
 permissions:
   contents: read
 concurrency:
-  group: native-script-checker-products-${{ github.event.pull_request.number || github.sha }}
-  cancel-in-progress: true
+  group: native-script-facts-${{ github.sha }}
+  cancel-in-progress: false
 env:
-  CARGO_TERM_COLOR: always
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  NODE_OPTIONS: ""
+  NATIVE_SCRIPT_DRIVER: tools/ci/workflows/07-native-script-checker-products/scripts/native-facts/runner.ts
+  NATIVE_SCRIPT_DRIVER_SHA: ${{ github.workflow_sha }}
 jobs:
-  native-script-checker-products:
-    name: Native script checker parity and paired resource measurements
+  fact-lanes:
+    name: Original script facts (${{ matrix.lane }})
     runs-on: blacksmith-16vcpu-ubuntu-2404
-    timeout-minutes: 30
-    env:
-      CARGO_BUILD_JOBS: "12"
-      CARGO_INCREMENTAL: "0"
-      RUST_MIN_STACK: "16777216"
-      RUSTUP_TOOLCHAIN: 1.100.0
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        lane:
+          - baseline
+          - candidate
     steps:
-      - name: Check out the workflow's scripts
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with:
-          ref: ${{ github.workflow_sha }}
-          path: .vize-workflow-tools
-          persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |-
-            /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/07-native-script-checker-products/scripts/
-      - name: Stage scripts outside the source checkout
-        uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ github.workflow_sha }}
+          fetch-depth: 0
           persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 26.14.0
+          package-manager-cache: false
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
         with:
           toolchain: 1.100.0
-      - uses: ./.github/actions/setup-wild-http-recovery
-        with:
-          wild-version: 0.9.0
-      - uses: ./.github/actions/setup-rust-sticky-cache
-        with:
-          key: native-script-checker-products
-          cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}
-      - name: Compare complete original script products and measure their resources
-        run: . "${{ env.VIZE_CI_FILES }}/measure-native-script-checker-products.sh"
-      - name: Retain exact-source parity and raw paired measurements
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      - name: Validate the frozen native correctness protocol
+        run: node "$NATIVE_SCRIPT_DRIVER" --verify-plan-only
+      - name: Run strict source-custody rejection controls
+        run: node --test tools/ci/workflows/07-native-script-checker-products/scripts/native-facts/evidence.test.ts
+      - name: Build fresh source and compare complete native observations
+        run: node "$NATIVE_SCRIPT_DRIVER" "${{ matrix.lane }}" "$RUNNER_TEMP/native-script-facts-${{ matrix.lane }}"
+      - name: Retain full source, raw process and native executable evidence
         if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: native-script-checker-products-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/native-script-checker-products
+          name: native-script-facts-${{ matrix.lane }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/native-script-facts-${{ matrix.lane }}
+          if-no-files-found: error
+          retention-days: 30
+  exact-comparison:
+    name: Exact original script fact comparison
+    needs:
+      - fact-lanes
+    if: always()
+    runs-on: blacksmith-16vcpu-ubuntu-2404
+    timeout-minutes: 5
+    env:
+      NATIVE_SCRIPT_BASELINE: ${{ runner.temp }}/native-script-artifacts/native-script-facts-baseline-${{ github.run_id }}-${{ github.run_attempt }}
+      NATIVE_SCRIPT_CANDIDATE: ${{ runner.temp }}/native-script-artifacts/native-script-facts-candidate-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 26.14.0
+          package-manager-cache: false
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          pattern: native-script-facts-*-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/native-script-artifacts
+          merge-multiple: false
+      - name: Require byte-identical facts, recovery, compile products and cache custody
+        run: node "$NATIVE_SCRIPT_DRIVER" compare "$NATIVE_SCRIPT_BASELINE" "$NATIVE_SCRIPT_CANDIDATE" "$RUNNER_TEMP/native-script-comparison.json"
+      - if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: native-script-facts-comparison-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/native-script-comparison.json*
           if-no-files-found: error
           retention-days: 30
