@@ -1,12 +1,12 @@
 # DO NOT EDIT. Generated from tools/config/pkl/workflows/checks/real-project-matrix.pkl.
 # Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
-name: Real Project Matrix
+name: LSP phase attribution only (16 CPU)
 # "enforced" gates every surface. "release-gated" is the exact release dispatch:
 # tool surfaces and the Davinci corpus enforce, lint and LSP parity record their
 # raw outcomes, and typecheck divergence is skipped. Every other combination is
 # "observational".
 run-name: >-
-  Real Project Matrix ${{ inputs.project && 'scoped-diagnostic' || (inputs.core_tools_mode || 'enforce') == 'enforce' &&
+  DIAGNOSTIC ONLY 16 CPU - NO TIMING QUALIFICATION ${{ inputs.project && 'scoped-diagnostic' || (inputs.core_tools_mode || 'enforce') == 'enforce' &&
   (inputs.typecheck_dependencies_mode || 'enforce') == 'enforce' &&
   (inputs.davinci_dom_corpus_mode || 'enforce') == 'enforce' &&
   ((inputs.lint_divergence_mode || 'enforce') == 'enforce' &&
@@ -123,7 +123,7 @@ jobs:
   real-project-matrix:
     name: real projects (${{ matrix.name }})
     needs: plan-projects
-    runs-on: blacksmith-32vcpu-ubuntu-2404
+    runs-on: blacksmith-16vcpu-ubuntu-2404
     timeout-minutes: 120
     strategy:
       fail-fast: false
