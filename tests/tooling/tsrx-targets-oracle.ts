@@ -28,6 +28,8 @@ interface Fixture {
 const capturePath = process.env.VIZE_TSRX_TARGET_CAPTURE;
 const evidence = process.env.VIZE_TSRX_TARGET_EVIDENCE;
 assert(capturePath && evidence, "explicit fresh native capture and retained evidence directory");
+const readJson = (path: string): any =>
+  JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(readFileSync(path)));
 mkdirSync(evidence);
 const raw = readFileSync(capturePath);
 writeFileSync(join(evidence, "native-capture.raw.json"), raw);
@@ -130,7 +132,7 @@ for (const target of ["ssr", "vapor"]) {
   assert.equal(result.error, undefined, stderr);
   assert.equal(result.signal, null, stderr);
   assert.equal(result.status, 0, stderr);
-  const observed = JSON.parse(readFileSync(output, "utf8"));
+  const observed = readJson(output);
   assert.equal(observed.target, target);
   assert.equal(observed.completed, target === "ssr" ? 9 : 8);
   assert.equal(observed.nativeModules, target === "ssr" ? 9 : 8);
@@ -186,7 +188,9 @@ for (const target of ["ssr", "vapor"]) {
       2,
     ) + "\n",
   );
-  const mutant = JSON.parse(readFileSync(mutationOutput, "utf8"));
+  new TextDecoder("utf-8", { fatal: true }).decode(refused.stdout ?? Buffer.alloc(0));
+  new TextDecoder("utf-8", { fatal: true }).decode(refused.stderr ?? Buffer.alloc(0));
+  const mutant = readJson(mutationOutput);
   assert.equal(refused.error, undefined);
   assert.equal(refused.signal, null);
   assert.notEqual(refused.status, 0);

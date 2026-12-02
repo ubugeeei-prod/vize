@@ -9,7 +9,10 @@ assert((target === "ssr" || target === "vapor") && inputPath && outputPath);
 const input = JSON.parse(readFileSync(inputPath, "utf8"));
 assert.equal(input.schema, "vize.tsrx.target-runtime-input");
 const ui = createRequire(new URL("../../../npm/ui/package.json", import.meta.url));
-const ssrOwner = createRequire(process.env.VIZE_TEST_VUE_PACKAGE ?? ui.resolve("vue/package.json"));
+const ssrProvider = createRequire(
+  process.env.VIZE_TEST_VUE_PACKAGE ?? new URL("../../../npm/ui/package.json", import.meta.url),
+);
+const ssrOwner = createRequire(ssrProvider.resolve("vue/package.json"));
 const babel = ui("@babel/core");
 const dataUrl = (code: string): string =>
   `data:text/javascript;base64,${Buffer.from(code).toString("base64")}`;
