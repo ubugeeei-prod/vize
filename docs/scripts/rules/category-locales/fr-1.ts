@@ -39,6 +39,16 @@ export const frenchRules1 = {
     "Le RouterLink imbriqué n’a pas de destination `to` ; il ne peut pas compter sur la transmission automatique des attributs racines.",
     '`to="/settings"` fournit explicitement la destination du lien imbriqué.',
   ],
+  "ecosystem/tailwind-no-duplicate-classes": [
+    "Interdire les classes en double dans les listes de classes Tailwind CSS",
+    "La liste passée à cn() répète la classe flex.",
+    "Chaque classe n’apparaît qu’une fois dans la liste.",
+  ],
+  "ecosystem/tailwind-no-unnecessary-whitespace": [
+    "Interdire les espaces inutiles dans les listes de classes Tailwind CSS",
+    "La valeur de class commence et finit par un espace et sépare deux classes par deux espaces.",
+    "Un seul espace sépare les classes, sans espace en début ni en fin de valeur.",
+  ],
   "ecosystem/void-link-require-href": [
     "Exiger `href` sur les composants Link de Void Vue",
     "Le Link importé depuis @void/vue omet sa destination href.",

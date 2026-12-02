@@ -1425,6 +1425,26 @@ ecosystem/router-link-require-to · lint 规则
 类别: ecosystem
 自动修复: 不支持
 文档: docs/content/rules/reference/ecosystem-router-link-require-to.md
+=== ecosystem/tailwind-no-duplicate-classes
+ecosystem/tailwind-no-duplicate-classes · lint 规则
+禁止 Tailwind CSS 类列表中出现重复的类
+
+精度层级: exact
+适用范围: class lists spelled as written in SFC templates: class values, :class strings, template quasis and object keys, and string arguments of configured class helper calls; escaped strings and computed class names are outside
+严重级别: 警告
+类别: ecosystem
+自动修复: 支持
+文档: docs/content/rules/reference/ecosystem-tailwind-no-duplicate-classes.md
+=== ecosystem/tailwind-no-unnecessary-whitespace
+ecosystem/tailwind-no-unnecessary-whitespace · lint 规则
+禁止 Tailwind CSS 类列表中出现多余的空白
+
+精度层级: exact
+适用范围: class lists spelled as written in SFC templates: class values, :class strings, template quasis and object keys, and string arguments of configured class helper calls; escaped strings and computed class names are outside
+严重级别: 警告
+类别: ecosystem
+自动修复: 支持
+文档: docs/content/rules/reference/ecosystem-tailwind-no-unnecessary-whitespace.md
 === ecosystem/void-link-require-href
 ecosystem/void-link-require-href · lint 规则
 要求 Void Vue 的 Link 组件提供 `href`

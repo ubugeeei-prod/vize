@@ -48,6 +48,8 @@ export const LINT_RULE_NAMES = [
   "ecosystem/nuxt-prefer-nuxt-link",
   "ecosystem/pinia-prefer-store-to-refs",
   "ecosystem/router-link-require-to",
+  "ecosystem/tailwind-no-duplicate-classes",
+  "ecosystem/tailwind-no-unnecessary-whitespace",
   "ecosystem/void-link-require-href",
   "ecosystem/void-link-valid-method",
   "ecosystem/vue-i18n-no-missing-key",

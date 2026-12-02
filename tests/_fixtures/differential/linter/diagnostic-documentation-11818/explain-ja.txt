@@ -1363,6 +1363,26 @@ RouterLink と NuxtLink コンポーネントに遷移先の `to` を必須に�
 カテゴリー: ecosystem
 自動修正: なし
 ドキュメント: docs/content/rules/reference/ecosystem-router-link-require-to.md
+=== ecosystem/tailwind-no-duplicate-classes
+ecosystem/tailwind-no-duplicate-classes · lint ルール
+Tailwind CSS のクラスリストで同じクラスの重複を禁止する
+
+精度: exact
+対象: class lists spelled as written in SFC templates: class values, :class strings, template quasis and object keys, and string arguments of configured class helper calls; escaped strings and computed class names are outside
+重大度: 警告
+カテゴリー: ecosystem
+自動修正: あり
+ドキュメント: docs/content/rules/reference/ecosystem-tailwind-no-duplicate-classes.md
+=== ecosystem/tailwind-no-unnecessary-whitespace
+ecosystem/tailwind-no-unnecessary-whitespace · lint ルール
+Tailwind CSS のクラスリストで不要な空白を禁止する
+
+精度: exact
+対象: class lists spelled as written in SFC templates: class values, :class strings, template quasis and object keys, and string arguments of configured class helper calls; escaped strings and computed class names are outside
+重大度: 警告
+カテゴリー: ecosystem
+自動修正: あり
+ドキュメント: docs/content/rules/reference/ecosystem-tailwind-no-unnecessary-whitespace.md
 === ecosystem/void-link-require-href
 ecosystem/void-link-require-href · lint ルール
 Void Vue の Link コンポーネントに `href` を必須にする

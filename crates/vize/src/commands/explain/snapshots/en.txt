@@ -1412,6 +1412,26 @@ severity: error
 category: ecosystem
 autofix: no
 docs: docs/content/rules/reference/ecosystem-router-link-require-to.md
+=== ecosystem/tailwind-no-duplicate-classes
+ecosystem/tailwind-no-duplicate-classes · lint rule
+Disallow duplicate classes in Tailwind CSS class lists
+
+tier: exact
+domain: class lists spelled as written in SFC templates: class values, :class strings, template quasis and object keys, and string arguments of configured class helper calls; escaped strings and computed class names are outside
+severity: warning
+category: ecosystem
+autofix: yes
+docs: docs/content/rules/reference/ecosystem-tailwind-no-duplicate-classes.md
+=== ecosystem/tailwind-no-unnecessary-whitespace
+ecosystem/tailwind-no-unnecessary-whitespace · lint rule
+Disallow unnecessary whitespace in Tailwind CSS class lists
+
+tier: exact
+domain: class lists spelled as written in SFC templates: class values, :class strings, template quasis and object keys, and string arguments of configured class helper calls; escaped strings and computed class names are outside
+severity: warning
+category: ecosystem
+autofix: yes
+docs: docs/content/rules/reference/ecosystem-tailwind-no-unnecessary-whitespace.md
 === ecosystem/void-link-require-href
 ecosystem/void-link-require-href · lint rule
 Require `href` on Void Vue Link components

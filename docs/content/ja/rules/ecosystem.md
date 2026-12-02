@@ -29,4 +29,13 @@ Nuxt、Vue Router、Pinia、Vue I18n、Vue Test Utils、Void Vue を使うプロ
 | <span id="nuxt-nuxt-config-keys-order"></span>[`nuxt/nuxt-config-keys-order`](./reference/nuxt-nuxt-config-keys-order.md) | Nuxt 設定のプロパティを推奨順に並べます。 | `nuxt` | ✓ |
 | <span id="nuxt-prefer-import-meta"></span>[`nuxt/prefer-import-meta`](./reference/nuxt-prefer-import-meta.md) | Nuxt の環境フラグを process.* から import.meta.* に置き換えます。 | `nuxt` | ✓ |
 
+## 個別に有効化 (2)
+
+どのプリセットにも含まれません。`withVue` に渡す `linter.rules` でルール名を指定して有効にします。
+
+| ルール | 検出する内容 | 自動修正 |
+| --- | --- | --- |
+| <span id="ecosystem-tailwind-no-duplicate-classes"></span>[`ecosystem/tailwind-no-duplicate-classes`](./reference/ecosystem-tailwind-no-duplicate-classes.md) | Tailwind CSS のクラスリストで重複したクラスを検出します。 | ✓ |
+| <span id="ecosystem-tailwind-no-unnecessary-whitespace"></span>[`ecosystem/tailwind-no-unnecessary-whitespace`](./reference/ecosystem-tailwind-no-unnecessary-whitespace.md) | Tailwind CSS のクラスリストにある不要な空白を検出します。 | ✓ |
+
 [ルールの概要](../rules/index.md) · [ルールのオプション](./options.md) · [ESLint からの移行](./migration.md)
