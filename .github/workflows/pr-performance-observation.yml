@@ -1,114 +1,217 @@
-# DO NOT EDIT. Generated from tools/config/pkl/workflows/checks/pr-performance-observation.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
-name: PR performance observation
-
-# Measurements only. This workflow is deliberately independent of Check,
-# merge_group, release gates, and the existing historical benchmark budgets.
+# Temporary safe-source campaign. Never merge this driver workflow.
+name: Safe functional props and reference qualification
 on:
-  pull_request:
-    types: [opened, synchronize, reopened]
   workflow_dispatch:
     inputs:
-      base_sha:
-        description: Exact base commit to compare
-        required: true
-        type: string
-      head_sha:
-        description: Exact authored head commit; independent of the measurement driver
-        required: true
-        type: string
-
+      canon_sha: { type: string, required: true }
+      n8n_sha: { type: string, required: true }
+      source_bindings_sha256: { type: string, required: true }
 permissions: { contents: read }
 concurrency:
-  group: pr-performance-observation-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
-env:
-  BASE_SHA: ${{ github.event.pull_request.base.sha || inputs.base_sha }}
-  HEAD_SHA: ${{ github.event.pull_request.head.sha || inputs.head_sha }}
-  DRIVER_SHA: ${{ github.workflow_sha }}
-  CARGO_INCREMENTAL: "0"
-  CARGO_BUILD_JOBS: "8"
-  GOMAXPROCS: "8"
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  RUSTUP_TOOLCHAIN: "1.100.0"
-
+  group: safe-functional-props-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
-  observe:
-    name: Performance observations (optional)
-    runs-on: blacksmith-16vcpu-ubuntu-2404
-    timeout-minutes: 50
+  admission:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      EXPECTED_SOURCE: ${{ inputs.canon_sha }}
+      N8N_SOURCE: ${{ inputs.n8n_sha }}
+      SOURCE_BINDINGS: ${{ github.workspace }}/.qualification/functional-props/source-bindings.candidate.json
+      SOURCE_BINDINGS_SHA256: ${{ inputs.source_bindings_sha256 }}
+      EVIDENCE: ${{ github.workspace }}/admission-evidence
     steps:
-      - name: Check out the workflow's scripts
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-        with:
-          ref: ${{ github.workflow_sha }}
-          path: .vize-workflow-tools
-          persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |-
-            /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /.github/scripts/workflows/pr-performance-observation/
-      - name: Stage scripts outside the source checkout
-        uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-        with:
-          path: driver
-          ref: ${{ env.DRIVER_SHA }}
-          persist-credentials: false
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-        with:
-          path: head
-          ref: ${{ env.HEAD_SHA }}
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-        with:
-          path: base
-          ref: ${{ env.BASE_SHA }}
-          persist-credentials: false
-      - name: Record exact comparison sources
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          OBSERVATION_PR: ${{ github.event.pull_request.number }}
-        run: . "${{ env.VIZE_CI_FILES }}/record-exact-comparison-sources.sh"
-      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0 # stable
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with: { persist-credentials: false }
+      - uses: voidzero-dev/setup-vp@68f39c78aaf39be468cabd2afb09c162574c84af
+        with: { version: 1.8.0, node-version-file: package.json, run-install: false }
+      - name: Require externally reviewed exact source bindings before any heavy job
+        run: node .qualification/driver-tools.ts bindings
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with: { name: safe-source-admission, path: admission-evidence/, if-no-files-found: error, retention-days: 30 }
+  functional:
+    needs: admission
+    defaults:
+      run:
+        working-directory: source
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      RUSTUP_TOOLCHAIN: "1.100.0"
+      CARGO_BUILD_JOBS: "4"
+      CARGO_INCREMENTAL: "0"
+      VIZE_TEST_REQUIRE_TSGO: "1"
+      INSTA_UPDATE: "no"
+      INSTA_FORCE_PASS: "0"
+      EXPECTED_SOURCE: ${{ inputs.canon_sha }}
+      EVIDENCE: ${{ github.workspace }}/source/qualification-evidence
+      VIZE_GOLDEN_CAPTURE: ${{ github.workspace }}/source/qualification-evidence/raw-golden
+      VIZE_TEMPLATE_EMIT_TS40_CAPTURE: ${{ github.workspace }}/source/qualification-evidence/maestro-ts40
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with: { persist-credentials: false }
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with: { ref: "${{ inputs.canon_sha }}", path: source, fetch-depth: 0, persist-credentials: false }
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
         with: { toolchain: "1.100.0" }
-      - uses: ./driver/.github/actions/setup-wild-http-recovery
+      - uses: ./.github/actions/setup-wild-http-recovery
         with: { wild-version: "0.9.0" }
-      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa # v1
-        with:
-          version: 1.8.0
-          node-version-file: driver/package.json
-          run-install: false
-      - name: Install one pinned physical dependency provider
-        working-directory: driver
-        run: vp install --frozen-lockfile --prefer-offline
-      - name: Validate measurement and source custody controls
-        working-directory: driver
-        run: node --test tests/tooling/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-build.test.ts
-      - name: Build normal source binaries in independent fresh targets
-        run: . "${{ env.VIZE_CI_FILES }}/build-normal-source-binaries-in-independent-fresh-targets.sh"
-      - name: Validate identical normal build recipes
-        run: . "${{ env.VIZE_CI_FILES }}/validate-identical-normal-build-recipes.sh"
-      - name: Generate identical public inputs and pin the native runtime
-        working-directory: driver
-        run: . "${{ env.VIZE_CI_FILES }}/generate-identical-public-inputs-and-pin-the-native-runtime.sh"
-      - name: Observe alternating latency, separate memory, and binary sizes
-        run: . "${{ env.VIZE_CI_FILES }}/observe-alternating-latency-separate-memory-and-binary-sizes.sh"
-      - name: Publish the observation summary
+      - uses: ./.github/actions/setup-rust-sticky-cache
+        with: { key: qualification-safe-generic-props, cache-key-suffix: "${{ runner.os }}-${{ runner.arch }}" }
+      - uses: voidzero-dev/setup-vp@68f39c78aaf39be468cabd2afb09c162574c84af
+        with: { version: 1.8.0, node-version-file: package.json, run-install: false }
+      - name: Authenticate exact609-derived source and unchanged locks
+        run: node ../.qualification/driver-tools.ts source
+      - name: Install locked providers and provision real checker
+        run: |
+          vp install --frozen-lockfile --prefer-offline
+          node tools/support/compat/github/full-rust-runtime.ts
+      - name: Require exact five-file81-case contract closure
+        run: |
+          set -euo pipefail
+          sha256sum tests/tooling/typechecker-differential.test.ts tests/tooling/typechecker-generic-function-props.test.ts tests/tooling/typechecker-functional-prop-contract.test.ts tests/tooling/generic-functional-props-custody.test.ts tests/tooling/component-listener-keys.test.ts > qualification-evidence/contract-files-sha256.txt
+          node --test --test-reporter=tap tests/tooling/typechecker-differential.test.ts tests/tooling/typechecker-generic-function-props.test.ts tests/tooling/typechecker-functional-prop-contract.test.ts tests/tooling/generic-functional-props-custody.test.ts tests/tooling/component-listener-keys.test.ts 2>&1 | tee qualification-evidence/contracts.tap
+          grep -Fx '# tests 81' qualification-evidence/contracts.tap
+          grep -Fx '# pass 81' qualification-evidence/contracts.tap
+          grep -Fx '# fail 0' qualification-evidence/contracts.tap
+          grep -Fx '# skipped 0' qualification-evidence/contracts.tap
+          node npm/cli/scripts/generate-content-mapper-types.ts --check
+          node npm/cli/scripts/content-mapper-helper-abi.ts --check
+      - name: Require registered canonical body and all original projects
+        run: |
+          set -euo pipefail
+          cargo test --locked --profile ci -p vize_canon --test fix_history_diagnostics -- --list 2>&1 | tee qualification-evidence/inventory.log
+          test "$(grep -Fc 'library_generic_props_fallback::old_library_generic_props_follow_the_unknown_props_policy: test' qualification-evidence/inventory.log)" = 1
+          cargo test --locked --profile ci -p vize_canon --test fix_history_diagnostics library_generic_props_fallback::old_library_generic_props_follow_the_unknown_props_policy -- --exact --nocapture 2>&1 | tee qualification-evidence/canonical.log
+          grep -F 'test result: ok. 1 passed; 0 failed; 0 ignored;' qualification-evidence/canonical.log
+          cargo test --locked --profile ci -p vize_canon --lib library_generic_props_fallback -- --nocapture 2>&1 | tee qualification-evidence/library.log
+          grep -F 'test result: ok. 6 passed; 0 failed; 0 ignored;' qualification-evidence/library.log
+      - name: Require all generated snapshots without updates
+        run: |
+          set -euo pipefail
+          cargo test --locked --profile ci -p vize_canon --lib virtual_ts:: 2>&1 | tee qualification-evidence/snapshots.log
+          cargo test --locked --profile ci -p vize_canon --lib tests::virtual_ts_tests:: 2>&1 | tee qualification-evidence/public-snapshots.log
+          cargo test --locked --profile ci -p vize_canon --lib batch::virtual_project::tests::materialize_prunes_stale_virtual_project_entries -- --exact 2>&1 | tee qualification-evidence/materialize.log
+          cargo test --locked --profile ci -p vize_canon --test authored_pick_inline_helpers 2>&1 | tee qualification-evidence/authored-pick.log
+          cargo test --locked --profile ci -p vize_canon --test patterned_typechecking root_pattern_generates_typed_scopes_and_authored_mappings -- --exact 2>&1 | tee qualification-evidence/patterned.log
+          cargo test --locked --profile ci -p vize_maestro --test davinci_ts40_projection current_projection_matrix_is_exact_and_non_empty -- --exact --nocapture 2>&1 | tee qualification-evidence/maestro.log
+      - name: Require fresh actual compiled constants and whole history reconstruction
         if: always()
-        run: . "${{ env.VIZE_CI_FILES }}/publish-the-observation-summary.sh"
-      - name: Package evidence without traversing dependency symlinks
+        run: |
+          set -euo pipefail
+          cargo test --locked --profile ci -p vize_canon --test empty_vue_star_exports generic_function_props::tests:: -- --nocapture 2>&1 | tee qualification-evidence/new-custody.log
+          grep -F 'test result: ok. 2 passed; 0 failed; 0 ignored;' qualification-evidence/new-custody.log
+          cargo test --locked --profile ci -p vize_canon --test empty_vue_star_exports membership::constructor_without_args::payload_update::component_listener_keys::tests::recorded_helpers_and_compiled_preambles_restore_their_exact_predecessors -- --exact --nocapture 2>&1 | tee qualification-evidence/listener-custody.log
+          grep -F 'test result: ok. 1 passed; 0 failed; 0 ignored;' qualification-evidence/listener-custody.log
+          cargo test --locked --profile ci -p vize_canon --test empty_vue_star_exports membership::constructor_without_args::payload_update::tests::complete_current_package_and_compiled_preamble_reconstruct_frozen_inputs -- --exact --nocapture 2>&1 | tee qualification-evidence/whole-history.log
+          grep -F 'test result: ok. 1 passed; 0 failed; 0 ignored;' qualification-evidence/whole-history.log
+      - name: Retain and reject any unaccepted snapshots
         if: always()
-        run: . "${{ env.VIZE_CI_FILES }}/package-evidence-without-traversing-dependency-symlinks.sh"
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        run: |
+          node ../.qualification/driver-tools.ts snapshots
+          git diff --exit-code
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
-        with:
-          name: pr-performance-${{ github.event.pull_request.number || 'manual' }}-${{ env.HEAD_SHA }}-${{ github.run_attempt }}
-          path: |
-            performance-observation.tgz
-            performance-observation/measurements/summary.md
-            performance-observation/measurements/report.json
-          if-no-files-found: warn
-          retention-days: 90
+        with: { name: "safe-functional-${{ inputs.canon_sha }}-${{ github.run_attempt }}", path: source/qualification-evidence/, if-no-files-found: error, retention-days: 30 }
+  reference:
+    needs: admission
+    defaults:
+      run:
+        working-directory: source
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      EXPECTED_SOURCE: ${{ inputs.n8n_sha }}
+      EVIDENCE: ${{ github.workspace }}/source/qualification-evidence
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with: { persist-credentials: false }
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with: { ref: "${{ inputs.n8n_sha }}", path: source, fetch-depth: 0, persist-credentials: false }
+      - uses: voidzero-dev/setup-vp@68f39c78aaf39be468cabd2afb09c162574c84af
+        with: { version: 1.8.0, node-version-file: package.json, run-install: false }
+      - name: Authenticate source and install exact dependencies
+        run: |
+          node ../.qualification/driver-tools.ts source
+          vp install --frozen-lockfile --prefer-offline
+      - name: Require all22 process and immutable tree controls
+        run: |
+          set -euo pipefail
+          node --test --test-reporter=tap tests/tooling/oxlint-n8n-reference-tree.test.ts npm/linter/oxlint/scripts/n8n-preparation-overlap.test.mjs npm/linter/oxlint/scripts/project-command-capture.test.mjs 2>&1 | tee qualification-evidence/controls.tap
+          grep -Fx '# tests 22' qualification-evidence/controls.tap
+          grep -Fx '# pass 22' qualification-evidence/controls.tap
+          grep -Fx '# fail 0' qualification-evidence/controls.tap
+          grep -Fx '# skipped 0' qualification-evidence/controls.tap
+          node tests/node_modules/typescript/lib/tsc.js --ignoreConfig --noEmit --strict --skipLibCheck --target ES2022 --module NodeNext --moduleResolution NodeNext --allowImportingTsExtensions --allowJs --types node npm/linter/oxlint/scripts/n8n-reference-tree.ts tests/tooling/oxlint-n8n-reference-tree.test.ts
+      - name: Build all89 immutable source blobs with original pack recipe
+        run: node ../.qualification/driver-tools.ts reference
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with: { name: "safe-reference-${{ inputs.n8n_sha }}-${{ github.run_attempt }}", path: source/qualification-evidence/, if-no-files-found: error, retention-days: 30 }
+  normal-cli-preflight:
+    needs: admission
+    strategy:
+      fail-fast: false
+      matrix: { profile: [ci-opt, release] }
+    runs-on: blacksmith-32vcpu-ubuntu-2404
+    timeout-minutes: 60
+    env:
+      BASE_SHA: "609a688ae09c01a52a3c2ffa22c2acef742691d1"
+      HEAD_SHA: ${{ inputs.canon_sha }}
+      BENCH_PROFILE: ${{ matrix.profile }}
+      RUSTUP_TOOLCHAIN: "1.100.0"
+      CARGO_BUILD_JOBS: "16"
+      DRIVER_ROOT: ${{ github.workspace }}
+      SOURCE_PAIR_ROOT: ${{ github.workspace }}/pair
+      SOURCE_BINDINGS: ${{ github.workspace }}/.qualification/functional-props/source-bindings.candidate.json
+      SOURCE_BINDINGS_SHA256: ${{ inputs.source_bindings_sha256 }}
+      EVIDENCE_ROOT: ${{ runner.temp }}/safe-functional-build-evidence
+      EVIDENCE: ${{ runner.temp }}/safe-functional-build-evidence
+      BUILD_CONFIG_POLICY: ${{ runner.temp }}/safe-functional-build-config-policy.json
+      SDK_INSPECTION_REPO: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with: { ref: "609a688ae09c01a52a3c2ffa22c2acef742691d1", path: pair/base, persist-credentials: false }
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with: { ref: "${{ inputs.canon_sha }}", path: pair/head, persist-credentials: false }
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with: { toolchain: "1.100.0", targets: x86_64-unknown-linux-gnu }
+      - uses: goto-bus-stop/setup-zig@abea47f85e598557f500fa1fd2ab7464fcb39406
+        if: matrix.profile == 'release'
+        with: { version: "0.15.1" }
+      - uses: ./.github/actions/setup-cargo-zigbuild
+        if: matrix.profile == 'release'
+      - uses: voidzero-dev/setup-vp@68f39c78aaf39be468cabd2afb09c162574c84af
+        with: { version: 1.8.0, node-version-file: package.json, run-install: false }
+      - name: Install exact Node tools and provider
+        run: |
+          vp install --frozen-lockfile --prefer-offline
+          node .qualification/driver-tools.ts tooling
+      - name: Strictly typecheck and require all26 protocol countercases
+        run: |
+          set -euo pipefail
+          node "${TS6_PACKAGE_JSON%/package.json}/lib/tsc.js" -p .qualification/tsconfig.json
+          node --test --test-reporter=tap .qualification/functional-props/test_campaign.ts .qualification/functional-props/test-sdk-provider.ts .qualification/functional-props/test-sdk-evidence.ts .qualification/functional-props/test-cache-evidence.ts 2>&1 | tee "${EVIDENCE}/protocol-controls.tap"
+          grep -Fx '# tests 26' "${EVIDENCE}/protocol-controls.tap"
+          grep -Fx '# pass 26' "${EVIDENCE}/protocol-controls.tap"
+          grep -Fx '# fail 0' "${EVIDENCE}/protocol-controls.tap"
+          grep -Fx '# skipped 0' "${EVIDENCE}/protocol-controls.tap"
+      - name: Admit only exact reviewed source Cargo configuration
+        run: node .qualification/driver-tools.ts config
+      - name: Build independent normal allocator binaries from reviewed sources
+        run: node .qualification/functional-props/build.ts
+      - name: Require complete native packets, SDK dependencies and cache witnesses
+        run: |
+          node .qualification/functional-props/campaign.ts preflight --profile "${BENCH_PROFILE}" --builds "${EVIDENCE_ROOT}/${BENCH_PROFILE}/builds.json" --corsa "$(realpath node_modules/@typescript/typescript-linux-x64/lib/tsc)" --vue "${VUE_PACKAGE_ROOT}" --output "${RUNNER_TEMP}/safe-functional-preflight-${BENCH_PROFILE}"
+          PREFLIGHT_OUTPUT="${RUNNER_TEMP}/safe-functional-preflight-${BENCH_PROFILE}" node .qualification/driver-tools.ts preflight-result
+      - name: Package exact preflight evidence, without Cargo targets
+        if: always()
+        run: |
+          mkdir -p uploaded-evidence
+          tar -czf "uploaded-evidence/normal-cli-${BENCH_PROFILE}.tgz" -C "${RUNNER_TEMP}" --ignore-failed-read safe-functional-build-evidence "safe-functional-preflight-${BENCH_PROFILE}"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with: { name: "safe-normal-cli-${{ matrix.profile }}-${{ inputs.canon_sha }}", path: uploaded-evidence/, if-no-files-found: error, retention-days: 30 }

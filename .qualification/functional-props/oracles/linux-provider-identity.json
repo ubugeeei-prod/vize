@@ -1,0 +1,32 @@
+{
+  "packageName": "@typescript/typescript-linux-x64",
+  "packageVersion": "7.0.2",
+  "os": [
+    "linux"
+  ],
+  "cpu": [
+    "x64"
+  ],
+  "format": "ELF64 little-endian x86_64",
+  "packageJsonSha256": "d229521d1ab1d09e60eeb887c8be8e9454a1ea184fe801dcbfa276da3c569cf7",
+  "binarySha256": "4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4",
+  "binaryBytes": 24101026,
+  "headerHex": "7f454c4602010100000000000000000002003e0001000000",
+  "eMachine": 62,
+  "tarballUrl": "https://registry.npmjs.org/@typescript/typescript-linux-x64/-/typescript-linux-x64-7.0.2.tgz",
+  "tarballIntegrity": "sha512-EYdf2cNg7rgCWJnxCdJ+F3V39O8ihb37eHAu1LK8oAFizgTQbPOK7zHHXbPt8rX24COqODXeI3sIf0fCXG7H/A==",
+  "tarballSha256": "7ecad6f67377e831856367ab062ef394f21506a611405bf8ac0ff039348637d3",
+  "sourceLockfile": {
+    "source": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+    "path": "pnpm-lock.yaml",
+    "sha256": "8e9f959f88ed2282b9fbb22a38798dfad949f8e948a55d65a75ecec75fbdcb4d",
+    "selector": "@typescript/typescript-linux-x64@7.0.2"
+  },
+  "localExecution": false,
+  "versionAuthority": "immutable package version; actual --version required in hosted preflight",
+  "credit": {
+    "productCli": false,
+    "native": false,
+    "performance": false
+  }
+}

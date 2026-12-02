@@ -1,0 +1,634 @@
+{
+  "status": "frozen local draft; heavy hold; future legal source pair and real Corsa preflight unqualified",
+  "normalCliBuilds": 0,
+  "normalCliInvocations": 0,
+  "timedProductInvocations": 0,
+  "originalPrepManifestSha256": "a0193bb33cfb92f50ea6853b20d61973a54d5566fe5569aa0673356c8dccc7e5",
+  "originalPrepFilesUnchanged": 81,
+  "originalWorkloadsPreserved": 8,
+  "workloads": 9,
+  "preflightInvocationsPerProfile": 144,
+  "campaignInvocationsPerProfile": 4104,
+  "checks": {
+    "strictTypescriptExit": 0,
+    "node": {
+      "tests": 20,
+      "pass": 20,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "sources": [
+    {
+      "path": "build-environment.ts",
+      "lines": 124,
+      "bytes": 4768,
+      "sha256": "d710fa5c6c692fea913efb619cd62ffa4edb53a124fd8e69daad7541e6328273"
+    },
+    {
+      "path": "build-receipt.ts",
+      "lines": 39,
+      "bytes": 1833,
+      "sha256": "8899baf4fc0afdf6635778f2f636e7fee15631141e1757ade99eb8f08f39200e"
+    },
+    {
+      "path": "build.ts",
+      "lines": 232,
+      "bytes": 9128,
+      "sha256": "545e674899704073e9ac940e2205b0052315ae240ae46ad7b993b251232802c5"
+    },
+    {
+      "path": "campaign.ts",
+      "lines": 430,
+      "bytes": 16719,
+      "sha256": "e00c2488891fa5c797efac46b8c18f4d235444aaee363f27e6350119b3ea5b62"
+    },
+    {
+      "path": "invocation.ts",
+      "lines": 278,
+      "bytes": 9846,
+      "sha256": "21999a2b89fa75a1b751580e1d024a0c867ba712c8a77acddbfa3e2fb44636d2"
+    },
+    {
+      "path": "protocol.ts",
+      "lines": 378,
+      "bytes": 13407,
+      "sha256": "59bb456147e0fbc7465dcac9d1822de7591e26fe8dc4a03abfe4235a47414c66"
+    },
+    {
+      "path": "provider.ts",
+      "lines": 58,
+      "bytes": 2138,
+      "sha256": "f140369eb7f48b2e909536dddb47cdfa2a299033751de41fd93d314029ab6d00"
+    },
+    {
+      "path": "sdk-dependencies.ts",
+      "lines": 170,
+      "bytes": 6470,
+      "sha256": "2741b87c14292fc5038646f8c3fd8232856c1df408acf7d8b517192cee29d3fb"
+    },
+    {
+      "path": "sdk-isolation.ts",
+      "lines": 83,
+      "bytes": 2830,
+      "sha256": "970c5b01b2a5d1f65daf55f4831a4571b23a88983afa7cee96840c69d2694e25"
+    },
+    {
+      "path": "sdk-oracle.ts",
+      "lines": 44,
+      "bytes": 2167,
+      "sha256": "d2b8c815a28d23dd110aa0c5d827005466ac2e97360c8671aaaeecdc2d502c21"
+    },
+    {
+      "path": "sdk-provider.ts",
+      "lines": 237,
+      "bytes": 9230,
+      "sha256": "8cb696b292c6c24fd4a621379cc679ad0085e98f47eb1682357df4842996c59e"
+    },
+    {
+      "path": "sdk-resolution.ts",
+      "lines": 87,
+      "bytes": 3390,
+      "sha256": "d0bf4fb9a5dde0fcf2c166167cf4526768e8d733203afb8f0015a4fb792afa8e"
+    },
+    {
+      "path": "source-bindings.ts",
+      "lines": 42,
+      "bytes": 1613,
+      "sha256": "1796b16df646b5bd67b259591be0891da6886c2e78a48fea6a58e2b180ec9e37"
+    },
+    {
+      "path": "test-sdk-evidence.ts",
+      "lines": 210,
+      "bytes": 7766,
+      "sha256": "7b90b8ecb09dfedda3b1c26839bd7c26b70c25077526d54532ebe873623a6783"
+    },
+    {
+      "path": "test-sdk-provider.ts",
+      "lines": 166,
+      "bytes": 6995,
+      "sha256": "a34e820fa19726ad12a54e97b833eed63f5cc27c064f3effd7edd56e0a0d66cb"
+    },
+    {
+      "path": "test-support-sdk.ts",
+      "lines": 47,
+      "bytes": 1917,
+      "sha256": "b84a8d136323d219df391c783a3f0a0bedfd6706c10c6cc6bfda56fe115126bc"
+    },
+    {
+      "path": "test_campaign.ts",
+      "lines": 308,
+      "bytes": 11320,
+      "sha256": "b367f50c86e669cc8f190c4aca6f1a7dc2cb536bc89bb1c242f63aa69b02575d"
+    }
+  ],
+  "files": [
+    {
+      "path": "authorities/c081d2f18a8e33e23d01b634dc6f65c6db6a7f1c/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/constructor-priority/helper-probe.ts.txt",
+      "bytes": 2049,
+      "sha256": "18e9f121da8838086e30fefc1ca6d33fdf5f93eeba0ac27216e06f59cd5f6c2b"
+    },
+    {
+      "path": "authorities/c081d2f18a8e33e23d01b634dc6f65c6db6a7f1c/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/constructor-priority/src/App.vue.txt",
+      "bytes": 142,
+      "sha256": "63151eb45c538d3d635c00f083d84fc534ca97f395de0df40cec8a93db84de7c"
+    },
+    {
+      "path": "authorities/c081d2f18a8e33e23d01b634dc6f65c6db6a7f1c/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/constructor-priority/src/libs.ts.txt",
+      "bytes": 167,
+      "sha256": "1e2c9948189eab8d9d4f2d4966cfb4dae41ce6889702c6210c30c2eb8a0efdf9"
+    },
+    {
+      "path": "authorities/c081d2f18a8e33e23d01b634dc6f65c6db6a7f1c/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/constructor-priority/vue-tsc-3.3.14.txt",
+      "bytes": 83,
+      "sha256": "d81b4922f4466a49a0e55c49c3069d540de448c3c3b0dd1fde074b44b087d816"
+    },
+    {
+      "path": "authorities/c081d2f18a8e33e23d01b634dc6f65c6db6a7f1c/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/strict-functional-props-current.json",
+      "bytes": 2733,
+      "sha256": "ed0fdc1075d00ddebcd3f460767b0aaf816b1d8c6bca6e35e8d539d0eda18702"
+    },
+    {
+      "path": "authorities/c081d2f18a8e33e23d01b634dc6f65c6db6a7f1c/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/strict-vue-tsc-3.3.14.txt",
+      "bytes": 962,
+      "sha256": "b9f4e6487d257dae41c345e663f935c6406e290475bb247506bf07ee7d228a15"
+    },
+    {
+      "path": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/crates/vize_canon/src/batch/virtual_project/tsconfig_gen/compiler_options_snapshot.rs",
+      "bytes": 4553,
+      "sha256": "8879b50929b3b80f3dc675c461b6e94f57423e4b66f7c36a901b636aca184cf3"
+    },
+    {
+      "path": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/crates/vize/src/commands/check/runner/diagnostics.rs",
+      "bytes": 10542,
+      "sha256": "88ba79e09eee09e5544359feebffdd4770893e337ead1d98c317c55fbaf1d847"
+    },
+    {
+      "path": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/crates/vize/src/commands/check/runner/diagnostics/source_context.rs",
+      "bytes": 9945,
+      "sha256": "ef90c95809dca5e01e9b7f9f3eb5e96965299b05a4faa0d31507b1c2c000028c"
+    },
+    {
+      "path": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/crates/vize/src/commands/check/runner/output/json.rs",
+      "bytes": 5322,
+      "sha256": "eb9242a29d00267b4f310e7fb6488c814af1ccde11120f7d156cb1c81bdf7fa3"
+    },
+    {
+      "path": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/crates/vize/src/main.rs",
+      "bytes": 2124,
+      "sha256": "cff2f98a51685e32e1a60c4aa23f98d591fc9a330722b2bcc219f0ca47765604"
+    },
+    {
+      "path": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/davinci/vize_l0/src/typescript_project.rs",
+      "bytes": 15123,
+      "sha256": "a7c2c026ef2459f86e0b14179a9deff55ed34f7eb86abd3a10f8a3672078122c"
+    },
+    {
+      "path": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/cases.json",
+      "bytes": 4706,
+      "sha256": "c749f3fbc0a338e6f72a12b5686547962e8e7cd68a9d653626c63543b7a10bb6"
+    },
+    {
+      "path": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/src/App.vue.txt",
+      "bytes": 400,
+      "sha256": "f2ce77e4bcdabdb187a94d11ab49eb31d1f591d0995df2fe525a871e7f637024"
+    },
+    {
+      "path": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/src/libs.ts.txt",
+      "bytes": 931,
+      "sha256": "6ab74c4afe8577dc5cc3685e4d421956ad4d3d474abb36e88b3db6d4497f0be7"
+    },
+    {
+      "path": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/src/MissingRequired.vue.txt",
+      "bytes": 174,
+      "sha256": "e5d64323b7ac0830c3ac379042331cf08ef1caf13a9fb81229bb7eabdfe146e1"
+    },
+    {
+      "path": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/src/Wrong.vue.txt",
+      "bytes": 124,
+      "sha256": "55c7122a99cab74e34950e98cd4d416375387feb64bad380b184d622176fedc1"
+    },
+    {
+      "path": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/tsconfig.json.txt",
+      "bytes": 311,
+      "sha256": "8280441d912b4f9ebdaa3b500f4493f81faa044ee712c9b996a23e1fe4bae2af"
+    },
+    {
+      "path": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/tsconfig.strict.json.txt",
+      "bytes": 366,
+      "sha256": "f5cd675998737d23a36eae24ef34ea1554ddf857638c76318cdba4014f7b551f"
+    },
+    {
+      "path": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/src/App.vue.txt",
+      "bytes": 219,
+      "sha256": "a5df76e910a3c1d6d53868e0bab67e871a5c565f1e4e9c9c9414065d5803456a"
+    },
+    {
+      "path": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/src/libs.ts.txt",
+      "bytes": 420,
+      "sha256": "1a03ac72d1bd04f1df514099135d7d5295e506835b092c5a5d6db38be0856ec1"
+    },
+    {
+      "path": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/src/Wrong.vue.txt",
+      "bytes": 229,
+      "sha256": "f4adfe6b720f8d460c1ade297af6d1f8e168db2b5cb0388179c33f7523907579"
+    },
+    {
+      "path": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/tsconfig.json.txt",
+      "bytes": 356,
+      "sha256": "696b818eccc4e1c15b2e4bd38a0baa9717e330f7444da3acb40cee49569bae56"
+    },
+    {
+      "path": "build-environment.ts",
+      "bytes": 4768,
+      "sha256": "d710fa5c6c692fea913efb619cd62ffa4edb53a124fd8e69daad7541e6328273"
+    },
+    {
+      "path": "build-receipt.ts",
+      "bytes": 1833,
+      "sha256": "8899baf4fc0afdf6635778f2f636e7fee15631141e1757ade99eb8f08f39200e"
+    },
+    {
+      "path": "build.ts",
+      "bytes": 9128,
+      "sha256": "545e674899704073e9ac940e2205b0052315ae240ae46ad7b993b251232802c5"
+    },
+    {
+      "path": "campaign.ts",
+      "bytes": 16719,
+      "sha256": "e00c2488891fa5c797efac46b8c18f4d235444aaee363f27e6350119b3ea5b62"
+    },
+    {
+      "path": "frozen-parent-prep.json",
+      "bytes": 874,
+      "sha256": "19a7446714a2332d27d80d6f59f692003f1e4878c11c14a151ffad7a768b9259"
+    },
+    {
+      "path": "inputs/declared-generic-prop-stays-inferred/src/libs.ts",
+      "bytes": 420,
+      "sha256": "1a03ac72d1bd04f1df514099135d7d5295e506835b092c5a5d6db38be0856ec1"
+    },
+    {
+      "path": "inputs/declared-generic-prop-stays-inferred/src/Wrong.vue",
+      "bytes": 229,
+      "sha256": "f4adfe6b720f8d460c1ade297af6d1f8e168db2b5cb0388179c33f7523907579"
+    },
+    {
+      "path": "inputs/declared-generic-prop-stays-inferred/tsconfig.json",
+      "bytes": 356,
+      "sha256": "696b818eccc4e1c15b2e4bd38a0baa9717e330f7444da3acb40cee49569bae56"
+    },
+    {
+      "path": "inputs/hybrid-constructor-priority/src/App.vue",
+      "bytes": 142,
+      "sha256": "63151eb45c538d3d635c00f083d84fc534ca97f395de0df40cec8a93db84de7c"
+    },
+    {
+      "path": "inputs/hybrid-constructor-priority/src/libs.ts",
+      "bytes": 167,
+      "sha256": "1e2c9948189eab8d9d4f2d4966cfb4dae41ce6889702c6210c30c2eb8a0efdf9"
+    },
+    {
+      "path": "inputs/hybrid-constructor-priority/tsconfig.json",
+      "bytes": 366,
+      "sha256": "f5cd675998737d23a36eae24ef34ea1554ddf857638c76318cdba4014f7b551f"
+    },
+    {
+      "path": "inputs/loose-fallthrough-valid/src/App.vue",
+      "bytes": 219,
+      "sha256": "a5df76e910a3c1d6d53868e0bab67e871a5c565f1e4e9c9c9414065d5803456a"
+    },
+    {
+      "path": "inputs/loose-fallthrough-valid/src/libs.ts",
+      "bytes": 420,
+      "sha256": "1a03ac72d1bd04f1df514099135d7d5295e506835b092c5a5d6db38be0856ec1"
+    },
+    {
+      "path": "inputs/loose-fallthrough-valid/tsconfig.json",
+      "bytes": 356,
+      "sha256": "696b818eccc4e1c15b2e4bd38a0baa9717e330f7444da3acb40cee49569bae56"
+    },
+    {
+      "path": "inputs/marker-only-contract/src/App.vue",
+      "bytes": 386,
+      "sha256": "83148bc2825a6663ee8368b76cda79f0943d079c410e83423a9363e2c034a806"
+    },
+    {
+      "path": "inputs/marker-only-contract/tsconfig.json",
+      "bytes": 366,
+      "sha256": "f5cd675998737d23a36eae24ef34ea1554ddf857638c76318cdba4014f7b551f"
+    },
+    {
+      "path": "inputs/plain-vnode-inference-invalid/src/App.vue",
+      "bytes": 171,
+      "sha256": "451a1ce2938101ebf1b7661251422a94d19136a1892a2360896bb154b917cc24"
+    },
+    {
+      "path": "inputs/plain-vnode-inference-invalid/src/libs.ts",
+      "bytes": 131,
+      "sha256": "43269cbf9fce5e88eea2b35eb7cc97e5f3e90756bebaf14a20aebaab1250962c"
+    },
+    {
+      "path": "inputs/plain-vnode-inference-invalid/tsconfig.json",
+      "bytes": 356,
+      "sha256": "696b818eccc4e1c15b2e4bd38a0baa9717e330f7444da3acb40cee49569bae56"
+    },
+    {
+      "path": "inputs/plain-vnode-inference-valid/src/App.vue",
+      "bytes": 175,
+      "sha256": "bb1dc8745a7dd529d3f25bb921bf8a3d692235ba0e1c46b30751462f162b315f"
+    },
+    {
+      "path": "inputs/plain-vnode-inference-valid/src/libs.ts",
+      "bytes": 131,
+      "sha256": "43269cbf9fce5e88eea2b35eb7cc97e5f3e90756bebaf14a20aebaab1250962c"
+    },
+    {
+      "path": "inputs/plain-vnode-inference-valid/tsconfig.json",
+      "bytes": 356,
+      "sha256": "696b818eccc4e1c15b2e4bd38a0baa9717e330f7444da3acb40cee49569bae56"
+    },
+    {
+      "path": "inputs/reported-default-loose/src/App.vue",
+      "bytes": 400,
+      "sha256": "f2ce77e4bcdabdb187a94d11ab49eb31d1f591d0995df2fe525a871e7f637024"
+    },
+    {
+      "path": "inputs/reported-default-loose/src/libs.ts",
+      "bytes": 931,
+      "sha256": "6ab74c4afe8577dc5cc3685e4d421956ad4d3d474abb36e88b3db6d4497f0be7"
+    },
+    {
+      "path": "inputs/reported-default-loose/src/MissingRequired.vue",
+      "bytes": 174,
+      "sha256": "e5d64323b7ac0830c3ac379042331cf08ef1caf13a9fb81229bb7eabdfe146e1"
+    },
+    {
+      "path": "inputs/reported-default-loose/src/Wrong.vue",
+      "bytes": 124,
+      "sha256": "55c7122a99cab74e34950e98cd4d416375387feb64bad380b184d622176fedc1"
+    },
+    {
+      "path": "inputs/reported-default-loose/tsconfig.json",
+      "bytes": 311,
+      "sha256": "8280441d912b4f9ebdaa3b500f4493f81faa044ee712c9b996a23e1fe4bae2af"
+    },
+    {
+      "path": "inputs/reported-strict/src/App.vue",
+      "bytes": 400,
+      "sha256": "f2ce77e4bcdabdb187a94d11ab49eb31d1f591d0995df2fe525a871e7f637024"
+    },
+    {
+      "path": "inputs/reported-strict/src/libs.ts",
+      "bytes": 931,
+      "sha256": "6ab74c4afe8577dc5cc3685e4d421956ad4d3d474abb36e88b3db6d4497f0be7"
+    },
+    {
+      "path": "inputs/reported-strict/tsconfig.json",
+      "bytes": 366,
+      "sha256": "f5cd675998737d23a36eae24ef34ea1554ddf857638c76318cdba4014f7b551f"
+    },
+    {
+      "path": "inputs/sdk-prop-checker-consumer/src/App.vue",
+      "bytes": 89,
+      "sha256": "9f4090412264548aac6874b4dfec77a3d68dd217a8ddac036e2f230549800126"
+    },
+    {
+      "path": "inputs/sdk-prop-checker-consumer/src/sdk-consumer.ts",
+      "bytes": 1018,
+      "sha256": "007ef54a8776bbadee4976b7f3fa8773e172fcf10459ead1ee561cd053cc23b7"
+    },
+    {
+      "path": "inputs/sdk-prop-checker-consumer/tsconfig.json",
+      "bytes": 367,
+      "sha256": "d4730369c995ffc6ccf9ada23828cd059df8f5c3cd2bd1eea031470a6275b7e6"
+    },
+    {
+      "path": "invocation.ts",
+      "bytes": 9846,
+      "sha256": "21999a2b89fa75a1b751580e1d024a0c867ba712c8a77acddbfa3e2fb44636d2"
+    },
+    {
+      "path": "local-proof/isolation-audit.json",
+      "bytes": 1632,
+      "sha256": "68646f59504d673df2a4f3c11320868bfad8164d933864a1f617797970467628"
+    },
+    {
+      "path": "local-proof/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "local-proof/tests.json",
+      "bytes": 1260,
+      "sha256": "bf359a3722f1b865a15870260f9d06575ca7c5b0b34b6577235b658d3a44ce34"
+    },
+    {
+      "path": "local-proof/tests.log",
+      "bytes": 2169,
+      "sha256": "71a3e7834ae602d6ef931d1d74fb9339c0e8294785e8757ad32fa350aa8e76dd"
+    },
+    {
+      "path": "local-proof/tests.tap",
+      "bytes": 4943,
+      "sha256": "c7f0940161e9313ee399eecfa39a8fbd3c7bca29be20950ee1619fb692299878"
+    },
+    {
+      "path": "local-proof/typecheck.json",
+      "bytes": 529,
+      "sha256": "3b557f888128717a680fabbf1c36cfc4458527529736554059d7d17c5ad9b38f"
+    },
+    {
+      "path": "local-proof/typecheck.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "local-proof/typecheck.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "oracles/baseline-component-checks.d.ts.txt",
+      "bytes": 12576,
+      "sha256": "639ebfda2bfb1ca4446a56776e98577df90da555f66aad395e78eb86f739d7eb"
+    },
+    {
+      "path": "oracles/linux-provider-identity.json",
+      "bytes": 1258,
+      "sha256": "e1c0f1936a097946d20a1d3a95355c885acc5031483c91cdba322c2b50b9f81f"
+    },
+    {
+      "path": "oracles/marker-only-baseline-ts6.json",
+      "bytes": 1220,
+      "sha256": "1bf3d7433f82a8a801de5341aab11a25b19391103128ab99884c619a9dc93394"
+    },
+    {
+      "path": "oracles/marker-only-script.ts.txt",
+      "bytes": 323,
+      "sha256": "0db5d930411bb5746642a8a610826808e9ef4c9de25b08a9e77dbd4ddadc1090"
+    },
+    {
+      "path": "oracles/plain-vnode-inference-invalid-reference.json",
+      "bytes": 1471,
+      "sha256": "5ca81c7d9c9f67cd058fffa3cc32d6aeee7862c09bca6aba8e20507b689462f6"
+    },
+    {
+      "path": "oracles/plain-vnode-inference-invalid-vue-tsc-3.3.14.txt",
+      "bytes": 90,
+      "sha256": "44f424c1265a4d2ce435c8475dea1046f14c77f14640a5c7a2b07c38d6421890"
+    },
+    {
+      "path": "oracles/plain-vnode-inference-valid-reference.json",
+      "bytes": 1273,
+      "sha256": "4f80d590d9a11f0cd2e78889cb8f504ebb4c210137177043f3a310f171f9da91"
+    },
+    {
+      "path": "oracles/plain-vnode-inference-valid-vue-tsc-3.3.14.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "oracles/sdk-public-consumer-reference-ts6.json",
+      "bytes": 2462,
+      "sha256": "4dde9529ab0683307d77c6762b0741e361db2067a7d0435f7caad5e12f157f8f"
+    },
+    {
+      "path": "oracles/sdk-public-consumer-reference-ts6.txt",
+      "bytes": 275,
+      "sha256": "95e86ede7d2e0329b5f41d7179d73ae99a203d4e5eaf24c15c38bbbc0c12d3df"
+    },
+    {
+      "path": "oracles/sdk-source-inspections.json",
+      "bytes": 18450,
+      "sha256": "134901897ded07ff7e091593cc8dd11a51b76a4507affafcfc828ff25572c7d1"
+    },
+    {
+      "path": "oracles/strict-base-five-native-raw.txt",
+      "bytes": 1443,
+      "sha256": "40a72153f307495f3f65c8e1b8435a84604512dbde58d19863806e99f2e3ec03"
+    },
+    {
+      "path": "oracles/strict-base-five-native.json",
+      "bytes": 3321,
+      "sha256": "5ef99d6b8ef1210c898fb216d1bd53df36aefc77520f59a5e74219e5d7d1f250"
+    },
+    {
+      "path": "package.json",
+      "bytes": 174,
+      "sha256": "3b334a5299e1765566c8db897f498d360c4cda09a6a0636915c31c2271254e0c"
+    },
+    {
+      "path": "plan.json",
+      "bytes": 79626,
+      "sha256": "d015f71711435331af93c2ea138ff7f5995f263f76241842189b44bbaf0f1819"
+    },
+    {
+      "path": "protocol.ts",
+      "bytes": 13407,
+      "sha256": "59bb456147e0fbc7465dcac9d1822de7591e26fe8dc4a03abfe4235a47414c66"
+    },
+    {
+      "path": "provider.ts",
+      "bytes": 2138,
+      "sha256": "f140369eb7f48b2e909536dddb47cdfa2a299033751de41fd93d314029ab6d00"
+    },
+    {
+      "path": "README.md",
+      "bytes": 6809,
+      "sha256": "f69ffdc09d1c1c152612d934f895083c84b59bbb18b801e86f1806c88b5ada4c"
+    },
+    {
+      "path": "reviewed-build-config-policy.example.json",
+      "bytes": 113,
+      "sha256": "b0ba6a65421bbdc6429e18b6a2086b49914c2999c40da57a8bcee90afa86fb87"
+    },
+    {
+      "path": "reviewed-oracle-lock.example.json",
+      "bytes": 9165,
+      "sha256": "a03c5b9a12196f947c06786cc6b34cedaf431bb769cdfc0a6ba6fc76fb2959f1"
+    },
+    {
+      "path": "sdk-dependencies.ts",
+      "bytes": 6470,
+      "sha256": "2741b87c14292fc5038646f8c3fd8232856c1df408acf7d8b517192cee29d3fb"
+    },
+    {
+      "path": "sdk-design/DESIGN.md",
+      "bytes": 7926,
+      "sha256": "1747532a5f48588a7dcd7b48ed248d7216fb34fa4d56c9333eed91d6b62393c3"
+    },
+    {
+      "path": "sdk-design/independent-reference.ts.txt",
+      "bytes": 927,
+      "sha256": "747754aa6f559f4fec27fd15efb753bd122fc69489fe27252395772a5ecc01d0"
+    },
+    {
+      "path": "sdk-design/provider-inspection.json",
+      "bytes": 7833,
+      "sha256": "cbcf206bf9e7cdc21468c128e543fa2304c8f0b5fa1fda55e0e2bebe09f22297"
+    },
+    {
+      "path": "sdk-design/workload-candidate.json",
+      "bytes": 2109,
+      "sha256": "1b5bf6c27869b84ac7b98c74af70b043474433b72ec2d24406ae721ec6ee30c3"
+    },
+    {
+      "path": "sdk-isolation.ts",
+      "bytes": 2830,
+      "sha256": "970c5b01b2a5d1f65daf55f4831a4571b23a88983afa7cee96840c69d2694e25"
+    },
+    {
+      "path": "sdk-oracle.ts",
+      "bytes": 2167,
+      "sha256": "d2b8c815a28d23dd110aa0c5d827005466ac2e97360c8671aaaeecdc2d502c21"
+    },
+    {
+      "path": "sdk-provider.ts",
+      "bytes": 9230,
+      "sha256": "8cb696b292c6c24fd4a621379cc679ad0085e98f47eb1682357df4842996c59e"
+    },
+    {
+      "path": "sdk-resolution.ts",
+      "bytes": 3390,
+      "sha256": "d0bf4fb9a5dde0fcf2c166167cf4526768e8d733203afb8f0015a4fb792afa8e"
+    },
+    {
+      "path": "source-bindings.example.json",
+      "bytes": 264,
+      "sha256": "ebd8db7bb3f53db4f57d9f8e679010bbf8d9bb8a3d87c92a36b23764191fcb0a"
+    },
+    {
+      "path": "source-bindings.ts",
+      "bytes": 1613,
+      "sha256": "1796b16df646b5bd67b259591be0891da6886c2e78a48fea6a58e2b180ec9e37"
+    },
+    {
+      "path": "test_campaign.ts",
+      "bytes": 11320,
+      "sha256": "b367f50c86e669cc8f190c4aca6f1a7dc2cb536bc89bb1c242f63aa69b02575d"
+    },
+    {
+      "path": "test-sdk-evidence.ts",
+      "bytes": 7766,
+      "sha256": "7b90b8ecb09dfedda3b1c26839bd7c26b70c25077526d54532ebe873623a6783"
+    },
+    {
+      "path": "test-sdk-provider.ts",
+      "bytes": 6995,
+      "sha256": "a34e820fa19726ad12a54e97b833eed63f5cc27c064f3effd7edd56e0a0d66cb"
+    },
+    {
+      "path": "test-support-sdk.ts",
+      "bytes": 1917,
+      "sha256": "b84a8d136323d219df391c783a3f0a0bedfd6706c10c6cc6bfda56fe115126bc"
+    },
+    {
+      "path": "tsconfig.json",
+      "bytes": 801,
+      "sha256": "64cb19e8221825b19acf085cda1dbe8407b9e5221d8ca3f1fefbd2f223324ca1"
+    }
+  ]
+}

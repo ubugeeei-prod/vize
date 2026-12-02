@@ -1,0 +1,27 @@
+import type { VNode } from "vue";
+// Independent ordinary call signatures: this reference never imports the SDK.
+
+declare const Generic: <T>(props: { items: T[] }) => VNode;
+declare const generic: <T>(props: { items: T[]; key?: string }) => void;
+generic({ items: [1, 2] });
+
+declare const Plain: (props: { value: string }) => VNode;
+declare const plain: (props: { value: string; key?: string }) => void;
+plain({ value: "valid" });
+plain({ value: 1 });
+
+declare const Hybrid: {
+  new(props: { value: string }): { $props: { value: string } };
+  <T>(props: { value: T }): VNode;
+};
+declare const hybrid: (props: { value: string; key?: string }) => void;
+hybrid({ value: "valid" });
+hybrid({ value: 1 });
+
+declare const Marked: {
+  readonly __vizeComponentMarker: true;
+  <T>(props: { value: T }): VNode;
+};
+declare const marked: (props: { value: string; key?: string }) => void;
+marked({ value: "valid" });
+marked({ value: 1 });

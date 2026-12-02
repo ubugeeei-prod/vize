@@ -1,0 +1,37 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noEmit": true,
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "allowImportingTsExtensions": true,
+    "types": ["node"],
+    "skipLibCheck": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "exactOptionalPropertyTypes": true
+  },
+  "include": [
+    "protocol.ts",
+    "build.ts",
+    "campaign.ts",
+    "test_campaign.ts",
+    "invocation.ts",
+    "build-environment.ts",
+    "provider.ts",
+    "build-receipt.ts",
+    "source-bindings.ts",
+    "sdk-provider.ts",
+    "sdk-resolution.ts",
+    "sdk-dependencies.ts",
+    "sdk-oracle.ts",
+    "sdk-isolation.ts",
+    "test-support-sdk.ts",
+    "test-sdk-provider.ts",
+    "test-sdk-evidence.ts",
+    "cache-evidence.ts",
+    "test-cache-evidence.ts"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "kind": "before-helper-type-regression-law",
+  "source": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+  "helper": {
+    "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/component-checks.d.ts.txt",
+    "sha256": "639ebfda2bfb1ca4446a56776e98577df90da555f66aad395e78eb86f739d7eb"
+  },
+  "fixtureSha256": "83148bc2825a6663ee8368b76cda79f0943d079c410e83423a9363e2c034a806",
+  "scriptSha256": "0db5d930411bb5746642a8a610826808e9ef4c9de25b08a9e77dbd4ddadc1090",
+  "typescript": {
+    "version": "6.0.3",
+    "packageJsonSha256": "9332e97c30d3e53ed54910b89207ed657fb444066484df6e5b6965bf130865e9"
+  },
+  "vue": {
+    "version": "3.6.0-beta.10",
+    "packageJsonSha256": "cee6c3f39c78ad85415fa0afbfd19fd3f9fdee0f04d92f1d33ce1fcc3ad757b9"
+  },
+  "diagnostics": [
+    {
+      "file": "src/App.vue",
+      "line": 6,
+      "column": 10,
+      "severity": 1,
+      "code": 2322,
+      "message": "Type 'number' is not assignable to type 'string'."
+    }
+  ],
+  "credit": {
+    "normalCli": false,
+    "native": false,
+    "performance": false
+  },
+  "scope": "ordinary pinned TS6 with immutable product-before helper; independent baseline retention law, not a vue-tsc ambient-module assertion or CLI observation"
+}

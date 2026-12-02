@@ -1,0 +1,94 @@
+{
+  "kind": "independent-role-invariant-ordinary-call-signature-reference",
+  "applicableRoles": [
+    "base",
+    "head"
+  ],
+  "futureSources": {
+    "base": null,
+    "head": null
+  },
+  "reference": {
+    "path": "sdk-design/independent-reference.ts.txt",
+    "sha256": "747754aa6f559f4fec27fd15efb753bd122fc69489fe27252395772a5ecc01d0",
+    "containsSdkImport": false,
+    "copiedSdkHelper": false
+  },
+  "fixtureFiles": [
+    {
+      "path": "src/App.vue",
+      "sha256": "9f4090412264548aac6874b4dfec77a3d68dd217a8ddac036e2f230549800126"
+    },
+    {
+      "path": "src/sdk-consumer.ts",
+      "sha256": "007ef54a8776bbadee4976b7f3fa8773e172fcf10459ead1ee561cd053cc23b7"
+    },
+    {
+      "path": "tsconfig.json",
+      "sha256": "d4730369c995ffc6ccf9ada23828cd059df8f5c3cd2bd1eea031470a6275b7e6"
+    }
+  ],
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "noEmit": true,
+    "skipLibCheck": false,
+    "strict": true,
+    "target": "ESNext",
+    "types": []
+  },
+  "typescript": {
+    "version": "6.0.3",
+    "packageJsonSha256": "9332e97c30d3e53ed54910b89207ed657fb444066484df6e5b6965bf130865e9"
+  },
+  "vue": {
+    "version": "3.6.0-beta.10",
+    "packageJsonSha256": "cee6c3f39c78ad85415fa0afbfd19fd3f9fdee0f04d92f1d33ce1fcc3ad757b9"
+  },
+  "command": [
+    "/Users/ubugeeei/.vite-plus/js_runtime/node/24.14.0/bin/node",
+    "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/lib/tsc.js",
+    "--project",
+    "tsconfig.json",
+    "--noEmit",
+    "--pretty",
+    "false"
+  ],
+  "exitCode": 2,
+  "stdoutSha256": "95e86ede7d2e0329b5f41d7179d73ae99a203d4e5eaf24c15c38bbbc0c12d3df",
+  "diagnostics": [
+    {
+      "file": "src/sdk-consumer.ts",
+      "line": 11,
+      "column": 9,
+      "severity": 1,
+      "code": 2322,
+      "message": "Type 'number' is not assignable to type 'string'."
+    },
+    {
+      "file": "src/sdk-consumer.ts",
+      "line": 19,
+      "column": 10,
+      "severity": 1,
+      "code": 2322,
+      "message": "Type 'number' is not assignable to type 'string'."
+    },
+    {
+      "file": "src/sdk-consumer.ts",
+      "line": 27,
+      "column": 10,
+      "severity": 1,
+      "code": 2322,
+      "message": "Type 'number' is not assignable to type 'string'."
+    }
+  ],
+  "normalCliPackets": {
+    "base": null,
+    "head": null
+  },
+  "credit": {
+    "normalCli": false,
+    "native": false,
+    "performance": false
+  }
+}

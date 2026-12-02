@@ -1,0 +1,5 @@
+{
+  "extends": "./functional-props/tsconfig.json",
+  "compilerOptions": { "typeRoots": ["./functional-props/node_modules/@types"] },
+  "include": ["driver-tools.ts", "functional-props/*.ts"]
+}

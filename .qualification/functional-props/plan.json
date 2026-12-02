@@ -1,0 +1,1897 @@
+{
+  "schema": 1,
+  "id": "functional-props-14306-normal-cli-20261203",
+  "status": "draft only; source bindings, SDK admission, normal CLI packets and actual dependency witnesses unqualified",
+  "baseSource": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+  "headSourceEnvironment": "HEAD_SHA",
+  "fixtureOracleSource": "c081d2f18a8e33e23d01b634dc6f65c6db6a7f1c",
+  "profiles": [
+    "ci-opt",
+    "release"
+  ],
+  "runtime": {
+    "vueVersion": "3.6.0-beta.10",
+    "vuePackageJsonSha256": "cee6c3f39c78ad85415fa0afbfd19fd3f9fdee0f04d92f1d33ce1fcc3ad757b9",
+    "corsaVersion": "Version 7.0.2",
+    "corsaSha256": "4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4"
+  },
+  "lanes": [
+    "check-1",
+    "check-max"
+  ],
+  "modes": [
+    "fresh",
+    "primed"
+  ],
+  "comparisons": {
+    "ab": [
+      "base",
+      "head"
+    ],
+    "aa": [
+      "base",
+      "base"
+    ],
+    "hh": [
+      "head",
+      "head"
+    ]
+  },
+  "pairs": 16,
+  "primeRunsPerSide": 2,
+  "rssRunsPerSide": 3,
+  "timeoutSeconds": 120,
+  "schedule": "16 pairs: eight AB and eight BA per workload/lane/cache/comparison; reverse workload/comparison order every other pair; retain every sample, no retries",
+  "cachePolicy": {
+    "fresh": "unique empty canonical/XDG/tmp roots for every invocation; project caches removed outside timing",
+    "primed": "separate project and cache roots per lane/mode/comparison/workload/label; prime twice; receipt keys/full bytes and build-info full bytes stable thereafter",
+    "home": "preserved unchanged",
+    "osPageCache": "warm/unspecified; no page-cache flush or host-cold claim"
+  },
+  "automaticPerformanceVerdict": false,
+  "workloads": {
+    "loose-fallthrough-valid": {
+      "inputInventory": [
+        {
+          "path": "src/App.vue",
+          "bytes": 219,
+          "sha256": "a5df76e910a3c1d6d53868e0bab67e871a5c565f1e4e9c9c9414065d5803456a",
+          "authority": {
+            "source": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+            "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/src/App.vue.txt",
+            "bytes": 219,
+            "sha256": "a5df76e910a3c1d6d53868e0bab67e871a5c565f1e4e9c9c9414065d5803456a",
+            "copy": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/src/App.vue.txt"
+          }
+        },
+        {
+          "path": "src/libs.ts",
+          "bytes": 420,
+          "sha256": "1a03ac72d1bd04f1df514099135d7d5295e506835b092c5a5d6db38be0856ec1",
+          "authority": {
+            "source": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+            "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/src/libs.ts.txt",
+            "bytes": 420,
+            "sha256": "1a03ac72d1bd04f1df514099135d7d5295e506835b092c5a5d6db38be0856ec1",
+            "copy": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/src/libs.ts.txt"
+          }
+        },
+        {
+          "path": "tsconfig.json",
+          "bytes": 356,
+          "sha256": "696b818eccc4e1c15b2e4bd38a0baa9717e330f7444da3acb40cee49569bae56",
+          "authority": {
+            "source": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+            "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/tsconfig.json.txt",
+            "bytes": 356,
+            "sha256": "696b818eccc4e1c15b2e4bd38a0baa9717e330f7444da3acb40cee49569bae56",
+            "copy": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/tsconfig.json.txt"
+          }
+        }
+      ],
+      "expectedCheckedFiles": [
+        "src/App.vue",
+        "src/libs.ts"
+      ],
+      "expectedFileCount": 2,
+      "semanticVectors": {
+        "base": [],
+        "head": []
+      },
+      "expectedExitCodes": {
+        "base": 0,
+        "head": 0
+      },
+      "expectedFullPackets": {
+        "base": null,
+        "head": null
+      },
+      "status": "requires normal-CLI source-bound preflight and packet review",
+      "expectedPrograms": [
+        {
+          "root": ".",
+          "tsconfig": "tsconfig.json",
+          "compilerOptions": {
+            "strict": true,
+            "target": "ESNext",
+            "module": "ESNext",
+            "moduleResolution": "Bundler",
+            "noEmit": true,
+            "skipLibCheck": true,
+            "jsx": "preserve",
+            "types": []
+          },
+          "files": [
+            "src/App.vue",
+            "src/libs.ts"
+          ]
+        }
+      ],
+      "expectedDiagnosticStrings": {
+        "base": {
+          "src/App.vue": [],
+          "src/libs.ts": []
+        },
+        "head": {
+          "src/App.vue": [],
+          "src/libs.ts": []
+        }
+      },
+      "independentPacketCandidates": {
+        "base": {
+          "files": [
+            {
+              "file": "src/App.vue",
+              "diagnostics": []
+            },
+            {
+              "file": "src/libs.ts",
+              "diagnostics": []
+            }
+          ],
+          "programs": [
+            {
+              "root": ".",
+              "tsconfig": "tsconfig.json",
+              "compilerOptions": {
+                "strict": true,
+                "target": "ESNext",
+                "module": "ESNext",
+                "moduleResolution": "Bundler",
+                "noEmit": true,
+                "skipLibCheck": true,
+                "jsx": "preserve",
+                "types": []
+              },
+              "files": [
+                "src/App.vue",
+                "src/libs.ts"
+              ]
+            }
+          ],
+          "errorCount": 0,
+          "warningCount": 0,
+          "fileCount": 2
+        },
+        "head": {
+          "files": [
+            {
+              "file": "src/App.vue",
+              "diagnostics": []
+            },
+            {
+              "file": "src/libs.ts",
+              "diagnostics": []
+            }
+          ],
+          "programs": [
+            {
+              "root": ".",
+              "tsconfig": "tsconfig.json",
+              "compilerOptions": {
+                "strict": true,
+                "target": "ESNext",
+                "module": "ESNext",
+                "moduleResolution": "Bundler",
+                "noEmit": true,
+                "skipLibCheck": true,
+                "jsx": "preserve",
+                "types": []
+              },
+              "files": [
+                "src/App.vue",
+                "src/libs.ts"
+              ]
+            }
+          ],
+          "errorCount": 0,
+          "warningCount": 0,
+          "fileCount": 2
+        }
+      },
+      "candidatePacketAuthority": "source-derived only; exact normal renderer and authored simple tsconfig at immutable c773; semantic source vectors frozen separately; source-bound CLI preflight/review still required",
+      "expectedErrorCounts": {
+        "base": 0,
+        "head": 0
+      }
+    },
+    "declared-generic-prop-stays-inferred": {
+      "inputInventory": [
+        {
+          "path": "src/Wrong.vue",
+          "bytes": 229,
+          "sha256": "f4adfe6b720f8d460c1ade297af6d1f8e168db2b5cb0388179c33f7523907579",
+          "authority": {
+            "source": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+            "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/src/Wrong.vue.txt",
+            "bytes": 229,
+            "sha256": "f4adfe6b720f8d460c1ade297af6d1f8e168db2b5cb0388179c33f7523907579",
+            "copy": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/src/Wrong.vue.txt"
+          }
+        },
+        {
+          "path": "src/libs.ts",
+          "bytes": 420,
+          "sha256": "1a03ac72d1bd04f1df514099135d7d5295e506835b092c5a5d6db38be0856ec1",
+          "authority": {
+            "source": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+            "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/src/libs.ts.txt",
+            "bytes": 420,
+            "sha256": "1a03ac72d1bd04f1df514099135d7d5295e506835b092c5a5d6db38be0856ec1",
+            "copy": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/src/libs.ts.txt"
+          }
+        },
+        {
+          "path": "tsconfig.json",
+          "bytes": 356,
+          "sha256": "696b818eccc4e1c15b2e4bd38a0baa9717e330f7444da3acb40cee49569bae56",
+          "authority": {
+            "source": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+            "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/tsconfig.json.txt",
+            "bytes": 356,
+            "sha256": "696b818eccc4e1c15b2e4bd38a0baa9717e330f7444da3acb40cee49569bae56",
+            "copy": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/tsconfig.json.txt"
+          }
+        }
+      ],
+      "expectedCheckedFiles": [
+        "src/Wrong.vue",
+        "src/libs.ts"
+      ],
+      "expectedFileCount": 2,
+      "semanticVectors": {
+        "base": [
+          {
+            "file": "src/Wrong.vue",
+            "line": 8,
+            "column": 31,
+            "severity": 1,
+            "code": 2322,
+            "message": "Type 'string' is not assignable to type 'ItemSizeValue<{ id: string; name: string; downloads: number; }> | undefined'."
+          }
+        ],
+        "head": [
+          {
+            "file": "src/Wrong.vue",
+            "line": 8,
+            "column": 31,
+            "severity": 1,
+            "code": 2322,
+            "message": "Type 'string' is not assignable to type 'ItemSizeValue<{ id: string; name: string; downloads: number; }> | undefined'."
+          }
+        ]
+      },
+      "expectedExitCodes": {
+        "base": 1,
+        "head": 1
+      },
+      "expectedFullPackets": {
+        "base": null,
+        "head": null
+      },
+      "status": "requires normal-CLI source-bound preflight and packet review",
+      "expectedPrograms": [
+        {
+          "root": ".",
+          "tsconfig": "tsconfig.json",
+          "compilerOptions": {
+            "strict": true,
+            "target": "ESNext",
+            "module": "ESNext",
+            "moduleResolution": "Bundler",
+            "noEmit": true,
+            "skipLibCheck": true,
+            "jsx": "preserve",
+            "types": []
+          },
+          "files": [
+            "src/Wrong.vue",
+            "src/libs.ts"
+          ]
+        }
+      ],
+      "expectedDiagnosticStrings": {
+        "base": {
+          "src/Wrong.vue": [
+            "error:8:31 [TS2322] Type 'string' is not assignable to type 'ItemSizeValue<{ id: string; name: string; downloads: number; }> | undefined'. (source: <NoFallback :items=\"items\" :item-size=\"'forty-four'\" :buffer=\"200\" />; binding: 'item-size')"
+          ],
+          "src/libs.ts": []
+        },
+        "head": {
+          "src/Wrong.vue": [
+            "error:8:31 [TS2322] Type 'string' is not assignable to type 'ItemSizeValue<{ id: string; name: string; downloads: number; }> | undefined'. (source: <NoFallback :items=\"items\" :item-size=\"'forty-four'\" :buffer=\"200\" />; binding: 'item-size')"
+          ],
+          "src/libs.ts": []
+        }
+      },
+      "independentPacketCandidates": {
+        "base": {
+          "files": [
+            {
+              "file": "src/Wrong.vue",
+              "diagnostics": [
+                "error:8:31 [TS2322] Type 'string' is not assignable to type 'ItemSizeValue<{ id: string; name: string; downloads: number; }> | undefined'. (source: <NoFallback :items=\"items\" :item-size=\"'forty-four'\" :buffer=\"200\" />; binding: 'item-size')"
+              ]
+            },
+            {
+              "file": "src/libs.ts",
+              "diagnostics": []
+            }
+          ],
+          "programs": [
+            {
+              "root": ".",
+              "tsconfig": "tsconfig.json",
+              "compilerOptions": {
+                "strict": true,
+                "target": "ESNext",
+                "module": "ESNext",
+                "moduleResolution": "Bundler",
+                "noEmit": true,
+                "skipLibCheck": true,
+                "jsx": "preserve",
+                "types": []
+              },
+              "files": [
+                "src/Wrong.vue",
+                "src/libs.ts"
+              ]
+            }
+          ],
+          "errorCount": 1,
+          "warningCount": 0,
+          "fileCount": 2
+        },
+        "head": {
+          "files": [
+            {
+              "file": "src/Wrong.vue",
+              "diagnostics": [
+                "error:8:31 [TS2322] Type 'string' is not assignable to type 'ItemSizeValue<{ id: string; name: string; downloads: number; }> | undefined'. (source: <NoFallback :items=\"items\" :item-size=\"'forty-four'\" :buffer=\"200\" />; binding: 'item-size')"
+              ]
+            },
+            {
+              "file": "src/libs.ts",
+              "diagnostics": []
+            }
+          ],
+          "programs": [
+            {
+              "root": ".",
+              "tsconfig": "tsconfig.json",
+              "compilerOptions": {
+                "strict": true,
+                "target": "ESNext",
+                "module": "ESNext",
+                "moduleResolution": "Bundler",
+                "noEmit": true,
+                "skipLibCheck": true,
+                "jsx": "preserve",
+                "types": []
+              },
+              "files": [
+                "src/Wrong.vue",
+                "src/libs.ts"
+              ]
+            }
+          ],
+          "errorCount": 1,
+          "warningCount": 0,
+          "fileCount": 2
+        }
+      },
+      "candidatePacketAuthority": "source-derived only; exact normal renderer and authored simple tsconfig at immutable c773; semantic source vectors frozen separately; source-bound CLI preflight/review still required",
+      "expectedErrorCounts": {
+        "base": 1,
+        "head": 1
+      }
+    },
+    "reported-default-loose": {
+      "inputInventory": [
+        {
+          "path": "src/App.vue",
+          "bytes": 400,
+          "sha256": "f2ce77e4bcdabdb187a94d11ab49eb31d1f591d0995df2fe525a871e7f637024",
+          "authority": {
+            "source": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+            "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/src/App.vue.txt",
+            "bytes": 400,
+            "sha256": "f2ce77e4bcdabdb187a94d11ab49eb31d1f591d0995df2fe525a871e7f637024",
+            "copy": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/src/App.vue.txt"
+          }
+        },
+        {
+          "path": "src/MissingRequired.vue",
+          "bytes": 174,
+          "sha256": "e5d64323b7ac0830c3ac379042331cf08ef1caf13a9fb81229bb7eabdfe146e1",
+          "authority": {
+            "source": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+            "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/src/MissingRequired.vue.txt",
+            "bytes": 174,
+            "sha256": "e5d64323b7ac0830c3ac379042331cf08ef1caf13a9fb81229bb7eabdfe146e1",
+            "copy": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/src/MissingRequired.vue.txt"
+          }
+        },
+        {
+          "path": "src/Wrong.vue",
+          "bytes": 124,
+          "sha256": "55c7122a99cab74e34950e98cd4d416375387feb64bad380b184d622176fedc1",
+          "authority": {
+            "source": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+            "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/src/Wrong.vue.txt",
+            "bytes": 124,
+            "sha256": "55c7122a99cab74e34950e98cd4d416375387feb64bad380b184d622176fedc1",
+            "copy": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/src/Wrong.vue.txt"
+          }
+        },
+        {
+          "path": "src/libs.ts",
+          "bytes": 931,
+          "sha256": "6ab74c4afe8577dc5cc3685e4d421956ad4d3d474abb36e88b3db6d4497f0be7",
+          "authority": {
+            "source": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+            "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/src/libs.ts.txt",
+            "bytes": 931,
+            "sha256": "6ab74c4afe8577dc5cc3685e4d421956ad4d3d474abb36e88b3db6d4497f0be7",
+            "copy": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/src/libs.ts.txt"
+          }
+        },
+        {
+          "path": "tsconfig.json",
+          "bytes": 311,
+          "sha256": "8280441d912b4f9ebdaa3b500f4493f81faa044ee712c9b996a23e1fe4bae2af",
+          "authority": {
+            "source": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+            "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/tsconfig.json.txt",
+            "bytes": 311,
+            "sha256": "8280441d912b4f9ebdaa3b500f4493f81faa044ee712c9b996a23e1fe4bae2af",
+            "copy": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/tsconfig.json.txt"
+          }
+        }
+      ],
+      "expectedCheckedFiles": [
+        "src/App.vue",
+        "src/MissingRequired.vue",
+        "src/Wrong.vue",
+        "src/libs.ts"
+      ],
+      "expectedFileCount": 4,
+      "semanticVectors": {
+        "base": [
+          {
+            "file": "src/MissingRequired.vue",
+            "line": 6,
+            "column": 4,
+            "severity": 1,
+            "code": 2345,
+            "message": "Argument of type '{ buffer: number; }' is not assignable to parameter of type '{ items: unknown[]; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<string, unknown>'.\nProperty 'items' is missing in type '{ buffer: number; }' but required in type '{ items: unknown[]; }'."
+          },
+          {
+            "file": "src/MissingRequired.vue",
+            "line": 7,
+            "column": 4,
+            "severity": 1,
+            "code": 2345,
+            "message": "Argument of type '{ buffer: number; }' is not assignable to parameter of type '{ items: unknown[]; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<string, unknown>'.\nProperty 'items' is missing in type '{ buffer: number; }' but required in type '{ items: unknown[]; }'."
+          },
+          {
+            "file": "src/Wrong.vue",
+            "line": 6,
+            "column": 16,
+            "severity": 1,
+            "code": 2322,
+            "message": "Type 'number' is not assignable to type 'unknown[]'."
+          }
+        ],
+        "head": [
+          {
+            "file": "src/MissingRequired.vue",
+            "line": 6,
+            "column": 4,
+            "severity": 1,
+            "code": 2345,
+            "message": "Argument of type '{ buffer: number; }' is not assignable to parameter of type '{ items: unknown[]; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<string, unknown>'.\nProperty 'items' is missing in type '{ buffer: number; }' but required in type '{ items: unknown[]; }'."
+          },
+          {
+            "file": "src/MissingRequired.vue",
+            "line": 7,
+            "column": 4,
+            "severity": 1,
+            "code": 2345,
+            "message": "Argument of type '{ buffer: number; }' is not assignable to parameter of type '{ items: unknown[]; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<string, unknown>'.\nProperty 'items' is missing in type '{ buffer: number; }' but required in type '{ items: unknown[]; }'."
+          },
+          {
+            "file": "src/Wrong.vue",
+            "line": 6,
+            "column": 16,
+            "severity": 1,
+            "code": 2322,
+            "message": "Type 'number' is not assignable to type 'unknown[]'."
+          }
+        ]
+      },
+      "expectedExitCodes": {
+        "base": 1,
+        "head": 1
+      },
+      "expectedFullPackets": {
+        "base": null,
+        "head": null
+      },
+      "status": "requires normal-CLI source-bound preflight and packet review",
+      "expectedPrograms": [
+        {
+          "root": ".",
+          "tsconfig": "tsconfig.json",
+          "compilerOptions": {
+            "module": "ESNext",
+            "moduleResolution": "Bundler",
+            "noEmit": true,
+            "skipLibCheck": true,
+            "strict": true,
+            "target": "ESNext",
+            "types": []
+          },
+          "files": [
+            "src/App.vue",
+            "src/MissingRequired.vue",
+            "src/Wrong.vue",
+            "src/libs.ts"
+          ]
+        }
+      ],
+      "expectedDiagnosticStrings": {
+        "base": {
+          "src/App.vue": [],
+          "src/MissingRequired.vue": [
+            "error:6:4 [TS2345] Argument of type '{ buffer: number; }' is not assignable to parameter of type '{ items: unknown[]; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<string, unknown>'.\nProperty 'items' is missing in type '{ buffer: number; }' but required in type '{ items: unknown[]; }'. (source: <NoFallback :buffer=\"200\" />; binding: 'buffer')",
+            "error:7:4 [TS2345] Argument of type '{ buffer: number; }' is not assignable to parameter of type '{ items: unknown[]; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<string, unknown>'.\nProperty 'items' is missing in type '{ buffer: number; }' but required in type '{ items: unknown[]; }'. (source: <WithFallback :buffer=\"200\" />; binding: 'buffer')"
+          ],
+          "src/Wrong.vue": [
+            "error:6:16 [TS2322] Type 'number' is not assignable to type 'unknown[]'. (source: <NoFallback :items=\"1\" />; binding: 'items')"
+          ],
+          "src/libs.ts": []
+        },
+        "head": {
+          "src/App.vue": [],
+          "src/MissingRequired.vue": [
+            "error:6:4 [TS2345] Argument of type '{ buffer: number; }' is not assignable to parameter of type '{ items: unknown[]; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<string, unknown>'.\nProperty 'items' is missing in type '{ buffer: number; }' but required in type '{ items: unknown[]; }'. (source: <NoFallback :buffer=\"200\" />; binding: 'buffer')",
+            "error:7:4 [TS2345] Argument of type '{ buffer: number; }' is not assignable to parameter of type '{ items: unknown[]; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<string, unknown>'.\nProperty 'items' is missing in type '{ buffer: number; }' but required in type '{ items: unknown[]; }'. (source: <WithFallback :buffer=\"200\" />; binding: 'buffer')"
+          ],
+          "src/Wrong.vue": [
+            "error:6:16 [TS2322] Type 'number' is not assignable to type 'unknown[]'. (source: <NoFallback :items=\"1\" />; binding: 'items')"
+          ],
+          "src/libs.ts": []
+        }
+      },
+      "independentPacketCandidates": {
+        "base": {
+          "files": [
+            {
+              "file": "src/App.vue",
+              "diagnostics": []
+            },
+            {
+              "file": "src/MissingRequired.vue",
+              "diagnostics": [
+                "error:6:4 [TS2345] Argument of type '{ buffer: number; }' is not assignable to parameter of type '{ items: unknown[]; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<string, unknown>'.\nProperty 'items' is missing in type '{ buffer: number; }' but required in type '{ items: unknown[]; }'. (source: <NoFallback :buffer=\"200\" />; binding: 'buffer')",
+                "error:7:4 [TS2345] Argument of type '{ buffer: number; }' is not assignable to parameter of type '{ items: unknown[]; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<string, unknown>'.\nProperty 'items' is missing in type '{ buffer: number; }' but required in type '{ items: unknown[]; }'. (source: <WithFallback :buffer=\"200\" />; binding: 'buffer')"
+              ]
+            },
+            {
+              "file": "src/Wrong.vue",
+              "diagnostics": [
+                "error:6:16 [TS2322] Type 'number' is not assignable to type 'unknown[]'. (source: <NoFallback :items=\"1\" />; binding: 'items')"
+              ]
+            },
+            {
+              "file": "src/libs.ts",
+              "diagnostics": []
+            }
+          ],
+          "programs": [
+            {
+              "root": ".",
+              "tsconfig": "tsconfig.json",
+              "compilerOptions": {
+                "module": "ESNext",
+                "moduleResolution": "Bundler",
+                "noEmit": true,
+                "skipLibCheck": true,
+                "strict": true,
+                "target": "ESNext",
+                "types": []
+              },
+              "files": [
+                "src/App.vue",
+                "src/MissingRequired.vue",
+                "src/Wrong.vue",
+                "src/libs.ts"
+              ]
+            }
+          ],
+          "errorCount": 3,
+          "warningCount": 0,
+          "fileCount": 4
+        },
+        "head": {
+          "files": [
+            {
+              "file": "src/App.vue",
+              "diagnostics": []
+            },
+            {
+              "file": "src/MissingRequired.vue",
+              "diagnostics": [
+                "error:6:4 [TS2345] Argument of type '{ buffer: number; }' is not assignable to parameter of type '{ items: unknown[]; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<string, unknown>'.\nProperty 'items' is missing in type '{ buffer: number; }' but required in type '{ items: unknown[]; }'. (source: <NoFallback :buffer=\"200\" />; binding: 'buffer')",
+                "error:7:4 [TS2345] Argument of type '{ buffer: number; }' is not assignable to parameter of type '{ items: unknown[]; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<string, unknown>'.\nProperty 'items' is missing in type '{ buffer: number; }' but required in type '{ items: unknown[]; }'. (source: <WithFallback :buffer=\"200\" />; binding: 'buffer')"
+              ]
+            },
+            {
+              "file": "src/Wrong.vue",
+              "diagnostics": [
+                "error:6:16 [TS2322] Type 'number' is not assignable to type 'unknown[]'. (source: <NoFallback :items=\"1\" />; binding: 'items')"
+              ]
+            },
+            {
+              "file": "src/libs.ts",
+              "diagnostics": []
+            }
+          ],
+          "programs": [
+            {
+              "root": ".",
+              "tsconfig": "tsconfig.json",
+              "compilerOptions": {
+                "module": "ESNext",
+                "moduleResolution": "Bundler",
+                "noEmit": true,
+                "skipLibCheck": true,
+                "strict": true,
+                "target": "ESNext",
+                "types": []
+              },
+              "files": [
+                "src/App.vue",
+                "src/MissingRequired.vue",
+                "src/Wrong.vue",
+                "src/libs.ts"
+              ]
+            }
+          ],
+          "errorCount": 3,
+          "warningCount": 0,
+          "fileCount": 4
+        }
+      },
+      "candidatePacketAuthority": "source-derived only; exact normal renderer and authored simple tsconfig at immutable c773; semantic source vectors frozen separately; source-bound CLI preflight/review still required",
+      "expectedErrorCounts": {
+        "base": 3,
+        "head": 3
+      }
+    },
+    "reported-strict": {
+      "inputInventory": [
+        {
+          "path": "src/App.vue",
+          "bytes": 400,
+          "sha256": "f2ce77e4bcdabdb187a94d11ab49eb31d1f591d0995df2fe525a871e7f637024",
+          "authority": {
+            "source": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+            "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/src/App.vue.txt",
+            "bytes": 400,
+            "sha256": "f2ce77e4bcdabdb187a94d11ab49eb31d1f591d0995df2fe525a871e7f637024",
+            "copy": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/src/App.vue.txt"
+          }
+        },
+        {
+          "path": "src/libs.ts",
+          "bytes": 931,
+          "sha256": "6ab74c4afe8577dc5cc3685e4d421956ad4d3d474abb36e88b3db6d4497f0be7",
+          "authority": {
+            "source": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+            "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/src/libs.ts.txt",
+            "bytes": 931,
+            "sha256": "6ab74c4afe8577dc5cc3685e4d421956ad4d3d474abb36e88b3db6d4497f0be7",
+            "copy": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/src/libs.ts.txt"
+          }
+        },
+        {
+          "path": "tsconfig.json",
+          "bytes": 366,
+          "sha256": "f5cd675998737d23a36eae24ef34ea1554ddf857638c76318cdba4014f7b551f",
+          "authority": {
+            "source": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+            "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/tsconfig.strict.json.txt",
+            "bytes": 366,
+            "sha256": "f5cd675998737d23a36eae24ef34ea1554ddf857638c76318cdba4014f7b551f",
+            "copy": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/tsconfig.strict.json.txt"
+          }
+        }
+      ],
+      "expectedCheckedFiles": [
+        "src/App.vue",
+        "src/libs.ts"
+      ],
+      "expectedFileCount": 2,
+      "semanticVectors": {
+        "base": [
+          {
+            "file": "src/App.vue",
+            "line": 6,
+            "column": 32,
+            "severity": 1,
+            "code": 2353,
+            "message": "Object literal may only specify known properties, and '\"buffer\"' does not exist in type 'Props<number>'."
+          },
+          {
+            "file": "src/App.vue",
+            "line": 7,
+            "column": 34,
+            "severity": 1,
+            "code": 2353,
+            "message": "Object literal may only specify known properties, and '\"buffer\"' does not exist in type '{ items: number[]; } & VNodeProps & AllowedComponentProps & ComponentCustomProps'."
+          },
+          {
+            "file": "src/App.vue",
+            "line": 8,
+            "column": 27,
+            "severity": 1,
+            "code": 2353,
+            "message": "Object literal may only specify known properties, and '\"buffer\"' does not exist in type '$ComponentCheckProps<__NoCtx_CheckProps_2, $PublicComponentAttrs & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; accentHeight?: unknown; accept?: unknown; acceptcharset?: unknown; accesskey?: unknown; ... 675 more ...; zoomAndPan?: unknown; } & { ...; }>'."
+          },
+          {
+            "file": "src/App.vue",
+            "line": 10,
+            "column": 32,
+            "severity": 1,
+            "code": 2353,
+            "message": "Object literal may only specify known properties, and '\"dataIndex\"' does not exist in type 'Props<number>'."
+          },
+          {
+            "file": "src/App.vue",
+            "line": 11,
+            "column": 34,
+            "severity": 1,
+            "code": 2353,
+            "message": "Object literal may only specify known properties, and '\"dataIndex\"' does not exist in type '{ items: number[]; } & VNodeProps & AllowedComponentProps & ComponentCustomProps'."
+          }
+        ],
+        "head": [
+          {
+            "file": "src/App.vue",
+            "line": 6,
+            "column": 32,
+            "severity": 1,
+            "code": 2353,
+            "message": "Object literal may only specify known properties, and '\"buffer\"' does not exist in type 'Props<number>'."
+          },
+          {
+            "file": "src/App.vue",
+            "line": 7,
+            "column": 34,
+            "severity": 1,
+            "code": 2353,
+            "message": "Object literal may only specify known properties, and '\"buffer\"' does not exist in type '{ items: number[]; } & VNodeProps & AllowedComponentProps & ComponentCustomProps'."
+          },
+          {
+            "file": "src/App.vue",
+            "line": 8,
+            "column": 27,
+            "severity": 1,
+            "code": 2353,
+            "message": "Object literal may only specify known properties, and '\"buffer\"' does not exist in type 'Props<number>'."
+          },
+          {
+            "file": "src/App.vue",
+            "line": 10,
+            "column": 32,
+            "severity": 1,
+            "code": 2353,
+            "message": "Object literal may only specify known properties, and '\"dataIndex\"' does not exist in type 'Props<number>'."
+          },
+          {
+            "file": "src/App.vue",
+            "line": 11,
+            "column": 34,
+            "severity": 1,
+            "code": 2353,
+            "message": "Object literal may only specify known properties, and '\"dataIndex\"' does not exist in type '{ items: number[]; } & VNodeProps & AllowedComponentProps & ComponentCustomProps'."
+          },
+          {
+            "file": "src/App.vue",
+            "line": 12,
+            "column": 27,
+            "severity": 1,
+            "code": 2353,
+            "message": "Object literal may only specify known properties, and '\"dataIndex\"' does not exist in type 'Props<number>'."
+          }
+        ]
+      },
+      "expectedExitCodes": {
+        "base": 1,
+        "head": 1
+      },
+      "expectedFullPackets": {
+        "base": null,
+        "head": null
+      },
+      "status": "actual immutable native baseline five and independent successor six frozen; normal CLI full packet preflight/review pending",
+      "expectedPrograms": [
+        {
+          "root": ".",
+          "tsconfig": "tsconfig.json",
+          "compilerOptions": {
+            "module": "ESNext",
+            "moduleResolution": "Bundler",
+            "noEmit": true,
+            "skipLibCheck": true,
+            "strict": true,
+            "target": "ESNext",
+            "types": []
+          },
+          "files": [
+            "src/App.vue",
+            "src/libs.ts"
+          ]
+        }
+      ],
+      "expectedDiagnosticStrings": {
+        "base": {
+          "src/App.vue": [
+            "error:6:32 [TS2353] Object literal may only specify known properties, and '\"buffer\"' does not exist in type 'Props<number>'. (source: <NoFallback :items=\"[1, 2]\" :buffer=\"200\" />; binding: 'buffer')",
+            "error:7:34 [TS2353] Object literal may only specify known properties, and '\"buffer\"' does not exist in type '{ items: number[]; } & VNodeProps & AllowedComponentProps & ComponentCustomProps'. (source: <WithFallback :items=\"[1, 2]\" :buffer=\"200\" />; binding: 'buffer')",
+            "error:8:27 [TS2353] Object literal may only specify known properties, and '\"buffer\"' does not exist in type '$ComponentCheckProps<__NoCtx_CheckProps_2, $PublicComponentAttrs & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; accentHeight?: unknown; accept?: unknown; acceptcharset?: unknown; accesskey?: unknown; ... 675 more ...; zoomAndPan?: unknown; } & { ...; }>'. (source: <NoCtx :items=\"[1, 2]\" :buffer=\"200\" />; binding: 'buffer')",
+            "error:10:32 [TS2353] Object literal may only specify known properties, and '\"dataIndex\"' does not exist in type 'Props<number>'. (source: <NoFallback :items=\"[1, 2]\" :data-index=\"0\" />; binding: 'data-index')",
+            "error:11:34 [TS2353] Object literal may only specify known properties, and '\"dataIndex\"' does not exist in type '{ items: number[]; } & VNodeProps & AllowedComponentProps & ComponentCustomProps'. (source: <WithFallback :items=\"[1, 2]\" :data-index=\"0\" />; binding: 'data-index')"
+          ],
+          "src/libs.ts": []
+        },
+        "head": {
+          "src/App.vue": [
+            "error:6:32 [TS2353] Object literal may only specify known properties, and '\"buffer\"' does not exist in type 'Props<number>'. (source: <NoFallback :items=\"[1, 2]\" :buffer=\"200\" />; binding: 'buffer')",
+            "error:7:34 [TS2353] Object literal may only specify known properties, and '\"buffer\"' does not exist in type '{ items: number[]; } & VNodeProps & AllowedComponentProps & ComponentCustomProps'. (source: <WithFallback :items=\"[1, 2]\" :buffer=\"200\" />; binding: 'buffer')",
+            "error:8:27 [TS2353] Object literal may only specify known properties, and '\"buffer\"' does not exist in type 'Props<number>'. (source: <NoCtx :items=\"[1, 2]\" :buffer=\"200\" />; binding: 'buffer')",
+            "error:10:32 [TS2353] Object literal may only specify known properties, and '\"dataIndex\"' does not exist in type 'Props<number>'. (source: <NoFallback :items=\"[1, 2]\" :data-index=\"0\" />; binding: 'data-index')",
+            "error:11:34 [TS2353] Object literal may only specify known properties, and '\"dataIndex\"' does not exist in type '{ items: number[]; } & VNodeProps & AllowedComponentProps & ComponentCustomProps'. (source: <WithFallback :items=\"[1, 2]\" :data-index=\"0\" />; binding: 'data-index')",
+            "error:12:27 [TS2353] Object literal may only specify known properties, and '\"dataIndex\"' does not exist in type 'Props<number>'. (source: <NoCtx :items=\"[1, 2]\" :data-index=\"0\" />; binding: 'data-index')"
+          ],
+          "src/libs.ts": []
+        }
+      },
+      "independentPacketCandidates": {
+        "base": {
+          "files": [
+            {
+              "file": "src/App.vue",
+              "diagnostics": [
+                "error:6:32 [TS2353] Object literal may only specify known properties, and '\"buffer\"' does not exist in type 'Props<number>'. (source: <NoFallback :items=\"[1, 2]\" :buffer=\"200\" />; binding: 'buffer')",
+                "error:7:34 [TS2353] Object literal may only specify known properties, and '\"buffer\"' does not exist in type '{ items: number[]; } & VNodeProps & AllowedComponentProps & ComponentCustomProps'. (source: <WithFallback :items=\"[1, 2]\" :buffer=\"200\" />; binding: 'buffer')",
+                "error:8:27 [TS2353] Object literal may only specify known properties, and '\"buffer\"' does not exist in type '$ComponentCheckProps<__NoCtx_CheckProps_2, $PublicComponentAttrs & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; accentHeight?: unknown; accept?: unknown; acceptcharset?: unknown; accesskey?: unknown; ... 675 more ...; zoomAndPan?: unknown; } & { ...; }>'. (source: <NoCtx :items=\"[1, 2]\" :buffer=\"200\" />; binding: 'buffer')",
+                "error:10:32 [TS2353] Object literal may only specify known properties, and '\"dataIndex\"' does not exist in type 'Props<number>'. (source: <NoFallback :items=\"[1, 2]\" :data-index=\"0\" />; binding: 'data-index')",
+                "error:11:34 [TS2353] Object literal may only specify known properties, and '\"dataIndex\"' does not exist in type '{ items: number[]; } & VNodeProps & AllowedComponentProps & ComponentCustomProps'. (source: <WithFallback :items=\"[1, 2]\" :data-index=\"0\" />; binding: 'data-index')"
+              ]
+            },
+            {
+              "file": "src/libs.ts",
+              "diagnostics": []
+            }
+          ],
+          "programs": [
+            {
+              "root": ".",
+              "tsconfig": "tsconfig.json",
+              "compilerOptions": {
+                "module": "ESNext",
+                "moduleResolution": "Bundler",
+                "noEmit": true,
+                "skipLibCheck": true,
+                "strict": true,
+                "target": "ESNext",
+                "types": []
+              },
+              "files": [
+                "src/App.vue",
+                "src/libs.ts"
+              ]
+            }
+          ],
+          "errorCount": 5,
+          "warningCount": 0,
+          "fileCount": 2
+        },
+        "head": {
+          "files": [
+            {
+              "file": "src/App.vue",
+              "diagnostics": [
+                "error:6:32 [TS2353] Object literal may only specify known properties, and '\"buffer\"' does not exist in type 'Props<number>'. (source: <NoFallback :items=\"[1, 2]\" :buffer=\"200\" />; binding: 'buffer')",
+                "error:7:34 [TS2353] Object literal may only specify known properties, and '\"buffer\"' does not exist in type '{ items: number[]; } & VNodeProps & AllowedComponentProps & ComponentCustomProps'. (source: <WithFallback :items=\"[1, 2]\" :buffer=\"200\" />; binding: 'buffer')",
+                "error:8:27 [TS2353] Object literal may only specify known properties, and '\"buffer\"' does not exist in type 'Props<number>'. (source: <NoCtx :items=\"[1, 2]\" :buffer=\"200\" />; binding: 'buffer')",
+                "error:10:32 [TS2353] Object literal may only specify known properties, and '\"dataIndex\"' does not exist in type 'Props<number>'. (source: <NoFallback :items=\"[1, 2]\" :data-index=\"0\" />; binding: 'data-index')",
+                "error:11:34 [TS2353] Object literal may only specify known properties, and '\"dataIndex\"' does not exist in type '{ items: number[]; } & VNodeProps & AllowedComponentProps & ComponentCustomProps'. (source: <WithFallback :items=\"[1, 2]\" :data-index=\"0\" />; binding: 'data-index')",
+                "error:12:27 [TS2353] Object literal may only specify known properties, and '\"dataIndex\"' does not exist in type 'Props<number>'. (source: <NoCtx :items=\"[1, 2]\" :data-index=\"0\" />; binding: 'data-index')"
+              ]
+            },
+            {
+              "file": "src/libs.ts",
+              "diagnostics": []
+            }
+          ],
+          "programs": [
+            {
+              "root": ".",
+              "tsconfig": "tsconfig.json",
+              "compilerOptions": {
+                "module": "ESNext",
+                "moduleResolution": "Bundler",
+                "noEmit": true,
+                "skipLibCheck": true,
+                "strict": true,
+                "target": "ESNext",
+                "types": []
+              },
+              "files": [
+                "src/App.vue",
+                "src/libs.ts"
+              ]
+            }
+          ],
+          "errorCount": 6,
+          "warningCount": 0,
+          "fileCount": 2
+        }
+      },
+      "candidatePacketAuthority": "source-derived only; exact normal renderer and authored simple tsconfig at immutable c773; semantic source vectors frozen separately; source-bound CLI preflight/review still required",
+      "expectedErrorCounts": {
+        "base": 5,
+        "head": 6
+      }
+    },
+    "hybrid-constructor-priority": {
+      "inputInventory": [
+        {
+          "path": "src/App.vue",
+          "bytes": 142,
+          "sha256": "63151eb45c538d3d635c00f083d84fc534ca97f395de0df40cec8a93db84de7c",
+          "authority": {
+            "source": "c081d2f18a8e33e23d01b634dc6f65c6db6a7f1c",
+            "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/constructor-priority/src/App.vue.txt",
+            "bytes": 142,
+            "sha256": "63151eb45c538d3d635c00f083d84fc534ca97f395de0df40cec8a93db84de7c",
+            "copy": "authorities/c081d2f18a8e33e23d01b634dc6f65c6db6a7f1c/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/constructor-priority/src/App.vue.txt"
+          }
+        },
+        {
+          "path": "src/libs.ts",
+          "bytes": 167,
+          "sha256": "1e2c9948189eab8d9d4f2d4966cfb4dae41ce6889702c6210c30c2eb8a0efdf9",
+          "authority": {
+            "source": "c081d2f18a8e33e23d01b634dc6f65c6db6a7f1c",
+            "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/constructor-priority/src/libs.ts.txt",
+            "bytes": 167,
+            "sha256": "1e2c9948189eab8d9d4f2d4966cfb4dae41ce6889702c6210c30c2eb8a0efdf9",
+            "copy": "authorities/c081d2f18a8e33e23d01b634dc6f65c6db6a7f1c/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/constructor-priority/src/libs.ts.txt"
+          }
+        },
+        {
+          "path": "tsconfig.json",
+          "bytes": 366,
+          "sha256": "f5cd675998737d23a36eae24ef34ea1554ddf857638c76318cdba4014f7b551f",
+          "authority": {
+            "source": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+            "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/tsconfig.strict.json.txt"
+          }
+        }
+      ],
+      "expectedCheckedFiles": [
+        "src/App.vue",
+        "src/libs.ts"
+      ],
+      "expectedFileCount": 2,
+      "semanticVectors": {
+        "base": [
+          {
+            "file": "src/App.vue",
+            "line": 5,
+            "column": 12,
+            "severity": 1,
+            "code": 2322,
+            "message": "Type 'number' is not assignable to type 'string'."
+          }
+        ],
+        "head": [
+          {
+            "file": "src/App.vue",
+            "line": 5,
+            "column": 12,
+            "severity": 1,
+            "code": 2322,
+            "message": "Type 'number' is not assignable to type 'string'."
+          }
+        ]
+      },
+      "expectedExitCodes": {
+        "base": 1,
+        "head": 1
+      },
+      "expectedFullPackets": {
+        "base": null,
+        "head": null
+      },
+      "status": "vue-tsc oracle frozen; normal-CLI packet review pending",
+      "expectedPrograms": [
+        {
+          "root": ".",
+          "tsconfig": "tsconfig.json",
+          "compilerOptions": {
+            "module": "ESNext",
+            "moduleResolution": "Bundler",
+            "noEmit": true,
+            "skipLibCheck": true,
+            "strict": true,
+            "target": "ESNext",
+            "types": []
+          },
+          "files": [
+            "src/App.vue",
+            "src/libs.ts"
+          ]
+        }
+      ],
+      "expectedDiagnosticStrings": {
+        "base": {
+          "src/App.vue": [
+            "error:5:12 [TS2322] Type 'number' is not assignable to type 'string'. (source: <Hybrid :value=\"1\" />; binding: 'value')"
+          ],
+          "src/libs.ts": []
+        },
+        "head": {
+          "src/App.vue": [
+            "error:5:12 [TS2322] Type 'number' is not assignable to type 'string'. (source: <Hybrid :value=\"1\" />; binding: 'value')"
+          ],
+          "src/libs.ts": []
+        }
+      },
+      "independentPacketCandidates": {
+        "base": {
+          "files": [
+            {
+              "file": "src/App.vue",
+              "diagnostics": [
+                "error:5:12 [TS2322] Type 'number' is not assignable to type 'string'. (source: <Hybrid :value=\"1\" />; binding: 'value')"
+              ]
+            },
+            {
+              "file": "src/libs.ts",
+              "diagnostics": []
+            }
+          ],
+          "programs": [
+            {
+              "root": ".",
+              "tsconfig": "tsconfig.json",
+              "compilerOptions": {
+                "module": "ESNext",
+                "moduleResolution": "Bundler",
+                "noEmit": true,
+                "skipLibCheck": true,
+                "strict": true,
+                "target": "ESNext",
+                "types": []
+              },
+              "files": [
+                "src/App.vue",
+                "src/libs.ts"
+              ]
+            }
+          ],
+          "errorCount": 1,
+          "warningCount": 0,
+          "fileCount": 2
+        },
+        "head": {
+          "files": [
+            {
+              "file": "src/App.vue",
+              "diagnostics": [
+                "error:5:12 [TS2322] Type 'number' is not assignable to type 'string'. (source: <Hybrid :value=\"1\" />; binding: 'value')"
+              ]
+            },
+            {
+              "file": "src/libs.ts",
+              "diagnostics": []
+            }
+          ],
+          "programs": [
+            {
+              "root": ".",
+              "tsconfig": "tsconfig.json",
+              "compilerOptions": {
+                "module": "ESNext",
+                "moduleResolution": "Bundler",
+                "noEmit": true,
+                "skipLibCheck": true,
+                "strict": true,
+                "target": "ESNext",
+                "types": []
+              },
+              "files": [
+                "src/App.vue",
+                "src/libs.ts"
+              ]
+            }
+          ],
+          "errorCount": 1,
+          "warningCount": 0,
+          "fileCount": 2
+        }
+      },
+      "candidatePacketAuthority": "source-derived only; exact normal renderer and authored simple tsconfig at immutable c773; semantic source vectors frozen separately; source-bound CLI preflight/review still required",
+      "expectedErrorCounts": {
+        "base": 1,
+        "head": 1
+      }
+    },
+    "marker-only-contract": {
+      "inputInventory": [
+        {
+          "path": "src/App.vue",
+          "bytes": 386,
+          "sha256": "83148bc2825a6663ee8368b76cda79f0943d079c410e83423a9363e2c034a806",
+          "authority": "draft isolated baseline-marker regression law; reference semantic observation pending"
+        },
+        {
+          "path": "tsconfig.json",
+          "bytes": 366,
+          "sha256": "f5cd675998737d23a36eae24ef34ea1554ddf857638c76318cdba4014f7b551f",
+          "authority": "draft isolated baseline-marker regression law; reference semantic observation pending"
+        }
+      ],
+      "expectedCheckedFiles": [
+        "src/App.vue"
+      ],
+      "expectedFileCount": 1,
+      "semanticVectors": {
+        "base": [
+          {
+            "file": "src/App.vue",
+            "line": 6,
+            "column": 10,
+            "severity": 1,
+            "code": 2322,
+            "message": "Type 'number' is not assignable to type 'string'."
+          }
+        ],
+        "head": [
+          {
+            "file": "src/App.vue",
+            "line": 6,
+            "column": 10,
+            "severity": 1,
+            "code": 2322,
+            "message": "Type 'number' is not assignable to type 'string'."
+          }
+        ]
+      },
+      "expectedExitCodes": {
+        "base": 1,
+        "head": 1
+      },
+      "expectedFullPackets": {
+        "base": null,
+        "head": null
+      },
+      "status": "baseline helper/TS6 marker law frozen; source-bound normal CLI projection pending",
+      "expectedPrograms": [
+        {
+          "root": ".",
+          "tsconfig": "tsconfig.json",
+          "compilerOptions": {
+            "module": "ESNext",
+            "moduleResolution": "Bundler",
+            "noEmit": true,
+            "skipLibCheck": true,
+            "strict": true,
+            "target": "ESNext",
+            "types": []
+          },
+          "files": [
+            "src/App.vue"
+          ]
+        }
+      ],
+      "expectedDiagnosticStrings": {
+        "base": {
+          "src/App.vue": [
+            "error:6:10 [TS2322] Type 'number' is not assignable to type 'string'."
+          ]
+        },
+        "head": {
+          "src/App.vue": [
+            "error:6:10 [TS2322] Type 'number' is not assignable to type 'string'."
+          ]
+        }
+      },
+      "independentPacketCandidates": {
+        "base": {
+          "files": [
+            {
+              "file": "src/App.vue",
+              "diagnostics": [
+                "error:6:10 [TS2322] Type 'number' is not assignable to type 'string'."
+              ]
+            }
+          ],
+          "programs": [
+            {
+              "root": ".",
+              "tsconfig": "tsconfig.json",
+              "compilerOptions": {
+                "module": "ESNext",
+                "moduleResolution": "Bundler",
+                "noEmit": true,
+                "skipLibCheck": true,
+                "strict": true,
+                "target": "ESNext",
+                "types": []
+              },
+              "files": [
+                "src/App.vue"
+              ]
+            }
+          ],
+          "errorCount": 1,
+          "warningCount": 0,
+          "fileCount": 1
+        },
+        "head": {
+          "files": [
+            {
+              "file": "src/App.vue",
+              "diagnostics": [
+                "error:6:10 [TS2322] Type 'number' is not assignable to type 'string'."
+              ]
+            }
+          ],
+          "programs": [
+            {
+              "root": ".",
+              "tsconfig": "tsconfig.json",
+              "compilerOptions": {
+                "module": "ESNext",
+                "moduleResolution": "Bundler",
+                "noEmit": true,
+                "skipLibCheck": true,
+                "strict": true,
+                "target": "ESNext",
+                "types": []
+              },
+              "files": [
+                "src/App.vue"
+              ]
+            }
+          ],
+          "errorCount": 1,
+          "warningCount": 0,
+          "fileCount": 1
+        }
+      },
+      "candidatePacketAuthority": "source-derived only; exact normal renderer and authored simple tsconfig at immutable c773; semantic source vectors frozen separately; source-bound CLI preflight/review still required",
+      "expectedErrorCounts": {
+        "base": 1,
+        "head": 1
+      }
+    },
+    "plain-vnode-inference-valid": {
+      "inputInventory": [
+        {
+          "path": "src/App.vue",
+          "bytes": 175,
+          "sha256": "bb1dc8745a7dd529d3f25bb921bf8a3d692235ba0e1c46b30751462f162b315f",
+          "authority": "draft isolated SFC over exact NoCtx signature in c081 constructor-priority/helper-probe; reference vue-tsc packet to be frozen separately"
+        },
+        {
+          "path": "src/libs.ts",
+          "bytes": 131,
+          "sha256": "43269cbf9fce5e88eea2b35eb7cc97e5f3e90756bebaf14a20aebaab1250962c",
+          "authority": "draft isolated SFC over exact NoCtx signature in c081 constructor-priority/helper-probe; reference vue-tsc packet to be frozen separately"
+        },
+        {
+          "path": "tsconfig.json",
+          "bytes": 356,
+          "sha256": "696b818eccc4e1c15b2e4bd38a0baa9717e330f7444da3acb40cee49569bae56",
+          "authority": "draft isolated SFC over exact NoCtx signature in c081 constructor-priority/helper-probe; reference vue-tsc packet to be frozen separately"
+        }
+      ],
+      "expectedCheckedFiles": [
+        "src/App.vue",
+        "src/libs.ts"
+      ],
+      "expectedFileCount": 2,
+      "semanticVectors": {
+        "base": null,
+        "head": []
+      },
+      "expectedExitCodes": {
+        "base": null,
+        "head": 0
+      },
+      "expectedFullPackets": {
+        "base": null,
+        "head": null
+      },
+      "status": "independent pinned vue-tsc reference frozen; actual normal CLI base/head behavior not observed",
+      "expectedPrograms": [
+        {
+          "root": ".",
+          "tsconfig": "tsconfig.json",
+          "compilerOptions": {
+            "strict": true,
+            "target": "ESNext",
+            "module": "ESNext",
+            "moduleResolution": "Bundler",
+            "noEmit": true,
+            "skipLibCheck": true,
+            "jsx": "preserve",
+            "types": []
+          },
+          "files": [
+            "src/App.vue",
+            "src/libs.ts"
+          ]
+        }
+      ],
+      "expectedDiagnosticStrings": {
+        "base": null,
+        "head": {
+          "src/App.vue": [],
+          "src/libs.ts": []
+        }
+      },
+      "independentPacketCandidates": {
+        "base": null,
+        "head": {
+          "files": [
+            {
+              "file": "src/App.vue",
+              "diagnostics": []
+            },
+            {
+              "file": "src/libs.ts",
+              "diagnostics": []
+            }
+          ],
+          "programs": [
+            {
+              "root": ".",
+              "tsconfig": "tsconfig.json",
+              "compilerOptions": {
+                "strict": true,
+                "target": "ESNext",
+                "module": "ESNext",
+                "moduleResolution": "Bundler",
+                "noEmit": true,
+                "skipLibCheck": true,
+                "jsx": "preserve",
+                "types": []
+              },
+              "files": [
+                "src/App.vue",
+                "src/libs.ts"
+              ]
+            }
+          ],
+          "errorCount": 0,
+          "warningCount": 0,
+          "fileCount": 2
+        }
+      },
+      "candidatePacketAuthority": "source-derived only; exact normal renderer and authored simple tsconfig at immutable c773; semantic source vectors frozen separately; source-bound CLI preflight/review still required",
+      "expectedErrorCounts": {
+        "base": null,
+        "head": 0
+      }
+    },
+    "plain-vnode-inference-invalid": {
+      "inputInventory": [
+        {
+          "path": "src/App.vue",
+          "bytes": 171,
+          "sha256": "451a1ce2938101ebf1b7661251422a94d19136a1892a2360896bb154b917cc24",
+          "authority": "draft isolated SFC over exact NoCtx signature in c081 constructor-priority/helper-probe; reference vue-tsc packet to be frozen separately"
+        },
+        {
+          "path": "src/libs.ts",
+          "bytes": 131,
+          "sha256": "43269cbf9fce5e88eea2b35eb7cc97e5f3e90756bebaf14a20aebaab1250962c",
+          "authority": "draft isolated SFC over exact NoCtx signature in c081 constructor-priority/helper-probe; reference vue-tsc packet to be frozen separately"
+        },
+        {
+          "path": "tsconfig.json",
+          "bytes": 356,
+          "sha256": "696b818eccc4e1c15b2e4bd38a0baa9717e330f7444da3acb40cee49569bae56",
+          "authority": "draft isolated SFC over exact NoCtx signature in c081 constructor-priority/helper-probe; reference vue-tsc packet to be frozen separately"
+        }
+      ],
+      "expectedCheckedFiles": [
+        "src/App.vue",
+        "src/libs.ts"
+      ],
+      "expectedFileCount": 2,
+      "semanticVectors": {
+        "base": null,
+        "head": [
+          {
+            "file": "src/App.vue",
+            "line": 5,
+            "column": 51,
+            "severity": 1,
+            "code": 2339,
+            "message": "Property 'noSuchMember' does not exist on type 'number'."
+          }
+        ]
+      },
+      "expectedExitCodes": {
+        "base": null,
+        "head": 1
+      },
+      "expectedFullPackets": {
+        "base": null,
+        "head": null
+      },
+      "status": "independent pinned vue-tsc reference frozen; actual normal CLI base/head behavior not observed",
+      "expectedPrograms": [
+        {
+          "root": ".",
+          "tsconfig": "tsconfig.json",
+          "compilerOptions": {
+            "strict": true,
+            "target": "ESNext",
+            "module": "ESNext",
+            "moduleResolution": "Bundler",
+            "noEmit": true,
+            "skipLibCheck": true,
+            "jsx": "preserve",
+            "types": []
+          },
+          "files": [
+            "src/App.vue",
+            "src/libs.ts"
+          ]
+        }
+      ],
+      "expectedDiagnosticStrings": {
+        "base": null,
+        "head": {
+          "src/App.vue": [
+            "error:5:51 [TS2339] Property 'noSuchMember' does not exist on type 'number'. (source: <NoCtx :items=\"[1, 2]\" :item-size=\"item => item.noSuchMember\" :buffer=\"200\" />; binding: 'item-size')"
+          ],
+          "src/libs.ts": []
+        }
+      },
+      "independentPacketCandidates": {
+        "base": null,
+        "head": {
+          "files": [
+            {
+              "file": "src/App.vue",
+              "diagnostics": [
+                "error:5:51 [TS2339] Property 'noSuchMember' does not exist on type 'number'. (source: <NoCtx :items=\"[1, 2]\" :item-size=\"item => item.noSuchMember\" :buffer=\"200\" />; binding: 'item-size')"
+              ]
+            },
+            {
+              "file": "src/libs.ts",
+              "diagnostics": []
+            }
+          ],
+          "programs": [
+            {
+              "root": ".",
+              "tsconfig": "tsconfig.json",
+              "compilerOptions": {
+                "strict": true,
+                "target": "ESNext",
+                "module": "ESNext",
+                "moduleResolution": "Bundler",
+                "noEmit": true,
+                "skipLibCheck": true,
+                "jsx": "preserve",
+                "types": []
+              },
+              "files": [
+                "src/App.vue",
+                "src/libs.ts"
+              ]
+            }
+          ],
+          "errorCount": 1,
+          "warningCount": 0,
+          "fileCount": 2
+        }
+      },
+      "candidatePacketAuthority": "source-derived only; exact normal renderer and authored simple tsconfig at immutable c773; semantic source vectors frozen separately; source-bound CLI preflight/review still required",
+      "expectedErrorCounts": {
+        "base": null,
+        "head": 1
+      }
+    },
+    "sdk-prop-checker-consumer": {
+      "inputInventory": [
+        {
+          "path": "src/App.vue",
+          "bytes": 89,
+          "sha256": "9f4090412264548aac6874b4dfec77a3d68dd217a8ddac036e2f230549800126"
+        },
+        {
+          "path": "src/sdk-consumer.ts",
+          "bytes": 1018,
+          "sha256": "007ef54a8776bbadee4976b7f3fa8773e172fcf10459ead1ee561cd053cc23b7"
+        },
+        {
+          "path": "tsconfig.json",
+          "bytes": 367,
+          "sha256": "d4730369c995ffc6ccf9ada23828cd059df8f5c3cd2bd1eea031470a6275b7e6"
+        }
+      ],
+      "expectedCheckedFiles": [
+        "src/App.vue",
+        "src/sdk-consumer.ts"
+      ],
+      "expectedFileCount": 2,
+      "expectedPrograms": [
+        {
+          "root": ".",
+          "tsconfig": "tsconfig.json",
+          "compilerOptions": {
+            "module": "ESNext",
+            "moduleResolution": "Bundler",
+            "noEmit": true,
+            "skipLibCheck": false,
+            "strict": true,
+            "target": "ESNext",
+            "types": []
+          },
+          "files": [
+            "src/App.vue",
+            "src/sdk-consumer.ts"
+          ]
+        }
+      ],
+      "semanticVectors": {
+        "base": null,
+        "head": null
+      },
+      "expectedExitCodes": {
+        "base": null,
+        "head": null
+      },
+      "expectedErrorCounts": {
+        "base": null,
+        "head": null
+      },
+      "expectedDiagnosticStrings": {
+        "base": null,
+        "head": null
+      },
+      "expectedFullPackets": {
+        "base": null,
+        "head": null
+      },
+      "independentPacketCandidates": {
+        "base": null,
+        "head": null
+      },
+      "futureSources": {
+        "base": null,
+        "head": null
+      },
+      "status": "draft public SDK consumer; independent signature law and real Corsa dependency evidence required"
+    }
+  },
+  "authorities": [
+    {
+      "source": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+      "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/cases.json",
+      "bytes": 4706,
+      "sha256": "c749f3fbc0a338e6f72a12b5686547962e8e7cd68a9d653626c63543b7a10bb6",
+      "copy": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/cases.json"
+    },
+    {
+      "source": "c081d2f18a8e33e23d01b634dc6f65c6db6a7f1c",
+      "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/strict-functional-props-current.json",
+      "bytes": 2733,
+      "sha256": "ed0fdc1075d00ddebcd3f460767b0aaf816b1d8c6bca6e35e8d539d0eda18702",
+      "copy": "authorities/c081d2f18a8e33e23d01b634dc6f65c6db6a7f1c/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/strict-functional-props-current.json"
+    },
+    {
+      "source": "c081d2f18a8e33e23d01b634dc6f65c6db6a7f1c",
+      "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/strict-vue-tsc-3.3.14.txt",
+      "bytes": 962,
+      "sha256": "b9f4e6487d257dae41c345e663f935c6406e290475bb247506bf07ee7d228a15",
+      "copy": "authorities/c081d2f18a8e33e23d01b634dc6f65c6db6a7f1c/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/strict-vue-tsc-3.3.14.txt"
+    },
+    {
+      "source": "c081d2f18a8e33e23d01b634dc6f65c6db6a7f1c",
+      "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/constructor-priority/vue-tsc-3.3.14.txt",
+      "bytes": 83,
+      "sha256": "d81b4922f4466a49a0e55c49c3069d540de448c3c3b0dd1fde074b44b087d816",
+      "copy": "authorities/c081d2f18a8e33e23d01b634dc6f65c6db6a7f1c/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/constructor-priority/vue-tsc-3.3.14.txt"
+    },
+    {
+      "source": "c081d2f18a8e33e23d01b634dc6f65c6db6a7f1c",
+      "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/constructor-priority/helper-probe.ts.txt",
+      "bytes": 2049,
+      "sha256": "18e9f121da8838086e30fefc1ca6d33fdf5f93eeba0ac27216e06f59cd5f6c2b",
+      "copy": "authorities/c081d2f18a8e33e23d01b634dc6f65c6db6a7f1c/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/constructor-priority/helper-probe.ts.txt"
+    },
+    {
+      "source": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+      "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/tsconfig.json.txt",
+      "bytes": 356,
+      "sha256": "696b818eccc4e1c15b2e4bd38a0baa9717e330f7444da3acb40cee49569bae56",
+      "copy": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/tsconfig.json.txt"
+    },
+    {
+      "source": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+      "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/src/libs.ts.txt",
+      "bytes": 420,
+      "sha256": "1a03ac72d1bd04f1df514099135d7d5295e506835b092c5a5d6db38be0856ec1",
+      "copy": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/src/libs.ts.txt"
+    },
+    {
+      "source": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+      "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/src/App.vue.txt",
+      "bytes": 219,
+      "sha256": "a5df76e910a3c1d6d53868e0bab67e871a5c565f1e4e9c9c9414065d5803456a",
+      "copy": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/src/App.vue.txt"
+    },
+    {
+      "source": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+      "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/tsconfig.json.txt",
+      "bytes": 356,
+      "sha256": "696b818eccc4e1c15b2e4bd38a0baa9717e330f7444da3acb40cee49569bae56",
+      "copy": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/tsconfig.json.txt"
+    },
+    {
+      "source": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+      "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/src/libs.ts.txt",
+      "bytes": 420,
+      "sha256": "1a03ac72d1bd04f1df514099135d7d5295e506835b092c5a5d6db38be0856ec1",
+      "copy": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/src/libs.ts.txt"
+    },
+    {
+      "source": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+      "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/src/Wrong.vue.txt",
+      "bytes": 229,
+      "sha256": "f4adfe6b720f8d460c1ade297af6d1f8e168db2b5cb0388179c33f7523907579",
+      "copy": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/src/Wrong.vue.txt"
+    },
+    {
+      "source": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+      "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/tsconfig.json.txt",
+      "bytes": 311,
+      "sha256": "8280441d912b4f9ebdaa3b500f4493f81faa044ee712c9b996a23e1fe4bae2af",
+      "copy": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/tsconfig.json.txt"
+    },
+    {
+      "source": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+      "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/src/libs.ts.txt",
+      "bytes": 931,
+      "sha256": "6ab74c4afe8577dc5cc3685e4d421956ad4d3d474abb36e88b3db6d4497f0be7",
+      "copy": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/src/libs.ts.txt"
+    },
+    {
+      "source": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+      "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/src/App.vue.txt",
+      "bytes": 400,
+      "sha256": "f2ce77e4bcdabdb187a94d11ab49eb31d1f591d0995df2fe525a871e7f637024",
+      "copy": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/src/App.vue.txt"
+    },
+    {
+      "source": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+      "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/src/Wrong.vue.txt",
+      "bytes": 124,
+      "sha256": "55c7122a99cab74e34950e98cd4d416375387feb64bad380b184d622176fedc1",
+      "copy": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/src/Wrong.vue.txt"
+    },
+    {
+      "source": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+      "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/src/MissingRequired.vue.txt",
+      "bytes": 174,
+      "sha256": "e5d64323b7ac0830c3ac379042331cf08ef1caf13a9fb81229bb7eabdfe146e1",
+      "copy": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/src/MissingRequired.vue.txt"
+    },
+    {
+      "source": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+      "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/tsconfig.strict.json.txt",
+      "bytes": 366,
+      "sha256": "f5cd675998737d23a36eae24ef34ea1554ddf857638c76318cdba4014f7b551f",
+      "copy": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/tsconfig.strict.json.txt"
+    },
+    {
+      "source": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+      "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/src/libs.ts.txt",
+      "bytes": 931,
+      "sha256": "6ab74c4afe8577dc5cc3685e4d421956ad4d3d474abb36e88b3db6d4497f0be7",
+      "copy": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/src/libs.ts.txt"
+    },
+    {
+      "source": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+      "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/src/App.vue.txt",
+      "bytes": 400,
+      "sha256": "f2ce77e4bcdabdb187a94d11ab49eb31d1f591d0995df2fe525a871e7f637024",
+      "copy": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/src/App.vue.txt"
+    },
+    {
+      "source": "c081d2f18a8e33e23d01b634dc6f65c6db6a7f1c",
+      "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/constructor-priority/src/App.vue.txt",
+      "bytes": 142,
+      "sha256": "63151eb45c538d3d635c00f083d84fc534ca97f395de0df40cec8a93db84de7c",
+      "copy": "authorities/c081d2f18a8e33e23d01b634dc6f65c6db6a7f1c/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/constructor-priority/src/App.vue.txt"
+    },
+    {
+      "source": "c081d2f18a8e33e23d01b634dc6f65c6db6a7f1c",
+      "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/constructor-priority/src/libs.ts.txt",
+      "bytes": 167,
+      "sha256": "1e2c9948189eab8d9d4f2d4966cfb4dae41ce6889702c6210c30c2eb8a0efdf9",
+      "copy": "authorities/c081d2f18a8e33e23d01b634dc6f65c6db6a7f1c/tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/constructor-priority/src/libs.ts.txt"
+    }
+  ],
+  "reusedProtocols": [
+    {
+      "original": "/tmp/vize-davinci-tsrx-cli-driver-20261203/tools/benchmarks/scripts/tsrx-cli-build.py",
+      "sha256": "eb56ca3b65f3098fc510fa49035d85c313e2b351ce763e9a0247ec7e66e066e0",
+      "copy": "upstream-protocols/tsrx-cli-build.py",
+      "hostedPreflightQualified": false
+    },
+    {
+      "original": "/tmp/vize-davinci-tsrx-cli-driver-20261203/tools/benchmarks/scripts/tsrx-cli-profile.ts",
+      "sha256": "79456e0bb51e851e656a4793ad9fb12f1a6fc4290ce57a435918ad608ceca784",
+      "copy": "upstream-protocols/tsrx-cli-profile.ts",
+      "hostedPreflightQualified": false
+    },
+    {
+      "original": "/tmp/vize-davinci-key-cache-campaign-20261203/.qualification/cache_campaign.py",
+      "sha256": "7903cfa6f00f77b08992c5e32c764265fe9122727ffe24a0c81fe048ab40ad91",
+      "copy": "upstream-protocols/cache_campaign.py",
+      "hostedPreflightQualified": false
+    }
+  ],
+  "oracleLock": "reviewed-oracle-lock.json (absent until source-bound normal CLI preflight + independent vector review)",
+  "protocolSourcePins": [
+    {
+      "source": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+      "path": "crates/vize/src/commands/check/runner/output/json.rs",
+      "sha256": "eb9242a29d00267b4f310e7fb6488c814af1ccde11120f7d156cb1c81bdf7fa3",
+      "copy": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/crates/vize/src/commands/check/runner/output/json.rs"
+    },
+    {
+      "source": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+      "path": "crates/vize/src/commands/check/runner/diagnostics.rs",
+      "sha256": "88ba79e09eee09e5544359feebffdd4770893e337ead1d98c317c55fbaf1d847",
+      "copy": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/crates/vize/src/commands/check/runner/diagnostics.rs"
+    },
+    {
+      "source": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+      "path": "crates/vize/src/commands/check/runner/diagnostics/source_context.rs",
+      "sha256": "ef90c95809dca5e01e9b7f9f3eb5e96965299b05a4faa0d31507b1c2c000028c",
+      "copy": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/crates/vize/src/commands/check/runner/diagnostics/source_context.rs"
+    },
+    {
+      "source": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+      "path": "crates/vize_canon/src/batch/virtual_project/tsconfig_gen/compiler_options_snapshot.rs",
+      "sha256": "8879b50929b3b80f3dc675c461b6e94f57423e4b66f7c36a901b636aca184cf3",
+      "copy": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/crates/vize_canon/src/batch/virtual_project/tsconfig_gen/compiler_options_snapshot.rs"
+    },
+    {
+      "source": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+      "path": "davinci/vize_l0/src/typescript_project.rs",
+      "sha256": "a7c2c026ef2459f86e0b14179a9deff55ed34f7eb86abd3a10f8a3672078122c",
+      "copy": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/davinci/vize_l0/src/typescript_project.rs"
+    },
+    {
+      "source": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+      "path": "crates/vize/src/main.rs",
+      "sha256": "cff2f98a51685e32e1a60c4aa23f98d591fc9a330722b2bcc219f0ca47765604",
+      "copy": "authorities/c773ec34518e1eb325a48efa28cb49c8394ec1e9/crates/vize/src/main.rs"
+    }
+  ],
+  "provider": {
+    "packageName": "@typescript/typescript-linux-x64",
+    "packageVersion": "7.0.2",
+    "os": [
+      "linux"
+    ],
+    "cpu": [
+      "x64"
+    ],
+    "format": "ELF64 little-endian x86_64",
+    "packageJsonSha256": "d229521d1ab1d09e60eeb887c8be8e9454a1ea184fe801dcbfa276da3c569cf7",
+    "binarySha256": "4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4",
+    "binaryBytes": 24101026,
+    "headerHex": "7f454c4602010100000000000000000002003e0001000000",
+    "eMachine": 62,
+    "tarballUrl": "https://registry.npmjs.org/@typescript/typescript-linux-x64/-/typescript-linux-x64-7.0.2.tgz",
+    "tarballIntegrity": "sha512-EYdf2cNg7rgCWJnxCdJ+F3V39O8ihb37eHAu1LK8oAFizgTQbPOK7zHHXbPt8rX24COqODXeI3sIf0fCXG7H/A==",
+    "tarballSha256": "7ecad6f67377e831856367ab062ef394f21506a611405bf8ac0ff039348637d3",
+    "sourceLockfile": {
+      "source": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+      "path": "pnpm-lock.yaml",
+      "sha256": "8e9f959f88ed2282b9fbb22a38798dfad949f8e948a55d65a75ecec75fbdcb4d",
+      "selector": "@typescript/typescript-linux-x64@7.0.2"
+    },
+    "localExecution": false,
+    "versionAuthority": "immutable package version; actual --version required in hosted preflight",
+    "credit": {
+      "productCli": false,
+      "native": false,
+      "performance": false
+    }
+  },
+  "futureBinarySources": {
+    "base": null,
+    "head": null
+  },
+  "sdkConsumer": {
+    "id": "sdk-prop-checker-consumer",
+    "status": "draft; source-independent TS6 reference permitted only; no normal CLI credit",
+    "futureSources": {
+      "base": null,
+      "head": null
+    },
+    "sourceBindingSchema": "reviewedLegalSdkSources.v1",
+    "requiredAbiModules": [
+      "./content-mapper-helpers",
+      "./virtual-ts",
+      "./virtual-ts-checker",
+      "./virtual-ts-checker-strict"
+    ],
+    "declarationCount": 18,
+    "expectedResolution": {
+      "entry": "virtual-ts.d.mts",
+      "rawLeaf": "virtual-ts-raw-props.d.ts",
+      "generated": "generated/content-mapper-types.d.ts"
+    },
+    "buildInfoSchema": "draft Corsa7 top-level fileNames/fileInfos; actual hosted preflight required",
+    "mirrorPolicy": "physical role package only; Canon mirrors require separately authenticated explicit mappings before admission",
+    "independentReference": {
+      "sha256": "747754aa6f559f4fec27fd15efb753bd122fc69489fe27252395772a5ecc01d0",
+      "packet": null,
+      "completedReceiptSha256": "4dde9529ab0683307d77c6762b0741e361db2067a7d0435f7caad5e12f157f8f"
+    },
+    "normalCliPackets": {
+      "base": null,
+      "head": null
+    },
+    "inspectionReceipt": {
+      "path": "oracles/sdk-source-inspections.json",
+      "sha256": "134901897ded07ff7e091593cc8dd11a51b76a4507affafcfc828ff25572c7d1",
+      "qualification": false
+    }
+  },
+  "typescriptOracle": {
+    "version": "6.0.3",
+    "packageJsonSha256": "9332e97c30d3e53ed54910b89207ed657fb444066484df6e5b6965bf130865e9"
+  }
+}

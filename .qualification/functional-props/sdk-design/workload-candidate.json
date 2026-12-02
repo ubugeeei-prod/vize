@@ -1,0 +1,67 @@
+{
+  "id": "sdk-prop-checker-consumer",
+  "status": "design-only; no product/reference execution or campaign approval",
+  "futureSources": {
+    "base": null,
+    "head": null
+  },
+  "inputInventory": [
+    {
+      "path": "src/App.vue",
+      "bytes": 89,
+      "sha256": "9f4090412264548aac6874b4dfec77a3d68dd217a8ddac036e2f230549800126"
+    },
+    {
+      "path": "src/sdk-consumer.ts",
+      "bytes": 1018,
+      "sha256": "007ef54a8776bbadee4976b7f3fa8773e172fcf10459ead1ee561cd053cc23b7"
+    },
+    {
+      "path": "tsconfig.json",
+      "bytes": 367,
+      "sha256": "d4730369c995ffc6ccf9ada23828cd059df8f5c3cd2bd1eea031470a6275b7e6"
+    }
+  ],
+  "expectedCheckedFiles": [
+    "src/App.vue",
+    "src/sdk-consumer.ts"
+  ],
+  "expectedFileCount": 2,
+  "semanticLaws": {
+    "validGeneric": [
+      6
+    ],
+    "validStringCalls": [
+      10,
+      18,
+      26
+    ],
+    "invalidNumberCalls": [
+      11,
+      19,
+      27
+    ],
+    "invalidCode": 2322,
+    "invalidMessage": "Type 'number' is not assignable to type 'string'.",
+    "scope": "specified ordinary-call contract; independent TS6 reference and normal-CLI preflight remain required"
+  },
+  "expectedFullPackets": {
+    "base": null,
+    "head": null
+  },
+  "expectedNormalCliExitCodes": {
+    "base": null,
+    "head": null
+  },
+  "independentReference": {
+    "file": "independent-reference.ts.txt",
+    "sha256": "747754aa6f559f4fec27fd15efb753bd122fc69489fe27252395772a5ecc01d0",
+    "status": "unexecuted ordinary-signature reference candidate, not a blessed current SDK packet"
+  },
+  "provider": "full union of all4 native ABI modules plus byte-exact role package.json; real per-role node_modules/vize directory; no declaration edits or exports overrides",
+  "requiredDependencyEvidence": [
+    "normal Corsa buildinfo fileNames contains role physical virtual-ts.d.mts, virtual-ts-raw-props.d.ts, generated/content-mapper-types.d.ts",
+    "all provider bytes equal role Git/ABI before and after each sample; declaration copies remain outside timing",
+    "both project and SDK resolve Vue to the same pinned physical package"
+  ]
+}

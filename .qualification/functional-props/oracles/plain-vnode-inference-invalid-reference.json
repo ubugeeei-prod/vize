@@ -1,0 +1,43 @@
+{
+  "kind": "independent-vue-tsc-template-oracle",
+  "vueTsc": "3.3.14",
+  "typescript": "6.0.3",
+  "vue": "3.6.0-beta.10",
+  "inputs": [
+    {
+      "path": "src/App.vue",
+      "bytes": 171,
+      "sha256": "451a1ce2938101ebf1b7661251422a94d19136a1892a2360896bb154b917cc24",
+      "authority": "draft isolated SFC over exact NoCtx signature in c081 constructor-priority/helper-probe; reference vue-tsc packet to be frozen separately"
+    },
+    {
+      "path": "src/libs.ts",
+      "bytes": 131,
+      "sha256": "43269cbf9fce5e88eea2b35eb7cc97e5f3e90756bebaf14a20aebaab1250962c",
+      "authority": "draft isolated SFC over exact NoCtx signature in c081 constructor-priority/helper-probe; reference vue-tsc packet to be frozen separately"
+    },
+    {
+      "path": "tsconfig.json",
+      "bytes": 356,
+      "sha256": "696b818eccc4e1c15b2e4bd38a0baa9717e330f7444da3acb40cee49569bae56",
+      "authority": "draft isolated SFC over exact NoCtx signature in c081 constructor-priority/helper-probe; reference vue-tsc packet to be frozen separately"
+    }
+  ],
+  "diagnostics": [
+    {
+      "file": "src/App.vue",
+      "line": 5,
+      "column": 51,
+      "severity": 1,
+      "code": 2339,
+      "message": "Property 'noSuchMember' does not exist on type 'number'."
+    }
+  ],
+  "exitCode": 2,
+  "stdoutSha256": "44f424c1265a4d2ce435c8475dea1046f14c77f14640a5c7a2b07c38d6421890",
+  "credit": {
+    "normalCli": false,
+    "native": false,
+    "performance": false
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "directory": ".qualification/frozen-parent",
+  "manifestSha256": "a0193bb33cfb92f50ea6853b20d61973a54d5566fe5569aa0673356c8dccc7e5",
+  "copiedRuntimeModules": [
+    "protocol.ts",
+    "build.ts",
+    "build-environment.ts",
+    "build-receipt.ts",
+    "campaign.ts",
+    "invocation.ts",
+    "provider.ts",
+    "test_campaign.ts",
+    "tsconfig.json",
+    "package.json",
+    "plan.json",
+    "README.md"
+  ],
+  "preservedWorkloads": [
+    "loose-fallthrough-valid",
+    "declared-generic-prop-stays-inferred",
+    "reported-default-loose",
+    "reported-strict",
+    "hybrid-constructor-priority",
+    "marker-only-contract",
+    "plain-vnode-inference-valid",
+    "plain-vnode-inference-invalid"
+  ],
+  "oldSourceUnchanged": true,
+  "newDirectoryOnly": true,
+  "credit": {
+    "native": false,
+    "normalCli": false,
+    "performance": false
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "kind": "actual-product-before-native-observation",
+  "source": "53c72068b7103dd1cec4210600e24e3415917764",
+  "runtimeEquivalentTo": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+  "runtimeSourcePins": [
+    {
+      "path": "crates/vize/src/commands/content_mapper/helper-abi.json",
+      "sha256": "29a922b8f3dbe61b4ab0f5e68f5b593d6da72c2d24c87df099446e85fae694ae"
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/component-checks.d.ts.txt",
+      "sha256": "639ebfda2bfb1ca4446a56776e98577df90da555f66aad395e78eb86f739d7eb"
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/scope/component_prop_checker/check_helpers.rs",
+      "sha256": "447241d5e7a23eb9fb0703b87068aa23b75217944476859a0ee80f7c6b181dfa"
+    },
+    {
+      "path": "npm/cli/scripts/component-raw-prop-exports.ts",
+      "sha256": "36482a5dde4c3d9f58401770284ea9c9580df7a7753855688bed5b98780caf7d"
+    },
+    {
+      "path": "npm/cli/virtual-ts.d.cts",
+      "sha256": "bf2d5946fe5c9a1e16f3b25be77e9fe967759ebeb8c9c5f186193b723776e53c"
+    },
+    {
+      "path": "npm/cli/virtual-ts.d.mts",
+      "sha256": "bf2d5946fe5c9a1e16f3b25be77e9fe967759ebeb8c9c5f186193b723776e53c"
+    },
+    {
+      "path": "npm/cli/virtual-ts.d.ts",
+      "sha256": "bf2d5946fe5c9a1e16f3b25be77e9fe967759ebeb8c9c5f186193b723776e53c"
+    }
+  ],
+  "runId": 46897127370,
+  "jobId": 143516466556,
+  "rawSha256": "40a72153f307495f3f65c8e1b8435a84604512dbde58d19863806e99f2e3ec03",
+  "diagnostics": [
+    {
+      "file": "src/App.vue",
+      "line": 6,
+      "column": 32,
+      "severity": 1,
+      "code": 2353,
+      "message": "Object literal may only specify known properties, and '\"buffer\"' does not exist in type 'Props<number>'."
+    },
+    {
+      "file": "src/App.vue",
+      "line": 7,
+      "column": 34,
+      "severity": 1,
+      "code": 2353,
+      "message": "Object literal may only specify known properties, and '\"buffer\"' does not exist in type '{ items: number[]; } & VNodeProps & AllowedComponentProps & ComponentCustomProps'."
+    },
+    {
+      "file": "src/App.vue",
+      "line": 8,
+      "column": 27,
+      "severity": 1,
+      "code": 2353,
+      "message": "Object literal may only specify known properties, and '\"buffer\"' does not exist in type '$ComponentCheckProps<__NoCtx_CheckProps_2, $PublicComponentAttrs & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; accentHeight?: unknown; accept?: unknown; acceptcharset?: unknown; accesskey?: unknown; ... 675 more ...; zoomAndPan?: unknown; } & { ...; }>'."
+    },
+    {
+      "file": "src/App.vue",
+      "line": 10,
+      "column": 32,
+      "severity": 1,
+      "code": 2353,
+      "message": "Object literal may only specify known properties, and '\"dataIndex\"' does not exist in type 'Props<number>'."
+    },
+    {
+      "file": "src/App.vue",
+      "line": 11,
+      "column": 34,
+      "severity": 1,
+      "code": 2353,
+      "message": "Object literal may only specify known properties, and '\"dataIndex\"' does not exist in type '{ items: number[]; } & VNodeProps & AllowedComponentProps & ComponentCustomProps'."
+    }
+  ],
+  "credit": {
+    "normalCli": false,
+    "performance": false
+  },
+  "scope": "exact complete native five-row packet; source-bound normal CLI programs/count/render/cache preflight still required"
+}
