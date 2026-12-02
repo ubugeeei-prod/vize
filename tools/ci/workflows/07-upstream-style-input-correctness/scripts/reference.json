@@ -1,0 +1,2424 @@
+{
+  "contract": {
+    "schema": "vize-upstream-input-reference-v1",
+    "unit": {
+      "unit-scss-0": {
+        "schema": "vize-upstream-unit-v1",
+        "kind": "canonical",
+        "id": "unit-scss-0",
+        "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='scss'>$gap: 2px; .card { width: $gap; }</style>",
+        "facts": [
+          {
+            "body": "$gap: 2px; .card { width: $gap; }",
+            "block": [
+              67,
+              100
+            ],
+            "language": "Scss",
+            "upstreamLanguage": "scss",
+            "containerIndex": 1,
+            "styleIndex": 0,
+            "firstLine": 3,
+            "attrs": [
+              {
+                "name": "lang",
+                "value": "scss",
+                "span": [
+                  55,
+                  66
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          }
+        ]
+      },
+      "unit-scss-1": {
+        "schema": "vize-upstream-unit-v1",
+        "kind": "canonical",
+        "id": "unit-scss-1",
+        "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='scss'>@mixin size { width: 2px; } .card { @include size; }</style>",
+        "facts": [
+          {
+            "body": "@mixin size { width: 2px; } .card { @include size; }",
+            "block": [
+              67,
+              119
+            ],
+            "language": "Scss",
+            "upstreamLanguage": "scss",
+            "containerIndex": 1,
+            "styleIndex": 0,
+            "firstLine": 3,
+            "attrs": [
+              {
+                "name": "lang",
+                "value": "scss",
+                "span": [
+                  55,
+                  66
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          }
+        ]
+      },
+      "unit-scss-2": {
+        "schema": "vize-upstream-unit-v1",
+        "kind": "canonical",
+        "id": "unit-scss-2",
+        "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='scss'>$name: card; .#{$name} { width: 2px; }</style>",
+        "facts": [
+          {
+            "body": "$name: card; .#{$name} { width: 2px; }",
+            "block": [
+              67,
+              105
+            ],
+            "language": "Scss",
+            "upstreamLanguage": "scss",
+            "containerIndex": 1,
+            "styleIndex": 0,
+            "firstLine": 3,
+            "attrs": [
+              {
+                "name": "lang",
+                "value": "scss",
+                "span": [
+                  55,
+                  66
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          }
+        ]
+      },
+      "unit-scss-3": {
+        "schema": "vize-upstream-unit-v1",
+        "kind": "canonical",
+        "id": "unit-scss-3",
+        "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='scss'>.card { .child { width: 2px; } }</style>",
+        "facts": [
+          {
+            "body": ".card { .child { width: 2px; } }",
+            "block": [
+              67,
+              99
+            ],
+            "language": "Scss",
+            "upstreamLanguage": "scss",
+            "containerIndex": 1,
+            "styleIndex": 0,
+            "firstLine": 3,
+            "attrs": [
+              {
+                "name": "lang",
+                "value": "scss",
+                "span": [
+                  55,
+                  66
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          }
+        ]
+      },
+      "unit-sass-0": {
+        "schema": "vize-upstream-unit-v1",
+        "kind": "canonical",
+        "id": "unit-sass-0",
+        "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='sass'>$gap: 2px\n.card\n  width: $gap\n</style>",
+        "facts": [
+          {
+            "body": "$gap: 2px\n.card\n  width: $gap\n",
+            "block": [
+              67,
+              97
+            ],
+            "language": "Sass",
+            "upstreamLanguage": "sass",
+            "containerIndex": 1,
+            "styleIndex": 0,
+            "firstLine": 3,
+            "attrs": [
+              {
+                "name": "lang",
+                "value": "sass",
+                "span": [
+                  55,
+                  66
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          }
+        ]
+      },
+      "unit-sass-1": {
+        "schema": "vize-upstream-unit-v1",
+        "kind": "canonical",
+        "id": "unit-sass-1",
+        "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='sass'>=size\n  width: 2px\n.card\n  +size\n</style>",
+        "facts": [
+          {
+            "body": "=size\n  width: 2px\n.card\n  +size\n",
+            "block": [
+              67,
+              100
+            ],
+            "language": "Sass",
+            "upstreamLanguage": "sass",
+            "containerIndex": 1,
+            "styleIndex": 0,
+            "firstLine": 3,
+            "attrs": [
+              {
+                "name": "lang",
+                "value": "sass",
+                "span": [
+                  55,
+                  66
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          }
+        ]
+      },
+      "unit-sass-2": {
+        "schema": "vize-upstream-unit-v1",
+        "kind": "canonical",
+        "id": "unit-sass-2",
+        "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='sass'>$name: card\n.#{$name}\n  width: 2px\n</style>",
+        "facts": [
+          {
+            "body": "$name: card\n.#{$name}\n  width: 2px\n",
+            "block": [
+              67,
+              102
+            ],
+            "language": "Sass",
+            "upstreamLanguage": "sass",
+            "containerIndex": 1,
+            "styleIndex": 0,
+            "firstLine": 3,
+            "attrs": [
+              {
+                "name": "lang",
+                "value": "sass",
+                "span": [
+                  55,
+                  66
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          }
+        ]
+      },
+      "unit-sass-3": {
+        "schema": "vize-upstream-unit-v1",
+        "kind": "canonical",
+        "id": "unit-sass-3",
+        "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='sass'>.card\n  .child\n    width: 2px\n</style>",
+        "facts": [
+          {
+            "body": ".card\n  .child\n    width: 2px\n",
+            "block": [
+              67,
+              97
+            ],
+            "language": "Sass",
+            "upstreamLanguage": "sass",
+            "containerIndex": 1,
+            "styleIndex": 0,
+            "firstLine": 3,
+            "attrs": [
+              {
+                "name": "lang",
+                "value": "sass",
+                "span": [
+                  55,
+                  66
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          }
+        ]
+      },
+      "unit-less-0": {
+        "schema": "vize-upstream-unit-v1",
+        "kind": "canonical",
+        "id": "unit-less-0",
+        "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='less'>@gap: 2px; .card { width: @gap; }</style>",
+        "facts": [
+          {
+            "body": "@gap: 2px; .card { width: @gap; }",
+            "block": [
+              67,
+              100
+            ],
+            "language": "Less",
+            "upstreamLanguage": "less",
+            "containerIndex": 1,
+            "styleIndex": 0,
+            "firstLine": 3,
+            "attrs": [
+              {
+                "name": "lang",
+                "value": "less",
+                "span": [
+                  55,
+                  66
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          }
+        ]
+      },
+      "unit-less-1": {
+        "schema": "vize-upstream-unit-v1",
+        "kind": "canonical",
+        "id": "unit-less-1",
+        "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='less'>.size() { width: 2px; } .card { .size(); }</style>",
+        "facts": [
+          {
+            "body": ".size() { width: 2px; } .card { .size(); }",
+            "block": [
+              67,
+              109
+            ],
+            "language": "Less",
+            "upstreamLanguage": "less",
+            "containerIndex": 1,
+            "styleIndex": 0,
+            "firstLine": 3,
+            "attrs": [
+              {
+                "name": "lang",
+                "value": "less",
+                "span": [
+                  55,
+                  66
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          }
+        ]
+      },
+      "unit-less-2": {
+        "schema": "vize-upstream-unit-v1",
+        "kind": "canonical",
+        "id": "unit-less-2",
+        "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='less'>@name: card; .@{name} { width: 2px; }</style>",
+        "facts": [
+          {
+            "body": "@name: card; .@{name} { width: 2px; }",
+            "block": [
+              67,
+              104
+            ],
+            "language": "Less",
+            "upstreamLanguage": "less",
+            "containerIndex": 1,
+            "styleIndex": 0,
+            "firstLine": 3,
+            "attrs": [
+              {
+                "name": "lang",
+                "value": "less",
+                "span": [
+                  55,
+                  66
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          }
+        ]
+      },
+      "unit-less-3": {
+        "schema": "vize-upstream-unit-v1",
+        "kind": "canonical",
+        "id": "unit-less-3",
+        "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='less'>.card { .child { width: 2px; } }</style>",
+        "facts": [
+          {
+            "body": ".card { .child { width: 2px; } }",
+            "block": [
+              67,
+              99
+            ],
+            "language": "Less",
+            "upstreamLanguage": "less",
+            "containerIndex": 1,
+            "styleIndex": 0,
+            "firstLine": 3,
+            "attrs": [
+              {
+                "name": "lang",
+                "value": "less",
+                "span": [
+                  55,
+                  66
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          }
+        ]
+      },
+      "unit-stylus-0": {
+        "schema": "vize-upstream-unit-v1",
+        "kind": "canonical",
+        "id": "unit-stylus-0",
+        "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='stylus'>gap = 2px\n.card\n  width gap\n</style>",
+        "facts": [
+          {
+            "body": "gap = 2px\n.card\n  width gap\n",
+            "block": [
+              69,
+              97
+            ],
+            "language": "Stylus",
+            "upstreamLanguage": "stylus",
+            "containerIndex": 1,
+            "styleIndex": 0,
+            "firstLine": 3,
+            "attrs": [
+              {
+                "name": "lang",
+                "value": "stylus",
+                "span": [
+                  55,
+                  68
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          }
+        ]
+      },
+      "unit-stylus-1": {
+        "schema": "vize-upstream-unit-v1",
+        "kind": "canonical",
+        "id": "unit-stylus-1",
+        "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='stylus'>size(n)\n  width n\n.card\n  size(2px)\n</style>",
+        "facts": [
+          {
+            "body": "size(n)\n  width n\n.card\n  size(2px)\n",
+            "block": [
+              69,
+              105
+            ],
+            "language": "Stylus",
+            "upstreamLanguage": "stylus",
+            "containerIndex": 1,
+            "styleIndex": 0,
+            "firstLine": 3,
+            "attrs": [
+              {
+                "name": "lang",
+                "value": "stylus",
+                "span": [
+                  55,
+                  68
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          }
+        ]
+      },
+      "unit-stylus-2": {
+        "schema": "vize-upstream-unit-v1",
+        "kind": "canonical",
+        "id": "unit-stylus-2",
+        "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='stylus'>name = 'card'\n.{name}\n  width 2px\n</style>",
+        "facts": [
+          {
+            "body": "name = 'card'\n.{name}\n  width 2px\n",
+            "block": [
+              69,
+              103
+            ],
+            "language": "Stylus",
+            "upstreamLanguage": "stylus",
+            "containerIndex": 1,
+            "styleIndex": 0,
+            "firstLine": 3,
+            "attrs": [
+              {
+                "name": "lang",
+                "value": "stylus",
+                "span": [
+                  55,
+                  68
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          }
+        ]
+      },
+      "unit-stylus-3": {
+        "schema": "vize-upstream-unit-v1",
+        "kind": "canonical",
+        "id": "unit-stylus-3",
+        "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='stylus'>.card\n  .child\n    width 2px\n</style>",
+        "facts": [
+          {
+            "body": ".card\n  .child\n    width 2px\n",
+            "block": [
+              69,
+              98
+            ],
+            "language": "Stylus",
+            "upstreamLanguage": "stylus",
+            "containerIndex": 1,
+            "styleIndex": 0,
+            "firstLine": 3,
+            "attrs": [
+              {
+                "name": "lang",
+                "value": "stylus",
+                "span": [
+                  55,
+                  68
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          }
+        ]
+      },
+      "unit-alias-layout": {
+        "schema": "vize-upstream-unit-v1",
+        "kind": "alias-layout",
+        "id": "unit-alias-layout",
+        "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style>.css {}</style>\r\n<script>export default {}</script>\r\n<style module='雪😀' lang='STYL' scoped>.brace { width: PI; }</style>\r\n<style lang='Sass'>=broken\n  color: (\n</style>",
+        "facts": [
+          {
+            "body": ".brace { width: PI; }",
+            "block": [
+              151,
+              172
+            ],
+            "language": "Stylus",
+            "upstreamLanguage": "stylus",
+            "containerIndex": 3,
+            "styleIndex": 1,
+            "firstLine": 5,
+            "attrs": [
+              {
+                "name": "module",
+                "value": "雪😀",
+                "span": [
+                  115,
+                  131
+                ]
+              },
+              {
+                "name": "lang",
+                "value": "STYL",
+                "span": [
+                  132,
+                  143
+                ]
+              },
+              {
+                "name": "scoped",
+                "value": null,
+                "span": [
+                  144,
+                  150
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          },
+          {
+            "body": "=broken\n  color: (\n",
+            "block": [
+              201,
+              220
+            ],
+            "language": "Sass",
+            "upstreamLanguage": "sass",
+            "containerIndex": 4,
+            "styleIndex": 2,
+            "firstLine": 6,
+            "attrs": [
+              {
+                "name": "lang",
+                "value": "Sass",
+                "span": [
+                  189,
+                  200
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          }
+        ],
+        "cssSkipped": true,
+        "observedStylusComplete": false
+      },
+      "unit-versions": {
+        "schema": "vize-upstream-unit-v1",
+        "kind": "versions",
+        "id": "unit-versions",
+        "source": "<template><div /></template><style lang='scss'>.card { width: $gap; }</style><style lang='scss'>.card { width: $gap; }</style>",
+        "facts": [
+          {
+            "body": ".card { width: $gap; }",
+            "block": [
+              47,
+              69
+            ],
+            "language": "Scss",
+            "upstreamLanguage": "scss",
+            "containerIndex": 1,
+            "styleIndex": 0,
+            "firstLine": 1,
+            "attrs": [
+              {
+                "name": "lang",
+                "value": "scss",
+                "span": [
+                  35,
+                  46
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          },
+          {
+            "body": ".card { width: $gap; }",
+            "block": [
+              96,
+              118
+            ],
+            "language": "Scss",
+            "upstreamLanguage": "scss",
+            "containerIndex": 2,
+            "styleIndex": 1,
+            "firstLine": 1,
+            "attrs": [
+              {
+                "name": "lang",
+                "value": "scss",
+                "span": [
+                  84,
+                  95
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          }
+        ],
+        "same": {
+          "Ok": ".card { width: 2px; }"
+        },
+        "sibling": {
+          "Err": "StyleSelection"
+        },
+        "foreign": [
+          {
+            "source": "<template><div /></template><style lang='scss'>.card { width: $gap; }</style><style lang='scss'>.card { width: $gap; }</style>",
+            "result": {
+              "Err": "SourceVersion"
+            },
+            "version": {
+              "Err": "SourceVersion"
+            }
+          },
+          {
+            "source": "<template><div /></template><style lang='scss'>.card { width: $pad; }</style><style lang='scss'>.card { width: $pad; }</style>",
+            "result": {
+              "Err": "SourceVersion"
+            },
+            "version": {
+              "Err": "SourceVersion"
+            }
+          }
+        ]
+      },
+      "unit-bindings": {
+        "schema": "vize-upstream-unit-v1",
+        "kind": "bindings",
+        "id": "unit-bindings",
+        "source": "<!-- 雪😀 -->\r\n<template><div /></template><style lang='less'>@gap: 2px; .a { width: v-bind( 'size.w' ); content: 'v-bind(hidden)'; height: v-bind(open; }</style>",
+        "facts": [
+          {
+            "body": "@gap: 2px; .a { width: v-bind( 'size.w' ); content: 'v-bind(hidden)'; height: v-bind(open; }",
+            "block": [
+              65,
+              157
+            ],
+            "language": "Less",
+            "upstreamLanguage": "less",
+            "containerIndex": 1,
+            "styleIndex": 0,
+            "firstLine": 2,
+            "attrs": [
+              {
+                "name": "lang",
+                "value": "less",
+                "span": [
+                  53,
+                  64
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          }
+        ],
+        "calls": [
+          {
+            "call": [
+              88,
+              106
+            ],
+            "argument": [
+              97,
+              103
+            ],
+            "expression": "size.w"
+          }
+        ],
+        "legacyCalls": [
+          {
+            "call": [
+              88,
+              106
+            ],
+            "argument": [
+              97,
+              103
+            ],
+            "expression": "size.w"
+          }
+        ]
+      }
+    },
+    "cli": {
+      "cli-scss-0": {
+        "schema": "vize-upstream-cli-v1",
+        "kind": "comparison",
+        "id": "cli-scss-0",
+        "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='scss'>$gap: 2px; .card { width: $gap; }</style>",
+        "temporaryDirectory": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/scss-0",
+        "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/scss-0/雪😀.vue",
+        "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/scss-0/雪😀.vue",
+        "referenceJobs": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/scss-0/雪😀.vue",
+            "lang": "scss",
+            "source": "$gap: 2px; .card { width: $gap; }"
+          }
+        ],
+        "referencePending": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/scss-0/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/scss-0/雪😀.vue",
+            "index": 0,
+            "lang": "scss",
+            "source": "$gap: 2px; .card { width: $gap; }",
+            "firstLine": 3
+          }
+        ],
+        "nativeJobs": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/scss-0/雪😀.vue",
+            "lang": "scss",
+            "source": "$gap: 2px; .card { width: $gap; }"
+          }
+        ],
+        "nativePending": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/scss-0/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/scss-0/雪😀.vue",
+            "index": 0,
+            "lang": "scss",
+            "source": "$gap: 2px; .card { width: $gap; }",
+            "firstLine": 3
+          }
+        ],
+        "facts": [
+          {
+            "body": "$gap: 2px; .card { width: $gap; }",
+            "block": [
+              67,
+              100
+            ],
+            "language": "Scss",
+            "upstreamLanguage": "scss",
+            "containerIndex": 1,
+            "styleIndex": 0,
+            "firstLine": 3,
+            "attrs": [
+              {
+                "name": "lang",
+                "value": "scss",
+                "span": [
+                  55,
+                  66
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          }
+        ]
+      },
+      "cli-scss-1": {
+        "schema": "vize-upstream-cli-v1",
+        "kind": "comparison",
+        "id": "cli-scss-1",
+        "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='scss'>@mixin size { width: 2px; } .card { @include size; }</style>",
+        "temporaryDirectory": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/scss-1",
+        "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/scss-1/雪😀.vue",
+        "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/scss-1/雪😀.vue",
+        "referenceJobs": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/scss-1/雪😀.vue",
+            "lang": "scss",
+            "source": "@mixin size { width: 2px; } .card { @include size; }"
+          }
+        ],
+        "referencePending": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/scss-1/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/scss-1/雪😀.vue",
+            "index": 0,
+            "lang": "scss",
+            "source": "@mixin size { width: 2px; } .card { @include size; }",
+            "firstLine": 3
+          }
+        ],
+        "nativeJobs": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/scss-1/雪😀.vue",
+            "lang": "scss",
+            "source": "@mixin size { width: 2px; } .card { @include size; }"
+          }
+        ],
+        "nativePending": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/scss-1/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/scss-1/雪😀.vue",
+            "index": 0,
+            "lang": "scss",
+            "source": "@mixin size { width: 2px; } .card { @include size; }",
+            "firstLine": 3
+          }
+        ],
+        "facts": [
+          {
+            "body": "@mixin size { width: 2px; } .card { @include size; }",
+            "block": [
+              67,
+              119
+            ],
+            "language": "Scss",
+            "upstreamLanguage": "scss",
+            "containerIndex": 1,
+            "styleIndex": 0,
+            "firstLine": 3,
+            "attrs": [
+              {
+                "name": "lang",
+                "value": "scss",
+                "span": [
+                  55,
+                  66
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          }
+        ]
+      },
+      "cli-scss-2": {
+        "schema": "vize-upstream-cli-v1",
+        "kind": "comparison",
+        "id": "cli-scss-2",
+        "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='scss'>$name: card; .#{$name} { width: 2px; }</style>",
+        "temporaryDirectory": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/scss-2",
+        "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/scss-2/雪😀.vue",
+        "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/scss-2/雪😀.vue",
+        "referenceJobs": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/scss-2/雪😀.vue",
+            "lang": "scss",
+            "source": "$name: card; .#{$name} { width: 2px; }"
+          }
+        ],
+        "referencePending": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/scss-2/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/scss-2/雪😀.vue",
+            "index": 0,
+            "lang": "scss",
+            "source": "$name: card; .#{$name} { width: 2px; }",
+            "firstLine": 3
+          }
+        ],
+        "nativeJobs": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/scss-2/雪😀.vue",
+            "lang": "scss",
+            "source": "$name: card; .#{$name} { width: 2px; }"
+          }
+        ],
+        "nativePending": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/scss-2/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/scss-2/雪😀.vue",
+            "index": 0,
+            "lang": "scss",
+            "source": "$name: card; .#{$name} { width: 2px; }",
+            "firstLine": 3
+          }
+        ],
+        "facts": [
+          {
+            "body": "$name: card; .#{$name} { width: 2px; }",
+            "block": [
+              67,
+              105
+            ],
+            "language": "Scss",
+            "upstreamLanguage": "scss",
+            "containerIndex": 1,
+            "styleIndex": 0,
+            "firstLine": 3,
+            "attrs": [
+              {
+                "name": "lang",
+                "value": "scss",
+                "span": [
+                  55,
+                  66
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          }
+        ]
+      },
+      "cli-scss-3": {
+        "schema": "vize-upstream-cli-v1",
+        "kind": "comparison",
+        "id": "cli-scss-3",
+        "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='scss'>.card { .child { width: 2px; } }</style>",
+        "temporaryDirectory": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/scss-3",
+        "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/scss-3/雪😀.vue",
+        "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/scss-3/雪😀.vue",
+        "referenceJobs": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/scss-3/雪😀.vue",
+            "lang": "scss",
+            "source": ".card { .child { width: 2px; } }"
+          }
+        ],
+        "referencePending": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/scss-3/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/scss-3/雪😀.vue",
+            "index": 0,
+            "lang": "scss",
+            "source": ".card { .child { width: 2px; } }",
+            "firstLine": 3
+          }
+        ],
+        "nativeJobs": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/scss-3/雪😀.vue",
+            "lang": "scss",
+            "source": ".card { .child { width: 2px; } }"
+          }
+        ],
+        "nativePending": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/scss-3/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/scss-3/雪😀.vue",
+            "index": 0,
+            "lang": "scss",
+            "source": ".card { .child { width: 2px; } }",
+            "firstLine": 3
+          }
+        ],
+        "facts": [
+          {
+            "body": ".card { .child { width: 2px; } }",
+            "block": [
+              67,
+              99
+            ],
+            "language": "Scss",
+            "upstreamLanguage": "scss",
+            "containerIndex": 1,
+            "styleIndex": 0,
+            "firstLine": 3,
+            "attrs": [
+              {
+                "name": "lang",
+                "value": "scss",
+                "span": [
+                  55,
+                  66
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          }
+        ]
+      },
+      "cli-sass-0": {
+        "schema": "vize-upstream-cli-v1",
+        "kind": "comparison",
+        "id": "cli-sass-0",
+        "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='sass'>$gap: 2px\n.card\n  width: $gap\n</style>",
+        "temporaryDirectory": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/sass-0",
+        "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/sass-0/雪😀.vue",
+        "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/sass-0/雪😀.vue",
+        "referenceJobs": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/sass-0/雪😀.vue",
+            "lang": "sass",
+            "source": "$gap: 2px\n.card\n  width: $gap\n"
+          }
+        ],
+        "referencePending": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/sass-0/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/sass-0/雪😀.vue",
+            "index": 0,
+            "lang": "sass",
+            "source": "$gap: 2px\n.card\n  width: $gap\n",
+            "firstLine": 3
+          }
+        ],
+        "nativeJobs": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/sass-0/雪😀.vue",
+            "lang": "sass",
+            "source": "$gap: 2px\n.card\n  width: $gap\n"
+          }
+        ],
+        "nativePending": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/sass-0/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/sass-0/雪😀.vue",
+            "index": 0,
+            "lang": "sass",
+            "source": "$gap: 2px\n.card\n  width: $gap\n",
+            "firstLine": 3
+          }
+        ],
+        "facts": [
+          {
+            "body": "$gap: 2px\n.card\n  width: $gap\n",
+            "block": [
+              67,
+              97
+            ],
+            "language": "Sass",
+            "upstreamLanguage": "sass",
+            "containerIndex": 1,
+            "styleIndex": 0,
+            "firstLine": 3,
+            "attrs": [
+              {
+                "name": "lang",
+                "value": "sass",
+                "span": [
+                  55,
+                  66
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          }
+        ]
+      },
+      "cli-sass-1": {
+        "schema": "vize-upstream-cli-v1",
+        "kind": "comparison",
+        "id": "cli-sass-1",
+        "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='sass'>=size\n  width: 2px\n.card\n  +size\n</style>",
+        "temporaryDirectory": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/sass-1",
+        "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/sass-1/雪😀.vue",
+        "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/sass-1/雪😀.vue",
+        "referenceJobs": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/sass-1/雪😀.vue",
+            "lang": "sass",
+            "source": "=size\n  width: 2px\n.card\n  +size\n"
+          }
+        ],
+        "referencePending": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/sass-1/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/sass-1/雪😀.vue",
+            "index": 0,
+            "lang": "sass",
+            "source": "=size\n  width: 2px\n.card\n  +size\n",
+            "firstLine": 3
+          }
+        ],
+        "nativeJobs": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/sass-1/雪😀.vue",
+            "lang": "sass",
+            "source": "=size\n  width: 2px\n.card\n  +size\n"
+          }
+        ],
+        "nativePending": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/sass-1/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/sass-1/雪😀.vue",
+            "index": 0,
+            "lang": "sass",
+            "source": "=size\n  width: 2px\n.card\n  +size\n",
+            "firstLine": 3
+          }
+        ],
+        "facts": [
+          {
+            "body": "=size\n  width: 2px\n.card\n  +size\n",
+            "block": [
+              67,
+              100
+            ],
+            "language": "Sass",
+            "upstreamLanguage": "sass",
+            "containerIndex": 1,
+            "styleIndex": 0,
+            "firstLine": 3,
+            "attrs": [
+              {
+                "name": "lang",
+                "value": "sass",
+                "span": [
+                  55,
+                  66
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          }
+        ]
+      },
+      "cli-sass-2": {
+        "schema": "vize-upstream-cli-v1",
+        "kind": "comparison",
+        "id": "cli-sass-2",
+        "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='sass'>$name: card\n.#{$name}\n  width: 2px\n</style>",
+        "temporaryDirectory": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/sass-2",
+        "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/sass-2/雪😀.vue",
+        "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/sass-2/雪😀.vue",
+        "referenceJobs": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/sass-2/雪😀.vue",
+            "lang": "sass",
+            "source": "$name: card\n.#{$name}\n  width: 2px\n"
+          }
+        ],
+        "referencePending": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/sass-2/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/sass-2/雪😀.vue",
+            "index": 0,
+            "lang": "sass",
+            "source": "$name: card\n.#{$name}\n  width: 2px\n",
+            "firstLine": 3
+          }
+        ],
+        "nativeJobs": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/sass-2/雪😀.vue",
+            "lang": "sass",
+            "source": "$name: card\n.#{$name}\n  width: 2px\n"
+          }
+        ],
+        "nativePending": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/sass-2/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/sass-2/雪😀.vue",
+            "index": 0,
+            "lang": "sass",
+            "source": "$name: card\n.#{$name}\n  width: 2px\n",
+            "firstLine": 3
+          }
+        ],
+        "facts": [
+          {
+            "body": "$name: card\n.#{$name}\n  width: 2px\n",
+            "block": [
+              67,
+              102
+            ],
+            "language": "Sass",
+            "upstreamLanguage": "sass",
+            "containerIndex": 1,
+            "styleIndex": 0,
+            "firstLine": 3,
+            "attrs": [
+              {
+                "name": "lang",
+                "value": "sass",
+                "span": [
+                  55,
+                  66
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          }
+        ]
+      },
+      "cli-sass-3": {
+        "schema": "vize-upstream-cli-v1",
+        "kind": "comparison",
+        "id": "cli-sass-3",
+        "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='sass'>.card\n  .child\n    width: 2px\n</style>",
+        "temporaryDirectory": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/sass-3",
+        "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/sass-3/雪😀.vue",
+        "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/sass-3/雪😀.vue",
+        "referenceJobs": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/sass-3/雪😀.vue",
+            "lang": "sass",
+            "source": ".card\n  .child\n    width: 2px\n"
+          }
+        ],
+        "referencePending": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/sass-3/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/sass-3/雪😀.vue",
+            "index": 0,
+            "lang": "sass",
+            "source": ".card\n  .child\n    width: 2px\n",
+            "firstLine": 3
+          }
+        ],
+        "nativeJobs": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/sass-3/雪😀.vue",
+            "lang": "sass",
+            "source": ".card\n  .child\n    width: 2px\n"
+          }
+        ],
+        "nativePending": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/sass-3/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/sass-3/雪😀.vue",
+            "index": 0,
+            "lang": "sass",
+            "source": ".card\n  .child\n    width: 2px\n",
+            "firstLine": 3
+          }
+        ],
+        "facts": [
+          {
+            "body": ".card\n  .child\n    width: 2px\n",
+            "block": [
+              67,
+              97
+            ],
+            "language": "Sass",
+            "upstreamLanguage": "sass",
+            "containerIndex": 1,
+            "styleIndex": 0,
+            "firstLine": 3,
+            "attrs": [
+              {
+                "name": "lang",
+                "value": "sass",
+                "span": [
+                  55,
+                  66
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          }
+        ]
+      },
+      "cli-less-0": {
+        "schema": "vize-upstream-cli-v1",
+        "kind": "comparison",
+        "id": "cli-less-0",
+        "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='less'>@gap: 2px; .card { width: @gap; }</style>",
+        "temporaryDirectory": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/less-0",
+        "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/less-0/雪😀.vue",
+        "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/less-0/雪😀.vue",
+        "referenceJobs": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/less-0/雪😀.vue",
+            "lang": "less",
+            "source": "@gap: 2px; .card { width: @gap; }"
+          }
+        ],
+        "referencePending": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/less-0/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/less-0/雪😀.vue",
+            "index": 0,
+            "lang": "less",
+            "source": "@gap: 2px; .card { width: @gap; }",
+            "firstLine": 3
+          }
+        ],
+        "nativeJobs": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/less-0/雪😀.vue",
+            "lang": "less",
+            "source": "@gap: 2px; .card { width: @gap; }"
+          }
+        ],
+        "nativePending": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/less-0/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/less-0/雪😀.vue",
+            "index": 0,
+            "lang": "less",
+            "source": "@gap: 2px; .card { width: @gap; }",
+            "firstLine": 3
+          }
+        ],
+        "facts": [
+          {
+            "body": "@gap: 2px; .card { width: @gap; }",
+            "block": [
+              67,
+              100
+            ],
+            "language": "Less",
+            "upstreamLanguage": "less",
+            "containerIndex": 1,
+            "styleIndex": 0,
+            "firstLine": 3,
+            "attrs": [
+              {
+                "name": "lang",
+                "value": "less",
+                "span": [
+                  55,
+                  66
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          }
+        ]
+      },
+      "cli-less-1": {
+        "schema": "vize-upstream-cli-v1",
+        "kind": "comparison",
+        "id": "cli-less-1",
+        "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='less'>.size() { width: 2px; } .card { .size(); }</style>",
+        "temporaryDirectory": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/less-1",
+        "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/less-1/雪😀.vue",
+        "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/less-1/雪😀.vue",
+        "referenceJobs": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/less-1/雪😀.vue",
+            "lang": "less",
+            "source": ".size() { width: 2px; } .card { .size(); }"
+          }
+        ],
+        "referencePending": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/less-1/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/less-1/雪😀.vue",
+            "index": 0,
+            "lang": "less",
+            "source": ".size() { width: 2px; } .card { .size(); }",
+            "firstLine": 3
+          }
+        ],
+        "nativeJobs": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/less-1/雪😀.vue",
+            "lang": "less",
+            "source": ".size() { width: 2px; } .card { .size(); }"
+          }
+        ],
+        "nativePending": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/less-1/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/less-1/雪😀.vue",
+            "index": 0,
+            "lang": "less",
+            "source": ".size() { width: 2px; } .card { .size(); }",
+            "firstLine": 3
+          }
+        ],
+        "facts": [
+          {
+            "body": ".size() { width: 2px; } .card { .size(); }",
+            "block": [
+              67,
+              109
+            ],
+            "language": "Less",
+            "upstreamLanguage": "less",
+            "containerIndex": 1,
+            "styleIndex": 0,
+            "firstLine": 3,
+            "attrs": [
+              {
+                "name": "lang",
+                "value": "less",
+                "span": [
+                  55,
+                  66
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          }
+        ]
+      },
+      "cli-less-2": {
+        "schema": "vize-upstream-cli-v1",
+        "kind": "comparison",
+        "id": "cli-less-2",
+        "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='less'>@name: card; .@{name} { width: 2px; }</style>",
+        "temporaryDirectory": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/less-2",
+        "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/less-2/雪😀.vue",
+        "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/less-2/雪😀.vue",
+        "referenceJobs": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/less-2/雪😀.vue",
+            "lang": "less",
+            "source": "@name: card; .@{name} { width: 2px; }"
+          }
+        ],
+        "referencePending": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/less-2/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/less-2/雪😀.vue",
+            "index": 0,
+            "lang": "less",
+            "source": "@name: card; .@{name} { width: 2px; }",
+            "firstLine": 3
+          }
+        ],
+        "nativeJobs": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/less-2/雪😀.vue",
+            "lang": "less",
+            "source": "@name: card; .@{name} { width: 2px; }"
+          }
+        ],
+        "nativePending": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/less-2/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/less-2/雪😀.vue",
+            "index": 0,
+            "lang": "less",
+            "source": "@name: card; .@{name} { width: 2px; }",
+            "firstLine": 3
+          }
+        ],
+        "facts": [
+          {
+            "body": "@name: card; .@{name} { width: 2px; }",
+            "block": [
+              67,
+              104
+            ],
+            "language": "Less",
+            "upstreamLanguage": "less",
+            "containerIndex": 1,
+            "styleIndex": 0,
+            "firstLine": 3,
+            "attrs": [
+              {
+                "name": "lang",
+                "value": "less",
+                "span": [
+                  55,
+                  66
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          }
+        ]
+      },
+      "cli-less-3": {
+        "schema": "vize-upstream-cli-v1",
+        "kind": "comparison",
+        "id": "cli-less-3",
+        "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='less'>.card { .child { width: 2px; } }</style>",
+        "temporaryDirectory": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/less-3",
+        "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/less-3/雪😀.vue",
+        "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/less-3/雪😀.vue",
+        "referenceJobs": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/less-3/雪😀.vue",
+            "lang": "less",
+            "source": ".card { .child { width: 2px; } }"
+          }
+        ],
+        "referencePending": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/less-3/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/less-3/雪😀.vue",
+            "index": 0,
+            "lang": "less",
+            "source": ".card { .child { width: 2px; } }",
+            "firstLine": 3
+          }
+        ],
+        "nativeJobs": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/less-3/雪😀.vue",
+            "lang": "less",
+            "source": ".card { .child { width: 2px; } }"
+          }
+        ],
+        "nativePending": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/less-3/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/less-3/雪😀.vue",
+            "index": 0,
+            "lang": "less",
+            "source": ".card { .child { width: 2px; } }",
+            "firstLine": 3
+          }
+        ],
+        "facts": [
+          {
+            "body": ".card { .child { width: 2px; } }",
+            "block": [
+              67,
+              99
+            ],
+            "language": "Less",
+            "upstreamLanguage": "less",
+            "containerIndex": 1,
+            "styleIndex": 0,
+            "firstLine": 3,
+            "attrs": [
+              {
+                "name": "lang",
+                "value": "less",
+                "span": [
+                  55,
+                  66
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          }
+        ]
+      },
+      "cli-stylus-0": {
+        "schema": "vize-upstream-cli-v1",
+        "kind": "comparison",
+        "id": "cli-stylus-0",
+        "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='stylus'>gap = 2px\n.card\n  width gap\n</style>",
+        "temporaryDirectory": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/stylus-0",
+        "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/stylus-0/雪😀.vue",
+        "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/stylus-0/雪😀.vue",
+        "referenceJobs": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/stylus-0/雪😀.vue",
+            "lang": "stylus",
+            "source": "gap = 2px\n.card\n  width gap\n"
+          }
+        ],
+        "referencePending": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/stylus-0/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/stylus-0/雪😀.vue",
+            "index": 0,
+            "lang": "stylus",
+            "source": "gap = 2px\n.card\n  width gap\n",
+            "firstLine": 3
+          }
+        ],
+        "nativeJobs": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/stylus-0/雪😀.vue",
+            "lang": "stylus",
+            "source": "gap = 2px\n.card\n  width gap\n"
+          }
+        ],
+        "nativePending": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/stylus-0/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/stylus-0/雪😀.vue",
+            "index": 0,
+            "lang": "stylus",
+            "source": "gap = 2px\n.card\n  width gap\n",
+            "firstLine": 3
+          }
+        ],
+        "facts": [
+          {
+            "body": "gap = 2px\n.card\n  width gap\n",
+            "block": [
+              69,
+              97
+            ],
+            "language": "Stylus",
+            "upstreamLanguage": "stylus",
+            "containerIndex": 1,
+            "styleIndex": 0,
+            "firstLine": 3,
+            "attrs": [
+              {
+                "name": "lang",
+                "value": "stylus",
+                "span": [
+                  55,
+                  68
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          }
+        ]
+      },
+      "cli-stylus-1": {
+        "schema": "vize-upstream-cli-v1",
+        "kind": "comparison",
+        "id": "cli-stylus-1",
+        "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='stylus'>size(n)\n  width n\n.card\n  size(2px)\n</style>",
+        "temporaryDirectory": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/stylus-1",
+        "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/stylus-1/雪😀.vue",
+        "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/stylus-1/雪😀.vue",
+        "referenceJobs": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/stylus-1/雪😀.vue",
+            "lang": "stylus",
+            "source": "size(n)\n  width n\n.card\n  size(2px)\n"
+          }
+        ],
+        "referencePending": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/stylus-1/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/stylus-1/雪😀.vue",
+            "index": 0,
+            "lang": "stylus",
+            "source": "size(n)\n  width n\n.card\n  size(2px)\n",
+            "firstLine": 3
+          }
+        ],
+        "nativeJobs": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/stylus-1/雪😀.vue",
+            "lang": "stylus",
+            "source": "size(n)\n  width n\n.card\n  size(2px)\n"
+          }
+        ],
+        "nativePending": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/stylus-1/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/stylus-1/雪😀.vue",
+            "index": 0,
+            "lang": "stylus",
+            "source": "size(n)\n  width n\n.card\n  size(2px)\n",
+            "firstLine": 3
+          }
+        ],
+        "facts": [
+          {
+            "body": "size(n)\n  width n\n.card\n  size(2px)\n",
+            "block": [
+              69,
+              105
+            ],
+            "language": "Stylus",
+            "upstreamLanguage": "stylus",
+            "containerIndex": 1,
+            "styleIndex": 0,
+            "firstLine": 3,
+            "attrs": [
+              {
+                "name": "lang",
+                "value": "stylus",
+                "span": [
+                  55,
+                  68
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          }
+        ]
+      },
+      "cli-stylus-2": {
+        "schema": "vize-upstream-cli-v1",
+        "kind": "comparison",
+        "id": "cli-stylus-2",
+        "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='stylus'>name = 'card'\n.{name}\n  width 2px\n</style>",
+        "temporaryDirectory": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/stylus-2",
+        "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/stylus-2/雪😀.vue",
+        "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/stylus-2/雪😀.vue",
+        "referenceJobs": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/stylus-2/雪😀.vue",
+            "lang": "stylus",
+            "source": "name = 'card'\n.{name}\n  width 2px\n"
+          }
+        ],
+        "referencePending": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/stylus-2/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/stylus-2/雪😀.vue",
+            "index": 0,
+            "lang": "stylus",
+            "source": "name = 'card'\n.{name}\n  width 2px\n",
+            "firstLine": 3
+          }
+        ],
+        "nativeJobs": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/stylus-2/雪😀.vue",
+            "lang": "stylus",
+            "source": "name = 'card'\n.{name}\n  width 2px\n"
+          }
+        ],
+        "nativePending": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/stylus-2/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/stylus-2/雪😀.vue",
+            "index": 0,
+            "lang": "stylus",
+            "source": "name = 'card'\n.{name}\n  width 2px\n",
+            "firstLine": 3
+          }
+        ],
+        "facts": [
+          {
+            "body": "name = 'card'\n.{name}\n  width 2px\n",
+            "block": [
+              69,
+              103
+            ],
+            "language": "Stylus",
+            "upstreamLanguage": "stylus",
+            "containerIndex": 1,
+            "styleIndex": 0,
+            "firstLine": 3,
+            "attrs": [
+              {
+                "name": "lang",
+                "value": "stylus",
+                "span": [
+                  55,
+                  68
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          }
+        ]
+      },
+      "cli-stylus-3": {
+        "schema": "vize-upstream-cli-v1",
+        "kind": "comparison",
+        "id": "cli-stylus-3",
+        "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='stylus'>.card\n  .child\n    width 2px\n</style>",
+        "temporaryDirectory": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/stylus-3",
+        "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/stylus-3/雪😀.vue",
+        "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/stylus-3/雪😀.vue",
+        "referenceJobs": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/stylus-3/雪😀.vue",
+            "lang": "stylus",
+            "source": ".card\n  .child\n    width 2px\n"
+          }
+        ],
+        "referencePending": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/stylus-3/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/stylus-3/雪😀.vue",
+            "index": 0,
+            "lang": "stylus",
+            "source": ".card\n  .child\n    width 2px\n",
+            "firstLine": 3
+          }
+        ],
+        "nativeJobs": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/stylus-3/雪😀.vue",
+            "lang": "stylus",
+            "source": ".card\n  .child\n    width 2px\n"
+          }
+        ],
+        "nativePending": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/stylus-3/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/stylus-3/雪😀.vue",
+            "index": 0,
+            "lang": "stylus",
+            "source": ".card\n  .child\n    width 2px\n",
+            "firstLine": 3
+          }
+        ],
+        "facts": [
+          {
+            "body": ".card\n  .child\n    width 2px\n",
+            "block": [
+              69,
+              98
+            ],
+            "language": "Stylus",
+            "upstreamLanguage": "stylus",
+            "containerIndex": 1,
+            "styleIndex": 0,
+            "firstLine": 3,
+            "attrs": [
+              {
+                "name": "lang",
+                "value": "stylus",
+                "span": [
+                  55,
+                  68
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          }
+        ]
+      },
+      "cli-aliases": {
+        "schema": "vize-upstream-cli-v1",
+        "kind": "comparison",
+        "id": "cli-aliases",
+        "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style>.plain {}</style><script>export default {}</script>\r\n<style module='雪' lang='SCSS' scoped>$gap: 2px; .a {width:$gap}</style>\r\n<style lang='Sass'>=size\n  width: 2px\n.a\n  +size\n</style>\r\n<style lang='LESS'>@name: a; .@{name} {width:2px}</style>\r\n<style lang='styl'>gap = 2px\n.a\n  width gap\n</style>\r\n<style lang='STYL'>.braced { width: PI; }</style>",
+        "temporaryDirectory": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/aliases",
+        "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/aliases/雪😀.vue",
+        "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/aliases/雪😀.vue",
+        "referenceJobs": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/aliases/雪😀.vue",
+            "lang": "scss",
+            "source": "$gap: 2px; .a {width:$gap}"
+          },
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/aliases/雪😀.vue",
+            "lang": "sass",
+            "source": "=size\n  width: 2px\n.a\n  +size\n"
+          },
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/aliases/雪😀.vue",
+            "lang": "less",
+            "source": "@name: a; .@{name} {width:2px}"
+          },
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/aliases/雪😀.vue",
+            "lang": "stylus",
+            "source": "gap = 2px\n.a\n  width gap\n"
+          },
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/aliases/雪😀.vue",
+            "lang": "stylus",
+            "source": ".braced { width: PI; }"
+          }
+        ],
+        "referencePending": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/aliases/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/aliases/雪😀.vue",
+            "index": 1,
+            "lang": "scss",
+            "source": "$gap: 2px; .a {width:$gap}",
+            "firstLine": 4
+          },
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/aliases/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/aliases/雪😀.vue",
+            "index": 2,
+            "lang": "sass",
+            "source": "=size\n  width: 2px\n.a\n  +size\n",
+            "firstLine": 5
+          },
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/aliases/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/aliases/雪😀.vue",
+            "index": 3,
+            "lang": "less",
+            "source": "@name: a; .@{name} {width:2px}",
+            "firstLine": 10
+          },
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/aliases/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/aliases/雪😀.vue",
+            "index": 4,
+            "lang": "stylus",
+            "source": "gap = 2px\n.a\n  width gap\n",
+            "firstLine": 11
+          },
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/aliases/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/aliases/雪😀.vue",
+            "index": 5,
+            "lang": "stylus",
+            "source": ".braced { width: PI; }",
+            "firstLine": 15
+          }
+        ],
+        "nativeJobs": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/aliases/雪😀.vue",
+            "lang": "scss",
+            "source": "$gap: 2px; .a {width:$gap}"
+          },
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/aliases/雪😀.vue",
+            "lang": "sass",
+            "source": "=size\n  width: 2px\n.a\n  +size\n"
+          },
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/aliases/雪😀.vue",
+            "lang": "less",
+            "source": "@name: a; .@{name} {width:2px}"
+          },
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/aliases/雪😀.vue",
+            "lang": "stylus",
+            "source": "gap = 2px\n.a\n  width gap\n"
+          },
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/aliases/雪😀.vue",
+            "lang": "stylus",
+            "source": ".braced { width: PI; }"
+          }
+        ],
+        "nativePending": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/aliases/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/aliases/雪😀.vue",
+            "index": 1,
+            "lang": "scss",
+            "source": "$gap: 2px; .a {width:$gap}",
+            "firstLine": 4
+          },
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/aliases/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/aliases/雪😀.vue",
+            "index": 2,
+            "lang": "sass",
+            "source": "=size\n  width: 2px\n.a\n  +size\n",
+            "firstLine": 5
+          },
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/aliases/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/aliases/雪😀.vue",
+            "index": 3,
+            "lang": "less",
+            "source": "@name: a; .@{name} {width:2px}",
+            "firstLine": 10
+          },
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/aliases/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/aliases/雪😀.vue",
+            "index": 4,
+            "lang": "stylus",
+            "source": "gap = 2px\n.a\n  width gap\n",
+            "firstLine": 11
+          },
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/aliases/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/aliases/雪😀.vue",
+            "index": 5,
+            "lang": "stylus",
+            "source": ".braced { width: PI; }",
+            "firstLine": 15
+          }
+        ],
+        "facts": [
+          {
+            "body": "$gap: 2px; .a {width:$gap}",
+            "block": [
+              147,
+              173
+            ],
+            "language": "Scss",
+            "upstreamLanguage": "scss",
+            "containerIndex": 3,
+            "styleIndex": 1,
+            "firstLine": 4,
+            "attrs": [
+              {
+                "name": "module",
+                "value": "雪",
+                "span": [
+                  115,
+                  127
+                ]
+              },
+              {
+                "name": "lang",
+                "value": "SCSS",
+                "span": [
+                  128,
+                  139
+                ]
+              },
+              {
+                "name": "scoped",
+                "value": null,
+                "span": [
+                  140,
+                  146
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          },
+          {
+            "body": "=size\n  width: 2px\n.a\n  +size\n",
+            "block": [
+              202,
+              232
+            ],
+            "language": "Sass",
+            "upstreamLanguage": "sass",
+            "containerIndex": 4,
+            "styleIndex": 2,
+            "firstLine": 5,
+            "attrs": [
+              {
+                "name": "lang",
+                "value": "Sass",
+                "span": [
+                  190,
+                  201
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          },
+          {
+            "body": "@name: a; .@{name} {width:2px}",
+            "block": [
+              261,
+              291
+            ],
+            "language": "Less",
+            "upstreamLanguage": "less",
+            "containerIndex": 5,
+            "styleIndex": 3,
+            "firstLine": 10,
+            "attrs": [
+              {
+                "name": "lang",
+                "value": "LESS",
+                "span": [
+                  249,
+                  260
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          },
+          {
+            "body": "gap = 2px\n.a\n  width gap\n",
+            "block": [
+              320,
+              345
+            ],
+            "language": "Stylus",
+            "upstreamLanguage": "stylus",
+            "containerIndex": 6,
+            "styleIndex": 4,
+            "firstLine": 11,
+            "attrs": [
+              {
+                "name": "lang",
+                "value": "styl",
+                "span": [
+                  308,
+                  319
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          },
+          {
+            "body": ".braced { width: PI; }",
+            "block": [
+              374,
+              396
+            ],
+            "language": "Stylus",
+            "upstreamLanguage": "stylus",
+            "containerIndex": 7,
+            "styleIndex": 5,
+            "firstLine": 15,
+            "attrs": [
+              {
+                "name": "lang",
+                "value": "STYL",
+                "span": [
+                  362,
+                  373
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          }
+        ]
+      },
+      "cli-plain-css": {
+        "schema": "vize-upstream-cli-v1",
+        "kind": "comparison",
+        "id": "cli-plain-css",
+        "source": "<template><div /></template><style>.plain {}</style><style lang='postcss'>.second {}</style>",
+        "temporaryDirectory": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/plain-css",
+        "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/plain-css/雪😀.vue",
+        "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/plain-css/雪😀.vue",
+        "referenceJobs": [],
+        "referencePending": [],
+        "nativeJobs": [],
+        "nativePending": [],
+        "facts": []
+      },
+      "cli-malformed": {
+        "schema": "vize-upstream-cli-v1",
+        "kind": "comparison",
+        "id": "cli-malformed",
+        "source": "<template><div /></template><style lang='scss'>@mixin broken { width: (;</style>",
+        "temporaryDirectory": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/malformed",
+        "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/malformed/雪😀.vue",
+        "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/malformed/雪😀.vue",
+        "referenceJobs": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/malformed/雪😀.vue",
+            "lang": "scss",
+            "source": "@mixin broken { width: (;"
+          }
+        ],
+        "referencePending": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/malformed/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/malformed/雪😀.vue",
+            "index": 0,
+            "lang": "scss",
+            "source": "@mixin broken { width: (;",
+            "firstLine": 1
+          }
+        ],
+        "nativeJobs": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/malformed/雪😀.vue",
+            "lang": "scss",
+            "source": "@mixin broken { width: (;"
+          }
+        ],
+        "nativePending": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/malformed/雪😀.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/malformed/雪😀.vue",
+            "index": 0,
+            "lang": "scss",
+            "source": "@mixin broken { width: (;",
+            "firstLine": 1
+          }
+        ],
+        "facts": [
+          {
+            "body": "@mixin broken { width: (;",
+            "block": [
+              47,
+              72
+            ],
+            "language": "Scss",
+            "upstreamLanguage": "scss",
+            "containerIndex": 1,
+            "styleIndex": 0,
+            "firstLine": 1,
+            "attrs": [
+              {
+                "name": "lang",
+                "value": "scss",
+                "span": [
+                  35,
+                  46
+                ]
+              }
+            ],
+            "rootIdentity": true,
+            "sliceIdentity": true,
+            "versionMatches": true
+          }
+        ]
+      },
+      "cli-policy-external": {
+        "schema": "vize-upstream-cli-v1",
+        "kind": "policy",
+        "id": "cli-policy-external",
+        "source": "<template><div /></template><style lang='scss' src='./external.scss'></style><style lang='less'>@gap: 2px; .a {width:@gap}</style>",
+        "temporaryDirectory": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/policy-external",
+        "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/policy-external/external.vue",
+        "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/policy-external/external.vue",
+        "referenceJobs": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/policy-external/external.vue",
+            "lang": "less",
+            "source": "@gap: 2px; .a {width:@gap}"
+          }
+        ],
+        "referencePending": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/policy-external/external.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/policy-external/external.vue",
+            "index": 1,
+            "lang": "less",
+            "source": "@gap: 2px; .a {width:@gap}",
+            "firstLine": 1
+          }
+        ],
+        "native": {
+          "kind": "descriptor-refusal",
+          "issues": [
+            {
+              "code": "ExternalSource",
+              "containerIndex": 1,
+              "span": [
+                47,
+                68
+              ]
+            }
+          ],
+          "errors": []
+        }
+      },
+      "cli-policy-duplicate": {
+        "schema": "vize-upstream-cli-v1",
+        "kind": "policy",
+        "id": "cli-policy-duplicate",
+        "source": "<template><div /></template><style lang='sass' lang='scss'>$gap: 2px; .a {width:$gap}</style>",
+        "temporaryDirectory": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/policy-duplicate",
+        "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/policy-duplicate/duplicate.vue",
+        "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/policy-duplicate/duplicate.vue",
+        "referenceJobs": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/policy-duplicate/duplicate.vue",
+            "lang": "scss",
+            "source": "$gap: 2px; .a {width:$gap}"
+          }
+        ],
+        "referencePending": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/policy-duplicate/duplicate.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/policy-duplicate/duplicate.vue",
+            "index": 0,
+            "lang": "scss",
+            "source": "$gap: 2px; .a {width:$gap}",
+            "firstLine": 1
+          }
+        ],
+        "native": {
+          "kind": "descriptor-refusal",
+          "issues": [
+            {
+              "code": "DuplicateAttribute",
+              "containerIndex": 1,
+              "span": [
+                47,
+                58
+              ]
+            }
+          ],
+          "errors": []
+        }
+      },
+      "cli-policy-opaque": {
+        "schema": "vize-upstream-cli-v1",
+        "kind": "policy",
+        "id": "cli-policy-opaque",
+        "source": "<template><div /></template><style lang='opaque'>raw @input</style><style lang='scss'>$gap: 2px; .a {width:$gap}</style>",
+        "temporaryDirectory": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/policy-opaque",
+        "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/policy-opaque/opaque.vue",
+        "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/policy-opaque/opaque.vue",
+        "referenceJobs": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/policy-opaque/opaque.vue",
+            "lang": "scss",
+            "source": "$gap: 2px; .a {width:$gap}"
+          }
+        ],
+        "referencePending": [
+          {
+            "file": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/policy-opaque/opaque.vue",
+            "absolute": "/__VIZE_UPSTREAM_FIXTURE_TEMP__/policy-opaque/opaque.vue",
+            "index": 1,
+            "lang": "scss",
+            "source": "$gap: 2px; .a {width:$gap}",
+            "firstLine": 1
+          }
+        ],
+        "native": {
+          "kind": "per-style",
+          "outcomes": [
+            {
+              "kind": "language-refusal",
+              "rawLanguage": "opaque",
+              "result": {
+                "Err": "Language"
+              },
+              "block": [
+                49,
+                59
+              ]
+            },
+            {
+              "kind": "input",
+              "fact": {
+                "body": "$gap: 2px; .a {width:$gap}",
+                "block": [
+                  86,
+                  112
+                ],
+                "language": "Scss",
+                "upstreamLanguage": "scss",
+                "containerIndex": 2,
+                "styleIndex": 1,
+                "firstLine": 1,
+                "attrs": [
+                  {
+                    "name": "lang",
+                    "value": "scss",
+                    "span": [
+                      74,
+                      85
+                    ]
+                  }
+                ],
+                "rootIdentity": true,
+                "sliceIdentity": true,
+                "versionMatches": true
+              }
+            }
+          ]
+        }
+      }
+    },
+    "scope": "original-request-custody-only",
+    "providerExecuted": false,
+    "sourceMapAssociationQualified": false
+  },
+  "counts": {
+    "selectedUnitPasses": 5,
+    "selectedCliPasses": 3,
+    "selectedIgnored": 0,
+    "canonicalCasesPerPath": 16,
+    "unitPackets": 19,
+    "cliComparisonCases": 19,
+    "cliPolicyCases": 3,
+    "packets": 41,
+    "rawSourceCopies": 41,
+    "physicalTemporarySfcCases": 22,
+    "completeSerializedJobRowsCompared": 22,
+    "legacyPolicyJobRows": 3,
+    "optionalBindingLawRequired": true,
+    "unrelatedFilteredTestsUncredited": true,
+    "providerExecuted": false,
+    "sourceMapAssociationQualified": false,
+    "defaultChanged": false,
+    "performanceQualified": false,
+    "allProductInputGatesComplete": false
+  }
+}
