@@ -47,14 +47,28 @@ impl ProjectModel {
         checker: &TypeCheckerConfig,
     ) -> Option<PathBuf> {
         let base = config_source.and_then(Path::parent).or(root);
-        checker.tsconfig.as_deref().map(|path| {
-            let path = Path::new(path);
+        Self::configured_tsconfig(checker).map(|path| {
             if path.is_absolute() {
                 path.to_path_buf()
             } else {
                 base.map_or_else(|| path.to_path_buf(), |base| base.join(path))
             }
         })
+    }
+
+    /// Materialize a configured path against the editor's already-selected
+    /// base, preserving `Path::join` for every platform-specific path form.
+    #[inline]
+    pub fn configured_tsconfig_path_from_base(
+        base: &Path,
+        checker: &TypeCheckerConfig,
+    ) -> Option<PathBuf> {
+        Self::configured_tsconfig(checker).map(|path| base.join(path))
+    }
+
+    #[inline]
+    fn configured_tsconfig(checker: &TypeCheckerConfig) -> Option<&Path> {
+        checker.tsconfig.as_deref().map(Path::new)
     }
 
     /// Explicit CLI selection wins over configuration and is rooted at the
@@ -85,6 +99,9 @@ impl ProjectModel {
         self.tsconfig.as_deref()
     }
 }
+
+#[cfg(test)]
+mod configured_path_tests;
 
 #[cfg(test)]
 mod tests {

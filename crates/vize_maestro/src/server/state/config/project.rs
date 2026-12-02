@@ -95,9 +95,8 @@ impl ServerState {
         let configured = key
             .and_then(|key| key.tsconfig.clone())
             .or_else(|| {
-                super::host::ProjectModel::configured_tsconfig_path(
-                    Some(base),
-                    None,
+                super::host::ProjectModel::configured_tsconfig_path_from_base(
+                    base,
                     &loaded.config.type_checker,
                 )
             })
