@@ -57,8 +57,12 @@ jobs:
       - name: Verify all differential contract controls
         run: |
           set -euo pipefail
-          node --test tests/tooling/typechecker-differential.test.ts tests/tooling/typechecker-generic-function-props.test.ts tests/tooling/typechecker-functional-prop-contract.test.ts 2>&1 | tee qualification-evidence/contracts.log
-          grep -F 'pass 25' qualification-evidence/contracts.log
+          node --test tests/tooling/typechecker-differential.test.ts tests/tooling/typechecker-generic-function-props.test.ts tests/tooling/typechecker-functional-prop-contract.test.ts tests/tooling/generic-functional-props-custody.test.ts 2>&1 | tee qualification-evidence/contracts.log
+          grep -F 'pass 77' qualification-evidence/contracts.log
+      - name: Verify owning SDK generation and native ABI digest
+        run: |
+          node npm/cli/scripts/generate-content-mapper-types.ts --check
+          node npm/cli/scripts/content-mapper-helper-abi.ts --check
       - name: Require the registered body in the real executable inventory
         run: |
           set -euo pipefail
@@ -76,7 +80,7 @@ jobs:
           grep -F 'test result: ok. 6 passed; 0 failed; 0 ignored;' qualification-evidence/library.log
       - name: Verify generated helper snapshots without accepting updates
         env:
-          INSTA_UPDATE: new
+          INSTA_UPDATE: no
           INSTA_FORCE_PASS: "0"
           VIZE_GOLDEN_CAPTURE: ${{ github.workspace }}/qualification-evidence/raw-golden
         run: |
@@ -92,12 +96,20 @@ jobs:
       - name: Observe complete Maestro projection packets
         if: always()
         env:
-          INSTA_UPDATE: new
+          INSTA_UPDATE: no
           INSTA_FORCE_PASS: "0"
           VIZE_TEMPLATE_EMIT_TS40_CAPTURE: ${{ github.workspace }}/qualification-evidence/maestro-ts40
         run: |
           set -euo pipefail
           cargo test --locked --profile ci -p vize_maestro --test davinci_ts40_projection current_projection_matrix_is_exact_and_non_empty -- --exact --nocapture 2>&1 | tee qualification-evidence/maestro-ts40.log
+      - name: Verify finite source images and immutable listener predecessors
+        if: always()
+        run: |
+          set -euo pipefail
+          cargo test --locked --profile ci -p vize_canon --test empty_vue_star_exports generic_function_props::tests:: -- --nocapture 2>&1 | tee qualification-evidence/functional-source-custody.log
+          grep -F 'test result: ok. 2 passed; 0 failed; 0 ignored;' qualification-evidence/functional-source-custody.log
+          cargo test --locked --profile ci -p vize_canon --test empty_vue_star_exports recorded_helpers_and_compiled_preambles_restore_their_exact_predecessors -- --nocapture 2>&1 | tee qualification-evidence/listener-source-custody.log
+          grep -F 'test result: ok. 1 passed; 0 failed; 0 ignored;' qualification-evidence/listener-source-custody.log
       - name: Capture the actual compiled preambles before frozen custody assertions
         if: always()
         env:
