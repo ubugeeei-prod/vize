@@ -165,6 +165,7 @@ async function main(): Promise<void> {
     receipt.driverFiles = [
       "tools/benchmarks/scripts/js-string-semantics.ts", "tools/benchmarks/scripts/patina-profile-support.ts",
       "tools/benchmarks/scripts/patina-qualification-tsconfig.json", ".github/workflows/js-string-semantics.yml",
+      ".github/workflows/patina-entity-correctness.yml",
       ".github/actions/qualify-patina-observers/action.yml",
     ].map((path) => ({ path, sha256: sha256(readFileSync(join(root, path))) }));
     assert.equal(git("head-revision", ["rev-parse", "HEAD"]).trim(), HEAD);

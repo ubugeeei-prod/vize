@@ -1,17 +1,6 @@
-name: Patina complete entity correctness
+name: Neutral JavaScript string semantics
 on:
   workflow_dispatch:
-    inputs:
-      before_sha:
-        type: string
-        required: true
-      head_sha:
-        type: string
-        required: true
-      runner:
-        type: choice
-        default: ubuntu-24.04
-        options: [ubuntu-24.04, blacksmith-16vcpu-ubuntu-2404]
 permissions: { contents: read }
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -19,26 +8,35 @@ env:
   CARGO_BUILD_JOBS: '2'
   RUSTUP_TOOLCHAIN: '1.100.0'
 jobs:
-  complete-entities:
-    runs-on: ${{ inputs.runner || 'ubuntu-24.04' }}
-    timeout-minutes: 35
+  focused-correctness:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - name: Initialize evidence before tool setup
+        run: |
+          mkdir -p js-string-semantics
+          git rev-parse HEAD > js-string-semantics/driver-revision.txt
+          sha256sum tools/benchmarks/scripts/js-string-semantics.ts tools/benchmarks/scripts/patina-profile-support.ts tools/benchmarks/scripts/patina-qualification-tsconfig.json .github/workflows/js-string-semantics.yml .github/workflows/patina-entity-correctness.yml .github/actions/qualify-patina-observers/action.yml > js-string-semantics/driver-files.sha256
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with: { ref: "${{ inputs.before_sha }}", path: before }
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with: { ref: "${{ inputs.head_sha }}", path: head, fetch-depth: 0 }
+        with:
+          ref: f7e120b628cb91d95d94cc81fa2f5cf2883f1671
+          path: head
+          fetch-depth: 0
+      - uses: ./.github/actions/qualify-patina-observers
+      - name: Record exact source, dependency blobs and protocol controls before Rust
+        run: node tools/benchmarks/scripts/js-string-semantics.ts --preflight-only
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
         with: { toolchain: '1.100.0' }
       - uses: ./head/.github/actions/setup-wild-http-recovery
         with: { wild-version: '0.9.0' }
-      - uses: ./.github/actions/qualify-patina-observers
-      - name: Prove prior packet failure and complete canonical expansions
-        run: node tools/benchmarks/scripts/patina-entity-correctness.ts
+      - name: Build focused units, verify exact JavaScript code units and run Clippy
+        run: node tools/benchmarks/scripts/js-string-semantics.ts
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
-          name: patina-entity-correctness-${{ github.run_id }}
-          path: patina-entity-correctness/
+          name: js-string-semantics-${{ github.run_id }}
+          path: js-string-semantics/
           retention-days: 30
           if-no-files-found: error
+          include-hidden-files: true
