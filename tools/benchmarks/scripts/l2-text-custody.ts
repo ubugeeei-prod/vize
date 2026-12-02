@@ -91,11 +91,12 @@ async function main(): Promise<void> {
     assert.equal(process.version, "v24.14.0");
     assert.equal(git("source-head", ["rev-parse", "HEAD"]).trim(), HEAD);
     assert.equal(git("source-tree", ["rev-parse", "HEAD^{tree}"]).trim(), HEAD_TREE);
+    assert.equal(git("source-clean-before-preflight", ["status", "--porcelain=v1", "--untracked-files=all"]), "", "source worktree differs from the pinned tree");
     assert.equal(git("base-tree", ["rev-parse", `${BASE}^{tree}`]).trim(), BASE_TREE);
     git("closed-parent", ["merge-base", "--is-ancestor", CLOSED_PARENT, HEAD]);
     const changed = git("source-paths", ["diff", "--name-only", "-z", BASE, HEAD]).split("\0").filter(Boolean).sort();
     assert.deepEqual(changed, [...ALLOWED].sort());
-    const sourceFiles = changed.map((path, i) => { const raw = git(`source-file-${i}`, ["show", `${HEAD}:${path}`]); const retained = join(out, "source", path); mkdirSync(dirname(retained), { recursive: true }); writeFileSync(retained, raw); return { path, sha256: sha256(raw) }; });
+    const sourceFiles = changed.map((path, i) => { const raw = git(`source-file-${i}`, ["show", `${HEAD}:${path}`]); assert.equal(sha256(readFileSync(join(source, path))), sha256(raw), `source file differs from its frozen blob: ${path}`); const retained = join(out, "source", path); mkdirSync(dirname(retained), { recursive: true }); writeFileSync(retained, raw); return { path, sha256: sha256(raw) }; });
     const entries = (revision: string, label: string): { path: string; blob: string }[] => git(label, ["ls-tree", "-r", "-z", revision]).split("\0").filter(Boolean).map((entry) => { const at = entry.indexOf("\t"); assert(at > 0); const blob = entry.slice(0, at).split(" ")[2]; assert(blob); return { path: entry.slice(at + 1), blob }; });
     const a = entries(BASE, "base-entries"), b = entries(HEAD, "head-entries");
     const isLock = (path: string): boolean => /^(Cargo\.lock|pnpm-lock\.yaml|package-lock\.json|yarn\.lock|bun\.lockb?|npm-shrinkwrap\.json)$/.test(basename(path));
@@ -134,6 +135,7 @@ async function main(): Promise<void> {
     protocolControls(); save();
     if (phase === "preflight") { receipt.outcome = "passed"; return; }
     const target = join(required("RUNNER_TEMP"), "l2-text-custody-target"); assertFreshTarget(target);
+    assert.equal(git("source-clean-before-build", ["status", "--porcelain=v1", "--untracked-files=all"]), "");
     const env = { ...process.env, CARGO_TARGET_DIR: target, CARGO_INCREMENTAL: "0", CARGO_BUILD_JOBS: "2" };
     assert.deepEqual(Object.keys(env).filter((key) => /^CARGO_PROFILE_CI_OPT_/.test(key)), []);
     receipt.buildEnvironment = { target, fresh: true, jobs: 2, incremental: 0, featureRequest: [], rustflags: process.env.RUSTFLAGS ?? null, encodedRustflags: process.env.CARGO_ENCODED_RUSTFLAGS ?? null };
@@ -151,6 +153,7 @@ async function main(): Promise<void> {
     const nativeSearch = [...new Set(messages.filter((r) => r.reason === "build-script-executed").flatMap((r) => array(r.linked_paths).map(string)))];
     const units = checked("unit-build", ["cargo", "test", "--locked", "--profile", "ci-opt", "-p", "vize_l2", "--lib", "--no-run", "--message-format=json-render-diagnostics"], env);
     const artifact = executableArtifact(cargoArtifacts(units), "vize_l2"); assert.deepEqual(artifact.features, []);
+    assert.equal(git("source-clean-after-build", ["status", "--porcelain=v1", "--untracked-files=all"]), "");
     assert.equal(artifact.profile.test, true); assert.equal(artifact.profile.opt_level, "3"); assert.equal(artifact.profile.debug_assertions, false);
     const binary = join(out, "vize_l2-unit-controls"); copyFileSync(artifact.executable, binary);
     receipt.builds = { libraries, nativeSearch, artifact, unitBinary: binary, unitBinarySha256: sha256(readFileSync(binary)) }; save();
