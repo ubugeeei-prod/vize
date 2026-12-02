@@ -15,6 +15,7 @@ import { dirname, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parse } from "yaml";
+import { successfulComposedNeeds } from "./support/composed-report-contract.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const job = parse(readFileSync(join(root, ".github/workflows/check.yml"), "utf8")).jobs[
@@ -27,11 +28,16 @@ const runtime = [
   "package.json",
   ...[
     "require-needs-success",
+    "composed-check-report",
+    "composed-check-packet",
+    "require-rust-tier",
+    "plan-source-checks",
     "comment-test-report",
     "test-cases",
     "test-report-markdown",
     "test-areas",
   ].map((name) => `tools/support/compat/github/${name}.ts`),
+  "tools/support/compat/github/canonical-corpus-selection.mjs",
   "tools/support/json-value.ts",
 ].sort();
 const gateArgs = job.steps
@@ -124,9 +130,8 @@ await test("the required report runs from its actual checkout closure without pr
   for (const event of ["pull_request", "merge_group"]) {
     for (const state of mutations)
       await t.test(`${event} preserves the complete ${state} needs gate`, async () => {
-        const needs = Object.fromEntries(
-          job.needs.map((name: string) => [name, { result: "success" }]),
-        );
+        const needs: Record<string, { result?: string; outputs?: Record<string, string> }> =
+          successfulComposedNeeds(job.needs, event);
         if (state === "missing") delete needs["iteration-plan"].result;
         else if (state !== "success") needs["iteration-plan"].result = state;
         const env = { GITHUB_EVENT_NAME: event, NEEDS_JSON: JSON.stringify(needs) };
@@ -280,7 +285,7 @@ await test("the required report runs from its actual checkout closure without pr
       assert.equal(posts.length, before);
     },
   );
-  await t.test("the configured checkout materializes only the seven report runtime files", () => {
+  await t.test("the configured checkout materializes only the twelve report runtime files", () => {
     assert.deepEqual(files(selected), runtime);
     assert.equal(git(selected, "config", "--get", "remote.origin.partialclonefilter"), "blob:none");
     assert.ok(files(full).includes("Cargo.toml"));

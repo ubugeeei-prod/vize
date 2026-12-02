@@ -1,3 +1,4 @@
+import { requireComposedGate } from "./support/composed-report-contract.ts";
 import { readAutomationPrograms } from "./support/automation-source.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -74,7 +75,7 @@ test("check workflow gates PRs and merge groups without report dependencies", ()
   }
 
   assert.match(reportJob, /NEEDS_JSON:\s*"\$\{\{ toJSON\(needs\) \}\}"/);
-  assert.match(reportJob, /node tools\/support\/compat\/github\/require-needs-success\.ts/);
+  requireComposedGate(parse(workflow));
   assert.match(reportJob, /uses: actions\/setup-node@/);
   assert.match(reportJob, /node-version-file: package\.json/);
   assert.doesNotMatch(reportJob, /vp install|npm install|pnpm install|report-test-inventory/);

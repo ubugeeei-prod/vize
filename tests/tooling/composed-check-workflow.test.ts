@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { test } from "node:test";
 import { parse } from "yaml";
 
@@ -73,4 +77,33 @@ test("the final report retains its required context, dependencies and complete a
   report.steps[0].with["sparse-checkout"] = before.steps[0].with["sparse-checkout"];
   report.steps[2].run = before.steps[2].run;
   assert.deepEqual(report, before);
+});
+
+test("plain result contracts load before optional YAML dependencies are installed", (t) => {
+  const scratch = mkdtempSync(join(tmpdir(), "vize-result-contract-no-deps-"));
+  t.after(() => rmSync(scratch, { recursive: true, force: true }));
+  writeFileSync(join(scratch, "package.json"), JSON.stringify({ type: "module" }));
+  const entry = join(scratch, "composed-report-contract.ts");
+  cpSync(new URL("./support/composed-report-contract.ts", import.meta.url), entry);
+  // Refuse every YAML entrypoint so ancestor or globally installed packages cannot hide a leak.
+  mkdirSync(join(scratch, "node_modules/yaml"), { recursive: true });
+  writeFileSync(join(scratch, "node_modules/yaml/package.json"), JSON.stringify({ exports: {} }));
+  const blocked = spawnSync(process.execPath, ["--input-type=module", "-e", "import('yaml')"], {
+    cwd: scratch,
+    encoding: "utf8",
+  });
+  assert.notEqual(blocked.status, 0);
+  assert.match(blocked.stderr, /ERR_PACKAGE_PATH_NOT_EXPORTED/);
+  const program = [
+    `import { requireResultOutputs } from ${JSON.stringify(pathToFileURL(entry).href)};`,
+    'requireResultOutputs(JSON.parse(process.argv[1]), "source");',
+  ].join("\n");
+  execFileSync(
+    process.execPath,
+    ["--input-type=module", "-e", program, JSON.stringify(workflow("pr-source-checks.yml"))],
+    {
+      cwd: scratch,
+      stdio: "pipe",
+    },
+  );
 });
