@@ -1,20 +1,27 @@
-//! Runtime-position bindings from the one genuine host parse and region trees.
+//! Syntactic and runtime bindings share the genuine retained-region traversal.
 
 use alloc::vec::Vec;
 use oxc_ast::ast::{
     BindingIdentifier, Declaration, ExportDefaultDeclaration, ExportDefaultDeclarationKind,
     ImportDeclaration, ImportOrExportKind, ImportSpecifier, MethodDefinition, PropertyDefinition,
     PropertyDefinitionType, TSGlobalDeclaration, TSImportEqualsDeclaration, TSModuleDeclaration,
-    TSModuleDeclarationName,
+    TSModuleDeclarationName, TSTypeParameterInstantiation,
 };
-use oxc_ast_visit::{VisitJs, walk_js};
+use oxc_ast_visit::{Visit, VisitJs, walk_js};
 use vize_l0::Span;
 
 use super::{Attribute, AttributeValue, Block, Child, Node, TagName, TsrxModule};
 
-pub(super) fn collect<'a>(module: &TsrxModule<'a>) -> Vec<(&'a str, Span)> {
-    let mut bindings = Bindings { rows: Vec::new() };
-    bindings.visit_program(module.program());
+pub(super) fn collect<'a>(module: &TsrxModule<'a>, runtime_only: bool) -> Vec<(&'a str, Span)> {
+    let mut bindings = Bindings {
+        rows: Vec::new(),
+        runtime_only,
+    };
+    if runtime_only {
+        VisitJs::visit_program(&mut bindings, module.program());
+    } else {
+        Visit::visit_program(&mut bindings, module.program());
+    }
     // Host placeholders contain no region AST. Each retained grammar region is
     // visited independently, so nested placeholders cannot hide declarations.
     for region in module.regions() {
@@ -26,12 +33,19 @@ pub(super) fn collect<'a>(module: &TsrxModule<'a>) -> Vec<(&'a str, Span)> {
 
 struct Bindings<'a> {
     rows: Vec<(&'a str, Span)>,
+    runtime_only: bool,
+}
+
+// Full syntax keeps all original BindingIdentifier positions, including types.
+impl<'a> Visit<'a> for Bindings<'a> {
+    fn visit_binding_identifier(&mut self, it: &BindingIdentifier<'a>) {
+        self.record(it);
+    }
 }
 
 impl<'a> VisitJs<'a> for Bindings<'a> {
     fn visit_binding_identifier(&mut self, it: &BindingIdentifier<'a>) {
-        self.rows
-            .push((it.name.as_str(), Span::new(it.span.start, it.span.end)));
+        self.record(it);
     }
 
     fn visit_declaration(&mut self, it: &Declaration<'a>) {
@@ -102,13 +116,59 @@ impl<'a> VisitJs<'a> for Bindings<'a> {
 }
 
 impl<'a> Bindings<'a> {
+    fn record(&mut self, it: &BindingIdentifier<'a>) {
+        self.rows
+            .push((it.name.as_str(), Span::new(it.span.start, it.span.end)));
+    }
+
+    fn expression(&mut self, it: &oxc_ast::ast::Expression<'a>) {
+        if self.runtime_only {
+            VisitJs::visit_expression(self, it);
+        } else {
+            Visit::visit_expression(self, it);
+        }
+    }
+
+    fn statement(&mut self, it: &oxc_ast::ast::Statement<'a>) {
+        if self.runtime_only {
+            VisitJs::visit_statement(self, it);
+        } else {
+            Visit::visit_statement(self, it);
+        }
+    }
+
+    fn for_left(&mut self, it: &oxc_ast::ast::ForStatementLeft<'a>) {
+        if self.runtime_only {
+            VisitJs::visit_for_statement_left(self, it);
+        } else {
+            Visit::visit_for_statement_left(self, it);
+        }
+    }
+
+    fn parameters(&mut self, it: &oxc_ast::ast::FormalParameters<'a>) {
+        if self.runtime_only {
+            VisitJs::visit_formal_parameters(self, it);
+        } else {
+            Visit::visit_formal_parameters(self, it);
+        }
+    }
+
+    fn arguments(&mut self, it: &TSTypeParameterInstantiation<'a>) {
+        if !self.runtime_only {
+            Visit::visit_ts_type_parameter_instantiation(self, it);
+        }
+    }
+
     fn node(&mut self, node: &Node<'a>) {
         match node {
             Node::Element(element) => {
                 if let TagName::Dynamic { expression, .. } = &element.name {
-                    self.visit_expression(expression);
+                    self.expression(expression);
                 }
-                // Opening type arguments and static tag/property names are not bindings.
+                if let Some(arguments) = &element.type_arguments {
+                    self.arguments(arguments);
+                }
+                // Static tag/property names are spans, never BindingIdentifier nodes.
                 for attribute in &element.attributes {
                     match attribute {
                         Attribute::Named {
@@ -116,7 +176,7 @@ impl<'a> Bindings<'a> {
                             ..
                         }
                         | Attribute::Shorthand { expression, .. }
-                        | Attribute::Spread { expression, .. } => self.visit_expression(expression),
+                        | Attribute::Spread { expression, .. } => self.expression(expression),
                         _ => {}
                     }
                 }
@@ -127,19 +187,19 @@ impl<'a> Bindings<'a> {
             Node::If(conditional) => {
                 for branch in &conditional.branches {
                     if let Some(test) = &branch.test {
-                        self.visit_expression(test);
+                        self.expression(test);
                     }
                     self.block(&branch.body);
                 }
             }
             Node::For(each) => {
-                self.visit_for_statement_left(&each.left);
-                self.visit_expression(&each.right);
+                self.for_left(&each.left);
+                self.expression(&each.right);
                 if let Some(index) = &each.index {
-                    self.visit_binding_identifier(index);
+                    self.record(index);
                 }
                 if let Some(key) = &each.key {
-                    self.visit_expression(key);
+                    self.expression(key);
                 }
                 self.block(&each.body);
                 if let Some(empty) = &each.empty {
@@ -147,10 +207,10 @@ impl<'a> Bindings<'a> {
                 }
             }
             Node::Switch(switch) => {
-                self.visit_expression(&switch.discriminant);
+                self.expression(&switch.discriminant);
                 for case in &switch.cases {
                     if let Some(test) = &case.test {
-                        self.visit_expression(test);
+                        self.expression(test);
                     }
                     self.block(&case.body);
                 }
@@ -162,7 +222,7 @@ impl<'a> Bindings<'a> {
                 }
                 if let Some(catch) = &boundary.catch {
                     if let Some(params) = &catch.params {
-                        self.visit_formal_parameters(params);
+                        self.parameters(params);
                     }
                     self.block(&catch.body);
                 }
@@ -175,7 +235,7 @@ impl<'a> Bindings<'a> {
             match child {
                 Child::Expression(child) => {
                     if let Some(expression) = &child.expression {
-                        self.visit_expression(expression);
+                        self.expression(expression);
                     }
                 }
                 Child::Node(node) => self.node(node),
@@ -186,7 +246,7 @@ impl<'a> Bindings<'a> {
 
     fn block(&mut self, block: &Block<'a>) {
         for statement in &block.statements {
-            self.visit_statement(statement);
+            self.statement(statement);
         }
         if let Some(render) = &block.render {
             self.node(render);

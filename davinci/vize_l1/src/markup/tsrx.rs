@@ -95,7 +95,18 @@ impl<'a> TsrxModule<'a> {
     /// liveness. The existing module and embedded code are never parsed again.
     #[must_use]
     pub fn runtime_bindings(&self) -> alloc::vec::Vec<(&'a str, Span)> {
-        bindings::collect(self)
+        bindings::collect(self, true)
+    }
+
+    /// Every actual syntactic BindingIdentifier in the host and retained regions.
+    /// This includes type-only/ambient declarations and type-parameter bindings,
+    /// since their authored TypeScript may collide with a generated import before
+    /// erasure. Literal text, property keys and tag spans create no rows. Ordering
+    /// and borrowed names/spans match `runtime_bindings`; no source text scan,
+    /// parse, scope-resolution claim or post-erasure liveness analysis is added.
+    #[must_use]
+    pub fn binding_identifiers(&self) -> alloc::vec::Vec<(&'a str, Span)> {
+        bindings::collect(self, false)
     }
 
     /// The host program. Markup regions are empty placeholders with region spans.

@@ -188,3 +188,113 @@ fn runtime_enum_namespace_and_import_equals_are_distinct_from_erased_declaration
         .collect::<alloc::vec::Vec<_>>();
     assert_eq!(module.runtime_bindings(), rows);
 }
+
+#[test]
+fn type_only_import_alias_is_a_syntactic_collision_even_without_a_runtime_binding() {
+    let source =
+        "import type { Thing as _template } from 'pkg'; export function App() @{ <div /> }";
+    let arena = Allocator::default();
+    let module = parse(&arena, source);
+    assert!(module.is_clean(), "{:?}", module.diagnostics());
+    let alias = source.find("_template").unwrap() as u32;
+    let app = source.find("App").unwrap() as u32;
+    assert_eq!(
+        module.binding_identifiers(),
+        alloc::vec![
+            ("_template", Span::new(alias, alias + 9)),
+            ("App", Span::new(app, app + 3)),
+        ]
+    );
+    assert_eq!(
+        module.runtime_bindings(),
+        alloc::vec![("App", Span::new(app, app + 3))]
+    );
+}
+
+#[test]
+fn syntactic_query_includes_interfaces_aliases_generic_and_function_type_parameters() {
+    let source = "import { type Thing as _template, live as value } from 'pkg'; interface _withSsrRender { property: string } type _tsrxComponent<Generic> = (render: Generic) => void; export function App<_defineVaporComponent>(props: Kind) @{ <div /> }";
+    let arena = Allocator::default();
+    let module = parse(&arena, source);
+    assert!(module.is_clean(), "{:?}", module.diagnostics());
+    for (actual, expected) in [
+        (
+            module.binding_identifiers(),
+            &[
+                "_template",
+                "value",
+                "_withSsrRender",
+                "_tsrxComponent",
+                "Generic",
+                "render",
+                "App",
+                "_defineVaporComponent",
+                "props",
+            ][..],
+        ),
+        (module.runtime_bindings(), &["value", "App", "props"][..]),
+    ] {
+        let rows = expected
+            .iter()
+            .map(|name| {
+                let start = source.find(name).unwrap() as u32;
+                (*name, Span::new(start, start + name.len() as u32))
+            })
+            .collect::<alloc::vec::Vec<_>>();
+        assert_eq!(actual, rows);
+    }
+}
+
+#[test]
+fn all_bindings_still_excludes_type_property_keys_literals_and_static_markup_names() {
+    let source = "type Alias = { render: string; _template: number }; interface Shape { _tsrxComponent: string } const values = { render: '_template', _tsrxComponent: 'render' }; const factory = <StaticName render=\"_template\">{'_withSsrRender'}</StaticName>;";
+    let arena = Allocator::default();
+    let module = parse(&arena, source);
+    assert!(module.is_clean(), "{:?}", module.diagnostics());
+    let rows = ["Alias", "Shape", "values", "factory"]
+        .iter()
+        .map(|name| {
+            let start = source.find(name).unwrap() as u32;
+            (*name, Span::new(start, start + name.len() as u32))
+        })
+        .collect::<alloc::vec::Vec<_>>();
+    assert_eq!(module.binding_identifiers(), rows);
+}
+
+#[test]
+fn type_bindings_in_retained_setup_and_opening_type_arguments_use_the_shared_region_walk() {
+    let source = "export function App() @{ type LocalType = (typed: string) => void; interface LocalFace { key: string } <List<(arg: number) => void> /> }";
+    let arena = Allocator::default();
+    let module = parse(&arena, source);
+    assert!(module.is_clean(), "{:?}", module.diagnostics());
+    let rows = ["App", "LocalType", "typed", "LocalFace", "arg"]
+        .iter()
+        .map(|name| {
+            let start = source.find(name).unwrap() as u32;
+            (*name, Span::new(start, start + name.len() as u32))
+        })
+        .collect::<alloc::vec::Vec<_>>();
+    assert_eq!(module.binding_identifiers(), rows);
+    let start = source.find("App").unwrap() as u32;
+    assert_eq!(
+        module.runtime_bindings(),
+        alloc::vec![("App", Span::new(start, start + 3))]
+    );
+}
+
+#[test]
+fn ambient_signatures_are_syntactic_bindings_and_remain_absent_from_runtime_rows() {
+    let source = "declare function _withSsrRender(ambient: string): void; declare class _tsrxComponent { method(signature: string): void; }";
+    let arena = Allocator::default();
+    let module = parse(&arena, source);
+    assert!(module.is_clean(), "{:?}", module.diagnostics());
+    let rows = ["_withSsrRender", "ambient", "_tsrxComponent", "signature"]
+        .iter()
+        .map(|name| {
+            let start = source.find(name).unwrap() as u32;
+            (*name, Span::new(start, start + name.len() as u32))
+        })
+        .collect::<alloc::vec::Vec<_>>();
+    assert_eq!(module.binding_identifiers(), rows);
+    assert_eq!(module.runtime_bindings(), []);
+}
