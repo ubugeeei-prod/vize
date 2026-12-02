@@ -47,11 +47,11 @@ void test(
   { skip: !process.env.VIZE_FIRST_NEWLINE_BIN, timeout: 180_000 },
   async () => {
     const fromUi = createRequire(new URL("npm/ui/package.json", root));
-    const fromVue = createRequire(fromUi.resolve("vue-vapor-runtime/package.json"));
+    const fromVue = createRequire(fromUi.resolve("vue-vapor-runtime-supported/package.json"));
     const compiler = fromVue("vue/compiler-sfc");
     const vue = fromVue("vue");
     const server = fromVue("vue/server-renderer");
-    assert.equal(compiler.version, "3.6.0-rc.9");
+    assert.equal(compiler.version, "3.6.0-rc.17");
     assert.equal(vue.version, compiler.version);
     const { transformSync } = fromUi("@babel/core");
     const { chromium } = createRequire(new URL("tests/package.json", root))("@playwright/test");
@@ -59,7 +59,7 @@ void test(
       await import("./support/first-newline-vapor-oracle.mjs");
     const runtimeUrl = dataUrl(
       readFileSync(
-        fromUi.resolve("vue-vapor-runtime/dist/vue.runtime-with-vapor.esm-browser.js"),
+        fromUi.resolve("vue-vapor-runtime-supported/dist/vue.runtime-with-vapor.esm-browser.js"),
         "utf8",
       ),
     );

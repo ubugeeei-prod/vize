@@ -31,7 +31,7 @@ export const here = path.dirname(fileURLToPath(import.meta.url));
 export const runtimeSpecs: RuntimeSpec[] = [
   { id: "stable", fixture: "vdom", version: "3.5.44", target: "vdom" },
   { id: "rc9", fixture: "vapor-rc9", version: "3.6.0-rc.9", target: "vapor" },
-  { id: "rc11", fixture: "vapor-rc11", version: "3.6.0-rc.11", target: "vapor" },
+  { id: "rc11", fixture: "vapor-rc11", version: "3.6.0-rc.17", target: "vapor" },
 ];
 export const hostSpecs: HostSpec[] = [
   { major: 7, version: "7.29.7" },
