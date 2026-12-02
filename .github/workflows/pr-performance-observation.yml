@@ -58,7 +58,7 @@ jobs:
         run: |
           set -euo pipefail
           node --test tests/tooling/typechecker-differential.test.ts tests/tooling/typechecker-generic-function-props.test.ts tests/tooling/typechecker-functional-prop-contract.test.ts 2>&1 | tee qualification-evidence/contracts.log
-          grep -F 'pass 24' qualification-evidence/contracts.log
+          grep -F 'pass 25' qualification-evidence/contracts.log
       - name: Require the registered body in the real executable inventory
         run: |
           set -euo pipefail
@@ -82,7 +82,16 @@ jobs:
         run: |
           set -euo pipefail
           cargo test --locked --profile ci -p vize_canon --lib virtual_ts:: 2>&1 | tee qualification-evidence/snapshots.log
+          cargo test --locked --profile ci -p vize_canon --lib tests::virtual_ts_tests:: 2>&1 | tee qualification-evidence/public-snapshots.log
+          cargo test --locked --profile ci -p vize_canon --lib batch::virtual_project::tests::materialize_prunes_stale_virtual_project_entries -- --exact 2>&1 | tee qualification-evidence/materialize-snapshot.log
           git diff --exit-code
+      - name: Capture the actual compiled preambles before frozen custody assertions
+        if: always()
+        env:
+          VIZE_GOLDEN_CAPTURE: ${{ github.workspace }}/qualification-evidence/raw-golden
+        run: |
+          set -euo pipefail
+          cargo test --locked --profile ci -p vize_canon --test empty_vue_star_exports complete_current_package_and_compiled_preamble_reconstruct_frozen_inputs -- --nocapture 2>&1 | tee qualification-evidence/preamble-custody.log
       - name: Preserve unaccepted actual snapshot packets for review
         if: always()
         run: |
