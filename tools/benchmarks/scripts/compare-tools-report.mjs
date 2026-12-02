@@ -1,3 +1,10 @@
+import {
+  diagnosticMismatch,
+  diagnosticMismatchNote,
+  mismatchLabel,
+  mismatchCell,
+  publishedRatio,
+} from "./benchmark-comparability.ts";
 /**
  * Reporting half of the tool comparison benchmark (tools/benchmarks/scripts/compare-tools.mjs).
  *
@@ -190,7 +197,9 @@ export function createSurface(surface) {
 }
 
 function surfaceSpeedupCell(surface) {
-  return formatSpeedup(surface.primarySpeedup);
+  return diagnosticMismatch(surface)
+    ? mismatchCell(surface)
+    : formatSpeedup(publishedRatio(surface));
 }
 
 export function renderSurfaceTable(surface, formatMs) {
@@ -215,6 +224,7 @@ function engineClassNote(surface) {
 }
 
 export const ENGINE_CLASS_TEXT = {
+  locale: "en",
   heading: (surface) => `${surface.label} — engine classes ranked separately`,
   columns: ["Engine class", "Row", "Median", "Relative to fastest in class"],
   group: (group) => group.label,
@@ -241,19 +251,33 @@ export function renderEngineClassSections(surfaces, formatMs, t = ENGINE_CLASS_T
     if (surface.engineClassRanking == null) {
       continue;
     }
-    lines.push(`#### ${t.heading(surface)}`);
+    const mismatch = diagnosticMismatch(surface);
+    lines.push(
+      `#### ${mismatch ? `${surface.label} — ${mismatchLabel(t.locale)}` : t.heading(surface)}`,
+    );
     lines.push("");
-    lines.push(`| ${t.columns.join(" | ")} |`);
+    lines.push(
+      `| ${(mismatch ? [...t.columns.slice(0, 3), t.proofColumns[3] + " / " + t.proofColumns[4]] : t.columns).join(" | ")} |`,
+    );
     lines.push("| --- | --- | ---: | ---: |");
-    for (const group of surface.engineClassRanking) {
+    const groups = mismatch
+      ? [...new Set(surface.variants.map((v) => surface.engineClasses[v.id]))].map(
+          (engineClass) => ({
+            engineClass,
+            label: ENGINE_CLASS_LABELS[engineClass],
+            rows: surface.variants.filter((v) => surface.engineClasses[v.id] === engineClass),
+          }),
+        )
+      : surface.engineClassRanking;
+    for (const group of groups) {
       for (const row of group.rows) {
         lines.push(
-          `| ${t.group(group)} | ${row.label} | ${formatMs(row.medianMs)} | ${row.relativeToFastest == null ? "n/a" : `${row.relativeToFastest.toFixed(2)}x`} |`,
+          `| ${t.group(group)} | ${row.label} | ${formatMs(row.medianMs)} | ${mismatch ? `${row.correctness?.diagnosticCount ?? "?"} / ${row.correctness?.status ?? "?"}` : row.relativeToFastest == null ? "n/a" : `${row.relativeToFastest.toFixed(2)}x`} |`,
         );
       }
     }
     lines.push("");
-    lines.push(t.note(surface));
+    lines.push(mismatch ? diagnosticMismatchNote(surface, t.locale) : t.note(surface));
     lines.push("");
     for (const rejected of surface.rejectedVariants ?? []) {
       lines.push(t.rejected(rejected));

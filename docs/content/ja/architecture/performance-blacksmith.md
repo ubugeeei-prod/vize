@@ -16,24 +16,28 @@ README と全言語のページは、同じコミット済み成果物から生�
 
 [Actions](https://github.com/ubugeeei-prod/vize/actions/runs/46826004440) · [70da12bb7dab](https://github.com/ubugeeei-prod/vize/commit/70da12bb7dab271730fe5bc73c29bcc37d0edbc7) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
 
-| 対象                                                  | ファイル数 | 比較ツール             | 比較ツールの中央値 | Vize 1T | Vize max | 速度比     |
-| ----------------------------------------------------- | ---------- | ---------------------- | ------------------ | ------- | -------- | ---------- |
-| SFC コンパイル                                        | 15,000     | @vue/compiler-sfc (1T) | 15.78s             | 3.22s   | 340.4ms  | **46.3x**  |
-| 巨大 SFC コンパイル                                   | 1          | @vue/compiler-sfc (1T) | 173.8ms            | 34.0ms  | 31.4ms   | **5.5x**   |
-| 巨大 SFC 型検査                                       | 1          | vue-tsc                | 2.75s              | 422.6ms | 429.1ms  | **6.4x**   |
-| Lint                                                  | 15,000     | eslint-plugin-vue (1T) | 96.52s             | 6.17s   | 440.9ms  | **218.9x** |
-| フォーマット                                          | 15,000     | Prettier CLI           | 140.11s            | 3.94s   | 1.05s    | **133.7x** |
-| 型検査                                                | 500        | vue-tsc                | 7.20s              | 626.6ms | 498.5ms  | **14.4x**  |
-| Vite ビルド                                           | 1,000      | @vitejs/plugin-vue     | 1.27s              | n/a     | 473.3ms  | **2.7x**   |
-| Vite dev: サーバー起動                                | 1,000      | @vitejs/plugin-vue     | 115.4ms            | n/a     | 101.6ms  | **1.1x**   |
-| Vite dev: 初回ロード (client)                         | 1,000      | @vitejs/plugin-vue     | 879.4ms            | n/a     | 438.2ms  | **2.0x**   |
-| Vite dev: 初回ロード (ssr)                            | 1,000      | @vitejs/plugin-vue     | 619.1ms            | n/a     | 317.4ms  | **2.0x**   |
-| Vite dev: コンポーネント編集の HMR フック             | 1,000      | @vitejs/plugin-vue     | 6.5ms              | n/a     | 33.3ms   | **0.20x**  |
-| Vite dev: コンポーネント編集後の再配信 (client + ssr) | 1,000      | @vitejs/plugin-vue     | 4.3ms              | n/a     | 2.7ms    | **1.6x**   |
-| Vite dev: 共有型編集の HMR フック                     | 1,000      | @vitejs/plugin-vue     | 3.5ms              | n/a     | 26.0ms   | **0.14x**  |
-| Vite dev: 共有型編集後の再配信 (client + ssr)         | 1,000      | @vitejs/plugin-vue     | 977.7ms            | n/a     | 444.9ms  | **2.2x**   |
-| Nuxt ビルド                                           | 500        | Nuxt default compiler  | 3.54s              | n/a     | 3.11s    | **1.1x**   |
-| Musea                                                 | 240        | n/a                    | n/a                | n/a     | 119.8ms  | n/a        |
+| 対象                                                  | ファイル数 | 比較ツール             | 比較ツールの中央値 | Vize 1T | Vize max | 速度比                                             |
+| ----------------------------------------------------- | ---------- | ---------------------- | ------------------ | ------- | -------- | -------------------------------------------------- |
+| SFC コンパイル                                        | 15,000     | @vue/compiler-sfc (1T) | 15.78s             | 3.22s   | 340.4ms  | **46.3x**                                          |
+| 巨大 SFC コンパイル                                   | 1          | @vue/compiler-sfc (1T) | 173.8ms            | 34.0ms  | 31.4ms   | **5.5x**                                           |
+| 巨大 SFC 型検査                                       | 1          | vue-tsc                | 2.75s              | 422.6ms | 429.1ms  | **6.4x**                                           |
+| Lint                                                  | 15,000     | eslint-plugin-vue (1T) | 96.52s             | 6.17s   | 440.9ms  | **218.9x**                                         |
+| フォーマット                                          | 15,000     | Prettier CLI           | 140.11s            | 3.94s   | 1.05s    | **133.7x**                                         |
+| 型検査                                                | 500        | vue-tsc                | 7.20s              | 626.6ms | 498.5ms  | 診断結果が不一致のため比較不可 (450 vs 0 件の診断) |
+| Vite ビルド                                           | 1,000      | @vitejs/plugin-vue     | 1.27s              | n/a     | 473.3ms  | **2.7x**                                           |
+| Vite dev: サーバー起動                                | 1,000      | @vitejs/plugin-vue     | 115.4ms            | n/a     | 101.6ms  | **1.1x**                                           |
+| Vite dev: 初回ロード (client)                         | 1,000      | @vitejs/plugin-vue     | 879.4ms            | n/a     | 438.2ms  | **2.0x**                                           |
+| Vite dev: 初回ロード (ssr)                            | 1,000      | @vitejs/plugin-vue     | 619.1ms            | n/a     | 317.4ms  | **2.0x**                                           |
+| Vite dev: コンポーネント編集の HMR フック             | 1,000      | @vitejs/plugin-vue     | 6.5ms              | n/a     | 33.3ms   | **0.20x**                                          |
+| Vite dev: コンポーネント編集後の再配信 (client + ssr) | 1,000      | @vitejs/plugin-vue     | 4.3ms              | n/a     | 2.7ms    | **1.6x**                                           |
+| Vite dev: 共有型編集の HMR フック                     | 1,000      | @vitejs/plugin-vue     | 3.5ms              | n/a     | 26.0ms   | **0.14x**                                          |
+| Vite dev: 共有型編集後の再配信 (client + ssr)         | 1,000      | @vitejs/plugin-vue     | 977.7ms            | n/a     | 444.9ms  | **2.2x**                                           |
+| Nuxt ビルド                                           | 500        | Nuxt default compiler  | 3.54s              | n/a     | 3.11s    | **1.1x**                                           |
+| Musea                                                 | 240        | n/a                    | n/a                | n/a     | 119.8ms  | n/a                                                |
+
+**Type check: 診断結果が不一致のため比較不可.** 以下は診断数 / 終了コードです。同じエンジン内でも診断結果が異なるため、時間は観測値として残し、速度比やエンジン内順位は掲載しません。エラー注入テストの成功は同等の検査を保証しません。
+
+vue-tsc: 450 / 2; verter-tsc: 200 / 1; Golar typecheck: 450 / 1; Golar (lint+check): 450 / 1; Vize check (1T): 0 / 0; Vize check (max): 0 / 0; Vize check (--checkers 4): 0 / 0; Vize check (--checkers 8): 0 / 0; Vize check (--checkers 16): 0 / 0; Vize check (--checkers 32): 0 / 0; tsc + Vize mapper: 0 / 0; tsc + Vize mapper (--checkers 4): 0 / 0; tsc + Vize mapper (--checkers 8): 0 / 0; tsc + Vize mapper (--checkers 16): 0 / 0; tsc + Vize mapper (--checkers 32): 0 / 0; tsc + Vue mapper: 450 / 2; tsc + Vue mapper (--checkers 4): 450 / 2; tsc + Vue mapper (--checkers 8): 450 / 2; tsc + Vue mapper (--checkers 16): 450 / 2; tsc + Vue mapper (--checkers 32): 450 / 2; tsrs + Vize mapper: 0 / 0; tsrs + Vize mapper (--fast): 0 / 0; tsrs + Vue mapper: 450 / 2; tsrs + Vue mapper (--fast): 450 / 2.
 
 型検査の速度比は、Vue プロジェクトが実際に使っている型チェッカー vue-tsc との比較です。vue-tsc は JavaScript 版 TypeScript コンパイラを、Vize はネイティブ tsgo を動かすため、この倍率にはツールチェーン全体の差が含まれ、Vue レイヤ単体の差ではありません。Vue レイヤだけを見たい場合は、詳細スナップショットのエンジンクラス別の表で同一エンジン同士の順位を比較してください。各計測で診断処理の検証を通過していますが、ツール間で診断の対応範囲は異なります。精度の同等性や、過去の Vize からの性能改善を示す倍率ではありません。検証を通過しなかった比較ツールには、時間や順位を掲載しません。
 
@@ -124,36 +128,38 @@ README と全言語のページは、同じコミット済み成果物から生�
 | tsrs + Vue mapper                 |              4 | 成功             |      0 |          0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
 | tsrs + Vue mapper (--fast)        |              4 | 成功             |      0 |          0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
 
-#### 型検査: エンジン種別ごとの順位
+#### Type check — 診断結果が不一致のため比較不可
 
-| エンジン種別                          | 比較対象                          |  中央値 | 同種の最速比 |
-| ------------------------------------- | --------------------------------- | ------: | -----------: |
-| JavaScript TypeScript エンジン (tsc)  | vue-tsc                           |   7.20s |        1.00x |
-| ネイティブ TypeScript エンジン (tsgo) | tsc + Vize mapper (--checkers 8)  | 254.3ms |        1.00x |
-| ネイティブ TypeScript エンジン (tsgo) | tsc + Vize mapper (--checkers 16) | 255.0ms |        1.00x |
-| ネイティブ TypeScript エンジン (tsgo) | tsc + Vize mapper (--checkers 4)  | 257.5ms |        1.01x |
-| ネイティブ TypeScript エンジン (tsgo) | tsc + Vize mapper                 | 259.3ms |        1.02x |
-| ネイティブ TypeScript エンジン (tsgo) | tsc + Vize mapper (--checkers 32) | 268.4ms |        1.05x |
-| ネイティブ TypeScript エンジン (tsgo) | Vize check (--checkers 8)         | 435.4ms |        1.71x |
-| ネイティブ TypeScript エンジン (tsgo) | Vize check (--checkers 4)         | 442.7ms |        1.74x |
-| ネイティブ TypeScript エンジン (tsgo) | Vize check (--checkers 16)        | 447.1ms |        1.76x |
-| ネイティブ TypeScript エンジン (tsgo) | Vize check (--checkers 32)        | 470.9ms |        1.85x |
-| ネイティブ TypeScript エンジン (tsgo) | Vize check (max)                  | 498.5ms |        1.96x |
-| ネイティブ TypeScript エンジン (tsgo) | Vize check (1T)                   | 626.6ms |        2.46x |
-| ネイティブ TypeScript エンジン (tsgo) | Golar (lint+check)                |   2.18s |        8.57x |
-| ネイティブ TypeScript エンジン (tsgo) | Golar typecheck                   |   2.21s |        8.70x |
-| ネイティブ TypeScript エンジン (tsgo) | tsc + Vue mapper (--checkers 16)  |   2.69s |       10.60x |
-| ネイティブ TypeScript エンジン (tsgo) | tsc + Vue mapper (--checkers 32)  |   2.70s |       10.62x |
-| ネイティブ TypeScript エンジン (tsgo) | tsc + Vue mapper (--checkers 8)   |   2.75s |       10.81x |
-| ネイティブ TypeScript エンジン (tsgo) | tsc + Vue mapper                  |   2.83s |       11.14x |
-| ネイティブ TypeScript エンジン (tsgo) | tsc + Vue mapper (--checkers 4)   |   2.86s |       11.23x |
-| ネイティブ TypeScript エンジン (tsgo) | verter-tsc                        |   5.55s |       21.83x |
-| ネイティブ TypeScript ポート (tsrs)   | tsrs + Vize mapper (--fast)       | 211.9ms |        1.00x |
-| ネイティブ TypeScript ポート (tsrs)   | tsrs + Vize mapper                | 217.1ms |        1.02x |
-| ネイティブ TypeScript ポート (tsrs)   | tsrs + Vue mapper (--fast)        |   2.55s |       12.04x |
-| ネイティブ TypeScript ポート (tsrs)   | tsrs + Vue mapper                 |   2.68s |       12.66x |
+| エンジン種別                          | 比較対象                          |  中央値 | 診断数 / 終了コード |
+| ------------------------------------- | --------------------------------- | ------: | ------------------: |
+| JavaScript TypeScript エンジン (tsc)  | vue-tsc                           |   7.20s |             450 / 2 |
+| ネイティブ TypeScript エンジン (tsgo) | verter-tsc                        |   5.55s |             200 / 1 |
+| ネイティブ TypeScript エンジン (tsgo) | Golar typecheck                   |   2.21s |             450 / 1 |
+| ネイティブ TypeScript エンジン (tsgo) | Golar (lint+check)                |   2.18s |             450 / 1 |
+| ネイティブ TypeScript エンジン (tsgo) | Vize check (1T)                   | 626.6ms |               0 / 0 |
+| ネイティブ TypeScript エンジン (tsgo) | Vize check (max)                  | 498.5ms |               0 / 0 |
+| ネイティブ TypeScript エンジン (tsgo) | Vize check (--checkers 4)         | 442.7ms |               0 / 0 |
+| ネイティブ TypeScript エンジン (tsgo) | Vize check (--checkers 8)         | 435.4ms |               0 / 0 |
+| ネイティブ TypeScript エンジン (tsgo) | Vize check (--checkers 16)        | 447.1ms |               0 / 0 |
+| ネイティブ TypeScript エンジン (tsgo) | Vize check (--checkers 32)        | 470.9ms |               0 / 0 |
+| ネイティブ TypeScript エンジン (tsgo) | tsc + Vize mapper                 | 259.3ms |               0 / 0 |
+| ネイティブ TypeScript エンジン (tsgo) | tsc + Vize mapper (--checkers 4)  | 257.5ms |               0 / 0 |
+| ネイティブ TypeScript エンジン (tsgo) | tsc + Vize mapper (--checkers 8)  | 254.3ms |               0 / 0 |
+| ネイティブ TypeScript エンジン (tsgo) | tsc + Vize mapper (--checkers 16) | 255.0ms |               0 / 0 |
+| ネイティブ TypeScript エンジン (tsgo) | tsc + Vize mapper (--checkers 32) | 268.4ms |               0 / 0 |
+| ネイティブ TypeScript エンジン (tsgo) | tsc + Vue mapper                  |   2.83s |             450 / 2 |
+| ネイティブ TypeScript エンジン (tsgo) | tsc + Vue mapper (--checkers 4)   |   2.86s |             450 / 2 |
+| ネイティブ TypeScript エンジン (tsgo) | tsc + Vue mapper (--checkers 8)   |   2.75s |             450 / 2 |
+| ネイティブ TypeScript エンジン (tsgo) | tsc + Vue mapper (--checkers 16)  |   2.69s |             450 / 2 |
+| ネイティブ TypeScript エンジン (tsgo) | tsc + Vue mapper (--checkers 32)  |   2.70s |             450 / 2 |
+| ネイティブ TypeScript ポート (tsrs)   | tsrs + Vize mapper                | 217.1ms |               0 / 0 |
+| ネイティブ TypeScript ポート (tsrs)   | tsrs + Vize mapper (--fast)       | 211.9ms |               0 / 0 |
+| ネイティブ TypeScript ポート (tsrs)   | tsrs + Vue mapper                 |   2.68s |             450 / 2 |
+| ネイティブ TypeScript ポート (tsrs)   | tsrs + Vue mapper (--fast)        |   2.55s |             450 / 2 |
 
-速度比は同じ TypeScript エンジン種別内の比較に限定しています。診断範囲は異なるため、精度の同等性を示すものではありません。JavaScript TypeScript エンジンの vue-tsc は同じ実行の参考値として掲載し、エンジンをまたぐ速度比は算出しません。
+**Type check: 診断結果が不一致のため比較不可.** 以下は診断数 / 終了コードです。同じエンジン内でも診断結果が異なるため、時間は観測値として残し、速度比やエンジン内順位は掲載しません。エラー注入テストの成功は同等の検査を保証しません。
+
+vue-tsc: 450 / 2; verter-tsc: 200 / 1; Golar typecheck: 450 / 1; Golar (lint+check): 450 / 1; Vize check (1T): 0 / 0; Vize check (max): 0 / 0; Vize check (--checkers 4): 0 / 0; Vize check (--checkers 8): 0 / 0; Vize check (--checkers 16): 0 / 0; Vize check (--checkers 32): 0 / 0; tsc + Vize mapper: 0 / 0; tsc + Vize mapper (--checkers 4): 0 / 0; tsc + Vize mapper (--checkers 8): 0 / 0; tsc + Vize mapper (--checkers 16): 0 / 0; tsc + Vize mapper (--checkers 32): 0 / 0; tsc + Vue mapper: 450 / 2; tsc + Vue mapper (--checkers 4): 450 / 2; tsc + Vue mapper (--checkers 8): 450 / 2; tsc + Vue mapper (--checkers 16): 450 / 2; tsc + Vue mapper (--checkers 32): 450 / 2; tsrs + Vize mapper: 0 / 0; tsrs + Vize mapper (--fast): 0 / 0; tsrs + Vue mapper: 450 / 2; tsrs + Vue mapper (--fast): 450 / 2.
 
 型検査の実行検証（厳密なテンプレート検査、ウォームアップ前の検証、毎回の診断再確認）:
 

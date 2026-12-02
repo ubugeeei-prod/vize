@@ -27,6 +27,7 @@ export interface MeasuredVariant {
   runs: number[];
   throughput?: string;
   devRuns?: DevRun[];
+  correctness?: { status: number; diagnosticCount: number };
 }
 
 export interface MeasuredSurface {

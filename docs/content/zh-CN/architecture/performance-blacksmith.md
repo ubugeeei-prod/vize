@@ -14,24 +14,28 @@ README 与所有语言页面均由同一个已提交的产物生成。文件数�
 
 [Actions](https://github.com/ubugeeei-prod/vize/actions/runs/46826004440) · [70da12bb7dab](https://github.com/ubugeeei-prod/vize/commit/70da12bb7dab271730fe5bc73c29bcc37d0edbc7) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
 
-| 项目                                             | 文件数 | 比较工具               | 比较工具中位数 | Vize 1T | Vize max | 速度比     |
-| ------------------------------------------------ | ------ | ---------------------- | -------------- | ------- | -------- | ---------- |
-| SFC 编译                                         | 15,000 | @vue/compiler-sfc (1T) | 15.78s         | 3.22s   | 340.4ms  | **46.3x**  |
-| 大型 SFC 编译                                    | 1      | @vue/compiler-sfc (1T) | 173.8ms        | 34.0ms  | 31.4ms   | **5.5x**   |
-| 大型 SFC 类型检查                                | 1      | vue-tsc                | 2.75s          | 422.6ms | 429.1ms  | **6.4x**   |
-| Lint                                             | 15,000 | eslint-plugin-vue (1T) | 96.52s         | 6.17s   | 440.9ms  | **218.9x** |
-| 格式化                                           | 15,000 | Prettier CLI           | 140.11s        | 3.94s   | 1.05s    | **133.7x** |
-| 类型检查                                         | 500    | vue-tsc                | 7.20s          | 626.6ms | 498.5ms  | **14.4x**  |
-| Vite 构建                                        | 1,000  | @vitejs/plugin-vue     | 1.27s          | n/a     | 473.3ms  | **2.7x**   |
-| Vite dev：服务器启动                             | 1,000  | @vitejs/plugin-vue     | 115.4ms        | n/a     | 101.6ms  | **1.1x**   |
-| Vite dev：首次加载（client）                     | 1,000  | @vitejs/plugin-vue     | 879.4ms        | n/a     | 438.2ms  | **2.0x**   |
-| Vite dev：首次加载（ssr）                        | 1,000  | @vitejs/plugin-vue     | 619.1ms        | n/a     | 317.4ms  | **2.0x**   |
-| Vite dev：组件编辑的热更新钩子                   | 1,000  | @vitejs/plugin-vue     | 6.5ms          | n/a     | 33.3ms   | **0.20x**  |
-| Vite dev：组件编辑后重新提供（client + ssr）     | 1,000  | @vitejs/plugin-vue     | 4.3ms          | n/a     | 2.7ms    | **1.6x**   |
-| Vite dev：共享类型编辑的热更新钩子               | 1,000  | @vitejs/plugin-vue     | 3.5ms          | n/a     | 26.0ms   | **0.14x**  |
-| Vite dev：共享类型编辑后重新提供（client + ssr） | 1,000  | @vitejs/plugin-vue     | 977.7ms        | n/a     | 444.9ms  | **2.2x**   |
-| Nuxt 构建                                        | 500    | Nuxt default compiler  | 3.54s          | n/a     | 3.11s    | **1.1x**   |
-| Musea                                            | 240    | n/a                    | n/a            | n/a     | 119.8ms  | n/a        |
+| 项目                                             | 文件数 | 比较工具               | 比较工具中位数 | Vize 1T | Vize max | 速度比                                     |
+| ------------------------------------------------ | ------ | ---------------------- | -------------- | ------- | -------- | ------------------------------------------ |
+| SFC 编译                                         | 15,000 | @vue/compiler-sfc (1T) | 15.78s         | 3.22s   | 340.4ms  | **46.3x**                                  |
+| 大型 SFC 编译                                    | 1      | @vue/compiler-sfc (1T) | 173.8ms        | 34.0ms  | 31.4ms   | **5.5x**                                   |
+| 大型 SFC 类型检查                                | 1      | vue-tsc                | 2.75s          | 422.6ms | 429.1ms  | **6.4x**                                   |
+| Lint                                             | 15,000 | eslint-plugin-vue (1T) | 96.52s         | 6.17s   | 440.9ms  | **218.9x**                                 |
+| 格式化                                           | 15,000 | Prettier CLI           | 140.11s        | 3.94s   | 1.05s    | **133.7x**                                 |
+| 类型检查                                         | 500    | vue-tsc                | 7.20s          | 626.6ms | 498.5ms  | 诊断结果不一致，不可比较 (450 vs 0 条诊断) |
+| Vite 构建                                        | 1,000  | @vitejs/plugin-vue     | 1.27s          | n/a     | 473.3ms  | **2.7x**                                   |
+| Vite dev：服务器启动                             | 1,000  | @vitejs/plugin-vue     | 115.4ms        | n/a     | 101.6ms  | **1.1x**                                   |
+| Vite dev：首次加载（client）                     | 1,000  | @vitejs/plugin-vue     | 879.4ms        | n/a     | 438.2ms  | **2.0x**                                   |
+| Vite dev：首次加载（ssr）                        | 1,000  | @vitejs/plugin-vue     | 619.1ms        | n/a     | 317.4ms  | **2.0x**                                   |
+| Vite dev：组件编辑的热更新钩子                   | 1,000  | @vitejs/plugin-vue     | 6.5ms          | n/a     | 33.3ms   | **0.20x**                                  |
+| Vite dev：组件编辑后重新提供（client + ssr）     | 1,000  | @vitejs/plugin-vue     | 4.3ms          | n/a     | 2.7ms    | **1.6x**                                   |
+| Vite dev：共享类型编辑的热更新钩子               | 1,000  | @vitejs/plugin-vue     | 3.5ms          | n/a     | 26.0ms   | **0.14x**                                  |
+| Vite dev：共享类型编辑后重新提供（client + ssr） | 1,000  | @vitejs/plugin-vue     | 977.7ms        | n/a     | 444.9ms  | **2.2x**                                   |
+| Nuxt 构建                                        | 500    | Nuxt default compiler  | 3.54s          | n/a     | 3.11s    | **1.1x**                                   |
+| Musea                                            | 240    | n/a                    | n/a            | n/a     | 119.8ms  | n/a                                        |
+
+**Type check: 诊断结果不一致，不可比较.** 以下为诊断数 / 退出状态。同一引擎内的诊断结果也不同，因此仅保留实测时间，不公布加速比或引擎内排名。错误注入测试通过不代表检查等价。
+
+vue-tsc: 450 / 2; verter-tsc: 200 / 1; Golar typecheck: 450 / 1; Golar (lint+check): 450 / 1; Vize check (1T): 0 / 0; Vize check (max): 0 / 0; Vize check (--checkers 4): 0 / 0; Vize check (--checkers 8): 0 / 0; Vize check (--checkers 16): 0 / 0; Vize check (--checkers 32): 0 / 0; tsc + Vize mapper: 0 / 0; tsc + Vize mapper (--checkers 4): 0 / 0; tsc + Vize mapper (--checkers 8): 0 / 0; tsc + Vize mapper (--checkers 16): 0 / 0; tsc + Vize mapper (--checkers 32): 0 / 0; tsc + Vue mapper: 450 / 2; tsc + Vue mapper (--checkers 4): 450 / 2; tsc + Vue mapper (--checkers 8): 450 / 2; tsc + Vue mapper (--checkers 16): 450 / 2; tsc + Vue mapper (--checkers 32): 450 / 2; tsrs + Vize mapper: 0 / 0; tsrs + Vize mapper (--fast): 0 / 0; tsrs + Vue mapper: 450 / 2; tsrs + Vue mapper (--fast): 450 / 2.
 
 类型检查速度比比较 Vize 与 vue-tsc，即 Vue 项目当前实际使用的类型检查器。vue-tsc 运行 JavaScript 版 TypeScript 编译器，而 Vize 运行原生 tsgo，因此该比值涵盖整条工具链，而非仅 Vue 层；完整快照中按引擎类别分组的表格会在同一引擎内部排名，用于单独衡量 Vue 层。每次计时都通过诊断工作验证，但不同工具的诊断覆盖范围并不相同。这些比值不代表准确性相同，也不代表相对于旧版 Vize 的性能提升。未通过验证的比较工具不发布耗时或排名。
 
@@ -122,36 +126,38 @@ Backend: native TypeScript engine ready at <code>/home/runner/&#95;work/vize/viz
 | tsrs + Vue mapper                 |            4 | 通过           |      0 |        0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
 | tsrs + Vue mapper (--fast)        |            4 | 通过           |      0 |        0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
 
-#### 类型检查: 按引擎类别分别排名
+#### Type check — 诊断结果不一致，不可比较
 
-| 引擎类别                         | 对比项                            |  中位数 | 相对同类最快项 |
-| -------------------------------- | --------------------------------- | ------: | -------------: |
-| JavaScript TypeScript 引擎 (tsc) | vue-tsc                           |   7.20s |          1.00x |
-| 原生 TypeScript 引擎 (tsgo)      | tsc + Vize mapper (--checkers 8)  | 254.3ms |          1.00x |
-| 原生 TypeScript 引擎 (tsgo)      | tsc + Vize mapper (--checkers 16) | 255.0ms |          1.00x |
-| 原生 TypeScript 引擎 (tsgo)      | tsc + Vize mapper (--checkers 4)  | 257.5ms |          1.01x |
-| 原生 TypeScript 引擎 (tsgo)      | tsc + Vize mapper                 | 259.3ms |          1.02x |
-| 原生 TypeScript 引擎 (tsgo)      | tsc + Vize mapper (--checkers 32) | 268.4ms |          1.05x |
-| 原生 TypeScript 引擎 (tsgo)      | Vize check (--checkers 8)         | 435.4ms |          1.71x |
-| 原生 TypeScript 引擎 (tsgo)      | Vize check (--checkers 4)         | 442.7ms |          1.74x |
-| 原生 TypeScript 引擎 (tsgo)      | Vize check (--checkers 16)        | 447.1ms |          1.76x |
-| 原生 TypeScript 引擎 (tsgo)      | Vize check (--checkers 32)        | 470.9ms |          1.85x |
-| 原生 TypeScript 引擎 (tsgo)      | Vize check (max)                  | 498.5ms |          1.96x |
-| 原生 TypeScript 引擎 (tsgo)      | Vize check (1T)                   | 626.6ms |          2.46x |
-| 原生 TypeScript 引擎 (tsgo)      | Golar (lint+check)                |   2.18s |          8.57x |
-| 原生 TypeScript 引擎 (tsgo)      | Golar typecheck                   |   2.21s |          8.70x |
-| 原生 TypeScript 引擎 (tsgo)      | tsc + Vue mapper (--checkers 16)  |   2.69s |         10.60x |
-| 原生 TypeScript 引擎 (tsgo)      | tsc + Vue mapper (--checkers 32)  |   2.70s |         10.62x |
-| 原生 TypeScript 引擎 (tsgo)      | tsc + Vue mapper (--checkers 8)   |   2.75s |         10.81x |
-| 原生 TypeScript 引擎 (tsgo)      | tsc + Vue mapper                  |   2.83s |         11.14x |
-| 原生 TypeScript 引擎 (tsgo)      | tsc + Vue mapper (--checkers 4)   |   2.86s |         11.23x |
-| 原生 TypeScript 引擎 (tsgo)      | verter-tsc                        |   5.55s |         21.83x |
-| 原生 TypeScript 移植版 (tsrs)    | tsrs + Vize mapper (--fast)       | 211.9ms |          1.00x |
-| 原生 TypeScript 移植版 (tsrs)    | tsrs + Vize mapper                | 217.1ms |          1.02x |
-| 原生 TypeScript 移植版 (tsrs)    | tsrs + Vue mapper (--fast)        |   2.55s |         12.04x |
-| 原生 TypeScript 移植版 (tsrs)    | tsrs + Vue mapper                 |   2.68s |         12.66x |
+| 引擎类别                         | 对比项                            |  中位数 | 诊断数 / 退出状态 |
+| -------------------------------- | --------------------------------- | ------: | ----------------: |
+| JavaScript TypeScript 引擎 (tsc) | vue-tsc                           |   7.20s |           450 / 2 |
+| 原生 TypeScript 引擎 (tsgo)      | verter-tsc                        |   5.55s |           200 / 1 |
+| 原生 TypeScript 引擎 (tsgo)      | Golar typecheck                   |   2.21s |           450 / 1 |
+| 原生 TypeScript 引擎 (tsgo)      | Golar (lint+check)                |   2.18s |           450 / 1 |
+| 原生 TypeScript 引擎 (tsgo)      | Vize check (1T)                   | 626.6ms |             0 / 0 |
+| 原生 TypeScript 引擎 (tsgo)      | Vize check (max)                  | 498.5ms |             0 / 0 |
+| 原生 TypeScript 引擎 (tsgo)      | Vize check (--checkers 4)         | 442.7ms |             0 / 0 |
+| 原生 TypeScript 引擎 (tsgo)      | Vize check (--checkers 8)         | 435.4ms |             0 / 0 |
+| 原生 TypeScript 引擎 (tsgo)      | Vize check (--checkers 16)        | 447.1ms |             0 / 0 |
+| 原生 TypeScript 引擎 (tsgo)      | Vize check (--checkers 32)        | 470.9ms |             0 / 0 |
+| 原生 TypeScript 引擎 (tsgo)      | tsc + Vize mapper                 | 259.3ms |             0 / 0 |
+| 原生 TypeScript 引擎 (tsgo)      | tsc + Vize mapper (--checkers 4)  | 257.5ms |             0 / 0 |
+| 原生 TypeScript 引擎 (tsgo)      | tsc + Vize mapper (--checkers 8)  | 254.3ms |             0 / 0 |
+| 原生 TypeScript 引擎 (tsgo)      | tsc + Vize mapper (--checkers 16) | 255.0ms |             0 / 0 |
+| 原生 TypeScript 引擎 (tsgo)      | tsc + Vize mapper (--checkers 32) | 268.4ms |             0 / 0 |
+| 原生 TypeScript 引擎 (tsgo)      | tsc + Vue mapper                  |   2.83s |           450 / 2 |
+| 原生 TypeScript 引擎 (tsgo)      | tsc + Vue mapper (--checkers 4)   |   2.86s |           450 / 2 |
+| 原生 TypeScript 引擎 (tsgo)      | tsc + Vue mapper (--checkers 8)   |   2.75s |           450 / 2 |
+| 原生 TypeScript 引擎 (tsgo)      | tsc + Vue mapper (--checkers 16)  |   2.69s |           450 / 2 |
+| 原生 TypeScript 引擎 (tsgo)      | tsc + Vue mapper (--checkers 32)  |   2.70s |           450 / 2 |
+| 原生 TypeScript 移植版 (tsrs)    | tsrs + Vize mapper                | 217.1ms |             0 / 0 |
+| 原生 TypeScript 移植版 (tsrs)    | tsrs + Vize mapper (--fast)       | 211.9ms |             0 / 0 |
+| 原生 TypeScript 移植版 (tsrs)    | tsrs + Vue mapper                 |   2.68s |           450 / 2 |
+| 原生 TypeScript 移植版 (tsrs)    | tsrs + Vue mapper (--fast)        |   2.55s |           450 / 2 |
 
-速度比仅比较使用相同 TypeScript 引擎类别的工具。诊断覆盖范围可能不同，因此这不代表准确性相同。使用 JavaScript TypeScript 引擎的 vue-tsc 仅作为同次运行的时间参考，不计算跨引擎速度比。
+**Type check: 诊断结果不一致，不可比较.** 以下为诊断数 / 退出状态。同一引擎内的诊断结果也不同，因此仅保留实测时间，不公布加速比或引擎内排名。错误注入测试通过不代表检查等价。
+
+vue-tsc: 450 / 2; verter-tsc: 200 / 1; Golar typecheck: 450 / 1; Golar (lint+check): 450 / 1; Vize check (1T): 0 / 0; Vize check (max): 0 / 0; Vize check (--checkers 4): 0 / 0; Vize check (--checkers 8): 0 / 0; Vize check (--checkers 16): 0 / 0; Vize check (--checkers 32): 0 / 0; tsc + Vize mapper: 0 / 0; tsc + Vize mapper (--checkers 4): 0 / 0; tsc + Vize mapper (--checkers 8): 0 / 0; tsc + Vize mapper (--checkers 16): 0 / 0; tsc + Vize mapper (--checkers 32): 0 / 0; tsc + Vue mapper: 450 / 2; tsc + Vue mapper (--checkers 4): 450 / 2; tsc + Vue mapper (--checkers 8): 450 / 2; tsc + Vue mapper (--checkers 16): 450 / 2; tsc + Vue mapper (--checkers 32): 450 / 2; tsrs + Vize mapper: 0 / 0; tsrs + Vize mapper (--fast): 0 / 0; tsrs + Vue mapper: 450 / 2; tsrs + Vue mapper (--fast): 450 / 2.
 
 类型检查工作验证（严格模板检查；预热前验证；每次运行重新核对诊断）:
 

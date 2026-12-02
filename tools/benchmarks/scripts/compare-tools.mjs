@@ -913,7 +913,9 @@ export function renderMarkdown(data) {
   }
   lines.push("");
   lines.push(...renderEngineClassSections(data.surfaces, formatMs));
-  lines.push("Fairness notes:");
+  lines.push(
+    "Recorded fairness notes (measurement-time provenance; current diagnostic-mismatch labels take precedence over the recorded comparison policy):",
+  );
   for (const note of data.fairness) {
     lines.push(`- ${note}`);
   }

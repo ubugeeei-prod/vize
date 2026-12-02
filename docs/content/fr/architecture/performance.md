@@ -220,10 +220,14 @@ Un seul artefact versionné alimente le README et toutes les langues. Le nombre 
 
 [Actions](https://github.com/ubugeeei-prod/vize/actions/runs/46826004440) · [70da12bb7dab](https://github.com/ubugeeei-prod/vize/commit/70da12bb7dab271730fe5bc73c29bcc37d0edbc7) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
 
-| Mesure                      | Fichiers | Outil comparé | Médiane comparée | Vize 1T | Vize max | Rapport   |
-| --------------------------- | -------- | ------------- | ---------------- | ------- | -------- | --------- |
-| Vérification des types      | 500      | vue-tsc       | 7.20s            | 626.6ms | 498.5ms  | **14.4x** |
-| Vérification SFC volumineux | 1        | vue-tsc       | 2.75s            | 422.6ms | 429.1ms  | **6.4x**  |
+| Mesure                      | Fichiers | Outil comparé | Médiane comparée | Vize 1T | Vize max | Rapport                                                                |
+| --------------------------- | -------- | ------------- | ---------------- | ------- | -------- | ---------------------------------------------------------------------- |
+| Vérification des types      | 500      | vue-tsc       | 7.20s            | 626.6ms | 498.5ms  | Diagnostics différents ; comparaison impossible (450 vs 0 diagnostics) |
+| Vérification SFC volumineux | 1        | vue-tsc       | 2.75s            | 422.6ms | 429.1ms  | **6.4x**                                                               |
+
+**Type check: Diagnostics différents ; comparaison impossible.** Les valeurs indiquent diagnostics / code de sortie. Les temps sont conservés sans rapport de vitesse ni classement, car les diagnostics diffèrent, même avec le même moteur. Les erreurs injectées ne démontrent pas une vérification équivalente.
+
+vue-tsc: 450 / 2; verter-tsc: 200 / 1; Golar typecheck: 450 / 1; Golar (lint+check): 450 / 1; Vize check (1T): 0 / 0; Vize check (max): 0 / 0; Vize check (--checkers 4): 0 / 0; Vize check (--checkers 8): 0 / 0; Vize check (--checkers 16): 0 / 0; Vize check (--checkers 32): 0 / 0; tsc + Vize mapper: 0 / 0; tsc + Vize mapper (--checkers 4): 0 / 0; tsc + Vize mapper (--checkers 8): 0 / 0; tsc + Vize mapper (--checkers 16): 0 / 0; tsc + Vize mapper (--checkers 32): 0 / 0; tsc + Vue mapper: 450 / 2; tsc + Vue mapper (--checkers 4): 450 / 2; tsc + Vue mapper (--checkers 8): 450 / 2; tsc + Vue mapper (--checkers 16): 450 / 2; tsc + Vue mapper (--checkers 32): 450 / 2; tsrs + Vize mapper: 0 / 0; tsrs + Vize mapper (--fast): 0 / 0; tsrs + Vue mapper: 450 / 2; tsrs + Vue mapper (--fast): 450 / 2.
 
 Les rapports de vérification des types comparent Vize et vue-tsc, le vérificateur qu'utilisent aujourd'hui les projets Vue. vue-tsc s'appuie sur le compilateur TypeScript en JavaScript tandis que Vize s'appuie sur tsgo natif : le rapport porte donc sur toute la chaîne d'outils et non sur la seule couche Vue ; les tableaux par classe de moteur de l'instantané complet classent les outils d'un même moteur entre eux pour isoler cette couche. Chaque exécution chronométrée valide le travail de diagnostic, mais la couverture varie selon les outils. Ces rapports ne prouvent ni une précision équivalente ni un gain par rapport à une ancienne version de Vize. Aucun temps ni classement n'est publié pour les comparateurs rejetés.
 

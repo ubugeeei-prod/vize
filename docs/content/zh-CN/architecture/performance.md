@@ -221,10 +221,14 @@ README 与所有语言页面均由同一个已提交的产物生成。文件数�
 
 [Actions](https://github.com/ubugeeei-prod/vize/actions/runs/46826004440) · [70da12bb7dab](https://github.com/ubugeeei-prod/vize/commit/70da12bb7dab271730fe5bc73c29bcc37d0edbc7) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
 
-| 项目              | 文件数 | 比较工具 | 比较工具中位数 | Vize 1T | Vize max | 速度比    |
-| ----------------- | ------ | -------- | -------------- | ------- | -------- | --------- |
-| 类型检查          | 500    | vue-tsc  | 7.20s          | 626.6ms | 498.5ms  | **14.4x** |
-| 大型 SFC 类型检查 | 1      | vue-tsc  | 2.75s          | 422.6ms | 429.1ms  | **6.4x**  |
+| 项目              | 文件数 | 比较工具 | 比较工具中位数 | Vize 1T | Vize max | 速度比                                     |
+| ----------------- | ------ | -------- | -------------- | ------- | -------- | ------------------------------------------ |
+| 类型检查          | 500    | vue-tsc  | 7.20s          | 626.6ms | 498.5ms  | 诊断结果不一致，不可比较 (450 vs 0 条诊断) |
+| 大型 SFC 类型检查 | 1      | vue-tsc  | 2.75s          | 422.6ms | 429.1ms  | **6.4x**                                   |
+
+**Type check: 诊断结果不一致，不可比较.** 以下为诊断数 / 退出状态。同一引擎内的诊断结果也不同，因此仅保留实测时间，不公布加速比或引擎内排名。错误注入测试通过不代表检查等价。
+
+vue-tsc: 450 / 2; verter-tsc: 200 / 1; Golar typecheck: 450 / 1; Golar (lint+check): 450 / 1; Vize check (1T): 0 / 0; Vize check (max): 0 / 0; Vize check (--checkers 4): 0 / 0; Vize check (--checkers 8): 0 / 0; Vize check (--checkers 16): 0 / 0; Vize check (--checkers 32): 0 / 0; tsc + Vize mapper: 0 / 0; tsc + Vize mapper (--checkers 4): 0 / 0; tsc + Vize mapper (--checkers 8): 0 / 0; tsc + Vize mapper (--checkers 16): 0 / 0; tsc + Vize mapper (--checkers 32): 0 / 0; tsc + Vue mapper: 450 / 2; tsc + Vue mapper (--checkers 4): 450 / 2; tsc + Vue mapper (--checkers 8): 450 / 2; tsc + Vue mapper (--checkers 16): 450 / 2; tsc + Vue mapper (--checkers 32): 450 / 2; tsrs + Vize mapper: 0 / 0; tsrs + Vize mapper (--fast): 0 / 0; tsrs + Vue mapper: 450 / 2; tsrs + Vue mapper (--fast): 450 / 2.
 
 类型检查速度比比较 Vize 与 vue-tsc，即 Vue 项目当前实际使用的类型检查器。vue-tsc 运行 JavaScript 版 TypeScript 编译器，而 Vize 运行原生 tsgo，因此该比值涵盖整条工具链，而非仅 Vue 层；完整快照中按引擎类别分组的表格会在同一引擎内部排名，用于单独衡量 Vue 层。每次计时都通过诊断工作验证，但不同工具的诊断覆盖范围并不相同。这些比值不代表准确性相同，也不代表相对于旧版 Vize 的性能提升。未通过验证的比较工具不发布耗时或排名。
 

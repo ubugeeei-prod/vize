@@ -1,3 +1,9 @@
+import {
+  diagnosticMismatch,
+  diagnosticMismatchNote,
+  mismatchCell,
+  publishedRatio,
+} from "./benchmark-comparability.ts";
 import { formatMs, renderDocument } from "./compare-tools.mjs";
 import { formatSpeedup, getVariant, renderEngineClassSections } from "./compare-tools-report.mjs";
 import { SNAPSHOT_LOCALES, SURFACE_ORDER, surfaceLabel } from "./published-snapshot-locales.mjs";
@@ -37,27 +43,36 @@ export function provenance(data, locale) {
 export const provenanceDetails = (data, locale) => renderProvenanceLines(data, locale).join("\n");
 
 export function summaryTable(data, locale, ids = SURFACE_ORDER) {
-  return table(
-    SNAPSHOT_LOCALES[locale].columns,
-    ids.flatMap((id) => {
-      const s = data.surfaces.find((surface) => surface.id === id);
-      if (!s) return [];
-      const baseline = getVariant(s, s.speedupBaselineId ?? s.baselineId);
-      const single = getVariant(s, s.vizeSingleId);
-      const max = getVariant(s, s.vizeMaxId);
-      return [
-        [
-          surfaceLabel(s, locale),
-          s.files.toLocaleString("en-US"),
-          baseline?.label ?? "n/a",
-          formatMs(baseline?.medianMs),
-          single ? formatMs(single.medianMs) : "n/a",
-          formatMs(max.medianMs),
-          s.primarySpeedup == null ? "n/a" : `**${formatSpeedup(s.primarySpeedup)}**`,
-        ],
-      ];
-    }),
-  );
+  return [
+    table(
+      SNAPSHOT_LOCALES[locale].columns,
+      ids.flatMap((id) => {
+        const s = data.surfaces.find((surface) => surface.id === id);
+        if (!s) return [];
+        const baseline = getVariant(s, s.speedupBaselineId ?? s.baselineId);
+        const single = getVariant(s, s.vizeSingleId);
+        const max = getVariant(s, s.vizeMaxId);
+        return [
+          [
+            surfaceLabel(s, locale),
+            s.files.toLocaleString("en-US"),
+            baseline?.label ?? "n/a",
+            formatMs(baseline?.medianMs),
+            single ? formatMs(single.medianMs) : "n/a",
+            formatMs(max.medianMs),
+            diagnosticMismatch(s)
+              ? mismatchCell(s, locale)
+              : publishedRatio(s) == null
+                ? "n/a"
+                : `**${formatSpeedup(publishedRatio(s))}**`,
+          ],
+        ];
+      }),
+    ),
+    ...data.surfaces
+      .filter((s) => ids.includes(s.id) && diagnosticMismatch(s))
+      .map((s) => diagnosticMismatchNote(s, locale)),
+  ].join("\n\n");
 }
 
 const formatKb = (kb) =>
@@ -79,11 +94,28 @@ export function typecheckTable(surface) {
     formatMs(variant.medianMs),
     formatMs(variant.cpuMedianMs),
     formatKb(variant.rssMedianKb),
-    baseline ? formatSpeedup(baseline.medianMs / variant.medianMs).replace("x", "×") : "n/a",
+    diagnosticMismatch(surface)
+      ? `${variant.correctness.diagnosticCount} / ${variant.correctness.status}`
+      : baseline
+        ? formatSpeedup(baseline.medianMs / variant.medianMs).replace("x", "×")
+        : "n/a",
   ]);
   return [
     `Type-check rows on the ${surface.files.toLocaleString("en-US")}-SFC corpus: each tool at its fastest measured setting (the full checker-count matrix is in the snapshot). Each row reports every planted diagnostic before it is timed. Warm is the median of the measured runs, Cold is the row's first timed run, CPU is user+sys time of the whole process tree (mapper processes included), and Peak RSS is the largest single process.`,
-    table(["Checker", "Setting", "Engine", "Cold", "Warm", "CPU", "Peak RSS", "vs vue-tsc"], rows),
+    diagnosticMismatchNote(surface),
+    table(
+      [
+        "Checker",
+        "Setting",
+        "Engine",
+        "Cold",
+        "Warm",
+        "CPU",
+        "Peak RSS",
+        diagnosticMismatch(surface) ? "Diagnostics / exit status" : "vs vue-tsc",
+      ],
+      rows,
+    ),
   ].join("\n\n");
 }
 
@@ -137,7 +169,9 @@ export function readmeSection(data) {
       tool,
       formatMs(getVariant(s, s.speedupBaselineId).medianMs),
       formatMs(getVariant(s, s.vizeMaxId).medianMs),
-      `**${formatSpeedup(s.primarySpeedup).replace("x", "×")}**`,
+      diagnosticMismatch(s)
+        ? mismatchCell(s)
+        : `**${formatSpeedup(publishedRatio(s)).replace("x", "×")}**`,
     ];
   });
   return [

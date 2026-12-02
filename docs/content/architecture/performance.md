@@ -285,10 +285,14 @@ One committed artifact supplies the README and every locale. File counts are sta
 
 [Actions](https://github.com/ubugeeei-prod/vize/actions/runs/46826004440) · [70da12bb7dab](https://github.com/ubugeeei-prod/vize/commit/70da12bb7dab271730fe5bc73c29bcc37d0edbc7) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
 
-| Surface              | Files | Existing tool | Existing median | Vize 1T | Vize max | Speedup   |
-| -------------------- | ----- | ------------- | --------------- | ------- | -------- | --------- |
-| Type check           | 500   | vue-tsc       | 7.20s           | 626.6ms | 498.5ms  | **14.4x** |
-| Large SFC type check | 1     | vue-tsc       | 2.75s           | 422.6ms | 429.1ms  | **6.4x**  |
+| Surface              | Files | Existing tool | Existing median | Vize 1T | Vize max | Speedup                                                    |
+| -------------------- | ----- | ------------- | --------------- | ------- | -------- | ---------------------------------------------------------- |
+| Type check           | 500   | vue-tsc       | 7.20s           | 626.6ms | 498.5ms  | Diagnostic mismatch; not comparable (450 vs 0 diagnostics) |
+| Large SFC type check | 1     | vue-tsc       | 2.75s           | 422.6ms | 429.1ms  | **6.4x**                                                   |
+
+**Type check: Diagnostic mismatch; not comparable.** Counts below are diagnostics / exit status. Timings are retained as observations; no speedup or engine ranking is published because these rows checked different diagnostic results, including within the same engine. Passing planted-error tests does not establish equivalent checking.
+
+vue-tsc: 450 / 2; verter-tsc: 200 / 1; Golar typecheck: 450 / 1; Golar (lint+check): 450 / 1; Vize check (1T): 0 / 0; Vize check (max): 0 / 0; Vize check (--checkers 4): 0 / 0; Vize check (--checkers 8): 0 / 0; Vize check (--checkers 16): 0 / 0; Vize check (--checkers 32): 0 / 0; tsc + Vize mapper: 0 / 0; tsc + Vize mapper (--checkers 4): 0 / 0; tsc + Vize mapper (--checkers 8): 0 / 0; tsc + Vize mapper (--checkers 16): 0 / 0; tsc + Vize mapper (--checkers 32): 0 / 0; tsc + Vue mapper: 450 / 2; tsc + Vue mapper (--checkers 4): 450 / 2; tsc + Vue mapper (--checkers 8): 450 / 2; tsc + Vue mapper (--checkers 16): 450 / 2; tsc + Vue mapper (--checkers 32): 450 / 2; tsrs + Vize mapper: 0 / 0; tsrs + Vize mapper (--fast): 0 / 0; tsrs + Vue mapper: 450 / 2; tsrs + Vue mapper (--fast): 450 / 2.
 
 Type-check ratios compare Vize with vue-tsc, the type checker Vue projects run today. vue-tsc drives the JavaScript TypeScript compiler while Vize drives native tsgo, so the ratio covers the whole toolchain rather than the Vue layer alone; the per-engine-class tables in the full snapshot rank same-engine tools against each other to isolate that layer. Each timed invocation passes diagnostic-work validation. Diagnostic coverage differs between tools; these ratios do not prove accuracy parity or a performance improvement over an earlier Vize version. Rejected comparators have no published timing or rank.
 

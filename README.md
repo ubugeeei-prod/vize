@@ -164,14 +164,14 @@ One committed artifact supplies the README and every locale. File counts are sta
 
 [Actions](https://github.com/ubugeeei-prod/vize/actions/runs/46826004440) · [70da12bb7dab](https://github.com/ubugeeei-prod/vize/commit/70da12bb7dab271730fe5bc73c29bcc37d0edbc7) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
 
-| Surface     | Files  | Existing tool      | Existing | Vize    | Speedup    |
-| ----------- | ------ | ------------------ | -------- | ------- | ---------- |
-| SFC compile | 15,000 | @vue/compiler-sfc  | 15.78s   | 340.4ms | **46.3×**  |
-| Lint        | 15,000 | eslint-plugin-vue  | 96.52s   | 440.9ms | **218.9×** |
-| Format      | 15,000 | Prettier           | 140.11s  | 1.05s   | **133.7×** |
-| Type check  | 500    | vue-tsc            | 7.20s    | 498.5ms | **14.4×**  |
-| Vite build  | 1,000  | @vitejs/plugin-vue | 1.27s    | 473.3ms | **2.7×**   |
-| Nuxt build  | 500    | Nuxt compiler      | 3.54s    | 3.11s   | **1.1×**   |
+| Surface     | Files  | Existing tool      | Existing | Vize    | Speedup                                                    |
+| ----------- | ------ | ------------------ | -------- | ------- | ---------------------------------------------------------- |
+| SFC compile | 15,000 | @vue/compiler-sfc  | 15.78s   | 340.4ms | **46.3×**                                                  |
+| Lint        | 15,000 | eslint-plugin-vue  | 96.52s   | 440.9ms | **218.9×**                                                 |
+| Format      | 15,000 | Prettier           | 140.11s  | 1.05s   | **133.7×**                                                 |
+| Type check  | 500    | vue-tsc            | 7.20s    | 498.5ms | Diagnostic mismatch; not comparable (450 vs 0 diagnostics) |
+| Vite build  | 1,000  | @vitejs/plugin-vue | 1.27s    | 473.3ms | **2.7×**                                                   |
+| Nuxt build  | 500    | Nuxt compiler      | 3.54s    | 3.11s   | **1.1×**                                                   |
 
 Vite dev server rows: 1,000 components, each importing its props type from a module that extends a type re-exported by a 200-module star barrel, with `client`, `ssr` and a component-free `worker` environment. Every run starts a fresh dev server per compiler in its own process with empty caches. First load requests every module in `client`, then in `ssr`. An edit's hot-update hooks are the compiler plugin's `hotUpdate`/`handleHotUpdate` time over all environments; "served" requests every affected module again in both environments.
 
@@ -189,17 +189,21 @@ Outputs carrying the shared type edit, `client` / `ssr` of 1,000 (fewest over th
 
 Type-check rows on the 500-SFC corpus: each tool at its fastest measured setting (the full checker-count matrix is in the snapshot). Each row reports every planted diagnostic before it is timed. Warm is the median of the measured runs, Cold is the row's first timed run, CPU is user+sys time of the whole process tree (mapper processes included), and Peak RSS is the largest single process.
 
-| Checker            | Setting       | Engine                          | Cold    | Warm    | CPU     | Peak RSS | vs vue-tsc |
-| ------------------ | ------------- | ------------------------------- | ------- | ------- | ------- | -------- | ---------- |
-| vue-tsc            | default       | JS TypeScript engine (tsc)      | 7.25s   | 7.20s   | 11.15s  | 1,245 MB | 1.0×       |
-| verter-tsc         | default       | native TypeScript engine (tsgo) | 5.56s   | 5.55s   | 3.90s   | 603 MB   | 1.3×       |
-| Golar typecheck    | default       | native TypeScript engine (tsgo) | 2.21s   | 2.21s   | 6.07s   | 923 MB   | 3.3×       |
-| Golar (lint+check) | default       | native TypeScript engine (tsgo) | 2.22s   | 2.18s   | 6.01s   | 911 MB   | 3.3×       |
-| vize check         | --checkers 8  | native TypeScript engine (tsgo) | 457.3ms | 435.4ms | 5.23s   | 261 MB   | 16.5×      |
-| tsc + Vize mapper  | --checkers 8  | native TypeScript engine (tsgo) | 253.4ms | 254.3ms | 1.93s   | 252 MB   | 28.3×      |
-| tsc + Vue mapper   | --checkers 16 | native TypeScript engine (tsgo) | 2.69s   | 2.69s   | 7.62s   | 542 MB   | 2.7×       |
-| tsrs + Vize mapper | --fast        | native TypeScript port (tsrs)   | 209.9ms | 211.9ms | 760.0ms | 201 MB   | 34.0×      |
-| tsrs + Vue mapper  | --fast        | native TypeScript port (tsrs)   | 2.55s   | 2.55s   | 4.73s   | 527 MB   | 2.8×       |
+**Type check: Diagnostic mismatch; not comparable.** Counts below are diagnostics / exit status. Timings are retained as observations; no speedup or engine ranking is published because these rows checked different diagnostic results, including within the same engine. Passing planted-error tests does not establish equivalent checking.
+
+vue-tsc: 450 / 2; verter-tsc: 200 / 1; Golar typecheck: 450 / 1; Golar (lint+check): 450 / 1; Vize check (1T): 0 / 0; Vize check (max): 0 / 0; Vize check (--checkers 4): 0 / 0; Vize check (--checkers 8): 0 / 0; Vize check (--checkers 16): 0 / 0; Vize check (--checkers 32): 0 / 0; tsc + Vize mapper: 0 / 0; tsc + Vize mapper (--checkers 4): 0 / 0; tsc + Vize mapper (--checkers 8): 0 / 0; tsc + Vize mapper (--checkers 16): 0 / 0; tsc + Vize mapper (--checkers 32): 0 / 0; tsc + Vue mapper: 450 / 2; tsc + Vue mapper (--checkers 4): 450 / 2; tsc + Vue mapper (--checkers 8): 450 / 2; tsc + Vue mapper (--checkers 16): 450 / 2; tsc + Vue mapper (--checkers 32): 450 / 2; tsrs + Vize mapper: 0 / 0; tsrs + Vize mapper (--fast): 0 / 0; tsrs + Vue mapper: 450 / 2; tsrs + Vue mapper (--fast): 450 / 2.
+
+| Checker            | Setting       | Engine                          | Cold    | Warm    | CPU     | Peak RSS | Diagnostics / exit status |
+| ------------------ | ------------- | ------------------------------- | ------- | ------- | ------- | -------- | ------------------------- |
+| vue-tsc            | default       | JS TypeScript engine (tsc)      | 7.25s   | 7.20s   | 11.15s  | 1,245 MB | 450 / 2                   |
+| verter-tsc         | default       | native TypeScript engine (tsgo) | 5.56s   | 5.55s   | 3.90s   | 603 MB   | 200 / 1                   |
+| Golar typecheck    | default       | native TypeScript engine (tsgo) | 2.21s   | 2.21s   | 6.07s   | 923 MB   | 450 / 1                   |
+| Golar (lint+check) | default       | native TypeScript engine (tsgo) | 2.22s   | 2.18s   | 6.01s   | 911 MB   | 450 / 1                   |
+| vize check         | --checkers 8  | native TypeScript engine (tsgo) | 457.3ms | 435.4ms | 5.23s   | 261 MB   | 0 / 0                     |
+| tsc + Vize mapper  | --checkers 8  | native TypeScript engine (tsgo) | 253.4ms | 254.3ms | 1.93s   | 252 MB   | 0 / 0                     |
+| tsc + Vue mapper   | --checkers 16 | native TypeScript engine (tsgo) | 2.69s   | 2.69s   | 7.62s   | 542 MB   | 450 / 2                   |
+| tsrs + Vize mapper | --fast        | native TypeScript port (tsrs)   | 209.9ms | 211.9ms | 760.0ms | 201 MB   | 0 / 0                     |
+| tsrs + Vue mapper  | --fast        | native TypeScript port (tsrs)   | 2.55s   | 2.55s   | 4.73s   | 527 MB   | 450 / 2                   |
 
 Type-check ratios compare Vize with vue-tsc, the type checker Vue projects run today. vue-tsc drives the JavaScript TypeScript compiler while Vize drives native tsgo, so the ratio covers the whole toolchain rather than the Vue layer alone; the per-engine-class tables in the full snapshot rank same-engine tools against each other to isolate that layer. Each timed invocation passes diagnostic-work validation. Diagnostic coverage differs between tools; these ratios do not prove accuracy parity or a performance improvement over an earlier Vize version. Rejected comparators have no published timing or rank.
 

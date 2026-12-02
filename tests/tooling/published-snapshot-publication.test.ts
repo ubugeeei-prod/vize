@@ -14,6 +14,10 @@ import { SNAPSHOT_LOCALES } from "../../tools/benchmarks/scripts/published-snaps
 import { diagnosticText } from "../../tools/benchmarks/scripts/published-snapshot-diagnostics.mjs";
 import { PROVENANCE_LABELS } from "../../tools/benchmarks/scripts/benchmark-provenance.mjs";
 import {
+  diagnosticMismatch,
+  mismatchLabel,
+} from "../../tools/benchmarks/scripts/benchmark-comparability.ts";
+import {
   updateReadme,
   updatePerformance,
 } from "../../tools/benchmarks/scripts/published-snapshot-sections.mjs";
@@ -43,7 +47,9 @@ test("every locale labels the tsrs engine class in both ranking tables", async (
       );
       if (!group) continue;
       const section = page
-        .split(`#### ${diagnosticText(locale).heading(surface)}\n`)[1]
+        .split(
+          `#### ${diagnosticMismatch(surface) ? `${surface.label} — ${mismatchLabel(locale)}` : diagnosticText(locale).heading(surface)}\n`,
+        )[1]
         ?.split("\n#### ")[0];
       assert.ok(section, `${locale}/${surface.id}`);
       const rows = section
