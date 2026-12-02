@@ -58,11 +58,11 @@ is used. These are NEW fresh diagnostic ELFs; they cannot reconstruct the
 missing measured ELFs or clear the observed2/3/4-edit regressions, CLI wall/RSS,
 release+15104B or historical FX3 helper holds.
 
-Ten strictTS controls exercise actual Git source/lock custody, missing/wrong
+Twelve strictTS controls exercise actual Git source/lock custody, missing/wrong
 backend, Cargo/ELF/profile refusal, zero/ignored/misnamed libtest refusal, all
 nine packet markers, exact text/address symbolization admission and an actual
 timed-out Node process with preopened stdout/stderr files. The named TAP guard
-requires all ten/no skips. Additional actual malformedUTF8 child streams refuse
+requires all twelve/no skips. Additional actual malformedUTF8 child streams refuse
 only after raw/status retention; a fatal decoder preserves valid BOM bytes.
 Inherited RUSTC, Cargo build/target rustflags/linker and profile overrides refuse
 before compilation, with safe present/hash/byte-count custody. The effective
@@ -72,7 +72,15 @@ its test now compares the actual canonical path, without weakening the source
 or backend checks. That initial TAP remains external retained evidence.
 
 Every child has preopened raw descriptors and a bounded detached process group.
-Timeout refuses after killing that group and retains partial raw bytes. The
+Direct-child exit does not complete capture until the group is confirmed gone.
+An exit0 launcher with residual descendants refuses and triggers cleanup.
+Execution reserves up to2seconds for group cleanup INSIDE the original child
+cap; a surviving/unconfirmed group or unknown direct status cannot qualify.
+Raw/status/cleanup metadata are retained before assertions or fatal decoding.
+Real typed exit0-parent/live-grandchild and timeout-grandchild controls retain
+their own raw/status packets, including uncertainty; clean-child completion
+also passes positively. The actually executed retained test copy is rehashed
+after all invocations alongside original/source/backend checks. The
 always-run packaging step archives complete/partial source, controller, ELF,
 Cargo and process data even when assertions fail. Process metadata uses only
 an explicit public environment allowlist, never runner credential variables.

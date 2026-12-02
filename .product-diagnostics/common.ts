@@ -139,6 +139,10 @@ export function context(outArg: string, source: string, env: NodeJS.ProcessEnv) 
       stderr: image(stderr),
     });
     assert.equal(result.error, null);
+    assert.equal(result.directClosed, true);
+    assert.equal(result.cleanup.confirmed, true);
+    assert.equal(result.cleanup.residualAtClose, false);
+    assert.equal(result.cleanup.error, null);
     assert.equal(result.signal, null);
     assert.equal(result.status, 0, `child refused; exact raw stderr retained at ${stderr}`);
     // Decode only after the exact bytes/status/process receipt are on disk.

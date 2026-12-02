@@ -107,6 +107,7 @@ for (const [index, target] of manifest.targets.entries()) {
         : null,
     });
   }
+  assert.equal(image(elf.retained.path).sha256, elf.retained.sha256);
   assert.equal(image(elf.original).sha256, elf.retained.sha256);
   result.push({ package: target.package, artifact, elf, laws });
 }

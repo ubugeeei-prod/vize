@@ -1,6 +1,15 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { chmodSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
@@ -20,6 +29,31 @@ import {
 } from "./contract.ts";
 import { cleanEnv, requiredBackend, sourceProof } from "./common.ts";
 const directory = dirname(fileURLToPath(import.meta.url));
+function retainProcessControl(
+  label: string,
+  result: Awaited<ReturnType<typeof captureProcess>>,
+  stdout: string,
+  stderr: string,
+): void {
+  const root = process.env.PRODUCT_CONTROL_EVIDENCE;
+  if (!root) return;
+  const out = join(root, label);
+  mkdirSync(out, { recursive: true });
+  copyFileSync(stdout, join(out, "stdout"));
+  copyFileSync(stderr, join(out, "stderr"));
+  writeFileSync(
+    join(out, "process.json"),
+    JSON.stringify(
+      {
+        ...result,
+        stdoutSha256: sha(readFileSync(stdout)),
+        stderrSha256: sha(readFileSync(stderr)),
+      },
+      null,
+      2,
+    ) + "\n",
+  );
+}
 test("FX4 manifest rejects changed source tree count and ignored selection", () => {
   const source: unknown = JSON.parse(readFileSync(join(directory, "fx4.json"), "utf8"));
   parseFx4(source);
@@ -165,12 +199,10 @@ test("timed out child preserves its actual stdout and stderr bytes before refusa
   try {
     const result = await captureProcess(
       process.execPath,
-      [
-        "-e",
-        'process.stdout.write("partial stdout\\n");process.stderr.write("partial stderr\\n");setInterval(()=>{},1000)',
-      ],
+      [join(directory, "process-fixture.ts"), "timeout"],
       { cwd: root, env: process.env, timeout: 500, stdout, stderr },
     );
+    retainProcessControl("timeout", result, stdout, stderr);
     assert.notEqual(result.error, null);
     assert.equal(result.signal, "SIGKILL");
     assert.equal(readFileSync(stdout, "utf8"), "partial stdout\n");
@@ -210,14 +242,17 @@ test("invalid UTF8 stdout and stderr refuse after raw bytes and status are retai
   try {
     const result = await captureProcess(
       process.execPath,
-      [
-        "-e",
-        "process.stdout.write(Buffer.from([0xc3,0x28]));process.stderr.write(Buffer.from([0xff]))",
-      ],
+      [join(directory, "process-fixture.ts"), "invalid-utf8"],
       { cwd: root, env: process.env, timeout: 2_000, stdout, stderr },
     );
+    retainProcessControl("invalid-utf8", result, stdout, stderr);
     writeFileSync(join(root, "status.json"), JSON.stringify(result));
-    assert.deepEqual(result, { status: 0, signal: null, error: null });
+    assert.equal(result.status, 0);
+    assert.equal(result.signal, null);
+    assert.equal(result.error, null);
+    assert.equal(result.directClosed, true);
+    assert.equal(result.cleanup.confirmed, true);
+    assert.equal(result.cleanup.residualAtClose, false);
     assert.deepEqual(readFileSync(stdout), Buffer.from([0xc3, 0x28]));
     assert.deepEqual(readFileSync(stderr), Buffer.from([0xff]));
     assert.throws(() => utf8(readFileSync(stdout)));
@@ -243,4 +278,64 @@ test("compiler source target flags linker and profile overrides cannot alter ord
   ])
     assert.throws(() => noCompilerOverrides(compilerInputs({ [name]: "unexpected" })));
   assert.throws(() => noCompilerOverrides(compilerInputs({ RUSTFLAGS: "" })));
+});
+
+test("an exit0 parent with a live inherited-FD grandchild refuses while a clean child passes", async () => {
+  const root = mkdtempSync(join(tmpdir(), "product-descendant-control-"));
+  try {
+    for (const mode of ["success", "exit0-grandchild"] as const) {
+      const stdout = join(root, `${mode}.stdout`),
+        stderr = join(root, `${mode}.stderr`),
+        marker = join(root, `${mode}.pid`);
+      const result = await captureProcess(
+        process.execPath,
+        [join(directory, "process-fixture.ts"), mode, marker],
+        { cwd: root, env: process.env, timeout: 2_000, stdout, stderr },
+      );
+      retainProcessControl(mode, result, stdout, stderr);
+      assert.equal(result.status, 0);
+      assert.equal(result.directClosed, true);
+      if (mode === "success") {
+        assert.equal(result.error, null);
+        assert.equal(result.cleanup.confirmed, true);
+        assert.equal(result.cleanup.residualAtClose, false);
+      } else {
+        assert(Number(readFileSync(marker, "utf8")) > 0);
+        assert.notEqual(result.error, null);
+        assert.equal(result.cleanup.residualAtClose, true);
+        assert.equal(result.cleanup.killAttempted, true);
+        const final = readFileSync(stdout);
+        await new Promise((done) => setTimeout(done, 50));
+        assert.deepEqual(readFileSync(stdout), final);
+      }
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+test("timed out owned grandchildren retain cleanup uncertainty and cannot qualify as success", async () => {
+  const root = mkdtempSync(join(tmpdir(), "product-descendant-timeout-")),
+    stdout = join(root, "stdout"),
+    stderr = join(root, "stderr"),
+    marker = join(root, "pid");
+  try {
+    const result = await captureProcess(
+      process.execPath,
+      [join(directory, "process-fixture.ts"), "timeout-grandchild", marker],
+      { cwd: root, env: process.env, timeout: 2_000, stdout, stderr },
+    );
+    retainProcessControl("timeout-grandchild", result, stdout, stderr);
+    assert(Number(readFileSync(marker, "utf8")) > 0);
+    assert.notEqual(result.error, null);
+    assert.equal(result.cleanup.killAttempted, true);
+    assert(result.executionTimeoutMs + result.cleanupReserveMs <= result.timeoutMs);
+    assert(result.status !== 0 || result.error !== null);
+    assert(readFileSync(stdout, "utf8").includes("grandchild stdout"));
+    assert(readFileSync(stderr, "utf8").includes("grandchild stderr"));
+    const final = readFileSync(stdout);
+    await new Promise((done) => setTimeout(done, 50));
+    assert.deepEqual(readFileSync(stdout), final);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
