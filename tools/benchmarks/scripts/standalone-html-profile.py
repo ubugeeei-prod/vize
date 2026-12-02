@@ -27,6 +27,18 @@ receipt['nonStringInputs'] = non_string_inputs
 assert paths
 input_manifest = out/'manifest.json'
 input_manifest.write_text(json.dumps([str(head/p) for p in paths]))
+slot_source = '<main>' + ''.join(
+    f'<slot name="named{i}" :value="item">Fallback {i}</slot>'
+    f'<slot :name="key{i}" v-bind="entry">{{{{ value{i} }}}}</slot>'
+    '<div v-pre><slot name="literal">{{ raw }}</slot></div>'
+    '<template #default="scope"><slot :value="scope.value"></slot></template>'
+    for i in range(24)
+) + '</main>'
+slot_file = out/'slot-heavy.html'
+slot_file.write_text(slot_source)
+slot_manifest = out/'slot-manifest.json'
+slot_manifest.write_text(json.dumps([str(slot_file)]))
+receipt['syntheticInputs'] = [{'path':'slot-heavy.html','sha256':hashlib.sha256(slot_source.encode()).hexdigest(),'kind':'slot-classification-and-frozen-syntax'}]
 external = out/'external-manifest.txt'
 external.write_text(''.join(str(head/p)+'\0' for p in paths))
 receipt['inputs'] = [{'path':p,'sha256':hashlib.sha256((head/p).read_bytes()).hexdigest()} for p in paths]
@@ -101,14 +113,14 @@ for role in ['base','head']:
     shutil.rmtree(pathlib.Path(os.environ['RUNNER_TEMP'])/'standalone-html-target')
 
 summary=[]
-for group, preset in [(group,preset) for group in ['all','small'] for preset in ['default','opinionated','essential','incremental','ecosystem','nuxt','all']]:
+for group, preset in [(group,preset) for group in ['all','small','slots'] for preset in ['default','opinionated','essential','incremental','ecosystem','nuxt','all']]:
     samples={'base':[],'head':[]}
     for pair in range(5):
         for role in (['base','head'] if pair%2==0 else ['head','base']):
             packet=out/f'{group}-{preset}-{role}-{pair}.json'
             memory=packet.with_suffix('.rss.txt')
             argv=['/usr/bin/time','-f','%M','-o',str(memory),receipt['roles'][role]['binary']]
-            env=dict(os.environ,VIZE_HTML_MANIFEST=str(input_manifest),VIZE_HTML_OUTPUT=str(packet),VIZE_HTML_PRESET=preset,VIZE_HTML_GROUP=group)
+            env=dict(os.environ,VIZE_HTML_MANIFEST=str(slot_manifest if group == 'slots' else input_manifest),VIZE_HTML_OUTPUT=str(packet),VIZE_HTML_PRESET=preset,VIZE_HTML_GROUP=group)
             child=subprocess.run(argv,cwd=source,env=env,capture_output=True,text=True)
             (out/f'{group}-{preset}-{role}-{pair}.stderr.txt').write_text(child.stderr)
             assert child.returncode==0,child.stdout[-8000:]+child.stderr[-8000:]
