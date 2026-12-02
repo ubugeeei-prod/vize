@@ -145,3 +145,32 @@ fn vue_folding_runs_after_entity_decode_and_preserves_other_whitespace() {
         [97, 0xd800, 32, 98]
     );
 }
+
+#[test]
+fn unicode_prefixes_and_crlf_boundaries_preserve_complete_content() {
+    let arena = Allocator::new();
+    for (raw, expected) in [
+        ("π&bogus;🐈&amp;Ω", "π&bogus;🐈&Ω"),
+        ("&😀abc;&amp;", "&😀abc;&"),
+        ("🐈&amp;amp;𐀀", "🐈&amp;𐀀"),
+        ("π&#x110000", "π&#x110000"),
+        ("\r\n \tα \r \tβ\r\n", "α β"),
+        ("x\r\n\r\ny", "x y"),
+        ("\r\n\r\n", ""),
+    ] {
+        assert_eq!(
+            cook_quoted(&arena, raw).unwrap(),
+            JsStringValue::Utf8(expected),
+            "{raw:?}"
+        );
+    }
+    let raw = "π&#x110000;";
+    assert_eq!(
+        cook_quoted(&arena, raw),
+        Err(NumericEntityRange {
+            literal: "&#x110000;",
+            start: 2,
+            end: 12,
+        })
+    );
+}

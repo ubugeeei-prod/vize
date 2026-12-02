@@ -36,28 +36,35 @@ pub fn cook_quoted<'a>(
         return Ok(JsStringValue::Utf8(raw));
     }
     let mut decoded: Option<Vec<u16>> = None;
-    let mut cursor = 0;
-    let mut chunk = 0;
-    while let Some(offset) = raw.as_bytes()[cursor..]
-        .iter()
-        .position(|&byte| byte == b'&')
-    {
-        let start = cursor + offset;
-        if let Some((end, value)) = entity(raw, start)? {
-            let units = decoded.get_or_insert_with(|| Vec::with_capacity(raw.len()));
-            units.extend(raw[chunk..start].encode_utf16());
+    let mut characters = raw.chars();
+    let mut prefix_characters = 0;
+    loop {
+        let remaining = characters.as_str();
+        let Some(character) = characters.next() else {
+            break;
+        };
+        if character == '&'
+            && let Some((after, value)) = entity(remaining, raw.len() - remaining.len())?
+        {
+            let units = decoded.get_or_insert_with(|| {
+                let mut units = Vec::with_capacity(raw.len());
+                for character in raw.chars().take(prefix_characters) {
+                    push_character(&mut units, character);
+                }
+                units
+            });
             value.push(units);
-            chunk = end;
-            cursor = end;
+            characters = after;
+            continue;
+        }
+        if let Some(units) = &mut decoded {
+            push_character(units, character);
         } else {
-            cursor = start + 1;
+            prefix_characters += 1;
         }
     }
     let mut units = match decoded {
-        Some(mut units) => {
-            units.extend(raw[chunk..].encode_utf16());
-            units
-        }
+        Some(units) => units,
         None if !raw
             .bytes()
             .any(|byte| matches!(byte, b'\t' | b'\r' | b'\n')) =>
@@ -86,6 +93,11 @@ pub fn cook_quoted<'a>(
     Ok(JsStringValue::Utf8(arena.alloc_str(&utf8)))
 }
 
+fn push_character(output: &mut Vec<u16>, character: char) {
+    let mut units = [0_u16; 2];
+    output.extend_from_slice(character.encode_utf16(&mut units));
+}
+
 enum Entity {
     Unit(u16),
     Point(u32),
@@ -105,62 +117,75 @@ impl Entity {
     }
 }
 
-fn entity(raw: &str, start: usize) -> Result<Option<(usize, Entity)>, NumericEntityRange<'_>> {
-    let bytes = raw.as_bytes();
-    let mut cursor = start + 1;
-    if bytes.get(cursor) == Some(&b'#') {
-        cursor += 1;
-        let radix = if bytes.get(cursor) == Some(&b'x') {
-            cursor += 1;
-            16
-        } else {
-            10
+fn entity(
+    raw: &str,
+    start: usize,
+) -> Result<Option<(core::str::Chars<'_>, Entity)>, NumericEntityRange<'_>> {
+    let Some(after_ampersand) = raw.strip_prefix('&') else {
+        return Ok(None);
+    };
+    if let Some(after_hash) = after_ampersand.strip_prefix('#') {
+        let (radix, digits) = match after_hash.strip_prefix('x') {
+            Some(hexadecimal) => (16, hexadecimal),
+            None => (10, after_hash),
         };
-        let digits = cursor;
+        let mut characters = digits.chars();
+        let mut digit_count = 0;
         let mut value = 0_u32;
-        while let Some(digit) = bytes.get(cursor).and_then(|&byte| digit(byte, radix)) {
-            // Saturation preserves range failure without overflowing on hostile
-            // digit runs; incomplete entities still remain literal below.
-            value = value.saturating_mul(radix).saturating_add(digit);
-            cursor += 1;
+        let mut parsed = None;
+        for character in characters.by_ref() {
+            if let Some(digit) = digit(character, radix) {
+                // Preserve range failure without overflow, including huge runs.
+                value = value.saturating_mul(radix).saturating_add(digit);
+                digit_count += 1;
+            } else if character == ';' && digit_count != 0 {
+                if value <= 0x10ffff {
+                    parsed = Some(Entity::Point(value));
+                    break;
+                }
+                // The scanner just consumed the first semicolon, so this
+                // nonempty prefix is the whole authored numeric entity.
+                if let Some(literal) = raw.split_inclusive(';').next() {
+                    return Err(NumericEntityRange {
+                        literal,
+                        start,
+                        end: start + literal.len(),
+                    });
+                }
+                break;
+            } else {
+                break;
+            }
         }
-        if cursor == digits || bytes.get(cursor) != Some(&b';') {
-            return Ok(None);
-        }
-        let end = cursor + 1;
-        if value > 0x10ffff {
-            return Err(NumericEntityRange {
-                literal: &raw[start..end],
-                start,
-                end,
-            });
-        }
-        return Ok(Some((end, Entity::Point(value))));
+        return Ok(parsed.map(|value| (characters, value)));
     }
     // Babel tests at most ten positions, including the semicolon. All 253
     // admitted names are ASCII and at most eight units, but unknown input can
     // contain arbitrary Unicode. Count UTF-16 units as its scanner does.
     let mut count = 0;
-    for (offset, character) in raw[cursor..].char_indices() {
+    let mut characters = after_ampersand.chars();
+    let mut parsed = None;
+    for character in characters.by_ref() {
         if count >= 10 {
             break;
         }
         if character == ';' {
-            let end = cursor + offset;
-            return Ok(
-                entities::lookup(&raw[cursor..end]).map(|value| (end + 1, Entity::Unit(value)))
-            );
+            // A split is requested only after bounded scanning found it.
+            if let Some((name, _)) = after_ampersand.split_once(';') {
+                parsed = entities::lookup(name).map(Entity::Unit);
+            }
+            break;
         }
         count += character.len_utf16();
     }
-    Ok(None)
+    Ok(parsed.map(|value| (characters, value)))
 }
 
-fn digit(byte: u8, radix: u32) -> Option<u32> {
-    match byte {
-        b'0'..=b'9' => Some(u32::from(byte - b'0')),
-        b'a'..=b'f' if radix == 16 => Some(u32::from(byte - b'a') + 10),
-        b'A'..=b'F' if radix == 16 => Some(u32::from(byte - b'A') + 10),
+fn digit(character: char, radix: u32) -> Option<u32> {
+    match character {
+        '0'..='9' => Some(u32::from(character) - u32::from('0')),
+        'a'..='f' if radix == 16 => Some(u32::from(character) - u32::from('a') + 10),
+        'A'..='F' if radix == 16 => Some(u32::from(character) - u32::from('A') + 10),
         _ => None,
     }
 }
@@ -177,25 +202,25 @@ fn fold_lines(input: &[u16]) -> Vec<u16> {
         }
     }
     let mut output = Vec::with_capacity(input.len());
-    for (index, line) in Lines::new(input).enumerate() {
-        let mut start = 0;
-        let mut end = line.len();
+    for (index, mut line) in Lines::new(input).enumerate() {
         if index != 0 {
-            while start < end && matches!(line[start], 9 | 32) {
-                start += 1;
+            while let Some((&unit, rest)) = line.split_first() {
+                if !matches!(unit, 9 | 32) {
+                    break;
+                }
+                line = rest;
             }
         }
         if index != last_line {
-            while end > start && matches!(line[end - 1], 9 | 32) {
-                end -= 1;
+            while let Some((&unit, rest)) = line.split_last() {
+                if !matches!(unit, 9 | 32) {
+                    break;
+                }
+                line = rest;
             }
         }
-        if start < end {
-            output.extend(
-                line[start..end]
-                    .iter()
-                    .map(|&unit| if unit == 9 { 32 } else { unit }),
-            );
+        if !line.is_empty() {
+            output.extend(line.iter().map(|&unit| if unit == 9 { 32 } else { unit }));
             if index != last_nonempty {
                 output.push(32);
             }
@@ -205,15 +230,13 @@ fn fold_lines(input: &[u16]) -> Vec<u16> {
 }
 
 struct Lines<'a> {
-    input: &'a [u16],
-    cursor: Option<usize>,
+    remaining: Option<&'a [u16]>,
 }
 
 impl<'a> Lines<'a> {
     const fn new(input: &'a [u16]) -> Self {
         Self {
-            input,
-            cursor: Some(0),
+            remaining: Some(input),
         }
     }
 }
@@ -222,16 +245,17 @@ impl<'a> Iterator for Lines<'a> {
     type Item = &'a [u16];
 
     fn next(&mut self) -> Option<Self::Item> {
-        let start = self.cursor?;
-        for end in start..self.input.len() {
-            if matches!(self.input[end], 10 | 13) {
-                let skip =
-                    usize::from(self.input[end] == 13 && self.input.get(end + 1) == Some(&10));
-                self.cursor = Some(end + 1 + skip);
-                return Some(&self.input[start..end]);
+        let remaining = self.remaining.take()?;
+        let mut parts = remaining.splitn(2, |&unit| matches!(unit, 10 | 13));
+        let line = parts.next()?;
+        self.remaining = parts.next().map(|rest| {
+            if remaining.get(line.len()) == Some(&13)
+                && let Some(after_lf) = rest.strip_prefix(&[10])
+            {
+                return after_lf;
             }
-        }
-        self.cursor = None;
-        Some(&self.input[start..])
+            rest
+        });
+        Some(line)
     }
 }
