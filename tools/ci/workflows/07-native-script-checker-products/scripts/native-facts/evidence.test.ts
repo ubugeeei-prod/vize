@@ -21,6 +21,7 @@ import {
 } from "./evidence.ts";
 import { childEnvironment, verifyPlan } from "./runner.ts";
 import { cacheNames, fixtures } from "./fixtures.ts";
+import { supervisionPlan, validateSupervision } from "./budget.ts";
 function syntheticObservation(): Record<string, unknown> {
   const observations = fixtures.map((fixture) => {
     const programs = [...fixture.source.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)].map(
@@ -199,6 +200,42 @@ test("child environment preserves HOME and excludes ambient wrappers, corpus and
   ])
     assert.equal(Object.hasOwn(env, name), false);
   assert.throws(() => childEnvironment({ PATH: "/bin" }));
+});
+test("the shared work deadline reserves process-group drain and rejects lingering descendants", () => {
+  assert.deepEqual(supervisionPlan(1_900_000, 100_000), [
+    "--signal=TERM",
+    "--kill-after=10s",
+    "1788s",
+  ]);
+  for (const deadline of [100_000, 112_000, 1_900_001, Number.NaN])
+    assert.throws(() => supervisionPlan(deadline, 100_000));
+  validateSupervision({
+    exitCode: 0,
+    signal: null,
+    spawnError: null,
+    groupFinalization: { forcedCleanup: false, drained: true },
+  });
+  for (const group of [
+    { forcedCleanup: true, drained: true },
+    { forcedCleanup: false, drained: false },
+    null,
+  ])
+    assert.throws(() =>
+      validateSupervision({
+        exitCode: 0,
+        signal: null,
+        spawnError: null,
+        groupFinalization: group,
+      }),
+    );
+  assert.throws(() =>
+    validateSupervision({
+      exitCode: 124,
+      signal: null,
+      spawnError: null,
+      groupFinalization: { forcedCleanup: false, drained: true },
+    }),
+  );
 });
 test("nonzero exits, signals and spawn failures cannot receive native observation credit", () => {
   requireExit({ exitCode: 0, signal: null, spawnError: null });

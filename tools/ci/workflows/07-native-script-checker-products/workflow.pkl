@@ -25,6 +25,11 @@ jobs {
     }
     steps = new Listing {
       new Dynamic {
+        name = "Reserve thirty minutes for work and five for retained evidence"
+        shell = "bash"
+        run = "work_started=$(date +%s)\nprintf 'NATIVE_SCRIPT_WORK_DEADLINE_EPOCH_SECONDS=%s\\n' \"$((work_started + 1800))\" >> \"$GITHUB_ENV\""
+      }
+      new Dynamic {
         uses = ci.checkout
         with {
           ref = "${{ github.workflow_sha }}"
@@ -52,7 +57,23 @@ jobs {
       }
       ci.command("Validate the frozen native correctness protocol", "node \"$NATIVE_SCRIPT_DRIVER\" --verify-plan-only")
       ci.command("Run strict source-custody rejection controls", "node --test tools/ci/workflows/07-native-script-checker-products/scripts/native-facts/evidence.test.ts")
+      new Dynamic {
+        name = "Prove bounded GNU timeout process-group finalization"
+        env { NATIVE_SCRIPT_BUDGET_CONTROLS_DIRECTORY = "${{ runner.temp }}/native-script-budget-controls-${{ matrix.lane }}" }
+        run = "node --test tools/ci/workflows/07-native-script-checker-products/scripts/native-facts/budget.test.ts"
+      }
       ci.command("Build fresh source and compare complete native observations", "node \"$NATIVE_SCRIPT_DRIVER\" \"${{ matrix.lane }}\" \"$RUNNER_TEMP/native-script-facts-${{ matrix.lane }}\"")
+      new Dynamic {
+        name = "Retain actual timeout and live-grandchild control streams"
+        `if` = "always()"
+        uses = "actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a"
+        with {
+          name = "native-script-budget-controls-${{ matrix.lane }}-${{ github.run_id }}-${{ github.run_attempt }}"
+          path = "${{ runner.temp }}/native-script-budget-controls-${{ matrix.lane }}"
+          `if-no-files-found` = "error"
+          `retention-days` = 30
+        }
+      }
       new Dynamic {
         name = "Retain full source, raw process and native executable evidence"
         `if` = "always()"

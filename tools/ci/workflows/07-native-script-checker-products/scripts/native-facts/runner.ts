@@ -16,6 +16,7 @@ import { basename, dirname, isAbsolute, join, relative, resolve } from "node:pat
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { availableParallelism, cpus, release, totalmem } from "node:os";
 import { fixtures } from "./fixtures.ts";
+import { budget, budgetControlTests, validateSupervision } from "./budget.ts";
 import {
   array,
   buildArtifact,
@@ -28,6 +29,7 @@ import {
   locks,
   metadataCommands,
   metadataContexts,
+  natural,
   patchSha256,
   record,
   requireExit,
@@ -116,6 +118,7 @@ function run(
       CARGO_BUILD_JOBS: env.CARGO_BUILD_JOBS,
     },
     startedAt: new Date().toISOString(),
+    pidIntent: { parentPid: process.pid, helperPid: null, supervisorPid: null },
   });
   const outPath = join(directory, "stdout.raw"),
     errPath = join(directory, "stderr.raw");
@@ -123,7 +126,16 @@ function run(
     err = openSync(errPath, "wx");
   let status: { exitCode: number | null; signal: string | null; spawnError: string | null };
   try {
-    const child = spawnSync(executable, [...argv], { cwd, env, stdio: ["ignore", out, err] });
+    const deadline = Number(process.env.NATIVE_SCRIPT_WORK_DEADLINE_EPOCH_SECONDS) * 1000;
+    invariant(
+      Number.isSafeInteger(deadline) && deadline > 0,
+      "missing first-step shared work deadline",
+    );
+    const child = spawnSync(
+      process.execPath,
+      [join(here, "budget.ts"), directory, String(deadline), executable, ...argv],
+      { cwd, env, stdio: ["ignore", out, err] },
+    );
     status = {
       exitCode: child.status,
       signal: child.signal,
@@ -146,6 +158,7 @@ function run(
     stderrSha256: sha(stderr),
   });
   requireExit(status);
+  validateSupervision(json(plain(join(directory, "supervisor-status.json"))));
   return stdout;
 }
 function git(cwd: string, argv: readonly string[], directory: string): Buffer {
@@ -163,6 +176,9 @@ function driverCopy(directory: string): void {
     "fixtures.ts",
     "observer.rs",
     "protocol.json",
+    "budget.ts",
+    "budget.test.ts",
+    "budget-fixture.ts",
   ];
   const records: { name: string; sha256: string }[] = [];
   for (const name of files) {
@@ -195,6 +211,12 @@ export function verifyPlan(): Record<string, unknown> {
     "unsupported scope/closure/performance claim",
   );
   equal(protocol.source, source, "frozen source refs/trees changed");
+  equal(protocol.budget, budget, "frozen shared work/archive budget changed");
+  equal(
+    protocol.budgetControlTests,
+    budgetControlTests,
+    "frozen actual process-group controls changed",
+  );
   invariant(protocol.patchSha256 === patchSha256, "frozen source diff changed");
   equal(protocol.diffArgv, diffArgv, "canonical full diff command changed");
   equal(protocol.locks, locks, "four owning lock pins changed");
@@ -385,6 +407,25 @@ export function execute(lane: Lane, artifactRoot: string): void {
       process.env.NATIVE_SCRIPT_RUNNER_LABEL === "ubuntu-24.04",
       "native correctness runner must match the prospective frozen Ubuntu controller",
     );
+    const timeoutVersion = run(
+      budget.supervisor,
+      ["--version"],
+      checkout,
+      join(artifacts, "gnu-timeout-version"),
+      childEnvironment(process.env),
+    );
+    invariant(
+      utf8(timeoutVersion).startsWith("timeout (GNU coreutils)"),
+      "actual Ubuntu GNU timeout supervisor required",
+    );
+    const supervisorBytes = plain(budget.supervisor);
+    writeFileSync(join(artifacts, "gnu-timeout"), supervisorBytes, { flag: "wx" });
+    writeJson(join(artifacts, "supervisor-identity.json"), {
+      executable: budget.supervisor,
+      sha256: sha(supervisorBytes),
+      versionSha256: sha(timeoutVersion),
+      budget,
+    });
     invariant(
       process.env.GITHUB_EVENT_NAME === "workflow_dispatch",
       "native qualification requires explicit workflow dispatch",
@@ -522,8 +563,53 @@ export function compare(baselineRoot: string, candidateRoot: string, output: str
       "lane was not accepted correctness-only evidence",
     );
     equal(result.source, source[lane], "lane exact source identity changed");
+    function supervised(id: string): void {
+      const directory = join(root, id);
+      const status = json(plain(join(directory, "supervisor-status.json")));
+      validateSupervision(status);
+      const started = record(
+        json(plain(join(directory, "supervisor-started.json"))),
+        "actual supervisor PID receipt",
+      );
+      const intent = record(
+        json(plain(join(directory, "invocation.json"))),
+        "pre-spawn payload intent",
+      );
+      const pids = record(intent.pidIntent, "pre-spawn PID intent");
+      invariant(
+        natural(started.pid, "helper PID") > 1 &&
+          natural(started.supervisorPid, "owned group PID") > 1 &&
+          started.parentPid === pids.parentPid,
+        "actual supervisor PID provenance missing",
+      );
+      equal(
+        started.payload,
+        { executable: intent.executable, argv: intent.argv },
+        "supervisor changed payload executable or argv",
+      );
+      invariant(
+        natural(
+          record(status, "supervisor status").finishedAtMilliseconds,
+          "finished milliseconds",
+        ) <= natural(started.deadline, "shared absolute deadline"),
+        "payload process group finalized after work budget",
+      );
+    }
+    supervised("gnu-timeout-version");
+    const supervisor = record(
+      json(plain(join(root, "supervisor-identity.json"))),
+      "actual GNU timeout identity",
+    );
+    invariant(
+      supervisor.executable === budget.supervisor &&
+        supervisor.sha256 === sha(plain(join(root, "gnu-timeout"))) &&
+        supervisor.versionSha256 === sha(plain(join(root, "gnu-timeout-version", "stdout.raw"))),
+      "actual supervisor binary/version custody changed",
+    );
+    equal(supervisor.budget, budget, "actual supervisor budget changed");
     const metadataResults: { id: string; counts: MetadataCounts }[] = [];
     for (const command of metadataCommands()) {
+      supervised(`metadata-${command.id}`);
       requireExit(json(plain(join(root, `metadata-${command.id}`, "status.json"))));
       metadataResults.push({
         id: command.id,
@@ -568,6 +654,9 @@ export function compare(baselineRoot: string, candidateRoot: string, output: str
       "fixtures.ts",
       "observer.rs",
       "protocol.json",
+      "budget.ts",
+      "budget.test.ts",
+      "budget-fixture.ts",
     ];
     const copyRows = array(copies.files, "driver file receipts").map((value) =>
       record(value, "driver file"),
@@ -611,6 +700,7 @@ export function compare(baselineRoot: string, candidateRoot: string, output: str
       "fresh target/executable identity changed",
     );
     requireExit(json(plain(join(root, "build", "status.json"))));
+    supervised("build");
     buildArtifact(
       plain(join(root, "build", "stdout.raw")),
       string(binary.overlaySource, "overlay source"),
@@ -618,6 +708,7 @@ export function compare(baselineRoot: string, candidateRoot: string, output: str
     );
     const raw = plain(join(root, "observe", "stdout.raw"));
     requireExit(json(plain(join(root, "observe", "status.json"))));
+    supervised("observe");
     invariant(sha(raw) === result.observationSha256, "raw full observation bytes changed");
     equal(
       result.counts,
@@ -630,6 +721,7 @@ export function compare(baselineRoot: string, candidateRoot: string, output: str
       "executed command/name receipts changed",
     );
     for (const command of commands(lane)) {
+      supervised(command.id);
       requireExit(json(plain(join(root, command.id, "status.json"))));
       validateHarness(plain(join(root, command.id, "stdout.raw")), command.tests);
     }

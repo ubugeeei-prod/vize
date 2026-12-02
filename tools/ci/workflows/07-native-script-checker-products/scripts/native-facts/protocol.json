@@ -4,6 +4,19 @@
   "closureEvidence": false,
   "performanceEvidence": false,
   "typeWorldScope": "opt-in original fact custody and neutral lookup; compatibility string properties/events retained",
+  "budget": {
+    "workSeconds": 1800,
+    "archiveSeconds": 300,
+    "termGraceSeconds": 10,
+    "groupDrainSeconds": 2,
+    "supervisor": "/usr/bin/timeout",
+    "processGroup": true
+  },
+  "budgetControlTests": [
+    "a completed payload has a drained own process group before raw hashes are admitted",
+    "an exit-zero parent with a live delayed-writing grandchild is incomplete and fails",
+    "a timeout with a live grandchild retains actual124 and cannot receive positive credit"
+  ],
   "source": {
     "baseline": {
       "head": "609a688ae09c01a52a3c2ffa22c2acef742691d1",

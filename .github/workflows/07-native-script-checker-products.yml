@@ -26,6 +26,11 @@ jobs:
           - baseline
           - candidate
     steps:
+      - name: Reserve thirty minutes for work and five for retained evidence
+        shell: bash
+        run: |-
+          work_started=$(date +%s)
+          printf 'NATIVE_SCRIPT_WORK_DEADLINE_EPOCH_SECONDS=%s\n' "$((work_started + 1800))" >> "$GITHUB_ENV"
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           ref: ${{ github.workflow_sha }}
@@ -49,8 +54,20 @@ jobs:
         run: node "$NATIVE_SCRIPT_DRIVER" --verify-plan-only
       - name: Run strict source-custody rejection controls
         run: node --test tools/ci/workflows/07-native-script-checker-products/scripts/native-facts/evidence.test.ts
+      - name: Prove bounded GNU timeout process-group finalization
+        env:
+          NATIVE_SCRIPT_BUDGET_CONTROLS_DIRECTORY: ${{ runner.temp }}/native-script-budget-controls-${{ matrix.lane }}
+        run: node --test tools/ci/workflows/07-native-script-checker-products/scripts/native-facts/budget.test.ts
       - name: Build fresh source and compare complete native observations
         run: node "$NATIVE_SCRIPT_DRIVER" "${{ matrix.lane }}" "$RUNNER_TEMP/native-script-facts-${{ matrix.lane }}"
+      - name: Retain actual timeout and live-grandchild control streams
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: native-script-budget-controls-${{ matrix.lane }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/native-script-budget-controls-${{ matrix.lane }}
+          if-no-files-found: error
+          retention-days: 30
       - name: Retain full source, raw process and native executable evidence
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
