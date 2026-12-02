@@ -9,6 +9,10 @@ on:
         description: Successful exact-SHA Real Project Matrix run with davinci-deletion-evidence
         required: false
         type: string
+      differential_run_id:
+        description: Successful exact-SHA differential publisher run with retained original-run evidence
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -28,11 +32,12 @@ jobs:
           node-version-file: package.json
           run-install: false
       - name: Download exact-SHA differential evidence
-        if: ${{ inputs.evidence_run_id != '' }}
+        if: ${{ inputs.evidence_run_id != '' || inputs.differential_run_id != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           EVIDENCE_RUN_ID: ${{ inputs.evidence_run_id }}
+          DIFFERENTIAL_RUN_ID: ${{ inputs.differential_run_id }}
         run: . "${{ env.VIZE_CI_FILES }}/download-exact-sha-differential-evidence.sh"
       - name: Check deletion readiness
         env:
