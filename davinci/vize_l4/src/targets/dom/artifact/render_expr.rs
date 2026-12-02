@@ -6,6 +6,9 @@ pub(super) mod slots;
 use super::{EmitCx, EmitError, UnsupportedReason as Reason, buf::DomLinks};
 use vize_l0::Span;
 use vize_l2::expr::ExprRef;
+use vize_l2::op::render_expr::{
+    RetainedSlotRole, object_properties, validate_retained_slot_regions,
+};
 use vize_l2::op::render_expr::{contains_typescript, fragments};
 use vize_l2::op::{BindingOp, Op, Region, RenderExprOp};
 
@@ -19,6 +22,47 @@ pub(super) fn emit<L: DomLinks>(
         host.regions.iter().map(|part| part.span),
     )
     .map_err(|_| EmitError::unsupported_at(Reason::RenderExpressionContract, host.span))?;
+    emit_range(cx, host, None)
+}
+
+pub(super) fn emit_retained<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    host: &RenderExprOp<'_>,
+    role: RetainedSlotRole,
+) -> Result<(), EmitError> {
+    validate_retained_slot_regions(
+        host.expression,
+        host.regions.iter().map(|part| part.span),
+        role,
+    )
+    .map_err(|_| EmitError::unsupported_at(Reason::RenderExpressionContract, host.span))?;
+    let range = match role {
+        RetainedSlotRole::DefaultValue => None,
+        RetainedSlotRole::ObjectProperties => {
+            Some(object_properties(host.expression).map_err(|_| {
+                EmitError::unsupported_at(Reason::RenderExpressionContract, host.span)
+            })?)
+        }
+    };
+    emit_range(cx, host, range)
+}
+
+/// A property sequence used as an ordinary value needs its original object shell.
+pub(super) fn emit_object_value<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    host: &RenderExprOp<'_>,
+) -> Result<(), EmitError> {
+    cx.buf.push("{");
+    emit_retained(cx, host, RetainedSlotRole::ObjectProperties)?;
+    cx.buf.push("}");
+    Ok(())
+}
+
+fn emit_range<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    host: &RenderExprOp<'_>,
+    range: Option<Span>,
+) -> Result<(), EmitError> {
     let ExprRef::Js(js) = host.expression else {
         return Err(EmitError::unsupported_at(
             Reason::RenderExpressionContract,
@@ -60,9 +104,19 @@ pub(super) fn emit<L: DomLinks>(
     // A host callback is ordinary JS; it does not create template loop refs.
     cx.in_v_for = false;
     let emitted = (|| {
-        cx.buf.push("(");
-        let mut cursor = js.span.start;
+        let grouped = range.is_none();
+        let range = range.unwrap_or(js.span);
+        if grouped {
+            cx.buf.push("(");
+        }
+        let mut cursor = range.start;
         for (part, fragment) in host.regions.iter().zip(fragments) {
+            if part.span.start < range.start || part.span.end > range.end {
+                return Err(EmitError::unsupported_at(
+                    Reason::RenderExpressionContract,
+                    host.span,
+                ));
+            }
             chunk(cx, js.source, js.span, cursor, part.span.start)?;
             cx.buf.push("(");
             cx.if_branch_key = 0;
@@ -74,8 +128,10 @@ pub(super) fn emit<L: DomLinks>(
             cx.buf.push(")");
             cursor = part.span.end;
         }
-        chunk(cx, js.source, js.span, cursor, js.span.end)?;
-        cx.buf.push(")");
+        chunk(cx, js.source, js.span, cursor, range.end)?;
+        if grouped {
+            cx.buf.push(")");
+        }
         Ok(())
     })();
     (
@@ -161,7 +217,10 @@ fn admit(region: &Region<'_>) -> Result<(), EmitError> {
                 Op::OriginalFor(each) => {
                     return Err(EmitError::original_for_provider_unavailable(each));
                 }
-                Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => {
+                Op::RenderExpr(host)
+                | Op::RenderSlotProbeOnce(host)
+                | Op::DefaultSlotValue(host)
+                | Op::SlotObjectProperties(host) => {
                     for part in &host.regions {
                         admit(&part.region)?;
                     }

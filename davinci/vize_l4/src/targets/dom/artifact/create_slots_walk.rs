@@ -91,7 +91,10 @@ pub(super) fn advance_after_op(walk: &mut PageWalk, op: &Op<'_>) {
         Op::For(for_op) => for_op
             .regions()
             .for_each(|region| advance_after_ops(walk, &region.ops)),
-        Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => host
+        Op::RenderExpr(host)
+        | Op::RenderSlotProbeOnce(host)
+        | Op::DefaultSlotValue(host)
+        | Op::SlotObjectProperties(host) => host
             .regions
             .iter()
             .for_each(|part| advance_after_ops(walk, &part.region.ops)),
@@ -182,7 +185,10 @@ fn skip_op<L: DomLinks>(cx: &mut EmitCx<'_, L>, op: &Op<'_>) {
         Op::For(for_op) => for_op
             .regions()
             .for_each(|region| skip_ops(cx, &region.ops)),
-        Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => host
+        Op::RenderExpr(host)
+        | Op::RenderSlotProbeOnce(host)
+        | Op::DefaultSlotValue(host)
+        | Op::SlotObjectProperties(host) => host
             .regions
             .iter()
             .for_each(|part| skip_ops(cx, &part.region.ops)),

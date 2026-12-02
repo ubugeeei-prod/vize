@@ -64,7 +64,10 @@ fn collect_ops(source: &str, region: &Region<'_>, loops: &mut Vec<ForSource>) {
                     collect(source, &branch.region, loops);
                 }
             }
-            Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => {
+            Op::RenderExpr(host)
+            | Op::RenderSlotProbeOnce(host)
+            | Op::DefaultSlotValue(host)
+            | Op::SlotObjectProperties(host) => {
                 for part in &host.regions {
                     collect(source, &part.region, loops);
                 }

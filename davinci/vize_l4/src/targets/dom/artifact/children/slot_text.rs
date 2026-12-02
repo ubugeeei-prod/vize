@@ -117,6 +117,8 @@ fn emit_slot_text_like<L: DomLinks>(
             | Op::Component(_)
             | Op::RenderExpr(_)
             | Op::RenderSlotProbeOnce(_)
+            | Op::DefaultSlotValue(_)
+            | Op::SlotObjectProperties(_)
             | Op::ChildValue(_)
             | Op::SlotProbeLate(_)
             | Op::SlotProbeOnce(_)

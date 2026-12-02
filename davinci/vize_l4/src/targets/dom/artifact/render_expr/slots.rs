@@ -2,7 +2,7 @@
 use super::super::{EmitCx, EmitError, UnsupportedReason, buf::DomLinks, js::RawJs};
 use vize_l2::{
     analysis::slot_facts::{SlotAnalysis, SlotCarrier, SlotName, SlotParams},
-    op::Region,
+    op::{Op, Region, render_expr::RetainedSlotRole},
 };
 
 pub(in crate::targets::dom::artifact) fn emit<L: DomLinks>(
@@ -35,11 +35,52 @@ pub(in crate::targets::dom::artifact) fn emit_plain<L: DomLinks>(
     cx.buf.push("{");
     cx.buf.indent();
     cx.buf.newline();
-    cx.buf.push("default: () => ");
-    super::children::emit(cx, children)?;
+    let mut remaining = children.ops.as_slice();
+    while let Some((first, tail)) = remaining.split_first() {
+        if !super::super::annotations::skip(cx, first) {
+            break;
+        }
+        remaining = tail;
+    }
+    let mut comma = match remaining {
+        [Op::DefaultSlotValue(value), tail @ ..] => {
+            let _id = cx.walk.mint();
+            cx.buf.push("default: ");
+            super::emit_retained(cx, value, RetainedSlotRole::DefaultValue)?;
+            remaining = tail;
+            true
+        }
+        [Op::SlotObjectProperties(_), ..] => false,
+        _ => {
+            cx.buf.push("default: () => ");
+            let consumed = super::children::emit_slot_prefix(cx, remaining)?;
+            remaining = &remaining[consumed..];
+            true
+        }
+    };
+    for op in remaining {
+        if super::super::annotations::skip(cx, op) {
+            continue;
+        }
+        let Op::SlotObjectProperties(value) = op else {
+            return Err(EmitError::unsupported_op(
+                UnsupportedReason::RenderExpressionContract,
+                op,
+            ));
+        };
+        if comma {
+            cx.buf.push(",");
+            cx.buf.newline();
+        }
+        let _id = cx.walk.mint();
+        super::emit_retained(cx, value, RetainedSlotRole::ObjectProperties)?;
+        comma = true;
+    }
     if let Some(spread) = spread {
-        cx.buf.push(",");
-        cx.buf.newline();
+        if comma {
+            cx.buf.push(",");
+            cx.buf.newline();
+        }
         cx.buf.push("...");
         cx.buf.push(spread.as_str());
     }

@@ -138,7 +138,10 @@ fn region_references_scope(scope: &PrefixScope<'_>, region: &Region<'_>) -> bool
                 bindings_reference_scope(scope, &component.bindings)
                     || region_references_scope(scope, &component.children)
             }
-            Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => {
+            Op::RenderExpr(host)
+            | Op::RenderSlotProbeOnce(host)
+            | Op::DefaultSlotValue(host)
+            | Op::SlotObjectProperties(host) => {
                 expression_references_scope(scope, host.expression)
                     || host
                         .regions
@@ -381,7 +384,10 @@ fn walk_admit(region: &Region<'_>) -> Result<(), EmitError> {
                     walk_admit(region)?;
                 }
             }
-            Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => {
+            Op::RenderExpr(host)
+            | Op::RenderSlotProbeOnce(host)
+            | Op::DefaultSlotValue(host)
+            | Op::SlotObjectProperties(host) => {
                 for part in &host.regions {
                     walk_admit(&part.region)?;
                 }

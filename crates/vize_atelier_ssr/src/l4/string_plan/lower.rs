@@ -256,9 +256,10 @@ impl<'facts, 'r, 'a> Cx<'facts, 'r, 'a> {
                 });
                 self.lower_region(&and.region);
             }
-            l2::Op::RenderExpr(host) | l2::Op::RenderSlotProbeOnce(host) => {
-                self.refuse_render_expr(host)
-            }
+            l2::Op::RenderExpr(host)
+            | l2::Op::RenderSlotProbeOnce(host)
+            | l2::Op::DefaultSlotValue(host)
+            | l2::Op::SlotObjectProperties(host) => self.refuse_render_expr(host),
             l2::Op::OriginalFor(for_op) => {
                 let (_, fact) = self.consume_fact(for_op.span);
                 self.errors.push(SsrStringPlanError {

@@ -6,10 +6,29 @@ pub(in crate::targets::dom::artifact) fn emit<L: DomLinks>(
     cx: &mut EmitCx<'_, L>,
     region: &Region<'_>,
 ) -> Result<(), EmitError> {
+    emit_ops::<_, false>(cx, &region.ops).map(|_| ())
+}
+
+pub(super) fn emit_slot_prefix<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    ops: &[Op<'_>],
+) -> Result<usize, EmitError> {
+    emit_ops::<_, true>(cx, ops)
+}
+
+fn emit_ops<L: DomLinks, const STOP_PROPERTIES: bool>(
+    cx: &mut EmitCx<'_, L>,
+    ops: &[Op<'_>],
+) -> Result<usize, EmitError> {
     cx.buf.push("[");
     cx.buf.indent();
     let mut first = true;
-    for op in &region.ops {
+    let mut consumed = 0;
+    for op in ops {
+        if STOP_PROPERTIES && matches!(op, Op::SlotObjectProperties(_)) {
+            break;
+        }
+        consumed += 1;
         if super::super::annotations::skip(cx, op) {
             continue;
         }
@@ -30,5 +49,5 @@ pub(in crate::targets::dom::artifact) fn emit<L: DomLinks>(
         cx.buf.newline();
     }
     cx.buf.push("]");
-    Ok(())
+    Ok(consumed)
 }

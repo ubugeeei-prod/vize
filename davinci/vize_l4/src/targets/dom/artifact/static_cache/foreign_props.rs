@@ -113,7 +113,10 @@ pub(super) fn region_has_non_branch_foreign_props_hoist(
                     return true;
                 }
             }
-            Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => {
+            Op::RenderExpr(host)
+            | Op::RenderSlotProbeOnce(host)
+            | Op::DefaultSlotValue(host)
+            | Op::SlotObjectProperties(host) => {
                 for part in &host.regions {
                     super::skip_region(walk, &part.region.ops);
                 }

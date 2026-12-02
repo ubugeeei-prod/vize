@@ -150,7 +150,10 @@ fn op_has_legacy_hoist(
             skip_region(walk, &slot.fallback.ops);
             false
         }
-        Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => {
+        Op::RenderExpr(host)
+        | Op::RenderSlotProbeOnce(host)
+        | Op::DefaultSlotValue(host)
+        | Op::SlotObjectProperties(host) => {
             for part in &host.regions {
                 skip_region(walk, &part.region.ops);
             }

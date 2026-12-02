@@ -347,7 +347,10 @@ fn op_span(op: &Op<'_>) -> Span {
         Op::If(op) => op.span,
         Op::And(op) => op.span,
         Op::For(op) => op.span,
-        Op::RenderExpr(op) | Op::RenderSlotProbeOnce(op) => op.span,
+        Op::RenderExpr(op)
+        | Op::RenderSlotProbeOnce(op)
+        | Op::DefaultSlotValue(op)
+        | Op::SlotObjectProperties(op) => op.span,
         Op::OriginalFor(op) => op.span,
         Op::Slot(op) => op.span,
     }

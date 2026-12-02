@@ -110,6 +110,18 @@ fn emit_unique<L: DomLinks>(cx: &mut EmitCx<'_, L>, op: &Op<'_>) -> Result<(), E
             let _id = cx.walk.mint();
             super::render_expr::probe::render_once(cx, host)
         }
+        Op::DefaultSlotValue(host) => {
+            let _id = cx.walk.mint();
+            super::render_expr::emit_retained(
+                cx,
+                host,
+                vize_l2::op::render_expr::RetainedSlotRole::DefaultValue,
+            )
+        }
+        Op::SlotObjectProperties(host) => {
+            let _id = cx.walk.mint();
+            super::render_expr::emit_object_value(cx, host)
+        }
         Op::Text(_) => emit_create_text_vnode(cx, core::slice::from_ref(op)),
         Op::Interpolation(interp) => {
             let id = cx.walk.mint();
@@ -286,6 +298,20 @@ fn emit_units<L: DomLinks>(
             start_item(cx, first);
             let _id = cx.walk.mint();
             super::render_expr::probe::render_once(cx, host)
+        }
+        Op::DefaultSlotValue(host) => {
+            start_item(cx, first);
+            let _id = cx.walk.mint();
+            super::render_expr::emit_retained(
+                cx,
+                host,
+                vize_l2::op::render_expr::RetainedSlotRole::DefaultValue,
+            )
+        }
+        Op::SlotObjectProperties(host) => {
+            start_item(cx, first);
+            let _id = cx.walk.mint();
+            super::render_expr::emit_object_value(cx, host)
         }
         Op::Comment(comment) => {
             start_item(cx, first);

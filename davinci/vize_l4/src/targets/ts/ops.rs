@@ -75,6 +75,22 @@ fn op(cx: &mut Cx<'_>, op: &Op<'_>, items: &mut Items) -> Result<(), JsxModuleRe
             items.next(cx);
             super::render_expr::write(cx, host)
         }
+        Op::DefaultSlotValue(host) => {
+            items.next(cx);
+            super::render_expr::write_retained(
+                cx,
+                host,
+                vize_l2::op::render_expr::RetainedSlotRole::DefaultValue,
+            )
+        }
+        Op::SlotObjectProperties(host) => {
+            items.next(cx);
+            super::render_expr::write_retained(
+                cx,
+                host,
+                vize_l2::op::render_expr::RetainedSlotRole::ObjectProperties,
+            )
+        }
         Op::ChildValue(child) | Op::SlotProbeLate(child) | Op::SlotProbeOnce(child) => {
             items.next(cx);
             cx.out.push("(");

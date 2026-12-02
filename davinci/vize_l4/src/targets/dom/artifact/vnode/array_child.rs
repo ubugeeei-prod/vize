@@ -72,6 +72,14 @@ pub(in crate::targets::dom::artifact) fn emit_array_child<L: DomLinks>(
             Op::RenderSlotProbeOnce(host) => {
                 super::super::render_expr::probe::render_once(cx, host)
             }
+            Op::DefaultSlotValue(host) => super::super::render_expr::emit_retained(
+                cx,
+                host,
+                vize_l2::op::render_expr::RetainedSlotRole::DefaultValue,
+            ),
+            Op::SlotObjectProperties(host) => {
+                super::super::render_expr::emit_object_value(cx, host)
+            }
             Op::Text(_) | Op::Interpolation(_) => {
                 Err(EmitError::unsupported_op(Reason::ArrayChildTextRun, op))
             }

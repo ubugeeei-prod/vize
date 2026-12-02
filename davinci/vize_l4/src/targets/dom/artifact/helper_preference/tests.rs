@@ -45,6 +45,8 @@ fn component_oracle<'a>(region: &Region<'a>, source: &str, names: &mut StdVec<&'
                 Op::OriginalFor(for_op) => component_oracle(&for_op.region, source, names),
                 Op::RenderExpr(_)
                 | Op::RenderSlotProbeOnce(_)
+                | Op::DefaultSlotValue(_)
+                | Op::SlotObjectProperties(_)
                 | Op::And(_)
                 | Op::Text(_)
                 | Op::Interpolation(_)
@@ -80,7 +82,10 @@ fn directive_oracle<'a>(region: &Region<'a>, names: &mut StdVec<&'a str>) {
                         directive_oracle(&branch.region, names);
                     }
                 }
-                Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => {
+                Op::RenderExpr(host)
+                | Op::RenderSlotProbeOnce(host)
+                | Op::DefaultSlotValue(host)
+                | Op::SlotObjectProperties(host) => {
                     for part in &host.regions {
                         directive_oracle(&part.region, names);
                     }

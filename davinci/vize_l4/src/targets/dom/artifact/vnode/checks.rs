@@ -36,6 +36,8 @@ fn op_has_interpolation_descendant(op: &Op<'_>) -> bool {
         | Op::SlotProbeOnce(_)
         | Op::RenderExpr(_)
         | Op::RenderSlotProbeOnce(_)
+        | Op::DefaultSlotValue(_)
+        | Op::SlotObjectProperties(_)
         | Op::And(_) => true,
         Op::Element(element) => has_interpolation_descendant(element),
         Op::Component(component) => region_has_interpolation_descendant(&component.children.ops),
