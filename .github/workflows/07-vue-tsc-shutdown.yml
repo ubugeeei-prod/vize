@@ -1,0 +1,55 @@
+# DO NOT EDIT. Generated from tools/ci/workflows/07-vue-tsc-shutdown/workflow.pkl.
+# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+name: Independent Vue oracle shutdown
+on:
+  push:
+    branches:
+      - fix/vue-tsc-oracle-exit
+  workflow_dispatch: null
+permissions:
+  contents: read
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  NODE_OPTIONS: --disable-warning=DEP0040 --disable-warning=DEP0169
+jobs:
+  comparison:
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        runner:
+          - ubuntu-24.04
+          - blacksmith-4vcpu-ubuntu-2404
+        mode:
+          - main-thread-code
+          - single-threaded
+    env:
+      PROBE_MODE: ${{ matrix.mode }}
+      PROBE_ITERATIONS: "270"
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
+        with:
+          version: 1.8.0
+          node-version-file: package.json
+          cache: true
+          run-install: false
+      - name: Install pinned reference dependencies
+        run: vp install --frozen-lockfile --prefer-offline
+      - name: Update debugger package index
+        run: sudo apt-get update -qq
+      - name: Install process debugger
+        run: sudo apt-get install -y -qq gdb
+      - name: Compare every captured packet and process exit
+        run: node tools/support/compat/github/vue-tsc-exit-probe.ts
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: vue-tsc-exit-${{ matrix.runner }}-${{ matrix.mode }}-${{ github.run_id }}
+          path: target/vue-tsc-exit-probe/
+          if-no-files-found: error
+          retention-days: 14

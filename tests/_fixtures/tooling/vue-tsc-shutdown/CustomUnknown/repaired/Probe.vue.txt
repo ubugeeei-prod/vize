@@ -1,0 +1,16 @@
+<script setup lang="ts">
+import type { Assert, Exact, IsAny, IsNever, IsUnknown, IsReadonly } from './proofs';
+const unicode = '🌱'; void unicode;
+const target = useTemplateRef('not-a-template-ref');
+type Value = Assert<Exact<typeof target.value, unknown>>;
+type NotAny = Assert<Exact<IsAny<typeof target.value>, false>>;
+type Unknown = Assert<Exact<IsUnknown<typeof target.value>, true>>;
+type NotNever = Assert<Exact<IsNever<typeof target.value>, false>>;
+type Mutable = Assert<Exact<IsReadonly<typeof target, 'value'>, false>>;
+void (null as unknown as [Value, NotAny, Unknown, NotNever, Mutable]);
+target.value = 'mutable';
+void target.value;
+type AuthoredProofIsChecked = Assert<true>;
+void (null as unknown as AuthoredProofIsChecked);
+</script>
+<template><button ref="target" /></template>

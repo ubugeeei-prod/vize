@@ -1,0 +1,17 @@
+{
+  "run": 46838506897,
+  "artifact": 15582104878,
+  "sourceRevision": "9eac81062264963ebd06964fb24e22fce95c06f5",
+  "input": {
+    "valid/Probe.vue": "1846d2cde335a57b75a9b2fdf3ca1dd4e66e8bc0baf6ddcf66811f00a4f528ea",
+    "valid/proofs.ts": "f255f05e7c22399fc0879ba72a84150108cf91e9da9fac1c886bc9b4772b9f22",
+    "valid/tsconfig.json": "a2c2df645bfa0d8cb5c9f12f8eafa1a5f82e44a5b95679660e66df63b61b85f1",
+    "invalid/Probe.vue": "1c4850809599f03391ea840cd9b42782a65b02b077a6caef60b21a858fd38b85",
+    "invalid/proofs.ts": "f255f05e7c22399fc0879ba72a84150108cf91e9da9fac1c886bc9b4772b9f22",
+    "invalid/tsconfig.json": "a2c2df645bfa0d8cb5c9f12f8eafa1a5f82e44a5b95679660e66df63b61b85f1",
+    "repaired/Probe.vue": "1846d2cde335a57b75a9b2fdf3ca1dd4e66e8bc0baf6ddcf66811f00a4f528ea",
+    "repaired/proofs.ts": "f255f05e7c22399fc0879ba72a84150108cf91e9da9fac1c886bc9b4772b9f22",
+    "repaired/tsconfig.json": "a2c2df645bfa0d8cb5c9f12f8eafa1a5f82e44a5b95679660e66df63b61b85f1"
+  },
+  "scope": "Exact authored global ref admission inputs; repaired empty packet is required even where captured process timed out."
+}

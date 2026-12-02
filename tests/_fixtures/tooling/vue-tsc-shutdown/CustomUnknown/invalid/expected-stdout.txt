@@ -1,0 +1,1 @@
+Probe.vue(12,15): error TS2339: Property 'missingCustomUnknown' does not exist on type '{}'.
