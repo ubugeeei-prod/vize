@@ -38,6 +38,7 @@ fn reported_interface_props_ignore_comment_delimiters() {
                 &descriptor,
                 SfcCompileOptions {
                     parse,
+                    inline_template: false,
                     template: TemplateCompileOptions {
                         ssr,
                         ..Default::default()
