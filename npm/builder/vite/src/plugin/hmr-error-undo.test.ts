@@ -44,16 +44,30 @@ void test("#14326 undoing a template error updates the last good component", asy
     [],
     "a healthy identical save stays a no-op",
   );
+  const served = state.cache.get(file);
   source = good.replace("</template>", "  <div>\n</template>");
   assert.equal(await handleHotUpdateHook(state, ctx, options), undefined);
   assert.equal(errors.length, 1);
   assert.match(String(errors[0]), /Element is missing end tag/);
+  assert.equal(state.cache.get(file), served, "retain the last served client revision");
   source = good;
   assert.deepEqual(await handleHotUpdateHook(state, ctx, options), [module]);
   assert.deepEqual(invalidated, [module]);
-  assert.equal(state.pendingHmrUpdateTypes.get(file), "full-reload");
+  assert.equal(state.pendingHmrUpdateTypes.get(file), "template-only");
   assert.equal(state.cache.get(file)?.source, good);
   assert.equal(state.ssrCache.has(file), false, "an old SSR product cannot survive the error");
   assert.equal(errors.length, 1, "recovery emits no new diagnostic");
   assert.deepEqual(await handleHotUpdateHook(state, ctx, options), [], "recovery is consumed once");
+  source = good.replace("</template>", "  <div>\n</template>");
+  assert.equal(await handleHotUpdateHook(state, ctx, options), undefined);
+  source = good.replace("two", "three");
+  assert.deepEqual(await handleHotUpdateHook(state, ctx, options), [module]);
+  assert.equal(state.pendingHmrUpdateTypes.get(file), "template-only");
+  assert.equal(errors.length, 2, "both original compile failures remain visible");
+  source = good.replace("</template>", "  <div>\n</template>");
+  assert.equal(await handleHotUpdateHook(state, ctx, options), undefined);
+  source = `${good}<style>p { color: red }</style>`;
+  assert.deepEqual(await handleHotUpdateHook(state, ctx, options), [module]);
+  assert.equal(state.pendingHmrUpdateTypes.get(file), "template-only");
+  assert.equal(errors.length, 3, "a style repair still reports the original compile failure");
 });

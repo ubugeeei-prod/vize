@@ -29,6 +29,9 @@ import { prepareSfcSrcRequests } from "./src-requests.ts";
 import { compileHotUpdatedSfc } from "./hot-update-compiles.ts";
 import { typeProjectDependencyRoots } from "./type-project-watches.ts";
 
+// State copies share a client cache; failed saves must share recovery ownership too.
+const failedHotUpdates = new WeakMap<VizePluginState["cache"], Set<string>>();
+
 export const VIZE_COMPONENTS_CSS_BASENAME = "vize-components.css";
 export const VIZE_COMPONENTS_CSS_FILE = `assets/${VIZE_COMPONENTS_CSS_BASENAME}`;
 
@@ -223,11 +226,12 @@ async function handleVueFileHotUpdate(
     repeated,
     ssr: ssrCompiled,
   } = await compileHotUpdatedSfc(state, file, source).catch((error: unknown) => {
-    // Recover a failed module even when undo restores the last successful
-    // source byte for byte (#14326).
-    evictCompiledModule(state.cache, file);
+    // Keep the last good client product to classify repairs and preserve setup
+    // state. An exact undo still needs an update to dismiss the error (#14326).
+    let failed = failedHotUpdates.get(state.cache);
+    if (!failed) failedHotUpdates.set(state.cache, (failed = new Set()));
+    failed.add(file);
     evictCompiledModule(state.ssrCache, file);
-    state.collectedCss.delete(file);
     state.precompileMetadata.delete(file);
     state.pendingHmrUpdateTypes.delete(file);
     throw error;
@@ -248,13 +252,17 @@ async function handleVueFileHotUpdate(
     state.precompileMetadata.delete(file);
   }
 
-  if (!hasHmrChanges(prevCompiled, newCompiled)) {
+  const recovering = failedHotUpdates.get(state.cache)?.delete(file) ?? false;
+  const changed = hasHmrChanges(prevCompiled, newCompiled);
+  if (!changed && !recovering) {
     state.pendingHmrUpdateTypes.delete(file);
     state.logger.log(`Re-compiled: ${path.relative(state.root, file)} (no-op)`);
     return [];
   }
 
-  const updateType: HmrUpdateType = detectHmrUpdateType(prevCompiled, newCompiled);
+  const detected = detectHmrUpdateType(prevCompiled, newCompiled);
+  const updateType: HmrUpdateType =
+    recovering && (!changed || detected === "style-only") ? "template-only" : detected;
   state.logger.log(`Re-compiled: ${path.relative(state.root, file)} (${updateType})`);
 
   const collectedModules =

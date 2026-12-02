@@ -161,9 +161,9 @@ void test("a compiler error fails only its own file's hot update", async () => {
     assert.match(String(errors[0]), /Compilation failed in .*Item1\.vue/u);
     assert.ok(previous, "the failed file had a served revision");
     assert.equal(
-      state.cache.has(project.file("Item1.vue")),
-      false,
-      "discard the failed file so exact undo cannot reuse its last good revision",
+      state.cache.get(project.file("Item1.vue")),
+      previous,
+      "retain the last good revision to classify the repaired component",
     );
     const healthy0 = state.cache.get(project.file("Item0.vue"));
     const healthy2 = state.cache.get(project.file("Item2.vue"));
@@ -175,6 +175,7 @@ void test("a compiler error fails only its own file's hot update", async () => {
       { api: "single", ssr: false, files: ["Item1.vue"] },
     ]);
     assert.deepEqual(state.cache.get(project.file("Item1.vue")), previous);
+    assert.equal(state.pendingHmrUpdateTypes.get(project.file("Item1.vue")), "template-only");
     assert.equal(state.cache.get(project.file("Item0.vue")), healthy0);
     assert.equal(state.cache.get(project.file("Item2.vue")), healthy2);
     assert.equal(errors.length, 1, "exact undo introduces no error");
