@@ -1,0 +1,198 @@
+//! Runtime-position bindings from the one genuine host parse and region trees.
+
+use alloc::vec::Vec;
+use oxc_ast::ast::{
+    BindingIdentifier, Declaration, ExportDefaultDeclaration, ExportDefaultDeclarationKind,
+    ImportDeclaration, ImportOrExportKind, ImportSpecifier, MethodDefinition, PropertyDefinition,
+    PropertyDefinitionType, TSGlobalDeclaration, TSImportEqualsDeclaration, TSModuleDeclaration,
+    TSModuleDeclarationName,
+};
+use oxc_ast_visit::{VisitJs, walk_js};
+use vize_l0::Span;
+
+use super::{Attribute, AttributeValue, Block, Child, Node, TagName, TsrxModule};
+
+pub(super) fn collect<'a>(module: &TsrxModule<'a>) -> Vec<(&'a str, Span)> {
+    let mut bindings = Bindings { rows: Vec::new() };
+    bindings.visit_program(module.program());
+    // Host placeholders contain no region AST. Each retained grammar region is
+    // visited independently, so nested placeholders cannot hide declarations.
+    for region in module.regions() {
+        bindings.node(&region.node);
+    }
+    bindings.rows.sort_by_key(|(_, span)| span.start);
+    bindings.rows
+}
+
+struct Bindings<'a> {
+    rows: Vec<(&'a str, Span)>,
+}
+
+impl<'a> VisitJs<'a> for Bindings<'a> {
+    fn visit_binding_identifier(&mut self, it: &BindingIdentifier<'a>) {
+        self.rows
+            .push((it.name.as_str(), Span::new(it.span.start, it.span.end)));
+    }
+
+    fn visit_declaration(&mut self, it: &Declaration<'a>) {
+        let erased = match it {
+            Declaration::VariableDeclaration(it) => it.declare,
+            Declaration::FunctionDeclaration(it) => it.declare || it.body.is_none(),
+            Declaration::ClassDeclaration(it) => it.declare,
+            Declaration::TSEnumDeclaration(it) => it.declare,
+            Declaration::TSModuleDeclaration(it) => it.declare,
+            Declaration::TSGlobalDeclaration(_) => true,
+            _ => false,
+        };
+        if !erased {
+            walk_js::walk_declaration(self, it);
+        }
+    }
+
+    fn visit_export_default_declaration(&mut self, it: &ExportDefaultDeclaration<'a>) {
+        let erased = match &it.declaration {
+            ExportDefaultDeclarationKind::FunctionDeclaration(it) => {
+                it.declare || it.body.is_none()
+            }
+            ExportDefaultDeclarationKind::ClassDeclaration(it) => it.declare,
+            _ => false,
+        };
+        if !erased {
+            walk_js::walk_export_default_declaration(self, it);
+        }
+    }
+
+    fn visit_import_declaration(&mut self, it: &ImportDeclaration<'a>) {
+        if it.import_kind == ImportOrExportKind::Value {
+            walk_js::walk_import_declaration(self, it);
+        }
+    }
+
+    fn visit_import_specifier(&mut self, it: &ImportSpecifier<'a>) {
+        if it.import_kind == ImportOrExportKind::Value {
+            walk_js::walk_import_specifier(self, it);
+        }
+    }
+
+    fn visit_ts_import_equals_declaration(&mut self, it: &TSImportEqualsDeclaration<'a>) {
+        if it.import_kind == ImportOrExportKind::Value {
+            walk_js::walk_ts_import_equals_declaration(self, it);
+        }
+    }
+
+    fn visit_ts_global_declaration(&mut self, _: &TSGlobalDeclaration<'a>) {}
+
+    fn visit_ts_module_declaration(&mut self, it: &TSModuleDeclaration<'a>) {
+        if !it.declare && !matches!(it.id, TSModuleDeclarationName::StringLiteral(_)) {
+            walk_js::walk_ts_module_declaration(self, it);
+        }
+    }
+
+    fn visit_method_definition(&mut self, it: &MethodDefinition<'a>) {
+        if it.value.body.is_some() {
+            walk_js::walk_method_definition(self, it);
+        }
+    }
+
+    fn visit_property_definition(&mut self, it: &PropertyDefinition<'a>) {
+        if !it.declare && it.r#type != PropertyDefinitionType::TSAbstractPropertyDefinition {
+            walk_js::walk_property_definition(self, it);
+        }
+    }
+}
+
+impl<'a> Bindings<'a> {
+    fn node(&mut self, node: &Node<'a>) {
+        match node {
+            Node::Element(element) => {
+                if let TagName::Dynamic { expression, .. } = &element.name {
+                    self.visit_expression(expression);
+                }
+                // Opening type arguments and static tag/property names are not bindings.
+                for attribute in &element.attributes {
+                    match attribute {
+                        Attribute::Named {
+                            value: Some(AttributeValue::Expression { expression, .. }),
+                            ..
+                        }
+                        | Attribute::Shorthand { expression, .. }
+                        | Attribute::Spread { expression, .. } => self.visit_expression(expression),
+                        _ => {}
+                    }
+                }
+                self.children(&element.children);
+            }
+            Node::Fragment(fragment) => self.children(&fragment.children),
+            Node::CodeBlock(block) => self.block(block),
+            Node::If(conditional) => {
+                for branch in &conditional.branches {
+                    if let Some(test) = &branch.test {
+                        self.visit_expression(test);
+                    }
+                    self.block(&branch.body);
+                }
+            }
+            Node::For(each) => {
+                self.visit_for_statement_left(&each.left);
+                self.visit_expression(&each.right);
+                if let Some(index) = &each.index {
+                    self.visit_binding_identifier(index);
+                }
+                if let Some(key) = &each.key {
+                    self.visit_expression(key);
+                }
+                self.block(&each.body);
+                if let Some(empty) = &each.empty {
+                    self.block(empty);
+                }
+            }
+            Node::Switch(switch) => {
+                self.visit_expression(&switch.discriminant);
+                for case in &switch.cases {
+                    if let Some(test) = &case.test {
+                        self.visit_expression(test);
+                    }
+                    self.block(&case.body);
+                }
+            }
+            Node::Try(boundary) => {
+                self.block(&boundary.body);
+                if let Some(pending) = &boundary.pending {
+                    self.block(pending);
+                }
+                if let Some(catch) = &boundary.catch {
+                    if let Some(params) = &catch.params {
+                        self.visit_formal_parameters(params);
+                    }
+                    self.block(&catch.body);
+                }
+            }
+        }
+    }
+
+    fn children(&mut self, children: &[Child<'a>]) {
+        for child in children {
+            match child {
+                Child::Expression(child) => {
+                    if let Some(expression) = &child.expression {
+                        self.visit_expression(expression);
+                    }
+                }
+                Child::Node(node) => self.node(node),
+                Child::Text(_) | Child::Comment(_) => {}
+            }
+        }
+    }
+
+    fn block(&mut self, block: &Block<'a>) {
+        for statement in &block.statements {
+            self.visit_statement(statement);
+        }
+        if let Some(render) = &block.render {
+            self.node(render);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests;

@@ -28,6 +28,7 @@ use oxc_parser::{ParseOptions, Parser, ParserReturn};
 use oxc_span::SourceType;
 use vize_l0::{Allocator, Span, Vec};
 
+mod bindings;
 mod diagnostic;
 mod directive;
 mod element;
@@ -87,6 +88,16 @@ pub fn parse_with_options<'a>(
 }
 
 impl<'a> TsrxModule<'a> {
+    /// Runtime-position binding identifiers from the actual host and region ASTs.
+    /// Type-only grammar/imports and ambient declarations supply no runtime row.
+    /// Rows retain exact authored UTF-8 spans, sorted by byte start; duplicates
+    /// remain valid. This is syntax custody, not scope resolution or emitted-code
+    /// liveness. The existing module and embedded code are never parsed again.
+    #[must_use]
+    pub fn runtime_bindings(&self) -> alloc::vec::Vec<(&'a str, Span)> {
+        bindings::collect(self)
+    }
+
     /// The host program. Markup regions are empty placeholders with region spans.
     #[must_use]
     pub fn program(&self) -> &Program<'a> {
