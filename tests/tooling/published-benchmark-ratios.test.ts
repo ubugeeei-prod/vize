@@ -3,7 +3,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { buildFairnessNotes } from "../../tools/benchmarks/scripts/benchmark-notes.ts";
+import { rerenderData } from "../../tools/benchmarks/scripts/render-results.mjs";
+import {
+  diagnosticMismatch,
+  mismatchCell,
+} from "../../tools/benchmarks/scripts/benchmark-comparability.ts";
 import { ENGINE_CLASSES_BY_SURFACE } from "../../tools/benchmarks/scripts/compare-tools-report.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -44,7 +48,9 @@ test("all public type-check rows name and time vue-tsc, the incumbent readers ru
         const max = surface.variants.find((v: { id: string }) => v.id === surface.vizeMaxId);
         assert.equal(
           row.at(-1)?.replaceAll("*", ""),
-          `${(baseline.medianMs / max.medianMs).toFixed(1)}x`,
+          diagnosticMismatch(surface)
+            ? mismatchCell(surface, locale)
+            : `${(baseline.medianMs / max.medianMs).toFixed(1)}x`,
         );
         assert.ok(text.includes(data.commit.runUrl));
         assert.ok(text.includes(data.commit.sha.slice(0, 12)));
@@ -104,9 +110,7 @@ test("other comparisons remain ranked while Musea without a comparator has no ra
   }
 });
 
-// The artifact carries its own fairness notes, and re-deriving only the
-// surfaces once left them describing a verter-tsc ratio the table no longer
-// published. `render-results.mjs` now rebuilds both together.
-test("the committed snapshot's fairness notes match the current generator", () => {
-  assert.deepEqual(data.fairness, buildFairnessNotes(data.input.fileCount));
+test("re-rendering preserves recorded method provenance verbatim", () => {
+  const recorded = { ...data, fairness: ["recorded harness path: old.mjs", "recorded method"] };
+  assert.deepEqual(rerenderData(recorded).fairness, recorded.fairness);
 });

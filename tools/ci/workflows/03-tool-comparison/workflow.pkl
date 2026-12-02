@@ -1,4 +1,5 @@
 import "../../lib/Actions.pkl" as ci
+import "jobs/portable-release.pkl" as portableRelease
 
 name = "Benchmark - Tool comparison"
 
@@ -50,6 +51,17 @@ on {
         required = false
         ["default"] = ""
       }
+      public_version {
+        description = "Exact PUBLIC npm release for macOS/Windows portable lanes (empty skips)"
+        required = false
+        ["default"] = ""
+      }
+      portable_only {
+        description = "Run only the public npm portable lanes, independently of the full Linux suite"
+        required = true
+        type = "boolean"
+        ["default"] = false
+      }
       commit_results {
         description = "Commit the generated docs benchmark snapshot back to the branch"
         required = true
@@ -68,7 +80,7 @@ on {
 }
 
 concurrency {
-  group = "tool-benchmark-${{ github.event.pull_request.number || github.ref }}"
+  group = "tool-benchmark-${{ github.event.pull_request.number || github.ref }}-${{ inputs.portable_only && 'portable' || 'full' }}"
   `cancel-in-progress` = true
 }
 
@@ -87,6 +99,7 @@ env {
 }
 
 jobs {
+  `portable-release` = (portableRelease)
   `tool-benchmark-impact` {
     name = "tool-benchmark-impact"
     `if` = "${{ github.event_name == 'pull_request' }}"
@@ -152,7 +165,7 @@ jobs {
   `tool-benchmark` {
     name = "tool-benchmark"
     needs = "tool-benchmark-impact"
-    `if` = "${{ always() && !cancelled() && (github.event_name != 'pull_request' || needs.tool-benchmark-impact.outputs.runtime == 'true') }}"
+    `if` = "${{ always() && !cancelled() && inputs.portable_only != true && (github.event_name != 'pull_request' || needs.tool-benchmark-impact.outputs.runtime == 'true') }}"
     `runs-on` = ci.linux
     `timeout-minutes` = 75
     permissions { contents = "read" }

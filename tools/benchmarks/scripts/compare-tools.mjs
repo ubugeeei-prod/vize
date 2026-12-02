@@ -25,8 +25,9 @@ import { Worker } from "node:worker_threads";
 import { renderProvenanceLines, resolveBackend } from "./benchmark-provenance.mjs";
 import { resolveVuePackageDir } from "./check-gate-env.mjs";
 import { createLargeSfcSource } from "./compare-tools-large-sfc.mjs";
-import { buildMetadata } from "./compare-tools-metadata.mjs";
+import { buildMetadata, selectedTasks } from "./compare-tools-metadata.mjs";
 import { DEFAULT_MUSEA_FILE_COUNT, measureMuseaSurface } from "./compare-tools-musea.mjs";
+import { measureViteDevSurfaces } from "./compare-tools-vite-dev.ts";
 import {
   createSurface,
   renderEngineClassSections,
@@ -59,7 +60,6 @@ const DEFAULT_CHECK_FILE_COUNT = 500;
 const DEFAULT_VITE_FILE_COUNT = 1000;
 const DEFAULT_NUXT_FILE_COUNT = 500;
 const DEFAULT_LARGE_BLOCKS = 900;
-export const DEFAULT_TASKS = ["compile", "large", "lint", "fmt", "check", "vite", "nuxt", "musea"];
 
 function parseArgs(argv) {
   const args = {};
@@ -96,16 +96,6 @@ function parsePositiveInt(value, fallback) {
 function parseNonNegativeInt(value, fallback) {
   const parsed = Number.parseInt(value ?? "", 10);
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
-}
-
-function selectedTasks(value) {
-  const requested = new Set(
-    (value ?? DEFAULT_TASKS.join(","))
-      .split(",")
-      .map((task) => task.trim())
-      .filter(Boolean),
-  );
-  return DEFAULT_TASKS.filter((task) => requested.has(task));
 }
 
 export function formatMs(ms) {
@@ -923,7 +913,9 @@ export function renderMarkdown(data) {
   }
   lines.push("");
   lines.push(...renderEngineClassSections(data.surfaces, formatMs));
-  lines.push("Fairness notes:");
+  lines.push(
+    "Recorded fairness notes (measurement-time provenance; current diagnostic-mismatch labels take precedence over the recorded comparison policy):",
+  );
   for (const note of data.fairness) {
     lines.push(`- ${note}`);
   }
@@ -1072,6 +1064,9 @@ async function runBenchmarks(args) {
     data.surfaces.push(
       await measureVite(inputDir, allFiles.slice(0, options.viteFileCount), options),
     );
+  }
+  if (taskList.includes("vite-dev")) {
+    data.surfaces.push(...measureViteDevSurfaces(rootDir, options));
   }
   if (taskList.includes("nuxt")) {
     data.surfaces.push(
