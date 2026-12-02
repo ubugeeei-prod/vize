@@ -48,7 +48,7 @@ for label, source_sha in [("base", base_sha), ("head", head_sha)]:
                   and record["target"]["name"] == "tsrx_empty_profile"]
     assert len(executable) == 1
     binary = evidence / f"profile-{label}"
-    shutil.copyfile(executable[0], binary)
+    shutil.copy2(executable[0], binary)
     binaries[label] = binary
 
 corpus = root / "base/tests/_fixtures/tsrx/mount"
@@ -63,7 +63,7 @@ for label, binary in binaries.items():
 assert packets["base"] == packets["head"], "existing complete output packets changed"
 
 lanes = {}
-for lane, iterations in [("all", 500), ("empty", 5000)]:
+for lane, iterations in [("all", 500), ("empty", 5000), ("all-aa", 500)]:
     samples = []
     for pair in range(9):
         observed = {}
@@ -72,7 +72,8 @@ for lane, iterations in [("all", 500), ("empty", 5000)]:
             rss_file = evidence / f"rss-{lane}-{pair}-{label}.txt"
             result = json.loads(run([
                 "/usr/bin/time", "-f", "%M", "-o", str(rss_file),
-                str(binaries[label]), "measure", str(corpus), lane, str(iterations),
+                str(binaries["base" if lane == "all-aa" else label]), "measure", str(corpus),
+                "all" if lane == "all-aa" else lane, str(iterations),
             ]))
             result["maxrss_kib"] = int(rss_file.read_text().strip())
             observed[label] = result
@@ -100,6 +101,7 @@ for lane, observed in lanes.items():
                    f"{observed['head_median_ns'] / 1e6:.3f} | {observed['median_paired_ratio']:.4f} |")
 summary.extend(["", "Nine alternating process pairs per workload; 100 warmup iterations per process.",
                 "The all lane repeats 18 existing TSRX modules 500 times; empty repeats the existing @empty module 5,000 times.",
+                "The all-aa lane compares the baseline executable against itself as a noise control.",
                 "Newly admitted inputs have no successful baseline output and are qualified by exact mounted parity separately."])
 (evidence / "summary.md").write_text("\n".join(summary) + "\n")
 print("\n".join(summary))
