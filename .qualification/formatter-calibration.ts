@@ -3,13 +3,16 @@ import assert from "node:assert/strict";
 import { cpSync, existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import {
-  corpusInventory,
   observationEnvironment,
   sha256,
   writeJson,
 } from "../tools/benchmarks/scripts/pr-performance-observation-evidence.ts";
 import { configureFormatterHost, verifyFormatterHost } from "./formatter-host.ts";
-import { formatterVueInventory, materializeFormatterInputs } from "./formatter-inputs.ts";
+import {
+  formatterCorpusInventory,
+  formatterVueInventory,
+  materializeFormatterInputs,
+} from "./formatter-inputs.ts";
 import { runFormatterInvocation } from "./formatter-invocation.ts";
 import { formatterPacket } from "./formatter-packet.ts";
 import {
@@ -104,7 +107,7 @@ export async function freezeFormatterVariant(options: CalibrationOptions) {
         rawDir: join(owner, "write-raw"),
         timeoutMs: 120000,
       });
-      const output = corpusInventory(witness);
+      const output = formatterCorpusInventory(witness);
       assert.deepEqual(output.links, []);
       assert.deepEqual(
         output.files.map((file) => file.path),
@@ -161,7 +164,7 @@ export async function freezeFormatterVariant(options: CalibrationOptions) {
         repetitions * median >= 2000,
         "fixed repetition cap cannot reach calibration target; HOLD before B",
       );
-      assert.equal(corpusInventory(context.input).sha256, context.inventory.sha256);
+      assert.equal(formatterCorpusInventory(context.input).sha256, context.inventory.sha256);
       assert.equal(sha256(baseline.path), baseline.sha256);
       cells.push({ workload, lane, repetitions, expectedExitCode: 1 });
       references[key] = {

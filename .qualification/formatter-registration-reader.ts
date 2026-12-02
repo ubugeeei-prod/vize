@@ -6,12 +6,12 @@ import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { sha256 } from "../tools/benchmarks/scripts/pr-performance-observation-evidence.ts";
 import { object } from "./native-cache/cache-campaign-schema.ts";
 import { SOURCES, KNOWN_FROZEN_HASHES } from "./registration/prepare-registration.ts";
+import { assertFormatterGlobalWrapper } from "./formatter-runtime-schema.ts";
 import {
-  POLICY,
-  globalRegistrationBytes,
-  validateGlobalRegistration,
-  type GlobalRegistration,
-} from "./stats-family16/statistics.ts";
+  assertFormatterFileEvidence,
+  assertPreparedFormatterArtifact,
+} from "./formatter-host-state-schema.ts";
+import { globalRegistrationBytes } from "./stats-family16/statistics.ts";
 
 export function readGlobalRegistration(
   directory: string,
@@ -22,11 +22,8 @@ export function readGlobalRegistration(
   const registrationFile = join(directory, "registration.json");
   const registrationBytes = readFileSync(registrationFile);
   const decoded: unknown = JSON.parse(registrationBytes.toString("utf8"));
-  object(decoded, "global registration wrapper required");
-  assert.deepEqual(decoded.policy, POLICY);
-  object(decoded.registration, "global registration required");
-  const registration = decoded.registration as unknown as GlobalRegistration;
-  validateGlobalRegistration(registration);
+  assertFormatterGlobalWrapper(decoded);
+  const registration = decoded.registration;
   assert(registrationBytes.equals(Buffer.from(globalRegistrationBytes(registration))));
   assert.equal(registration.analysisModuleSha256, KNOWN_FROZEN_HASHES.familyModule);
   assert.equal(sha256(join(directory, "manifest.json")), registration.freezeManifestSha256);
@@ -90,13 +87,23 @@ export function verifyRelocatedFormatterArtifact(
   owner: string,
 ) {
   assert(Array.isArray(manifest.artifacts));
-  const artifact: unknown = manifest.artifacts.find((row: unknown) => {
+  assert.equal(manifest.artifacts.length, 3, "all three prepared artifacts required");
+  const seen = new Set<string>();
+  let artifact: Record<string, unknown> | undefined;
+  for (const raw of manifest.artifacts) {
+    const row: unknown = raw;
     object(row, "artifact binding required");
-    return row.variant === variant;
-  });
-  object(artifact, "prepared artifact missing");
-  object(artifact.payload, "original payload hash required");
+    assert(row.variant === "base" || row.variant === "F4" || row.variant === "F5");
+    assert(!seen.has(row.variant), "duplicate prepared artifact variant");
+    seen.add(row.variant);
+    assertPreparedFormatterArtifact(row, row.variant);
+    if (row.variant === variant) artifact = row;
+  }
+  assert(artifact, "prepared artifact missing");
+  assert(typeof artifact.owner === "string");
+  assertFormatterFileEvidence(artifact.payload, join(artifact.owner, "payload.json"));
   assert.equal(sha256(join(owner, "payload.json")), artifact.payload.sha256);
+  assert.equal(statSync(join(owner, "payload.json")).size, artifact.payload.bytes);
   object(artifact.files, "original executable/receipt/log hashes required");
   assert.deepEqual(Object.keys(artifact.files).sort(), [
     "build.json",
@@ -105,15 +112,15 @@ export function verifyRelocatedFormatterArtifact(
     "vize",
   ]);
   for (const [name, binding] of Object.entries(artifact.files)) {
-    object(binding, "file binding required");
+    assertFormatterFileEvidence(binding, join(artifact.owner, name));
     assert.equal(sha256(join(owner, name)), binding.sha256);
     assert.equal(statSync(join(owner, name)).size, binding.bytes);
   }
-  object(artifact.files.vize, "normal executable required");
+  assertFormatterFileEvidence(artifact.files.vize, join(artifact.owner, "vize"));
   return {
     path: join(owner, "vize"),
-    sha256: String(artifact.files.vize.sha256),
-    bytes: Number(artifact.files.vize.bytes),
+    sha256: artifact.files.vize.sha256,
+    bytes: artifact.files.vize.bytes,
     originalArtifact: artifact,
   };
 }

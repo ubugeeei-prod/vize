@@ -11,9 +11,14 @@ import {
 } from "../tools/benchmarks/scripts/pr-performance-observation-evidence.ts";
 import { freezeFormatterVariant, type CalibrationOptions } from "./formatter-calibration.ts";
 import { collectFormatterVariant } from "./formatter-campaign-collect.ts";
-import { prepareFormatterInputs, type InputManifest } from "./formatter-inputs.ts";
+import { prepareFormatterInputs } from "./formatter-inputs.ts";
+import {
+  assertFormatterInputManifest,
+  assertFormatterPlanWrapper,
+  assertFormatterCohort,
+  assertFormatterRawArtifactReceipt,
+} from "./formatter-runtime-schema.ts";
 import { readGlobalRegistration } from "./formatter-registration-reader.ts";
-import { object } from "./native-cache/cache-campaign-schema.ts";
 import {
   prepareRegistration,
   makeOsSeedSource,
@@ -58,9 +63,8 @@ export async function formatterDriver(mode: string) {
   if (mode === "register") {
     const inputManifestFile = join(inputArtifact, "manifest.json");
     const inputRaw: unknown = JSON.parse(readFileSync(inputManifestFile, "utf8"));
-    object(inputRaw, "input artifact required");
-    assert.equal(inputRaw.schema, "vize.formatter-inputs");
-    const input = inputRaw as unknown as InputManifest;
+    assertFormatterInputManifest(inputRaw);
+    const input = inputRaw;
     const frozenFiles: FrozenFiles = {
       familyModule: repoFile(driver, ".qualification/stats-family16/statistics.ts"),
       generator: repoFile(driver, "tools/benchmarks/scripts/generate.mjs"),
@@ -108,6 +112,9 @@ export async function formatterDriver(mode: string) {
           "formatter-campaign-collect.ts",
           "formatter-registration-reader.ts",
           "formatter-packet.ts",
+          "formatter-input-contract.ts",
+          "formatter-runtime-schema.ts",
+          "formatter-host-state-schema.ts",
           "stats-family16/protocol-guards.ts",
           "native-cache/cache-campaign-schema.ts",
         ].map((name) => [name, repoFile(driver, `.qualification/${name}`)]),
@@ -168,11 +175,8 @@ export async function formatterDriver(mode: string) {
     for (const variant of ["F4", "F5"] as const) {
       const owner = join(workspace, `cohort-${variant}`);
       const planRaw: unknown = JSON.parse(readFileSync(join(owner, "variant-plan.json"), "utf8"));
-      object(planRaw, "variant plan required");
-      object(planRaw.plan, "plan required");
-      assert.deepEqual(planRaw.policy, family16.POLICY);
-      const plan = planRaw.plan as unknown as family16.VariantPlan;
-      family16.validateVariantPlan(plan);
+      assertFormatterPlanWrapper(planRaw);
+      const plan = planRaw.plan;
       assert.equal(
         readFileSync(join(owner, "variant-plan.json"), "utf8"),
         family16.variantPlanBytes(plan),
@@ -180,22 +184,17 @@ export async function formatterDriver(mode: string) {
       assert.equal(plan.variant, variant);
       plans.push(plan);
       const cohortRaw: unknown = JSON.parse(readFileSync(join(owner, "cohort.json"), "utf8"));
-      object(cohortRaw, "complete cohort required");
-      assert.equal(cohortRaw.variant, variant);
-      cohorts.push(cohortRaw as unknown as family16.Cohort);
+      assertFormatterCohort(cohortRaw, plan);
+      cohorts.push(cohortRaw);
       const rawReceipt: unknown = JSON.parse(
         readFileSync(join(owner, "raw-artifact-receipt.json"), "utf8"),
       );
-      object(rawReceipt, "complete raw archive binding required");
-      assert.equal(rawReceipt.variant, variant);
-      assert.equal(rawReceipt.driverSource, driverSource);
-      assert.equal(rawReceipt.runId, required("GITHUB_RUN_ID"));
-      assert.equal(rawReceipt.attempt, required("GITHUB_RUN_ATTEMPT"));
-      assert(typeof rawReceipt.artifactId === "string" && /^\d+$/u.test(rawReceipt.artifactId));
-      assert(
-        typeof rawReceipt.archiveSha256 === "string" &&
-          /^[a-f0-9]{64}$/u.test(rawReceipt.archiveSha256),
-      );
+      assertFormatterRawArtifactReceipt(rawReceipt, {
+        variant,
+        driverSource,
+        runId: required("GITHUB_RUN_ID"),
+        attempt: required("GITHUB_RUN_ATTEMPT"),
+      });
       rawArtifacts.push(rawReceipt);
     }
     const family = family16.createFamilyPlan(global.registration, plans);

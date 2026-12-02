@@ -4,30 +4,24 @@ import { appendFileSync, cpSync, existsSync, mkdirSync, readFileSync } from "nod
 import { join } from "node:path";
 import { performance } from "node:perf_hooks";
 import {
-  corpusInventory,
   observationEnvironment,
   sha256,
   writeJson,
 } from "../tools/benchmarks/scripts/pr-performance-observation-evidence.ts";
-import type { CalibrationOptions, FrozenFormatterState } from "./formatter-calibration.ts";
+import type { CalibrationOptions } from "./formatter-calibration.ts";
 import { collectRole } from "./formatter-collection.ts";
 import { restoreFormatterHost, verifyFormatterHost } from "./formatter-host.ts";
 import { runFormatterInvocation } from "./formatter-invocation.ts";
 import { formatterPacket } from "./formatter-packet.ts";
-import { formatterVueInventory } from "./formatter-inputs.ts";
+import { formatterCorpusInventory, formatterVueInventory } from "./formatter-inputs.ts";
+import { assertFormatterPlanWrapper } from "./formatter-runtime-schema.ts";
+import { assertFrozenFormatterState } from "./formatter-host-state-schema.ts";
 import {
   readGlobalRegistration,
   verifyRelocatedFormatterArtifact,
 } from "./formatter-registration-reader.ts";
 import { object, strings } from "./native-cache/cache-campaign-schema.ts";
-import {
-  POLICY,
-  validateVariantPlan,
-  variantPlanBytes,
-  type Custody,
-  type Observation,
-  type VariantPlan,
-} from "./stats-family16/statistics.ts";
+import { variantPlanBytes, type Custody, type Observation } from "./stats-family16/statistics.ts";
 
 export async function collectFormatterVariant(
   options: CalibrationOptions & {
@@ -49,11 +43,8 @@ export async function collectFormatterVariant(
       "in-place calibration plan differs from its immutable uploaded artifact",
     );
   const wrapped: unknown = JSON.parse(readFileSync(join(frozen, "variant-plan.json"), "utf8"));
-  object(wrapped, "uploaded plan wrapper required");
-  assert.deepEqual(wrapped.policy, POLICY);
-  object(wrapped.plan, "uploaded variant plan required");
-  const plan = wrapped.plan as unknown as VariantPlan;
-  validateVariantPlan(plan);
+  assertFormatterPlanWrapper(wrapped);
+  const plan = wrapped.plan;
   assert.equal(plan.variant, options.variant);
   assert.equal(plan.globalRegistrationSha256, global.registrationSha256);
   assert.equal(readFileSync(join(frozen, "variant-plan.json"), "utf8"), variantPlanBytes(plan));
@@ -61,8 +52,8 @@ export async function collectFormatterVariant(
   const unknownState: unknown = JSON.parse(
     readFileSync(join(frozen, "host-plan-manifest.json"), "utf8"),
   );
-  object(unknownState, "frozen host state required");
-  const state = unknownState as unknown as FrozenFormatterState;
+  assertFrozenFormatterState(unknownState);
+  const state = unknownState;
   assert.equal(state.variant, options.variant);
   assert.equal(state.globalRegistrationSha256, global.registrationSha256);
   const registered = global.registration.variants.find(
@@ -79,6 +70,30 @@ export async function collectFormatterVariant(
   assert.equal(baseline.sha256, plan.binding.baselineExecutableSha256);
   assert.equal(candidate.sha256, plan.binding.candidateExecutableSha256);
   object(global.manifest.correctnessAndWorkloadProtocol, "registered methodology required");
+  assert.equal(
+    state.inputManifestSha256,
+    global.manifest.correctnessAndWorkloadProtocol.inputManifestSha256,
+  );
+  assert.deepEqual(
+    state.baseline,
+    baseline,
+    "frozen baseline differs from verified relocated artifact",
+  );
+  assert.deepEqual(
+    state.candidate,
+    candidate,
+    "frozen candidate differs from verified relocated artifact",
+  );
+  for (const cell of plan.cells) {
+    const reference: unknown = state.references[`${cell.workload}/${cell.lane}`];
+    object(reference, "validated calibration reference required");
+    assert.equal(
+      cell.repetitions,
+      reference.repetitions,
+      "schedule changed frozen calibration repetitions",
+    );
+    assert.equal(cell.expectedExitCode, 1);
+  }
   object(
     global.manifest.correctnessAndWorkloadProtocol.assumptions,
     "prospectively accepted approximate assumptions required",
@@ -120,7 +135,7 @@ export async function collectFormatterVariant(
     object(reference.baselineWrite.inventory, "complete baseline output inventory required");
     const context = state.inputs.contexts[cell.workload];
     assert(context);
-    assert.equal(corpusInventory(context.input).sha256, context.inventory.sha256);
+    assert.equal(formatterCorpusInventory(context.input).sha256, context.inventory.sha256);
     const env = observationEnvironment(cell.lane === "1t" ? 1 : "max");
     const cpuList = cell.lane === "1t" ? state.host.singleThreadCpuList : state.host.maximumCpuList;
     for (const role of ["A2", "B"] as const) {
@@ -145,7 +160,7 @@ export async function collectFormatterVariant(
         timeoutMs: 120000,
         deadlineMs: collectionDeadlineMs,
       });
-      const output = corpusInventory(input);
+      const output = formatterCorpusInventory(input);
       assert.deepEqual(
         output.files,
         reference.baselineWrite.inventory.files,
@@ -247,7 +262,7 @@ export async function collectFormatterVariant(
   assert.equal(providerAfter.sha256, providerBefore.sha256);
   writeJson(join(collection, "provider-after.json"), providerAfter);
   for (const context of Object.values(state.inputs.contexts))
-    assert.equal(corpusInventory(context.input).sha256, context.inventory.sha256);
+    assert.equal(formatterCorpusInventory(context.input).sha256, context.inventory.sha256);
   assert.equal(sha256(baseline.path), baseline.sha256);
   assert.equal(sha256(candidate.path), candidate.sha256);
   readGlobalRegistration(options.globalDirectory, options.driverRoot, options.driverSource);

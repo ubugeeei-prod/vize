@@ -41,7 +41,7 @@ jobs:
           FORMATTER_CONTROL_OUTPUT: ${{ github.workspace }}/formatter-controls
         run: |
           node_modules/@typescript/typescript-linux-x64/lib/tsc -p .qualification/tsconfig.json
-          node --test .qualification/native-cache/test-execute-native.ts .qualification/test-formatter-host.ts .qualification/test-formatter-inputs.ts .qualification/test-formatter-invocation.ts .qualification/test-formatter-packet.ts .qualification/stats-family16/statistics.test.ts .qualification/stats-family16/protocol-guards.test.ts .qualification/registration/prepare-registration.test.ts
+          node --test .qualification/native-cache/test-execute-native.ts .qualification/test-formatter-host.ts .qualification/test-formatter-host-state-schema.ts .qualification/test-formatter-runtime-schema.ts .qualification/test-formatter-inputs.ts .qualification/test-formatter-invocation.ts .qualification/test-formatter-packet.ts .qualification/stats-family16/statistics.test.ts .qualification/stats-family16/protocol-guards.test.ts .qualification/registration/prepare-registration.test.ts
           node .qualification/linux-supervisor-controls.ts
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
