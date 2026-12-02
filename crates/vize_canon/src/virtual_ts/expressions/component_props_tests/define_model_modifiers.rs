@@ -19,7 +19,9 @@ let text = "hello"
     let output = generate_virtual_ts(&summary, Some(script), Some(&root), 0);
 
     assert!(
-        output.code.contains(r#""modelValue": text"#),
+        output
+            .code
+            .contains(r#""modelValue": (<__V,>(__v: __V) => __v)(text)"#),
         "argument-less v-model should still pass modelValue:\n{}",
         output.code
     );
@@ -31,7 +33,9 @@ let text = "hello"
         output.code
     );
     assert!(
-        output.code.contains(r#""title": text"#),
+        output
+            .code
+            .contains(r#""title": (<__V,>(__v: __V) => __v)(text)"#),
         "named v-model should still pass the named prop:\n{}",
         output.code
     );

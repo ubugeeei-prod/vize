@@ -542,7 +542,7 @@ npm/cli/content-mapper-helpers.d.cts	sha256:9b03dc3eb7914eef206c6d452c48df25732e
 npm/cli/content-mapper-helpers.d.mts	sha256:9b03dc3eb7914eef206c6d452c48df25732e2e433711668b7ea06dabe5eaf11d	enforced	crates/vize/src/commands/content_mapper/helper-abi.json tests/_fixtures/tooling/fallthrough-key-witness.json
 npm/cli/content-mapper-helpers.d.ts	sha256:9b03dc3eb7914eef206c6d452c48df25732e2e433711668b7ea06dabe5eaf11d	enforced	crates/vize/src/commands/content_mapper/helper-abi.json tests/_fixtures/tooling/fallthrough-key-witness.json
 npm/cli/generated/content-mapper-types.d.ts	sha256:d8e62e5111a57ea2ff20eeccbc6f300cefbbda8ea70afe4765bfc585bf1fdf03	enforced	crates/vize/src/commands/content_mapper/helper-abi.json tests/_fixtures/tooling/jsx-required-keys.json
-npm/cli/package.json	sha256:1c0f7c01b8778e3b9095a4c8053b87c86ad3d437fc16c78170bb0074d7cb7010	enforced	tests/_fixtures/tooling/native-content-mapper-launch-manifest.json
+npm/cli/package.json	sha256:afc972ce8be821dc263524b2b2c22a2cc3df113fd6bbc9dd80b3517420d5747f	enforced	tests/_fixtures/tooling/native-content-mapper-launch-manifest.json
 npm/cli/pkl/GlobalTypesConfig.pkl	sha256:697ce9a7d48291b9ce2298c00eb704cfa7b93df0ee614a0f952a3eafa1b4f83c	record-only	tests/_fixtures/release/consumer-recovery-legacy-v1.json
 npm/cli/pkl/LibConfig.pkl	sha256:019d595bfe42ee7159143caa51aaae1f888bc71215e2469442fc3306f08d8913	record-only	tests/_fixtures/release/consumer-recovery-legacy-v1.json
 npm/cli/pkl/LspConfig.pkl	sha256:4e450e4c5ed26e78120c2b7cd335710e7b62b64bac1cde61e8418821df8650c6	record-only	tests/_fixtures/release/consumer-recovery-legacy-v1.json
@@ -634,8 +634,8 @@ playground/src/features/stages/pane-resizer.vue	sha256:33ef7bfc865d87b61d2eac0be
 playground/src/features/stages/stage-playground.vue	sha256:52ed27e877c6dd3fcef5fd67bf49add80a3a2767040ae2f7dc5853818a580157	enforced	davinci/vize_l2/tests/fixtures/vue-setup-additions/stage-workspace.json
 playground/src/features/stages/surface-view.vue	sha256:ce7068e5163afebd1716115e7ca9cc78a24cc5fb158a182f2ee0c17eba69c93b	enforced	davinci/vize_l2/tests/fixtures/vue-setup-additions/stage-workspace.json
 playground/src/features/stages/trace-links.vue	sha256:35a44e9b61887f1ce9ea5c984b69444349a078b049f8df9ab98b6a5c1635b5e2	enforced	davinci/vize_l2/tests/fixtures/vue-setup-additions/stage-workspace.json
-pnpm-lock.yaml	sha256:0cced5878c469b62ff2aa299595f9a51f2082cfb399f8b5d595c0227ee0c6aa6	enforced	tests/_fixtures/tooling/third-party-triage-audit-20261201.json
-pnpm-workspace.yaml	sha256:41c3380afefeae943db9101f78e03de76323a154ef17761ffcf1ad5098aacc0a	enforced	tests/_fixtures/tooling/third-party-triage-audit-20261201.json
+pnpm-lock.yaml	sha256:e2b087d0699d46f3c9ffffa97156ff80e799e5c21b86d95c6c796b69dc2237ae	enforced	tests/_fixtures/tooling/third-party-triage-audit-20261201.json
+pnpm-workspace.yaml	sha256:fcd6a8018ad47333a6d924d212958d47c1e7245743000917125c33789f3e942a	enforced	tests/_fixtures/tooling/third-party-triage-audit-20261201.json
 tests/app/playwright.vrt.config.ts	sha256:f15c919ccffd5873bc57314a55117d2a3f224dfff5efafa3a6da4e9c1fe771d6	enforced	tests/tooling/fixtures/vuefes-failure-sidecar/corpus.json
 tests/tooling/ascii-symbol-original-callers.test.ts	sha256:9a7c159495f48858b28fb68cb3ee8838676d4505ed98bf2366b92e96dd6e8345,blob:d9a3706a5d4a8a39930c9ec97d9d892ed0d1a053	enforced	tests/_fixtures/differential/linter/no-mutating-props-options-uploader/source-custody/component-main-join/successor.json tests/performance/support/warm-type-backed-git-reader-component-current-08.json tests/performance/support/warm-type-backed-git-reader-component-retained-08.json tests/performance/support/warm-type-backed-git-reader-setup.json
 tests/tooling/cargo-metadata-observer.test.ts	sha256:9cbb8e5cc6cc5b9c30dc9275e0fb1ca43a796eedf00908158daa7161ffcc9e15	enforced	tests/_fixtures/tooling/typescript-plugin-metadata-observer-11260.json

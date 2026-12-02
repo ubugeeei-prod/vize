@@ -48,6 +48,13 @@ export interface PrototypeApi {
     targets: Native.BatchCompileTargetNapi[],
   ): unknown;
 }
+export interface EditApi {
+  compileSfcBatchForTargets(
+    files: FileInput[],
+    options: BatchOptions,
+    targets: Native.BatchCompileTargetNapi[],
+  ): { targets: { failedCount: number; results: { errors: string[] }[] }[] };
+}
 export interface Measurement<Row> {
   startNs: string;
   endNs: string;
@@ -74,6 +81,8 @@ export interface NativeReceipt {
   threads?: string;
   cold: NativePhase;
   warm: NativePhase;
+  /** Each standalone compile of one edited component, after the warm phase. */
+  editWallMs: number[];
   targetParity: unknown;
   prototypeIsolation: { intercepted: number };
   compatibility: { sha256: string; packets: unknown[] };
@@ -102,6 +111,8 @@ export interface Sample {
   receipt: string;
   cold: PhaseMetrics;
   warm: PhaseMetrics;
+  /** The median standalone compile of one edited component, where measured. */
+  editMs?: number;
 }
 export interface OracleSample extends VueReceipt {
   mode: PropsMode;

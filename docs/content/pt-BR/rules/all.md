@@ -378,13 +378,15 @@ description: "Todas as regras do linter do Vize, agrupadas por categoria. Abra u
 | <span id="vapor-prefer-static-class"></span>[`vapor/prefer-static-class`](./reference/vapor-prefer-static-class.md) | Preferir class estática a uma vinculação dinâmica de class para literais de string. | `nuxt`, `opinionated` | ✓ |
 | <span id="vapor-require-vapor-attribute"></span>[`vapor/require-vapor-attribute`](./reference/vapor-require-vapor-attribute.md) | Sugerir a adição do atributo vapor a script setup. | `nuxt`, `opinionated` |  |
 
-## Regras do ecossistema e Nuxt (13)
+## Regras do ecossistema e Nuxt (15)
 
 | Regra | O que verifica | Predefinição | Correção automática |
 | --- | --- | --- | --- |
 | <span id="ecosystem-nuxt-prefer-nuxt-link"></span>[`ecosystem/nuxt-prefer-nuxt-link`](./reference/ecosystem-nuxt-prefer-nuxt-link.md) | Preferir NuxtLink para links internos da aplicação. | `nuxt` |  |
 | <span id="ecosystem-pinia-prefer-store-to-refs"></span>[`ecosystem/pinia-prefer-store-to-refs`](./reference/ecosystem-pinia-prefer-store-to-refs.md) | Preferir storeToRefs() ao desestruturar stores do Pinia. | `ecosystem` |  |
 | <span id="ecosystem-router-link-require-to"></span>[`ecosystem/router-link-require-to`](./reference/ecosystem-router-link-require-to.md) | Exigir um destino `to` nos componentes RouterLink e NuxtLink. | `ecosystem` |  |
+| <span id="ecosystem-tailwind-no-duplicate-classes"></span>[`ecosystem/tailwind-no-duplicate-classes`](./reference/ecosystem-tailwind-no-duplicate-classes.md) | Proibir classes duplicadas nas listas de classes do Tailwind CSS. | — | ✓ |
+| <span id="ecosystem-tailwind-no-unnecessary-whitespace"></span>[`ecosystem/tailwind-no-unnecessary-whitespace`](./reference/ecosystem-tailwind-no-unnecessary-whitespace.md) | Proibir espaços desnecessários nas listas de classes do Tailwind CSS. | — | ✓ |
 | <span id="ecosystem-void-link-require-href"></span>[`ecosystem/void-link-require-href`](./reference/ecosystem-void-link-require-href.md) | Exigir `href` nos componentes Link do Void Vue. | `ecosystem` |  |
 | <span id="ecosystem-void-link-valid-method"></span>[`ecosystem/void-link-valid-method`](./reference/ecosystem-void-link-valid-method.md) | Validar props method estáticas do Link do Void Vue. | `ecosystem` |  |
 | <span id="ecosystem-vue-i18n-no-missing-key"></span>[`ecosystem/vue-i18n-no-missing-key`](./reference/ecosystem-vue-i18n-no-missing-key.md) | Relatar chaves estáticas do vue-i18n ausentes nas mensagens locais do SFC. | `ecosystem` |  |

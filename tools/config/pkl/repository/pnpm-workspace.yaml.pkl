@@ -76,13 +76,13 @@ overrides {
   `glob@>=9.0.0 <14.0.6` = "14.0.6"
   `cross-spawn@>=7.0.0 <7.1.0` = "7.1.0"
   `vite-plus@1.5.0` = "1.5.1"
-  `glob>minimatch` = "11.0.1"
+  `glob>minimatch` = "11.0.10"
   h3 = "1.15.11"
   `happy-dom@>=17.0.0 <=21.0.3` = "21.0.4"
   hono = "4.13.16"
   `ip-address` = "10.7.4"
   `launch-editor` = "2.14.2"
-  minimatch = "11.0.1"
+  minimatch = "11.0.10"
   `nanoid@>=3.0.0 <3.3.17` = "3.3.17"
   nanotar = "0.3.0"
   nitropack = "2.13.4"
@@ -90,7 +90,7 @@ overrides {
   `postcss@>=8.0.0 <8.5.26` = "8.5.26"
   nuxt = "4.6.4"
   qs = "6.16.1"
-  `readdir-glob>minimatch` = "11.0.1"
+  `readdir-glob>minimatch` = "11.0.10"
   `shell-quote` = "1.11.0"
   // v4 removes unsafe argument forms; Devtools' default import is patched below.
   `simple-git` = "4.0.1"
@@ -105,12 +105,15 @@ overrides {
   `vue@3.5.41` = "3.5.42"
   srvx = "0.11.15"
   svgo = "4.1.0"
-  tar = "7.5.21"
+  // Only @mapbox/node-pre-gyp (via @vercel/nft) resolves tar; nft reads its
+  // binary-path helpers and never calls the tar archive API that v8 changed.
+  tar = "8.0.4"
   undici = "8.12.2"
   `vite@>=7.0.0 <7.3.5` = "7.3.5"
   `vite@>=8.0.0 <8.1.6` = "8.1.6"
   `vite@>=8.2.0 <8.2.4` = "8.2.4"
   yaml = "2.9.1"
+  `ws@>=8.0.0 <8.23.1` = "8.23.1"
   `zod@>=4.0.0 <4.6.6` = "4.6.6"
 }
 

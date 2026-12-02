@@ -35,7 +35,7 @@ use super::attempt::Attempted;
 use super::closure::TypeClosure;
 use super::resolution::{path_key, project::Project, resolve_import_path_with_project};
 use super::walk::{RequestedExports, TypeDependency};
-use super::work::{Step, count};
+use super::work::{self, Step, count};
 use super::{FileTypeSummary, summary_cache};
 
 /// A module's position in its graph.
@@ -101,6 +101,22 @@ pub(super) struct Edge {
     /// Set by the worker that reads this edge's target ahead of its walk.
     taken: AtomicBool,
     target: OnceLock<Option<ModuleId>>,
+}
+
+/// Unread targets each read-ahead thread is given at least, and the most
+/// threads one module's read-ahead uses. A probe is one metadata call: a few
+/// microseconds on Unix, tens on Windows, where a thread costs about as much
+/// to start as a few probes.
+const READ_AHEAD_PER_THREAD: usize = 32;
+const READ_AHEAD_THREADS: usize = 8;
+
+/// The read-ahead threads this process may use, asked of the system once.
+fn read_ahead_threads() -> usize {
+    static THREADS: OnceLock<usize> = OnceLock::new();
+    *THREADS.get_or_init(|| {
+        std::thread::available_parallelism()
+            .map_or(1, |threads| threads.get().min(READ_AHEAD_THREADS))
+    })
 }
 
 /// Slots of the first chunk; each later chunk doubles the one before it.
@@ -271,6 +287,60 @@ impl ModuleGraph {
         {
             target.facts();
         }
+    }
+
+    /// [`Self::read_ahead`] for every one of `edges`. A wide module, such as
+    /// a star barrel, has its unread targets read by a few scoped threads:
+    /// each target is still probed on every compile outside a held window,
+    /// so the probes of one standalone compile overlap instead of queueing.
+    /// The threads are not the batch's pool, and they take no walk's lock,
+    /// so a worker waiting for them cannot be handed a walk it is inside.
+    pub(super) fn read_ahead_all(
+        &self,
+        module: &Module,
+        edges: &[(&TypeDependency, &Edge)],
+        project: Option<&Project>,
+    ) {
+        let unread: Vec<_> = edges
+            .iter()
+            .filter(|(_, edge)| edge.target.get().is_none() && !edge.taken.load(Ordering::Acquire))
+            .collect();
+        let threads = match unread.len() / READ_AHEAD_PER_THREAD {
+            0 | 1 => 1,
+            wide => read_ahead_threads().min(wide),
+        };
+        if threads <= 1 {
+            for (dependency, edge) in edges {
+                self.read_ahead(module, dependency, edge, project);
+            }
+            return;
+        }
+        let next = AtomicUsize::new(0);
+        let drain = || {
+            while let Some((dependency, edge)) = unread.get(next.fetch_add(1, Ordering::Relaxed)) {
+                self.read_ahead(module, dependency, edge, project);
+            }
+        };
+        std::thread::scope(|scope| {
+            // A helper the system cannot start leaves its share to the others.
+            let helpers: Vec<_> = (1..threads)
+                .map_while(|_| {
+                    std::thread::Builder::new()
+                        .spawn_scoped(scope, || {
+                            drain();
+                            work::hand_off()
+                        })
+                        .ok()
+                })
+                .collect();
+            drain();
+            for helper in helpers {
+                match helper.join() {
+                    Ok(work) => work::receive(work),
+                    Err(panic) => std::panic::resume_unwind(panic),
+                }
+            }
+        });
     }
 
     /// The walk from `module` for `requested`, computed once for every worker

@@ -79,6 +79,32 @@ fn every_selected_nuxt_import_manifest_owns_the_vue_template_ref() {
     }
 }
 
+/// A host entered through a linked working directory names the config under
+/// the link; the selected manifest still owns the ref.
+#[cfg(unix)]
+#[test]
+fn linked_project_directory_keeps_selected_nuxt_import_manifests() {
+    for tsconfig in [
+        r#"{"files":[".nuxt/imports.d.ts"]}"#,
+        r#"{"include":["src/**/*.vue",".nuxt/imports.d.ts"]}"#,
+        r#"{"include":["src/**/*.vue",".nuxt/**/*.d.ts"]}"#,
+    ] {
+        let directory = tempfile::tempdir().unwrap();
+        let base = directory.path().canonicalize().unwrap();
+        let real = base.join("real");
+        let link = base.join("link");
+        write(&real, ".nuxt/imports.d.ts", VUE_TEMPLATE_REF);
+        write(&real, "src/form.vue", "<template><form /></template>\n");
+        std::os::unix::fs::symlink(&real, &link).unwrap();
+
+        let files = collect(&link, tsconfig);
+        assert!(
+            declares_vue_template_ref_global(&files),
+            "{tsconfig}: {files:?}"
+        );
+    }
+}
+
 #[test]
 fn unselected_or_excluded_nuxt_import_manifests_do_not_own_the_vue_template_ref() {
     for tsconfig in [

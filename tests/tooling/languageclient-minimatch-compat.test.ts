@@ -21,7 +21,7 @@ const baselineHash = "624155729411c8abfa3651f9b97102228654c7513e575d096c7885dc79
 const clientSRI =
   "sha512-JZiimVdvimEuHh5olxhxkht09m3JzUGwggb5eRUkzzJhZ2KjCN0nh55VfiED9oez9DyF8/fz1g1iBV3h+0Z2EA==";
 const matcherSRI =
-  "sha512-t+Vn6DX4wPCxS23y03C0uhF7S1jpi1GfqPrnlEipCJaA2ykiNbMkVlDutZtmvLfRcUN6R8AYVlzTsQrT4RZoLQ==";
+  "sha512-L3/cjhQ5E6lft0VCp/2mO3Ic74RnutKy3rz7iGwp/6w1hKcO262g2rbfacFyw6eBig5OdI0nu5PpuA0/WQs9Tw==";
 const hashes: Record<string, string> = {
   "fileOperations.js": "182d6460a8f7273a770acdce7125ea96dd7ad5fbb2d8dc8040f82520b560de4f",
   "notebook.js": "a756d424290e09633dd94ec4229b0c07c50e4b94d78981f6f85c312af46106ed",
@@ -40,7 +40,7 @@ const clientRoot = fs.realpathSync(
 const client = createRequire(path.join(clientRoot, "package.json"));
 assert.equal(read(path.join(clientRoot, "package.json")).version, "9.0.1");
 const matcherRoot = fs.realpathSync(path.dirname(client.resolve("minimatch/package.json")));
-assert.equal(read(path.join(matcherRoot, "package.json")).version, "11.0.1");
+assert.equal(read(path.join(matcherRoot, "package.json")).version, "11.0.10");
 type Matcher = { set: readonly unknown[]; match(value: string): boolean };
 type MatcherAPI = {
   Minimatch: new (pattern: unknown, options?: Record<string, unknown>) => Matcher;
@@ -57,7 +57,7 @@ const lockBytes = fs.readFileSync(path.join(root, "pnpm-lock.yaml"));
 const workspaceValue: unknown = YAML.parse(workspaceBytes.toString("utf8"));
 const workspace = record(workspaceValue);
 assert.equal(record(workspace.patchedDependencies)["vscode-languageclient@9.0.1"], patchPath);
-assert.equal(record(workspace.overrides).minimatch, "11.0.1");
+assert.equal(record(workspace.overrides).minimatch, "11.0.10");
 assert.equal(sha(fs.readFileSync(path.join(root, patchPath))), patchHash);
 const documents = YAML.parseAllDocuments(lockBytes.toString("utf8"));
 assert.equal(documents.length, 2);
@@ -71,11 +71,11 @@ const packages = record(lock.packages);
 assert.deepEqual(record(packages["vscode-languageclient@9.0.1"]).resolution, {
   integrity: clientSRI,
 });
-assert.deepEqual(record(packages["minimatch@11.0.1"]).resolution, { integrity: matcherSRI });
+assert.deepEqual(record(packages["minimatch@11.0.10"]).resolution, { integrity: matcherSRI });
 const snapshots = record(lock.snapshots);
 const clientKeys = Object.keys(snapshots).filter((key) => key.startsWith("vscode-languageclient@"));
 assert.deepEqual(clientKeys, ["vscode-languageclient@9.0.1(patch_hash=" + patchHash + ")"]);
-assert.equal(record(record(snapshots[clientKeys[0]]).dependencies).minimatch, "11.0.1");
+assert.equal(record(record(snapshots[clientKeys[0]]).dependencies).minimatch, "11.0.10");
 const source: Record<string, string> = {};
 for (const [file, expected] of Object.entries(hashes)) {
   source[file] = fs.readFileSync(path.join(clientRoot, "lib/common", file), "utf8");

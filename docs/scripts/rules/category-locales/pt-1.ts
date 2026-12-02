@@ -29,6 +29,16 @@ export const portugueseRules1: Record<string, readonly [string, string, string]>
     "O RouterLink aninhado não tem um destino `to`; ele não pode depender da propagação de atributos do elemento raiz.",
     '`to="/settings"` fornece explicitamente o destino do link aninhado.',
   ],
+  "ecosystem/tailwind-no-duplicate-classes": [
+    "Proibir classes duplicadas nas listas de classes do Tailwind CSS",
+    "A lista passada para cn() repete a classe flex.",
+    "Cada classe aparece uma única vez na lista.",
+  ],
+  "ecosystem/tailwind-no-unnecessary-whitespace": [
+    "Proibir espaços desnecessários nas listas de classes do Tailwind CSS",
+    "O valor de class começa e termina com espaço e separa duas classes com dois espaços.",
+    "Um único espaço separa as classes, sem espaço no início nem no fim do valor.",
+  ],
   "ecosystem/void-link-require-href": [
     "Exigir `href` nos componentes Link do Void Vue",
     "O Link importado de @void/vue omite seu destino href.",

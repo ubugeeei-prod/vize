@@ -59,7 +59,9 @@ const tabs: { id: number }[] = []
     let snapshot = snapshot.expect("type-check the component key project");
 
     assert_eq!(snapshot.len(), 2, "{snapshot:#?}");
-    insta::assert_debug_snapshot!("component_key_value_contract", snapshot);
+    insta::with_settings!({ prepend_module_to_snapshot => false }, {
+        insta::assert_debug_snapshot!("component_key_value_contract", snapshot);
+    });
 }
 
 /// The Vue 2 dialect never resolves a prop through Vue 3's element table, so the
