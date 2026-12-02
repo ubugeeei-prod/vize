@@ -248,12 +248,43 @@ export function compareCapture(value: unknown, expected: Json): Json {
   assert.deepEqual(actual, expected, "all complete native outputs/refusals/maps/properties");
   return actual;
 }
-function testSummary(bytes: Buffer, passed: number, ignored: number, label: string): void {
+export function testSummary(bytes: Buffer, passed: number, ignored: number, label: string): void {
+  const output = decode(bytes);
   const summaries = [
-    ...decode(bytes).matchAll(
+    ...output.matchAll(
       /^test result: ok\. (\d+) passed; (\d+) failed; (\d+) ignored; (\d+) measured; (\d+) filtered out;/gm,
     ),
   ];
+  assert.equal(
+    output.split("\n").filter((line) => line.startsWith("test result:")).length,
+    summaries.length,
+    `${label} malformed or unsuccessful summary`,
+  );
+  if (label === "neutral-doc") {
+    assert.equal(passed, 1);
+    assert.equal(ignored, 0);
+    // Rust 1.100 emits the empty merged-runnable group before this separately
+    // compiled failure test. Both filtered totals belong to the pinned source.
+    assert.deepEqual(
+      summaries.map((summary) => summary.slice(1, 6).map(Number)),
+      [
+        [0, 0, 0, 0, 1],
+        [1, 0, 0, 0, 86],
+      ],
+      "exact merged and compile-fail Rustdoc groups",
+    );
+    assert.deepEqual(output.match(/^running \d+ tests?$/gm), ["running 0 tests", "running 1 test"]);
+    assert.deepEqual(
+      output
+        .split("\n")
+        .filter((line) => line.startsWith("test ") && !line.startsWith("test result:")),
+      [
+        "test davinci/vize_l2/src/style/end_scoped.rs - style::end_scoped::EndScopedRuleProgram (line 10) - compile fail ... ok",
+      ],
+      "only the exact named compile-fail test ran",
+    );
+    return;
+  }
   if (summaries.length !== 1)
     throw new Error(`${label}: exactly one complete test summary required`);
   const summary = summaries.at(0);
@@ -262,7 +293,7 @@ function testSummary(bytes: Buffer, passed: number, ignored: number, label: stri
   assert.equal(Number(summary.at(2)), 0, `${label} failed count`);
   assert.equal(Number(summary.at(3)), ignored, `${label} ignored count`);
   assert.equal(Number(summary.at(4)), 0, `${label} measured count`);
-  if (label !== "neutral-doc") assert.equal(Number(summary.at(5)), 0, `${label} filtered count`);
+  assert.equal(Number(summary.at(5)), 0, `${label} filtered count`);
 }
 export function preserveNativeCapture(capturePath: string, artifacts: string): void {
   if (!existsSync(capturePath)) {
@@ -375,8 +406,8 @@ async function main(): Promise<void> {
   );
   const guardText = decode(guardBytes);
   if (
-    !/^# tests 6$/m.test(guardText) ||
-    !/^# pass 6$/m.test(guardText) ||
+    !/^# tests 7$/m.test(guardText) ||
+    !/^# pass 7$/m.test(guardText) ||
     !/^# fail 0$/m.test(guardText) ||
     !/^# skipped 0$/m.test(guardText)
   )
@@ -553,7 +584,7 @@ async function main(): Promise<void> {
     ordinaryTestPasses: 13,
     compileFailPasses: 1,
     existingIgnored: 3,
-    driverGuardPasses: 6,
+    driverGuardPasses: 7,
     fallbackCount: 0,
     performanceQualified: false,
     defaultChanged: false,

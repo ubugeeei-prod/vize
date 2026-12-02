@@ -4,9 +4,9 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { compareCapture, preserveNativeCapture } from "./literal-style-driver.ts";
+import { compareCapture, preserveNativeCapture, testSummary } from "./literal-style-driver.ts";
 import { validateMetadata } from "./literal-style-creusot.ts";
-import { array, integer, json, object, readJson, run } from "./literal-style-io.ts";
+import { array, integer, json, object, readJson, run, sha } from "./literal-style-io.ts";
 
 const root = process.env.VIZE_LITERAL_SOURCE_ROOT;
 if (root === undefined) throw new Error("Original reviewed source root is required");
@@ -225,4 +225,32 @@ test("locked metadata requires exact graph counts, pin19 and the owning Creusot 
       standard,
     ),
   );
+});
+test("Rustdoc requires both exact retained groups and the named compile-fail without extra results", () => {
+  const fixture = readFileSync(
+    join(dirname(fileURLToPath(import.meta.url)), "literal-style-neutral-doc.fixture.txt"),
+  );
+  assert.equal(sha(fixture), "6efd20f8a88f7b33438a89a9f830b4d078a41cad56c333f152dbb4ddabf331a1");
+  testSummary(fixture, 1, 0, "neutral-doc");
+  const output = fixture.toString("utf8");
+  for (const malformed of [
+    output.replace(
+      "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out;",
+      "",
+    ),
+    output + "\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;\n",
+    output.replace("1 filtered out;", "2 filtered out;"),
+    output.replace("86 filtered out;", "85 filtered out;"),
+    output.replace("1 passed;", "0 passed;"),
+    output.replace("0 failed;", "1 failed;"),
+    output.replace("0 ignored;", "1 ignored;"),
+    output.replace("compile fail ... ok", "compile fail ... FAILED"),
+    output.replace("style::end_scoped::EndScopedRuleProgram", "style::unrelated::OtherProof"),
+    output + "\ntest unrelated_test ... ok\n",
+    output + "\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out;\n",
+    output.replace("running 0 tests", "running 1 test"),
+  ])
+    assert.throws(() => testSummary(Buffer.from(malformed), 1, 0, "neutral-doc"));
+  assert.throws(() => testSummary(fixture, 2, 0, "neutral-doc"));
+  assert.throws(() => testSummary(fixture, 1, 1, "neutral-doc"));
 });

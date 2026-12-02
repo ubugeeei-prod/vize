@@ -1,5 +1,25 @@
 # Literal style frontend producer and focused reference protocol
 
+The corrected [run 46981152664](https://github.com/ubugeeei-prod/vize/actions/runs/46981152664)
+retained thirteen ordinary passing tests and the named compile-fail passing
+test. It nevertheless failed because the consumer expected one Rustdoc
+summary: Rust 1.100 emitted an empty merged-runnable group followed by the
+separate compile-fail group. The exact artifact is `15661106036`, ZIP SHA256
+`c09b1f5ead904bb5a7eb25a947a5890f3b94ba1be17c5586a5ae16b4376defd0`.
+The parser child explicitly validates both complete groups, their pinned
+filtered counts and the exact named test; missing, altered or extra results
+fail. Its new negative-control guard is separate from that origin's six
+guards. The original workflow stays failed and has no `result.json`.
+
+An offline retained-artifact audit compared all 46 complete rows, nine
+provider packets, 27 full maps, 324 mapped links, all diagnostics/refusals,
+four complete locked graphs and every retained process-byte hash. This is
+bounded retained evidence. The original consumer never reached its final
+runtime lock/source-status checks, and no live descendant-closure proof or
+native-completion/default/performance credit follows from the audit. A
+hosted replay-only consumer still requires review; it must not rerun Cargo
+or providers to repair this result-parser failure.
+
 The second hosted campaign [46969988432](https://github.com/ubugeeei-prod/vize/actions/runs/46969988432)
 compiled the product and ran five contract functions: four passed, and the
 positive function failed on the intentionally conservative preexisting
@@ -25,8 +45,8 @@ beside the original observation; those allocation and traversal costs are
 unmeasured. The frozen nine-provider oracle, all 46 original inputs and all
 37 original refusals remain unchanged. Three additional boundary test
 functions bring the planned gate to thirteen ordinary passes, one compile
-failure and the same three existing ignored functions. This child has no
-native execution result yet.
+failure and the same three existing ignored functions. Before run469811,
+this child had no native execution result.
 
 The observer now opens raw stdout/stderr files and writes a started receipt
 before launching each process. A native Node owner bounds the detached child
@@ -232,15 +252,17 @@ Only that metadata context receives its owning
 `creusot-std@0.14.0` path package at that checkout; an unlocked registry or
 foreign path substitute fails. No Nix or Creusot compiler build is needed.
 
-Six Node driver tests pass under the actual Node 24.14 owner: a complete
+Seven Node driver tests pass locally under the actual Node 24.14 owner: a complete
 frozen packet, malformed/altered contracts, and raw invalid-UTF-8 failure
 custody, partial capture preservation with the real nonzero status, partial
-timeout output/capture with actual status and absolute bounds, and exact
+timeout output/capture with actual status and absolute bounds, exact Rustdoc
+groups/named-test and negative controls, and exact
 metadata counts/pin19/Creusot path checks. Strict TypeScript checks, Rustfmt, the generated workflow's
 actionlint 1.7.12 validation and a fresh independent reference replay pass.
 
-The prior campaign's four passing functions do not qualify the complete
-gate. The corrected child has not run native Rust tests. Source diff checks,
+The prior campaign's four passing functions did not qualify the complete
+gate. Run469811's complete native target results remain distinct from its
+failed consumer. Source diff checks,
 old-SCSS/L4 byte preservation and exact inverse restoration were checked
 without a local Rust build. The driver/source/tree/protocol/oracle package
 requires review before one focused correctness push/dispatch. The all-product
