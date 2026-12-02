@@ -21,7 +21,7 @@ let text = "hello"
     assert!(
         output
             .code
-            .contains(r#""modelValue": (<const __V,>(__v: __V) => __v)(text)"#),
+            .contains(r#""modelValue": (<__V,>(__v: __V) => __v)(text)"#),
         "argument-less v-model should still pass modelValue:\n{}",
         output.code
     );
@@ -35,7 +35,7 @@ let text = "hello"
     assert!(
         output
             .code
-            .contains(r#""title": (<const __V,>(__v: __V) => __v)(text)"#),
+            .contains(r#""title": (<__V,>(__v: __V) => __v)(text)"#),
         "named v-model should still pass the named prop:\n{}",
         output.code
     );

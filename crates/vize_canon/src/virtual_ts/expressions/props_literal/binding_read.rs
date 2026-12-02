@@ -12,15 +12,18 @@
 //! constraint.
 //!
 //! Vize already unwraps refs where it declares the template binding, so the
-//! literal only needs the generic call: `(<const __V,>(__v: __V) => __v)(name)`.
-//! `const` keeps a literal-typed binding literal, as vue-tsc's helper does.
-//! Template locals (`v-for`, `v-slot`, handler and callback parameters) are
-//! read directly by vue-tsc too, so they stay bare here.
+//! literal only needs the generic call: `(<__V,>(__v: __V) => __v)(name)`.
+//! The parameter is not `const`: `__V` is the whole return type, so a
+//! `const width = 320` binding keeps its widening literal type and a mismatch
+//! still reads `Type 'number' is not assignable ...`, exactly as the bare read
+//! did. A `const` parameter would report `'320'` instead. Template locals
+//! (`v-for`, `v-slot`, handler and callback parameters) are read directly by
+//! vue-tsc too, so they stay bare here.
 
 use crate::virtual_ts::TextBuf;
 use vize_croquis::{ScopeChain, ScopeId, ScopeKind};
 
-const OPEN: &str = "(<const __V,>(__v: __V) => __v)(";
+const OPEN: &str = "(<__V,>(__v: __V) => __v)(";
 
 /// Names that are a value literal or a keyword, never a script binding.
 const NOT_BINDINGS: &[&str] = &[

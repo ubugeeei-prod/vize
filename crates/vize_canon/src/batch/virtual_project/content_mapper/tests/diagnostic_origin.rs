@@ -106,7 +106,7 @@ const count = ref('wrong')
     assert_eq!(
         generated_origin(
             model,
-            "\"modelValue\": (<const __V,>(__v: __V) => __v)(count)",
+            "\"modelValue\": (<__V,>(__v: __V) => __v)(count)",
             key.len(),
             0
         ),
@@ -125,7 +125,7 @@ const title = 1
     assert_eq!(
         generated_origin(
             named,
-            "\"title\": (<const __V,>(__v: __V) => __v)(title)",
+            "\"title\": (<__V,>(__v: __V) => __v)(title)",
             "\"title\"".len(),
             0
         ),
@@ -133,7 +133,7 @@ const title = 1
     );
     assert_quoted_diagnostic_origin(
         named,
-        "\"count\": (<const __V,>(__v: __V) => __v)(title)",
+        "\"count\": (<__V,>(__v: __V) => __v)(title)",
         0,
         "count",
     );

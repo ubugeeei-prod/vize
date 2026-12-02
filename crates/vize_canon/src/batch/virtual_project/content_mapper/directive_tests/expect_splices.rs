@@ -59,7 +59,7 @@ fn slot_loop_component_replay_follows_its_bindings() {
         "items);\n    for (const [item] of",
         "({ key: (item.key) })",
         "\"name\": \"a\"",
-        "\"name\": (<const __V,>(__v: __V) => __v)(memo),",
+        "\"name\": (<__V,>(__v: __V) => __v)(memo),",
         "as unknown as __Frame_Check_2)(",
         "$NativeElement<\"p\">, \"title\"> = (",
     ];

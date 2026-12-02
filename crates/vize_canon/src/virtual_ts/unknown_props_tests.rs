@@ -313,7 +313,7 @@ fn checked_component_props_camelize_aria_with_a_present_value_witness() {
         "the whole-object ARIA witness must defer diagnostics once: {code}"
     );
     assert_eq!(
-        code.matches("\"dataTest\": (<const __V,>(__v: __V) => __v)(label)")
+        code.matches("\"dataTest\": (<__V,>(__v: __V) => __v)(label)")
             .count(),
         1,
         "{code}"
