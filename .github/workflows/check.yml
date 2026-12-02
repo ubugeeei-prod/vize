@@ -40,7 +40,7 @@ jobs:
         timeout-minutes: 2
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: bdcf083402cc4641b0b10ce202586f7a3c22ae3d
+          ref: a1d4a8405e3fc414a9388b99297e89bd17ad6cbd
           path: source
           persist-credentials: false
       - name: Install the exact Node runtime

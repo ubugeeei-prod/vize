@@ -1,6 +1,6 @@
 export const expected = {
-  source: "bdcf083402cc4641b0b10ce202586f7a3c22ae3d",
-  tree: "dc08f6ef4d01ea3de39555dcb7a51965781aac1f",
+  source: "a1d4a8405e3fc414a9388b99297e89bd17ad6cbd",
+  tree: "750b883e40363b12fe4971142be59ef8d03904ea",
   base: {
     source: "609a688ae09c01a52a3c2ffa22c2acef742691d1",
     tree: "f3acb5eab85933160eafb049f044261ac3e4e519",
@@ -8,7 +8,7 @@ export const expected = {
   files: [
     [
       "crates/vize_canon/src/batch/import_rewriter/collect.rs",
-      "3a6f131a3935ec763b786112d7d1585b29126c40a93b7ff41fc8a4b5a4f5edc5",
+      "ffeb52571f40599c767dbd79bd801f3116ab8987667c060e7427c5ceb42ef46a",
     ],
     [
       "crates/vize_canon/src/batch/import_rewriter/collect/tests.rs",
