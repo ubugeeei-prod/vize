@@ -14,13 +14,13 @@ concurrency:
   group: generic-prop-capture-${{ github.ref }}
   cancel-in-progress: true
 env:
-  CARGO_BUILD_JOBS: "8"
+  CARGO_BUILD_JOBS: "4"
   CARGO_INCREMENTAL: "0"
   RUSTUP_TOOLCHAIN: "1.100.0"
   VIZE_TEST_REQUIRE_TSGO: "1"
 jobs:
   capture:
-    runs-on: blacksmith-16vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
@@ -57,8 +57,8 @@ jobs:
       - name: Verify all differential contract controls
         run: |
           set -euo pipefail
-          node --test tests/tooling/typechecker-differential.test.ts tests/tooling/typechecker-generic-function-props.test.ts 2>&1 | tee qualification-evidence/contracts.log
-          grep -F 'pass 22' qualification-evidence/contracts.log
+          node --test tests/tooling/typechecker-differential.test.ts tests/tooling/typechecker-generic-function-props.test.ts tests/tooling/typechecker-functional-prop-contract.test.ts 2>&1 | tee qualification-evidence/contracts.log
+          grep -F 'pass 24' qualification-evidence/contracts.log
       - name: Require the registered body in the real executable inventory
         run: |
           set -euo pipefail
@@ -73,7 +73,7 @@ jobs:
         run: |
           set -euo pipefail
           cargo test --locked --profile ci -p vize_canon --lib library_generic_props_fallback -- --nocapture 2>&1 | tee qualification-evidence/library.log
-          grep -F 'test result: ok. 5 passed; 0 failed; 0 ignored;' qualification-evidence/library.log
+          grep -F 'test result: ok. 6 passed; 0 failed; 0 ignored;' qualification-evidence/library.log
       - name: Verify generated helper snapshots without accepting updates
         run: |
           set -euo pipefail
