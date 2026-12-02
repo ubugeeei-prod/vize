@@ -447,8 +447,11 @@ impl Linter {
         );
         let has_fatal_parse_errors = self.has_fatal_template_parse_errors(&l2);
 
-        let mut parse_result = self.l1_template_parse_lint_result(filename, source, &l2);
-        self.append_compatibility_template_parse_diagnostics(&mut parse_result, source, &l2);
+        let parse_result = report_parse_errors.then(|| {
+            let mut result = self.l1_template_parse_lint_result(filename, source, &l2);
+            self.append_compatibility_template_parse_diagnostics(&mut result, source, &l2);
+            result
+        });
         let lint_result = l2.lint_template().with_compatibility_root(|root| {
             self.lint_template_root(
                 template::TemplateExecution {
@@ -467,7 +470,7 @@ impl Linter {
             )
         });
 
-        if report_parse_errors {
+        if let Some(parse_result) = parse_result {
             Self::merge_pending_results(parse_result, lint_result)
         } else {
             lint_result
