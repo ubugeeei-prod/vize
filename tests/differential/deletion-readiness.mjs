@@ -129,15 +129,17 @@ export function assessDeletionReadiness({
     }
     for (const tier of snapshot.tiersToCheck) {
       if (
-        typeof verifyRun === "function" &&
-        verifyRun(
-          snapshot.runs?.[tier],
-          tier,
-          snapshot.sourceRevision,
-          snapshot.day,
-          snapshot.runAttempts?.[tier],
-          snapshot.scheduledOnly,
-        ) !== true
+        !Number.isSafeInteger(snapshot.runAttempts?.[tier]) ||
+        snapshot.runAttempts[tier] <= 0 ||
+        (typeof verifyRun === "function" &&
+          verifyRun(
+            snapshot.runs?.[tier],
+            tier,
+            snapshot.sourceRevision,
+            snapshot.day,
+            snapshot.runAttempts?.[tier],
+            snapshot.scheduledOnly,
+          ) !== true)
       ) {
         block(
           "run-provenance",

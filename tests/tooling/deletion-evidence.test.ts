@@ -299,6 +299,8 @@ void test("the source-run verifier distinguishes scheduled history, on-demand ca
     runAttempt: 2,
   };
   assert.equal(verifyDeletionSourceRun(run, expected), true);
+  assert.equal(verifyDeletionSourceRun(run, { ...expected, runAttempt: undefined }), false);
+  assert.equal(verifyDeletionSourceRun(run, { ...expected, runAttempt: 0 }), false);
   assert.equal(verifyDeletionSourceRun({ ...run, event: "workflow_dispatch" }, expected), true);
   assert.equal(
     verifyDeletionSourceRun(

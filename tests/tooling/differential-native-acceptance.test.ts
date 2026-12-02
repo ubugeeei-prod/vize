@@ -273,3 +273,45 @@ void test("bundles refuse acceptance their rows contradict, mixed revisions and 
     );
   });
 });
+
+void test("duplicate pack keys require identical manifest, result and acceptance bytes", () => {
+  withRoot((root) => {
+    const bundle = path.join(root, "bundle"),
+      duplicate = path.join(root, "duplicate");
+    writeBundleEntry({
+      repoRoot: root,
+      bundleDir: bundle,
+      tier: "T1",
+      pack: "cli",
+      ...pack(root, mixedRows),
+    });
+    copyBundle(readBundles([bundle]), duplicate);
+    assert.equal(readBundles([bundle, duplicate]).length, 1);
+    const directory = path.join(duplicate, "T1/compiler/cli");
+    for (const name of ["manifest.json", "result.json", "acceptance.json"]) {
+      const file = path.join(directory, name),
+        original = fs.readFileSync(file);
+      fs.writeFileSync(file, Buffer.concat([original, Buffer.from(" ")]));
+      assert.throws(() => readBundles([bundle, duplicate]), /conflicting duplicate pack/);
+      fs.writeFileSync(file, original);
+    }
+    const manifestFile = path.join(directory, "manifest.json"),
+      manifestBytes = fs.readFileSync(manifestFile);
+    const manifest = JSON.parse(manifestBytes.toString());
+    manifest.cases[0].dialectCoverage.evidence[0].dialects = ["pug-template"];
+    fs.writeFileSync(manifestFile, JSON.stringify(manifest));
+    assert.throws(
+      () => readBundles([bundle, duplicate]),
+      /conflicting duplicate pack manifest.json/,
+    );
+    fs.writeFileSync(manifestFile, manifestBytes);
+    const acceptanceFile = path.join(directory, "acceptance.json");
+    const acceptance = JSON.parse(fs.readFileSync(acceptanceFile, "utf8"));
+    acceptance.targets.dom.nativeEquivalent = 0;
+    fs.writeFileSync(acceptanceFile, JSON.stringify(acceptance));
+    assert.throws(
+      () => readBundles([bundle, duplicate]),
+      /conflicting duplicate pack acceptance.json/,
+    );
+  });
+});

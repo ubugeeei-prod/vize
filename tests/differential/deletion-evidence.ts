@@ -24,11 +24,15 @@ export function verifyDeletionSourceRun(
   },
 ): boolean {
   return (
+    Number.isSafeInteger(expected.id) &&
+    expected.id > 0 &&
+    Number.isSafeInteger(expected.runAttempt) &&
+    (expected.runAttempt ?? 0) > 0 &&
     run.id === expected.id &&
     run.head_sha === expected.sourceRevision &&
     run.status === "completed" &&
     run.conclusion === "success" &&
-    (expected.runAttempt === undefined || run.run_attempt === expected.runAttempt) &&
+    run.run_attempt === expected.runAttempt &&
     run.created_at?.slice(0, 10) === expected.day &&
     (expected.tier === "T1"
       ? run.path === ".github/workflows/check.yml" && run.event === "merge_group"
