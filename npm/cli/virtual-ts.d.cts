@@ -263,18 +263,7 @@ export type $IsLibraryGenericExport<C> = C extends
       ? false
       : "__ctx" extends keyof __R
         ? true
-        : C extends abstract new (...args: any[]) => any
-          ? false
-          : __R extends {
-                type: unknown;
-                props: unknown;
-                key: unknown;
-                children: unknown;
-                component: unknown;
-                el: unknown;
-              }
-            ? true
-            : false
+        : false
     : false;
 // Per-usage aliases over `typeof Component`; `NoInfer<C>` and `keyof (C & {})` keep them non-distributive.
 export type $UsageProps<C> =
@@ -318,7 +307,28 @@ export type $PropChecker<C, P, T> =
           : __F extends (...args: any[]) => any
             ? __F
             : (props: $ComponentCheckProps<P, T>) => void
-      : $IsLibraryGenericExport<C> extends true
+      : (
+            $IsLibraryGenericExport<C> extends true
+              ? true
+              : C extends { readonly __vizeComponentMarker: true }
+                ? false
+                : C extends abstract new (...args: any[]) => any
+                  ? false
+                  : C extends (...args: any[]) => infer __R
+                    ? 0 extends 1 & __R
+                      ? false
+                      : __R extends {
+                            type: unknown;
+                            props: unknown;
+                            key: unknown;
+                            children: unknown;
+                            component: unknown;
+                            el: unknown;
+                          }
+                        ? true
+                        : false
+                    : false
+          ) extends true
         ? [$LiteralKeys<T>] extends [never]
           ? C | ((props: T) => void)
           : C

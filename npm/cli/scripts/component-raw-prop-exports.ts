@@ -14,9 +14,10 @@ const names = [
   "$ComponentRawProps",
 ];
 const leaf = "./virtual-ts-raw-props.js";
-const genericFunctionAlias = "$IsLibraryGenericExport";
-const previousGenericFunction =
-  "type $IsLibraryGenericExport<C> = C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : '__ctx' extends keyof __R ? true : false : false;";
+const propCheckerAlias = "$PropChecker";
+const literalKeys = "keyof { [K in keyof T as string extends K ? never : K]: 0 }";
+const previousPropChecker =
+  "type $PropChecker<C, P, T> = $IsAny<C> extends true ? (props: { readonly [K in keyof P]: P[K] } & Record<string, unknown>) => void : C extends { __vizeCheck: infer __F } ? $IsAny<__F> extends true ? (props: $ComponentCheckProps<P, T>) => void : unknown extends __F ? (props: $ComponentCheckProps<P, T>) => void : __F extends (...args: any[]) => any ? __F : (props: $ComponentCheckProps<P, T>) => void : $IsLibraryGenericExport<C> extends true ? [keyof { [K in keyof T as string extends K ? never : K]: 0 }] extends [never] ? C | ((props: T) => void) : C : (props: $ComponentCheckProps<P, T>) => void;";
 
 /** Keep installed component props identical to the batch helper's policy. */
 export async function componentRawPropExports(root: string, pending: ReadonlyMap<string, string>) {
@@ -34,27 +35,28 @@ export async function componentRawPropExports(root: string, pending: ReadonlyMap
     ts.forEachChild(node, visit);
   }
   visit(parsed);
-  const genericFunction = declarations.get(genericFunctionAlias);
-  assert.ok(genericFunction, "the canonical functional-component classifier exists");
-  const previousClassifier = ts.createSourceFile(
+  const propChecker = declarations.get(propCheckerAlias);
+  assert.ok(propChecker, "the canonical functional-component prop checker exists");
+  assert.equal(propChecker.getText(parsed).split(literalKeys).length, 2);
+  const previousChecker = ts.createSourceFile(
     "previous.d.ts",
-    previousGenericFunction,
+    previousPropChecker,
     ts.ScriptTarget.Latest,
     true,
   );
-  const previousAlias = previousClassifier.statements[0];
+  const previousAlias = previousChecker.statements[0];
   assert.ok(previousAlias && ts.isTypeAliasDeclaration(previousAlias));
-  const classifierBody = async (node: ts.TypeAliasDeclaration, source: ts.SourceFile) => {
+  const propCheckerBody = async (node: ts.TypeAliasDeclaration, source: ts.SourceFile) => {
     const formatted = await format(
-      "classifier.d.ts",
-      `type Classifier<C> = ${node.type.getText(source)};`,
+      "prop checker.d.ts",
+      `type Checker<C, P, T> = ${node.type.getText(source).replace(literalKeys, "$LiteralKeys<T>")};`,
       { printWidth: 100 },
     );
-    assert.deepEqual(formatted.errors, [], "the classifier must parse");
+    assert.deepEqual(formatted.errors, [], "the prop checker must parse");
     return formatted.code;
   };
-  const previousBody = await classifierBody(previousAlias, previousClassifier);
-  const canonicalBody = await classifierBody(genericFunction, parsed);
+  const previousBody = await propCheckerBody(previousAlias, previousChecker);
+  const canonicalBody = await propCheckerBody(propChecker, parsed);
   const body = [
     "// Generated from canonical component raw-prop helpers. Do not edit.",
     'import type { $IsAny } from "./generated/content-mapper-types.js" with { "resolution-mode": "import" };',
@@ -72,21 +74,21 @@ export async function componentRawPropExports(root: string, pending: ReadonlyMap
     const file = `npm/cli/virtual-ts.d.${extension}`;
     let original = read(file);
     const publicSource = ts.createSourceFile(file, original, ts.ScriptTarget.Latest, true);
-    const publicClassifiers = publicSource.statements.filter(
+    const publicCheckers = publicSource.statements.filter(
       (node): node is ts.TypeAliasDeclaration =>
-        ts.isTypeAliasDeclaration(node) && node.name.text === genericFunctionAlias,
+        ts.isTypeAliasDeclaration(node) && node.name.text === propCheckerAlias,
     );
-    assert.equal(publicClassifiers.length, 1, "one published functional-component classifier");
-    const publicClassifier = publicClassifiers[0]!;
-    const currentBody = await classifierBody(publicClassifier, publicSource);
+    assert.equal(publicCheckers.length, 1, "one published functional-component prop checker");
+    const publicChecker = publicCheckers[0]!;
+    const currentBody = await propCheckerBody(publicChecker, publicSource);
     assert.ok(
       currentBody === previousBody || currentBody === canonicalBody,
-      `${file} has an unknown classifier; refuse to overwrite drift`,
+      `${file} has an unknown prop checker; refuse to overwrite drift`,
     );
     original =
-      original.slice(0, publicClassifier.getStart(publicSource)) +
-      genericFunction.getText(parsed) +
-      original.slice(publicClassifier.end);
+      original.slice(0, publicChecker.getStart(publicSource)) +
+      propChecker.getText(parsed).replace(literalKeys, "$LiteralKeys<T>") +
+      original.slice(publicChecker.end);
     // Preserve the entry point's existing implicit SDK exports.
     for (const name of ["$HasInstanceRawProps", "$HasStaticRawProps"]) {
       const source = ts.createSourceFile(file, original, ts.ScriptTarget.Latest, true);

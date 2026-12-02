@@ -1,5 +1,5 @@
 import type { VNode } from "vue";
-import type { $PropChecker, $IsLibraryGenericExport, $ComponentRawProps } from "vize:virtual-ts";
+import type { $PropChecker, $IsLibraryGenericExport, $ComponentRawProps, $PropsResolver, $ResolvedContextProps, $ResolvedProp } from "vize:virtual-ts";
 type Assert<T extends true> = T;
 type KeepAny = Assert<$IsLibraryGenericExport<() => any> extends false ? true : false>;
 type KeepUnknown = Assert<$IsLibraryGenericExport<() => unknown> extends false ? true : false>;
@@ -21,3 +21,12 @@ declare const Hybrid: {
 declare const hybrid: $PropChecker<typeof Hybrid, $ComponentRawProps<typeof Hybrid>, { key?: string }>;
 hybrid({ value: 1 });
 hybrid({ value: "valid" });
+declare const VNodeMember: <T>(props: { type: T }) => VNode;
+const memberResolved = (undefined as unknown as $ResolvedContextProps)((undefined as unknown as $PropsResolver<typeof VNodeMember>)({ type: 42 }));
+type KeepContextCarrier = Assert<keyof typeof memberResolved extends never ? true : false>;
+const memberSelected = { type: undefined as any };
+const memberValue: $ResolvedProp<typeof memberResolved, typeof memberSelected, "type", unknown> = 42;
+declare const Marked: { readonly __vizeComponentMarker: true; <T>(props: { value: T }): VNode };
+declare const marked: $PropChecker<typeof Marked, { value: string }, { key?: string }>;
+marked({ value: 1 });
+marked({ value: "valid" });

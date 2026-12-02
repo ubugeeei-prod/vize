@@ -81,6 +81,7 @@ await test("the actual shared helper preserves strict, loose and constructor-fir
       [15, 2345],
       [16, 2322],
       [22, 2322],
+      [31, 2322],
     ],
   );
   assert.equal(diagnostics[2].message, "Property 'noSuchMember' does not exist on type 'number'.");
@@ -95,12 +96,16 @@ await test("the actual shared helper preserves strict, loose and constructor-fir
     );
     const sdk = ts.createProgram([sdkProbe], program.getCompilerOptions());
     assert.deepEqual(
-      ts.getPreEmitDiagnostics(sdk).map((d) => ({
-        line: d.file!.getLineAndCharacterOfPosition(d.start!).line + 1,
-        code: d.code,
-        message: ts.flattenDiagnosticMessageText(d.messageText, "\n"),
-      })),
-      diagnostics.map(({ line, code, message }) => ({ line, code, message })),
+      ts.getPreEmitDiagnostics(sdk).map((d) => {
+        const position = d.file!.getLineAndCharacterOfPosition(d.start!);
+        return {
+          line: position.line + 1,
+          column: position.character + 1,
+          code: d.code,
+          message: ts.flattenDiagnosticMessageText(d.messageText, "\n"),
+        };
+      }),
+      diagnostics,
       `the shipped ${extension} helper retains the complete semantic packet`,
     );
   }
@@ -141,22 +146,22 @@ await test("pinned vue-tsc gives the constructor priority over a generic VNode c
   );
 });
 
-await test("SDK generation refuses an unrecognized functional classifier", async () => {
+await test("SDK generation refuses an unrecognized prop checker", async () => {
   const file = "npm/cli/virtual-ts.d.ts";
   const original = fs.readFileSync(path.join(repository, file), "utf8");
   const source = ts.createSourceFile(file, original, ts.ScriptTarget.Latest, true);
   const aliases = source.statements.filter(
     (node): node is import("typescript").TypeAliasDeclaration =>
-      ts.isTypeAliasDeclaration(node) && node.name.text === "$IsLibraryGenericExport",
+      ts.isTypeAliasDeclaration(node) && node.name.text === "$PropChecker",
   );
   assert.equal(aliases.length, 1);
   const alias = aliases[0]!;
   const foreign =
     original.slice(0, alias.getStart(source)) +
-    "export type $IsLibraryGenericExport<C> = true;" +
+    "export type $PropChecker<C, P, T> = never;" +
     original.slice(alias.end);
   await assert.rejects(
     componentRawPropExports(repository, new Map([[file, foreign]])),
-    /unknown classifier; refuse to overwrite drift/,
+    /unknown prop checker; refuse to overwrite drift/,
   );
 });
