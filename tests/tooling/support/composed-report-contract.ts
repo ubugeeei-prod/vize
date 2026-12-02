@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { parse } from "yaml";
+import { createRequire } from "node:module";
 
 export const sourceResultJobs = [
   "pr-source-plan",
@@ -18,6 +18,15 @@ export const sourceResultJobs = [
 ] as const;
 
 type Kind = "source" | "rust-source" | "rust-products";
+
+// CI selection imports plain result assertions before package installation.
+// Only explicit YAML archive operations need the optional parser dependency.
+function parseYaml(source: string): Record<string, unknown> {
+  const parser = createRequire(import.meta.url)("yaml") as {
+    parse: (text: string) => Record<string, unknown>;
+  };
+  return parser.parse(source);
+}
 const expression = (value: string) => `\${{ ${value} }}`;
 const mappings: Record<Kind, Record<string, string>> = {
   source: {
@@ -132,7 +141,7 @@ export function archivedReportText(kind: Kind): string {
 }
 
 export function archivedReport<T = Record<string, unknown>>(kind: Kind): T {
-  return parse(archivedReportText(kind))[archives[kind].id] as T;
+  return parseYaml(archivedReportText(kind))[archives[kind].id] as T;
 }
 
 /** Explicit test packet for exercising the real final CLI, never a production default. */
@@ -159,7 +168,7 @@ export function successfulComposedNeeds(jobs: readonly string[], event: string) 
 
 /** Remove only the authenticated additive workflow-call output block for byte comparison. */
 export function withoutResultOutputs(text: string, kind: Kind): string {
-  requireResultOutputs(parse(text), kind);
+  requireResultOutputs(parseYaml(text), kind);
   const lines = text.split("\n");
   const start = lines.indexOf("    outputs:");
   assert(start > lines.indexOf("on:") && start < lines.indexOf("permissions:"));
