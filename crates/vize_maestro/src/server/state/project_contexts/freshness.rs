@@ -495,3 +495,6 @@ impl ServerState {
         }
     }
 }
+
+#[cfg(test)]
+mod profile;
