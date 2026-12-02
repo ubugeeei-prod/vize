@@ -1,0 +1,154 @@
+warning: unused workspace dependency `corsa_runtime`
+   --> Cargo.toml:253:1
+    |
+253 | corsa_runtime = { package = "corsa_runtime", version = "=2.0.0-beta.5" }
+    | ^^^^^^^^^^^^^
+    |
+    = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `corsa_runtime`
+warning: unused workspace dependency `vize_marquette`
+  --> Cargo.toml:80:1
+   |
+80 | vize_marquette = { path = "crates/vize_marquette", version = "=0.474.0" }
+   | ^^^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `vize_marquette`
+warning: unused workspace dependency `vize_vitrine`
+  --> Cargo.toml:86:1
+   |
+86 | vize_vitrine = { path = "crates/vize_vitrine", default-features = false }
+   | ^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `vize_vitrine`
+warning: workspace (manifest) generated 3 warnings
+warning: missing `[lints]` to inherit `[workspace.lints]`
+  --> upstream/forks/parcel_sourcemap/Cargo.toml
+   = note: `cargo::missing_lints_inheritance` is set to `warn` by default
+help: to inherit `workspace.lints, add:
+   |
+41 ~ json = ["serde", "serde_json", "base64-simd", "data-url"]
+42 + [lints]
+43 + workspace = true
+   |
+help: to clarify your intent to not inherit, add:
+   |
+41 ~ json = ["serde", "serde_json", "base64-simd", "data-url"]
+42 + [lints]
+   |
+warning: `vize_parcel_sourcemap` (manifest) generated 1 warning
+warning: missing `[lints]` to inherit `[workspace.lints]`
+   --> upstream/forks/lightningcss/Cargo.toml
+    = note: `cargo::missing_lints_inheritance` is set to `warn` by default
+help: to inherit `workspace.lints, add:
+    |
+212 ~ path = "tests/vize_scope_nesting.rs"
+213 + [lints]
+214 + workspace = true
+    |
+help: to clarify your intent to not inherit, add:
+    |
+212 ~ path = "tests/vize_scope_nesting.rs"
+213 + [lints]
+    |
+warning: `vize_lightningcss` (manifest) generated 1 warning
+warning: missing `[lints]` to inherit `[workspace.lints]`
+  --> upstream/forks/oxc_formatter/Cargo.toml
+   = note: `cargo::missing_lints_inheritance` is set to `warn` by default
+help: to inherit `workspace.lints, add:
+   |
+45 ~ detect_code_removal = ["dep:oxc_semantic"]
+46 + [lints]
+47 + workspace = true
+   |
+help: to clarify your intent to not inherit, add:
+   |
+45 ~ detect_code_removal = ["dep:oxc_semantic"]
+46 + [lints]
+   |
+warning: `vize_oxc_formatter` (manifest) generated 1 warning
+warning: missing `[lints]` to inherit `[workspace.lints]`
+  --> upstream/forks/oxc_parser/Cargo.toml
+   = note: `cargo::missing_lints_inheritance` is set to `warn` by default
+help: to inherit `workspace.lints, add:
+   |
+65 ~ # All supporting OXC crates remain at the official pinned revision.
+66 + [lints]
+67 + workspace = true
+   |
+help: to clarify your intent to not inherit, add:
+   |
+65 ~ # All supporting OXC crates remain at the official pinned revision.
+66 + [lints]
+   |
+warning: `vize_oxc_parser` (manifest) generated 1 warning
+warning: missing `[lints]` to inherit `[workspace.lints]`
+  --> upstream/forks/oxlint_html_renderer186/Cargo.toml
+   = note: `cargo::missing_lints_inheritance` is set to `warn` by default
+help: to inherit `workspace.lints, add:
+   |
+17 ~ unicode-segmentation.workspace = true
+18 + [lints]
+19 + workspace = true
+   |
+help: to clarify your intent to not inherit, add:
+   |
+17 ~ unicode-segmentation.workspace = true
+18 + [lints]
+   |
+warning: `oxlint_html_renderer186` (manifest) generated 1 warning
+warning: patch `oxc_parser v0.142.0 (/home/runner/work/vize/vize/candidate/upstream/forks/oxc_parser_compat)` was not used in the crate graph
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+   Compiling vize_l3 v0.474.0 (/home/runner/work/vize/vize/candidate/davinci/vize_l3)
+   Compiling davinci_test_support v0.474.0 (/home/runner/work/vize/vize/candidate/tests/davinci_test_support)
+   Compiling vize_l4 v0.474.0 (/home/runner/work/vize/vize/candidate/davinci/vize_l4)
+error[E0277]: the trait bound `vize_l0::Allocator: oxc_allocator::accessor::GetAllocator<'_>` is not satisfied
+   --> davinci/vize_l4/src/targets/dom/analysis/legacy.rs:50:38
+    |
+ 50 |                     ops: Vec::new_in(&allocator),
+    |                          ----------- ^^^^^^^^^^ the trait `oxc_allocator::accessor::GetAllocator<'_>` is not implemented for `vize_l0::Allocator`
+    |                          |
+    |                          required by a bound introduced by this call
+    |
+help: the trait `oxc_allocator::accessor::GetAllocator<'_>` is not implemented for `Allocator`
+      but it is implemented for `&Allocator`
+   --> davinci/vize_l0/src/allocator.rs:242:1
+    |
+242 | impl<'a> GetAllocator<'a> for &'a Allocator {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: for that trait implementation, expected `&vize_l0::Allocator`, found `vize_l0::Allocator`
+note: required by a bound in `vize_l0::Vec::<'alloc, T>::new_in`
+   --> /home/runner/.cargo/git/checkouts/oxc-2492aa67f5b41d4f/fc702c1/crates/oxc_allocator/src/vec.rs:79:22
+    |
+ 58 | impl<'alloc, T> Vec<'alloc, T> {
+...
+ 79 |     pub fn new_in<A: GetAllocator<'alloc>>(allocator: &A) -> Self {
+    |                      ^^^^^^^^^^^^^^^^^^^^ required by this bound in `Vec::<'alloc, T>::new_in`
+
+error[E0277]: the trait bound `vize_l0::Allocator: oxc_allocator::accessor::GetAllocator<'_>` is not satisfied
+   --> davinci/vize_l4/src/targets/dom/analysis/plan.rs:244:38
+    |
+244 |                     ops: Vec::new_in(&allocator),
+    |                          ----------- ^^^^^^^^^^ the trait `oxc_allocator::accessor::GetAllocator<'_>` is not implemented for `vize_l0::Allocator`
+    |                          |
+    |                          required by a bound introduced by this call
+    |
+help: the trait `oxc_allocator::accessor::GetAllocator<'_>` is not implemented for `Allocator`
+      but it is implemented for `&Allocator`
+   --> davinci/vize_l0/src/allocator.rs:242:1
+    |
+242 | impl<'a> GetAllocator<'a> for &'a Allocator {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: for that trait implementation, expected `&vize_l0::Allocator`, found `vize_l0::Allocator`
+note: required by a bound in `vize_l0::Vec::<'alloc, T>::new_in`
+   --> /home/runner/.cargo/git/checkouts/oxc-2492aa67f5b41d4f/fc702c1/crates/oxc_allocator/src/vec.rs:79:22
+    |
+ 58 | impl<'alloc, T> Vec<'alloc, T> {
+...
+ 79 |     pub fn new_in<A: GetAllocator<'alloc>>(allocator: &A) -> Self {
+    |                      ^^^^^^^^^^^^^^^^^^^^ required by this bound in `Vec::<'alloc, T>::new_in`
+
+For more information about this error, try `rustc --explain E0277`.
+error: could not compile `vize_l4` (lib test) due to 2 previous errors

@@ -10,3 +10,4 @@ c789bb77fccadbbbbf8fd4d61a57d4db08aadc32 02fa97a46d10002ca71de73c5f9f171ee9b236d
 106b96e3fd8f34cd89f20c676aa8078664d00ad4 46bede9a8095bb3026a850109382ed9b7ad77d85 test(l4): reject reused and foreign prepared DOM owners
 95ca79611d90b096fab7eca29a518bdefb36bec9 106b96e3fd8f34cd89f20c676aa8078664d00ad4 fix(ci): retain expected panic test identities in evidence
 e40dac4fe361aa8007224d8ace2b8788d3c2dd5a 95ca79611d90b096fab7eca29a518bdefb36bec9 fix(jsx): preserve provenance type in prepared DOM bridge
+4e53e2c6ce6a07bc05baa340c0cfde4596fa8bf0 e40dac4fe361aa8007224d8ace2b8788d3c2dd5a fix(l4): borrow allocator correctly in prepared owner fixtures

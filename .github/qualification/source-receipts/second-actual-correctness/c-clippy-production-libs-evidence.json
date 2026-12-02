@@ -1,0 +1,9 @@
+{
+  "id": "c-clippy-production-libs",
+  "kind": "clippy",
+  "accepted": true,
+  "passed": null,
+  "groups": [],
+  "actualTests": [],
+  "corpus": null
+}

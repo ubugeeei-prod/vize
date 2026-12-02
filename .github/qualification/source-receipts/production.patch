@@ -6811,7 +6811,7 @@ index 00000000000..64f4bcb673f
 +}
 diff --git a/davinci/vize_l4/src/targets/dom/analysis/legacy.rs b/davinci/vize_l4/src/targets/dom/analysis/legacy.rs
 new file mode 100644
-index 00000000000..01dafd8d10b
+index 00000000000..c8f4ba71061
 --- /dev/null
 +++ b/davinci/vize_l4/src/targets/dom/analysis/legacy.rs
 @@ -0,0 +1,79 @@
@@ -6864,7 +6864,7 @@ index 00000000000..01dafd8d10b
 +            artifact: L2TemplateParts::new(
 +                "",
 +                Region {
-+                    ops: Vec::new_in(&allocator),
++                    ops: Vec::new_in(&&allocator),
 +                },
 +            ),
 +            op_count: 0,
@@ -6898,7 +6898,7 @@ diff --git a/davinci/vize_l1_to_l2/src/dialect/vue/pass/plan.rs b/davinci/vize_l
 similarity index 83%
 rename from davinci/vize_l1_to_l2/src/dialect/vue/pass/plan.rs
 rename to davinci/vize_l4/src/targets/dom/analysis/plan.rs
-index 06e79525ca3..adf6286a749 100644
+index 06e79525ca3..780e3f99ab6 100644
 --- a/davinci/vize_l1_to_l2/src/dialect/vue/pass/plan.rs
 +++ b/davinci/vize_l4/src/targets/dom/analysis/plan.rs
 @@ -1,18 +1,16 @@
@@ -7039,7 +7039,7 @@ index 06e79525ca3..adf6286a749 100644
 +            artifact: L2TemplateParts::new(
 +                "",
 +                Region {
-+                    ops: Vec::new_in(&allocator),
++                    ops: Vec::new_in(&&allocator),
 +                },
 +            ),
 +            op_count: 0,

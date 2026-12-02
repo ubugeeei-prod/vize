@@ -35,10 +35,10 @@ jobs:
           DRIVER_SHA: ${{ github.sha }}
         run: |
           git -C baseline checkout --detach 629c8e3d20d6f05a47d3c4cb882a39546f8ba95f
-          git -C candidate checkout --detach e40dac4fe361aa8007224d8ace2b8788d3c2dd5a
+          git -C candidate checkout --detach 4e53e2c6ce6a07bc05baa340c0cfde4596fa8bf0
           test "$(git -C driver rev-parse HEAD)" = "$DRIVER_SHA"
           test "$(git -C baseline rev-parse HEAD)" = 629c8e3d20d6f05a47d3c4cb882a39546f8ba95f
-          test "$(git -C candidate rev-parse HEAD)" = e40dac4fe361aa8007224d8ace2b8788d3c2dd5a
+          test "$(git -C candidate rev-parse HEAD)" = 4e53e2c6ce6a07bc05baa340c0cfde4596fa8bf0
           mkdir -p "$RUNNER_TEMP/l3-evidence"
           printf '%s\n' "$DRIVER_SHA" > "$RUNNER_TEMP/l3-evidence/driver-sha.txt"
           cp -R driver/.github/qualification/source-receipts "$RUNNER_TEMP/l3-evidence/source-composition"
@@ -95,7 +95,7 @@ jobs:
           CARGO_TARGET_DIR: ${{ runner.temp }}/l3-target-candidate
         run: |
           set -o pipefail
-          node driver/.github/qualification/l3-owner-borrow-proof.mts "$GITHUB_WORKSPACE/candidate" "$RUNNER_TEMP/l3-evidence/borrow-controls" e40dac4fe361aa8007224d8ace2b8788d3c2dd5a 2>&1 | tee "$RUNNER_TEMP/l3-evidence/borrow-probe.log"
+          node driver/.github/qualification/l3-owner-borrow-proof.mts "$GITHUB_WORKSPACE/candidate" "$RUNNER_TEMP/l3-evidence/borrow-controls" 4e53e2c6ce6a07bc05baa340c0cfde4596fa8bf0 2>&1 | tee "$RUNNER_TEMP/l3-evidence/borrow-probe.log"
       - name: Keep tracked source and locks byte-clean after execution
         run: |
           git -C baseline diff --exit-code

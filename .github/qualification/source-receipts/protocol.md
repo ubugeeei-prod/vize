@@ -41,6 +41,29 @@ All23previous source pins remain, with the exact changed JSX file added as24th
 guard. Allactual Cargo argv, names/counts, corpus, ownership proof, timeouts
 and16vcpu correctness host remain unchanged. No performance is authorized.
 
+## Corrected allocator fixtures after retained second execution
+
+Ubuntu run46955607325 at driveredd1aee5681fd896a4fc4cb2f9e25749c17ec2cc
+physically tested Be629 and Ce40 with CARGO_BUILD_JOBS=2. B again passed all
+5commands/61+5tests/2148files. Ce40 passed production-library build/check/Clippy,
+65L3unit+9integration,2148files/1940templates/9325owners/3policies/0divergences.
+The c-l4-prepared command then failed to compile two new unit-test fixtures
+with E0277: Vec::new_in(&allocator) required the existing &Allocator trait
+implementation and therefore &&allocator. No L4prepared/remaining tests/docs
+or actual borrow probe was reached. Artifact15647490101 ZIP44aabd73147b86c34870e4d64664bba90e4bc2b69d60277c51b22371d2ebddac
+retains every raw command/status/output; it remains a failed overall campaign.
+
+Current candidate4e53e2c6ce6a07bc05baa340c0cfde4596fa8bf0, tree
+149f87944c7e072ad07fea27c0224c8e89c734bc, changes exactly those two unit
+fixture reference levels in analysis/legacy.rs and analysis/plan.rs. Parent
+authorizes mechanical API/reference compile iterations only; no oracle,
+semantic, lifetime, requiredname/count or source case changed. All24old source
+pins are retained plus these2files. All executable argv/features/docs/counts/
+corpus/borrow tools and Ubuntu2job/45m host remain fixed. New allfive-lock and
+inverse packet /tmp/vize-l3-production-4e53-receipts-20261203; B-to-C patchSHA
+0a7048de4c61609775490033255224878bf628f0b5b6632d2c2c61580a66f199.
+No C completion or performance credit is created by partial successes.
+
 ## Fixed first-run executable manifest
 
 `/tmp/vize-l3-production-case-plan-20261203.json` binds all actual Cargo argv,
@@ -98,8 +121,9 @@ B exactly. Apply the forward patch from B in that separate index and require
 C exactly. The normal index/worktree must remain unchanged.
 
 Compare original production16ef to C. Aside from the two reviewed expected-panic
-evidence parser files and the exact one-line ordinary JSX type annotation
-above, every product/test/documentation byte must be identical. Only the four
+evidence parser files, the exact one-line ordinary JSX type annotation, and
+the two explicit allocator-reference unit-fixture repairs above, every other
+product/test/documentation byte must be identical. Only the four
 approved dependency-lock paths may differ in dependency versions. Enumerate and hash ALL tracked Cargo.lock files, including the frozen
 external-consumer baseline lock. B must retain every609 lock byte. C may add
 only the production checkpoint's explicit internal workspace dependency edges

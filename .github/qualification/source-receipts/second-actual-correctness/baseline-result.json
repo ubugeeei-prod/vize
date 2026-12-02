@@ -1,0 +1,880 @@
+{
+  "schema": "vize.l3-production-result.v1",
+  "lane": "baseline",
+  "sourceHead": "629c8e3d20d6f05a47d3c4cb882a39546f8ba95f",
+  "planSha256": "0ddf39224ac3459dd6d3b31a37c970595802652ea9423adad3f1c5260b5e5267",
+  "accepted": true,
+  "scope": "bounded correctness only",
+  "closureEvidence": false,
+  "results": [
+    {
+      "id": "b-build-l3",
+      "kind": "build",
+      "accepted": true,
+      "passed": null,
+      "groups": [],
+      "actualTests": [],
+      "corpus": null
+    },
+    {
+      "id": "b-check-l3",
+      "kind": "check",
+      "accepted": true,
+      "passed": null,
+      "groups": [],
+      "actualTests": [],
+      "corpus": null
+    },
+    {
+      "id": "b-clippy-l3",
+      "kind": "clippy",
+      "accepted": true,
+      "passed": null,
+      "groups": [],
+      "actualTests": [],
+      "corpus": null
+    },
+    {
+      "id": "b-l3-lib",
+      "kind": "test",
+      "accepted": true,
+      "passed": 61,
+      "groups": [
+        {
+          "declared": 61,
+          "passed": 61,
+          "failed": 0,
+          "ignored": 0,
+          "measured": 0,
+          "filtered": 0,
+          "tests": [
+            {
+              "name": "decision::attribute_value::tests::refusal::attached_prefix_on_incomplete_original_file_never_seals_whole_target_facts",
+              "rawName": "decision::attribute_value::tests::refusal::attached_prefix_on_incomplete_original_file_never_seals_whole_target_facts",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::attribute_value::tests::bare_none_empty_unknown_and_nested_unicode_slots_consume_only_their_actual_rows",
+              "rawName": "decision::attribute_value::tests::bare_none_empty_unknown_and_nested_unicode_slots_consume_only_their_actual_rows",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::attribute_value::tests::generic_file_and_bare_artifact_routes_preserve_none_original_value_authority",
+              "rawName": "decision::attribute_value::tests::generic_file_and_bare_artifact_routes_preserve_none_original_value_authority",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::attribute_value::tests::refusal::complete_neutral_value_without_any_original_row_cannot_pass_native_consumption",
+              "rawName": "decision::attribute_value::tests::refusal::complete_neutral_value_without_any_original_row_cannot_pass_native_consumption",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::attribute_value::tests::refusal::foreign_element_sibling_slot_node_duplicate_and_out_of_order_rows_stickily_refuse",
+              "rawName": "decision::attribute_value::tests::refusal::foreign_element_sibling_slot_node_duplicate_and_out_of_order_rows_stickily_refuse",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::attribute_value::tests::refusal::original_class_retains_complete_rows_for_all_admitted_targets",
+              "rawName": "decision::attribute_value::tests::refusal::original_class_retains_complete_rows_for_all_admitted_targets",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::attribute_value::tests::refusal::original_entity_text_and_unsupported_target_names_remain_precise_boundaries",
+              "rawName": "decision::attribute_value::tests::refusal::original_entity_text_and_unsupported_target_names_remain_precise_boundaries",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::attribute_value::tests::scoped::genuine_styled_ssr_view_consumes_the_same_original_value_slots",
+              "rawName": "decision::attribute_value::tests::scoped::genuine_styled_ssr_view_consumes_the_same_original_value_slots",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::attribute_value::tests::original_title_family_keeps_same_file_full_preparation_in_each_sole_target_walk",
+              "rawName": "decision::attribute_value::tests::original_title_family_keeps_same_file_full_preparation_in_each_sole_target_walk",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::attribute_value::tests::scope::genuine_js_ts_setup_for_alias_and_original_handler_scopes_survive_value_consumption",
+              "rawName": "decision::attribute_value::tests::scope::genuine_js_ts_setup_for_alias_and_original_handler_scopes_survive_value_consumption",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::attribute_value::tests::setup::every_actual_setup_target_preserves_its_own_context_and_original_value_cursor",
+              "rawName": "decision::attribute_value::tests::setup::every_actual_setup_target_preserves_its_own_context_and_original_value_cursor",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::build::tests::control_insertion_rejects_out_of_owner_keys_and_repeated_owners",
+              "rawName": "decision::build::tests::control_insertion_rejects_out_of_owner_keys_and_repeated_owners",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::build::tests::finish_requires_every_unique_key_in_the_owner_range",
+              "rawName": "decision::build::tests::finish_requires_every_unique_key_in_the_owner_range",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::build::tests::insertion_rejects_out_of_owner_keys_and_duplicate_nodes",
+              "rawName": "decision::build::tests::insertion_rejects_out_of_owner_keys_and_duplicate_nodes",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::build::tests::prepared_text::complete_original_prepared_text_view_is_refused_by_each_existing_native_target_entry",
+              "rawName": "decision::build::tests::prepared_text::complete_original_prepared_text_view_is_refused_by_each_existing_native_target_entry",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::build::tests::prepared_text::existing_condensed_owner_and_all_generic_none_routes_keep_their_exact_authority",
+              "rawName": "decision::build::tests::prepared_text::existing_condensed_owner_and_all_generic_none_routes_keep_their_exact_authority",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::dom::build::for_head::tests::canonical_alias_rejects_changed_name_range_and_synthesized_origin",
+              "rawName": "decision::dom::build::for_head::tests::canonical_alias_rejects_changed_name_range_and_synthesized_origin",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::dom::build::for_head::runtime::tests::caught_enter_unwind_keeps_normal_program_collection_params_and_alias_scope",
+              "rawName": "decision::dom::build::for_head::runtime::tests::caught_enter_unwind_keeps_normal_program_collection_params_and_alias_scope",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::dom::build::for_head::runtime::tests::constant::constant_enter_unwind_keeps_actual_collection_program_params_and_completed_file",
+              "rawName": "decision::dom::build::for_head::runtime::tests::constant::constant_enter_unwind_keeps_actual_collection_program_params_and_completed_file",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::dom::build::for_head::runtime::tests::constant::actual_constant_scope_uses_vnodes_and_rejects_a_counterfeit_mutable_access_kind",
+              "rawName": "decision::dom::build::for_head::runtime::tests::constant::actual_constant_scope_uses_vnodes_and_rejects_a_counterfeit_mutable_access_kind",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::dom::build::for_head::tests::canonical_binding_order_keeps_original_unicode_value_and_key_ranges",
+              "rawName": "decision::dom::build::for_head::tests::canonical_binding_order_keeps_original_unicode_value_and_key_ranges",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::dom::build::for_head::tests::canonical_scope_stays_with_its_file_even_when_foreign_facts_are_equal",
+              "rawName": "decision::dom::build::for_head::tests::canonical_scope_stays_with_its_file_even_when_foreign_facts_are_equal",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::dom::build::for_head::tests::private_join_refuses_foreign_file_and_wrong_canonical_node",
+              "rawName": "decision::dom::build::for_head::tests::private_join_refuses_foreign_file_and_wrong_canonical_node",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::dom::build::for_head::value::key_tests::key_receipt_refuses_equal_foreign_files_copied_occurrences_value_roles_and_foreign_scopes",
+              "rawName": "decision::dom::build::for_head::value::key_tests::key_receipt_refuses_equal_foreign_files_copied_occurrences_value_roles_and_foreign_scopes",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::dom::build::for_head::value::key_tests::refusal::key_consumers_do_not_widen_original_collection_or_entity_policies",
+              "rawName": "decision::dom::build::for_head::value::key_tests::refusal::key_consumers_do_not_widen_original_collection_or_entity_policies",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::dom::build::for_head::value::key_tests::actual_key_role_keeps_its_original_parameter_scope_occurrence_and_canonical_row",
+              "rawName": "decision::dom::build::for_head::value::key_tests::actual_key_role_keeps_its_original_parameter_scope_occurrence_and_canonical_row",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::dom::build::for_head::value::tests::actual_callback_rejects_foreign_binding_resolution_neutral_expression_and_missing_read_row",
+              "rawName": "decision::dom::build::for_head::value::tests::actual_callback_rejects_foreign_binding_resolution_neutral_expression_and_missing_read_row",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::dom::build::for_head::value::key_tests::refusal::key_heads_keep_static_empty_and_value_only_whole_for_shape_refusals",
+              "rawName": "decision::dom::build::for_head::value::key_tests::refusal::key_heads_keep_static_empty_and_value_only_whole_for_shape_refusals",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::dom::build::for_head::value::key_tests::refusal::unsupported_alias_shapes_and_reserved_prefixes_keep_their_earliest_original_refusal",
+              "rawName": "decision::dom::build::for_head::value::key_tests::refusal::unsupported_alias_shapes_and_reserved_prefixes_keep_their_earliest_original_refusal",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::dom::build::handler::access::tests::copied_foreign_and_cross_scope_reference_facts_confer_no_authority",
+              "rawName": "decision::dom::build::handler::access::tests::copied_foreign_and_cross_scope_reference_facts_confer_no_authority",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::dom::build::for_head::value::tests::caught_open_callback_unwind_preserves_original_program_params_and_interpolation",
+              "rawName": "decision::dom::build::for_head::value::tests::caught_open_callback_unwind_preserves_original_program_params_and_interpolation",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::dom::build::handler::access::tests::forward_lexical_identity_is_not_a_promise_of_initialization",
+              "rawName": "decision::dom::build::handler::access::tests::forward_lexical_identity_is_not_a_promise_of_initialization",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::dom::build::handler::access::tests::genuine_local_write_update_shorthand_and_constructor_roles_stay_refused",
+              "rawName": "decision::dom::build::handler::access::tests::genuine_local_write_update_shorthand_and_constructor_roles_stay_refused",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::dom::build::handler::access::tests::root_and_cross_block_reads_keep_the_pinned_prefix_refusal",
+              "rawName": "decision::dom::build::handler::access::tests::root_and_cross_block_reads_keep_the_pinned_prefix_refusal",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::dom::control::build::tests::incomplete_direct_children_cannot_publish_a_completed_control",
+              "rawName": "decision::dom::control::build::tests::incomplete_direct_children_cannot_publish_a_completed_control",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::dom::control::build::tests::skipped_empty_header_does_not_consume_the_next_actual_root",
+              "rawName": "decision::dom::control::build::tests::skipped_empty_header_does_not_consume_the_next_actual_root",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::dom::control::build::tests::wrong_header_owner_span_is_a_typed_invariant_error",
+              "rawName": "decision::dom::control::build::tests::wrong_header_owner_span_is_a_typed_invariant_error",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::policy::tests::cloak_is_compile_time_for_every_owner_and_target",
+              "rawName": "decision::policy::tests::cloak_is_compile_time_for_every_owner_and_target",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::policy::tests::only_ssr_element_events_are_omitted",
+              "rawName": "decision::policy::tests::only_ssr_element_events_are_omitted",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::ssr::tests::file_entry_refuses_interrupted_template_and_keeps_sole_owner",
+              "rawName": "decision::ssr::tests::file_entry_refuses_interrupted_template_and_keeps_sole_owner",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::ssr::tests::every_authored_root_controls_fragment_boundaries_and_text_has_no_fallthrough",
+              "rawName": "decision::ssr::tests::every_authored_root_controls_fragment_boundaries_and_text_has_no_fallthrough",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::ssr::tests::sole_walk_retains_original_nodes_root_inheritance_and_void_content",
+              "rawName": "decision::ssr::tests::sole_walk_retains_original_nodes_root_inheritance_and_void_content",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::ssr::tests::unsafe_comments_raw_text_namespaces_and_void_children_are_typed_refusals",
+              "rawName": "decision::ssr::tests::unsafe_comments_raw_text_namespaces_and_void_children_are_typed_refusals",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::dom::build::handler::access::tests::exact_active_block_declarations_preserve_original_local_identities",
+              "rawName": "decision::dom::build::handler::access::tests::exact_active_block_declarations_preserve_original_local_identities",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::vapor::tests::genuine_sfc_file_retains_original_order_nodes_and_target_isolation",
+              "rawName": "decision::vapor::tests::genuine_sfc_file_retains_original_order_nodes_and_target_isolation",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::dom::build::for_head::value::key_tests::refusal::key_only_completion_does_not_admit_compound_mixed_grouped_nested_or_attributed_bodies",
+              "rawName": "decision::dom::build::for_head::value::key_tests::refusal::key_only_completion_does_not_admit_compound_mixed_grouped_nested_or_attributed_bodies",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::vapor::tests::interrupted_file_fails_before_the_shared_walk",
+              "rawName": "decision::vapor::tests::interrupted_file_fails_before_the_shared_walk",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::vapor::tests::original_selected_completion_is_the_sole_target_capability",
+              "rawName": "decision::vapor::tests::original_selected_completion_is_the_sole_target_capability",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::vapor::tests::actual_whitespace_headers_tags_and_dynamic_ops_refuse_before_output",
+              "rawName": "decision::vapor::tests::actual_whitespace_headers_tags_and_dynamic_ops_refuse_before_output",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::vapor::tests::original_static_class_header_succeeds_without_widening_other_refusals",
+              "rawName": "decision::vapor::tests::original_static_class_header_succeeds_without_widening_other_refusals",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::vapor::tests::root_ranges_reject_equal_foreign_owners_and_text_prevents_fallthrough",
+              "rawName": "decision::vapor::tests::root_ranges_reject_equal_foreign_owners_and_text_prevents_fallthrough",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::vapor::tests::setup::equal_foreign_root_ids_cannot_substitute_original_setup_facts",
+              "rawName": "decision::vapor::tests::setup::equal_foreign_root_ids_cannot_substitute_original_setup_facts",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::vapor::tests::setup::compound_and_escaped_original_reads_have_precise_target_refusals",
+              "rawName": "decision::vapor::tests::setup::compound_and_escaped_original_reads_have_precise_target_refusals",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::vapor::tests::setup::genuine_completed_control_handler_and_nested_inputs_keep_vapor_target_refusals",
+              "rawName": "decision::vapor::tests::setup::genuine_completed_control_handler_and_nested_inputs_keep_vapor_target_refusals",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "dump::tests::display_mode_has_the_derived_full_text_law",
+              "rawName": "dump::tests::display_mode_has_the_derived_full_text_law",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "dump::tests::derived_page_rejects_an_unknown_record_kind",
+              "rawName": "dump::tests::derived_page_rejects_an_unknown_record_kind",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "dump::tests::phase_spellings_are_parseable",
+              "rawName": "dump::tests::phase_spellings_are_parseable",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::vapor::tests::setup::original_setup_reads_borrow_the_same_complete_file_and_occurrences",
+              "rawName": "decision::vapor::tests::setup::original_setup_reads_borrow_the_same_complete_file_and_occurrences",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "decision::vapor::tests::setup::original_decoded_string_hazards_refuse_only_the_vapor_target",
+              "rawName": "decision::vapor::tests::setup::original_decoded_string_hazards_refuse_only_the_vapor_target",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "verify::lookup::tests::deep_native_region_chains_have_one_shared_acyclicity_proof",
+              "rawName": "verify::lookup::tests::deep_native_region_chains_have_one_shared_acyclicity_proof",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "verify::lookup::tests::cycle_classification_matches_scans_for_dense_sparse_reordered_and_duplicate_ids",
+              "rawName": "verify::lookup::tests::cycle_classification_matches_scans_for_dense_sparse_reordered_and_duplicate_ids",
+              "outcome": "ok",
+              "shouldPanic": false
+            }
+          ]
+        }
+      ],
+      "actualTests": [
+        {
+          "name": "decision::attribute_value::tests::refusal::attached_prefix_on_incomplete_original_file_never_seals_whole_target_facts",
+          "rawName": "decision::attribute_value::tests::refusal::attached_prefix_on_incomplete_original_file_never_seals_whole_target_facts",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::attribute_value::tests::bare_none_empty_unknown_and_nested_unicode_slots_consume_only_their_actual_rows",
+          "rawName": "decision::attribute_value::tests::bare_none_empty_unknown_and_nested_unicode_slots_consume_only_their_actual_rows",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::attribute_value::tests::generic_file_and_bare_artifact_routes_preserve_none_original_value_authority",
+          "rawName": "decision::attribute_value::tests::generic_file_and_bare_artifact_routes_preserve_none_original_value_authority",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::attribute_value::tests::refusal::complete_neutral_value_without_any_original_row_cannot_pass_native_consumption",
+          "rawName": "decision::attribute_value::tests::refusal::complete_neutral_value_without_any_original_row_cannot_pass_native_consumption",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::attribute_value::tests::refusal::foreign_element_sibling_slot_node_duplicate_and_out_of_order_rows_stickily_refuse",
+          "rawName": "decision::attribute_value::tests::refusal::foreign_element_sibling_slot_node_duplicate_and_out_of_order_rows_stickily_refuse",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::attribute_value::tests::refusal::original_class_retains_complete_rows_for_all_admitted_targets",
+          "rawName": "decision::attribute_value::tests::refusal::original_class_retains_complete_rows_for_all_admitted_targets",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::attribute_value::tests::refusal::original_entity_text_and_unsupported_target_names_remain_precise_boundaries",
+          "rawName": "decision::attribute_value::tests::refusal::original_entity_text_and_unsupported_target_names_remain_precise_boundaries",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::attribute_value::tests::scoped::genuine_styled_ssr_view_consumes_the_same_original_value_slots",
+          "rawName": "decision::attribute_value::tests::scoped::genuine_styled_ssr_view_consumes_the_same_original_value_slots",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::attribute_value::tests::original_title_family_keeps_same_file_full_preparation_in_each_sole_target_walk",
+          "rawName": "decision::attribute_value::tests::original_title_family_keeps_same_file_full_preparation_in_each_sole_target_walk",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::attribute_value::tests::scope::genuine_js_ts_setup_for_alias_and_original_handler_scopes_survive_value_consumption",
+          "rawName": "decision::attribute_value::tests::scope::genuine_js_ts_setup_for_alias_and_original_handler_scopes_survive_value_consumption",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::attribute_value::tests::setup::every_actual_setup_target_preserves_its_own_context_and_original_value_cursor",
+          "rawName": "decision::attribute_value::tests::setup::every_actual_setup_target_preserves_its_own_context_and_original_value_cursor",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::build::tests::control_insertion_rejects_out_of_owner_keys_and_repeated_owners",
+          "rawName": "decision::build::tests::control_insertion_rejects_out_of_owner_keys_and_repeated_owners",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::build::tests::finish_requires_every_unique_key_in_the_owner_range",
+          "rawName": "decision::build::tests::finish_requires_every_unique_key_in_the_owner_range",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::build::tests::insertion_rejects_out_of_owner_keys_and_duplicate_nodes",
+          "rawName": "decision::build::tests::insertion_rejects_out_of_owner_keys_and_duplicate_nodes",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::build::tests::prepared_text::complete_original_prepared_text_view_is_refused_by_each_existing_native_target_entry",
+          "rawName": "decision::build::tests::prepared_text::complete_original_prepared_text_view_is_refused_by_each_existing_native_target_entry",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::build::tests::prepared_text::existing_condensed_owner_and_all_generic_none_routes_keep_their_exact_authority",
+          "rawName": "decision::build::tests::prepared_text::existing_condensed_owner_and_all_generic_none_routes_keep_their_exact_authority",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::dom::build::for_head::tests::canonical_alias_rejects_changed_name_range_and_synthesized_origin",
+          "rawName": "decision::dom::build::for_head::tests::canonical_alias_rejects_changed_name_range_and_synthesized_origin",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::dom::build::for_head::runtime::tests::caught_enter_unwind_keeps_normal_program_collection_params_and_alias_scope",
+          "rawName": "decision::dom::build::for_head::runtime::tests::caught_enter_unwind_keeps_normal_program_collection_params_and_alias_scope",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::dom::build::for_head::runtime::tests::constant::constant_enter_unwind_keeps_actual_collection_program_params_and_completed_file",
+          "rawName": "decision::dom::build::for_head::runtime::tests::constant::constant_enter_unwind_keeps_actual_collection_program_params_and_completed_file",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::dom::build::for_head::runtime::tests::constant::actual_constant_scope_uses_vnodes_and_rejects_a_counterfeit_mutable_access_kind",
+          "rawName": "decision::dom::build::for_head::runtime::tests::constant::actual_constant_scope_uses_vnodes_and_rejects_a_counterfeit_mutable_access_kind",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::dom::build::for_head::tests::canonical_binding_order_keeps_original_unicode_value_and_key_ranges",
+          "rawName": "decision::dom::build::for_head::tests::canonical_binding_order_keeps_original_unicode_value_and_key_ranges",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::dom::build::for_head::tests::canonical_scope_stays_with_its_file_even_when_foreign_facts_are_equal",
+          "rawName": "decision::dom::build::for_head::tests::canonical_scope_stays_with_its_file_even_when_foreign_facts_are_equal",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::dom::build::for_head::tests::private_join_refuses_foreign_file_and_wrong_canonical_node",
+          "rawName": "decision::dom::build::for_head::tests::private_join_refuses_foreign_file_and_wrong_canonical_node",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::dom::build::for_head::value::key_tests::key_receipt_refuses_equal_foreign_files_copied_occurrences_value_roles_and_foreign_scopes",
+          "rawName": "decision::dom::build::for_head::value::key_tests::key_receipt_refuses_equal_foreign_files_copied_occurrences_value_roles_and_foreign_scopes",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::dom::build::for_head::value::key_tests::refusal::key_consumers_do_not_widen_original_collection_or_entity_policies",
+          "rawName": "decision::dom::build::for_head::value::key_tests::refusal::key_consumers_do_not_widen_original_collection_or_entity_policies",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::dom::build::for_head::value::key_tests::actual_key_role_keeps_its_original_parameter_scope_occurrence_and_canonical_row",
+          "rawName": "decision::dom::build::for_head::value::key_tests::actual_key_role_keeps_its_original_parameter_scope_occurrence_and_canonical_row",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::dom::build::for_head::value::tests::actual_callback_rejects_foreign_binding_resolution_neutral_expression_and_missing_read_row",
+          "rawName": "decision::dom::build::for_head::value::tests::actual_callback_rejects_foreign_binding_resolution_neutral_expression_and_missing_read_row",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::dom::build::for_head::value::key_tests::refusal::key_heads_keep_static_empty_and_value_only_whole_for_shape_refusals",
+          "rawName": "decision::dom::build::for_head::value::key_tests::refusal::key_heads_keep_static_empty_and_value_only_whole_for_shape_refusals",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::dom::build::for_head::value::key_tests::refusal::unsupported_alias_shapes_and_reserved_prefixes_keep_their_earliest_original_refusal",
+          "rawName": "decision::dom::build::for_head::value::key_tests::refusal::unsupported_alias_shapes_and_reserved_prefixes_keep_their_earliest_original_refusal",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::dom::build::handler::access::tests::copied_foreign_and_cross_scope_reference_facts_confer_no_authority",
+          "rawName": "decision::dom::build::handler::access::tests::copied_foreign_and_cross_scope_reference_facts_confer_no_authority",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::dom::build::for_head::value::tests::caught_open_callback_unwind_preserves_original_program_params_and_interpolation",
+          "rawName": "decision::dom::build::for_head::value::tests::caught_open_callback_unwind_preserves_original_program_params_and_interpolation",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::dom::build::handler::access::tests::forward_lexical_identity_is_not_a_promise_of_initialization",
+          "rawName": "decision::dom::build::handler::access::tests::forward_lexical_identity_is_not_a_promise_of_initialization",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::dom::build::handler::access::tests::genuine_local_write_update_shorthand_and_constructor_roles_stay_refused",
+          "rawName": "decision::dom::build::handler::access::tests::genuine_local_write_update_shorthand_and_constructor_roles_stay_refused",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::dom::build::handler::access::tests::root_and_cross_block_reads_keep_the_pinned_prefix_refusal",
+          "rawName": "decision::dom::build::handler::access::tests::root_and_cross_block_reads_keep_the_pinned_prefix_refusal",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::dom::control::build::tests::incomplete_direct_children_cannot_publish_a_completed_control",
+          "rawName": "decision::dom::control::build::tests::incomplete_direct_children_cannot_publish_a_completed_control",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::dom::control::build::tests::skipped_empty_header_does_not_consume_the_next_actual_root",
+          "rawName": "decision::dom::control::build::tests::skipped_empty_header_does_not_consume_the_next_actual_root",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::dom::control::build::tests::wrong_header_owner_span_is_a_typed_invariant_error",
+          "rawName": "decision::dom::control::build::tests::wrong_header_owner_span_is_a_typed_invariant_error",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::policy::tests::cloak_is_compile_time_for_every_owner_and_target",
+          "rawName": "decision::policy::tests::cloak_is_compile_time_for_every_owner_and_target",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::policy::tests::only_ssr_element_events_are_omitted",
+          "rawName": "decision::policy::tests::only_ssr_element_events_are_omitted",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::ssr::tests::file_entry_refuses_interrupted_template_and_keeps_sole_owner",
+          "rawName": "decision::ssr::tests::file_entry_refuses_interrupted_template_and_keeps_sole_owner",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::ssr::tests::every_authored_root_controls_fragment_boundaries_and_text_has_no_fallthrough",
+          "rawName": "decision::ssr::tests::every_authored_root_controls_fragment_boundaries_and_text_has_no_fallthrough",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::ssr::tests::sole_walk_retains_original_nodes_root_inheritance_and_void_content",
+          "rawName": "decision::ssr::tests::sole_walk_retains_original_nodes_root_inheritance_and_void_content",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::ssr::tests::unsafe_comments_raw_text_namespaces_and_void_children_are_typed_refusals",
+          "rawName": "decision::ssr::tests::unsafe_comments_raw_text_namespaces_and_void_children_are_typed_refusals",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::dom::build::handler::access::tests::exact_active_block_declarations_preserve_original_local_identities",
+          "rawName": "decision::dom::build::handler::access::tests::exact_active_block_declarations_preserve_original_local_identities",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::vapor::tests::genuine_sfc_file_retains_original_order_nodes_and_target_isolation",
+          "rawName": "decision::vapor::tests::genuine_sfc_file_retains_original_order_nodes_and_target_isolation",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::dom::build::for_head::value::key_tests::refusal::key_only_completion_does_not_admit_compound_mixed_grouped_nested_or_attributed_bodies",
+          "rawName": "decision::dom::build::for_head::value::key_tests::refusal::key_only_completion_does_not_admit_compound_mixed_grouped_nested_or_attributed_bodies",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::vapor::tests::interrupted_file_fails_before_the_shared_walk",
+          "rawName": "decision::vapor::tests::interrupted_file_fails_before_the_shared_walk",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::vapor::tests::original_selected_completion_is_the_sole_target_capability",
+          "rawName": "decision::vapor::tests::original_selected_completion_is_the_sole_target_capability",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::vapor::tests::actual_whitespace_headers_tags_and_dynamic_ops_refuse_before_output",
+          "rawName": "decision::vapor::tests::actual_whitespace_headers_tags_and_dynamic_ops_refuse_before_output",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::vapor::tests::original_static_class_header_succeeds_without_widening_other_refusals",
+          "rawName": "decision::vapor::tests::original_static_class_header_succeeds_without_widening_other_refusals",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::vapor::tests::root_ranges_reject_equal_foreign_owners_and_text_prevents_fallthrough",
+          "rawName": "decision::vapor::tests::root_ranges_reject_equal_foreign_owners_and_text_prevents_fallthrough",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::vapor::tests::setup::equal_foreign_root_ids_cannot_substitute_original_setup_facts",
+          "rawName": "decision::vapor::tests::setup::equal_foreign_root_ids_cannot_substitute_original_setup_facts",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::vapor::tests::setup::compound_and_escaped_original_reads_have_precise_target_refusals",
+          "rawName": "decision::vapor::tests::setup::compound_and_escaped_original_reads_have_precise_target_refusals",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::vapor::tests::setup::genuine_completed_control_handler_and_nested_inputs_keep_vapor_target_refusals",
+          "rawName": "decision::vapor::tests::setup::genuine_completed_control_handler_and_nested_inputs_keep_vapor_target_refusals",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "dump::tests::display_mode_has_the_derived_full_text_law",
+          "rawName": "dump::tests::display_mode_has_the_derived_full_text_law",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "dump::tests::derived_page_rejects_an_unknown_record_kind",
+          "rawName": "dump::tests::derived_page_rejects_an_unknown_record_kind",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "dump::tests::phase_spellings_are_parseable",
+          "rawName": "dump::tests::phase_spellings_are_parseable",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::vapor::tests::setup::original_setup_reads_borrow_the_same_complete_file_and_occurrences",
+          "rawName": "decision::vapor::tests::setup::original_setup_reads_borrow_the_same_complete_file_and_occurrences",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "decision::vapor::tests::setup::original_decoded_string_hazards_refuse_only_the_vapor_target",
+          "rawName": "decision::vapor::tests::setup::original_decoded_string_hazards_refuse_only_the_vapor_target",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "verify::lookup::tests::deep_native_region_chains_have_one_shared_acyclicity_proof",
+          "rawName": "verify::lookup::tests::deep_native_region_chains_have_one_shared_acyclicity_proof",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "verify::lookup::tests::cycle_classification_matches_scans_for_dense_sparse_reordered_and_duplicate_ids",
+          "rawName": "verify::lookup::tests::cycle_classification_matches_scans_for_dense_sparse_reordered_and_duplicate_ids",
+          "outcome": "ok",
+          "shouldPanic": false
+        }
+      ],
+      "corpus": null
+    },
+    {
+      "id": "b-l3-static-integration",
+      "kind": "test",
+      "accepted": true,
+      "passed": 5,
+      "groups": [
+        {
+          "declared": 5,
+          "passed": 5,
+          "failed": 0,
+          "ignored": 0,
+          "measured": 0,
+          "filtered": 0,
+          "tests": [
+            {
+              "name": "empty_and_text_only_artifacts_do_not_invent_static_owners",
+              "rawName": "empty_and_text_only_artifacts_do_not_invent_static_owners",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "static_hoist_decisions::paired::paired_original_namespace_slot_and_control_refusals_remain_exact",
+              "rawName": "static_hoist_decisions::paired::paired_original_namespace_slot_and_control_refusals_remain_exact",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "static_hoist_decisions::paired::paired_client_static_columns_match_l2_and_separate_target_walks_at_both_sizes",
+              "rawName": "static_hoist_decisions::paired::paired_client_static_columns_match_l2_and_separate_target_walks_at_both_sizes",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "all_static_columns_match_across_bindings_children_and_namespaces",
+              "rawName": "all_static_columns_match_across_bindings_children_and_namespaces",
+              "outcome": "ok",
+              "shouldPanic": false
+            },
+            {
+              "name": "optional_repository_corpus_compares_every_lowered_template",
+              "rawName": "optional_repository_corpus_compares_every_lowered_template",
+              "outcome": "ok",
+              "shouldPanic": false
+            }
+          ]
+        }
+      ],
+      "actualTests": [
+        {
+          "name": "empty_and_text_only_artifacts_do_not_invent_static_owners",
+          "rawName": "empty_and_text_only_artifacts_do_not_invent_static_owners",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "static_hoist_decisions::paired::paired_original_namespace_slot_and_control_refusals_remain_exact",
+          "rawName": "static_hoist_decisions::paired::paired_original_namespace_slot_and_control_refusals_remain_exact",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "static_hoist_decisions::paired::paired_client_static_columns_match_l2_and_separate_target_walks_at_both_sizes",
+          "rawName": "static_hoist_decisions::paired::paired_client_static_columns_match_l2_and_separate_target_walks_at_both_sizes",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "all_static_columns_match_across_bindings_children_and_namespaces",
+          "rawName": "all_static_columns_match_across_bindings_children_and_namespaces",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "optional_repository_corpus_compares_every_lowered_template",
+          "rawName": "optional_repository_corpus_compares_every_lowered_template",
+          "outcome": "ok",
+          "shouldPanic": false
+        }
+      ],
+      "corpus": {
+        "scope": "smoke",
+        "closure_evidence": "false",
+        "files": "2148",
+        "templates": "1940",
+        "owners": "9325",
+        "policies": "3",
+        "divergences": "0"
+      }
+    }
+  ]
+}

@@ -3,7 +3,7 @@
   "refs": {
     "repair": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
     "baseline": "629c8e3d20d6f05a47d3c4cb882a39546f8ba95f",
-    "candidate": "e40dac4fe361aa8007224d8ace2b8788d3c2dd5a"
+    "candidate": "4e53e2c6ce6a07bc05baa340c0cfde4596fa8bf0"
   },
   "profile": "ci",
   "hostTarget": "x86_64-unknown-linux-gnu",
@@ -302,7 +302,7 @@
       ]
     },
     "candidate": {
-      "ref": "e40dac4fe361aa8007224d8ace2b8788d3c2dd5a",
+      "ref": "4e53e2c6ce6a07bc05baa340c0cfde4596fa8bf0",
       "commands": [
         {
           "id": "c-build-production-libs",
@@ -1262,6 +1262,16 @@
         "path": "davinci/vize_l3/tests/static_hoist_decisions/paired.rs",
         "sha256": "3f07f397fcb5a50d7ccb004f7dc4e71b76434d50966d4781515c122e7c15949f",
         "gitBlob": "84e91a1c86c469edc8bc01f8467c3f40446ed18a"
+      },
+      {
+        "path": "davinci/vize_l4/src/targets/dom/analysis/legacy.rs",
+        "sha256": "3e15518aef8a93904b3368d43e259134a10dcd5413c9ee2670fdb6436072b726",
+        "gitBlob": "c8f4ba71061a85d87f023e2f454d6d30c5779695"
+      },
+      {
+        "path": "davinci/vize_l4/src/targets/dom/analysis/plan.rs",
+        "sha256": "05306f1bb5443e4cc59cc3d5af75d56da3f830e032d1df165c875946202c0713",
+        "gitBlob": "780e3f99ab6423fa1894a39761dbaba72fc43c4e"
       },
       {
         "path": "davinci/vize_l4/src/targets/dom/analysis/template.rs",
