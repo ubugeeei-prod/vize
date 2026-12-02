@@ -50,6 +50,32 @@ workflows with disabled Rust and checks literal skipped results and `false`
 outputs; a typed Boolean control checks `true`. This verifies GitHub's real
 serialization before the strict packet parser consumes it.
 
+## Pinned workflow checker compatibility
+
+The pinned actionlint 1.7.12 models reusable jobs with `outputs` alone in
+[`checkWorkflowCallOutputs`](https://github.com/rhysd/actionlint/blob/v1.7.12/rule_expression.go#L992),
+so it reports the documented `result` property as missing. The hosted transport
+experiment establishes the real GitHub behavior before this compatibility change.
+
+The workflow validator accepts only that exact diagnostic, column and complete
+literal `jobs.EXISTING_ID.result` workflow-output value. Its second pass changes
+only that value **in memory** to `toJSON(jobs.EXISTING_ID.outputs)` and requires
+all diagnostics to clear using the same pinned parser. That proves the real job
+exists and the AST location permits the jobs context. Wrong IDs, known jobs in
+wrong contexts, extra expression terms, misspelled members, descriptions and
+mixed errors remain fatal. Original/probe hashes and diagnostics are recorded;
+on-disk workflow bytes, checker release/checksum and the complete inventory stay
+protected.
+
+[Hosted validation 46911496203](https://github.com/ubugeeei-prod/vize/actions/runs/46911496203)
+checks the exact validator with the verified official checker on Actions Node
+24.22.1. It checks all 118 production workflows plus the measurement driver. Its
+complete control suite runs the actual parser, including all eight existing controls and
+eight result-context controls. The measurement workflow is an additional input;
+it does not enter the production workflow inventory. The
+[parser receipt](./evidence/2026-12-02-composed-workflow-context.json) records
+all controls, actual source/probe hashes and the artifact digest.
+
 ## Same-source report critical path
 
 [Run 46901692175](https://github.com/ubugeeei-prod/vize/actions/runs/46901692175)
@@ -83,7 +109,8 @@ The unchanged producer jobs and workflow inputs retain frozen complete-body
 hashes, as does the outer report after authenticating only its new gate command
 and sparse runtime closure. Historical report recipes remain immutable fixtures;
 current acceptance tests check the real result expressions and composer.
-The policy comparison covers 768 original-chain cases, plus missing fields,
+209 focused tests pass without skips. The policy comparison covers 768
+original-chain cases, plus missing fields,
 disabled Rust, cancelled plans, all-skipped children, genuine docs-only inputs,
 failure attribution and actual CLI exits. Exact-head Actions and a fresh protected
 merge candidate remain required for delivery.

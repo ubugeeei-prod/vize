@@ -84,6 +84,16 @@ export function requireResultOutputs(workflow: unknown, kind: Kind): void {
   assert.equal(Object.hasOwn(jobs, retired), false, `${retired} is composed in the final report`);
 }
 
+/** Restore only the authenticated composition boundary for historical whole-job comparisons. */
+export function restoreComposedSourceReport(before: unknown, current: unknown): void {
+  requireResultOutputs(current, "source");
+  const previous = object(before);
+  const jobs = object(previous.jobs);
+  assert.equal(object(jobs["source-report"]).name, "PR source report");
+  delete jobs["source-report"];
+  Reflect.set(object(current), "on", structuredClone(previous.on));
+}
+
 export function requireSourceJobResult(workflow: unknown, job: string): void {
   assert((sourceResultJobs as readonly string[]).includes(job), job);
   requireResultOutputs(workflow, "source");

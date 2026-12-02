@@ -1,0 +1,165 @@
+{
+  "schema": "vize.composed-report-workflow-context-qualification",
+  "run": 46911496203,
+  "candidate": "495d396768d0f5ffdad9d28604aa2c20e6325ff9",
+  "driver": "fc9267b4706dd673a3e4cee9ac579d36dfa01842",
+  "sourceTree": "770cb6231ff64321645c841872645b6e3ca1ec32",
+  "validatorSha256": {
+    ".github/actions/check-workflow-syntax/check.ts": "5090bb924af3aee2ffec27c9ccbaa396766156770a51ca9b109fd7dde8659668"
+  },
+  "node": "v24.22.1",
+  "checkerVersion": "1.7.12",
+  "checkerBinarySha256": "c872d6db8c6bf83a8eaa704fc93999f027d55dffbc63b8a6abdccb47df5f4cd4",
+  "scope": "Actual pinned checker on complete source plus one measurement workflow; all original and new end-to-end context controls. Original on-disk source remains unchanged.",
+  "workflowCount": 119,
+  "controlCount": 16,
+  "actualDiagnosticCount": 16,
+  "actualCompatibleCount": 16,
+  "actualRefusedCount": 0,
+  "resultAstProofs": [
+    {
+      "file": ".github/workflows/pr-rust-checks.yml",
+      "originalSha256": "809190a7a2c5cb43fc7c7ae02ba91f74fee29fcc1f02ae1ffb72b0f5f426f4d7",
+      "probeSha256": "227891a437806f0d8c1cf14559f829a53ada8d5cffa07b31effe114a0b91e60f",
+      "replacedLines": [10, 12],
+      "status": 0,
+      "errors": []
+    },
+    {
+      "file": ".github/workflows/pr-rust-products.yml",
+      "originalSha256": "3494f3eb8ed94ebf730792d55612f3304a3f01172f149034a5d87cd58b3e40af",
+      "probeSha256": "dc92197a783d5669958a8fe36e5d088f4a8f90142324242de8d996a55cc605b5",
+      "replacedLines": [10, 12],
+      "status": 0,
+      "errors": []
+    },
+    {
+      "file": ".github/workflows/pr-source-checks.yml",
+      "originalSha256": "b106b22c2917256e42d2d8803c2f8268317affc8ac7a5e5106c55fded8555332",
+      "probeSha256": "b81080c638e5970ba6b0ff32c35592b226e5104ff2c4356e5e3f15ec9a940d93",
+      "replacedLines": [8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28],
+      "status": 0,
+      "errors": []
+    }
+  ],
+  "controls": [
+    {
+      "name": "valid-step-context",
+      "mustRefuse": false,
+      "checkerStatus": 0,
+      "compatible": 0,
+      "refused": 0
+    },
+    {
+      "name": "invalid-job-context",
+      "mustRefuse": true,
+      "checkerStatus": 1,
+      "compatible": 0,
+      "refused": 1
+    },
+    {
+      "name": "invalid-job-context-with-interpolation",
+      "mustRefuse": true,
+      "checkerStatus": 1,
+      "compatible": 0,
+      "refused": 1
+    },
+    {
+      "name": "invalid-top-level-steps-context",
+      "mustRefuse": true,
+      "checkerStatus": 1,
+      "compatible": 0,
+      "refused": 2
+    },
+    {
+      "name": "valid-queue-max",
+      "mustRefuse": false,
+      "checkerStatus": 1,
+      "compatible": 1,
+      "refused": 0
+    },
+    {
+      "name": "invalid-queue-cancellation",
+      "mustRefuse": true,
+      "checkerStatus": 1,
+      "compatible": 0,
+      "refused": 1
+    },
+    {
+      "name": "invalid-queue-value",
+      "mustRefuse": true,
+      "checkerStatus": 1,
+      "compatible": 0,
+      "refused": 1
+    },
+    {
+      "name": "valid-queue-retains-other-refusal",
+      "mustRefuse": true,
+      "checkerStatus": 1,
+      "compatible": 1,
+      "refused": 1
+    },
+    {
+      "name": "valid-workflow-call-job-result",
+      "mustRefuse": false,
+      "checkerStatus": 1,
+      "compatible": 1,
+      "refused": 0
+    },
+    {
+      "name": "valid-workflow-call-matrix-result",
+      "mustRefuse": false,
+      "checkerStatus": 1,
+      "compatible": 1,
+      "refused": 0
+    },
+    {
+      "name": "invalid-workflow-call-result-job",
+      "mustRefuse": true,
+      "checkerStatus": 1,
+      "compatible": 0,
+      "refused": 1
+    },
+    {
+      "name": "invalid-known-job-result-context",
+      "mustRefuse": true,
+      "checkerStatus": 1,
+      "compatible": 0,
+      "refused": 2
+    },
+    {
+      "name": "invalid-job-result-extra-expression",
+      "mustRefuse": true,
+      "checkerStatus": 1,
+      "compatible": 0,
+      "refused": 1
+    },
+    {
+      "name": "invalid-workflow-call-result-member",
+      "mustRefuse": true,
+      "checkerStatus": 1,
+      "compatible": 0,
+      "refused": 1
+    },
+    {
+      "name": "valid-job-result-retains-other-refusal",
+      "mustRefuse": true,
+      "checkerStatus": 1,
+      "compatible": 0,
+      "refused": 2
+    },
+    {
+      "name": "invalid-job-result-output-description",
+      "mustRefuse": true,
+      "checkerStatus": 1,
+      "compatible": 0,
+      "refused": 1
+    }
+  ],
+  "artifact": {
+    "id": 15620958116,
+    "name": "composed-workflow-result-contexts",
+    "digest": "sha256:2d3caca96b1503cdc72f7173baef32bb319f88778373926cb4774f29f8407a2c",
+    "size_in_bytes": 24445
+  }
+}

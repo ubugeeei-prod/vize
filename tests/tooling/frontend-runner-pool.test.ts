@@ -1,4 +1,4 @@
-import { requireResultOutputs } from "./support/composed-report-contract.ts";
+import { restoreComposedSourceReport } from "./support/composed-report-contract.ts";
 import { restoreCiLibraryPaths } from "./support/ci-library-paths.ts";
 import { readAutomationPrograms } from "./support/automation-source.ts";
 import assert from "node:assert/strict";
@@ -201,12 +201,7 @@ test("the reviewed frontend runner transition preserves every original job contr
   for (const { specification, before: historical, after } of workflows) {
     const before = structuredClone(historical);
     const restored = structuredClone(after);
-    if (specification.name === "pr-source-checks") {
-      requireResultOutputs(restored, "source");
-      assert.equal(before.jobs["source-report"].name, "PR source report");
-      delete before.jobs["source-report"];
-      Reflect.set(restored, "on", structuredClone(Reflect.get(before, "on")));
-    }
+    if (specification.name === "pr-source-checks") restoreComposedSourceReport(before, restored);
     for (const [id, original] of Object.entries(before.jobs)) {
       const current = restored.jobs[id];
       assert(current, id);
@@ -303,11 +298,7 @@ test("the reviewed frontend runner transition preserves every original job contr
     );
   }
   assert.equal(selectedJobs, 7);
-  assert.equal(
-    protectedJobs,
-    24,
-    "all original protected producers except the composed source report",
-  );
+  assert.equal(protectedJobs, 24, "source report is composed");
   assert.equal(restoredHostedJobs, 1);
 });
 
