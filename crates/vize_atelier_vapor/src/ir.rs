@@ -298,6 +298,8 @@ pub enum ComponentKind {
     TransitionGroup,
     /// Dynamic component: createDynamicComponent
     Dynamic,
+    /// A native element that HTML template parsing cannot create in its namespace.
+    PlainElement(Namespace),
 }
 
 impl ComponentKind {

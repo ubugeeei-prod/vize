@@ -32,6 +32,7 @@ pub(super) fn transform_component<'a>(
 ) {
     let tag = el.tag;
     let kind = match tag {
+        _ if super::uses_plain_element(el) => ComponentKind::PlainElement(el.ns),
         _ if let Some(kind) = ComponentKind::builtin(tag) => kind,
         "Component" if el.props.iter().any(|prop| match prop {
             PropNode::Attribute(attr) => attr.name == "is",

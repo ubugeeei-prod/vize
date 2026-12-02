@@ -159,7 +159,10 @@ fn component_rows(render: &crate::ir::BlockIRNode<'_>) -> bool {
         return false;
     };
     render.operation.iter().any(|operation| match operation {
-        OperationNode::CreateComponent(component) => component.id == *id,
+        OperationNode::CreateComponent(component) => {
+            component.id == *id
+                && !matches!(component.kind, crate::ir::ComponentKind::PlainElement(_))
+        }
         OperationNode::If(node) => {
             node.id == *id && node.negative.is_none() && component_rows(&node.positive)
         }

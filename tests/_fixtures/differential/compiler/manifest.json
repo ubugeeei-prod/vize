@@ -5848,6 +5848,52 @@
       }
     },
     {
+      "id": "compiler/sfc/vapor-svg-pre-element",
+      "state": "active",
+      "targets": ["ssr"],
+      "inputs": {
+        "root": "vapor-svg-pre-element",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "50cf32864ec59d41f131da7eb2635ca31ad105480f7c5e9359f912a9b3c6f5b4",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "vapor-svg-pre-element/module.expected.txt",
+        "sha256": "ac89ab1c7c8b22d73752feae1f9dbce47282c3caacc5a815c0422f8e508f48d3",
+        "source": "Complete SSR expectation captured with published @vizejs/wasm 0.829.0 on equivalent condensed SVG text (<pre> line</pre>), matching the official namespace-dependent parser semantics. The original reported newlines are retained in the input and independently checked by parser and Vapor mount/hydrate tests; the required source-built compiler-cli SSR differential checks the complete original-input module."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "Whole-product native compiler remains unavailable; this pins the corrected SVG text SSR module without native parity credit. Namespace-aware plain-element creation is independently compared with the supported official Vapor compiler/runtime in both lowering lanes."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "requiredFacets": ["code", "css", "errors", "warnings", "macro_artifacts"]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": ["vue3-sfc", "html-template"],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      },
+      "provenance": {
+        "issue": "https://github.com/ubugeeei-prod/vize/issues/14252",
+        "reporter": "ubugeeei"
+      }
+    },
+    {
       "id": "compiler/sfc/vue2-preserve-boundaries-9886",
       "state": "active",
       "targets": ["ssr"],

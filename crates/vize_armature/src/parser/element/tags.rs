@@ -82,7 +82,7 @@ impl<'a> Parser<'a> {
             }
 
             // Check for pre tags
-            let is_pre = (self.options.is_pre_tag)(element.tag);
+            let is_pre = element.ns == Namespace::Html && (self.options.is_pre_tag)(element.tag);
             let has_v_pre = v_pre_ordinal.is_some();
             if has_v_pre {
                 self.discard_frozen_template_syntax(

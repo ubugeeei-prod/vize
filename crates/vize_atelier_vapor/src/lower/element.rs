@@ -38,6 +38,13 @@ use super::{
     transform_children,
 };
 
+/// An SVG `pre` needs DOM namespace creation rather than HTML template parsing.
+pub(in crate::lower) fn uses_plain_element(el: &ElementNode<'_>) -> bool {
+    el.tag_type == ElementType::Element
+        && el.ns == vize_atelier_core::Namespace::Svg
+        && el.tag == "pre"
+}
+
 /// Lower an element-like AST node into Vapor IR operations.
 pub(super) fn transform_element_unkeyed<'a>(
     ctx: &mut TransformContext<'a>,
@@ -93,6 +100,14 @@ pub(super) fn transform_classified_element<'a>(
                 _ => {}
             }
         }
+        if entered_non_reactive {
+            ctx.exit_non_reactive_scope();
+        }
+        return;
+    }
+
+    if uses_plain_element(el) {
+        transform_component(ctx, el, block, None, None, None, true);
         if entered_non_reactive {
             ctx.exit_non_reactive_scope();
         }
