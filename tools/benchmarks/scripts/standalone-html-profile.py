@@ -91,11 +91,13 @@ for role in ['base','head']:
     assert child.returncode == 0, child.stderr[-8000:]
     built = [a for line in child.stdout.splitlines() if (a:=json.loads(line)).get('reason')=='compiler-artifact' and a.get('target',{}).get('name')=='html_public_entry_profile' and a.get('executable')]
     assert len(built)==1
+    normal_libraries = [item for line in child.stdout.splitlines() if (item:=json.loads(line)).get('reason')=='compiler-artifact' and item.get('target',{}).get('name')=='vize_patina' and 'lib' in item.get('target',{}).get('kind',[]) and not item.get('profile',{}).get('test')]
+    assert normal_libraries, 'public observer must link a normal, non-test library artifact'
     a=built[0];binary=pathlib.Path(a['executable'])
     retained = pathlib.Path(os.environ['RUNNER_TEMP'])/(role+'-public-profile-binary')
     shutil.copy2(binary,retained)
     unit=receipt['roles'][role]['unitControls']
-    receipt['roles'][role]={'revision':revision,'binary':str(retained),'sha256':hashlib.sha256(retained.read_bytes()).hexdigest(),'argv':argv,'features':a['features'],'profile':a['profile'],'unitControls':unit}
+    receipt['roles'][role]={'revision':revision,'binary':str(retained),'sha256':hashlib.sha256(retained.read_bytes()).hexdigest(),'argv':argv,'features':a['features'],'profile':a['profile'],'unitControls':unit,'normalLibraryProfile':normal_libraries[-1]['profile'],'normalLibraryFeatures':normal_libraries[-1]['features']}
     shutil.rmtree(pathlib.Path(os.environ['RUNNER_TEMP'])/'standalone-html-target')
 
 summary=[]
