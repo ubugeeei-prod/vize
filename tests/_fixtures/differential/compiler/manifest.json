@@ -5852,6 +5852,48 @@
       }
     },
     {
+      "id": "compiler/sfc/vapor-keyed-selectors",
+      "state": "active",
+      "targets": ["ssr"],
+      "inputs": {
+        "root": "vapor-keyed-selectors",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "1478334789d205903e4fefc0d53452a9136b82258e937550a8a236c814b0239c",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "vapor-keyed-selectors/module.expected.txt",
+        "sha256": "3215b573cdd8b6a1d31d7d225c8a62a0bd65a3a227bea233d7a8966a8255a8c5",
+        "source": "Published @vizejs/wasm@0.829.0 compileSfc on the complete input; unchanged SSR producer captured in tp2-vapor-finish/fix-vapor-keyed-selectors/capture-ssr.mts, source-built compiler-cli comparison required in CI."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "The source-built legacy SSR module remains the complete-byte baseline; keyed client selector behavior is separately compared with the official rc.17 runtime in both Vapor lanes, without native whole-product parity credit."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "requiredFacets": ["code", "css", "errors", "warnings", "macro_artifacts"]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": ["vue3-sfc", "html-template"],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      }
+    },
+    {
       "id": "compiler/sfc/vapor-ssr-root-range",
       "state": "active",
       "targets": ["ssr"],

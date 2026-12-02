@@ -1,6 +1,7 @@
 //! Vapor code generation.
 //!
 //! Generates JavaScript code from Vapor IR.
+mod class_name;
 mod component_assets;
 mod context;
 mod destructure;
@@ -13,6 +14,7 @@ mod names;
 mod operations;
 mod root_component;
 mod root_key;
+mod selectors;
 mod setup;
 pub(crate) mod spans;
 mod transformed_root;
@@ -167,13 +169,23 @@ fn generate_block(
     block: &BlockIRNode<'_>,
     element_template_map: &FxHashMap<usize, usize>,
 ) {
-    ensure_sufficient_stack(|| generate_block_guarded(ctx, block, element_template_map));
+    generate_block_with_selectors(ctx, block, element_template_map, &[]);
 }
 
-fn generate_block_guarded(
+fn generate_block_with_selectors<'b, 'a>(
     ctx: &mut GenerateContext,
-    block: &BlockIRNode<'_>,
+    block: &'b BlockIRNode<'a>,
     element_template_map: &FxHashMap<usize, usize>,
+    selectors: &'b [selectors::Selector<'b, 'a>],
+) {
+    ensure_sufficient_stack(|| generate_block_guarded(ctx, block, element_template_map, selectors));
+}
+
+fn generate_block_guarded<'b, 'a>(
+    ctx: &mut GenerateContext,
+    block: &'b BlockIRNode<'a>,
+    element_template_map: &FxHashMap<usize, usize>,
+    selectors: &'b [selectors::Selector<'b, 'a>],
 ) {
     // Hydration advances through root nodes as they are created. Interleave
     // template instantiation with returned components, slots and control-flow
@@ -232,7 +244,7 @@ fn generate_block_guarded(
     // Generate remaining operations (skip ChildRef/NextRef already generated
     // above). The effects of elements that open before an inserted block run
     // before it; the rest share one effect after the operations.
-    let mut effects = effect_order::EffectOrder::new(block);
+    let mut effects = effect_order::EffectOrder::new(block, selectors);
     for (index, op) in block.operation.iter().enumerate() {
         if !generated_root_ops.contains(&index)
             && !matches!(op, OperationNode::ChildRef(_) | OperationNode::NextRef(_))
