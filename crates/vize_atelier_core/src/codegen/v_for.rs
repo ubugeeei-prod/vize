@@ -161,7 +161,15 @@ fn generate_for_inner(
         // The key comparison is only emitted when the item has an explicit key.
         if let Some(key) = key_exp {
             ctx.push("_cached.key === ");
+            let needs_parens = !matches!(key, crate::ExpressionNode::Simple(simple)
+                if simple.is_static || crate::steps::expression::is_event_handler_reference_node(simple));
+            if needs_parens {
+                ctx.push("(");
+            }
             generate_expression(ctx, key);
+            if needs_parens {
+                ctx.push(")");
+            }
             ctx.push(" && ");
         }
         ctx.push(ctx.helper(RuntimeHelper::IsMemoSame));

@@ -17,7 +17,7 @@ use super::helper::Helper;
 use super::js::{RawJs, expr_source};
 use super::prefix::Site;
 pub(super) use keys::has_dynamic_item_key;
-use keys::{item_key_js, memo_item_key_js};
+use keys::{emit_memo_key_compare, item_key_js};
 
 pub(super) fn emit_for<L: DomLinks>(
     cx: &mut EmitCx<'_, L>,
@@ -260,7 +260,6 @@ fn emit_memo_body<L: DomLinks>(
     memo: &VueMemoOp<'_>,
 ) -> Result<(), EmitError> {
     let deps = super::memo::deps_source(cx, memo)?;
-    let key = memo_item_key_js(cx, &for_op.region.ops)?;
     cx.buf.use_helper(Helper::WithMemo);
     cx.buf.push("const _memo = (");
     cx.push_node_expr(deps.as_str(), memo.value.source(), memo.value.span());
@@ -268,11 +267,7 @@ fn emit_memo_body<L: DomLinks>(
     cx.buf.newline();
     cx.buf.use_helper(Helper::IsMemoSame);
     cx.buf.push("if (_cached && _cached.el && ");
-    if let Some(key) = key {
-        cx.buf.push("_cached.key === ");
-        cx.buf.push(key.as_str());
-        cx.buf.push(" && ");
-    }
+    emit_memo_key_compare(cx, &for_op.region.ops)?;
     cx.buf.push(Helper::IsMemoSame.alias());
     cx.buf.push("(_cached, _memo)) return _cached");
     cx.buf.newline();

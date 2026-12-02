@@ -8,15 +8,51 @@ use super::super::js::{escape_js_string, js_expr_source};
 use super::super::prefix::Site;
 use super::super::{EmitCx, EmitError};
 
-pub(super) fn memo_item_key_js<L: DomLinks>(
-    cx: &EmitCx<'_, L>,
+pub(super) fn emit_memo_key_compare<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
     ops: &[Op<'_>],
-) -> Result<Option<String>, EmitError> {
-    match ops {
-        [Op::Element(element)] => dynamic_item_key_js(cx, &element.bindings),
-        [Op::Component(component)] => dynamic_item_key_js(cx, &component.bindings),
-        _ => Ok(None),
+) -> Result<(), EmitError> {
+    let bindings = match ops {
+        [Op::Element(element)] => &element.bindings,
+        [Op::Component(component)] => &component.bindings,
+        _ => return Ok(()),
+    };
+    for binding in bindings {
+        if let BindingOp::Bind(bind) = binding
+            && crate::targets::dom::artifact::props_bind::is_key_bind_name(bind)
+        {
+            let js = crate::targets::dom::artifact::props::js_value(bind)?;
+            let source = if cx.prefixing() {
+                cx.prefixed_js(js, Site::Expression)?
+            } else {
+                String::from(js_expr_source(js).as_str())
+            };
+            use oxc_ast::ast::{ChainElement, Expression};
+            let reference = match js.ast.get_inner_expression() {
+                Expression::Identifier(_)
+                | Expression::StaticMemberExpression(_)
+                | Expression::ComputedMemberExpression(_)
+                | Expression::PrivateFieldExpression(_) => true,
+                Expression::ChainExpression(chain) => matches!(
+                    chain.expression,
+                    ChainElement::StaticMemberExpression(_)
+                        | ChainElement::ComputedMemberExpression(_)
+                ),
+                _ => false,
+            };
+            cx.buf.push("_cached.key === ");
+            if !reference {
+                cx.buf.push("(");
+            }
+            cx.push_node_expr(source.as_str(), js.source, js.span);
+            if !reference {
+                cx.buf.push(")");
+            }
+            cx.buf.push(" && ");
+            return Ok(());
+        }
     }
+    Ok(())
 }
 
 fn dynamic_item_key_js<L: DomLinks>(
@@ -31,8 +67,7 @@ fn dynamic_item_key_js<L: DomLinks>(
             if cx.prefixing() {
                 return Ok(Some(cx.prefixed_js(js, Site::Expression)?));
             }
-            let source = js_expr_source(js);
-            return Ok(Some(String::from(source.as_str())));
+            return Ok(Some(String::from(js_expr_source(js).as_str())));
         }
     }
     Ok(None)
