@@ -9,7 +9,13 @@ import { pathToFileURL } from "node:url";
 
 const hash = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 const git = (root: string, args: string[]) => {
-  const result = spawnSync("git", args, { cwd: root, encoding: "utf8" });
+  const result = spawnSync("git", args, {
+    cwd: root,
+    encoding: "utf8",
+    // The full tracked-path inventory exceeds Node's implicit 1 MiB pipe.
+    maxBuffer: 16 * 1024 * 1024,
+  });
+  assert.equal(result.error, undefined, result.error?.message);
   assert.equal(result.status, 0, result.stderr);
   return result.stdout;
 };
