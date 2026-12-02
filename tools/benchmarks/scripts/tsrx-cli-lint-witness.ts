@@ -1,7 +1,7 @@
 /** Whole pinned positive/fixed reports; historical malformed-input failure stays held. */
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 type Invoke = (
   side: string,
@@ -67,7 +67,35 @@ export function verifyLintPublication(root: string, work: string, out: string, i
       for (const threads of [1, "max"] as const) {
         const id = `lint-publication-${row.name}-${side}-${threads}`;
         const args = ["lint", "--config", "lint.json", "--format", "json", file];
+        const expectedArgs = [...args];
+        const snapshot = (phase: string) => {
+          const capture = (name: string, path: string) => {
+            const bytes = existsSync(path) ? readFileSync(path) : null;
+            if (bytes !== null) writeFileSync(join(evidence, `${id}.${phase}.${name}`), bytes);
+            return bytes;
+          };
+          const input = {
+            source: capture("source.vue", join(cwd, file)),
+            config: capture("config.json", join(cwd, "lint.json")),
+          };
+          writeFileSync(
+            join(evidence, `${id}.${phase}.state.json`),
+            JSON.stringify({
+              expectedArgs,
+              observedArgs: [...args],
+              sourceSha256: input.source === null ? null : hash(input.source),
+              configSha256: input.config === null ? null : hash(input.config),
+            }) + "\n",
+          );
+          return input;
+        };
+        const before = snapshot("before");
+        assert.deepEqual(before.source, row.source);
+        assert.deepEqual(before.config, Buffer.from(config));
         const run = invoke(side, args, cwd, threads, id);
+        const after = snapshot("after");
+        assert.deepEqual(after, before, "positive/fixed witness source/config bytes changed");
+        assert.deepEqual(args, expectedArgs, "witness invocation argument vector changed");
         assert.equal(run.receipt.status, row.status, run.stderr);
         assert.equal(run.stderr, "");
         const packet: unknown = JSON.parse(run.stdout);
@@ -76,13 +104,14 @@ export function verifyLintPublication(root: string, work: string, out: string, i
           row.packet,
           "require exact full diagnostic packet, including ranges/help/severity",
         );
+        assert.ok(before.source !== null && before.config !== null);
         observed.push({
           id,
           args,
           status: run.receipt.status,
           packet,
-          sourceSha256: hash(row.source),
-          configSha256: hash(Buffer.from(config)),
+          sourceSha256: hash(before.source),
+          configSha256: hash(before.config),
         });
       }
   }

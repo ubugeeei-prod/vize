@@ -379,12 +379,13 @@
       "fixture": "tests/_fixtures/differential/linter/v-bind-prop-longform-6097/Original.vue.txt",
       "sourceSha256": "75c8e6b56baba055c15f17153083627217eea010bc90081f6289afc1ca99e0cf",
       "scope": "explicit pureJSON vue.linter error severity2; exact full positive/fixed reports per side/Rayon1|max;8 actual invocation receipts perprofile; not parse-error/native/latency proof",
-      "historicalMalformedWitness": "unchanged in original93d source and46944621401 failed admission records"
+      "historicalMalformedWitness": "unchanged in original93d source and46944621401 failed admission records",
+      "inputCustody": "actual source/config raw snapshots, presence/hash and byte equality before/after each invocation; exact args before/after; mutation receipts retained before refusal"
     }
   },
   "nonAcceptance": {
     "criteria": "successful harness execution is not zero-regression acceptance; every repeatable functional, wall, Ir or memory increase remains held",
-    "priorResults": "original db637 no-param Ir1.003765–1.008769 and advisory wholeCLI compile1.041–1.082 remain explicit; noisy check-max was not passing; no performance conclusion for c818/9d yet; original46944621401 ci-opt no-param/unused-param Ir+2.8803539%/+2.0714134% staysheld despite fatrelease gains; both actual normalCLI controller failures retained",
+    "priorResults": "Originaldb637 no-param Ir1.003765–1.008769 and advisory wholeCLI compile1.041–1.082 remain held; noisy check-max was not passing. Original9d run46944621401 ci-opt no-param/unused-param Ir+2.8803539%/+2.0714134% repeat with AAexact1 despite fatrelease gains; both normalCLI controller failures retained. No performance clearance for newb6.",
     "merge": "original PR14295 db637 remains draft, auto-merge off; central UI and ordinary merge hold remain"
   },
   "recipeFiles": {
@@ -407,10 +408,10 @@
     "tests/tooling/tsrx-cli-protocol.test.ts": "d85c44b785762b37c31fa96b1c52745517d35a86c95e27a4f759994a11c1449e",
     "tools/benchmarks/scripts/tsrx-allocation-profile.rs": "e604698b5b55a4b01514921d1ccc9f2e3fc9a45f26c9668e11a8ff19fdc04d89",
     "tools/benchmarks/scripts/tsrx-allocation-profile.ts": "906433cb6b75c4a27ca6e91973e2ee58205a3bb808d1ab81c00b9b6883f60022",
-    "tools/benchmarks/scripts/tsrx-cli-lint-witness.ts": "5d48befcd493128d7af7f8b1342e7f6365aa4db2ee3dc7568e9114f59387b92d",
+    "tools/benchmarks/scripts/tsrx-cli-lint-witness.ts": "1ff0c1b8ff1b8d38ea6425d95ce161462543c93e4bf70cabf6b78b328b2ca8cf",
     "tools/benchmarks/scripts/tsrx-build-capture.ts": "0f265bc428c86a5e77f6d888876b3531512edbdd04967ba64784ba8e8aac1298",
-    "tools/benchmarks/scripts/tsrx-controller-preflight.ts": "511c7eba0c1c2d775211b9a594b0f70fbd2f9e9c83229718cc3b8cc9d4ca3803",
-    "tests/tooling/tsrx-cli-lint-witness.test.ts": "b9599056e0fc93b51618517c8a50fc822c54118abd31681813ac1ef8480dddd9",
+    "tools/benchmarks/scripts/tsrx-controller-preflight.ts": "683b554d7361c28193d5fcf6e991b9a6fb2469ae4a44a476772086574f98c1fb",
+    "tests/tooling/tsrx-cli-lint-witness.test.ts": "1021f809da8015885202edb25e029984719d8e84f942e9e1bc213e4ae66e6ea8",
     "tests/tooling/tsrx-build-capture.test.ts": "6fbe96866369eb1e9acad4517a9e0296da4729a47941abb89b41992deecc6940"
   },
   "utf8FinalGuard": {
@@ -419,7 +420,8 @@
     "delta": "fatal UTF-8 decoding of CLI stdout/stderr and native JSON only after every raw byte is retained; invalid stdout, stderr and native-JSON controls retain evidence after refusal/cleanup; valid U+FFFD remains accepted",
     "protocolControlCount": 3,
     "productAndRecipesUnchanged": false,
-    "retained": "original fatal-after-raw-retention guard3controls and exact392b helpers remain; new causal product/publication/allocation/retention deltas explicitly registered"
+    "retained": "original fatal-after-raw-retention guard3controls and exact392b helpers remain; new causal product/publication/allocation/retention deltas explicitly registered",
+    "historicalAuthorizationOnly": true
   },
   "previousCompletedCampaign": {
     "run": 46944621401,
@@ -438,13 +440,13 @@
     "source": "tools/benchmarks/scripts/tsrx-controller-preflight.ts",
     "scopes": {
       "utf8Retention": 3,
-      "publicationBoundary": 7,
+      "publicationBoundary": 10,
       "compilerCustodyBoundary": 4
     },
     "notProductQualification": true,
     "expected": {
-      "tests": 14,
-      "passed": 14,
+      "tests": 17,
+      "passed": 17,
       "failed": 0,
       "cancelled": 0,
       "skipped": 0

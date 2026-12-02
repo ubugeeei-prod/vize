@@ -1,6 +1,6 @@
 /** Finite controller controls only; real positive publication runs on built CLIs. */
 import assert from "node:assert/strict";
-import { cpSync, mkdtempSync, mkdirSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -28,6 +28,8 @@ const expected = {
 function replay(
   change: (packet: (typeof expected)[]) => unknown = (packet) => packet,
   status: number = 1,
+  mutate: (cwd: string, args: string[]) => void = () => {},
+  inspectFailure: (root: string) => void = () => {},
 ) {
   const root = mkdtempSync(join(tmpdir(), "vize-lint-publication-control-"));
   try {
@@ -56,6 +58,7 @@ function replay(
           },
         },
       });
+      mutate(cwd, args);
       if (cwd.endsWith("-fixed"))
         return {
           receipt: { status: 0 },
@@ -70,6 +73,9 @@ function replay(
         stdout: JSON.stringify(change([structuredClone(expected)])),
       };
     });
+  } catch (error) {
+    inspectFailure(root);
+    throw error;
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -99,3 +105,72 @@ test("clean exit on a positive witness is refused", () =>
   assert.throws(() => replay((packet) => packet, 0)));
 test("configuration/startup exit cannot stand in for publication", () =>
   assert.throws(() => replay((packet) => packet, 2)));
+
+test("a CLI source mutation is refused after retaining the changed bytes", () => {
+  let retained: string | undefined;
+  assert.throws(() =>
+    replay(
+      (packet) => packet,
+      1,
+      (cwd) => {
+        writeFileSync(join(cwd, "src/VBindProp.vue"), "changed source");
+      },
+      (root) => {
+        retained = readFileSync(
+          join(root, "out/lint-publication/lint-publication-positive-base-1.after.source.vue"),
+          "utf8",
+        );
+      },
+    ),
+  );
+  assert.equal(retained, "changed source");
+});
+test("a CLI config mutation is refused after retaining the changed bytes", () => {
+  let retained: string | undefined;
+  assert.throws(() =>
+    replay(
+      (packet) => packet,
+      1,
+      (cwd) => {
+        writeFileSync(join(cwd, "lint.json"), "{}");
+      },
+      (root) => {
+        retained = readFileSync(
+          join(root, "out/lint-publication/lint-publication-positive-base-1.after.config.json"),
+          "utf8",
+        );
+      },
+    ),
+  );
+  assert.equal(retained, "{}");
+});
+test("a mutated invocation argument vector cannot acquire false publication credit", () => {
+  let retained: unknown;
+  assert.throws(() =>
+    replay(
+      (packet) => packet,
+      1,
+      (_cwd, args) => {
+        args.push("--fix");
+      },
+      (root) => {
+        retained = JSON.parse(
+          readFileSync(
+            join(root, "out/lint-publication/lint-publication-positive-base-1.after.state.json"),
+            "utf8",
+          ),
+        );
+      },
+    ),
+  );
+  assert.ok(retained && typeof retained === "object" && "observedArgs" in retained);
+  assert.deepEqual(retained.observedArgs, [
+    "lint",
+    "--config",
+    "lint.json",
+    "--format",
+    "json",
+    "src/VBindProp.vue",
+    "--fix",
+  ]);
+});

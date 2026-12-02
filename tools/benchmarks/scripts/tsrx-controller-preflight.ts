@@ -33,8 +33,8 @@ assert.equal(child.error, undefined);
 assert.equal(child.signal, null);
 assert.equal(child.status, 0);
 const stdout = fatalUtf8(child.stdout);
-assert.match(stdout, /^# tests 14$/mu);
-assert.match(stdout, /^# pass 14$/mu);
+assert.match(stdout, /^# tests 17$/mu);
+assert.match(stdout, /^# pass 17$/mu);
 for (const field of ["fail", "cancelled", "skipped"])
   assert.match(stdout, new RegExp(`^# ${field} 0$`, "mu"));
 process.stdout.write(stdout);
