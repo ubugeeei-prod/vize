@@ -1,0 +1,12 @@
+{
+  "observedAt": "2026-12-02T19:44:06.682Z",
+  "cancelledFor": "unassigned16vcpu capacity only; root authorized LAST ubuntu-24.04 correctness successor with CARGO_BUILD_JOBS=2; no product result",
+  "argv": [
+    "gh",
+    "run",
+    "cancel",
+    "46952212449",
+    "--repo",
+    "ubugeeei-prod/vize"
+  ]
+}

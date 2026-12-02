@@ -1,114 +1,112 @@
-# DO NOT EDIT. Generated from tools/config/pkl/workflows/checks/pr-performance-observation.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
-name: PR performance observation
-
-# Measurements only. This workflow is deliberately independent of Check,
-# merge_group, release gates, and the existing historical benchmark budgets.
+name: L3 production focused correctness (NONMERGE driver)
 on:
-  pull_request:
-    types: [opened, synchronize, reopened]
   workflow_dispatch:
-    inputs:
-      base_sha:
-        description: Exact base commit to compare
-        required: true
-        type: string
-      head_sha:
-        description: Exact authored head commit; independent of the measurement driver
-        required: true
-        type: string
-
-permissions: { contents: read }
-concurrency:
-  group: pr-performance-observation-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
-env:
-  BASE_SHA: ${{ github.event.pull_request.base.sha || inputs.base_sha }}
-  HEAD_SHA: ${{ github.event.pull_request.head.sha || inputs.head_sha }}
-  DRIVER_SHA: ${{ github.workflow_sha }}
-  CARGO_INCREMENTAL: "0"
-  CARGO_BUILD_JOBS: "8"
-  GOMAXPROCS: "8"
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  RUSTUP_TOOLCHAIN: "1.100.0"
-
+permissions:
+  contents: read
 jobs:
-  observe:
-    name: Performance observations (optional)
-    runs-on: blacksmith-16vcpu-ubuntu-2404
-    timeout-minutes: 50
+  correctness:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CARGO_TERM_COLOR: never
+      CARGO_BUILD_JOBS: "2"
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+      RUST_MIN_STACK: "16777216"
     steps:
-      - name: Check out the workflow's scripts
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: ${{ github.workflow_sha }}
-          path: .vize-workflow-tools
-          persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |-
-            /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /.github/scripts/workflows/pr-performance-observation/
-      - name: Stage scripts outside the source checkout
-        uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-        with:
+          ref: ${{ github.sha }}
           path: driver
-          ref: ${{ env.DRIVER_SHA }}
           persist-credentials: false
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          path: head
-          ref: ${{ env.HEAD_SHA }}
-          fetch-depth: 0
+          ref: ${{ github.sha }}
+          fetch-depth: 16
+          path: baseline
           persist-credentials: false
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          path: base
-          ref: ${{ env.BASE_SHA }}
+          ref: ${{ github.sha }}
+          fetch-depth: 16
+          path: candidate
           persist-credentials: false
-      - name: Record exact comparison sources
+      - name: Bind all physical source identities before setup
         env:
-          EVENT_NAME: ${{ github.event_name }}
-          OBSERVATION_PR: ${{ github.event.pull_request.number }}
-        run: . "${{ env.VIZE_CI_FILES }}/record-exact-comparison-sources.sh"
-      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0 # stable
-        with: { toolchain: "1.100.0" }
-      - uses: ./driver/.github/actions/setup-wild-http-recovery
-        with: { wild-version: "0.9.0" }
-      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa # v1
+          DRIVER_SHA: ${{ github.sha }}
+        run: |
+          git -C baseline checkout --detach 629c8e3d20d6f05a47d3c4cb882a39546f8ba95f
+          git -C candidate checkout --detach e40dac4fe361aa8007224d8ace2b8788d3c2dd5a
+          test "$(git -C driver rev-parse HEAD)" = "$DRIVER_SHA"
+          test "$(git -C baseline rev-parse HEAD)" = 629c8e3d20d6f05a47d3c4cb882a39546f8ba95f
+          test "$(git -C candidate rev-parse HEAD)" = e40dac4fe361aa8007224d8ace2b8788d3c2dd5a
+          mkdir -p "$RUNNER_TEMP/l3-evidence"
+          printf '%s\n' "$DRIVER_SHA" > "$RUNNER_TEMP/l3-evidence/driver-sha.txt"
+          cp -R driver/.github/qualification/source-receipts "$RUNNER_TEMP/l3-evidence/source-composition"
+          lscpu --json > "$RUNNER_TEMP/l3-evidence/host-lscpu.json"
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
-          version: 1.8.0
-          node-version-file: driver/package.json
-          run-install: false
-      - name: Install one pinned physical dependency provider
-        working-directory: driver
-        run: vp install --frozen-lockfile --prefer-offline
-      - name: Validate measurement and source custody controls
-        working-directory: driver
-        run: node --test tests/tooling/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-build.test.ts
-      - name: Build normal source binaries in independent fresh targets
-        run: . "${{ env.VIZE_CI_FILES }}/build-normal-source-binaries-in-independent-fresh-targets.sh"
-      - name: Validate identical normal build recipes
-        run: . "${{ env.VIZE_CI_FILES }}/validate-identical-normal-build-recipes.sh"
-      - name: Generate identical public inputs and pin the native runtime
-        working-directory: driver
-        run: . "${{ env.VIZE_CI_FILES }}/generate-identical-public-inputs-and-pin-the-native-runtime.sh"
-      - name: Observe alternating latency, separate memory, and binary sizes
-        run: . "${{ env.VIZE_CI_FILES }}/observe-alternating-latency-separate-memory-and-binary-sizes.sh"
-      - name: Publish the observation summary
-        if: always()
-        run: . "${{ env.VIZE_CI_FILES }}/publish-the-observation-summary.sh"
-      - name: Package evidence without traversing dependency symlinks
-        if: always()
-        run: . "${{ env.VIZE_CI_FILES }}/package-evidence-without-traversing-dependency-symlinks.sh"
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+          node-version: "24"
+          package-manager-cache: false
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with:
+          toolchain: "1.100.0"
+          components: clippy
+      - name: Provision checkout components outside qualification windows
+        working-directory: candidate
+        run: rustup toolchain install --no-self-update
+      - name: Install pinned tooling for strict source checks
+        run: |
+          npm install --prefix "$RUNNER_TEMP/l3-strict-tools" --ignore-scripts --no-audit --no-fund @typescript/typescript-linux-x64@7.0.2 @types/node@25.9.2
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          const temporary = process.env.RUNNER_TEMP;
+          if (!temporary) throw new Error('RUNNER_TEMP is required');
+          const config = {
+            compilerOptions: {
+              target: 'ES2022', module: 'NodeNext', moduleResolution: 'NodeNext',
+              strict: true, noEmit: true, skipLibCheck: true, allowImportingTsExtensions: true,
+              noUncheckedIndexedAccess: true, exactOptionalPropertyTypes: true,
+              types: ['node'], typeRoots: [path.join(temporary, 'l3-strict-tools/node_modules/@types')]
+            },
+            include: [path.resolve('driver/.github/qualification/*.mts')]
+          };
+          fs.writeFileSync(path.join(temporary, 'l3-strict-tsconfig.json'), JSON.stringify(config, null, 2));
+          JS
+      - name: Strictly check the exact driver tools and parser controls
+        run: |
+          set -o pipefail
+          "$RUNNER_TEMP/l3-strict-tools/node_modules/@typescript/typescript-linux-x64/lib/tsc" --project "$RUNNER_TEMP/l3-strict-tsconfig.json" 2>&1 | tee "$RUNNER_TEMP/l3-evidence/strict-typescript.log"
+          node --test driver/.github/qualification/*.test.mts 2>&1 | tee "$RUNNER_TEMP/l3-evidence/driver-controls.log"
+      - name: Execute exact repaired baseline correctness and build argv
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/l3-target-baseline
+        run: |
+          set -o pipefail
+          node driver/.github/qualification/l3-production-runner.mts baseline "$GITHUB_WORKSPACE/baseline" "$RUNNER_TEMP/l3-evidence/baseline" 2>&1 | tee "$RUNNER_TEMP/l3-evidence/baseline-runner.log"
+      - name: Execute exact candidate correctness and build argv
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/l3-target-candidate
+        run: |
+          set -o pipefail
+          node driver/.github/qualification/l3-production-runner.mts candidate "$GITHUB_WORKSPACE/candidate" "$RUNNER_TEMP/l3-evidence/candidate" 2>&1 | tee "$RUNNER_TEMP/l3-evidence/candidate-runner.log"
+      - name: Retain genuine positive metadata and exact Rust borrow diagnostics
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/l3-target-candidate
+        run: |
+          set -o pipefail
+          node driver/.github/qualification/l3-owner-borrow-proof.mts "$GITHUB_WORKSPACE/candidate" "$RUNNER_TEMP/l3-evidence/borrow-controls" e40dac4fe361aa8007224d8ace2b8788d3c2dd5a 2>&1 | tee "$RUNNER_TEMP/l3-evidence/borrow-probe.log"
+      - name: Keep tracked source and locks byte-clean after execution
+        run: |
+          git -C baseline diff --exit-code
+          git -C candidate diff --exit-code
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
-          name: pr-performance-${{ github.event.pull_request.number || 'manual' }}-${{ env.HEAD_SHA }}-${{ github.run_attempt }}
+          name: l3-production-correctness-${{ github.sha }}-${{ github.run_attempt }}
           path: |
-            performance-observation.tgz
-            performance-observation/measurements/summary.md
-            performance-observation/measurements/report.json
-          if-no-files-found: warn
-          retention-days: 90
+            ${{ runner.temp }}/l3-evidence
+            baseline/**/*.snap.new
+            candidate/**/*.snap.new
+          if-no-files-found: error
+          retention-days: 14

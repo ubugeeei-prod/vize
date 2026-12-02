@@ -1,0 +1,19 @@
+{
+  "schema": "vize.l3-correctness-host-capacity.v1",
+  "recordedAt": "2026-12-02T19:44:36.426Z",
+  "originalRun": 46952212449,
+  "originalJob": 143716445916,
+  "originalDriver": "c79b1b899ffbb079f0c9d9dd58740d668cb05895",
+  "originalLabel": "blacksmith-16vcpu-ubuntu-2404",
+  "successorLabel": "ubuntu-24.04",
+  "cargoBuildJobs": 2,
+  "queueCreated": "2026-12-02T19:28:12Z",
+  "terminalCancelled": "2026-12-02T19:44:08Z",
+  "queuedSeconds": 956,
+  "runnerAssigned": false,
+  "stepsExecuted": 0,
+  "githubStartedAtIsQueueTimestamp": true,
+  "reason": "Unassigned runner capacity only; root authorized LAST standard Ubuntu correctness successor; no test/build executed",
+  "sameSourceToolsArgvCountsGuardsTimeout": true,
+  "performance": false
+}

@@ -1,0 +1,3 @@
+5698f5dd9fdb3121c2da6fcc386e491a3ac34b38	refs/heads/fix/compiler-source-coverage-20261202
+84ebd32d17410fbdcf58fae32c86632167bbe3fb	refs/heads/fix/source-cli-toolchain-preflight-20261202
+75df1bea1d96b089352d939cd939a293d3d09ee0	refs/heads/refactor/backend-native-decisions-20261202
