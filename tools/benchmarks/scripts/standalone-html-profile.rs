@@ -23,7 +23,7 @@ fn standalone_html_profile() {
     let linter = if preset == "all" {
         Linter::with_all()
     } else {
-        Linter::new()
+        Linter::with_preset(crate::preset::LintPreset::parse(&preset).unwrap())
     };
     let packets: Vec<_> = inputs
         .iter()
@@ -48,10 +48,24 @@ fn standalone_html_profile() {
         }
         samples.push(started.elapsed().as_nanos());
     }
+    let per_file: Vec<_> = if group == "all" {
+        inputs.iter().map(|(path, source)| {
+            let repeats = 10;
+            let mut times = Vec::new();
+            for _ in 0..3 {
+                let started = Instant::now();
+                for _ in 0..repeats {
+                    black_box(linter.lint_standalone_html(black_box(source), black_box(path)));
+                }
+                times.push(started.elapsed().as_nanos());
+            }
+            serde_json::json!({"path": path, "iterations": repeats, "samplesNs": times})
+        }).collect()
+    } else { Vec::new() };
     fs::write(
         std::env::var_os("VIZE_HTML_OUTPUT").unwrap(),
         serde_json::to_vec(&serde_json::json!({"preset":preset,"files":inputs.len(),
-            "iterations":repeats,"samplesNs":samples,"packets":packets}))
+            "iterations":repeats,"samplesNs":samples,"packets":packets,"perFile":per_file}))
         .unwrap(),
     )
     .unwrap();

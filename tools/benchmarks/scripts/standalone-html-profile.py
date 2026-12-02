@@ -72,7 +72,7 @@ for role in ['base','head']:
     shutil.rmtree(pathlib.Path(os.environ['RUNNER_TEMP'])/'standalone-html-target')
 
 summary=[]
-for group, preset in [(group,preset) for group in ['all','small'] for preset in ['default','all']]:
+for group, preset in [(group,preset) for group in ['all','small'] for preset in ['default','opinionated','essential','incremental','ecosystem','nuxt','all']]:
     samples={'base':[],'head':[]}
     for pair in range(5):
         for role in (['base','head'] if pair%2==0 else ['head','base']):
@@ -89,6 +89,13 @@ for group, preset in [(group,preset) for group in ['all','small'] for preset in 
         assert a['packets']==b['packets'], 'complete public-entry diagnostic packet drift'
     a=[statistics.median(r['samplesNs'])/r['iterations'] for r in samples['base']]
     b=[statistics.median(r['samplesNs'])/r['iterations'] for r in samples['head']]
+    per_file = []
+    if group == 'all':
+        for file in range(samples['base'][0]['files']):
+            base = [statistics.median(r['perFile'][file]['samplesNs'])/r['perFile'][file]['iterations'] for r in samples['base']]
+            head_times = [statistics.median(r['perFile'][file]['samplesNs'])/r['perFile'][file]['iterations'] for r in samples['head']]
+            per_file.append({'path':samples['base'][0]['perFile'][file]['path'],'baseProcessMediansNs':base,'headProcessMediansNs':head_times,'pairedRatio':statistics.median(y/x for x,y in zip(base,head_times))})
+    (out/f'{group}-{preset}-per-file-summary.json').write_text(json.dumps(per_file,indent=2))
     summary.append({'group':group,'preset':preset,'files':samples['base'][0]['files'],'baseProcessMediansNs':a,'headProcessMediansNs':b,'pairedRatio':statistics.median(y/x for x,y in zip(a,b))})
 (out/'summary.json').write_text(json.dumps(summary,indent=2))
 (out/'receipt.json').write_text(json.dumps(receipt,indent=2))
