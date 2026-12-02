@@ -51,7 +51,12 @@ const { type, title, speakers } = defineProps<TimetableCell>()
     };
     let result = compile_sfc(&descriptor, opts).expect("Failed to compile SFC");
 
-    insta::assert_snapshot!(result.code.as_str());
+    insta::with_settings!({ prepend_module_to_snapshot => false }, {
+        insta::assert_snapshot!(
+            "imported_type_props_destructure_declares_runtime_props",
+            result.code.as_str()
+        );
+    });
 
     let _ = fs::remove_dir_all(project);
 }
@@ -96,6 +101,11 @@ const props = defineProps<Props>()
     )
     .expect("conditional props stay valid TypeScript");
 
-    insta::assert_snapshot!(result.code.as_str());
+    insta::with_settings!({ prepend_module_to_snapshot => false }, {
+        insta::assert_snapshot!(
+            "imported_conditional_props_remain_owned_by_typescript",
+            result.code.as_str()
+        );
+    });
     let _ = fs::remove_dir_all(project);
 }
