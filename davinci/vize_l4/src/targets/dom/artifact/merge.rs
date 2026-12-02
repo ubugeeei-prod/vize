@@ -17,6 +17,7 @@ use super::EmitCx;
 use super::EmitError;
 use super::UnsupportedReason as Reason;
 use super::buf::Buf;
+use super::component::selector::PropFilter;
 use super::on::{event_key_for, needs_hydration};
 use super::patch::PatchAnalysis;
 use super::prefix::Site;
@@ -66,10 +67,14 @@ pub(super) fn object_patch<'a>(
     handler_is_constant: &dyn Fn(&OnOp<'a>) -> bool,
     handler_is_cached: &dyn Fn(&OnOp<'a>) -> bool,
     caches_handlers: bool,
+    selector: PropFilter<'_>,
 ) -> PatchAnalysis {
     let mut dynamic_props = StdVec::new();
     let mut flag = 16i32;
-    for binding in bindings.iter() {
+    for binding in bindings
+        .iter()
+        .filter(|binding| !selector.excludes_binding(binding))
+    {
         match binding {
             BindingOp::Bind(bind) if bind.name.is_none() => {}
             BindingOp::On(on) if on.name.is_none() => {}
@@ -166,7 +171,7 @@ pub(super) fn emit_spread_props<L: DomLinks>(
     attributes: &[Attribute<'_>],
     bindings: &[BindingOp<'_>],
     if_key: Option<&str>,
-    skip_is: bool,
+    selector: PropFilter<'_>,
     for_item: bool,
     is_plain_element: bool,
 ) -> Result<(), EmitError> {
@@ -174,7 +179,7 @@ pub(super) fn emit_spread_props<L: DomLinks>(
         attributes,
         bindings,
         if_key,
-        skip_is,
+        selector,
         cx.suppress_template_for_child_key,
     )?;
     let scope_id = cx.scope_id_here();

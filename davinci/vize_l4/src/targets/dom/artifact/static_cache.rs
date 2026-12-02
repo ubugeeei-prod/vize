@@ -93,6 +93,7 @@ fn op_has_legacy_hoist(
             )
         }
         Op::Component(component) => {
+            walk.skip_callee(&component.callee);
             walk.skip(component.bindings.len());
             let fact = id.and_then(|id| facts.static_facts.get(id)).copied();
             component_has_legacy_hoist(
@@ -295,6 +296,7 @@ fn branch_roots_have_legacy_hoist(
                 }
             }
             Op::Component(component) => {
+                walk.skip_callee(&component.callee);
                 walk.skip(component.bindings.len());
                 if ensure_sufficient_stack(|| {
                     region_has_legacy_hoist(
@@ -354,6 +356,7 @@ fn slot_branch_root_descendants_have_legacy_hoist(
                 }
             }
             Op::Component(component) => {
+                walk.skip_callee(&component.callee);
                 walk.skip(component.bindings.len());
                 if ensure_sufficient_stack(|| {
                     region_has_legacy_hoist(
@@ -406,6 +409,7 @@ fn for_children_have_legacy_hoist(
         }
         [Op::Component(component)] => {
             let id = walk.mint();
+            walk.skip_callee(&component.callee);
             walk.skip(component.bindings.len());
             if allow_component_props_hoist
                 && id

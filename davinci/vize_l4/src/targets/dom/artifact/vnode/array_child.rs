@@ -39,6 +39,7 @@ pub(in crate::targets::dom::artifact) fn emit_array_child<L: DomLinks>(
                 super::emit_nested(cx, element, id)
             }
             Op::Component(component) => {
+                cx.walk.skip_callee(&component.callee);
                 cx.walk.skip(component.bindings.len());
                 if cx.template_for_item_single_root {
                     let previous_root = cx.template_for_item_root_id;

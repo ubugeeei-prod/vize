@@ -19,11 +19,11 @@ pub(in crate::targets::dom::artifact) fn note<'a>(
     source: &str,
     names: &mut StdVec<&'a str>,
 ) {
-    if !builtin::is_reserved_name(component, source)
-        && !builtin::is_dynamic_component(component, source)
-        && !names.contains(&component.name)
-    {
-        names.push(component.name);
+    let Some(name) = component.callee.asset_name() else {
+        return;
+    };
+    if !builtin::is_reserved_name(component, source) && !names.contains(&name) {
+        names.push(name);
     }
 }
 

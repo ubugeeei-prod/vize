@@ -44,15 +44,17 @@ fn bind<'a>(
         &arena,
     ))
 }
-fn lower<'a>(arena: &'a Allocator, source: &'a str, framework: bool) -> Lowered<'a> {
+fn lower<'a>(
+    arena: &'a Allocator,
+    source: &'a str,
+    framework: Option<usize>,
+    host: bool,
+) -> Lowered<'a> {
     let whole = Span::new(0, source.len() as u32);
     let start = source.find('<').unwrap() as u32;
     let end = source.rfind('>').unwrap() as u32 + 1;
     let span = Span::new(start, end);
     let mut bindings = Vec::new_in(&arena);
-    if framework {
-        bindings.push(bind(arena, source, "is", "choose()", "is={choose()}"));
-    }
     bindings.push(bind(
         arena,
         source,
@@ -67,8 +69,14 @@ fn lower<'a>(arena: &'a Allocator, source: &'a str, framework: bool) -> Lowered<
         "read(\"id\")",
         "id={read(\"id\")}",
     ));
-    let callee = if framework {
-        ComponentCallee::FrameworkSelection(FrameworkSelection::binding(&bindings, 0).unwrap())
+    if let Some(index) = framework {
+        bindings.insert(
+            index,
+            bind(arena, source, "is", "choose()", "is={choose()}"),
+        );
+    }
+    let callee = if let Some(index) = framework {
+        ComponentCallee::FrameworkSelection(FrameworkSelection::binding(&bindings, index).unwrap())
     } else {
         ComponentCallee::DirectValue(Box::new_in(
             CalleeValue {
@@ -90,33 +98,41 @@ fn lower<'a>(arena: &'a Allocator, source: &'a str, framework: bool) -> Lowered<
         },
         &arena,
     ));
-    let root = Region {
-        ops: Vec::from_iter_in(
-            [Op::RenderExpr(Box::new_in(
-                RenderExprOp {
-                    expression: ExprRef::Js(JsExpr::parse_render_in(arena, source, whole).unwrap()),
-                    regions: Vec::from_iter_in(
-                        [RenderExprRegion {
-                            span,
-                            region: Region {
-                                ops: Vec::from_iter_in([component], &arena),
-                            },
-                        }],
-                        &arena,
-                    ),
-                    span: whole,
-                },
+    let owned = Region {
+        ops: Vec::from_iter_in([component], &arena),
+    };
+    let root = if host {
+        Region {
+            ops: Vec::from_iter_in(
+                [Op::RenderExpr(Box::new_in(
+                    RenderExprOp {
+                        expression: ExprRef::Js(
+                            JsExpr::parse_render_in(arena, source, whole).unwrap(),
+                        ),
+                        regions: Vec::from_iter_in(
+                            [RenderExprRegion {
+                                span,
+                                region: owned,
+                            }],
+                            &arena,
+                        ),
+                        span: whole,
+                    },
+                    &arena,
+                ))],
                 &arena,
-            ))],
-            &arena,
-        ),
+            ),
+        }
+    } else {
+        owned
     };
     let mut parts = L2TemplateParts::new(source, root);
-    parts.features = LoweringFeatures::EMPTY
-        .observing(OpFamily::RenderExpr)
-        .observing(OpFamily::SlotCarrier);
+    parts.features = LoweringFeatures::EMPTY.observing(OpFamily::SlotCarrier);
+    if host {
+        parts.features = parts.features.observing(OpFamily::RenderExpr);
+    }
     let sealed = L2Template::try_new(parts).unwrap();
-    assert_eq!(sealed.node_count(), 5);
+    assert_eq!(sealed.node_count(), 4 + u32::from(host));
     Lowered {
         allocator: arena,
         op_count: sealed.node_count(),
@@ -153,7 +169,7 @@ fn execute(script: &str) {
 fn direct_value_runs_once_before_props_and_keeps_the_authored_is() {
     let arena = Allocator::default();
     let source = "receive(<registry.Current is={read(\"is\")} id={read(\"id\")}/>)";
-    let lowered = lower(&arena, source, false);
+    let lowered = lower(&arena, source, None, true);
     let recorded =
         emit_dom_recorded_with_options(&lowered, &Default::default(), &DomEmitOptions::DEFAULT)
             .unwrap();
@@ -188,7 +204,7 @@ assert.deepEqual(events,[['callee',true],['prop','is'],['prop','id'],['vnode'],[
 fn framework_selection_skips_only_its_actual_binding_and_retains_same_named_props() {
     let arena = Allocator::default();
     let source = "receive(<component is={choose()} is={read(\"is\")} id={read(\"id\")}/>)";
-    let lowered = lower(&arena, source, true);
+    let lowered = lower(&arena, source, Some(0), true);
     let recorded =
         emit_dom_recorded_with_options(&lowered, &Default::default(), &DomEmitOptions::DEFAULT)
             .unwrap();
@@ -205,6 +221,30 @@ resolveComponent(){{throw Error('asset resolution');}},resolveDynamicComponent(v
 const first=render({{}},[]);
 assert.deepEqual(first,{{type:component,props:{{is:'is:value',id:'id:value'}}}});
 assert.deepEqual(events,[['selector'],['resolve','Widget'],['prop','is'],['prop','id'],['vnode'],['receive']]);
+"#,
+        recorded.emit.preamble, recorded.emit.code
+    ));
+}
+
+#[test]
+fn ordinary_framework_props_keep_same_named_dynamic_patch_entries() {
+    let arena = Allocator::default();
+    let source = "<component is={read(\"is\")} is={choose()} id={read(\"id\")}/>";
+    let lowered = lower(&arena, source, Some(1), false);
+    let recorded =
+        emit_dom_recorded_with_options(&lowered, &Default::default(), &DomEmitOptions::DEFAULT)
+            .unwrap();
+    execute(&format!(
+        r#"
+const assert=require('node:assert/strict'), events=[], component={{kind:'selected'}};
+const choose=()=>{{events.push(['selector']);return 'Widget';}};
+const read=name=>{{events.push(['prop',name]);return name+':value';}};
+const Vue={{openBlock(){{events.push(['open']);}},createBlock(type,props,children,flag,dynamicProps){{events.push(['vnode']);return {{type,props,children,flag,dynamicProps}};}},
+resolveComponent(){{throw Error('asset resolution');}},resolveDynamicComponent(value){{events.push(['resolve',value]);return component;}}}};
+{}
+{}
+assert.deepEqual(render({{}},[]),{{type:component,props:{{is:'is:value',id:'id:value'}},children:null,flag:8,dynamicProps:['is','id']}});
+assert.deepEqual(events,[['open'],['selector'],['resolve','Widget'],['prop','is'],['prop','id'],['vnode']]);
 "#,
         recorded.emit.preamble, recorded.emit.code
     ));

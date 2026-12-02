@@ -95,6 +95,7 @@ pub(super) fn emit_for<L: DomLinks>(
             super::super::emit_if_branch_call(cx, element, &empty_key, empty_id)?;
         }
         Op::Component(component) => {
+            cx.walk.skip_callee(&component.callee);
             cx.walk.skip(component.bindings.len());
             super::super::component::emit_if_branch(cx, component, &empty_key, empty_id)?;
         }

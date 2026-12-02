@@ -145,7 +145,9 @@ fn first_tag_span_in(region: &Region<'_>, tag: &str) -> Option<Span> {
         Op::Element(element) => first_tag_span(&element.children, tag),
         // A component is found by the name it resolves (a `vue:` selector's
         // included), and linked at its tag, as the compatibility pass does.
-        Op::Component(component) if component.name == tag => Some(tag_span(component.span, tag)),
+        Op::Component(component) if component.callee.asset_name() == Some(tag) => {
+            Some(tag_span(component.span, tag))
+        }
         Op::Component(component) => first_tag_span(&component.children, tag),
         Op::If(if_op) => if_op
             .branches

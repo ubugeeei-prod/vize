@@ -22,6 +22,7 @@ use vize_l3::lattice::{
     ReactivityClass, Verdict, evaluate_binding,
 };
 
+use super::component::selector::PropFilter;
 use super::options::BindingKind;
 use super::props::{
     BindName, StaticBindKeyCasing, bind_name, bind_value_is_static_patchless,
@@ -53,8 +54,23 @@ impl<L: DomLinks> super::EmitCx<'_, L> {
                 dynamic_props: StdVec::new(),
             }
         } else {
-            self.bound_patch_facts(bindings, is_component, if_key, for_item)
+            self.bound_patch_facts(bindings, is_component, if_key, for_item, PropFilter::None)
         };
+        self.patch_facts.materialize(owner, facts)
+    }
+
+    pub(super) fn materialize_component_patch_facts<'a>(
+        &mut self,
+        owner: Option<NodeId>,
+        bindings: &[BindingOp<'a>],
+        selector: PropFilter<'_>,
+        if_key: Option<&str>,
+        for_item: bool,
+    ) -> PatchAnalysis {
+        if !selector.selected() {
+            return self.materialize_patch_facts(owner, bindings, true, if_key, for_item);
+        }
+        let facts = self.bound_patch_facts(bindings, true, if_key, for_item, selector);
         self.patch_facts.materialize(owner, facts)
     }
 
@@ -67,6 +83,7 @@ impl<L: DomLinks> super::EmitCx<'_, L> {
         is_component: bool,
         if_key: Option<&str>,
         for_item: bool,
+        selector: PropFilter<'_>,
     ) -> PatchAnalysis {
         binding_patch_facts(
             bindings,
@@ -90,6 +107,7 @@ impl<L: DomLinks> super::EmitCx<'_, L> {
             },
             &|on| super::on::caches_owned_handler(self, on, is_component),
             self.caches_handlers(),
+            selector,
         )
     }
 
@@ -142,6 +160,7 @@ pub(super) fn binding_patch_facts<'a>(
     handler_is_constant: &dyn Fn(&OnOp<'a>) -> bool,
     handler_is_cached: &dyn Fn(&OnOp<'a>) -> bool,
     caches_handlers: bool,
+    selector: PropFilter<'_>,
 ) -> PatchAnalysis {
     if super::merge::has_object_spread(bindings) {
         return super::merge::object_patch(
@@ -155,11 +174,15 @@ pub(super) fn binding_patch_facts<'a>(
             handler_is_constant,
             handler_is_cached,
             caches_handlers,
+            selector,
         );
     }
     let mut flag = 0i32;
     let mut dynamic_props = StdVec::new();
-    for binding in bindings.iter() {
+    for binding in bindings
+        .iter()
+        .filter(|binding| !selector.excludes_binding(binding))
+    {
         match binding {
             BindingOp::Bind(bind) => match bind_name(bind) {
                 _ if is_emitted_key_bind(bind, if_key) => {
@@ -281,7 +304,18 @@ pub(super) fn prune_legacy_patchless_dynamic_props(
     bindings: &[BindingOp<'_>],
     dynamic_props: &mut StdVec<String>,
 ) {
-    for binding in bindings.iter() {
+    prune_legacy_patchless_dynamic_props_filtered(bindings, dynamic_props, PropFilter::None);
+}
+
+pub(super) fn prune_legacy_patchless_dynamic_props_filtered(
+    bindings: &[BindingOp<'_>],
+    dynamic_props: &mut StdVec<String>,
+    selector: PropFilter<'_>,
+) {
+    for binding in bindings
+        .iter()
+        .filter(|binding| !selector.excludes_binding(binding))
+    {
         let BindingOp::Bind(bind) = binding else {
             continue;
         };
@@ -299,7 +333,17 @@ pub(super) fn prune_legacy_patchless_dynamic_props(
 }
 
 pub(super) fn apply_static_ref_patch(attributes: &[Attribute<'_>], flag: &mut i32) {
-    let has_static_ref = attributes.iter().any(|attr| attr.name == "ref");
+    apply_static_ref_patch_filtered(attributes, flag, PropFilter::None);
+}
+
+pub(super) fn apply_static_ref_patch_filtered(
+    attributes: &[Attribute<'_>],
+    flag: &mut i32,
+    selector: PropFilter<'_>,
+) {
+    let has_static_ref = attributes
+        .iter()
+        .any(|attr| attr.name == "ref" && !selector.excludes_attribute(attr));
     // The shipped gate is the *normal prop* flags alone: NEED_PATCH still
     // combines with TEXT and NEED_HYDRATION, because neither of those updates
     // a ref on its own.

@@ -129,7 +129,7 @@ fn emit_for_scoped<L: DomLinks>(
                 host_keyed || has_dynamic_item_key(&element.bindings),
             ),
             [Op::Component(component)] => (
-                component.bindings.len(),
+                component.callee.attached_count() + component.bindings.len(),
                 host_keyed || has_dynamic_item_key(&component.bindings),
             ),
             [Op::Slot(slot)] => (slot.bindings.len(), has_dynamic_item_key(&slot.bindings)),

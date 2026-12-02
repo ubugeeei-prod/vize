@@ -4,7 +4,7 @@
 
 use vize_l0::{Span, source_frame::SourceRoot};
 use vize_l2::expr::ExprRef;
-use vize_l2::op::{Attribute, BindOp, BindingOp, ComponentOp, DynamicName};
+use vize_l2::op::{Attribute, BindOp, BindingOp, ComponentCallee, ComponentOp, DynamicName};
 
 use super::helpers::{COMPONENT, COMPONENT_SPREAD};
 use super::module::{Cx, ModuleProjectionError};
@@ -46,12 +46,11 @@ fn lexical_owner<'b, 'a>(
     component: &'b ComponentOp<'a>,
 ) -> Result<(Span, &'b [BindingOp<'a>])> {
     let refusal = ModuleProjectionError::Unsupported("ui.component");
-    let Some((BindingOp::Bind(owner), bindings)) = component.bindings.split_first() else {
-        return Err(refusal);
+    let owner = match &component.callee {
+        ComponentCallee::DirectValue(owner) => owner,
+        ComponentCallee::Asset(_) | ComponentCallee::FrameworkSelection(_) => return Err(refusal),
     };
-    let Some(value) = &owner.value else {
-        return Err(refusal);
-    };
+    let value = &owner.expression;
     let tag = value.span();
     // A lexical tag must be an identifier or a member expression from this
     // opening. A recovered or synthesized expression cannot establish it.
@@ -66,10 +65,7 @@ fn lexical_owner<'b, 'a>(
         return Err(ModuleProjectionError::Expression);
     }
     let text = js.source;
-    if component.name != "component"
-        || !matches!(owner.name, Some(DynamicName::Static("is")))
-        || !owner.modifiers.is_empty()
-        || owner.span != tag
+    if owner.span != tag
         || cx
             .component_checks
             .and_then(|sites| sites.callee(component.span.start))
@@ -78,7 +74,7 @@ fn lexical_owner<'b, 'a>(
     {
         return Err(refusal);
     }
-    Ok((tag, bindings))
+    Ok((tag, &component.bindings))
 }
 
 /// Canon maps a whole props-literal diagnostic by its width inside the

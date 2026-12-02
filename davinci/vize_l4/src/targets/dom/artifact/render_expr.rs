@@ -37,7 +37,7 @@ pub(super) fn emit<L: DomLinks>(
         ));
     }
     for part in &host.regions {
-        admit(&part.region, cx.source)?;
+        admit(&part.region)?;
     }
     let fragments = fragments(js.ast);
     let saved = (
@@ -128,33 +128,33 @@ fn bindings(bindings: &[BindingOp<'_>], span: Span) -> Result<(), EmitError> {
     Ok(())
 }
 
-fn admit(region: &Region<'_>, source: &str) -> Result<(), EmitError> {
+fn admit(region: &Region<'_>) -> Result<(), EmitError> {
     vize_l0::ensure_sufficient_stack(|| {
         for op in &region.ops {
             match op {
                 Op::Element(element) => {
                     bindings(&element.bindings, element.span)?;
-                    admit(&element.children, source)?;
+                    admit(&element.children)?;
                 }
                 Op::Component(component) => {
-                    if !super::builtin::is_dynamic_component(component, source) {
+                    if matches!(&component.callee, vize_l2::op::ComponentCallee::Asset(_)) {
                         return Err(EmitError::unsupported_at(
                             Reason::RenderExpressionBinding,
                             component.span,
                         ));
                     }
                     bindings(&component.bindings, component.span)?;
-                    admit(&component.children, source)?;
+                    admit(&component.children)?;
                 }
                 Op::If(conditional) => {
                     for branch in &conditional.branches {
-                        admit(&branch.region, source)?;
+                        admit(&branch.region)?;
                     }
                 }
-                Op::And(and) => admit(&and.region, source)?,
+                Op::And(and) => admit(&and.region)?,
                 Op::For(each) => {
                     for region in each.regions() {
-                        admit(region, source)?;
+                        admit(region)?;
                     }
                 }
                 Op::OriginalFor(each) => {
@@ -162,12 +162,12 @@ fn admit(region: &Region<'_>, source: &str) -> Result<(), EmitError> {
                 }
                 Op::RenderExpr(host) => {
                     for part in &host.regions {
-                        admit(&part.region, source)?;
+                        admit(&part.region)?;
                     }
                 }
                 Op::Slot(slot) => {
                     bindings(&slot.bindings, slot.span)?;
-                    admit(&slot.fallback, source)?;
+                    admit(&slot.fallback)?;
                 }
                 Op::Text(_) | Op::Interpolation(_) | Op::ChildValue(_) | Op::Comment(_) => {}
             }

@@ -228,5 +228,6 @@ fn materialized_handler_facts(kind: BindingKind) -> PatchAnalysis {
         },
         &|_| false,
         false,
+        Default::default(),
     )
 }

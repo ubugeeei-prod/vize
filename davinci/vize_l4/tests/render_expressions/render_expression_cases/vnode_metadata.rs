@@ -13,8 +13,8 @@ use vize_l2::{
     artifact::{L2Template, L2TemplateParts, LoweringFeatures, OpFamily},
     expr::{ExprRef, JsExpr},
     op::{
-        Attribute, BindOp, BindingOp, ComponentOp, DynamicName, ElementOp, InterpolationOp,
-        Namespace, Op, Region, RenderExprOp, RenderExprRegion,
+        Attribute, BindOp, BindingOp, CalleeValue, ComponentCallee, ComponentOp, DynamicName,
+        ElementOp, InterpolationOp, Namespace, Op, Region, RenderExprOp, RenderExprRegion,
     },
 };
 use vize_l4::targets::dom::artifact::{DomEmitOptions, emit_dom_with_options};
@@ -68,9 +68,6 @@ fn lower<'a>(
     let span = Span::new(start, end);
     let mut attributes = Vec::new_in(&arena);
     let mut bindings = Vec::new_in(&arena);
-    if component {
-        bindings.push(bind(arena, source, "is", "Local", "Local"));
-    }
     if static_ref {
         attributes.push(Attribute {
             name: "ref",
@@ -97,7 +94,13 @@ fn lower<'a>(
     let child = if component {
         Op::Component(Box::new_in(
             ComponentOp {
-                name: "component",
+                callee: ComponentCallee::DirectValue(Box::new_in(
+                    CalleeValue {
+                        expression: expr(arena, source, "Local"),
+                        span: at(source, "Local"),
+                    },
+                    &arena,
+                )),
                 attributes,
                 bindings,
                 children,

@@ -120,6 +120,7 @@ fn emit_unwrapped_if<L: DomLinks>(
         }
         [Op::Component(component)] => {
             let id = cx.walk.mint();
+            cx.walk.skip_callee(&component.callee);
             cx.walk.skip(component.bindings.len());
             let previous = cx.template_if_branch_root;
             cx.template_if_branch_root = true;
@@ -184,6 +185,7 @@ pub(super) fn emit_for_template_item<L: DomLinks>(
         && !super::vfor::has_dynamic_item_key(&component.bindings)
     {
         let id = cx.walk.mint();
+        cx.walk.skip_callee(&component.callee);
         cx.walk.skip(component.bindings.len());
         return super::component::emit_for_item(cx, component, id, key);
     }

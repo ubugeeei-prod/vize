@@ -291,7 +291,7 @@ pub(super) fn emit_call<L: DomLinks>(
             &element.bindings,
             BindPropsOptions {
                 if_key,
-                skip_is: false,
+                selector: Default::default(),
                 for_item,
                 is_plain_element: true,
                 force_multiline: false,

@@ -11,6 +11,7 @@ use super::EmitCx;
 use super::EmitError;
 use super::UnsupportedReason as Reason;
 use super::buf::Buf;
+use super::component::selector::PropFilter;
 use super::on::admit_on;
 pub(in crate::targets::dom::artifact) use constness::handler_is_constant;
 pub(super) use constness::{bind_value_is_static_patchless, bind_value_text};
@@ -21,13 +22,15 @@ pub(super) use super::props_bind::{
     BindName, StaticBindKeyCasing, bind_name, emit_dynamic_bind_pair, has_prop_modifier,
     is_dynamic_bind_name, is_emitted_key_bind, js_value, static_bind_key,
 };
-pub(super) use super::props_object::{Piece, PropsObjectOptions, emit_props_object, pieces};
+pub(super) use super::props_object::{
+    Piece, PropsObjectOptions, emit_props_object, pieces, pieces_filtered,
+};
 pub(super) use super::props_value::bind_value;
 
 #[derive(Clone, Copy, Default)]
 pub(super) struct BindPropsOptions<'a> {
     pub if_key: Option<&'a str>,
-    pub skip_is: bool,
+    pub selector: PropFilter<'a>,
     pub for_item: bool,
     pub is_plain_element: bool,
     pub force_multiline: bool,
@@ -37,13 +40,27 @@ pub(super) fn admit_element_bindings(
     _attributes: &[Attribute<'_>],
     bindings: &[BindingOp<'_>],
 ) -> Result<(), EmitError> {
-    admit_bindings_inner(bindings, true)
+    admit_bindings_inner(bindings, true, PropFilter::None)
 }
 
-fn admit_bindings_inner(bindings: &[BindingOp<'_>], allow_once: bool) -> Result<(), EmitError> {
+pub(super) fn admit_component_bindings(
+    bindings: &[BindingOp<'_>],
+    selector: PropFilter<'_>,
+) -> Result<(), EmitError> {
+    admit_bindings_inner(bindings, true, selector)
+}
+
+fn admit_bindings_inner(
+    bindings: &[BindingOp<'_>],
+    allow_once: bool,
+    selector: PropFilter<'_>,
+) -> Result<(), EmitError> {
     let mut class = false;
     let mut style = false;
-    for binding in bindings.iter() {
+    for binding in bindings
+        .iter()
+        .filter(|binding| !selector.excludes_binding(binding))
+    {
         match binding {
             BindingOp::Bind(bind) if bind.name.is_none() => {
                 super::merge::admit_object(bind)?;
@@ -116,7 +133,7 @@ fn emit_owned_bind_props<L: DomLinks>(
 ) -> Result<(), EmitError> {
     let BindPropsOptions {
         if_key,
-        skip_is,
+        selector,
         for_item,
         is_plain_element,
         force_multiline,
@@ -127,12 +144,12 @@ fn emit_owned_bind_props<L: DomLinks>(
             attributes,
             bindings,
             if_key,
-            skip_is,
+            selector,
             for_item,
             is_plain_element,
         );
     }
-    let pieces = pieces(attributes, bindings, skip_is)?;
+    let pieces = pieces_filtered(attributes, bindings, selector)?;
     // The shipped branch emitter writes the keyed object directly.
     // Elements skip `createVNode`, so a JSX class is normalized here instead.
     let normalize = (!for_item && if_key.is_none() && has_dynamic_bind_name(bindings, if_key))

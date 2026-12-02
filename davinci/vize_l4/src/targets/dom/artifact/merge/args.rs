@@ -3,7 +3,8 @@ use alloc::vec::Vec as StdVec;
 use vize_l2::op::{Attribute, BindOp, BindingOp, OnOp};
 
 use super::super::EmitError;
-use super::super::props::{Piece, pieces};
+use super::super::component::selector::PropFilter;
+use super::super::props::{Piece, pieces_filtered};
 
 pub(super) enum Arg<'a> {
     Object {
@@ -96,13 +97,13 @@ pub(super) fn merge_args<'a>(
     attributes: &'a [Attribute<'a>],
     bindings: &'a [BindingOp<'a>],
     if_key: Option<&'a str>,
-    skip_is: bool,
+    selector: PropFilter<'_>,
     suppress_key: bool,
 ) -> Result<(StdVec<Arg<'a>>, bool), EmitError> {
     let mut args = StdVec::new();
     let mut current = StdVec::new();
     let mut suppressed_authored_key = false;
-    for piece in pieces(attributes, bindings, skip_is)? {
+    for piece in pieces_filtered(attributes, bindings, selector)? {
         if (if_key.is_some() || suppress_key) && piece_is_key(&piece) {
             suppressed_authored_key = true;
             continue;

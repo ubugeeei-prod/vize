@@ -329,6 +329,7 @@ fn emit_branch<L: DomLinks>(
         }
         [Op::Component(component)] => {
             let _id = cx.walk.mint();
+            cx.walk.skip_callee(&component.callee);
             cx.walk.skip(component.bindings.len());
             let previous = cx.template_if_branch_root;
             cx.template_if_branch_root = authored_template_branch(cx, span);

@@ -396,6 +396,7 @@ fn skip_op<L: DomLinks>(cx: &mut EmitCx<'_, L>, op: &Op<'_>) {
             skip_region(cx, &element.children);
         }
         Op::Component(component) => {
+            cx.walk.skip_callee(&component.callee);
             cx.walk.skip(component.bindings.len());
             skip_region(cx, &component.children);
         }

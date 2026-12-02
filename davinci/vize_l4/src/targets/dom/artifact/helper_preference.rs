@@ -205,11 +205,14 @@ fn prefer_op_helpers<'a>(
             }
             directive::prefer_helpers(buf, bindings);
             directive::note_names(bindings, &mut names.directives);
-            if !builtin::is_dynamic_component(component, cx.source)
-                && !cx.tag_is_binding(component.name)
+            if component
+                .callee
+                .asset_name()
+                .is_some_and(|name| !cx.tag_is_binding(name))
             {
                 buf.prefer(Helper::ResolveComponent);
             }
+            walk.skip_callee(&component.callee);
             walk.skip(bindings.len());
             if id.and_then(|id| cx.facts.slot_facts.get(id)).is_some() {
                 if explicit_transition_slot_with_implicit_transition_group(&component.children) {

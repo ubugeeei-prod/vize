@@ -13,8 +13,9 @@ use vize_l2::{
     artifact::{L2Template, L2TemplateParts, LoweringFeatures, OpFamily},
     expr::{ExprRef, JsExpr},
     op::{
-        BindOp, BindingOp, ComponentOp, DynamicName, ElementOp, InterpolationOp, Namespace, Op,
-        Region, RenderExprOp, RenderExprRegion, SlotsObjectOp, TextOp,
+        BindOp, BindingOp, CalleeValue, ComponentCallee, ComponentOp, DynamicName, ElementOp,
+        InterpolationOp, Namespace, Op, Region, RenderExprOp, RenderExprRegion, SlotsObjectOp,
+        TextOp,
     },
 };
 use vize_l4::targets::dom::artifact::{
@@ -63,20 +64,15 @@ fn lower<'a>(arena: &'a Allocator, source: &'a str, mode: usize) -> Lowered<'a> 
         source.rfind('>').unwrap() as u32 + 1,
     );
     let mut bindings = Vec::new_in(&arena);
-    for (name, text, spelling) in [
-        ("is", "Local", "Local"),
-        ("id", "state.id", "id={state.id}"),
-    ] {
-        bindings.push(BindingOp::Bind(Box::new_in(
-            BindOp {
-                name: Some(DynamicName::Static(name)),
-                modifiers: Vec::new_in(&arena),
-                value: Some(expression(arena, source, text, false)),
-                span: at(source, spelling, false),
-            },
-            &arena,
-        )));
-    }
+    bindings.push(BindingOp::Bind(Box::new_in(
+        BindOp {
+            name: Some(DynamicName::Static("id")),
+            modifiers: Vec::new_in(&arena),
+            value: Some(expression(arena, source, "state.id", false)),
+            span: at(source, "id={state.id}", false),
+        },
+        &arena,
+    )));
     if mode != 0 {
         bindings.push(BindingOp::SlotsObject(Box::new_in(
             SlotsObjectOp {
@@ -119,7 +115,13 @@ fn lower<'a>(arena: &'a Allocator, source: &'a str, mode: usize) -> Lowered<'a> 
     }
     let component = Op::Component(Box::new_in(
         ComponentOp {
-            name: "component",
+            callee: ComponentCallee::DirectValue(Box::new_in(
+                CalleeValue {
+                    expression: expression(arena, source, "Local", false),
+                    span: at(source, "Local", false),
+                },
+                &arena,
+            )),
             attributes: Vec::new_in(&arena),
             bindings,
             children,

@@ -207,6 +207,7 @@ fn op_branch_key_count<L: DomLinks>(cx: &EmitCx<'_, L>, op: &Op<'_>, walk: &mut 
             region_branch_key_count(cx, &element.children, walk)
         }
         Op::Component(component) => {
+            walk.skip_callee(&component.callee);
             walk.skip(component.bindings.len());
             region_branch_key_count(cx, &component.children, walk)
         }

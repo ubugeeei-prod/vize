@@ -115,6 +115,7 @@ fn emit_unique<L: DomLinks>(cx: &mut EmitCx<'_, L>, op: &Op<'_>) -> Result<(), E
         }
         Op::Component(component) => {
             let id = cx.walk.mint();
+            cx.walk.skip_callee(&component.callee);
             cx.walk.skip(component.bindings.len());
             super::component::emit_root(cx, component, id)
         }
@@ -274,6 +275,7 @@ fn emit_units<L: DomLinks>(
         Op::Component(component) => {
             start_item(cx, first);
             let id = cx.walk.mint();
+            cx.walk.skip_callee(&component.callee);
             cx.walk.skip(component.bindings.len());
             super::component::emit_fragment_root(cx, component, id)
         }

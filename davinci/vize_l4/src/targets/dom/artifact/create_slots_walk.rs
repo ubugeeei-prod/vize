@@ -78,6 +78,7 @@ pub(super) fn advance_after_op(walk: &mut PageWalk, op: &Op<'_>) {
             advance_after_ops(walk, &element.children.ops);
         }
         Op::Component(component) => {
+            walk.skip_callee(&component.callee);
             walk.skip(component.bindings.len());
             advance_after_ops(walk, &component.children.ops);
         }
@@ -163,6 +164,7 @@ fn skip_op<L: DomLinks>(cx: &mut EmitCx<'_, L>, op: &Op<'_>) {
             skip_ops(cx, &element.children.ops);
         }
         Op::Component(component) => {
+            cx.walk.skip_callee(&component.callee);
             cx.walk.skip(component.bindings.len());
             skip_ops(cx, &component.children.ops);
         }

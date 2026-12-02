@@ -9,10 +9,11 @@ use vize_l2::op::{Attribute, BindingOp, ComponentOp, DynamicName, Op, Region};
 use super::super::EmitCx;
 use super::super::hoist::compact_props_object;
 use super::super::props_static::ComponentHoistProps;
-use super::super::{EmitError, builtin, directive, props_static, slots};
+use super::super::{EmitError, directive, props_static, slots};
+use super::selector::PropFilter;
 use scans::has_nested_for_component_static_bind_props;
 
-pub(super) fn has_rendered_binds(component: &ComponentOp<'_>, skip_is: bool) -> bool {
+pub(super) fn has_rendered_binds(component: &ComponentOp<'_>, selector: PropFilter<'_>) -> bool {
     component.bindings.iter().any(|binding| {
         !(matches!(binding, BindingOp::SlotContent(_))
             || slots::is_slots_spread(binding)
@@ -20,15 +21,15 @@ pub(super) fn has_rendered_binds(component: &ComponentOp<'_>, skip_is: bool) -> 
             || super::super::memo::is_memo(binding)
             || super::super::once::is_once(binding)
             || matches!(binding, BindingOp::VueCloak(_))
-            || (skip_is && builtin::is_is_bind(binding)))
+            || selector.excludes_binding(binding))
     })
 }
 
-pub(super) fn has_rendered_attrs(component: &ComponentOp<'_>, skip_is: bool) -> bool {
+pub(super) fn has_rendered_attrs(component: &ComponentOp<'_>, selector: PropFilter<'_>) -> bool {
     component
         .attributes
         .iter()
-        .any(|attr| !skip_is || attr.name != "is")
+        .any(|attr| !selector.excludes_attribute(attr))
 }
 
 pub(super) fn has_component_root_slot(bindings: &[BindingOp<'_>]) -> bool {
@@ -39,24 +40,24 @@ pub(super) fn has_component_root_slot(bindings: &[BindingOp<'_>]) -> bool {
 
 pub(super) fn rendered_hoist_attrs<'a, 'b>(
     component: &'b ComponentOp<'a>,
-    skip_is: bool,
+    selector: PropFilter<'_>,
 ) -> StdVec<&'b Attribute<'a>> {
     component
         .attributes
         .iter()
-        .filter(|attr| !skip_is || attr.name != "is")
+        .filter(|attr| !selector.excludes_attribute(attr))
         .collect()
 }
 
 pub(super) fn hoistable_static_props(
     component: &ComponentOp<'_>,
-    skip_is: bool,
+    selector: PropFilter<'_>,
     hoist_attrs: &[&Attribute<'_>],
     is_ts: bool,
     scope_id: Option<&str>,
 ) -> Result<Option<ComponentHoistProps>, EmitError> {
-    if skip_is {
-        if has_rendered_binds(component, skip_is) {
+    if selector.selected() {
+        if has_rendered_binds(component, selector) {
             return Ok(None);
         }
         return Ok((!hoist_attrs.is_empty()).then(|| ComponentHoistProps {
@@ -130,8 +131,10 @@ pub(super) fn can_hoist_static_props<L: DomLinks>(
         || dynamic_forwarded_slot_hoist
         || dynamic_direct_static_slot_hoist
         || dynamic_mixed_static_slot_hoist;
-    let transition_direct_slot_outlet = matches!(component.name, "Transition" | "transition")
-        && has_slots
+    let transition_direct_slot_outlet = matches!(
+        component.callee.asset_name(),
+        Some("Transition" | "transition")
+    ) && has_slots
         && has_direct_slot_outlet(&component.children);
     let transition_props_slot_hoist = transition_props_slot_hoist(component, has_slots);
     Ok((!transition_direct_slot_outlet
@@ -239,8 +242,10 @@ fn has_component_key(component: &ComponentOp<'_>) -> bool {
 }
 
 pub(super) fn transition_props_slot_hoist(component: &ComponentOp<'_>, has_slots: bool) -> bool {
-    matches!(component.name, "Transition" | "transition")
-        && has_slots
+    matches!(
+        component.callee.asset_name(),
+        Some("Transition" | "transition")
+    ) && has_slots
         && (children_are_bare_forwarded_slot_outlets_only(&component.children)
             || (!has_direct_slot_outlet(&component.children)
                 && has_element_with_direct_slot_outlet(&component.children)))

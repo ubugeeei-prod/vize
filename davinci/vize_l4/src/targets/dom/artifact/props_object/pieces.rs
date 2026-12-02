@@ -3,9 +3,31 @@ use alloc::vec::Vec as StdVec;
 use vize_l0::Span;
 use vize_l2::op::{Attribute, BindOp, BindingOp, DynamicName, ModelOp, OnOp, VueHtmlOp, VueTextOp};
 
+use super::super::component::selector::PropFilter;
 use super::super::error::UnsupportedReason as Reason;
 use super::super::model_key::{ModelModifiersKey, ModelName, ModelUpdateKey};
 use super::super::{EmitError, model};
+
+pub(in crate::targets::dom::artifact) fn pieces_filtered<'a>(
+    attributes: &'a [Attribute<'a>],
+    bindings: &'a [BindingOp<'a>],
+    selector: PropFilter<'_>,
+) -> Result<StdVec<Piece<'a>>, EmitError> {
+    let mut out = pieces(attributes, bindings, false)?;
+    if selector.selected() {
+        out.retain(|piece| match piece {
+            Piece::Attr(attr) => !selector.excludes_attribute(attr),
+            Piece::Bind(bind) => !selector.excludes_bind(bind),
+            Piece::On(_)
+            | Piece::VueHtml(_)
+            | Piece::VueText(_)
+            | Piece::ModelValue { .. }
+            | Piece::ModelUpdate { .. }
+            | Piece::ModelModifiers { .. } => true,
+        });
+    }
+    Ok(out)
+}
 
 pub(in crate::targets::dom::artifact) enum Piece<'a> {
     Attr(&'a Attribute<'a>),
@@ -50,6 +72,8 @@ pub(in crate::targets::dom::artifact) fn pieces<'a>(
     bindings: &'a [BindingOp<'a>],
     skip_is: bool,
 ) -> Result<StdVec<Piece<'a>>, EmitError> {
+    // Static compatibility consumers retain this call shape with `false`.
+    // Components use pieces_filtered and exact selected-slot identity above.
     let mut out = StdVec::new();
     for attr in attributes.iter() {
         if skip_is && attr.name == "is" {

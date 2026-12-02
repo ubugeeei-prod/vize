@@ -40,6 +40,7 @@ pub(super) fn region_has_non_branch_foreign_props_hoist(
                 }
             }
             Op::Component(component) => {
+                walk.skip_callee(&component.callee);
                 walk.skip(component.bindings.len());
                 if ensure_sufficient_stack(|| {
                     region_has_non_branch_foreign_props_hoist(

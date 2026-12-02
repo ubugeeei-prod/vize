@@ -88,8 +88,10 @@ fn region_has_transition(region: &Region<'_>) -> bool {
 fn op_has_transition(op: &Op<'_>) -> bool {
     match op {
         Op::Component(component) => {
-            matches!(component.name, "Transition" | "transition")
-                || region_has_transition(&component.children)
+            matches!(
+                component.callee.asset_name(),
+                Some("Transition" | "transition")
+            ) || region_has_transition(&component.children)
         }
         Op::Element(element) => region_has_transition(&element.children),
         Op::If(if_op) => if_op
@@ -111,8 +113,10 @@ fn op_has_transition(op: &Op<'_>) -> bool {
 fn op_has_transition_group(op: &Op<'_>) -> bool {
     match op {
         Op::Component(component) => {
-            matches!(component.name, "TransitionGroup" | "transition-group")
-                || region_has_transition_group(&component.children)
+            matches!(
+                component.callee.asset_name(),
+                Some("TransitionGroup" | "transition-group")
+            ) || region_has_transition_group(&component.children)
         }
         Op::Element(element) => region_has_transition_group(&element.children),
         Op::If(if_op) => if_op
