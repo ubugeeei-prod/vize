@@ -5,6 +5,7 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { vueTscRuntimeFlags } from "../../../../tests/tooling/support/vue-tsc-oracle.ts";
 
 // The captured CustomFunction packets and their hashes come from the original
 // independent Python replay. No Vize executable or native checker runs here.
@@ -14,13 +15,17 @@ const output = path.join(root, "target/vue-tsc-exit-probe");
 fs.mkdirSync(output, { recursive: true });
 const require = createRequire(path.join(root, "tests/package.json"));
 const cli = path.join(path.dirname(require.resolve("vue-tsc/package.json")), "bin/vue-tsc.js");
-const mode = process.env.PROBE_MODE ?? "main-thread-code";
-assert.ok(mode === "main-thread-code" || mode === "single-threaded");
+const mode = process.env.PROBE_MODE ?? "oracle";
+assert.ok(mode === "oracle" || mode === "main-thread-code" || mode === "single-threaded");
 assert.equal(process.versions.node, "24.14.0");
 assert.equal(require("vue-tsc/package.json").version, "3.3.14");
 assert.equal(require("typescript/package.json").version, "6.0.3");
 const flags =
-  mode === "single-threaded" ? ["--single-threaded"] : ["--no-maglev-build-code-on-background"];
+  mode === "oracle"
+    ? vueTscRuntimeFlags(process.versions.node)
+    : mode === "single-threaded"
+      ? ["--single-threaded"]
+      : ["--no-maglev-build-code-on-background"];
 
 const inputs: Record<string, unknown> = {};
 const samples: {
@@ -110,10 +115,7 @@ for (let attempt = 0; attempt < iterations; attempt++) {
     });
     const actualStdout = Buffer.concat(stdout).toString("utf8");
     const actualStderr = Buffer.concat(stderr).toString("utf8");
-    const expected = fs.readFileSync(
-      path.join(caseSource, stage, "expected-stdout.txt"),
-      "utf8",
-    );
+    const expected = fs.readFileSync(path.join(caseSource, stage, "expected-stdout.txt"), "utf8");
     const packet = {
       attempt,
       stage,

@@ -19,14 +19,16 @@ jobs:
       fail-fast: false
       matrix:
         runner:
-          - ubuntu-24.04
           - blacksmith-4vcpu-ubuntu-2404
         mode:
           - main-thread-code
-          - single-threaded
+        replicate:
+          - 1
+          - 2
+          - 3
     env:
       PROBE_MODE: ${{ matrix.mode }}
-      PROBE_ITERATIONS: "270"
+      PROBE_ITERATIONS: "600"
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
@@ -49,7 +51,7 @@ jobs:
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
-          name: vue-tsc-exit-${{ matrix.runner }}-${{ matrix.mode }}-${{ github.run_id }}
+          name: vue-tsc-exit-${{ matrix.runner }}-${{ matrix.mode }}-${{ matrix.replicate }}-${{ github.run_id }}
           path: target/vue-tsc-exit-probe/
           if-no-files-found: error
           retention-days: 14

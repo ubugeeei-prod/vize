@@ -17,13 +17,14 @@ jobs {
     strategy {
       `fail-fast` = false
       matrix {
-        runner = List("ubuntu-24.04", "blacksmith-4vcpu-ubuntu-2404")
-        mode = List("main-thread-code", "single-threaded")
+        runner = List("blacksmith-4vcpu-ubuntu-2404")
+        mode = List("main-thread-code")
+        replicate = List(1, 2, 3)
       }
     }
     env {
       PROBE_MODE = "${{ matrix.mode }}"
-      PROBE_ITERATIONS = "270"
+      PROBE_ITERATIONS = "600"
     }
     steps = new Listing {
       ci.checkoutAt("${{ github.sha }}")
@@ -36,7 +37,7 @@ jobs {
         uses = ci.uploadArtifact
         `if` = "always()"
         with {
-          name = "vue-tsc-exit-${{ matrix.runner }}-${{ matrix.mode }}-${{ github.run_id }}"
+          name = "vue-tsc-exit-${{ matrix.runner }}-${{ matrix.mode }}-${{ matrix.replicate }}-${{ github.run_id }}"
           path = "target/vue-tsc-exit-probe/"
           `if-no-files-found` = "error"
           `retention-days` = 14

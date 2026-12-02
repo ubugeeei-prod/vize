@@ -9,6 +9,10 @@ import type { Diagnostic } from "./upstream/vue-language-tools.ts";
 
 const require = createRequire(import.meta.url);
 
+export function vueTscRuntimeFlags(nodeVersion: string): string[] {
+  return nodeVersion === "24.14.0" ? ["--no-maglev-build-code-on-background"] : [];
+}
+
 export function assertVueTsc(directory: string): void {
   assert.deepEqual(vueTscDiagnostics(directory), []);
 }
@@ -22,8 +26,7 @@ export function vueTscDiagnostics(
   // This pinned runtime can exit while a Maglev code allocator waits for
   // main-thread GC. Build its code on the main thread before process exit.
   // See docs/davinci/decisions/2026-11-29-vue-tsc-maglev-exit.md.
-  const runtimeFlags =
-    process.versions.node === "24.14.0" ? ["--no-maglev-build-code-on-background"] : [];
+  const runtimeFlags = vueTscRuntimeFlags(process.versions.node);
   const argv = [...runtimeFlags, cli, "--noEmit", "--pretty", "false"];
   const result = spawnSync(process.execPath, argv, {
     cwd: directory,
