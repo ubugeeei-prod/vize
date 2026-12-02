@@ -177,13 +177,14 @@ test("zero and nonzero launchers with live inherited-output descendants stay fai
   const records: CommandEvidence[] = [];
   try {
     const program = `const fs=require('node:fs'),path=require('node:path'),root=process.argv[1];
+fs.writeSync(1,'launcher status '+process.argv[2]);
 require('node:child_process').spawn(process.execPath,['-e',
 "const fs=require('node:fs');process.on('SIGTERM',()=>{});fs.appendFileSync(process.argv[1],'x');setInterval(()=>{fs.appendFileSync(process.argv[1],'x');process.stdout.write('late descendant output');},10);",
 path.join(root,'residual-heartbeat')],{stdio:'inherit',detached:false}).unref();
 const heartbeat=path.join(root,'residual-heartbeat'),until=Date.now()+2000;
 while(!fs.existsSync(heartbeat)&&Date.now()<until)Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,10);
 if(!fs.existsSync(heartbeat))throw new Error('the inherited-FD descendant did not start');
-process.stdout.write('launcher exits '+process.argv[2]);process.exit(Number(process.argv[2]));`;
+process.exit(Number(process.argv[2]));`;
     const child = retainedCommand(out, "residual", [process.execPath, "-e", program, out, String(launcherStatus)], {
       cwd: out, env: process.env, deadlineAtMs: Date.now() + 30_000, killGraceMs: 200,
     }, (record) => records.push(record));
@@ -194,7 +195,7 @@ process.stdout.write('launcher exits '+process.argv[2]);process.exit(Number(proc
     assert("childStatus" in metadata && metadata.childStatus === launcherStatus);
     assert("residualDescendants" in metadata && metadata.residualDescendants === true);
     const raw = readFileSync(join(out, "residual.stdout.bin"));
-    assert(raw.toString("utf8").startsWith("launcher exits " + launcherStatus));
+    assert(raw.toString("utf8").startsWith("launcher status " + launcherStatus));
     const heartbeat = join(out, "residual-heartbeat");
     const before = statSync(heartbeat).size; assert(before > 0);
     Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
