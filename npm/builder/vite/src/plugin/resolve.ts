@@ -21,6 +21,7 @@ import { cleanVueSfcImporter, resolveRelativeVueSfcImport } from "./resolve-rela
 import { resolvePageMacroRequest } from "./resolve-page-macro.ts";
 import { isOptimizedVueDependency } from "./resolve-optimized-vue.ts";
 import { ssrEnvironmentBundles, type SsrEnvironmentResolve } from "./ssr-modules.ts";
+import { oncePerBuild, resolveWithVite, resolvingOncePerCall } from "./host-resolve.ts";
 export { isOptimizedVueDependency };
 import {
   LEGACY_VIZE_PREFIX,
@@ -59,40 +60,6 @@ interface ResolveContext {
     importer?: string,
     options?: { skipSelf: boolean },
   ): Promise<{ id: string; external?: boolean } | null>;
-}
-
-type ViteResolveOptions = { skipSelf: boolean };
-type ViteResolveResult = { id: string; external?: boolean } | null;
-
-/** One answer per build and environment for `key`; the dev server can change it. */
-function oncePerBuild(
-  ctx: ResolveContext,
-  state: VizePluginState,
-  key: unknown[],
-  resolve: () => Promise<ViteResolveResult>,
-): Promise<ViteResolveResult> {
-  if (state.server !== null) return resolve();
-  const cache = (state.viteResolveCache ??= new Map());
-  const cacheKey = JSON.stringify([ctx.environment?.name ?? null, ...key]);
-  const cached = cache.get(cacheKey);
-  if (cached) return cached;
-  const pending = resolve().catch((error: unknown) => {
-    cache.delete(cacheKey);
-    throw error;
-  });
-  cache.set(cacheKey, pending);
-  return pending;
-}
-
-function resolveWithVite(
-  ctx: ResolveContext,
-  state: VizePluginState,
-  id: string,
-  importer?: string,
-  options?: ViteResolveOptions,
-): Promise<ViteResolveResult> {
-  const key = ["resolve", id, importer ?? null, options?.skipSelf ?? false];
-  return oncePerBuild(ctx, state, key, () => ctx.resolve(id, importer, options));
 }
 
 function resolveAliasRequest(
@@ -803,6 +770,7 @@ export async function resolveIdHook(
   if (!isPotentialVizeResolveId(id) && !isPotentialVizeImporter(importer)) {
     return null;
   }
+  if (state.server !== null) ctx = resolvingOncePerCall(ctx);
   const importerRequest = classifyImporterRequest(state, importer);
 
   const isBuild = state.server === null;
