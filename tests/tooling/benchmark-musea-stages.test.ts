@@ -74,8 +74,8 @@ export function musea() {
     },
     options() { return null; },
     buildStart() { native = require("@vizejs/native"); },
-    resolveId(id) { return id.endsWith(".art.vue") ? "\\0fixture:" + id : null; },
-    load(id) {
+    async resolveId(id) { return id.endsWith(".art.vue") ? "\\0fixture:" + id : null; },
+    async load(id) {
       if (!id.startsWith("\\0")) return null;
       return JSON.stringify({ id, marker, root, native });
     },
