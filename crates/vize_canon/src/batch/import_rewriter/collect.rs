@@ -93,7 +93,7 @@ pub(super) fn collect_specifier_occurrences(
     for (_, _, path, mode) in spans {
         if !occurrences
             .iter()
-            .any(|(known, known_mode)| known == &path && *known_mode == mode)
+            .any(|(known, known_mode)| known == path && *known_mode == mode)
         {
             occurrences.push((path, mode));
         }
