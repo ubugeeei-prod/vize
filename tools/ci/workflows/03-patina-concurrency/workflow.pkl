@@ -59,8 +59,9 @@ jobs {
         }
       }
       ci.command("Install the original UI conformance dependencies", "node tools/support/compat/github/install-js-checks.ts ui-conformance")
+      ci.command("Retain clean source and original native wrappers", "node tools/ci/workflows/03-patina-concurrency/observe.ts --prepare")
       ci.command("Build the ordinary native library", "vp run --filter ./npm/native build:ci")
-      ci.command("Check worker environment policy", "node --test npm/ui/scripts/source-quality/lint-sfc.test.ts")
+      ci.command("Check worker policy and build custody", "node --test npm/ui/scripts/source-quality/lint-sfc.test.ts tools/ci/workflows/03-patina-concurrency/custody.test.ts")
       ci.command("Compare original whole UI and complete native results", "node tools/ci/workflows/03-patina-concurrency/observe.ts")
       new Dynamic {
         uses = ci.uploadArtifact

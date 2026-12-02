@@ -13,6 +13,8 @@ import {
   sfcLintWorkerEnvironment,
 } from "../../../../npm/ui/scripts/source-quality/lint-sfc.ts";
 
+import { freezeBuild, prepareBuild } from "./custody.ts";
+
 const root = process.cwd();
 const script = fileURLToPath(import.meta.url);
 const home = path.dirname(script);
@@ -37,7 +39,17 @@ type Packet = {
 };
 type Row = { packet: Packet; milliseconds: number; shard: number };
 
-if (process.argv[2] === "--worker") {
+function outputDirectory() {
+  return path.join(
+    process.env.RUNNER_TEMP!,
+    `patina-concurrency-${process.env.GITHUB_RUN_ID}-${process.env.GITHUB_RUN_ATTEMPT}`,
+  );
+}
+
+if (process.argv[2] === "--prepare") {
+  const source = prepareBuild(root, outputDirectory());
+  assert.equal(source.head, process.env.SOURCE_SHA);
+} else if (process.argv[2] === "--worker") {
   const [index, total] = [Number(process.argv[3]), Number(process.argv[4])];
   const target = process.argv[5]!;
   const { lintPatinaSfc } = createRequire(import.meta.url)(path.join(native, "index.js"));
@@ -164,39 +176,32 @@ if (process.argv[2] === "--worker") {
   assert.equal(process.env.GOMAXPROCS, undefined, "baseline must retain the Go runtime's default");
   const source = text("git", ["rev-parse", "HEAD"]);
   assert.equal(source, process.env.SOURCE_SHA);
-  assert.equal(
-    text("git", ["diff", "--name-only"]),
-    "",
-    "normal native build must not rewrite tracked inputs",
-  );
   const base = "c773ec34518e1eb325a48efa28cb49c8394ec1e9";
   const helper = "npm/ui/scripts/source-quality/lint-sfc.ts";
   const original = execFileSync("git", ["show", `${base}:${helper}`]);
   const candidate = fs.readFileSync(helper);
-  const output = path.join(
-    process.env.RUNNER_TEMP!,
-    `patina-concurrency-${process.env.GITHUB_RUN_ID}-${process.env.GITHUB_RUN_ATTEMPT}`,
-  );
-  fs.mkdirSync(output);
-  const images = fs
-    .readdirSync(native)
-    .filter((name) => name.endsWith(".node"))
-    .map((name) => ({
-      name,
-      bytes: fs.statSync(path.join(native, name)).size,
-      sha256: hash(fs.readFileSync(path.join(native, name))),
-    }));
-  assert.equal(images.length, 1, "measure the single ordinary native build");
+  const output = outputDirectory();
+  const build = freezeBuild(root, output, helper);
+  const runtimeHash = hash(fs.readFileSync(runtime));
+  const nativeRequire = createRequire(import.meta.url);
+  const binding = nativeRequire(path.join(native, "index.js"));
+  const identity = nativeRequire(
+    path.join(native, "native-binding-identity.js"),
+  ).getBindingIdentity(binding);
+  assert.equal(identity.kind, "native");
+  assert.equal(binding.getNativeBuildToken(), identity.token);
   write(path.join(output, "source.json"), {
     source,
     base,
     helper,
     originalSha256: hash(original),
     candidateSha256: hash(candidate),
-    images,
+    sourceIdentity: build.source,
+    image: build.binary,
+    bindingIdentity: identity,
     runtime: {
       path: runtime,
-      sha256: hash(fs.readFileSync(runtime)),
+      sha256: runtimeHash,
       version: text(runtime, ["--version"]),
     },
     node: process.version,
@@ -216,7 +221,10 @@ if (process.argv[2] === "--worker") {
     command: string,
     args: string[],
     env: NodeJS.ProcessEnv = process.env,
+    expectedHelper: Buffer = candidate,
   ) {
+    build.assertFrozen(expectedHelper);
+    assert.equal(hash(fs.readFileSync(runtime)), runtimeHash);
     const stdout = fs.openSync(path.join(output, `${name}.stdout`), "wx");
     const stderr = fs.openSync(path.join(output, `${name}.stderr`), "wx");
     const started = performance.now();
@@ -242,6 +250,8 @@ if (process.argv[2] === "--worker") {
     const row = { name, command: [command, ...args], status, signal, milliseconds };
     runs.push(row);
     write(path.join(output, `${name}.command.json`), row);
+    build.assertFrozen(expectedHelper);
+    assert.equal(hash(fs.readFileSync(runtime)), runtimeHash);
     return row;
   }
 
@@ -249,7 +259,13 @@ if (process.argv[2] === "--worker") {
   try {
     for (const mode of ["baseline", "candidate"]) {
       fs.writeFileSync(helper, mode === "baseline" ? original : candidate);
-      await capture(`whole-ui-${mode}`, "vp", ["run", "--filter", "./npm/ui", "check"]);
+      await capture(
+        `whole-ui-${mode}`,
+        "vp",
+        ["run", "--filter", "./npm/ui", "check"],
+        process.env,
+        mode === "baseline" ? original : candidate,
+      );
     }
   } finally {
     fs.writeFileSync(helper, candidate);
@@ -336,5 +352,6 @@ if (process.argv[2] === "--worker") {
   for (const row of runs.filter(({ name }) => String(name).startsWith("whole-ui")))
     assert.equal(row.status, 0, String(row.name));
   assert.equal(hash(fs.readFileSync(helper)), hash(candidate));
-  assert.equal(text("git", ["diff", "--name-only"]), "");
+  build.assertFrozen(candidate);
+  assert.equal(hash(fs.readFileSync(runtime)), runtimeHash);
 }
