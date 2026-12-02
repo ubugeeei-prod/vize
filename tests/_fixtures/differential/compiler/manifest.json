@@ -1029,6 +1029,65 @@
       }
     },
     {
+      "id": "compiler/sfc/comment-union-props-14312",
+      "state": "active",
+      "targets": [
+        "ssr"
+      ],
+      "inputs": {
+        "root": "comment-union-props-14312",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "0955ed3cda7ae187a057c4ae41cbedb7c3a1294154087cdc78753253991d8d54",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "comment-union-props-14312/module.expected.txt",
+        "sha256": "0151fa066b50d3c51112ad1edebe40378954e141633163cefb36c1e55e16c8b5",
+        "source": "Independent published @vizejs/native 0.834.0 SSR control with only the comment changed to /** plain */; the corrected source compiles the original reported input to exactly the same complete module."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "Whole-product native compiler adapter is unavailable; retain original reported input and complete SSR output without native parity credit."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "scriptLang": "ts",
+        "requiredFacets": [
+          "code",
+          "css",
+          "errors",
+          "warnings",
+          "macro_artifacts"
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      },
+      "provenance": {
+        "issue": "https://github.com/ubugeeei-prod/vize/issues/14312",
+        "reporter": "makarasty"
+      }
+    },
+    {
       "id": "compiler/sfc/compact-scoped-at-rules-10639",
       "state": "active",
       "targets": ["ssr"],
@@ -1162,6 +1221,65 @@
             "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
           }
         ]
+      }
+    },
+    {
+      "id": "compiler/sfc/component-tag-navigation-14311",
+      "state": "active",
+      "targets": [
+        "ssr"
+      ],
+      "inputs": {
+        "root": "component-tag-navigation-14311",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "5ff5ae49021a4028b002ddfae5c5b2b9ce718aaa93087aee1ce195b11b02c191",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "component-tag-navigation-14311/module.expected.txt",
+        "sha256": "21d9e15056ffe924d946b092d255ee45856d43890667540b4f524627c03b80ee",
+        "source": "Independent published @vizejs/native 0.834.0 complete SSR module of the original #14311 parent SFC, compiled as Layout.vue. Editor-only parser end-tag capture must leave ordinary compilation unchanged; navigation is independently verified by mapper range and real LSP tests."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "No whole-product native compiler adapter is admitted; the module is a compatibility control, without native parity credit."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "scriptLang": "ts",
+        "requiredFacets": [
+          "code",
+          "css",
+          "errors",
+          "warnings",
+          "macro_artifacts"
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      },
+      "provenance": {
+        "issue": "https://github.com/ubugeeei-prod/vize/issues/14311",
+        "reporter": "makarasty"
       }
     },
     {
@@ -2114,6 +2232,65 @@
             "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
           }
         ]
+      }
+    },
+    {
+      "id": "compiler/sfc/memo-compound-key-14313",
+      "state": "active",
+      "targets": [
+        "ssr"
+      ],
+      "inputs": {
+        "root": "memo-compound-key-14313",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "348c2b1ee6fcd37fa2a848add016d9f07a95bd6a2491fc084e77e88d913e7d13",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "memo-compound-key-14313/module.expected.txt",
+        "sha256": "57749ee542b8ecead291c0901cb6b2f8844ca92a28fb4e8f282801389e32ba0e",
+        "source": "Independent published @vizejs/native 0.834.0 complete SSR module of the unchanged reported SFC. Client memo key precedence is independently checked by the original SFC regression and L4 emitter regression; this SSR control claims no client parity."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "Whole-product native compiler adapter is unavailable; retain original reported input and complete SSR output without native parity credit."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "scriptLang": "ts",
+        "requiredFacets": [
+          "code",
+          "css",
+          "errors",
+          "warnings",
+          "macro_artifacts"
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      },
+      "provenance": {
+        "issue": "https://github.com/ubugeeei-prod/vize/issues/14313",
+        "reporter": "makarasty"
       }
     },
     {

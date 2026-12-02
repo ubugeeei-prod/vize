@@ -9,6 +9,12 @@ pub use dependency_products::{SfcSharedCompileResult, SfcSharedTargetsCompileRes
 mod empty_component;
 mod entry;
 mod helpers;
+#[cfg(test)]
+#[expect(
+    clippy::disallowed_macros,
+    reason = "complete fixture oracles use format!"
+)]
+mod memo_key_regressions;
 mod module_trace;
 mod normal_script;
 pub(crate) mod output_module;
