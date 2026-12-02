@@ -57,8 +57,8 @@ Actions remain the acceptance gate for this slice.
 ## Fresh configuration discovery slice (2026-12-03)
 
 `ProjectModel` owns the ancestor walk used by CLI project selection and the
-editor session cache. The walk retains authored path spelling, observes the
-filesystem on every call, and stops at an optional inclusive ownership boundary.
+Canon check-server session cache. The walk retains authored path spelling,
+observes the filesystem on every call, and stops at an optional inclusive ownership boundary.
 It adds no cache, source scan, observation allocation, or resident workspace state.
 
 The callers keep their established selection policies: CLI discovery prefers
@@ -67,6 +67,12 @@ project win over an ancestor TypeScript project, and retains an existing invalid
 configuration path for the later diagnostic. Session identity selects only an
 actual `tsconfig.json` file and falls back to the root shell path even when absent.
 The shared walk does not reinterpret these policies or resolve symlinks.
+
+The CLI constructor and modern Maestro admission also use one configured-path
+resolver. Maestro passes its already-borrowed configuration base, preserving the
+explicit owner-key override and the existing four conventional candidates and
+their observations. It does not copy another root/source or resolve the parent
+twice. The constructor retains its original allocation order.
 
 Independent reference policies from `712dea29a3fae961a309eb45db7a58c673815d32`
 check live creation, deletion, rename, invalid path kinds, ownership ceilings,

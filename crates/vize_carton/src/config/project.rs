@@ -30,20 +30,31 @@ impl ProjectModel {
         config_source: Option<&Path>,
         checker: &TypeCheckerConfig,
     ) -> Self {
+        let tsconfig = Self::configured_tsconfig_path(root, config_source, checker);
+        Self {
+            root: root.map(Path::to_path_buf),
+            config_source: config_source.map(Path::to_path_buf),
+            tsconfig,
+        }
+    }
+
+    /// Resolve only the configured TypeScript path before a project snapshot
+    /// is admitted, without copying its root or configuration source.
+    #[inline]
+    pub fn configured_tsconfig_path(
+        root: Option<&Path>,
+        config_source: Option<&Path>,
+        checker: &TypeCheckerConfig,
+    ) -> Option<PathBuf> {
         let base = config_source.and_then(Path::parent).or(root);
-        let tsconfig = checker.tsconfig.as_deref().map(|path| {
+        checker.tsconfig.as_deref().map(|path| {
             let path = Path::new(path);
             if path.is_absolute() {
                 path.to_path_buf()
             } else {
                 base.map_or_else(|| path.to_path_buf(), |base| base.join(path))
             }
-        });
-        Self {
-            root: root.map(Path::to_path_buf),
-            config_source: config_source.map(Path::to_path_buf),
-            tsconfig,
-        }
+        })
     }
 
     /// Explicit CLI selection wins over configuration and is rooted at the
