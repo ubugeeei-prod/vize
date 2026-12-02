@@ -108,7 +108,7 @@ jobs:
                   assert full not in result
                   structured = value.get('structuredAttrs', {})
                   assert isinstance(structured, dict)
-                  result[full] = {'name': name, 'env': value['env'], 'outputs': outputs,
+                  result[full] = {'name': name, 'version': version, 'env': value['env'], 'outputs': outputs,
                                   'structuredAttrs': structured,
                                   'inputDrvs': {path(key): item for key, item in dependencies.items()}}
               assert root_drv in result
@@ -132,6 +132,14 @@ jobs:
               assert len(matches) == 1, (name, len(matches))
               return matches[0]
 
+          def attribute(drv, name):
+              structured, env = drv['structuredAttrs'], drv['env']
+              if name in structured and name in env:
+                  assert structured[name] == env[name], ('conflicting derivation attribute', name)
+              value = structured[name] if name in structured else env.get(name)
+              assert value is not None, ('required derivation attribute', name)
+              return value
+
           old_why, old_why_drv = one(old, 'why3-' + WHY3)
           new_why, new_why_drv = one(new, 'why3-' + WHY3)
           assert old_why != new_why
@@ -144,11 +152,19 @@ jobs:
           new_src, new_src_drv = new_sources[0]
           assert old_src not in new, 'old Why3 source remains in the actual free toolchain closure'
           assert new_src in new_why_drv['inputDrvs'], 'resolved Why3 must depend on the API fetch'
-          assert new_src_drv['env']['urls'] == API
-          assert new_src_drv['env']['outputHashMode'] == 'flat'
-          assert new_src_drv['env']['outputHashAlgo'] == 'sha256'
-          assert new_src_drv['env']['outputHash'] in {
-              HASH, 'sha256-' + base64.b64encode(bytes.fromhex(HASH)).decode()}
+          urls = attribute(new_src_drv, 'urls')
+          assert urls == ([API] if 'urls' in new_src_drv['structuredAttrs'] else API)
+          assert attribute(new_src_drv, 'outputHashMode') == 'flat'
+          sri = 'sha256-' + base64.b64encode(bytes.fromhex(HASH)).decode()
+          assert attribute(new_src_drv, 'outputHash') in {HASH, sri}
+          if 'outputHashAlgo' in new_src_drv['structuredAttrs'] or 'outputHashAlgo' in new_src_drv['env']:
+              assert attribute(new_src_drv, 'outputHashAlgo') == 'sha256'
+          if new_src_drv['version'] == 4:
+              fixed = new_src_drv['outputs']['out']
+              assert set(fixed) == {'method', 'hash'}
+              assert fixed['method'] == 'flat' and fixed['hash'] == sri
+          else:
+              assert attribute(new_src_drv, 'outputHashAlgo') == 'sha256'
           changed_old, changed_new = set(old) - set(new), set(new) - set(old)
           old_names = sorted(old[key]['name'] for key in changed_old)
           new_names = sorted(new[key]['name'] for key in changed_new)
@@ -160,10 +176,6 @@ jobs:
           new_framework, new_framework_drv = one(new, 'creusot-why3')
           old_framework_out = old_framework_drv['outputs']['out']['path']
           new_framework_out = new_framework_drv['outputs']['out']['path']
-          def attribute(drv, name):
-              value = drv['structuredAttrs'].get(name, drv['env'].get(name))
-              assert value is not None, ('required derivation attribute', name)
-              return value
 
           def replace_path(value, before, after):
               if isinstance(value, str):
@@ -174,7 +186,24 @@ jobs:
                   return {key: replace_path(item, before, after) for key, item in value.items()}
               return value
 
-          assert replace_path(attribute(old[old_root], 'paths'), old_framework_out, new_framework_out) == attribute(new[new_root], 'paths'), 'free wrapper paths changed'
+          def wrapper_paths(drv):
+              name = 'chosenOutputs' if 'chosenOutputs' in drv['structuredAttrs'] else 'paths'
+              value = attribute(drv, name)
+              if name == 'chosenOutputs':
+                  assert isinstance(value, list) and value
+                  for item in value:
+                      assert isinstance(item, dict) and set(item) == {'paths', 'priority'}
+                      assert type(item['priority']) is int
+                      assert isinstance(item['paths'], list) and item['paths']
+                      assert all(isinstance(path, str) and path.startswith('/nix/store/') for path in item['paths'])
+              else:
+                  assert isinstance(value, str) and value
+              return name, value
+
+          old_paths_name, old_paths = wrapper_paths(old[old_root])
+          new_paths_name, new_paths = wrapper_paths(new[new_root])
+          assert old_paths_name == new_paths_name
+          assert replace_path(old_paths, old_framework_out, new_framework_out) == new_paths, 'free wrapper paths changed'
 
           source_file = command('nix-store', '--realise', new_src).splitlines()[-1]
           assert attribute(new_why_drv, 'src') == source_file, 'actual Why3 build selects another source'
