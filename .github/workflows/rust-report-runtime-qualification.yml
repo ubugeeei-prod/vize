@@ -1,0 +1,84 @@
+name: Rust report runtime qualification
+on:
+  push:
+    branches: [ci/measure-rust-report-runtime-20261202]
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        runtime: [vite-plus, node]
+        repetition: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: 4a5515f110d01f8a7638e657203c3e0c924112a3
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package.json
+            /.github/actions/cache-vp-bootstrap/
+            /tools/support/compat/github/require-rust-tier.ts
+            /tools/support/compat/github/require-needs-success.ts
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: .measurement-driver
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /tools/benchmarks/scripts/rust-report-runtime-qualification.ts
+      - name: Start bootstrap clock
+        run: date +%s%N > "$RUNNER_TEMP/bootstrap-start"
+      - uses: ./.github/actions/cache-vp-bootstrap
+        if: ${{ matrix.runtime == 'vite-plus' }}
+      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
+        if: ${{ matrix.runtime == 'vite-plus' }}
+        with:
+          version: 1.8.0
+          node-version-file: package.json
+          run-install: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        if: ${{ matrix.runtime == 'node' }}
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - name: Measure bootstrap and execute unchanged source and product gates
+        env:
+          RUNTIME: ${{ matrix.runtime }}
+          REPETITION: ${{ matrix.repetition }}
+          BOOTSTRAP_START_FILE: ${{ runner.temp }}/bootstrap-start
+        run: node .measurement-driver/tools/benchmarks/scripts/rust-report-runtime-qualification.ts
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: report-runtime-${{ matrix.runtime }}-${{ matrix.repetition }}
+          path: report-observation.json
+          if-no-files-found: error
+  compare:
+    needs: measure
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package.json
+            /tools/benchmarks/scripts/rust-report-runtime-qualification.ts
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          pattern: report-runtime-*
+          path: report-artifacts
+      - name: Require identical source-pinned API and CLI packets
+        run: node tools/benchmarks/scripts/rust-report-runtime-qualification.ts --compare report-artifacts
+      - run: cat qualification-summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: report-runtime-qualification-summary
+          path: qualification-summary.md
+          if-no-files-found: error
