@@ -322,18 +322,27 @@ fn fragment_root_arity_stays_observable_to_a_custom_callback_receiver() {
             r#"
 const assert = require('node:assert/strict');
 const Vue = {{Fragment: Symbol('Fragment'), createVNode(type, props, children) {{return {{type, children}}}}, createElementVNode(tag) {{return {{tag}}}}}};
-const receiver = {{map(callback) {{const node = callback('kept'); assert.equal(node.type, Vue.Fragment); assert.equal(node.children.length, {}); return [node]; }}}};
+const receiver = {{map(callback) {{const node = callback('kept'); assert.equal(node.type, Vue.Fragment); if ({} === 0) assert.equal(node.children, null); else assert.equal(node.children.length, {}); return [node]; }}}};
 {}
 {}
 const first = render({{}}, []), second = render({{}}, []);
 assert.notEqual(first[0], second[0]);
-assert.notEqual(first[0].children, second[0].children);
-assert.deepEqual(first[0].children.map(child => child.tag), {});
+if ({} === 0) {{
+  assert.throws(() => first[0].children.length, TypeError);
+}} else {{
+  assert.notEqual(first[0].children, second[0].children);
+  assert.deepEqual(first[0].children.map(child => child.tag), {});
+}}
 "#,
+            tags.len(),
             tags.len(),
             emitted.preamble,
             emitted.code,
+            tags.len(),
             serde_json::to_string(tags).unwrap()
         ));
     }
 }
+
+#[path = "render_expressions/child_shape.rs"]
+mod child_shape;

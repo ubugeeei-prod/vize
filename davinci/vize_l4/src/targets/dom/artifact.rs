@@ -241,6 +241,8 @@ struct EmitCx<'facts, L = NoLinks> {
     prefix_identifiers: bool,
     /// Child values cannot use a statically collected block child list.
     untracked_children: bool,
+    /// Lazy JSX callback returns preserve authored child array entries.
+    lazy_render_children: bool,
     /// A runtime `class` follows `createVNode`: only truthy non-strings normalize.
     runtime_class: bool,
     /// A key holding a backslash has been written. A dynamic prop name is

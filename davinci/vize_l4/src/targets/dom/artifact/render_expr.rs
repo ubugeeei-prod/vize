@@ -1,4 +1,5 @@
 //! Authored host expressions with exclusively owned, lazy JSX substitutions.
+pub(super) mod children;
 mod roots;
 mod typescript;
 
@@ -41,6 +42,7 @@ pub(super) fn emit<L: DomLinks>(
     let fragments = roots::fragments(js.ast);
     let saved = (
         cx.untracked_children,
+        cx.lazy_render_children,
         cx.hoist_static,
         cx.hoist_static_vnodes,
         cx.static_cache,
@@ -49,6 +51,7 @@ pub(super) fn emit<L: DomLinks>(
         cx.if_branch_key,
     );
     cx.untracked_children = true;
+    cx.lazy_render_children = true;
     cx.hoist_static = false;
     cx.hoist_static_vnodes = false;
     cx.static_cache = false;
@@ -75,6 +78,7 @@ pub(super) fn emit<L: DomLinks>(
     })();
     (
         cx.untracked_children,
+        cx.lazy_render_children,
         cx.hoist_static,
         cx.hoist_static_vnodes,
         cx.static_cache,
@@ -183,7 +187,7 @@ fn emit_fragment<L: DomLinks>(
     cx.buf.push(super::buf::Buf::fragment_alias());
     cx.buf.push(", null, ");
     if region.ops.is_empty() {
-        cx.buf.push("[]");
+        cx.buf.push("null");
     } else {
         super::vnode_children::emit_children(cx, region, true, false, false)?;
     }

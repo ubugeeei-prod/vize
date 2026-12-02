@@ -62,6 +62,9 @@ pub(super) fn children_need_text_flag<L: DomLinks>(
     cx: &EmitCx<'_, L>,
     children: &Region<'_>,
 ) -> bool {
+    if cx.lazy_render_children {
+        return false;
+    }
     let ops = &children.ops;
     if ops.is_empty() {
         return false;

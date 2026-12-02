@@ -13,6 +13,9 @@ pub(super) fn emit_children<L: DomLinks>(
     hoist_static_children: bool,
     cache_static_children: bool,
 ) -> Result<(), EmitError> {
+    if cx.lazy_render_children {
+        return super::render_expr::children::emit(cx, children);
+    }
     cx.with_static_vnode_hoist_exact(hoist_static_children, |cx| {
         emit_children_inner(
             cx,

@@ -232,6 +232,7 @@ pub(super) fn emit_dom_observed_into<'f, P, L: EmitBody>(
         parent_ns: Namespace::Html,
         prefix_identifiers: options.prefix_identifiers,
         untracked_children: lowered.artifact.features.has_child_values(),
+        lazy_render_children: false,
         runtime_class: lowered.artifact.features.has_runtime_class_bindings(),
         escape_names: false,
         hoist_static: options.hoist_static,
