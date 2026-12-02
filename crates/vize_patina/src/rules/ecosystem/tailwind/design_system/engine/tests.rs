@@ -1,5 +1,5 @@
-use super::{ask, failure_message};
-use crate::rules::ecosystem::tailwind::design_system::Answer;
+use super::{ask, failure_message, sort};
+use crate::rules::ecosystem::tailwind::design_system::Reply;
 use serde_json::json;
 use std::path::{Path, PathBuf};
 
@@ -77,7 +77,7 @@ fn the_worker_reads_a_real_tailwind_v4_project() {
         "p-2",
         "p-4",
     ];
-    let Answer::Facts(facts) = ask(&entry, &classes, false) else {
+    let Reply::Ready((facts, _)) = ask(&entry, &classes, false) else {
         panic!("the fixture's design system loads");
     };
     for class in ["bg-brand", "p-gutter", "tab-4", "theme-midnight:p-2", "p-2"] {
@@ -89,4 +89,18 @@ fn the_worker_reads_a_real_tailwind_v4_project() {
         facts["p-2"].signature,
         facts["theme-midnight:p-2"].signature
     );
+
+    let Reply::Ready(sorted) = sort(&entry, &[vec!["text-sm", "p-4", "flex", "rounded-wer"]])
+    else {
+        panic!("the fixture's design system sorts");
+    };
+    assert_eq!(sorted, [vec!["rounded-wer", "flex", "p-4", "text-sm"]]);
+
+    let Reply::Ready((facts, note)) = ask(&entry, &["p-[16px]", "flex-grow", "p-4"], true) else {
+        panic!("the fixture's design system canonicalizes");
+    };
+    assert_eq!(note, None);
+    assert_eq!(facts["p-[16px]"].canonical.as_deref(), Some("p-4"));
+    assert_eq!(facts["flex-grow"].canonical.as_deref(), Some("grow"));
+    assert_eq!(facts["p-4"].canonical.as_deref(), Some("p-4"));
 }

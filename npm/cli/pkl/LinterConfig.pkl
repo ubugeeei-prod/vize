@@ -341,6 +341,7 @@ class LintRuleOptions {
   `vue/no-unused-components`: LintRuleOptionTypes.NoUnusedComponentsOptions? = null
   `vue/no-v-html`: LintRuleOptionTypes.NoVHtmlOptions? = null
   `ecosystem/tailwind-no-unknown-classes`: LintRuleOptionTypes.TailwindUnknownClassesOptions? = null
+  `ecosystem/tailwind-enforce-consistent-line-wrapping`: LintRuleOptionTypes.TailwindLineWrappingOptions? = null
 }
 
 class LinterConfig {

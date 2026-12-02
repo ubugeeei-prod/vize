@@ -59,6 +59,8 @@ pub(super) struct ClassList<'a> {
     pub(super) start: u32,
     pub(super) leading: Edge,
     pub(super) trailing: Edge,
+    /// A static `class="..."` value, the only list that may wrap lines.
+    pub(super) attribute: bool,
 }
 
 impl<'a> ClassList<'a> {
@@ -157,6 +159,7 @@ fn static_class<'a>(source: &'a str, binding: &MarkupBinding<'a>) -> Option<Clas
         start: u32::try_from(start).ok()?,
         leading: Edge::Open,
         trailing: Edge::Open,
+        attribute: true,
     })
 }
 
@@ -324,6 +327,7 @@ impl<'s> Collector<'s, '_, '_> {
                 start,
                 leading,
                 trailing,
+                attribute: false,
             });
         }
     }

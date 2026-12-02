@@ -21066,17 +21066,17 @@
           {
             "path": "explain-en.txt",
             "role": "whole-current-explain-oracle",
-            "sha256": "e248c20252a0fe8716604893b9b1d506d3691556e933fce6a64bfe212d85cdd4"
+            "sha256": "24c69862da5065d93c62c28d866212a9b5d1dd8e0a4630ec5a205df51eee8a10"
           },
           {
             "path": "explain-ja.txt",
             "role": "whole-current-explain-oracle",
-            "sha256": "5c59c0993aacbf4697cd07ea38505756e69b77fec00963097d8032c477463289"
+            "sha256": "889ab2741bf97836924f0b8cc2b2334a45c4857d530d4d8e07407d505f60f6a4"
           },
           {
             "path": "explain-zh.txt",
             "role": "whole-current-explain-oracle",
-            "sha256": "e14c117a81e32c105f522b9d3f137b3bcbe1bc4b84db2c8186c9d016dbb16887"
+            "sha256": "a01c125200be1172657eff875dddc1c4fd3a8860f80956bf44f9d0b1b61acc27"
           }
         ]
       },

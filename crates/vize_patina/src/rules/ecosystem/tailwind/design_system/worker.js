@@ -215,22 +215,45 @@ function classFacts(design, classes, canonical) {
   });
 }
 
+// Tailwind's own order, as prettier-plugin-tailwindcss sorts: classes Tailwind
+// does not know first, then by Tailwind's order, ties in authored order.
+function sortClasses(design, classes) {
+  return design
+    .getClassOrder(classes)
+    .map(([name, order], index) => ({ name, order, index }))
+    .sort((left, right) => {
+      if (left.order === right.order) return left.index - right.index;
+      if (left.order === null) return -1;
+      if (right.order === null) return 1;
+      return left.order < right.order ? -1 : 1;
+    })
+    .map((entry) => entry.name);
+}
+
 async function answer(request) {
   try {
     const { version, design } = await designSystem(request.entry);
-    const canonical = request.canonical === true;
-    if (canonical && typeof design.canonicalizeCandidates !== "function") {
-      throw new Failure(
-        "unsupported",
-        `tailwindcss ${version} cannot canonicalize classes; update to 4.1.15 or later`,
+    if (Array.isArray(request.lists)) {
+      return {
+        id: request.id,
+        ok: true,
         version,
-      );
+        sorted: request.lists.map((list) => sortClasses(design, list)),
+      };
+    }
+    // Tailwind added canonicalization in 4.1.15; older 4.x answers without it.
+    const canonical =
+      request.canonical === true && typeof design.canonicalizeCandidates === "function";
+    const facts = classFacts(design, request.classes, canonical);
+    if (request.canonical === true && !canonical) {
+      for (const [index, name] of request.classes.entries()) facts[index].canonical = name;
     }
     return {
       id: request.id,
       ok: true,
       version,
-      facts: classFacts(design, request.classes, canonical),
+      canonicalizes: request.canonical === true ? canonical : undefined,
+      facts,
     };
   } catch (error) {
     if (error instanceof Failure) {
