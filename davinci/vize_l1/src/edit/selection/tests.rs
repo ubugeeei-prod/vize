@@ -78,9 +78,15 @@ fn publication_and_application_recheck_version_key_and_buffer() {
     ] {
         assert_eq!(set.check_current(current), Err(error));
         assert_eq!(set.apply(current), Err(error));
-        assert_eq!(
-            source.apply_selected_edits((Span::new(0, 0), "!"), [], current),
-            Err(error)
-        );
+        for count in 1..=5 {
+            assert_eq!(
+                source.apply_selected_edits(
+                    (Span::new(0, 0), "!"),
+                    (1..count).map(|_| (Span::new(0, 0), "!")),
+                    current,
+                ),
+                Err(error)
+            );
+        }
     }
 }

@@ -58,7 +58,7 @@ impl<'source, K: Copy + Eq> VersionedSource<'source, K> {
     /// The caller can discover the first candidate before constructing a source
     /// snapshot. Its remaining iterator continues directly, without prepending
     /// an iterator adapter. Invalid first candidates are dropped as usual.
-    /// One or two valid edits remain on fixed stack slices. Larger batches use
+    /// Up to four valid edits remain on fixed stack slices. Larger batches use
     /// the same owned selector as publication. Every path applies an EditSet
     /// against the supplied current host snapshot.
     #[inline(always)]
@@ -98,12 +98,52 @@ impl<'source, K: Copy + Eq> VersionedSource<'source, K> {
             }
             return apply_small(self, &[first, second], current).map(Some);
         };
-        let rest = core::iter::once(second)
-            .chain(core::iter::once(third))
-            .chain(valid);
-        let selected = SelectedEdits::from_first(self, first, rest)?;
-        selected.as_edit_set().apply(current).map(Some)
+        apply_three_or_more(self, first, second, third, valid, current).map(Some)
     }
+}
+
+// Keep the three/four-edit arrays and owned continuation outside the one/two
+// entry's generated frame. This is still the same selector and EditSet applier.
+#[inline(never)]
+fn apply_three_or_more<'source, 'replacement, K: Copy + Eq>(
+    snapshot: VersionedSource<'source, K>,
+    first: SpanEdit<'source, 'replacement, K>,
+    second: SpanEdit<'source, 'replacement, K>,
+    third: SpanEdit<'source, 'replacement, K>,
+    mut rest: impl Iterator<Item = SpanEdit<'source, 'replacement, K>>,
+    current: VersionedSource<'_, K>,
+) -> Result<String, EditError> {
+    let Some(fourth) = rest.next() else {
+        return apply_fixed(snapshot, [first, second, third], current);
+    };
+    let Some(fifth) = rest.next() else {
+        return apply_fixed(snapshot, [first, second, third, fourth], current);
+    };
+    let rest = [second, third, fourth, fifth].into_iter().chain(rest);
+    let selected = SelectedEdits::from_first(snapshot, first, rest)?;
+    selected.as_edit_set().apply(current)
+}
+
+#[inline]
+fn apply_fixed<'source, 'replacement, K: Copy + Eq, const N: usize>(
+    snapshot: VersionedSource<'source, K>,
+    mut edits: [SpanEdit<'source, 'replacement, K>; N],
+    current: VersionedSource<'_, K>,
+) -> Result<String, EditError> {
+    edits.sort_by_key(|edit| (edit.span.start, edit.span.end));
+    let mut retained = 0;
+    let mut last_end = 0;
+    for index in 0..N {
+        let edit = *edits.get(index).ok_or(EditError::InvalidRange)?;
+        if edit.span.start < last_end {
+            continue;
+        }
+        last_end = edit.span.end;
+        *edits.get_mut(retained).ok_or(EditError::InvalidRange)? = edit;
+        retained += 1;
+    }
+    let edits = edits.get(..retained).ok_or(EditError::InvalidRange)?;
+    apply_selected_slice(snapshot, edits, current)
 }
 
 /// The caller has checked these fixed-size spans and retained only disjoint
@@ -112,6 +152,16 @@ impl<'source, K: Copy + Eq> VersionedSource<'source, K> {
 fn apply_small<'source, 'replacement, K: Copy + Eq, const N: usize>(
     snapshot: VersionedSource<'source, K>,
     edits: &[SpanEdit<'source, 'replacement, K>; N],
+    current: VersionedSource<'_, K>,
+) -> Result<String, EditError> {
+    apply_selected_slice(snapshot, edits, current)
+}
+
+// The fixed one/two wrappers retain their separate const-length specialization.
+#[inline(always)]
+fn apply_selected_slice<'source, 'replacement, K: Copy + Eq>(
+    snapshot: VersionedSource<'source, K>,
+    edits: &[SpanEdit<'source, 'replacement, K>],
     current: VersionedSource<'_, K>,
 ) -> Result<String, EditError> {
     let removed: usize = edits

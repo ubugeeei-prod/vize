@@ -239,15 +239,29 @@ impl<'edits, 'source, 'replacement, K: Copy + Eq> EditSet<'edits, 'source, 'repl
         let source = self.snapshot.root.source();
         let inline_capacity = String::const_new("").capacity();
         // A tiny inline source needs no output reservation or fragment builder.
-        // With at most two edits, only the last edit's intermediate length and
-        // the already checked final length can exceed inline capacity. Keeping
-        // both inline also preserves fallible allocation on the general path.
-        if self.edits.len() <= 2
+        // For one/two edits, the last intermediate and final lengths suffice.
+        // Three/four edits check every reverse-splice intermediate as well, so
+        // this path never replaces fallible reservation with infallible growth.
+        if self.edits.len() <= 4
             && source.len() <= inline_capacity
             && self.output_len <= inline_capacity
-            && self.edits.last().is_none_or(|edit| {
-                let retained = source.len() - (edit.span.end - edit.span.start) as usize;
-                edit.replacement.len() <= inline_capacity - retained
+            && (if self.edits.len() <= 2 {
+                self.edits.last().is_none_or(|edit| {
+                    let retained = source.len() - (edit.span.end - edit.span.start) as usize;
+                    edit.replacement.len() <= inline_capacity - retained
+                })
+            } else {
+                let mut length = source.len();
+                self.edits.iter().rev().all(|edit| {
+                    let next = length
+                        .checked_sub((edit.span.end - edit.span.start) as usize)
+                        .and_then(|n| n.checked_add(edit.replacement.len()));
+                    let Some(next) = next.filter(|n| *n <= inline_capacity) else {
+                        return false;
+                    };
+                    length = next;
+                    true
+                })
             })
         {
             let mut output = String::new(source);

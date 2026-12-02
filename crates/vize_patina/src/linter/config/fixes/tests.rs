@@ -81,6 +81,43 @@ fn every_pair_of_byte_ranges_preserves_the_previous_selection_policy() {
 }
 
 #[test]
+fn three_and_four_candidate_batches_match_independent_selection_and_splicing() {
+    for source in ["", "abcd", "αβz", "\r\n"] {
+        let end = source.len() as u32;
+        let candidates = [
+            TextEdit::insert(0, "first"),
+            TextEdit::insert(0, "second"),
+            TextEdit::replace(0, 1, "é"),
+            TextEdit::replace(0, end.min(2), "α"),
+            TextEdit::delete(1, end),
+            TextEdit::insert(end, "tail"),
+            TextEdit::new(1, 0, "reversed"),
+            TextEdit::replace(0, end + 1, "outside"),
+            TextEdit::insert(1, "boundary"),
+        ];
+        for first in &candidates {
+            for second in &candidates {
+                for third in &candidates {
+                    let selected = result(&[first.clone(), second.clone(), third.clone()]);
+                    assert_eq!(
+                        selected.apply_fixes(source),
+                        splice_oracle(source, &selected)
+                    );
+                    for fourth in &candidates {
+                        let selected =
+                            result(&[first.clone(), second.clone(), third.clone(), fourth.clone()]);
+                        assert_eq!(
+                            selected.apply_fixes(source),
+                            splice_oracle(source, &selected)
+                        );
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
 fn equal_position_inserts_overlaps_and_adjacent_replacements_keep_report_order() {
     let result = result(&[
         TextEdit::insert(1, "first"),
@@ -149,6 +186,17 @@ fn compact_capacity_boundaries_preserve_intermediate_growth_and_insert_order() {
         vec![
             TextEdit::insert(24, "first"),
             TextEdit::insert(24, "second"),
+        ],
+        vec![
+            TextEdit::delete(0, 8),
+            TextEdit::delete(8, 16),
+            TextEdit::insert(24, "0123456789"),
+        ],
+        vec![
+            TextEdit::delete(0, 4),
+            TextEdit::delete(4, 12),
+            TextEdit::delete(12, 20),
+            TextEdit::insert(24, "0123456789"),
         ],
     ] {
         let result = result(&edits);
