@@ -1,0 +1,22 @@
+{
+  "schema": "vize.l3-correctness-failure.v1",
+  "run": 46955607325,
+  "job": 143728917465,
+  "artifact": 15647490101,
+  "artifactZipSha256": "44aabd73147b86c34870e4d64664bba90e4bc2b69d60277c51b22371d2ebddac",
+  "driver": "edd1aee5681fd896a4fc4cb2f9e25749c17ec2cc",
+  "source": "e40dac4fe361aa8007224d8ace2b8788d3c2dd5a",
+  "productionLibrariesBuildCheckClippy": true,
+  "l3Passed": [
+    65,
+    9
+  ],
+  "trackedCorpusFiles": 2148,
+  "failedCommand": "c-l4-prepared",
+  "exitCode": 101,
+  "diagnostic": "E0277 (two allocator-reference test fixtures)",
+  "preparedTestsExecuted": 0,
+  "remainingDocsBorrowExecuted": false,
+  "candidateQualified": false,
+  "correctedCandidate": "4e53e2c6ce6a07bc05baa340c0cfde4596fa8bf0"
+}

@@ -1,0 +1,8 @@
+{
+  "schema": "vize.l3-production-result.v1",
+  "lane": "candidate",
+  "accepted": false,
+  "activeCommand": "c-lowerer-refusals",
+  "error": "Error: command c-lowerer-refusals failed; raw outputs retained\n    at invariant (file:///home/runner/work/vize/vize/driver/.github/qualification/l3-production-evidence.mts:21:25)\n    at runCommand (file:///home/runner/work/vize/vize/driver/.github/qualification/l3-production-runner.mts:127:5)\n    at main (file:///home/runner/work/vize/vize/driver/.github/qualification/l3-production-runner.mts:164:97)\n    at file:///home/runner/work/vize/vize/driver/.github/qualification/l3-production-runner.mts:173:9\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)",
+  "rawOutputsRetained": true
+}

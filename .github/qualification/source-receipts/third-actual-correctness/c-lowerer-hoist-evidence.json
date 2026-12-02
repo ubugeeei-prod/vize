@@ -1,0 +1,285 @@
+{
+  "id": "c-lowerer-hoist",
+  "kind": "test",
+  "accepted": true,
+  "passed": 22,
+  "groups": [
+    {
+      "declared": 22,
+      "passed": 22,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered": 715,
+      "tests": [
+        {
+          "name": "hoist_pass::a_ref_attribute_blocks_staticness",
+          "rawName": "hoist_pass::a_ref_attribute_blocks_staticness",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "hoist_pass::a_component_inherits_the_foreign_namespace_context",
+          "rawName": "hoist_pass::a_component_inherits_the_foreign_namespace_context",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "hoist_pass::a_constant_bind_value_keeps_the_element_static",
+          "rawName": "hoist_pass::a_constant_bind_value_keeps_the_element_static",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "hoist_pass::a_dynamic_name_outlet_breaks_the_nested_gate",
+          "rawName": "hoist_pass::a_dynamic_name_outlet_breaks_the_nested_gate",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "hoist_pass::a_static_props_outlet_counts_as_a_static_nested_child",
+          "rawName": "hoist_pass::a_static_props_outlet_counts_as_a_static_nested_child",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "hoist_pass::a_self_bound_parameter_is_constant_for_hoist",
+          "rawName": "hoist_pass::a_self_bound_parameter_is_constant_for_hoist",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "hoist_pass::a_static_tree_is_fully_static_with_hoistable_props",
+          "rawName": "hoist_pass::a_static_tree_is_fully_static_with_hoistable_props",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "hoist_pass::a_slot_carrier_template_is_neither_nested_static_nor_native",
+          "rawName": "hoist_pass::a_slot_carrier_template_is_neither_nested_static_nor_native",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "hoist_pass::an_opaque_bind_value_is_never_constant",
+          "rawName": "hoist_pass::an_opaque_bind_value_is_never_constant",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "hoist_pass::an_integration_point_returns_the_context_to_html",
+          "rawName": "hoist_pass::an_integration_point_returns_the_context_to_html",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "hoist_pass::every_owner_gets_exactly_one_fact",
+          "rawName": "hoist_pass::every_owner_gets_exactly_one_fact",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "hoist_pass::interpolation_children_make_dynamic_text_not_dynamic",
+          "rawName": "hoist_pass::interpolation_children_make_dynamic_text_not_dynamic",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "hoist_pass::structural_children_force_not_static",
+          "rawName": "hoist_pass::structural_children_force_not_static",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "hoist_pass::the_camel_modifier_key_is_mirrored",
+          "rawName": "hoist_pass::the_camel_modifier_key_is_mirrored",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "hoist_pass::the_svg_directive_block_is_mirrored",
+          "rawName": "hoist_pass::the_svg_directive_block_is_mirrored",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "hoist_pass::the_prefixed_key_escapes_the_ref_class_block",
+          "rawName": "hoist_pass::the_prefixed_key_escapes_the_ref_class_block",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "hoist_pass::the_weaker_const_rule_refuses_every_recorded_narrowing",
+          "rawName": "hoist_pass::the_weaker_const_rule_refuses_every_recorded_narrowing",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "hoist_pass_remarks::the_levels_fixture_explains_every_lattice_rung",
+          "rawName": "hoist_pass_remarks::the_levels_fixture_explains_every_lattice_rung",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "hoist_pass_remarks::the_positions_fixture_explains_structural_children",
+          "rawName": "hoist_pass_remarks::the_positions_fixture_explains_structural_children",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "hoist_pass_remarks::the_blockers_fixture_names_every_blocker_class",
+          "rawName": "hoist_pass_remarks::the_blockers_fixture_names_every_blocker_class",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "hoist_pass_snapshot::the_levels_fixture_snapshots_the_post_pass_folio",
+          "rawName": "hoist_pass_snapshot::the_levels_fixture_snapshots_the_post_pass_folio",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "hoist_pass_snapshot::the_positions_fixture_snapshots_the_post_pass_folio",
+          "rawName": "hoist_pass_snapshot::the_positions_fixture_snapshots_the_post_pass_folio",
+          "outcome": "ok",
+          "shouldPanic": false
+        }
+      ]
+    }
+  ],
+  "actualTests": [
+    {
+      "name": "hoist_pass::a_ref_attribute_blocks_staticness",
+      "rawName": "hoist_pass::a_ref_attribute_blocks_staticness",
+      "outcome": "ok",
+      "shouldPanic": false
+    },
+    {
+      "name": "hoist_pass::a_component_inherits_the_foreign_namespace_context",
+      "rawName": "hoist_pass::a_component_inherits_the_foreign_namespace_context",
+      "outcome": "ok",
+      "shouldPanic": false
+    },
+    {
+      "name": "hoist_pass::a_constant_bind_value_keeps_the_element_static",
+      "rawName": "hoist_pass::a_constant_bind_value_keeps_the_element_static",
+      "outcome": "ok",
+      "shouldPanic": false
+    },
+    {
+      "name": "hoist_pass::a_dynamic_name_outlet_breaks_the_nested_gate",
+      "rawName": "hoist_pass::a_dynamic_name_outlet_breaks_the_nested_gate",
+      "outcome": "ok",
+      "shouldPanic": false
+    },
+    {
+      "name": "hoist_pass::a_static_props_outlet_counts_as_a_static_nested_child",
+      "rawName": "hoist_pass::a_static_props_outlet_counts_as_a_static_nested_child",
+      "outcome": "ok",
+      "shouldPanic": false
+    },
+    {
+      "name": "hoist_pass::a_self_bound_parameter_is_constant_for_hoist",
+      "rawName": "hoist_pass::a_self_bound_parameter_is_constant_for_hoist",
+      "outcome": "ok",
+      "shouldPanic": false
+    },
+    {
+      "name": "hoist_pass::a_static_tree_is_fully_static_with_hoistable_props",
+      "rawName": "hoist_pass::a_static_tree_is_fully_static_with_hoistable_props",
+      "outcome": "ok",
+      "shouldPanic": false
+    },
+    {
+      "name": "hoist_pass::a_slot_carrier_template_is_neither_nested_static_nor_native",
+      "rawName": "hoist_pass::a_slot_carrier_template_is_neither_nested_static_nor_native",
+      "outcome": "ok",
+      "shouldPanic": false
+    },
+    {
+      "name": "hoist_pass::an_opaque_bind_value_is_never_constant",
+      "rawName": "hoist_pass::an_opaque_bind_value_is_never_constant",
+      "outcome": "ok",
+      "shouldPanic": false
+    },
+    {
+      "name": "hoist_pass::an_integration_point_returns_the_context_to_html",
+      "rawName": "hoist_pass::an_integration_point_returns_the_context_to_html",
+      "outcome": "ok",
+      "shouldPanic": false
+    },
+    {
+      "name": "hoist_pass::every_owner_gets_exactly_one_fact",
+      "rawName": "hoist_pass::every_owner_gets_exactly_one_fact",
+      "outcome": "ok",
+      "shouldPanic": false
+    },
+    {
+      "name": "hoist_pass::interpolation_children_make_dynamic_text_not_dynamic",
+      "rawName": "hoist_pass::interpolation_children_make_dynamic_text_not_dynamic",
+      "outcome": "ok",
+      "shouldPanic": false
+    },
+    {
+      "name": "hoist_pass::structural_children_force_not_static",
+      "rawName": "hoist_pass::structural_children_force_not_static",
+      "outcome": "ok",
+      "shouldPanic": false
+    },
+    {
+      "name": "hoist_pass::the_camel_modifier_key_is_mirrored",
+      "rawName": "hoist_pass::the_camel_modifier_key_is_mirrored",
+      "outcome": "ok",
+      "shouldPanic": false
+    },
+    {
+      "name": "hoist_pass::the_svg_directive_block_is_mirrored",
+      "rawName": "hoist_pass::the_svg_directive_block_is_mirrored",
+      "outcome": "ok",
+      "shouldPanic": false
+    },
+    {
+      "name": "hoist_pass::the_prefixed_key_escapes_the_ref_class_block",
+      "rawName": "hoist_pass::the_prefixed_key_escapes_the_ref_class_block",
+      "outcome": "ok",
+      "shouldPanic": false
+    },
+    {
+      "name": "hoist_pass::the_weaker_const_rule_refuses_every_recorded_narrowing",
+      "rawName": "hoist_pass::the_weaker_const_rule_refuses_every_recorded_narrowing",
+      "outcome": "ok",
+      "shouldPanic": false
+    },
+    {
+      "name": "hoist_pass_remarks::the_levels_fixture_explains_every_lattice_rung",
+      "rawName": "hoist_pass_remarks::the_levels_fixture_explains_every_lattice_rung",
+      "outcome": "ok",
+      "shouldPanic": false
+    },
+    {
+      "name": "hoist_pass_remarks::the_positions_fixture_explains_structural_children",
+      "rawName": "hoist_pass_remarks::the_positions_fixture_explains_structural_children",
+      "outcome": "ok",
+      "shouldPanic": false
+    },
+    {
+      "name": "hoist_pass_remarks::the_blockers_fixture_names_every_blocker_class",
+      "rawName": "hoist_pass_remarks::the_blockers_fixture_names_every_blocker_class",
+      "outcome": "ok",
+      "shouldPanic": false
+    },
+    {
+      "name": "hoist_pass_snapshot::the_levels_fixture_snapshots_the_post_pass_folio",
+      "rawName": "hoist_pass_snapshot::the_levels_fixture_snapshots_the_post_pass_folio",
+      "outcome": "ok",
+      "shouldPanic": false
+    },
+    {
+      "name": "hoist_pass_snapshot::the_positions_fixture_snapshots_the_post_pass_folio",
+      "rawName": "hoist_pass_snapshot::the_positions_fixture_snapshots_the_post_pass_folio",
+      "outcome": "ok",
+      "shouldPanic": false
+    }
+  ],
+  "corpus": null
+}

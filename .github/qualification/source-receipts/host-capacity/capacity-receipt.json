@@ -1,0 +1,18 @@
+{
+  "schema": "vize.l3-correctness-host-capacity.v1",
+  "recordedAt": "2026-12-02T19:06:51.703Z",
+  "originalRun": 46944473612,
+  "originalJob": 143688568112,
+  "originalDriver": "2ea7002a1e20b029617510ca6a3245713d78d843",
+  "originalLabel": "blacksmith-32vcpu-ubuntu-2404",
+  "successorLabel": "blacksmith-16vcpu-ubuntu-2404",
+  "queueCreated": "2026-12-02T18:50:36Z",
+  "terminalCancelled": "2026-12-02T19:06:01Z",
+  "queuedSeconds": 925,
+  "runnerAssigned": false,
+  "stepsExecuted": 0,
+  "githubStartedAtIsQueueTimestamp": true,
+  "reason": "Unassigned runner capacity only; root authorized host-only replacement; no product test or build executed",
+  "sameSourceToolsArgvCountsGuardsTimeout": true,
+  "performance": false
+}

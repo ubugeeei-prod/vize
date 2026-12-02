@@ -1,0 +1,24 @@
+{
+  "schema": "vize.l3-correctness-failure.v1",
+  "run": 46957846264,
+  "job": 143737116927,
+  "artifact": 15649090104,
+  "artifactZipSha256": "7f99752b895b73bf639b9c49bffdb1111828fdf6b54bccf6c2b0d76a6e9f8914",
+  "driver": "a2b2b7fcd6258c830c86ca2d3b90980e48e4719d",
+  "source": "4e53e2c6ce6a07bc05baa340c0cfde4596fa8bf0",
+  "productionLibrariesBuildCheckClippy": true,
+  "acceptedRuntimeCounts": [
+    65,
+    9,
+    3,
+    22
+  ],
+  "trackedCorpusFiles": 2148,
+  "failedCommand": "c-lowerer-refusals",
+  "failedCase": "direct_l2_refusal_fixtures_are_classified",
+  "cause": "new fixture transport chose structural visits instead of minted dense IDs",
+  "strictAccountingNegativePassed": true,
+  "candidateQualified": false,
+  "correctedCandidate": "5452bc76eb980a1c5ac56c2b1bd1979f071b3a1e",
+  "rootReviewedAdditionalNamedPositive": 1
+}

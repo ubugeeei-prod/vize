@@ -1,0 +1,28 @@
+{
+  "schema": "vize.l3-production-invocation.v1",
+  "id": "c-lowerer-refusals",
+  "kind": "test",
+  "cwd": "/home/runner/work/vize/vize/candidate",
+  "argv": [
+    "cargo",
+    "test",
+    "--locked",
+    "--profile",
+    "ci",
+    "-p",
+    "vize_l1_to_l2",
+    "--test",
+    "integration",
+    "--features",
+    "legacy-differential",
+    "emit_unsupported_direct::",
+    "--",
+    "--show-output"
+  ],
+  "envOverrides": {
+    "CARGO_TERM_COLOR": "never",
+    "RUSTUP_TOOLCHAIN": "1.100.0"
+  },
+  "removedAmbientCorpusEnv": true,
+  "startedAt": "2026-12-02T20:04:41.013Z"
+}

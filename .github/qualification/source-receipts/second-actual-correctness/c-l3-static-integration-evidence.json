@@ -1,0 +1,137 @@
+{
+  "id": "c-l3-static-integration",
+  "kind": "test",
+  "accepted": true,
+  "passed": 9,
+  "groups": [
+    {
+      "declared": 9,
+      "passed": 9,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered": 0,
+      "tests": [
+        {
+          "name": "empty_and_text_only_artifacts_do_not_invent_static_owners",
+          "rawName": "empty_and_text_only_artifacts_do_not_invent_static_owners",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "static_hoist_decisions::host_empty_analysis::host_empty_analysis_consumes_every_page_id_at_the_enclosing_depth",
+          "rawName": "static_hoist_decisions::host_empty_analysis::host_empty_analysis_consumes_every_page_id_at_the_enclosing_depth",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "static_hoist_decisions::observed::original_hoist_remark_fixtures_preserve_every_observer_record",
+          "rawName": "static_hoist_decisions::observed::original_hoist_remark_fixtures_preserve_every_observer_record",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "static_hoist_decisions::original_for::composed_template_facts_use_the_original_file_loop_id",
+          "rawName": "static_hoist_decisions::original_for::composed_template_facts_use_the_original_file_loop_id",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "static_hoist_decisions::paired::paired_client_static_columns_match_l2_and_separate_target_walks_at_both_sizes",
+          "rawName": "static_hoist_decisions::paired::paired_client_static_columns_match_l2_and_separate_target_walks_at_both_sizes",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "static_hoist_decisions::paired::paired_original_namespace_slot_and_control_refusals_remain_exact",
+          "rawName": "static_hoist_decisions::paired::paired_original_namespace_slot_and_control_refusals_remain_exact",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "static_hoist_decisions::depth::static_only_and_original_analyses_keep_deep_external_trees_on_small_stacks",
+          "rawName": "static_hoist_decisions::depth::static_only_and_original_analyses_keep_deep_external_trees_on_small_stacks",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "all_static_columns_match_across_bindings_children_and_namespaces",
+          "rawName": "all_static_columns_match_across_bindings_children_and_namespaces",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "optional_repository_corpus_compares_every_lowered_template",
+          "rawName": "optional_repository_corpus_compares_every_lowered_template",
+          "outcome": "ok",
+          "shouldPanic": false
+        }
+      ]
+    }
+  ],
+  "actualTests": [
+    {
+      "name": "empty_and_text_only_artifacts_do_not_invent_static_owners",
+      "rawName": "empty_and_text_only_artifacts_do_not_invent_static_owners",
+      "outcome": "ok",
+      "shouldPanic": false
+    },
+    {
+      "name": "static_hoist_decisions::host_empty_analysis::host_empty_analysis_consumes_every_page_id_at_the_enclosing_depth",
+      "rawName": "static_hoist_decisions::host_empty_analysis::host_empty_analysis_consumes_every_page_id_at_the_enclosing_depth",
+      "outcome": "ok",
+      "shouldPanic": false
+    },
+    {
+      "name": "static_hoist_decisions::observed::original_hoist_remark_fixtures_preserve_every_observer_record",
+      "rawName": "static_hoist_decisions::observed::original_hoist_remark_fixtures_preserve_every_observer_record",
+      "outcome": "ok",
+      "shouldPanic": false
+    },
+    {
+      "name": "static_hoist_decisions::original_for::composed_template_facts_use_the_original_file_loop_id",
+      "rawName": "static_hoist_decisions::original_for::composed_template_facts_use_the_original_file_loop_id",
+      "outcome": "ok",
+      "shouldPanic": false
+    },
+    {
+      "name": "static_hoist_decisions::paired::paired_client_static_columns_match_l2_and_separate_target_walks_at_both_sizes",
+      "rawName": "static_hoist_decisions::paired::paired_client_static_columns_match_l2_and_separate_target_walks_at_both_sizes",
+      "outcome": "ok",
+      "shouldPanic": false
+    },
+    {
+      "name": "static_hoist_decisions::paired::paired_original_namespace_slot_and_control_refusals_remain_exact",
+      "rawName": "static_hoist_decisions::paired::paired_original_namespace_slot_and_control_refusals_remain_exact",
+      "outcome": "ok",
+      "shouldPanic": false
+    },
+    {
+      "name": "static_hoist_decisions::depth::static_only_and_original_analyses_keep_deep_external_trees_on_small_stacks",
+      "rawName": "static_hoist_decisions::depth::static_only_and_original_analyses_keep_deep_external_trees_on_small_stacks",
+      "outcome": "ok",
+      "shouldPanic": false
+    },
+    {
+      "name": "all_static_columns_match_across_bindings_children_and_namespaces",
+      "rawName": "all_static_columns_match_across_bindings_children_and_namespaces",
+      "outcome": "ok",
+      "shouldPanic": false
+    },
+    {
+      "name": "optional_repository_corpus_compares_every_lowered_template",
+      "rawName": "optional_repository_corpus_compares_every_lowered_template",
+      "outcome": "ok",
+      "shouldPanic": false
+    }
+  ],
+  "corpus": {
+    "scope": "smoke",
+    "closure_evidence": "false",
+    "files": "2148",
+    "templates": "1940",
+    "owners": "9325",
+    "policies": "3",
+    "divergences": "0"
+  }
+}

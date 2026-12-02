@@ -1,0 +1,36 @@
+
+running 3 tests
+test emit_unsupported_direct::fault_preparation_refuses_inconsistent_page_accounting - should panic ... ok
+test emit_unsupported_direct::composed_analysis_visits_the_host_empty_arm_at_its_enclosing_depth ... ok
+test emit_unsupported_direct::direct_l2_refusal_fixtures_are_classified ... FAILED
+
+successes:
+
+---- emit_unsupported_direct::fault_preparation_refuses_inconsistent_page_accounting stdout ----
+
+thread 'emit_unsupported_direct::fault_preparation_refuses_inconsistent_page_accounting' (46614) panicked at davinci/vize_l4/src/targets/dom/artifact/prepared.rs:128:9:
+assertion `left == right` failed: prepared DOM page accounting mismatch
+  left: 1
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+successes:
+    emit_unsupported_direct::composed_analysis_visits_the_host_empty_arm_at_its_enclosing_depth
+    emit_unsupported_direct::fault_preparation_refuses_inconsistent_page_accounting
+
+failures:
+
+---- emit_unsupported_direct::direct_l2_refusal_fixtures_are_classified stdout ----
+
+thread 'emit_unsupported_direct::direct_l2_refusal_fixtures_are_classified' (46613) panicked at davinci/vize_l4/src/targets/dom/artifact/prepared.rs:128:9:
+assertion `left == right` failed: prepared DOM page accounting mismatch
+  left: 1
+ right: 2
+
+
+failures:
+    emit_unsupported_direct::direct_l2_refusal_fixtures_are_classified
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 734 filtered out; finished in 0.00s
+

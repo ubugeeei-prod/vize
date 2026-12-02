@@ -1,0 +1,9 @@
+{
+  "id": "c-check-production-libs",
+  "kind": "check",
+  "accepted": true,
+  "passed": null,
+  "groups": [],
+  "actualTests": [],
+  "corpus": null
+}

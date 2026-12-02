@@ -1,0 +1,57 @@
+{
+  "id": "c-l4-prepared",
+  "kind": "test",
+  "accepted": true,
+  "passed": 3,
+  "groups": [
+    {
+      "declared": 3,
+      "passed": 3,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered": 201,
+      "tests": [
+        {
+          "name": "targets::dom::artifact::prepared::tests::same_count_empty_analysis_from_foreign_owner_is_rejected",
+          "rawName": "targets::dom::artifact::prepared::tests::same_count_empty_analysis_from_foreign_owner_is_rejected - should panic",
+          "outcome": "ok",
+          "shouldPanic": true
+        },
+        {
+          "name": "targets::dom::artifact::prepared::tests::genuine_empty_owner_can_be_prepared_and_emitted",
+          "rawName": "targets::dom::artifact::prepared::tests::genuine_empty_owner_can_be_prepared_and_emitted",
+          "outcome": "ok",
+          "shouldPanic": false
+        },
+        {
+          "name": "targets::dom::artifact::prepared::tests::normal_preparation_keeps_original_static_rows_usable_by_emission",
+          "rawName": "targets::dom::artifact::prepared::tests::normal_preparation_keeps_original_static_rows_usable_by_emission",
+          "outcome": "ok",
+          "shouldPanic": false
+        }
+      ]
+    }
+  ],
+  "actualTests": [
+    {
+      "name": "targets::dom::artifact::prepared::tests::same_count_empty_analysis_from_foreign_owner_is_rejected",
+      "rawName": "targets::dom::artifact::prepared::tests::same_count_empty_analysis_from_foreign_owner_is_rejected - should panic",
+      "outcome": "ok",
+      "shouldPanic": true
+    },
+    {
+      "name": "targets::dom::artifact::prepared::tests::genuine_empty_owner_can_be_prepared_and_emitted",
+      "rawName": "targets::dom::artifact::prepared::tests::genuine_empty_owner_can_be_prepared_and_emitted",
+      "outcome": "ok",
+      "shouldPanic": false
+    },
+    {
+      "name": "targets::dom::artifact::prepared::tests::normal_preparation_keeps_original_static_rows_usable_by_emission",
+      "rawName": "targets::dom::artifact::prepared::tests::normal_preparation_keeps_original_static_rows_usable_by_emission",
+      "outcome": "ok",
+      "shouldPanic": false
+    }
+  ],
+  "corpus": null
+}
