@@ -1,0 +1,1280 @@
+{
+  "schema": "vize.l3-production-case-plan.v1",
+  "refs": {
+    "repair": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+    "baseline": "629c8e3d20d6f05a47d3c4cb882a39546f8ba95f",
+    "candidate": "95ca79611d90b096fab7eca29a518bdefb36bec9"
+  },
+  "profile": "ci",
+  "hostTarget": "x86_64-unknown-linux-gnu",
+  "rustToolchainFile": "rust-toolchain.toml",
+  "authorization": {
+    "state": "One first correctness/build hosted run conditionally authorized by root after reviewed parser, strict borrow probe and pinned refs/receipts are frozen; performance excluded",
+    "requiresRootReviewBeforeRustExecution": true,
+    "dispatchIncluded": false,
+    "reviewSatisfiedByRootConditionalAuthorization": true,
+    "performanceAuthorized": false
+  },
+  "nameCensus": {
+    "historicalSource": "75df1bea1d96b089352d939cd939a293d3d09ee0",
+    "historicalRuntimeLog": "/tmp/vize-l3-provider-hosted-artifact-20261203/l3-static-runtime.log",
+    "historicalRuntimeLogSha256": "398ebacfbd28a84c911febeda6a789b4e242673cbbd5b46c9deabbaeff772f07",
+    "baselineUnitSourceTreeMatchesHistoricalSource": true,
+    "historicalResultsAreCurrentQualification": false,
+    "purpose": "Required-name census only. Fresh baseline and candidate executions are mandatory."
+  },
+  "corpus": {
+    "scope": "bounded tracked smoke",
+    "exactTrackedVueFiles": 2148,
+    "closureEvidence": false,
+    "trackedPathspec": "*.vue",
+    "selectionArgv": [
+      "git",
+      "ls-files",
+      "-z",
+      "--",
+      "*.vue"
+    ],
+    "selectionNulSha256": "8309c1c2c19854088b04065e320aab964d48f36fad7f3e79df5e1768797e4e15",
+    "trackedGitObjectVectorSha256": "51056bcdfb8ed9ca5a8a10f035bfbbf635c0d659e6f79c6174aa22ab38b10348",
+    "trackedGitObjectVectorFormat": "sorted UTF-8 path + NUL + git mode + NUL + ASCII blob oid + LF",
+    "sameSelectionAndBlobsAtAllRefs": true,
+    "l3SmokeRoot": "@artifactRoot/corpus/l3-tracked-smoke",
+    "observedNulManifest": "@artifactRoot/corpus/observed-tracked-vue.nul",
+    "observedNulManifestSame2148Paths": true,
+    "includeVueTxt": false,
+    "mirrorMustContainExactlySelectedVueFiles": true,
+    "missingUnreadableOrChangedFileIsFatal": true,
+    "mustHydrateSparseCheckoutSelectedPaths": true,
+    "unsetEnvironmentIsFatal": true,
+    "unlistedCorpusScopeGetsNoCredit": true,
+    "requiredL3Output": {
+      "prefix": "L3 static-hoist corpus:",
+      "scope": "smoke",
+      "closure_evidence": false,
+      "files": 2148,
+      "templatesMinimum": 1,
+      "ownersMinimum": 1,
+      "policies": 3,
+      "divergences": 0
+    },
+    "requiredObservedOutput": {
+      "prefix": "original template passes",
+      "files": 2148,
+      "selectedMinimum": 1,
+      "ownersMinimum": 1,
+      "contributionsMinimum": 1,
+      "operationsMinimum": 1,
+      "remarksMinimum": 1
+    }
+  },
+  "executionProtocol": {
+    "everyCommandMustExitZero": true,
+    "allRequiredNamesMustBeObservedPassed": true,
+    "minimumPassedMustBePositive": true,
+    "zeroTestBodiesGetNoCredit": true,
+    "duplicatePassedNamesAreFatal": true,
+    "failedOrUnparsedResultsAreFatal": true,
+    "expectedPanicSuffixMustBeNormalizedWithoutLosingTestIdentity": true,
+    "expectedPanicOutputMustRemainInRawLog": true,
+    "ignoredNamesGetNoPassCredit": true,
+    "doctestFullNamesMustContainRequiredOwner": true,
+    "recordActualFullTestNames": true,
+    "recordActualPassedCounts": true,
+    "nonTestCommandsGetNoTestCredit": true,
+    "noFailureRetries": true
+  },
+  "lanes": {
+    "baseline": {
+      "ref": "629c8e3d20d6f05a47d3c4cb882a39546f8ba95f",
+      "commands": [
+        {
+          "id": "b-build-l3",
+          "kind": "build",
+          "package": "vize_l3",
+          "target": {
+            "kind": "lib",
+            "name": "vize_l3"
+          },
+          "features": [
+            "static-hoist-decisions",
+            "client-server-decisions"
+          ],
+          "argv": [
+            "cargo",
+            "build",
+            "--locked",
+            "--profile",
+            "ci",
+            "-p",
+            "vize_l3",
+            "--lib",
+            "--features",
+            "static-hoist-decisions,client-server-decisions"
+          ]
+        },
+        {
+          "id": "b-check-l3",
+          "kind": "check",
+          "package": "vize_l3",
+          "target": {
+            "kind": "lib",
+            "name": "vize_l3"
+          },
+          "features": [
+            "static-hoist-decisions",
+            "client-server-decisions"
+          ],
+          "argv": [
+            "cargo",
+            "check",
+            "--locked",
+            "--profile",
+            "ci",
+            "-p",
+            "vize_l3",
+            "--lib",
+            "--features",
+            "static-hoist-decisions,client-server-decisions"
+          ]
+        },
+        {
+          "id": "b-clippy-l3",
+          "kind": "clippy",
+          "package": "vize_l3",
+          "target": {
+            "kind": "lib",
+            "name": "vize_l3"
+          },
+          "features": [
+            "static-hoist-decisions",
+            "client-server-decisions"
+          ],
+          "argv": [
+            "cargo",
+            "clippy",
+            "--locked",
+            "--profile",
+            "ci",
+            "-p",
+            "vize_l3",
+            "--lib",
+            "--features",
+            "static-hoist-decisions,client-server-decisions",
+            "--",
+            "-D",
+            "warnings"
+          ]
+        },
+        {
+          "id": "b-l3-lib",
+          "kind": "test",
+          "package": "vize_l3",
+          "target": {
+            "kind": "lib",
+            "name": "vize_l3"
+          },
+          "features": [
+            "static-hoist-decisions",
+            "client-server-decisions"
+          ],
+          "argv": [
+            "cargo",
+            "test",
+            "--locked",
+            "--profile",
+            "ci",
+            "-p",
+            "vize_l3",
+            "--lib",
+            "--features",
+            "static-hoist-decisions,client-server-decisions",
+            "--",
+            "--show-output"
+          ],
+          "minimumPassed": 61,
+          "requiredTests": [
+            "decision::attribute_value::tests::bare_none_empty_unknown_and_nested_unicode_slots_consume_only_their_actual_rows",
+            "decision::attribute_value::tests::generic_file_and_bare_artifact_routes_preserve_none_original_value_authority",
+            "decision::attribute_value::tests::original_title_family_keeps_same_file_full_preparation_in_each_sole_target_walk",
+            "decision::attribute_value::tests::refusal::attached_prefix_on_incomplete_original_file_never_seals_whole_target_facts",
+            "decision::attribute_value::tests::refusal::complete_neutral_value_without_any_original_row_cannot_pass_native_consumption",
+            "decision::attribute_value::tests::refusal::foreign_element_sibling_slot_node_duplicate_and_out_of_order_rows_stickily_refuse",
+            "decision::attribute_value::tests::refusal::original_class_retains_complete_rows_for_all_admitted_targets",
+            "decision::attribute_value::tests::refusal::original_entity_text_and_unsupported_target_names_remain_precise_boundaries",
+            "decision::attribute_value::tests::scope::genuine_js_ts_setup_for_alias_and_original_handler_scopes_survive_value_consumption",
+            "decision::attribute_value::tests::scoped::genuine_styled_ssr_view_consumes_the_same_original_value_slots",
+            "decision::attribute_value::tests::setup::every_actual_setup_target_preserves_its_own_context_and_original_value_cursor",
+            "decision::build::tests::control_insertion_rejects_out_of_owner_keys_and_repeated_owners",
+            "decision::build::tests::finish_requires_every_unique_key_in_the_owner_range",
+            "decision::build::tests::insertion_rejects_out_of_owner_keys_and_duplicate_nodes",
+            "decision::build::tests::prepared_text::complete_original_prepared_text_view_is_refused_by_each_existing_native_target_entry",
+            "decision::build::tests::prepared_text::existing_condensed_owner_and_all_generic_none_routes_keep_their_exact_authority",
+            "decision::dom::build::for_head::runtime::tests::caught_enter_unwind_keeps_normal_program_collection_params_and_alias_scope",
+            "decision::dom::build::for_head::runtime::tests::constant::actual_constant_scope_uses_vnodes_and_rejects_a_counterfeit_mutable_access_kind",
+            "decision::dom::build::for_head::runtime::tests::constant::constant_enter_unwind_keeps_actual_collection_program_params_and_completed_file",
+            "decision::dom::build::for_head::tests::canonical_alias_rejects_changed_name_range_and_synthesized_origin",
+            "decision::dom::build::for_head::tests::canonical_binding_order_keeps_original_unicode_value_and_key_ranges",
+            "decision::dom::build::for_head::tests::canonical_scope_stays_with_its_file_even_when_foreign_facts_are_equal",
+            "decision::dom::build::for_head::tests::private_join_refuses_foreign_file_and_wrong_canonical_node",
+            "decision::dom::build::for_head::value::key_tests::actual_key_role_keeps_its_original_parameter_scope_occurrence_and_canonical_row",
+            "decision::dom::build::for_head::value::key_tests::key_receipt_refuses_equal_foreign_files_copied_occurrences_value_roles_and_foreign_scopes",
+            "decision::dom::build::for_head::value::key_tests::refusal::key_consumers_do_not_widen_original_collection_or_entity_policies",
+            "decision::dom::build::for_head::value::key_tests::refusal::key_heads_keep_static_empty_and_value_only_whole_for_shape_refusals",
+            "decision::dom::build::for_head::value::key_tests::refusal::key_only_completion_does_not_admit_compound_mixed_grouped_nested_or_attributed_bodies",
+            "decision::dom::build::for_head::value::key_tests::refusal::unsupported_alias_shapes_and_reserved_prefixes_keep_their_earliest_original_refusal",
+            "decision::dom::build::for_head::value::tests::actual_callback_rejects_foreign_binding_resolution_neutral_expression_and_missing_read_row",
+            "decision::dom::build::for_head::value::tests::caught_open_callback_unwind_preserves_original_program_params_and_interpolation",
+            "decision::dom::build::handler::access::tests::copied_foreign_and_cross_scope_reference_facts_confer_no_authority",
+            "decision::dom::build::handler::access::tests::exact_active_block_declarations_preserve_original_local_identities",
+            "decision::dom::build::handler::access::tests::forward_lexical_identity_is_not_a_promise_of_initialization",
+            "decision::dom::build::handler::access::tests::genuine_local_write_update_shorthand_and_constructor_roles_stay_refused",
+            "decision::dom::build::handler::access::tests::root_and_cross_block_reads_keep_the_pinned_prefix_refusal",
+            "decision::dom::control::build::tests::incomplete_direct_children_cannot_publish_a_completed_control",
+            "decision::dom::control::build::tests::skipped_empty_header_does_not_consume_the_next_actual_root",
+            "decision::dom::control::build::tests::wrong_header_owner_span_is_a_typed_invariant_error",
+            "decision::policy::tests::cloak_is_compile_time_for_every_owner_and_target",
+            "decision::policy::tests::only_ssr_element_events_are_omitted",
+            "decision::ssr::tests::every_authored_root_controls_fragment_boundaries_and_text_has_no_fallthrough",
+            "decision::ssr::tests::file_entry_refuses_interrupted_template_and_keeps_sole_owner",
+            "decision::ssr::tests::sole_walk_retains_original_nodes_root_inheritance_and_void_content",
+            "decision::ssr::tests::unsafe_comments_raw_text_namespaces_and_void_children_are_typed_refusals",
+            "decision::vapor::tests::actual_whitespace_headers_tags_and_dynamic_ops_refuse_before_output",
+            "decision::vapor::tests::genuine_sfc_file_retains_original_order_nodes_and_target_isolation",
+            "decision::vapor::tests::interrupted_file_fails_before_the_shared_walk",
+            "decision::vapor::tests::original_selected_completion_is_the_sole_target_capability",
+            "decision::vapor::tests::original_static_class_header_succeeds_without_widening_other_refusals",
+            "decision::vapor::tests::root_ranges_reject_equal_foreign_owners_and_text_prevents_fallthrough",
+            "decision::vapor::tests::setup::compound_and_escaped_original_reads_have_precise_target_refusals",
+            "decision::vapor::tests::setup::equal_foreign_root_ids_cannot_substitute_original_setup_facts",
+            "decision::vapor::tests::setup::genuine_completed_control_handler_and_nested_inputs_keep_vapor_target_refusals",
+            "decision::vapor::tests::setup::original_decoded_string_hazards_refuse_only_the_vapor_target",
+            "decision::vapor::tests::setup::original_setup_reads_borrow_the_same_complete_file_and_occurrences",
+            "dump::tests::derived_page_rejects_an_unknown_record_kind",
+            "dump::tests::display_mode_has_the_derived_full_text_law",
+            "dump::tests::phase_spellings_are_parseable",
+            "verify::lookup::tests::cycle_classification_matches_scans_for_dense_sparse_reordered_and_duplicate_ids",
+            "verify::lookup::tests::deep_native_region_chains_have_one_shared_acyclicity_proof"
+          ],
+          "exactPassed": 61
+        },
+        {
+          "id": "b-l3-static-integration",
+          "kind": "test",
+          "package": "vize_l3",
+          "target": {
+            "kind": "integration",
+            "name": "static_hoist_decisions"
+          },
+          "features": [
+            "static-hoist-decisions",
+            "client-server-decisions"
+          ],
+          "argv": [
+            "cargo",
+            "test",
+            "--locked",
+            "--profile",
+            "ci",
+            "-p",
+            "vize_l3",
+            "--test",
+            "static_hoist_decisions",
+            "--features",
+            "static-hoist-decisions,client-server-decisions",
+            "--",
+            "--show-output"
+          ],
+          "minimumPassed": 5,
+          "requiredTests": [
+            "all_static_columns_match_across_bindings_children_and_namespaces",
+            "empty_and_text_only_artifacts_do_not_invent_static_owners",
+            "optional_repository_corpus_compares_every_lowered_template",
+            "static_hoist_decisions::paired::paired_client_static_columns_match_l2_and_separate_target_walks_at_both_sizes",
+            "static_hoist_decisions::paired::paired_original_namespace_slot_and_control_refusals_remain_exact"
+          ],
+          "exactPassed": 5,
+          "corpus": "l3",
+          "requiredEnv": {
+            "VIZE_DAVINCI_DIFFERENTIAL_CORPUS": "@corpus.l3SmokeRoot"
+          }
+        }
+      ]
+    },
+    "candidate": {
+      "ref": "95ca79611d90b096fab7eca29a518bdefb36bec9",
+      "commands": [
+        {
+          "id": "c-build-production-libs",
+          "kind": "build",
+          "packages": [
+            "vize_l3",
+            "vize_l4",
+            "vize_l1_to_l2",
+            "vize_incremental",
+            "vize_patina"
+          ],
+          "target": {
+            "kind": "lib",
+            "name": "each listed package library"
+          },
+          "features": [
+            "vize_l4/original-template-queries",
+            "vize_l1_to_l2/original-template-queries",
+            "vize_incremental/resident-template-passes",
+            "vize_patina/original-template-lint"
+          ],
+          "argv": [
+            "cargo",
+            "build",
+            "--locked",
+            "--profile",
+            "ci",
+            "-p",
+            "vize_l3",
+            "-p",
+            "vize_l4",
+            "-p",
+            "vize_l1_to_l2",
+            "-p",
+            "vize_incremental",
+            "-p",
+            "vize_patina",
+            "--lib",
+            "--features",
+            "vize_l4/original-template-queries,vize_l1_to_l2/original-template-queries,vize_incremental/resident-template-passes,vize_patina/original-template-lint"
+          ],
+          "productionStaticFeatureEnabled": false
+        },
+        {
+          "id": "c-check-production-libs",
+          "kind": "check",
+          "packages": [
+            "vize_l3",
+            "vize_l4",
+            "vize_l1_to_l2",
+            "vize_incremental",
+            "vize_patina"
+          ],
+          "target": {
+            "kind": "lib",
+            "name": "each listed package library"
+          },
+          "features": [
+            "vize_l4/original-template-queries",
+            "vize_l1_to_l2/original-template-queries",
+            "vize_incremental/resident-template-passes",
+            "vize_patina/original-template-lint"
+          ],
+          "argv": [
+            "cargo",
+            "check",
+            "--locked",
+            "--profile",
+            "ci",
+            "-p",
+            "vize_l3",
+            "-p",
+            "vize_l4",
+            "-p",
+            "vize_l1_to_l2",
+            "-p",
+            "vize_incremental",
+            "-p",
+            "vize_patina",
+            "--lib",
+            "--features",
+            "vize_l4/original-template-queries,vize_l1_to_l2/original-template-queries,vize_incremental/resident-template-passes,vize_patina/original-template-lint"
+          ],
+          "productionStaticFeatureEnabled": false
+        },
+        {
+          "id": "c-clippy-production-libs",
+          "kind": "clippy",
+          "packages": [
+            "vize_l3",
+            "vize_l4",
+            "vize_l1_to_l2",
+            "vize_incremental",
+            "vize_patina"
+          ],
+          "target": {
+            "kind": "lib",
+            "name": "each listed package library"
+          },
+          "features": [
+            "vize_l4/original-template-queries",
+            "vize_l1_to_l2/original-template-queries",
+            "vize_incremental/resident-template-passes",
+            "vize_patina/original-template-lint",
+            "vize_l3/static-hoist-decisions",
+            "vize_l3/client-server-decisions"
+          ],
+          "argv": [
+            "cargo",
+            "clippy",
+            "--locked",
+            "--profile",
+            "ci",
+            "-p",
+            "vize_l3",
+            "-p",
+            "vize_l4",
+            "-p",
+            "vize_l1_to_l2",
+            "-p",
+            "vize_incremental",
+            "-p",
+            "vize_patina",
+            "--lib",
+            "--features",
+            "vize_l4/original-template-queries,vize_l1_to_l2/original-template-queries,vize_incremental/resident-template-passes,vize_patina/original-template-lint,vize_l3/static-hoist-decisions,vize_l3/client-server-decisions",
+            "--",
+            "-D",
+            "warnings"
+          ],
+          "productionStaticFeatureEnabled": true
+        },
+        {
+          "id": "c-l3-lib",
+          "kind": "test",
+          "package": "vize_l3",
+          "target": {
+            "kind": "lib",
+            "name": "vize_l3"
+          },
+          "features": [
+            "static-hoist-decisions",
+            "client-server-decisions"
+          ],
+          "argv": [
+            "cargo",
+            "test",
+            "--locked",
+            "--profile",
+            "ci",
+            "-p",
+            "vize_l3",
+            "--lib",
+            "--features",
+            "static-hoist-decisions,client-server-decisions",
+            "--",
+            "--show-output"
+          ],
+          "minimumPassed": 65,
+          "requiredTests": [
+            "decision::attribute_value::tests::bare_none_empty_unknown_and_nested_unicode_slots_consume_only_their_actual_rows",
+            "decision::attribute_value::tests::generic_file_and_bare_artifact_routes_preserve_none_original_value_authority",
+            "decision::attribute_value::tests::original_title_family_keeps_same_file_full_preparation_in_each_sole_target_walk",
+            "decision::attribute_value::tests::refusal::attached_prefix_on_incomplete_original_file_never_seals_whole_target_facts",
+            "decision::attribute_value::tests::refusal::complete_neutral_value_without_any_original_row_cannot_pass_native_consumption",
+            "decision::attribute_value::tests::refusal::foreign_element_sibling_slot_node_duplicate_and_out_of_order_rows_stickily_refuse",
+            "decision::attribute_value::tests::refusal::original_class_retains_complete_rows_for_all_admitted_targets",
+            "decision::attribute_value::tests::refusal::original_entity_text_and_unsupported_target_names_remain_precise_boundaries",
+            "decision::attribute_value::tests::scope::genuine_js_ts_setup_for_alias_and_original_handler_scopes_survive_value_consumption",
+            "decision::attribute_value::tests::scoped::genuine_styled_ssr_view_consumes_the_same_original_value_slots",
+            "decision::attribute_value::tests::setup::every_actual_setup_target_preserves_its_own_context_and_original_value_cursor",
+            "decision::build::tests::control_insertion_rejects_out_of_owner_keys_and_repeated_owners",
+            "decision::build::tests::finish_requires_every_unique_key_in_the_owner_range",
+            "decision::build::tests::insertion_rejects_out_of_owner_keys_and_duplicate_nodes",
+            "decision::build::tests::prepared_text::complete_original_prepared_text_view_is_refused_by_each_existing_native_target_entry",
+            "decision::build::tests::prepared_text::existing_condensed_owner_and_all_generic_none_routes_keep_their_exact_authority",
+            "decision::dom::build::for_head::runtime::tests::caught_enter_unwind_keeps_normal_program_collection_params_and_alias_scope",
+            "decision::dom::build::for_head::runtime::tests::constant::actual_constant_scope_uses_vnodes_and_rejects_a_counterfeit_mutable_access_kind",
+            "decision::dom::build::for_head::runtime::tests::constant::constant_enter_unwind_keeps_actual_collection_program_params_and_completed_file",
+            "decision::dom::build::for_head::tests::canonical_alias_rejects_changed_name_range_and_synthesized_origin",
+            "decision::dom::build::for_head::tests::canonical_binding_order_keeps_original_unicode_value_and_key_ranges",
+            "decision::dom::build::for_head::tests::canonical_scope_stays_with_its_file_even_when_foreign_facts_are_equal",
+            "decision::dom::build::for_head::tests::private_join_refuses_foreign_file_and_wrong_canonical_node",
+            "decision::dom::build::for_head::value::key_tests::actual_key_role_keeps_its_original_parameter_scope_occurrence_and_canonical_row",
+            "decision::dom::build::for_head::value::key_tests::key_receipt_refuses_equal_foreign_files_copied_occurrences_value_roles_and_foreign_scopes",
+            "decision::dom::build::for_head::value::key_tests::refusal::key_consumers_do_not_widen_original_collection_or_entity_policies",
+            "decision::dom::build::for_head::value::key_tests::refusal::key_heads_keep_static_empty_and_value_only_whole_for_shape_refusals",
+            "decision::dom::build::for_head::value::key_tests::refusal::key_only_completion_does_not_admit_compound_mixed_grouped_nested_or_attributed_bodies",
+            "decision::dom::build::for_head::value::key_tests::refusal::unsupported_alias_shapes_and_reserved_prefixes_keep_their_earliest_original_refusal",
+            "decision::dom::build::for_head::value::tests::actual_callback_rejects_foreign_binding_resolution_neutral_expression_and_missing_read_row",
+            "decision::dom::build::for_head::value::tests::caught_open_callback_unwind_preserves_original_program_params_and_interpolation",
+            "decision::dom::build::handler::access::tests::copied_foreign_and_cross_scope_reference_facts_confer_no_authority",
+            "decision::dom::build::handler::access::tests::exact_active_block_declarations_preserve_original_local_identities",
+            "decision::dom::build::handler::access::tests::forward_lexical_identity_is_not_a_promise_of_initialization",
+            "decision::dom::build::handler::access::tests::genuine_local_write_update_shorthand_and_constructor_roles_stay_refused",
+            "decision::dom::build::handler::access::tests::root_and_cross_block_reads_keep_the_pinned_prefix_refusal",
+            "decision::dom::control::build::tests::incomplete_direct_children_cannot_publish_a_completed_control",
+            "decision::dom::control::build::tests::skipped_empty_header_does_not_consume_the_next_actual_root",
+            "decision::dom::control::build::tests::wrong_header_owner_span_is_a_typed_invariant_error",
+            "decision::policy::tests::cloak_is_compile_time_for_every_owner_and_target",
+            "decision::policy::tests::only_ssr_element_events_are_omitted",
+            "decision::ssr::tests::every_authored_root_controls_fragment_boundaries_and_text_has_no_fallthrough",
+            "decision::ssr::tests::file_entry_refuses_interrupted_template_and_keeps_sole_owner",
+            "decision::ssr::tests::sole_walk_retains_original_nodes_root_inheritance_and_void_content",
+            "decision::ssr::tests::unsafe_comments_raw_text_namespaces_and_void_children_are_typed_refusals",
+            "decision::template_queries::owners::tests::every_level_and_flag_combination_round_trips_at_full_width_ids",
+            "decision::template_queries::owners::tests::sparse_descendants_and_earlier_parents_keep_full_ids_and_replace_in_place",
+            "decision::template_queries::publication::tests::every_description_preserves_the_original_bytes_and_uses_static_storage",
+            "decision::template_queries::tests::jsx_and_and_child_value_keep_their_original_decisions_and_ids",
+            "decision::vapor::tests::actual_whitespace_headers_tags_and_dynamic_ops_refuse_before_output",
+            "decision::vapor::tests::genuine_sfc_file_retains_original_order_nodes_and_target_isolation",
+            "decision::vapor::tests::interrupted_file_fails_before_the_shared_walk",
+            "decision::vapor::tests::original_selected_completion_is_the_sole_target_capability",
+            "decision::vapor::tests::original_static_class_header_succeeds_without_widening_other_refusals",
+            "decision::vapor::tests::root_ranges_reject_equal_foreign_owners_and_text_prevents_fallthrough",
+            "decision::vapor::tests::setup::compound_and_escaped_original_reads_have_precise_target_refusals",
+            "decision::vapor::tests::setup::equal_foreign_root_ids_cannot_substitute_original_setup_facts",
+            "decision::vapor::tests::setup::genuine_completed_control_handler_and_nested_inputs_keep_vapor_target_refusals",
+            "decision::vapor::tests::setup::original_decoded_string_hazards_refuse_only_the_vapor_target",
+            "decision::vapor::tests::setup::original_setup_reads_borrow_the_same_complete_file_and_occurrences",
+            "dump::tests::derived_page_rejects_an_unknown_record_kind",
+            "dump::tests::display_mode_has_the_derived_full_text_law",
+            "dump::tests::phase_spellings_are_parseable",
+            "verify::lookup::tests::cycle_classification_matches_scans_for_dense_sparse_reordered_and_duplicate_ids",
+            "verify::lookup::tests::deep_native_region_chains_have_one_shared_acyclicity_proof"
+          ],
+          "exactPassed": 65
+        },
+        {
+          "id": "c-l3-static-integration",
+          "kind": "test",
+          "package": "vize_l3",
+          "target": {
+            "kind": "integration",
+            "name": "static_hoist_decisions"
+          },
+          "features": [
+            "static-hoist-decisions",
+            "client-server-decisions"
+          ],
+          "argv": [
+            "cargo",
+            "test",
+            "--locked",
+            "--profile",
+            "ci",
+            "-p",
+            "vize_l3",
+            "--test",
+            "static_hoist_decisions",
+            "--features",
+            "static-hoist-decisions,client-server-decisions",
+            "--",
+            "--show-output"
+          ],
+          "minimumPassed": 9,
+          "requiredTests": [
+            "all_static_columns_match_across_bindings_children_and_namespaces",
+            "empty_and_text_only_artifacts_do_not_invent_static_owners",
+            "optional_repository_corpus_compares_every_lowered_template",
+            "static_hoist_decisions::depth::static_only_and_original_analyses_keep_deep_external_trees_on_small_stacks",
+            "static_hoist_decisions::host_empty_analysis::host_empty_analysis_consumes_every_page_id_at_the_enclosing_depth",
+            "static_hoist_decisions::observed::original_hoist_remark_fixtures_preserve_every_observer_record",
+            "static_hoist_decisions::original_for::composed_template_facts_use_the_original_file_loop_id",
+            "static_hoist_decisions::paired::paired_client_static_columns_match_l2_and_separate_target_walks_at_both_sizes",
+            "static_hoist_decisions::paired::paired_original_namespace_slot_and_control_refusals_remain_exact"
+          ],
+          "exactPassed": 9,
+          "corpus": "l3",
+          "requiredEnv": {
+            "VIZE_DAVINCI_DIFFERENTIAL_CORPUS": "@corpus.l3SmokeRoot"
+          }
+        },
+        {
+          "id": "c-l4-prepared",
+          "kind": "test",
+          "package": "vize_l4",
+          "target": {
+            "kind": "lib",
+            "name": "vize_l4"
+          },
+          "features": [],
+          "argv": [
+            "cargo",
+            "test",
+            "--locked",
+            "--profile",
+            "ci",
+            "-p",
+            "vize_l4",
+            "--lib",
+            "targets::dom::artifact::prepared::tests::",
+            "--",
+            "--show-output"
+          ],
+          "minimumPassed": 3,
+          "requiredTests": [
+            "targets::dom::artifact::prepared::tests::genuine_empty_owner_can_be_prepared_and_emitted",
+            "targets::dom::artifact::prepared::tests::normal_preparation_keeps_original_static_rows_usable_by_emission",
+            "targets::dom::artifact::prepared::tests::same_count_empty_analysis_from_foreign_owner_is_rejected"
+          ],
+          "exactPassed": 3,
+          "expectedPanicTests": [
+            {
+              "name": "targets::dom::artifact::prepared::tests::same_count_empty_analysis_from_foreign_owner_is_rejected",
+              "expectedSubstring": "prepared DOM root identity mismatch"
+            }
+          ]
+        },
+        {
+          "id": "c-lowerer-hoist",
+          "kind": "test",
+          "package": "vize_l1_to_l2",
+          "target": {
+            "kind": "integration",
+            "name": "integration"
+          },
+          "features": [
+            "legacy-differential"
+          ],
+          "argv": [
+            "cargo",
+            "test",
+            "--locked",
+            "--profile",
+            "ci",
+            "-p",
+            "vize_l1_to_l2",
+            "--test",
+            "integration",
+            "--features",
+            "legacy-differential",
+            "hoist_pass",
+            "--",
+            "--show-output"
+          ],
+          "minimumPassed": 22,
+          "requiredTests": [
+            "hoist_pass::a_component_inherits_the_foreign_namespace_context",
+            "hoist_pass::a_constant_bind_value_keeps_the_element_static",
+            "hoist_pass::a_dynamic_name_outlet_breaks_the_nested_gate",
+            "hoist_pass::a_ref_attribute_blocks_staticness",
+            "hoist_pass::a_self_bound_parameter_is_constant_for_hoist",
+            "hoist_pass::a_slot_carrier_template_is_neither_nested_static_nor_native",
+            "hoist_pass::a_static_props_outlet_counts_as_a_static_nested_child",
+            "hoist_pass::a_static_tree_is_fully_static_with_hoistable_props",
+            "hoist_pass::an_integration_point_returns_the_context_to_html",
+            "hoist_pass::an_opaque_bind_value_is_never_constant",
+            "hoist_pass::every_owner_gets_exactly_one_fact",
+            "hoist_pass::interpolation_children_make_dynamic_text_not_dynamic",
+            "hoist_pass::structural_children_force_not_static",
+            "hoist_pass::the_camel_modifier_key_is_mirrored",
+            "hoist_pass::the_prefixed_key_escapes_the_ref_class_block",
+            "hoist_pass::the_svg_directive_block_is_mirrored",
+            "hoist_pass::the_weaker_const_rule_refuses_every_recorded_narrowing",
+            "hoist_pass_remarks::the_blockers_fixture_names_every_blocker_class",
+            "hoist_pass_remarks::the_levels_fixture_explains_every_lattice_rung",
+            "hoist_pass_remarks::the_positions_fixture_explains_structural_children",
+            "hoist_pass_snapshot::the_levels_fixture_snapshots_the_post_pass_folio",
+            "hoist_pass_snapshot::the_positions_fixture_snapshots_the_post_pass_folio"
+          ],
+          "exactPassed": 22
+        },
+        {
+          "id": "c-lowerer-refusals",
+          "kind": "test",
+          "package": "vize_l1_to_l2",
+          "target": {
+            "kind": "integration",
+            "name": "integration"
+          },
+          "features": [
+            "legacy-differential"
+          ],
+          "argv": [
+            "cargo",
+            "test",
+            "--locked",
+            "--profile",
+            "ci",
+            "-p",
+            "vize_l1_to_l2",
+            "--test",
+            "integration",
+            "--features",
+            "legacy-differential",
+            "emit_unsupported_direct::",
+            "--",
+            "--show-output"
+          ],
+          "minimumPassed": 3,
+          "requiredTests": [
+            "emit_unsupported_direct::composed_analysis_visits_the_host_empty_arm_at_its_enclosing_depth",
+            "emit_unsupported_direct::direct_l2_refusal_fixtures_are_classified",
+            "emit_unsupported_direct::fault_preparation_refuses_inconsistent_page_accounting"
+          ],
+          "exactPassed": 3,
+          "expectedPanicTests": [
+            {
+              "name": "emit_unsupported_direct::fault_preparation_refuses_inconsistent_page_accounting",
+              "expectedSubstring": "prepared DOM page accounting mismatch"
+            }
+          ]
+        },
+        {
+          "id": "c-observed-default",
+          "kind": "test",
+          "package": "vize_l1_to_l2",
+          "target": {
+            "kind": "integration",
+            "name": "observed_template_passes"
+          },
+          "features": [
+            "observed-template-passes"
+          ],
+          "argv": [
+            "cargo",
+            "test",
+            "--locked",
+            "--profile",
+            "ci",
+            "-p",
+            "vize_l1_to_l2",
+            "--test",
+            "observed_template_passes",
+            "--features",
+            "observed-template-passes",
+            "real_template_passes_keep_authored_utf16_prefixes_and_recovered_input",
+            "--",
+            "--show-output",
+            "--exact"
+          ],
+          "minimumPassed": 1,
+          "requiredTests": [
+            "real_template_passes_keep_authored_utf16_prefixes_and_recovered_input"
+          ],
+          "exactPassed": 1
+        },
+        {
+          "id": "c-observed-tracked-smoke",
+          "kind": "test",
+          "package": "vize_l1_to_l2",
+          "target": {
+            "kind": "integration",
+            "name": "observed_template_passes"
+          },
+          "features": [
+            "observed-template-passes"
+          ],
+          "argv": [
+            "cargo",
+            "test",
+            "--locked",
+            "--profile",
+            "ci",
+            "-p",
+            "vize_l1_to_l2",
+            "--test",
+            "observed_template_passes",
+            "--features",
+            "observed-template-passes",
+            "every_selected_original_template_matches_separate_runtime_passes",
+            "--",
+            "--show-output",
+            "--ignored",
+            "--exact"
+          ],
+          "minimumPassed": 1,
+          "requiredTests": [
+            "every_selected_original_template_matches_separate_runtime_passes"
+          ],
+          "exactPassed": 1,
+          "corpus": "observed",
+          "requiredEnv": {
+            "VIZE_TEMPLATE_PASS_INPUTS": "@corpus.observedNulManifest"
+          }
+        },
+        {
+          "id": "c-original-queries-default",
+          "kind": "test",
+          "package": "vize_l1_to_l2",
+          "target": {
+            "kind": "integration",
+            "name": "original_template_queries"
+          },
+          "features": [
+            "original-template-queries"
+          ],
+          "argv": [
+            "cargo",
+            "test",
+            "--locked",
+            "--profile",
+            "ci",
+            "-p",
+            "vize_l1_to_l2",
+            "--test",
+            "original_template_queries",
+            "--features",
+            "original-template-queries",
+            "--",
+            "--show-output"
+          ],
+          "minimumPassed": 3,
+          "requiredTests": [
+            "a_rejected_sibling_cannot_override_the_original_parser_profile",
+            "absence_refusal_and_recovered_content_have_separate_results",
+            "sibling_language_failures_keep_the_original_tree_and_absolute_condition"
+          ],
+          "exactPassed": 3
+        },
+        {
+          "id": "c-complexity-composed",
+          "kind": "test",
+          "package": "vize_l1_to_l2",
+          "target": {
+            "kind": "integration",
+            "name": "cfg_complexity_oracle"
+          },
+          "features": [],
+          "argv": [
+            "cargo",
+            "test",
+            "--locked",
+            "--profile",
+            "ci",
+            "-p",
+            "vize_l1_to_l2",
+            "--test",
+            "cfg_complexity_oracle",
+            "composed::root_text_and_comments_keep_the_next_owner_ids_and_exact_observer_order",
+            "--",
+            "--show-output",
+            "--exact"
+          ],
+          "minimumPassed": 1,
+          "requiredTests": [
+            "composed::root_text_and_comments_keep_the_next_owner_ids_and_exact_observer_order"
+          ],
+          "exactPassed": 1
+        },
+        {
+          "id": "c-incremental-template",
+          "kind": "test",
+          "package": "vize_incremental",
+          "target": {
+            "kind": "lib",
+            "name": "vize_incremental"
+          },
+          "features": [
+            "resident-template-passes"
+          ],
+          "argv": [
+            "cargo",
+            "test",
+            "--locked",
+            "--profile",
+            "ci",
+            "-p",
+            "vize_incremental",
+            "--lib",
+            "--features",
+            "resident-template-passes",
+            "template::tests::",
+            "--",
+            "--show-output"
+          ],
+          "minimumPassed": 3,
+          "requiredTests": [
+            "template::tests::changes_to_source_frames_reuse_the_pass_and_changes_to_the_body_recompute_it",
+            "template::tests::diagnostic_labels_and_each_proof_link_follow_the_current_body",
+            "template::tests::source_owners_preserve_identity_and_release_edited_text"
+          ],
+          "exactPassed": 3
+        },
+        {
+          "id": "c-patina-original-lint",
+          "kind": "test",
+          "package": "vize_patina",
+          "target": {
+            "kind": "integration",
+            "name": "original_template_lint"
+          },
+          "features": [
+            "original-template-lint"
+          ],
+          "argv": [
+            "cargo",
+            "test",
+            "--locked",
+            "--profile",
+            "ci",
+            "-p",
+            "vize_patina",
+            "--test",
+            "original_template_lint",
+            "--features",
+            "original-template-lint",
+            "the_shared_warning_matches_the_registered_rule_and_points_into_the_original",
+            "--",
+            "--show-output",
+            "--exact"
+          ],
+          "minimumPassed": 1,
+          "requiredTests": [
+            "the_shared_warning_matches_the_registered_rule_and_points_into_the_original"
+          ],
+          "exactPassed": 1
+        },
+        {
+          "id": "c-doc-prepared",
+          "kind": "doc",
+          "package": "vize_l4",
+          "target": {
+            "kind": "doc",
+            "name": "vize_l4"
+          },
+          "features": [],
+          "argv": [
+            "cargo",
+            "test",
+            "--locked",
+            "--profile",
+            "ci",
+            "-p",
+            "vize_l4",
+            "--doc",
+            "PreparedDom",
+            "--",
+            "--show-output"
+          ],
+          "minimumPassed": 6,
+          "exactPassed": 6,
+          "requiredOwner": "targets::dom::artifact::prepared::PreparedDom",
+          "requiredSource": "davinci/vize_l4/src/targets/dom/artifact/prepared.rs",
+          "sourceFenceCount": 6,
+          "compileFailFenceCount": 5,
+          "positiveFenceCount": 1,
+          "sourceFenceKinds": [
+            "",
+            "compile_fail,E0505",
+            "compile_fail,E0506",
+            "compile_fail,E0502",
+            "compile_fail",
+            "compile_fail"
+          ],
+          "recordActualFullTestNames": true,
+          "ownerLineNumbersAreNotIdentity": true
+        },
+        {
+          "id": "c-doc-query",
+          "kind": "doc",
+          "package": "vize_l4",
+          "target": {
+            "kind": "doc",
+            "name": "vize_l4"
+          },
+          "features": [
+            "original-template-queries"
+          ],
+          "argv": [
+            "cargo",
+            "test",
+            "--locked",
+            "--profile",
+            "ci",
+            "-p",
+            "vize_l4",
+            "--doc",
+            "--features",
+            "original-template-queries",
+            "TemplateQuery",
+            "--",
+            "--show-output"
+          ],
+          "minimumPassed": 3,
+          "exactPassed": 3,
+          "requiredOwner": "targets::dom::analysis::template::TemplateQuery",
+          "requiredSource": "davinci/vize_l4/src/targets/dom/analysis/template.rs",
+          "sourceFenceCount": 3,
+          "compileFailFenceCount": 2,
+          "positiveFenceCount": 1,
+          "sourceFenceKinds": [
+            "no_run",
+            "compile_fail",
+            "compile_fail"
+          ],
+          "recordActualFullTestNames": true,
+          "ownerLineNumbersAreNotIdentity": true
+        },
+        {
+          "id": "c-doc-parsed",
+          "kind": "doc",
+          "package": "vize_l1_to_l2",
+          "target": {
+            "kind": "doc",
+            "name": "vize_l1_to_l2"
+          },
+          "features": [
+            "original-template-queries"
+          ],
+          "argv": [
+            "cargo",
+            "test",
+            "--locked",
+            "--profile",
+            "ci",
+            "-p",
+            "vize_l1_to_l2",
+            "--doc",
+            "--features",
+            "original-template-queries",
+            "ParsedTemplate",
+            "--",
+            "--show-output"
+          ],
+          "minimumPassed": 1,
+          "exactPassed": 1,
+          "requiredOwner": "pass::template::original::ParsedTemplate",
+          "requiredSource": "davinci/vize_l1_to_l2/src/pass/template/original.rs",
+          "sourceFenceCount": 1,
+          "compileFailFenceCount": 1,
+          "positiveFenceCount": 0,
+          "sourceFenceKinds": [
+            "compile_fail"
+          ],
+          "recordActualFullTestNames": true,
+          "ownerLineNumbersAreNotIdentity": true
+        },
+        {
+          "id": "c-doc-frozen",
+          "kind": "doc",
+          "package": "vize_l1_to_l2",
+          "target": {
+            "kind": "doc",
+            "name": "vize_l1_to_l2"
+          },
+          "features": [
+            "original-template-queries"
+          ],
+          "argv": [
+            "cargo",
+            "test",
+            "--locked",
+            "--profile",
+            "ci",
+            "-p",
+            "vize_l1_to_l2",
+            "--doc",
+            "--features",
+            "original-template-queries",
+            "FrozenTemplate",
+            "--",
+            "--show-output"
+          ],
+          "minimumPassed": 1,
+          "exactPassed": 1,
+          "requiredOwner": "pass::template::original::FrozenTemplate",
+          "requiredSource": "davinci/vize_l1_to_l2/src/pass/template/original.rs",
+          "sourceFenceCount": 1,
+          "compileFailFenceCount": 1,
+          "positiveFenceCount": 0,
+          "sourceFenceKinds": [
+            "compile_fail"
+          ],
+          "recordActualFullTestNames": true,
+          "ownerLineNumbersAreNotIdentity": true
+        },
+        {
+          "id": "c-doc-mandatory",
+          "kind": "doc",
+          "package": "vize_l1_to_l2",
+          "target": {
+            "kind": "doc",
+            "name": "vize_l1_to_l2"
+          },
+          "features": [],
+          "argv": [
+            "cargo",
+            "test",
+            "--locked",
+            "--profile",
+            "ci",
+            "-p",
+            "vize_l1_to_l2",
+            "--doc",
+            "MandatoryObligations",
+            "--",
+            "--show-output"
+          ],
+          "minimumPassed": 1,
+          "exactPassed": 1,
+          "requiredOwner": "pass::mandatory::MandatoryObligations",
+          "requiredSource": "davinci/vize_l1_to_l2/src/pass/mandatory.rs",
+          "sourceFenceCount": 1,
+          "compileFailFenceCount": 1,
+          "positiveFenceCount": 0,
+          "sourceFenceKinds": [
+            "compile_fail"
+          ],
+          "recordActualFullTestNames": true,
+          "ownerLineNumbersAreNotIdentity": true
+        },
+        {
+          "id": "c-doc-patina-original",
+          "kind": "doc",
+          "package": "vize_patina",
+          "target": {
+            "kind": "doc",
+            "name": "vize_patina"
+          },
+          "features": [
+            "original-template-lint"
+          ],
+          "argv": [
+            "cargo",
+            "test",
+            "--locked",
+            "--profile",
+            "ci",
+            "-p",
+            "vize_patina",
+            "--doc",
+            "--features",
+            "original-template-lint",
+            "MaxTemplateComplexity::original_diagnostic",
+            "--",
+            "--show-output"
+          ],
+          "minimumPassed": 2,
+          "exactPassed": 2,
+          "requiredOwner": "rules::facts::max_template_complexity::original::MaxTemplateComplexity::original_diagnostic",
+          "requiredSource": "crates/vize_patina/src/rules/facts/max_template_complexity/original.rs",
+          "sourceFenceCount": 2,
+          "compileFailFenceCount": 1,
+          "positiveFenceCount": 1,
+          "sourceFenceKinds": [
+            "no_run",
+            "compile_fail"
+          ],
+          "recordActualFullTestNames": true,
+          "ownerLineNumbersAreNotIdentity": true
+        }
+      ]
+    }
+  },
+  "sourceEvidence": {
+    "currentWorktree": "/tmp/vize-l3-static-production-20261203",
+    "sourceReadOnly": true,
+    "files": [
+      {
+        "path": "crates/vize_incremental/src/template/tests.rs",
+        "sha256": "a2c1bc92a51a9f1ecea9a51a501a213dbd05da92e6ca23b509616caa01b0e429",
+        "gitBlob": "e66b66d9daa052215a1618a0f97fe9a8bcf9e9d8"
+      },
+      {
+        "path": "crates/vize_patina/src/rules/facts/max_template_complexity/original.rs",
+        "sha256": "ab1df5391b31d2d09e53929c642a2482f313548132a6c299330bf82392802d39",
+        "gitBlob": "636ac71d699bdb11f1e82a898e5564fb62bdcf3d"
+      },
+      {
+        "path": "crates/vize_patina/tests/original_template_lint.rs",
+        "sha256": "b79e75925a0e9d545680f40c329a3718d4fe9f2b12a3d7431c95adf3a2b7728f",
+        "gitBlob": "568da4ea17fd4e9f24aa457f091eda20177bbe54"
+      },
+      {
+        "path": "davinci/vize_l1_to_l2/src/pass/mandatory.rs",
+        "sha256": "bc007366f2baa5aa9bc54d9abb7973edb2a5cc9f73d0a51111377b16f08d4216",
+        "gitBlob": "edc142ccde5c700d0a4c2ce6d29612b0672164d0"
+      },
+      {
+        "path": "davinci/vize_l1_to_l2/src/pass/template/original.rs",
+        "sha256": "569a1da063ef4fdabd9d8e3104783c5e08f5531f5a428dfc0455909479ba9e73",
+        "gitBlob": "08ea28bbf9df4f6d94378a8a67a23aea63ab930d"
+      },
+      {
+        "path": "davinci/vize_l1_to_l2/tests/cfg_complexity_oracle/composed.rs",
+        "sha256": "47847ce2e5d2825124bff85f20f80cfe7068292be9bfd2b3fa4bfdd7aed2708a",
+        "gitBlob": "b7713dfbfd7a64c1f5db8dc7c644ac67e0739541"
+      },
+      {
+        "path": "davinci/vize_l1_to_l2/tests/emit_unsupported_direct.rs",
+        "sha256": "58940b513b8a517e840dbec42dded719f3e9f49efbca87404643e0f8b2990345",
+        "gitBlob": "f2641ea1e84032a43d56bdb1176400cf967559e8"
+      },
+      {
+        "path": "davinci/vize_l1_to_l2/tests/hoist_pass.rs",
+        "sha256": "a8a4b9f83fba8a808c5cca255a05fa23750a1f8e0938f6d1eb793bd61656156e",
+        "gitBlob": "3b0d8a5d4cb652ed4767b49494e3aa2323d4a40f"
+      },
+      {
+        "path": "davinci/vize_l1_to_l2/tests/hoist_pass_remarks.rs",
+        "sha256": "c8dff90a1c39b6b63501ef50444891aaf9ceaf5280691a02e3dc1ee2a3a36c38",
+        "gitBlob": "f63fdef1ec1fea2bf54fbaa176b4ea394038790a"
+      },
+      {
+        "path": "davinci/vize_l1_to_l2/tests/hoist_pass_snapshot.rs",
+        "sha256": "cd51eb9b9138f89cb4fdca06acdce5a53c10720742fcde51ce1dc8658d34c582",
+        "gitBlob": "772f7e37c535289a47f94e284bb821397008540d"
+      },
+      {
+        "path": "davinci/vize_l1_to_l2/tests/observed_template_passes.rs",
+        "sha256": "03408981ef607cde889f18007b660f07e0ff3590cfdad78b009fd3d90ee83c9e",
+        "gitBlob": "080772e59627137460c09a04effe7f4edaecc55c"
+      },
+      {
+        "path": "davinci/vize_l1_to_l2/tests/original_template_queries.rs",
+        "sha256": "71f3509f814a93395709a8513a4d6564b04f13fe7b70d54e27706ef10f230fc4",
+        "gitBlob": "400490b7ae55eec0b1fd80cac5da2219888f8ee5"
+      },
+      {
+        "path": "davinci/vize_l3/src/decision/template_queries/owners.rs",
+        "sha256": "6054711824d61cf6fab997a1f0d98fdd81bd1b0b828e89787ac9b78b59b68377",
+        "gitBlob": "2a3f324867aaf1cf15ab82b7ed815d4166cfcca0"
+      },
+      {
+        "path": "davinci/vize_l3/src/decision/template_queries/publication.rs",
+        "sha256": "8e575f73656e056e196d77b8dfec1e334eada4d310e7d699c52f7c246d57cd8e",
+        "gitBlob": "a2caf19a9861eae9aed75d13094ac046aa4f159f"
+      },
+      {
+        "path": "davinci/vize_l3/src/decision/template_queries/tests.rs",
+        "sha256": "123d0ef812a59a3de3a503d033ef6c56c5ee818f008ae397391ea833c041bb4e",
+        "gitBlob": "2a93605589de21dd414b306b4b8462eba04748dd"
+      },
+      {
+        "path": "davinci/vize_l3/tests/static_hoist_decisions.rs",
+        "sha256": "3dae1c0249ce2b754198b0efd19833aa91a4744dc3c7bb2e8028da88722ccad1",
+        "gitBlob": "c4048d0be107fdad478ca9ee05ee178aa5abb502"
+      },
+      {
+        "path": "davinci/vize_l3/tests/static_hoist_decisions/depth.rs",
+        "sha256": "af8ae7f33b7a6782a513cbca2015be7c212eff94d436405b6c4f046616a7a619",
+        "gitBlob": "7f9a024b15189807306445b16a7e6bf634b777e4"
+      },
+      {
+        "path": "davinci/vize_l3/tests/static_hoist_decisions/host_empty_analysis.rs",
+        "sha256": "2001e7a71669b2dd4799d16cb74d5e4031eb5dbea9f270a6d1ec6d419f552cee",
+        "gitBlob": "7e825bd9446cefd8825bd5ee71fd742ace01d3c8"
+      },
+      {
+        "path": "davinci/vize_l3/tests/static_hoist_decisions/observed.rs",
+        "sha256": "dfd8585b64cd1f20671faba695a116b58b9dc677430bc594e646eff152f3c6c6",
+        "gitBlob": "78f06a7dcfe0295180742f321d512c2dc910e2e5"
+      },
+      {
+        "path": "davinci/vize_l3/tests/static_hoist_decisions/original_for.rs",
+        "sha256": "b658ccb165cc13c096584638682fb6e3dd81fcdf29f9529116d8c270eb6f53af",
+        "gitBlob": "151198c16ffa9d093a07c060aa8d0420e433081d"
+      },
+      {
+        "path": "davinci/vize_l3/tests/static_hoist_decisions/paired.rs",
+        "sha256": "3f07f397fcb5a50d7ccb004f7dc4e71b76434d50966d4781515c122e7c15949f",
+        "gitBlob": "84e91a1c86c469edc8bc01f8467c3f40446ed18a"
+      },
+      {
+        "path": "davinci/vize_l4/src/targets/dom/analysis/template.rs",
+        "sha256": "fefcf11cf2c6870867e9bc31bf7deed47602fca14ca9f224064674de7dccc64e",
+        "gitBlob": "b5c1fb02fb89fa2b1f205c0dcfd9f5e737c713fe"
+      },
+      {
+        "path": "davinci/vize_l4/src/targets/dom/artifact/prepared.rs",
+        "sha256": "2c7ab5a3cd0d98cd97ae8148db5b29114dae81dfd99b649603b108e351c17f28",
+        "gitBlob": "d420a01c1a560b2375de5f14a326fe67de6c6741"
+      }
+    ]
+  },
+  "deferred": {
+    "timedProfilesIncluded": false,
+    "ignoredPerformanceProfilesIncluded": false,
+    "31PairsAndAA": "diagnostic only after separate root review; no argv or acceptance credit here",
+    "closureOrBroadCompletionCredit": false
+  },
+  "ambiguities": []
+}
