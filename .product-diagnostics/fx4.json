@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "source": "e8d77b8fcfdf6016e2a01a4870b1c8e510d08bbd",
-  "tree": "e86e1c3940ffb5758db930d2a40155cbc8d69b01",
+  "source": "1eeb313a6b27731e9b87a6e3958808070370bb8a",
+  "tree": "6468224e027447bdad47f9434381b78331230308",
   "rust": "1.100.0",
   "profile": "ci",
   "runtime": {
@@ -12,8 +12,15 @@
     {
       "package": "vize_maestro",
       "target": "vize_maestro",
-      "selector": ["--lib"],
-      "requiredFeatures": ["default", "native", "glyph", "retained-program"],
+      "selector": [
+        "--lib"
+      ],
+      "requiredFeatures": [
+        "default",
+        "native",
+        "glyph",
+        "retained-program"
+      ],
       "laws": [
         {
           "name": "ide::native_code_actions::authority_tests::native_byte_spans_keep_complete_lf_cr_crlf_and_supplementary_unicode_packets",
@@ -125,14 +132,33 @@
           "name": "ide::diagnostics::editor_source_action_tests::pinned_tsgo_refactor_gap_stays_explicit_and_unadvertised",
           "source": "crates/vize_maestro/src/ide/diagnostics/editor_source_action_tests.rs",
           "ignored": false
+        },
+        {
+          "name": "ide::native_code_actions::ordered::tests::generated_positions_keep_the_frozen_policy_for_all_three_edit_batches",
+          "source": "crates/vize_maestro/src/ide/native_code_actions/ordered/tests.rs",
+          "ignored": false
+        },
+        {
+          "name": "ide::native_code_actions::ordered::tests::authored_bytes_keep_the_frozen_policy_for_all_three_edit_batches",
+          "source": "crates/vize_maestro/src/ide/native_code_actions/ordered/tests.rs",
+          "ignored": false
+        },
+        {
+          "name": "ide::native_code_actions::ordered::tests::compacted_insertions_keep_text_order_boundary_refusals_and_later_ranges",
+          "source": "crates/vize_maestro/src/ide/native_code_actions/ordered/tests.rs",
+          "ignored": false
         }
       ]
     },
     {
       "package": "vize_l0",
       "target": "vize_l0",
-      "selector": ["--lib"],
-      "requiredFeatures": ["default"],
+      "selector": [
+        "--lib"
+      ],
+      "requiredFeatures": [
+        "default"
+      ],
       "laws": [
         {
           "name": "diag::fix::tests::owned_fix_constructors_preserve_the_complete_public_json_bytes",
@@ -154,7 +180,10 @@
     {
       "package": "vize_patina",
       "target": "integration",
-      "selector": ["--test", "integration"],
+      "selector": [
+        "--test",
+        "integration"
+      ],
       "requiredFeatures": [],
       "laws": [
         {
@@ -165,7 +194,7 @@
       ]
     }
   ],
-  "total": 26,
+  "total": 29,
   "files": [
     {
       "path": ".cargo/config.toml",
@@ -269,7 +298,7 @@
     },
     {
       "path": "crates/vize_maestro/src/ide/native_code_actions.rs",
-      "sha256": "744c7bed438a5b96175267df786721037c41471f5725b9f9a6e0b477aaaff90a"
+      "sha256": "8d3e45188b1c08cf9eb027cfa3f21895f583cccdc3284b12284f25d7358b0c8f"
     },
     {
       "path": "crates/vize_maestro/src/ide/native_code_actions/authority_tests.rs",
@@ -278,6 +307,14 @@
     {
       "path": "crates/vize_maestro/src/ide/native_code_actions/import_projection.rs",
       "sha256": "b5b07278c9289c50e745d09d05d2dce2d36030f0e58d579eab25cfc1dfdecb23"
+    },
+    {
+      "path": "crates/vize_maestro/src/ide/native_code_actions/ordered.rs",
+      "sha256": "a89a59807eee6f70b898abb26890df4267afac53cc758c30fd6f68a83954fd4c"
+    },
+    {
+      "path": "crates/vize_maestro/src/ide/native_code_actions/ordered/tests.rs",
+      "sha256": "8ccaecc68f567f40fe3c5c842faacae5bd0e91079346441a6f570b99b81e6891"
     },
     {
       "path": "crates/vize_maestro/src/ide/native_code_actions/tests.rs",

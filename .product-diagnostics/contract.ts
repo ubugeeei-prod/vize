@@ -68,16 +68,16 @@ export interface Fx4 extends Source {
   profile: "ci";
   runtime: { version: string; sha256: string };
   targets: Target[];
-  total: 26;
+  total: 29;
 }
 export function parseFx4(value: unknown): Fx4 {
   object(value);
   assert.equal(value.schema, 1);
   assert.equal(value.rust, "1.100.0");
   assert.equal(value.profile, "ci");
-  assert.equal(value.total, 26);
-  assert.equal(value.source, "e8d77b8fcfdf6016e2a01a4870b1c8e510d08bbd");
-  assert.equal(value.tree, "e86e1c3940ffb5758db930d2a40155cbc8d69b01");
+  assert.equal(value.total, 29);
+  assert.equal(value.source, "1eeb313a6b27731e9b87a6e3958808070370bb8a");
+  assert.equal(value.tree, "6468224e027447bdad47f9434381b78331230308");
   assert(Array.isArray(value.targets) && value.targets.length === 3);
   let count = 0,
     ignored = 0;
@@ -98,7 +98,7 @@ export function parseFx4(value: unknown): Fx4 {
       if (law.ignored) ignored++;
     }
   }
-  assert.equal(count, 26);
+  assert.equal(count, 29);
   assert.equal(ignored, 1);
   assert(Array.isArray(value.files) && value.files.length > 4);
   for (const file of value.files) {

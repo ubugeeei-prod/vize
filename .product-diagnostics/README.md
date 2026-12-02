@@ -2,7 +2,7 @@
 
 This controller is prepared for independent review. It has not built Rust,
 started the product's native backend, measured performance, or dispatched
-Actions. Its parent fd801 and run46953043251 remain immutable. No performance
+Actions. Historical fd801 and run46953043251 remain immutable. No performance
 hold, size gate, test/golden assertion, baseline or budget is changed.
 
 The existing dispatch workflow has two explicitly selected modes. `fx4` runs
@@ -14,11 +14,11 @@ packaging. Individual builds have an18-minute cap clipped to remaining time.
 These lanes separate existing build recipes; they perform no timed operation
 and have no performance verdict. No retry or data-dependent extension exists.
 
-The FX4 source is exact e8d77b8fcfdf6016e2a01a4870b1c8e510d08bbd, tree
-e86e1c3940ffb5758db930d2a40155cbc8d69b01. Its58 declared source images include
+The FX4 source is exact1eeb313a6b27731e9b87a6e3958808070370bb8a, tree
+6468224e027447bdad47f9434381b78331230308. Its60 declared source images include
 all cumulative changes, all four locks, test/fixture owners and registrations.
 Three actual library/integration ELFs are selected from strict Cargo JSON and
-retained before execution. Their26 exact named laws are22Maestro,3L0,1Patina.
+retained before execution. Their29 exact named laws are25Maestro,3L0,1Patina.
 The Patina law is in the explicit registered integration target because that
 package has autotests=false. Every exact invocation requires one actual named
 pass and zero ignored/failed tests. The one ignored native packet law is
@@ -100,5 +100,20 @@ outputs alone have a separate declared16MiB whole-text materialization bound,
 with no truncation and complete raw retained on refusal. A bounded-memory
 synthetic stream exceeds the host's actual V8 string limit without a large
 local file; split-codepoint and malformed/tail controls accompany all old12.
-Source pins/recipes,26laws, backend/oracles, job/work/process caps stay exact.
+The stream-only parent acd0 preserved original source pins/recipes,26laws,
+backend/oracles and all job/work/process caps. This separate source-pin child
+retains every old26 law and adds only the three registered ordering controls.
 No new diagnostic or correctness dispatch is authorized by this implementation.
+
+The prior exacte8 correctness run46985430760 failed real Rust compilation with
+one LSP/owned-edit type mismatch and four missing range fields in its generated
+binding-origin caller. It executed zero Rust laws; all12 driver controls passed.
+The independently source-reviewed causal1eeb repair keeps binding_origins byte
+identical and extracts one private endpoint-policy kernel, retaining old LSP
+conversion timing and authored u32 ordering without new admission authority.
+Its three extra laws independently compare4096 triples per representation plus
+compaction/boundary cases to the frozen98ac old allocating policy. All old26
+function rows and complete action/JSON/native oracles remain unchanged. This
+29-law prospective controller is separate from the stream-only acd0 parent;
+source/tree/60file images and count/title change only. No Rust/native execution,
+source-cost, performance/size pass or new dispatch is claimed for1eeb.
