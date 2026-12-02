@@ -1,0 +1,29 @@
+[l3-dump-v2]
+phase=built
+
+[l3-dump-v2.regions]
+id=0 parent=- owner=- span=0:200
+
+[l3-dump-v2.ops]
+id=0 kind=l3.set-prop region=0 effect=- span=0:200
+id=1 kind=l3.set-dynamic-props region=0 effect=- span=0:200
+id=2 kind=l3.set-text region=0 effect=- span=0:200
+id=3 kind=l3.set-event region=0 effect=- span=0:200
+id=4 kind=l3.set-html region=0 effect=- span=0:200
+id=5 kind=l3.set-template-ref region=0 effect=- span=0:200
+id=6 kind=l3.insert-node region=0 effect=- span=0:200
+id=7 kind=l3.prepend-node region=0 effect=- span=0:200
+id=8 kind=l3.directive region=0 effect=- span=0:200
+id=9 kind=l3.if region=0 effect=- span=0:200
+id=10 kind=l3.for region=0 effect=- span=0:200
+id=11 kind=l3.create-component region=0 effect=- span=0:200
+id=12 kind=l3.slot-outlet region=0 effect=- span=0:200
+id=13 kind=l3.get-text-child region=0 effect=- span=0:200
+id=14 kind=l3.child-ref region=0 effect=- span=0:200
+id=15 kind=l3.next-ref region=0 effect=- span=0:200
+id=16 kind=l3.set-child-value region=0 effect=- span=0:200
+id=17 kind=l3.render-expr region=0 effect=- span=0:200
+
+[l3-dump-v2.edges]
+
+[l3-dump-v2.effects]

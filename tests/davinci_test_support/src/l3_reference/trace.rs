@@ -8,6 +8,11 @@ use creusot_std::prelude::*;
 
 use super::program::{Op, OpKind, Program};
 
+#[cfg(all(test, not(creusot)))]
+mod contract_cases;
+#[cfg(all(test, not(creusot)))]
+mod use_cases;
+
 #[cfg_attr(not(creusot), derive(Clone, Copy, Debug, PartialEq, Eq))]
 #[cfg_attr(creusot, derive(Clone, Copy))]
 pub enum Backend {
