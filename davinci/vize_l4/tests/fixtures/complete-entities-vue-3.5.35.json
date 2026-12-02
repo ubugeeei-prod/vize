@@ -1,0 +1,79 @@
+{
+  "schema": "vize.complete-entity-vue-reference",
+  "compiler": {
+    "name": "@vue/compiler-dom",
+    "version": "3.5.35",
+    "integrity": "sha512-k+bprkXxuqhVajgTx5mUHuir7TwQzUKOWR40ng1ncAqQRPnrLngGGgqVEEhOnTMlc8btHYVKmrP8s5Qyg0hvYA=="
+  },
+  "ssrCompiler": {
+    "name": "@vue/compiler-ssr",
+    "version": "3.5.35",
+    "integrity": "sha512-rGhAeXgdM7/ffTJGXT69rCCdTmjDewnFuUZfBQQHTdcEBeWdT5HCGY60y2ytLJr9/Dsu7IntUi5z/w0h6Rjnzw=="
+  },
+  "options": {
+    "mode": "module",
+    "prefixIdentifiers": true,
+    "hoistStatic": false,
+    "comments": true,
+    "filename": "CompleteEntities.vue"
+  },
+  "fixtures": [
+    {
+      "id": "text",
+      "source": "<p>&fjlig; &NotEqualTilde; &acE; &nparsl;</p>",
+      "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"p\", null, \"fj ≂̸ ∾̳ ⫽⃥\"))\n}",
+      "sourceSha256": "c5ce0349be0eb4f2132b4411ae8a4ae3a28a9eda92d98cfde426efb93245e68d",
+      "codeSha256": "e88b23375e2c63d861b4eaecca1696129f3c22fcebec47f2ed385d6eceee15ad",
+      "ssrCode": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<p${_ssrRenderAttrs(_attrs)}>fj ≂̸ ∾̳ ⫽⃥</p>`)\n}",
+      "ssrCodeSha256": "3b828cc1a1262451e13be15ab8d8c7ec852c30c9d5e2a326eb3527cf8c4da7dd",
+      "warnings": []
+    },
+    {
+      "id": "attributes",
+      "source": "<div title=\"&fjlig; &NotEqualTilde;\" class=\"&fjlig; fj\"></div>",
+      "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    title: \"fj ≂̸\",\n    class: \"fj fj\"\n  }))\n}",
+      "sourceSha256": "dc0697be1beb2cc571d8aa480776397ab224a177cb897623dc66e09bf9c721e6",
+      "codeSha256": "c3b5f0d559e668b51f2ca12f92618d96ad405ab470da06cd5d661939b5f04df3",
+      "ssrCode": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps({\n    title: \"fj ≂̸\",\n    class: \"fj fj\"\n  }, _attrs))}></div>`)\n}",
+      "ssrCodeSha256": "fd03e458cd13ba203554c163358610849fdcd6bed60777f47e5739ad2f8b6fe4",
+      "warnings": []
+    },
+    {
+      "id": "v-pre",
+      "source": "<div v-pre title=\"&fjlig;\">&fjlig; &NotEqualTilde;</div>",
+      "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", { title: \"fj\" }, \"fj ≂̸\"))\n}",
+      "sourceSha256": "21f2dbec5b62ad95fa3bc8a651d3b1dd7c96b8f28296951c3c01b9e1087896ee",
+      "codeSha256": "a936abb596dcd352e2df92e4266ac865c0c1cd3340ac46837a9622cb031809bc",
+      "ssrCode": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps({ title: \"fj\" }, _attrs))}>fj ≂̸</div>`)\n}",
+      "ssrCodeSha256": "5eda044ff599c61c4062299a3508baaaea695610ec698204bedfd3bf81f15eff",
+      "warnings": []
+    },
+    {
+      "id": "table",
+      "source": "<table><div title=\"&fjlig;\">&NotEqualTilde;</div><tr><td>&fjlig;</td></tr></table>",
+      "code": "import { createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"table\", null, [\n    _createElementVNode(\"div\", { title: \"fj\" }, \"≂̸\"),\n    _createElementVNode(\"tr\", null, [\n      _createElementVNode(\"td\", null, \"fj\")\n    ])\n  ]))\n}",
+      "sourceSha256": "43522900c3b3f2520b9db7d4c0fefe8ad234bc7c25ce2567d853f2d5b4b64d73",
+      "codeSha256": "e53a8004ed00a9ff58d6ab2dba878fff9a696eb16e791948896514ed64e6d295",
+      "ssrCode": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<table${_ssrRenderAttrs(_attrs)}><div title=\"fj\">≂̸</div><tr><td>fj</td></tr></table>`)\n}",
+      "ssrCodeSha256": "faf6ccd15d9d5783a6ea828f7867725fcc24f331b7e50d2ec946c106ae753dad",
+      "warnings": [
+        {
+          "message": "<div> cannot be child of <table>, according to HTML specifications. This can cause hydration errors or potentially disrupt future functionality."
+        },
+        {
+          "message": "<tr> cannot be child of <table>, according to HTML specifications. This can cause hydration errors or potentially disrupt future functionality."
+        }
+      ]
+    },
+    {
+      "id": "context",
+      "source": "<p title=\"&amp=1 &timesX &#128; &unknown;\">&amp=1 &timesX &#128; &unknown;</p>",
+      "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"p\", { title: \"&amp=1 &timesX € &unknown;\" }, \"&=1 ×X € &unknown;\"))\n}",
+      "sourceSha256": "91aa873ee0f6a26a4e8ecacb7cf2f37da92bcbe3a3c43ced8928ca9f7c0eb9e9",
+      "codeSha256": "ba99de49955b0310a0f020e271219823c4cbecd65077bc4e3985209ff54b1221",
+      "ssrCode": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<p${_ssrRenderAttrs(_mergeProps({ title: \"&amp=1 &timesX € &unknown;\" }, _attrs))}>&amp;=1 ×X € &amp;unknown;</p>`)\n}",
+      "ssrCodeSha256": "1574e50f3f720d57ac2ee58a8c03a4745bbe588ea006576bcfb5b41775768ce8",
+      "warnings": []
+    }
+  ]
+}

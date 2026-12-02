@@ -138,6 +138,46 @@ mod tests {
     }
 
     #[test]
+    fn complete_named_reference_modules_match_pinned_vue() {
+        use crate::targets::dom::artifact::{
+            DomEmitMode, DomEmitOptions, emit_dom_source_with_options,
+        };
+        use vize_l0::Allocator;
+        use vize_l1_to_l2::lower::LegacyCaps;
+
+        let reference: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../../tests/fixtures/complete-entities-vue-3.5.35.json"
+        ))
+        .unwrap();
+        assert_eq!(reference["compiler"]["version"], "3.5.35");
+        let fixtures = reference["fixtures"].as_array().unwrap();
+        assert_eq!(fixtures.len(), 5);
+        for fixture in fixtures {
+            let allocator = Allocator::new();
+            let source = fixture["source"].as_str().unwrap();
+            let actual = emit_dom_source_with_options(
+                &allocator,
+                source,
+                LegacyCaps::VUE3,
+                &DomEmitOptions {
+                    mode: DomEmitMode::Module,
+                    prefix_identifiers: true,
+                    hoist_static: false,
+                    comments: true,
+                    ..DomEmitOptions::DEFAULT
+                },
+            )
+            .unwrap();
+            assert_eq!(
+                actual.assembled().as_str(),
+                fixture["code"].as_str().unwrap(),
+                "{}",
+                fixture["id"]
+            );
+        }
+    }
+
+    #[test]
     fn preserves_every_named_reference_expansion_in_both_contexts() {
         for (spelling, expansion) in htmlize::ENTITIES.entries() {
             let Ok(source) = core::str::from_utf8(spelling) else {
