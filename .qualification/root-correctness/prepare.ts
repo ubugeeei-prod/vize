@@ -23,9 +23,14 @@ record(manifest);
 assert.equal(manifest.base, BASE);
 assert.equal(manifest.head, HEAD);
 assert.ok(Array.isArray(manifest.files));
+assert.equal(manifest.files.length, 21);
+const manifestPaths: string[] = [];
 for (const row of manifest.files) {
   record(row);
   assert.ok(typeof row.path === "string" && typeof row.sha256 === "string");
+  assert.ok(typeof row.bytes === "number" && Number.isSafeInteger(row.bytes) && row.bytes > 0);
+  assert.equal(fs.statSync(path.join(ROOT, row.path)).size, row.bytes);
+  manifestPaths.push(row.path);
   assert.ok(!path.isAbsolute(row.path) && !row.path.split("/").includes(".."));
   assert.equal(
     sha(fs.readFileSync(path.join(ROOT, row.path))),
@@ -33,6 +38,18 @@ for (const row of manifest.files) {
     `frozen driver ${row.path}`,
   );
 }
+assert.equal(new Set(manifestPaths).size, manifestPaths.length);
+const actualPaths = [".github/workflows/03-source-comparison.yml"];
+function inputs(directory: string): void {
+  for (const entry of fs.readdirSync(path.join(ROOT, directory), { withFileTypes: true })) {
+    const file = path.posix.join(directory, entry.name);
+    if (entry.isDirectory()) inputs(file);
+    else if (entry.name !== "manifest.json") actualPaths.push(file);
+  }
+}
+inputs(".qualification/root-correctness");
+assert.deepEqual(manifestPaths.toSorted(), actualPaths.toSorted());
+assert.equal(process.version, "v24.14.0");
 assert.equal(
   process.env.VIZE_LSP_CURRENT_BASELINE,
   undefined,
@@ -120,9 +137,9 @@ assert.equal(
   sha(fs.readFileSync(corsa)),
   "4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4",
 );
-captured("rustc", ["-Vv"], ROOT, "rustc-identity");
-captured("cargo", ["--version"], ROOT, "cargo-identity");
-captured(
+await captured("rustc", ["-Vv"], ROOT, "rustc-identity");
+await captured("cargo", ["--version"], ROOT, "cargo-identity");
+await captured(
   process.execPath,
   ["--test", "--test-reporter=tap", "tests/tooling/retired-tooling-languages.test.ts"],
   ROOT,

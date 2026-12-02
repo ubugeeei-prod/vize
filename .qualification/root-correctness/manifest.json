@@ -25,33 +25,43 @@
   "files": [
     {
       "path": ".github/workflows/03-source-comparison.yml",
-      "bytes": 2714,
-      "sha256": "cd038d44a75816ff5a7b95abe8a5affdf7d17dd35003125e40ee5ff060a25dd0"
+      "bytes": 6381,
+      "sha256": "903ce4481b2757cff8dd5e60e594ed00b0e912141392f3740d23737e3b90f580"
     },
     {
       "path": ".qualification/root-correctness/build.ts",
-      "bytes": 6076,
-      "sha256": "99915852d189aac3c131be7cd00f2c4bcafd689674e82daf16f6880971dfe154"
+      "bytes": 6094,
+      "sha256": "172f7a311162573472d0de43a4b37c57d384f1fc83b210bcceba655b68b74d1c"
     },
     {
       "path": ".qualification/root-correctness/cache.ts",
-      "bytes": 3197,
-      "sha256": "8881066460654d55708af8037f51e5fb5b27c47fc3b243d32fb30eb36d59e3c8"
+      "bytes": 7832,
+      "sha256": "a5132419c687800e8649ee048494ab86ee8987548c2ecc984924bea1ad7d50d6"
     },
     {
       "path": ".qualification/root-correctness/common.ts",
-      "bytes": 3164,
-      "sha256": "aaf68c352a1a06c0f5aa7e688322252a565aa3a6f881615d3d24500de35286ac"
+      "bytes": 8161,
+      "sha256": "da6044978d936ede947ffe0997cbcc4b127219c76f1be8384ca9668b7af5b265"
+    },
+    {
+      "path": ".qualification/root-correctness/deadline.ts",
+      "bytes": 8716,
+      "sha256": "6c520b257ee1bb417a461f6bcd84586874396a0d4f401feecdeb82b3b6c89f48"
     },
     {
       "path": ".qualification/root-correctness/host-controls.ts",
-      "bytes": 11623,
-      "sha256": "2810693d9868d46908a2cd097fcc0654350064788bfacbccde4cfe95f0255ed3"
+      "bytes": 25875,
+      "sha256": "fca30e87795420365a7bec0ed168b3e62af28e8f69d87609ec6091e424432f98"
     },
     {
       "path": ".qualification/root-correctness/layouts.ts",
       "bytes": 7301,
       "sha256": "5c921b7ef9f1efe9d5706bf91bae81bcbaf53e00a3c0960790f4d14f967535fd"
+    },
+    {
+      "path": ".qualification/root-correctness/original-preload.ts",
+      "bytes": 449,
+      "sha256": "9a2d8067fe775c83281884e83f9c48d2a06472144b0b16fe20d4dea80b87162d"
     },
     {
       "path": ".qualification/root-correctness/original/CodeActionUtf16.vue.txt",
@@ -75,23 +85,33 @@
     },
     {
       "path": ".qualification/root-correctness/packets.ts",
-      "bytes": 11777,
-      "sha256": "9a1c9959a4a37ebfc84ca17eb19ab007be9d60520fe11c43448348fbbc99fb43"
+      "bytes": 13869,
+      "sha256": "23fd7df32e83eeef50502fe2461b637182bcb5b33f4b136c892c5428fc325097"
+    },
+    {
+      "path": ".qualification/root-correctness/preload-observer.ts",
+      "bytes": 3362,
+      "sha256": "a349a64280872e37e21120c7604f80b677d9ea8c9649f63ffb1605ed36397c0f"
     },
     {
       "path": ".qualification/root-correctness/prepare.ts",
-      "bytes": 5020,
-      "sha256": "cc572ae3c8a05eca6146ff0b8f5e76b57ef4215efbad6cde69a5c071b498a002"
+      "bytes": 5913,
+      "sha256": "0020717e4d2a094736097bf49ee7ff0bef8c95c2e3c01887229fc68178427807"
     },
     {
       "path": ".qualification/root-correctness/protocol.md",
-      "bytes": 10284,
-      "sha256": "ae646af28246172da46bb55fe912d7a87fc2ad95f4c517bb7d237aebc0b9dca3"
+      "bytes": 14043,
+      "sha256": "01515f3f532aacf72f906f12403849408e1511c3f9d9c20bb3c87f0112d67e13"
     },
     {
       "path": ".qualification/root-correctness/run.ts",
-      "bytes": 13813,
-      "sha256": "e12c3d7d5c1ad0fb460f07c159c5bbd07df01c3abc5c17e5cced9f48627db5e0"
+      "bytes": 17086,
+      "sha256": "a64312698fe4189ceed85ae9e95435cd6265b2b10000d0ec053c06f399c71454"
+    },
+    {
+      "path": ".qualification/root-correctness/session-mirror.ts",
+      "bytes": 4133,
+      "sha256": "4f17b6a251a277c15b92a736c193aec3f1346a8a8b69cd25c1175a853280c610"
     },
     {
       "path": ".qualification/root-correctness/source-custody.json",
@@ -99,9 +119,28 @@
       "sha256": "ef4bff81992ac714403ba0a84b29a64ff031aa55dce31c50db881d98f333cb31"
     },
     {
+      "path": ".qualification/root-correctness/supervise.ts",
+      "bytes": 487,
+      "sha256": "c48e1b6db78dcadd12f52fff1b5f75ff4c8b913e03995299b26696244ae91ba8"
+    },
+    {
       "path": ".qualification/root-correctness/tsconfig.json",
       "bytes": 340,
       "sha256": "c5408774e4609cf2498decc7c72a1c8fd309b5fcde376cdf954a7c002f2d2b08"
     }
+  ],
+  "priorObserver": "de7e5f488680b658a414e7de7d696522b2f35d07",
+  "observerControls": {
+    "negativeCases": 53,
+    "fixtureStates": 35,
+    "productExecutions": 0,
+    "rustBuilds": 0
+  },
+  "repairs": [
+    "complete bidirectional string/integer ID inventory",
+    "immutable actual-job-start shared deadline and reserved cleanup",
+    "durable started/PID/raw/outcome and residual-group quiescence",
+    "passive native byte mirrors and original-client EOF flush",
+    "transactional complete cache capture preserving failure roots and original causes"
   ]
 }

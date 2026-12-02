@@ -44,7 +44,7 @@ for (const [role, revision] of [
 ] as const) {
   const source = sourceRoot(role);
   clean(source, revision);
-  captured(
+  await captured(
     "cargo",
     ["build", "--locked", "--profile", "ci", "-p", "vize"],
     source,
@@ -110,7 +110,7 @@ for (const [role, revision] of [
   const source = sourceRoot(role);
   for (const [index, [crate, filter, count]] of cohorts.entries()) {
     const label = `${role}-rust-${index}`;
-    captured(
+    await captured(
       "cargo",
       ["test", "--locked", "--profile", "ci", "-p", crate, "--lib", filter, "--", "--nocapture"],
       source,
@@ -137,7 +137,7 @@ for (const [role, revision] of [
     );
   }
   if (role === "head") {
-    captured(
+    await captured(
       "cargo",
       [
         "test",

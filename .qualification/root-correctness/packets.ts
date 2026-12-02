@@ -45,6 +45,51 @@ export function message(value: unknown): asserts value is Message {
       typeof value.id === "number" ||
       typeof value.id === "string",
   );
+  if (Object.hasOwn(value, "id"))
+    assert.ok(
+      typeof value.id === "string" ||
+        (typeof value.id === "number" && Number.isSafeInteger(value.id)),
+      "complete supported JSON-RPC id domain",
+    );
+  if (typeof value.method === "string")
+    assert.ok(
+      !Object.hasOwn(value, "result") && !Object.hasOwn(value, "error"),
+      "request/notification cannot also be a response",
+    );
+  else
+    assert.ok(
+      Object.hasOwn(value, "id") &&
+        Object.hasOwn(value, "result") !== Object.hasOwn(value, "error"),
+      "one complete response outcome",
+    );
+}
+export function wireInventory(
+  client: Message[],
+  server: Message[],
+): { clientRequests: number; serverRequests: number } {
+  const key = (packet: Message) => `${typeof packet.id}:${JSON.stringify(packet.id)}`;
+  function direction(requestWire: Message[], responseWire: Message[], label: string): number {
+    const requests = requestWire.filter(
+      (packet) => typeof packet.method === "string" && Object.hasOwn(packet, "id"),
+    );
+    const responses = responseWire.filter(
+      (packet) => packet.method === undefined && Object.hasOwn(packet, "id"),
+    );
+    const ids = requests.map(key);
+    assert.equal(new Set(ids).size, ids.length, `${label}: duplicate request id`);
+    const responseIds = responses.map(key);
+    assert.equal(new Set(responseIds).size, responseIds.length, `${label}: duplicate response id`);
+    assert.deepEqual(
+      [...responseIds].sort(),
+      [...ids].sort(),
+      `${label}: orphan or missing whole response, including string ids`,
+    );
+    return requests.length;
+  }
+  return {
+    clientRequests: direction(client, server, "client request/server response"),
+    serverRequests: direction(server, client, "server request/client response"),
+  };
 }
 export function decode(bytes: Buffer): Message[] {
   const messages: Message[] = [];
@@ -160,7 +205,7 @@ export function reconcile(
   revision: string,
   binarySha256: string,
   journal?: Journal,
-): { client: Buffer; server: Message[] } {
+): { client: Buffer; server: Message[]; serverBytes: Buffer; stderrBytes: Buffer } {
   const observation = readJson(path.join(directory, "observation.json"));
   record(observation);
   assert.equal(observation.schema, "vize.lsp.session.observation");
@@ -210,12 +255,14 @@ export function reconcile(
   const client = buffers.get("client");
   const serverBytes = buffers.get("server");
   assert.ok(client && serverBytes);
-  const requests = decode(client).filter(
-    (packet) => typeof packet.method === "string" && typeof packet.id === "number",
+  const clientPackets = decode(client);
+  const requests = clientPackets.filter(
+    (packet) => typeof packet.method === "string" && Object.hasOwn(packet, "id"),
   );
   const server = decode(serverBytes);
+  wireInventory(clientPackets, server);
   const responses = server.filter(
-    (packet) => typeof packet.id === "number" && packet.method === undefined,
+    (packet) => Object.hasOwn(packet, "id") && packet.method === undefined,
   );
   assert.equal(
     new Set(requests.map((packet) => packet.id)).size,
@@ -239,7 +286,7 @@ export function reconcile(
   assert.ok(decode(client).some((packet) => packet.method === "exit"));
   if (journal) {
     assert.deepEqual(
-      responses,
+      responses.filter((packet) => typeof packet.id === "number"),
       journal.responses,
       "passive full response journal reconciles with all received bytes",
     );
@@ -249,7 +296,9 @@ export function reconcile(
       "passive notification journal reconciles with all received bytes",
     );
   }
-  return { client, server };
+  const stderrBytes = buffers.get("stderr");
+  assert.ok(stderrBytes);
+  return { client, server, serverBytes, stderrBytes };
 }
 export async function closeAndRetain(
   client: Session,
@@ -259,7 +308,7 @@ export async function closeAndRetain(
   lane: string,
   revision: string,
   priorErrors: unknown[],
-): Promise<{ client: Buffer; server: Message[] }> {
+): Promise<{ client: Buffer; server: Message[]; serverBytes: Buffer; stderrBytes: Buffer }> {
   const errors = [...priorErrors];
   let forcedCleanup = false;
   try {

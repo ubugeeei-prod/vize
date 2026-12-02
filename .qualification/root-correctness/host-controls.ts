@@ -2,8 +2,20 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { spawn } from "node:child_process";
+import { pathToFileURL } from "node:url";
 import { BASE, EVIDENCE, RECIPE, captured, json, record, readJson, save, sha } from "./common.ts";
-import { Journal, decode, reconcile, closeAndRetain, type Session } from "./packets.ts";
+import {
+  Journal,
+  decode,
+  reconcile,
+  closeAndRetain,
+  wireInventory,
+  type Session,
+} from "./packets.ts";
+import { Budget, Lifetime } from "./deadline.ts";
+import { sessionMirror } from "./session-mirror.ts";
+import { installNativeObserver } from "./preload-observer.ts";
 import { LAYOUTS, materialize, policy } from "./layouts.ts";
 import { ownedCache } from "./cache.ts";
 
@@ -159,7 +171,14 @@ for (const [name, args, expectedSignal] of [
     "SIGTERM",
   ],
 ] as const) {
-  assert.throws(() => captured(process.execPath, [...args], fixture, `host-${name}`));
+  const owner = new Lifetime(Budget.control(), path.join(EVIDENCE, "host-lifetimes", name));
+  try {
+    await assert.rejects(
+      captured(process.execPath, [...args], fixture, `host-${name}`, process.env, { owner }),
+    );
+  } finally {
+    owner.dispose();
+  }
   const directory = path.join(EVIDENCE, "commands", `host-${name}`);
   assert.deepEqual(fs.readFileSync(path.join(directory, "stdout.bin")), Buffer.from([0xff, 0x61]));
   assert.deepEqual(fs.readFileSync(path.join(directory, "stderr.bin")), Buffer.from([0xfe]));
@@ -168,6 +187,334 @@ for (const [name, args, expectedSignal] of [
   assert.equal(outcome.signal, expectedSignal);
   assert.equal(outcome.status, expectedSignal === null ? 7 : null);
   negatives++;
+}
+
+const packets = (...values: unknown[]) => decode(Buffer.concat(values.map(frame)));
+wireInventory(
+  packets(
+    { jsonrpc: "2.0", id: 1, method: "one" },
+    { jsonrpc: "2.0", id: "1", method: "two" },
+    { jsonrpc: "2.0", id: "server", result: null },
+  ),
+  packets(
+    { jsonrpc: "2.0", id: 1, result: null },
+    { jsonrpc: "2.0", id: "1", result: null },
+    { jsonrpc: "2.0", id: "server", method: "workspace/configuration" },
+  ),
+);
+for (const [clientPackets, serverPackets] of [
+  [packets(), packets({ jsonrpc: "2.0", id: "orphan", result: null })],
+  [
+    packets({ jsonrpc: "2.0", id: 1, method: "one" }),
+    packets({ jsonrpc: "2.0", id: "1", result: null }),
+  ],
+  [
+    packets(
+      { jsonrpc: "2.0", id: "duplicate", method: "one" },
+      { jsonrpc: "2.0", id: "duplicate", method: "two" },
+    ),
+    packets(),
+  ],
+  [
+    packets({ jsonrpc: "2.0", id: 1, method: "one" }),
+    packets({ jsonrpc: "2.0", id: 1, result: null }, { jsonrpc: "2.0", id: 1, result: null }),
+  ],
+  [packets(), packets({ jsonrpc: "2.0", id: "server", method: "workspace/configuration" })],
+  [packets({ jsonrpc: "2.0", id: 1, result: null }), packets()],
+] as const) {
+  assert.throws(
+    () => wireInventory([...clientPackets], [...serverPackets]),
+    /orphan|missing|duplicate/,
+  );
+  negatives++;
+}
+for (const extra of [
+  { jsonrpc: "2.0", id: "orphan", result: null },
+  { jsonrpc: "2.0", id: "server", method: "workspace/configuration", params: {} },
+]) {
+  const row = capture();
+  const bytes = Buffer.concat([server, frame(extra)]);
+  fs.writeFileSync(path.join(fixture, "server.bin"), bytes);
+  record(row.streams);
+  record(row.streams.server);
+  Object.assign(row.streams.server, {
+    capturedBytes: bytes.length,
+    observedBytes: bytes.length,
+    sha256: sha(bytes),
+    framing: { state: "complete", messageCount: decode(bytes).length },
+  });
+  assert.throws(
+    () => accept(row),
+    /orphan|missing/,
+    "full-file hashes valid; whole bidirectional ID inventory must reject",
+  );
+  negatives++;
+}
+
+const partial = Buffer.from('Content-Length: 100\r\n\r\n{"jsonrpc":"2.0"');
+const timeoutOwner = new Lifetime(
+  Budget.control(1500),
+  path.join(EVIDENCE, "host-lifetimes/partial-wire"),
+);
+try {
+  await assert.rejects(
+    captured(
+      process.execPath,
+      [
+        "-e",
+        `process.stdout.write(Buffer.from(${JSON.stringify([...partial])}));setInterval(()=>{},1000)`,
+      ],
+      fixture,
+      "host-partial-wire-timeout",
+      process.env,
+      { owner: timeoutOwner },
+    ),
+  );
+  await timeoutOwner.settled();
+  const directory = path.join(EVIDENCE, "commands/host-partial-wire-timeout");
+  assert.deepEqual(fs.readFileSync(path.join(directory, "stdout.bin")), partial);
+  assert.throws(() => decode(partial), /whole frame body/);
+  const outcome = readJson(path.join(directory, "outcome.json"));
+  record(outcome);
+  assert.ok(typeof outcome.termination === "string");
+  assert.equal(outcome.status, null);
+  assert.ok(outcome.signal === "SIGTERM" || outcome.signal === "SIGKILL");
+  const started = readJson(path.join(directory, "started.json"));
+  record(started);
+  assert.equal(started.phase, "spawned");
+  assert.ok(typeof started.pid === "number" && started.pid > 0);
+  assert.ok(typeof started.capMs === "number" && started.capMs <= 1500);
+  negatives++;
+} finally {
+  timeoutOwner.dispose();
+}
+
+const mirroredOwner = new Lifetime(
+  Budget.control(1500),
+  path.join(EVIDENCE, "host-lifetimes/native-mirror"),
+);
+const actor = spawn(
+  process.execPath,
+  [
+    "-e",
+    `process.stdout.write(Buffer.from(${JSON.stringify([...partial])}));process.stderr.write(Buffer.from([0xff]));setInterval(()=>{},1000)`,
+  ],
+  { stdio: ["pipe", "pipe", "pipe"] },
+);
+const actorClose = new Promise<void>((resolve) => actor.once("close", () => resolve()));
+const buffered: Buffer[] = [];
+actor.stdout.on("data", (chunk: Buffer) => buffered.push(Buffer.from(chunk)));
+actor.once("close", () =>
+  fs.writeFileSync(
+    path.join(EVIDENCE, "host-original-style-buffer-flushed.bin"),
+    Buffer.concat(buffered),
+  ),
+);
+const mirror = sessionMirror(
+  { process: actor },
+  path.join(EVIDENCE, "host-native-partial-mirror"),
+  mirroredOwner,
+);
+let forcedMirror = false;
+const unregisterMirror = mirroredOwner.register(
+  "controlled-partial-wire-actor",
+  { pid: actor.pid, product: false },
+  async () => {
+    forcedMirror = true;
+    actor.kill("SIGKILL");
+    await actorClose;
+    await mirror.finish();
+  },
+);
+try {
+  await new Promise<void>((resolve) => actor.stdout.once("data", () => resolve()));
+  assert.equal(actor.exitCode, null);
+  assert.deepEqual(
+    fs.readFileSync(path.join(EVIDENCE, "host-native-partial-mirror/stdout.bin")),
+    partial,
+    "real partial wire is durable while the original-style buffer remains in memory",
+  );
+  await actorClose;
+  await mirroredOwner.settled();
+  const bytes = await mirror.finish();
+  assert.equal(forcedMirror, true);
+  assert.equal(actor.signalCode, "SIGKILL");
+  assert.deepEqual(bytes.stdout, partial);
+  assert.deepEqual(bytes.stderr, Buffer.from([0xff]));
+  assert.deepEqual(
+    fs.readFileSync(path.join(EVIDENCE, "host-original-style-buffer-flushed.bin")),
+    partial,
+  );
+  assert.throws(() => decode(bytes.stdout));
+  negatives++;
+} finally {
+  unregisterMirror();
+  mirroredOwner.dispose();
+}
+
+const descendantOwner = new Lifetime(
+  Budget.control(20_000),
+  path.join(EVIDENCE, "host-lifetimes/residual-group"),
+);
+const heartbeat = path.join(fixture, "descendant-heartbeat.txt");
+const descendantCode = `require('node:fs').appendFileSync(${JSON.stringify(heartbeat)},'start');setInterval(()=>require('node:fs').appendFileSync(${JSON.stringify(heartbeat)},'x'),20)`;
+try {
+  await assert.rejects(
+    captured(
+      process.execPath,
+      [
+        "-e",
+        `const c=require('node:child_process').spawn(process.execPath,['-e',${JSON.stringify(descendantCode)}],{stdio:'ignore'});c.unref();`,
+      ],
+      fixture,
+      "host-exit0-with-live-descendant",
+      process.env,
+      { owner: descendantOwner },
+    ),
+  );
+  const directory = path.join(EVIDENCE, "commands/host-exit0-with-live-descendant");
+  const outcome = readJson(path.join(directory, "outcome.json"));
+  record(outcome);
+  assert.equal(outcome.status, 0);
+  assert.equal(outcome.residualGroupAfterClose, true);
+  assert.equal(outcome.groupQuiescent, true);
+  assert.ok(
+    typeof outcome.termination === "string" &&
+      outcome.termination.includes("residual process group"),
+  );
+  const before = fs.readFileSync(heartbeat);
+  await new Promise<void>((resolve) => setTimeout(resolve, 100));
+  assert.deepEqual(
+    fs.readFileSync(heartbeat),
+    before,
+    "no descendant mutation after completion hashes",
+  );
+  negatives++;
+} finally {
+  descendantOwner.dispose();
+}
+
+const preloadOwner = new Lifetime(
+  Budget.control(1500),
+  path.join(EVIDENCE, "host-lifetimes/preload-native"),
+);
+const preloadRoot = path.join(EVIDENCE, `host-preload-native-${process.pid}`);
+const stopObserver = installNativeObserver(preloadOwner, process.execPath, preloadRoot);
+fs.writeFileSync(
+  path.join(fixture, "lsp"),
+  `process.stdout.write(Buffer.from(${JSON.stringify([...partial])}));setInterval(()=>{},1000)`,
+);
+try {
+  const native = spawn(process.execPath, ["lsp"], {
+    cwd: fixture,
+    stdio: ["pipe", "pipe", "pipe"],
+  });
+  const closed = new Promise<void>((resolve) => native.once("close", () => resolve()));
+  await new Promise<void>((resolve) => native.stdout.once("data", () => resolve()));
+  const entries = fs.readdirSync(preloadRoot);
+  assert.equal(entries.length, 1);
+  const directory = path.join(preloadRoot, entries[0] ?? "");
+  assert.equal(native.exitCode, null);
+  assert.deepEqual(fs.readFileSync(path.join(directory, "stdout.bin")), partial);
+  await closed;
+  await preloadOwner.settled();
+  const terminal = readJson(path.join(directory, "terminal.json"));
+  record(terminal);
+  assert.equal(terminal.closed, true);
+  assert.equal(terminal.signal, "SIGKILL");
+  assert.deepEqual(fs.readFileSync(path.join(directory, "stdout.bin")), partial);
+  assert.throws(() => decode(partial));
+  negatives++;
+} finally {
+  stopObserver();
+  preloadOwner.dispose();
+}
+
+const budgetControl = Budget.control();
+for (const changed of [
+  { bootId: "different-boot" },
+  { workDeadlineMs: Infinity },
+  { hardDeadlineMs: 0 },
+]) {
+  assert.throws(() => new Budget({ ...budgetControl.anchor, ...changed }));
+  negatives++;
+}
+const clockReset = new Budget({
+  ...budgetControl.anchor,
+  initialUptimeMs: Number(budgetControl.anchor.initialUptimeMs) + 60_000,
+});
+assert.throws(() => clockReset.remainingWorkMs(), /monotonic job anchor/);
+negatives++;
+const lateOwner = new Lifetime(
+  Budget.control(-10),
+  path.join(EVIDENCE, "host-lifetimes/late-registration"),
+);
+let lateCleaned = false;
+const removeLate = lateOwner.register(
+  "already-created-host-child",
+  { product: false },
+  async () => {
+    lateCleaned = true;
+  },
+);
+await lateOwner.settled();
+assert.equal(lateCleaned, true);
+assert.ok(lateOwner.reason);
+removeLate();
+lateOwner.dispose();
+negatives++;
+const expiredOwner = new Lifetime(
+  Budget.control(-10),
+  path.join(EVIDENCE, "host-lifetimes/refused-before-launch"),
+);
+try {
+  await assert.rejects(
+    captured(
+      process.execPath,
+      ["-e", "process.exit(0)"],
+      fixture,
+      "host-expired-before-launch",
+      process.env,
+      { owner: expiredOwner },
+    ),
+  );
+  const outcome = readJson(path.join(EVIDENCE, "commands/host-expired-before-launch/outcome.json"));
+  record(outcome);
+  assert.equal(outcome.pid, null);
+  assert.ok(typeof outcome.error === "string");
+  negatives++;
+} finally {
+  expiredOwner.dispose();
+}
+
+const signalOwner = new Lifetime(
+  Budget.control(10_000),
+  path.join(EVIDENCE, "host-lifetimes/controller-signal-supervisor"),
+);
+const commonUrl = pathToFileURL(path.resolve(".qualification/root-correctness/common.ts")).href;
+const deadlineUrl = pathToFileURL(path.resolve(".qualification/root-correctness/deadline.ts")).href;
+const controllerActor = `import {captured,EVIDENCE} from ${JSON.stringify(commonUrl)};import {Budget,Lifetime} from ${JSON.stringify(deadlineUrl)};import path from 'node:path';const owner=new Lifetime(Budget.control(60000),path.join(EVIDENCE,'host-inner-signal-lifetime'),true);setTimeout(()=>process.kill(process.pid,'SIGTERM'),1000);await captured(process.execPath,['-e',${JSON.stringify(`process.stdout.write(Buffer.from(${JSON.stringify([...partial])}));setInterval(()=>{},1000)`)}],${JSON.stringify(fixture)},'host-inner-controller-signal',process.env,{owner});`;
+try {
+  await assert.rejects(
+    captured(
+      process.execPath,
+      ["--input-type=module", "-e", controllerActor],
+      process.cwd(),
+      "host-controller-signal",
+      process.env,
+      { owner: signalOwner },
+    ),
+  );
+  const directory = path.join(EVIDENCE, "commands/host-inner-controller-signal");
+  assert.deepEqual(fs.readFileSync(path.join(directory, "stdout.bin")), partial);
+  const outcome = readJson(path.join(directory, "outcome.json"));
+  record(outcome);
+  assert.equal(outcome.termination, "controller SIGTERM");
+  assert.equal(outcome.groupQuiescent, true);
+  assert.equal(outcome.status, null);
+  negatives++;
+} finally {
+  signalOwner.dispose();
 }
 
 const callbacks: Session["notificationObservers"] = [];
@@ -305,6 +652,69 @@ await ownedCache(fixture, "host-control-owner", async () => {
   await new Promise<void>((resolve) => setImmediate(resolve));
   assert.ok(process.env.VIZE_CANON_CACHE_ROOT && fs.existsSync(process.env.VIZE_CANON_CACHE_ROOT));
 });
+for (const kind of [
+  "corrupt-copy",
+  "copy-failure",
+  "unreadable",
+  "after-receipt-failure",
+] as const) {
+  const lane = `host-cache-${kind}-${process.pid}`;
+  const original = new Error(`original-run-${kind}`);
+  let firstFile = "";
+  let thrown: unknown;
+  try {
+    await ownedCache(
+      fixture,
+      lane,
+      async () => {
+        const canon = process.env.VIZE_CANON_CACHE_ROOT;
+        assert.ok(canon);
+        firstFile = path.join(canon, "first.bin");
+        fs.writeFileSync(firstFile, "first actual bytes");
+        fs.writeFileSync(path.join(canon, "later.bin"), "later actual bytes");
+        if (kind === "copy-failure")
+          fs.mkdirSync(path.join(EVIDENCE, "cache-owners", lane, "actual-files/canon/first.bin"), {
+            recursive: true,
+          });
+        if (kind === "unreadable") fs.chmodSync(firstFile, 0);
+        if (kind === "after-receipt-failure")
+          fs.mkdirSync(path.join(EVIDENCE, "cache-owners", lane, "after.json"));
+        throw original;
+      },
+      {
+        afterCopy(source, destination) {
+          if (kind === "corrupt-copy" && source.endsWith("first.bin"))
+            fs.writeFileSync(destination, "corrupted destination");
+        },
+      },
+    );
+  } catch (error) {
+    thrown = error;
+  } finally {
+    if (kind === "unreadable" && firstFile) fs.chmodSync(firstFile, 0o600);
+  }
+  assert.ok(thrown instanceof AggregateError);
+  assert.equal(thrown.cause, original);
+  assert.ok(thrown.errors.includes(original));
+  const receipt = readJson(path.join(EVIDENCE, "cache-owners", lane, "cleanup.json"));
+  record(receipt);
+  assert.equal(receipt.removed, false);
+  assert.equal(receipt.preserved, true);
+  assert.ok(typeof receipt.root === "string" && fs.existsSync(receipt.root));
+  assert.ok(Array.isArray(receipt.captureErrors) && receipt.captureErrors.length > 0);
+  assert.ok(Array.isArray(receipt.files));
+  assert.deepEqual(
+    fs.readFileSync(path.join(EVIDENCE, "cache-owners", lane, "actual-files/canon/later.bin")),
+    Buffer.from("later actual bytes"),
+  );
+  assert.ok(
+    receipt.files.some((row: unknown) => {
+      record(row);
+      return row.path === "canon/later.bin" && row.state === "copied-verified";
+    }),
+  );
+  negatives++;
+}
 await assert.rejects(ownedCache(os.tmpdir(), "host-control-outside", async () => undefined));
 negatives++;
 save(path.join(EVIDENCE, "host-controls.json"), {
@@ -314,6 +724,12 @@ save(path.join(EVIDENCE, "host-controls.json"), {
   forcedCloseRawRetainedAndRejected: true,
   layoutStates,
   fixtureDecisionAuthority: "host-only old-loop transcription",
+  node: process.version,
+  bidirectionalStringIdInventory: true,
+  actualPartialWireTimeoutAndControllerSignalRetained: true,
+  passiveOriginalChildDiagnosticsChannelVerified: true,
+  exit0ResidualGroupRefusedAndQuiescent: true,
+  incompleteCachesPreserveOwnerAndOriginalError: true,
   productExecutionsRun: 0,
   rustBuildsRun: 0,
 });

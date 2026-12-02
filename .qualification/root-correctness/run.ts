@@ -39,10 +39,11 @@ import {
   type Session,
 } from "./packets.ts";
 import { ownedCache } from "./cache.ts";
+import { lifetime } from "./deadline.ts";
+import { sessionMirror } from "./session-mirror.ts";
 
 type Result = { client: Buffer; server: Message[]; phases: Json[] };
 const fixtureRoot = path.join(process.env.RUNNER_TEMP ?? ROOT, "project-root-correctness-fixtures");
-const active = new Set<Session>();
 const uncaughtErrors: Error[] = [];
 // The unchanged client may throw asynchronously on corrupt transport. Flush its
 // actual process-close capture during failure cleanup; never qualify that exit.
@@ -52,14 +53,7 @@ process.on("uncaughtException", (error) => {
     error: `${error.name}: ${error.message}`,
     success: false,
   });
-  void Promise.allSettled(
-    [...active].map(async (client) => {
-      await client.kill();
-      await client.waitForClosed();
-    }),
-  ).finally(() => {
-    process.exitCode = 1;
-  });
+  void lifetime().terminate(`uncaught controller error: ${error.message}`);
 });
 const versions = new Map<string, number>();
 async function barrier(client: Session, uri: string): Promise<unknown> {
@@ -194,15 +188,85 @@ async function runLayout(
   const revision = role === "base" ? BASE : HEAD;
   const layout = materialize(name, fixtureRoot);
   const previous = captureDirectories(source);
+  const owner = lifetime();
+  owner.assertOpen();
+  const ownerPath = path.join(EVIDENCE, "native-mirrors", `${lane}-${name}`);
+  save(path.join(ownerPath, "launch-attempt.json"), {
+    lane,
+    name,
+    source,
+    revision,
+    stage: "original unchanged launch/version probe",
+    workDeadlineMs: owner.budget.workDeadlineMs,
+  });
   const client = await openSession(source);
-  active.add(client);
+  let mirror: ReturnType<typeof sessionMirror>;
+  try {
+    mirror = sessionMirror(client, ownerPath, owner);
+  } catch (error) {
+    const failures: unknown[] = [error];
+    try {
+      await client.kill();
+      await client.waitForClosed();
+    } catch (cleanup) {
+      failures.push(cleanup);
+    }
+    for (const directory of captureDirectories(source).filter((entry) => !previous.includes(entry)))
+      try {
+        fs.cpSync(
+          directory,
+          path.join(ownerPath, "original-on-setup-failure", path.basename(directory)),
+          { recursive: true },
+        );
+      } catch (capture) {
+        failures.push(capture);
+      }
+    throw new AggregateError(failures, "native observer setup failed", { cause: error });
+  }
+  let forcedReason: string | null = null;
+  const unregister = owner.register(
+    `native-lsp-${lane}-${name}`,
+    { pid: mirror.pid, source, revision, captureDirectory: ownerPath },
+    async (reason) => {
+      forcedReason = reason;
+      const failures: unknown[] = [];
+      try {
+        save(path.join(ownerPath, "forced-cleanup-started.json"), {
+          reason,
+          pid: mirror.pid,
+          forcedCleanup: true,
+          qualifies: false,
+        });
+      } catch (error) {
+        failures.push(error);
+      }
+      try {
+        await client.kill();
+      } catch (error) {
+        failures.push(error);
+      }
+      try {
+        await client.waitForClosed();
+      } catch (error) {
+        failures.push(error);
+      }
+      try {
+        await mirror.finish();
+      } catch (error) {
+        failures.push(error);
+      }
+      if (failures.length) throw new AggregateError(failures, "forced native retention incomplete");
+    },
+  );
   const journal = new Journal(
     client,
     path.join(EVIDENCE, "packets", `${lane}-${name}-passive-raw.json`),
   );
   const phases: Json[] = [];
   const errors: unknown[] = [];
-  let result: { client: Buffer; server: Message[] } | undefined;
+  let result:
+    | { client: Buffer; server: Message[]; serverBytes: Buffer; stderrBytes: Buffer }
+    | undefined;
   try {
     // Deliberately omit editor/codeActions: retained initialization options are
     // applied after per-owner Vite configuration. The original anchor below is
@@ -266,6 +330,10 @@ async function runLayout(
   } catch (error) {
     errors.push(error);
   } finally {
+    await owner.settled();
+    if (owner.reason !== null || forcedReason !== null)
+      errors.push(new Error(owner.reason ?? forcedReason ?? "forced native cleanup"));
+    const retentionErrors: unknown[] = [];
     try {
       result = await closeAndRetain(
         client,
@@ -276,9 +344,34 @@ async function runLayout(
         revision,
         errors,
       );
-    } finally {
-      active.delete(client);
+    } catch (error) {
+      retentionErrors.push(error);
     }
+    try {
+      const mirrored = await mirror.finish();
+      if (result) {
+        assert.deepEqual(
+          mirrored.stdout,
+          result.serverBytes,
+          "durable passive native bytes equal complete original capture",
+        );
+        assert.deepEqual(mirrored.stderr, result.stderrBytes);
+      }
+    } catch (error) {
+      retentionErrors.push(error);
+    } finally {
+      unregister();
+    }
+    save(path.join(ownerPath, "controller-terminal.json"), {
+      forcedReason,
+      jobTermination: owner.reason,
+      errors: retentionErrors.map(String),
+      sourceCaptureRetained: result !== undefined,
+    });
+    if (retentionErrors.length)
+      throw new AggregateError(retentionErrors, "native session retention failed", {
+        cause: retentionErrors[0],
+      });
   }
   assert.ok(result);
   return { ...result, phases };
@@ -304,13 +397,21 @@ for (const [role, revision] of [
     VIZE_LSP_BIN: path.join(source, "target/ci/vize"),
     VIZE_LSP_REQUIRE_SOURCE_BUILD: "1",
     VIZE_TEST_REQUIRE_TSGO: "1",
+    VIZE_ROOT_OBSERVER_EVIDENCE: EVIDENCE,
   };
   for (const name of originals) {
     const before = captureDirectories(source);
     await ownedCache(source, `${role}-original-${name}`, async () => {
-      captured(
+      await captured(
         process.execPath,
-        ["--test", "--test-concurrency=1", "--test-reporter=tap", `tests/tooling/${name}.test.ts`],
+        [
+          "--test",
+          "--test-concurrency=1",
+          "--test-reporter=tap",
+          "--import",
+          path.join(ROOT, ".qualification/root-correctness/original-preload.ts"),
+          `tests/tooling/${name}.test.ts`,
+        ],
         source,
         `${role}-original-${name}`,
         {
@@ -360,7 +461,7 @@ for (const [lane, role] of [
       runLayout(role, lane, name),
     );
     const requests = decode(actual.client).filter(
-      (packet) => typeof packet.id === "number" && typeof packet.method === "string",
+      (packet) => Object.hasOwn(packet, "id") && typeof packet.method === "string",
     );
     clientRequests += requests.length;
     actionRequests += requests.filter(
@@ -417,6 +518,7 @@ assert.equal(clientRequests, 414);
 assert.equal(enabledResponses, 96);
 assert.equal(nullResponses, 66);
 assert.equal(uncaughtErrors.length, 0);
+lifetime().assertOpen();
 save(path.join(EVIDENCE, "correctness-complete.json"), {
   sources: { base: BASE, head: HEAD },
   layouts: LAYOUTS,
