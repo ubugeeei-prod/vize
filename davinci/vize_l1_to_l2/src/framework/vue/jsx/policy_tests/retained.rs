@@ -27,7 +27,10 @@ fn whole_untyped_functions_and_object_property_sequences_retain_every_authored_e
         ),
     ] {
         for tag in ["Free", "types.KeepAlive"] {
-            let def = lower(&arena, &format!("const A = <{tag}>{{{value}}}</{tag}>;"));
+            let def = lower(
+                &arena,
+                &vize_l0::cstr!("const A = <{tag}>{{{value}}}</{tag}>;"),
+            );
             let [child] = component(&def).children.ops.as_slice() else {
                 panic!("retained slot");
             };
@@ -48,7 +51,7 @@ fn selected_last_inline_slots_properties_follow_ordinary_children_without_old_bi
     let value = "{ get head() { record(); return value; }, [key()]: () => <b/>, ...spread }";
     let def = lower(
         &arena,
-        &format!(
+        &vize_l0::cstr!(
             "const A = <Free v-slots={{ignored()}} id={{read()}} vSlots={{{value}}}>{{child()}}</Free>;"
         ),
     );

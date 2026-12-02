@@ -83,9 +83,9 @@ mod tests {
             assert_eq!(
                 document.as_str(),
                 if nested {
-                    format!("{source}\nvalue")
+                    vize_l0::cstr!("{source}\nvalue")
                 } else {
-                    source.to_owned()
+                    vize_l0::String::from(source)
                 }
             );
             assert_eq!(document.links().len(), if nested { 2 } else { 1 });

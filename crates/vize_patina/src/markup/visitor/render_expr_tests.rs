@@ -117,7 +117,7 @@ fn retained_slots_are_dynamic_facades_and_owned_regions_do_not_invent_branch_cho
         ("{ head: () => <a/>, other: () => <b/> }", true, true),
     ] {
         let arena = Allocator::default();
-        let source = format!("<div>{{{expression}}}</div>");
+        let source = vize_l0::cstr!("<div>{{{expression}}}</div>");
         let whole = Span::new(0, source.len() as u32);
         let host_span = at(&source, expression);
         let host = ExprRef::Js(JsExpr::parse_render_in(&arena, expression, host_span).unwrap());

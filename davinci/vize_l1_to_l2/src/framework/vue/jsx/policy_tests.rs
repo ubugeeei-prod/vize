@@ -92,7 +92,7 @@ fn original_binding_ids_and_exact_final_tag_grammar_select_explicit_callee_roles
         ("", "FragmentName", ComponentChildren::Slots, false),
         ("", "_Fragment12tail", ComponentChildren::Slots, false),
     ] {
-        let def = lower(&arena, &format!("{prefix} const A = <{tag}/>;"));
+        let def = lower(&arena, &vize_l0::cstr!("{prefix} const A = <{tag}/>;"));
         let owner = component(&def);
         assert_eq!(owner.callee.children_policy(), Some(children), "{tag}");
         assert_eq!(owner.callee.attached_count(), usize::from(direct), "{tag}");
@@ -114,7 +114,7 @@ fn original_binding_ids_and_exact_final_tag_grammar_select_explicit_callee_roles
         }
     }
     for prefix in ["", "const Fragment = C;"] {
-        let def = lower(&arena, &format!("{prefix} const A = <Fragment/>;"));
+        let def = lower(&arena, &vize_l0::cstr!("{prefix} const A = <Fragment/>;"));
         let owner = component(&def);
         assert!(matches!(
             owner.callee,
@@ -137,7 +137,10 @@ fn sole_identifier_and_authored_calls_probe_but_members_and_sequences_remain_def
         ("source.slots", "ui.jsx-child"),
         ("(effect(), slots)", "ui.jsx-child"),
     ] {
-        let def = lower(&arena, &format!("const A = <Free>{{{value}}}</Free>;"));
+        let def = lower(
+            &arena,
+            &vize_l0::cstr!("const A = <Free>{{{value}}}</Free>;"),
+        );
         let [child] = component(&def).children.ops.as_slice() else {
             panic!("one child");
         };
@@ -181,7 +184,10 @@ fn empty_comments_and_folded_indentation_do_not_count_but_single_line_space_and_
         (" {getSlots()}", false),
         ("\u{a0}{getSlots()}", false),
     ] {
-        let def = lower(&arena, &format!("const A = <Free>{children}</Free>;"));
+        let def = lower(
+            &arena,
+            &vize_l0::cstr!("const A = <Free>{children}</Free>;"),
+        );
         let owner = component(&def);
         assert_eq!(
             matches!(owner.children.ops.as_slice(), [Op::SlotProbeOnce(_)]),
@@ -201,7 +207,7 @@ fn sole_original_map_call_retains_receiver_arguments_species_and_nested_scope() 
     for tag in ["Free", "types.KeepAlive"] {
         let def = lower(
             &arena,
-            &format!("const A = <{tag} id={{read()}}>{{{expression}}}</{tag}>;"),
+            &vize_l0::cstr!("const A = <{tag} id={{read()}}>{{{expression}}}</{tag}>;"),
         );
         let owner = component(&def);
         let [host] = owner.children.ops.as_slice() else {
