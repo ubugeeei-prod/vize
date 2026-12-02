@@ -345,3 +345,5 @@ if ({} === 0) {{
 }
 
 mod child_shape;
+
+mod vnode_metadata;
