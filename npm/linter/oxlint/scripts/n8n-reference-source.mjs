@@ -4,6 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { repository, sha256 } from "./n8n-replay-inputs.mjs";
+import { materializeReferenceTree, referenceDirectory } from "./n8n-reference-tree.mjs";
 
 // The real parent of this performance slice, never a projected main or a
 // redistributed n8n branch. Compare its JS against the same current addon.
@@ -51,40 +52,11 @@ export async function prepareReferenceSource(output) {
     (await run("git", ["rev-parse", referenceSource.head + "^{tree}"])).stdout.trim(),
     referenceSource.tree,
   );
-  const prefix = "npm/linter/oxlint/";
   // Runtime dependencies are linked only outside the uploaded artifact tree.
   // Preserve built bundles explicitly, never recursively archive node_modules.
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-n8n-reference-package-"));
   process.once("exit", () => fs.rmSync(root, { recursive: true, force: true }));
-  const listing = await run("git", ["ls-tree", "-rz", referenceSource.head, "--", prefix]);
-  const entries = [];
-  for (const entry of listing.stdout.split("\0").filter(Boolean)) {
-    const [metadata, filename] = entry.split("\t");
-    const [mode, kind, blob] = metadata.split(" ");
-    assert.equal(kind, "blob");
-    assert.ok(["100644", "100755"].includes(mode));
-    assert.ok(filename.startsWith(prefix) && !filename.split("/").includes(".."));
-    const physical = path.join(root, filename.slice(prefix.length));
-    fs.mkdirSync(path.dirname(physical), { recursive: true });
-    const bytes = await captureProjectCommand("git", ["cat-file", "blob", blob], {
-      cwd: repository,
-      maxBuffer: 32 * 1024 * 1024,
-    });
-    assert.equal(bytes.error, undefined);
-    assert.equal(bytes.status, 0);
-    fs.writeFileSync(physical, bytes.stdout, {
-      flag: "wx",
-      mode: mode === "100755" ? 0o755 : 0o644,
-    });
-    assert.ok(fs.readFileSync(physical).equals(bytes.stdout));
-    entries.push({
-      filename,
-      mode,
-      blob,
-      sha256: sha256(bytes.stdout),
-      bytes: bytes.stdout.length,
-    });
-  }
+  const entries = await materializeReferenceTree(repository, root, referenceSource.head);
   fs.symlinkSync(
     path.join(repository, "npm/linter/oxlint/node_modules"),
     path.join(root, "node_modules"),
@@ -106,7 +78,7 @@ export async function prepareReferenceSource(output) {
   assert.equal(built.status, 0, built.stderr);
   for (const entry of entries)
     assert.equal(
-      sha256(fs.readFileSync(path.join(root, entry.filename.slice(prefix.length)))),
+      sha256(fs.readFileSync(path.join(root, entry.filename.slice(referenceDirectory.length)))),
       entry.sha256,
     );
   const bundles = fs

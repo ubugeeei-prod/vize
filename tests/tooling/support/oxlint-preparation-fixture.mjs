@@ -61,7 +61,7 @@ export function preparationFixture(t) {
     source: referenceSource,
     physicalSource: [
       {
-        filename: "npm/linter/oxlint/source.mjs",
+        filename: "npm/oxlint/source.mjs",
         sha256: hash(fs.readFileSync(path.join(referenceRoot, "source.mjs"))),
       },
     ],
