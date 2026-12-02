@@ -64,6 +64,7 @@ function validateWorkflow(value: Record<string, unknown>): void {
   );
   const setupNames = new Set([
     "Set up the pinned custody runtime",
+    "Validate the actual proof shell before building",
     "Seal the actual build-only toolchain closure",
     "Retain the same-run toolchain custody metadata",
   ]);

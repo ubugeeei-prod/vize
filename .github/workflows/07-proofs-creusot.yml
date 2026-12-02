@@ -170,6 +170,10 @@ jobs:
           primary-key: creusot-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/nix/creusot/flake.nix', 'tools/nix/creusot/flake.lock') }}
           restore-prefixes-first-match: creusot-${{ runner.os }}-${{ runner.arch }}-
           gc-max-store-size-linux: 8G
+      - name: Validate the actual proof shell before building
+        env:
+          TOOLCHAIN_OPERATION: plan-shell
+        run: node tools/ci/commands/creusot-toolchain-custody.ts
       - name: Build the pinned toolchain
         run: nix build 'path:./tools/nix/creusot' --out-link "$RUNNER_TEMP/creusot" --print-build-logs
       - name: Seal the actual build-only toolchain closure

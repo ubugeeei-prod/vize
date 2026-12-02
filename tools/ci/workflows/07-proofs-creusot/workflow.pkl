@@ -191,6 +191,11 @@ jobs {
         }
       }
       new Dynamic {
+        name = "Validate the actual proof shell before building"
+        env { TOOLCHAIN_OPERATION = "plan-shell" }
+        run = "node tools/ci/commands/creusot-toolchain-custody.ts"
+      }
+      new Dynamic {
         name = "Build the pinned toolchain"
         run = #"nix build 'path:./tools/nix/creusot' --out-link "$RUNNER_TEMP/creusot" --print-build-logs"#
       }

@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 
 export const ROOT_DRV = "/nix/store/xihrr3vf0np1fnfvnk4h5r7w5a4m8w6k-creusot-wrapped.drv";
 export const ROOT_OUT = "/nix/store/jpjvdwmixgx4zcqfc4sdjql5f6v7fqzv-creusot-wrapped";
-export const FLAKE_SHA = "4af3392ff9a81f27e8c628e7b17cbaee4e633c874f13c339dd418d8f62e181b9";
+export const FLAKE_SHA = "45eecce9d71b3d3fa41c4e618f97654aa4dfe38df11dbfe4b6bf61aad2023a76";
 export const LOCK_SHA = "7ae5389b5217d75a9f3a1903534237b0732f378da7a7cd7acad44439c6fa8b4e";
 const HEX40 = /^[a-f0-9]{40}$/;
 const HEX64 = /^[a-f0-9]{64}$/;
@@ -38,7 +38,7 @@ export interface ClosureRecord {
 }
 export interface Manifest {
   schema: "vize.creusot.toolchain-prerequisite";
-  version: 2;
+  version: 3;
   role: "build-only";
   proofReplayed: false;
   context: Context;
@@ -47,11 +47,12 @@ export interface Manifest {
   sourceRecipeSha256: string;
   closureSha256: string;
   closure: ClosureRecord[];
+  proofShell: ProofShell;
 }
-export type Command = (args: readonly string[]) => string;
-const command: Command = ([file, ...args]) => {
+export type Command = (args: readonly string[], options?: { cwd: string }) => string;
+const command: Command = ([file, ...args], options) => {
   assert(file);
-  return execFileSync(file, args, { encoding: "utf8" }).trim();
+  return execFileSync(file, args, { encoding: "utf8", cwd: options?.cwd }).trim();
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -147,6 +148,43 @@ export function validateSourceRecipe(flake: Uint8Array, lock: Uint8Array): strin
     }),
   );
 }
+export interface ProofShell {
+  drvPath: string;
+  nativeBuildInputs: { drvPath: string; outPath: string }[];
+}
+export function parseProofShell(value: unknown): ProofShell {
+  const row = object(value, ["drvPath", "nativeBuildInputs"]);
+  const drvPath = text(row.drvPath, STORE_PATH);
+  assert(drvPath.endsWith("-nix-shell.drv"));
+  assert(
+    Array.isArray(row.nativeBuildInputs) && row.nativeBuildInputs.length === 1,
+    "the actual proof shell must contain exactly the reviewed free toolchain",
+  );
+  const input = object(row.nativeBuildInputs[0], ["drvPath", "outPath"]);
+  assert.equal(input.drvPath, ROOT_DRV);
+  assert.equal(input.outPath, ROOT_OUT);
+  return { drvPath, nativeBuildInputs: [{ drvPath: ROOT_DRV, outPath: ROOT_OUT }] };
+}
+export function evaluateProofShell(run: Command = command): ProofShell {
+  const apply =
+    "shell: { drvPath = shell.drvPath; nativeBuildInputs = map (dep: { drvPath = dep.drvPath; outPath = dep.outPath; }) shell.nativeBuildInputs; }";
+  const raw: unknown = JSON.parse(
+    run([
+      "nix",
+      "eval",
+      "--json",
+      "--apply",
+      apply,
+      "path:./tools/nix/creusot#devShells.x86_64-linux.default",
+    ]),
+  );
+  return parseProofShell(raw);
+}
+export function validateProofShell(run: Command = command): void {
+  run(["nix", "develop", "path:../../../tools/nix/creusot", "--command", "true"], {
+    cwd: resolve("tests/formal/creusot"),
+  });
+}
 export function parseManifest(
   value: unknown,
   context: Context,
@@ -164,9 +202,10 @@ export function parseManifest(
     "sourceRecipeSha256",
     "closureSha256",
     "closure",
+    "proofShell",
   ]);
   assert.equal(row.schema, "vize.creusot.toolchain-prerequisite");
-  assert.equal(row.version, 2);
+  assert.equal(row.version, 3);
   assert.equal(row.role, "build-only");
   assert.equal(row.proofReplayed, false);
   const parsedContext = parseContext(row.context);
@@ -175,13 +214,14 @@ export function parseManifest(
   assert.equal(row.toolchainRoot, ROOT_OUT);
   assert.equal(text(row.sourceRecipeSha256, HEX64), recipeSha);
   const closure = parseClosure(row.closure);
+  const proofShell = parseProofShell(row.proofShell);
   const closureSha256 = text(row.closureSha256, HEX64);
   assert.equal(closureSha256, closureDigest(closure));
   if (actual)
     assert.deepEqual(closure, parseClosure(actual), "restored closure differs from prerequisite");
   return {
     schema: "vize.creusot.toolchain-prerequisite",
-    version: 2,
+    version: 3,
     role: "build-only",
     proofReplayed: false,
     context: parsedContext,
@@ -190,6 +230,7 @@ export function parseManifest(
     sourceRecipeSha256: recipeSha,
     closureSha256,
     closure,
+    proofShell,
   };
 }
 export function storeClosure(run: Command = command): ClosureRecord[] {
@@ -224,13 +265,21 @@ export function requirePrerequisite(result: unknown, sha256: unknown): void {
 }
 export function main(env: NodeJS.ProcessEnv = process.env, run: Command = command): void {
   const operation = env.TOOLCHAIN_OPERATION;
-  assert(operation === "require" || operation === "create" || operation === "verify");
-  assert.equal(env.GITHUB_JOB, operation === "create" ? "prepare-toolchain" : "prove");
+  assert(
+    operation === "require" ||
+      operation === "create" ||
+      operation === "verify" ||
+      operation === "plan-shell",
+  );
+  assert.equal(
+    env.GITHUB_JOB,
+    operation === "create" || operation === "plan-shell" ? "prepare-toolchain" : "prove",
+  );
   if (operation === "require") {
     requirePrerequisite(env.TOOLCHAIN_RESULT, env.EXPECTED_TOOLCHAIN_MANIFEST_SHA256);
     return;
   }
-  assert(operation === "create" || operation === "verify");
+  assert(operation === "create" || operation === "verify" || operation === "plan-shell");
   const context = parseContext({
     source: env.GITHUB_SHA,
     sourceTree: run(["git", "rev-parse", "HEAD^{tree}"]),
@@ -248,6 +297,13 @@ export function main(env: NodeJS.ProcessEnv = process.env, run: Command = comman
     readFileSync("tools/nix/creusot/flake.nix"),
     readFileSync("tools/nix/creusot/flake.lock"),
   );
+  if (operation === "plan-shell") {
+    const proofShell = evaluateProofShell(run);
+    console.log(
+      JSON.stringify({ operation, source: context.source, proofShell, proofReplayed: false }),
+    );
+    return;
+  }
   const temp = text(env.RUNNER_TEMP, /^\/.+/);
   assert(isAbsolute(temp) && realpathSync(temp) === temp, "runner temp must be canonical");
   const directory = join(temp, "creusot-toolchain-custody");
@@ -267,6 +323,7 @@ export function main(env: NodeJS.ProcessEnv = process.env, run: Command = comman
     );
     manifest = parseManifest(saved.value, context, recipeSha);
   }
+  const proofShell = evaluateProofShell(run);
   const attr = "path:./tools/nix/creusot#packages.x86_64-linux.default";
   assert.equal(run(["nix", "eval", "--raw", `${attr}.drvPath`]), ROOT_DRV);
   assert.equal(run(["nix", "eval", "--raw", `${attr}.outPath`]), ROOT_OUT);
@@ -274,10 +331,11 @@ export function main(env: NodeJS.ProcessEnv = process.env, run: Command = comman
   // Hash physical NAR bytes; missing/evicted stores never fall back to cold replay.
   const actual = storeClosure(run);
   if (operation === "create") {
+    validateProofShell(run);
     manifest = parseManifest(
       {
         schema: "vize.creusot.toolchain-prerequisite",
-        version: 2,
+        version: 3,
         role: "build-only",
         proofReplayed: false,
         context,
@@ -286,6 +344,7 @@ export function main(env: NodeJS.ProcessEnv = process.env, run: Command = comman
         sourceRecipeSha256: recipeSha,
         closureSha256: closureDigest(actual),
         closure: actual,
+        proofShell,
       },
       context,
       recipeSha,
@@ -296,6 +355,8 @@ export function main(env: NodeJS.ProcessEnv = process.env, run: Command = comman
     appendFileSync(text(env.GITHUB_OUTPUT, /^\/.+/), `sha256=${digest(body)}\n`);
   } else {
     manifest = parseManifest(manifest, context, recipeSha, actual);
+    assert.deepEqual(manifest.proofShell, proofShell, "restored proof shell differs from source");
+    validateProofShell(run);
   }
   console.log(
     JSON.stringify({
