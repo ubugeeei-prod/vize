@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { constants as bufferConstants } from "node:buffer";
 import { execFileSync } from "node:child_process";
 import {
   chmodSync,
@@ -28,6 +29,13 @@ import {
   utf8,
 } from "./contract.ts";
 import { cleanEnv, requiredBackend, sourceProof } from "./common.ts";
+import {
+  protocolText,
+  protocolTextLimitBytes,
+  requireUtf8,
+  scanChunks,
+  scanFile,
+} from "./stream-output.ts";
 const directory = dirname(fileURLToPath(import.meta.url));
 function retainProcessControl(
   label: string,
@@ -335,6 +343,55 @@ test("timed out owned grandchildren retain cleanup uncertainty and cannot qualif
     const final = readFileSync(stdout);
     await new Promise((done) => setTimeout(done, 50));
     assert.deepEqual(readFileSync(stdout), final);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+test("opaque streaming exceeds the real V8 string limit with bounded chunks and complete byte count", async () => {
+  const chunk = Buffer.alloc(64 * 1024, 0x61),
+    count = Math.floor(bufferConstants.MAX_STRING_LENGTH / chunk.length) + 1;
+  async function* chunks() {
+    for (let index = 0; index < count; index++) yield chunk;
+  }
+  const result = await scanChunks(chunks(), Date.now() + 30_000);
+  requireUtf8(result);
+  assert.equal(result.bytes, count * chunk.length);
+  assert(result.bytes > bufferConstants.MAX_STRING_LENGTH);
+  assert.match(result.sha256, /^[a-f0-9]{64}$/u);
+});
+test("incremental fatal UTF8 preserves split supplementary codepoints and complete content hash", async () => {
+  const bytes = Buffer.from("\ufeff雪🌸\r\ncomplete");
+  async function* chunks() {
+    for (let index = 0; index < bytes.length; index++) yield bytes.subarray(index, index + 1);
+  }
+  const result = await scanChunks(chunks(), Date.now() + 5_000);
+  requireUtf8(result);
+  assert.equal(result.bytes, bytes.length);
+  assert.equal(result.sha256, sha(bytes));
+});
+test("malformed opaque streams retain all bytes before refusal and protocol text stays bounded", async () => {
+  for (const pieces of [
+    [Buffer.from("prefix"), Buffer.from([0xff]), Buffer.from("tail")],
+    [Buffer.from("prefix"), Buffer.from([0xe2])],
+  ]) {
+    async function* chunks() {
+      yield* pieces;
+    }
+    const result = await scanChunks(chunks(), Date.now() + 5_000);
+    assert.equal(result.bytes, Buffer.concat(pieces).length);
+    assert.equal(result.sha256, sha(Buffer.concat(pieces)));
+    assert.throws(() => requireUtf8(result));
+  }
+  const root = mkdtempSync(join(tmpdir(), "product-stream-text-")),
+    path = join(root, "protocol");
+  try {
+    const bytes = Buffer.from('{"whole":"雪🌸"}\n');
+    writeFileSync(path, bytes);
+    const image = await scanFile(path, Date.now() + 5_000);
+    assert.equal(protocolText(image), bytes.toString("utf8"));
+    assert.throws(() => protocolText({ ...image, bytes: protocolTextLimitBytes + 1 }));
+    assert.throws(() => protocolText({ ...image, sha256: "0".repeat(64) }));
+    assert.deepEqual(readFileSync(path), bytes);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

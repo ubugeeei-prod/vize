@@ -58,11 +58,11 @@ is used. These are NEW fresh diagnostic ELFs; they cannot reconstruct the
 missing measured ELFs or clear the observed2/3/4-edit regressions, CLI wall/RSS,
 release+15104B or historical FX3 helper holds.
 
-Twelve strictTS controls exercise actual Git source/lock custody, missing/wrong
+Fifteen strictTS controls exercise actual Git source/lock custody, missing/wrong
 backend, Cargo/ELF/profile refusal, zero/ignored/misnamed libtest refusal, all
 nine packet markers, exact text/address symbolization admission and an actual
 timed-out Node process with preopened stdout/stderr files. The named TAP guard
-requires all twelve/no skips. Additional actual malformedUTF8 child streams refuse
+requires all fifteen/no skips. Additional actual malformedUTF8 child streams refuse
 only after raw/status retention; a fatal decoder preserves valid BOM bytes.
 Inherited RUSTC, Cargo build/target rustflags/linker and profile overrides refuse
 before compilation, with safe present/hash/byte-count custody. The effective
@@ -87,3 +87,18 @@ an explicit public environment allowlist, never runner credential variables.
 Sources and retained ELFs are hash-checked again after use. Remote archives
 are authoritative; local diagnosis should stream small entries rather than
 duplicate large binaries on the shared disk.
+
+The three original diagnostic lanes in run46985911096 stopped after their FIRST
+ordinary ELF/full assembly capture because the whole-output TextDecoder exceeded
+V8's string limit. Kernel6bdd and normalCLI609 (ci-opt/release) bytes remain
+preserved; a52 and auxiliary stages were not reached. This observer-only child
+does not rewrite, retry or fill those historical results. Opaque diagnostics
+now stream64KiB chunks through complete SHA256 and fatal UTF8 validation without
+joining strings. Raw/status/owned-group metadata is saved before any scan;
+invalid streams retain their complete byte hash before refusal. Small protocol
+outputs alone have a separate declared16MiB whole-text materialization bound,
+with no truncation and complete raw retained on refusal. A bounded-memory
+synthetic stream exceeds the host's actual V8 string limit without a large
+local file; split-codepoint and malformed/tail controls accompany all old12.
+Source pins/recipes,26laws, backend/oracles, job/work/process caps stay exact.
+No new diagnostic or correctness dispatch is authorized by this implementation.

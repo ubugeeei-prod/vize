@@ -42,7 +42,7 @@ jobs:
       - name: Install frozen source-owned backend and strict TypeScript
         working-directory: source
         run: vp install --frozen-lockfile --prefer-offline
-      - name: Strict-check and require twelve named positive refusal controls
+      - name: Strict-check and require fifteen named positive refusal controls
         run: |
           set -euo pipefail
           mkdir control-evidence
@@ -108,7 +108,7 @@ jobs:
       - name: Install frozen TypeScript for controller checks only
         working-directory: candidate
         run: vp install --frozen-lockfile --prefer-offline
-      - name: Strict-check and require twelve named positive refusal controls
+      - name: Strict-check and require fifteen named positive refusal controls
         run: |
           set -euo pipefail
           mkdir control-evidence

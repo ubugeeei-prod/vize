@@ -16,13 +16,16 @@ const names = [
   "compiler source target flags linker and profile overrides cannot alter ordinary recipes",
   "an exit0 parent with a live inherited-FD grandchild refuses while a clean child passes",
   "timed out owned grandchildren retain cleanup uncertainty and cannot qualify as success",
+  "opaque streaming exceeds the real V8 string limit with bounded chunks and complete byte count",
+  "incremental fatal UTF8 preserves split supplementary codepoints and complete content hash",
+  "malformed opaque streams retain all bytes before refusal and protocol text stays bounded",
 ];
 for (const [index, name] of names.entries())
   assert.equal(
     tap.split(/\r?\n/u).filter((line) => line === `ok ${index + 1} - ${name}`).length,
     1,
   );
-assert.match(tap, /^1\.\.12$/mu);
-for (const key of ["tests", "pass"]) assert.match(tap, new RegExp(`^# ${key} 12$`, "mu"));
+assert.match(tap, /^1\.\.15$/mu);
+for (const key of ["tests", "pass"]) assert.match(tap, new RegExp(`^# ${key} 15$`, "mu"));
 for (const key of ["fail", "cancelled", "skipped", "todo"])
   assert.match(tap, new RegExp(`^# ${key} 0$`, "mu"));

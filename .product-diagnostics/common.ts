@@ -12,7 +12,8 @@ import {
 } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { captureProcess } from "./capture-process.ts";
-import { compilerInputs, noCompilerOverrides, sha, utf8 } from "./contract.ts";
+import { compilerInputs, noCompilerOverrides, sha } from "./contract.ts";
+import { protocolText, requireUtf8, scanFile } from "./stream-output.ts";
 import type { Source } from "./contract.ts";
 export function save(path: string, value: unknown): void {
   mkdirSync(dirname(path), { recursive: true });
@@ -98,7 +99,13 @@ export function context(outArg: string, source: string, env: NodeJS.ProcessEnv) 
     })),
   );
   noCompilerOverrides(compiler);
-  async function run(label: string, executable: string, args: string[], cap: number, cwd = source) {
+  async function capture(
+    label: string,
+    executable: string,
+    args: string[],
+    cap: number,
+    cwd = source,
+  ) {
     const remaining = deadline - Date.now();
     assert(remaining > 5_000, "absolute work deadline reached; partial evidence retained");
     const stdout = join(out, `${label}.stdout`),
@@ -128,25 +135,37 @@ export function context(outArg: string, source: string, env: NodeJS.ProcessEnv) 
         "INSTA_UPDATE",
       ].map((key) => [key, env[key] ?? null]),
     );
-    save(join(out, `${label}.process.json`), {
+    const status = {
       executable,
       args,
       cwd,
       deadline,
       environment,
       ...result,
-      stdout: image(stdout),
-      stderr: image(stderr),
-    });
-    assert.equal(result.error, null);
+      stdout: { path: stdout },
+      stderr: { path: stderr },
+    };
+    // Persist status/owned-group custody BEFORE any output scan can refuse.
+    save(join(out, `${label}.exit.json`), status);
     assert.equal(result.directClosed, true);
     assert.equal(result.cleanup.confirmed, true);
-    assert.equal(result.cleanup.residualAtClose, false);
     assert.equal(result.cleanup.error, null);
+    const outputs = {
+      stdout: await scanFile(stdout, deadline - 5_000),
+      stderr: await scanFile(stderr, deadline - 5_000),
+    };
+    save(join(out, `${label}.process.json`), { ...status, ...outputs });
+    assert.equal(result.error, null);
+    assert.equal(result.cleanup.residualAtClose, false);
     assert.equal(result.signal, null);
     assert.equal(result.status, 0, `child refused; exact raw stderr retained at ${stderr}`);
-    // Decode only after the exact bytes/status/process receipt are on disk.
-    return { stdout: utf8(readFileSync(stdout)), stderr: utf8(readFileSync(stderr)) };
+    requireUtf8(outputs.stdout);
+    requireUtf8(outputs.stderr);
+    return outputs;
   }
-  return { out, run };
+  async function run(label: string, executable: string, args: string[], cap: number, cwd = source) {
+    const outputs = await capture(label, executable, args, cap, cwd);
+    return { stdout: protocolText(outputs.stdout), stderr: protocolText(outputs.stderr) };
+  }
+  return { out, run, runRaw: capture };
 }

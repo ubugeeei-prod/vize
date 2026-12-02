@@ -29,7 +29,7 @@ const selected = lane === "kernel" ? sources.slice(1) : [sources[0]!, sources[2]
 const profile = lane === "release" ? "release" : "ci-opt",
   test = lane === "kernel";
 const env = cleanEnv({ CARGO_BUILD_JOBS: "16" });
-const { out, run } = context(outArg, root, env);
+const { out, run, runRaw } = context(outArg, root, env);
 save(join(out, "manifest.json"), raw);
 const rust = await run("rust-version", "rustc", ["--version", "--verbose"], 10_000);
 assert(rust.stdout.startsWith("rustc 1.100.0 "));
@@ -114,8 +114,18 @@ for (const source of selected) {
   });
   // Ordinary diagnostics survive any later ordinary/auxiliary build, text
   // equivalence, or deadline refusal. No auxiliary symbol names are used here.
-  await run(`${source.role}-ordinary-sections`, "readelf", ["-aW", normal.retained.path], 60_000);
-  await run(`${source.role}-ordinary-assembly`, "objdump", ["-drw", normal.retained.path], 90_000);
+  await runRaw(
+    `${source.role}-ordinary-sections`,
+    "readelf",
+    ["-aW", normal.retained.path],
+    60_000,
+  );
+  await runRaw(
+    `${source.role}-ordinary-assembly`,
+    "objdump",
+    ["-drw", normal.retained.path],
+    90_000,
+  );
   assert.equal(image(normal.retained.path).sha256, normal.retained.sha256);
   ordinary.push({ source, checkout, target, args, artifact, normal });
   sourceProof(checkout, source, join(out, source.role), false);
@@ -163,19 +173,19 @@ for (const entry of ordinary) {
     symbolized: symbolized.retained,
     equivalence: "exact .text bytes and virtual address",
   });
-  await run(
+  await runRaw(
     `${source.role}-symbolized-sections`,
     "readelf",
     ["-aW", symbolized.retained.path],
     60_000,
   );
-  await run(
+  await runRaw(
     `${source.role}-symbolized-assembly`,
     "objdump",
     ["-drwC", symbolized.retained.path],
     90_000,
   );
-  await run(
+  await runRaw(
     `${source.role}-symbolized-symbols`,
     "nm",
     ["-aS", "--demangle", "--size-sort", symbolized.retained.path],
