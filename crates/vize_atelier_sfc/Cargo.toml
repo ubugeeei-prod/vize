@@ -14,6 +14,7 @@ original-preprocessor-products = [
   "vize_l1_to_l2/literal-preprocessor-rules",
   "vize_l4/scoped-expanded-css",
   "vize_l1/observed-styles",
+  "vize_l1/independent-style-blocks",
 ]
 # Compare complete original SCSS products before admitting a source edit.
 verified-scss-edits = ["original-scss-products"]
