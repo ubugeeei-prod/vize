@@ -68,6 +68,14 @@ const report: Report = {
   samples: [],
   vue: [],
 };
+const median = (values: number[]): number => {
+  const value = [...values].sort((a, b) => a - b).at(Math.floor(values.length / 2));
+  assert(value !== undefined);
+  return value;
+};
+// A dev edit compiles one component alone. Its cost does not depend on the
+// batch chunk, so one chunk size measures it.
+const edits = (chunk: number): number => (chunk === report.recipe.chunks[0] ? 9 : 0);
 const retain = () =>
   fs.writeFileSync(path.join(out, "report.json"), JSON.stringify(report, null, 2) + "\n");
 retain();
@@ -350,7 +358,7 @@ for (const [mode, modules] of cases) {
           const receipt = path.join(out, name + ".json");
           run(
             process.execPath,
-            [worker, "native", images[side], fixture, String(chunk), receipt],
+            [worker, "native", images[side], fixture, String(chunk), receipt, String(edits(chunk))],
             out,
             name,
             { RAYON_NUM_THREADS: String(threads) },
@@ -398,6 +406,7 @@ for (const [mode, modules] of cases) {
               rssBytes: sample.warm.rssBytes,
               maxRssKiB: sample.warm.maxRssKiB,
             },
+            ...(sample.editWallMs.length ? { editMs: median(sample.editWallMs) } : {}),
           });
           retain();
           process.stdout.write(
@@ -415,11 +424,13 @@ const lines = [
   "| props | threads | chunk | source | cold wall ms | cold CPU ms | warm wall ms | warm CPU ms |",
   "| :-- | --: | --: | :-- | --: | --: | --: | --: |",
 ];
-const median = (values: number[]): number => {
-  const value = [...values].sort((a, b) => a - b).at(Math.floor(values.length / 2));
-  assert(value !== undefined);
-  return value;
-};
+const editLines = [
+  "",
+  "Single edit: one component compiled alone for both targets, no window held (median ms)",
+  "",
+  `| props | threads | ${report.recipe.sources.join(" | ")} |`,
+  `| :-- | --: | ${report.recipe.sources.map(() => "--:").join(" | ")} |`,
+];
 for (const mode of ["inline", "local", "barrel", "unique", "separate", "pug"]) {
   for (const modules of mode === "barrel" ? [200, 800] : mode === "separate" ? [20] : [1]) {
     for (const threads of report.recipe.threads) {
@@ -438,9 +449,25 @@ for (const mode of ["inline", "local", "barrel", "unique", "separate", "pug"]) {
           );
         }
       }
+      const edited = report.recipe.sources.map((side) =>
+        report.samples.flatMap((row) =>
+          row.mode === mode &&
+          row.modules === modules &&
+          row.threads === threads &&
+          row.side === side &&
+          row.editMs !== undefined
+            ? [row.editMs]
+            : [],
+        ),
+      );
+      if (edited.every((values) => values.length))
+        editLines.push(
+          `| ${mode}-${modules} | ${threads} | ${edited.map((values) => median(values).toFixed(2)).join(" | ")} |`,
+        );
     }
   }
 }
+lines.push(...editLines);
 fs.writeFileSync(path.join(out, "summary.md"), lines.join("\n") + "\n");
 if (process.env.GITHUB_STEP_SUMMARY)
   fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");

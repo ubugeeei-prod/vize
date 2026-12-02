@@ -4,6 +4,7 @@ use std::path::{Path, PathBuf};
 mod bindings;
 mod carriers;
 mod differential;
+mod read_ahead;
 mod reference;
 mod referenced;
 mod sharing;

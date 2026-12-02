@@ -33,7 +33,23 @@ pub(in crate::script::context) enum Step {
 pub(in crate::script::context) fn count(_step: Step, _times: usize) {}
 
 #[cfg(test)]
-pub(in crate::script::context) use counted::{Work, count, take};
+pub(in crate::script::context) use counted::{Work, count, hand_off, receive, take};
+
+/// What a helper thread counted, carried back to the thread it helped.
+#[cfg(not(test))]
+pub(in crate::script::context) struct HandOff;
+
+/// The work this helper thread counted, to hand to the thread it helped.
+#[cfg(not(test))]
+#[inline(always)]
+pub(in crate::script::context) fn hand_off() -> HandOff {
+    HandOff
+}
+
+/// Count a helper's work as this thread's own.
+#[cfg(not(test))]
+#[inline(always)]
+pub(in crate::script::context) fn receive(_work: HandOff) {}
 
 #[cfg(test)]
 mod counted {
@@ -104,5 +120,19 @@ mod counted {
     /// This thread's totals, reset to zero.
     pub(in crate::script::context) fn take() -> Work {
         WORK.with(Cell::take)
+    }
+
+    /// A helper thread's totals, for the thread it helped to [`receive`].
+    pub(in crate::script::context) fn hand_off() -> Work {
+        take()
+    }
+
+    /// Count a helper's totals as this thread's own.
+    pub(in crate::script::context) fn receive(other: Work) {
+        WORK.with(|cell| {
+            let mut work = cell.get();
+            work.add(other);
+            cell.set(work);
+        });
     }
 }
