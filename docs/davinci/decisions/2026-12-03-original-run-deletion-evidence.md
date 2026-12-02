@@ -6,7 +6,8 @@ also retained its census for 30 days but produced no artifact the audit could lo
 
 The audit now reads the existing bundle format without merging its result
 envelopes. Every pack keeps its own manifest, source identity, build receipt,
-observations and comparison verifier. Coverage is the union of the packs within
+observations and comparison verifier. Bundle plans pass the original manifest
+validator, including its nonempty target requirement. Coverage is the union of the packs within
 one product and tier; any bad pack still blocks deletion. The old single-manifest
 input remains supported.
 
@@ -14,8 +15,10 @@ The Real Project Matrix differential publisher copies every original bundle file
 into a `davinci-deletion-evidence` checkpoint. It records the original Matrix run
 ID, attempt, UTC creation day and source SHA, plus the policy and registry bytes
 from that source checkout. Its exact file inventory detects a missing, replaced or
-additional pack. Checkpoint loading also rejects symbolic links and paths outside
-the evidence directory. The artifact is retained for 90 days so a 30-day period
+additional pack. A partial pack with any missing manifest, result or acceptance
+file is rejected before inventory construction. Checkpoint loading also rejects
+symbolic links in bundle contents and paths outside the evidence directory.
+The artifact is retained for 90 days so a 30-day period
 and its permitted seven-day gaps can be inspected before retention expires.
 
 The manual deletion audit accepts a separate `differential_run_id`. It verifies a
