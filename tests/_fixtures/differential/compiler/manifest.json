@@ -2861,7 +2861,7 @@
         "sha256": "953b1cc2871d125a7274ff2babd1a787c6b97e4df2d19574a9cf1f38d49ac45b",
         "cssPath": "scoped-css-string-ends/style.expected.css",
         "cssSha256": "b50e3f4fafe34258c4b3a3436a810d6389dd5888ed3cbee68279be510c7b7107",
-        "source": "compiler-cli-ssr-v1 on Layout.vue at the fix. Before it, `.title` stayed unscoped after the escaped backslash in `\"\\\\\"` (plain scoped style), and every CSS-module rule after `\"Ģ\"` stayed unscoped because U+0122's low byte is `\"`. crates/vize_atelier_sfc/src/css/tests/string_bodies.rs pins both scanners on the same strings."
+        "source": "compiler-cli-ssr-v1 on Layout.vue at the fix. Before it, `.title` stayed unscoped after the escaped backslash in `\"\\\\\"` (plain scoped style), and every CSS-module rule after `\"\u0122\"` stayed unscoped because U+0122's low byte is `\"`. crates/vize_atelier_sfc/src/css/tests/string_bodies.rs pins both scanners on the same strings."
       },
       "adapters": {
         "legacy": "compiler-cli-ssr-v1",
@@ -5863,8 +5863,8 @@
       },
       "reference": {
         "path": "vapor-svg-pre-element/module.expected.txt",
-        "sha256": "ac89ab1c7c8b22d73752feae1f9dbce47282c3caacc5a815c0422f8e508f48d3",
-        "source": "Complete SSR expectation captured with published @vizejs/wasm 0.829.0 on equivalent condensed SVG text (<pre> line</pre>), matching the official namespace-dependent parser semantics. The original reported newlines are retained in the input and independently checked by parser and Vapor mount/hydrate tests; the required source-built compiler-cli SSR differential checks the complete original-input module."
+        "sha256": "66f876a69cd2673c62418d1b1b90c8fcdd31a8920b1eae9341a247ec7e64a172",
+        "source": "Complete module captured from source-built vize_atelier_sfc at 39bf139b49 by tests/svg_pre_element.rs; initial failed expectation retained in /tmp/tp2-vapor-finish/fix-vapor-keyed-selectors/svg-pre-source.log. Server whitespace is unchanged; client namespace/whitespace parity is qualified separately."
       },
       "adapters": {
         "legacy": "compiler-cli-ssr-v1",
