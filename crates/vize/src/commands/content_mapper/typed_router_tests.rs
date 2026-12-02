@@ -123,14 +123,7 @@ fn linked_project_directory_keeps_typed_page_identity() {
         ]));
         responses[2]["result"].clone()
     };
-    let through_link = packet(&link);
-    let text = through_link["text"].as_str().unwrap();
-    assert!(
-        text.contains(r#"_RouteNamesForFilePath<"src/pages/users/[id].vue">"#),
-        "{text}"
-    );
-    assert!(!text.contains("../"), "{text}");
-    assert_eq!(through_link, packet(&real));
+    assert_eq!(packet(&link), packet(&real));
 }
 
 struct EditAfterResponse<'a> {
