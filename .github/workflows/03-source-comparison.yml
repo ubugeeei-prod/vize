@@ -16,6 +16,10 @@ on:
         description: Full lowercase 40-character head SHA; --ref must be a branch or tag at this commit
         required: true
         type: string
+      glyph_parity:
+        description: Require exact rewritten formatter bytes and complete verdicts over the tracked source corpus
+        required: false
+        type: boolean
 
 run-name: "Benchmark ${{ github.event_name == 'schedule' && format('long baseline...{0}', github.sha) || github.event_name == 'workflow_dispatch' && format('{0}...{1}', inputs.base_sha, inputs.head_sha) || format('PR #{0}', github.event.pull_request.number) }}"
 
@@ -175,6 +179,12 @@ jobs:
         if: steps.base-integrity.outputs.skip != 'true' && steps.validate-base.outcome == 'success' && steps.build-base.outcome != 'failure'
         run: >-
           node head/tools/benchmarks/scripts/css-documentation.ts "$GITHUB_WORKSPACE/base/target/ci-opt/vize" "$GITHUB_WORKSPACE/head/target/ci-opt/vize" "$BENCHMARK_BASE_SHA" "$BENCHMARK_HEAD_SHA" "$GITHUB_WORKSPACE/css-documentation-observations.json"
+      - name: Test exact Glyph parity transport
+        if: ${{ !cancelled() && inputs.glyph_parity }}
+        run: node --test head/tools/benchmarks/scripts/glyph-source-parity.test.ts
+      - name: Verify exact Glyph formatter source-corpus parity
+        if: ${{ !cancelled() && inputs.glyph_parity }}
+        run: . "${{ env.VIZE_CI_FILES }}/verify-glyph-source-parity.sh"
 
       - name: Record benchmark build provenance
         if: steps.base-integrity.outputs.skip != 'true' && steps.validate-base.outcome == 'success' && steps.build-base.outcome != 'failure'
@@ -184,6 +194,7 @@ jobs:
         run: . "${{ env.VIZE_CI_FILES }}/write-job-summary.sh"
 
       - name: Upload benchmark results
+        if: ${{ always() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: pr-benchmark
@@ -192,6 +203,7 @@ jobs:
             benchmark-results.json
             benchmark-provenance.txt
             css-documentation-observations.json
+            glyph-source-parity.json
           if-no-files-found: warn
           retention-days: 14
 

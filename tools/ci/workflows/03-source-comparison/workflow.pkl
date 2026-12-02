@@ -19,6 +19,12 @@ on {
         required = true
         type = "string"
       }
+      glyph_parity {
+        description = "Require exact rewritten formatter bytes and complete verdicts over the tracked source corpus"
+        required = false
+        default = false
+        type = "boolean"
+      }
     }
   }
 }
