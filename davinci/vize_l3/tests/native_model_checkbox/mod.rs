@@ -26,16 +26,15 @@ fn descriptor() -> DescriptorOptions {
 }
 
 #[test]
-fn original_checkbox_type_and_real_mutable_binding_reach_all_three_consumers() -> Result<(), String>
-{
+fn original_checkbox_type_and_real_mutable_binding_reach_all_three_consumers() {
     let pack: serde_json::Value = serde_json::from_str(include_str!(
         "../../../../crates/vize_atelier_sfc/tests/fixtures/native_original_input_model_checkbox_inputs.json"
-    )).map_err(|error| format!("{error}"))?;
+    )).expect("original input fixtures");
     let fixtures = pack["fixtures"]
         .as_array()
-        .ok_or("three new physical originals")?;
+        .expect("three new physical originals");
     assert_eq!(fixtures.len(), 3);
-    let first = fixtures.first().ok_or("exact inline successor")?;
+    let first = fixtures.first().expect("exact inline successor");
     assert_eq!(
         first["source"],
         "<script setup>let draft=''</script><template><input v-model='draft' type='checkbox'/></template>"
@@ -45,38 +44,38 @@ fn original_checkbox_type_and_real_mutable_binding_reach_all_three_consumers() -
         false
     );
     for fixture in fixtures {
-        let source = fixture["source"].as_str().ok_or("source")?;
-        let name = fixture["binding"].as_str().ok_or("binding")?;
+        let source = fixture["source"].as_str().expect("source");
+        let name = fixture["binding"].as_str().expect("binding");
         let arena = Allocator::default();
         let observation = lower_selected_setup_sfc_native(&arena, source, descriptor());
         let view = observation
             .admitted()
-            .ok_or("normally closed original File")?;
+            .expect("normally closed original File");
         let setup = view.setup();
         let file = setup.l2ir();
         let before = file.artifact().provenance().to_vec();
         let [original] = file.native_models() else {
-            return Err("one original Model".into());
+            panic!("one original Model");
         };
         let NativeL2IrModelState::Admitted(node) = original.state() else {
-            return Err("closed Model".into());
+            panic!("closed Model");
         };
         assert_eq!(original.kind(), Some(NativeL2IrModelKind::Checkbox));
-        let element_node = original.element_node().ok_or("Element")?;
+        let element_node = original.element_node().expect("Element");
         let [Op::Element(element)] = file.artifact().root().ops.as_slice() else {
-            return Err("root input".into());
+            panic!("root input");
         };
         let [BindingOp::Model(model)] = element.bindings.as_slice() else {
-            return Err("actual Model".into());
+            panic!("actual Model");
         };
         assert!(model.argument.is_none() && model.attributes.is_empty());
         let [attribute] = element.attributes.as_slice() else {
-            return Err("one original type".into());
+            panic!("one original type");
         };
         let value = file
             .native_attribute_value_for(0, element, 0)
-            .ok_or("closed static type owner")?;
-        let original_value = value.observation().ok_or("original source")?;
+            .expect("closed static type owner");
+        let original_value = value.observation().expect("original source");
         assert_eq!(attribute.name, "type");
         assert_eq!(attribute.value, Some("checkbox"));
         assert_eq!(original_value.name_span().slice(source), "type");
@@ -87,44 +86,41 @@ fn original_checkbox_type_and_real_mutable_binding_reach_all_three_consumers() -
             source
         ));
         assert!(core::ptr::eq(
-            value.attribute().ok_or("actual slot")?,
+            value.attribute().expect("actual slot"),
             attribute
         ));
-        let dom =
-            build_selected_setup_dom_decisions(setup).map_err(|error| format!("{error:?}"))?;
-        let dom_facts = dom.dom().ok_or("DOM facts")?;
+        let dom = build_selected_setup_dom_decisions(setup).expect("original decisions");
+        let dom_facts = dom.dom().expect("DOM facts");
         assert!(
             dom_facts.unsupported().is_empty(),
             "{:?}",
             dom_facts.unsupported()
         );
-        let dom_model = dom_facts.file_model(node).ok_or("DOM Model")?;
-        let ssr =
-            build_selected_setup_ssr_decisions(setup).map_err(|error| format!("{error:?}"))?;
-        assert!(ssr.ssr().ok_or("SSR facts")?.unsupported().is_empty());
+        let dom_model = dom_facts.file_model(node).expect("DOM Model");
+        let ssr = build_selected_setup_ssr_decisions(setup).expect("original decisions");
+        assert!(ssr.ssr().expect("SSR facts").unsupported().is_empty());
         let ssr_model = ssr
             .model(element_node, element)
-            .map_err(|error| format!("{error:?}"))?
-            .ok_or("SSR Model")?;
+            .expect("original decisions")
+            .expect("SSR Model");
         assert!(
             ssr.expression(node)
-                .ok_or("dedicated Model value")?
+                .expect("dedicated Model value")
                 .reads()
                 .is_empty()
         );
-        let vapor =
-            build_selected_setup_vapor_decisions(setup).map_err(|error| format!("{error:?}"))?;
-        let facts = vapor.vapor().ok_or("Vapor facts")?;
+        let vapor = build_selected_setup_vapor_decisions(setup).expect("original decisions");
+        let facts = vapor.vapor().expect("Vapor facts");
         assert!(facts.unsupported().is_empty(), "{:?}", facts.unsupported());
         let [root] = facts.roots() else {
-            return Err("one root".into());
+            panic!("one root");
         };
         let [
             VaporPart::Open { void: true, .. },
             VaporPart::Model { model: vapor_model },
-        ] = facts.parts(root).ok_or("Vapor parts")?
+        ] = facts.parts(root).expect("Vapor parts")
         else {
-            return Err("genuine void Model".into());
+            panic!("genuine void Model");
         };
         for (resolution, binding, occurrence) in [
             (
@@ -139,8 +135,8 @@ fn original_checkbox_type_and_real_mutable_binding_reach_all_three_consumers() -
             ),
             (
                 vapor_model.resolution(),
-                vapor_model.binding().ok_or("binding")?,
-                vapor_model.occurrence().ok_or("occurrence")?,
+                vapor_model.binding().expect("binding"),
+                vapor_model.occurrence().expect("occurrence"),
             ),
         ] {
             assert!(core::ptr::eq(resolution.l2ir(), file));
@@ -150,7 +146,7 @@ fn original_checkbox_type_and_real_mutable_binding_reach_all_three_consumers() -
             assert_eq!(occurrence.usage, Usage::ReadWrite);
             assert_eq!(occurrence.name, name);
             assert_eq!(original.binding(), Some(binding.id()));
-            let declaration = binding.declaration().ok_or("actual declaration")?;
+            let declaration = binding.declaration().expect("actual declaration");
             assert!(declaration.is_direct_program());
             assert!(matches!(
                 declaration.kind,
@@ -163,23 +159,22 @@ fn original_checkbox_type_and_real_mutable_binding_reach_all_three_consumers() -
         assert!(core::ptr::eq(dom_model.original(), original));
         assert!(core::ptr::eq(ssr_model.original(), original));
         assert!(core::ptr::eq(
-            vapor_model.original().ok_or("Vapor owner")?,
+            vapor_model.original().expect("Vapor owner"),
             original
         ));
         assert_eq!(file.artifact().provenance(), before);
     }
-    Ok(())
 }
 
 #[test]
-fn all_derived_checkbox_outside_inputs_remain_lower_refusals() -> Result<(), String> {
+fn all_derived_checkbox_outside_inputs_remain_lower_refusals() {
     let pack: serde_json::Value = serde_json::from_str(include_str!(
         "../../../../crates/vize_atelier_sfc/tests/fixtures/native_original_input_model_checkbox_refusal_inputs.json"
-    )).map_err(|error| format!("{error}"))?;
-    let cases = pack["cases"].as_array().ok_or("derived outside inputs")?;
+    )).expect("original input fixtures");
+    let cases = pack["cases"].as_array().expect("derived outside inputs");
     assert_eq!(cases.len(), 16);
     for case in cases {
-        let source = case["source"].as_str().ok_or("source")?;
+        let source = case["source"].as_str().expect("source");
         let arena = Allocator::default();
         let observation = lower_selected_setup_sfc_native(&arena, source, descriptor());
         assert!(observation.admitted().is_none(), "{source}");
@@ -194,5 +189,4 @@ fn all_derived_checkbox_outside_inputs_remain_lower_refusals() -> Result<(), Str
             }
         }
     }
-    Ok(())
 }

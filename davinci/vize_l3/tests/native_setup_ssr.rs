@@ -1,6 +1,7 @@
 use vize_l0::{
     Allocator,
     config::{VueDialect, VueVersion},
+    cstr,
 };
 use vize_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
 use vize_l1_to_l2::native_file::lower_selected_setup_sfc_native;
@@ -108,7 +109,7 @@ fn original_primitive_literals_have_complete_same_file_resolution_without_reads(
     for value in ["true", "null", "42", "123n", "'雪 & <one>'"] {
         let arena = Allocator::default();
         let source =
-            format!("<script setup>const unused=0</script><template>{{{{{value}}}}}</template>");
+            cstr!("<script setup>const unused=0</script><template>{{{{{value}}}}}</template>");
         let observation = lower_selected_setup_sfc_native(&arena, &source, descriptor());
         let admitted = observation.admitted().unwrap();
         let analysis = build_selected_setup_ssr_decisions(admitted.setup()).unwrap();
@@ -145,7 +146,7 @@ fn complete_original_expressions_keep_the_exact_bounded_target_refusal() {
     ] {
         let arena = Allocator::default();
         let source =
-            format!("<script setup>const value='ab'</script><template>{template}</template>");
+            cstr!("<script setup>const value='ab'</script><template>{template}</template>");
         let observation = lower_selected_setup_sfc_native(&arena, &source, descriptor());
         let admitted = observation.admitted().unwrap();
         assert!(admitted.setup().l2ir().is_complete());

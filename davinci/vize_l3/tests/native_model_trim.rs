@@ -3,6 +3,7 @@
 use vize_l0::{
     Allocator,
     config::{VueDialect, VueVersion},
+    cstr,
 };
 use vize_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
 use vize_l1_to_l2::native_file::lower_selected_setup_sfc_native;
@@ -26,80 +27,76 @@ fn descriptor() -> DescriptorOptions {
 }
 
 #[test]
-fn original_trim_tokens_and_write_bindings_are_shared_without_generic_read_promotion()
--> Result<(), String> {
+fn original_trim_tokens_and_write_bindings_are_shared_without_generic_read_promotion() {
     let pack: serde_json::Value = serde_json::from_str(include_str!(
         "../../../crates/vize_atelier_sfc/tests/fixtures/native_original_input_model_trim_inputs.json"
-    )).map_err(|error| format!("{error}"))?;
-    let fixtures = pack["fixtures"].as_array().ok_or("new input fixtures")?;
+    )).expect("original input fixtures");
+    let fixtures = pack["fixtures"].as_array().expect("new input fixtures");
     assert_eq!(fixtures.len(), 3);
     for fixture in fixtures {
-        let source = fixture["source"].as_str().ok_or("source")?;
-        let name = fixture["binding"].as_str().ok_or("binding")?;
+        let source = fixture["source"].as_str().expect("source");
+        let name = fixture["binding"].as_str().expect("binding");
         let arena = Allocator::default();
         let observation = lower_selected_setup_sfc_native(&arena, source, descriptor());
         let view = observation
             .admitted()
-            .ok_or("normally closed original File")?;
+            .expect("normally closed original File");
         let setup = view.setup();
         let file = setup.l2ir();
         let before = file.artifact().provenance().to_vec();
         let [original] = file.native_models() else {
-            return Err("one original model".into());
+            panic!("one original model");
         };
         let NativeL2IrModelState::Admitted(node) = original.state() else {
-            return Err("closed model".into());
+            panic!("closed model");
         };
-        let element_node = original.element_node().ok_or("original element")?;
+        let element_node = original.element_node().expect("original element");
         let [Op::Element(element)] = file.artifact().root().ops.as_slice() else {
-            return Err("root input".into());
+            panic!("root input");
         };
         let [BindingOp::Model(model)] = element.bindings.as_slice() else {
-            return Err("one original contract".into());
+            panic!("one original contract");
         };
         let [modifier] = model.attributes.as_slice() else {
-            return Err("one authored trim".into());
+            panic!("one authored trim");
         };
         assert_eq!(modifier.name, "trim");
         assert_eq!(modifier.value, None);
         assert_eq!(Some(modifier.span), original.input().operand().trim_span());
         assert!(core::ptr::eq(modifier.name, modifier.span.slice(source)));
 
-        let dom =
-            build_selected_setup_dom_decisions(setup).map_err(|error| format!("{error:?}"))?;
-        let dom_facts = dom.dom().ok_or("DOM facts")?;
+        let dom = build_selected_setup_dom_decisions(setup).expect("DOM decisions");
+        let dom_facts = dom.dom().expect("DOM facts");
         assert!(
             dom_facts.unsupported().is_empty(),
             "{:?}",
             dom_facts.unsupported()
         );
-        let dom_model = dom_facts.file_model(node).ok_or("DOM model")?;
-        let ssr =
-            build_selected_setup_ssr_decisions(setup).map_err(|error| format!("{error:?}"))?;
-        assert!(ssr.ssr().ok_or("SSR facts")?.unsupported().is_empty());
+        let dom_model = dom_facts.file_model(node).expect("DOM model");
+        let ssr = build_selected_setup_ssr_decisions(setup).expect("SSR decisions");
+        assert!(ssr.ssr().expect("SSR facts").unsupported().is_empty());
         let ssr_model = ssr
             .model(element_node, element)
-            .map_err(|error| format!("{error:?}"))?
-            .ok_or("SSR model")?;
+            .expect("SSR model custody")
+            .expect("SSR model");
         assert!(
             ssr.expression(node)
-                .ok_or("SSR model expression")?
+                .expect("SSR model expression")
                 .reads()
                 .is_empty()
         );
-        let vapor =
-            build_selected_setup_vapor_decisions(setup).map_err(|error| format!("{error:?}"))?;
-        let vapor_facts = vapor.vapor().ok_or("Vapor facts")?;
+        let vapor = build_selected_setup_vapor_decisions(setup).expect("Vapor decisions");
+        let vapor_facts = vapor.vapor().expect("Vapor facts");
         assert!(vapor_facts.unsupported().is_empty());
         let [root] = vapor_facts.roots() else {
-            return Err("one Vapor root".into());
+            panic!("one Vapor root");
         };
         let [
             VaporPart::Open { void: true, .. },
             VaporPart::Model { model: vapor_model },
-        ] = vapor_facts.parts(root).ok_or("Vapor parts")?
+        ] = vapor_facts.parts(root).expect("Vapor parts")
         else {
-            return Err("genuine open/model".into());
+            panic!("genuine open/model");
         };
         for (resolution, binding, occurrence) in [
             (
@@ -114,8 +111,8 @@ fn original_trim_tokens_and_write_bindings_are_shared_without_generic_read_promo
             ),
             (
                 vapor_model.resolution(),
-                vapor_model.binding().ok_or("Vapor binding")?,
-                vapor_model.occurrence().ok_or("Vapor occurrence")?,
+                vapor_model.binding().expect("Vapor binding"),
+                vapor_model.occurrence().expect("Vapor occurrence"),
             ),
         ] {
             assert!(core::ptr::eq(resolution.l2ir(), file));
@@ -125,7 +122,7 @@ fn original_trim_tokens_and_write_bindings_are_shared_without_generic_read_promo
             assert_eq!(occurrence.usage, Usage::ReadWrite);
             assert_eq!(occurrence.name, name);
             assert_eq!(original.binding(), Some(binding.id()));
-            let declaration = binding.declaration().ok_or("actual direct declaration")?;
+            let declaration = binding.declaration().expect("actual direct declaration");
             assert!(matches!(
                 declaration.kind,
                 DeclarationKind::Let | DeclarationKind::Var
@@ -136,12 +133,11 @@ fn original_trim_tokens_and_write_bindings_are_shared_without_generic_read_promo
         assert!(core::ptr::eq(dom_model.original(), original));
         assert!(core::ptr::eq(ssr_model.original(), original));
         assert!(core::ptr::eq(
-            vapor_model.original().ok_or("Vapor original")?,
+            vapor_model.original().expect("Vapor original"),
             original
         ));
         assert_eq!(file.artifact().provenance(), before);
     }
-    Ok(())
 }
 
 #[test]
@@ -157,7 +153,7 @@ fn other_model_modifiers_and_arguments_remain_lower_refusals() {
         "v-model.trim.lazy",
         "v-model:arg.trim",
     ] {
-        let source = format!(
+        let source = cstr!(
             "<script setup>let draft=''</script><template><input {head}='draft'/></template>"
         );
         let arena = Allocator::default();

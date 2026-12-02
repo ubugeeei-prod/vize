@@ -6,7 +6,7 @@ fn every_actual_setup_target_preserves_its_own_context_and_original_value_cursor
     for lang in ["", " lang='ts'"] {
         for declaration in ["const unused=1", "let unused=1", "var unused=1"] {
             let arena = Allocator::default();
-            let source = alloc::format!(
+            let source = vize_l0::cstr!(
                 "<script setup{lang}>{declaration}</script><template><div title='&amp;lt;'>x</div></template>"
             );
             let original = lower_selected_setup_sfc_native(

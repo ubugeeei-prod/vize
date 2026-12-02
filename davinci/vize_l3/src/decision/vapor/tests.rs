@@ -2,7 +2,6 @@ mod setup;
 
 use super::{VaporPart, VaporUnsupported, build_vapor_file_decisions};
 use crate::decision::{DecisionBuildError, build_decisions, policy::TargetPolicy};
-use alloc::format;
 use vize_l0::{
     Allocator, Span,
     config::{VueDialect, VueVersion},
@@ -101,7 +100,7 @@ fn actual_whitespace_headers_tags_and_dynamic_ops_refuse_before_output() {
         ("<span>{{1}}</span>", VaporUnsupported::Operation),
     ] {
         let arena = Allocator::default();
-        let source = format!("<template>{template}</template>");
+        let source = vize_l0::cstr!("<template>{template}</template>");
         let observed = lower_sfc_native(&arena, &source, options());
         assert_eq!(observed.issues(), [], "{template}");
         let native = observed.admitted().unwrap();
