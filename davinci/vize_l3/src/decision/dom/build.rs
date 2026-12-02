@@ -149,7 +149,7 @@ impl<'facts, 'owner, 'arena, F: DomExpressionAnalysis, R: FileReads<'owner, 'are
                 }
                 None
             }
-            Op::Component(_) | Op::For(_) | Op::Slot(_) | Op::And(_) => {
+            Op::Component(_) | Op::For(_) | Op::Slot(_) | Op::And(_) | Op::RenderExpr(_) => {
                 self.reject(id, span, DomUnsupported::Operation);
                 None
             }

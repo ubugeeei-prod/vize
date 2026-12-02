@@ -34,6 +34,10 @@ pub(super) fn map_binding_lists<'a>(
                 .regions_mut()
                 .for_each(|region| map_binding_lists(&mut region.ops, visit)),
             Op::OriginalFor(for_op) => map_binding_lists(&mut for_op.region.ops, visit),
+            Op::RenderExpr(host) => host
+                .regions
+                .iter_mut()
+                .for_each(|part| map_binding_lists(&mut part.region.ops, visit)),
             Op::Text(_) | Op::Interpolation(_) | Op::ChildValue(_) | Op::Comment(_) => {}
         }
     }
