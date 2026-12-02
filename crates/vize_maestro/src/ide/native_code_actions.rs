@@ -16,11 +16,13 @@ use vize_l0::diag::TextEdit as AuthoredEdit;
 use super::code_action::{CodeActionService, LintEditStamp, workspace_edit_with_lsp_coordinates};
 use crate::ide::{IdeContext, corsa_support, position_to_offset};
 use import_projection::ImportProjection;
+use ordered::ordered_edits;
 
 #[cfg(test)]
 mod authority_tests;
 mod binding_origins;
 mod import_projection;
+mod ordered;
 #[cfg(test)]
 mod tests;
 
@@ -455,34 +457,4 @@ fn relayout(text: &str, generated: &str, (indent, crlf): (&str, bool)) -> String
         }
     }
     out
-}
-
-fn ordered_edits(mut edits: Vec<AuthoredEdit>) -> Option<Vec<AuthoredEdit>> {
-    edits.sort_by_key(|edit| (edit.start, edit.end));
-    let mut retained = 0;
-    for index in 0..edits.len() {
-        if retained > 0 {
-            let previous = edits.get(retained - 1)?;
-            let edit = edits.get(index)?;
-            if previous.start == edit.start && previous.end == edit.end && edit.start == edit.end {
-                // LSP preserves the original array order for same-position
-                // insertions. Coalesce them so every client applies it alike.
-                let replacement = core::mem::take(&mut edits.get_mut(index)?.new_text);
-                let previous = edits.get_mut(retained - 1)?;
-                let mut buffer = core::mem::take(&mut previous.new_text).into_string();
-                buffer.push_str(&replacement);
-                previous.new_text = vize_l0::String::from_string_buffer(buffer);
-                continue;
-            }
-            if previous.end > edit.start || previous.start == edit.start {
-                return None;
-            }
-        }
-        if retained != index {
-            edits.swap(retained, index);
-        }
-        retained += 1;
-    }
-    edits.truncate(retained);
-    Some(edits)
 }
