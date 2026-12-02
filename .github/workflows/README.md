@@ -33,7 +33,7 @@ surfaces and are not routine CI-refactor targets.
 | 04    | [Type checking and content mapping](#04-type-checking-and-content-mapping)             | 5         |
 | 05    | [Language services and editors](#05-language-services-and-editors)                     | 8         |
 | 06    | [SFC, JSX, and compiler correctness](#06-sfc-jsx-and-compiler-correctness)             | 6         |
-| 07    | [Davinci, Canon, and Level](#07-davinci-canon-and-level)                               | 20        |
+| 07    | [Davinci, Canon, and Level](#07-davinci-canon-and-level)                               | 21        |
 | 08    | [Builders and framework integrations](#08-builders-and-framework-integrations)         | 14        |
 | 09    | [Lint, format, and developer tooling](#09-lint-format-and-developer-tooling)           | 4         |
 | 10    | [Applications and UI packages](#10-applications-and-ui-packages)                       | 3         |
@@ -169,28 +169,29 @@ Davinci migration, Canon ownership, Level lowering, and cross-file graph contrac
 
 [Edit the Pkl sources](../../tools/config/pkl/workflows/davinci/)
 
-| ID    | Workflow                               | File                                                                                 |
-| ----- | -------------------------------------- | ------------------------------------------------------------------------------------ |
-| 07.01 | Canon ecosystem producer qualification | [`07-canon-ecosystem.yml`](./07-canon-ecosystem.yml)                                 |
-| 07.02 | Canonical corpus divergence            | [`07-canonical-corpus-divergence.yml`](./07-canonical-corpus-divergence.yml)         |
-| 07.03 | Canonical corpus objects               | [`07-canonical-corpus-objects.yml`](./07-canonical-corpus-objects.yml)               |
-| 07.04 | Canonical Davinci corpus               | [`07-canonical-corpus.yml`](./07-canonical-corpus.yml)                               |
-| 07.05 | Declaration source products            | [`07-declaration-products.yml`](./07-declaration-products.yml)                       |
-| 07.06 | Davinci Incremental                    | [`07-incremental.yml`](./07-incremental.yml)                                         |
-| 07.07 | Davinci IR graph queries               | [`07-ir-graph.yml`](./07-ir-graph.yml)                                               |
-| 07.08 | IR pass composition                    | [`07-ir-pass-composition.yml`](./07-ir-pass-composition.yml)                         |
-| 07.09 | Level dependencies                     | [`07-level-dependencies.yml`](./07-level-dependencies.yml)                           |
-| 07.10 | Literal style input correctness        | [`07-literal-style-input-correctness.yml`](./07-literal-style-input-correctness.yml) |
-| 07.11 | Native script checker products         | [`07-native-script-checker-products.yml`](./07-native-script-checker-products.yml)   |
-| 07.12 | Native template products               | [`07-native-template-products.yml`](./07-native-template-products.yml)               |
-| 07.13 | Davinci Plugin SDK                     | [`07-plugin-sdk.yml`](./07-plugin-sdk.yml)                                           |
-| 07.14 | Davinci Creusot                        | [`07-proofs-creusot.yml`](./07-proofs-creusot.yml)                                   |
-| 07.15 | Davinci authored source frames         | [`07-proofs-source-frames.yml`](./07-proofs-source-frames.yml)                       |
-| 07.16 | Davinci Kani                           | [`07-proofs.yml`](./07-proofs.yml)                                                   |
-| 07.17 | Davinci reference backends             | [`07-reference-backends.yml`](./07-reference-backends.yml)                           |
-| 07.18 | Style module products                  | [`07-style-module-products.yml`](./07-style-module-products.yml)                     |
-| 07.19 | Independent Vue oracle shutdown        | [`07-vue-tsc-shutdown.yml`](./07-vue-tsc-shutdown.yml)                               |
-| 07.20 | Level deletion readiness               | [`level-deletion-readiness.yml`](./level-deletion-readiness.yml)                     |
+| ID    | Workflow                                                    | File                                                                                               |
+| ----- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| 07.01 | Canon ecosystem producer qualification                      | [`07-canon-ecosystem.yml`](./07-canon-ecosystem.yml)                                               |
+| 07.02 | Canonical corpus divergence                                 | [`07-canonical-corpus-divergence.yml`](./07-canonical-corpus-divergence.yml)                       |
+| 07.03 | Canonical corpus objects                                    | [`07-canonical-corpus-objects.yml`](./07-canonical-corpus-objects.yml)                             |
+| 07.04 | Canonical Davinci corpus                                    | [`07-canonical-corpus.yml`](./07-canonical-corpus.yml)                                             |
+| 07.05 | Declaration source products                                 | [`07-declaration-products.yml`](./07-declaration-products.yml)                                     |
+| 07.06 | Davinci Incremental                                         | [`07-incremental.yml`](./07-incremental.yml)                                                       |
+| 07.07 | Davinci IR graph queries                                    | [`07-ir-graph.yml`](./07-ir-graph.yml)                                                             |
+| 07.08 | IR pass composition                                         | [`07-ir-pass-composition.yml`](./07-ir-pass-composition.yml)                                       |
+| 07.09 | Level dependencies                                          | [`07-level-dependencies.yml`](./07-level-dependencies.yml)                                         |
+| 07.10 | Literal style final source correctness (NONMERGE successor) | [`07-literal-style-final-source-correctness.yml`](./07-literal-style-final-source-correctness.yml) |
+| 07.11 | Literal style input correctness                             | [`07-literal-style-input-correctness.yml`](./07-literal-style-input-correctness.yml)               |
+| 07.12 | Native script checker products                              | [`07-native-script-checker-products.yml`](./07-native-script-checker-products.yml)                 |
+| 07.13 | Native template products                                    | [`07-native-template-products.yml`](./07-native-template-products.yml)                             |
+| 07.14 | Davinci Plugin SDK                                          | [`07-plugin-sdk.yml`](./07-plugin-sdk.yml)                                                         |
+| 07.15 | Davinci Creusot                                             | [`07-proofs-creusot.yml`](./07-proofs-creusot.yml)                                                 |
+| 07.16 | Davinci authored source frames                              | [`07-proofs-source-frames.yml`](./07-proofs-source-frames.yml)                                     |
+| 07.17 | Davinci Kani                                                | [`07-proofs.yml`](./07-proofs.yml)                                                                 |
+| 07.18 | Davinci reference backends                                  | [`07-reference-backends.yml`](./07-reference-backends.yml)                                         |
+| 07.19 | Style module products                                       | [`07-style-module-products.yml`](./07-style-module-products.yml)                                   |
+| 07.20 | Independent Vue oracle shutdown                             | [`07-vue-tsc-shutdown.yml`](./07-vue-tsc-shutdown.yml)                                             |
+| 07.21 | Level deletion readiness                                    | [`level-deletion-readiness.yml`](./level-deletion-readiness.yml)                                   |
 
 ## 08 Builders and framework integrations
 

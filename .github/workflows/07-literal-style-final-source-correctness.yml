@@ -1,0 +1,86 @@
+# DO NOT EDIT. Generated from tools/ci/workflows/07-literal-style-final-source-correctness/workflow.pkl.
+# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+name: Literal style final source correctness (NONMERGE successor)
+on:
+  push:
+    branches:
+      - ci/literal-style-final-source-20261203-01
+permissions:
+  contents: read
+concurrency:
+  group: literal-style-final-source-correctness-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  correctness:
+    name: Frozen four-provider source correctness
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      CARGO_BUILD_JOBS: "2"
+      CARGO_INCREMENTAL: "0"
+      RUST_MIN_STACK: "16777216"
+      RUSTUP_TOOLCHAIN: 1.100.0
+      VIZE_LITERAL_SOURCE_SHA: 992bc2d4ae28e14e80386ef10376901d6ec4ce93
+      VIZE_LITERAL_SOURCE_TREE: 2a20ed9d5bd0765b7c266dc096497e42a7623b33
+      VIZE_LITERAL_DRIVER_SHA: ${{ github.sha }}
+      VIZE_LITERAL_CREUSOT_SOURCE: ${{ github.workspace }}/creusot-context
+    steps:
+      - name: Check out the workflow's scripts
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        timeout-minutes: 2
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: .vize-workflow-tools
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |-
+            /.github/actions/stage-workflow-scripts/
+            /tools/ci/lib/scripts/
+            /tools/ci/workflows/07-literal-style-input-correctness/scripts/
+      - name: Stage scripts outside the source checkout
+        uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
+        timeout-minutes: 2
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        timeout-minutes: 2
+        with:
+          node-version: 24.14.0
+          package-manager-cache: false
+      - name: Reserve artifact packaging time
+        run: node "$VIZE_CI_FILES/literal-style-deadline.ts" "$RUNNER_TEMP/literal-style-correctness"
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        timeout-minutes: 3
+        with:
+          ref: 992bc2d4ae28e14e80386ef10376901d6ec4ce93
+          path: source
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        timeout-minutes: 3
+        with:
+          repository: creusot-rs/creusot
+          ref: 65349025c67e69fcd7479f1f420fa5904f69bc27
+          path: creusot-context
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        timeout-minutes: 5
+        with:
+          toolchain: 1.100.0
+      - uses: ./source/.github/actions/setup-wild-http-recovery
+        timeout-minutes: 3
+        with:
+          wild-version: 0.9.0
+      - name: Verify frozen source, inverse, locks and complete contracts
+        run: node "$VIZE_CI_FILES/literal-style-driver.ts" correctness "$GITHUB_WORKSPACE/source" "$RUNNER_TEMP/literal-style-correctness"
+      - name: Retain complete raw correctness evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: literal-style-final-source-correctness-${{ github.run_id }}
+          path: |-
+            ${{ runner.temp }}/literal-style-correctness/*.json
+            ${{ runner.temp }}/literal-style-correctness/*.bin
+            ${{ runner.temp }}/literal-style-correctness/archives/*
+            ${{ runner.temp }}/literal-style-correctness/guards/**
+            ${{ runner.temp }}/literal-style-correctness/references/package.json
+            ${{ runner.temp }}/literal-style-correctness/references/package-lock.json
+          if-no-files-found: error
+          retention-days: 14
