@@ -4,6 +4,8 @@ on:
     branches: [ci/qualify-docs-report-output-20261202]
 permissions:
   contents: read
+  actions: read
+  pull-requests: read
 jobs:
   typed-true:
     uses: ./.github/workflows/typed-report-output-proof.yml
@@ -35,8 +37,7 @@ jobs:
             /package.json
             /tests/tooling/composed-check-docs-only.test.ts
             /tests/tooling/fixtures/composed-reports/docs-only-46887775172.json
-            /tools/support/compat/github/
-            /tools/support/ci/
+            /tools/support/
             /tools/config/
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
