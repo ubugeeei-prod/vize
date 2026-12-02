@@ -53,8 +53,10 @@ fn contextual_listener_complete_projection_and_mapping_packets() {
     }
     // Missing expectations remain RED until exact-source host diagnostics and
     // every mapped range have been reviewed; capture alone cannot qualify this.
-    insta::assert_snapshot!(
-        "loose_listener_complete_source_and_diagnostic_mappings",
-        serde_json::to_string_pretty(&packets).unwrap()
-    );
+    insta::with_settings!({ prepend_module_to_snapshot => false }, {
+        insta::assert_snapshot!(
+            "loose_listener_complete_source_and_diagnostic_mappings",
+            serde_json::to_string_pretty(&packets).unwrap()
+        );
+    });
 }
