@@ -5,8 +5,8 @@ import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 
-export const sourceRef = "356d3248d435ce762380322ec086e17c82c799aa";
-export const sourceTree = "979dcfebc092169f336c6f50882c8512cda07481";
+export const sourceRef = "d8440544139f004a86b546d6c86c96e1b2a6e188";
+export const sourceTree = "7bd030b5712162655166485dcbb89e22a286d0a3";
 export const locks = {
   "Cargo.lock": "9267ca6e86f728b225846ed624fedc00bbf7c212dbd1854431448c9cd4847a05",
   "crates/vize_incremental/providers/graph/Cargo.lock":
@@ -23,12 +23,19 @@ export const sourceControls = [
   "davinci-level-input-placement",
   "davinci-storage-policy",
   "davinci-impeto-ops-doc",
+  "jsx-compiler-corpus-successors",
+  "jsx-original-admission-baseline",
 ].map((name) => `tests/tooling/${name}.test.ts`);
 export const sourceTypeFiles = [
   "tests/tooling/jsx-vapor-oracle/render-expressions.ts",
   "tests/tooling/support/jsx-render-expression-vnode-metadata.ts",
   "tests/tooling/support/jsx-render-expression-raw-slots.ts",
+  "tests/tooling/jsx-compiler-corpus-successors.test.ts",
+  "tests/tooling/support/jsx-compiler-corpus-successors.ts",
+  "tests/tooling/jsx-original-admission-baseline.test.ts",
+  "tests/tooling/support/jsx-original-admission-baseline.ts",
 ];
+export const sourceTestCount = 38;
 export interface RustCase {
   id: string;
   package: string;
@@ -135,46 +142,40 @@ export const repairDiffArgs = [
   "--no-relative",
 ] as const;
 
-/** Verify the one-line repair against its failed parent without changing source. */
-export function verifySourceRepair(value: unknown, source: string) {
+/** Authenticate each causal change in both directions using isolated indexes. */
+export function verifyRepairStep(value: unknown, source: string) {
   record(value);
-  assert.equal(value.baselineRef, "859ae6b26c9360bedec2b066deb568df8c391863");
-  assert.equal(value.baselineTree, "9076b0dab43ddc132d3290bc8b4b68b769294b22");
-  assert.equal(value.candidateRef, sourceRef);
-  assert.equal(value.candidateTree, sourceTree);
+  for (const key of ["baselineRef", "baselineTree", "candidateRef", "candidateTree"])
+    assert.ok(typeof value[key] === "string" && /^[0-9a-f]{40}$/u.test(value[key]));
+  assert.ok(typeof value.scope === "string" && value.scope.length > 0);
+  array(value.changedPaths);
+  assert.ok(value.changedPaths.length > 0);
+  for (const file of value.changedPaths) assert.ok(typeof file === "string");
   const baseline = value.baselineRef;
-  const file = "davinci/vize_l4/src/targets/ts/render_expr.rs";
-  assert.equal(value.changedPath, file);
-  const git = (...args: string[]) => execFileSync("git", args, { cwd: source });
-  assert.equal(git("rev-parse", "HEAD^").toString().trim(), baseline);
+  const candidate = value.candidateRef;
+  assert.ok(typeof baseline === "string" && typeof candidate === "string");
+  const git = (...args: string[]) =>
+    execFileSync("git", args, { cwd: source, maxBuffer: 128 * 1024 * 1024 });
+  assert.equal(git("rev-parse", `${candidate}^`).toString().trim(), baseline);
   assert.equal(git("rev-parse", `${baseline}^{tree}`).toString().trim(), value.baselineTree);
-  assert.deepEqual(git("diff", "--name-only", baseline, sourceRef).toString().trim().split("\n"), [
-    file,
-  ]);
-  const before = git("show", `${baseline}:${file}`).toString();
-  const after = git("show", `${sourceRef}:${file}`).toString();
-  assert.equal(
-    after.replace(
-      "use super::module::{Cx, JsxModuleRefusal as ModuleProjectionError};",
-      "use super::module::{Cx, ModuleProjectionError};",
-    ),
-    before,
+  assert.equal(git("rev-parse", `${candidate}^{tree}`).toString().trim(), value.candidateTree);
+  assert.deepEqual(
+    git("diff", "--no-renames", "--name-only", baseline, candidate).toString().trim().split("\n"),
+    value.changedPaths,
   );
   assert.deepEqual(value.patchArgs, repairDiffArgs);
-  const forward = git(...repairDiffArgs, baseline, sourceRef, "--", file);
-  const inverse = git(...repairDiffArgs, sourceRef, baseline, "--", file);
+  const forward = git(...repairDiffArgs, baseline, candidate, "--");
+  const inverse = git(...repairDiffArgs, candidate, baseline, "--");
   assert.equal(hash(forward), value.forwardPatchSha256);
   assert.equal(hash(inverse), value.inversePatchSha256);
-  assert.equal(forward.toString(), value.forwardPatch);
-  assert.equal(inverse.toString(), value.inversePatch);
-  execFileSync("git", ["apply", "--reverse", "--check"], { cwd: source, input: forward });
-  const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "jsx-import-inverse-"));
+  const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "jsx-repair-inverse-"));
   let appliedInverseTree: string;
+  let appliedForwardTree: string;
   try {
     const environment = { ...process.env, GIT_INDEX_FILE: path.join(temporary, "index") };
     const isolatedGit = (...args: string[]) =>
       execFileSync("git", args, { cwd: source, env: environment });
-    isolatedGit("read-tree", sourceRef);
+    isolatedGit("read-tree", candidate);
     execFileSync("git", ["apply", "--cached", "--reverse"], {
       cwd: source,
       env: environment,
@@ -182,10 +183,61 @@ export function verifySourceRepair(value: unknown, source: string) {
     });
     appliedInverseTree = isolatedGit("write-tree").toString().trim();
     assert.equal(appliedInverseTree, value.baselineTree);
+    isolatedGit("read-tree", baseline);
+    execFileSync("git", ["apply", "--cached"], {
+      cwd: source,
+      env: environment,
+      input: forward,
+    });
+    appliedForwardTree = isolatedGit("write-tree").toString().trim();
+    assert.equal(appliedForwardTree, value.candidateTree);
+    isolatedGit("read-tree", candidate);
+    execFileSync("git", ["apply", "--cached"], {
+      cwd: source,
+      env: environment,
+      input: inverse,
+    });
+    assert.equal(isolatedGit("write-tree").toString().trim(), value.baselineTree);
   } finally {
     fs.rmSync(temporary, { recursive: true, force: true });
   }
-  return { ...value, appliedInverseTree, runtimeInverseChecked: true, sourceUnchanged: true };
+  return {
+    ...value,
+    appliedInverseTree,
+    appliedForwardTree,
+    runtimeInverseChecked: true,
+    sourceUnchanged: true,
+  };
+}
+/** Preserve the failed source and authenticate every explicitly reviewed successor. */
+export function verifySourceRepair(value: unknown, source: string) {
+  record(value);
+  assert.equal(value.baselineRef, "859ae6b26c9360bedec2b066deb568df8c391863");
+  assert.equal(value.baselineTree, "9076b0dab43ddc132d3290bc8b4b68b769294b22");
+  assert.equal(value.candidateRef, sourceRef);
+  assert.equal(value.candidateTree, sourceTree);
+  array(value.steps);
+  assert.ok(value.steps.length > 0);
+  let previousRef = value.baselineRef,
+    previousTree = value.baselineTree;
+  const receipts = [];
+  for (const step of value.steps) {
+    record(step);
+    assert.equal(step.baselineRef, previousRef);
+    assert.equal(step.baselineTree, previousTree);
+    receipts.push(verifyRepairStep(step, source));
+    assert.ok(typeof step.candidateRef === "string" && typeof step.candidateTree === "string");
+    for (const [file, expected] of Object.entries(locks))
+      assert.equal(
+        hash(execFileSync("git", ["show", `${step.candidateRef}:${file}`], { cwd: source })),
+        expected,
+      );
+    previousRef = step.candidateRef;
+    previousTree = step.candidateTree;
+  }
+  assert.equal(previousRef, sourceRef);
+  assert.equal(previousTree, sourceTree);
+  return { ...value, receipts, runtimeInverseChecked: true, sourceUnchanged: true };
 }
 export function write(file: string, value: unknown) {
   fs.mkdirSync(path.dirname(file), { recursive: true });

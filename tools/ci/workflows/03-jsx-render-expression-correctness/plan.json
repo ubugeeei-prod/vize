@@ -1,7 +1,7 @@
 {
   "schema": "vize.jsx-render-expression.correctness.v1",
-  "sourceRef": "356d3248d435ce762380322ec086e17c82c799aa",
-  "sourceTree": "979dcfebc092169f336c6f50882c8512cda07481",
+  "sourceRef": "d8440544139f004a86b546d6c86c96e1b2a6e188",
+  "sourceTree": "7bd030b5712162655166485dcbb89e22a286d0a3",
   "locks": {
     "Cargo.lock": "9267ca6e86f728b225846ed624fedc00bbf7c212dbd1854431448c9cd4847a05",
     "crates/vize_incremental/providers/graph/Cargo.lock": "359e2a9367113b47858e4ca6d88e3e776a6979e75e3fda7bb117bff535610df6",
@@ -11,9 +11,20 @@
   "node": "24.14.0",
   "rust": "1.100.0",
   "rustProfile": "ci",
-  "nativeBuildCommand": ["node", "scripts/build-ci.mjs", "--request-ci-capture"],
-  "nativeBuild": ["node", "scripts/build-ci.mjs"],
-  "nativeFeatures": ["napi", "legacy", "glyph"],
+  "nativeBuildCommand": [
+    "node",
+    "scripts/build-ci.mjs",
+    "--request-ci-capture"
+  ],
+  "nativeBuild": [
+    "node",
+    "scripts/build-ci.mjs"
+  ],
+  "nativeFeatures": [
+    "napi",
+    "legacy",
+    "glyph"
+  ],
   "sourceControls": [
     "tests/tooling/jsx-render-expression-evidence.test.ts",
     "tests/tooling/render-expression-consumer-custody.test.ts",
@@ -21,79 +32,115 @@
     "tests/tooling/jsx-else-if-golden-custody.test.ts",
     "tests/tooling/davinci-level-input-placement.test.ts",
     "tests/tooling/davinci-storage-policy.test.ts",
-    "tests/tooling/davinci-impeto-ops-doc.test.ts"
+    "tests/tooling/davinci-impeto-ops-doc.test.ts",
+    "tests/tooling/jsx-compiler-corpus-successors.test.ts",
+    "tests/tooling/jsx-original-admission-baseline.test.ts"
   ],
   "sourceTypeFiles": [
     "tests/tooling/jsx-vapor-oracle/render-expressions.ts",
     "tests/tooling/support/jsx-render-expression-vnode-metadata.ts",
-    "tests/tooling/support/jsx-render-expression-raw-slots.ts"
+    "tests/tooling/support/jsx-render-expression-raw-slots.ts",
+    "tests/tooling/jsx-compiler-corpus-successors.test.ts",
+    "tests/tooling/support/jsx-compiler-corpus-successors.ts",
+    "tests/tooling/jsx-original-admission-baseline.test.ts",
+    "tests/tooling/support/jsx-original-admission-baseline.ts"
   ],
   "rustCases": [
     {
       "id": "l1-lib",
       "package": "vize_l1",
-      "selector": ["--lib"]
+      "selector": [
+        "--lib"
+      ]
     },
     {
       "id": "l1-to-l2-lib",
       "package": "vize_l1_to_l2",
-      "selector": ["--lib"]
+      "selector": [
+        "--lib"
+      ]
     },
     {
       "id": "l2-lib",
       "package": "vize_l2",
-      "selector": ["--lib"],
+      "selector": [
+        "--lib"
+      ],
       "features": "composed-template-analysis"
     },
     {
       "id": "l2-to-l3-lib",
       "package": "vize_l2_to_l3",
-      "selector": ["--lib"]
+      "selector": [
+        "--lib"
+      ]
     },
     {
       "id": "l3-lib",
       "package": "vize_l3",
-      "selector": ["--lib"]
+      "selector": [
+        "--lib"
+      ]
     },
     {
       "id": "l4-lib",
       "package": "vize_l4",
-      "selector": ["--lib"],
+      "selector": [
+        "--lib"
+      ],
       "features": "typescript"
     },
     {
       "id": "l2-render",
       "package": "vize_l2",
-      "selector": ["--test", "render_expr"],
+      "selector": [
+        "--test",
+        "render_expr"
+      ],
       "features": "composed-template-analysis",
       "exact": 10
     },
     {
       "id": "l2-op-family",
       "package": "vize_l2",
-      "selector": ["--test", "op_family"],
+      "selector": [
+        "--test",
+        "op_family"
+      ],
       "exact": 3
     },
     {
       "id": "cfg-oracle",
       "package": "vize_l1_to_l2",
-      "selector": ["--test", "cfg_complexity_oracle"]
+      "selector": [
+        "--test",
+        "cfg_complexity_oracle"
+      ]
     },
     {
       "id": "metamorphic",
       "package": "vize_l1_to_l2",
-      "selector": ["--test", "metamorphic"]
+      "selector": [
+        "--test",
+        "metamorphic"
+      ]
     },
     {
       "id": "l4-render",
       "package": "vize_l4",
-      "selector": ["--test", "render_expressions"],
+      "selector": [
+        "--test",
+        "render_expressions"
+      ],
       "features": "typescript"
     },
     {
       "id": "frontend-render",
       "package": "vize_atelier_jsx",
-      "selector": ["--test", "render_expressions"],
+      "selector": [
+        "--test",
+        "render_expressions"
+      ],
       "exact": 2,
       "required": [
         "host_render_expressions_preserve_callbacks_and_complete_mounted_traces",
@@ -103,16 +150,26 @@
     {
       "id": "historical-oracle",
       "package": "vize_atelier_jsx",
-      "selector": ["--test", "vue_jsx_vapor_compat_oracle"],
+      "selector": [
+        "--test",
+        "vue_jsx_vapor_compat_oracle"
+      ],
       "exact": 1,
-      "required": ["real_vue_jsx_vapor_mount_and_updates_match_inventory"]
+      "required": [
+        "real_vue_jsx_vapor_mount_and_updates_match_inventory"
+      ]
     },
     {
       "id": "compiler-corpus",
       "package": "vize_atelier_jsx",
-      "selector": ["--test", "compiler_corpus"],
+      "selector": [
+        "--test",
+        "compiler_corpus"
+      ],
       "exact": 1,
-      "required": ["jsx_entry_cases_match_their_pinned_modules"]
+      "required": [
+        "jsx_entry_cases_match_their_pinned_modules"
+      ]
     }
   ],
   "existingIgnores": {
@@ -133,7 +190,7 @@
     }
   },
   "expected": {
-    "sourceTests": 23,
+    "sourceTests": 38,
     "custodyPinned": 844,
     "custodyEnforced": 487,
     "sourceModules": 22,
@@ -143,72 +200,386 @@
     "compilerEntries": 9,
     "compilerModules": 36,
     "nativeRenderRoutes": 44,
-    "nativeCompilerModules": 36
+    "nativeCompilerModules": 36,
+    "nativeOriginalAdmissionRoutes": 20,
+    "originalAdmissionExact": 14,
+    "originalAdmissionFatalSuppressed": 4,
+    "originalAdmissionPromoted": 2
   },
   "snapshotPolicy": {
     "INSTA_UPDATE": "no",
     "INSTA_FORCE_PASS": "cleared",
-    "allowedGeneratedPaths": ["npm/native/index.js", "npm/native/index.d.ts"],
+    "allowedGeneratedPaths": [
+      "npm/native/index.js",
+      "npm/native/index.d.ts"
+    ],
     "sourceSnapshots": "before and after every command"
   },
   "retries": 0,
   "performanceMeasurements": false,
   "scripts": {
     "commands.ts": "d9be7f8c05c6aa41f113cd38f557245327aea632e18af6c53d61ffb25e08b818",
-    "contract.test.ts": "8a9de68209dc12f192790a148cc1a0d118ad767f65f52b15afec7805550d342f",
-    "contract.ts": "a47193cc9f061b8b823d4c9a0508adcd26ad4d97502dea5a2248c994d951dddd",
-    "driver.ts": "830589cabbb89401671dfba2bf0829d3ec509263683fb6426e01bb7f17948761",
-    "napi-probe.ts": "c322c977bef06bd4b7b6ea9c42d59c3687ae60ac9cb9aba772597eb72c5adf74",
+    "contract.test.ts": "17721f5a0757dfc9f618e39485ee725211304af340587cd40d908b23057fe620",
+    "contract.ts": "0e9b3139026cb9b8bdd31019fc22c650e64abbbef14c30873b19f82553d5220a",
+    "driver.ts": "1c3657bba69ceccb1d1d96a90d2f66d156f53c13737383e966382faa7358671e",
+    "napi-probe.ts": "db669f1f3d4d0f1db6b9fe33f60f7fa900067de7a31a058b2587b446f6ae8fcd",
     "typecheck.ts": "0d293e2f0947fcec6bc317542c6c44f9b05db48edc10a6821df7a5296922f772"
   },
   "sourceRepair": {
     "baselineRef": "859ae6b26c9360bedec2b066deb568df8c391863",
     "baselineTree": "9076b0dab43ddc132d3290bc8b4b68b769294b22",
-    "candidateRef": "356d3248d435ce762380322ec086e17c82c799aa",
-    "candidateTree": "979dcfebc092169f336c6f50882c8512cda07481",
-    "changedPath": "davinci/vize_l4/src/targets/ts/render_expr.rs",
-    "oldBlob": "f3f80d82a922a7d2c8fc70fa8ac6464f8a012a42",
-    "newBlob": "c4d321953082ca2f158a4ad3addcd9d34d11f57d",
-    "forwardPatchSha256": "b419ba67bfbc704add49ba231dfaeee0d2d773927b8421f0e5d05842015e115d",
-    "inversePatchSha256": "1ddcf31a21d9f80a7a5d3a0a5ba191fb2bba96379b082053b2ca8d183b9f8837",
-    "forwardPatch": "diff --git a/davinci/vize_l4/src/targets/ts/render_expr.rs b/davinci/vize_l4/src/targets/ts/render_expr.rs\nindex f3f80d82a922a7d2c8fc70fa8ac6464f8a012a42..c4d321953082ca2f158a4ad3addcd9d34d11f57d 100644\n--- a/davinci/vize_l4/src/targets/ts/render_expr.rs\n+++ b/davinci/vize_l4/src/targets/ts/render_expr.rs\n@@ -1,5 +1,5 @@\n //! Lazy JSX checks remain inside their authored host's lexical scopes.\n-use super::module::{Cx, ModuleProjectionError};\n+use super::module::{Cx, JsxModuleRefusal as ModuleProjectionError};\n use super::ops::{self, Items};\n use super::output::LinkRole;\n use vize_l0::Span;\n",
-    "inversePatch": "diff --git a/davinci/vize_l4/src/targets/ts/render_expr.rs b/davinci/vize_l4/src/targets/ts/render_expr.rs\nindex c4d321953082ca2f158a4ad3addcd9d34d11f57d..f3f80d82a922a7d2c8fc70fa8ac6464f8a012a42 100644\n--- a/davinci/vize_l4/src/targets/ts/render_expr.rs\n+++ b/davinci/vize_l4/src/targets/ts/render_expr.rs\n@@ -1,5 +1,5 @@\n //! Lazy JSX checks remain inside their authored host's lexical scopes.\n-use super::module::{Cx, JsxModuleRefusal as ModuleProjectionError};\n+use super::module::{Cx, ModuleProjectionError};\n use super::ops::{self, Items};\n use super::output::LinkRole;\n use vize_l0::Span;\n",
-    "appliedInverseTree": "9076b0dab43ddc132d3290bc8b4b68b769294b22",
+    "candidateRef": "d8440544139f004a86b546d6c86c96e1b2a6e188",
+    "candidateTree": "7bd030b5712162655166485dcbb89e22a286d0a3",
+    "steps": [
+      {
+        "baselineRef": "859ae6b26c9360bedec2b066deb568df8c391863",
+        "baselineTree": "9076b0dab43ddc132d3290bc8b4b68b769294b22",
+        "candidateRef": "356d3248d435ce762380322ec086e17c82c799aa",
+        "candidateTree": "979dcfebc092169f336c6f50882c8512cda07481",
+        "changedPaths": [
+          "davinci/vize_l4/src/targets/ts/render_expr.rs"
+        ],
+        "scope": "fix(l4): use unconditional render expression projection error",
+        "forwardPatchSha256": "b419ba67bfbc704add49ba231dfaeee0d2d773927b8421f0e5d05842015e115d",
+        "inversePatchSha256": "1ddcf31a21d9f80a7a5d3a0a5ba191fb2bba96379b082053b2ca8d183b9f8837",
+        "patchArgs": [
+          "-c",
+          "diff.suppressBlankEmpty=false",
+          "-c",
+          "core.quotePath=true",
+          "diff",
+          "--binary",
+          "--full-index",
+          "--diff-algorithm=myers",
+          "--no-renames",
+          "--src-prefix=a/",
+          "--dst-prefix=b/",
+          "--no-textconv",
+          "--no-ext-diff",
+          "--no-color",
+          "--no-indent-heuristic",
+          "--unified=3",
+          "--inter-hunk-context=0",
+          "--no-relative"
+        ]
+      },
+      {
+        "baselineRef": "356d3248d435ce762380322ec086e17c82c799aa",
+        "baselineTree": "979dcfebc092169f336c6f50882c8512cda07481",
+        "candidateRef": "a0f9ac0fe4d764de4b0c9395eee3807ab3cffb04",
+        "candidateTree": "dbc73d2c7cf7a986611d28828ed5bcef8c0ff608",
+        "changedPaths": [
+          "davinci/vize_l4/src/targets/ts/module.rs",
+          "davinci/vize_l4/src/targets/ts/render_expr.rs"
+        ],
+        "scope": "fix(ts): expose neutral render projection error unconditionally",
+        "forwardPatchSha256": "63d07d75be6625472f7b7f170b3171d2a80f6e985f9d34593c474b1c28990251",
+        "inversePatchSha256": "71d9bb294ba735b6f70bbc612cc4081378e9de1ab1f84b1c2138c89e07d526fb",
+        "patchArgs": [
+          "-c",
+          "diff.suppressBlankEmpty=false",
+          "-c",
+          "core.quotePath=true",
+          "diff",
+          "--binary",
+          "--full-index",
+          "--diff-algorithm=myers",
+          "--no-renames",
+          "--src-prefix=a/",
+          "--dst-prefix=b/",
+          "--no-textconv",
+          "--no-ext-diff",
+          "--no-color",
+          "--no-indent-heuristic",
+          "--unified=3",
+          "--inter-hunk-context=0",
+          "--no-relative"
+        ]
+      },
+      {
+        "baselineRef": "a0f9ac0fe4d764de4b0c9395eee3807ab3cffb04",
+        "baselineTree": "dbc73d2c7cf7a986611d28828ed5bcef8c0ff608",
+        "candidateRef": "cc948115cd2ac224ea418773535f5172a3d54fe6",
+        "candidateTree": "6bd5aea2f4e7bed37ca885f88c88129e92329bb6",
+        "changedPaths": [
+          "davinci/vize_l1_to_l2/tests/cfg_complexity_oracle/render_expr.rs"
+        ],
+        "scope": "test(l2): borrow the complexity oracle allocator",
+        "forwardPatchSha256": "9bd5772ac8bc975f99fa0af784e5a173c89221fa1960618f4f20582106807d8d",
+        "inversePatchSha256": "b0b4614409b955f1b41a51f1efc85fc07c92151f2d57f7ca2fd41ebb55abc7f0",
+        "patchArgs": [
+          "-c",
+          "diff.suppressBlankEmpty=false",
+          "-c",
+          "core.quotePath=true",
+          "diff",
+          "--binary",
+          "--full-index",
+          "--diff-algorithm=myers",
+          "--no-renames",
+          "--src-prefix=a/",
+          "--dst-prefix=b/",
+          "--no-textconv",
+          "--no-ext-diff",
+          "--no-color",
+          "--no-indent-heuristic",
+          "--unified=3",
+          "--inter-hunk-context=0",
+          "--no-relative"
+        ]
+      },
+      {
+        "baselineRef": "cc948115cd2ac224ea418773535f5172a3d54fe6",
+        "baselineTree": "6bd5aea2f4e7bed37ca885f88c88129e92329bb6",
+        "candidateRef": "eea9be172d200832f620296f704bb69f873867a9",
+        "candidateTree": "33c4f6a6bab7dc9a722a4cd3ee09cf488a00e97c",
+        "changedPaths": [
+          "crates/vize_atelier_jsx/src/compile.rs",
+          "crates/vize_atelier_jsx/src/vdom.rs",
+          "crates/vize_atelier_jsx/tests/render_expressions.rs"
+        ],
+        "scope": "fix(jsx): stop native child emission after admission errors",
+        "forwardPatchSha256": "6c8b883460b39b04bdd103c4983afde0ad47acbdefbf5f194904a1d4b052bcbd",
+        "inversePatchSha256": "f8ea984ea7101715c79e3cce96bfb574ebcd310af7d18b50c613dd3eedae387d",
+        "patchArgs": [
+          "-c",
+          "diff.suppressBlankEmpty=false",
+          "-c",
+          "core.quotePath=true",
+          "diff",
+          "--binary",
+          "--full-index",
+          "--diff-algorithm=myers",
+          "--no-renames",
+          "--src-prefix=a/",
+          "--dst-prefix=b/",
+          "--no-textconv",
+          "--no-ext-diff",
+          "--no-color",
+          "--no-indent-heuristic",
+          "--unified=3",
+          "--inter-hunk-context=0",
+          "--no-relative"
+        ]
+      },
+      {
+        "baselineRef": "eea9be172d200832f620296f704bb69f873867a9",
+        "baselineTree": "33c4f6a6bab7dc9a722a4cd3ee09cf488a00e97c",
+        "candidateRef": "1bc34223c3d259bc400f1f7d52b87f88be82ba19",
+        "candidateTree": "fed4f06028eae073e75a46f324f783150935a24c",
+        "changedPaths": [
+          "tests/_fixtures/differential/compiler/jsx-embedded-controls-11714/modules.render-expressions-v1.expected.json",
+          "tests/_fixtures/differential/compiler/jsx-map-callback-list-body-12477/modules.render-expressions-v1.expected.json",
+          "tests/_fixtures/differential/jsx/compiler-corpus-render-expressions-20261203/README.md",
+          "tests/_fixtures/differential/jsx/compiler-corpus-render-expressions-20261203/babel-runtime-reference.json",
+          "tests/_fixtures/differential/jsx/compiler-corpus-render-expressions-20261203/napi-packets.json",
+          "tests/_fixtures/differential/jsx/compiler-corpus-render-expressions-20261203/review.json",
+          "tests/tooling/jsx-compiler-corpus-successors.test.ts",
+          "tests/tooling/support/jsx-compiler-corpus-successors.ts"
+        ],
+        "scope": "test(jsx): authenticate exact render expression corpus successors",
+        "forwardPatchSha256": "3ed426fed48b4bb64496f17391227652b4e7d0c1d4e5441b66b68b9a028050ef",
+        "inversePatchSha256": "c8294727db8be743ac63cfd81a636d384150751450d46dbb21ab0ea541af4c86",
+        "patchArgs": [
+          "-c",
+          "diff.suppressBlankEmpty=false",
+          "-c",
+          "core.quotePath=true",
+          "diff",
+          "--binary",
+          "--full-index",
+          "--diff-algorithm=myers",
+          "--no-renames",
+          "--src-prefix=a/",
+          "--dst-prefix=b/",
+          "--no-textconv",
+          "--no-ext-diff",
+          "--no-color",
+          "--no-indent-heuristic",
+          "--unified=3",
+          "--inter-hunk-context=0",
+          "--no-relative"
+        ]
+      },
+      {
+        "baselineRef": "1bc34223c3d259bc400f1f7d52b87f88be82ba19",
+        "baselineTree": "fed4f06028eae073e75a46f324f783150935a24c",
+        "candidateRef": "f1533bc285d5e4ec6f74a7241b3d7d8f787645b6",
+        "candidateTree": "14acdee8b8e97a50930695ed4ba004d7d3365bd7",
+        "changedPaths": [
+          "crates/vize_atelier_jsx/tests/compiler_corpus.rs",
+          "tests/_fixtures/byte-custody/crates/vize_atelier_jsx/tests/compiler_corpus.rs",
+          "tests/tooling/jsx-compiler-corpus-successors.test.ts"
+        ],
+        "scope": "test(jsx): select authenticated corpus successors without replacing originals",
+        "forwardPatchSha256": "42d0a4237ec6353a13f93a46c7f416a5832e50014f851d944ae280d18fd2522e",
+        "inversePatchSha256": "5695b57e54032bd34f6fcd8d844398bb19fd1eac7f90edfaaba5769fd7218a2c",
+        "patchArgs": [
+          "-c",
+          "diff.suppressBlankEmpty=false",
+          "-c",
+          "core.quotePath=true",
+          "diff",
+          "--binary",
+          "--full-index",
+          "--diff-algorithm=myers",
+          "--no-renames",
+          "--src-prefix=a/",
+          "--dst-prefix=b/",
+          "--no-textconv",
+          "--no-ext-diff",
+          "--no-color",
+          "--no-indent-heuristic",
+          "--unified=3",
+          "--inter-hunk-context=0",
+          "--no-relative"
+        ]
+      },
+      {
+        "baselineRef": "f1533bc285d5e4ec6f74a7241b3d7d8f787645b6",
+        "baselineTree": "14acdee8b8e97a50930695ed4ba004d7d3365bd7",
+        "candidateRef": "91675f8c04a5dfffc6f367eb2ef3c0a14d5aa481",
+        "candidateTree": "4210f9073fcddd654b06dc3db3ee6ac52fc98480",
+        "changedPaths": [
+          "crates/vize_atelier_jsx/src/compile.rs",
+          "crates/vize_atelier_jsx/src/vdom.rs"
+        ],
+        "scope": "fix(jsx): preserve explicit Babel recovery semantics",
+        "forwardPatchSha256": "fd1f4129c3e0d64972e197687d09e074eb395fdf3b5798dbacfb2aeaa66b2ed8",
+        "inversePatchSha256": "b613f8841dac0b4b7cc176f45d2bd1f274e6a7cd500fae7e594b7a541649154c",
+        "patchArgs": [
+          "-c",
+          "diff.suppressBlankEmpty=false",
+          "-c",
+          "core.quotePath=true",
+          "diff",
+          "--binary",
+          "--full-index",
+          "--diff-algorithm=myers",
+          "--no-renames",
+          "--src-prefix=a/",
+          "--dst-prefix=b/",
+          "--no-textconv",
+          "--no-ext-diff",
+          "--no-color",
+          "--no-indent-heuristic",
+          "--unified=3",
+          "--inter-hunk-context=0",
+          "--no-relative"
+        ]
+      },
+      {
+        "baselineRef": "91675f8c04a5dfffc6f367eb2ef3c0a14d5aa481",
+        "baselineTree": "4210f9073fcddd654b06dc3db3ee6ac52fc98480",
+        "candidateRef": "d8440544139f004a86b546d6c86c96e1b2a6e188",
+        "candidateTree": "7bd030b5712162655166485dcbb89e22a286d0a3",
+        "changedPaths": [
+          "tests/_fixtures/differential/jsx/original-admission-baseline-20261203/README.md",
+          "tests/_fixtures/differential/jsx/original-admission-baseline-20261203/packets.json",
+          "tests/_fixtures/differential/jsx/original-admission-baseline-20261203/receipt.json",
+          "tests/tooling/jsx-original-admission-baseline.test.ts",
+          "tests/tooling/support/jsx-original-admission-baseline.ts"
+        ],
+        "scope": "test(jsx): pin original public admission packets",
+        "forwardPatchSha256": "2763d8da889ea1d1dccfb8b95cff8cbf2ef51107d137465eeaf58acda1d2ec5f",
+        "inversePatchSha256": "a9406a2f7648b3bc6675486fdd8cd75d79776d496b7ef196672978211bfeb96a",
+        "patchArgs": [
+          "-c",
+          "diff.suppressBlankEmpty=false",
+          "-c",
+          "core.quotePath=true",
+          "diff",
+          "--binary",
+          "--full-index",
+          "--diff-algorithm=myers",
+          "--no-renames",
+          "--src-prefix=a/",
+          "--dst-prefix=b/",
+          "--no-textconv",
+          "--no-ext-diff",
+          "--no-color",
+          "--no-indent-heuristic",
+          "--unified=3",
+          "--inter-hunk-context=0",
+          "--no-relative"
+        ]
+      }
+    ],
     "locks": {
       "Cargo.lock": "9267ca6e86f728b225846ed624fedc00bbf7c212dbd1854431448c9cd4847a05",
       "crates/vize_incremental/providers/graph/Cargo.lock": "359e2a9367113b47858e4ca6d88e3e776a6979e75e3fda7bb117bff535610df6",
       "editors/zed/Cargo.lock": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
       "tests/formal/creusot/Cargo.lock": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
     },
-    "priorRun": 46960079936,
-    "priorArtifact": 15648966116,
-    "scope": "one import alias; no feature/behavior/test/golden/count/timeout changes",
-    "patchIdentity": "canonical binary full-index diff; original abbreviated receipt retained in run46970685107",
-    "priorObserverFailure": {
-      "run": 46970685107,
-      "artifact": 15653349023,
-      "commandCount": 0,
-      "reason": "unfixed Git abbreviation length in observer patch serialization"
+    "scope": "Reviewed causal compile/API repair; native fatal-publication correction authenticated against exact original public output; two additive independently observed VDOM corpus successors; all original captures and accepted Babel outputs retained"
+  },
+  "priorCampaigns": [
+    {
+      "observerRef": "5de02af7c64eefa6675af0113609073d38a1cf57",
+      "planSha256": "d01ce68d80b5f4b191d2c27c05908bcac4cf086f0ba36753827b590130d9f1d4",
+      "run": 46972476827,
+      "artifact": 15656871388,
+      "artifactSha256": "7f361955bfb02a32941be60cee87b25f747a938c46b07c44b0f0985ecd3b7806",
+      "sourceRef": "356d3248d435ce762380322ec086e17c82c799aa",
+      "sourceTree": "979dcfebc092169f336c6f50882c8512cda07481",
+      "sourceRepair": {
+        "baselineRef": "859ae6b26c9360bedec2b066deb568df8c391863",
+        "baselineTree": "9076b0dab43ddc132d3290bc8b4b68b769294b22",
+        "candidateRef": "356d3248d435ce762380322ec086e17c82c799aa",
+        "candidateTree": "979dcfebc092169f336c6f50882c8512cda07481",
+        "changedPath": "davinci/vize_l4/src/targets/ts/render_expr.rs",
+        "oldBlob": "f3f80d82a922a7d2c8fc70fa8ac6464f8a012a42",
+        "newBlob": "c4d321953082ca2f158a4ad3addcd9d34d11f57d",
+        "forwardPatchSha256": "b419ba67bfbc704add49ba231dfaeee0d2d773927b8421f0e5d05842015e115d",
+        "inversePatchSha256": "1ddcf31a21d9f80a7a5d3a0a5ba191fb2bba96379b082053b2ca8d183b9f8837",
+        "forwardPatch": "diff --git a/davinci/vize_l4/src/targets/ts/render_expr.rs b/davinci/vize_l4/src/targets/ts/render_expr.rs\nindex f3f80d82a922a7d2c8fc70fa8ac6464f8a012a42..c4d321953082ca2f158a4ad3addcd9d34d11f57d 100644\n--- a/davinci/vize_l4/src/targets/ts/render_expr.rs\n+++ b/davinci/vize_l4/src/targets/ts/render_expr.rs\n@@ -1,5 +1,5 @@\n //! Lazy JSX checks remain inside their authored host's lexical scopes.\n-use super::module::{Cx, ModuleProjectionError};\n+use super::module::{Cx, JsxModuleRefusal as ModuleProjectionError};\n use super::ops::{self, Items};\n use super::output::LinkRole;\n use vize_l0::Span;\n",
+        "inversePatch": "diff --git a/davinci/vize_l4/src/targets/ts/render_expr.rs b/davinci/vize_l4/src/targets/ts/render_expr.rs\nindex c4d321953082ca2f158a4ad3addcd9d34d11f57d..f3f80d82a922a7d2c8fc70fa8ac6464f8a012a42 100644\n--- a/davinci/vize_l4/src/targets/ts/render_expr.rs\n+++ b/davinci/vize_l4/src/targets/ts/render_expr.rs\n@@ -1,5 +1,5 @@\n //! Lazy JSX checks remain inside their authored host's lexical scopes.\n-use super::module::{Cx, JsxModuleRefusal as ModuleProjectionError};\n+use super::module::{Cx, ModuleProjectionError};\n use super::ops::{self, Items};\n use super::output::LinkRole;\n use vize_l0::Span;\n",
+        "appliedInverseTree": "9076b0dab43ddc132d3290bc8b4b68b769294b22",
+        "locks": {
+          "Cargo.lock": "9267ca6e86f728b225846ed624fedc00bbf7c212dbd1854431448c9cd4847a05",
+          "crates/vize_incremental/providers/graph/Cargo.lock": "359e2a9367113b47858e4ca6d88e3e776a6979e75e3fda7bb117bff535610df6",
+          "editors/zed/Cargo.lock": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
+          "tests/formal/creusot/Cargo.lock": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
+        },
+        "priorRun": 46960079936,
+        "priorArtifact": 15648966116,
+        "scope": "one import alias; no feature/behavior/test/golden/count/timeout changes",
+        "patchIdentity": "canonical binary full-index diff; original abbreviated receipt retained in run46970685107",
+        "priorObserverFailure": {
+          "run": 46970685107,
+          "artifact": 15653349023,
+          "commandCount": 0,
+          "reason": "unfixed Git abbreviation length in observer patch serialization"
+        },
+        "patchArgs": [
+          "-c",
+          "diff.suppressBlankEmpty=false",
+          "-c",
+          "core.quotePath=true",
+          "diff",
+          "--binary",
+          "--full-index",
+          "--diff-algorithm=myers",
+          "--no-renames",
+          "--src-prefix=a/",
+          "--dst-prefix=b/",
+          "--no-textconv",
+          "--no-ext-diff",
+          "--no-color",
+          "--no-indent-heuristic",
+          "--unified=3",
+          "--inter-hunk-context=0",
+          "--no-relative"
+        ]
+      },
+      "result": "failure; all raw failures and positive runtime/native evidence retained"
     },
-    "patchArgs": [
-      "-c",
-      "diff.suppressBlankEmpty=false",
-      "-c",
-      "core.quotePath=true",
-      "diff",
-      "--binary",
-      "--full-index",
-      "--diff-algorithm=myers",
-      "--no-renames",
-      "--src-prefix=a/",
-      "--dst-prefix=b/",
-      "--no-textconv",
-      "--no-ext-diff",
-      "--no-color",
-      "--no-indent-heuristic",
-      "--unified=3",
-      "--inter-hunk-context=0",
-      "--no-relative"
-    ]
-  }
+    {
+      "observerRef": "fda5bb092b617d5b3d4f237be2bcc58ba464ac56",
+      "run": 46984215718,
+      "artifact": 15661930034,
+      "artifactSha256": "71feea27b0050c267e067fbe1534534d6ebdd83eab8999f31da9ab98fa46fb27",
+      "kind": "original640 source tree identical to609; native public-output replay only; no runtime or performance credit"
+    }
+  ]
 }

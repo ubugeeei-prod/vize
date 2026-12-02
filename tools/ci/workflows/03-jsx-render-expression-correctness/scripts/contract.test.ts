@@ -1,10 +1,19 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { Commands } from "./commands.ts";
-import { listedTests, read, rustResults, type RustCase } from "./contract.ts";
+import {
+  hash,
+  listedTests,
+  read,
+  repairDiffArgs,
+  rustResults,
+  verifyRepairStep,
+  type RustCase,
+} from "./contract.ts";
 
 const spec: RustCase = {
   id: "focused",
@@ -51,5 +60,55 @@ test("failed commands retain exact argv, both raw streams and nonzero outcome wi
     assert.equal(runner.rows.length, 1);
   } finally {
     fs.rmSync(evidence, { recursive: true, force: true });
+  }
+});
+test("causal repair custody is independent of Git abbreviation and rejects changed paths, hashes and inverse trees", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "jsx-repair-control-"));
+  const git = (...args: string[]) => execFileSync("git", args, { cwd: root });
+  try {
+    git("init", "--quiet");
+    git("config", "user.name", "Repair control");
+    git("config", "user.email", "repair-control@example.invalid");
+    fs.writeFileSync(path.join(root, "source.txt"), "original source\n");
+    git("add", "source.txt");
+    git("commit", "--quiet", "-m", "test: original source");
+    const baselineRef = git("rev-parse", "HEAD").toString().trim();
+    const baselineTree = git("rev-parse", "HEAD^{tree}").toString().trim();
+    fs.writeFileSync(path.join(root, "source.txt"), "reviewed source\n");
+    git("add", "source.txt");
+    git("commit", "--quiet", "-m", "fix: reviewed source");
+    const candidateRef = git("rev-parse", "HEAD").toString().trim();
+    const candidateTree = git("rev-parse", "HEAD^{tree}").toString().trim();
+    const row = {
+      baselineRef,
+      baselineTree,
+      candidateRef,
+      candidateTree,
+      changedPaths: ["source.txt"],
+      scope: "constructed source-only control",
+      patchArgs: repairDiffArgs,
+      forwardPatchSha256: hash(git(...repairDiffArgs, baselineRef, candidateRef, "--")),
+      inversePatchSha256: hash(git(...repairDiffArgs, candidateRef, baselineRef, "--")),
+    };
+    const originalStatus = git("status", "--porcelain=v1").toString();
+    for (const abbreviation of ["7", "40", "auto"]) {
+      git("config", "core.abbrev", abbreviation);
+      const actual = verifyRepairStep(row, root);
+      assert.equal(actual.appliedInverseTree, baselineTree);
+      assert.equal(actual.appliedForwardTree, candidateTree);
+    }
+    for (const changed of [
+      { changedPaths: ["unreviewed.txt"] },
+      { forwardPatchSha256: "0".repeat(64) },
+      { inversePatchSha256: "0".repeat(64) },
+      { baselineTree: candidateTree },
+      { candidateTree: baselineTree },
+      { baselineRef: candidateRef },
+    ])
+      assert.throws(() => verifyRepairStep({ ...row, ...changed }, root));
+    assert.equal(git("status", "--porcelain=v1").toString(), originalStatus);
+    assert.equal(git("rev-parse", "HEAD").toString().trim(), candidateRef);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
   }
 });

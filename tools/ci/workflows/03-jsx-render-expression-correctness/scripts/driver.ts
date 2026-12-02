@@ -17,6 +17,7 @@ import {
   sourceControls,
   sourceRef,
   sourceTree,
+  sourceTestCount,
   verifySourceRepair,
   write,
 } from "./contract.ts";
@@ -146,6 +147,10 @@ try {
   assert.equal(plan.sourceTree, sourceTree);
   assert.deepEqual(plan.locks, locks);
   assert.deepEqual(plan.rustCases, rustCases);
+  assert.deepEqual(plan.sourceControls, sourceControls);
+  record(plan.expected);
+  assert.equal(plan.expected.sourceTests, sourceTestCount);
+  assert.equal(plan.expected.nativeOriginalAdmissionRoutes, 20);
   for (const [file, expected] of Object.entries(plan.scripts))
     assert.equal(hash(fs.readFileSync(path.join(scripts, file))), expected);
   write(path.join(evidence, "source-repair.json"), verifySourceRepair(plan.sourceRepair, source));
@@ -180,9 +185,9 @@ try {
     );
     successful(row);
     const text = fs.readFileSync(row.stdout, "utf8");
-    assert.match(text, /^# tests 23$/m);
-    assert.match(text, /^# pass 23$/m);
-    counts.sourceTests = 23;
+    assert.match(text, new RegExp(`^# tests ${sourceTestCount}$`, "m"));
+    assert.match(text, new RegExp(`^# pass ${sourceTestCount}$`, "m"));
+    counts.sourceTests = sourceTestCount;
     for (const field of ["fail", "cancelled", "skipped", "todo"])
       assert.match(text, new RegExp(`^# ${field} 0$`, "m"));
   });
@@ -286,6 +291,14 @@ try {
         source,
       ),
     );
+    const admission = read(path.join(evidence, "napi-original-admission-comparison.json"));
+    record(admission);
+    assert.equal(admission.routes, 20);
+    assert.equal(admission.exact, 14);
+    assert.equal(admission.fatalSuppressed, 4);
+    assert.equal(admission.promoted, 2);
+    assert.equal(admission.runtimeSemanticsExecuted, false);
+    counts.nativeOriginalAdmissionRoutes = 20;
   });
   await check("render-packet-counts", async () => {
     const renderDirs = fs
@@ -428,12 +441,13 @@ try {
   write(path.join(evidence, "counts.json"), {
     observed: counts,
     expected: {
-      sourceTests: 23,
+      sourceTests: sourceTestCount,
       sourceModules: 22,
       renderRoutes: 44,
       historicalRoutes: 167,
       compilerEntries: 9,
       compilerModules: 36,
+      nativeOriginalAdmissionRoutes: 20,
     },
   });
   write(path.join(evidence, "result.json"), {

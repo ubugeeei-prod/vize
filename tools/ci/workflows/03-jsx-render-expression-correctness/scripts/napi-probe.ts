@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { array, hash, read, record, write } from "./contract.ts";
 
 const [root, evidence, expectedPath] = process.argv.slice(2);
@@ -151,9 +153,79 @@ try {
     }
   }
   assert.equal(compilerPackets.length, 36);
+  const baseline = await import(
+    pathToFileURL(path.join(root, "tests/tooling/support/jsx-original-admission-baseline.ts")).href
+  );
+  const admissionCases: unknown = baseline.originalAdmissionCases();
+  array(admissionCases);
+  assert.equal(admissionCases.length, 20);
+  const admissionPackets = [];
+  for (const input of admissionCases) {
+    record(input);
+    assert.ok(typeof input.id === "string" && typeof input.source === "string");
+    record(input.options);
+    let actual: unknown;
+    try {
+      actual = compile(input.source, input.options);
+    } catch (error) {
+      actual = { exception: String(error) };
+    }
+    const ownKeys = actual !== null && typeof actual === "object" ? Object.keys(actual) : [];
+    const syntax: Record<string, unknown> = {};
+    const row = { ...input, actual, ownKeys, syntax };
+    admissionPackets.push(row);
+    write(path.join(evidence, "napi-original-admission-packets.json"), admissionPackets);
+    try {
+      record(actual);
+      assert.ok(typeof actual.code === "string");
+      const checked = spawnSync(process.execPath, ["--check", "--input-type=module"], {
+        input: actual.code,
+        timeout: 10_000,
+        killSignal: "SIGTERM",
+        maxBuffer: 1024 * 1024,
+      });
+      syntax.status = checked.status;
+      syntax.signal = checked.signal;
+      syntax.error = checked.error ? String(checked.error) : null;
+      const raw = (stream: "stdout" | "stderr") => {
+        const bytes = checked[stream] ?? Buffer.alloc(0);
+        assert.ok(Buffer.isBuffer(bytes));
+        const file = path.join(
+          evidence,
+          "admission-syntax",
+          `${admissionPackets.length}-${stream}.bin`,
+        );
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        fs.writeFileSync(file, bytes);
+        return { file, bytes: bytes.length, sha256: hash(bytes) };
+      };
+      syntax.stdout = raw("stdout");
+      syntax.stderr = raw("stderr");
+      write(path.join(evidence, "napi-original-admission-packets.json"), admissionPackets);
+      // Preserve both raw streams and outcome before any fatal UTF-8 decoding.
+      syntax.stdoutText = new TextDecoder("utf-8", { fatal: true }).decode(
+        checked.stdout ?? Buffer.alloc(0),
+      );
+      syntax.stderrText = new TextDecoder("utf-8", { fatal: true }).decode(
+        checked.stderr ?? Buffer.alloc(0),
+      );
+    } catch (error) {
+      problems.push(
+        `${input.id}/${String(input.options.jsxCompat)}/${String(input.options.sourceMap)} syntax: ${String(error)}`,
+      );
+    }
+    write(path.join(evidence, "napi-original-admission-packets.json"), admissionPackets);
+  }
+  try {
+    const comparison: unknown = baseline.validateOriginalAdmissionPackets(admissionPackets);
+    write(path.join(evidence, "napi-original-admission-comparison.json"), comparison);
+  } catch (error) {
+    problems.push(`original admission: ${String(error)}`);
+  }
   write(path.join(evidence, "napi-comparison.json"), {
     renderRoutes: 44,
     compilerModules: 36,
+    originalAdmissionRoutes: admissionPackets.length,
     problems,
   });
 } catch (error) {
