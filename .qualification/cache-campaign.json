@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "id": "component-key-cache-modes-20261203",
+  "baseSource": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+  "headSource": "7f5e8fd0008479c1d6f56e0b9912d866fd72df68",
+  "originalObservation": {
+    "run": 46912894237,
+    "reportSha256": "be017bf1b4b252f901c06e2f48a4e4cd544679761c48d53de6c6539a2cbd4f79",
+    "retainCandidate": true
+  },
+  "corpus": {
+    "generator": "tools/benchmarks/scripts/generate.mjs",
+    "generatorSha256": "05b0e726cf92f18895fd044c5296072104576fc7ed2e430c5d48e296f1a3b1c8",
+    "sfcCount": 1000,
+    "sfcInventorySha256": "cab8a5930bc8e2fe036985bb7626636649f095681e6549496301119c4e1143f3",
+    "packetSha256": "8d47ad622a47eeff768bba141d2492cf84d6d56ca6631ecd92492ad4dae9e029",
+    "fileCount": 1001,
+    "errorCount": 700,
+    "warningCount": 0,
+    "completeOriginalInventorySha256": "36ea34653dfe8c5d80ffb029b3b9d3af3a903d8c17eb30090676a2f31cad24cc"
+  },
+  "runtime": {
+    "vueVersion": "3.6.0-beta.10",
+    "vuePackageJsonSha256": "cee6c3f39c78ad85415fa0afbfd19fd3f9fdee0f04d92f1d33ce1fcc3ad757b9",
+    "corsaSha256": "4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4",
+    "corsaVersion": "Version 7.0.2"
+  },
+  "lanes": [
+    "check-1",
+    "check-max"
+  ],
+  "modes": [
+    "fresh",
+    "primed"
+  ],
+  "cases": {
+    "candidate": [
+      "base",
+      "head"
+    ],
+    "base-control": [
+      "base",
+      "base"
+    ],
+    "head-control": [
+      "head",
+      "head"
+    ]
+  },
+  "pairs": 16,
+  "primeRunsPerSide": 2,
+  "rssRunsPerSide": 3,
+  "timeoutSeconds": 120,
+  "schedule": "alternate case order per pair, alternate side order AB/BA per pair; every sample retained",
+  "cachePolicy": {
+    "fresh": "unique empty VIZE_CANON_CACHE_ROOT/XDG_CACHE_HOME/TMPDIR per invocation; removal only after timing and witness capture",
+    "primed": "unique side/case/lane roots, primed twice separately; .receipt.tsbuildinfo keys/hashes and build info must remain present and stable",
+    "home": "preserved",
+    "osPageCache": "not flushed; fresh logical caches are not host-cold or 500ms qualification"
+  },
+  "sameBytesRelocatedProbe": [
+    "base",
+    "base-copy",
+    "base-copy",
+    "base"
+  ],
+  "interpretation": "original candidate remains visible; no threshold changes, no confirmation rerun, no automatic merge decision; report all 16 pairs and same-binary controls; native affected-project correctness requires enforced reka matrix",
+  "threadEnvironment": {
+    "check-1": {
+      "RAYON_NUM_THREADS": "1",
+      "GOMAXPROCS": "1",
+      "servers": 1
+    },
+    "check-max": {
+      "RAYON_NUM_THREADS": null,
+      "GOMAXPROCS": "8",
+      "servers": "default"
+    }
+  }
+}
