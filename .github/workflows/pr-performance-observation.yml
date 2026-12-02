@@ -1,114 +1,62 @@
-# DO NOT EDIT. Generated from tools/config/pkl/workflows/checks/pr-performance-observation.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
-name: PR performance observation
-
-# Measurements only. This workflow is deliberately independent of Check,
-# merge_group, release gates, and the existing historical benchmark budgets.
+name: Portable checked autofix iteration
+run-name: "Portable checked autofix @ 319d9d0ebcc"
 on:
-  pull_request:
-    types: [opened, synchronize, reopened]
-  workflow_dispatch:
-    inputs:
-      base_sha:
-        description: Exact base commit to compare
-        required: true
-        type: string
-      head_sha:
-        description: Exact authored head commit; independent of the measurement driver
-        required: true
-        type: string
-
+  workflow_dispatch: {}
 permissions: { contents: read }
-concurrency:
-  group: pr-performance-observation-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
-env:
-  BASE_SHA: ${{ github.event.pull_request.base.sha || inputs.base_sha }}
-  HEAD_SHA: ${{ github.event.pull_request.head.sha || inputs.head_sha }}
-  DRIVER_SHA: ${{ github.workflow_sha }}
-  CARGO_INCREMENTAL: "0"
-  CARGO_BUILD_JOBS: "8"
-  GOMAXPROCS: "8"
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  RUSTUP_TOOLCHAIN: "1.100.0"
-
+env: { CARGO_TERM_COLOR: never, FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true }
 jobs:
-  observe:
-    name: Performance observations (optional)
-    runs-on: blacksmith-16vcpu-ubuntu-2404
-    timeout-minutes: 50
+  checked-autofix:
+    name: Exact-source checked autofix parity and optimized pairs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions: { contents: read }
+    env:
+      CARGO_INCREMENTAL: "0"
+      CARGO_BUILD_JOBS: "4"
+      RUSTUP_TOOLCHAIN: "1.100.0"
     steps:
-      - name: Check out the workflow's scripts
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: ${{ github.workflow_sha }}
-          path: .vize-workflow-tools
+          ref: "319d9d0ebcc561cec4bd7ba802204bcf34daebe1"
           persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |-
-            /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /.github/scripts/workflows/pr-performance-observation/
-      - name: Stage scripts outside the source checkout
-        uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-        with:
-          path: driver
-          ref: ${{ env.DRIVER_SHA }}
-          persist-credentials: false
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-        with:
-          path: head
-          ref: ${{ env.HEAD_SHA }}
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-        with:
-          path: base
-          ref: ${{ env.BASE_SHA }}
-          persist-credentials: false
-      - name: Record exact comparison sources
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          OBSERVATION_PR: ${{ github.event.pull_request.number }}
-        run: . "${{ env.VIZE_CI_FILES }}/record-exact-comparison-sources.sh"
-      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0 # stable
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
         with: { toolchain: "1.100.0" }
-      - uses: ./driver/.github/actions/setup-wild-http-recovery
+      - uses: ./.github/actions/setup-wild-http-recovery
         with: { wild-version: "0.9.0" }
-      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa # v1
+      - uses: ./.github/actions/setup-rust-sticky-cache
         with:
-          version: 1.8.0
-          node-version-file: driver/package.json
-          run-install: false
-      - name: Install one pinned physical dependency provider
-        working-directory: driver
-        run: vp install --frozen-lockfile --prefer-offline
-      - name: Validate measurement and source custody controls
-        working-directory: driver
-        run: node --test tests/tooling/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-build.test.ts
-      - name: Build normal source binaries in independent fresh targets
-        run: . "${{ env.VIZE_CI_FILES }}/build-normal-source-binaries-in-independent-fresh-targets.sh"
-      - name: Validate identical normal build recipes
-        run: . "${{ env.VIZE_CI_FILES }}/validate-identical-normal-build-recipes.sh"
-      - name: Generate identical public inputs and pin the native runtime
-        working-directory: driver
-        run: . "${{ env.VIZE_CI_FILES }}/generate-identical-public-inputs-and-pin-the-native-runtime.sh"
-      - name: Observe alternating latency, separate memory, and binary sizes
-        run: . "${{ env.VIZE_CI_FILES }}/observe-alternating-latency-separate-memory-and-binary-sizes.sh"
-      - name: Publish the observation summary
-        if: always()
-        run: . "${{ env.VIZE_CI_FILES }}/publish-the-observation-summary.sh"
-      - name: Package evidence without traversing dependency symlinks
-        if: always()
-        run: . "${{ env.VIZE_CI_FILES }}/package-evidence-without-traversing-dependency-symlinks.sh"
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+          key: checked-autofix-qualification
+          cache-key-suffix: Linux-X64
+      - name: Pin actual source and normal optimized recipe
+        run: |
+          mkdir -p autofix-evidence
+          git rev-parse HEAD | tee autofix-evidence/source.txt
+          rustc --version --verbose | tee autofix-evidence/rustc.txt
+          lscpu | tee autofix-evidence/cpu.txt
+          sha256sum davinci/vize_l0/src/source_frame.rs davinci/vize_l1/src/edit.rs davinci/vize_l1/src/edit/selection.rs crates/vize_patina/src/linter/config/fixes.rs crates/vize_patina/src/linter/config/fixes/tests.rs crates/vize/src/commands/lint/tests/edit_selection.rs crates/vize/src/commands/lint/tests/edit_selection/profile.rs | tee autofix-evidence/sources.sha256
+      - name: Exhaustive range and authentic batch parity
+        run: |
+          set -o pipefail
+          cargo test --locked --profile ci-opt -p vize_patina --lib linter::config::fixes::tests -- --nocapture 2>&1 | tee autofix-evidence/patina-parity.log
+          grep -E "test result: ok. 4 passed" autofix-evidence/patina-parity.log
+      - name: Original committed fixed-byte history
+        run: |
+          set -o pipefail
+          cargo test --locked --profile ci-opt -p vize --lib existing_fix_history_replays_cli_edits_and_all_fixed_bytes -- --nocapture 2>&1 | tee autofix-evidence/fix-history.log
+          grep -F "existing_fix_history_replays_cli_edits_and_all_fixed_bytes ... ok" autofix-evidence/fix-history.log
+          grep -E "test result: ok. 1 passed" autofix-evidence/fix-history.log
+      - name: Alternating optimized independent-original and actual shared batches
+        run: |
+          set -o pipefail
+          cargo test --locked --profile ci-opt -p vize --lib paired_fix_batches -- --ignored --nocapture 2>&1 | tee autofix-evidence/optimized-pairs.log
+          grep -F "paired_fix_batches ... ok" autofix-evidence/optimized-pairs.log
+          grep -E "test result: ok. 1 passed" autofix-evidence/optimized-pairs.log
+          test "$(grep -c original_p50_ns= autofix-evidence/optimized-pairs.log)" -eq 7
+          test "$(grep -c 'control .*: median_ratio=' autofix-evidence/optimized-pairs.log)" -eq 7
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
-          name: pr-performance-${{ github.event.pull_request.number || 'manual' }}-${{ env.HEAD_SHA }}-${{ github.run_attempt }}
-          path: |
-            performance-observation.tgz
-            performance-observation/measurements/summary.md
-            performance-observation/measurements/report.json
-          if-no-files-found: warn
+          name: checked-autofix-exact-source
+          path: autofix-evidence/
+          if-no-files-found: error
           retention-days: 90
