@@ -18,6 +18,7 @@ import type {
   OutputFingerprint,
   FreshnessApi,
   PrototypeApi,
+  EditApi,
   NativePhase,
   VuePhase,
 } from "./imported-props-types.ts";
@@ -87,6 +88,30 @@ export function measureNative<Row>(
     rssBytes: process.memoryUsage().rss,
     maxRssKiB: process.resourceUsage().maxRSS,
   };
+}
+
+/**
+ * A dev edit: the first component, its text changed each time, compiled
+ * alone for both targets as a hot update compiles it, with no window held.
+ * Every imported type file is checked again by each call.
+ */
+export function measureEdits(native: EditApi, file: FileInput, edits: number): number[] {
+  const wallMs: number[] = [];
+  const options = { inlineTemplate: true, isProd: false, vueVersion: "3", includeSourceMap: true };
+  for (let edit = 0; edit < edits; edit++) {
+    const source = `${file.source}\n<!-- edit ${edit} -->\n`;
+    const start = performance.now();
+    const result = native.compileSfcBatchForTargets([{ path: file.path, source }], options, [
+      { ssr: false },
+      { ssr: true },
+    ]);
+    wallMs.push(performance.now() - start);
+    for (const target of result.targets) {
+      assert.equal(target.failedCount, 0);
+      assert.deepEqual(target.results.at(0)?.errors, []);
+    }
+  }
+  return wallMs;
 }
 
 function validate(
@@ -289,7 +314,7 @@ function measureVue(compiler: typeof VueCompiler, files: FileInput[]): VuePhase 
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const [kind, provider, fixture, chunk, output] = process.argv.slice(2);
+  const [kind, provider, fixture, chunk, output, edits = "0"] = process.argv.slice(2);
   assert(kind && provider && fixture && chunk && output);
   const files = fs
     .readdirSync(path.join(fixture, "src/components"), { recursive: true, withFileTypes: true })
@@ -333,6 +358,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     }
     assert(phases.cold && phases.warm);
     assert.equal(phases.cold.output.sha256, phases.warm.output.sha256);
+    const edited = files.at(0);
+    assert(edited);
+    const editWallMs = measureEdits(native, edited, Number(edits));
     fs.writeFileSync(
       output,
       JSON.stringify({
@@ -340,6 +368,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         buildToken: native.getNativeBuildToken(),
         threads: process.env.RAYON_NUM_THREADS,
         ...phases,
+        editWallMs,
         targetParity: targetParity(native, files),
         prototypeIsolation: prototypeIsolation(native, files),
         compatibility: compatibility(native, fixture),

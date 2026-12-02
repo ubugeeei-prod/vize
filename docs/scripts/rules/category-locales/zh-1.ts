@@ -34,6 +34,16 @@ export const chineseRules1: Record<string, readonly [string, string, string]> = 
     "嵌套 RouterLink 没有 `to` 目标，不能依赖根节点的属性透传。",
     '`to="/settings"` 显式提供嵌套链接目标。',
   ],
+  "ecosystem/tailwind-no-duplicate-classes": [
+    "禁止 Tailwind CSS 类列表中出现重复的类",
+    "传给 cn() 的列表重复了 flex 类。",
+    "列表中的每个类只出现一次。",
+  ],
+  "ecosystem/tailwind-no-unnecessary-whitespace": [
+    "禁止 Tailwind CSS 类列表中出现多余的空白",
+    "class 的值以空格开头和结尾，并用两个空格分隔两个类。",
+    "类之间只用一个空格分隔，值的开头和结尾没有空格。",
+  ],
   "ecosystem/void-link-require-href": [
     "要求 Void Vue Link 组件具有 `href`",
     "从 @void/vue 导入的 Link 省略了 href 目标。",

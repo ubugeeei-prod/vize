@@ -219,9 +219,13 @@ export async function observeFragmentCss(input) {
       const vaporSsr = await render(fixture.vaporSsr.code, `vapor-ssr-${index}`);
       assert.deepEqual(actual, expected, `${fixture.name}: complete raw SSR HTML/diagnostics`);
       // Vapor server markup differs only by the fragment anchors Vapor
-      // hydration claims.
+      // hydration claims, and the `<!--[$-->` range around a multi-root
+      // template.
       const withoutAnchors = ({ html, diagnostics }) => ({
-        html: html.replaceAll("<!--[-->", "").replaceAll("<!--]-->", ""),
+        html: html
+          .replaceAll("<!--[-->", "")
+          .replaceAll("<!--[$-->", "")
+          .replaceAll("<!--]-->", ""),
         diagnostics,
       });
       assert.deepEqual(

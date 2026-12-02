@@ -47,6 +47,7 @@ import { TYPE_PROJECT_CHANGED_MESSAGE, watchTypeProject } from "./type-project-w
 import { evictCompiledModule } from "./compiled-module-cache.ts";
 import { siblingTargetFor, type BuildEnvironment } from "./sibling-compiles.ts";
 import { findSfcJsxScript, lowerSfcJsx } from "./sfc-jsx.ts";
+import { devRequestFacts, requestClassifier, type Classify } from "./request-facts.ts";
 
 const SERVER_PLACEHOLDER_CODE = `import { createElementBlock, defineComponent } from "vue";
 export default defineComponent({
@@ -57,8 +58,12 @@ export default defineComponent({
 });
 `;
 
-export function getBoundaryPlaceholderCode(realPath: string, ssr: boolean): string | null {
-  const boundaryKind = classifyVitePluginRequest(realPath).boundaryKind;
+export function getBoundaryPlaceholderCode(
+  realPath: string,
+  ssr: boolean,
+  classify: Classify = classifyVitePluginRequest,
+): string | null {
+  const boundaryKind = classify(realPath).boundaryKind;
   if (ssr && boundaryKind === "client") {
     return SERVER_PLACEHOLDER_CODE;
   }
@@ -78,11 +83,29 @@ export interface SfcModuleRequest {
   nullPrefixed: boolean;
 }
 
-/** The SFC an id compiles as a whole component, or `null` for any other request. */
+/**
+ * The SFC an id compiles as a whole component, or `null` for any other request.
+ * A dev server answers each id once: the answer follows from the id and the
+ * resolved `include`/`exclude` options alone.
+ */
 export function getSfcModuleRequest(state: VizePluginState, id: string): SfcModuleRequest | null {
   if (!id.includes(".vue")) return null;
-  if (classifyVitePluginRequest(normalizeStyleVirtualId(id)).isVueStyleQuery) return null;
-  const request = classifyVitePluginRequest(id);
+  const facts = devRequestFacts(state);
+  if (!facts) return sfcModuleRequestOf(state, id, classifyVitePluginRequest);
+  return facts.remember("sfc-module", id, () =>
+    sfcModuleRequestOf(state, id, facts.classify, true),
+  );
+}
+
+function sfcModuleRequestOf(
+  state: VizePluginState,
+  id: string,
+  classify: Classify,
+  shared = false,
+): SfcModuleRequest | null {
+  const styleId = normalizeStyleVirtualId(id);
+  if (classify(styleId).isVueStyleQuery) return null;
+  const request = classify(id);
   const nullPrefixed = id.startsWith("\0");
   if (
     nullPrefixed &&
@@ -92,30 +115,31 @@ export function getSfcModuleRequest(state: VizePluginState, id: string): SfcModu
     return null;
   }
 
-  const visiblePath = fromPluginVisibleVirtualId(id);
+  const answer = (sfc: SfcModuleRequest) => (shared ? Object.freeze(sfc) : sfc);
+  const visiblePath = fromPluginVisibleVirtualId(id, classify);
   if (request.isVizeVirtual || visiblePath) {
     const realPath = request.vizeVirtualPath ?? visiblePath ?? "";
     if (!realPath.endsWith(".vue") || !shouldLoadCompiledVueSfcPath(state, realPath)) return null;
-    return {
+    return answer({
       realPath,
-      ssrId: request.isVizeSsrVirtual || isPluginVisibleSsrVirtualId(id),
+      ssrId: request.isVizeSsrVirtual || isPluginVisibleSsrVirtualId(id, request),
       virtual: true,
       nullPrefixed,
-    };
+    });
   }
 
-  const realPath = getLoadableVueSfcPath(request);
+  const realPath = getLoadableVueSfcPath(request, classify);
   if (!realPath) return null;
   const hasNuxtComponentQuery =
     !!request.querySuffix &&
     new URLSearchParams(request.querySuffix.slice(1)).has("nuxt_component");
   if (!shouldLoadCompiledVueSfcPath(state, realPath, hasNuxtComponentQuery)) return null;
-  return { realPath, ssrId: false, virtual: false, nullPrefixed };
+  return answer({ realPath, ssrId: false, virtual: false, nullPrefixed });
 }
 
 /** Queue `sfc` for its environment's next batch, unless a placeholder stands in for it. */
 function requestSfc(state: VizePluginState, sfc: SfcModuleRequest, ssr: boolean): void {
-  if (getBoundaryPlaceholderCode(sfc.realPath, ssr)) return;
+  if (getBoundaryPlaceholderCode(sfc.realPath, ssr, requestClassifier(state))) return;
   adoptSiblingCompile(state, sfc.realPath, sfc.ssrId || ssr);
   requestSfcCompile(getEnvironmentCache(state, sfc.ssrId || ssr), sfc.realPath);
 }
@@ -188,7 +212,11 @@ export async function transformSfcModule(
 ): Promise<SfcModuleResult> {
   const { realPath } = sfc;
   const environmentSsr = !!options.ssr;
-  const placeholderCode = getBoundaryPlaceholderCode(realPath, environmentSsr);
+  const placeholderCode = getBoundaryPlaceholderCode(
+    realPath,
+    environmentSsr,
+    requestClassifier(state),
+  );
   if (placeholderCode) {
     state.logger.log(`transform: using boundary placeholder for ${realPath}`);
     return { code: placeholderCode, map: null };

@@ -11,7 +11,7 @@ fn record() -> Value {
     .unwrap();
     assert_eq!(
         support::hash(&bytes),
-        "4647c11fe62d2917cafdbb51fc68aa9b1b54a81eb2ba069ca5c21d5a0a4eba75"
+        "e9d4d28c9c3776c70fa014083ae31a7f8aecd0d601ae1075529817e3d6234b1a"
     );
     let value: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(value["schema"], "vize.auditDependencyTransition.v1");

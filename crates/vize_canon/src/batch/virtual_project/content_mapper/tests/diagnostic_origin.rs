@@ -104,7 +104,12 @@ const count = ref('wrong')
     );
     let key = "\"modelValue\"";
     assert_eq!(
-        generated_origin(model, "\"modelValue\": count", key.len(), 0),
+        generated_origin(
+            model,
+            "\"modelValue\": (<__V,>(__v: __V) => __v)(count)",
+            key.len(),
+            0
+        ),
         authored(model, "<template>", "v-model", 0)
     );
 
@@ -118,10 +123,20 @@ const title = 1
 </template>
 "#;
     assert_eq!(
-        generated_origin(named, "\"title\": title", "\"title\"".len(), 0),
+        generated_origin(
+            named,
+            "\"title\": (<__V,>(__v: __V) => __v)(title)",
+            "\"title\"".len(),
+            0
+        ),
         authored(named, "<template>", "title", 0)
     );
-    assert_quoted_diagnostic_origin(named, "\"count\": title", 0, "count");
+    assert_quoted_diagnostic_origin(
+        named,
+        "\"count\": (<__V,>(__v: __V) => __v)(title)",
+        0,
+        "count",
+    );
 }
 
 #[test]

@@ -1,0 +1,8 @@
+<script setup lang="ts">
+const attrs = { disabled: 'yes' };
+const name = 'disabled';
+</script>
+<template>
+  <input v-bind="attrs" :[name]="true" />
+  <input v-bind="{ disabled: 'yes' }" :disabled.prop="true" />
+</template>

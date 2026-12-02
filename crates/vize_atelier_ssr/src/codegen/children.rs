@@ -8,24 +8,35 @@ use vize_atelier_core::TemplateChildNode;
 impl<'a> SsrCodegenContext<'a> {
     /// Process root-level children and inherit `_attrs` into a single renderable
     /// root, matching Vue's fallthrough attrs behavior for SSR.
+    ///
+    /// A `multi_root` template renders as a fragment. In Vapor mode it renders
+    /// as the one `<!--[$-->`…`<!--]-->` range the Vapor runtime hydrates
+    /// instead, as `@vue/compiler-ssr` 3.6.0-rc.17's `ssrCodegenTransform` does.
     pub(crate) fn process_root_children(
         &mut self,
         children: &[TemplateChildNode<'a>],
-        as_fragment: bool,
+        multi_root: bool,
         disable_nested_fragments: bool,
         disable_comment: bool,
     ) {
+        let vapor_range = multi_root && self.options.vapor;
+        if vapor_range {
+            self.push_string_part_static("<!--[$-->");
+        }
         self.process_children_with_fallthrough_attrs_and_css_vars(
             children,
-            as_fragment,
+            multi_root && !vapor_range,
             disable_nested_fragments,
             disable_comment,
-            true,
+            !multi_root,
             RootCssVars {
                 enabled: self.options.ssr_css_vars.is_some(),
                 template_wrapper: false,
             },
         );
+        if vapor_range {
+            self.push_string_part_static("<!--]-->");
+        }
     }
 
     pub(crate) fn process_children_with_fallthrough_attrs(

@@ -1,0 +1,8 @@
+<script setup vapor>
+const first = "first"
+</script>
+
+<template>
+  <p>{{ first }}</p>
+  <p>second</p>
+</template>

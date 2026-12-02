@@ -18,6 +18,34 @@ const invalid = 1;
     );
 }
 
+/// `vue-tsc` writes a later `.prop` binding and a later `:[name]` binding into
+/// the same props literal as the spread, so both override the spread's keys
+/// and `vue-tsc` reports nothing here.
+#[test]
+fn later_dom_property_and_dynamic_keys_override_a_native_spread() {
+    let source = include_str!(
+        "../../../../tests/_fixtures/differential/typechecker/native-element-vbind-spread-overrides/App.vue.txt"
+    );
+    let diagnostics = project::check(&[("src/App.vue", source)]);
+    assert!(diagnostics.is_empty(), "{diagnostics:#?}");
+
+    // Without the overriding bindings, both spreads are still checked.
+    let unbound = source
+        .replace(" :[name]=\"true\"", "")
+        .replace(" :disabled.prop=\"true\"", "");
+    let heads: Vec<_> = project::check(&[("src/App.vue", &unbound)])
+        .iter()
+        .map(|row| row.lines().next().unwrap_or_default().to_owned())
+        .collect();
+    assert_eq!(
+        heads,
+        [
+            "src/App.vue(6,18): error TS2322: Type '{ disabled: string; }' is not assignable to type 'InputHTMLAttributes & ReservedProps & Record<string, unknown>'.",
+            "src/App.vue(7,18): error TS2322: Type '{ disabled: \"yes\"; }' is not assignable to type 'InputHTMLAttributes & ReservedProps & Record<string, unknown>'.",
+        ]
+    );
+}
+
 /// TS2464 is anchored at the directive (`:`), where `vue-tsc` reports it.
 #[test]
 fn dynamic_directive_arguments_require_property_keys() {

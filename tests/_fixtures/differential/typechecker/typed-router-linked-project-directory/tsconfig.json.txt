@@ -1,0 +1,6 @@
+{
+  "compilerOptions": { "target": "ES2023", "module": "ESNext", "moduleResolution": "Bundler", "lib": ["ES2023", "DOM"], "types": ["vue-router/auto-routes"], "strict": true, "skipLibCheck": true, "noEmit": true, "jsx": "preserve" },
+  "contentMappers": [{ "package": "vize", "extensions": [".vue"] }],
+  "vueCompilerOptions": { "plugins": [{ "name": "vue-router/volar/sfc-typed-router", "options": { "rootDir": "." } }] },
+  "include": ["src/**/*.ts", "src/**/*.vue", "typed-router.d.ts"]
+}

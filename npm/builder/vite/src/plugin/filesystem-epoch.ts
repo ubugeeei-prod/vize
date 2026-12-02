@@ -21,6 +21,15 @@
  *   (#12871), so no host reports it. The native project capture re-validates
  *   on every compile and is the authority for that case.
  *
+ * Where a path leads is the one fact a file event does not end with the
+ * epoch. Each `realpath` answer is kept until an event names the path, one
+ * of the directories it passes through, or the place it leads to, and every
+ * event that adds or removes something drops all of them. An edit of one
+ * component therefore asks about its own file again, not about the hundreds
+ * of type modules behind its props, which no edit of a file's contents can
+ * move. The identities derived from those answers are kept with them. A
+ * config resolution or a new type project revision still drops both.
+ *
  * Ending an epoch early only costs the questions again, so each plugin
  * instance ends the shared epoch on its own signals. A reader therefore sees
  * only facts observed after its own most recent signal. That is what lets the
@@ -40,6 +49,7 @@ import { normalizeCachePath } from "./cache-path.ts";
 import {
   filesystemPathIdentities,
   probePhysicalPath,
+  withoutVerbatimPrefix,
   type PhysicalPathProbe,
 } from "./path-identity.ts";
 import type { PrecompileFileMetadata } from "./precompile.ts";
@@ -55,10 +65,36 @@ export interface TypeResolutionWindow {
   close(): unknown;
 }
 
+/**
+ * What a host reported: `"change"` when only the contents of `file` changed,
+ * `"structure"` when an entry was added or removed, or when the host does not
+ * say which.
+ */
+export type FileEventKind = "change" | "structure";
+
+/** The kind of a `watchChange` event or a hot update (`create`, `update` or `delete`). */
+export function fileEventKind(event: string | undefined): FileEventKind {
+  return event === "update" ? "change" : "structure";
+}
+
+/** The identities of one path, and the paths whose answers they were derived from. */
+interface PathIdentities {
+  identities: readonly string[];
+  asked: readonly string[];
+}
+
+/** One kept `realpath` answer, with the spellings an event is matched against. */
+interface PhysicalPath {
+  answer: string | null | false;
+  /** The asked path and the path it leads to, compared as the platform's file names compare. */
+  names: readonly string[];
+}
+
 export class FilesystemEpoch {
   #typeResolution: TypeResolutionWindow | null = null;
-  readonly #identities = new Map<string, readonly string[]>();
-  readonly #physicalPaths = new Map<string, string | null | false>();
+  readonly #identities = new Map<string, PathIdentities>();
+  #identitiesComputed = 0;
+  readonly #physicalPaths = new Map<string, PhysicalPath>();
   readonly #typeProjects = new Map<string, string>();
   readonly #sourceMetadata = new Map<string, PrecompileFileMetadata>();
   readonly #sources = new Map<string, string>();
@@ -68,10 +104,13 @@ export class FilesystemEpoch {
   readonly #probe: PhysicalPathProbe = (file) => {
     let physical = this.#physicalPaths.get(file);
     if (physical === undefined) {
-      physical = probePhysicalPath(file);
+      const answer = probePhysicalPath(file);
+      const names = [comparable(file)];
+      if (typeof answer === "string") names.push(comparable(answer));
+      physical = { answer, names };
       this.#physicalPaths.set(file, physical);
     }
-    return physical;
+    return physical.answer;
   };
 
   /** Counts the epochs: what was learned in one holds only while this stays the same. */
@@ -79,12 +118,54 @@ export class FilesystemEpoch {
     return this.#generation;
   }
 
+  /** How many times this epoch has derived a path's identities instead of reusing them. */
+  get identitiesComputed(): number {
+    return this.#identitiesComputed;
+  }
+
   /** The filesystem may have changed: ask every question again. */
   advance(): void {
+    this.#physicalPaths.clear();
+    this.#identities.clear();
+    this.#endEpoch();
+  }
+
+  /**
+   * A host reported an event for `file`. The epoch ends as with `advance`,
+   * except that where paths lead is kept when only contents changed: a
+   * `realpath` answer goes when the event names its path, a directory on it,
+   * or the place it leads to. Unanswerable paths go as well, since whatever
+   * stopped them may have passed. Any other event drops every answer, so an
+   * entry that appears or goes anywhere, a link included, is asked about again.
+   *
+   * A path's identities are derived from answers alone, so they are kept
+   * exactly as long as every answer they were derived from.
+   */
+  advanceForFile(file: string, kind: FileEventKind): void {
+    if (kind === "change") {
+      const changed = comparable(path.resolve(withoutVerbatimPrefix(file)));
+      const dropped = new Set<string>();
+      for (const [asked, { answer, names }] of this.#physicalPaths) {
+        if (answer === false || names.some((name) => isAtOrBelow(name, changed))) {
+          this.#physicalPaths.delete(asked);
+          dropped.add(asked);
+        }
+      }
+      if (dropped.size) {
+        for (const [derived, { asked }] of this.#identities) {
+          if (asked.some((probed) => dropped.has(probed))) this.#identities.delete(derived);
+        }
+      }
+    } else {
+      this.#physicalPaths.clear();
+      this.#identities.clear();
+    }
+    this.#endEpoch();
+  }
+
+  #endEpoch(): void {
     this.#generation++;
     this.releaseTypeResolution();
-    this.#identities.clear();
-    this.#physicalPaths.clear();
     this.#typeProjects.clear();
     this.#sourceMetadata.clear();
     this.#sources.clear();
@@ -109,14 +190,18 @@ export class FilesystemEpoch {
     window?.close();
   }
 
-  /** `filesystemPathIdentities`, probing each path once in this epoch. */
+  /** `filesystemPathIdentities`, probing each path once while its answer holds. */
   pathIdentities(file: string): readonly string[] {
-    let identities = this.#identities.get(file);
-    if (identities === undefined) {
-      identities = filesystemPathIdentities(file, this.#probe);
-      // A relative path also names the working directory, which is not a filesystem fact.
-      if (path.isAbsolute(file)) this.#identities.set(file, identities);
-    }
+    const known = this.#identities.get(file);
+    if (known !== undefined) return known.identities;
+    this.#identitiesComputed++;
+    const asked: string[] = [];
+    const identities = filesystemPathIdentities(file, (probed) => {
+      asked.push(probed);
+      return this.#probe(probed);
+    });
+    // A relative path also names the working directory, which is not a filesystem fact.
+    if (path.isAbsolute(file)) this.#identities.set(file, { identities, asked });
     return identities;
   }
 
@@ -165,6 +250,24 @@ export class FilesystemEpoch {
     this.#sourceMetadata.delete(key);
     this.#sources.delete(key);
   }
+}
+
+/** `file` spelled so that two spellings of one name compare equal; case folds where it may not matter. */
+function comparable(file: string): string {
+  return process.platform === "win32" || process.platform === "darwin" ? file.toLowerCase() : file;
+}
+
+/** `file` is `directory` or lies below it. Both are absolute and comparable. */
+function isAtOrBelow(file: string, directory: string): boolean {
+  if (!file.startsWith(directory)) return false;
+  if (file.length === directory.length) return true;
+  const separator = file[directory.length];
+  return (
+    directory.endsWith(path.sep) ||
+    separator === path.sep ||
+    separator === "/" ||
+    separator === "\\"
+  );
 }
 
 /** The epoch of this process, shared by every plugin instance in it. */

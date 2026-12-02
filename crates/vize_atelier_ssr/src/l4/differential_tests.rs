@@ -345,3 +345,57 @@ fn typed_v_for_aliases_are_scoped_on_both_lanes() {
         );
     }
 }
+
+/// `@vue/compiler-ssr` 3.6.0-rc.17 writes a multi-root Vapor template as one
+/// `<!--[$-->`…`<!--]-->` range, the one Vapor hydration claims, and writes
+/// no fragment inside it. Vue prints the `$` as `\$`; this crate escapes only
+/// `${`, and both spell the same string. Both emitters own the rule: the first
+/// template is emitted from the plan, the second only by the legacy walker.
+#[test]
+fn a_multi_root_vapor_template_renders_as_one_range_on_both_lanes() {
+    let cases = [
+        (
+            "<p>{{ first }}</p><p>second</p>",
+            true,
+            "<p>${_ssrInterpolate(_ctx.first)}</p><p>second</p>",
+        ),
+        (
+            "<p>a&#10;&#32; b</p><p>second</p>",
+            false,
+            "<p>a b</p><p>second</p>",
+        ),
+    ];
+    for (source, emitted, children) in cases {
+        for (vapor, open) in [(false, "<!--[-->"), (true, "<!--[$-->")] {
+            let options = SsrCompilerOptions {
+                vapor,
+                ..SsrCompilerOptions::default()
+            };
+            let experimental = SsrCompilerExperimentalOptions::default();
+            let selected = selection(source, &options, &experimental);
+            assert_eq!(
+                matches!(selected, SsrL4Selection::Emitted(_)),
+                emitted,
+                "{source}: {selected:?}"
+            );
+            let expected = std::format!(
+                "function ssrRender(_ctx, _push, _parent, _attrs) {{\n  _push(`{open}{children}<!--]-->`)\n}}\n"
+            );
+            for lane in [SsrLane::Selected, SsrLane::LegacyOnly] {
+                let allocator = Allocator::new();
+                let (_, errors, result) = compile_ssr_on_lane(
+                    &allocator,
+                    source,
+                    options.clone(),
+                    TemplateSyntaxMode::Standard,
+                    CustomElementMatcher::default(),
+                    experimental.clone(),
+                    true,
+                    lane,
+                );
+                assert!(errors.is_empty(), "{source}: {errors:?}");
+                assert_eq!(result.code.as_str(), expected, "vapor={vapor} {lane:?}");
+            }
+        }
+    }
+}
