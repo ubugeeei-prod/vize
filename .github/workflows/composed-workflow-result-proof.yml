@@ -1,0 +1,33 @@
+name: Qualify composed workflow result contexts
+on:
+  push:
+    branches: [ci/qualify-composed-workflow-context-20261203]
+  workflow_dispatch: {}
+permissions: { contents: read }
+jobs:
+  contexts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with: { fetch-depth: 1 }
+      - name: Authenticate candidate validator source
+        env:
+          EXPECTED_VALIDATOR_SHA256: "5090bb924af3aee2ffec27c9ccbaa396766156770a51ca9b109fd7dde8659668"
+        run: |
+          python3 - <<'PYPROOF'
+          import hashlib, os
+          from pathlib import Path
+          actual = hashlib.sha256(Path('.github/actions/check-workflow-syntax/check.ts').read_bytes()).hexdigest()
+          assert actual == os.environ['EXPECTED_VALIDATOR_SHA256']
+          print('Authenticated validator', actual)
+          PYPROOF
+      - uses: ./.github/actions/check-workflow-syntax
+        with: { controls: "true" }
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: ${{ !cancelled() }}
+        with:
+          name: composed-workflow-result-contexts
+          path: target/workflow-syntax
+          if-no-files-found: error
+          retention-days: 30
