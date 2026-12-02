@@ -4,6 +4,20 @@ import "../../../../ci/lib/RustFeatureTests.pkl" as features
 name = "Rust product checks"
 on {
   workflow_call {
+    outputs {
+      `run-rust` {
+        value = "${{ inputs.run-rust }}"
+      }
+      `pr-rust-shard` {
+        value = "${{ jobs.pr-rust-shard.result }}"
+      }
+      `rust-feature-tests` {
+        value = "${{ jobs.rust-feature-tests.result }}"
+      }
+      `features-required` {
+        value = "${{ fromJSON(inputs.rust-plan).featureTests }}"
+      }
+    }
     inputs {
       `run-rust` {
         type = "boolean"
@@ -253,50 +267,4 @@ jobs {
     `runs-on` = "${{ matrix.runner == '\(ci.linux)' && '\(ci.linuxValidation)' || matrix.runner }}"
   }
 
-  `rust-product-report` {
-    name = "Rust product report"
-    permissions {
-      contents = "read"
-      actions = "read"
-      `pull-requests` = "read"
-    }
-    // A superseded run reports nothing: its required check fails in test-report.
-    `if` = "${{ always() && !contains(needs.*.result, 'cancelled') }}"
-    needs = List("pr-rust-shard", "rust-feature-tests")
-    `runs-on` = "ubuntu-24.04"
-    `timeout-minutes` = 10
-    steps = new Listing {
-      new Dynamic {
-        uses = ci.checkout
-        with {
-          `fetch-depth` = 1
-          // The report gate needs only its dependency-free script closure.
-          `sparse-checkout-cone-mode` = false
-          `sparse-checkout` = """
-          /package.json
-          /tools/support/compat/github/require-rust-tier.ts
-          /tools/support/compat/github/require-needs-success.ts
-
-          """
-        }
-      }
-      new Dynamic {
-        uses = ci.setupNode
-        with {
-          `node-version-file` = "package.json"
-          `package-manager-cache` = false
-        }
-      }
-      new Dynamic {
-        name = "Require the complete Rust tier"
-        env {
-          RUN_RUST = "${{ inputs.run-rust }}"
-          FEATURE_TESTS = "${{ fromJSON(inputs.rust-plan).featureTests }}"
-          NEEDS_JSON = "${{ toJSON(needs) }}"
-          GH_TOKEN = "${{ github.token }}"
-        }
-        run = "node tools/support/compat/github/require-rust-tier.ts --products"
-      }
-    }
-  }
 }

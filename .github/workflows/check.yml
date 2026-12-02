@@ -4,11 +4,11 @@ name: Check
 run-name: ${{ github.event_name == 'workflow_dispatch' && format('Check full @ {0}', github.sha) || format('Check {0} @ {1}', github.event_name, github.sha) }}
 on:
   push:
-    branches: [main, davinci]
+    branches: [ main, davinci ]
   pull_request: {}
   merge_group:
-    types: [checks_requested]
-    branches: [main]
+    types: [ checks_requested ]
+    branches: [ main ]
   schedule:
     # Daily 03:11 UTC, staggered from native smoke and e2e.
     - cron: "11 3 * * *"
@@ -129,10 +129,7 @@ jobs:
         if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
         uses: ./.github/actions/check-level-inventories
       - uses: ./.github/actions/setup-js-check-runtime
-        with:
-          {
-            full: "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}",
-          }
+        with: { full: "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}" }
       - name: Install JS dependencies
         run: vp install --frozen-lockfile --prefer-offline
       - name: Install ush
@@ -256,7 +253,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node-version: ["22", "24"]
+        node-version: [ "22", "24" ]
     env:
       NODE_OPTIONS: "--disable-warning=DEP0040 --disable-warning=DEP0169"
     steps:
@@ -347,7 +344,7 @@ jobs:
     timeout-minutes: 5
     if: ${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
     # Whole callee success retains all four original full-product dependencies.
-    needs: [full-qualification, check-js, instruction-counts]
+    needs: [ full-qualification, check-js, instruction-counts ]
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
       - uses: ./.github/actions/report-full-js-qualification
@@ -471,6 +468,11 @@ jobs:
           sparse-checkout: |
             /package.json
             /tools/support/compat/github/require-needs-success.ts
+            /tools/support/compat/github/composed-check-report.ts
+            /tools/support/compat/github/composed-check-packet.ts
+            /tools/support/compat/github/require-rust-tier.ts
+            /tools/support/compat/github/canonical-corpus-selection.mjs
+            /tools/support/compat/github/plan-source-checks.ts
             /tools/support/compat/github/comment-test-report.ts
             /tools/support/compat/github/test-cases.ts
             /tools/support/compat/github/test-report-markdown.ts
@@ -481,7 +483,7 @@ jobs:
       - name: Require every needed job to succeed
         id: gate
         env: { NEEDS_JSON: "${{ toJSON(needs) }}" }
-        run: node tools/support/compat/github/require-needs-success.ts --check-report
+        run: node tools/support/compat/github/composed-check-report.ts
       # Only the gate decides this check; the steps after it never change it.
       - name: Download test case reports
         id: cases

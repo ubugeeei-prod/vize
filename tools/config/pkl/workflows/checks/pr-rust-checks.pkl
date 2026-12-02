@@ -3,6 +3,17 @@ import "../../../../ci/lib/Actions.pkl" as ci
 name = "Rust source checks"
 on {
   workflow_call {
+    outputs {
+      `run-rust` {
+        value = "${{ inputs.run-rust }}"
+      }
+      `pr-rust-build` {
+        value = "${{ jobs.pr-rust-build.result }}"
+      }
+      `merge-rust-differential` {
+        value = "${{ jobs.merge-rust-differential.result }}"
+      }
+    }
     inputs {
       `run-rust` {
         type = "boolean"
@@ -195,47 +206,4 @@ jobs {
     }
   }
 
-  `rust-source-report` {
-    name = "Rust source report"
-    permissions {
-      contents = "read"
-      actions = "read"
-    }
-    // A superseded run reports nothing: its required check fails in test-report.
-    `if` = "${{ always() && !contains(needs.*.result, 'cancelled') }}"
-    needs = List("merge-rust-differential", "pr-rust-build")
-    `runs-on` = "ubuntu-24.04"
-    `timeout-minutes` = 10
-    steps = new Listing {
-      new Dynamic {
-        uses = ci.checkout
-        with {
-          `fetch-depth` = 1
-          // The report gate needs only its dependency-free script closure.
-          `sparse-checkout-cone-mode` = false
-          `sparse-checkout` = """
-          /package.json
-          /tools/support/compat/github/require-rust-tier.ts
-          /tools/support/compat/github/require-needs-success.ts
-
-          """
-        }
-      }
-      new Dynamic {
-        uses = ci.setupNode
-        with {
-          `node-version-file` = "package.json"
-          `package-manager-cache` = false
-        }
-      }
-      new Dynamic {
-        name = "Require the complete Rust tier"
-        env {
-          RUN_RUST = "${{ inputs.run-rust }}"
-          NEEDS_JSON = "${{ toJSON(needs) }}"
-        }
-        run = "node tools/support/compat/github/require-rust-tier.ts --source"
-      }
-    }
-  }
 }

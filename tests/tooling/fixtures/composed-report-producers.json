@@ -1,0 +1,195 @@
+{
+  "source": "125d791835d",
+  "workflows": {
+    "pr-rust-checks.yml": {
+      "header": {
+        "name": "Rust source checks",
+        "on": {
+          "workflow_call": {
+            "inputs": {
+              "run-rust": {
+                "type": "boolean",
+                "required": true
+              },
+              "rust-plan": {
+                "type": "string",
+                "required": true
+              },
+              "run-source-contracts": {
+                "type": "boolean",
+                "required": false,
+                "default": true
+              }
+            }
+          }
+        },
+        "permissions": {
+          "contents": "read"
+        },
+        "env": {
+          "CARGO_TERM_COLOR": "always",
+          "FORCE_JAVASCRIPT_ACTIONS_TO_NODE24": true
+        }
+      },
+      "retired": "rust-source-report",
+      "producers": {
+        "merge-rust-differential": "13c78bc5c1872dffc8af00f380e4b65177e524cf516b5914d808aa0bdea1194e",
+        "pr-rust-build": "7d2682a939ae2cb408c1afae6bebb5c872b546fa943da3c916b29b5288fb2030"
+      }
+    },
+    "pr-rust-products.yml": {
+      "header": {
+        "name": "Rust product checks",
+        "on": {
+          "workflow_call": {
+            "inputs": {
+              "run-rust": {
+                "type": "boolean",
+                "required": true
+              },
+              "rust-plan": {
+                "type": "string",
+                "required": true
+              }
+            }
+          }
+        },
+        "permissions": {
+          "contents": "read"
+        },
+        "env": {
+          "CARGO_TERM_COLOR": "always",
+          "FORCE_JAVASCRIPT_ACTIONS_TO_NODE24": true
+        }
+      },
+      "retired": "rust-product-report",
+      "producers": {
+        "pr-rust-shard": "9e52de295d5f23f18e04558b1eb323d04fa91bcf6240c758213f82274e925a71",
+        "rust-feature-tests": "bc6b1cfa9467ba1c1ed17c811d9e6f73f29658c781f7cdf3464209df8f71cf11"
+      }
+    },
+    "pr-source-checks.yml": {
+      "header": {
+        "name": "PR source checks",
+        "on": {
+          "workflow_call": null
+        },
+        "permissions": {
+          "contents": "read",
+          "pull-requests": "read",
+          "actions": "read"
+        },
+        "env": {
+          "CARGO_TERM_COLOR": "always",
+          "FORCE_JAVASCRIPT_ACTIONS_TO_NODE24": true
+        }
+      },
+      "retired": "source-report",
+      "producers": {
+        "nuxt-module-qualification": "4790323280236210d6a927d73a71f065b2ea1cf9892dad93773e69e73dcabd1d",
+        "pr-source-plan": "9f34eabca73621d11cf57dc40ee05b3346eea06026fe1ccbbced547d86cf9a96",
+        "wasm-release-check": "663c2d10f309f3b440d2d3c629385f2f89eba5dddb7f5dcd8298746487b5b2b6",
+        "affected-tooling-cli": "f7b2734012f51caf1f18a82112a30afe58a5bd40163c279719276f926d83ebc9",
+        "affected-tooling": "ddfd9d2ef82e16b26e7c2fda879c5758f4f3db87ac00a9f8eccc7546c165bc81",
+        "affected-tooling-report": "820cddcf0f1506b21303214f938b6712213b2177f4cf3c43f8857a10bcf68782",
+        "ci-selection-tests": "d07e68976a7bca95b0aa12880cf6d124f143c1c59097b81af03e4cb441315c8f",
+        "canonical-corpus": "a233265adf4178344cc22869723cacc4570a4f192ccca0781832b03c16853a3c",
+        "pr-rust-source": "acc136fa7f41ef315eb1e63add0b803c6d5470e5a68d94d8e5748f9631392c41",
+        "pr-rust-products": "e9e8dd849ae63a7ba3c9bb8dcc9374790cacf5555da5d6ef76d46ef947b5e7a8",
+        "pr-js-packages": "09b7b3aea3a62fa51fa51390bbaf2efd141cc7ee04de2a5f3d0d0a304ea0f789",
+        "pr-native-runtime": "c82962c93ebe3f67add7ef41936aae8dcaab4c33335634765387644af88a8833",
+        "pr-playground-test": "509273e3ae964ea3db5b4f87502ea4473985bb9f8181584c5cc3092176261245"
+      }
+    }
+  },
+  "testReport": {
+    "name": "test-report",
+    "runs-on": "ubuntu-24.04",
+    "timeout-minutes": 5,
+    "if": "${{ always() && (github.event_name == 'pull_request' || github.event_name == 'merge_group') }}",
+    "needs": [
+      "iteration-plan",
+      "fmt-rust",
+      "check-js",
+      "security-audit",
+      "node-engine-compat",
+      "check-vize-apps",
+      "pr-source-checks",
+      "instruction-counts",
+      "level-dependency-direction"
+    ],
+    "permissions": {
+      "contents": "read",
+      "pull-requests": "write",
+      "actions": "read"
+    },
+    "steps": [
+      {
+        "uses": "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd",
+        "with": {
+          "fetch-depth": 1,
+          "sparse-checkout-cone-mode": false,
+          "sparse-checkout": "/package.json\n/tools/support/compat/github/require-needs-success.ts\n/tools/support/compat/github/comment-test-report.ts\n/tools/support/compat/github/test-cases.ts\n/tools/support/compat/github/test-report-markdown.ts\n/tools/support/compat/github/test-areas.ts\n/tools/support/json-value.ts\n"
+        }
+      },
+      {
+        "uses": "actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38",
+        "with": {
+          "node-version-file": "package.json",
+          "package-manager-cache": false
+        }
+      },
+      {
+        "name": "Require every needed job to succeed",
+        "id": "gate",
+        "env": {
+          "NEEDS_JSON": "${{ toJSON(needs) }}"
+        },
+        "run": "node tools/support/compat/github/require-needs-success.ts --check-report"
+      },
+      {
+        "name": "Download test case reports",
+        "id": "cases",
+        "if": "${{ !cancelled() }}",
+        "continue-on-error": true,
+        "uses": "actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c",
+        "with": {
+          "pattern": "test-cases-*",
+          "path": "${{ runner.temp }}/test-cases"
+        }
+      },
+      {
+        "name": "Report test results",
+        "if": "${{ !cancelled() }}",
+        "continue-on-error": true,
+        "env": {
+          "GITHUB_TOKEN": "${{ github.token }}",
+          "TEST_REPORT_GATE": "${{ steps.gate.outcome }}",
+          "TEST_REPORT_CASES": "${{ steps.cases.outcome }}",
+          "TEST_REPORT_CASES_DIR": "${{ runner.temp }}/test-cases",
+          "TEST_REPORT_HEAD_SHA": "${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}",
+          "TEST_REPORT_PR_NUMBER": "${{ github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.number || '' }}"
+        },
+        "run": "node tools/support/compat/github/comment-test-report.ts"
+      }
+    ]
+  },
+  "checkJobs": {
+    "iteration-plan": "29f0fe5ee1199366145026ea1f28c76b68b3c45621bfa4966bd366047a4c6950",
+    "pr-source-checks": "58d4eda7702cac049e636f271799fe27a76726d4a9b43774199c65f43b827635",
+    "instruction-counts": "cb078cd723203cae275084eb37233b54427faf771ac704b3f3d21fe235163854",
+    "level-dependency-direction": "12a539bac49f796e66f1a4d1663e9b062fe0317d926a0396e2676d69107e1c58",
+    "nix-flake": "c281b1a6f984d05b662afda80aea4af33c332e73ee8a584e3b82ed10fda29684",
+    "fmt-rust": "1faa3a84f969bc91e3080bd989d4f91c4b51cd31101e6cdcbe770524fbecda28",
+    "check-js": "1f7479a053821764337a0497bda0af48ef32afb97d662a54b6f2a1e7f8284dca",
+    "semver-checks": "1cfd1a225259eeddd213d33a96ff0dbc49d24c5579ea01a87b24b9fd74e0efb7",
+    "security-audit": "21b37a73dfc38e1196baf76675f44aad457dd5e921b63ac472353138a5e40cc1",
+    "node-engine-compat": "b2a9fa912c9d3daeff89c96b0c7790999fb13945415709609023034fd9b3a481",
+    "check-vize-apps": "1963dac69e422d11aab9b06c02060596bf7979698db8230b878dfda98022971a",
+    "vue-parity": "a551d0199f7619edbacd41d160b1a28dfffa164104463ee57ce4099357767709",
+    "full-qualification": "40773004da8a3ff17c86fa85129b521f6621ae800def02b26773b2406d55a44e",
+    "full-js-report": "63ccdc1411a3892977cc47edd3b38e98ff7359fe734a8352b0ea544bd85af1e7",
+    "coverage": "419b71c1305c0dadb12e6cb1ca97e15e35be155745aa22728f0ac272a4f2c735",
+    "source-coverage": "59afc9e8f2763f83dc63750b6d2cacbdde0b2813bd616f4d17770f8b02b593c2"
+  }
+}
