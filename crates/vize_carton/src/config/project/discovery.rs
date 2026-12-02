@@ -3,6 +3,7 @@
 use std::path::{Path, PathBuf};
 
 use super::ProjectModel;
+use super::boundary::{RootMarkers, choose_root};
 
 impl ProjectModel {
     /// Conventional command configuration, with TypeScript before JavaScript.
@@ -43,23 +44,17 @@ fn nearest(
     boundary: Option<&Path>,
     select: impl Fn(&Path) -> Option<PathBuf>,
 ) -> Option<PathBuf> {
-    let mut current = if path.is_dir() {
+    let current = if path.is_dir() {
         Some(path)
     } else {
         path.parent()
     };
-    while let Some(directory) =
-        current.filter(|directory| boundary.is_none_or(|boundary| directory.starts_with(boundary)))
-    {
-        if let Some(config) = select(directory) {
-            return Some(config);
-        }
-        if boundary == Some(directory) {
-            break;
-        }
-        current = directory.parent();
-    }
-    None
+    choose_root(current, boundary, |directory| RootMarkers {
+        package: false,
+        vite: false,
+        configuration: select(directory),
+    })
+    .and_then(|choice| choice.configuration)
 }
 
 #[cfg(test)]

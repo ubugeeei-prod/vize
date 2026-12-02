@@ -83,3 +83,29 @@ CLI and editor-session fixtures stay in place. This is a discovery-owner slice;
 LSP directory-marker workspace selection and the full invalidation lifecycle
 still have their current owners, so #6874 remains open. Exact-head Actions and
 controlled performance observations are required before integration.
+
+## Shared root selection prototype
+
+The configuration walk and Maestro's document-root arbitration now use one
+`ProjectModel` decision function. Its callers supply immutable facts from their
+existing readers: command discovery supplies conventional configuration paths;
+Maestro supplies TypeScript, package and Vite marker presence. The existing
+nearest-configuration, package/Vite precedence and inclusive ceilings stay
+distinct policies of that same owner.
+
+Maestro keeps physical workspace matching, authored URI spelling, Linux marker
+cache generations, filesystem counters and invalidation in its existing host.
+The decision function calls that host once for each directory, in the existing
+order, and retains no state across calls. It introduces no root/source copy,
+configuration evaluation or workspace scan.
+
+The independent former document algorithm is compared across all 4,096 marker
+states in four directories and five source boundaries; command configuration
+payloads and read order are checked across 243 states. Negative controls remove
+the package/Vite priority or duplicate observations and must be rejected. These
+are focused decision-kernel checks, not whole Carton/Maestro qualification.
+
+The prototype still needs actual package tests, mutation/invalidation suites and
+controlled normal-build performance evidence after the central dependency
+repair. Workspace-folder selection and the full configuration lifecycle remain
+separate work, so #6874 stays open.

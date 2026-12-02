@@ -188,38 +188,18 @@ fn document_root_with_markers<'a>(
     cache: Option<&DirectoryMarkerCache>,
 ) -> &'a Path {
     vize_l0::micro_span!("maestro.project.document_root", {
-        let mut directory = path.parent().unwrap_or(workspace);
-        let mut package_root = None;
-        let mut vite_root = None;
-        while directory.starts_with(workspace) {
+        vize_carton::config::ProjectModel::source_root_from_markers(path, workspace, |directory| {
             vize_l0::micro_count!("fs.directory_scan.calls", 1);
             let markers = cache.map_or_else(
                 || uncached_directory_markers(directory).unwrap_or_default(),
                 |cache| cache.markers(directory),
             );
-            if markers.typescript {
-                if package_root.is_some()
-                    && let Some(vite_root) = vite_root
-                {
-                    return vite_root;
-                }
-                return directory;
+            vize_carton::config::ProjectRootMarkers {
+                package: markers.package,
+                vite: markers.vite,
+                typescript: markers.typescript,
             }
-            if vite_root.is_none() && package_root.is_none() && markers.vite {
-                vite_root = Some(directory);
-            }
-            if package_root.is_none() && markers.package {
-                package_root = Some(directory);
-            }
-            if directory == workspace {
-                break;
-            }
-            let Some(parent) = directory.parent() else {
-                break;
-            };
-            directory = parent;
-        }
-        vite_root.or(package_root).unwrap_or(workspace)
+        })
     })
 }
 

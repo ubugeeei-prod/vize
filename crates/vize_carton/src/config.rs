@@ -38,7 +38,7 @@ pub use loader::{
     try_load_project_config_from_serialized, try_load_project_config_with_source,
     validate_explicit_config_path,
 };
-pub use project::ProjectModel;
+pub use project::{ProjectModel, ProjectRootMarkers};
 pub use vize_l0::config::*;
 
 #[cfg(any(test, feature = "project-file-policy"))]
