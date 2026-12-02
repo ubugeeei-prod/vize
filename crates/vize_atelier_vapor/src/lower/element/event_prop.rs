@@ -5,6 +5,7 @@ use super::{
 };
 use vize_atelier_core::DirectiveNode;
 
+#[inline]
 pub(super) fn lower_listener_prop<'a>(
     ctx: &TransformContext<'a>,
     dir: &DirectiveNode<'a>,

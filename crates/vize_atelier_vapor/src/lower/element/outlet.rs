@@ -135,13 +135,13 @@ fn get_slot_props<'a, 'b, const CLASSIFY: bool>(
                 props.push(IRProp::new(key, values, false));
             }
             PropNode::Directive(dir) => {
-                if dir.name == "on" {
-                    if let Some(prop) = super::event_prop::lower_listener_prop(ctx, dir) {
-                        props.push(prop);
-                    }
-                    continue;
-                }
                 if dir.name != "bind" {
+                    if dir.name == "on" {
+                        if let Some(prop) = super::event_prop::lower_listener_prop(ctx, dir) {
+                            props.push(prop);
+                        }
+                        continue;
+                    }
                     if CLASSIFY {
                         scope.observe(dir);
                     }
