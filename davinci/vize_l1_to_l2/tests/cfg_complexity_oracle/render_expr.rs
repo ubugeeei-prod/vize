@@ -25,9 +25,15 @@ fn host_and_lazy_child_keep_separate_decision_owners() {
             regions
                 .region(root, |children, _| {
                     children
-                        .element("b", Namespace::Html, Vec::new_in(a), root, |children, _| {
-                            children.child_value(value, child).unwrap();
-                        })
+                        .element(
+                            "b",
+                            Namespace::Html,
+                            Vec::new_in(&a),
+                            root,
+                            |children, _| {
+                                children.child_value(value, child).unwrap();
+                            },
+                        )
                         .unwrap();
                 })
                 .unwrap();
