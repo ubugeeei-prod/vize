@@ -14,6 +14,10 @@ on:
       - ".github/workflows/07-proofs-creusot.yml"
       - "tools/nix/creusot/**"
       - tools/ci/commands/editor-projection-mutants.ts
+      - tools/ci/commands/creusot-toolchain-custody.ts
+      - tests/tooling/creusot-toolchain-custody.test.ts
+      - tests/tooling/creusot-toolchain-workflow.test.ts
+      - tools/ci/workflows/07-proofs-creusot/workflow.pkl
       - "tests/formal/creusot/**"
       - crates/vize_atelier_core/src/codegen/helpers/creusot.rs
       - crates/vize_atelier_core/src/codegen/helpers/escape_gate.rs
@@ -62,11 +66,15 @@ on:
       - tests/davinci_test_support/src/l3_reference/trace.rs
       - tests/formal/creusot/unicode/creusot.rs
   push:
-    branches: [main]
+    branches: [ main ]
     paths:
       - ".github/workflows/07-proofs-creusot.yml"
       - "tools/nix/creusot/**"
       - tools/ci/commands/editor-projection-mutants.ts
+      - tools/ci/commands/creusot-toolchain-custody.ts
+      - tests/tooling/creusot-toolchain-custody.test.ts
+      - tests/tooling/creusot-toolchain-workflow.test.ts
+      - tools/ci/workflows/07-proofs-creusot/workflow.pkl
       - "tests/formal/creusot/**"
       - crates/vize_atelier_core/src/codegen/helpers/creusot.rs
       - crates/vize_atelier_core/src/codegen/helpers/escape_gate.rs
@@ -135,14 +143,66 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
+  prepare-toolchain:
+    name: Prepare pinned Creusot toolchain
+    runs-on: blacksmith-32vcpu-ubuntu-2404
+    timeout-minutes: 120
+    outputs:
+      sha256: ${{ steps.toolchain.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Set up the pinned custody runtime
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24.14.0
+      - uses: cachix/install-nix-action@8aa03977d8d733052d78f4e008a241fd1dbf36b3
+        with:
+          extra_nix_config: |
+            keep-derivations = true
+            keep-outputs = true
+      - name: Cache the Creusot toolchain
+        uses: nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569
+        with:
+          primary-key: creusot-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/nix/creusot/flake.nix', 'tools/nix/creusot/flake.lock') }}
+          restore-prefixes-first-match: creusot-${{ runner.os }}-${{ runner.arch }}-
+          gc-max-store-size-linux: 8G
+      - name: Build the pinned toolchain
+        run: nix build 'path:./tools/nix/creusot' --out-link "$RUNNER_TEMP/creusot" --print-build-logs
+      - name: Seal the actual build-only toolchain closure
+        id: toolchain
+        env:
+          TOOLCHAIN_OPERATION: create
+        run: node tools/ci/commands/creusot-toolchain-custody.ts
+      - name: Retain the same-run toolchain custody metadata
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: creusot-toolchain-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/creusot-toolchain-custody/toolchain.json
+          if-no-files-found: error
+          retention-days: 7
   prove:
     name: Creusot proofs
+    needs:
+      - prepare-toolchain
+    if: ${{ !cancelled() }}
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
         with:
           persist-credentials: false
+      - name: Set up the pinned custody runtime
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24.14.0
+      - name: Require the actual successful toolchain prerequisite
+        env:
+          TOOLCHAIN_OPERATION: require
+          TOOLCHAIN_RESULT: ${{ needs.prepare-toolchain.result }}
+          EXPECTED_TOOLCHAIN_MANIFEST_SHA256: ${{ needs.prepare-toolchain.outputs.sha256 }}
+        run: node tools/ci/commands/creusot-toolchain-custody.ts
       - uses: cachix/install-nix-action@8aa03977d8d733052d78f4e008a241fd1dbf36b3 # v31
         with:
           extra_nix_config: |
@@ -154,6 +214,17 @@ jobs:
           primary-key: creusot-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/nix/creusot/flake.nix', 'tools/nix/creusot/flake.lock') }}
           restore-prefixes-first-match: creusot-${{ runner.os }}-${{ runner.arch }}-
           gc-max-store-size-linux: 8G
+      - name: Download the exact same-run toolchain custody metadata
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: creusot-toolchain-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/creusot-toolchain-custody
+          digest-mismatch: error
+      - name: Verify the restored physical toolchain closure
+        env:
+          TOOLCHAIN_OPERATION: verify
+          EXPECTED_TOOLCHAIN_MANIFEST_SHA256: ${{ needs.prepare-toolchain.outputs.sha256 }}
+        run: node tools/ci/commands/creusot-toolchain-custody.ts
       - name: Build the pinned toolchain
         run: nix build 'path:./tools/nix/creusot' --out-link "$RUNNER_TEMP/creusot" --print-build-logs
       - name: Replay the proofs

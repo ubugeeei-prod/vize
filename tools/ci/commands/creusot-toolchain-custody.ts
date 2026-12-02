@@ -1,0 +1,313 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import {
+  appendFileSync,
+  lstatSync,
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+  writeFileSync,
+} from "node:fs";
+import { isAbsolute, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+export const ROOT_DRV = "/nix/store/xihrr3vf0np1fnfvnk4h5r7w5a4m8w6k-creusot-wrapped.drv";
+export const ROOT_OUT = "/nix/store/jpjvdwmixgx4zcqfc4sdjql5f6v7fqzv-creusot-wrapped";
+export const FLAKE_SHA = "4af3392ff9a81f27e8c628e7b17cbaee4e633c874f13c339dd418d8f62e181b9";
+export const LOCK_SHA = "7ae5389b5217d75a9f3a1903534237b0732f378da7a7cd7acad44439c6fa8b4e";
+const HEX40 = /^[a-f0-9]{40}$/;
+const HEX64 = /^[a-f0-9]{64}$/;
+const STORE_PATH = /^\/nix\/store\/[0123456789abcdfghijklmnpqrsvwxyz]{32}-[A-Za-z0-9+._?=-]+$/;
+const NAR_HASH = /^sha256:[0123456789abcdfghijklmnpqrsvwxyz]{52}$/;
+
+export interface Context {
+  source: string;
+  sourceTree: string;
+  repository: string;
+  event: string;
+  ref: string;
+  workflowRef: string;
+  workflowSha: string;
+  runId: string;
+  runAttempt: string;
+}
+export interface ClosureRecord {
+  path: string;
+  narHash: string;
+}
+export interface Manifest {
+  schema: "vize.creusot.toolchain-prerequisite";
+  version: 2;
+  role: "build-only";
+  proofReplayed: false;
+  context: Context;
+  rootDerivation: string;
+  toolchainRoot: string;
+  sourceRecipeSha256: string;
+  closureSha256: string;
+  closure: ClosureRecord[];
+}
+export type Command = (args: readonly string[]) => string;
+const command: Command = ([file, ...args]) => {
+  assert(file);
+  return execFileSync(file, args, { encoding: "utf8" }).trim();
+};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+function compareText(left: string, right: string): number {
+  return left < right ? -1 : left > right ? 1 : 0;
+}
+function object(value: unknown, keys?: readonly string[]): Record<string, unknown> {
+  assert(isRecord(value), "expected an object");
+  if (keys)
+    assert.deepEqual(
+      Object.keys(value).sort(compareText),
+      [...keys].sort(compareText),
+      "unexpected object fields",
+    );
+  return value;
+}
+function text(value: unknown, pattern: RegExp): string {
+  assert(
+    typeof value === "string" &&
+      Array.from(value).every((char) => char.charCodeAt(0) >= 32 && char.charCodeAt(0) !== 127) &&
+      pattern.test(value),
+    "malformed string field",
+  );
+  return value;
+}
+export function digest(value: string | Uint8Array): string {
+  return createHash("sha256").update(value).digest("hex");
+}
+export function closureDigest(value: ClosureRecord[]): string {
+  return digest(JSON.stringify(value.map(({ path, narHash }) => ({ narHash, path }))));
+}
+export function parseContext(value: unknown): Context {
+  const row = object(value, [
+    "source",
+    "sourceTree",
+    "repository",
+    "event",
+    "ref",
+    "workflowRef",
+    "workflowSha",
+    "runId",
+    "runAttempt",
+  ]);
+  const source = text(row.source, HEX40);
+  const repository = text(row.repository, /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/);
+  const event = text(row.event, /^(pull_request|push|workflow_dispatch)$/);
+  const ref = text(
+    row.ref,
+    event === "pull_request" ? /^refs\/pull\/[1-9][0-9]*\/merge$/ : /^refs\/(heads|tags)\/\S+$/,
+  );
+  const workflowRef = text(row.workflowRef, /^.+$/);
+  assert.equal(workflowRef, `${repository}/.github/workflows/07-proofs-creusot.yml@${ref}`);
+  const workflowSha = text(row.workflowSha, HEX40);
+  assert.equal(workflowSha, source, "foreign workflow definition refused");
+  return {
+    source,
+    sourceTree: text(row.sourceTree, HEX40),
+    repository,
+    event,
+    ref,
+    workflowRef,
+    workflowSha,
+    runId: text(row.runId, /^[1-9][0-9]*$/),
+    runAttempt: text(row.runAttempt, /^[1-9][0-9]*$/),
+  };
+}
+export function parseClosure(value: unknown): ClosureRecord[] {
+  assert(Array.isArray(value) && value.length > 10, "complete runtime closure required");
+  const rows = value.map((item: unknown) => {
+    const row = object(item, ["path", "narHash"]);
+    return { path: text(row.path, STORE_PATH), narHash: text(row.narHash, NAR_HASH) };
+  });
+  const paths = rows.map((row) => row.path);
+  assert.deepEqual(
+    paths,
+    [...new Set(paths)].sort(compareText),
+    "closure must be sorted and unique",
+  );
+  assert(paths.includes(ROOT_OUT), "actual toolchain output missing");
+  return rows;
+}
+export function validateSourceRecipe(flake: Uint8Array, lock: Uint8Array): string {
+  assert.equal(digest(flake), FLAKE_SHA, "reviewed free-toolchain recipe changed");
+  assert.equal(digest(lock), LOCK_SHA, "reviewed compiler/solver pins changed");
+  return digest(
+    JSON.stringify({
+      flakeSha256: FLAKE_SHA,
+      lockSha256: LOCK_SHA,
+      rootDerivation: ROOT_DRV,
+      toolchainRoot: ROOT_OUT,
+    }),
+  );
+}
+export function parseManifest(
+  value: unknown,
+  context: Context,
+  recipeSha: string,
+  actual?: ClosureRecord[],
+): Manifest {
+  const row = object(value, [
+    "schema",
+    "version",
+    "role",
+    "proofReplayed",
+    "context",
+    "rootDerivation",
+    "toolchainRoot",
+    "sourceRecipeSha256",
+    "closureSha256",
+    "closure",
+  ]);
+  assert.equal(row.schema, "vize.creusot.toolchain-prerequisite");
+  assert.equal(row.version, 2);
+  assert.equal(row.role, "build-only");
+  assert.equal(row.proofReplayed, false);
+  const parsedContext = parseContext(row.context);
+  assert.deepEqual(parsedContext, context, "foreign source/run/attempt context");
+  assert.equal(row.rootDerivation, ROOT_DRV);
+  assert.equal(row.toolchainRoot, ROOT_OUT);
+  assert.equal(text(row.sourceRecipeSha256, HEX64), recipeSha);
+  const closure = parseClosure(row.closure);
+  const closureSha256 = text(row.closureSha256, HEX64);
+  assert.equal(closureSha256, closureDigest(closure));
+  if (actual)
+    assert.deepEqual(closure, parseClosure(actual), "restored closure differs from prerequisite");
+  return {
+    schema: "vize.creusot.toolchain-prerequisite",
+    version: 2,
+    role: "build-only",
+    proofReplayed: false,
+    context: parsedContext,
+    rootDerivation: ROOT_DRV,
+    toolchainRoot: ROOT_OUT,
+    sourceRecipeSha256: recipeSha,
+    closureSha256,
+    closure,
+  };
+}
+export function storeClosure(run: Command = command): ClosureRecord[] {
+  const paths = [
+    ...new Set(run(["nix-store", "--query", "--requisites", ROOT_OUT]).split("\n")),
+  ].sort(compareText);
+  const rows = paths.map((path) => {
+    text(path, STORE_PATH);
+    const registered = text(run(["nix-store", "--query", "--hash", path]), NAR_HASH);
+    const physical = text(
+      `sha256:${run(["nix-hash", "--type", "sha256", "--base32", path])}`,
+      NAR_HASH,
+    );
+    assert.equal(
+      physical,
+      registered,
+      `physical runtime NAR differs from registered content: ${path}`,
+    );
+    return { path, narHash: physical };
+  });
+  return parseClosure(rows);
+}
+function readJson(path: string): { body: Buffer; value: unknown } {
+  assert(!lstatSync(path).isSymbolicLink(), "artifact file must not be a symlink");
+  const body = readFileSync(path);
+  const value: unknown = JSON.parse(body.toString("utf8"));
+  return { body, value };
+}
+export function requirePrerequisite(result: unknown, sha256: unknown): void {
+  assert.equal(result, "success", "the actual toolchain prerequisite did not succeed");
+  text(sha256, HEX64);
+}
+export function main(env: NodeJS.ProcessEnv = process.env, run: Command = command): void {
+  const operation = env.TOOLCHAIN_OPERATION;
+  assert(operation === "require" || operation === "create" || operation === "verify");
+  assert.equal(env.GITHUB_JOB, operation === "create" ? "prepare-toolchain" : "prove");
+  if (operation === "require") {
+    requirePrerequisite(env.TOOLCHAIN_RESULT, env.EXPECTED_TOOLCHAIN_MANIFEST_SHA256);
+    return;
+  }
+  assert(operation === "create" || operation === "verify");
+  const context = parseContext({
+    source: env.GITHUB_SHA,
+    sourceTree: run(["git", "rev-parse", "HEAD^{tree}"]),
+    repository: env.GITHUB_REPOSITORY,
+    event: env.GITHUB_EVENT_NAME,
+    ref: env.GITHUB_REF,
+    workflowRef: env.GITHUB_WORKFLOW_REF,
+    workflowSha: env.GITHUB_WORKFLOW_SHA,
+    runId: env.GITHUB_RUN_ID,
+    runAttempt: env.GITHUB_RUN_ATTEMPT,
+  });
+  assert.equal(run(["git", "rev-parse", "HEAD"]), context.source);
+  assert.equal(run(["git", "status", "--porcelain", "--untracked-files=no"]), "");
+  const recipeSha = validateSourceRecipe(
+    readFileSync("tools/nix/creusot/flake.nix"),
+    readFileSync("tools/nix/creusot/flake.lock"),
+  );
+  const temp = text(env.RUNNER_TEMP, /^\/.+/);
+  assert(isAbsolute(temp) && realpathSync(temp) === temp, "runner temp must be canonical");
+  const directory = join(temp, "creusot-toolchain-custody");
+  if (operation === "create") mkdirSync(directory);
+  assert(
+    isAbsolute(directory) && realpathSync(directory) === directory,
+    "artifact path must be canonical",
+  );
+  const manifestPath = join(directory, "toolchain.json");
+  let manifest: Manifest | undefined;
+  if (operation === "verify") {
+    const saved = readJson(manifestPath);
+    assert.equal(
+      digest(saved.body),
+      text(env.EXPECTED_TOOLCHAIN_MANIFEST_SHA256, HEX64),
+      "protected prerequisite manifest digest changed",
+    );
+    manifest = parseManifest(saved.value, context, recipeSha);
+  }
+  const attr = "path:./tools/nix/creusot#packages.x86_64-linux.default";
+  assert.equal(run(["nix", "eval", "--raw", `${attr}.drvPath`]), ROOT_DRV);
+  assert.equal(run(["nix", "eval", "--raw", `${attr}.outPath`]), ROOT_OUT);
+  if (operation === "create") assert.equal(realpathSync(join(temp, "creusot")), ROOT_OUT);
+  // Hash physical NAR bytes; missing/evicted stores never fall back to cold replay.
+  const actual = storeClosure(run);
+  if (operation === "create") {
+    manifest = parseManifest(
+      {
+        schema: "vize.creusot.toolchain-prerequisite",
+        version: 2,
+        role: "build-only",
+        proofReplayed: false,
+        context,
+        rootDerivation: ROOT_DRV,
+        toolchainRoot: ROOT_OUT,
+        sourceRecipeSha256: recipeSha,
+        closureSha256: closureDigest(actual),
+        closure: actual,
+      },
+      context,
+      recipeSha,
+      actual,
+    );
+    const body = `${JSON.stringify(manifest, null, 2)}\n`;
+    writeFileSync(manifestPath, body, { flag: "wx" });
+    appendFileSync(text(env.GITHUB_OUTPUT, /^\/.+/), `sha256=${digest(body)}\n`);
+  } else {
+    manifest = parseManifest(manifest, context, recipeSha, actual);
+  }
+  console.log(
+    JSON.stringify({
+      operation,
+      source: context.source,
+      rootDerivation: ROOT_DRV,
+      toolchainRoot: ROOT_OUT,
+      closureSha256: manifest.closureSha256,
+      paths: actual.length,
+      proofReplayed: false,
+    }),
+  );
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
