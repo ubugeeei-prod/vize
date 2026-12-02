@@ -1,0 +1,148 @@
+{
+  "schema": "vize.componentListenerKeysSource.v1",
+  "credit": {
+    "compiled": false,
+    "native": false,
+    "performance": false
+  },
+  "files": [
+    {
+      "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/component-checks.d.ts.txt",
+      "before": {
+        "bytes": 12402,
+        "sha256": "e709c26433cd5689b4033fcc291b4c17ddc12f9a9717f16977ecd495a6fef188"
+      },
+      "after": {
+        "bytes": 13022,
+        "sha256": "557845faab8813f18a93ff8d396b6952f9fdd56e5efe6f10f0e2007a33f15de3"
+      },
+      "hunks": [
+        {
+          "before": "export type $ComponentEvents<C> = C extends { __vizeRawEmits?: infer __R; __vizeEventMap?: infer __E } ? [keyof NonNullable<__R>] extends [never] ? NonNullable<__E> : NonNullable<__R> & $KebabEventAliases<NonNullable<__R>> : { [K in keyof (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {}) & string as $EventName<K>]: (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {})[K] };\nexport type $IsLibraryGenericExport<C> = C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : '__ctx' extends keyof __R ? true : false : false;\n",
+          "after": "export type $ComponentEvents<C> = C extends { __vizeRawEmits?: infer __R; __vizeEventMap?: infer __E } ? [keyof NonNullable<__R>] extends [never] ? NonNullable<__E> : NonNullable<__R> & $KebabEventAliases<NonNullable<__R>> : { [K in keyof (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {}) & string as $EventName<K>]: (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {})[K] };\nexport type $ComponentListenerKeys<C> = C extends { __vizeRawEmits?: infer __R; __vizeEventMap?: infer __E } ? [keyof NonNullable<__R>] extends [never] ? { [K in keyof NonNullable<__E> & string as `on${Capitalize<$ComponentAttrCamel<K>>}`]?: unknown } : { [K in keyof NonNullable<__R> & string as `on${Capitalize<$ComponentAttrCamel<K>>}`]?: unknown } : { [K in keyof (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {}) & string as K extends `on${infer __N}` ? `on${Capitalize<$ComponentAttrCamel<Uncapitalize<__N>>>}` : never]?: unknown };\nexport type $IsLibraryGenericExport<C> = C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : '__ctx' extends keyof __R ? true : false : false;\n"
+        }
+      ]
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/helpers/shared_types.rs",
+      "before": {
+        "bytes": 5111,
+        "sha256": "5e1ed22dbdb2c8b92c0f368fcb76594c5c1b00ba40ea42318dbe9df027b7a797"
+      },
+      "after": {
+        "bytes": 5196,
+        "sha256": "e0a0fd5873942828bdf62b673bc1ffc442b592efcd98c5b77ff546b9f4a1bdd5"
+      },
+      "hunks": [
+        {
+          "before": "    COMPONENT_EVENTS => (\"$ComponentEvents\", \"$ComponentEvents\"),\n    IS_LIBRARY_GENERIC_EXPORT => (\"$IsLibraryGenericExport\", \"$IsLibraryGenericExport\"),\n",
+          "after": "    COMPONENT_EVENTS => (\"$ComponentEvents\", \"$ComponentEvents\"),\n    COMPONENT_LISTENER_KEYS => (\"$ComponentListenerKeys\", \"$ComponentListenerKeys\"),\n    IS_LIBRARY_GENERIC_EXPORT => (\"$IsLibraryGenericExport\", \"$IsLibraryGenericExport\"),\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts-globals.d.ts",
+      "before": {
+        "bytes": 22127,
+        "sha256": "67693eb686bcbdfa850eb46e80d66d404c3f97271d157b780ab1769fefe7365c"
+      },
+      "after": {
+        "bytes": 23209,
+        "sha256": "f1d9cf5c4143763dde6ba01b5bc74a547cc9e177c97bce23214febc19fcd50cc"
+      },
+      "hunks": [
+        {
+          "before": "  type $FallthroughKeyWitness<F> = [{ [K in keyof F as string extends K ? never : K]?: unknown }];\n  // Declared fallthrough keys of a component no native HTML attribute covers;\n",
+          "after": "  type $FallthroughKeyWitness<F> = [{ [K in keyof F as string extends K ? never : K]?: unknown }];\n  // The `on…` listener keys of a component, read from the same surface\n  // `$ComponentEvents` does without building its value side. Camel-casing a\n  // kebab alias gives back the name it came from, so aliases add no key.\n  type $ComponentListenerKeyMap<C> = C extends {\n    __vizeRawEmits?: infer __R;\n    __vizeEventMap?: infer __E;\n  }\n    ? [keyof NonNullable<__R>] extends [never]\n      ? {\n          [\n            K in keyof NonNullable<__E> & string as `on${Capitalize<$ComponentAttrCamel<K>>}`\n          ]?: unknown;\n        }\n      : {\n          [\n            K in keyof NonNullable<__R> & string as `on${Capitalize<$ComponentAttrCamel<K>>}`\n          ]?: unknown;\n        }\n    : {\n        [\n          K in keyof (C extends { new (...args: any[]): { $props: infer __P } }\n            ? __P\n            : C extends (props: infer __P, ...args: any[]) => any\n              ? __P\n              : {}) &\n            string as K extends `on${infer __N}`\n            ? `on${Capitalize<$ComponentAttrCamel<Uncapitalize<__N>>>}`\n            : never\n        ]?: unknown;\n      };\n  // Declared fallthrough keys of a component no native HTML attribute covers;\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts.d.cts",
+      "before": {
+        "bytes": 18451,
+        "sha256": "2ac14635e717258647b7e80ea95522882b021c2b3847c86cb8e5cd751f70a8c0"
+      },
+      "after": {
+        "bytes": 18520,
+        "sha256": "99e0778b442218845533d10d11ade554dde2406da2cc1b22cbfd45b8bf745502"
+      },
+      "hunks": [
+        {
+          "before": "    };\nexport type $IsLibraryGenericExport<C> = C extends\n",
+          "after": "    };\nexport type $ComponentListenerKeys<C> = $ComponentListenerKeyMap<C>;\nexport type $IsLibraryGenericExport<C> = C extends\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts.d.mts",
+      "before": {
+        "bytes": 18451,
+        "sha256": "2ac14635e717258647b7e80ea95522882b021c2b3847c86cb8e5cd751f70a8c0"
+      },
+      "after": {
+        "bytes": 18520,
+        "sha256": "99e0778b442218845533d10d11ade554dde2406da2cc1b22cbfd45b8bf745502"
+      },
+      "hunks": [
+        {
+          "before": "    };\nexport type $IsLibraryGenericExport<C> = C extends\n",
+          "after": "    };\nexport type $ComponentListenerKeys<C> = $ComponentListenerKeyMap<C>;\nexport type $IsLibraryGenericExport<C> = C extends\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts.d.ts",
+      "before": {
+        "bytes": 18451,
+        "sha256": "2ac14635e717258647b7e80ea95522882b021c2b3847c86cb8e5cd751f70a8c0"
+      },
+      "after": {
+        "bytes": 18520,
+        "sha256": "99e0778b442218845533d10d11ade554dde2406da2cc1b22cbfd45b8bf745502"
+      },
+      "hunks": [
+        {
+          "before": "    };\nexport type $IsLibraryGenericExport<C> = C extends\n",
+          "after": "    };\nexport type $ComponentListenerKeys<C> = $ComponentListenerKeyMap<C>;\nexport type $IsLibraryGenericExport<C> = C extends\n"
+        }
+      ]
+    }
+  ],
+  "compiledPreambles": [
+    {
+      "path": "vize_canon::virtual_ts::SHARED_PREAMBLE_DTS",
+      "before": {
+        "bytes": 62096,
+        "sha256": "74078efa63d90cd5d00649184891811e313b258d9e465ff6f51581967c1bb96b"
+      },
+      "after": {
+        "bytes": 62716,
+        "sha256": "6bb0a890748491a48327971bac554e994ba05e9e98298ba8d02ae3f8a708dc83"
+      },
+      "hunks": [
+        {
+          "before": "export type $ComponentEvents<C> = C extends { __vizeRawEmits?: infer __R; __vizeEventMap?: infer __E } ? [keyof NonNullable<__R>] extends [never] ? NonNullable<__E> : NonNullable<__R> & $KebabEventAliases<NonNullable<__R>> : { [K in keyof (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {}) & string as $EventName<K>]: (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {})[K] };\nexport type $IsLibraryGenericExport<C> = C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : '__ctx' extends keyof __R ? true : false : false;\n",
+          "after": "export type $ComponentEvents<C> = C extends { __vizeRawEmits?: infer __R; __vizeEventMap?: infer __E } ? [keyof NonNullable<__R>] extends [never] ? NonNullable<__E> : NonNullable<__R> & $KebabEventAliases<NonNullable<__R>> : { [K in keyof (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {}) & string as $EventName<K>]: (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {})[K] };\nexport type $ComponentListenerKeys<C> = C extends { __vizeRawEmits?: infer __R; __vizeEventMap?: infer __E } ? [keyof NonNullable<__R>] extends [never] ? { [K in keyof NonNullable<__E> & string as `on${Capitalize<$ComponentAttrCamel<K>>}`]?: unknown } : { [K in keyof NonNullable<__R> & string as `on${Capitalize<$ComponentAttrCamel<K>>}`]?: unknown } : { [K in keyof (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {}) & string as K extends `on${infer __N}` ? `on${Capitalize<$ComponentAttrCamel<Uncapitalize<__N>>>}` : never]?: unknown };\nexport type $IsLibraryGenericExport<C> = C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : '__ctx' extends keyof __R ? true : false : false;\n"
+        }
+      ]
+    },
+    {
+      "path": "vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS",
+      "before": {
+        "bytes": 61887,
+        "sha256": "b722199ce9400ba060ce05fe3c052d9e5fdbb359be5c77fb43161e5a03631075"
+      },
+      "after": {
+        "bytes": 62507,
+        "sha256": "b2edb4ae881945dafa35d4a70d53e12d81a677a364665b72eca14f778745df8a"
+      },
+      "hunks": [
+        {
+          "before": "export type $ComponentEvents<C> = C extends { __vizeRawEmits?: infer __R; __vizeEventMap?: infer __E } ? [keyof NonNullable<__R>] extends [never] ? NonNullable<__E> : NonNullable<__R> & $KebabEventAliases<NonNullable<__R>> : { [K in keyof (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {}) & string as $EventName<K>]: (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {})[K] };\nexport type $IsLibraryGenericExport<C> = C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : '__ctx' extends keyof __R ? true : false : false;\n",
+          "after": "export type $ComponentEvents<C> = C extends { __vizeRawEmits?: infer __R; __vizeEventMap?: infer __E } ? [keyof NonNullable<__R>] extends [never] ? NonNullable<__E> : NonNullable<__R> & $KebabEventAliases<NonNullable<__R>> : { [K in keyof (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {}) & string as $EventName<K>]: (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {})[K] };\nexport type $ComponentListenerKeys<C> = C extends { __vizeRawEmits?: infer __R; __vizeEventMap?: infer __E } ? [keyof NonNullable<__R>] extends [never] ? { [K in keyof NonNullable<__E> & string as `on${Capitalize<$ComponentAttrCamel<K>>}`]?: unknown } : { [K in keyof NonNullable<__R> & string as `on${Capitalize<$ComponentAttrCamel<K>>}`]?: unknown } : { [K in keyof (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {}) & string as K extends `on${infer __N}` ? `on${Capitalize<$ComponentAttrCamel<Uncapitalize<__N>>>}` : never]?: unknown };\nexport type $IsLibraryGenericExport<C> = C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : '__ctx' extends keyof __R ? true : false : false;\n"
+        }
+      ]
+    }
+  ]
+}

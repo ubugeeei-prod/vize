@@ -27,6 +27,7 @@ function declaration(component: string, fallthrough: boolean) {
     .replaceAll("{idx}", component)
     .replaceAll("{component_ref}", component)
     .replaceAll("{component_events}", "$ComponentEvents")
+    .replaceAll("{listener_keys}", "$ComponentListenerKeys")
     .replaceAll("{fallthrough_props}", "$FallthroughProps")
     .replaceAll("{capitalize}", "Capitalize")
     .replaceAll("{{", "{")
@@ -36,7 +37,7 @@ function declaration(component: string, fallthrough: boolean) {
 for (const fallthrough of [false, true]) {
   test(`unrelated augmentation keeps loose events open (fallthrough=${fallthrough}, #14188)`, () => {
     const content = `import type { Component } from "vue";
-import type { $ComponentEvents, $FallthroughProps } from "./virtual-ts.js";
+import type { $ComponentEvents, $ComponentListenerKeys, $FallthroughProps } from "./virtual-ts.js";
 declare module "vue" { interface ComponentCustomProps { hydrateOnIdle?: number | true; onGlobalSave?: () => void } }
 type $ComponentAttrCamel<S extends string> = S;
 declare const Loose: Component;

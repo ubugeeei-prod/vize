@@ -334,14 +334,14 @@ fn emit_event_name_checks(
     {
         return;
     }
-    let component_events = crate::virtual_ts::helpers::shared_types::COMPONENT_EVENTS
+    let listener_keys = crate::virtual_ts::helpers::shared_types::COMPONENT_LISTENER_KEYS
         .select(ctx.hoist_shared_preamble);
-    let capitalize = crate::virtual_ts::generated_names::lib("Capitalize");
-    // Handler values are checked separately. Use the canonical event map so
-    // raw emits, listener props and kebab aliases all share the same names.
+    // Handler values are checked separately. The listener keys come from the
+    // canonical event surface, so raw emits, listener props and kebab aliases
+    // all share the same names.
     vize_l0::emit_ts!(
         ts,
-        "{indent}const __vize_event_keys_{idx}: ({{ [K in keyof {component_events}<typeof {component_ref}> & string as `on${{{capitalize}<$ComponentAttrCamel<K>>}}`]?: unknown }}"
+        "{indent}const __vize_event_keys_{idx}: ({listener_keys}<typeof {component_ref}>"
     );
     if ctx.fallthrough_listener_events {
         // The listeners of the root the component passes its attributes to
