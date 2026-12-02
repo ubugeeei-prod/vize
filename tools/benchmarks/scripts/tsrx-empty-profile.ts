@@ -1,23 +1,20 @@
 /** Independent exact-source public API qualification; no threshold-based acceptance. */
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
-import type { SpawnSyncReturns } from "node:child_process";
+import { execFileSync } from "node:child_process";
+import { captureBuild } from "./tsrx-build-capture.ts";
 import { createHash } from "node:crypto";
 import {
-  chmodSync,
-  closeSync,
   copyFileSync,
   existsSync,
   mkdirSync,
-  openSync,
   readFileSync,
   readdirSync,
   statSync,
-  utimesSync,
   writeFileSync,
 } from "node:fs";
 import { join, relative } from "node:path";
 import { platform, release } from "node:os";
+import { allocationProfiles } from "./tsrx-allocation-profile.ts";
 
 const root = process.cwd(),
   evidence = join(root, "tsrx-empty-evidence");
@@ -61,32 +58,34 @@ for (const label of roles) {
   const env: NodeJS.ProcessEnv = { ...process.env, CARGO_TARGET_DIR: join(root, "targets", label) };
   const stdoutPath = join(evidence, `build-${label}.jsonl`),
     stderrPath = join(evidence, `build-${label}.stderr`);
-  const stdout = openSync(stdoutPath, "w"),
-    stderr = openSync(stderrPath, "w");
-  try {
-    const result: SpawnSyncReturns<Buffer> = spawnSync(
-      "cargo",
-      [
-        "build",
-        "--locked",
-        "-p",
-        "vize_l4",
-        "--profile",
-        profile,
-        "--features",
-        "typescript",
-        "--example",
-        "tsrx_empty_profile",
-        "--message-format=json",
-      ],
-      { cwd: source, env, stdio: ["ignore", stdout, stderr] },
-    );
-    assert.equal(result.error, undefined);
-    assert.equal(result.status, 0, `Cargo failed; inspect ${stderrPath}`);
-  } finally {
-    closeSync(stdout);
-    closeSync(stderr);
-  }
+  const built = join(root, "targets", label, profile, "examples/tsrx_empty_profile");
+  const binary = join(evidence, `profile-${label}`);
+  captureBuild(
+    "cargo",
+    [
+      "build",
+      "--locked",
+      "-p",
+      "vize_l4",
+      "--profile",
+      profile,
+      "--features",
+      "typescript",
+      "--example",
+      "tsrx_empty_profile",
+      "--message-format=json",
+    ],
+    {
+      cwd: source,
+      env,
+      stdout: stdoutPath,
+      stderr: stderrPath,
+      outcome: join(evidence, `build-${label}-outcome.json`),
+      executable: built,
+      binary,
+      timeoutMs: 15 * 60_000,
+    },
+  );
   const records = readFileSync(stdoutPath, "utf8").split("\n").filter(Boolean).map(json);
   const executable = records.flatMap((value) =>
     record(value) &&
@@ -98,12 +97,7 @@ for (const label of roles) {
       : [],
   );
   assert.equal(executable.length, 1);
-  const binary = join(evidence, `profile-${label}`),
-    built = executable[0]!;
-  const info = statSync(built);
-  copyFileSync(built, binary);
-  chmodSync(binary, info.mode & 0o777);
-  utimesSync(binary, info.atime, info.mtime);
+  assert.equal(executable[0], built);
   binaries[label] = binary;
 }
 // Flush both copied images before resident/dirty memory samples.
@@ -282,6 +276,7 @@ for (const [lane, iterations] of countedWorkloads) {
     median_paired_ratio: median(pairs.map((pair) => pair.ratio)),
   };
 }
+const allocations = allocationProfiles(root, evidence, profile);
 const report = {
   base_sha: baseSha,
   head_sha: headSha,
@@ -298,6 +293,11 @@ const report = {
   whole_process_instructions: instructions,
   valgrind: run("valgrind", ["--version"]),
   measurement_cpu: cpu,
+  allocation_counts: {
+    path: "allocation-report.json",
+    sha256: sha256(join(evidence, "allocation-report.json")),
+    increases: allocations.increases,
+  },
 };
 write("report.json", report);
 const summary = [

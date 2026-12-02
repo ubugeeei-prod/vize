@@ -1,4 +1,4 @@
-name: TSRX composed correctness and performance qualification
+name: TSRX retained-analysis drain correctness and performance qualification
 on:
   workflow_dispatch:
     inputs:
@@ -42,7 +42,7 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           ref: ${{ inputs.head_sha }}
-          fetch-depth: 8
+          fetch-depth: 9
           path: head
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
@@ -59,7 +59,7 @@ jobs:
       - name: Refuse malformed UTF-8 after preserving raw stream and native cache evidence
         env:
           TSRX_PROTOCOL_EVIDENCE: ${{ github.workspace }}/tsrx-protocol-evidence
-        run: node --test --test-reporter=tap tests/tooling/tsrx-cli-protocol.test.ts
+        run: node tools/benchmarks/scripts/tsrx-controller-preflight.ts
       - name: Verify retired-language ratchet against the frozen base
         run: |
           git fetch --no-tags ./base/.git "$BASE_SHA"
@@ -109,7 +109,7 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           ref: ${{ inputs.head_sha }}
-          fetch-depth: 8
+          fetch-depth: 9
           path: head
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0

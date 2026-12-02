@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "id": "tsrx-safe-native-receipts-review-20261203",
-  "authorization": "root explicitly authorized ONE FULL campaign after only fatal UTF-8-after-raw-retention guard; no PR or auto-merge changes",
+  "id": "tsrx-drain-native-receipts-review-20261203",
+  "authorization": "root authorized preparation of exact b6+metadata7805+independently reviewed genuine positive publication witness; no dispatch before frozen executable peer/root review; no PR or auto-merge changes",
   "source": {
     "base": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
     "baseTree": "f3acb5eab85933160eafb049f044261ac3e4e519",
-    "head": "9d1db133a8ad824e3f95d47a8d299ff65d2cbeb9",
-    "headTree": "1ad191f83d8581bc1ecfd9291180ffdcd46f1e23",
+    "head": "b6bd0f8c220acd8588100eaced70e4cc577d70c5",
+    "headTree": "fc7511239bcd2fceffa35cc140fdeffbf0851d1f",
     "reviewedProduct": "c8181ca219271e14c091061c7e6c513f425ede4e",
     "productPaths": [
       "crates/vize/src/commands/build/runner/compile/tsrx.rs",
@@ -21,7 +21,7 @@
       "tests/_fixtures/tsrx/mount/mount.json",
       "tests/_fixtures/tsrx/reference.json"
     ],
-    "productDiffSha256": "503b60d5e36547432fecafe6888ebc855b39ed8659a31728f8d67512006b2efc",
+    "productDiffSha256": "0321bda381dae247a5ffd72597da5f6e3d917db72f0800eb0406a91641ff6fec",
     "locks": [
       {
         "path": "Cargo.lock",
@@ -223,7 +223,16 @@
         "path": "tools/support/compat/vuefes/fixtures/heading-cascade/package-lock.json",
         "sha256": "e6f3d46e05371ad46280be21bebf2abaebd02db153a5763b2597ed0638522eb5"
       }
-    ]
+    ],
+    "productDiffRecipe": "git diff --binary --full-index base head",
+    "causalRepair": {
+      "parent": "9d1db133a8ad824e3f95d47a8d299ff65d2cbeb9",
+      "source": "b6bd0f8c220acd8588100eaced70e4cc577d70c5",
+      "tree": "fc7511239bcd2fceffa35cc140fdeffbf0851d1f",
+      "changedPath": "davinci/vize_l4/src/lang/tsrx/dom.rs",
+      "delta": "only prepared.into_iter() to prepared.drain(..)",
+      "oldHeld": true
+    }
   },
   "priorRejectedProtocol": {
     "driver": "0edfb49c7391f7b9c2790d178649948d984d9389",
@@ -255,7 +264,10 @@
     "oldCompleteModulePackets": 18
   },
   "library": {
-    "profiles": ["ci-opt: opt3 thinLTO16CGU", "release: opt3 fatLTO1CGU"],
+    "profiles": [
+      "ci-opt: opt3 thinLTO16CGU",
+      "release: opt3 fatLTO1CGU"
+    ],
     "allocator": "public L4 API example default System allocator; distinct from normal CLI",
     "lanes": {
       "all": {
@@ -278,7 +290,25 @@
     "wallOrder": "alternating AB/BA, five AB and four BA; retained old frozen API recipe",
     "counterPairs": 3,
     "counterScope": "whole-process Callgrind Ir including startup/warmup/IO; unchanged3-pair recipe",
-    "warmupsPerProcess": 100
+    "warmupsPerProcess": 100,
+    "allocationObserver": {
+      "rust": "tools/benchmarks/scripts/tsrx-allocation-profile.rs",
+      "driver": "tools/benchmarks/scripts/tsrx-allocation-profile.ts",
+      "scope": "distinct CountedSystem observer; never used for wall/Ir/CLI",
+      "inputs": "same4lanes:18oldmodules,existingempty,no-param,unused-param single edit",
+      "warmups": 100,
+      "samplesPerModulePerProcess": 3,
+      "freshAlternatingProcessPairs": 3,
+      "metrics": [
+        "calls",
+        "requested_bytes",
+        "peak_bytes_over_start",
+        "retained_bytes_over_start"
+      ],
+      "positiveControl": "one explicit128byte Vec must record1call/128requested/128peak/128retained",
+      "window": "compile return only; retained output drop/input/JSON/receipt construction outside",
+      "acceptance": "all9samples per module/metric retained; any varying count or candidate increase unresolved; no ceiling waiver"
+    }
   },
   "cli": {
     "profiles": [
@@ -300,9 +330,16 @@
     ],
     "modes": {
       "other": "fresh",
-      "check": ["fresh", "independently twice-primed arm roots"]
+      "check": [
+        "fresh",
+        "independently twice-primed arm roots"
+      ]
     },
-    "controls": ["A/B", "A/A same binary/path", "H/H same binary/path"],
+    "controls": [
+      "A/B",
+      "A/A same binary/path",
+      "H/H same binary/path"
+    ],
     "timingPairs": 10,
     "timingOrder": "exactly5AB/5BA; no fallback/repeated favorable campaign",
     "invocationsPerArmPerPair": {
@@ -328,37 +365,89 @@
       "sfcCount": 1000,
       "sha256": "36ea34653dfe8c5d80ffb029b3b9d3af3a903d8c17eb30090676a2f31cad24cc",
       "normalization": "only tsconfig.compilerOptions.paths.vue[0] restored to original authenticated provider for full file+symlink inventory hash"
+    },
+    "toolVersionReceiptRepair": {
+      "commit": "7805fe0229eb5f3a72950fadd3a786a0d3e1b7ce",
+      "command": [
+        "cargo-zigbuild",
+        "--version"
+      ],
+      "independentReviewSha256": "f728d3e1f46bbf39310402548f2b116e595cf971a72529510ac74e3999de3312"
+    },
+    "positiveLintPublication": {
+      "caseId": "original-longform",
+      "fixture": "tests/_fixtures/differential/linter/v-bind-prop-longform-6097/Original.vue.txt",
+      "sourceSha256": "75c8e6b56baba055c15f17153083627217eea010bc90081f6289afc1ca99e0cf",
+      "scope": "explicit pureJSON vue.linter error severity2; exact full positive/fixed reports per side/Rayon1|max;8 actual invocation receipts perprofile; not parse-error/native/latency proof",
+      "historicalMalformedWitness": "unchanged in original93d source and46944621401 failed admission records"
     }
   },
   "nonAcceptance": {
     "criteria": "successful harness execution is not zero-regression acceptance; every repeatable functional, wall, Ir or memory increase remains held",
-    "priorResults": "original db637 no-param Ir1.003765–1.008769 and advisory wholeCLI compile1.041–1.082 remain explicit; noisy check-max was not passing; no performance conclusion for c818/9d yet",
+    "priorResults": "original db637 no-param Ir1.003765–1.008769 and advisory wholeCLI compile1.041–1.082 remain explicit; noisy check-max was not passing; no performance conclusion for c818/9d yet; original46944621401 ci-opt no-param/unused-param Ir+2.8803539%/+2.0714134% staysheld despite fatrelease gains; both actual normalCLI controller failures retained",
     "merge": "original PR14295 db637 remains draft, auto-merge off; central UI and ordinary merge hold remain"
   },
   "recipeFiles": {
-    "tools/benchmarks/scripts/tsrx-cli-build.ts": "6798f14468ba783839e9205959c5080d5382302488cb56802b247af05c9f5fcb",
-    "tools/benchmarks/scripts/tsrx-cli-profile.ts": "74a97080365e7463420313f16e8c19d314212ca371b1c4f256ded66224245baf",
+    "tools/benchmarks/scripts/tsrx-cli-build.ts": "a7928a365e2bfe43420fe2e3ca46669cd971d9914f79dd82d167b0fa5fb51c6c",
+    "tools/benchmarks/scripts/tsrx-cli-profile.ts": "e88097e4c637bb5f0a7feb81b8aa940dde08c90d7950911be218a1d944220a2f",
     "tools/benchmarks/scripts/tsrx-cli-timing.ts": "4353ecb52c15a6b9ad6c4d74bb780ca68de0fcd20c3a0f51a49e977635ff3e02",
     "tools/benchmarks/scripts/tsrx-cli-invocation.ts": "c4536e34dd87a014790bf8756c5cf1d20ee6c6a97ae8aaebd7bf548d4c3f4d8e",
     "tools/benchmarks/scripts/tsrx-cli-native-cache.ts": "8eb1fbea8840ebab974752c701e864c13775b9052a4f1b02e4d8863de9e220d6",
     "tools/benchmarks/scripts/tsrx-cli-check-probe.ts": "29dff40cfea59219ccf486c3eba3b6fb580b5da85a8fe884ac925dd170c5ffe6",
     "tools/benchmarks/scripts/tsrx-cli-schema.ts": "902a83edbf52c4cdcb7d7b76448d301e671da25a533599b061407f8efa363735",
     "tools/benchmarks/scripts/tsrx-cli-packet.ts": "7c310ebc425be3930853f4347c66855f6d866bf455ce11aa20346fa279286147",
-    "tools/benchmarks/scripts/tsrx-empty-profile.ts": "98b6f921b283dcdaf4a39541b807c8b40bfc65db98e003f799c6df72167e3b6d",
+    "tools/benchmarks/scripts/tsrx-empty-profile.ts": "536fcf9c42206b38383ba005472e24f5026d95fcbfd452d74e1540a45564b4cf",
     "tools/benchmarks/scripts/tsrx-empty-profile.rs": "933489512ccc60d016e561c94e04072c013705b37a83817eff21e1a88757c9e0",
     "tools/benchmarks/scripts/pr-performance-invocation-cache.ts": "6b3e9fb300ca007ce2cfdea501882f067129f1e7c495db8e06fe4d3fe9a3a3c9",
     "tools/benchmarks/scripts/pr-performance-observation-evidence.ts": "6425b85ef4d79af2b30d6798ca74ff2aea7f5bf835924b95dd297e876833e0cb",
-    ".github/workflows/pr-performance-observation.yml": "d5e94716cdade6452c37b5deaeef0bf5a219b65fa202a8564ad750e15a8c6f86",
-    "tools/benchmarks/scripts/tsrx-qualified-correctness.ts": "a367809e5910473c3b72c44d6f60d598abdc29fd213a72fdcb419dd1bfaae3d1",
+    ".github/workflows/pr-performance-observation.yml": "a0025e84b34bb1978b570299cb5a45d076f75fc93f6f82b3f280eb555a0b47e6",
+    "tools/benchmarks/scripts/tsrx-qualified-correctness.ts": "f3334bc75079a2bede197ce97fa814fbc5e9343832435c7e86010f0dea265587",
     "tools/benchmarks/scripts/tsrx-qualified-cli-parity.ts": "04ece5fa1746b5c0522bb86fc6fa0d8e260c14f9901639067b5e0065f5448f9f",
     "tests/tooling/tsrx-qualified-cli.test.ts": "deb742a0553d3c499bdb0a9fd827b3ffec61e94fb62c5dce52080484ce2dd01b",
-    "tests/tooling/tsrx-cli-protocol.test.ts": "d85c44b785762b37c31fa96b1c52745517d35a86c95e27a4f759994a11c1449e"
+    "tests/tooling/tsrx-cli-protocol.test.ts": "d85c44b785762b37c31fa96b1c52745517d35a86c95e27a4f759994a11c1449e",
+    "tools/benchmarks/scripts/tsrx-allocation-profile.rs": "e604698b5b55a4b01514921d1ccc9f2e3fc9a45f26c9668e11a8ff19fdc04d89",
+    "tools/benchmarks/scripts/tsrx-allocation-profile.ts": "906433cb6b75c4a27ca6e91973e2ee58205a3bb808d1ab81c00b9b6883f60022",
+    "tools/benchmarks/scripts/tsrx-cli-lint-witness.ts": "5d48befcd493128d7af7f8b1342e7f6365aa4db2ee3dc7568e9114f59387b92d",
+    "tools/benchmarks/scripts/tsrx-build-capture.ts": "0f265bc428c86a5e77f6d888876b3531512edbdd04967ba64784ba8e8aac1298",
+    "tools/benchmarks/scripts/tsrx-controller-preflight.ts": "511c7eba0c1c2d775211b9a594b0f70fbd2f9e9c83229718cc3b8cc9d4ca3803",
+    "tests/tooling/tsrx-cli-lint-witness.test.ts": "b9599056e0fc93b51618517c8a50fc822c54118abd31681813ac1ef8480dddd9",
+    "tests/tooling/tsrx-build-capture.test.ts": "6fbe96866369eb1e9acad4517a9e0296da4729a47941abb89b41992deecc6940"
   },
   "utf8FinalGuard": {
     "immutableReviewedParent": "a5062a77d9f98437cfdd72b55bf8c57408373a9c",
     "authorizedScope": "full",
     "delta": "fatal UTF-8 decoding of CLI stdout/stderr and native JSON only after every raw byte is retained; invalid stdout, stderr and native-JSON controls retain evidence after refusal/cleanup; valid U+FFFD remains accepted",
     "protocolControlCount": 3,
-    "productAndRecipesUnchanged": true
+    "productAndRecipesUnchanged": false,
+    "retained": "original fatal-after-raw-retention guard3controls and exact392b helpers remain; new causal product/publication/allocation/retention deltas explicitly registered"
+  },
+  "previousCompletedCampaign": {
+    "run": 46944621401,
+    "driver": "93d95e5fbf49f57e73efa56b772f8d2c02d53cf1",
+    "product": "9d1db133a8ad824e3f95d47a8d299ff65d2cbeb9",
+    "libraryArtifact": 15657955612,
+    "libraryResult": "collector green; no-props Ir1.0288035385657932 and unused-props Ir1.0207141335179994 repeat3times underci-opt with AA exactly1; HOLD",
+    "ciOptArtifact": 15656277515,
+    "ciOptResult": "both normal builds+4rows/21phases pass; baseline invalid-v-if witness status0 vs1 stops admission before timing/check probes",
+    "releaseArtifact": 15657292289,
+    "releaseResult": "base shipping build/glibc passes; wrong cargo zigbuild --version metadata command refused; head not built; timing0",
+    "preserved": true
+  },
+  "compilerRetention": "compiler streams, canonical expected binary/hash and unqualified outcome retained BEFORE status/error/Cargo-artifact validation; original source/default-feature/profile/canonical-path guards still mandatory",
+  "controllerPreflight": {
+    "source": "tools/benchmarks/scripts/tsrx-controller-preflight.ts",
+    "scopes": {
+      "utf8Retention": 3,
+      "publicationBoundary": 7,
+      "compilerCustodyBoundary": 4
+    },
+    "notProductQualification": true,
+    "expected": {
+      "tests": 14,
+      "passed": 14,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0
+    }
   }
 }

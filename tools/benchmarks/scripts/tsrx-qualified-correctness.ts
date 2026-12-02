@@ -73,14 +73,19 @@ for (const role of ["base", "head", "driver"]) {
 }
 assert.equal(sources.base.sha, "609a688ae09c01a52a3c2ffa22c2acef742691d1");
 assert.equal(sources.base.tree, "f3acb5eab85933160eafb049f044261ac3e4e519");
-assert.equal(sources.head.sha, "9d1db133a8ad824e3f95d47a8d299ff65d2cbeb9");
-assert.equal(sources.head.tree, "1ad191f83d8581bc1ecfd9291180ffdcd46f1e23");
+assert.equal(sources.head.sha, "b6bd0f8c220acd8588100eaced70e4cc577d70c5");
+assert.equal(sources.head.tree, "fc7511239bcd2fceffa35cc140fdeffbf0851d1f");
 assert.equal(sources.base.locks.length, 50);
 assert.deepEqual(sources.head.locks, sources.base.locks);
 assert.deepEqual(sources.driver.locks, sources.base.locks);
 write("source-preflight.json", { sources, complete: true });
 const head = join(root, "head");
 execFileSync("git", ["merge-base", "--is-ancestor", sources.base.sha, "HEAD"], { cwd: head });
+assert.equal(git(head, ["rev-parse", "HEAD^"]), "9d1db133a8ad824e3f95d47a8d299ff65d2cbeb9");
+assert.match(
+  git(head, ["diff", "--numstat", "HEAD^", "HEAD"]),
+  /^1\s+1\s+davinci\/vize_l4\/src\/lang\/tsrx\/dom\.rs$/u,
+);
 const changed = git(head, ["diff", "--name-only", sources.base.sha, "HEAD"])
   .split("\n")
   .filter(Boolean)

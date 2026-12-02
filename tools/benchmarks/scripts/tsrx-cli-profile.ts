@@ -1,6 +1,7 @@
 /** Unmerged whole-CLI diagnostic campaign. Completion is evidence, not a regression waiver. */
 import { measureCliLanes } from "./tsrx-cli-timing.ts";
 import assert from "node:assert/strict";
+import { verifyLintPublication } from "./tsrx-cli-lint-witness.ts";
 import { runCliInvocation } from "./tsrx-cli-invocation.ts";
 import { fullCheckProbe, verifyRuntimeAuthority } from "./tsrx-cli-check-probe.ts";
 import type { ObservationCache } from "./pr-performance-invocation-cache.ts";
@@ -15,7 +16,6 @@ import {
   renameSync,
   rmSync,
   symlinkSync,
-  writeFileSync,
 } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
@@ -215,35 +215,8 @@ for (const threads of [1, "max"] as const) {
   });
   assert.deepEqual(formatted[1], formatted[0], `format ${threads} emitted bytes changed`);
 }
-const lintWitness = join(work, "lint-witness");
-mkdirSync(lintWitness);
-writeFileSync(join(lintWitness, "Invalid.vue"), '<template><div v-if="[" /></template>\n');
-const invalidLint = ["base", "head"].map((side) => {
-  const run = invoke(
-    side,
-    ["lint", ".", "--no-config", "--format", "json"],
-    lintWitness,
-    1,
-    `lint-invalid-${side}`,
-  );
-  const packet = json(run.stdout);
-  assert.ok(array(packet));
-  assert.equal(run.receipt.status, 1);
-  assert.ok(
-    packet.some((value) => {
-      const file = object(value);
-      return (
-        typeof file.errorCount === "number" &&
-        file.errorCount > 0 &&
-        array(file.messages) &&
-        file.messages.length > 0
-      );
-    }),
-  );
-  writeJson(join(out, `lint-invalid-${side}.json`), packet);
-  return packet;
-});
-assert.deepEqual(invalidLint[1], invalidLint[0]);
+const lintPublication = verifyLintPublication(root, work, out, invoke);
+assert.equal(lintPublication.observed.length, 8);
 const tasks = makeTasks(sfc, "")
   .filter((task) => task.enabled !== false)
   .map((task) => ({ ...task, cwd: sfc }));
@@ -321,6 +294,7 @@ const report = {
   singleCpu: cpu,
   inputPackets: parity,
   checkControls,
+  lintPublication,
   lanes,
   scope:
     "normal whole CLI, preserved HOME/toolchain, fresh process; fresh application cache for all lanes plus independent per-side warm check roots; warm OS file cache; exact output and diagnostic packets; no threshold-based acceptance",

@@ -1,19 +1,8 @@
 /** Fresh normal CLI builds, with no observer injection or profiling features. */
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
-import type { SpawnSyncReturns } from "node:child_process";
-import {
-  chmodSync,
-  copyFileSync,
-  existsSync,
-  mkdirSync,
-  openSync,
-  closeSync,
-  readFileSync,
-  statSync,
-  utimesSync,
-  writeFileSync,
-} from "node:fs";
+import { execFileSync } from "node:child_process";
+import { captureBuild } from "./tsrx-build-capture.ts";
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
@@ -93,23 +82,21 @@ for (const side of ["base", "head"] as const) {
   };
   const stdoutPath = join(out, `build-${side}.jsonl`),
     stderrPath = join(out, `build-${side}.stderr`);
-  const stdout = openSync(stdoutPath, "w"),
-    stderr = openSync(stderrPath, "w");
-  let status: number | null = null;
-  try {
-    const result: SpawnSyncReturns<Buffer> = spawnSync("cargo", args, {
-      cwd: source,
-      env,
-      stdio: ["ignore", stdout, stderr],
-      timeout: 40 * 60_000,
-    });
-    status = result.status;
-    assert.equal(result.error, undefined);
-  } finally {
-    closeSync(stdout);
-    closeSync(stderr);
-  }
-  assert.equal(status, 0, `Cargo failed; inspect ${stderrPath}`);
+  const binary = join(out, `${side}-vize`);
+  const canonical = join(
+    target,
+    profile === "release" ? "x86_64-unknown-linux-gnu/release/vize" : "ci-opt/vize",
+  );
+  captureBuild("cargo", args, {
+    cwd: source,
+    env,
+    stdout: stdoutPath,
+    stderr: stderrPath,
+    outcome: join(out, `build-${side}-outcome.json`),
+    executable: canonical,
+    binary,
+    timeoutMs: 40 * 60_000,
+  });
   const records = readFileSync(stdoutPath, "utf8").split("\n").filter(Boolean).map(json);
   const artifacts = records.flatMap((value) =>
     record(value) &&
@@ -139,11 +126,6 @@ for (const side of ["base", "head"] as const) {
     profile === "release"
       ? run("node", ["tools/ci/commands/github/verify-glibc-symbols.ts", executable], source)
       : null;
-  const binary = join(out, `${side}-vize`),
-    info = statSync(executable);
-  copyFileSync(executable, binary);
-  chmodSync(binary, info.mode & 0o777);
-  utimesSync(binary, info.atime, info.mtime);
   assert.equal(run("git", ["rev-parse", "HEAD"], source), expected);
   assert.equal(run("git", ["status", "--porcelain", "--untracked-files=no"], source), "");
   const cargoConfig = join(homedir(), ".cargo/config.toml");
