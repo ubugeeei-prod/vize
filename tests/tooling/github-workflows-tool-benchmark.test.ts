@@ -125,7 +125,7 @@ test("portable public-release lanes run independently without building source pr
   const portable = workflow.jobs["portable-release"];
   assert.deepEqual(
     portable.strategy.matrix.include.map((row: { os: string }) => row.os),
-    ["macos", "windows"],
+    ["linux", "macos", "windows"],
   );
   assert.match(portable.if, /inputs.public_version != ''/);
   assert.match(workflow.jobs["tool-benchmark"].if, /inputs.portable_only != true/);
