@@ -20,21 +20,6 @@ impl<'r, 'a> Cx<'_, 'r, 'a> {
     }
 }
 
-impl SsrStringPlanErrorKind {
-    /// The exact unsupported operation, when this is a lazy-host refusal.
-    pub const fn unsupported_operation(self) -> Option<&'static str> {
-        match self {
-            Self::UnsupportedRenderExpression => Some("ui.render-expr"),
-            Self::MissingPartitionFact
-            | Self::PartitionSpanMismatch
-            | Self::ExtraPartitionFact
-            | Self::UnsupportedOriginalFor
-            | Self::UnsupportedClientChildValue
-            | Self::UnsupportedHostFor => None,
-        }
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::super::super::{SsrStringPlanErrorKind, lower_l2_to_string_plan};
@@ -72,7 +57,6 @@ mod tests {
             error.kind,
             SsrStringPlanErrorKind::UnsupportedRenderExpression
         );
-        assert_eq!(error.kind.unsupported_operation(), Some("ui.render-expr"));
         assert_eq!(
             (error.fact_index, error.expected_span, error.actual_span),
             (0, whole, Some(whole))
