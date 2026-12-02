@@ -1,0 +1,7 @@
+<script setup vapor>
+defineProps(["a", "b"])
+</script>
+
+<template>
+<Foo @vue:mounted="a" v-bind="{ onVnodeMounted: b }" />
+</template>

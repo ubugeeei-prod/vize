@@ -1,0 +1,21 @@
+import { ssrRenderComponent as _ssrRenderComponent } from "@vue/server-renderer"
+import { resolveComponent as _resolveComponent, mergeProps as _mergeProps, normalizeProps as _normalizeProps, guardReactiveProps as _guardReactiveProps } from "vue"
+
+
+function ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {
+  _push(_ssrRenderComponent(_resolveComponent("Foo"), _mergeProps(_mergeProps({ onVnodeMounted: $props.a }, _normalizeProps(_guardReactiveProps({ onVnodeMounted: $props.b }))), _attrs), null, _parent))
+}
+
+export default {
+  __name: 'Layout',
+  props: ["a", "b"],
+  ssrRender: ssrRender,
+  __vapor: true,
+  setup(__props, { expose: __expose }) {
+  __expose();
+
+
+return {}
+}
+
+}

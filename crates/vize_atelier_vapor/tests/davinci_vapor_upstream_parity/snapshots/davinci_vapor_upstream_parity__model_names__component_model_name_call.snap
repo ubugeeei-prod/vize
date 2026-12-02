@@ -12,8 +12,7 @@ export function render(_ctx) {
   const x3 = _txt(n3)
   const _component_Child = _resolveComponent("Child")
   _setInsertionState(n1, n2)
-  const n0 = _createComponentWithFallback(_component_Child, { $: [
-    { title: () => ("static") },
+  const n0 = _createComponentWithFallback(_component_Child, { title: () => ("static"), $: [
     () => ({ [(_ctx.name.toLowerCase())]: _ctx.value }),
     () => ({ [(_toHandlerKey("update:" + (_ctx.name.toLowerCase())))]: $event => ((_ctx.value) = $event) }),
     () => ({ [((_ctx.name.toLowerCase()) + "Modifiers")]: { "trim": true } })
