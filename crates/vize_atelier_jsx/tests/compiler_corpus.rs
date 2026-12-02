@@ -101,6 +101,54 @@ fn pinned(root: &Path, path: &str, pin: &Value) -> Vec<u8> {
     bytes
 }
 
+/// Exactly two independently authenticated successors; originals remain pinned.
+fn authenticated_reference(root: &Path, case: &Value) -> Vec<u8> {
+    let reference = &case["reference"];
+    let original = pinned(root, text(reference, "path"), reference);
+    let (input_root, source_sha, original_sha, successor_sha) = match text(case, "id") {
+        "compiler/jsx/map-callback-list-body-12477" => (
+            "jsx-map-callback-list-body-12477",
+            "9fb58806fb4c25fea57c828988b089b8efdfb804105ac22e491ea5b2e26d5137",
+            "d8fc0a8dbe744a9f9bb6d33ab49381a8cd0486c0ff6f4054f7ea1b9f6a5066a6",
+            "98e9484effa52bfdf5b9eac1acf49c997d0ef0a13977481e2e8cd4955ab50c5a",
+        ),
+        "compiler/jsx/embedded-controls-11714" => (
+            "jsx-embedded-controls-11714",
+            "6fe5ce0b36ef45373d70bf5493b6ea70c6f97cf201bc977861906562025d20db",
+            "512f450f12f76fe839f2cddd57f96ca8cca2c89103014fcddcac14bd6e35d91d",
+            "6436c766eea9655755efff84717922edc34d0eadbc61746c8adb655334848607",
+        ),
+        _ => return original,
+    };
+    assert_eq!(text(case, "compat"), "native");
+    assert_eq!(text(&case["inputs"], "root"), input_root);
+    let entry = &case["inputs"]["files"][0];
+    assert_eq!(text(entry, "path"), "App.jsx.txt");
+    assert_eq!(text(entry, "sha256"), source_sha);
+    assert_eq!(text(reference, "sha256"), original_sha);
+    assert_eq!(
+        text(reference, "path"),
+        vize_l0::cstr!("{input_root}/modules.expected.json").as_str()
+    );
+    let successor = pinned(
+        root,
+        vize_l0::cstr!("{input_root}/modules.render-expressions-v1.expected.json").as_str(),
+        &serde_json::json!({ "sha256": successor_sha }),
+    );
+    let before: Value = serde_json::from_slice(&original).expect("original packet");
+    let after: Value = serde_json::from_slice(&successor).expect("successor packet");
+    let before = before.as_array().expect("original targets");
+    let after = after.as_array().expect("successor targets");
+    assert_eq!(before.len(), 4);
+    assert_eq!(after.len(), 4);
+    assert_eq!(&after[1..], &before[1..], "other targets stay unchanged");
+    assert_eq!(text(&after[0], "target"), "vdom");
+    for facet in ["errors", "warnings", "scopedStyles"] {
+        assert_eq!(after[0][facet].as_array().expect("module facet").len(), 0);
+    }
+    successor
+}
+
 #[test]
 fn jsx_entry_cases_match_their_pinned_modules() {
     let root =
@@ -139,8 +187,7 @@ fn jsx_entry_cases_match_their_pinned_modules() {
             std::fs::create_dir_all(&directory).expect("capture directory");
             std::fs::write(directory.join("modules.expected.json"), &observed).expect("capture");
         }
-        let reference = &case["reference"];
-        if pinned(&root, text(reference, "path"), reference) != observed {
+        if authenticated_reference(&root, case) != observed {
             drifted.push(id);
             observed_deltas.insert(
                 id.into(),

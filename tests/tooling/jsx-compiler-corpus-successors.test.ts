@@ -131,3 +131,28 @@ test("unreviewed source, original bytes and every successor facet fail authentic
     );
   }
 });
+
+test("the exact reviewed selector extension recovers every original runner byte", () => {
+  const path = "crates/vize_atelier_jsx/tests/compiler_corpus.rs";
+  const root = new URL("../../", import.meta.url);
+  const before = fs.readFileSync(new URL(`tests/_fixtures/byte-custody/${path}`, root));
+  assert.equal(sha256(before), "9d190bea580cf295b6281b9f8c8dea2b27d892846279352037c3a891a90ec37e");
+  const current = fs.readFileSync(new URL(path, root), "utf8");
+  const marker =
+    "/// Exactly two independently authenticated successors; originals remain pinned.\n";
+  const start = current.indexOf(marker);
+  assert.notEqual(start, -1);
+  assert.equal(current.indexOf(marker, start + marker.length), -1);
+  const end = current.indexOf("#[test]\n", start);
+  assert.notEqual(end, -1);
+  assert.equal(
+    sha256(current.slice(start, end)),
+    "919cd3ee45ac95006db4dd1bf137cc7fa39dd0919f47837bbd5e7a4cffa6e5d1",
+  );
+  const selected = "        if authenticated_reference(&root, case) != observed {\n";
+  const original =
+    '        let reference = &case["reference"];\n        if pinned(&root, text(reference, "path"), reference) != observed {\n';
+  const removed = current.slice(0, start) + current.slice(end);
+  assert.equal(removed.split(selected).length, 2);
+  assert.deepEqual(Buffer.from(removed.replace(selected, original)), before);
+});
