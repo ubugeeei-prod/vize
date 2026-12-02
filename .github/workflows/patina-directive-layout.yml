@@ -1,12 +1,10 @@
 name: Patina directive plan layout
 on:
-  push:
-    branches: [test/patina-html-qualification-20261202]
-    paths:
-      - .github/workflows/patina-directive-layout.yml
-      - tools/benchmarks/scripts/patina-directive-layout.py
-      - tools/benchmarks/scripts/patina-directive-layout.rs
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      base_sha: { type: string, required: true }
+      inline10_sha: { type: string, required: true }
+      inline16_sha: { type: string, required: true }
 permissions: { contents: read }
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -20,17 +18,18 @@ jobs:
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with: { ref: c773ec34518e1eb325a48efa28cb49c8394ec1e9, path: base }
+        with: { ref: "${{ inputs.base_sha }}", path: base }
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with: { ref: e269ab9f417e92f3f8b2c734b8c987128eff948a, path: inline16 }
+        with: { ref: "${{ inputs.inline16_sha }}", path: inline16 }
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with: { ref: cd6d4f55ab4b655d7f00e5cb386ceb013a569f21, path: inline10, fetch-depth: 0 }
+        with: { ref: "${{ inputs.inline10_sha }}", path: inline10, fetch-depth: 0 }
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
         with: { toolchain: '1.100.0' }
       - uses: ./inline16/.github/actions/setup-wild-http-recovery
         with: { wild-version: '0.9.0' }
+      - uses: ./.github/actions/qualify-patina-observers
       - name: Record actual plans, object sizes and optimized return code
-        run: python3 tools/benchmarks/scripts/patina-directive-layout.py
+        run: node tools/benchmarks/scripts/patina-directive-layout.ts
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:

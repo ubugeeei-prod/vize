@@ -43,8 +43,9 @@ jobs:
         with: { toolchain: '1.100.0' }
       - uses: wild-linker/action@0bbbfa5df4380cab8e63cb8505a1ce65e1d10203
         with: { wild-version: "0.9.0" }
+      - uses: ./.github/actions/qualify-patina-observers
       - name: Compare original HTML diagnostics and public-entry timings
-        run: python3 tools/benchmarks/scripts/standalone-html-profile.py
+        run: node tools/benchmarks/scripts/standalone-html-profile.ts
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
