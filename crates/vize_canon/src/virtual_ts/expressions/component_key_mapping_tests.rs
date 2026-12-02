@@ -24,7 +24,7 @@ fn component_key_property_name_maps_to_the_authored_key() {
         .iter()
         .find(|span| span.gen_range.start == generated)
         .unwrap();
-    assert_eq!(&output.code[anchor.gen_range.clone()], "key:");
+    assert_eq!(output.code.get(anchor.gen_range.clone()), Some("key:"));
     assert_eq!(anchor.src_range.len(), 3);
     assert!(!output.code.contains("optional VNode discrimination"));
     assert_eq!(
