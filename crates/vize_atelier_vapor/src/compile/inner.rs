@@ -238,7 +238,7 @@ fn compile_vapor_inner_with_stack<'a, C: CaptureSink>(
             template_syntax,
         )
         .parse_with_v_pre_elements();
-    let parser_diagnostics = errors.to_vec();
+    let mut parser_diagnostics = errors.to_vec();
 
     let fatal: std::vec::Vec<_> = errors.iter().filter(|e| !e.is_recoverable()).collect();
     if !fatal.is_empty() {
@@ -289,6 +289,16 @@ fn compile_vapor_inner_with_stack<'a, C: CaptureSink>(
         }
         VaporL3BridgeStatus::Legacy(_) => {}
     }
+
+    // Side-effect tags use the parser-backed lane (the native tag contract
+    // admits neither tag). Remove them before structural transforms and
+    // retain their exact source locations in the public diagnostic result.
+    let side_effect_diagnostics = if !options.ssr && !options.custom_renderer {
+        super::side_effect_tags::remove(&mut root.children)
+    } else {
+        Vec::new()
+    };
+    parser_diagnostics.extend(side_effect_diagnostics.iter().cloned());
 
     // The explicitly selected legacy route retains its complete transforms.
     let binding_metadata = options.binding_metadata.clone();
@@ -353,6 +363,11 @@ fn compile_vapor_inner_with_stack<'a, C: CaptureSink>(
         );
     let spans = template_spans.map(|templates| VaporSourceSpans::collect(&root, templates));
     let mut result = emit(&ir, transform_diagnostics, spans.as_ref());
+    result.error_messages.extend(
+        side_effect_diagnostics
+            .into_iter()
+            .map(|error| error.message),
+    );
     result.warning_messages = transform_warnings;
     capture.finish(|| {
         if result.code.is_empty() || !result.error_messages.is_empty() {

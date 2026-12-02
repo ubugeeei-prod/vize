@@ -9,6 +9,7 @@ pub mod benchmark;
 mod entry;
 pub(crate) mod native;
 mod result;
+mod side_effect_tags;
 
 pub use result::VaporCompileResult;
 

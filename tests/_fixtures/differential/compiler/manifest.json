@@ -5986,6 +5986,52 @@
       }
     },
     {
+      "id": "compiler/sfc/vapor-side-effect-tags",
+      "state": "active",
+      "targets": ["ssr"],
+      "inputs": {
+        "root": "vapor-side-effect-tags",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "1b8cf8c9b60675fd438673d7df0bb267eb544f6637d85a7d348691df9fc57eb2",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "vapor-side-effect-tags/module.expected.txt",
+        "sha256": "40f79725f550cc9e93cca39327fc63d5b163c1fd19c1c9c470b82f351cf156db",
+        "source": "Complete unchanged SSR module captured with published @vizejs/wasm 0.829.0. The reported client template drives both Vapor lowering lanes with complete clean-template render and exact code64/source-location diagnostics in crates/vize_atelier_vapor/tests/side_effect_tags.rs; required compiler-cli SSR differential retains the server style independently."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "Whole-product native compiler remains unavailable; this pins the unchanged SSR module without native parity credit. Side-effect tag removal and client diagnostics are tested independently in both Vapor lowering lanes."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "requiredFacets": ["code", "css", "errors", "warnings", "macro_artifacts"]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": ["vue3-sfc", "html-template"],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      },
+      "provenance": {
+        "issue": "https://github.com/ubugeeei-prod/vize/issues/14252",
+        "reporter": "ubugeeei"
+      }
+    },
+    {
       "id": "compiler/sfc/vapor-ssr-root-range",
       "state": "active",
       "targets": ["ssr"],

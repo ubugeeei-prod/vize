@@ -1,0 +1,9 @@
+=== compiler/ignored-side-effect-tag
+compiler/ignored-side-effect-tag · コンパイラーエラー
+副作用を持つタグ (<script> と <style>) はクライアントコンポーネントのテンプレートでは無視されます。
+
+ステージ: lowered
+重大度: エラー
+
+ヒント:
+  スクリプトをコンポーネントの script ブロックに、スタイルを SFC の style ブロックに移してください

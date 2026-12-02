@@ -65,6 +65,22 @@ fn every_page_in_every_locale_equals_its_committed_snapshot() {
             ),
         };
         validate_documentation_successor(&committed, current, locale);
+        let addition = match locale {
+            Locale::En => include_str!(
+                "../../../../../tests/_fixtures/differential/compiler/vapor-side-effect-tags/explain-en.txt"
+            ),
+            Locale::Ja => include_str!(
+                "../../../../../tests/_fixtures/differential/compiler/vapor-side-effect-tags/explain-ja.txt"
+            ),
+            Locale::Zh => include_str!(
+                "../../../../../tests/_fixtures/differential/compiler/vapor-side-effect-tags/explain-zh.txt"
+            ),
+        };
+        let current = current.replacen(
+            "=== compiler/incorrectly-closed-comment\n",
+            &format!("{addition}=== compiler/incorrectly-closed-comment\n"),
+            1,
+        );
         assert_eq!(pages.as_str(), current, "{} explain pages", locale.code());
     }
 }
@@ -76,7 +92,7 @@ fn the_generated_list_covers_every_compiler_code_and_rule_once() {
         .iter()
         .filter(|subject| matches!(subject, Subject::Rule(_)))
         .count();
-    assert_eq!((all.len() - rules, rules), (66 + 22 + 10 + 60, 383));
+    assert_eq!((all.len() - rules, rules), (67 + 22 + 10 + 60, 383));
     let mut codes: Vec<&str> = all.iter().map(Subject::code).collect();
     let total = codes.len();
     codes.sort_unstable();

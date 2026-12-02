@@ -1,0 +1,9 @@
+=== compiler/ignored-side-effect-tag
+compiler/ignored-side-effect-tag · compiler error
+Tags with side effect (<script> and <style>) are ignored in client component templates.
+
+stage: lowered
+severity: error
+
+help:
+  move scripts into the component script block and styles into an SFC style block

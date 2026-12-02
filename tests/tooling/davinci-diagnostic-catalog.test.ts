@@ -77,8 +77,8 @@ test("TS-53: every renderer phrase is catalogued", () => {
 
 test("TS-53: every compiler error code is named and catalogued, English unchanged", () => {
   const compiler = parseCompilerCodes();
-  assert.equal(compiler.variants.length, 66, "the parser reads the whole ErrorCode enum");
-  assert.equal(compiler.messages.size, 66, "the parser reads every message() arm");
+  assert.equal(compiler.variants.length, 67, "the parser reads the whole ErrorCode enum");
+  assert.equal(compiler.messages.size, 67, "the parser reads every message() arm");
   assert.deepEqual(compilerProblems(compiler, catalogEntries()), []);
 });
 
@@ -264,7 +264,28 @@ export function renderCaseNames(): string[] {
 
 /** `=== <code>` headers of one locale's explain snapshot, in order. */
 function explainCodes(locale: string): string[] {
-  return read("crates", "vize", "src", "commands", "explain", "snapshots", `${locale}.txt`)
+  const historical = read(
+    "crates",
+    "vize",
+    "src",
+    "commands",
+    "explain",
+    "snapshots",
+    `${locale}.txt`,
+  );
+  const added = read(
+    "tests",
+    "_fixtures",
+    "differential",
+    "compiler",
+    "vapor-side-effect-tags",
+    `explain-${locale}.txt`,
+  );
+  return historical
+    .replace(
+      "=== compiler/incorrectly-closed-comment\n",
+      `${added}=== compiler/incorrectly-closed-comment\n`,
+    )
     .split("\n")
     .filter((line) => line.startsWith("=== "))
     .map((line) => line.slice(4));
