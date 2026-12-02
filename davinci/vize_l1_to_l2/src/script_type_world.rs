@@ -5,6 +5,9 @@
 //! rows and cooked keys. Declaration subtrees are observed separately from
 //! lexical head facts; this is not a zero-allocation or shared-walk claim.
 mod expression;
+mod query;
+#[cfg(test)]
+mod query_tests;
 #[cfg(test)]
 mod tests;
 

@@ -12,20 +12,7 @@ use super::{
     ResolvedTypeWorld, TypeDeclarationId, TypeDeclarationKind, TypeLookup, UnknownTypeReason,
 };
 
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct ScopedTypeProperties {
-    pub properties: Vec<ScopedTypeProperty>,
-    pub complete: bool,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ScopedTypeProperty {
-    pub name: CompactString,
-    pub prop_type: Option<CompactString>,
-    pub optional: bool,
-    /// Lexical module of the authored member type, not the importing SFC.
-    pub module: CompactString,
-}
+pub use vize_l2::analysis::type_contracts::{ScopedTypeProperties, ScopedTypeProperty};
 
 impl ResolvedTypeWorld {
     pub fn resolve_properties(&self, type_args: &str) -> ScopedTypeProperties {

@@ -4,6 +4,12 @@
 //! carrier; nested expressions retain ranges instead of duplicating raw text.
 use alloc::{boxed::Box, vec::Vec};
 use vize_l0::{CompactString, Span};
+mod query;
+pub use query::{
+    ContractText, ScopedTypeEvents, ScopedTypeProperties, ScopedTypeProperty, TypeContractInput,
+    TypeContractWorld, TypeDeclarationContract, resolve_declaration_events,
+    resolve_declaration_properties, resolve_events, resolve_properties,
+};
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct TypeExpression {

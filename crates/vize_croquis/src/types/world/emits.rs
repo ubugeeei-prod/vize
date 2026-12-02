@@ -10,11 +10,7 @@ use vize_carton::{CompactString, FxHashSet, ToCompactString, cstr};
 
 use super::{ResolvedTypeWorld, TypeDeclarationId, TypeDeclarationKind, TypeLookup};
 
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct ScopedTypeEvents {
-    pub events: Vec<CompactString>,
-    pub complete: bool,
-}
+pub use vize_l2::analysis::type_contracts::ScopedTypeEvents;
 
 impl ResolvedTypeWorld {
     pub fn resolve_events(&self, type_expression: &str) -> ScopedTypeEvents {
