@@ -147,6 +147,16 @@ steps = new Listing {
     run = #"node head/tools/benchmarks/scripts/css-documentation.ts "$GITHUB_WORKSPACE/base/target/ci-opt/vize" "$GITHUB_WORKSPACE/head/target/ci-opt/vize" "$BENCHMARK_BASE_SHA" "$BENCHMARK_HEAD_SHA" "$GITHUB_WORKSPACE/css-documentation-observations.json""#
   }
   new Dynamic {
+    name = "Test exact Glyph parity transport"
+    `if` = "${{ !cancelled() && inputs.glyph_parity }}"
+    run = "node --test head/tools/benchmarks/scripts/glyph-source-parity.test.ts"
+  }
+  new Dynamic {
+    name = "Verify exact Glyph formatter source-corpus parity"
+    `if` = "${{ !cancelled() && inputs.glyph_parity }}"
+    run = #". "${{ env.VIZE_CI_FILES }}/verify-glyph-source-parity.sh""#
+  }
+  new Dynamic {
     name = "Record benchmark build provenance"
     `if` = "steps.base-integrity.outputs.skip != 'true' && steps.validate-base.outcome == 'success' && steps.build-base.outcome != 'failure'"
     run = #". "${{ env.VIZE_CI_FILES }}/record-benchmark-build-provenance.sh""#
@@ -157,6 +167,7 @@ steps = new Listing {
   }
   new Dynamic {
     name = "Upload benchmark results"
+    `if` = "${{ always() }}"
     uses = ci.uploadArtifact
     with {
       name = "pr-benchmark"
@@ -165,6 +176,7 @@ steps = new Listing {
       benchmark-results.json
       benchmark-provenance.txt
       css-documentation-observations.json
+      glyph-source-parity.json
 
       """
       `if-no-files-found` = "warn"
