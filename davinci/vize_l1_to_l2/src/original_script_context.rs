@@ -13,6 +13,8 @@ use vize_l2::query::script::{DeclarationSyntaxError, ScriptDeclarationKind, Scri
 
 mod admitted;
 pub use admitted::{AdmittedJavaScriptContext, NativeScriptContextError};
+mod source;
+pub use source::{OriginalJavaScriptSetup, OriginalJavaScriptSetupError};
 
 /// Why an original script cannot provide the requested JavaScript context.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
