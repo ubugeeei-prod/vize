@@ -3,6 +3,40 @@ import { createHash } from "node:crypto";
 
 export const sha = (bytes: string | Uint8Array): string =>
   createHash("sha256").update(bytes).digest("hex");
+export function utf8(bytes: Uint8Array): string {
+  return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
+}
+export function compilerInputs(
+  env: NodeJS.ProcessEnv,
+): Array<{ name: string; value: string | null }> {
+  const known = [
+    "RUSTC",
+    "RUSTC_WRAPPER",
+    "RUSTC_WORKSPACE_WRAPPER",
+    "RUSTC_BOOTSTRAP",
+    "RUSTFLAGS",
+    "CARGO_ENCODED_RUSTFLAGS",
+    "CARGO_BUILD_RUSTC",
+    "CARGO_BUILD_RUSTC_WRAPPER",
+    "CARGO_BUILD_RUSTFLAGS",
+    "CARGO_BUILD_TARGET",
+    "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS",
+    "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER",
+  ];
+  const keys = new Set([
+    ...known,
+    ...Object.keys(env).filter((key) =>
+      /^(?:RUSTC(?:_|$)|RUSTFLAGS$|CARGO_ENCODED_RUSTFLAGS$|CARGO_BUILD_(?:RUSTC|RUSTFLAGS|TARGET|LINKER)|CARGO_TARGET_.+_(?:RUSTFLAGS|LINKER)$|CARGO_PROFILE_)/u.test(
+        key,
+      ),
+    ),
+  ]);
+  return [...keys].sort().map((name) => ({ name, value: env[name] ?? null }));
+}
+export function noCompilerOverrides(inputs: ReturnType<typeof compilerInputs>): void {
+  for (const input of inputs)
+    assert.equal(input.value, null, `ordinary compiler recipe override refused: ${input.name}`);
+}
 export function object(value: unknown): asserts value is Record<string, unknown> {
   assert(value !== null && typeof value === "object" && !Array.isArray(value));
 }

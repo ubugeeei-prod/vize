@@ -49,18 +49,24 @@ receipts and pinned Cargo profile/config images accompany the actual artifacts.
 Only an explicitly labeled second build changes package strip=symbols→none.
 Its symbol names can annotate an ordinary binary only after exact .text bytes
 AND virtual address match. An equivalence failure retains both complete ELFs
-and fails before annotation. Complete ordinary/symbolized assembly, section
-metadata and symbol tables are archived after all ELF custody steps. No
+and fails before annotation. Each ordinary ELF's raw disassembly and section
+metadata are retained immediately after its custody, before later ordinary or
+auxiliary failures can prevent collection. Auxiliary symbol tables and annotated
+assembly follow only that ELF's successful text/address equivalence. No
 mnemonic normalization, synthetic wrapper, source threshold change or timing
 is used. These are NEW fresh diagnostic ELFs; they cannot reconstruct the
 missing measured ELFs or clear the observed2/3/4-edit regressions, CLI wall/RSS,
 release+15104B or historical FX3 helper holds.
 
-Eight strictTS controls exercise actual Git source/lock custody, missing/wrong
+Ten strictTS controls exercise actual Git source/lock custody, missing/wrong
 backend, Cargo/ELF/profile refusal, zero/ignored/misnamed libtest refusal, all
 nine packet markers, exact text/address symbolization admission and an actual
 timed-out Node process with preopened stdout/stderr files. The named TAP guard
-requires all eight/no skips. No local Rust/product-native execution is claimed.
+requires all ten/no skips. Additional actual malformedUTF8 child streams refuse
+only after raw/status retention; a fatal decoder preserves valid BOM bytes.
+Inherited RUSTC, Cargo build/target rustflags/linker and profile overrides refuse
+before compilation, with safe present/hash/byte-count custody. The effective
+pinned rustup compiler path/hash is retained. No local Rust/product-native execution is claimed.
 One initial local control exposed macOS /var→/private/var canonical spelling;
 its test now compares the actual canonical path, without weakening the source
 or backend checks. That initial TAP remains external retained evidence.
@@ -70,6 +76,6 @@ Timeout refuses after killing that group and retains partial raw bytes. The
 always-run packaging step archives complete/partial source, controller, ELF,
 Cargo and process data even when assertions fail. Process metadata uses only
 an explicit public environment allowlist, never runner credential variables.
-Sources and measured ELFs are hash-checked again after use. Remote archives
+Sources and retained ELFs are hash-checked again after use. Remote archives
 are authoritative; local diagnosis should stream small entries rather than
 duplicate large binaries on the shared disk.

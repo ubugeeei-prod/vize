@@ -12,7 +12,7 @@ import {
 } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { captureProcess } from "./capture-process.ts";
-import { sha } from "./contract.ts";
+import { compilerInputs, noCompilerOverrides, sha, utf8 } from "./contract.ts";
 import type { Source } from "./contract.ts";
 export function save(path: string, value: unknown): void {
   mkdirSync(dirname(path), { recursive: true });
@@ -69,12 +69,7 @@ export function retainElf(path: string, out: string, ownedRoot?: string) {
 export function cleanEnv(extra: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   const env = { ...process.env };
   for (const key of Object.keys(env))
-    if (
-      /^(?:RUSTFLAGS|CARGO_ENCODED_RUSTFLAGS|RUSTC_WRAPPER|RUSTC_WORKSPACE_WRAPPER|INSTA_|VIZE_TEST_|CORSA_PATH|CARGO_PROFILE_)/u.test(
-        key,
-      )
-    )
-      delete env[key];
+    if (/^(?:INSTA_|VIZE_TEST_|CORSA_PATH)/u.test(key)) delete env[key];
   return {
     ...env,
     RUSTUP_TOOLCHAIN: "1.100.0",
@@ -91,6 +86,18 @@ export function context(outArg: string, source: string, env: NodeJS.ProcessEnv) 
   mkdirSync(out, { recursive: true });
   const deadline = Number(process.env.PRODUCT_DIAGNOSTIC_DEADLINE_MS);
   assert(Number.isSafeInteger(deadline) && deadline > Date.now());
+  const compiler = compilerInputs(env);
+  save(
+    join(out, "compiler-environment.json"),
+    compiler.map(({ name, value }) => ({
+      name,
+      value:
+        value === null
+          ? null
+          : { bytes: Buffer.byteLength(value), sha256: sha(value), refused: true },
+    })),
+  );
+  noCompilerOverrides(compiler);
   async function run(label: string, executable: string, args: string[], cap: number, cwd = source) {
     const remaining = deadline - Date.now();
     assert(remaining > 5_000, "absolute work deadline reached; partial evidence retained");
@@ -133,8 +140,9 @@ export function context(outArg: string, source: string, env: NodeJS.ProcessEnv) 
     });
     assert.equal(result.error, null);
     assert.equal(result.signal, null);
-    assert.equal(result.status, 0, readFileSync(stderr, "utf8"));
-    return { stdout: readFileSync(stdout, "utf8"), stderr: readFileSync(stderr, "utf8") };
+    assert.equal(result.status, 0, `child refused; exact raw stderr retained at ${stderr}`);
+    // Decode only after the exact bytes/status/process receipt are on disk.
+    return { stdout: utf8(readFileSync(stdout)), stderr: utf8(readFileSync(stderr)) };
   }
   return { out, run };
 }

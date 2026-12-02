@@ -9,11 +9,14 @@ import { captureProcess } from "./capture-process.ts";
 import {
   actualArtifact,
   cargoRows,
+  compilerInputs,
+  noCompilerOverrides,
   oneLaw,
   parseFx4,
   realPackets,
   sameText,
   sha,
+  utf8,
 } from "./contract.ts";
 import { cleanEnv, requiredBackend, sourceProof } from "./common.ts";
 const directory = dirname(fileURLToPath(import.meta.url));
@@ -199,4 +202,45 @@ test("native custody admits pinned required backend while eliminating fallback o
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+test("invalid UTF8 stdout and stderr refuse after raw bytes and status are retained", async () => {
+  const root = mkdtempSync(join(tmpdir(), "product-utf8-control-")),
+    stdout = join(root, "stdout"),
+    stderr = join(root, "stderr");
+  try {
+    const result = await captureProcess(
+      process.execPath,
+      [
+        "-e",
+        "process.stdout.write(Buffer.from([0xc3,0x28]));process.stderr.write(Buffer.from([0xff]))",
+      ],
+      { cwd: root, env: process.env, timeout: 2_000, stdout, stderr },
+    );
+    writeFileSync(join(root, "status.json"), JSON.stringify(result));
+    assert.deepEqual(result, { status: 0, signal: null, error: null });
+    assert.deepEqual(readFileSync(stdout), Buffer.from([0xc3, 0x28]));
+    assert.deepEqual(readFileSync(stderr), Buffer.from([0xff]));
+    assert.throws(() => utf8(readFileSync(stdout)));
+    assert.throws(() => utf8(readFileSync(stderr)));
+    assert.equal(utf8(Buffer.from("雪🌸\ufeff")), "雪🌸\ufeff");
+    assert.equal(utf8(Buffer.from("\ufeffexact")), "\ufeffexact");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+test("compiler source target flags linker and profile overrides cannot alter ordinary recipes", () => {
+  noCompilerOverrides(compilerInputs({}));
+  for (const name of [
+    "RUSTC",
+    "RUSTC_BOOTSTRAP",
+    "RUSTFLAGS",
+    "CARGO_BUILD_RUSTC",
+    "CARGO_BUILD_RUSTFLAGS",
+    "CARGO_BUILD_TARGET",
+    "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER",
+    "CARGO_TARGET_OTHER_RUSTFLAGS",
+    "CARGO_PROFILE_RELEASE_LTO",
+  ])
+    assert.throws(() => noCompilerOverrides(compilerInputs({ [name]: "unexpected" })));
+  assert.throws(() => noCompilerOverrides(compilerInputs({ RUSTFLAGS: "" })));
 });

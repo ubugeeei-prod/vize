@@ -33,6 +33,12 @@ const { out, run } = context(outArg, root, env);
 save(join(out, "manifest.json"), raw);
 const rust = await run("rust-version", "rustc", ["--version", "--verbose"], 10_000);
 assert(rust.stdout.startsWith("rustc 1.100.0 "));
+const rustcPath = (
+  await run("effective-rustc", "rustup", ["which", "--toolchain", "1.100.0", "rustc"], 10_000)
+).stdout.trim();
+save(join(out, "effective-rustc.json"), image(realpathSync(rustcPath)));
+for (const tool of ["objdump", "readelf", "nm"])
+  await run(`${tool}-version`, tool, ["--version"], 10_000);
 const ordinary = [];
 for (const source of selected) {
   const checkout = join(root, source.role);
@@ -106,6 +112,11 @@ for (const source of selected) {
     artifact,
     normal,
   });
+  // Ordinary diagnostics survive any later ordinary/auxiliary build, text
+  // equivalence, or deadline refusal. No auxiliary symbol names are used here.
+  await run(`${source.role}-ordinary-sections`, "readelf", ["-aW", normal.retained.path], 60_000);
+  await run(`${source.role}-ordinary-assembly`, "objdump", ["-drw", normal.retained.path], 90_000);
+  assert.equal(image(normal.retained.path).sha256, normal.retained.sha256);
   ordinary.push({ source, checkout, target, args, artifact, normal });
   sourceProof(checkout, source, join(out, source.role), false);
 }
@@ -152,6 +163,26 @@ for (const entry of ordinary) {
     symbolized: symbolized.retained,
     equivalence: "exact .text bytes and virtual address",
   });
+  await run(
+    `${source.role}-symbolized-sections`,
+    "readelf",
+    ["-aW", symbolized.retained.path],
+    60_000,
+  );
+  await run(
+    `${source.role}-symbolized-assembly`,
+    "objdump",
+    ["-drwC", symbolized.retained.path],
+    90_000,
+  );
+  await run(
+    `${source.role}-symbolized-symbols`,
+    "nm",
+    ["-aS", "--demangle", "--size-sort", symbolized.retained.path],
+    60_000,
+  );
+  assert.equal(image(normal.retained.path).sha256, normal.retained.sha256);
+  assert.equal(image(symbolized.retained.path).sha256, symbolized.retained.sha256);
   records.push({
     source: source.source,
     profile,
@@ -163,26 +194,6 @@ for (const entry of ordinary) {
     auxiliaryArgs,
   });
   sourceProof(checkout, source, join(out, source.role), false);
-}
-// All ELF/raw/source images above exist before the first decoding step.
-for (const tool of ["objdump", "readelf", "nm"])
-  await run(`${tool}-version`, tool, ["--version"], 10_000);
-for (const [index, record] of records.entries()) {
-  for (const [variant, elf] of [
-    ["normal", record.normal],
-    ["symbolized", record.symbolized],
-  ] as const) {
-    await run(`${index}-${variant}-sections`, "readelf", ["-aW", elf.retained.path], 60_000);
-    await run(`${index}-${variant}-assembly`, "objdump", ["-drwC", elf.retained.path], 90_000);
-    if (variant === "symbolized")
-      await run(
-        `${index}-${variant}-symbols`,
-        "nm",
-        ["-aS", "--demangle", "--size-sort", elf.retained.path],
-        60_000,
-      );
-    assert.equal(image(elf.retained.path).sha256, elf.retained.sha256);
-  }
 }
 save(join(out, "receipt.json"), {
   status: "COLLECTED",

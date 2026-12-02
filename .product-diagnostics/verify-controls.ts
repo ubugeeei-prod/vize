@@ -12,13 +12,15 @@ const names = [
   "symbol names require exact ordinary text bytes and virtual addresses",
   "timed out child preserves its actual stdout and stderr bytes before refusal",
   "native custody admits pinned required backend while eliminating fallback overrides",
+  "invalid UTF8 stdout and stderr refuse after raw bytes and status are retained",
+  "compiler source target flags linker and profile overrides cannot alter ordinary recipes",
 ];
 for (const [index, name] of names.entries())
   assert.equal(
     tap.split(/\r?\n/u).filter((line) => line === `ok ${index + 1} - ${name}`).length,
     1,
   );
-assert.match(tap, /^1\.\.8$/mu);
-for (const key of ["tests", "pass"]) assert.match(tap, new RegExp(`^# ${key} 8$`, "mu"));
+assert.match(tap, /^1\.\.10$/mu);
+for (const key of ["tests", "pass"]) assert.match(tap, new RegExp(`^# ${key} 10$`, "mu"));
 for (const key of ["fail", "cancelled", "skipped", "todo"])
   assert.match(tap, new RegExp(`^# ${key} 0$`, "mu"));
