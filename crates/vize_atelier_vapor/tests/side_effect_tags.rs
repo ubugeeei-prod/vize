@@ -1,7 +1,6 @@
 //! Client side-effect tags are omitted and reported with the upstream code.
 
 #![expect(
-    clippy::disallowed_macros,
     clippy::disallowed_types,
     reason = "regression compares complete compiler results and source diagnostics"
 )]
@@ -30,27 +29,27 @@ fn client_side_effect_tags_leave_the_same_render_as_the_clean_template() {
             (
                 reported,
                 "<svg><circle :class=\"c\"/></svg>",
-                &["<style>.a{}</style>"][..],
+                &["<style>"][..],
             ),
             (
                 "<div><script>alert(1)</script><b>ok</b></div>",
                 "<div><b>ok</b></div>",
-                &["<script>alert(1)</script>"][..],
+                &["<script>"][..],
             ),
             (
                 "<style>.a{}</style><p>ok</p>",
                 "<p>ok</p>",
-                &["<style>.a{}</style>"][..],
+                &["<style>"][..],
             ),
             (
                 "<section><template v-if=\"ok\"><style>.a{}</style><i>yes</i></template></section>",
                 "<section><template v-if=\"ok\"><i>yes</i></template></section>",
-                &["<style>.a{}</style>"][..],
+                &["<style>"][..],
             ),
             (
                 "<div v-pre><style>{{no}}</style><script>1</script><i>{{literal}}</i></div>",
                 "<div v-pre><i>{{literal}}</i></div>",
-                &["<style>{{no}}</style>", "<script>1</script>"][..],
+                &["<style>", "<script>"][..],
             ),
         ] {
             let count = ignored.len();
@@ -81,11 +80,14 @@ fn client_side_effect_tags_leave_the_same_render_as_the_clean_template() {
                     .collect::<Vec<_>>(),
                 vec![(64, MESSAGE); count]
             );
+            // ElementNode locations identify the authored opening tag.
             let spans = diagnostics
                 .iter()
                 .map(|error| {
                     let location = error.loc.as_ref().expect("side-effect tag location");
-                    &source[location.span.start as usize..location.span.end as usize]
+                    source
+                        .get(location.span.start as usize..location.span.end as usize)
+                        .expect("complete UTF-8 diagnostic span")
                 })
                 .collect::<Vec<_>>();
             assert_eq!(spans, ignored);
