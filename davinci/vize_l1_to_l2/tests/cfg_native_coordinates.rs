@@ -8,10 +8,18 @@ use vize_l2::analysis::template_complexity::{
     self, ComplexityAnalysis, Contribution, DecisionKind,
 };
 
-fn span(source: &str, text: &str) -> Span {
-    let start = source.find(text).unwrap() as u32;
-    Span::new(start, start + text.len() as u32)
+#[cfg(test)]
+mod helpers {
+    use vize_l0::Span;
+
+    pub(super) fn span(source: &str, text: &str) -> Span {
+        let start = source.find(text).unwrap() as u32;
+        Span::new(start, start + text.len() as u32)
+    }
 }
+
+#[cfg(test)]
+use helpers::span;
 
 fn contribution(
     source: &str,
@@ -35,10 +43,11 @@ fn native_retained_expressions_keep_full_facts_and_exact_authored_ranges() {
     for newline in ["\n", "\r\n"] {
         for and in ["&&", "&amp;&amp;", "&#38;&#x26;"] {
             let a = Allocator::default();
-            let binding = format!("ready {and} (yes ? '😀' : 'no')");
-            let interpolation = format!("alt ? (a {and} b) : c");
-            let source =
-                format!("作者😀{newline}<p :title=\"{binding}\">{{{{ {interpolation} }}}}</p>");
+            let binding = vize_l0::cstr!("ready {and} (yes ? '😀' : 'no')");
+            let interpolation = vize_l0::cstr!("alt ? (a {and} b) : c");
+            let source = vize_l0::cstr!(
+                "作者😀{newline}<p :title=\"{binding}\">{{{{ {interpolation} }}}}</p>"
+            );
             let lowered = lower_component_native(&a, &source, Lang::Ts).unwrap();
             assert!(lowered.is_supported(), "{:?}", lowered.holes);
             assert!(lowered.diagnostics.is_empty());
@@ -64,7 +73,13 @@ fn native_retained_expressions_keep_full_facts_and_exact_authored_ranges() {
                             0,
                         ),
                         contribution(&source, &interpolation, DecisionKind::Conditional, 3, 0),
-                        contribution(&source, &format!("a {and} b"), DecisionKind::Logical, 3, 1,),
+                        contribution(
+                            &source,
+                            &vize_l0::cstr!("a {and} b"),
+                            DecisionKind::Logical,
+                            3,
+                            1,
+                        ),
                     ],
                 }
             );
@@ -113,7 +128,7 @@ fn native_later_expression_holes_remain_explicit_after_scoring_admitted_fragment
     let diagnostics: Vec<_> = lowered
         .diagnostics
         .iter()
-        .map(|d| format!("{d:?}"))
+        .map(|d| vize_l0::cstr!("{d:?}"))
         .collect();
     let facts = template_complexity::run(lowered.artifact.root(), lowered.artifact.node_count());
     assert_eq!(
@@ -131,7 +146,7 @@ fn native_later_expression_holes_remain_explicit_after_scoring_admitted_fragment
         lowered
             .diagnostics
             .iter()
-            .map(|d| format!("{d:?}"))
+            .map(|d| vize_l0::cstr!("{d:?}"))
             .collect::<Vec<_>>(),
         diagnostics,
     );

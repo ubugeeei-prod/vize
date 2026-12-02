@@ -148,7 +148,7 @@ fn rendering_omits_annotations_while_surface_lowering_retains_their_custody() {
         "@vize:ignore-start",
         "@vize:ignore-end",
     ] {
-        let source = format!("<!--{annotation}--><div><!--ordinary--><span>ok</span></div>");
+        let source = vize_l0::cstr!("<!--{annotation}--><div><!--ordinary--><span>ok</span></div>");
         assert_eq!(
             assembled_with_comments(&source, true),
             assembled_with_comments("<div><!--ordinary--><span>ok</span></div>", true),

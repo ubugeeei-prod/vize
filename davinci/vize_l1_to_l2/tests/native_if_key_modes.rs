@@ -3,9 +3,6 @@
 
 #![expect(
     clippy::expect_used,
-    clippy::indexing_slicing,
-    clippy::panic,
-    clippy::disallowed_macros,
     clippy::disallowed_types,
     reason = "integration tests compare complete authored artifacts"
 )]

@@ -59,7 +59,7 @@ impl PugIncludes for Raw {
 
 #[test]
 fn cached_includes_have_an_independent_expansion_budget() {
-    let source = format!(
+    let source = vize_l0::cstr!(
         "mixin leaf\n  include leaf.txt\n{}",
         "+leaf()\n".repeat(4097)
     );
@@ -78,7 +78,7 @@ fn cached_includes_have_an_independent_expansion_budget() {
 
 #[test]
 fn cached_raw_files_cannot_multiply_output_past_sixteen_mib() {
-    let source = format!("mixin leaf\n  include leaf.txt\n{}", "+leaf()\n".repeat(9));
+    let source = vize_l0::cstr!("mixin leaf\n  include leaf.txt\n{}", "+leaf()\n".repeat(9));
     let mut reader = Raw {
         reads: 0,
         bytes: 2 * 1024 * 1024,
@@ -105,7 +105,7 @@ fn absolute_paths_never_reach_the_host_reader() {
         r"\\server\share\root.pug",
         r"\\?\C:\root.pug",
     ] {
-        let source = format!("include {path}\n");
+        let source = vize_l0::cstr!("include {path}\n");
         let mut reader = Raw { reads: 0, bytes: 1 };
         let result = derive_template_source_including(
             &source,
