@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "purpose": "Byte-exact retained data fixtures only; replay grants no new product/native/performance qualification",
+  "source": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+  "corsaVersion": "7.0.2",
+  "owner": {
+    "commit": "2bd066d87f5bafd315be9f40889d0a60b9e58e0b",
+    "writer": "internal/execute/incremental/snapshottobuildinfo.go:300-317",
+    "reader": "internal/execute/incremental/buildinfotosnapshot.go:141-157",
+    "schema": "internal/execute/incremental/buildInfo.go:257-284,463-487"
+  },
+  "clean": {
+    "run": 46977556965,
+    "job": 143809673018,
+    "artifact": 15663670694,
+    "artifactSha256": "bad81381f9aa638611938ccfb96229963307bbd4a5f1c45b0606227937dfcdf1",
+    "fileNames": 109,
+    "semanticRepresentation": "absent",
+    "publicErrors": 0
+  },
+  "error": {
+    "run": 46966739945,
+    "artifact": 15653385968,
+    "artifactSha256": "c32d9dbb3608144ab866be30e0ae7b9c8a24b938a7930bf539b047294752e001",
+    "fileNames": 121,
+    "semanticRows": 14,
+    "publicErrors": 38
+  },
+  "members": [
+    {
+      "fixture": "clean/.vize-buildinfo/tsconfig.tsbuildinfo.raw",
+      "role": "clean",
+      "original": ".vize-buildinfo/tsconfig.tsbuildinfo",
+      "bytes": 18698,
+      "sha256": "e860eda8a17fda053ac7f1e7af3a77febef9d576b6ef8881b7ab749abe6db0fe"
+    },
+    {
+      "fixture": "clean/.vize-buildinfo/tsconfig.receipt.tsbuildinfo.raw",
+      "role": "clean",
+      "original": ".vize-buildinfo/tsconfig.receipt.tsbuildinfo",
+      "bytes": 1624,
+      "sha256": "40da3cd18f1075ca27d2ea17ce5d42818a525b8967b1cf63194a305cbfc0c723"
+    },
+    {
+      "fixture": "clean/tsconfig.json.raw",
+      "role": "clean",
+      "original": "tsconfig.json",
+      "bytes": 377,
+      "sha256": "1214eab2de44f438b743ff26c674ebaffa2b7ab66b4908fe25ca6a78040a37d9"
+    },
+    {
+      "fixture": "clean/__vize_helpers.d.ts.raw",
+      "role": "clean",
+      "original": "__vize_helpers.d.ts",
+      "bytes": 62294,
+      "sha256": "2c0ae45a685c603319b324b5057b278ee216d12e5a5f366ff92c72b6e95409ca"
+    },
+    {
+      "fixture": "clean/__vize_vue_modules.d.ts.raw",
+      "role": "clean",
+      "original": "__vize_vue_modules.d.ts",
+      "bytes": 63,
+      "sha256": "e14058b0c703cd7df25c2b88f9889f993bafb343f51e7f1942192242932d651a"
+    },
+    {
+      "fixture": "clean/src/App.vue.ts.raw",
+      "role": "clean",
+      "original": "src/App.vue.ts",
+      "bytes": 7617,
+      "sha256": "ef65bf3fc5147ff06517f88a40eca093522ab67d1d57e7fc17a6e8f28a2c7abc"
+    },
+    {
+      "fixture": "clean/src/libs.ts.raw",
+      "role": "clean",
+      "original": "src/libs.ts",
+      "bytes": 420,
+      "sha256": "1a03ac72d1bd04f1df514099135d7d5295e506835b092c5a5d6db38be0856ec1"
+    },
+    {
+      "fixture": "clean/full-packet.json.raw",
+      "role": "clean",
+      "original": "full-packet.json",
+      "bytes": 623,
+      "sha256": "18d61e0b2660e6d69dd2f4047e157247379843078f84fe0a1640402e9a5d98cf"
+    },
+    {
+      "fixture": "error/tsconfig.tsbuildinfo.raw",
+      "role": "error",
+      "original": "tsconfig.tsbuildinfo",
+      "bytes": 25012,
+      "sha256": "e4698cdd948d5cea34a313a77b2e4a16f7293a273fc5136cae72d1c3b2868afd"
+    },
+    {
+      "fixture": "error/tsconfig.receipt.tsbuildinfo.raw",
+      "role": "error",
+      "original": "tsconfig.receipt.tsbuildinfo",
+      "bytes": 1474,
+      "sha256": "6a2d0bfda8774d0afd03f06aab5234f2c1996d62af37698f0c7d496bbfb93302"
+    }
+  ]
+}
