@@ -81,8 +81,13 @@ fn describe(op: &Op<'_>, out: &mut vize_l0::String) {
         }
         Op::Component(component) => {
             match &component.callee {
-                ComponentCallee::Asset(name) => write!(out, "<C:{name}"),
-                ComponentCallee::DirectValue(value) => {
+                ComponentCallee::Asset(name)
+                | ComponentCallee::ResolvedAssetSlots(name)
+                | ComponentCallee::ResolvedAssetArray(name) => write!(out, "<C:{name}"),
+                ComponentCallee::RuntimeValue(vize_l2::op::ComponentRuntimeValue::Fragment, _) => {
+                    write!(out, "<C:Fragment")
+                }
+                ComponentCallee::DirectValue(value, _) => {
                     write!(out, "<C:value({})", value.expression.source())
                 }
                 ComponentCallee::FrameworkSelection(selection) => {
@@ -96,12 +101,27 @@ fn describe(op: &Op<'_>, out: &mut vize_l0::String) {
             write!(out, "{:?} ", text.content).unwrap();
             return;
         }
-        Op::ChildValue(child) => {
+        Op::ChildValue(child) | Op::SlotProbeLate(child) | Op::SlotProbeOnce(child) => {
             write!(out, "{{{}}} ", child.expression.source()).unwrap();
             return;
         }
-        Op::RenderExpr(host) => {
+        Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => {
             write!(out, "render[{}: ", host.expression.source()).unwrap();
+            for region in &host.regions {
+                for child in &region.region.ops {
+                    describe(child, out);
+                }
+            }
+            out.push_str("] ");
+            return;
+        }
+        Op::DefaultSlotValue(host) | Op::SlotObjectProperties(host) => {
+            let label = if matches!(op, Op::DefaultSlotValue(_)) {
+                "default"
+            } else {
+                "properties"
+            };
+            write!(out, "{label}[{}: ", host.expression.source()).unwrap();
             for region in &host.regions {
                 for child in &region.region.ops {
                     describe(child, out);

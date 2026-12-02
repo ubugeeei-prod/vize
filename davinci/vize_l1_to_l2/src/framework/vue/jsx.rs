@@ -12,6 +12,7 @@ mod boolean;
 mod callee;
 #[cfg(test)]
 mod callee_tests;
+mod child_policy;
 mod children;
 mod control_flow;
 mod directives;
@@ -19,13 +20,17 @@ mod model;
 mod module;
 #[cfg(test)]
 mod module_tests;
+#[cfg(test)]
+mod policy_tests;
 mod render_expr;
 #[cfg(test)]
 mod render_expr_tests;
+mod slot_policy;
 mod slots;
 #[cfg(test)]
 mod slots_tests;
 mod syntax;
+mod tags;
 #[cfg(test)]
 mod tests;
 

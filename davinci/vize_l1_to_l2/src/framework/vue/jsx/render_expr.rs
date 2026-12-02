@@ -9,7 +9,9 @@ use vize_l0::{Box, Vec, ensure_sufficient_stack};
 use vize_l2::artifact::OpFamily;
 use vize_l2::expr::js::JsCoordinates;
 use vize_l2::expr::{ExprRef, JsExpr};
-use vize_l2::op::render_expr::validate_render_regions;
+use vize_l2::op::render_expr::{
+    RetainedSlotRole, validate_render_regions, validate_retained_slot_regions,
+};
 use vize_l2::op::{Op, Region, RenderExprOp, RenderExprRegion};
 
 use super::{Cx, JsxRefusal, children, span, syntax::SyntaxSink};
@@ -24,7 +26,47 @@ pub(super) fn lower<'a>(
     // stack policy for it and the lazy region lowering, without a new limit.
     with_stack_for_script(length, || {
         let retained = retain(cx, expression.clone_in(cx.allocator.as_oxc()))?;
-        build(cx, retained, at, |roots| roots.visit_expression(expression))
+        build(cx, retained, at, HostUse::Child, |roots| {
+            roots.visit_expression(expression)
+        })
+    })
+}
+
+/// Explicit uses preserve the original AST and IDs; no callback is extracted.
+#[derive(Clone, Copy)]
+pub(super) enum HostUse {
+    Child,
+    SlotProbeOnce,
+    DefaultSlotValue,
+    SlotObjectProperties,
+}
+
+pub(super) fn lower_as<'a>(
+    cx: &mut Cx<'a, '_, impl SyntaxSink>,
+    expression: &Expression<'_>,
+    at: oxc_span::Span,
+    usage: HostUse,
+) -> Result<Op<'a>, JsxRefusal> {
+    with_stack_for_script(cx.slice(expression.span())?.len(), || {
+        let retained = retain(
+            cx,
+            expression.clone_in_with_semantic_ids(cx.allocator.as_oxc()),
+        )?;
+        build(cx, retained, at, usage, |roots| {
+            roots.visit_expression(expression)
+        })
+    })
+}
+
+pub(super) fn original<'a>(
+    cx: &Cx<'a, '_, impl SyntaxSink>,
+    expression: &Expression<'_>,
+) -> Result<ExprRef<'a>, JsxRefusal> {
+    with_stack_for_script(cx.slice(expression.span())?.len(), || {
+        retain(
+            cx,
+            expression.clone_in_with_semantic_ids(cx.allocator.as_oxc()),
+        )
     })
 }
 
@@ -41,7 +83,7 @@ pub(super) fn fragment<'a>(
                 &cx.allocator.as_oxc(),
             )),
         )?;
-        build(cx, retained, fragment.span, |roots| {
+        build(cx, retained, fragment.span, HostUse::Child, |roots| {
             roots.visit_jsx_fragment(fragment)
         })
     })
@@ -73,6 +115,7 @@ fn build<'a, 's, S: SyntaxSink>(
     cx: &mut Cx<'a, 's, S>,
     expression: ExprRef<'a>,
     at: oxc_span::Span,
+    usage: HostUse,
     visit: impl FnOnce(&mut Roots<'_, 'a, 's, S>),
 ) -> Result<Op<'a>, JsxRefusal> {
     cx.mint();
@@ -90,17 +133,32 @@ fn build<'a, 's, S: SyntaxSink>(
     if let Some(error) = roots.error {
         return Err(error);
     }
-    validate_render_regions(expression, roots.regions.iter().map(|part| part.span))
-        .map_err(|_| JsxRefusal::Child)?;
+    let spans = roots.regions.iter().map(|part| part.span);
+    match usage {
+        HostUse::Child | HostUse::SlotProbeOnce => validate_render_regions(expression, spans),
+        HostUse::DefaultSlotValue => {
+            validate_retained_slot_regions(expression, spans, RetainedSlotRole::DefaultValue)
+        }
+        HostUse::SlotObjectProperties => {
+            validate_retained_slot_regions(expression, spans, RetainedSlotRole::ObjectProperties)
+        }
+    }
+    .map_err(|_| JsxRefusal::Child)?;
     roots.cx.observe(OpFamily::RenderExpr);
-    Ok(Op::RenderExpr(Box::new_in(
+    let payload = Box::new_in(
         RenderExprOp {
             expression,
             regions: roots.regions,
             span: span(at),
         },
         &roots.cx.allocator,
-    )))
+    );
+    Ok(match usage {
+        HostUse::Child => Op::RenderExpr(payload),
+        HostUse::SlotProbeOnce => Op::RenderSlotProbeOnce(payload),
+        HostUse::DefaultSlotValue => Op::DefaultSlotValue(payload),
+        HostUse::SlotObjectProperties => Op::SlotObjectProperties(payload),
+    })
 }
 
 struct Roots<'c, 'a, 's, S: SyntaxSink> {

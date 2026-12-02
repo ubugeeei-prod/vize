@@ -10,6 +10,7 @@ use vize_l2::op::{Attribute, BindOp, BindingOp, DynamicName, OnOp};
 
 use super::children::contains_jsx;
 use super::directives::directive;
+use super::slot_policy::SlotPolicy;
 use super::slots::{SlotsAttribute, V_SLOTS, slots_attribute, slots_object};
 use super::{Cx, JsxRefusal, span};
 
@@ -61,11 +62,16 @@ pub(super) fn props<'a>(
     cx: &mut Cx<'a, '_, impl super::syntax::SyntaxSink>,
     items: &[JSXAttributeItem<'_>],
     owner: Owner<'a, '_, '_>,
+    slots: &SlotPolicy<'_, '_>,
     out: &mut Props<'a>,
 ) -> Result<(), JsxRefusal> {
     for item in items {
         match item {
-            JSXAttributeItem::Attribute(attribute) => self::attribute(cx, attribute, owner, out)?,
+            JSXAttributeItem::Attribute(attribute) => {
+                if !slots.skip(attribute) {
+                    self::attribute(cx, attribute, owner, out)?;
+                }
+            }
             // `{...e}`: an ordered dynamic props source (`mergeProps`).
             JSXAttributeItem::SpreadAttribute(spread) => {
                 if contains_jsx(&spread.argument) {

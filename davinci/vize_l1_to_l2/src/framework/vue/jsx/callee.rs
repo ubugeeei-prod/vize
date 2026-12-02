@@ -6,13 +6,14 @@ use oxc_ast::ast::{
     StaticMemberExpression,
 };
 use vize_l0::{Box, ensure_sufficient_stack};
-use vize_l2::op::{CalleeValue, ComponentCallee};
+use vize_l2::op::{CalleeValue, ComponentCallee, ComponentChildren};
 
 use super::{Cx, JsxRefusal, render_expr, syntax::SyntaxSink};
 
 pub(super) fn direct<'a>(
     cx: &Cx<'a, '_, impl SyntaxSink>,
     name: &JSXElementName<'_>,
+    children: ComponentChildren,
 ) -> Result<ComponentCallee<'a>, JsxRefusal> {
     let ast = match name {
         JSXElementName::IdentifierReference(reference) => {
@@ -27,13 +28,16 @@ pub(super) fn direct<'a>(
         _ => return Err(JsxRefusal::Tag),
     };
     let expression = render_expr::retain(cx, ast)?;
-    Ok(ComponentCallee::DirectValue(Box::new_in(
-        CalleeValue {
-            expression,
-            span: expression.span(),
-        },
-        &cx.allocator,
-    )))
+    Ok(ComponentCallee::DirectValue(
+        Box::new_in(
+            CalleeValue {
+                expression,
+                span: expression.span(),
+            },
+            &cx.allocator,
+        ),
+        children,
+    ))
 }
 
 fn member<'a>(cx: &Cx<'a, '_, impl SyntaxSink>, value: &JSXMemberExpression<'_>) -> Expression<'a> {

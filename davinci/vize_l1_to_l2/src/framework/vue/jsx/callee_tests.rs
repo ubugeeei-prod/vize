@@ -53,7 +53,7 @@ fn direct_callee_retains_original_reference_and_replaces_only_synthetic_is() {
     let [Op::Component(component)] = lowered.body.root.ops.as_slice() else {
         panic!("component");
     };
-    let ComponentCallee::DirectValue(callee) = &component.callee else {
+    let ComponentCallee::DirectValue(callee, _) = &component.callee else {
         panic!("direct");
     };
     let ExprRef::Js(value) = callee.expression else {

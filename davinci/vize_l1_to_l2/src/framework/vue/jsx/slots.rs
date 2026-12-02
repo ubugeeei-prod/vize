@@ -269,7 +269,7 @@ pub(super) fn v_slots_templates<'a>(
     items: &[JSXAttributeItem<'_>],
     ops: &mut Vec<'a, Op<'a>>,
 ) -> Result<(), JsxRefusal> {
-    for item in items {
+    for item in items.iter().rev() {
         if let JSXAttributeItem::Attribute(attribute) = item
             && let JSXAttributeName::Identifier(name) = &attribute.name
             && V_SLOTS.contains(&cx.slice(name.span)?)

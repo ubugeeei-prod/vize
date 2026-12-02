@@ -2,30 +2,22 @@
 //! Expression children that are structural control flow go to
 //! [`super::control_flow`].
 
-use oxc_ast::ast::{JSXChild, JSXElement, JSXElementName, JSXExpression};
+use oxc_ast::ast::{JSXChild, JSXElement, JSXExpression};
 use oxc_ast_visit::Visit;
 use oxc_span::GetSpan;
 use vize_l0::{Box, Vec};
 use vize_l2::artifact::OpFamily;
-use vize_l2::op::{
-    ComponentCallee, ComponentOp, ElementOp, InterpolationOp, Namespace, Op, Region, TextOp,
-};
+use vize_l2::op::{ComponentOp, ElementOp, InterpolationOp, Namespace, Op, Region, TextOp};
 
 use super::attributes::{Owner, Props, props};
 use super::control_flow::control_flow;
-use super::slots::{slot_children, v_slots_templates};
+use super::slot_policy::SlotPolicy;
+use super::slots::v_slots_templates;
+use super::tags::{Tag, tag};
 use super::{Cx, JsxRefusal, span};
 
 /// The tag a dynamic component is rendered through.
 const DYNAMIC_COMPONENT: &str = "component";
-
-enum Tag<'a> {
-    Element(&'a str),
-    /// A resolved-by-name component (`<Foo/>` with no lexical binding).
-    Named(&'a str),
-    /// A component value: a bound identifier or a member expression.
-    Value,
-}
 
 pub(super) fn element<'a>(
     cx: &mut Cx<'a, '_, impl super::syntax::SyntaxSink>,
@@ -35,9 +27,10 @@ pub(super) fn element<'a>(
     let opening = &element.opening_element;
     let tag = tag(cx, &opening.name)?;
     let mut lowered = Props::new(cx.allocator);
-    let direct = if let Tag::Value = tag {
+    let slots = SlotPolicy::new(&opening.attributes, tag.children());
+    let direct = if let Tag::Value(policy) = tag {
         cx.mint();
-        Some(super::callee::direct(cx, &opening.name)?)
+        Some(super::callee::direct(cx, &opening.name, policy)?)
     } else {
         None
     };
@@ -47,18 +40,16 @@ pub(super) fn element<'a>(
             tag,
             items: &opening.attributes,
         },
-        Tag::Named(_) | Tag::Value => Owner::Component,
+        Tag::Named(_, _) | Tag::Value(_) | Tag::Runtime(_, _) => Owner::Component,
     };
-    props(cx, &opening.attributes, owner, &mut lowered)?;
+    props(cx, &opening.attributes, owner, &slots, &mut lowered)?;
     let mut ops = Vec::new_in(&cx.allocator);
     match tag {
         Tag::Element(_) => element_children(cx, &element.children, &mut ops)?,
-        // A component's children are slot templates for the slot idioms (a
-        // sole function or object child), else its implicit default slot.
-        Tag::Named(_) | Tag::Value => {
-            if !slot_children(cx, &element.children, &mut ops)? {
-                push_children(cx, &element.children, &mut ops)?;
-            }
+        // Retain explicit whole-value slot uses before generic control-flow
+        // lowering; the original function/property sequence owns semantics.
+        Tag::Named(_, policy) | Tag::Value(policy) | Tag::Runtime(_, policy) => {
+            super::child_policy::lower(cx, &element.children, policy, &slots, &mut ops)?;
             if lowered.has_slot_templates() {
                 v_slots_templates(cx, &opening.attributes, &mut ops)?;
             }
@@ -66,7 +57,7 @@ pub(super) fn element<'a>(
     }
     let children = Region { ops };
     let element_span = span(element.span);
-    let name = match tag {
+    match tag {
         Tag::Element(name) if !(name == DYNAMIC_COMPONENT && lowered.has_is()) => {
             return Ok(Op::Element(Box::new_in(
                 ElementOp {
@@ -80,17 +71,10 @@ pub(super) fn element<'a>(
                 &cx.allocator,
             )));
         }
-        Tag::Element(name) | Tag::Named(name) => name,
-        Tag::Value => DYNAMIC_COMPONENT,
-    };
+        Tag::Element(_) | Tag::Named(_, _) | Tag::Value(_) | Tag::Runtime(_, _) => {}
+    }
     cx.observe(OpFamily::SlotCarrier);
-    let callee = direct.unwrap_or_else(|| {
-        super::super::callee::framework_selector(name, &lowered.attributes, &lowered.bindings)
-            .map_or(
-                ComponentCallee::Asset(name),
-                ComponentCallee::FrameworkSelection,
-            )
-    });
+    let callee = tag.callee(direct, &lowered.attributes, &lowered.bindings)?;
     let component = Box::new_in(
         ComponentOp {
             callee,
@@ -105,38 +89,6 @@ pub(super) fn element<'a>(
         cx.syntax.intrinsic_component(&component);
     }
     Ok(Op::Component(component))
-}
-
-fn tag<'a>(
-    cx: &Cx<'a, '_, impl super::syntax::SyntaxSink>,
-    name: &JSXElementName<'_>,
-) -> Result<Tag<'a>, JsxRefusal> {
-    match name {
-        JSXElementName::Identifier(identifier) => {
-            let name = cx.slice(identifier.span)?;
-            if name == "style" || !name.starts_with(|c: char| c.is_ascii_lowercase()) {
-                return Err(JsxRefusal::Tag);
-            }
-            Ok(Tag::Element(name))
-        }
-        JSXElementName::IdentifierReference(reference) => {
-            let name = cx.slice(reference.span)?;
-            if name.starts_with(|c: char| c.is_ascii_lowercase()) {
-                return Ok(Tag::Element(name));
-            }
-            let bound = name != "Fragment"
-                && reference.reference_id.get().is_some_and(|reference| {
-                    cx.file
-                        .scoping
-                        .is_some_and(|scoping| scoping.has_binding(reference))
-                });
-            Ok(if bound { Tag::Value } else { Tag::Named(name) })
-        }
-        JSXElementName::MemberExpression(_) => Ok(Tag::Value),
-        JSXElementName::NamespacedName(_) | JSXElementName::ThisExpression(_) => {
-            Err(JsxRefusal::Tag)
-        }
-    }
 }
 
 /// An intrinsic element's children. A sole expression child that is not
