@@ -352,3 +352,17 @@ export async function captureAdditionalComponentPolicies(
 ) {
   return captureModules(inputs);
 }
+
+/** Candidate observation shares only the runtime observer, never compiler output. */
+export async function observeComponentChildPolicyCandidate(code: string) {
+  const { runtime: development } = await loadDevelopment();
+  const linked = transformSync(code, {
+    configFile: false,
+    babelrc: false,
+    plugins: [linker],
+  }).code as string;
+  return {
+    production: await trace(linked, Vue, true),
+    development: await trace(linked, development, true),
+  };
+}
