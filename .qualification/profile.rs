@@ -86,4 +86,78 @@ fn script_suppression_action_batch() {
             eprintln!("ACTION_BATCH scenario={scenario} calls={CALLS} total_ns={total_ns}");
         }
     }
+    checked_workspace_edit_batches();
+}
+
+fn checked_workspace_edit_batches() {
+    use super::versioned_lint_edits::{LintEditStamp, workspace_edit};
+    for large in [false, true] {
+        let source = if large {
+            format!("{SOURCE}{}", "\n".repeat(10_000))
+        } else {
+            SOURCE.to_owned()
+        };
+        let state = ServerState::new();
+        let uri = Url::parse("file:///WorkspaceBatch.vue").unwrap();
+        state
+            .documents
+            .open(uri.clone(), source.clone(), 7, "vue".into());
+        let ctx = IdeContext::new(&state, &uri, 0).unwrap();
+        let document = state.documents.get(&uri).unwrap();
+        let stamp = LintEditStamp {
+            revision: document.revision(),
+            version: document.version,
+        };
+        drop(document);
+        let copied = source.clone();
+        for copy_body in [false, true] {
+            let body = if copy_body {
+                copied.as_str()
+            } else {
+                ctx.content.as_str()
+            };
+            for count in [0usize, 1, 2, 3, 16, 128] {
+                assert!(count * 2 <= source.len());
+                let edits: Vec<_> = (0..count)
+                    .map(|index| {
+                        vize_patina::TextEdit::replace(
+                            (index * 2) as u32,
+                            (index * 2 + 1) as u32,
+                            "x",
+                        )
+                    })
+                    .collect();
+                let request = || {
+                    workspace_edit(
+                        black_box(&ctx),
+                        stamp,
+                        black_box(body),
+                        0,
+                        black_box(&edits),
+                    )
+                };
+                assert!(request().is_some());
+                for _ in 0..16 {
+                    black_box(request());
+                }
+                let calls = if count > 16 {
+                    128
+                } else if count >= 3 {
+                    2048
+                } else {
+                    32768
+                };
+                let started = Instant::now();
+                for _ in 0..calls {
+                    black_box(request());
+                }
+                let total_ns = started.elapsed().as_nanos();
+                let size = if large { "large" } else { "short" };
+                let ownership = if copy_body { "copied" } else { "borrowed" };
+                eprintln!(
+                    "EDIT_BATCH size={size} body={ownership} edits={count} calls={calls} total_ns={total_ns}"
+                );
+            }
+        }
+    }
 }

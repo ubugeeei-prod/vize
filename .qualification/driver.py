@@ -22,14 +22,17 @@ for pair in range(21):
         assert '1 passed' in completed.stdout, completed.stdout
         values=re.findall(r'ACTION_BATCH scenario=(\S+) calls=(\d+) total_ns=(\d+)',completed.stdout)
         assert len(values)==4, completed.stdout
+        helper=re.findall(r'EDIT_BATCH size=(\S+) body=(\S+) edits=(\d+) calls=(\d+) total_ns=(\d+)',completed.stdout)
+        assert len(helper)==24, completed.stdout
+        values.extend((f'helper-{size}-{body}-{count}',calls,total) for size,body,count,calls,total in helper)
         for scenario,calls,total in values:
-            raw.append({'pair':pair,'phase':phase,'scenario':scenario,'calls':int(calls),'totalNs':int(total),'nsPerAction':int(total)/int(calls)})
+            raw.append({'pair':pair,'phase':phase,'scenario':scenario,'calls':int(calls),'totalNs':int(total),'nsPerOperation':int(total)/int(calls)})
 Path('evidence/raw.json').write_text(json.dumps(raw,indent=2)+'\n')
 summary=[]
 for scenario in sorted({r['scenario'] for r in raw}):
     pairs=[]
     for pair in range(21):
-        values={r['phase']:r['nsPerAction'] for r in raw if r['scenario']==scenario and r['pair']==pair}
+        values={r['phase']:r['nsPerOperation'] for r in raw if r['scenario']==scenario and r['pair']==pair}
         pairs.append({'pair':pair,**values,'headOverBase':values['head']/values['base'],'controlOverControl':values['control-b']/values['control-a']})
     row={'scenario':scenario,'baseMedianNs':statistics.median(p['base'] for p in pairs),'headMedianNs':statistics.median(p['head'] for p in pairs),'medianRatio':statistics.median(p['headOverBase'] for p in pairs),'controlMedianRatio':statistics.median(p['controlOverControl'] for p in pairs),'pairs':pairs}
     summary.append(row)
