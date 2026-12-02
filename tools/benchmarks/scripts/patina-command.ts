@@ -1,7 +1,6 @@
 /** Retain child bytes and exit metadata before strict output decoding. */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import type { SpawnSyncOptions } from "node:child_process";
 import { closeSync, cpSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, readlinkSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -100,14 +99,10 @@ export function retainedCommand(
       record.timedOut = true; record.error = "absolute qualification work deadline expired before launch";
     } else {
       const worker = fileURLToPath(new URL("./patina-command-worker.ts", import.meta.url));
-      // Node24.14's embedded child_process normalizeSpawnArguments validates
-      // and forwards detached for spawnSync; the pinned @types omits it here.
-      // The worker verifies group ownership before it starts the command.
-      const spawnOptions: SpawnSyncOptions & { detached: boolean } = {
-        cwd: options.cwd, env: options.env, detached: true, stdio: ["ignore", stdoutFd, stderrFd],
-        timeout: remaining + killGraceMs + 2000, killSignal: "SIGKILL",
-      };
-      const child = spawnSync(process.execPath, [worker, watchdogPath, String(options.deadlineAtMs), String(killGraceMs), JSON.stringify(argv)], spawnOptions);
+      const child = spawnSync(process.execPath, [worker, watchdogPath, String(options.deadlineAtMs), String(killGraceMs), JSON.stringify(argv)], {
+        cwd: options.cwd, env: options.env, stdio: ["ignore", stdoutFd, stderrFd],
+        timeout: remaining + killGraceMs + 2500, killSignal: "SIGKILL",
+      });
       record.watchdog = { pid: child.pid ?? null, status: child.status, signal: child.signal,
         error: child.error?.message ?? null, metadata: null, groupCleanupAttempted: false };
       let metadata: Record<string, unknown> | null = null;
@@ -127,20 +122,38 @@ export function retainedCommand(
       if (!record.timedOut && metadata !== null && metadata.state !== "completed" && metadata.state !== "spawn-error") {
         record.error ??= "watchdog did not publish a terminal child status"; record.status = null;
       }
-      if (record.timedOut || child.error || child.signal) {
-        const pid = child.pid;
-        if (pid !== undefined && pid > 0) {
+      if (metadata?.outputsStable !== true || metadata.error !== null || metadata.residualDescendants === true) {
+        record.error ??= "original command output did not reach a clean process-group end"; record.status = null;
+      }
+      if (record.timedOut || child.error || child.signal || metadata?.outputsStable !== true) {
+        const group = metadata?.processGroup;
+        if (typeof group === "number" && Number.isSafeInteger(group) && group > 1 && metadata?.watchdogPid === child.pid && metadata.guardianPid === group) {
           record.watchdog.groupCleanupAttempted = true;
-          try { process.kill(-pid, "SIGKILL"); }
+          try { process.kill(-group, "SIGKILL"); }
           catch (error: unknown) { if (!(error instanceof Error && "code" in error && error.code === "ESRCH")) throw error; }
+          const cleanupUntil = Date.now() + 1000;
+          let alive = true;
+          while (alive) {
+            try { process.kill(-group, 0); }
+            catch (error: unknown) {
+              if (error instanceof Error && "code" in error && error.code === "ESRCH") alive = false;
+              else throw error;
+            }
+            if (!alive || Date.now() >= cleanupUntil) break;
+            Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20);
+          }
+          metadata.ownerCleanupGroupGone = !alive;
+          if (alive) record.error ??= "owned process group remained after the owner's final cleanup budget";
         }
       }
+      record.watchdog.groupCleanupAttempted ||= Array.isArray(metadata?.cleanupSignals) && metadata.cleanupSignals.length > 0;
     }
   } catch (error: unknown) {
     record.error = error instanceof Error ? error.message : String(error);
   } finally { closeSync(stdoutFd); closeSync(stderrFd); }
   const stdout = readFileSync(stdoutPath), stderr = readFileSync(stderrPath);
-  record.state = "completed"; record.finishedAtMs = Date.now();
+  const stable = record.watchdog.metadata !== null && typeof record.watchdog.metadata === "object" && "outputsStable" in record.watchdog.metadata && record.watchdog.metadata.outputsStable === true;
+  record.state = stable ? "completed" : "incomplete"; record.finishedAtMs = Date.now();
   record.stdoutBytes = stdout.byteLength; record.stderrBytes = stderr.byteLength;
   record.stdoutSha256 = sha256(stdout); record.stderrSha256 = sha256(stderr);
   atomicJson(commandPath, record); save(record);

@@ -20,7 +20,7 @@ jobs:
           mkdir -p l2-text-custody
           printf '%s\n' "$VIZE_QUALIFICATION_STARTED_SECONDS" > l2-text-custody/job-started-seconds.txt
           git rev-parse HEAD > l2-text-custody/driver-revision.txt
-          sha256sum tools/benchmarks/scripts/l2-text-custody.ts tools/benchmarks/scripts/l2-text-custody-contracts.json tools/benchmarks/scripts/l2-text-custody-tsconfig.json tools/benchmarks/scripts/patina-command.ts tools/benchmarks/scripts/patina-command-worker.ts tools/benchmarks/scripts/patina-profile-support.ts .github/workflows/patina-entity-correctness.yml .github/actions/qualify-patina-observers/action.yml > l2-text-custody/driver-files.sha256
+          sha256sum tools/benchmarks/scripts/l2-text-custody.ts tools/benchmarks/scripts/l2-text-custody-contracts.json tools/benchmarks/scripts/l2-text-custody-tsconfig.json tools/benchmarks/scripts/patina-command.ts tools/benchmarks/scripts/patina-command-worker.ts tools/benchmarks/scripts/patina-command-child.ts tools/benchmarks/scripts/patina-profile-support.ts .github/workflows/patina-entity-correctness.yml .github/actions/qualify-patina-observers/action.yml > l2-text-custody/driver-files.sha256
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           ref: 0ac919354085e686c71c6c08a63b145704e8ad24

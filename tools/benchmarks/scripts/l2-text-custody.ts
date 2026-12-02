@@ -204,7 +204,7 @@ async function main(): Promise<void> {
     receipt.contracts = { planSha256: sha256(readFileSync(planPath)), units: 52, newSemanticUnits: 13, existingPrimitiveUnits: 39, negative: plan.negative, positiveSha256: plan.positiveSha256 };
     const driverRepo = fileURLToPath(new URL("../../../", import.meta.url));
     assert.equal(git("driver-head", ["-C", driverRepo, "rev-parse", "HEAD"]).trim(), receipt.driver);
-    receipt.driverFiles = ["tools/benchmarks/scripts/l2-text-custody.ts", "tools/benchmarks/scripts/l2-text-custody-contracts.json", "tools/benchmarks/scripts/l2-text-custody-tsconfig.json", "tools/benchmarks/scripts/patina-command.ts", "tools/benchmarks/scripts/patina-command-worker.ts", "tools/benchmarks/scripts/patina-command.test.ts", "tools/benchmarks/scripts/patina-profile-support.ts", ".github/workflows/patina-entity-correctness.yml", ".github/actions/qualify-patina-observers/action.yml"].map((path, i) => {
+    receipt.driverFiles = ["tools/benchmarks/scripts/l2-text-custody.ts", "tools/benchmarks/scripts/l2-text-custody-contracts.json", "tools/benchmarks/scripts/l2-text-custody-tsconfig.json", "tools/benchmarks/scripts/patina-command.ts", "tools/benchmarks/scripts/patina-command-worker.ts", "tools/benchmarks/scripts/patina-command-child.ts", "tools/benchmarks/scripts/patina-command.test.ts", "tools/benchmarks/scripts/patina-profile-support.ts", ".github/workflows/patina-entity-correctness.yml", ".github/actions/qualify-patina-observers/action.yml"].map((path, i) => {
       const actual = readFileSync(join(root, path));
       const frozen = git(`driver-file-${i}`, ["-C", driverRepo, "show", `${String(receipt.driver)}:${path}`]);
       assert.equal(sha256(actual), sha256(frozen), `uncommitted driver file: ${path}`);

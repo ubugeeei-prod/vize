@@ -153,7 +153,6 @@ process.on('SIGTERM',()=>{});setInterval(()=>{},1000);`;
     const record = records[0]; assert(record);
     assert.equal(record.timedOut, true); assert.equal(record.state, "completed");
     assert.equal(record.watchdog.groupCleanupAttempted, true);
-    assert.equal(record.signal, "SIGKILL");
     assert(Date.now() - started < 6000, "deadline cleanup did not finish within its reserved grace");
     assert.equal(readFileSync(join(out, "timeout.stdout.bin"), "utf8"), result.stdout);
     assert.equal(readFileSync(join(out, "timeout.stderr.bin"), "utf8"), result.stderr);
@@ -162,11 +161,53 @@ process.on('SIGTERM',()=>{});setInterval(()=>{},1000);`;
     Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
     assert.equal(statSync(heartbeat).size, bytes, "the descendant survived the owned process-group deadline");
   } finally {
-    const pid = records[0]?.watchdog.pid;
-    if (pid !== null && pid !== undefined) {
-      try { process.kill(-pid, "SIGKILL"); }
+    const metadata = records[0]?.watchdog.metadata;
+    const group = metadata !== null && typeof metadata === "object" && "processGroup" in metadata ? metadata.processGroup : null;
+    if (typeof group === "number" && group > 1) {
+      try { process.kill(-group, "SIGKILL"); }
       catch (error: unknown) { if (!(error instanceof Error && "code" in error && error.code === "ESRCH")) throw error; }
     }
     rmSync(out, { recursive: true });
+  }
+});
+
+test("zero and nonzero launchers with live inherited-output descendants stay failed until group cleanup", () => {
+  for (const launcherStatus of [0, 17]) {
+  const out = mkdtempSync(join(tmpdir(), "patina-command-residual-"));
+  const records: CommandEvidence[] = [];
+  try {
+    const program = `const fs=require('node:fs'),path=require('node:path'),root=process.argv[1];
+require('node:child_process').spawn(process.execPath,['-e',
+"const fs=require('node:fs');process.on('SIGTERM',()=>{});fs.appendFileSync(process.argv[1],'x');setInterval(()=>{fs.appendFileSync(process.argv[1],'x');process.stdout.write('late descendant output');},10);",
+path.join(root,'residual-heartbeat')],{stdio:'inherit',detached:false}).unref();
+const heartbeat=path.join(root,'residual-heartbeat'),until=Date.now()+2000;
+while(!fs.existsSync(heartbeat)&&Date.now()<until)Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,10);
+if(!fs.existsSync(heartbeat))throw new Error('the inherited-FD descendant did not start');
+process.stdout.write('launcher exits '+process.argv[2]);process.exit(Number(process.argv[2]));`;
+    const child = retainedCommand(out, "residual", [process.execPath, "-e", program, out, String(launcherStatus)], {
+      cwd: out, env: process.env, deadlineAtMs: Date.now() + 30_000, killGraceMs: 200,
+    }, (record) => records.push(record));
+    assert.notEqual(child.status, 0, "the launcher's zero status cannot publish incomplete output");
+    const record = records[0]; assert(record);
+    assert.match(record.error ?? "", /descendants|process.group/);
+    const metadata = record.watchdog.metadata; assert(metadata !== null && typeof metadata === "object");
+    assert("childStatus" in metadata && metadata.childStatus === launcherStatus);
+    assert("residualDescendants" in metadata && metadata.residualDescendants === true);
+    const raw = readFileSync(join(out, "residual.stdout.bin"));
+    assert(raw.toString("utf8").startsWith("launcher exits " + launcherStatus));
+    const heartbeat = join(out, "residual-heartbeat");
+    const before = statSync(heartbeat).size; assert(before > 0);
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
+    assert.equal(statSync(heartbeat).size, before, "the inherited-FD descendant was left alive");
+    assert.deepEqual(readFileSync(join(out, "residual.stdout.bin")), raw, "raw output changed after the helper returned");
+  } finally {
+    const metadata = records[0]?.watchdog.metadata;
+    const group = metadata !== null && typeof metadata === "object" && "processGroup" in metadata ? metadata.processGroup : null;
+    if (typeof group === "number" && group > 1) {
+      try { process.kill(-group, "SIGKILL"); }
+      catch (error: unknown) { if (!(error instanceof Error && "code" in error && error.code === "ESRCH")) throw error; }
+    }
+    rmSync(out, { recursive: true });
+  }
   }
 });
