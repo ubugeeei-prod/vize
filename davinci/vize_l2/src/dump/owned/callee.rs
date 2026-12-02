@@ -9,9 +9,12 @@ use crate::op::{ComponentCallee, ComponentOp};
 
 pub(super) fn project(component: &ComponentOp<'_>) -> Component {
     let name = match &component.callee {
-        ComponentCallee::Asset(name) => *name,
+        ComponentCallee::Asset(name)
+        | ComponentCallee::ResolvedAssetSlots(name)
+        | ComponentCallee::ResolvedAssetArray(name) => *name,
         ComponentCallee::DirectValue(_, _) => "component",
         ComponentCallee::FrameworkSelection(selection) => selection.transport_spelling().name(),
+        ComponentCallee::RuntimeValue(crate::op::ComponentRuntimeValue::Fragment, _) => "Fragment",
     };
     let mut bindings =
         Vec::with_capacity(component.bindings.len() + component.callee.attached_count());

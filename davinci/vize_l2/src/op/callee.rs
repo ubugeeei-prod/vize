@@ -13,6 +13,19 @@ pub enum ComponentCallee<'a> {
     DirectValue(Box<'a, CalleeValue<'a>>, ComponentChildren),
     /// Framework selection reads only the exact designated existing slot.
     FrameworkSelection(FrameworkSelection),
+    /// Resolve this asset with an explicit slot-child construction policy.
+    ResolvedAssetSlots(&'a str),
+    /// Resolve this asset with an explicit array-child construction policy.
+    ResolvedAssetArray(&'a str),
+    /// Use this neutral framework runtime value, without an expression attachment.
+    RuntimeValue(ComponentRuntimeValue, ComponentChildren),
+}
+
+/// A neutral framework value selected before L2 analysis or emission.
+/// This tag grants no source, cooked-text or native-admission authority.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ComponentRuntimeValue {
+    Fragment,
 }
 
 /// The authored call's component-child construction policy.
@@ -149,33 +162,50 @@ impl FrameworkSelection {
 
 impl<'a> ComponentCallee<'a> {
     /// One-way historical transport/rule-view spelling, never call policy.
-    /// Direct operands project to the former synthetic `component :is` shape.
+    /// Direct operands project to the former synthetic `component :is` shape;
+    /// the explicit runtime Fragment projects canonically to `Fragment`.
     pub const fn legacy_transport_name(&self) -> &'a str {
         match self {
-            Self::Asset(name) => name,
+            Self::Asset(name) | Self::ResolvedAssetSlots(name) | Self::ResolvedAssetArray(name) => {
+                name
+            }
             Self::DirectValue(_, _) => "component",
             Self::FrameworkSelection(selection) => selection.transport_spelling().name(),
+            Self::RuntimeValue(ComponentRuntimeValue::Fragment, _) => "Fragment",
         }
     }
 
     pub fn direct_value(&self) -> Option<&CalleeValue<'a>> {
         match self {
             Self::DirectValue(value, _) => Some(value),
-            Self::Asset(_) | Self::FrameworkSelection(_) => None,
+            Self::Asset(_)
+            | Self::FrameworkSelection(_)
+            | Self::ResolvedAssetSlots(_)
+            | Self::ResolvedAssetArray(_)
+            | Self::RuntimeValue(_, _) => None,
         }
     }
 
     pub const fn attached_count(&self) -> usize {
         match self {
             Self::DirectValue(_, _) => 1,
-            Self::Asset(_) | Self::FrameworkSelection(_) => 0,
+            Self::Asset(_)
+            | Self::FrameworkSelection(_)
+            | Self::ResolvedAssetSlots(_)
+            | Self::ResolvedAssetArray(_)
+            | Self::RuntimeValue(_, _) => 0,
         }
     }
 
+    /// The current asset name, without any source or import-resolution authority.
     pub fn asset_name(&self) -> Option<&'a str> {
         match self {
-            Self::Asset(name) => Some(name),
-            Self::DirectValue(_, _) | Self::FrameworkSelection(_) => None,
+            Self::Asset(name) | Self::ResolvedAssetSlots(name) | Self::ResolvedAssetArray(name) => {
+                Some(name)
+            }
+            Self::DirectValue(_, _) | Self::FrameworkSelection(_) | Self::RuntimeValue(_, _) => {
+                None
+            }
         }
     }
 
@@ -184,7 +214,33 @@ impl<'a> ComponentCallee<'a> {
     pub const fn direct_children_policy(&self) -> Option<ComponentChildren> {
         match self {
             Self::DirectValue(_, policy) => Some(*policy),
+            Self::Asset(_)
+            | Self::FrameworkSelection(_)
+            | Self::ResolvedAssetSlots(_)
+            | Self::ResolvedAssetArray(_)
+            | Self::RuntimeValue(_, _) => None,
+        }
+    }
+
+    /// Explicit child construction policy. Legacy assets and framework
+    /// selectors retain their existing meaning without an invented default.
+    pub const fn children_policy(&self) -> Option<ComponentChildren> {
+        match self {
+            Self::DirectValue(_, children) | Self::RuntimeValue(_, children) => Some(*children),
+            Self::ResolvedAssetSlots(_) => Some(ComponentChildren::Slots),
+            Self::ResolvedAssetArray(_) => Some(ComponentChildren::Array),
             Self::Asset(_) | Self::FrameworkSelection(_) => None,
+        }
+    }
+
+    pub const fn runtime_value(&self) -> Option<ComponentRuntimeValue> {
+        match self {
+            Self::RuntimeValue(value, _) => Some(*value),
+            Self::Asset(_)
+            | Self::DirectValue(_, _)
+            | Self::FrameworkSelection(_)
+            | Self::ResolvedAssetSlots(_)
+            | Self::ResolvedAssetArray(_) => None,
         }
     }
 }

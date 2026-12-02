@@ -54,8 +54,8 @@ mod original_for;
 pub use element::{Attribute, ComponentOp, ElementOp, Namespace};
 mod callee;
 pub use callee::{
-    CalleeValue, ComponentCallee, ComponentChildren, ComponentTransportSpelling,
-    FrameworkSelection, FrameworkSelectorKind, InvalidCallee,
+    CalleeValue, ComponentCallee, ComponentChildren, ComponentRuntimeValue,
+    ComponentTransportSpelling, FrameworkSelection, FrameworkSelectorKind, InvalidCallee,
 };
 pub use handler::{HandlerId, OnHandlerRef};
 pub use model::{BindingContract, ModelOp};

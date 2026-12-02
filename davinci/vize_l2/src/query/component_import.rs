@@ -170,11 +170,17 @@ impl<'f, 'a> Model<'f, 'a> {
                     return;
                 }
                 let span = component.span;
-                let crate::op::ComponentCallee::Asset(tag) = &component.callee else {
-                    result = Err(ComponentImportIssue::UnresolvedTag(component.span));
-                    return;
+                let tag = match &component.callee {
+                    crate::op::ComponentCallee::Asset(tag) => *tag,
+                    crate::op::ComponentCallee::DirectValue(_, _)
+                    | crate::op::ComponentCallee::FrameworkSelection(_)
+                    | crate::op::ComponentCallee::ResolvedAssetSlots(_)
+                    | crate::op::ComponentCallee::ResolvedAssetArray(_)
+                    | crate::op::ComponentCallee::RuntimeValue(_, _) => {
+                        result = Err(ComponentImportIssue::UnresolvedTag(component.span));
+                        return;
+                    }
                 };
-                let tag = *tag;
                 result = (|| {
                     if issues.next()
                         != Some(&TemplateIssue {

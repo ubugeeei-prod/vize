@@ -6,7 +6,9 @@ use vize_l0::stage::Stage;
 use vize_l0::{Span, ensure_sufficient_stack};
 
 use super::Page;
-use crate::op::{ComponentCallee, ComponentChildren, FrameworkSelectorKind, Op};
+use crate::op::{
+    ComponentCallee, ComponentChildren, ComponentRuntimeValue, FrameworkSelectorKind, Op,
+};
 
 /// Owned semantic key input. The legacy page remains a one-way projection.
 ///
@@ -32,6 +34,8 @@ enum SemanticRole {
     RenderSlotProbeOnce,
     DefaultSlotValue,
     SlotObjectProperties,
+    ComponentResolvedAsset(ComponentChildren),
+    ComponentRuntimeValue(ComponentRuntimeValue, ComponentChildren),
 }
 
 impl SemanticPage {
@@ -101,10 +105,7 @@ impl KeyedArtifact for SemanticPage {
                 SemanticRole::ComponentDirectValue(span, children) => {
                     sink.feed_tag(1);
                     sink.feed_span(*span);
-                    sink.feed_tag(match children {
-                        ComponentChildren::Slots => 0,
-                        ComponentChildren::Array => 1,
-                    });
+                    feed_children(sink, *children);
                 }
                 SemanticRole::ComponentFrameworkSelection(kind, index) => {
                     sink.feed_tag(2);
@@ -121,9 +122,27 @@ impl KeyedArtifact for SemanticPage {
                 SemanticRole::RenderSlotProbeOnce => sink.feed_tag(7),
                 SemanticRole::DefaultSlotValue => sink.feed_tag(8),
                 SemanticRole::SlotObjectProperties => sink.feed_tag(9),
+                SemanticRole::ComponentResolvedAsset(children) => {
+                    sink.feed_tag(10);
+                    feed_children(sink, *children);
+                }
+                SemanticRole::ComponentRuntimeValue(value, children) => {
+                    sink.feed_tag(11);
+                    sink.feed_tag(match value {
+                        ComponentRuntimeValue::Fragment => 0,
+                    });
+                    feed_children(sink, *children);
+                }
             }
         }
     }
+}
+
+fn feed_children(sink: &mut KeySink, children: ComponentChildren) {
+    sink.feed_tag(match children {
+        ComponentChildren::Slots => 0,
+        ComponentChildren::Array => 1,
+    });
 }
 
 fn collect(ops: &[Op<'_>], roles: &mut Vec<SemanticRole>) {
@@ -133,6 +152,15 @@ fn collect(ops: &[Op<'_>], roles: &mut Vec<SemanticRole>) {
                 Op::Component(component) => {
                     roles.push(match &component.callee {
                         ComponentCallee::Asset(_) => SemanticRole::ComponentAsset,
+                        ComponentCallee::ResolvedAssetSlots(_) => {
+                            SemanticRole::ComponentResolvedAsset(ComponentChildren::Slots)
+                        }
+                        ComponentCallee::ResolvedAssetArray(_) => {
+                            SemanticRole::ComponentResolvedAsset(ComponentChildren::Array)
+                        }
+                        ComponentCallee::RuntimeValue(value, children) => {
+                            SemanticRole::ComponentRuntimeValue(*value, *children)
+                        }
                         ComponentCallee::DirectValue(value, children) => {
                             SemanticRole::ComponentDirectValue(value.span, *children)
                         }

@@ -11,7 +11,12 @@ pub(in crate::analysis) fn component_bindings(
     facts: &mut ComplexityAnalysis,
 ) -> u32 {
     match &component.callee {
-        ComponentCallee::Asset(_) => owner_bindings(walk, &component.bindings, depth, facts),
+        ComponentCallee::Asset(_)
+        | ComponentCallee::ResolvedAssetSlots(_)
+        | ComponentCallee::ResolvedAssetArray(_)
+        | ComponentCallee::RuntimeValue(_, _) => {
+            owner_bindings(walk, &component.bindings, depth, facts)
+        }
         ComponentCallee::DirectValue(value, _) => {
             let id = walk.mint_attached();
             score(value.expression, id, depth, facts);

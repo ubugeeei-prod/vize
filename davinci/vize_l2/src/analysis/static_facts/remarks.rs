@@ -130,9 +130,12 @@ pub(super) fn component<R: RemarkSink>(
         return;
     }
     let label = match &component.callee {
-        ComponentCallee::Asset(name) => *name,
+        ComponentCallee::Asset(name)
+        | ComponentCallee::ResolvedAssetSlots(name)
+        | ComponentCallee::ResolvedAssetArray(name) => *name,
         ComponentCallee::DirectValue(_, _) => "direct-value",
         ComponentCallee::FrameworkSelection(_) => "framework-selection",
+        ComponentCallee::RuntimeValue(crate::op::ComponentRuntimeValue::Fragment, _) => "Fragment",
     };
     props_result(
         remarks,
