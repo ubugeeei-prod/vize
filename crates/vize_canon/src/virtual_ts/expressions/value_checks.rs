@@ -86,6 +86,7 @@ impl<'a> TemplateValueChecks<'a> {
 pub(crate) struct TemplateValueCheckTables {
     share_dom_prop_types: bool,
     native_props: NativePropBindings,
+    needs_key_vnode_import: bool,
     directive_values: DirectiveValueBindings,
     component_ref_callbacks: ComponentRefCallbackBindings,
     model_modifiers: ModelModifierBindings,
@@ -95,20 +96,24 @@ pub(crate) struct TemplateValueCheckTables {
 impl TemplateValueCheckTables {
     pub(crate) fn collect(summary: &Croquis, options: &ScopeGenerationOptions<'_, '_>) -> Self {
         let legacy_vue2 = options.legacy_vue2;
+        // Preserve collector order; VNode name hygiene is prepared after model
+        // modifiers, just as it was when the map was initialized inline below.
+        let share_dom_prop_types =
+            !crate::virtual_ts::helpers::hygiene::authored_binding(summary, "$DomElementProp");
+        let model_modifiers = collect_model_modifier_bindings(
+            options.template_ast,
+            options.check_options.check_props && !legacy_vue2,
+        );
+        let (native_props, needs_key_vnode_import) = collect_native_prop_bindings(
+            options.template_ast,
+            summary,
+            options.check_options.check_props && !legacy_vue2,
+        );
         Self {
-            share_dom_prop_types: !crate::virtual_ts::helpers::hygiene::authored_binding(
-                summary,
-                "$DomElementProp",
-            ),
-            model_modifiers: collect_model_modifier_bindings(
-                options.template_ast,
-                options.check_options.check_props && !legacy_vue2,
-            ),
-            native_props: collect_native_prop_bindings(
-                options.template_ast,
-                summary,
-                options.check_options.check_props && !legacy_vue2,
-            ),
+            share_dom_prop_types,
+            model_modifiers,
+            native_props,
+            needs_key_vnode_import,
             directive_values: crate::virtual_ts::script_facts::with_bindings(summary, |bindings| {
                 collect_directive_value_bindings(
                     options.template_ast,
@@ -131,9 +136,7 @@ impl TemplateValueCheckTables {
     }
 
     pub(crate) fn needs_key_vnode_import(&self) -> bool {
-        self.native_props
-            .values()
-            .any(|binding| binding.dynamic_key_target().is_some())
+        self.needs_key_vnode_import
     }
 
     pub(crate) fn emit_valueless_directives(

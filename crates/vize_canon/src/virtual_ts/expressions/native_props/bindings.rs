@@ -13,10 +13,10 @@ pub(crate) fn collect_native_prop_bindings(
     root: Option<&RootNode<'_>>,
     summary: &vize_croquis::Croquis,
     enabled: bool,
-) -> NativePropBindings {
+) -> (NativePropBindings, bool) {
     let mut bindings = NativePropBindings::default();
     let Some(root) = root.filter(|_| enabled) else {
-        return bindings;
+        return (bindings, false);
     };
     let targets = ComponentTargets {
         summary,
@@ -27,8 +27,18 @@ pub(crate) fn collect_native_prop_bindings(
     for child in &root.children {
         collect_child_bindings(child, &mut bindings, &targets);
     }
-    bindings
+    // A VNode alias is prepared only when a dynamic key context is built.
+    // Keep the final-row check when that happened: a later binding can replace
+    // the same authored range, including with an ordinary component key.
+    let needs_key_vnode_import = targets.vnode_type.get().is_some()
+        && bindings
+            .values()
+            .any(|binding| binding.dynamic_key_target().is_some());
+    (bindings, needs_key_vnode_import)
 }
+
+#[cfg(test)]
+mod tests;
 
 fn collect_child_bindings(
     child: &TemplateChildNode<'_>,
