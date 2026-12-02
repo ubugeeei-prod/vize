@@ -1,0 +1,100 @@
+//! Original host syntax and lazy render regions, without callback extraction.
+
+use oxc_allocator::CloneIn;
+use oxc_ast::ast::{Expression, JSXElement, JSXFragment};
+use oxc_ast_visit::Visit;
+use oxc_span::GetSpan;
+use vize_l0::{Box, Vec};
+use vize_l2::artifact::OpFamily;
+use vize_l2::expr::js::JsCoordinates;
+use vize_l2::expr::{ExprRef, JsExpr};
+use vize_l2::op::render_expr::validate_render_regions;
+use vize_l2::op::{Op, Region, RenderExprOp, RenderExprRegion};
+
+use super::{Cx, JsxRefusal, children, span, syntax::SyntaxSink};
+
+pub(super) fn lower<'a>(
+    cx: &mut Cx<'a, '_, impl SyntaxSink>,
+    expression: &Expression<'_>,
+    at: oxc_span::Span,
+) -> Result<Op<'a>, JsxRefusal> {
+    let original = expression;
+    let source = cx.slice(expression.span())?;
+    let authored = span(expression.span());
+    let coordinates = JsCoordinates::checked(cx.file.source, source, authored, authored.start, &[])
+        .map_err(|_| JsxRefusal::Span)?;
+    // The source parse arena is independent of this public lowering's output
+    // arena. Clone all AST-owned strings and children before retaining syntax.
+    let ast = cx
+        .allocator
+        .alloc(expression.clone_in(cx.allocator.as_oxc()));
+    let expression = ExprRef::Js(
+        JsExpr::from_retained_in(cx.allocator, ast, source, authored, coordinates)
+            .map_err(|_| JsxRefusal::Span)?,
+    );
+    cx.mint();
+    let mut roots = Roots {
+        regions: Vec::new_in(&cx.allocator),
+        error: None,
+        cx,
+    };
+    // Resolve JSX lexical bindings against the original semantic IDs. The
+    // retained clone deliberately has no authority over that separate table.
+    roots.visit_expression(original);
+    if let Some(error) = roots.error {
+        return Err(error);
+    }
+    validate_render_regions(expression, roots.regions.iter().map(|part| part.span))
+        .map_err(|_| JsxRefusal::Child)?;
+    roots.cx.observe(OpFamily::RenderExpr);
+    Ok(Op::RenderExpr(Box::new_in(
+        RenderExprOp {
+            expression,
+            regions: roots.regions,
+            span: span(at),
+        },
+        &roots.cx.allocator,
+    )))
+}
+
+struct Roots<'c, 'a, 's, S: SyntaxSink> {
+    cx: &'c mut Cx<'a, 's, S>,
+    regions: Vec<'a, RenderExprRegion<'a>>,
+    error: Option<JsxRefusal>,
+}
+
+impl<'a, S: SyntaxSink> Roots<'_, 'a, '_, S> {
+    fn root(&mut self, at: oxc_span::Span, region: Result<Region<'a>, JsxRefusal>) {
+        match region {
+            Ok(region) => self.regions.push(RenderExprRegion {
+                span: span(at),
+                region,
+            }),
+            Err(error) => self.error = Some(error),
+        }
+    }
+}
+
+impl<'x, S: SyntaxSink> Visit<'x> for Roots<'_, '_, '_, S> {
+    fn visit_jsx_element(&mut self, element: &JSXElement<'x>) {
+        if self.error.is_some() {
+            return;
+        }
+        let region = children::element(self.cx, element).map(|op| {
+            let mut ops = Vec::new_in(&self.cx.allocator);
+            ops.push(op);
+            Region { ops }
+        });
+        self.root(element.span, region);
+    }
+
+    fn visit_jsx_fragment(&mut self, fragment: &JSXFragment<'x>) {
+        if self.error.is_some() {
+            return;
+        }
+        let mut ops = Vec::new_in(&self.cx.allocator);
+        let region =
+            children::push_children(self.cx, &fragment.children, &mut ops).map(|()| Region { ops });
+        self.root(fragment.span, region);
+    }
+}

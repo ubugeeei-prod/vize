@@ -16,6 +16,9 @@ mod model;
 mod module;
 #[cfg(test)]
 mod module_tests;
+mod render_expr;
+#[cfg(test)]
+mod render_expr_tests;
 mod slots;
 #[cfg(test)]
 mod slots_tests;

@@ -37,6 +37,9 @@ pub(super) fn control_flow<'a>(
         Expression::ConditionalExpression(conditional) => {
             conditional_chain(cx, conditional, at).map(Some)
         }
+        Expression::CallExpression(call) if call.optional => {
+            super::render_expr::lower(cx, expression, at).map(Some)
+        }
         Expression::CallExpression(call) => map_call(cx, call, at).map(Some),
         _ => Err(JsxRefusal::Child),
     }
@@ -278,13 +281,21 @@ fn map_parts<'e, 'x>(
     };
     let (params, statements, expression_body) = match unwrap_parens(argument.as_expression()?) {
         Expression::ArrowFunctionExpression(arrow) => {
+            if arrow.r#async {
+                return None;
+            }
             (&*arrow.params, &arrow.body.statements, arrow.expression)
         }
-        Expression::FunctionExpression(function) => (
-            &*function.params,
-            &function.body.as_ref()?.statements,
-            false,
-        ),
+        Expression::FunctionExpression(function) => {
+            if function.r#async || function.generator {
+                return None;
+            }
+            (
+                &*function.params,
+                &function.body.as_ref()?.statements,
+                false,
+            )
+        }
         _ => return None,
     };
     if params.items.len() > 2 || params.rest.is_some() {

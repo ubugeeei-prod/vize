@@ -178,7 +178,7 @@ pub(super) fn value_child<'a>(
     at: oxc_span::Span,
 ) -> Result<Op<'a>, JsxRefusal> {
     if contains_jsx(expression) {
-        return Err(JsxRefusal::Child);
+        return super::render_expr::lower(cx, expression, at);
     }
     cx.mint();
     cx.observe(OpFamily::ChildValue);
