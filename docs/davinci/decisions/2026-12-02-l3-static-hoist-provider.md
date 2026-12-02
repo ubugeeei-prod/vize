@@ -36,6 +36,12 @@ owners, including static/dynamic values, binding modifier precedence, reserved
 keys, self-bound expressions, slots, comments, control regions, SVG and MathML
 integration points. Empty/text-only owners have no invented rows.
 
+With `client-server-decisions` also enabled, the suite compares the paired
+client's shared columns with the independent L2 producer and separate DOM/SSR
+walks at 4, 64 and 67 nodes. This exercises both paired builders at their
+boundary. The server's existing SSR facts remain exact; original namespace,
+slot-carrier and control refusals retain their complete errors.
+
 At source `9c358343c6827a8f289867738745bc3adb513350`, local repository smoke
 compared 891 Vue files / 737 HTML templates / 3,028 owners under all three
 policies with zero differences. This sparse checkout sweep is smoke scope,

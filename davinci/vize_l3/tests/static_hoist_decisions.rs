@@ -19,6 +19,10 @@ use vize_l2::{
 };
 use vize_l3::decision::{StaticLevel, build_decisions, policy::TargetPolicy};
 
+#[cfg(feature = "client-server-decisions")]
+#[path = "static_hoist_decisions/paired.rs"]
+mod paired;
+
 fn compare(source: &str, caps: LegacyCaps) -> usize {
     let arena = Allocator::default();
     let (surface, errors) = parse(&arena, source);
