@@ -127,7 +127,7 @@ jobs:
           console.log('before:', before);
           const action = fs.readFileSync('.github/actions/restore-source-cli/action.yml', 'utf8');
           const command = action.match(/- name: Install the checkout-selected Rust toolchain before identity verification\n\s+shell: bash\n\s+run: ([^\n]+)/)?.[1];
-          assert.equal(command, 'rustup toolchain install');
+          assert.equal(command, 'rustup toolchain install --no-self-update');
           const install = spawnSync('/bin/bash', ['--noprofile', '--norc', '-e', '-o', 'pipefail', '-c', command], {cwd: root, stdio: 'inherit', timeout: 1200000});
           assert.equal(install.error, undefined);
           assert.equal(install.status, 0);
