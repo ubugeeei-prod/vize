@@ -3,8 +3,9 @@
 This successor descends from the accepted external source capsule2efffe37.
 The original capsule and product B629/C5452 worktrees remain unchanged. The
 product correctness receipt46960850465 (113runtime,14docs,2148trackedVue files)
-is retained within its original bounded scope. This driver has not been built
-or executed natively. No new product/performance/native-completion credit exists.
+is retained within its original bounded scope. The first hosted predecessor
+failed as recorded below; this mechanical successor has not been built or run.
+No performance/native-completion credit exists.
 
 The new executable manifest admits the four real Linux Rust/Cargo identity
 fields from identity-only run46981775067/job143824532580/artifact15660553867.
@@ -47,7 +48,7 @@ preserved. The jobs use full physical B/C checkouts and jobs2; controller35min,
 command15min/minremaining, shellfalse and SIGKILL. The hosted source bounds each
 lane at75min, including bounded source checkout/tool installation/uploads; the
 read-only final join has15min. These are unexecuted review inputs, not deadline
-extensions or results from an earlier run. External build steps have40min (3min bounded authentication +35min controller +2min raw-flush margin); the join step has6min within its15min job so its authentication and read-only comparison can retain refusals. Separate hosts provide correctness
+extensions. External build steps have40min (3min bounded authentication +35min controller +2min raw-flush margin); the join step has6min within its15min job so its authentication and read-only comparison can retain refusals. Separate hosts provide correctness
 receipts, without any measured-host or wall-time equivalence claim.
 
 Actual Cargo metadata, full graph projection, compiler JSON/effective profile,
@@ -75,6 +76,34 @@ with typed-unavailable private pass counts; an independent resident observer
 replay stays explicitly separate. No fallback receives migrated-route credit.
 New cooked-text, JSX callee/RenderExpr and TSRX-map sources remain excluded.
 
-Actual Linux build, native adapter admission and Node24 execution of these new
-controllers are still outstanding. Local pure/type/rustfmt/actionlint checks do
-not replace them. Full performance needs a later exact-source freeze/root go.
+Complete all12 Linux build/adapter admission remains outstanding. Local
+pure/type/rustfmt/actionlint checks do not replace it. Full performance needs a
+later exact-source freeze/root go.
+
+## Preserved first hosted failure and mechanical successor
+
+The authorized first hosted source5c5649, carrying unchanged capsule2549cb2,
+ran once as46993239821. All six lanes and the final join ended FAILED. Seven
+uploaded artifacts have authenticated ZIP sizes/hashes; every first raw buffer
+and compiler diagnostic remains available. The audit is retained in
+`source-preparation/first-preflight-46993239821/`.
+
+All B lanes stopped before Cargo build: sparse local preparation lacked20
+tracked README files, causing5/14/20 null-to-README.md full-graph differences for
+D/S/Q. Exact B629 Git-object bytes were physically restored; no source Git tree
+or lock changed. `refresh-physical-metadata.mts` reran only the same twelve
+locked/offline metadata commands into new metadata-final-v3, preserving v2.
+All C graphs are identical; all B changes are exactly those README fields,
+including instruction recipes. No metadata field is dropped or normalized.
+
+D-C and Q-C native recipes built, copied real ELFs, validated12 and50 complete
+responses, and passed source/pin checks before deleting their completed targets.
+Those62 candidate-only partials establish no cross-source parity. Both following
+instruction recipes compiled successfully but the strict Cargo parser rejected
+gungraun-common's valid empty ABI VALUE. The repair allows only empty string
+values; keys, arity and types remain checked. It does not retroactively accept
+instruction ELFs or validation. S-C failed with22 adapter-only compile errors:
+21 upstream non-exhaustive OXC patterns plus private Span alignment storage.
+Required rest patterns preserve all95 pinned public fields and the wire/schema.
+The join refused missing complete lane evidence. No partial result grants full
+build success, Host10 migration authority or performance acceptance.

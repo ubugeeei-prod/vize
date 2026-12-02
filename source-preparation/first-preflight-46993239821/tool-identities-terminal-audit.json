@@ -1,0 +1,476 @@
+[
+  {
+    "lane": "D-B",
+    "members": 34,
+    "commands": [
+      {
+        "id": "cargo-version",
+        "argv": [
+          "/home/runner/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+          "--version"
+        ]
+      },
+      {
+        "id": "checkout",
+        "argv": [
+          "/usr/bin/git",
+          "rev-parse",
+          "HEAD"
+        ]
+      },
+      {
+        "id": "helper-authored-source",
+        "argv": [
+          "/usr/bin/git",
+          "show",
+          "5c5649a9163000cf46fc0af43afbd025c156ec79:source-preparation/host-identity.mts"
+        ]
+      },
+      {
+        "id": "install",
+        "argv": [
+          "/home/runner/.cargo/bin/rustup",
+          "toolchain",
+          "install",
+          "1.100.0",
+          "--profile",
+          "minimal",
+          "--no-self-update"
+        ]
+      },
+      {
+        "id": "rustc-vv",
+        "argv": [
+          "/home/runner/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/rustc",
+          "--version",
+          "--verbose"
+        ]
+      },
+      {
+        "id": "rustup-version",
+        "argv": [
+          "/home/runner/.cargo/bin/rustup",
+          "--version"
+        ]
+      },
+      {
+        "id": "which-cargo",
+        "argv": [
+          "/home/runner/.cargo/bin/rustup",
+          "which",
+          "--toolchain",
+          "1.100.0",
+          "cargo"
+        ]
+      },
+      {
+        "id": "which-rustc",
+        "argv": [
+          "/home/runner/.cargo/bin/rustup",
+          "which",
+          "--toolchain",
+          "1.100.0",
+          "rustc"
+        ]
+      }
+    ],
+    "elapsed_ms": 8627,
+    "tool_hashes_match": true,
+    "actual_helper_hash_matches_b285": true
+  },
+  {
+    "lane": "Q-B",
+    "members": 34,
+    "commands": [
+      {
+        "id": "cargo-version",
+        "argv": [
+          "/home/runner/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+          "--version"
+        ]
+      },
+      {
+        "id": "checkout",
+        "argv": [
+          "/usr/bin/git",
+          "rev-parse",
+          "HEAD"
+        ]
+      },
+      {
+        "id": "helper-authored-source",
+        "argv": [
+          "/usr/bin/git",
+          "show",
+          "5c5649a9163000cf46fc0af43afbd025c156ec79:source-preparation/host-identity.mts"
+        ]
+      },
+      {
+        "id": "install",
+        "argv": [
+          "/home/runner/.cargo/bin/rustup",
+          "toolchain",
+          "install",
+          "1.100.0",
+          "--profile",
+          "minimal",
+          "--no-self-update"
+        ]
+      },
+      {
+        "id": "rustc-vv",
+        "argv": [
+          "/home/runner/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/rustc",
+          "--version",
+          "--verbose"
+        ]
+      },
+      {
+        "id": "rustup-version",
+        "argv": [
+          "/home/runner/.cargo/bin/rustup",
+          "--version"
+        ]
+      },
+      {
+        "id": "which-cargo",
+        "argv": [
+          "/home/runner/.cargo/bin/rustup",
+          "which",
+          "--toolchain",
+          "1.100.0",
+          "cargo"
+        ]
+      },
+      {
+        "id": "which-rustc",
+        "argv": [
+          "/home/runner/.cargo/bin/rustup",
+          "which",
+          "--toolchain",
+          "1.100.0",
+          "rustc"
+        ]
+      }
+    ],
+    "elapsed_ms": 7487,
+    "tool_hashes_match": true,
+    "actual_helper_hash_matches_b285": true
+  },
+  {
+    "lane": "S-B",
+    "members": 34,
+    "commands": [
+      {
+        "id": "cargo-version",
+        "argv": [
+          "/home/runner/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+          "--version"
+        ]
+      },
+      {
+        "id": "checkout",
+        "argv": [
+          "/usr/bin/git",
+          "rev-parse",
+          "HEAD"
+        ]
+      },
+      {
+        "id": "helper-authored-source",
+        "argv": [
+          "/usr/bin/git",
+          "show",
+          "5c5649a9163000cf46fc0af43afbd025c156ec79:source-preparation/host-identity.mts"
+        ]
+      },
+      {
+        "id": "install",
+        "argv": [
+          "/home/runner/.cargo/bin/rustup",
+          "toolchain",
+          "install",
+          "1.100.0",
+          "--profile",
+          "minimal",
+          "--no-self-update"
+        ]
+      },
+      {
+        "id": "rustc-vv",
+        "argv": [
+          "/home/runner/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/rustc",
+          "--version",
+          "--verbose"
+        ]
+      },
+      {
+        "id": "rustup-version",
+        "argv": [
+          "/home/runner/.cargo/bin/rustup",
+          "--version"
+        ]
+      },
+      {
+        "id": "which-cargo",
+        "argv": [
+          "/home/runner/.cargo/bin/rustup",
+          "which",
+          "--toolchain",
+          "1.100.0",
+          "cargo"
+        ]
+      },
+      {
+        "id": "which-rustc",
+        "argv": [
+          "/home/runner/.cargo/bin/rustup",
+          "which",
+          "--toolchain",
+          "1.100.0",
+          "rustc"
+        ]
+      }
+    ],
+    "elapsed_ms": 9919,
+    "tool_hashes_match": true,
+    "actual_helper_hash_matches_b285": true
+  },
+  {
+    "lane": "D-C",
+    "members": 34,
+    "commands": [
+      {
+        "id": "cargo-version",
+        "argv": [
+          "/home/runner/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+          "--version"
+        ]
+      },
+      {
+        "id": "checkout",
+        "argv": [
+          "/usr/bin/git",
+          "rev-parse",
+          "HEAD"
+        ]
+      },
+      {
+        "id": "helper-authored-source",
+        "argv": [
+          "/usr/bin/git",
+          "show",
+          "5c5649a9163000cf46fc0af43afbd025c156ec79:source-preparation/host-identity.mts"
+        ]
+      },
+      {
+        "id": "install",
+        "argv": [
+          "/home/runner/.cargo/bin/rustup",
+          "toolchain",
+          "install",
+          "1.100.0",
+          "--profile",
+          "minimal",
+          "--no-self-update"
+        ]
+      },
+      {
+        "id": "rustc-vv",
+        "argv": [
+          "/home/runner/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/rustc",
+          "--version",
+          "--verbose"
+        ]
+      },
+      {
+        "id": "rustup-version",
+        "argv": [
+          "/home/runner/.cargo/bin/rustup",
+          "--version"
+        ]
+      },
+      {
+        "id": "which-cargo",
+        "argv": [
+          "/home/runner/.cargo/bin/rustup",
+          "which",
+          "--toolchain",
+          "1.100.0",
+          "cargo"
+        ]
+      },
+      {
+        "id": "which-rustc",
+        "argv": [
+          "/home/runner/.cargo/bin/rustup",
+          "which",
+          "--toolchain",
+          "1.100.0",
+          "rustc"
+        ]
+      }
+    ],
+    "elapsed_ms": 8657,
+    "tool_hashes_match": true,
+    "actual_helper_hash_matches_b285": true
+  },
+  {
+    "lane": "S-C",
+    "members": 34,
+    "commands": [
+      {
+        "id": "cargo-version",
+        "argv": [
+          "/home/runner/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+          "--version"
+        ]
+      },
+      {
+        "id": "checkout",
+        "argv": [
+          "/usr/bin/git",
+          "rev-parse",
+          "HEAD"
+        ]
+      },
+      {
+        "id": "helper-authored-source",
+        "argv": [
+          "/usr/bin/git",
+          "show",
+          "5c5649a9163000cf46fc0af43afbd025c156ec79:source-preparation/host-identity.mts"
+        ]
+      },
+      {
+        "id": "install",
+        "argv": [
+          "/home/runner/.cargo/bin/rustup",
+          "toolchain",
+          "install",
+          "1.100.0",
+          "--profile",
+          "minimal",
+          "--no-self-update"
+        ]
+      },
+      {
+        "id": "rustc-vv",
+        "argv": [
+          "/home/runner/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/rustc",
+          "--version",
+          "--verbose"
+        ]
+      },
+      {
+        "id": "rustup-version",
+        "argv": [
+          "/home/runner/.cargo/bin/rustup",
+          "--version"
+        ]
+      },
+      {
+        "id": "which-cargo",
+        "argv": [
+          "/home/runner/.cargo/bin/rustup",
+          "which",
+          "--toolchain",
+          "1.100.0",
+          "cargo"
+        ]
+      },
+      {
+        "id": "which-rustc",
+        "argv": [
+          "/home/runner/.cargo/bin/rustup",
+          "which",
+          "--toolchain",
+          "1.100.0",
+          "rustc"
+        ]
+      }
+    ],
+    "elapsed_ms": 10193,
+    "tool_hashes_match": true,
+    "actual_helper_hash_matches_b285": true
+  },
+  {
+    "lane": "Q-C",
+    "members": 34,
+    "commands": [
+      {
+        "id": "cargo-version",
+        "argv": [
+          "/home/runner/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+          "--version"
+        ]
+      },
+      {
+        "id": "checkout",
+        "argv": [
+          "/usr/bin/git",
+          "rev-parse",
+          "HEAD"
+        ]
+      },
+      {
+        "id": "helper-authored-source",
+        "argv": [
+          "/usr/bin/git",
+          "show",
+          "5c5649a9163000cf46fc0af43afbd025c156ec79:source-preparation/host-identity.mts"
+        ]
+      },
+      {
+        "id": "install",
+        "argv": [
+          "/home/runner/.cargo/bin/rustup",
+          "toolchain",
+          "install",
+          "1.100.0",
+          "--profile",
+          "minimal",
+          "--no-self-update"
+        ]
+      },
+      {
+        "id": "rustc-vv",
+        "argv": [
+          "/home/runner/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/rustc",
+          "--version",
+          "--verbose"
+        ]
+      },
+      {
+        "id": "rustup-version",
+        "argv": [
+          "/home/runner/.cargo/bin/rustup",
+          "--version"
+        ]
+      },
+      {
+        "id": "which-cargo",
+        "argv": [
+          "/home/runner/.cargo/bin/rustup",
+          "which",
+          "--toolchain",
+          "1.100.0",
+          "cargo"
+        ]
+      },
+      {
+        "id": "which-rustc",
+        "argv": [
+          "/home/runner/.cargo/bin/rustup",
+          "which",
+          "--toolchain",
+          "1.100.0",
+          "rustc"
+        ]
+      }
+    ],
+    "elapsed_ms": 11714,
+    "tool_hashes_match": true,
+    "actual_helper_hash_matches_b285": true
+  }
+]

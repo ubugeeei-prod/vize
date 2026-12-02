@@ -1,0 +1,23 @@
+{
+  "schema": "vize.Q-C-native-raw-command-audit.v1",
+  "run": 46993239821,
+  "raw_status": {
+    "code": 0,
+    "signal": null,
+    "error": null
+  },
+  "raw_argv": [
+    "/tmp/l3-owner-correctness/probe",
+    "Q",
+    "validate"
+  ],
+  "source_sha": "5452bc76eb980a1c5ac56c2b1bd1979f071b3a1e",
+  "binary_sha256": "5f32187ab986acce6b6319d00af5d7e29d9b8e80f1a3cec98afb13c55d14b4fc",
+  "stdout_sha256": "b0009db601a88b738edcb1577d1085cc65b0c637185674a1f8227697a802056d",
+  "stdout_bytes": 4605313,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_bytes": 0,
+  "parsed_jsonl_lines": 51,
+  "product_processes_executed_by_audit": 0,
+  "performance_evidence": false
+}

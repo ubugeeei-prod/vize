@@ -1,0 +1,162 @@
+[
+  {
+    "path": "crates/vize_armature/README.md",
+    "git_oid": "b4e1563da6d4697dad714a7d2acb78374886c213",
+    "bytes": 990,
+    "sha256": "9634f8f09781280bf686aec9b5bca594908b1802ab52dc57c780a960a0c069a5",
+    "physical_baseline_exists_before": false,
+    "physical_baseline_restored": true
+  },
+  {
+    "path": "crates/vize_atelier_core/README.md",
+    "git_oid": "105ad4ddf8be90c19b2eb91cd920918b49af0d59",
+    "bytes": 1124,
+    "sha256": "2372651cc2d5ff43d912cece86b5ee1905466ff45c9569c7f0f211165bb9e3ca",
+    "physical_baseline_exists_before": false,
+    "physical_baseline_restored": true
+  },
+  {
+    "path": "crates/vize_atelier_dom/README.md",
+    "git_oid": "54de25ca7f475935f137b007f9f6bf16fead28ed",
+    "bytes": 956,
+    "sha256": "90625ae153df5e6fbb831f8ab565d0bd25e11cdf88d16ef3139eb2119070fc83",
+    "physical_baseline_exists_before": false,
+    "physical_baseline_restored": true
+  },
+  {
+    "path": "crates/vize_atelier_jsx/README.md",
+    "git_oid": "7a89dfd2eb8e9f6963f790dd926f2e724a4e733f",
+    "bytes": 3378,
+    "sha256": "16c0b8cbe1ea88951c6de0677928a7283fb709be727e9dec40e8fd4596256227",
+    "physical_baseline_exists_before": false,
+    "physical_baseline_restored": true
+  },
+  {
+    "path": "crates/vize_atelier_sfc/README.md",
+    "git_oid": "f9f2aa7e1dae8cc1d82328355b79fa7cd800783a",
+    "bytes": 1569,
+    "sha256": "a06a36dd8158fa39ac4e2a436ab95ba1fd5aecefb34bddbf693c215a334d4fbf",
+    "physical_baseline_exists_before": false,
+    "physical_baseline_restored": true
+  },
+  {
+    "path": "crates/vize_atelier_ssr/README.md",
+    "git_oid": "29fbc8d45c80b7122a4e21cee8e9eef24ae68482",
+    "bytes": 990,
+    "sha256": "d4fd78853f6611b483307756dc9bac744e3eb0f8e96bd6a4ba32ae681b69bf1b",
+    "physical_baseline_exists_before": false,
+    "physical_baseline_restored": true
+  },
+  {
+    "path": "crates/vize_atelier_vapor/README.md",
+    "git_oid": "f2c61198e1f287c27088a894d36b3233a888be9a",
+    "bytes": 988,
+    "sha256": "b1c9506f629c41580a7265c5937a36a7e4dc11350d7dae5377e13c3e2afde91e",
+    "physical_baseline_exists_before": false,
+    "physical_baseline_restored": true
+  },
+  {
+    "path": "crates/vize_canon/README.md",
+    "git_oid": "551d8d5fe0493a5bca5d382717cbfd37862b734c",
+    "bytes": 1110,
+    "sha256": "f49d75beacb1143bac7df2b47b025e1156f526a338308588848068b9a0d75b5f",
+    "physical_baseline_exists_before": false,
+    "physical_baseline_restored": true
+  },
+  {
+    "path": "crates/vize_carton/README.md",
+    "git_oid": "442bada7982224826d63426b8cf21d806b1f79dc",
+    "bytes": 1263,
+    "sha256": "113094a64c43bb7580c8562934ded68023b732751432b42cb6ed0b7b4c9e78a6",
+    "physical_baseline_exists_before": false,
+    "physical_baseline_restored": true
+  },
+  {
+    "path": "crates/vize_croquis/README.md",
+    "git_oid": "4fa22372ab1034ebd2e212420ede34ab5cc6d60f",
+    "bytes": 1392,
+    "sha256": "c16cd2334537f0089c7a1d1d0b6b3ada3b87e5595489585a2a3d504f2542d808",
+    "physical_baseline_exists_before": false,
+    "physical_baseline_restored": true
+  },
+  {
+    "path": "crates/vize_croquis_cf/README.md",
+    "git_oid": "83d0b03ac5e0e24a397f1ed2e67bda0fd5751941",
+    "bytes": 595,
+    "sha256": "fdb45c10ee40f8af7fc08c42a8088fff8a68f9285c561a41a87ad093d9093291",
+    "physical_baseline_exists_before": false,
+    "physical_baseline_restored": true
+  },
+  {
+    "path": "crates/vize_maestro/README.md",
+    "git_oid": "f05edabe4a6874f020e3cb42b17a0f81bc36a570",
+    "bytes": 752,
+    "sha256": "aeac470c1d5e25a5c0434cadf1649b34e7c5e13e2721df1a9f24d8babde1aef2",
+    "physical_baseline_exists_before": false,
+    "physical_baseline_restored": true
+  },
+  {
+    "path": "crates/vize_musea/README.md",
+    "git_oid": "1b4204b43b6a8aaf518f5795fcf9d460283d554c",
+    "bytes": 2007,
+    "sha256": "bfdc475f55aaad7b90fc171ece5d720aa49ff4251cecd7e4e85da0281d43099b",
+    "physical_baseline_exists_before": false,
+    "physical_baseline_restored": true
+  },
+  {
+    "path": "crates/vize_patina/README.md",
+    "git_oid": "8a263f60ecc2cd518965b1411a1ea8ac468ecdd6",
+    "bytes": 2669,
+    "sha256": "8456fc2444c3b641a190e52433b9d9273258d3b6fd119e55b0c52f3cf6dd53af",
+    "physical_baseline_exists_before": false,
+    "physical_baseline_restored": true
+  },
+  {
+    "path": "crates/vize_relief/README.md",
+    "git_oid": "07cf2a03163d6494b51a72971d1aff730d6e34bd",
+    "bytes": 948,
+    "sha256": "d62123520a2ea0958272b2618e2f19934b4fc32e06d4da5d1342420abd27f0f7",
+    "physical_baseline_exists_before": false,
+    "physical_baseline_restored": true
+  },
+  {
+    "path": "davinci/vize_l0_derive/README.md",
+    "git_oid": "5b50abb0f63cb6d969eec43f9eb461e688dffaf0",
+    "bytes": 369,
+    "sha256": "40d70c8bbe254b16341e7ea368ff906231397c89bbdebf03586fa681caa58098",
+    "physical_baseline_exists_before": false,
+    "physical_baseline_restored": true
+  },
+  {
+    "path": "davinci/vize_l1/README.md",
+    "git_oid": "77f7030174096a7df8fbab3193635ffe23a79a80",
+    "bytes": 348,
+    "sha256": "4d7271423e12db09a8f9e1a9e0c74aea3e341e392f366f0d6c8ebeaf193637ed",
+    "physical_baseline_exists_before": false,
+    "physical_baseline_restored": true
+  },
+  {
+    "path": "davinci/vize_l1_to_l2/README.md",
+    "git_oid": "95d868b2b248a25127424ef0d300d26efa613841",
+    "bytes": 366,
+    "sha256": "e65e2c16e56ba7f23a57f2433501c90b198a8455518c9e111921669543b2638a",
+    "physical_baseline_exists_before": false,
+    "physical_baseline_restored": true
+  },
+  {
+    "path": "davinci/vize_l2/README.md",
+    "git_oid": "3bdbec02c9d69539f361cd0cec24f4a402bf9b77",
+    "bytes": 713,
+    "sha256": "14846bccf019f5f8aacf0182b71d4c4fd3e97b33b88773147fee37cca8f6a548",
+    "physical_baseline_exists_before": false,
+    "physical_baseline_restored": true
+  },
+  {
+    "path": "upstream/forks/oxc_parser/README.md",
+    "git_oid": "319d4091b5eadfc64616def01411e0acf61ae946",
+    "bytes": 1850,
+    "sha256": "77877184beb27ddc495af7b481ef86275b34792cb305482af062499436f76fc2",
+    "physical_baseline_exists_before": false,
+    "physical_baseline_restored": true
+  }
+]

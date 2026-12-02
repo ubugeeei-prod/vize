@@ -1,0 +1,329 @@
+[
+  {
+    "packet": "D",
+    "rows": [
+      {
+        "path": "/graph/packages/151/readme",
+        "expected": null,
+        "actual": "README.md",
+        "package": "vize_l0_derive",
+        "id": "path+file:///tmp/l3-owner-build/source/davinci/vize_l0_derive#0.474.0",
+        "manifest_path": "/tmp/l3-owner-build/source/davinci/vize_l0_derive/Cargo.toml"
+      },
+      {
+        "path": "/graph/packages/152/readme",
+        "expected": null,
+        "actual": "README.md",
+        "package": "vize_l1",
+        "id": "path+file:///tmp/l3-owner-build/source/davinci/vize_l1#0.474.0",
+        "manifest_path": "/tmp/l3-owner-build/source/davinci/vize_l1/Cargo.toml"
+      },
+      {
+        "path": "/graph/packages/153/readme",
+        "expected": null,
+        "actual": "README.md",
+        "package": "vize_l1_to_l2",
+        "id": "path+file:///tmp/l3-owner-build/source/davinci/vize_l1_to_l2#0.474.0",
+        "manifest_path": "/tmp/l3-owner-build/source/davinci/vize_l1_to_l2/Cargo.toml"
+      },
+      {
+        "path": "/graph/packages/154/readme",
+        "expected": null,
+        "actual": "README.md",
+        "package": "vize_l2",
+        "id": "path+file:///tmp/l3-owner-build/source/davinci/vize_l2#0.474.0",
+        "manifest_path": "/tmp/l3-owner-build/source/davinci/vize_l2/Cargo.toml"
+      },
+      {
+        "path": "/graph/packages/158/readme",
+        "expected": null,
+        "actual": "README.md",
+        "package": "vize_oxc_parser",
+        "id": "path+file:///tmp/l3-owner-build/source/upstream/forks/oxc_parser#vize_oxc_parser@0.474.0",
+        "manifest_path": "/tmp/l3-owner-build/source/upstream/forks/oxc_parser/Cargo.toml"
+      }
+    ]
+  },
+  {
+    "packet": "S",
+    "rows": [
+      {
+        "path": "/graph/packages/206/readme",
+        "expected": null,
+        "actual": "README.md",
+        "package": "vize_armature",
+        "id": "path+file:///tmp/l3-owner-build/source/crates/vize_armature#0.474.0",
+        "manifest_path": "/tmp/l3-owner-build/source/crates/vize_armature/Cargo.toml"
+      },
+      {
+        "path": "/graph/packages/207/readme",
+        "expected": null,
+        "actual": "README.md",
+        "package": "vize_atelier_core",
+        "id": "path+file:///tmp/l3-owner-build/source/crates/vize_atelier_core#0.474.0",
+        "manifest_path": "/tmp/l3-owner-build/source/crates/vize_atelier_core/Cargo.toml"
+      },
+      {
+        "path": "/graph/packages/208/readme",
+        "expected": null,
+        "actual": "README.md",
+        "package": "vize_atelier_dom",
+        "id": "path+file:///tmp/l3-owner-build/source/crates/vize_atelier_dom#0.474.0",
+        "manifest_path": "/tmp/l3-owner-build/source/crates/vize_atelier_dom/Cargo.toml"
+      },
+      {
+        "path": "/graph/packages/209/readme",
+        "expected": null,
+        "actual": "README.md",
+        "package": "vize_atelier_sfc",
+        "id": "path+file:///tmp/l3-owner-build/source/crates/vize_atelier_sfc#0.474.0",
+        "manifest_path": "/tmp/l3-owner-build/source/crates/vize_atelier_sfc/Cargo.toml"
+      },
+      {
+        "path": "/graph/packages/210/readme",
+        "expected": null,
+        "actual": "README.md",
+        "package": "vize_atelier_ssr",
+        "id": "path+file:///tmp/l3-owner-build/source/crates/vize_atelier_ssr#0.474.0",
+        "manifest_path": "/tmp/l3-owner-build/source/crates/vize_atelier_ssr/Cargo.toml"
+      },
+      {
+        "path": "/graph/packages/211/readme",
+        "expected": null,
+        "actual": "README.md",
+        "package": "vize_atelier_vapor",
+        "id": "path+file:///tmp/l3-owner-build/source/crates/vize_atelier_vapor#0.474.0",
+        "manifest_path": "/tmp/l3-owner-build/source/crates/vize_atelier_vapor/Cargo.toml"
+      },
+      {
+        "path": "/graph/packages/212/readme",
+        "expected": null,
+        "actual": "README.md",
+        "package": "vize_carton",
+        "id": "path+file:///tmp/l3-owner-build/source/crates/vize_carton#0.474.0",
+        "manifest_path": "/tmp/l3-owner-build/source/crates/vize_carton/Cargo.toml"
+      },
+      {
+        "path": "/graph/packages/213/readme",
+        "expected": null,
+        "actual": "README.md",
+        "package": "vize_croquis",
+        "id": "path+file:///tmp/l3-owner-build/source/crates/vize_croquis#0.474.0",
+        "manifest_path": "/tmp/l3-owner-build/source/crates/vize_croquis/Cargo.toml"
+      },
+      {
+        "path": "/graph/packages/215/readme",
+        "expected": null,
+        "actual": "README.md",
+        "package": "vize_l0_derive",
+        "id": "path+file:///tmp/l3-owner-build/source/davinci/vize_l0_derive#0.474.0",
+        "manifest_path": "/tmp/l3-owner-build/source/davinci/vize_l0_derive/Cargo.toml"
+      },
+      {
+        "path": "/graph/packages/216/readme",
+        "expected": null,
+        "actual": "README.md",
+        "package": "vize_l1",
+        "id": "path+file:///tmp/l3-owner-build/source/davinci/vize_l1#0.474.0",
+        "manifest_path": "/tmp/l3-owner-build/source/davinci/vize_l1/Cargo.toml"
+      },
+      {
+        "path": "/graph/packages/217/readme",
+        "expected": null,
+        "actual": "README.md",
+        "package": "vize_l1_to_l2",
+        "id": "path+file:///tmp/l3-owner-build/source/davinci/vize_l1_to_l2#0.474.0",
+        "manifest_path": "/tmp/l3-owner-build/source/davinci/vize_l1_to_l2/Cargo.toml"
+      },
+      {
+        "path": "/graph/packages/218/readme",
+        "expected": null,
+        "actual": "README.md",
+        "package": "vize_l2",
+        "id": "path+file:///tmp/l3-owner-build/source/davinci/vize_l2#0.474.0",
+        "manifest_path": "/tmp/l3-owner-build/source/davinci/vize_l2/Cargo.toml"
+      },
+      {
+        "path": "/graph/packages/224/readme",
+        "expected": null,
+        "actual": "README.md",
+        "package": "vize_oxc_parser",
+        "id": "path+file:///tmp/l3-owner-build/source/upstream/forks/oxc_parser#vize_oxc_parser@0.474.0",
+        "manifest_path": "/tmp/l3-owner-build/source/upstream/forks/oxc_parser/Cargo.toml"
+      },
+      {
+        "path": "/graph/packages/226/readme",
+        "expected": null,
+        "actual": "README.md",
+        "package": "vize_relief",
+        "id": "path+file:///tmp/l3-owner-build/source/crates/vize_relief#0.474.0",
+        "manifest_path": "/tmp/l3-owner-build/source/crates/vize_relief/Cargo.toml"
+      }
+    ]
+  },
+  {
+    "packet": "Q",
+    "rows": [
+      {
+        "path": "/graph/packages/293/readme",
+        "expected": null,
+        "actual": "README.md",
+        "package": "vize_armature",
+        "id": "path+file:///tmp/l3-owner-build/source/crates/vize_armature#0.474.0",
+        "manifest_path": "/tmp/l3-owner-build/source/crates/vize_armature/Cargo.toml"
+      },
+      {
+        "path": "/graph/packages/294/readme",
+        "expected": null,
+        "actual": "README.md",
+        "package": "vize_atelier_core",
+        "id": "path+file:///tmp/l3-owner-build/source/crates/vize_atelier_core#0.474.0",
+        "manifest_path": "/tmp/l3-owner-build/source/crates/vize_atelier_core/Cargo.toml"
+      },
+      {
+        "path": "/graph/packages/295/readme",
+        "expected": null,
+        "actual": "README.md",
+        "package": "vize_atelier_dom",
+        "id": "path+file:///tmp/l3-owner-build/source/crates/vize_atelier_dom#0.474.0",
+        "manifest_path": "/tmp/l3-owner-build/source/crates/vize_atelier_dom/Cargo.toml"
+      },
+      {
+        "path": "/graph/packages/296/readme",
+        "expected": null,
+        "actual": "README.md",
+        "package": "vize_atelier_jsx",
+        "id": "path+file:///tmp/l3-owner-build/source/crates/vize_atelier_jsx#0.474.0",
+        "manifest_path": "/tmp/l3-owner-build/source/crates/vize_atelier_jsx/Cargo.toml"
+      },
+      {
+        "path": "/graph/packages/297/readme",
+        "expected": null,
+        "actual": "README.md",
+        "package": "vize_atelier_sfc",
+        "id": "path+file:///tmp/l3-owner-build/source/crates/vize_atelier_sfc#0.474.0",
+        "manifest_path": "/tmp/l3-owner-build/source/crates/vize_atelier_sfc/Cargo.toml"
+      },
+      {
+        "path": "/graph/packages/298/readme",
+        "expected": null,
+        "actual": "README.md",
+        "package": "vize_atelier_ssr",
+        "id": "path+file:///tmp/l3-owner-build/source/crates/vize_atelier_ssr#0.474.0",
+        "manifest_path": "/tmp/l3-owner-build/source/crates/vize_atelier_ssr/Cargo.toml"
+      },
+      {
+        "path": "/graph/packages/299/readme",
+        "expected": null,
+        "actual": "README.md",
+        "package": "vize_atelier_vapor",
+        "id": "path+file:///tmp/l3-owner-build/source/crates/vize_atelier_vapor#0.474.0",
+        "manifest_path": "/tmp/l3-owner-build/source/crates/vize_atelier_vapor/Cargo.toml"
+      },
+      {
+        "path": "/graph/packages/300/readme",
+        "expected": null,
+        "actual": "README.md",
+        "package": "vize_canon",
+        "id": "path+file:///tmp/l3-owner-build/source/crates/vize_canon#0.474.0",
+        "manifest_path": "/tmp/l3-owner-build/source/crates/vize_canon/Cargo.toml"
+      },
+      {
+        "path": "/graph/packages/301/readme",
+        "expected": null,
+        "actual": "README.md",
+        "package": "vize_carton",
+        "id": "path+file:///tmp/l3-owner-build/source/crates/vize_carton#0.474.0",
+        "manifest_path": "/tmp/l3-owner-build/source/crates/vize_carton/Cargo.toml"
+      },
+      {
+        "path": "/graph/packages/302/readme",
+        "expected": null,
+        "actual": "README.md",
+        "package": "vize_croquis",
+        "id": "path+file:///tmp/l3-owner-build/source/crates/vize_croquis#0.474.0",
+        "manifest_path": "/tmp/l3-owner-build/source/crates/vize_croquis/Cargo.toml"
+      },
+      {
+        "path": "/graph/packages/303/readme",
+        "expected": null,
+        "actual": "README.md",
+        "package": "vize_croquis_cf",
+        "id": "path+file:///tmp/l3-owner-build/source/crates/vize_croquis_cf#0.474.0",
+        "manifest_path": "/tmp/l3-owner-build/source/crates/vize_croquis_cf/Cargo.toml"
+      },
+      {
+        "path": "/graph/packages/306/readme",
+        "expected": null,
+        "actual": "README.md",
+        "package": "vize_l0_derive",
+        "id": "path+file:///tmp/l3-owner-build/source/davinci/vize_l0_derive#0.474.0",
+        "manifest_path": "/tmp/l3-owner-build/source/davinci/vize_l0_derive/Cargo.toml"
+      },
+      {
+        "path": "/graph/packages/307/readme",
+        "expected": null,
+        "actual": "README.md",
+        "package": "vize_l1",
+        "id": "path+file:///tmp/l3-owner-build/source/davinci/vize_l1#0.474.0",
+        "manifest_path": "/tmp/l3-owner-build/source/davinci/vize_l1/Cargo.toml"
+      },
+      {
+        "path": "/graph/packages/308/readme",
+        "expected": null,
+        "actual": "README.md",
+        "package": "vize_l1_to_l2",
+        "id": "path+file:///tmp/l3-owner-build/source/davinci/vize_l1_to_l2#0.474.0",
+        "manifest_path": "/tmp/l3-owner-build/source/davinci/vize_l1_to_l2/Cargo.toml"
+      },
+      {
+        "path": "/graph/packages/309/readme",
+        "expected": null,
+        "actual": "README.md",
+        "package": "vize_l2",
+        "id": "path+file:///tmp/l3-owner-build/source/davinci/vize_l2#0.474.0",
+        "manifest_path": "/tmp/l3-owner-build/source/davinci/vize_l2/Cargo.toml"
+      },
+      {
+        "path": "/graph/packages/315/readme",
+        "expected": null,
+        "actual": "README.md",
+        "package": "vize_maestro",
+        "id": "path+file:///tmp/l3-owner-build/source/crates/vize_maestro#0.474.0",
+        "manifest_path": "/tmp/l3-owner-build/source/crates/vize_maestro/Cargo.toml"
+      },
+      {
+        "path": "/graph/packages/316/readme",
+        "expected": null,
+        "actual": "README.md",
+        "package": "vize_musea",
+        "id": "path+file:///tmp/l3-owner-build/source/crates/vize_musea#0.474.0",
+        "manifest_path": "/tmp/l3-owner-build/source/crates/vize_musea/Cargo.toml"
+      },
+      {
+        "path": "/graph/packages/317/readme",
+        "expected": null,
+        "actual": "README.md",
+        "package": "vize_oxc_parser",
+        "id": "path+file:///tmp/l3-owner-build/source/upstream/forks/oxc_parser#vize_oxc_parser@0.474.0",
+        "manifest_path": "/tmp/l3-owner-build/source/upstream/forks/oxc_parser/Cargo.toml"
+      },
+      {
+        "path": "/graph/packages/319/readme",
+        "expected": null,
+        "actual": "README.md",
+        "package": "vize_patina",
+        "id": "path+file:///tmp/l3-owner-build/source/crates/vize_patina#0.474.0",
+        "manifest_path": "/tmp/l3-owner-build/source/crates/vize_patina/Cargo.toml"
+      },
+      {
+        "path": "/graph/packages/320/readme",
+        "expected": null,
+        "actual": "README.md",
+        "package": "vize_relief",
+        "id": "path+file:///tmp/l3-owner-build/source/crates/vize_relief#0.474.0",
+        "manifest_path": "/tmp/l3-owner-build/source/crates/vize_relief/Cargo.toml"
+      }
+    ]
+  }
+]
