@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
-import { spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { spawnSync, type SpawnSyncReturns } from "node:child_process";
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, writeFileSync } from "node:fs";
 import { delimiter, dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 export type Json =
   | null
@@ -81,6 +82,19 @@ export function call(owner: unknown, name: string, args: readonly unknown[]): un
   const selected = callable(owner, name);
   return Reflect.apply(selected.method, selected.owner, args);
 }
+const defaultWorkDeadline = Date.now() + 45 * 60 * 1000;
+export function workDeadline(env: NodeJS.ProcessEnv = process.env): number {
+  const raw = env.VIZE_LITERAL_WORK_DEADLINE_MS;
+  if (raw === undefined) return defaultWorkDeadline;
+  if (!/^[0-9]+$/.test(raw)) throw new Error("Invalid absolute work deadline");
+  return integer(Number(raw), "absolute work deadline");
+}
+export function remainingWorkMs(env: NodeJS.ProcessEnv = process.env): number {
+  const remaining = workDeadline(env) - Date.now();
+  if (remaining <= 0) throw new Error("Absolute work deadline reached; retain evidence and stop");
+  return remaining;
+}
+type RunLimits = { readonly childTimeoutMs?: number; readonly absoluteDeadlineMs?: number };
 export function run(
   command: string,
   args: readonly string[],
@@ -88,28 +102,123 @@ export function run(
   custody: string,
   name: string,
   env: NodeJS.ProcessEnv = process.env,
+  limits: RunLimits = {},
 ): Buffer {
   mkdirSync(custody, { recursive: true });
-  const result = spawnSync(command, args, {
-    cwd,
-    env: { ...env, PATH: dirname(process.execPath) + delimiter + (env.PATH ?? "") },
-    maxBuffer: 64 * 1024 * 1024,
+  const startedAt = Date.now();
+  const absoluteDeadline = integer(limits.absoluteDeadlineMs ?? workDeadline(env), "work deadline");
+  const childTimeout = integer(limits.childTimeoutMs ?? 40 * 60 * 1000, "child timeout");
+  if (childTimeout === 0) throw new Error("Child timeout must be positive");
+  const deadline = Math.min(absoluteDeadline, startedAt + childTimeout);
+  const stdoutPath = join(custody, `${name}.stdout.bin`);
+  const stderrPath = join(custody, `${name}.stderr.bin`);
+  const childStatusPath = join(custody, `${name}.child-status.json`);
+  const childStartedPath = join(custody, `${name}.child-started.json`);
+  const requestPath = join(custody, `${name}.request.json`);
+  const stdoutFd = openSync(stdoutPath, "w");
+  const stderrFd = openSync(stderrPath, "w");
+  writeJson(join(custody, `${name}.started.json`), {
+    command,
+    args: [...args],
+    startedAt,
+    absoluteDeadline,
+    childTimeout,
+    deadline,
+    stdoutPath,
+    stderrPath,
   });
-  const stdout = Buffer.isBuffer(result.stdout) ? result.stdout : Buffer.alloc(0);
-  const stderr = Buffer.isBuffer(result.stderr) ? result.stderr : Buffer.alloc(0);
-  // Raw bytes and termination state are retained before decoding or assertions.
-  writeFileSync(join(custody, `${name}.stdout.bin`), stdout);
-  writeFileSync(join(custody, `${name}.stderr.bin`), stderr);
-  writeJson(join(custody, `${name}.status.json`), {
+  writeJson(requestPath, {
+    command,
+    args: [...args],
+    cwd,
+    deadline,
+    childStatusPath,
+    childStartedPath,
+  });
+  let result: SpawnSyncReturns<Buffer>;
+  try {
+    result = spawnSync(
+      process.execPath,
+      [
+        join(dirname(fileURLToPath(import.meta.url)), "literal-style-process-owner.ts"),
+        requestPath,
+      ],
+      {
+        cwd,
+        env: { ...env, PATH: dirname(process.execPath) + delimiter + (env.PATH ?? "") },
+        stdio: ["ignore", stdoutFd, stderrFd],
+        timeout: Math.max(1, deadline - Date.now()) + 3000,
+        killSignal: "SIGKILL",
+      },
+    );
+  } finally {
+    closeSync(stdoutFd);
+    closeSync(stderrFd);
+  }
+  const stdout = readFileSync(stdoutPath);
+  const stderr = readFileSync(stderrPath);
+  const ownerStatus = {
     command,
     args: [...args],
     status: result.status,
     signal: result.signal,
     spawnError: result.error?.message ?? null,
+    ownerStatus: result.status,
+    ownerSignal: result.signal,
+    ownerError: result.error?.message ?? null,
     stdoutSha256: sha(stdout),
     stderrSha256: sha(stderr),
+    timedOut: result.error !== undefined,
+    startedAt,
+    deadline,
+    absoluteDeadline,
+    childTimeout,
+  };
+  // File-backed raw output and the actual owner status precede all decoding.
+  writeJson(join(custody, `${name}.status.json`), ownerStatus);
+  if (result.error && existsSync(childStartedPath)) {
+    const started = keys(readJson(childStartedPath), ["pid"], "child process owner");
+    const pid = integer(started.pid, "child pid");
+    if (pid <= 1) throw new Error("Invalid child process group");
+    try {
+      process.kill(-pid, "SIGKILL");
+    } catch (error: unknown) {
+      if (!(error instanceof Error) || !("code" in error) || error.code !== "ESRCH") throw error;
+    }
+    ownerStatus.stdoutSha256 = sha(readFileSync(stdoutPath));
+    ownerStatus.stderrSha256 = sha(readFileSync(stderrPath));
+    writeJson(join(custody, `${name}.status.json`), ownerStatus);
+  }
+  if (!existsSync(childStatusPath))
+    throw new Error(
+      `${name}: process failed before terminal receipt; inspect raw files/started status`,
+    );
+  const terminal = keys(
+    readJson(childStatusPath),
+    ["status", "signal", "spawnError", "timedOut"],
+    "child terminal status",
+  );
+  const status = terminal.status === null ? null : integer(terminal.status, "child exit status");
+  const signal = terminal.signal === null ? null : string(terminal.signal, "child exit signal");
+  const spawnError =
+    terminal.spawnError === null ? null : string(terminal.spawnError, "child spawn error");
+  const timedOut = boolean(terminal.timedOut, "child timed out");
+  writeJson(join(custody, `${name}.status.json`), {
+    ...ownerStatus,
+    status,
+    signal,
+    spawnError,
+    timedOut,
   });
-  if (result.error || result.status !== 0 || result.signal !== null)
+  if (
+    result.error ||
+    result.status !== 0 ||
+    result.signal !== null ||
+    spawnError !== null ||
+    status !== 0 ||
+    signal !== null ||
+    timedOut
+  )
     throw new Error(`${name}: process failed; inspect retained raw bytes/status`);
   return stdout;
 }

@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { compareCapture, preserveNativeCapture } from "./literal-style-driver.ts";
 import { validateMetadata } from "./literal-style-creusot.ts";
-import { array, json, object, readJson, run } from "./literal-style-io.ts";
+import { array, integer, json, object, readJson, run } from "./literal-style-io.ts";
 
 const root = process.env.VIZE_LITERAL_SOURCE_ROOT;
 if (root === undefined) throw new Error("Original reviewed source root is required");
@@ -112,6 +112,73 @@ test("failed producer retains partial capture and its original nonzero process s
     object(readJson(join(custody, "native-capture.file.json")), "capture custody")
       .producerStatusFile,
     "native-capture.status.json",
+  );
+});
+test("timed-out processes retain partial raw output and respect the absolute work bound", () => {
+  const fixture = join(dirname(fileURLToPath(import.meta.url)), "literal-style-process-fixture.ts");
+  for (const limit of ["child", "work"] as const) {
+    const custody = guardDirectory(`timeout-${limit}`);
+    const capture = join(custody, "native-capture.raw.json");
+    const startedAt = Date.now();
+    assert.throws(() => {
+      try {
+        run(
+          process.execPath,
+          [fixture],
+          custody,
+          custody,
+          "native-capture",
+          {
+            ...process.env,
+            VIZE_LITERAL_PROCESS_PARTIAL_CAPTURE: capture,
+            VIZE_LITERAL_PROCESS_TIMEOUT: "1",
+          },
+          {
+            childTimeoutMs: limit === "child" ? 2000 : 10000,
+            absoluteDeadlineMs: startedAt + (limit === "work" ? 2000 : 10000),
+          },
+        );
+      } finally {
+        preserveNativeCapture(capture, custody);
+      }
+    }, /process failed/);
+    assert.deepEqual(readFileSync(join(custody, "native-capture.stdout.bin")), Buffer.from([0xff]));
+    assert.deepEqual(readFileSync(join(custody, "native-capture.stderr.bin")), Buffer.from([0xfe]));
+    assert.deepEqual(readFileSync(join(custody, "native-capture.bin")), Buffer.from([0xff, 0x00]));
+    const status = object(readJson(join(custody, "native-capture.status.json")), "timeout status");
+    assert.equal(status.timedOut, true);
+    assert.equal(status.status, null);
+    assert.equal(status.signal, "SIGKILL");
+    assert.equal(status.ownerStatus, 124);
+    const receipt = object(
+      readJson(join(custody, "native-capture.started.json")),
+      "started receipt",
+    );
+    assert.equal(receipt.absoluteDeadline, startedAt + (limit === "work" ? 2000 : 10000));
+    assert.equal(
+      receipt.deadline,
+      Math.min(
+        integer(receipt.absoluteDeadline, "absolute deadline"),
+        integer(receipt.startedAt, "child started") +
+          integer(receipt.childTimeout, "child timeout"),
+      ),
+    );
+    assert(existsSync(join(custody, "native-capture.child-started.json")));
+  }
+  const expired = guardDirectory("timeout-expired");
+  assert.throws(
+    () =>
+      run(process.execPath, [fixture], expired, expired, "expired", process.env, {
+        absoluteDeadlineMs: Date.now() - 1,
+      }),
+    /process failed/,
+  );
+  assert.equal(readFileSync(join(expired, "expired.stdout.bin")).length, 0);
+  assert.equal(readFileSync(join(expired, "expired.stderr.bin")).length, 0);
+  assert(!existsSync(join(expired, "expired.child-started.json")));
+  assert.equal(
+    object(readJson(join(expired, "expired.status.json")), "expired status").timedOut,
+    true,
   );
 });
 test("locked metadata requires exact graph counts, pin19 and the owning Creusot path", () => {

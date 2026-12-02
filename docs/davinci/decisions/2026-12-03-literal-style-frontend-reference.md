@@ -28,6 +28,18 @@ functions bring the planned gate to thirteen ordinary passes, one compile
 failure and the same three existing ignored functions. This child has no
 native execution result yet.
 
+The observer now opens raw stdout/stderr files and writes a started receipt
+before launching each process. A native Node owner bounds the detached child
+process group by both a child limit and the shared absolute work deadline,
+retaining actual terminal status before output decoding. Partial captures
+remain linked to that original process status. The workflow keeps its
+60-minute hard limit: the three initial script/Node setup steps each have a
+two-minute cap, then a 45-minute work deadline includes later setup, metadata
+and Cargo. This leaves a nine-minute packaging budget in the explicit step
+budgets. Archive bodies are also streamed to raw files with an abort bound.
+The new timeout control checks child, work and already-expired bounds; it
+adds one Node guard, leaving all native counts and frozen inputs unchanged.
+
 The first hosted campaign [46967747888](https://github.com/ubugeeei-prod/vize/actions/runs/46967747888)
 failed with Rust E0599 before any native contract ran: the explicit product
 feature omitted the existing `vize_l1/independent-style-blocks` capability
@@ -220,9 +232,10 @@ Only that metadata context receives its owning
 `creusot-std@0.14.0` path package at that checkout; an unlocked registry or
 foreign path substitute fails. No Nix or Creusot compiler build is needed.
 
-Five Node driver tests pass under the actual Node 24.14 owner: a complete
+Six Node driver tests pass under the actual Node 24.14 owner: a complete
 frozen packet, malformed/altered contracts, and raw invalid-UTF-8 failure
-custody, partial capture preservation with the real nonzero status, and exact
+custody, partial capture preservation with the real nonzero status, partial
+timeout output/capture with actual status and absolute bounds, and exact
 metadata counts/pin19/Creusot path checks. Strict TypeScript checks, Rustfmt, the generated workflow's
 actionlint 1.7.12 validation and a fresh independent reference replay pass.
 
