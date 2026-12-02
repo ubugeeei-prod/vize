@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: a0417ae69c15f1f849a45954c074d1e188535070
+          ref: c3eceb4341c5d9984ddf3afbd7ee801978537033
           path: measurement-source
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -59,7 +59,7 @@ jobs:
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: a0417ae69c15f1f849a45954c074d1e188535070
+          ref: c3eceb4341c5d9984ddf3afbd7ee801978537033
           path: measurement-source
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -99,7 +99,7 @@ jobs:
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: a0417ae69c15f1f849a45954c074d1e188535070
+          ref: c3eceb4341c5d9984ddf3afbd7ee801978537033
           path: measurement-source
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -140,7 +140,7 @@ jobs:
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: a0417ae69c15f1f849a45954c074d1e188535070
+          ref: c3eceb4341c5d9984ddf3afbd7ee801978537033
           path: measurement-source
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -180,7 +180,7 @@ jobs:
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: a0417ae69c15f1f849a45954c074d1e188535070
+          ref: c3eceb4341c5d9984ddf3afbd7ee801978537033
           path: measurement-source
           sparse-checkout-cone-mode: false
           sparse-checkout: |

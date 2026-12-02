@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, readdirSync, appendFileSync } from "node:fs";
 import { join } from "node:path";
 
-const frozen = "a0417ae69c15f1f849a45954c074d1e188535070";
+const frozen = "c3eceb4341c5d9984ddf3afbd7ee801978537033";
 const stages = ["rust-source", "rust-products", "source", "outer", "composed"];
 const providers = ["require-rust-tier.ts", "require-needs-success.ts", "canonical-corpus-selection.mjs", "composed-check-report.ts", "composed-check-packet.ts"];
 const jobIds = { "rust-source": "legacy-rust-source-report", "rust-products": "legacy-rust-product-report", source: "legacy-source-report", outer: "legacy-test-report", composed: "composed-test-report" };
