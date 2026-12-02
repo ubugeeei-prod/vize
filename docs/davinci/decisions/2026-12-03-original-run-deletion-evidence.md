@@ -11,6 +11,16 @@ validator, including its nonempty target requirement. Coverage is the union of t
 one product and tier; any bad pack still blocks deletion. The old single-manifest
 input remains supported.
 
+Deletion credit additionally requires a registered verifier for the canonical
+full-source pack catalog. No such authority is registered in production yet, so
+the audit reports an explicit `source-scope` blocker independently of the missing
+product adapters. A catalog in the checkpoint cannot register that authority.
+The trusted callback must bind the original source, tier, run and attempt to
+every expected pack, source manifest, case plan and coordinate. A whole missing
+pack blocks even when other packs still cover every target, project and dialect.
+Registering this authority belongs to the separate qualified-producer ordering
+work; checkpoint collection and historical replay remain available meanwhile.
+
 The Real Project Matrix differential publisher copies every original bundle file
 into a `davinci-deletion-evidence` checkpoint. It records the original Matrix run
 ID, attempt, UTC creation day and source SHA, plus the policy and registry bytes

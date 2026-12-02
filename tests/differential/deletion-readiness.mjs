@@ -1,4 +1,5 @@
 import { canonicalDialects, classifyNativeRow, validateResultEnvelope } from "./harness.mjs";
+import { assessDeletionSourceScope } from "./deletion-source-scope.ts";
 
 export const deletionProducts = ["compiler", "linter", "formatter", "typechecker", "lsp"];
 export const deletionTiers = ["T1", "T2"];
@@ -18,6 +19,7 @@ export function assessDeletionReadiness({
   registrySha256,
   adapters = {},
   verifyRun,
+  verifySourceScope,
 }) {
   const blockers = [];
   const block = (code, detail) => blockers.push({ code, detail });
@@ -38,6 +40,8 @@ export function assessDeletionReadiness({
   if (!/^[a-f0-9]{64}$/.test(registrySha256 ?? ""))
     block("registry-sha", "Project registry digest is required");
   if (typeof verifyRun !== "function") block("run-verifier", "Actions run verifier is required");
+  if (typeof verifySourceScope !== "function")
+    block("source-scope", "Trusted canonical full-source pack catalog verifier is required");
   const projects = new Set(projectIds ?? []);
   if (projects.size !== projectIds?.length || projects.size < 150) {
     block("project-registry", "Pinned project registry must retain at least 150 unique projects");
@@ -145,6 +149,21 @@ export function assessDeletionReadiness({
           "run-provenance",
           `${snapshot.day}/${tier}: successful exact-SHA Actions run required`,
         );
+      }
+      if (typeof verifySourceScope === "function") {
+        try {
+          for (const detail of assessDeletionSourceScope(
+            snapshot,
+            tier,
+            verifySourceScope(snapshot, tier),
+          ))
+            block("source-scope", `${snapshot.day}/${tier}: ${detail}`);
+        } catch (error) {
+          block(
+            "source-scope",
+            `${snapshot.day}/${tier}: ${error instanceof Error ? error.message : String(error)}`,
+          );
+        }
       }
     }
     for (const product of deletionProducts) {
