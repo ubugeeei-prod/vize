@@ -385,3 +385,17 @@ export const retainedSlotPolicyInputs = [
 export function captureRetainedSlotPolicyContract() {
   return captureModules(retainedSlotPolicyInputs, true);
 }
+
+/** Additive observer for value/scope/original-byte packets without slot reads. */
+export async function observeComponentValueCandidate(code: string) {
+  const { runtime: development } = await loadDevelopment();
+  const linked = transformSync(code, {
+    configFile: false,
+    babelrc: false,
+    plugins: [linker],
+  }).code as string;
+  return {
+    production: await trace(linked, Vue, false),
+    development: await trace(linked, development, false),
+  };
+}
