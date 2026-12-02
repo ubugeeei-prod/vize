@@ -19,6 +19,28 @@ inverse restores B tree `07618fc07ad707e8e5c8e0ed99affc337f124861`.
 Exact B-to-final-C patch SHA256 is
 `1f47664997c4a3d3f0f2ac32eebd83278ba750ede977290de757d5ca8a523233`.
 
+## Corrected candidate after retained first failure
+
+Run46947625424 at driver aee1cd81a7764c98ceefd087855aee8b7070a251
+physically tested B629 and C95ca. B passed build/check/clippy plus61+5
+tests,2148trackedVuefiles/1940templates/9325owners/3policies/0divergences.
+C failed its first production library build with E0283 in the ordinary JSX
+bridge, before any candidate test/doc/borrow execution. Original artifacts
+15643481840 and all raw outputs remain retained; they are not a C pass.
+
+Root authorizes the exact mechanical payload-type fix and a corrected run.
+Current candidate is e40dac4fe361aa8007224d8ace2b8788d3c2dd5a, tree
+291ca6797aca4208105a20667d79c7463b74d297. It changes ONLY
+crates/vize_atelier_jsx/src/vdom/l2_emit.rs:47 from inferred L2Lowered
+to explicit L2Lowered<'a>, restoring the former ordinary default provenance
+payload. No static authority, cooked proof, semantic oracle or test count is
+changed. Current receipts /tmp/vize-l3-production-e40-receipts-20261203;
+B-to-C patchSHA256 2b1b7900ebb8cd61930a93ef43ecead97268900fcc771cf2476e6d2c7faa42d7.
+Allfive locks are enumerated; inverse restores exact B tree07618fc07ad707e8e5c8e0ed99affc337f124861.
+All23previous source pins remain, with the exact changed JSX file added as24th
+guard. Allactual Cargo argv, names/counts, corpus, ownership proof, timeouts
+and16vcpu correctness host remain unchanged. No performance is authorized.
+
 ## Fixed first-run executable manifest
 
 `/tmp/vize-l3-production-case-plan-20261203.json` binds all actual Cargo argv,
@@ -75,9 +97,10 @@ to a separate Git index initialized at C and require its written tree to equal
 B exactly. Apply the forward patch from B in that separate index and require
 C exactly. The normal index/worktree must remain unchanged.
 
-Compare original production16ef to C. Every product, test and documentation
-byte must be identical; only the four approved dependency-lock paths may
-differ. Enumerate and hash ALL tracked Cargo.lock files, including the frozen
+Compare original production16ef to C. Aside from the two reviewed expected-panic
+evidence parser files and the exact one-line ordinary JSX type annotation
+above, every product/test/documentation byte must be identical. Only the four
+approved dependency-lock paths may differ in dependency versions. Enumerate and hash ALL tracked Cargo.lock files, including the frozen
 external-consumer baseline lock. B must retain every609 lock byte. C may add
 only the production checkpoint's explicit internal workspace dependency edges
 to the root lock; dependency-version repairs must remain the609 values, and

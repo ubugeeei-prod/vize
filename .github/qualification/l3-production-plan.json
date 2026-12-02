@@ -3,7 +3,7 @@
   "refs": {
     "repair": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
     "baseline": "629c8e3d20d6f05a47d3c4cb882a39546f8ba95f",
-    "candidate": "95ca79611d90b096fab7eca29a518bdefb36bec9"
+    "candidate": "e40dac4fe361aa8007224d8ace2b8788d3c2dd5a"
   },
   "profile": "ci",
   "hostTarget": "x86_64-unknown-linux-gnu",
@@ -302,7 +302,7 @@
       ]
     },
     "candidate": {
-      "ref": "95ca79611d90b096fab7eca29a518bdefb36bec9",
+      "ref": "e40dac4fe361aa8007224d8ace2b8788d3c2dd5a",
       "commands": [
         {
           "id": "c-build-production-libs",
@@ -1153,6 +1153,11 @@
     "currentWorktree": "/tmp/vize-l3-static-production-20261203",
     "sourceReadOnly": true,
     "files": [
+      {
+        "path": "crates/vize_atelier_jsx/src/vdom/l2_emit.rs",
+        "sha256": "f8f534e1a96f2dc4fc623fd1955fcefd8877f8224129631d8c11f671d2c3e7f7",
+        "gitBlob": "60dc4bd3cad6d75e2da127f495b4611c699b2f83"
+      },
       {
         "path": "crates/vize_incremental/src/template/tests.rs",
         "sha256": "a2c1bc92a51a9f1ecea9a51a501a213dbd05da92e6ca23b509616caa01b0e429",

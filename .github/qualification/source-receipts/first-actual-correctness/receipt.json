@@ -1,0 +1,21 @@
+{
+  "schema": "vize.l3-first-actual-correctness-failure.v1",
+  "run": 46947625424,
+  "job": 143700181766,
+  "driver": "aee1cd81a7764c98ceefd087855aee8b7070a251",
+  "artifact": 15643481840,
+  "artifactZipSha256": "36dacf17c48270ee9968f5b07e215b1a8841c463454514c550e5ba1cff2707a3",
+  "baseline": "629c8e3d20d6f05a47d3c4cb882a39546f8ba95f",
+  "failedCandidate": "95ca79611d90b096fab7eca29a518bdefb36bec9",
+  "baselinePassedCounts": [
+    61,
+    5
+  ],
+  "candidateTestsExecuted": 0,
+  "failedCommand": "c-build-production-libs",
+  "exitCode": 101,
+  "diagnostic": "E0283",
+  "correctedCandidate": "e40dac4fe361aa8007224d8ace2b8788d3c2dd5a",
+  "sourceFix": "Exactly one explicit ordinary default provenance type annotation; no semantic/test/count change",
+  "candidateQualified": false
+}

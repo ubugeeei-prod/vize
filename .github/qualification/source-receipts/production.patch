@@ -348,7 +348,7 @@ index 104579f2cd0..ce98b9251d6 100644
  ) {
      let r1 = structural(c1);
 diff --git a/crates/vize_atelier_jsx/src/vdom/l2_emit.rs b/crates/vize_atelier_jsx/src/vdom/l2_emit.rs
-index 0b81a1cb5d2..a7124b29c1c 100644
+index 0b81a1cb5d2..60dc4bd3cad 100644
 --- a/crates/vize_atelier_jsx/src/vdom/l2_emit.rs
 +++ b/crates/vize_atelier_jsx/src/vdom/l2_emit.rs
 @@ -2,13 +2,14 @@
@@ -367,6 +367,15 @@ index 0b81a1cb5d2..a7124b29c1c 100644
  use vize_l4::targets::dom::artifact::{DomEmitMode, DomEmitOptions, emit_dom_with_options};
  
  use crate::l2::{JsxL2Root, L2Refusal};
+@@ -43,7 +44,7 @@ pub(super) fn try_emit_l2_vdom<'a>(
+         return None;
+     }
+ 
+-    let mut lowered = L2Lowered {
++    let mut lowered: L2Lowered<'a> = L2Lowered {
+         allocator,
+         artifact: L2TemplateParts {
+             scopes: l2.scopes,
 @@ -64,7 +65,6 @@ pub(super) fn try_emit_l2_vdom<'a>(
              .without_complexity_analysis(),
      );

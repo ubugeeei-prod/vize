@@ -1,12 +1,13 @@
 {
   "schema": "vize.l3-production-source-composition.v1",
-  "generated_utc": "2026-12-02T18:36:53.164Z",
+  "generated_utc": "2026-12-02T19:25:02.632Z",
   "physical_root": "/private/tmp/vize-l3-static-production-20261203",
   "branch": "refactor/l3-static-production-609-20261203",
   "refs": {
     "repair": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
     "baseline": "629c8e3d20d6f05a47d3c4cb882a39546f8ba95f",
-    "candidate": "95ca79611d90b096fab7eca29a518bdefb36bec9",
+    "candidate": "e40dac4fe361aa8007224d8ace2b8788d3c2dd5a",
+    "failedCandidate": "95ca79611d90b096fab7eca29a518bdefb36bec9",
     "original": "16ef9f5c2de6cc6da4fe68984e17335ac615f9c6",
     "originalParent": "08ca0c722c520ad363e2910ff5c528f12c7ab706",
     "beforeRepair": "c5aea51235aa10aee944a1b73ed2fe2f603ee64d"
@@ -14,27 +15,37 @@
   "trees": {
     "repair": "f3acb5eab85933160eafb049f044261ac3e4e519",
     "baseline": "07618fc07ad707e8e5c8e0ed99affc337f124861",
-    "candidate": "c5a82089b4f15e6e3b381b927ad825efeee27315",
+    "candidate": "291ca6797aca4208105a20667d79c7463b74d297",
     "original": "a37baf4d80b5acc44855d63acece694c1808a66c"
   },
   "source_comparison": {
     "differing_paths": [
       "Cargo.lock",
+      "crates/vize_atelier_jsx/src/vdom/l2_emit.rs",
       "crates/vize_incremental/providers/graph/Cargo.lock",
       "editors/zed/Cargo.lock",
       "tests/formal/creusot/Cargo.lock",
       "tests/tooling/rust-feature-evidence.test.ts",
       "tools/support/ci/rust-feature-evidence.ts"
     ],
-    "all_rust_and_product_source_bytes_equal": true,
-    "reviewed_tool_followup_only": true
+    "all_other_product_source_bytes_equal": true,
+    "reviewed_tool_paths": [
+      "tests/tooling/rust-feature-evidence.test.ts",
+      "tools/support/ci/rust-feature-evidence.ts"
+    ],
+    "reviewed_product_followup": {
+      "path": "crates/vize_atelier_jsx/src/vdom/l2_emit.rs",
+      "from": "95ca79611d90b096fab7eca29a518bdefb36bec9",
+      "to": "e40dac4fe361aa8007224d8ace2b8788d3c2dd5a",
+      "reason": "Restore former ordinary default provenance type inference with an explicit L2Lowered lifetime annotation; no authority/semantic/count change"
+    }
   },
   "product_patch": {
-    "sha256": "1f47664997c4a3d3f0f2ac32eebd83278ba750ede977290de757d5ca8a523233",
-    "bytes": 370786
+    "sha256": "2b1b7900ebb8cd61930a93ef43ecead97268900fcc771cf2476e6d2c7faa42d7",
+    "bytes": 371045
   },
   "inverse_tree": "07618fc07ad707e8e5c8e0ed99affc337f124861",
-  "forward_tree": "c5a82089b4f15e6e3b381b927ad825efeee27315",
+  "forward_tree": "291ca6797aca4208105a20667d79c7463b74d297",
   "normal_index_clean": true,
   "internal_lock_additions": [
     "+ \"vize_l3\",",
@@ -216,14 +227,23 @@
       }
     }
   ],
-  "runtime_builds": false,
-  "runtime_dispatch": false,
   "frozen_source_refs_equal_expected": {
-    "checked_utc": "2026-12-02T18:46:08.753Z",
+    "checked_utc": "2026-12-02T19:25:02.713Z",
     "actual": {
       "refs/heads/fix/compiler-source-coverage-20261202": "5698f5dd9fdb3121c2da6fcc386e491a3ac34b38",
       "refs/heads/fix/source-cli-toolchain-preflight-20261202": "84ebd32d17410fbdcf58fae32c86632167bbe3fb",
       "refs/heads/refactor/backend-native-decisions-20261202": "75df1bea1d96b089352d939cd939a293d3d09ee0"
     }
+  },
+  "candidate_runtime_builds": false,
+  "candidate_runtime_dispatch": false,
+  "previous_attempt": {
+    "run": 46947625424,
+    "job": 143700181766,
+    "artifact": 15643481840,
+    "source": "95ca79611d90b096fab7eca29a518bdefb36bec9",
+    "baseline_accepted": true,
+    "candidate_qualified": false,
+    "cause": "E0283 in current ordinary JSX bridge before candidate tests or borrow proof"
   }
 }

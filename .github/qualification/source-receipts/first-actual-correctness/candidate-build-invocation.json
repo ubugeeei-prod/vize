@@ -1,0 +1,32 @@
+{
+  "schema": "vize.l3-production-invocation.v1",
+  "id": "c-build-production-libs",
+  "kind": "build",
+  "cwd": "/home/runner/_work/vize/vize/candidate",
+  "argv": [
+    "cargo",
+    "build",
+    "--locked",
+    "--profile",
+    "ci",
+    "-p",
+    "vize_l3",
+    "-p",
+    "vize_l4",
+    "-p",
+    "vize_l1_to_l2",
+    "-p",
+    "vize_incremental",
+    "-p",
+    "vize_patina",
+    "--lib",
+    "--features",
+    "vize_l4/original-template-queries,vize_l1_to_l2/original-template-queries,vize_incremental/resident-template-passes,vize_patina/original-template-lint"
+  ],
+  "envOverrides": {
+    "CARGO_TERM_COLOR": "never",
+    "RUSTUP_TOOLCHAIN": "1.100.0"
+  },
+  "removedAmbientCorpusEnv": true,
+  "startedAt": "2026-12-02T19:18:44.627Z"
+}
