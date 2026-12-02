@@ -27,7 +27,6 @@ jobs:
       PROFILE_OBSERVER_SHA256: 17af4279aaf194226325c7268def05e67a5f2d545bb5dfde9b160113a641b8c7
       PROFILE_BASE_CHECKOUT: ${{ github.workspace }}/profile-base
       PROFILE_HEAD_CHECKOUT: ${{ github.workspace }}/profile-head
-      PROFILE_EVIDENCE_DIR: ${{ runner.temp }}/jsx-render-expression-profile
     steps:
     - name: Check out the isolated observer revision
       uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd

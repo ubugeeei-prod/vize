@@ -65,7 +65,7 @@ def build(side, checkout, target, out, expected):
 
 
 def main():
-    out = Path(os.environ["PROFILE_EVIDENCE_DIR"])
+    out = Path(os.environ["RUNNER_TEMP"]) / "jsx-render-expression-profile"
     out.mkdir(exist_ok=False)
     (out / "binaries").mkdir()
     provenance = {"schema": "vize.jsx-render-expression-profile.provenance.v1", "startUtc": now(),
