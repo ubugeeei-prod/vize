@@ -96,6 +96,8 @@ test("tool benchmark workflow produces docs artifacts, PR comments, and conventi
   );
   const expectedFiles = [
     "docs/content/benchmarks.md",
+    "docs/content/index.md",
+    ...["ja", "zh-CN", "fr", "pt-BR"].map((locale) => `docs/content/${locale}/index.md`),
     ...["ja", "zh-CN", "fr", "pt-BR"].map((locale) => `docs/content/${locale}/benchmarks.md`),
     ...["en", "ja", "zh-CN", "fr", "pt-BR"].flatMap((locale) =>
       ["", "-mobile"].map(

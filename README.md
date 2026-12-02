@@ -46,6 +46,18 @@ It plugs into the tools you already use: `@vizejs/vite-plugin` for Vite, `@vizej
 the `vize` package for project scripts, `oxlint-plugin-vize` for Oxlint, and
 `@vizejs/vite-plugin-musea` for the component gallery.
 
+<!-- benchmark:readme:start -->
+
+## Benchmarks
+
+SFC compile (15,000 files): **46.3× faster**; Lint (15,000 files): **218.9× faster**; Vite build (1,000 files): **2.7× faster**. Source build measured on synthetic Linux workloads, Vize max versus each recorded default/single-thread baseline, at [70da12bb7dab](https://github.com/ubugeeei-prod/vize/commit/70da12bb7dab271730fe5bc73c29bcc37d0edbc7) (2026-12-02).
+
+Slower in this run: Vite dev: component edit, hot-update hooks, Vite dev: shared type edit, hot-update hooks.
+
+[Full benchmarks](https://vizejs.dev/benchmarks): every row, dev-server edits, public npm results on Linux/macOS/Windows, and reproducible methodology. Type-check comparisons with differing diagnostics are withheld; results depend on the workload.
+
+<!-- benchmark:readme:end -->
+
 ## Usage
 
 Vize is a toolchain you add to a Vue app. It does not scaffold the app itself. Pick the shortest
@@ -151,90 +163,6 @@ Vite configs are not rewritten automatically. See [Project Setup](https://vizejs
 
 Vize is in its Real World Testing phase: fix requests and PRs are very welcome, and we are looking for
 reasonably large Vue projects to use as test beds.
-
-<!-- benchmark:readme:start -->
-
-## Benchmarks
-
-One committed artifact supplies the README and every locale. File counts are stated per row.
-
-| Runner                                   | Measured                 | Runs | Warmups |
-| ---------------------------------------- | ------------------------ | ---- | ------- |
-| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-02T06:51:16.091Z | 3    | 1       |
-
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/46826004440) · [70da12bb7dab](https://github.com/ubugeeei-prod/vize/commit/70da12bb7dab271730fe5bc73c29bcc37d0edbc7) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
-
-| Surface     | Files  | Existing tool      | Existing | Vize    | Speedup                                                    |
-| ----------- | ------ | ------------------ | -------- | ------- | ---------------------------------------------------------- |
-| SFC compile | 15,000 | @vue/compiler-sfc  | 15.78s   | 340.4ms | **46.3×**                                                  |
-| Lint        | 15,000 | eslint-plugin-vue  | 96.52s   | 440.9ms | **218.9×**                                                 |
-| Format      | 15,000 | Prettier           | 140.11s  | 1.05s   | **133.7×**                                                 |
-| Type check  | 500    | vue-tsc            | 7.20s    | 498.5ms | Diagnostic mismatch; not comparable (450 vs 0 diagnostics) |
-| Vite build  | 1,000  | @vitejs/plugin-vue | 1.27s    | 473.3ms | **2.7×**                                                   |
-| Nuxt build  | 500    | Nuxt compiler      | 3.54s    | 3.11s   | **1.1×**                                                   |
-
-Vite dev server rows: 1,000 components, each importing its props type from a module that extends a type re-exported by a 200-module star barrel, with `client`, `ssr` and a component-free `worker` environment. Every run starts a fresh dev server per compiler in its own process with empty caches. First load requests every module in `client`, then in `ssr`. An edit's hot-update hooks are the compiler plugin's `hotUpdate`/`handleHotUpdate` time over all environments; "served" requests every affected module again in both environments.
-
-| Step                                  | @vitejs/plugin-vue | Vize    | Vize vs plugin-vue |
-| ------------------------------------- | ------------------ | ------- | ------------------ |
-| Server start                          | 115.4ms            | 101.6ms | 1.1× faster        |
-| First load, client                    | 879.4ms            | 438.2ms | 2.0× faster        |
-| First load, ssr                       | 619.1ms            | 317.4ms | 2.0× faster        |
-| Component edit, hot-update hooks      | 6.5ms              | 33.3ms  | 5.1× slower        |
-| Component edit served, client + ssr   | 4.3ms              | 2.7ms   | 1.6× faster        |
-| Shared type edit, hot-update hooks    | 3.5ms              | 26.0ms  | 7.4× slower        |
-| Shared type edit served, client + ssr | 977.7ms            | 444.9ms | 2.2× faster        |
-
-Outputs carrying the shared type edit, `client` / `ssr` of 1,000 (fewest over the measured runs): @vitejs/plugin-vue 1,000 / 1,000; @vizejs/vite-plugin 1,000 / 1,000.
-
-Type-check rows on the 500-SFC corpus: each tool at its fastest measured setting (the full checker-count matrix is in the snapshot). Each row reports every planted diagnostic before it is timed. Warm is the median of the measured runs, Cold is the row's first timed run, CPU is user+sys time of the whole process tree (mapper processes included), and Peak RSS is the largest single process.
-
-**Type check: Diagnostic mismatch; not comparable.** Counts below are diagnostics / exit status. Timings are retained as observations; no speedup or engine ranking is published because these rows checked different diagnostic results, including within the same engine. Passing planted-error tests does not establish equivalent checking.
-
-vue-tsc: 450 / 2; verter-tsc: 200 / 1; Golar typecheck: 450 / 1; Golar (lint+check): 450 / 1; Vize check (1T): 0 / 0; Vize check (max): 0 / 0; Vize check (--checkers 4): 0 / 0; Vize check (--checkers 8): 0 / 0; Vize check (--checkers 16): 0 / 0; Vize check (--checkers 32): 0 / 0; tsc + Vize mapper: 0 / 0; tsc + Vize mapper (--checkers 4): 0 / 0; tsc + Vize mapper (--checkers 8): 0 / 0; tsc + Vize mapper (--checkers 16): 0 / 0; tsc + Vize mapper (--checkers 32): 0 / 0; tsc + Vue mapper: 450 / 2; tsc + Vue mapper (--checkers 4): 450 / 2; tsc + Vue mapper (--checkers 8): 450 / 2; tsc + Vue mapper (--checkers 16): 450 / 2; tsc + Vue mapper (--checkers 32): 450 / 2; tsrs + Vize mapper: 0 / 0; tsrs + Vize mapper (--fast): 0 / 0; tsrs + Vue mapper: 450 / 2; tsrs + Vue mapper (--fast): 450 / 2.
-
-| Checker            | Setting       | Engine                          | Cold    | Warm    | CPU     | Peak RSS | Diagnostics / exit status |
-| ------------------ | ------------- | ------------------------------- | ------- | ------- | ------- | -------- | ------------------------- |
-| vue-tsc            | default       | JS TypeScript engine (tsc)      | 7.25s   | 7.20s   | 11.15s  | 1,245 MB | 450 / 2                   |
-| verter-tsc         | default       | native TypeScript engine (tsgo) | 5.56s   | 5.55s   | 3.90s   | 603 MB   | 200 / 1                   |
-| Golar typecheck    | default       | native TypeScript engine (tsgo) | 2.21s   | 2.21s   | 6.07s   | 923 MB   | 450 / 1                   |
-| Golar (lint+check) | default       | native TypeScript engine (tsgo) | 2.22s   | 2.18s   | 6.01s   | 911 MB   | 450 / 1                   |
-| vize check         | --checkers 8  | native TypeScript engine (tsgo) | 457.3ms | 435.4ms | 5.23s   | 261 MB   | 0 / 0                     |
-| tsc + Vize mapper  | --checkers 8  | native TypeScript engine (tsgo) | 253.4ms | 254.3ms | 1.93s   | 252 MB   | 0 / 0                     |
-| tsc + Vue mapper   | --checkers 16 | native TypeScript engine (tsgo) | 2.69s   | 2.69s   | 7.62s   | 542 MB   | 450 / 2                   |
-| tsrs + Vize mapper | --fast        | native TypeScript port (tsrs)   | 209.9ms | 211.9ms | 760.0ms | 201 MB   | 0 / 0                     |
-| tsrs + Vue mapper  | --fast        | native TypeScript port (tsrs)   | 2.55s   | 2.55s   | 4.73s   | 527 MB   | 450 / 2                   |
-
-Type-check ratios compare Vize with vue-tsc, the type checker Vue projects run today. vue-tsc drives the JavaScript TypeScript compiler while Vize drives native tsgo, so the ratio covers the whole toolchain rather than the Vue layer alone; the per-engine-class tables in the full snapshot rank same-engine tools against each other to isolate that layer. Each timed invocation passes diagnostic-work validation. Diagnostic coverage differs between tools; these ratios do not prove accuracy parity or a performance improvement over an earlier Vize version. Rejected comparators have no published timing or rank.
-
-Nuxt measures the entire build pipeline, not isolated SFC compilation. Most build work is shared by both variants. Its ratio is 1.1x; a ratio below 1 means Vize was slower in this run.
-
-See the [Blacksmith benchmark snapshot](https://vizejs.dev/architecture/performance-blacksmith) for per-variant timings, diagnostic counts, rejected measurements and methodology.
-
-<details class="benchmark-provenance">
-<summary>Tool versions and binary checksums</summary>
-
-| Tool                     | Version                                                                                       | Binary SHA-256                                                                |
-| ------------------------ | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Vize                     | <code>vize 0.474.0-dev</code>                                                                 | <code>49dfbcda9705f9ae9d07641465a7643b9de0c509e5984d1e1c72aa4aa30d9344</code> |
-| tsgo                     | <code>Version 7.0.2</code>                                                                    | <code>4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4</code> |
-| vue-tsc                  | <code>Version 6.0.3</code>                                                                    | <code>7f45490a56e078689e0b4ff8879f109c26c41964fe4ec25850dc2e78acc84e3c</code> |
-| verter-tsc               | <code>verter-tsc 0.0.1-beta.7</code>                                                          | <code>4b739e86911e95c30f248b9c49bbdabd8fef44a633cf56d4031c10b370bf706c</code> |
-| Golar                    | <code>Golar version 0.1.11</code>                                                             | <code>a3c2ad9bd238c0d131b2f46826cdf50a819a25d2d9983bc9795f095112d535b7</code> |
-| TypeScript (mapper host) | <code>Version 7.1.0-beta</code>                                                               | <code>2219f428a7e55aaf1f7ad85b9b0f0cf5078aeb76ccc9a7c6036c92d48f492ffd</code> |
-| tsrs                     | <code>Version 7.1.0-beta (tsrs 0.20.1-ts7.1.0-beta, microsoft/TypeScript@3e9236361fa9)</code> | <code>9d7f26b2c80d4e45576f6e783675c5f624b055a15f94cb4089b9e9cc529722f3</code> |
-| @vue/content-mapper      | <code>4.0.0-alpha.3</code>                                                                    | n/a                                                                           |
-| TypeScript (vue-tsc)     | n/a                                                                                           | n/a                                                                           |
-| Vue                      | <code>3.6.0-beta.10</code>                                                                    | n/a                                                                           |
-| ESLint                   | <code>v10.4.1</code>                                                                          | <code>41dd060d45aca4a2144b94862e21e285bbb726b19e61db7a03c5b2e0b67973cc</code> |
-| Prettier                 | <code>3.9.10</code>                                                                           | <code>76c9f9e82a68d0d4329e63823ee814192de154d6f0a6440b0c7df6c30c3ee816</code> |
-| Node.js                  | <code>v24.14.0</code>                                                                         | n/a                                                                           |
-
-Backend: native TypeScript engine ready at <code>/home/runner/&#95;work/vize/vize/node&#95;modules/@typescript/typescript-linux-x64/lib/tsc</code>. Planted-diagnostic gating for the type-check rows lives in tools/benchmarks/scripts/check-gate.mjs (.github/workflows/03-check-gate.yml).
-
-</details>
-
-<!-- benchmark:readme:end -->
 
 ## Credits
 

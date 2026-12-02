@@ -19,6 +19,14 @@ hero:
     - theme: alt
       text: 游乐场
       link: https://vizejs.dev/play
+    # benchmark:hero:start
+    - theme: alt
+      text: "基准测试"
+      link: /zh-CN/benchmarks.md
+    - theme: alt
+      text: "Linux · 15,000 个 SFC · Vize 最大并行：46.3× 更快，对比 @vue/compiler-sfc (1T)"
+      link: /zh-CN/benchmarks.md#sfc-compile
+    # benchmark:hero:end
 features:
   - title: Vite 插件
     details: 从推荐的 Vue 应用集成开始：在 Vite 内部原生编译 SFC 并共享 Vize 配置。

@@ -1,0 +1,27 @@
+/* A generated measurement link follows the existing hero actions. */
+.entry-page .hero-actions:has(a[href$="#sfc-compile"]) {
+  flex-wrap: wrap !important;
+}
+
+.entry-page .hero-actions a[href$="#sfc-compile"] {
+  flex: 1 0 100% !important;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 0.6rem 0 0 !important;
+  border: 0 !important;
+  font-size: 14.5px !important;
+  font-weight: 400 !important;
+  line-height: 1.55 !important;
+  letter-spacing: normal !important;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 768px) {
+  .entry-page .hero-actions a[href$="#sfc-compile"] {
+    text-align: center;
+  }
+}
