@@ -105,7 +105,7 @@ env:
 jobs:
   plan-projects:
     name: select ecosystem projects
-    runs-on: blacksmith-32vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     timeout-minutes: 3
     outputs:
       matrix: ${{ steps.projects.outputs.matrix }}
@@ -323,4 +323,3 @@ jobs:
             target/ci/vize.differential-build.json
           if-no-files-found: error
           retention-days: 30
-
