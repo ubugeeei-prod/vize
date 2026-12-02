@@ -149,6 +149,10 @@ impl<L: ModuleLinks> Code<L> {
     }
     #[inline(always)]
     pub(super) fn part(&mut self, text: &str, links: &L, start: usize, end: usize) -> bool {
+        let selected = text.get(start..end);
+        if L::RECORDING && selected.is_none() {
+            return false;
+        }
         if L::RECORDING
             && !self.links.append_range(
                 links,
@@ -158,7 +162,7 @@ impl<L: ModuleLinks> Code<L> {
         {
             return false;
         }
-        self.text.push_str(text.get(start..end).unwrap_or_default());
+        self.text.push_str(selected.unwrap_or_default());
         true
     }
     #[inline(always)]
@@ -183,7 +187,7 @@ impl<L> DerefMut for Code<L> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Code, NoLinks, Recorded};
+    use super::{Code, LinkSink, NoLinks, Recorded};
     use vize_l0::{Span, String};
 
     #[test]
@@ -197,6 +201,8 @@ mod tests {
             core::mem::size_of::<Result<String, super::super::Failure>>()
         );
         let mut plain = Code::<NoLinks>::new(String::from("prefix"));
+        assert!(plain.part("é😀", &NoLinks, 1, 6));
+        assert_eq!(plain.as_str(), "prefix");
         plain.copy("é😀", Span::new(0, 6));
         let plain = plain.into_document();
         assert_eq!(plain.as_str(), "prefixé😀");
@@ -213,5 +219,21 @@ mod tests {
         assert_eq!(recorded.links().len(), 1);
         assert_eq!(recorded.links()[0].generated, Span::new(6, 12));
         assert_eq!(recorded.links()[0].authored, Span::new(0, 6));
+    }
+
+    #[test]
+    fn invalid_recorded_section_or_crossing_link_refuses_before_mutating_output() {
+        let mut links = Recorded::default();
+        links.record(Span::new(0, 6), Span::new(0, 6), None);
+        let mut out = Code::<Recorded>::new(String::from("prefix"));
+        assert!(!out.part("é😀", &links, 1, 6));
+        assert_eq!(out.as_str(), "prefix");
+        assert!(out.links.links().is_empty());
+        assert!(!out.part("é😀", &links, 2, 6));
+        assert_eq!(out.as_str(), "prefix");
+        assert!(out.links.links().is_empty());
+        assert!(out.part("é😀", &links, 0, 6));
+        assert_eq!(out.as_str(), "prefixé😀");
+        assert_eq!(out.links.links()[0].generated, Span::new(6, 12));
     }
 }

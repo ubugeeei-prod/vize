@@ -75,7 +75,7 @@ agreement and actual Vite/unplugin/Rspack chains. No snapshots are updated.
 
 The concrete source adds five public compiler v3-consumer cases (the retained
 owner case is feature gated), one real prepared-owner recording case, two
-assembly layout/range cases, two UTF-8 remapping/range cases, one original-byte owner
+assembly layout/range cases plus an atomic invalid-section refusal, two UTF-8 remapping/range cases, one original-byte owner
 case and one NAPI case. All four real bundle map cases (Vite, Rollup, esbuild
 and Rspack) independently query the actual final output with Node's v3 consumer;
 they require the exact original CRLF text and original prop-read coordinates.
