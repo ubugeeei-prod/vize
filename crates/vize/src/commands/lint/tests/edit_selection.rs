@@ -2,28 +2,49 @@
 
 use super::super::fix::{apply_lint_fixes, fix_until_stable};
 use serde::Deserialize;
-use vize_l0::{SourceRoot, Span, String};
-use vize_l1::edit::VersionedSource;
+use vize_l0::{String, ToCompactString};
 use vize_patina::{JsxLang, LintPreset, LintResult, Linter};
 
 fn selected(source: &str, result: &LintResult) -> Option<String> {
-    let frame = VersionedSource::new(
-        result.filename.as_str(),
-        0,
-        SourceRoot::new(source).unwrap(),
-    );
-    let edits = result
+    result.apply_fixes(source)
+}
+
+// Frozen pre-migration CLI/native implementation, independent of L1 selection.
+fn original(source: &str, result: &LintResult) -> Option<String> {
+    let mut edits: Vec<_> = result
         .diagnostics
         .iter()
-        .filter_map(|d| d.fix.as_ref())
-        .flat_map(|f| &f.edits)
-        .map(|e| (Span::new(e.start, e.end), e.new_text.as_str()));
-    let owner = frame.select_edits(edits).unwrap()?;
-    Some(owner.as_edit_set().apply(frame).unwrap())
+        .filter_map(|diagnostic| diagnostic.fix.as_ref())
+        .flat_map(|fix| &fix.edits)
+        .filter(|edit| {
+            edit.start <= edit.end
+                && edit.end as usize <= source.len()
+                && source.is_char_boundary(edit.start as usize)
+                && source.is_char_boundary(edit.end as usize)
+        })
+        .collect();
+    if edits.is_empty() {
+        return None;
+    }
+    edits.sort_by_key(|edit| (edit.start, edit.end));
+    let mut selected = Vec::with_capacity(edits.len());
+    let mut last_end = 0;
+    for edit in edits {
+        if edit.start >= last_end {
+            last_end = edit.end;
+            selected.push(edit);
+        }
+    }
+    let mut output = source.to_compact_string();
+    for edit in selected.into_iter().rev() {
+        output.replace_range(edit.start as usize..edit.end as usize, &edit.new_text);
+    }
+    Some(output)
 }
 
 fn compare(source: &str, result: &LintResult) -> Option<String> {
     let value = selected(source, result);
+    assert_eq!(value, original(source, result), "{}", result.filename);
     assert_eq!(
         value,
         apply_lint_fixes(source, result),
