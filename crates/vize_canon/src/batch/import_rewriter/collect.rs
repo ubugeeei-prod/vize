@@ -82,7 +82,23 @@ pub(super) fn collect_specifier_occurrences(
     source: &str,
     source_type: SourceType,
 ) -> Vec<(String, crate::PackageResolutionMode)> {
-    deduplicate_specifier_occurrences(&collect_specifier_spans(source, source_type))
+    let spans = collect_specifier_spans(source, source_type);
+    if spans.len() > 8 {
+        return deduplicate_specifier_occurrences(&spans);
+    }
+    // This is the same first-seen tuple policy as the borrowed small-input
+    // path above. This caller owns the spans and can move their strings.
+    let mut occurrences: Vec<(String, crate::PackageResolutionMode)> =
+        Vec::with_capacity(spans.len());
+    for (_, _, path, mode) in spans {
+        if !occurrences
+            .iter()
+            .any(|(known, known_mode)| known == &path && *known_mode == mode)
+        {
+            occurrences.push((path, mode));
+        }
+    }
+    occurrences
 }
 
 pub(super) fn collect_specifier_spans(
@@ -342,3 +358,6 @@ fn object_property<'a>(object: &'a ObjectExpression<'a>, name: &str) -> Option<&
         (key == name).then_some(&property.value)
     })
 }
+
+#[cfg(test)]
+mod tests;
