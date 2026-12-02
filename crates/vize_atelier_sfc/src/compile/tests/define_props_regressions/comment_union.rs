@@ -39,3 +39,26 @@ fn literal_punctuation_does_not_split_a_props_object() {
         );
     }
 }
+
+#[test]
+fn nested_template_literal_type_keeps_every_runtime_prop() {
+    let source = r#"<script setup lang="ts">
+defineProps<{
+  k: `[${`]`}` | 'other'
+  extra: string
+}>()
+</script>
+<template><div/></template>"#;
+    let descriptor = parse_sfc(source, SfcParseOptions::default()).expect("nested template type");
+    let result =
+        compile_sfc(&descriptor, SfcCompileOptions::default()).expect("compile both props");
+    for prop in ["k", "extra"] {
+        assert!(
+            result
+                .code
+                .contains(&format!("{prop}: {{ type: String, required: true }}")),
+            "{}",
+            result.code
+        );
+    }
+}
