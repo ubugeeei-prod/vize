@@ -177,8 +177,9 @@ export function getCompileOptionsForRequest(
     ...(state.srcResolutions?.size ? { srcResolutions: state.srcResolutions } : {}),
     sourceMap: mergedOptions?.sourceMap ?? (!state.isProduction || !!state.viteBuildSourcemap),
     ssr,
-    // Vapor runtime is client-oriented today; use VDOM for SSR and Vapor on the client.
-    vapor: !ssr && (mergedOptions?.vapor ?? false),
+    // A Vapor server build renders through the SSR compiler in Vapor mode, so
+    // the client's Vapor runtime can hydrate its markup.
+    vapor: mergedOptions?.vapor ?? false,
     customRenderer: mergedOptions?.customRenderer ?? false,
     templateSyntax: mergedOptions?.templateSyntax ?? "standard",
     // Vue keeps template comments in development and drops them in production.
