@@ -105,3 +105,14 @@ export function assertActualTestElf(
   assert.deepEqual([...value.features].sort(), ["default", "native"]);
   text(value.executable);
 }
+
+export function cargoRows(stdout: string): unknown[] {
+  return stdout
+    .split(/\r?\n/u)
+    .filter((line) => line.trim().length > 0)
+    .map((line): unknown => {
+      const value: unknown = JSON.parse(line);
+      object(value);
+      return value;
+    });
+}

@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { assertActualTestElf, assertOneActualTest } from "./correctness-contract.ts";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { assertActualTestElf, assertOneActualTest, cargoRows } from "./correctness-contract.ts";
+import { captureProcess } from "./capture-process.ts";
 
 const name =
   "virtual_ts::expressions::native_props::bindings::tests::retained_dynamic_key_keeps_its_import_and_owned_target_names";
@@ -21,6 +26,41 @@ test("the exact Rust control must execute once with no ignored or filtered subst
     log.replace("test result: ok", "test result: FAILED"),
   ])
     assert.throws(() => assertOneActualTest(wrong, name));
+});
+
+test("actual child output is retained before timeout and a failed capture receives no Rust credit", async () => {
+  const root = mkdtempSync(join(tmpdir(), "canon-correctness-capture-"));
+  try {
+    for (const mode of ["ok", "timeout"] as const) {
+      const stdout = join(root, `${mode}.out`),
+        stderr = join(root, `${mode}.err`);
+      const result = await captureProcess(
+        process.execPath,
+        [fileURLToPath(new URL("./process-fixture.ts", import.meta.url)), mode],
+        { cwd: root, env: process.env, timeout: 500, stdout, stderr },
+      );
+      assert.equal(readFileSync(stdout, "utf8"), "persisted stdout before completion\n");
+      assert.equal(readFileSync(stderr, "utf8"), "persisted stderr before completion\n");
+      if (mode === "ok") {
+        assert.equal(result.status, 0);
+        assert.equal(result.error, null);
+      } else {
+        assert.equal(result.status, null);
+        assert.equal(result.signal, "SIGKILL");
+        assert(result.error);
+      }
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("Cargo event parsing refuses unknown nonblank output rather than silently filtering it", () => {
+  assert.deepEqual(cargoRows('  \n{"reason":"build-finished","success":true}\n'), [
+    { reason: "build-finished", success: true },
+  ]);
+  for (const value of ['unknown build output\n{"reason":"build-finished"}', "[]", "null"])
+    assert.throws(() => cargoRows(value));
 });
 
 test("only the actual native default-feature library test ELF is admitted", () => {

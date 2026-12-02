@@ -5,6 +5,7 @@ import {
   chmodSync,
   existsSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
   realpathSync,
   statSync,
@@ -16,10 +17,12 @@ import { fileURLToPath } from "node:url";
 import {
   assertActualTestElf,
   assertOneActualTest,
+  cargoRows,
   object,
   parseManifest,
   sha,
 } from "./correctness-contract.ts";
+import { captureProcess } from "./capture-process.ts";
 
 interface Evidence {
   path: string;
@@ -66,13 +69,18 @@ function retainElf(path: string, output: string) {
   };
 }
 
-export function main(): void {
+export async function main(): Promise<void> {
   const [sourceArg, outArg, ...extra] = process.argv.slice(2);
   assert(sourceArg && outArg && extra.length === 0, "source-checkout fresh-evidence-directory");
   assert.equal(process.platform, "linux");
   assert.equal(process.arch, "x64");
   const source = realpathSync(sourceArg),
     out = resolve(outArg);
+  const deadline = Number(process.env.CANON_CORRECTNESS_DEADLINE_MS);
+  assert(
+    Number.isSafeInteger(deadline) && deadline > Date.now(),
+    "absolute work deadline is required",
+  );
   const directory = dirname(fileURLToPath(import.meta.url));
   const manifestBytes = readFileSync(join(directory, "correctness.json"));
   const manifest = parseManifest(JSON.parse(manifestBytes.toString("utf8")) as unknown);
@@ -83,12 +91,25 @@ export function main(): void {
   assert.equal(actualSource, manifest.source);
   assert.equal(git(source, ["rev-parse", "HEAD^{tree}"]).toString().trim(), manifest.tree);
   assert.equal(git(source, ["status", "--porcelain", "--untracked-files=no"]).length, 0);
+  const sourceImages = new Map<string, Evidence>();
   for (const row of [
     ...manifest.oracles,
     ...manifest.locks,
     ...manifest.tests.map((test) => ({ path: test.source, sha256: test.sourceSha256 })),
-  ])
-    assert.equal(sha(git(source, ["show", `HEAD:${row.path}`])), row.sha256, row.path);
+  ]) {
+    const bytes = git(source, ["show", `HEAD:${row.path}`]);
+    assert.equal(sha(bytes), row.sha256, row.path);
+    if (!sourceImages.has(row.path)) {
+      const path = join(out, "source-images", row.path);
+      mkdirSync(dirname(path), { recursive: true });
+      writeFileSync(path, bytes, { flag: "wx" });
+      sourceImages.set(row.path, image(path));
+    }
+  }
+  save(
+    join(out, "source-images.json"),
+    [...sourceImages].map(([sourcePath, retained]) => ({ sourcePath, retained })),
+  );
 
   const env: NodeJS.ProcessEnv = {
     ...process.env,
@@ -116,28 +137,66 @@ export function main(): void {
   const runtime = {
     corsa: retainElf(backend, join(out, "native/corsa-7.0.2")),
     vue: { source: vuePackage, version: vue.version, sha256: sha(vueBytes) },
+    declarations: [] as { package: string; source: string; retained: Evidence }[],
   };
   writeFileSync(join(out, "native/vue-package.json"), vueBytes, { flag: "wx" });
+  let providerRequire = createRequire(vuePackage);
+  for (const name of [
+    "vue",
+    "@vue/runtime-dom",
+    "@vue/runtime-core",
+    "@vue/reactivity",
+    "@vue/shared",
+  ]) {
+    const packageFile =
+      name === "vue" ? vuePackage : realpathSync(providerRequire.resolve(`${name}/package.json`));
+    const declarationPackage: unknown = JSON.parse(readFileSync(packageFile, "utf8"));
+    object(declarationPackage);
+    assert.equal(declarationPackage.name, name);
+    assert.equal(declarationPackage.version, manifest.runtime.vueVersion);
+    providerRequire = createRequire(packageFile);
+    const packageRoot = dirname(packageFile);
+    const files: string[] = [];
+    function declarations(directory: string, prefix: string): void {
+      for (const entry of readdirSync(directory, { withFileTypes: true })) {
+        if (entry.name === "node_modules") continue;
+        const path = prefix ? `${prefix}/${entry.name}` : entry.name;
+        if (entry.isDirectory()) declarations(join(directory, entry.name), path);
+        else if (entry.isFile() && (path === "package.json" || /\.d\.(?:ts|mts|cts)$/u.test(path)))
+          files.push(path);
+      }
+    }
+    declarations(packageRoot, "");
+    assert(files.length > 1, `${name} declarations are required`);
+    for (const relative of files.sort()) {
+      const original = join(packageRoot, relative),
+        path = join(out, "vue-declarations", name, relative);
+      mkdirSync(dirname(path), { recursive: true });
+      writeFileSync(path, readFileSync(original), { flag: "wx" });
+      runtime.declarations.push({ package: name, source: original, retained: image(path) });
+    }
+  }
+  save(join(out, "vue-declarations.json"), runtime.declarations);
 
-  function run(label: string, executable: string, args: string[], timeout: number) {
-    const result = spawnSync(executable, args, {
-      cwd: source,
-      env,
-      encoding: "utf8",
-      maxBuffer: 64 * 1024 * 1024,
-      timeout,
-      killSignal: "SIGKILL",
-    });
+  async function run(label: string, executable: string, args: string[], timeout: number) {
+    const remaining = deadline - Date.now();
+    assert(remaining > 5_000, "work deadline reached; retain partial packet");
     const stdout = join(out, `${label}.stdout.txt`),
       stderr = join(out, `${label}.stderr.txt`);
-    writeFileSync(stdout, result.stdout ?? "", { flag: "wx" });
-    writeFileSync(stderr, result.stderr ?? "", { flag: "wx" });
+    const result = await captureProcess(executable, args, {
+      cwd: source,
+      env,
+      timeout: Math.min(timeout, remaining - 5_000),
+      stdout,
+      stderr,
+    });
     const record = {
       command: [executable, ...args],
       cwd: source,
       status: result.status,
       signal: result.signal,
-      error: result.error?.message ?? null,
+      error: result.error,
+      workDeadlineMs: deadline,
       stdout: image(stdout),
       stderr: image(stderr),
       environment: {
@@ -152,14 +211,14 @@ export function main(): void {
     save(join(out, `${label}.process.json`), record);
     assert.equal(record.error, null);
     assert.equal(record.signal, null);
-    assert.equal(record.status, 0, result.stderr);
-    return { record, stdout: result.stdout ?? "" };
+    assert.equal(record.status, 0, readFileSync(stderr, "utf8"));
+    return { record, stdout: readFileSync(stdout, "utf8") };
   }
-  const version = run("corsa-version", backend, ["--version"], 10_000);
+  const version = await run("corsa-version", backend, ["--version"], 10_000);
   assert.equal(version.stdout.trim(), manifest.runtime.corsaVersion);
-  const rustc = run("rustc", "rustc", ["--version", "--verbose"], 10_000);
+  const rustc = await run("rustc", "rustc", ["--version", "--verbose"], 10_000);
   assert(rustc.stdout.startsWith(`rustc ${manifest.rust} `));
-  const built = run(
+  const built = await run(
     "rust-build",
     "cargo",
     [
@@ -171,44 +230,47 @@ export function main(): void {
       "--no-run",
       "--message-format=json-render-diagnostics",
     ],
-    26 * 60_000,
+    18 * 60_000,
   );
-  const artifacts: unknown[] = built.stdout
-    .split(/\r?\n/u)
-    .filter((line) => line.startsWith("{"))
-    .map((line): unknown => JSON.parse(line))
-    .filter((value) => {
-      object(value);
-      return (
-        value.reason === "compiler-artifact" &&
-        value.executable !== null &&
-        typeof value.target === "object" &&
-        value.target !== null &&
-        Reflect.get(value.target, "name") === "vize_canon"
-      );
-    });
+  const artifacts: unknown[] = cargoRows(built.stdout).filter((value) => {
+    object(value);
+    return (
+      value.reason === "compiler-artifact" &&
+      value.executable !== null &&
+      typeof value.target === "object" &&
+      value.target !== null &&
+      Reflect.get(value.target, "name") === "vize_canon"
+    );
+  });
   assert.equal(artifacts.length, 1);
   const artifact = artifacts[0];
   assertActualTestElf(artifact);
   const executable = realpathSync(artifact.executable);
   const testElf = retainElf(executable, join(out, "native/vize-canon-test"));
-  const listed = run("rust-test-list", executable, ["--list"], 30_000);
+  const listed = await run("rust-test-list", executable, ["--list"], 30_000);
   const lines = listed.stdout.split(/\r?\n/u);
   for (const test of manifest.tests)
     assert.equal(lines.filter((line) => line === `${test.name}: test`).length, 1);
-  const tests = manifest.tests.map((test, index) => {
-    const result = run(
+  const tests: {
+    name: string;
+    result: "PASS";
+    process: Awaited<ReturnType<typeof run>>["record"];
+  }[] = [];
+  for (const [index, test] of manifest.tests.entries()) {
+    const result = await run(
       `test-${String(index).padStart(2, "0")}`,
       executable,
       [test.name, "--exact", "--nocapture", "--test-threads=1"],
       90_000,
     );
     assertOneActualTest(result.stdout, test.name);
-    return { name: test.name, result: "PASS", process: result.record };
-  });
+    tests.push({ name: test.name, result: "PASS", process: result.record });
+  }
   assert.equal(tests.length, 16);
   assert.equal(sha(readFileSync(executable)), testElf.retained.sha256);
   assert.equal(sha(readFileSync(backend)), runtime.corsa.retained.sha256);
+  for (const declaration of runtime.declarations)
+    assert.equal(sha(readFileSync(declaration.source)), declaration.retained.sha256);
   assert.equal(git(source, ["rev-parse", "HEAD"]).toString().trim(), manifest.source);
   assert.equal(git(source, ["status", "--porcelain", "--untracked-files=no"]).length, 0);
   save(join(out, "correctness-receipt.json"), {
@@ -230,4 +292,4 @@ export function main(): void {
     interpretation: "actual focused Rust/backend correctness only; no performance verdict",
   });
 }
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

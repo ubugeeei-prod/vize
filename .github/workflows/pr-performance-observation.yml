@@ -14,6 +14,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
+      - name: Reserve five minutes for partial evidence packaging within the fixed job budget
+        run: node -e 'require("node:fs").appendFileSync(process.env.GITHUB_ENV, `CANON_CORRECTNESS_DEADLINE_MS=${Date.now()+25*60_000}\n`)'
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with: { persist-credentials: false }
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
@@ -38,7 +40,7 @@ jobs:
       - name: Install the pinned provider beside the source-owned native fixtures
         working-directory: source
         run: vp install --frozen-lockfile --prefer-offline
-      - name: Strict-check controller and require its two refusal controls
+      - name: Strict-check controller and require its four refusal controls
         run: |
           set -euo pipefail
           mkdir control-evidence
