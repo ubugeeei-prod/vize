@@ -4,11 +4,15 @@
 //! mixins, functions or interpolation. A refusal discards every expanded rule.
 
 use super::syntax;
-use alloc::vec::Vec;
-use vize_l0::{Span, String};
-use vize_l1::css::{
-    StyleNodeKind,
-    lang::{OriginalStyleStructure, StyleLanguage},
+use alloc::{collections::BTreeSet, vec::Vec};
+use vize_l0::{SourceBlock, Span, String};
+use vize_l1::{
+    container::vue::StyleView,
+    css::{
+        StyleNodeKind,
+        lang::{OriginalStyleStructure, StyleLanguage, StyleObservation},
+        local_selector_names,
+    },
 };
 use vize_l2::style::{EndScopedRuleIssue, EndScopedRuleProgram, Property, RuleRun};
 
@@ -33,10 +37,121 @@ struct Selector {
     child_indent: Option<usize>,
 }
 
+/// Complete classes proved by one original style's entire literal admission.
+///
+/// No raw expanded program, detached source block or caller-supplied names can
+/// construct this proof. The ordinary original-language observation remains
+/// available independently, with its existing conservative completeness.
+pub struct LiteralStyleClasses<'a> {
+    block: SourceBlock<'a>,
+    container_index: usize,
+    names: BTreeSet<String>,
+}
+
+impl<'a> LiteralStyleClasses<'a> {
+    pub const fn block(&self) -> SourceBlock<'a> {
+        self.block
+    }
+
+    pub const fn container_index(&self) -> usize {
+        self.container_index
+    }
+
+    pub const fn names(&self) -> &BTreeSet<String> {
+        &self.names
+    }
+
+    /// Match the same original root, block extent and authored container order.
+    /// Equal bytes in a different allocation are not the same source owner.
+    pub fn is_for_style(&self, style: StyleView<'_, '_>) -> bool {
+        self.container_index == style.container_index()
+            && self.block.span() == style.block().span()
+            && core::ptr::eq(self.block.root_source(), style.source())
+            && core::ptr::eq(self.block.source(), style.block().source())
+    }
+}
+
+/// Native input observations and the complete result of one literal admission.
+/// Its class proof is present only when every original node was admitted.
+pub struct LiteralStyleLowering<'a> {
+    language: StyleLanguage,
+    observation: StyleObservation<'a>,
+    product: Result<(EndScopedRuleProgram<'a>, LiteralStyleClasses<'a>), LiteralStyleRefusal>,
+}
+
+impl<'a> LiteralStyleLowering<'a> {
+    pub fn into_parts(
+        self,
+    ) -> (
+        StyleLanguage,
+        StyleObservation<'a>,
+        Result<(EndScopedRuleProgram<'a>, LiteralStyleClasses<'a>), LiteralStyleRefusal>,
+    ) {
+        (self.language, self.observation, self.product)
+    }
+}
+
+/// Admit only a genuine original style and keep its unchanged observations.
+///
+/// Class extraction uses the same resolved selectors as lowering, including
+/// selectors without declarations. It adds a class-set traversal/allocation;
+/// neither this proof nor the neutral program claims an unmeasured cost.
+pub fn lower_literal_preprocessor_products<'a, R>(
+    style: StyleView<'_, 'a>,
+    visit: impl FnOnce(OriginalStyleStructure<'_, 'a>) -> R,
+) -> Result<(LiteralStyleLowering<'a>, R), LiteralStyleRefusal> {
+    let language = vize_l1::container::lang::style_lang(
+        style
+            .attrs()
+            .iter()
+            .find(|attr| attr.name == "lang")
+            .and_then(|attr| attr.value),
+    )
+    .map_err(|_| LiteralStyleRefusal::Language)?;
+    if language == StyleLanguage::Css {
+        return Err(LiteralStyleRefusal::Language);
+    }
+    let (observation, (product, result)) =
+        StyleObservation::read_with_product(language, style.block(), |structure| {
+            let product = lower(structure).and_then(|(program, selectors)| {
+                let mut names = BTreeSet::new();
+                for selector in selectors.iter().flatten() {
+                    names.extend(
+                        local_selector_names(&selector.text)
+                            .ok_or(LiteralStyleRefusal::Selector(selector.span))?,
+                    );
+                }
+                Ok((
+                    program,
+                    LiteralStyleClasses {
+                        block: style.block(),
+                        container_index: style.container_index(),
+                        names,
+                    },
+                ))
+            });
+            (product, visit(structure))
+        });
+    Ok((
+        LiteralStyleLowering {
+            language,
+            observation,
+            product,
+        },
+        result,
+    ))
+}
+
 /// Read the real selected dialect's retained tree, never rewritten CSS.
 pub fn lower_literal_preprocessor_style<'a>(
     style: OriginalStyleStructure<'_, 'a>,
 ) -> Result<EndScopedRuleProgram<'a>, LiteralStyleRefusal> {
+    lower(style).map(|(program, _)| program)
+}
+
+fn lower<'a>(
+    style: OriginalStyleStructure<'_, 'a>,
+) -> Result<(EndScopedRuleProgram<'a>, Vec<Option<Selector>>), LiteralStyleRefusal> {
     if style.language() == StyleLanguage::Css {
         return Err(LiteralStyleRefusal::Language);
     }
@@ -180,8 +295,10 @@ pub fn lower_literal_preprocessor_style<'a>(
             _ => return Err(LiteralStyleRefusal::Statement(span)),
         }
     }
-    EndScopedRuleProgram::new(style.block(), runs).map_err(|issue| match issue {
-        EndScopedRuleIssue::Selector(span) => LiteralStyleRefusal::Selector(span),
-        EndScopedRuleIssue::Provenance(span) => LiteralStyleRefusal::Statement(span),
-    })
+    EndScopedRuleProgram::new(style.block(), runs)
+        .map(|program| (program, selectors))
+        .map_err(|issue| match issue {
+            EndScopedRuleIssue::Selector(span) => LiteralStyleRefusal::Selector(span),
+            EndScopedRuleIssue::Provenance(span) => LiteralStyleRefusal::Statement(span),
+        })
 }

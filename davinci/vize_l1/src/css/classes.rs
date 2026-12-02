@@ -40,6 +40,17 @@ impl AuthoredClasses {
     }
 }
 
+/// Read local names from one already resolved selector prelude.
+///
+/// This shares the original class reader's scope and selector checks. A set of
+/// names alone grants no claim that a whole stylesheet's classes are complete.
+#[must_use]
+pub fn local_selector_names(prelude: &str) -> Option<BTreeSet<String>> {
+    let mut classes = BTreeSet::new();
+    collect_classes_from_selector_prelude(prelude, &mut classes)?;
+    Some(classes)
+}
+
 pub(super) fn collect_classes_from_selector_prelude(
     prelude: &str,
     classes: &mut BTreeSet<String>,

@@ -16,7 +16,7 @@ mod list;
 pub mod nesting;
 mod parser;
 mod structure;
-pub use classes::AuthoredClasses;
+pub use classes::{AuthoredClasses, local_selector_names};
 pub use empty::EmptyClassStyle;
 pub use list::SimpleClassListStyle;
 pub use structure::{StyleCode, StyleComment, StyleNode, StyleNodeKind, StyleSheet};

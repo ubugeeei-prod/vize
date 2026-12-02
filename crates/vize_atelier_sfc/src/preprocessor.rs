@@ -3,13 +3,11 @@
 //! The selected L1 dialect owns the tree used by compilation, structural tools
 //! and class discovery. A compiler refusal preserves the other observations.
 
+use std::collections::BTreeSet;
 use vize_l0::{SourceBlock, String};
-use vize_l1::css::{
-    AuthoredClasses,
-    lang::{OriginalStyleStructure, StyleLanguage, StyleObservation},
-};
-use vize_l1_to_l2::style::lower_literal_preprocessor_style;
-pub use vize_l1_to_l2::style::{LiteralStyleProgram, LiteralStyleRefusal};
+use vize_l1::css::lang::{OriginalStyleStructure, StyleLanguage, StyleObservation};
+pub use vize_l1_to_l2::style::{LiteralStyleClasses, LiteralStyleProgram, LiteralStyleRefusal};
+use vize_l1_to_l2::style::{lower_literal_preprocessor_products, lower_literal_preprocessor_style};
 use vize_l4::{module::ScopeId, targets::css_rules, write::EmitDocument};
 
 pub struct PreprocessorProducts<'a> {
@@ -17,6 +15,24 @@ pub struct PreprocessorProducts<'a> {
     language: StyleLanguage,
     observation: StyleObservation<'a>,
     program: Result<LiteralStyleProgram<'a>, LiteralStyleRefusal>,
+    literal_classes: Option<LiteralStyleClasses<'a>>,
+}
+
+/// Borrowed class facts: a successful original literal admission can refine
+/// completeness without changing the original-language observation.
+pub struct PreprocessorClasses<'p> {
+    names: &'p BTreeSet<String>,
+    complete: bool,
+}
+
+impl PreprocessorClasses<'_> {
+    pub const fn names(&self) -> &BTreeSet<String> {
+        self.names
+    }
+
+    pub const fn is_complete(&self) -> bool {
+        self.complete
+    }
 }
 
 impl<'a> PreprocessorProducts<'a> {
@@ -32,15 +48,22 @@ impl<'a> PreprocessorProducts<'a> {
         style: vize_l1::container::vue::StyleView<'_, 'a>,
         visit: impl FnOnce(OriginalStyleStructure<'_, 'a>) -> R,
     ) -> Result<(Self, R), LiteralStyleRefusal> {
-        let language = vize_l1::container::lang::style_lang(
-            style
-                .attrs()
-                .iter()
-                .find(|attr| attr.name == "lang")
-                .and_then(|attr| attr.value),
-        )
-        .map_err(|_| LiteralStyleRefusal::Language)?;
-        Self::read_with(language, style.block(), visit)
+        let (lowering, result) = lower_literal_preprocessor_products(style, visit)?;
+        let (language, observation, product) = lowering.into_parts();
+        let (program, literal_classes) = match product {
+            Ok((program, classes)) => (Ok(program), Some(classes)),
+            Err(issue) => (Err(issue), None),
+        };
+        Ok((
+            Self {
+                block: style.block(),
+                language,
+                observation,
+                program,
+                literal_classes,
+            },
+            result,
+        ))
     }
 
     /// The explicit block remains borrowed from its original whole-file owner.
@@ -72,6 +95,7 @@ impl<'a> PreprocessorProducts<'a> {
                 language,
                 observation,
                 program,
+                literal_classes: None,
             },
             result,
         ))
@@ -93,8 +117,26 @@ impl<'a> PreprocessorProducts<'a> {
         self.program.as_ref().map_err(|issue| *issue)
     }
 
-    pub fn classes(&self) -> Option<&AuthoredClasses> {
-        self.observation.authored_classes()
+    pub fn literal_classes(&self) -> Option<&LiteralStyleClasses<'a>> {
+        self.literal_classes.as_ref()
+    }
+
+    /// Only `from_style` can refine the original collector's completeness,
+    /// after the entire literal input was admitted. Refusals and `read` retain
+    /// precisely the original observation's class facts.
+    pub fn classes(&self) -> Option<PreprocessorClasses<'_>> {
+        if let Some(classes) = &self.literal_classes {
+            return Some(PreprocessorClasses {
+                names: classes.names(),
+                complete: true,
+            });
+        }
+        self.observation
+            .authored_classes()
+            .map(|classes| PreprocessorClasses {
+                names: classes.names(),
+                complete: classes.is_complete(),
+            })
     }
 
     /// Emit the complete lowered stylesheet, or return its original refusal.
