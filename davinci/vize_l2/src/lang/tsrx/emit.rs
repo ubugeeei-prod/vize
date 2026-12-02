@@ -172,8 +172,7 @@ fn element<'a>(
     }
     let mut failure = None;
     let mut body = |region: &mut RegionBuilder<'_, 'a>, namespace: Namespace| {
-        failure = dynamic_tag(cx, tag, region)
-            .and_then(|()| bindings(cx, &element.attributes, region))
+        failure = bindings(cx, &element.attributes, region)
             .and_then(|()| children(cx, &element.children, namespace, region))
             .err();
     };
@@ -181,7 +180,17 @@ fn element<'a>(
         // Its children are its default slot, which the slot grouping pass
         // builds only when the lowering reports a slot carrier.
         builder.observe(OpFamily::SlotCarrier);
-        builder.component(name, attributes, element.span, |region, _| {
+        let callee = match tag {
+            None => op::ComponentCallee::Asset(name),
+            Some((span, ast)) => op::ComponentCallee::DirectValue(vize_l0::Box::new_in(
+                op::CalleeValue {
+                    expression: ExprRef::Js(expression(cx.allocator, cx.source, ast)?),
+                    span,
+                },
+                &cx.allocator,
+            )),
+        };
+        builder.component_callee(callee, attributes, element.span, |region, _| {
             body(region, parent);
         })
     } else {
@@ -201,19 +210,6 @@ fn element<'a>(
     failure
         .or(artifact(built.err(), element.span))
         .map_or(Ok(()), Err)
-}
-
-/// The tag of `<{expr}>`, bound as `is` at `{expr}`, before the attributes.
-fn dynamic_tag<'a>(
-    cx: &Context<'a>,
-    tag: Option<(Span, &'a oxc_ast::ast::Expression<'a>)>,
-    region: &mut RegionBuilder<'_, 'a>,
-) -> Result {
-    let Some((span, value)) = tag else {
-        return Ok(());
-    };
-    let value = ExprRef::Js(expression(cx.allocator, cx.source, value)?);
-    artifact(region.synthesized_bind("is", value, span).err(), span).map_or(Ok(()), Err)
 }
 
 fn bindings<'a>(

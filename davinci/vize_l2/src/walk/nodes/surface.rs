@@ -13,6 +13,7 @@ impl<'s, 'a> NodeRef<'s, 'a> {
         match self {
             Self::Op(op) => op.mnemonic(),
             Self::Binding(binding) => binding.mnemonic(),
+            Self::Callee(_) => "ui.callee",
         }
     }
 
@@ -20,6 +21,7 @@ impl<'s, 'a> NodeRef<'s, 'a> {
     #[must_use]
     pub fn span(self) -> Span {
         match self {
+            Self::Callee(value) => value.span,
             Self::Op(op) => match op {
                 Op::Element(it) => it.span,
                 Op::Component(it) => it.span,
@@ -57,6 +59,7 @@ impl<'s, 'a> NodeRef<'s, 'a> {
     #[must_use]
     pub fn attributes(self) -> &'s [Attribute<'a>] {
         match self {
+            Self::Callee(_) => &[],
             Self::Op(Op::Element(it)) => &it.attributes,
             Self::Op(Op::Component(it)) => &it.attributes,
             Self::Op(Op::Slot(it)) => &it.attributes,
@@ -99,6 +102,7 @@ impl<'s, 'a> NodeRef<'s, 'a> {
     /// the same payload pointer.
     pub fn for_each_expression(self, visit: &mut impl FnMut(ExprRef<'a>)) {
         match self {
+            Self::Callee(value) => visit(value.expression),
             Self::Op(op) => match op {
                 Op::Element(_) | Op::Component(_) | Op::Text(_) | Op::Comment(_) => {}
                 Op::Interpolation(it) | Op::ChildValue(it) => visit(it.expression),

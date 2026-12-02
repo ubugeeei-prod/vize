@@ -53,6 +53,7 @@ fn attached_bindings_are_numbered_before_children_and_retain_the_ast() {
                 let mnemonic = match node {
                     NodeRef::Op(op) => op.mnemonic(),
                     NodeRef::Binding(binding) => binding.mnemonic(),
+                    NodeRef::Callee(_) => "ui.callee",
                 };
                 observed.push((id.index(), mnemonic, owner_span));
             }

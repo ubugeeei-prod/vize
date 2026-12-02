@@ -25,7 +25,11 @@ use crate::scope::{ScopeAnalysis, ScopeTag};
 use crate::walk::{NodeEvent, NodeLimit, NodeRef, PageWalk};
 
 mod builder;
+mod callee;
 mod check;
+pub use callee::{
+    CalleeAttribute, CalleeBinding, CalleeOp, CalleeRegion, CalleeRoot, ComponentCalleeRef,
+};
 mod features;
 pub(crate) use builder::ElementAllocation;
 pub use builder::{
@@ -184,6 +188,11 @@ pub enum L2TemplateError {
     InvalidHostFor { node: NodeId },
     /// A host expression and its maximal render regions disagree.
     InvalidRenderExpr { node: NodeId, span: Span },
+    /// An explicit selector does not designate its actual owned header slot.
+    InvalidComponentCallee {
+        node: NodeId,
+        reason: crate::op::InvalidCallee,
+    },
     /// An authored span is inverted, outside source, or cuts UTF-8.
     InvalidSpan { node: Option<NodeId>, span: Span },
     /// A node or payload span escapes its immediate source owner.

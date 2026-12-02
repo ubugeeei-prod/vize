@@ -72,6 +72,13 @@ fn check_node(
     owner: Option<Span>,
 ) -> Result<(), L2TemplateError> {
     owned_span(parts.source, id, node.span(), owner)?;
+    if let NodeRef::Op(Op::Component(component)) = node
+        && let crate::op::ComponentCallee::FrameworkSelection(selection) = &component.callee
+    {
+        selection
+            .validate(&component.attributes, &component.bindings)
+            .map_err(|reason| L2TemplateError::InvalidComponentCallee { node: id, reason })?;
+    }
     if let NodeRef::Op(Op::OriginalFor(original)) = node
         && original.id().node() != id
     {

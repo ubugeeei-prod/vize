@@ -90,7 +90,7 @@ fn an_arena_tree_mirrors_the_legacy_dialect_ops() {
     let ops = ArenaVec::from_iter_in(
         [Op::Component(Box::new_in(
             ComponentOp {
-                name: "Card",
+                callee: vize_l2::op::ComponentCallee::Asset("Card"),
                 attributes: ArenaVec::new_in(&allocator),
                 bindings: ArenaVec::from_iter_in(
                     [

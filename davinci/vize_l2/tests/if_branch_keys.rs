@@ -58,7 +58,7 @@ fn carrier<'a>(
         )),
         Carrier::Component => Op::Component(Box::new_in(
             ComponentOp {
-                name: "Panel",
+                callee: vize_l2::op::ComponentCallee::Asset("Panel"),
                 attributes,
                 bindings,
                 children,

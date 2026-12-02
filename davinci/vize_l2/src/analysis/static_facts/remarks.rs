@@ -21,7 +21,7 @@
 //! facts do (`consts::props_blocker`, the region summary), so a remark
 //! cannot explain a decision the analysis did not make.
 
-use crate::op::{Attribute, BindingOp, ComponentOp, ElementOp};
+use crate::op::{Attribute, BindingOp, ComponentCallee, ComponentOp, ElementOp};
 use vize_l0::Span;
 use vize_l0::pass::{Remark, RemarkArg, RemarkSink};
 
@@ -126,11 +126,19 @@ pub(super) fn component<R: RemarkSink>(
     component: &ComponentOp<'_>,
     fact: StaticAnalysis,
 ) {
-    props(
+    if !super::consts::component_has_props(component) {
+        return;
+    }
+    let label = match &component.callee {
+        ComponentCallee::Asset(name) => *name,
+        ComponentCallee::DirectValue(_) => "direct-value",
+        ComponentCallee::FrameworkSelection(_) => "framework-selection",
+    };
+    props_result(
         remarks,
-        RemarkArg::str("component", component.name),
+        RemarkArg::str("component", label),
         component.span,
-        (&component.attributes, &component.bindings),
+        super::consts::component_props_blocker(component),
         fact,
     );
 }
@@ -146,8 +154,23 @@ fn props<R: RemarkSink>(
     if attributes.is_empty() && bindings.is_empty() {
         return;
     }
+    props_result(
+        remarks,
+        owner,
+        span,
+        props_blocker(attributes, bindings),
+        fact,
+    );
+}
+
+fn props_result<R: RemarkSink>(
+    remarks: &mut R,
+    owner: RemarkArg<'_>,
+    span: Span,
+    blocker: Option<PropsBlocker>,
+    fact: StaticAnalysis,
+) {
     let mut args = Args::new(owner);
-    let blocker = props_blocker(attributes, bindings);
     debug_assert_eq!(blocker.is_none(), fact.props_hoistable);
     match blocker {
         None => remarks.emit(&Remark::applied(STATIC_PROPS, span, args.as_slice())),

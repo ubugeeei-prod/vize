@@ -136,7 +136,7 @@ fn attached_ids_and_mutable_pass_accounting_share_exact_page_order() {
     let conditional = Op::If(Box::new_in(IfOp { branches, span }, &&a));
     let component = Op::Component(Box::new_in(
         ComponentOp {
-            name: "C",
+            callee: crate::op::ComponentCallee::Asset("C"),
             attributes: Vec::new_in(&&a),
             bindings: Vec::new_in(&&a),
             children: region(&a, [text(&a, span)]),

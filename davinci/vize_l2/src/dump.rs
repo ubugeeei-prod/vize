@@ -38,6 +38,7 @@ mod owned;
 mod parse;
 pub(crate) mod print;
 pub mod provenance;
+mod semantic;
 
 pub use crate::dump::owned::{
     And, Attribute, Bind, Binding, Branch, Comment, Component, Contract, Element, Expr, For,
@@ -46,6 +47,7 @@ pub use crate::dump::owned::{
     VueOnce, VueShow, VueSlotScope, VueSync, VueText,
 };
 pub use crate::dump::provenance::{Page as ProvenancePage, Record as DumpProvenance};
+pub use semantic::SemanticPage;
 
 /// Render any existing stage page in its canonical full form for opt-in capture.
 #[must_use]

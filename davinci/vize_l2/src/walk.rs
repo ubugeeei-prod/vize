@@ -100,6 +100,11 @@ impl PageWalk {
         }
     }
 
+    /// Direct callee attachments replace one former synthetic binding slot.
+    pub fn skip_callee(&mut self, callee: &crate::op::ComponentCallee<'_>) {
+        self.skip(callee.attached_count());
+    }
+
     /// Whether any numbered node could not receive an id.
     #[must_use]
     #[inline]
@@ -134,6 +139,7 @@ fn visit_ops_guarded<'a>(
                 visit_ops(walk, &mut element.children.ops, visit);
             }
             Op::Component(component) => {
+                walk.skip_callee(&component.callee);
                 walk.skip(component.bindings.len());
                 visit_ops(walk, &mut component.children.ops, visit);
             }

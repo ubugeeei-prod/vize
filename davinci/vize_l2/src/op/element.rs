@@ -3,7 +3,7 @@
 
 use vize_l0::{Span, Vec};
 
-use super::{BindingOp, Region};
+use super::{BindingOp, ComponentCallee, Region};
 
 /// Markup namespace of a native element.
 ///
@@ -60,13 +60,13 @@ pub struct ElementOp<'a> {
 
 /// `ui.component` - a component reference.
 ///
-/// Same neutral surface as [`ElementOp`] minus the markup namespace; what
-/// the name resolves to is a lowering concern, never L2's.
+/// The explicit callee executes before the independent authored prop surface.
+/// Framework selection designates one actual current header slot; the descriptor
+/// certifies no original-source or cooked-text semantics.
 #[derive(Debug)]
 pub struct ComponentOp<'a> {
-    /// Semantic component name: an authored tag or decoded `vue:` selector.
-    /// The original element identity remains in `span`.
-    pub name: &'a str,
+    /// Explicit asset, direct-value or framework-selection call policy.
+    pub callee: ComponentCallee<'a>,
     /// Static attributes, in authored order.
     pub attributes: Vec<'a, Attribute<'a>>,
     /// Attached bindings, in authored order.
@@ -83,5 +83,7 @@ pub struct ComponentOp<'a> {
 const _: () = {
     assert!(core::mem::size_of::<Attribute<'_>>() == 40);
     assert!(core::mem::size_of::<ElementOp<'_>>() == 104);
-    assert!(core::mem::size_of::<ComponentOp<'_>>() == 96);
+    // The required callee enum adds eight bytes; only DirectValue boxes a
+    // payload. Attribute40 and both original Vec allocations stay unchanged.
+    assert!(core::mem::size_of::<ComponentOp<'_>>() == 104);
 };

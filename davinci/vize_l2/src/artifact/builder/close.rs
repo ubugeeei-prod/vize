@@ -138,9 +138,9 @@ impl<'a> Builder<'a> {
                 element = Some(ElementAllocation::original(owner.as_ref()));
                 Op::Element(owner)
             }
-            Owner::Component { name, attributes } => Op::Component(Box::new_in(
+            Owner::Component { callee, attributes } => Op::Component(Box::new_in(
                 ComponentOp {
-                    name,
+                    callee,
                     attributes,
                     bindings,
                     children,

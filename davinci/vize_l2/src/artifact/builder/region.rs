@@ -101,17 +101,6 @@ impl<'a> RegionBuilder<'_, 'a> {
         self.builder.parts.features = self.builder.parts.features.observing(family);
     }
 
-    /// Attach a binding whose name the lowering supplies, at the authored
-    /// value's `span`.
-    pub(crate) fn synthesized_bind(
-        &mut self,
-        name: &'a str,
-        value: ExprRef<'a>,
-        span: Span,
-    ) -> Result<NodeId, L2TemplateError> {
-        self.builder.synthesized_bind(name, value, span)
-    }
-
     /// Attach an object spread before this owner's children.
     pub fn spread(&mut self, value: ExprRef<'a>, span: Span) -> Result<NodeId, L2TemplateError> {
         self.builder.spread(value, span)
@@ -202,6 +191,38 @@ impl<'a> RegionBuilder<'_, 'a> {
         children: impl FnOnce(&mut RegionBuilder<'_, 'a>, NodeId),
     ) -> Result<NodeId, L2TemplateError> {
         self.builder.component(name, attributes, span, children)
+    }
+    pub fn component_callee(
+        &mut self,
+        callee: crate::op::ComponentCallee<'a>,
+        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        span: Span,
+        children: impl FnOnce(&mut RegionBuilder<'_, 'a>, NodeId),
+    ) -> Result<NodeId, L2TemplateError> {
+        self.builder
+            .component_callee(callee, attributes, span, children)
+    }
+    pub fn component_framework_binding(
+        &mut self,
+        selector: usize,
+        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        span: Span,
+        children: impl FnOnce(&mut RegionBuilder<'_, 'a>, NodeId),
+    ) -> Result<NodeId, L2TemplateError> {
+        self.builder
+            .component_framework_binding(selector, attributes, span, children)
+    }
+    pub fn component_framework_binding_with_spelling(
+        &mut self,
+        selector: usize,
+        spelling: crate::op::ComponentTransportSpelling,
+        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        span: Span,
+        children: impl FnOnce(&mut RegionBuilder<'_, 'a>, NodeId),
+    ) -> Result<NodeId, L2TemplateError> {
+        self.builder.component_framework_binding_with_spelling(
+            selector, spelling, attributes, span, children,
+        )
     }
     pub fn record(&mut self, record: ProvenanceRecord) -> Result<(), L2TemplateError> {
         self.builder.record(record)

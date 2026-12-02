@@ -43,18 +43,6 @@ impl<'a> Builder<'a> {
         self.attach(id, None, value, span)
     }
 
-    /// A binding whose name the lowering supplies: `span` is the authored
-    /// value's source (TSRX `<{tag}>` binds its tag as `is`), not the name.
-    pub(super) fn synthesized_bind(
-        &mut self,
-        name: &'a str,
-        value: ExprRef<'a>,
-        span: Span,
-    ) -> Result<NodeId, L2TemplateError> {
-        let id = self.prepare_binding(span)?;
-        self.attach(id, Some(DynamicName::Static(name)), value, span)
-    }
-
     fn prepare_binding(&mut self, span: Span) -> Result<NodeId, L2TemplateError> {
         let frame = self
             .frames

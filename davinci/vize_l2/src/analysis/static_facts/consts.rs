@@ -43,7 +43,7 @@
 //!
 //! [`OpaqueExpr::is_constant`]: crate::expr::OpaqueExpr::is_constant
 
-use crate::op::{Attribute, BindingOp, DynamicName, SlotOp};
+use crate::op::{Attribute, BindingOp, ComponentOp, DynamicName, SlotOp};
 use vize_l0::camelize;
 
 use super::constant_for_hoist;
@@ -143,6 +143,33 @@ pub(super) fn props_blocker(
         .iter()
         .find_map(binding_blocker)
         .map(|(op, rule)| PropsBlocker::Binding { op, rule })
+}
+
+/// A framework selector is a callee only at its exact designated current slot.
+/// Invalid descriptors do not exempt any prop from conservative analysis.
+pub(super) fn component_props_blocker(component: &ComponentOp<'_>) -> Option<PropsBlocker> {
+    let selected_attribute = component.callee_attribute().ok().flatten();
+    if component.attributes.iter().any(|attribute| {
+        attribute.name == "ref"
+            && !selected_attribute.is_some_and(|selected| core::ptr::eq(selected, attribute))
+    }) {
+        return Some(PropsBlocker::RefAttribute);
+    }
+    let selected_binding = component.callee_binding().ok().flatten();
+    component
+        .bindings
+        .iter()
+        .filter(|binding| {
+            !selected_binding.is_some_and(|selected| core::ptr::eq(selected, *binding))
+        })
+        .find_map(binding_blocker)
+        .map(|(op, rule)| PropsBlocker::Binding { op, rule })
+}
+
+pub(super) fn component_has_props(component: &ComponentOp<'_>) -> bool {
+    let selected_attribute = usize::from(component.callee_attribute().ok().flatten().is_some());
+    let selected_binding = usize::from(component.callee_binding().ok().flatten().is_some());
+    component.attributes.len() > selected_attribute || component.bindings.len() > selected_binding
 }
 
 /// Why a props surface is not hoistable.

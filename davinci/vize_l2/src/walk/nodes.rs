@@ -14,6 +14,8 @@ pub enum NodeRef<'s, 'a> {
     Op(&'s Op<'a>),
     /// An attached binding, numbered immediately after its owner.
     Binding(&'s BindingOp<'a>),
+    /// One owned direct-value callee, immediately after its component owner.
+    Callee(&'s crate::op::CalleeValue<'a>),
 }
 
 /// An unsealed tree has more nodes than the stage-local id space admits.
@@ -98,6 +100,21 @@ fn regions<'s, 'a>(
                     regions(walk, &element.children.ops, Some(id), Some(span), visit)?;
                 }
                 Op::Component(component) => {
+                    if let Some(value) = component.callee.direct_value() {
+                        let callee_id = walk.mint_attached().ok_or(NodeLimit)?;
+                        let callee = NodeRef::Callee(value);
+                        visit(NodeEvent::Enter {
+                            id: callee_id,
+                            node: callee,
+                            parent: Some(id),
+                            owner_span: Some(span),
+                        });
+                        visit(NodeEvent::Leave {
+                            id: callee_id,
+                            node: callee,
+                            parent: Some(id),
+                        });
+                    }
                     bindings(walk, &component.bindings, id, span, visit)?;
                     regions(walk, &component.children.ops, Some(id), Some(span), visit)?;
                 }

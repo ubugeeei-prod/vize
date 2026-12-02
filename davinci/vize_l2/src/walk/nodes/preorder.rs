@@ -28,6 +28,14 @@ pub(crate) fn visit_sealed_nodes<'s, 'a>(
             }
         };
         visit(walk.mint().ok_or(NodeLimit)?, NodeRef::Op(op));
+        if let Op::Component(component) = op
+            && let Some(value) = component.callee.direct_value()
+        {
+            visit(
+                walk.mint_attached().ok_or(NodeLimit)?,
+                NodeRef::Callee(value),
+            );
+        }
         for binding in bindings {
             visit(
                 walk.mint_attached().ok_or(NodeLimit)?,

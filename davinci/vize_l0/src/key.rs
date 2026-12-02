@@ -61,6 +61,9 @@ pub mod schema {
     /// L2 page: the Disegno folio `Full` form with every span rebased to
     /// the block start.
     pub const L2_PAGE: u32 = 4;
+    /// Explicit L2 semantic roles, including component callee selection. The
+    /// historical role-free L2 page remains recipe 4.
+    pub const L2_SEMANTIC_PAGE: u32 = 5;
 }
 
 /// A stage artifact with a content key.

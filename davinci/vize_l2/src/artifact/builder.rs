@@ -27,7 +27,7 @@ enum Owner<'a> {
         attributes: vize_l0::Vec<'a, Attribute<'a>>,
     },
     Component {
-        name: &'a str,
+        callee: crate::op::ComponentCallee<'a>,
         attributes: vize_l0::Vec<'a, Attribute<'a>>,
     },
     NativeIfElse {
@@ -84,6 +84,7 @@ impl Owner<'_> {
 mod and;
 mod binding;
 mod callback_for;
+mod callee;
 pub use callback_for::CallbackForHead;
 mod close;
 mod conditional;
@@ -216,18 +217,6 @@ impl<'a> Builder<'a> {
         Ok(id)
     }
 
-    pub fn component(
-        &mut self,
-        name: &'a str,
-        attributes: vize_l0::Vec<'a, Attribute<'a>>,
-        span: Span,
-        children: impl FnOnce(&mut RegionBuilder<'_, 'a>, NodeId),
-    ) -> Result<NodeId, L2TemplateError> {
-        let id = self.prepare_owner(&attributes, span)?;
-        self.children(Owner::Component { name, attributes }, span, id, children)?;
-        Ok(id)
-    }
-
     /// Failed decisions have no node and still retain source and authored order.
     pub fn record(&mut self, record: ProvenanceRecord) -> Result<(), L2TemplateError> {
         check::span(self.parts.source, record.node, record.span)?;
@@ -301,6 +290,13 @@ impl<'a> Builder<'a> {
         children: impl FnOnce(&mut RegionBuilder<'_, 'a>, NodeId),
     ) -> Result<close::ClosedFrame<'a>, L2TemplateError> {
         self.mint();
+        if let Owner::Component { callee, .. } = &owner
+            && callee.direct_value().is_some()
+        {
+            self.walk
+                .mint_attached()
+                .ok_or(L2TemplateError::NodeLimit)?;
+        }
         self.frames.push(Frame {
             id,
             owner,
@@ -317,6 +313,16 @@ impl<'a> Builder<'a> {
             return Err(L2TemplateError::UnfinishedOwner {
                 node: pending.unwrap_or(id),
             });
+        }
+        if let Some(frame) = self.frames.last()
+            && let Owner::Component {
+                callee: crate::op::ComponentCallee::FrameworkSelection(selection),
+                attributes,
+            } = &frame.owner
+        {
+            selection
+                .validate(attributes, &frame.bindings)
+                .map_err(|reason| L2TemplateError::InvalidComponentCallee { node: id, reason })?;
         }
         let frame = self
             .frames

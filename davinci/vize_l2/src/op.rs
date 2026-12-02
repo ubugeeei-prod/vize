@@ -52,6 +52,11 @@ pub use bind::{BindOp, OnOp};
 pub use control::{AndOp, ForBinding, ForOp, HostFor, IfBranch, IfOp};
 mod original_for;
 pub use element::{Attribute, ComponentOp, ElementOp, Namespace};
+mod callee;
+pub use callee::{
+    CalleeValue, ComponentCallee, ComponentTransportSpelling, FrameworkSelection,
+    FrameworkSelectorKind, InvalidCallee,
+};
 pub use handler::{HandlerId, OnHandlerRef};
 pub use model::{BindingContract, ModelOp};
 pub use original_for::{OriginalForId, OriginalForOp};

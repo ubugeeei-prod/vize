@@ -25,6 +25,7 @@ pub enum ComponentImportIssue {
 pub struct ImportedComponentSite<'f, 'a> {
     node: NodeId,
     component: &'f ComponentOp<'a>,
+    tag: &'a str,
     name: Span,
     binding: BindingRef<'f, 'a>,
     module: &'f str,
@@ -38,7 +39,7 @@ impl<'f, 'a> ImportedComponentSite<'f, 'a> {
     }
     #[must_use]
     pub fn tag(&self) -> &'a str {
-        self.component.name
+        self.tag
     }
     #[must_use]
     pub fn name_span(&self) -> Span {
@@ -169,7 +170,11 @@ impl<'f, 'a> Model<'f, 'a> {
                     return;
                 }
                 let span = component.span;
-                let tag = component.name;
+                let crate::op::ComponentCallee::Asset(tag) = &component.callee else {
+                    result = Err(ComponentImportIssue::UnresolvedTag(component.span));
+                    return;
+                };
+                let tag = *tag;
                 result = (|| {
                     if issues.next()
                         != Some(&TemplateIssue {
@@ -213,6 +218,7 @@ impl<'f, 'a> Model<'f, 'a> {
                     visit(ImportedComponentSite {
                         node: id,
                         component,
+                        tag,
                         name,
                         binding,
                         module,

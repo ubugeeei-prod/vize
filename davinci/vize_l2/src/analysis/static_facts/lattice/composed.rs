@@ -140,9 +140,9 @@ impl<P: ProvenanceSink, R: RemarkSink> Walk<'_, P, R> {
                 element_contribution(element, fact)
             }
             Op::Component(component) => {
-                let inner = complexity::owner_bindings(
+                let inner = complexity::component_bindings(
                     &mut self.ids,
-                    &component.bindings,
+                    component,
                     depth,
                     &mut self.complexity,
                 );

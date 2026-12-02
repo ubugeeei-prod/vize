@@ -146,6 +146,7 @@ fn visit_region_guarded<const LAZY: bool, P: ProvenanceSink, R: RemarkSink>(
                 element_contribution(element, fact)
             }
             Op::Component(component) => {
+                walk.skip_callee(&component.callee);
                 for _ in component.bindings.iter() {
                     let _ = walk.mint();
                 }
@@ -334,11 +335,10 @@ fn component_facts(
     ns: Namespace,
     children: &RegionSummary,
 ) -> StaticAnalysis {
-    let props_static = props_all_hoistable(&component.attributes, &component.bindings);
+    let props_static = super::consts::component_props_blocker(component).is_none();
     StaticAnalysis {
         level: StaticLevel::NotStatic,
-        props_hoistable: props_static
-            && !(component.attributes.is_empty() && component.bindings.is_empty()),
+        props_hoistable: props_static && super::consts::component_has_props(component),
         nested_static: children.child_count > 0 && children.all_nested,
         native_descendants: children.all_native,
         foreign: ns != Namespace::Html,

@@ -16,6 +16,7 @@ use crate::dump::Page;
 use crate::op::{Attribute as IrAttribute, DynamicName, Namespace, Op as IrOp, Region};
 
 mod binding;
+mod callee;
 mod expr;
 mod render_expr;
 pub use render_expr::{RenderExpr, RenderExprRegion};
@@ -228,7 +229,11 @@ pub struct Slot {
 }
 
 impl Page {
-    /// Mirror a live arena tree into the owned document model.
+    /// Project a live arena tree into the frozen role-free document model.
+    ///
+    /// Direct callees regain their old first synthetic `is` binding. This is
+    /// intentionally one-way: parsed bytes cannot reconstruct callee roles or
+    /// certify original source. Use [`super::SemanticPage`] for semantic keys.
     #[must_use]
     pub fn of(ops: &[IrOp<'_>]) -> Self {
         ensure_sufficient_stack(|| Self { ops: own_ops(ops) })
@@ -266,13 +271,7 @@ fn own_op_guarded(op: &IrOp<'_>) -> Op {
             children: own_region(&element.children),
             span: element.span,
         }),
-        IrOp::Component(component) => Op::Component(Component {
-            name: String::from(component.name),
-            attributes: component.attributes.iter().map(own_attribute).collect(),
-            bindings: component.bindings.iter().map(own_binding).collect(),
-            children: own_region(&component.children),
-            span: component.span,
-        }),
+        IrOp::Component(component) => Op::Component(callee::project(component)),
         IrOp::Text(text) => Op::Text(Text {
             content: String::from(text.content),
             span: text.span,

@@ -8,6 +8,9 @@ use crate::walk::PageWalk;
 use vize_l0::ensure_sufficient_stack;
 use vize_l0::id::NodeId;
 
+mod callee;
+pub(in crate::analysis) use callee::component_bindings;
+
 use super::expr::score;
 use super::{ComplexityAnalysis, Contribution, DecisionKind};
 
@@ -35,7 +38,7 @@ fn visit_region_guarded(
                 visit_nested(walk, &element.children.ops, inner, facts);
             }
             Op::Component(component) => {
-                let inner = owner_bindings(walk, &component.bindings, depth, facts);
+                let inner = component_bindings(walk, component, depth, facts);
                 visit_nested(walk, &component.children.ops, inner, facts);
             }
             Op::Text(_) | Op::Comment(_) => {}
@@ -169,61 +172,73 @@ fn score_bindings(
     let mut scoped = false;
     for binding in bindings {
         let id = walk.mint_attached();
-        match binding {
-            BindingOp::Bind(bind) => {
-                dynamic_name(bind.name, id, depth, facts);
-                if let Some(value) = bind.value {
-                    score(value, id, depth, facts);
-                }
-            }
-            BindingOp::On(on) => {
-                dynamic_name(on.name, id, depth, facts);
-                if let Some(handler) = on.expression() {
-                    score(handler, id, depth, facts);
-                }
-            }
-            BindingOp::Model(model) => {
-                // The write side is the same authored text as the read.
-                dynamic_name(model.argument, id, depth, facts);
-                score(model.contract.read, id, depth, facts);
-            }
-            BindingOp::SlotContent(content) => {
-                dynamic_name(content.name, id, depth, facts);
-                if content.params.is_some() {
-                    scoped |= scoped_slot(content.span, id, depth, facts);
-                }
-            }
-            BindingOp::VueSlotScope(scope) => {
-                if scope.params.is_some() {
-                    scoped |= scoped_slot(scope.span, id, depth, facts);
-                }
-            }
-            BindingOp::VueDirective(directive) => {
-                dynamic_name(directive.argument, id, depth, facts);
-                if let Some(value) = directive.value {
-                    score(value, id, depth, facts);
-                }
-            }
-            BindingOp::SlotsObject(object) => score(object.value, id, depth, facts),
-            BindingOp::VueSync(sync) => score(sync.value, id, depth, facts),
-            BindingOp::VueMemo(memo) => score(memo.value, id, depth, facts),
-            BindingOp::VueShow(show) => score(show.value, id, depth, facts),
-            BindingOp::VueHtml(html) => {
-                if let Some(value) = html.value {
-                    score(value, id, depth, facts);
-                }
-            }
-            BindingOp::VueText(text) => {
-                if let Some(value) = text.value {
-                    score(value, id, depth, facts);
-                }
-            }
-            // Style-block binds are not template control flow; the
-            // one-shot and cloak markers carry no expression.
-            BindingOp::VueCssBind(_) | BindingOp::VueOnce(_) | BindingOp::VueCloak(_) => {}
-        }
+        scoped |= score_binding(binding, id, depth, facts);
     }
     if scoped { depth + 1 } else { depth }
+}
+
+#[inline]
+fn score_binding(
+    binding: &BindingOp<'_>,
+    id: Option<NodeId>,
+    depth: u32,
+    facts: &mut ComplexityAnalysis,
+) -> bool {
+    let mut scoped = false;
+    match binding {
+        BindingOp::Bind(bind) => {
+            dynamic_name(bind.name, id, depth, facts);
+            if let Some(value) = bind.value {
+                score(value, id, depth, facts);
+            }
+        }
+        BindingOp::On(on) => {
+            dynamic_name(on.name, id, depth, facts);
+            if let Some(handler) = on.expression() {
+                score(handler, id, depth, facts);
+            }
+        }
+        BindingOp::Model(model) => {
+            // The write side is the same authored text as the read.
+            dynamic_name(model.argument, id, depth, facts);
+            score(model.contract.read, id, depth, facts);
+        }
+        BindingOp::SlotContent(content) => {
+            dynamic_name(content.name, id, depth, facts);
+            if content.params.is_some() {
+                scoped |= scoped_slot(content.span, id, depth, facts);
+            }
+        }
+        BindingOp::VueSlotScope(scope) => {
+            if scope.params.is_some() {
+                scoped |= scoped_slot(scope.span, id, depth, facts);
+            }
+        }
+        BindingOp::VueDirective(directive) => {
+            dynamic_name(directive.argument, id, depth, facts);
+            if let Some(value) = directive.value {
+                score(value, id, depth, facts);
+            }
+        }
+        BindingOp::SlotsObject(object) => score(object.value, id, depth, facts),
+        BindingOp::VueSync(sync) => score(sync.value, id, depth, facts),
+        BindingOp::VueMemo(memo) => score(memo.value, id, depth, facts),
+        BindingOp::VueShow(show) => score(show.value, id, depth, facts),
+        BindingOp::VueHtml(html) => {
+            if let Some(value) = html.value {
+                score(value, id, depth, facts);
+            }
+        }
+        BindingOp::VueText(text) => {
+            if let Some(value) = text.value {
+                score(value, id, depth, facts);
+            }
+        }
+        // Style-block binds are not template control flow; the
+        // one-shot and cloak markers carry no expression.
+        BindingOp::VueCssBind(_) | BindingOp::VueOnce(_) | BindingOp::VueCloak(_) => {}
+    }
+    scoped
 }
 
 fn dynamic_name(

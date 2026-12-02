@@ -245,7 +245,7 @@ fn arena_built<'a>(allocator: &'a Allocator) -> ArenaVec<'a, Op<'a>> {
     ));
     let component = Op::Component(Box::new_in(
         ComponentOp {
-            name: "Chrome",
+            callee: vize_l2::op::ComponentCallee::Asset("Chrome"),
             attributes: ArenaVec::new_in(&allocator),
             bindings: ArenaVec::new_in(&allocator),
             children: Region {
