@@ -125,6 +125,8 @@ pub enum SsrStringPlanErrorKind {
     UnsupportedClientChildValue,
     /// Host heads and their empty branch need a host-loop SSR realization.
     UnsupportedHostFor,
+    /// A lazy render expression needs an SSR host-expression realization.
+    UnsupportedRenderExpression,
 }
 
 /// Build the SSR L4 string plan from an L2 root and the shared L2->L3

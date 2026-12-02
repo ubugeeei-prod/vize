@@ -38,6 +38,11 @@ fn visit_guarded<'a>(
                 }
             }
             Op::And(owner) => visit(&mut owner.region, next, visitor),
+            Op::RenderExpr(host) => {
+                for region in &mut host.regions {
+                    visit(&mut region.region, next, visitor);
+                }
+            }
             Op::For(owner) => owner
                 .regions_mut()
                 .for_each(|region| visit(region, next, visitor)),
@@ -112,6 +117,50 @@ mod tests {
                 (12, "p"),
                 (14, "aside")
             ]
+        );
+    }
+
+    #[test]
+    fn lazy_region_elements_keep_original_page_ids_after_the_dynamic_host() {
+        use vize_l0::{Span, Vec};
+        use vize_l2::{
+            artifact::Builder,
+            expr::{ExprRef, JsExpr},
+            op::Namespace,
+        };
+        let arena = Allocator::default();
+        let source = "f(<a/>, <b/>)";
+        let whole = Span::new(0, source.len() as u32);
+        let host = ExprRef::Js(JsExpr::parse_render_in(&arena, source, whole).unwrap());
+        let mut builder = Builder::new(&arena, source).unwrap();
+        builder
+            .region()
+            .render_expr(host, whole, |regions, _| {
+                for (tag, span) in [("a", Span::new(2, 6)), ("b", Span::new(8, 12))] {
+                    regions
+                        .region(span, |children, _| {
+                            children
+                                .element(
+                                    tag,
+                                    Namespace::Html,
+                                    Vec::new_in(&&arena),
+                                    span,
+                                    |_, _| {},
+                                )
+                                .unwrap();
+                        })
+                        .unwrap();
+                }
+            })
+            .unwrap();
+        let mut parts = builder.finish().unwrap().into_parts();
+        let actual = nodes(&mut parts.root);
+        assert_eq!(
+            actual
+                .iter()
+                .map(|node| (node.id, node.tag.as_str()))
+                .collect::<std::vec::Vec<_>>(),
+            [(1, "a"), (2, "b")]
         );
     }
 }

@@ -43,6 +43,7 @@ pub(in crate::markup) fn walk_nodes<'a>(
                 walk_interpolation(doc, interpolation, visitor)
             }
             Op::Comment(comment) => visitor(MarkupNode::Comment(l2_range(comment.span))),
+            Op::RenderExpr(host) => visitor(MarkupNode::Interpolation(l2_range(host.span))),
             Op::If(if_op) if doc.is_template() => {
                 walk_chain(doc, if_op, visitor);
             }

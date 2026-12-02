@@ -17,6 +17,7 @@ use vize_l2::expr::{ExprDialect, ExprRef};
 use vize_l2::op::{DynamicName, Op, Region};
 
 mod bindings;
+mod render_expr;
 use bindings::project_bindings;
 
 use crate::virtual_ts::ProjectionMapping;
@@ -72,6 +73,7 @@ fn project_op<D: ExprDialect>(document: &mut EmitDocument, dialect: &D, op: &Op<
             project_expr(document, dialect, and.left);
             project_region(document, dialect, &and.region);
         }
+        Op::RenderExpr(host) => render_expr::project(document, dialect, host),
         Op::For(for_op) => {
             project_expr(document, dialect, for_op.binding.source);
             for region in for_op.regions() {

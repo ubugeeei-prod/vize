@@ -147,6 +147,13 @@ fn l2<'a>(
                 );
                 path.pop();
             }
+            Op::RenderExpr(host) => {
+                // Authored regions may execute together, repeatedly, or never.
+                // Do not manufacture mutually exclusive branch choices.
+                for region in &host.regions {
+                    l2(doc, &region.region.ops, path, visitor);
+                }
+            }
             Op::For(for_op) => {
                 let body = scope_region(doc, for_op.span, &for_op.region.ops);
                 let Some(empty) = for_op.empty_region() else {
