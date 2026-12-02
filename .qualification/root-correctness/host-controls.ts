@@ -352,6 +352,44 @@ try {
   mirroredOwner.dispose();
 }
 
+for (const dishonest of [false, true]) {
+  const name = dishonest ? "dishonest-write-count" : "actual-short-write";
+  const directory = path.join(EVIDENCE, `host-mirror-${name}`);
+  const owner = new Lifetime(Budget.control(), path.join(EVIDENCE, "host-lifetimes", name));
+  const payload = Buffer.from([0xff, 0, 1, 2, 3, 4, 5, 6, 7, 8, 0xfe]);
+  const child = spawn(
+    process.execPath,
+    ["-e", `process.stdout.write(Buffer.from(${JSON.stringify([...payload])}))`],
+    { stdio: ["pipe", "pipe", "pipe"] },
+  );
+  let writes = 0;
+  const mirror = sessionMirror({ process: child }, directory, owner, (fd, bytes) => {
+    writes++;
+    const actual = fs.writeSync(fd, bytes.subarray(0, 3));
+    return dishonest ? bytes.length : actual;
+  });
+  try {
+    if (dishonest) {
+      await assert.rejects(mirror.finish(), /deep-equal/);
+      const terminal = readJson(path.join(directory, "terminal.json"));
+      record(terminal);
+      assert.deepEqual(terminal.observed, terminal.retained);
+      assert.deepEqual(terminal.fileLengthsAgree, { stdout: false, stderr: true });
+      assert.equal(fs.readFileSync(path.join(directory, "stdout.bin")).length, 3);
+      negatives++;
+    } else {
+      const bytes = await mirror.finish();
+      assert.deepEqual(bytes.stdout, payload);
+      assert.ok(writes >= 4, "actual short writes must be retried to completion");
+      const terminal = readJson(path.join(directory, "terminal.json"));
+      record(terminal);
+      assert.deepEqual(terminal.fileLengthsAgree, { stdout: true, stderr: true });
+    }
+  } finally {
+    owner.dispose();
+  }
+}
+
 const descendantOwner = new Lifetime(
   Budget.control(20_000),
   path.join(EVIDENCE, "host-lifetimes/residual-group"),
@@ -463,6 +501,29 @@ assert.ok(lateOwner.reason);
 removeLate();
 lateOwner.dispose();
 negatives++;
+const joinedOwner = new Lifetime(
+  Budget.control(),
+  path.join(EVIDENCE, "host-lifetimes/cleanup-registers-owner"),
+);
+let nestedCleaned = false;
+let removeNested = () => {};
+const removeInitial = joinedOwner.register("initial-owner", { product: false }, async () => {
+  await Promise.resolve();
+  removeNested = joinedOwner.register("newly-observed-owner", { product: false }, async () => {
+    await new Promise<void>((resolve) => setTimeout(resolve, 25));
+    nestedCleaned = true;
+  });
+});
+try {
+  void joinedOwner.terminate("controlled termination before nested registration");
+  await joinedOwner.settled();
+  assert.equal(nestedCleaned, true, "settled must join cleanup registered during its first wait");
+  negatives++;
+} finally {
+  removeNested();
+  removeInitial();
+  joinedOwner.dispose();
+}
 const expiredOwner = new Lifetime(
   Budget.control(-10),
   path.join(EVIDENCE, "host-lifetimes/refused-before-launch"),
@@ -717,6 +778,8 @@ for (const kind of [
 }
 await assert.rejects(ownedCache(os.tmpdir(), "host-control-outside", async () => undefined));
 negatives++;
+assert.equal(negatives, 55);
+assert.equal(layoutStates, 35);
 save(path.join(EVIDENCE, "host-controls.json"), {
   negatives,
   staleSameVersionBacklogRejected: true,
@@ -730,6 +793,8 @@ save(path.join(EVIDENCE, "host-controls.json"), {
   passiveOriginalChildDiagnosticsChannelVerified: true,
   exit0ResidualGroupRefusedAndQuiescent: true,
   incompleteCachesPreserveOwnerAndOriginalError: true,
+  cleanupRegisteredDuringSettlementJoined: true,
+  actualShortWritesRetriedAndFinalFileLengthsReconciled: true,
   productExecutionsRun: 0,
   rustBuildsRun: 0,
 });

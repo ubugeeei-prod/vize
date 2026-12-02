@@ -202,8 +202,14 @@ export class Lifetime {
     });
     return this.completion;
   }
-  settled(): Promise<void> {
-    return this.completion;
+  async settled(): Promise<void> {
+    // Cleanup can register a newly observed child while this promise is pending.
+    // Join the latest chain before an owner is allowed to remove its cache root.
+    for (;;) {
+      const current = this.completion;
+      await current;
+      if (current === this.completion) return;
+    }
   }
   dispose(): void {
     clearTimeout(this.timer);

@@ -8,7 +8,13 @@ import type { Lifetime } from "./deadline.ts";
 // Observe the frozen client's actual ChildProcess. No command, argument, frame,
 // source client method or writable transport is replaced. Prepending passive
 // byte listeners retains even a chunk whose later original parser throws.
-export function sessionMirror(client: unknown, directory: string, owner: Lifetime) {
+export function sessionMirror(
+  client: unknown,
+  directory: string,
+  owner: Lifetime,
+  // Observer-only injection lets host controls exercise real short writes.
+  write: (fd: number, bytes: Buffer) => number = (fd, bytes) => fs.writeSync(fd, bytes),
+) {
   record(client);
   const child: unknown = Reflect.get(client, "process");
   assert.ok(child instanceof ChildProcess && child.stdout && child.stderr && child.pid);
@@ -34,9 +40,20 @@ export function sessionMirror(client: unknown, directory: string, owner: Lifetim
       return;
     }
     const count = Math.min(chunk.length, 32 * 1024 * 1024 - retained[name]);
-    if (count > 0) {
-      fs.writeSync(fds[name], chunk.subarray(0, count));
-      retained[name] += count;
+    try {
+      let offset = 0;
+      while (offset < count) {
+        const written = write(fds[name], chunk.subarray(offset, count));
+        assert.ok(
+          Number.isSafeInteger(written) && written > 0 && written <= count - offset,
+          "mirror write must make bounded progress",
+        );
+        offset += written;
+        retained[name] += written;
+      }
+    } catch (error) {
+      errors.push(`${name} mirror write: ${String(error)}`);
+      void owner.terminate("native session mirror write failure");
     }
     if (count !== chunk.length) {
       errors.push(`${name} mirror limit exceeded`);
@@ -98,6 +115,10 @@ export function sessionMirror(client: unknown, directory: string, owner: Lifetim
       stdout: fs.readFileSync(path.join(directory, "stdout.bin")),
       stderr: fs.readFileSync(path.join(directory, "stderr.bin")),
     };
+    const fileLengthsAgree = {
+      stdout: bytes.stdout.length === retained.stdout,
+      stderr: bytes.stderr.length === retained.stderr,
+    };
     save(path.join(directory, "terminal.json"), {
       pid,
       closed,
@@ -105,6 +126,7 @@ export function sessionMirror(client: unknown, directory: string, owner: Lifetim
       signal: native.signalCode,
       observed,
       retained,
+      fileLengthsAgree,
       errors,
       streams: {
         stdout: { bytes: bytes.stdout.length, sha256: sha(bytes.stdout) },
@@ -113,6 +135,7 @@ export function sessionMirror(client: unknown, directory: string, owner: Lifetim
     });
     assert.equal(closed, true);
     assert.deepEqual(errors, []);
+    assert.deepEqual(fileLengthsAgree, { stdout: true, stderr: true });
     assert.deepEqual(observed, retained);
     return bytes;
   }

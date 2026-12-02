@@ -45,13 +45,13 @@
     },
     {
       "path": ".qualification/root-correctness/deadline.ts",
-      "bytes": 8716,
-      "sha256": "6c520b257ee1bb417a461f6bcd84586874396a0d4f401feecdeb82b3b6c89f48"
+      "bytes": 8986,
+      "sha256": "38a2bd2912636fa47b49ddee82af3174e868c217cb8554c9a23592f6969d508b"
     },
     {
       "path": ".qualification/root-correctness/host-controls.ts",
-      "bytes": 25875,
-      "sha256": "fca30e87795420365a7bec0ed168b3e62af28e8f69d87609ec6091e424432f98"
+      "bytes": 28448,
+      "sha256": "eab1abe321f0029482dadbfa1c35f920d3b788d29291016f436a71c30acae14c"
     },
     {
       "path": ".qualification/root-correctness/layouts.ts",
@@ -100,8 +100,8 @@
     },
     {
       "path": ".qualification/root-correctness/protocol.md",
-      "bytes": 14043,
-      "sha256": "01515f3f532aacf72f906f12403849408e1511c3f9d9c20bb3c87f0112d67e13"
+      "bytes": 14768,
+      "sha256": "4baedee163823c4d8bed345d022e12246ebff22bcd68f0f9ec952cbc3e49ee28"
     },
     {
       "path": ".qualification/root-correctness/run.ts",
@@ -110,8 +110,8 @@
     },
     {
       "path": ".qualification/root-correctness/session-mirror.ts",
-      "bytes": 4133,
-      "sha256": "4f17b6a251a277c15b92a736c193aec3f1346a8a8b69cd25c1175a853280c610"
+      "bytes": 4966,
+      "sha256": "1562275a7e28ad9d361aa0c6eb302a7a947e6fab418a1b438f152c47f252c031"
     },
     {
       "path": ".qualification/root-correctness/source-custody.json",
@@ -129,9 +129,9 @@
       "sha256": "c5408774e4609cf2498decc7c72a1c8fd309b5fcde376cdf954a7c002f2d2b08"
     }
   ],
-  "priorObserver": "de7e5f488680b658a414e7de7d696522b2f35d07",
+  "priorObserver": "6bd4409b8930f59b61fe5e07c3020ab94877a7c4",
   "observerControls": {
-    "negativeCases": 53,
+    "negativeCases": 55,
     "fixtureStates": 35,
     "productExecutions": 0,
     "rustBuilds": 0
@@ -141,6 +141,8 @@
     "immutable actual-job-start shared deadline and reserved cleanup",
     "durable started/PID/raw/outcome and residual-group quiescence",
     "passive native byte mirrors and original-client EOF flush",
-    "transactional complete cache capture preserving failure roots and original causes"
+    "transactional complete cache capture preserving failure roots and original causes",
+    "join cleanup registered during pending settlement",
+    "retry actual short writes and reconcile final file lengths"
   ]
 }
