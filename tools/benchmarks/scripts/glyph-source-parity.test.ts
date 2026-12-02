@@ -46,6 +46,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const assert = require("node:assert/strict");
 assert.deepEqual(process.argv.slice(2, 5), ["fmt", "--no-config", "--write"]);
+assert.equal(process.env.RAYON_NUM_THREADS, "1");
 const root = process.argv[5];
 const mode = ${JSON.stringify(mode)};
 if (mode === "crash") process.kill(process.pid, "SIGTERM");
@@ -54,6 +55,7 @@ for (const file of fs.readdirSync(root)) {
   const bytes = fs.readFileSync(target);
   if (bytes.includes(255)) {
     process.stderr.write(Buffer.concat([Buffer.from(target + ": invalid "), Buffer.from([mode === "different-diagnostic" ? 129 : 128, 10])]));
+    process.stderr.write(mode === "different-diagnostic-order" ? "detail two\\ndetail one\\n" : "detail one\\ndetail two\\n");
     process.exitCode = 2;
   } else {
     const output = Buffer.from([...bytes].filter(byte => byte !== 32));
@@ -121,4 +123,14 @@ void test("two signalled processes are never accepted as equal formatter refusal
     const report = JSON.parse(readFileSync(options.output, "utf8"));
     assert.equal(report.base.signal, "SIGTERM");
     assert.equal(report.head.signal, "SIGTERM");
+  }));
+
+void test("multiline diagnostic ordering cannot disappear into a line multiset", () =>
+  fixture(({ options, binary }) => {
+    options.headBinary = binary("different", "different-diagnostic-order");
+    assert.throws(() => compareGlyphSource(options), /complete stderr/);
+    const report = JSON.parse(readFileSync(options.output, "utf8"));
+    assert.notEqual(report.base.stderr.normalizedSha256, report.head.stderr.normalizedSha256);
+    assert(Buffer.from(report.base.stderr.base64, "base64").includes("detail one\ndetail two\n"));
+    assert(Buffer.from(report.head.stderr.base64, "base64").includes("detail two\ndetail one\n"));
   }));

@@ -49,10 +49,12 @@ later F4 families. #6847 stays open.
 - The frozen extension inventory includes TSRX and YAML/Markdown data files;
   discovered unsupported files retain their original skipped bytes. The
   evidence does not grant support to those formats or to HTML/CSS files.
-- Parallel diagnostic ordering is compared as a multiset of byte-exact lines,
-  with only the physical temporary corpus prefixes normalized. Duplicate lines
-  remain counted. The report retains complete raw stdout/stderr in base64,
-  binary hashes, every input/output hash, source identities and mismatches.
+- The exact-stream campaign uses one supported Rayon worker over the CLI's
+  sorted file list. Complete stdout/stderr bytes retain their order, including
+  multiline diagnostics, duplicates and invalid UTF-8; only the physical
+  temporary corpus prefixes are normalized. A control rejects reordered
+  diagnostic continuation lines. The report retains complete raw streams in
+  base64, binary hashes, every input/output hash, sources and mismatches.
 - Every formatter instruction row must be at or below its frozen base, with
   base/head twins and unchanged absolute ceilings. Optimized product latency,
   RSS and binary-size observations must also qualify.

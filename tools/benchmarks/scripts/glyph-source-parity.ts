@@ -22,10 +22,9 @@ const git = (root: string, args: string[]) => {
 const formatInputs =
   /\.(?:vue|html|js|jsx|ts|tsx|tsrx|mjs|cjs|mts|cts|json|jsonc|yaml|yml|md|markdown|css|scss|sass|less|styl)$/;
 
-// Diagnostics from parallel file formatting may arrive in a different order.
-// Compare a multiset of complete lines, retaining duplicates, blank lines and
-// invalid UTF-8. Only the two fresh physical corpus prefixes are normalized.
-function canonicalLines(bytes: Buffer, root: string): Buffer {
+// Keep complete stream order, including multiline diagnostics and invalid
+// UTF-8. Only the two fresh physical corpus prefixes are normalized.
+function normalizedStream(bytes: Buffer, root: string): Buffer {
   const needle = Buffer.from(root);
   const parts: Buffer[] = [];
   let at = 0;
@@ -34,19 +33,7 @@ function canonicalLines(bytes: Buffer, root: string): Buffer {
     at = found + needle.length;
   }
   parts.push(bytes.subarray(at));
-  const normalized = Buffer.concat(parts);
-  const lines: Buffer[] = [];
-  at = 0;
-  for (let found = normalized.indexOf(10, at); found >= 0; found = normalized.indexOf(10, at)) {
-    lines.push(normalized.subarray(at, found));
-    at = found + 1;
-  }
-  lines.push(normalized.subarray(at));
-  return Buffer.concat(
-    lines
-      .sort((left, right) => Buffer.compare(left, right))
-      .flatMap((line) => [line, Buffer.from([10])]),
-  );
+  return Buffer.concat(parts);
 }
 
 export function compareGlyphSource(options: {
@@ -80,14 +67,16 @@ export function compareGlyphSource(options: {
     const argv = ["fmt", "--no-config", "--write", roots[role]];
     const result = spawnSync(binaries[role], argv, {
       cwd: sourceRoot,
-      env: { ...process.env, NO_COLOR: "1", FORCE_COLOR: "0" },
+      // collect_files sorts paths; one supported Rayon worker then retains
+      // whole diagnostic order without guessing boundaries in error text.
+      env: { ...process.env, NO_COLOR: "1", FORCE_COLOR: "0", RAYON_NUM_THREADS: "1" },
       timeout: 120_000,
       maxBuffer: 128 * 1024 * 1024,
     });
     const stream = (bytes: Buffer | null) => ({
       base64: Buffer.from(bytes ?? []).toString("base64"),
       sha256: hash(bytes ?? Buffer.alloc(0)),
-      canonicalSha256: hash(canonicalLines(bytes ?? Buffer.alloc(0), roots[role])),
+      normalizedSha256: hash(normalizedStream(bytes ?? Buffer.alloc(0), roots[role])),
     });
     return {
       binary: binaries[role],
@@ -119,12 +108,13 @@ export function compareGlyphSource(options: {
     );
     const report = {
       schema: "vize.glyph-source-parity",
-      version: 1,
+      version: 2,
       baseSha: options.baseSha,
       headSha: options.headSha,
       corpusSourceSha: sourceSha,
       methodology: "same tracked source bytes; no config; complete write results and verdicts",
-      stderrComparison: "multiset of byte-exact lines; physical corpus prefix normalized",
+      streamComparison: "complete bytes in order; physical corpus prefix normalized",
+      rayonThreads: 1,
       sourceUnchanged,
       files: rows.length,
       changedFiles: rows.filter((row) => row.baseSha256 !== row.sha256).length,
@@ -142,8 +132,8 @@ export function compareGlyphSource(options: {
       assert.notEqual(result.status, null);
     }
     assert.equal(head.status, base.status, "complete formatter exit status");
-    assert.equal(head.stdout.canonicalSha256, base.stdout.canonicalSha256, "complete stdout");
-    assert.equal(head.stderr.canonicalSha256, base.stderr.canonicalSha256, "complete stderr");
+    assert.equal(head.stdout.normalizedSha256, base.stdout.normalizedSha256, "complete stdout");
+    assert.equal(head.stderr.normalizedSha256, base.stderr.normalizedSha256, "complete stderr");
     assert.deepEqual(report.mismatches, [], "every rewritten file must be byte-identical");
     assert(report.changedFiles > 0, "an all-no-op corpus cannot establish write parity");
     return report;
