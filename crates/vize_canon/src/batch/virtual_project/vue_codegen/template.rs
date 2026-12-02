@@ -24,10 +24,7 @@ pub(super) fn parse<'a>(
     vize_l0::FxHashMap<u32, vize_l0::Span>,
 ) {
     let mut template_hard_error = false;
-    let closing_tags = codegen_options
-        .template_use_navigation
-        .then(|| std::rc::Rc::new(std::cell::RefCell::new(vize_l0::FxHashMap::default())));
-    let (template_ast, incomplete_tag) = profile!("canon.template.parse", {
+    let (template_ast, incomplete_tag, closing_tags) = profile!("canon.template.parse", {
         let parser = vize_armature::parser::Parser::with_options_and_template_syntax(
             allocator,
             template_content,
@@ -38,12 +35,12 @@ pub(super) fn parse<'a>(
             },
             codegen_options.template_syntax,
         );
-        let parser = if let Some(output) = &closing_tags {
-            parser.capture_component_closing_tags(output.clone())
+        let (root, errors, closing_tags) = if codegen_options.template_use_navigation {
+            parser.parse_with_component_closing_tags()
         } else {
-            parser
+            let (root, errors) = parser.parse();
+            (root, errors, Default::default())
         };
-        let (root, errors) = parser.parse();
         let incomplete_tag = is_incomplete_tag(&errors);
         for error in errors {
             if error.code.is_recovery() {
@@ -69,10 +66,11 @@ pub(super) fn parse<'a>(
         }
         // Drop the AST only when a hard error occurred; recovery-level
         // diagnostics leave a fully usable tree.
-        ((!template_hard_error).then_some(root), incomplete_tag)
-    });
-    let closing_tags = closing_tags.map_or_else(Default::default, |rows| {
-        std::mem::take(&mut *rows.borrow_mut())
+        (
+            (!template_hard_error).then_some(root),
+            incomplete_tag,
+            closing_tags,
+        )
     });
     (
         template_ast,
