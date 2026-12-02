@@ -1,3 +1,4 @@
+import { requireSourceJobResult } from "./support/composed-report-contract.ts";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -263,7 +264,7 @@ await test("the required UI-conformance producer cannot be skipped, swallowed or
   const outer = parse(
     fs.readFileSync(path.join(root, ".github/workflows/pr-source-checks.yml"), "utf8"),
   );
-  assert.ok(outer.jobs["source-report"].needs.includes("pr-js-packages"));
+  requireSourceJobResult(outer, "pr-js-packages");
   assert.equal(outer.jobs["pr-js-packages"].uses, "./.github/workflows/pr-js-checks.yml");
   assert.equal(outer.jobs["pr-js-packages"]["continue-on-error"], undefined);
   const needs = {

@@ -104,10 +104,7 @@ test("source gates cover iteration events while full qualification runs on sched
   const reportSteps = workflow.jobs?.["test-report"]?.steps ?? [];
   const aggregate = reportSteps.find((step) => step.name === "Require every needed job to succeed");
   assert.ok(aggregate);
-  assert.equal(
-    aggregate.run,
-    "node tools/support/compat/github/require-needs-success.ts --check-report",
-  );
+  assert.equal(aggregate.run, "node tools/support/compat/github/composed-check-report.ts");
   assert.equal(aggregate["continue-on-error"], undefined);
   assert.deepEqual(
     reportSteps.slice(reportSteps.indexOf(aggregate) + 1).map((step) => step["continue-on-error"]),

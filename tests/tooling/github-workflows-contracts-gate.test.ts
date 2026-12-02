@@ -1,3 +1,4 @@
+import { requireSourceJobResult, requireComposedGate } from "./support/composed-report-contract.ts";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -66,24 +67,18 @@ test("retiring the WIT lane preserves the required source report and existing Ch
     if: "${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}",
     uses: "./.github/workflows/pr-source-checks.yml",
   });
-  assert.deepEqual(source.on, { workflow_call: null });
+  assert.deepEqual(Object.keys(source.on), ["workflow_call"]);
   assert.equal(Object.hasOwn(source.jobs, "wit-contracts"), false);
-  assert.deepEqual(source.jobs["source-report"].needs, [
+  for (const job of [
     ...prior,
     "nuxt-module-qualification",
     "canonical-corpus",
     "ci-selection-tests",
     "wasm-release-check",
     "affected-tooling-report",
-  ]);
-  assert.equal(
-    source.jobs["source-report"].if,
-    "${{ always() && !contains(needs.*.result, 'cancelled') }}",
-  );
-  assert.equal(
-    source.jobs["source-report"].steps?.at(-1)?.run,
-    "node tools/support/compat/github/canonical-corpus-selection.mjs --check",
-  );
+  ])
+    requireSourceJobResult(source, job);
+  requireComposedGate(check);
   assert.deepEqual(check.jobs["test-report"].needs, topPrior);
   assert.equal(
     check.jobs["test-report"].if,
@@ -92,10 +87,7 @@ test("retiring the WIT lane preserves the required source report and existing Ch
   const reportSteps = check.jobs["test-report"].steps ?? [];
   const aggregate = reportSteps.find((step) => step.name === "Require every needed job to succeed");
   assert.ok(aggregate);
-  assert.equal(
-    aggregate.run,
-    "node tools/support/compat/github/require-needs-success.ts --check-report",
-  );
+  assert.equal(aggregate.run, "node tools/support/compat/github/composed-check-report.ts");
   assert.equal(aggregate["continue-on-error"], undefined);
   assert.deepEqual(
     reportSteps.slice(reportSteps.indexOf(aggregate) + 1).map((step) => step["continue-on-error"]),

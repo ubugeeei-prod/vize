@@ -1,3 +1,4 @@
+import { successfulComposedNeeds } from "./support/composed-report-contract.ts";
 import { readAutomationPrograms } from "./support/automation-source.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -106,25 +107,21 @@ test("the actual required Check report command fails a red or missing instructio
   assert.ok(command);
   const [executable, ...args] = command.trim().split(/\s+/);
   assert.equal(executable, "node");
-  assert.deepEqual(args, [
-    "tools/support/compat/github/require-needs-success.ts",
-    "--check-report",
-  ]);
+  assert.deepEqual(args, ["tools/support/compat/github/composed-check-report.ts"]);
   const run = (event: string, results: Record<string, unknown>) =>
     spawnSync(process.execPath, args, {
       cwd: root,
       encoding: "utf8",
       env: { ...process.env, GITHUB_EVENT_NAME: event, NEEDS_JSON: JSON.stringify(results) },
     });
-  const green = () =>
-    Object.fromEntries((report?.needs ?? []).map((name) => [name, { result: "success" }]));
+  const green = (event: string) => successfulComposedNeeds(report?.needs ?? [], event);
   for (const event of ["pull_request", "merge_group"]) {
-    assert.equal(run(event, green()).status, 0);
+    assert.equal(run(event, green(event)).status, 0);
     for (const result of ["failure", "cancelled", "skipped"]) {
-      const observation = run(event, { ...green(), "instruction-counts": { result } });
+      const observation = run(event, { ...green(event), "instruction-counts": { result } });
       assert.equal(observation.status, 1, `${event}: ${result}`);
     }
-    const missing = green();
+    const missing = green(event);
     delete missing["instruction-counts"];
     const absent = run(event, missing);
     assert.equal(absent.status, 1);

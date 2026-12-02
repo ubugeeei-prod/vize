@@ -1,3 +1,4 @@
+import { requireSourceJobResult } from "./support/composed-report-contract.ts";
 import { readToolingProgram } from "./support/program-path.ts";
 import { readAutomationPrograms } from "./support/automation-source.ts";
 import assert from "node:assert/strict";
@@ -96,7 +97,7 @@ test("source reporter raw archives and receipts survive failure and cancellation
   const source = parse(
     readAutomationPrograms(path.join(root, ".github/workflows/pr-source-checks.yml"), "utf8"),
   ) as Workflow;
-  assert.ok(source.jobs["source-report"]!.needs?.includes("pr-js-packages"));
+  requireSourceJobResult(source, "pr-js-packages");
 });
 
 test("both actor sources and their workflow select this source routing law", () => {

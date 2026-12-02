@@ -1,6 +1,7 @@
 import { readAutomationPrograms } from "./automation-source.ts";
 import assert from "node:assert/strict";
 import { parse } from "yaml";
+import { requireSourceJobResult, requireComposedGate } from "./composed-report-contract.ts";
 
 /** Every selected native lane must execute its action and reach the required report. */
 export function assertNativeRuntimeHook(lane: string, action: string) {
@@ -28,16 +29,13 @@ export function assertNativeRuntimeHook(lane: string, action: string) {
   assert.equal(hooks.length, 1, action);
   assert.equal(hooks[0].if, `\${{ matrix.lane == '${lane}' }}`, action);
   assert.equal(hooks[0]["continue-on-error"], undefined, action);
-  const report = workflow.jobs["source-report"];
-  assert(report.needs.includes("pr-native-runtime"));
-  assert.equal(report.if, "${{ always() && !contains(needs.*.result, 'cancelled') }}");
-  assert.equal(report["continue-on-error"], undefined);
-  const gate = report.steps.find(
-    (step: { run?: string }) =>
-      step.run === "node tools/support/compat/github/canonical-corpus-selection.mjs --check",
+  requireSourceJobResult(workflow, "pr-native-runtime");
+  requireComposedGate(
+    parse(
+      readAutomationPrograms(
+        new URL("../../../.github/workflows/check.yml", import.meta.url),
+        "utf8",
+      ),
+    ),
   );
-  assert(gate);
-  assert.equal(gate.env.NEEDS_JSON, "${{ toJSON(needs) }}");
-  assert.equal(gate.if, undefined);
-  assert.equal(gate["continue-on-error"], undefined);
 }

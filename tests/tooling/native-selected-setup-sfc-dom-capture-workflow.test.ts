@@ -1,3 +1,4 @@
+import { requireSourceJobResult } from "./support/composed-report-contract.ts";
 import { readAutomationPrograms } from "./support/automation-source.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -395,7 +396,7 @@ test("the PR planner requires the setup lane and its chained selected-SFC captur
   assert.equal(hooks.length, 1);
   assert.equal(hooks[0].if, "${{ matrix.lane == 'setup' }}");
   assert.equal(hooks[0]["continue-on-error"], undefined);
-  assert(workflow.jobs["source-report"].needs.includes("pr-native-runtime"));
+  requireSourceJobResult(workflow, "pr-native-runtime");
   const enclosingAction = parse(
     readAutomationPrograms(
       new URL("../../.github/actions/test-native-js-setup/action.yml", import.meta.url),

@@ -1,3 +1,4 @@
+import { requireResultOutputs } from "./support/composed-report-contract.ts";
 import { restoreCiLibraryPaths } from "./support/ci-library-paths.ts";
 import { readAutomationPrograms } from "./support/automation-source.ts";
 import assert from "node:assert/strict";
@@ -102,7 +103,6 @@ const hostedZeroComputeJobs = new Set([
   "test-report",
   "pr-source-plan",
   "affected-tooling-report",
-  "source-report",
 ]);
 
 function restoreMaximumRunner(file: string, id: string, job: Job, original: Job) {
@@ -198,8 +198,15 @@ test("the reviewed frontend runner transition preserves every original job contr
   let selectedJobs = 0,
     protectedJobs = 0,
     restoredHostedJobs = 0;
-  for (const { specification, before, after } of workflows) {
+  for (const { specification, before: historical, after } of workflows) {
+    const before = structuredClone(historical);
     const restored = structuredClone(after);
+    if (specification.name === "pr-source-checks") {
+      requireResultOutputs(restored, "source");
+      assert.equal(before.jobs["source-report"].name, "PR source report");
+      delete before.jobs["source-report"];
+      Reflect.set(restored, "on", structuredClone(Reflect.get(before, "on")));
+    }
     for (const [id, original] of Object.entries(before.jobs)) {
       const current = restored.jobs[id];
       assert(current, id);
@@ -246,11 +253,6 @@ test("the reviewed frontend runner transition preserves every original job contr
         restored.jobs["pr-source-plan"],
         before.jobs["pr-source-plan"],
         "pr-source-plan",
-      );
-      restoreReviewedCheckout(
-        restored.jobs["source-report"],
-        before.jobs["source-report"],
-        "source-report",
       );
       restoreHistoryToolchainSelection(
         restored.jobs["ci-selection-tests"],
@@ -301,7 +303,11 @@ test("the reviewed frontend runner transition preserves every original job contr
     );
   }
   assert.equal(selectedJobs, 7);
-  assert.equal(protectedJobs, 25);
+  assert.equal(
+    protectedJobs,
+    24,
+    "all original protected producers except the composed source report",
+  );
   assert.equal(restoredHostedJobs, 1);
 });
 

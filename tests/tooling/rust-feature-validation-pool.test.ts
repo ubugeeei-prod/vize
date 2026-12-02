@@ -1,3 +1,8 @@
+import {
+  requireResultOutputs,
+  withoutResultOutputs,
+  requireComposedGate,
+} from "./support/composed-report-contract.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -25,7 +30,6 @@ const selector =
 const after = `    runs-on: ${selector}\n`;
 const before = "    runs-on: ${{ matrix.runner }}\n";
 const featureHeader = "  rust-feature-tests:\n";
-const reportHeader = "  rust-product-report:\n";
 const digest = (source: Buffer) => createHash("sha256").update(generatedBody(source)).digest("hex");
 
 type FeatureJob = {
@@ -35,29 +39,36 @@ type FeatureJob = {
   env: Record<string, string>;
 };
 
-/** Reverse one exact selector; every other workflow byte retains its original authority. */
+/** Locate the real job header, never an identically named workflow output. */
+function featureStart(source: string): number {
+  const headers = [...source.matchAll(/^  rust-feature-tests:\n/gm)];
+  assert.equal(headers.length, 1, "one feature job");
+  return headers[0]!.index;
+}
+
+/** Invert only reviewed result outputs, report retirement and the runner selector. */
 function requireFeaturePoolSuccessor(source: string): FeatureJob {
-  assert.equal(source.split(featureHeader).length, 2, "one feature job");
-  assert.equal(source.split(reportHeader).length, 2, "one product report");
-  const start = source.indexOf(featureHeader);
-  const end = source.indexOf(reportHeader);
-  assert.ok(start < end, "feature job precedes its report");
-  const job = source.slice(start, end);
+  const rawStart = featureStart(source);
+  assert.equal(
+    source.slice(rawStart).split(after).length,
+    2,
+    "one exact source-only execution mapping",
+  );
+  requireResultOutputs(parse(source), "rust-products");
+  assert.equal(/^  rust-product-report:/m.test(source), false, "report is composed in Check");
+  const live = withoutResultOutputs(source, "rust-products");
+  const start = featureStart(live);
+  const job = live.slice(start);
   assert.equal(job.split(after).length, 2, "one exact source-only execution mapping");
-  const report = source.slice(end);
   const priorReport = read("tests/tooling/fixtures/rust-report-vp-bootstrap.before.yml.txt");
   assert.equal(
     createHash("sha256").update(priorReport).digest("hex"),
     "a7a8b625c3b2c88a4c4fb5ccd19a83fc6f20001c5bece1795a6b68a6d99d42a8",
     "the complete original report remains frozen",
   );
-  assert.equal(
-    createHash("sha256").update(report).digest("hex"),
-    "12e7932c05f97b21a41009bafacde2511398d62337127bc1510eca7490bc3829",
-    "only the reviewed dependency-free Node bootstrap succeeds the original report",
-  );
+  // Retiring the final report also removed its one blank-line separator.
   const original =
-    source.slice(0, start) + job.replace(after, before) + priorReport.toString("utf8");
+    live.slice(0, start) + job.replace(after, before) + "\n" + priorReport.toString("utf8");
   assert.equal(
     digest(Buffer.from(original)),
     "00ad9881c85c59b013c2424c854ce8e72dcb521def563cf538ff031d9fd78647",
@@ -124,7 +135,12 @@ void test("scheduled and manual full feature qualification retain their complete
 
 const replacements: Array<[string, string, string, boolean?]> = [
   ["missing feature job", featureHeader, "  missing-feature-job:\n"],
-  ["missing report", reportHeader, "  missing-product-report:\n", true],
+  [
+    "missing aggregate result",
+    "      rust-feature-tests:\n",
+    "      missing-feature-result:\n",
+    true,
+  ],
   ["missing selector", after, ""],
   ["duplicate selector", after, after + after],
   ["unconditional16", selector, linuxActual],
@@ -173,32 +189,20 @@ const replacements: Array<[string, string, string, boolean?]> = [
     "actions/checkout@0000000000000000000000000000000000000000",
   ],
   [
-    "reduced report needs",
-    "needs: [pr-rust-shard, rust-feature-tests]",
-    "needs: [pr-rust-shard]",
+    "forged cohort result",
+    "value: ${{ jobs.pr-rust-shard.result }}",
+    "value: ${{ jobs.pr-rust-shard.outputs.outcome }}",
     true,
   ],
   ["weakened full profile", "'full' || 'pr'", "'pr' || 'pr'", true],
   ["changed artifact retention", "retention-days: 7", "retention-days: 1", true],
   ["unrelated permission", "contents: read", "contents: write", true],
-  [
-    "unreviewed report runtime pin",
-    "actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38",
-    "actions/setup-node@0000000000000000000000000000000000000000",
-    true,
-  ],
-  [
-    "report package cache discovery",
-    "package-manager-cache: false",
-    "package-manager-cache: true",
-    true,
-  ],
 ];
 
 for (const [name, from, to, wholeWorkflow = false] of replacements)
   void test("feature pool custody refuses " + name, () => {
-    const start = current.indexOf(featureHeader);
-    const end = current.indexOf(reportHeader);
+    const start = featureStart(current);
+    const end = current.length;
     const original = wholeWorkflow ? current : current.slice(start, end);
     const altered = original.replace(from, to);
     assert.notEqual(altered, original, "negative control names actual source bytes");
@@ -209,13 +213,31 @@ for (const [name, from, to, wholeWorkflow = false] of replacements)
   });
 
 void test("feature pool custody refuses job duplication, relocation and unrelated extra fields", () => {
-  const start = current.indexOf(featureHeader);
-  const end = current.indexOf(reportHeader);
+  const start = featureStart(current);
+  const end = current.length;
   const job = current.slice(start, end);
   for (const changed of [
     current + "\n" + job,
-    current.slice(0, start) + current.slice(end) + job,
+    current.slice(0, current.indexOf("jobs:\n") + 6) +
+      job +
+      current.slice(current.indexOf("jobs:\n") + 6, start),
     current + "\n# unreviewed workflow revision\n",
   ])
     assert.throws(() => requireFeaturePoolSuccessor(changed), { code: "ERR_ASSERTION" });
+});
+
+void test("the retained composed report rejects runtime and package-cache mutation", () => {
+  const report = parse(read(".github/workflows/check.yml").toString("utf8"));
+  requireComposedGate(report);
+  const runtime = report.jobs["test-report"].steps.find((step: { uses?: string }) =>
+    step.uses?.startsWith("actions/setup-node@"),
+  );
+  for (const key of ["pin", "cache"] as const) {
+    const changed = structuredClone(report);
+    const step =
+      changed.jobs["test-report"].steps[report.jobs["test-report"].steps.indexOf(runtime)];
+    if (key === "pin") step.uses = "actions/setup-node@0000000000000000000000000000000000000000";
+    else step.with["package-manager-cache"] = true;
+    assert.throws(() => requireComposedGate(changed), assert.AssertionError);
+  }
 });

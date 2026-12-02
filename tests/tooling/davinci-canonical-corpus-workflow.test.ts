@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { requireSourceJobResult, requireComposedGate } from "./support/composed-report-contract.ts";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -184,11 +185,8 @@ await test("ordinary source and queue reports require the strict reusable execut
     if: "${{ !cancelled() && needs.pr-source-plan.result == 'success' && needs.pr-source-plan.outputs.canonical-corpus == 'true' }}",
     uses: "./.github/workflows/07-canonical-corpus.yml",
   });
-  assert.ok(source.jobs["source-report"].needs.includes("canonical-corpus"));
-  assert.equal(
-    source.jobs["source-report"].steps.at(-1).run,
-    "node tools/support/compat/github/canonical-corpus-selection.mjs --check",
-  );
+  requireSourceJobResult(source, "canonical-corpus");
+  requireComposedGate(parse(readRepoFile(".github", "workflows", "check.yml")));
   assert.equal(corpus.on.workflow_call.inputs.davinci_dom_corpus_mode.default, "enforce");
   assert.deepEqual(corpus.permissions, { contents: "read" });
   assert.deepEqual(corpus.jobs["davinci-dom-corpus"].permissions, {
