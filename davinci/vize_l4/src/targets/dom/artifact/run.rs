@@ -6,6 +6,12 @@
 
 mod recorded;
 pub use recorded::emit_dom_recorded_with_options;
+pub(super) mod imports;
+pub use imports::{
+    DomEmitAliases, DomEmitWithImports, DomRuntimeImport, DomRuntimeSource,
+    RecordedDomEmitWithImports, SlotProbeAliases, emit_dom_recorded_with_imports,
+    emit_dom_with_imports,
+};
 
 use alloc::vec::Vec as StdVec;
 use vize_l0::diag::{Severity, Stage};
@@ -27,6 +33,7 @@ use vize_l2::op::Region;
 
 pub(super) struct DomEmitObservation {
     pub(super) emit: DomEmit,
+    pub(super) actual_imports: StdVec<DomRuntimeImport>,
     pub(super) emit_visits: u32,
     #[cfg(any(test, feature = "legacy-differential"))]
     pub(super) patch_fact_entries: usize,
@@ -172,6 +179,29 @@ pub(super) fn emit_dom_observed_into<'f, P, L: EmitBody>(
     development: bool,
     recorded: &mut L,
 ) -> Result<DomEmitObservation, EmitError> {
+    emit_dom_observed_into_with_aliases::<_, _, false>(
+        lowered,
+        facts,
+        options,
+        strict_slot_params,
+        no_slotted,
+        development,
+        DomEmitAliases::default(),
+        recorded,
+    )
+}
+
+#[inline(always)]
+fn emit_dom_observed_into_with_aliases<'f, P, L: EmitBody, const ACTUAL_IMPORTS: bool>(
+    lowered: &'f Lowered<'_, P>,
+    facts: &'f L2Analyses,
+    options: &DomEmitOptions<'f>,
+    strict_slot_params: bool,
+    no_slotted: bool,
+    development: bool,
+    aliases: DomEmitAliases<'_>,
+    recorded: &mut L,
+) -> Result<DomEmitObservation, EmitError> {
     if options.is_ts && !cfg!(feature = "typescript") {
         return Err(EmitError::unsupported(
             UnsupportedReason::TypeScriptLaneUnavailable,
@@ -255,6 +285,9 @@ pub(super) fn emit_dom_observed_into<'f, P, L: EmitBody>(
             options.inline,
         ),
     };
+    if let Some(aliases) = aliases.slot_probe {
+        cx.buf.set_slot_probe_aliases(aliases);
+    }
     cx.scope.enable_vdom_setup_writes();
     let filters = &facts.filters.names;
     if facts.filters.resolve_before_components {
@@ -365,12 +398,15 @@ pub(super) fn emit_dom_observed_into<'f, P, L: EmitBody>(
     let emit_visits = cx.walk.visits();
     #[cfg(any(test, feature = "legacy-differential"))]
     let patch_fact_entries = cx.patch_facts.materialized_len();
-    let (preamble, imports_len) = cx.buf.preamble_with_imports_len(options);
+    let (preamble, imports_len, actual_imports) = cx
+        .buf
+        .preamble_with_actual_imports::<ACTUAL_IMPORTS>(options);
     let helpers = cx.buf.helpers();
     let (buf, links) = cx.buf.into_parts();
     let code = buf.code.into_compact();
     *recorded = links;
     Ok(DomEmitObservation {
+        actual_imports,
         emit: DomEmit {
             preamble,
             code,

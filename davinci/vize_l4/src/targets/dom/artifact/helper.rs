@@ -51,10 +51,11 @@ pub(super) enum Helper {
     TransitionGroup,
     Unref,
     IsRef,
+    IsVNode,
 }
 
 impl Helper {
-    pub(super) const ALL: [Self; 44] = [
+    pub(super) const ALL: [Self; 45] = [
         Self::ResolveComponent,
         Self::ResolveDynamicComponent,
         Self::ResolveDirective,
@@ -99,6 +100,7 @@ impl Helper {
         Self::TransitionGroup,
         Self::Unref,
         Self::IsRef,
+        Self::IsVNode,
     ];
 
     pub(super) const fn rank(self) -> u8 {
@@ -137,7 +139,8 @@ impl Helper {
             | Self::Transition
             | Self::TransitionGroup
             | Self::Unref
-            | Self::IsRef => 10,
+            | Self::IsRef
+            | Self::IsVNode => 10,
         }
     }
 
@@ -187,6 +190,7 @@ impl Helper {
             Self::IsMemoSame => 1099511627776,
             Self::Unref => 4398046511104,
             Self::IsRef => 8796093022208,
+            Self::IsVNode => 17592186044416,
         }
     }
 
@@ -236,6 +240,7 @@ impl Helper {
             Self::TransitionGroup => "TransitionGroup",
             Self::Unref => "unref",
             Self::IsRef => "isRef",
+            Self::IsVNode => "isVNode",
         }
     }
 
@@ -285,6 +290,7 @@ impl Helper {
             Self::TransitionGroup => "_TransitionGroup",
             Self::Unref => "_unref",
             Self::IsRef => "_isRef",
+            Self::IsVNode => "_isVNode",
         }
     }
 
@@ -334,6 +340,7 @@ impl Helper {
             "_TransitionGroup" => Self::TransitionGroup,
             "_unref" => Self::Unref,
             "_isRef" => Self::IsRef,
+            "_isVNode" => Self::IsVNode,
             _ => return None,
         })
     }

@@ -71,11 +71,11 @@ fn op(cx: &mut Cx<'_>, op: &Op<'_>, items: &mut Items) -> Result<(), JsxModuleRe
     match op {
         Op::Text(_) => Ok(()),
         Op::Element(element) => self::element(cx, element, items),
-        Op::RenderExpr(host) => {
+        Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => {
             items.next(cx);
             super::render_expr::write(cx, host)
         }
-        Op::ChildValue(child) => {
+        Op::ChildValue(child) | Op::SlotProbeLate(child) | Op::SlotProbeOnce(child) => {
             items.next(cx);
             cx.out.push("(");
             expression(cx, &child.expression)?;

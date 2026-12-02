@@ -4,6 +4,7 @@ pub(super) mod binding;
 mod call_props;
 mod checks;
 mod children_arg;
+mod data;
 mod entry;
 mod preamble;
 pub(super) mod selector;
@@ -64,14 +65,17 @@ pub(super) fn emit_call<L: DomLinks>(
         .and_then(|id| cx.facts.slot_facts.get(id))
         .filter(|_| !component.children.ops.is_empty() || spread.is_some());
     let array = builtin::array_children(component);
-    if array && (create || spread.is_some()) {
+    if array && component.callee.direct_children_policy().is_none() && (create || spread.is_some())
+    {
         return Err(EmitError::unsupported_at(
             Reason::ArrayBuiltinCannotUseSlotObject,
             component.span,
         ));
     }
-    let has_array = array && slots::has_implicit_default(&component.children);
-    let has_slots = !array && (facts.is_some() || create || spread.is_some());
+    let direct_children = component.callee.direct_children_policy().is_some()
+        && (!component.children.ops.is_empty() || spread.is_some());
+    let has_array = array && (direct_children || slots::has_implicit_default(&component.children));
+    let has_slots = !array && (direct_children || facts.is_some() || create || spread.is_some());
     let captures_scope = has_slots && slots::references_current_scope(cx, &component.children);
     let forwards_slot = super::outlet::has_forwarded_outlet(&component.children);
     let filler_default_props_placeholder =
@@ -95,7 +99,7 @@ pub(super) fn emit_call<L: DomLinks>(
                 cx.buf.push(asset_identifier("component", name).as_str());
             }
         }
-        ComponentCallee::DirectValue(value) => {
+        ComponentCallee::DirectValue(value, _) => {
             builtin::emit_direct_tag(cx, value)?;
         }
         ComponentCallee::FrameworkSelection(_) => {

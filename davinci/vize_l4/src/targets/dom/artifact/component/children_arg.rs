@@ -5,6 +5,7 @@ use vize_l2::analysis::slot_facts::SlotAnalysis;
 
 use super::super::js::RawJs;
 use super::super::{EmitCx, EmitError, builtin, create_slots, create_slots_walk, slots};
+mod data;
 
 pub(super) struct Args<'a> {
     pub(super) array: bool,
@@ -23,6 +24,9 @@ pub(super) fn emit<L: DomLinks>(
     component: &ComponentOp<'_>,
     args: Args<'_>,
 ) -> Result<(), EmitError> {
+    if data::emit(cx, component, &args)?.is_some() {
+        return Ok(());
+    }
     let emitted = if args.array {
         if args.has_array {
             cx.buf.push(", ");

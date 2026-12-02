@@ -118,7 +118,10 @@ fn emit_slot_child<L: DomLinks>(cx: &mut EmitCx<'_, L>, op: &Op<'_>) -> Result<(
         }
         Op::Element(_)
         | Op::RenderExpr(_)
+        | Op::RenderSlotProbeOnce(_)
         | Op::ChildValue(_)
+        | Op::SlotProbeLate(_)
+        | Op::SlotProbeOnce(_)
         | Op::Comment(_)
         | Op::If(_)
         | Op::And(_)

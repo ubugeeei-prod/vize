@@ -91,7 +91,7 @@ pub(super) fn advance_after_op(walk: &mut PageWalk, op: &Op<'_>) {
         Op::For(for_op) => for_op
             .regions()
             .for_each(|region| advance_after_ops(walk, &region.ops)),
-        Op::RenderExpr(host) => host
+        Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => host
             .regions
             .iter()
             .for_each(|part| advance_after_ops(walk, &part.region.ops)),
@@ -100,7 +100,12 @@ pub(super) fn advance_after_op(walk: &mut PageWalk, op: &Op<'_>) {
             walk.skip(slot.bindings.len());
             advance_after_ops(walk, &slot.fallback.ops);
         }
-        Op::Text(_) | Op::Interpolation(_) | Op::ChildValue(_) | Op::Comment(_) => {}
+        Op::Text(_)
+        | Op::Interpolation(_)
+        | Op::ChildValue(_)
+        | Op::SlotProbeLate(_)
+        | Op::SlotProbeOnce(_)
+        | Op::Comment(_) => {}
     }
 }
 
@@ -177,7 +182,7 @@ fn skip_op<L: DomLinks>(cx: &mut EmitCx<'_, L>, op: &Op<'_>) {
         Op::For(for_op) => for_op
             .regions()
             .for_each(|region| skip_ops(cx, &region.ops)),
-        Op::RenderExpr(host) => host
+        Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => host
             .regions
             .iter()
             .for_each(|part| skip_ops(cx, &part.region.ops)),
@@ -186,6 +191,11 @@ fn skip_op<L: DomLinks>(cx: &mut EmitCx<'_, L>, op: &Op<'_>) {
             cx.walk.skip(slot.bindings.len());
             skip_ops(cx, &slot.fallback.ops);
         }
-        Op::Text(_) | Op::Interpolation(_) | Op::ChildValue(_) | Op::Comment(_) => {}
+        Op::Text(_)
+        | Op::Interpolation(_)
+        | Op::ChildValue(_)
+        | Op::SlotProbeLate(_)
+        | Op::SlotProbeOnce(_)
+        | Op::Comment(_) => {}
     }
 }

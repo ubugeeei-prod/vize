@@ -20,6 +20,14 @@ pub(in crate::targets::dom::artifact) fn emit<L: DomLinks>(
             UnsupportedReason::RenderExpressionBinding,
         ));
     }
+    emit_plain(cx, children, spread)
+}
+
+pub(in crate::targets::dom::artifact) fn emit_plain<L: DomLinks>(
+    cx: &mut EmitCx<'_, L>,
+    children: &Region<'_>,
+    spread: Option<&RawJs<'_>>,
+) -> Result<(), EmitError> {
     if children.ops.is_empty() {
         cx.buf.push(spread.map_or("null", RawJs::as_str));
         return Ok(());

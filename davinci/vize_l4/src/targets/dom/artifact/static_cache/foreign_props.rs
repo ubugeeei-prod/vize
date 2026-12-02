@@ -113,12 +113,17 @@ pub(super) fn region_has_non_branch_foreign_props_hoist(
                     return true;
                 }
             }
-            Op::RenderExpr(host) => {
+            Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => {
                 for part in &host.regions {
                     super::skip_region(walk, &part.region.ops);
                 }
             }
-            Op::Text(_) | Op::Interpolation(_) | Op::ChildValue(_) | Op::Comment(_) => {}
+            Op::Text(_)
+            | Op::Interpolation(_)
+            | Op::ChildValue(_)
+            | Op::SlotProbeLate(_)
+            | Op::SlotProbeOnce(_)
+            | Op::Comment(_) => {}
         }
     }
     false

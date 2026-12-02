@@ -17,15 +17,18 @@ fn direct_callee_consumes_its_own_fact_before_authored_props() {
         ops: Vec::from_iter_in(
             [Op::Component(Box::new_in(
                 ComponentOp {
-                    callee: ComponentCallee::DirectValue(Box::new_in(
-                        CalleeValue {
-                            expression: ExprRef::Js(
-                                JsExpr::parse_in(&arena, "Local", callee).unwrap(),
-                            ),
-                            span: callee,
-                        },
-                        &arena,
-                    )),
+                    callee: ComponentCallee::DirectValue(
+                        Box::new_in(
+                            CalleeValue {
+                                expression: ExprRef::Js(
+                                    JsExpr::parse_in(&arena, "Local", callee).unwrap(),
+                                ),
+                                span: callee,
+                            },
+                            &arena,
+                        ),
+                        vize_l2::op::ComponentChildren::Slots,
+                    ),
                     attributes: Vec::new_in(&arena),
                     bindings: Vec::from_iter_in(
                         [BindingOp::Bind(Box::new_in(

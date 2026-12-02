@@ -138,14 +138,17 @@ fn region_references_scope(scope: &PrefixScope<'_>, region: &Region<'_>) -> bool
                 bindings_reference_scope(scope, &component.bindings)
                     || region_references_scope(scope, &component.children)
             }
-            Op::RenderExpr(host) => {
+            Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => {
                 expression_references_scope(scope, host.expression)
                     || host
                         .regions
                         .iter()
                         .any(|part| region_references_scope(scope, &part.region))
             }
-            Op::Interpolation(interpolation) | Op::ChildValue(interpolation) => {
+            Op::Interpolation(interpolation)
+            | Op::ChildValue(interpolation)
+            | Op::SlotProbeLate(interpolation)
+            | Op::SlotProbeOnce(interpolation) => {
                 expression_references_scope(scope, interpolation.expression)
             }
             Op::If(if_op) => if_op.branches.iter().any(|branch| {
@@ -350,7 +353,12 @@ pub(super) fn admit_default(children: &Region<'_>) -> Result<(), EmitError> {
 fn walk_admit(region: &Region<'_>) -> Result<(), EmitError> {
     for op in region.ops.iter() {
         match op {
-            Op::Text(_) | Op::Interpolation(_) | Op::ChildValue(_) | Op::Comment(_) => {}
+            Op::Text(_)
+            | Op::Interpolation(_)
+            | Op::ChildValue(_)
+            | Op::SlotProbeLate(_)
+            | Op::SlotProbeOnce(_)
+            | Op::Comment(_) => {}
             Op::Element(element) if is_slot_template(element) => {
                 if element.bindings.iter().any(|b| !is_inert_slot_binding(b)) {
                     return Err(EmitError::unsupported_at(
@@ -373,7 +381,7 @@ fn walk_admit(region: &Region<'_>) -> Result<(), EmitError> {
                     walk_admit(region)?;
                 }
             }
-            Op::RenderExpr(host) => {
+            Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => {
                 for part in &host.regions {
                     walk_admit(&part.region)?;
                 }

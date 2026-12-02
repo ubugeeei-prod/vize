@@ -44,10 +44,13 @@ fn component_oracle<'a>(region: &Region<'a>, source: &str, names: &mut StdVec<&'
                     .for_each(|region| component_oracle(region, source, names)),
                 Op::OriginalFor(for_op) => component_oracle(&for_op.region, source, names),
                 Op::RenderExpr(_)
+                | Op::RenderSlotProbeOnce(_)
                 | Op::And(_)
                 | Op::Text(_)
                 | Op::Interpolation(_)
                 | Op::ChildValue(_)
+                | Op::SlotProbeLate(_)
+                | Op::SlotProbeOnce(_)
                 | Op::Comment(_) => {}
             }
         }
@@ -77,7 +80,7 @@ fn directive_oracle<'a>(region: &Region<'a>, names: &mut StdVec<&'a str>) {
                         directive_oracle(&branch.region, names);
                     }
                 }
-                Op::RenderExpr(host) => {
+                Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => {
                     for part in &host.regions {
                         directive_oracle(&part.region, names);
                     }
@@ -87,7 +90,12 @@ fn directive_oracle<'a>(region: &Region<'a>, names: &mut StdVec<&'a str>) {
                     .regions()
                     .for_each(|region| directive_oracle(region, names)),
                 Op::OriginalFor(for_op) => directive_oracle(&for_op.region, names),
-                Op::Text(_) | Op::Interpolation(_) | Op::ChildValue(_) | Op::Comment(_) => {}
+                Op::Text(_)
+                | Op::Interpolation(_)
+                | Op::ChildValue(_)
+                | Op::SlotProbeLate(_)
+                | Op::SlotProbeOnce(_)
+                | Op::Comment(_) => {}
             }
         }
     });

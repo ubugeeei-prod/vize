@@ -98,6 +98,18 @@ fn emit_unique<L: DomLinks>(cx: &mut EmitCx<'_, L>, op: &Op<'_>) -> Result<(), E
             let _id = cx.walk.mint();
             super::children::emit_child_value(cx, child)
         }
+        Op::SlotProbeLate(child) => {
+            let _id = cx.walk.mint();
+            super::render_expr::probe::late(cx, child)
+        }
+        Op::SlotProbeOnce(child) => {
+            let _id = cx.walk.mint();
+            super::render_expr::probe::once(cx, child)
+        }
+        Op::RenderSlotProbeOnce(host) => {
+            let _id = cx.walk.mint();
+            super::render_expr::probe::render_once(cx, host)
+        }
         Op::Text(_) => emit_create_text_vnode(cx, core::slice::from_ref(op)),
         Op::Interpolation(interp) => {
             let id = cx.walk.mint();
@@ -259,6 +271,21 @@ fn emit_units<L: DomLinks>(
             start_item(cx, first);
             let _id = cx.walk.mint();
             super::children::emit_child_value(cx, child)
+        }
+        Op::SlotProbeLate(child) => {
+            start_item(cx, first);
+            let _id = cx.walk.mint();
+            super::render_expr::probe::late(cx, child)
+        }
+        Op::SlotProbeOnce(child) => {
+            start_item(cx, first);
+            let _id = cx.walk.mint();
+            super::render_expr::probe::once(cx, child)
+        }
+        Op::RenderSlotProbeOnce(host) => {
+            start_item(cx, first);
+            let _id = cx.walk.mint();
+            super::render_expr::probe::render_once(cx, host)
         }
         Op::Comment(comment) => {
             start_item(cx, first);

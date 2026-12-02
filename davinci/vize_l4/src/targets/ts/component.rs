@@ -47,7 +47,7 @@ fn lexical_owner<'b, 'a>(
 ) -> Result<(Span, &'b [BindingOp<'a>])> {
     let refusal = ModuleProjectionError::Unsupported("ui.component");
     let owner = match &component.callee {
-        ComponentCallee::DirectValue(owner) => owner,
+        ComponentCallee::DirectValue(owner, _) => owner,
         ComponentCallee::Asset(_) | ComponentCallee::FrameworkSelection(_) => return Err(refusal),
     };
     let value = &owner.expression;

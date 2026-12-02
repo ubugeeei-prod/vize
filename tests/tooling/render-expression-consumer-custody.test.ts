@@ -25,7 +25,7 @@ const cases = [
     digest: "afef79a948fcd326402aa70f409679e058928cea37f3e664573349f2abfec1ad",
     additions: [
       "mod render_expr;\n\n",
-      "            l2::Op::RenderExpr(host) => self.refuse_render_expr(host),\n",
+      "            l2::Op::RenderExpr(host) | l2::Op::RenderSlotProbeOnce(host) => {\n                self.refuse_render_expr(host)\n            }\n",
       `                if let Some(callee) = component.callee.direct_value() {
                     let (partition, fact) = self.consume_fact(callee.span);
                     self.push(
@@ -43,6 +43,10 @@ const cases = [
 `,
     ],
     replacements: [
+      [
+        "            l2::Op::ChildValue(child)\n            | l2::Op::SlotProbeLate(child)\n            | l2::Op::SlotProbeOnce(child) => {\n",
+        "            l2::Op::ChildValue(child) => {\n",
+      ],
       [
         `                let name = component
                     .callee

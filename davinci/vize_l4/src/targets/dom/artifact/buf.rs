@@ -15,6 +15,7 @@ pub(super) use recorded::DomRecorded;
 mod call_position;
 mod helper_order;
 mod preamble;
+mod slot_probe;
 
 /// Growing JS text plus the helpers the body mentioned.
 pub(super) struct Buf {
@@ -41,6 +42,8 @@ pub(super) struct Buf {
     used_order: StdVec<Helper>,
     /// Compact static-props / vnode RHS values, `_hoisted_1` first.
     hoists: StdVec<String>,
+    /// Source-hygienic auxiliary helpers are emitted only in the preamble.
+    slot_probe: Option<slot_probe::ProbeHelpers>,
 }
 
 impl Buf {
@@ -57,6 +60,7 @@ impl Buf {
             prefer_visit: 0,
             used_order: StdVec::new(),
             hoists: StdVec::new(),
+            slot_probe: None,
         }
     }
 

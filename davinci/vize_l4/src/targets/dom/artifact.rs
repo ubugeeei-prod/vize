@@ -166,7 +166,11 @@ pub use self::helper::RuntimeHelpers;
 pub use self::js::parse_rejected_expression_is_raw_js;
 pub use self::options::ReactiveRead;
 pub use self::options::{BindingKind, BindingTable, DomEmitMode, DomEmitOptions};
-pub use self::run::{emit_dom, emit_dom_recorded_with_options, emit_dom_with_options};
+pub use self::run::{
+    DomEmitAliases, DomEmitWithImports, DomRuntimeImport, DomRuntimeSource,
+    RecordedDomEmitWithImports, SlotProbeAliases, emit_dom, emit_dom_recorded_with_imports,
+    emit_dom_recorded_with_options, emit_dom_with_imports, emit_dom_with_options,
+};
 pub use self::transform_expr::{
     TransformContent, TransformExpressions, TransformRefusal, TransformScopeMark, TransformedExpr,
     decode_template_entities,

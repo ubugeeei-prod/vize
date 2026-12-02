@@ -78,13 +78,16 @@ fn lower<'a>(
     let callee = if let Some(index) = framework {
         ComponentCallee::FrameworkSelection(FrameworkSelection::binding(&bindings, index).unwrap())
     } else {
-        ComponentCallee::DirectValue(Box::new_in(
-            CalleeValue {
-                expression: expr(arena, source, "registry.Current"),
-                span: at(source, "registry.Current"),
-            },
-            &arena,
-        ))
+        ComponentCallee::DirectValue(
+            Box::new_in(
+                CalleeValue {
+                    expression: expr(arena, source, "registry.Current"),
+                    span: at(source, "registry.Current"),
+                },
+                &arena,
+            ),
+            vize_l2::op::ComponentChildren::Slots,
+        )
     };
     let component = Op::Component(Box::new_in(
         ComponentOp {

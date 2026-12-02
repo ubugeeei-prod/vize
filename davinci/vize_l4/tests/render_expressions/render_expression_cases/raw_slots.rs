@@ -115,13 +115,16 @@ fn lower<'a>(arena: &'a Allocator, source: &'a str, mode: usize) -> Lowered<'a> 
     }
     let component = Op::Component(Box::new_in(
         ComponentOp {
-            callee: ComponentCallee::DirectValue(Box::new_in(
-                CalleeValue {
-                    expression: expression(arena, source, "Local", false),
-                    span: at(source, "Local", false),
-                },
-                &arena,
-            )),
+            callee: ComponentCallee::DirectValue(
+                Box::new_in(
+                    CalleeValue {
+                        expression: expression(arena, source, "Local", false),
+                        span: at(source, "Local", false),
+                    },
+                    &arena,
+                ),
+                vize_l2::op::ComponentChildren::Slots,
+            ),
             attributes: Vec::new_in(&arena),
             bindings,
             children,

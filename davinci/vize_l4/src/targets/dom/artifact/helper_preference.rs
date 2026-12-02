@@ -280,14 +280,14 @@ fn prefer_op_helpers<'a>(
         Op::OriginalFor(for_op) => {
             prefer_region_helpers(buf, cx, walk, names, &for_op.region, slot_context, false);
         }
-        Op::RenderExpr(host) => {
+        Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => {
             names.and_depth += 1;
             for part in &host.regions {
                 prefer_region_helpers(buf, cx, walk, names, &part.region, false, false);
             }
             names.and_depth -= 1;
         }
-        Op::ChildValue(_) => {}
+        Op::ChildValue(_) | Op::SlotProbeLate(_) | Op::SlotProbeOnce(_) => {}
         Op::Text(_) => buf.prefer(Helper::CreateText),
         Op::Comment(_) => buf.prefer(Helper::CreateComment),
         Op::Interpolation(interpolation) => {

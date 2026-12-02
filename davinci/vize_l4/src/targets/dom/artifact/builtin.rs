@@ -31,7 +31,7 @@ pub(super) fn helper(name: &str) -> Option<Helper> {
 pub(super) fn is_reserved_name(component: &ComponentOp<'_>, _source: &str) -> bool {
     match &component.callee {
         ComponentCallee::Asset(name) => helper(name).is_some(),
-        ComponentCallee::DirectValue(_) => false,
+        ComponentCallee::DirectValue(_, _) => false,
         ComponentCallee::FrameworkSelection(_) => true,
     }
 }
@@ -42,7 +42,7 @@ pub(super) fn forces_block(component: &ComponentOp<'_>, _source: &str) -> bool {
             *name,
             "Teleport" | "teleport" | "Suspense" | "suspense" | "KeepAlive" | "keep-alive"
         ),
-        ComponentCallee::DirectValue(_) => false,
+        ComponentCallee::DirectValue(_, _) => false,
         ComponentCallee::FrameworkSelection(_) => true,
     }
 }
@@ -100,10 +100,11 @@ pub(super) fn emit_dynamic_tag<L: DomLinks>(
 }
 
 pub(super) fn array_children(component: &ComponentOp<'_>) -> bool {
-    matches!(
-        component.callee.asset_name(),
-        Some("Teleport" | "teleport" | "KeepAlive" | "keep-alive")
-    )
+    component.callee.direct_children_policy() == Some(vize_l2::op::ComponentChildren::Array)
+        || matches!(
+            component.callee.asset_name(),
+            Some("Teleport" | "teleport" | "KeepAlive" | "keep-alive")
+        )
 }
 
 pub(super) fn always_dynamic_slots(component: &ComponentOp<'_>) -> bool {

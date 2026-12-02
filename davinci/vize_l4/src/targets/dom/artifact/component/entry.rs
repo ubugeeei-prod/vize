@@ -51,6 +51,9 @@ fn emit_block<L: DomLinks>(
     id: Option<NodeId>,
     position: Position,
 ) -> Result<(), EmitError> {
+    if super::data::applies(cx, component, id) {
+        return emit_vnode(cx, component, if_key, for_item, id, position);
+    }
     directive::wrap_component(cx, component, |cx| {
         cx.use_open_block();
         cx.use_component_block();
@@ -80,6 +83,14 @@ fn emit_vnode<L: DomLinks>(
     id: Option<NodeId>,
     position: Position,
 ) -> Result<(), EmitError> {
+    if super::data::applies(cx, component, id) {
+        return super::data::with_context(cx, |cx| {
+            directive::wrap_component(cx, component, |cx| {
+                cx.buf.use_create_vnode();
+                emit_call(cx, component, false, if_key, for_item, id, position)
+            })
+        });
+    }
     directive::wrap_component(cx, component, |cx| {
         cx.buf.use_create_vnode();
         emit_call(cx, component, false, if_key, for_item, id, position)

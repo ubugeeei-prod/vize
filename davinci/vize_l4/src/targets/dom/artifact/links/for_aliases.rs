@@ -64,7 +64,7 @@ fn collect_ops(source: &str, region: &Region<'_>, loops: &mut Vec<ForSource>) {
                     collect(source, &branch.region, loops);
                 }
             }
-            Op::RenderExpr(host) => {
+            Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => {
                 for part in &host.regions {
                     collect(source, &part.region, loops);
                 }
@@ -72,7 +72,12 @@ fn collect_ops(source: &str, region: &Region<'_>, loops: &mut Vec<ForSource>) {
             Op::OriginalFor(for_op) => collect(source, &for_op.region, loops),
             Op::Slot(slot) => collect(source, &slot.fallback, loops),
             Op::And(and) => collect(source, &and.region, loops),
-            Op::Text(_) | Op::Interpolation(_) | Op::ChildValue(_) | Op::Comment(_) => {}
+            Op::Text(_)
+            | Op::Interpolation(_)
+            | Op::ChildValue(_)
+            | Op::SlotProbeLate(_)
+            | Op::SlotProbeOnce(_)
+            | Op::Comment(_) => {}
         }
     }
 }

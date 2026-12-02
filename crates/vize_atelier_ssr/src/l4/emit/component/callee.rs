@@ -96,7 +96,7 @@ impl<'r, 'a> Emitter<'_, 'r, 'a, '_, '_, '_> {
         attached: &Attached<'_, '_>,
     ) -> Result<String> {
         match &component.callee {
-            l2::ComponentCallee::DirectValue(value) => {
+            l2::ComponentCallee::DirectValue(value, _) => {
                 let value = self.expr(&value.expression, TransformContent::Padded)?;
                 // A comma expression remains one call argument. Parentheses do
                 // not evaluate an operand or create a temporary closure.

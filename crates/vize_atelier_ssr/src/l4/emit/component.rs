@@ -191,7 +191,7 @@ impl<'r, 'a> Emitter<'_, 'r, 'a, '_, '_, '_> {
                     _ => self.render_component(name, component, attached, inherit, css_vars)?,
                 }
             }
-            l2::ComponentCallee::DirectValue(_) | l2::ComponentCallee::FrameworkSelection(_) => {
+            l2::ComponentCallee::DirectValue(_, _) | l2::ComponentCallee::FrameworkSelection(_) => {
                 self.dynamic_component(component, attached, inherit, css_vars)?
             }
         }

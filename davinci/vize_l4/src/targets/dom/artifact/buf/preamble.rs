@@ -4,7 +4,9 @@
 use vize_l0::{String, ToCompactString};
 
 use super::super::options::{DomEmitMode, DomEmitOptions};
+use super::super::run::imports::DomRuntimeImport;
 use super::Buf;
+use alloc::vec::Vec;
 
 impl Buf {
     /// Preamble, helpers in import-rank order — the function-mode
@@ -19,49 +21,68 @@ impl Buf {
         self.preamble_with_imports_len(options).0
     }
 
+    #[cfg(test)]
     pub(in crate::targets::dom::artifact) fn preamble_with_imports_len(
         &self,
         options: &DomEmitOptions<'_>,
     ) -> (String, usize) {
+        let (preamble, length, _) = self.preamble_with_actual_imports::<false>(options);
+        (preamble, length)
+    }
+
+    pub(in crate::targets::dom::artifact) fn preamble_with_actual_imports<const ACTUAL: bool>(
+        &self,
+        options: &DomEmitOptions<'_>,
+    ) -> (String, usize, Vec<DomRuntimeImport>) {
         let listed = self.ordered_helpers();
-        if listed.is_empty() {
-            return (String::default(), 0);
+        let mut imports = Vec::new();
+        if listed.is_empty() && self.slot_probe.is_none() {
+            return (String::default(), 0, imports);
+        }
+        if ACTUAL {
+            imports.extend(listed.iter().map(|helper| DomRuntimeImport {
+                export: helper.name(),
+                alias: String::from(self.actual_alias(*helper)),
+            }));
         }
         let mut preamble = String::default();
-        match options.mode {
-            DomEmitMode::Function => {
-                preamble.push_str("const { ");
-                for (i, helper) in listed.iter().enumerate() {
-                    if i > 0 {
-                        preamble.push_str(", ");
+        if !listed.is_empty() {
+            match options.mode {
+                DomEmitMode::Function => {
+                    preamble.push_str("const { ");
+                    for (i, helper) in listed.iter().enumerate() {
+                        if i > 0 {
+                            preamble.push_str(", ");
+                        }
+                        preamble.push_str(helper.name());
+                        preamble.push_str(": ");
+                        preamble.push_str(self.actual_alias(*helper));
                     }
-                    preamble.push_str(helper.name());
-                    preamble.push_str(": ");
-                    preamble.push_str(helper.alias());
+                    preamble.push_str(" } = ");
+                    preamble.push_str(options.runtime_global_name);
+                    preamble.push('\n');
                 }
-                preamble.push_str(" } = ");
-                preamble.push_str(options.runtime_global_name);
-                preamble.push('\n');
-            }
-            DomEmitMode::Module => {
-                preamble.push_str("import { ");
-                for (i, helper) in listed.iter().enumerate() {
-                    if i > 0 {
-                        preamble.push_str(", ");
+                DomEmitMode::Module => {
+                    preamble.push_str("import { ");
+                    for (i, helper) in listed.iter().enumerate() {
+                        if i > 0 {
+                            preamble.push_str(", ");
+                        }
+                        preamble.push_str(helper.name());
+                        preamble.push_str(" as ");
+                        preamble.push_str(self.actual_alias(*helper));
                     }
-                    preamble.push_str(helper.name());
-                    preamble.push_str(" as ");
-                    preamble.push_str(helper.alias());
+                    preamble.push_str(" } from ");
+                    vize_l0::js_string::push_js_string_literal(
+                        &mut preamble,
+                        options.runtime_module_name,
+                    );
+                    preamble.push('\n');
                 }
-                preamble.push_str(" } from ");
-                vize_l0::js_string::push_js_string_literal(
-                    &mut preamble,
-                    options.runtime_module_name,
-                );
-                preamble.push('\n');
             }
         }
         let imports_len = preamble.len();
+        self.slot_probe_declaration(&mut preamble);
         if !self.hoists.is_empty() {
             preamble.push('\n');
             for (i, rhs) in self.hoists.iter().enumerate() {
@@ -72,6 +93,6 @@ impl Buf {
                 preamble.push('\n');
             }
         }
-        (preamble, imports_len)
+        (preamble, imports_len, imports)
     }
 }

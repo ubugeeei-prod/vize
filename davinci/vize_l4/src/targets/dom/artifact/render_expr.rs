@@ -1,5 +1,6 @@
 //! Authored host expressions with exclusively owned, lazy JSX substitutions.
 pub(super) mod children;
+pub(super) mod probe;
 pub(super) mod slots;
 
 use super::{EmitCx, EmitError, UnsupportedReason as Reason, buf::DomLinks};
@@ -160,7 +161,7 @@ fn admit(region: &Region<'_>) -> Result<(), EmitError> {
                 Op::OriginalFor(each) => {
                     return Err(EmitError::original_for_provider_unavailable(each));
                 }
-                Op::RenderExpr(host) => {
+                Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => {
                     for part in &host.regions {
                         admit(&part.region)?;
                     }
@@ -169,7 +170,12 @@ fn admit(region: &Region<'_>) -> Result<(), EmitError> {
                     bindings(&slot.bindings, slot.span)?;
                     admit(&slot.fallback)?;
                 }
-                Op::Text(_) | Op::Interpolation(_) | Op::ChildValue(_) | Op::Comment(_) => {}
+                Op::Text(_)
+                | Op::Interpolation(_)
+                | Op::ChildValue(_)
+                | Op::SlotProbeLate(_)
+                | Op::SlotProbeOnce(_)
+                | Op::Comment(_) => {}
             }
         }
         Ok(())

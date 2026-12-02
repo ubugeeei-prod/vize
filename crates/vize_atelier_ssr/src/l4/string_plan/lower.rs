@@ -163,7 +163,9 @@ impl<'facts, 'r, 'a> Cx<'facts, 'r, 'a> {
                     Source::Interpolation(interpolation),
                 );
             }
-            l2::Op::ChildValue(child) => {
+            l2::Op::ChildValue(child)
+            | l2::Op::SlotProbeLate(child)
+            | l2::Op::SlotProbeOnce(child) => {
                 let (_, fact) = self.consume_fact(child.span);
                 self.errors.push(SsrStringPlanError {
                     kind: SsrStringPlanErrorKind::UnsupportedClientChildValue,
@@ -254,7 +256,9 @@ impl<'facts, 'r, 'a> Cx<'facts, 'r, 'a> {
                 });
                 self.lower_region(&and.region);
             }
-            l2::Op::RenderExpr(host) => self.refuse_render_expr(host),
+            l2::Op::RenderExpr(host) | l2::Op::RenderSlotProbeOnce(host) => {
+                self.refuse_render_expr(host)
+            }
             l2::Op::OriginalFor(for_op) => {
                 let (_, fact) = self.consume_fact(for_op.span);
                 self.errors.push(SsrStringPlanError {

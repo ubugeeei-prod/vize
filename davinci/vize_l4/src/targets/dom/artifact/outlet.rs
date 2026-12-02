@@ -38,12 +38,17 @@ fn op_forwards(op: &Op<'_>) -> bool {
             .any(|branch| has_forwarded_outlet(&branch.region)),
         Op::And(and) => has_forwarded_outlet(&and.region),
         Op::For(for_op) => for_op.regions().any(has_forwarded_outlet),
-        Op::RenderExpr(host) => host
+        Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => host
             .regions
             .iter()
             .any(|part| has_forwarded_outlet(&part.region)),
         Op::OriginalFor(for_op) => has_forwarded_outlet(&for_op.region),
-        Op::Text(_) | Op::Interpolation(_) | Op::ChildValue(_) | Op::Comment(_) => false,
+        Op::Text(_)
+        | Op::Interpolation(_)
+        | Op::ChildValue(_)
+        | Op::SlotProbeLate(_)
+        | Op::SlotProbeOnce(_)
+        | Op::Comment(_) => false,
     }
 }
 
@@ -235,7 +240,10 @@ fn emit_fallback_units<L: DomLinks>(
         | Op::For(_)
         | Op::Slot(_)
         | Op::RenderExpr(_)
-        | Op::ChildValue(_) => {
+        | Op::RenderSlotProbeOnce(_)
+        | Op::ChildValue(_)
+        | Op::SlotProbeLate(_)
+        | Op::SlotProbeOnce(_) => {
             start_fallback_item(cx, compact, first);
             emit_array_child(cx, op, false, false)
         }
@@ -407,7 +415,7 @@ fn skip_op<L: DomLinks>(cx: &mut EmitCx<'_, L>, op: &Op<'_>) {
         }
         Op::And(and) => skip_region(cx, &and.region),
         Op::For(for_op) => for_op.regions().for_each(|region| skip_region(cx, region)),
-        Op::RenderExpr(host) => host
+        Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => host
             .regions
             .iter()
             .for_each(|part| skip_region(cx, &part.region)),
@@ -416,6 +424,11 @@ fn skip_op<L: DomLinks>(cx: &mut EmitCx<'_, L>, op: &Op<'_>) {
             cx.walk.skip(slot.bindings.len());
             skip_region(cx, &slot.fallback);
         }
-        Op::Text(_) | Op::Interpolation(_) | Op::ChildValue(_) | Op::Comment(_) => {}
+        Op::Text(_)
+        | Op::Interpolation(_)
+        | Op::ChildValue(_)
+        | Op::SlotProbeLate(_)
+        | Op::SlotProbeOnce(_)
+        | Op::Comment(_) => {}
     }
 }

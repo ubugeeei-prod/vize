@@ -23,7 +23,9 @@ use vize_l2::{
     },
 };
 use vize_l4::targets::dom::artifact::{
-    DomEmitMode, DomEmitOptions, emit_dom_recorded_with_options, emit_dom_with_options,
+    DomEmit, DomEmitAliases, DomEmitMode, DomEmitOptions, DomEmitSections, DomRuntimeSource,
+    RuntimeHelpers, SlotProbeAliases, emit_dom_recorded_with_imports, emit_dom_with_imports,
+    emit_dom_with_options,
 };
 
 fn at(source: &str, text: &str) -> Span {
@@ -126,6 +128,10 @@ fn late_and_once_slot_uses_preserve_full_development_and_production_traces() {
                 panic!("component");
             };
             let span = component.span;
+            let probe = matches!(
+                &component.children.ops[0],
+                Op::SlotProbeLate(_) | Op::SlotProbeOnce(_)
+            );
             let facts = run_transform_with_profile(
                 &mut lowered,
                 &mut NoObserver,
@@ -139,13 +145,39 @@ fn late_and_once_slot_uses_preserve_full_development_and_production_traces() {
                 hoist_static: false,
                 ..DomEmitOptions::DEFAULT
             };
-            let emit = if mapped {
-                emit_dom_recorded_with_options(&lowered, &facts, &options)
-                    .unwrap()
-                    .emit
-            } else {
-                emit_dom_with_options(&lowered, &facts, &options).unwrap()
+            let aliases = DomEmitAliases {
+                slot_probe: Some(SlotProbeAliases {
+                    is_slot: "_safeIsSlot",
+                    is_vnode: "_safeIsVNode",
+                }),
             };
+            let plain = emit_dom_with_imports(&lowered, &facts, &options, aliases).unwrap();
+            let recorded =
+                emit_dom_recorded_with_imports(&lowered, &facts, &options, aliases).unwrap();
+            assert_eq!(plain, recorded.emit);
+            assert_eq!(plain.runtime, DomRuntimeSource::Module("vue".into()));
+            let imports: std::vec::Vec<_> = plain
+                .imports
+                .iter()
+                .map(|import| (import.export, import.alias.as_str()))
+                .collect();
+            let expected = if probe {
+                std::vec![("createVNode", "_createVNode"), ("isVNode", "_safeIsVNode")]
+            } else {
+                std::vec![("createVNode", "_createVNode")]
+            };
+            assert_eq!(imports, expected);
+            let specifiers = plain
+                .imports
+                .iter()
+                .map(|import| format!("{} as {}", import.export, import.alias))
+                .collect::<std::vec::Vec<_>>()
+                .join(", ");
+            assert_eq!(
+                &plain.preamble[..plain.sections.imports_len],
+                format!("import {{ {specifiers} }} from \"vue\"\n")
+            );
+            let emit = if mapped { recorded.emit } else { plain };
             let expression =
                 &emit.code[emit.sections.return_expr_start..emit.sections.return_expr_end];
             let code = format!(
@@ -179,5 +211,46 @@ fn late_and_once_slot_uses_preserve_full_development_and_production_traces() {
         "{}\n{}",
         String::from_utf8_lossy(&output.stdout),
         String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+#[test]
+fn old_literal_and_fixed_helper_mask_remain_complete_for_canonical_entry() {
+    assert_eq!(core::mem::size_of::<RuntimeHelpers>(), 8);
+    let _public_literal = DomEmit {
+        preamble: Default::default(),
+        code: Default::default(),
+        helpers: Default::default(),
+        sections: DomEmitSections {
+            imports_len: 0,
+            assets_start: 0,
+            assets_end: 0,
+            return_expr_start: 0,
+            return_expr_end: 0,
+        },
+    };
+    let arena = Allocator::default();
+    let source = "const Local = ObjectComponent; const slotValue = getSlotValue(\"function\"); const render = () => receive(<Local id={read(\"id\")}>{slotValue}</Local>);";
+    let mut lowered = lower(&arena, source, "identifier-function-slots");
+    let facts = run_transform_with_profile(
+        &mut lowered,
+        &mut NoObserver,
+        TransformProfile::DEFAULT
+            .without_static_analysis()
+            .without_complexity_analysis(),
+    );
+    let options = DomEmitOptions {
+        prefix_identifiers: false,
+        hoist_static: false,
+        ..DomEmitOptions::DEFAULT
+    };
+    let emitted = emit_dom_with_options(&lowered, &facts, &options).unwrap();
+    assert_eq!(
+        emitted.helpers.imports().collect::<std::vec::Vec<_>>(),
+        [("createVNode", "_createVNode"), ("isVNode", "_isVNode")]
+    );
+    assert_eq!(
+        &emitted.preamble[..emitted.sections.imports_len],
+        "const { createVNode: _createVNode, isVNode: _isVNode } = Vue\n"
     );
 }

@@ -273,7 +273,7 @@ impl<'r, 'a> Emitter<'_, 'r, 'a, '_, '_, '_> {
                 };
                 (callee, self.component_props(attached)?)
             }
-            l2::ComponentCallee::DirectValue(_) | l2::ComponentCallee::FrameworkSelection(_) => {
+            l2::ComponentCallee::DirectValue(_, _) | l2::ComponentCallee::FrameworkSelection(_) => {
                 let callee = self.value_callee(component, attached)?;
                 let props =
                     self.component_props(&super::component::without_callee(component, attached)?)?;
@@ -290,6 +290,13 @@ impl<'r, 'a> Emitter<'_, 'r, 'a, '_, '_, '_> {
 
     /// The VNode slots object of the component content at the cursor.
     pub(super) fn vnode_slots(&mut self, component: &'r l2::ComponentOp<'a>) -> Result<String> {
+        if component.callee.direct_children_policy() == Some(l2::ComponentChildren::Array) {
+            return if component.children.ops.is_empty() {
+                Ok("null".to_compact_string())
+            } else {
+                Ok(array(&self.vnode_region()?))
+            };
+        }
         let start = self.pos;
         let slots = self.component_slots(component, start)?;
         let has_content = slots.own.is_some()
@@ -300,6 +307,22 @@ impl<'r, 'a> Emitter<'_, 'r, 'a, '_, '_, '_> {
             return Ok(slots
                 .forwarded
                 .unwrap_or_else(|| "null".to_compact_string()));
+        }
+        if component.callee.direct_children_policy() == Some(l2::ComponentChildren::Slots)
+            && slots.own.is_none()
+            && slots.named.is_empty()
+            && slots.dynamic.is_empty()
+        {
+            let mut out = String::from("{ default: () => ");
+            out.push_str(&self.vnode_list(&slots.default)?);
+            if let Some(forwarded) = &slots.forwarded {
+                out.push_str(", ...(");
+                out.push_str(forwarded);
+                out.push(')');
+            }
+            out.push_str(" }");
+            self.pos = self.region_end(start)?;
+            return Ok(out);
         }
         if !slots.dynamic.is_empty() {
             let out = self.vnode_create_slots(&slots)?;

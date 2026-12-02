@@ -230,7 +230,7 @@ fn op_branch_key_count<L: DomLinks>(cx: &EmitCx<'_, L>, op: &Op<'_>, walk: &mut 
             .regions()
             .map(|region| region_branch_key_count(cx, region, walk))
             .sum(),
-        Op::RenderExpr(host) => {
+        Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => {
             for part in &host.regions {
                 skip_ops_for_count(walk, &part.region.ops);
             }
@@ -241,7 +241,12 @@ fn op_branch_key_count<L: DomLinks>(cx: &EmitCx<'_, L>, op: &Op<'_>, walk: &mut 
             walk.skip(slot.bindings.len());
             region_branch_key_count(cx, &slot.fallback, walk)
         }
-        Op::Text(_) | Op::Interpolation(_) | Op::ChildValue(_) | Op::Comment(_) => 0,
+        Op::Text(_)
+        | Op::Interpolation(_)
+        | Op::ChildValue(_)
+        | Op::SlotProbeLate(_)
+        | Op::SlotProbeOnce(_)
+        | Op::Comment(_) => 0,
     }
 }
 

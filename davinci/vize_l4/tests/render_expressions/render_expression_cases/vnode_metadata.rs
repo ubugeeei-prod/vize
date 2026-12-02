@@ -94,13 +94,16 @@ fn lower<'a>(
     let child = if component {
         Op::Component(Box::new_in(
             ComponentOp {
-                callee: ComponentCallee::DirectValue(Box::new_in(
-                    CalleeValue {
-                        expression: expr(arena, source, "Local"),
-                        span: at(source, "Local"),
-                    },
-                    &arena,
-                )),
+                callee: ComponentCallee::DirectValue(
+                    Box::new_in(
+                        CalleeValue {
+                            expression: expr(arena, source, "Local"),
+                            span: at(source, "Local"),
+                        },
+                        &arena,
+                    ),
+                    vize_l2::op::ComponentChildren::Slots,
+                ),
                 attributes,
                 bindings,
                 children,

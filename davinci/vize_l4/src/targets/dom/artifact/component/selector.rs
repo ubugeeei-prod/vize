@@ -18,7 +18,9 @@ impl<'a> PropFilter<'a> {
         component: &'a ComponentOp<'a>,
     ) -> Result<Self, EmitError> {
         let selected = match &component.callee {
-            ComponentCallee::Asset(_) | ComponentCallee::DirectValue(_) => return Ok(Self::None),
+            ComponentCallee::Asset(_) | ComponentCallee::DirectValue(_, _) => {
+                return Ok(Self::None);
+            }
             ComponentCallee::FrameworkSelection(selected) => selected,
         };
         let invalid =

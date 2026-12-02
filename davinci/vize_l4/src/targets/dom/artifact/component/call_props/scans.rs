@@ -38,8 +38,13 @@ pub(super) fn has_nested_for_component_static_bind_props(
                 region_has_component_static_bind_props(&for_op.region, is_ts)?
             }
             Op::Slot(slot) => has_nested_for_component_static_bind_props(&slot.fallback, is_ts)?,
-            Op::RenderExpr(_) => false,
-            Op::Text(_) | Op::Interpolation(_) | Op::ChildValue(_) | Op::Comment(_) => false,
+            Op::RenderExpr(_) | Op::RenderSlotProbeOnce(_) => false,
+            Op::Text(_)
+            | Op::Interpolation(_)
+            | Op::ChildValue(_)
+            | Op::SlotProbeLate(_)
+            | Op::SlotProbeOnce(_)
+            | Op::Comment(_) => false,
         };
         if found {
             return Ok(true);
@@ -80,8 +85,13 @@ fn region_has_component_static_bind_props(
                 region_has_component_static_bind_props(&for_op.region, is_ts)?
             }
             Op::Slot(slot) => region_has_component_static_bind_props(&slot.fallback, is_ts)?,
-            Op::RenderExpr(_) => false,
-            Op::Text(_) | Op::Interpolation(_) | Op::ChildValue(_) | Op::Comment(_) => false,
+            Op::RenderExpr(_) | Op::RenderSlotProbeOnce(_) => false,
+            Op::Text(_)
+            | Op::Interpolation(_)
+            | Op::ChildValue(_)
+            | Op::SlotProbeLate(_)
+            | Op::SlotProbeOnce(_)
+            | Op::Comment(_) => false,
         };
         if found {
             return Ok(true);
