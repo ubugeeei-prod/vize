@@ -1,0 +1,75 @@
+# Prospective product edit diagnostics
+
+This controller is prepared for independent review. It has not built Rust,
+started the product's native backend, measured performance, or dispatched
+Actions. Its parent fd801 and run46953043251 remain immutable. No performance
+hold, size gate, test/golden assertion, baseline or budget is changed.
+
+The existing dispatch workflow has two explicitly selected modes. `fx4` runs
+one Ubuntu24 correctness job with Cargo jobs2. `codegen` runs three independent
+diagnostic lanes using the original runner classes: kernel32, normalCLI16 and
+release32 vCPUs. Every job retains the unchanged30-minute limit and sets an
+absolute25-minute work deadline in its first step, reserving5minutes for
+packaging. Individual builds have an18-minute cap clipped to remaining time.
+These lanes separate existing build recipes; they perform no timed operation
+and have no performance verdict. No retry or data-dependent extension exists.
+
+The FX4 source is exact e8d77b8fcfdf6016e2a01a4870b1c8e510d08bbd, tree
+e86e1c3940ffb5758db930d2a40155cbc8d69b01. Its58 declared source images include
+all cumulative changes, all four locks, test/fixture owners and registrations.
+Three actual library/integration ELFs are selected from strict Cargo JSON and
+retained before execution. Their26 exact named laws are22Maestro,3L0,1Patina.
+The Patina law is in the explicit registered integration target because that
+package has autotests=false. Every exact invocation requires one actual named
+pass and zero ignored/failed tests. The one ignored native packet law is
+explicitly selected with --ignored, so ordinary ignored status never counts.
+
+The Go backend is the actual source-installed Linux TypeScript7.0.2 ELF, pinned
+by SHA256 and positive version output, with both resolver paths explicitly
+bound and require=1. Missing/different/disabled backends refuse. All whole
+packet/metadata/range/source assertions remain in owning Rust tests. The new
+real law must print all nine distinct LF/CR/CRLF×7/8/1 positive packet markers
+and pass its final (9positive,18negative) assertion. The18 negative arrays are
+each asserted empty by that exact source-bound law; the observer does not
+invent a separate runtime negative log. Its Vue declaration shim and prospective
+Go packet oracle are the existing source-owned fixture definitions, not a
+claim to independently capture installed real Vue declarations. Any prospective
+oracle mismatch is retained as failure rather than regenerated dynamically.
+
+Codegen compares the actual immutable609/6bdd/a52 sources:6bdd/a52 optimized
+library-test ELFs,609/a52 normal ci-opt CLI,609/a52 normal fat-LTO release CLI.
+Every ordinary target starts absent; all ordinary ELFs/raw/source images in a
+lane are retained before auxiliary symbolization. Ordinary normalCLI argv
+matches the previous custody builder including all ci-opt profile configs;
+release retains --release/-vv/--bin and strict source-known Cargo-vv text
+classification. The kernel has the same ci-opt library-test compilation, adds
+--no-run, and never executes its profile functions. Full command/environment
+receipts and pinned Cargo profile/config images accompany the actual artifacts.
+
+Only an explicitly labeled second build changes package strip=symbols→none.
+Its symbol names can annotate an ordinary binary only after exact .text bytes
+AND virtual address match. An equivalence failure retains both complete ELFs
+and fails before annotation. Complete ordinary/symbolized assembly, section
+metadata and symbol tables are archived after all ELF custody steps. No
+mnemonic normalization, synthetic wrapper, source threshold change or timing
+is used. These are NEW fresh diagnostic ELFs; they cannot reconstruct the
+missing measured ELFs or clear the observed2/3/4-edit regressions, CLI wall/RSS,
+release+15104B or historical FX3 helper holds.
+
+Eight strictTS controls exercise actual Git source/lock custody, missing/wrong
+backend, Cargo/ELF/profile refusal, zero/ignored/misnamed libtest refusal, all
+nine packet markers, exact text/address symbolization admission and an actual
+timed-out Node process with preopened stdout/stderr files. The named TAP guard
+requires all eight/no skips. No local Rust/product-native execution is claimed.
+One initial local control exposed macOS /var→/private/var canonical spelling;
+its test now compares the actual canonical path, without weakening the source
+or backend checks. That initial TAP remains external retained evidence.
+
+Every child has preopened raw descriptors and a bounded detached process group.
+Timeout refuses after killing that group and retains partial raw bytes. The
+always-run packaging step archives complete/partial source, controller, ELF,
+Cargo and process data even when assertions fail. Process metadata uses only
+an explicit public environment allowlist, never runner credential variables.
+Sources and measured ELFs are hash-checked again after use. Remote archives
+are authoritative; local diagnosis should stream small entries rather than
+duplicate large binaries on the shared disk.

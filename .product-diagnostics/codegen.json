@@ -1,0 +1,203 @@
+{
+  "schema": 1,
+  "sources": [
+    {
+      "role": "base",
+      "source": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+      "tree": "f3acb5eab85933160eafb049f044261ac3e4e519",
+      "files": [
+        {
+          "path": "Cargo.toml",
+          "sha256": "4047594d097b1e84faaef5b925cb799bc8e75db47a92a8d66e1ae89851b1c83d"
+        },
+        {
+          "path": ".cargo/config.toml",
+          "sha256": "ac9338171844bfa23c11452b0e67caaffe23c1adeca9109c3966ff16dcc9b8f7"
+        },
+        {
+          "path": "crates/vize/Cargo.toml",
+          "sha256": "f63e04bf1407d98a68a91d786506eb82fb10f644da039f780c2363f4b987ae56"
+        },
+        {
+          "path": "crates/vize_patina/Cargo.toml",
+          "sha256": "956705e8d7be6584a896e094a05a7804e2b54d89bb076429b7f840acb02a493a"
+        },
+        {
+          "path": "davinci/vize_l1/Cargo.toml",
+          "sha256": "ffc093df4c7e0b45052eba6f151f057051f52930614cfe4c3feca98b6ec9c9f8"
+        },
+        {
+          "path": "davinci/vize_l0/src/source_frame.rs",
+          "sha256": "595c478044b4aac838a267e4ac5ff09b1b8be2d0a8e3dac93876199f321748b0"
+        },
+        {
+          "path": "davinci/vize_l1/src/edit.rs",
+          "sha256": "0bd62703f8bb6596d0c27e4d3d61bb95982ab996ae09f62826883eba7b529d7f"
+        },
+        {
+          "path": "davinci/vize_l1/src/edit/selection.rs",
+          "sha256": "fa9d9c1e8bf3dae9270c801f83c9f766dbb1eb350fef8d854fd4eea483566cb1"
+        },
+        {
+          "path": "crates/vize/src/commands/lint/tests/edit_selection.rs",
+          "sha256": "50d2a193059c228bccc3741421b543bdf0f765666c0a4bb421e17a89d6695422"
+        },
+        {
+          "path": "crates/vize/src/commands/lint/tests/edit_selection/profile.rs",
+          "sha256": "eecdf007b6441241791b73583b92ceb9f74e70f5a6b1530eaad5231176c0386d"
+        },
+        {
+          "path": "Cargo.lock",
+          "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941"
+        },
+        {
+          "path": "crates/vize_incremental/providers/graph/Cargo.lock",
+          "sha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282"
+        },
+        {
+          "path": "editors/zed/Cargo.lock",
+          "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726"
+        },
+        {
+          "path": "tests/formal/creusot/Cargo.lock",
+          "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
+        }
+      ]
+    },
+    {
+      "role": "previous",
+      "source": "6bdd22205c97beefb67f222be5b75b6b481151d6",
+      "tree": "8bdc6e997f015d14d522e0c17f39766267ead152",
+      "files": [
+        {
+          "path": "Cargo.toml",
+          "sha256": "4047594d097b1e84faaef5b925cb799bc8e75db47a92a8d66e1ae89851b1c83d"
+        },
+        {
+          "path": ".cargo/config.toml",
+          "sha256": "ac9338171844bfa23c11452b0e67caaffe23c1adeca9109c3966ff16dcc9b8f7"
+        },
+        {
+          "path": "crates/vize/Cargo.toml",
+          "sha256": "f63e04bf1407d98a68a91d786506eb82fb10f644da039f780c2363f4b987ae56"
+        },
+        {
+          "path": "crates/vize_patina/Cargo.toml",
+          "sha256": "ecee5027d11710af0a5ad93538e985837b65222c1952dfa98f35030e34acc9b7"
+        },
+        {
+          "path": "davinci/vize_l1/Cargo.toml",
+          "sha256": "ffc093df4c7e0b45052eba6f151f057051f52930614cfe4c3feca98b6ec9c9f8"
+        },
+        {
+          "path": "davinci/vize_l0/src/source_frame.rs",
+          "sha256": "9fc207c4eb55b60284e458a9ce1e18e27c98e5af1982716ad5ed0e307454283b"
+        },
+        {
+          "path": "davinci/vize_l1/src/edit.rs",
+          "sha256": "cc283dd80539db88142b4a5a7e00c99de9733afde58c0a52b340f646155352b0"
+        },
+        {
+          "path": "davinci/vize_l1/src/edit/selection.rs",
+          "sha256": "21223d1707e90846cb8eb3643329e1df53b9bed34320db149bac81e6109d99f1"
+        },
+        {
+          "path": "crates/vize_patina/src/linter/config/fixes.rs",
+          "sha256": "4060e7622b6c4dd0f27e772616dc377238f73a1f57553532a5a6e4cebc2be5f0"
+        },
+        {
+          "path": "crates/vize/src/commands/lint/tests/edit_selection.rs",
+          "sha256": "60505a339d23c725aa3b47df371014c215e030b82e469880741240aae8df0b24"
+        },
+        {
+          "path": "crates/vize/src/commands/lint/tests/edit_selection/profile.rs",
+          "sha256": "73cc6c3ac91b9b10fbbba3a2558d6eb036c50109489f74bc0ee4506b3a90e0a0"
+        },
+        {
+          "path": "Cargo.lock",
+          "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941"
+        },
+        {
+          "path": "crates/vize_incremental/providers/graph/Cargo.lock",
+          "sha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282"
+        },
+        {
+          "path": "editors/zed/Cargo.lock",
+          "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726"
+        },
+        {
+          "path": "tests/formal/creusot/Cargo.lock",
+          "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
+        }
+      ]
+    },
+    {
+      "role": "candidate",
+      "source": "a52e92e8e80b8758015532a0de7ee2037ae6ebba",
+      "tree": "50edc3843f1b784a00d52938a73f508f1c43e5e7",
+      "files": [
+        {
+          "path": "Cargo.toml",
+          "sha256": "4047594d097b1e84faaef5b925cb799bc8e75db47a92a8d66e1ae89851b1c83d"
+        },
+        {
+          "path": ".cargo/config.toml",
+          "sha256": "ac9338171844bfa23c11452b0e67caaffe23c1adeca9109c3966ff16dcc9b8f7"
+        },
+        {
+          "path": "crates/vize/Cargo.toml",
+          "sha256": "f63e04bf1407d98a68a91d786506eb82fb10f644da039f780c2363f4b987ae56"
+        },
+        {
+          "path": "crates/vize_patina/Cargo.toml",
+          "sha256": "ecee5027d11710af0a5ad93538e985837b65222c1952dfa98f35030e34acc9b7"
+        },
+        {
+          "path": "davinci/vize_l1/Cargo.toml",
+          "sha256": "ffc093df4c7e0b45052eba6f151f057051f52930614cfe4c3feca98b6ec9c9f8"
+        },
+        {
+          "path": "davinci/vize_l0/src/source_frame.rs",
+          "sha256": "9fc207c4eb55b60284e458a9ce1e18e27c98e5af1982716ad5ed0e307454283b"
+        },
+        {
+          "path": "davinci/vize_l1/src/edit.rs",
+          "sha256": "857ac756e919e785241b6b1d913966932222f65d07b8055bc641dc6c8ab3bd34"
+        },
+        {
+          "path": "davinci/vize_l1/src/edit/selection.rs",
+          "sha256": "bfaa89fac19a98b677ad922bcc41775b2a217147b6ac37d1a1408319e90e4e4e"
+        },
+        {
+          "path": "crates/vize_patina/src/linter/config/fixes.rs",
+          "sha256": "4060e7622b6c4dd0f27e772616dc377238f73a1f57553532a5a6e4cebc2be5f0"
+        },
+        {
+          "path": "crates/vize/src/commands/lint/tests/edit_selection.rs",
+          "sha256": "60505a339d23c725aa3b47df371014c215e030b82e469880741240aae8df0b24"
+        },
+        {
+          "path": "crates/vize/src/commands/lint/tests/edit_selection/profile.rs",
+          "sha256": "73cc6c3ac91b9b10fbbba3a2558d6eb036c50109489f74bc0ee4506b3a90e0a0"
+        },
+        {
+          "path": "Cargo.lock",
+          "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941"
+        },
+        {
+          "path": "crates/vize_incremental/providers/graph/Cargo.lock",
+          "sha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282"
+        },
+        {
+          "path": "editors/zed/Cargo.lock",
+          "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726"
+        },
+        {
+          "path": "tests/formal/creusot/Cargo.lock",
+          "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
+        }
+      ]
+    }
+  ],
+  "scope": "Fresh codegen only; no measured ELF reconstruction, timings, performance or size clearance"
+}

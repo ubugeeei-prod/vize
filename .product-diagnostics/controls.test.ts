@@ -1,0 +1,202 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { chmodSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+import { captureProcess } from "./capture-process.ts";
+import {
+  actualArtifact,
+  cargoRows,
+  oneLaw,
+  parseFx4,
+  realPackets,
+  sameText,
+  sha,
+} from "./contract.ts";
+import { cleanEnv, requiredBackend, sourceProof } from "./common.ts";
+const directory = dirname(fileURLToPath(import.meta.url));
+test("FX4 manifest rejects changed source tree count and ignored selection", () => {
+  const source: unknown = JSON.parse(readFileSync(join(directory, "fx4.json"), "utf8"));
+  parseFx4(source);
+  for (const change of [
+    { source: "a".repeat(40) },
+    { tree: "a".repeat(40) },
+    { total: 0 },
+    { targets: [] },
+    { runtime: { version: "wrong", sha256: "a".repeat(64) } },
+  ])
+    assert.throws(() => parseFx4({ ...(source as object), ...change }));
+});
+test("source custody refuses dirty working files wrong source and changed lock bytes", () => {
+  const root = mkdtempSync(join(tmpdir(), "product-source-control-")),
+    path = "Cargo.lock";
+  try {
+    const git = (...args: string[]) =>
+      execFileSync("git", ["-C", root, ...args], { stdio: ["ignore", "pipe", "pipe"] })
+        .toString()
+        .trim();
+    git("init", "-q");
+    writeFileSync(join(root, path), "pinned\n");
+    git("add", path);
+    git(
+      "-c",
+      "user.name=Control",
+      "-c",
+      "user.email=control@example.invalid",
+      "commit",
+      "-qm",
+      "test: fixture",
+    );
+    const source = {
+      source: git("rev-parse", "HEAD"),
+      tree: git("rev-parse", "HEAD^{tree}"),
+      files: [{ path, sha256: sha("pinned\n") }],
+    };
+    sourceProof(root, source, root, false);
+    assert.throws(() => sourceProof(root, { ...source, source: "a".repeat(40) }, root, false));
+    assert.throws(() =>
+      sourceProof(root, { ...source, files: [{ path, sha256: sha("changed\n") }] }, root, false),
+    );
+    writeFileSync(join(root, path), "changed\n");
+    assert.throws(() => sourceProof(root, source, root, false));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+test("actual Cargo artifact cannot substitute fresh native test profile or target", () => {
+  const artifact = {
+    reason: "compiler-artifact",
+    fresh: false,
+    target: { name: "vize_maestro", kind: ["lib"] },
+    profile: { test: true, debug_assertions: true, debuginfo: 0, opt_level: "0" },
+    features: ["default", "native", "glyph", "retained-program"],
+    executable: "/owned/test",
+  };
+  const check = (row: unknown) =>
+    actualArtifact([row as Record<string, unknown>], "vize_maestro", true, "ci", [
+      "default",
+      "native",
+    ]);
+  check(artifact);
+  for (const change of [
+    { fresh: true },
+    { target: { name: "wrong", kind: ["lib"] } },
+    { profile: { ...artifact.profile, test: false } },
+    { profile: { ...artifact.profile, debug_assertions: false } },
+    { profile: { ...artifact.profile, debuginfo: 2 } },
+    { features: ["default"] },
+  ])
+    assert.throws(() => check({ ...artifact, ...change }));
+  cargoRows(JSON.stringify({ reason: "build-finished", success: true }) + "\n");
+  for (const value of [
+    "unknown\n",
+    "[]\n",
+    "null\n",
+    '{"reason":"unknown"}\n',
+    '{"reason":"build-finished","success":false}\n',
+    "",
+  ])
+    assert.throws(() => cargoRows(value));
+});
+test("exact positive Rust law cannot be replaced by zero ignored or differently named tests", () => {
+  const stdout =
+    "test owner::law ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.01s\n";
+  oneLaw(stdout, "owner::law");
+  for (const text of [
+    stdout.replace("1 passed", "0 passed"),
+    stdout.replace("0 ignored", "1 ignored"),
+    stdout.replace("owner::law", "owner::other"),
+    stdout + stdout,
+  ])
+    assert.throws(() => oneLaw(text, "owner::law"));
+});
+test("all nine immutable runtime packet markers retain independent line endings and versions", () => {
+  const lines = ["\\n", "\\r", "\\r\\n"].flatMap((newline) =>
+    [
+      [0, 7],
+      [1, 8],
+      [2, 1],
+    ].map(
+      ([blank, version]) =>
+        `whole real-tsgo packet newline="${newline}",blank_lines=${blank},version=${version}: [`,
+    ),
+  );
+  realPackets(lines.join("\n"));
+  for (const changed of [
+    lines.slice(1),
+    [...lines, lines[0]!],
+    lines.map((line) => line.replace("version=8", "version=1")),
+  ])
+    assert.throws(() => realPackets(changed.join("\n")));
+});
+function elf(text: string, address = 4096n): Buffer {
+  const bytes = Buffer.alloc(512);
+  Buffer.from("7f454c460201", "hex").copy(bytes);
+  bytes.writeUInt16LE(62, 18);
+  bytes.writeBigUInt64LE(64n, 40);
+  bytes.writeUInt16LE(64, 58);
+  bytes.writeUInt16LE(3, 60);
+  bytes.writeUInt16LE(1, 62);
+  bytes.writeBigUInt64LE(256n, 64 + 64 + 24);
+  bytes.writeBigUInt64LE(17n, 64 + 64 + 32);
+  Buffer.from("\0.shstrtab\0.text\0").copy(bytes, 256);
+  bytes.writeUInt32LE(11, 64 + 128);
+  bytes.writeBigUInt64LE(address, 64 + 128 + 16);
+  bytes.writeBigUInt64LE(320n, 64 + 128 + 24);
+  bytes.writeBigUInt64LE(BigInt(text.length), 64 + 128 + 32);
+  Buffer.from(text).copy(bytes, 320);
+  return bytes;
+}
+test("symbol names require exact ordinary text bytes and virtual addresses", () => {
+  sameText(elf("abcd"), elf("abcd"));
+  assert.throws(() => sameText(elf("abcd"), elf("abce")));
+  assert.throws(() => sameText(elf("abcd"), elf("abcd", 8192n)));
+  assert.throws(() => sameText(Buffer.from("notELF"), elf("abcd")));
+});
+test("timed out child preserves its actual stdout and stderr bytes before refusal", async () => {
+  const root = mkdtempSync(join(tmpdir(), "product-capture-control-")),
+    stdout = join(root, "stdout"),
+    stderr = join(root, "stderr");
+  try {
+    const result = await captureProcess(
+      process.execPath,
+      [
+        "-e",
+        'process.stdout.write("partial stdout\\n");process.stderr.write("partial stderr\\n");setInterval(()=>{},1000)',
+      ],
+      { cwd: root, env: process.env, timeout: 500, stdout, stderr },
+    );
+    assert.notEqual(result.error, null);
+    assert.equal(result.signal, "SIGKILL");
+    assert.equal(readFileSync(stdout, "utf8"), "partial stdout\n");
+    assert.equal(readFileSync(stderr, "utf8"), "partial stderr\n");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+test("native custody admits pinned required backend while eliminating fallback overrides", () => {
+  const env = cleanEnv({
+    VIZE_TEST_REQUIRE_TSGO: "1",
+    VIZE_TEST_TSGO_PATH: "/pinned/tsgo",
+    CORSA_PATH: "/pinned/tsgo",
+    INSTA_UPDATE: "no",
+  });
+  assert.equal(env.VIZE_TEST_REQUIRE_TSGO, "1");
+  assert.equal(env.VIZE_TEST_TSGO_PATH, env.CORSA_PATH);
+  assert.equal(env.VIZE_TEST_DISABLE_TSGO, undefined);
+  assert.equal(env.INSTA_UPDATE, "no");
+  assert.equal(env.RUSTFLAGS, undefined);
+  const root = mkdtempSync(join(tmpdir(), "product-backend-control-")),
+    path = join(root, "runtime");
+  try {
+    assert.throws(() => requiredBackend(path, sha("pinned")));
+    writeFileSync(path, "pinned");
+    chmodSync(path, 0o755);
+    assert.equal(requiredBackend(path, sha("pinned")), realpathSync(path));
+    assert.throws(() => requiredBackend(path, sha("different")));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
