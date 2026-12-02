@@ -105,25 +105,7 @@ impl<T> SessionMap<T> {
 /// Tsconfig whose identity keys the session. The nearest `tsconfig.json` at or
 /// under `project_root` wins; otherwise the shell path, even when it is absent.
 pub(crate) fn project_tsconfig(source: &Path, project_root: &Path) -> PathBuf {
-    let mut dir = if source.is_dir() {
-        Some(source)
-    } else {
-        source.parent()
-    };
-    while let Some(current) = dir {
-        if current != project_root && !current.starts_with(project_root) {
-            break;
-        }
-        let candidate = current.join("tsconfig.json");
-        if candidate.is_file() {
-            return candidate;
-        }
-        if current == project_root {
-            break;
-        }
-        dir = current.parent();
-    }
-    project_root.join("tsconfig.json")
+    vize_carton::config::ProjectModel::session_tsconfig_path(source, project_root)
 }
 
 #[cfg(test)]

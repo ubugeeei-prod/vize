@@ -53,3 +53,25 @@ CLI selection or adding workspace-resident compiler state. #6874 remains open:
 CLI and editor configuration loading, workspace-folder selection, and their
 full invalidation lifecycle still have separate entry points. Exact-head
 Actions remain the acceptance gate for this slice.
+
+## Fresh configuration discovery slice (2026-12-03)
+
+`ProjectModel` owns the ancestor walk used by CLI project selection and the
+editor session cache. The walk retains authored path spelling, observes the
+filesystem on every call, and stops at an optional inclusive ownership boundary.
+It adds no cache, source scan, observation allocation, or resident workspace state.
+
+The callers keep their established selection policies: CLI discovery prefers
+`tsconfig.json` to `jsconfig.json` in the same directory, lets a nearer JavaScript
+project win over an ancestor TypeScript project, and retains an existing invalid
+configuration path for the later diagnostic. Session identity selects only an
+actual `tsconfig.json` file and falls back to the root shell path even when absent.
+The shared walk does not reinterpret these policies or resolve symlinks.
+
+Independent preimages from `712dea29a3fae961a309eb45db7a58c673815d32`
+check live creation, deletion, rename, invalid path kinds, ownership ceilings,
+symlink retargeting, dangling-link repair, and non-UTF-8 path spellings. Existing
+CLI and editor-session fixtures stay in place. This is a discovery-owner slice;
+LSP directory-marker workspace selection and the full invalidation lifecycle
+still have their current owners, so #6874 remains open. Exact-head Actions and
+controlled performance observations are required before integration.
