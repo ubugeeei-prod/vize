@@ -57,10 +57,10 @@ impl<'a> L2Markup<'a> {
         match self.surface_index {
             Some(index) => find(index, start)
                 .map_or((None, false), |entry| (Some(entry.element), entry.frozen)),
-            None => self
-                .surface
-                .and_then(|tree| element_with_v_pre_at(tree, start))
-                .map_or((None, false), |(element, frozen)| (Some(element), frozen)),
+            // Non-partition trees keep the two established descents: their
+            // handling of repeated or reordered offsets is intentionally not
+            // inferred from one another.
+            None => (self.surface_element_at(start), self.frozen_at(start)),
         }
     }
 
