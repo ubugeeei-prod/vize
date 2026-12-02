@@ -4,10 +4,16 @@ import type { Observation } from "./cache-campaign.ts";
 import { stableReceipts } from "./cache-campaign-cache.ts";
 import { advisorySummaryTemplate } from "./cache-campaign-advisory.ts";
 
-interface Pair {
+export interface Pair {
   index: number;
   aNs: number;
   bNs: number;
+  bOverA: number;
+}
+export interface RssPair {
+  index: number;
+  aBytes: number;
+  bBytes: number;
   bOverA: number;
 }
 export interface Result {
@@ -16,6 +22,7 @@ export interface Result {
   case: CaseName;
   pairs: Pair[];
   rssBytes: Record<Side, number[]>;
+  rssPairs: RssPair[];
   rssScope: string;
   aMedianMs: number;
   bMedianMs: number;
@@ -107,7 +114,7 @@ export function summarize(plan: CampaignPlan, raw: readonly Observation[]): Resu
               row.phase === "rss" &&
               row.side === side,
           );
-          const count = caseName === "candidate" ? plan.rssRunsPerSide : 0;
+          const count = plan.rssPairs;
           assert.equal(samples.length, count, "missing or duplicate RSS observation");
           assert.deepEqual(
             samples.map((row) => row.index).sort((a, b) => a - b),
@@ -124,14 +131,22 @@ export function summarize(plan: CampaignPlan, raw: readonly Observation[]): Resu
             return row.maxRssBytes;
           });
         };
+        const aRss = rss(0),
+          bRss = rss(1);
         results.push({
           lane,
           mode,
           case: caseName,
           pairs,
-          rssBytes: { 0: rss(0), 1: rss(1) },
+          rssBytes: { 0: aRss, 1: bRss },
+          rssPairs: aRss.map((aBytes, index) => ({
+            index,
+            aBytes,
+            bBytes: bRss[index]!,
+            bOverA: bRss[index]! / aBytes,
+          })),
           rssScope:
-            "three separate GNU-time individual-process/waited-child maxima; not simultaneous tree sum",
+            "balanced separate GNU-time individual-process/waited-child maxima for every case; not simultaneous tree sum",
           aMedianMs: median(pairs.map((row) => row.aNs)) / 1e6,
           bMedianMs: median(pairs.map((row) => row.bNs)) / 1e6,
           pairedMedianRatio: median(pairs.map((row) => row.bOverA)),

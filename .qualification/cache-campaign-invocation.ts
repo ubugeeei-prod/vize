@@ -19,6 +19,11 @@ import { cacheWitness, stableReceipts, type CacheWitness } from "./cache-campaig
 import { packet, type Packet } from "./cache-campaign-packet.ts";
 import { authenticateAdvisorySummary } from "./cache-campaign-advisory.ts";
 import {
+  retainWitnessManifest,
+  type ManifestReference,
+  type RetentionStore,
+} from "./cache-campaign-retention.ts";
+import {
   encoded,
   sha,
   type CampaignPlan,
@@ -61,6 +66,8 @@ export interface Observation {
   packetSha256?: string;
   authenticatedPacketSha256?: string;
   defaultSummary?: string;
+  beforeManifest: ManifestReference;
+  afterManifest?: ManifestReference;
 }
 
 export interface InvocationContext {
@@ -71,6 +78,7 @@ export interface InvocationContext {
   executables: Record<Role, string>;
   raw: Observation[];
   baseline: Packet | undefined;
+  retention: RetentionStore;
 }
 interface InvocationOptions {
   lane: Lane;
@@ -193,15 +201,33 @@ function capture(
   command: string[],
   kind: Observation["kind"],
   authenticationFor?: string,
+  expectedBefore?: CacheWitness,
 ): { row: Observation; stdout: Buffer } {
   const { lane, mode, caseName, side, phase, index } = options;
-  const before = cacheWitness(cache.root);
   const env = { ...campaignEnvironment(lane), ...cache.env };
   const suffix = kind === "primary" ? "" : "-format-authentication";
   const label = `${lane}-${mode}-${caseName}-${phase}-${String(index).padStart(2, "0")}-${side}${suffix}`;
   const raw = join(context.output, "raw", label);
   mkdirSync(dirname(raw), { recursive: true });
   mkdirSync(raw);
+  const before = cacheWitness(cache.root, context.retention);
+  const beforeManifest = retainWitnessManifest(
+    context.retention,
+    raw,
+    "before",
+    cache.root,
+    before,
+  );
+  try {
+    assert.equal(before.invalid, undefined, "invalid before witness; actual bytes retained");
+    if (expectedBefore) stableReceipts(expectedBefore, before);
+  } catch (error: unknown) {
+    save(join(raw, "preflight-refusal.json"), {
+      error: error instanceof Error ? error.message : String(error),
+      beforeManifest,
+    });
+    throw error;
+  }
   const supervisor =
     process.platform === "linux" && existsSync("/usr/bin/timeout")
       ? [
@@ -238,7 +264,8 @@ function capture(
   let after: CacheWitness | null = null,
     cacheWitnessError: string | null = null;
   try {
-    after = cacheWitness(cache.root);
+    after = cacheWitness(cache.root, context.retention);
+    if (after.invalid) cacheWitnessError = after.invalid.join("\n");
   } catch (error: unknown) {
     cacheWitnessError = error instanceof Error ? error.message : String(error);
   }
@@ -267,7 +294,10 @@ function capture(
     error: completed.error?.message ?? null,
     stdoutSha256: sha(stdout),
     stderrSha256: sha(stderr),
+    beforeManifest,
   };
+  if (after)
+    row.afterManifest = retainWitnessManifest(context.retention, raw, "after", cache.root, after);
   if (authenticationFor !== undefined) row.authenticationFor = authenticationFor;
   context.raw.push(row);
   persist(context, row);
@@ -279,6 +309,7 @@ function capture(
     after.receipts.length > 0 && after.buildInfo.length > 0,
     "actual CLI build info evidence missing",
   );
+  assert.equal(after.invalid, undefined, "invalid after witness; actual bytes retained");
   if (memory) {
     const text = readFileSync(join(raw, "gnu-time.txt"), "utf8");
     assert.equal(
@@ -338,7 +369,6 @@ function observe(
       context.plan.corpus.errorCount ? 1 : 0,
       "default CLI exit status differs from frozen counts",
     );
-    stableReceipts(primary.row.after, cacheWitness(cache.root));
     const authentication = capture(
       context,
       options,
@@ -346,6 +376,7 @@ function observe(
       [...command, "--format", "json"],
       "format-authentication",
       primary.row.rawDir,
+      primary.row.after,
     );
     assert(authentication.row.after);
     stableReceipts(primary.row.after, authentication.row.before);

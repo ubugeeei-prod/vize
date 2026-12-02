@@ -1,31 +1,25 @@
-import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { readdirSync, writeFileSync, rmSync } from "node:fs";
-import { join } from "node:path";
-const excluded = new Set(["cache", "preflight-cache", "same-bytes-copy", "node_modules"]);
-const files: string[] = [];
-function collect(directory: string): void {
-  for (const entry of readdirSync(directory, { withFileTypes: true }).sort((a, b) =>
-    a.name.localeCompare(b.name),
-  )) {
-    const path = join(directory, entry.name);
-    if (entry.isSymbolicLink()) continue;
-    if (entry.isDirectory()) {
-      if (!excluded.has(entry.name)) collect(path);
-    } else if (entry.isFile()) files.push(path);
-  }
-}
-collect("evidence");
-assert(files.length > 0, "partial evidence must exist even after failure");
-const list = ".cache-campaign-archive-files";
-writeFileSync(list, files.join("\0") + "\0");
-try {
-  const result = spawnSync(
-    "tar",
-    ["-czf", "cache-campaign-evidence.tgz", "--null", "--verbatim-files-from", "-T", list],
-    { encoding: "utf8" },
-  );
-  assert.equal(result.status, 0, result.stderr);
-} finally {
-  rmSync(list);
-}
+/** Preserve the complete partial packet even when retention audit refuses qualification. */
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import {
+  archiveEvidence,
+  auditRetainedCampaign,
+  type RetentionAudit,
+} from "./cache-campaign-archive.ts";
+import { parseCampaignPlan } from "./cache-campaign-schema.ts";
+const root = resolve("evidence"),
+  measurements = join(root, "measurements");
+const plan = parseCampaignPlan(
+  JSON.parse(readFileSync(new URL("./cache-campaign.json", import.meta.url), "utf8")) as unknown,
+);
+const audit: RetentionAudit = existsSync(measurements)
+  ? auditRetainedCampaign(measurements, plan)
+  : {
+      status: "HOLD",
+      manifests: 0,
+      rawCalls: 0,
+      errors: ["campaign did not produce measurement witnesses"],
+    };
+writeFileSync(join(root, "retention-audit.json"), JSON.stringify(audit, null, 2) + "\n");
+archiveEvidence(root, "cache-campaign-evidence.tgz");
+if (audit.status !== "PASS") process.exitCode = 1;

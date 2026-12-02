@@ -10,6 +10,7 @@ import {
   writeJson,
 } from "../tools/benchmarks/scripts/pr-performance-observation-evidence.ts";
 import { qualifyCheck } from "../tools/benchmarks/scripts/pr-performance-observation-check.ts";
+import { RetentionStore, retainBinary, verifyNormalBinaries } from "./cache-campaign-retention.ts";
 import {
   campaignArguments,
   campaignEnvironment,
@@ -32,7 +33,38 @@ assert.equal(vueMetadata.version, plan.runtime.vueVersion);
 assert.equal(sha256(vuePackage), plan.runtime.vuePackageJsonSha256);
 const backend = realpathSync("node_modules/@typescript/typescript-linux-x64/lib/tsc");
 assert.equal(sha256(backend), plan.runtime.corsaSha256);
-const version = spawnSync(backend, ["--version"], { encoding: "utf8" });
+const preflightRetention = join(evidence, "preflight-native");
+assert(!existsSync(preflightRetention));
+mkdirSync(preflightRetention);
+const retained = new RetentionStore(preflightRetention);
+const nativeImages = ["base", "head"].map((role) => {
+  const receipt: unknown = JSON.parse(
+    readFileSync(join(evidence, "build", `${role}.json`), "utf8"),
+  );
+  assert(
+    receipt !== null &&
+      typeof receipt === "object" &&
+      "binary" in receipt &&
+      typeof receipt.binary === "string",
+  );
+  assert(role === "base" || role === "head");
+  return retainBinary(retained, receipt.binary, role);
+});
+nativeImages.push(retainBinary(retained, backend, "corsa"));
+writeJson(join(preflightRetention, "normal-binaries.json"), nativeImages);
+verifyNormalBinaries(preflightRetention, nativeImages, plan.runtime.corsaSha256);
+const version = spawnSync(backend, ["--version"], { encoding: "utf8", timeout: 10_000 });
+writeJson(join(preflightRetention, "backend-version.json"), {
+  command: [backend, "--version"],
+  status: version.status,
+  signal: version.signal,
+  error: version.error?.message ?? null,
+  stdout: version.stdout,
+  stderr: version.stderr,
+});
+assert.equal(version.error, undefined);
+assert.equal(version.signal, null);
+assert.equal(version.stderr, "");
 assert.equal(version.status, 0);
 assert.equal(version.stdout.trim(), plan.runtime.corsaVersion);
 const temporary = process.env.RUNNER_TEMP;
@@ -91,7 +123,7 @@ for (const lane of plan.lanes) {
       args.splice(format, 2);
     }
     const control = qualifyCheck({
-      binary: receipt.binary,
+      binary: realpathSync(".qualification/preflight-native.ts"),
       backend,
       vueDir: vue,
       inputDir: input,
@@ -99,7 +131,13 @@ for (const lane of plan.lanes) {
       expectedFiles: corpus.sfcFiles,
       threads,
       args,
-      env,
+      env: {
+        ...env,
+        VIZE_PREFLIGHT_BINARY: receipt.binary,
+        VIZE_PREFLIGHT_RETENTION: preflightRetention,
+        VIZE_PREFLIGHT_ROLE: side,
+        VIZE_PREFLIGHT_LANE: lane,
+      },
       timeoutMs: 120000,
     });
     writeJson(join(evidence, "preflight", lane, side, "qualification.json"), control);

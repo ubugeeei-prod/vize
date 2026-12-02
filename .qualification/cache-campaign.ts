@@ -43,6 +43,12 @@ import {
   type Observation,
 } from "./cache-campaign-invocation.ts";
 import { advisoryAnchors } from "./cache-campaign-advisory.ts";
+import {
+  RetentionStore,
+  retainBinary,
+  verifyNormalBinaries,
+  type RetainedBinary,
+} from "./cache-campaign-retention.ts";
 export {
   campaignArguments,
   campaignEnvironment,
@@ -71,6 +77,8 @@ export class Campaign {
   readonly backend: string;
   readonly backendIdentity: BinaryIdentity;
   readonly inputHash: string;
+  readonly retention: RetentionStore;
+  readonly retainedBinaries: RetainedBinary[];
   readonly raw: Observation[] = [];
   baseline: Packet | undefined;
 
@@ -101,10 +109,22 @@ export class Campaign {
     const anchors = advisoryAnchors(plan);
     writeFileSync(join(this.output, "original-advisory-invocation.json"), anchors.invocation);
     writeFileSync(join(this.output, "original-advisory-stdout.txt"), anchors.stdout);
-    this.executables = { base: realpathSync(base), head: realpathSync(head) };
-    this.identities = { base: binaryIdentity(base), head: binaryIdentity(head) };
+    this.retention = new RetentionStore(this.output);
+    const retainedBase = retainBinary(this.retention, base, "base");
+    const retainedHead = retainBinary(this.retention, head, "head");
+    const retainedCorsa = retainBinary(this.retention, backend, "corsa");
+    this.retainedBinaries = [retainedBase, retainedHead, retainedCorsa];
+    save(join(this.output, "normal-binaries.json"), this.retainedBinaries);
+    const identity = (image: RetainedBinary): BinaryIdentity => ({
+      path: image.path,
+      bytes: image.bytes,
+      mtimeNs: image.mtimeNs,
+      sha256: image.sha256,
+    });
+    this.executables = { base: retainedBase.path, head: retainedHead.path };
+    this.identities = { base: identity(retainedBase), head: identity(retainedHead) };
     this.backend = realpathSync(backend);
-    this.backendIdentity = binaryIdentity(this.backend);
+    this.backendIdentity = identity(retainedCorsa);
     assert.equal(this.backendIdentity.sha256, plan.runtime.corsaSha256, "pinned runtime changed");
     const sfcs = inputInventory(this.corpus);
     assert.equal(sfcs.length, plan.corpus.sfcCount, "SFC count changed");
@@ -229,18 +249,19 @@ export class Campaign {
               );
           }
         }
-        for (const side of [0, 1] as const)
-          for (let index = 0; index < this.plan.rssRunsPerSide; index++)
-            this.invoke(
-              lane,
-              mode,
-              "candidate",
-              side,
-              "rss",
-              index,
-              this.root(lane, mode, "candidate", side, "rss", index),
-              true,
-            );
+        for (let index = 0; index < this.plan.rssPairs; index++)
+          for (const caseName of index % 2 === 0 ? cases : [...cases].reverse())
+            for (const side of index % 2 === 0 ? ([0, 1] as const) : ([1, 0] as const))
+              this.invoke(
+                lane,
+                mode,
+                caseName,
+                side,
+                "rss",
+                index,
+                this.root(lane, mode, caseName, side, "rss", index),
+                true,
+              );
       }
     }
     assert.equal(
@@ -262,7 +283,7 @@ export class Campaign {
       this.plan.lanes.length *
         this.plan.modes.length *
         (cases.length * 2 * (this.plan.primeRunsPerSide + this.plan.pairs) +
-          2 * this.plan.rssRunsPerSide) +
+          cases.length * 2 * this.plan.rssPairs) +
       this.plan.sameBytesRelocatedProbe.length;
     assert.equal(
       this.raw.filter((row) => row.kind === "primary").length,
@@ -272,7 +293,7 @@ export class Campaign {
     const authenticationCount = this.plan.lanes.includes("check-1-advisory")
       ? this.plan.modes.length *
         (cases.length * 2 * (this.plan.primeRunsPerSide + this.plan.pairs) +
-          2 * this.plan.rssRunsPerSide)
+          cases.length * 2 * this.plan.rssPairs)
       : 0;
     assert.equal(
       this.raw.filter((row) => row.kind === "format-authentication").length,
@@ -302,7 +323,13 @@ function main(): void {
   const value: unknown = JSON.parse(
     readFileSync(new URL("./cache-campaign.json", import.meta.url), "utf8"),
   );
-  const results = new Campaign(parseCampaignPlan(value), base, head, backend, corpus, output).run();
+  const campaign = new Campaign(parseCampaignPlan(value), base, head, backend, corpus, output);
+  verifyNormalBinaries(
+    campaign.output,
+    campaign.retainedBinaries,
+    campaign.plan.runtime.corsaSha256,
+  );
+  const results = campaign.run();
   console.log(JSON.stringify(results, null, 2));
 }
 

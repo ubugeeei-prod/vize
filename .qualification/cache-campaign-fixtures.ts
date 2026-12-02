@@ -105,7 +105,7 @@ export function withFixture(
       },
       lanes: ["check-1", "check-max"],
       pairs: 2,
-      rssRunsPerSide: 0,
+      rssPairs: 0,
       timeoutSeconds: 5,
     };
     run({

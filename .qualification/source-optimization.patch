@@ -1,0 +1,229 @@
+diff --git a/crates/vize_canon/src/virtual_ts/expressions/native_props/bindings.rs b/crates/vize_canon/src/virtual_ts/expressions/native_props/bindings.rs
+index 042d7e476cfd02ee6a8c7df372cd1a2450586825..2f28f50c614c03ff279b9c2cb7d2a2e71e7d17ff 100644
+--- a/crates/vize_canon/src/virtual_ts/expressions/native_props/bindings.rs
++++ b/crates/vize_canon/src/virtual_ts/expressions/native_props/bindings.rs
+@@ -13,10 +13,10 @@ pub(crate) fn collect_native_prop_bindings(
+     root: Option<&RootNode<'_>>,
+     summary: &vize_croquis::Croquis,
+     enabled: bool,
+-) -> NativePropBindings {
++) -> (NativePropBindings, bool) {
+     let mut bindings = NativePropBindings::default();
+     let Some(root) = root.filter(|_| enabled) else {
+-        return bindings;
++        return (bindings, false);
+     };
+     let targets = ComponentTargets {
+         summary,
+@@ -27,9 +27,19 @@ pub(crate) fn collect_native_prop_bindings(
+     for child in &root.children {
+         collect_child_bindings(child, &mut bindings, &targets);
+     }
+-    bindings
++    // A VNode alias is prepared only when a dynamic key context is built.
++    // Keep the final-row check when that happened: a later binding can replace
++    // the same authored range, including with an ordinary component key.
++    let needs_key_vnode_import = targets.vnode_type.get().is_some()
++        && bindings
++            .values()
++            .any(|binding| binding.dynamic_key_target().is_some());
++    (bindings, needs_key_vnode_import)
+ }
+ 
++#[cfg(test)]
++mod tests;
++
+ fn collect_child_bindings(
+     child: &TemplateChildNode<'_>,
+     bindings: &mut NativePropBindings,
+diff --git a/crates/vize_canon/src/virtual_ts/expressions/native_props/bindings/tests.rs b/crates/vize_canon/src/virtual_ts/expressions/native_props/bindings/tests.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..4a2a5f2d9056619d3eea517afe1c2e4410585b1d
+--- /dev/null
++++ b/crates/vize_canon/src/virtual_ts/expressions/native_props/bindings/tests.rs
+@@ -0,0 +1,124 @@
++//! The import follows the final retained authored ranges, not discovery alone.
++
++use super::*;
++use vize_croquis::{Analyzer, AnalyzerOptions};
++use vize_relief::SimpleExpressionNode;
++
++fn key_expression<'node, 'source>(
++    child: &'node mut TemplateChildNode<'source>,
++) -> &'node mut SimpleExpressionNode<'source> {
++    let TemplateChildNode::Element(element) = child else {
++        panic!("fixture child must be an element");
++    };
++    for prop in &mut element.props {
++        let PropNode::Directive(directive) = prop else {
++            continue;
++        };
++        if directive.name == "bind"
++            && matches!(&directive.arg,
++                Some(ExpressionNode::Simple(argument))
++                    if argument.is_static && argument.content == "key")
++        {
++            let Some(ExpressionNode::Simple(expression)) = &mut directive.exp else {
++                panic!("fixture key must have a simple authored expression");
++            };
++            return expression;
++        }
++    }
++    panic!("fixture element must bind key");
++}
++
++// Return the owning collection after the parser arena and analysis have gone
++// away. Retained target names must keep their existing owned lifetime.
++fn collect(template: &str, replace_first_range: bool) -> (NativePropBindings, bool) {
++    let allocator = vize_carton::Allocator::new();
++    let (mut root, _) = vize_armature::parse(&allocator, template);
++    let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
++    analyzer.analyze_script_setup(
++        "import Child from './Child.vue'; const target = {}; const key = 'key';",
++    );
++    analyzer.analyze_template(&root);
++    let summary = analyzer.finish();
++    if replace_first_range {
++        let first_span = key_expression(&mut root.children[0]).loc.span;
++        key_expression(&mut root.children[1]).loc.span = first_span;
++    }
++    collect_native_prop_bindings(Some(&root), &summary, true)
++}
++
++#[test]
++fn native_and_ordinary_component_keys_need_no_vnode_import() {
++    let (bindings, needs_import) = collect(r#"<div :key="key"/><Child :key="key"/>"#, false);
++    assert_eq!(bindings.len(), 2);
++    assert!(!needs_import);
++    assert!(
++        bindings
++            .values()
++            .all(|binding| binding.dynamic_key_target().is_none())
++    );
++}
++
++#[test]
++fn retained_dynamic_key_keeps_its_import_and_owned_target_names() {
++    let (bindings, needs_import) = collect(
++        r#"<component :is="target" :key="key"/><Child :key="key"/>"#,
++        false,
++    );
++    assert!(needs_import);
++    assert_eq!(bindings.len(), 2);
++    let targets: Vec<_> = bindings
++        .values()
++        .filter_map(NativePropBinding::dynamic_key_target)
++        .collect();
++    assert_eq!(targets.len(), 1);
++    assert!(!targets[0].0.is_empty());
++    assert_eq!(targets[0].1, "__vize$KeyVNode");
++}
++
++#[test]
++fn replacing_the_only_dynamic_key_range_removes_its_import_demand() {
++    let (bindings, needs_import) = collect(
++        r#"<component :is="target" :key="key"/><Child :key="key"/>"#,
++        true,
++    );
++    assert_eq!(bindings.len(), 1);
++    assert!(!needs_import);
++    assert!(matches!(
++        bindings.values().next().unwrap().target,
++        NativePropTarget::ComponentKey {
++            dynamic_target: None
++        }
++    ));
++}
++
++#[test]
++fn a_dynamic_key_replacing_an_ordinary_range_keeps_import_demand() {
++    let (bindings, needs_import) = collect(
++        r#"<Child :key="key"/><component :is="target" :key="key"/>"#,
++        true,
++    );
++    assert_eq!(bindings.len(), 1);
++    assert!(needs_import);
++    assert!(
++        bindings
++            .values()
++            .next()
++            .unwrap()
++            .dynamic_key_target()
++            .is_some()
++    );
++}
++
++#[test]
++fn absent_or_disabled_templates_keep_collection_and_demand_empty() {
++    let allocator = vize_carton::Allocator::new();
++    let (root, _) = vize_armature::parse(&allocator, r#"<component :is="target" :key="key"/>"#);
++    let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
++    analyzer.analyze_template(&root);
++    let summary = analyzer.finish();
++    for (root, enabled) in [(Some(&root), false), (None, true)] {
++        let (bindings, needs_import) = collect_native_prop_bindings(root, &summary, enabled);
++        assert!(bindings.is_empty());
++        assert!(!needs_import);
++    }
++}
+diff --git a/crates/vize_canon/src/virtual_ts/expressions/value_checks.rs b/crates/vize_canon/src/virtual_ts/expressions/value_checks.rs
+index 4541b5ca508e81d64b9818d5de2b06a71d6978de..f0fc2b81c55ab595671192f6b86595ac36e8d277 100644
+--- a/crates/vize_canon/src/virtual_ts/expressions/value_checks.rs
++++ b/crates/vize_canon/src/virtual_ts/expressions/value_checks.rs
+@@ -86,6 +86,7 @@ impl<'a> TemplateValueChecks<'a> {
+ pub(crate) struct TemplateValueCheckTables {
+     share_dom_prop_types: bool,
+     native_props: NativePropBindings,
++    needs_key_vnode_import: bool,
+     directive_values: DirectiveValueBindings,
+     component_ref_callbacks: ComponentRefCallbackBindings,
+     model_modifiers: ModelModifierBindings,
+@@ -95,20 +96,24 @@ pub(crate) struct TemplateValueCheckTables {
+ impl TemplateValueCheckTables {
+     pub(crate) fn collect(summary: &Croquis, options: &ScopeGenerationOptions<'_, '_>) -> Self {
+         let legacy_vue2 = options.legacy_vue2;
++        // Preserve collector order; VNode name hygiene is prepared after model
++        // modifiers, just as it was when the map was initialized inline below.
++        let share_dom_prop_types =
++            !crate::virtual_ts::helpers::hygiene::authored_binding(summary, "$DomElementProp");
++        let model_modifiers = collect_model_modifier_bindings(
++            options.template_ast,
++            options.check_options.check_props && !legacy_vue2,
++        );
++        let (native_props, needs_key_vnode_import) = collect_native_prop_bindings(
++            options.template_ast,
++            summary,
++            options.check_options.check_props && !legacy_vue2,
++        );
+         Self {
+-            share_dom_prop_types: !crate::virtual_ts::helpers::hygiene::authored_binding(
+-                summary,
+-                "$DomElementProp",
+-            ),
+-            model_modifiers: collect_model_modifier_bindings(
+-                options.template_ast,
+-                options.check_options.check_props && !legacy_vue2,
+-            ),
+-            native_props: collect_native_prop_bindings(
+-                options.template_ast,
+-                summary,
+-                options.check_options.check_props && !legacy_vue2,
+-            ),
++            share_dom_prop_types,
++            model_modifiers,
++            native_props,
++            needs_key_vnode_import,
+             directive_values: crate::virtual_ts::script_facts::with_bindings(summary, |bindings| {
+                 collect_directive_value_bindings(
+                     options.template_ast,
+@@ -131,9 +136,7 @@ impl TemplateValueCheckTables {
+     }
+ 
+     pub(crate) fn needs_key_vnode_import(&self) -> bool {
+-        self.native_props
+-            .values()
+-            .any(|binding| binding.dynamic_key_target().is_some())
++        self.needs_key_vnode_import
+     }
+ 
+     pub(crate) fn emit_valueless_directives(

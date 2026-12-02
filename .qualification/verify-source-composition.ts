@@ -16,6 +16,11 @@ const receiptBytes = readFileSync(join(directory, "source-composition.json"));
 const receipt: unknown = JSON.parse(receiptBytes.toString("utf8"));
 object(receipt, "source receipt");
 assert.equal(receipt.schema, 1);
+const optimizationBytes = readFileSync(join(directory, "source-optimization.json"));
+const optimization: unknown = JSON.parse(optimizationBytes.toString("utf8"));
+object(optimization, "separate causal optimization receipt");
+assert.equal(optimization.schema, 1);
+assert.deepEqual(optimization.base, receipt.head);
 const plan = parseCampaignPlan(
   JSON.parse(readFileSync(join(directory, "cache-campaign.json"), "utf8")) as unknown,
 );
@@ -63,7 +68,12 @@ function source(root: string, expected: unknown, planSource: string): void {
   );
 }
 source(baseRoot, receipt.base, plan.baseSource);
-source(headRoot, receipt.head, plan.headSource);
+source(headRoot, optimization.head, plan.headSource);
+assert.equal(
+  git(headRoot, ["rev-parse", "HEAD^"]).toString("utf8").trim(),
+  field(receipt.head, "source"),
+);
+git(headRoot, ["merge-base", "--is-ancestor", plan.baseSource, "HEAD"]);
 object(receipt.historicalSupplier, "historical supplier");
 const patch = readFileSync(join(directory, "source-delta.patch"));
 assert.equal(sha(patch), field(receipt.historicalSupplier, "deltaSha256"));
@@ -75,18 +85,42 @@ assert.deepEqual(
     "--no-ext-diff",
     "--binary",
     plan.baseSource,
-    plan.headSource,
+    field(receipt.head, "source"),
   ]),
   patch,
   "successor delta differs from the frozen original product delta",
 );
+object(optimization.delta, "optimization delta");
+const optimizationPatch = readFileSync(join(directory, "source-optimization.patch"));
+assert.equal(sha(optimizationPatch), field(optimization.delta, "sha256"));
+assert.deepEqual(
+  git(headRoot, [
+    "diff",
+    "--no-ext-diff",
+    "--binary",
+    "--full-index",
+    field(receipt.head, "source"),
+    plan.headSource,
+  ]),
+  optimizationPatch,
+  "causal child differs from its separate full-index source proof",
+);
 const scratch = mkdtempSync(join(tmpdir(), "vize-source-inverse-"));
-let inverse: string;
+let inverse: string, intermediate: string;
 try {
   const patchPath = join(scratch, "source.patch");
   writeFileSync(patchPath, patch);
+  const optimizationPath = join(scratch, "optimization.patch");
+  writeFileSync(optimizationPath, optimizationPatch);
   const env = { GIT_INDEX_FILE: join(scratch, "index") };
   git(headRoot, ["read-tree", "HEAD"], env);
+  git(headRoot, ["apply", "--cached", "--reverse", optimizationPath], env);
+  intermediate = git(headRoot, ["write-tree"], env).toString("utf8").trim();
+  assert.equal(
+    intermediate,
+    field(receipt.head, "tree"),
+    "optimization inverse must recover full frozen340 source",
+  );
   git(headRoot, ["apply", "--cached", "--reverse", patchPath], env);
   inverse = git(headRoot, ["write-tree"], env).toString("utf8").trim();
   assert.equal(
@@ -102,13 +136,23 @@ assert.equal(receipt.files.length, 26);
 for (const image of receipt.files) {
   const path = field(image, "path");
   assert.equal(
-    git(headRoot, ["rev-parse", `HEAD:${path}`])
+    git(headRoot, ["rev-parse", `${field(receipt.head, "source")}:${path}`])
       .toString("utf8")
       .trim(),
     field(image, "headBlob"),
   );
-  assert.equal(sha(git(headRoot, ["show", `HEAD:${path}`])), field(image, "sha256"));
+  assert.equal(
+    sha(git(headRoot, ["show", `${field(receipt.head, "source")}:${path}`])),
+    field(image, "sha256"),
+  );
 }
+assert(Array.isArray(optimization.delta.files));
+assert.equal(optimization.delta.files.length, 3);
+for (const image of optimization.delta.files)
+  assert.equal(
+    sha(git(headRoot, ["show", `HEAD:${field(image, "path")}`])),
+    field(image, "sha256"),
+  );
 assert(Array.isArray(receipt.locks));
 assert.deepEqual(
   receipt.locks.map((lock: unknown) => field(lock, "path")),
@@ -133,12 +177,22 @@ writeFileSync(
     {
       schema: 1,
       sourceReceiptSha256: sha(receiptBytes),
+      optimizationReceiptSha256: sha(optimizationBytes),
+      optimizationDeltaSha256: sha(optimizationPatch),
       observerReceiptSha256: sha(observerBytes),
       deltaSha256: sha(patch),
       base: receipt.base,
-      head: receipt.head,
+      historicalHead: receipt.head,
+      head: optimization.head,
+      optimizationInverseTree: intermediate,
       inverseTree: inverse,
       changedFiles: receipt.files.length,
+      historicalChangedFiles: receipt.files.length,
+      optimizationChangedFiles: optimization.delta.files.length,
+      combinedChangedFiles: git(headRoot, ["diff", "--name-only", plan.baseSource, plan.headSource])
+        .toString("utf8")
+        .trim()
+        .split("\n").length,
       locks: receipt.locks,
       verified: true,
     },

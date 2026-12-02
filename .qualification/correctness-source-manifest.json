@@ -1,0 +1,137 @@
+{
+  "schema": 1,
+  "id": "canon-vnode-demand-correctness-20261203",
+  "source": "f4c8e7ab395a932c95359210d0cc10292ac828c2",
+  "tree": "d102a15809251e93c5c9ccc224e43c346ab77bb3",
+  "parent": "34043e0bed37a741b54ab9c6c4935a14d013777b",
+  "rust": "1.100.0",
+  "cargoBuildJobs": 2,
+  "runner": "ubuntu-24.04",
+  "testCount": 16,
+  "tests": [
+    {
+      "name": "virtual_ts::expressions::native_props::bindings::tests::native_and_ordinary_component_keys_need_no_vnode_import",
+      "source": "crates/vize_canon/src/virtual_ts/expressions/native_props/bindings/tests.rs",
+      "sourceSha256": "a038c471d0b589f88dca2af85b5a6a8fa944af647826b4d7c9c4b05e454b8e71"
+    },
+    {
+      "name": "virtual_ts::expressions::native_props::bindings::tests::retained_dynamic_key_keeps_its_import_and_owned_target_names",
+      "source": "crates/vize_canon/src/virtual_ts/expressions/native_props/bindings/tests.rs",
+      "sourceSha256": "a038c471d0b589f88dca2af85b5a6a8fa944af647826b4d7c9c4b05e454b8e71"
+    },
+    {
+      "name": "virtual_ts::expressions::native_props::bindings::tests::replacing_the_only_dynamic_key_range_removes_its_import_demand",
+      "source": "crates/vize_canon/src/virtual_ts/expressions/native_props/bindings/tests.rs",
+      "sourceSha256": "a038c471d0b589f88dca2af85b5a6a8fa944af647826b4d7c9c4b05e454b8e71"
+    },
+    {
+      "name": "virtual_ts::expressions::native_props::bindings::tests::a_dynamic_key_replacing_an_ordinary_range_keeps_import_demand",
+      "source": "crates/vize_canon/src/virtual_ts/expressions/native_props/bindings/tests.rs",
+      "sourceSha256": "a038c471d0b589f88dca2af85b5a6a8fa944af647826b4d7c9c4b05e454b8e71"
+    },
+    {
+      "name": "virtual_ts::expressions::native_props::bindings::tests::absent_or_disabled_templates_keep_collection_and_demand_empty",
+      "source": "crates/vize_canon/src/virtual_ts/expressions/native_props/bindings/tests.rs",
+      "sourceSha256": "a038c471d0b589f88dca2af85b5a6a8fa944af647826b4d7c9c4b05e454b8e71"
+    },
+    {
+      "name": "virtual_ts::expressions::component_key_mapping_tests::component_key_property_name_maps_to_the_authored_key",
+      "source": "crates/vize_canon/src/virtual_ts/expressions/component_key_mapping_tests.rs",
+      "sourceSha256": "2feb8196bdc66dfd36d2cfc37957e45acc87f1fea70437c0499143f57d40f161"
+    },
+    {
+      "name": "virtual_ts::expressions::component_key_mapping_tests::dynamic_key_vnode_import_avoids_an_authored_type_name",
+      "source": "crates/vize_canon/src/virtual_ts/expressions/component_key_mapping_tests.rs",
+      "sourceSha256": "2feb8196bdc66dfd36d2cfc37957e45acc87f1fea70437c0499143f57d40f161"
+    },
+    {
+      "name": "batch::type_checker::tests::recent_issues::component_key_vnode_targets::vnode_dynamic_targets_do_not_add_component_key_errors",
+      "source": "crates/vize_canon/src/batch/type_checker/tests/recent_issues/component_key_vnode_targets.rs",
+      "sourceSha256": "19a3c786926d23b929d91e4b95937aea7022b042161d74ffdc504dc34cac1200"
+    },
+    {
+      "name": "batch::type_checker::tests::recent_issues::component_key_vnode_targets::missing_vnode_type_keeps_dynamic_constructor_key_checks",
+      "source": "crates/vize_canon/src/batch/type_checker/tests/recent_issues/component_key_vnode_targets.rs",
+      "sourceSha256": "19a3c786926d23b929d91e4b95937aea7022b042161d74ffdc504dc34cac1200"
+    },
+    {
+      "name": "batch::type_checker::tests::recent_issues::component_key_vnode_targets::vnode_shaped_callable_and_constructor_targets_keep_key_checks",
+      "source": "crates/vize_canon/src/batch/type_checker/tests/recent_issues/component_key_vnode_targets.rs",
+      "sourceSha256": "19a3c786926d23b929d91e4b95937aea7022b042161d74ffdc504dc34cac1200"
+    },
+    {
+      "name": "batch::type_checker::tests::recent_issues::template_key_expressions::template_fragment_keys_match_the_dialect_key_contract",
+      "source": "crates/vize_canon/src/batch/type_checker/tests/recent_issues/template_key_expressions.rs",
+      "sourceSha256": "f83edbd6a2f20dbafdc156e410c7e3f45d242151febccc05b7e3563a70975292"
+    },
+    {
+      "name": "batch::type_checker::tests::recent_issues::template_key_expressions::element_keys_keep_the_reserved_prop_contract",
+      "source": "crates/vize_canon/src/batch/type_checker/tests/recent_issues/template_key_expressions.rs",
+      "sourceSha256": "f83edbd6a2f20dbafdc156e410c7e3f45d242151febccc05b7e3563a70975292"
+    },
+    {
+      "name": "batch::type_checker::tests::recent_issues::template_key_expressions::key_expression_members_stay_checked_inside_a_fragment",
+      "source": "crates/vize_canon/src/batch/type_checker/tests/recent_issues/template_key_expressions.rs",
+      "sourceSha256": "f83edbd6a2f20dbafdc156e410c7e3f45d242151febccc05b7e3563a70975292"
+    },
+    {
+      "name": "batch::type_checker::tests::recent_issues::template_key_expressions::dialect_baselines::component_keys_reject_nullable_and_object_values",
+      "source": "crates/vize_canon/src/batch/type_checker/tests/recent_issues/template_key_expressions/dialect_baselines.rs",
+      "sourceSha256": "54eecdf984f1a588bca375d0fce87d18a9251f2aeaa1aa2b408e85445aad8cae"
+    },
+    {
+      "name": "batch::type_checker::tests::recent_issues::template_key_expressions::dialect_baselines::vue2_template_keys_carry_no_element_contract",
+      "source": "crates/vize_canon/src/batch/type_checker/tests/recent_issues/template_key_expressions/dialect_baselines.rs",
+      "sourceSha256": "54eecdf984f1a588bca375d0fce87d18a9251f2aeaa1aa2b408e85445aad8cae"
+    },
+    {
+      "name": "virtual_ts::expressions::native_props_tests::component_key_check_preserves_optional_property_instead_of_indexing_it",
+      "source": "crates/vize_canon/src/virtual_ts/expressions/native_props_tests.rs",
+      "sourceSha256": "6580d21cc49ceaef3a0c53c6bd36c808882e01fb2385bb8e366c8c08f10b4d81"
+    }
+  ],
+  "oracles": [
+    {
+      "path": "crates/vize_canon/src/batch/type_checker/tests/tsgo.rs",
+      "sha256": "d958f4be46221f585ffb673b1eceaa188a528a21445977e539a882fcb3bd3aec"
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/expressions/snapshots/vize_canon__virtual_ts__expressions__component_key_mapping_tests__component_key_diagnostic_anchor.snap",
+      "sha256": "f8d2a975f3f15a7e56f636ccbaf1c8a3b6c68ba91e07d1bdb08a148454bab199"
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/expressions/snapshots/vize_canon__virtual_ts__expressions__component_key_mapping_tests__dynamic_key_import_hygiene.snap",
+      "sha256": "405a17780553353d779d82c58ad5d1043d21727fb816fc9137d20e3370dbc625"
+    },
+    {
+      "path": "crates/vize_canon/src/batch/type_checker/tests/recent_issues/template_key_expressions/snapshots/component_key_value_contract.snap",
+      "sha256": "af680cc823f64554cf106b3db14b60a364874b1949e89d58e9f24eb7f3a6fcbf"
+    }
+  ],
+  "locks": [
+    {
+      "path": "Cargo.lock",
+      "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941"
+    },
+    {
+      "path": "crates/vize_incremental/providers/graph/Cargo.lock",
+      "sha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282"
+    },
+    {
+      "path": "tests/formal/creusot/Cargo.lock",
+      "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
+    },
+    {
+      "path": "editors/zed/Cargo.lock",
+      "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726"
+    }
+  ],
+  "runtime": {
+    "corsaVersion": "Version 7.0.2",
+    "corsaSha256": "4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4",
+    "vueVersion": "3.6.0-beta.10",
+    "vuePackageJsonSha256": "cee6c3f39c78ad85415fa0afbfd19fd3f9fdee0f04d92f1d33ce1fcc3ad757b9"
+  },
+  "scope": "focused actual-Rust/backend/whole-code mapping correctness only; not performance, full main CI or enforced reka-ui matrix qualification",
+  "profile": "ci"
+}

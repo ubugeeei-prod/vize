@@ -18,7 +18,7 @@ export type Phase = "prime" | "timing" | "rss" | "probe";
 export type RelocatedRole = "base" | "base-copy";
 
 export interface CampaignPlan {
-  schema: 1;
+  schema: 2;
   id: string;
   baseSource: string;
   headSource: string;
@@ -40,17 +40,44 @@ export interface CampaignPlan {
     corsaSha256: string;
     corsaVersion: string;
   };
+  preflight: {
+    cliCalls: 60;
+    backendVersionCalls: 1;
+    timing: "excluded";
+    cacheRetention: "before-common-helper-cleanup";
+    wrapper: ".qualification/preflight-native.ts";
+  };
   lanes: Lane[];
   modes: Mode[];
   cases: Record<CaseName, [Role, Role]>;
   pairs: number;
   primeRunsPerSide: number;
-  rssRunsPerSide: number;
+  rssPairs: number;
   timeoutSeconds: number;
   schedule: string;
   cachePolicy: { fresh: string; primed: string; home: "preserved"; osPageCache: string };
   sameBytesRelocatedProbe: RelocatedRole[];
   interpretation: string;
+  decision: {
+    status: "prospective-draft-before-data";
+    method: "exact-one-sided-order-statistic-upper-median";
+    candidateEndpoints: 12;
+    familywiseAlpha: { numerator: 1; denominator: 20 };
+    perEndpointAlpha: { numerator: 1; denominator: 240 };
+    marginRatio: { numerator: 1; denominator: 1 };
+    wallPairs: 24;
+    rssPairs: 12;
+    controls: "descriptive-only-no-cross-case-adjustment";
+    pass: "all-12-upper-bounds-at-most-one-and-bound-custody-correctness-gates-pass";
+    assumptions: string[];
+  };
+  retention: {
+    policy: "single-read-content-addressed-all-witness-bytes-v1";
+    normalImages: ["base", "head", "corsa"];
+    witnesses: string;
+    cleanup: string;
+    timing: string;
+  };
   advisoryMatching: {
     preregistration: string;
     preregistrationSha256: string;
@@ -139,12 +166,13 @@ export function parseCampaignPlan(value: unknown): CampaignPlan {
       "originalObservation",
       "corpus",
       "runtime",
+      "preflight",
       "lanes",
       "modes",
       "cases",
       "pairs",
       "primeRunsPerSide",
-      "rssRunsPerSide",
+      "rssPairs",
       "timeoutSeconds",
       "schedule",
       "cachePolicy",
@@ -152,15 +180,24 @@ export function parseCampaignPlan(value: unknown): CampaignPlan {
       "interpretation",
       "threadEnvironment",
       "advisoryMatching",
+      "decision",
+      "retention",
     ],
     "unknown campaign plan fields",
   );
-  assert.equal(value.schema, 1);
+  assert.equal(value.schema, 2);
+  assert.deepEqual(value.preflight, {
+    cliCalls: 60,
+    backendVersionCalls: 1,
+    timing: "excluded",
+    cacheRetention: "before-common-helper-cleanup",
+    wrapper: ".qualification/preflight-native.ts",
+  });
   for (const key of ["id", "baseSource", "headSource", "schedule", "interpretation"])
     assert(typeof value[key] === "string" && value[key].length > 0, `missing ${key}`);
   for (const key of ["baseSource", "headSource"])
     assert(/^[a-f0-9]{40}$/u.test(String(value[key])), `invalid ${key}`);
-  for (const key of ["pairs", "primeRunsPerSide", "rssRunsPerSide", "timeoutSeconds"])
+  for (const key of ["pairs", "primeRunsPerSide", "rssPairs", "timeoutSeconds"])
     natural(value[key], `invalid ${key}`);
   assert(
     typeof value.pairs === "number" && value.pairs > 0 && value.pairs % 2 === 0,
@@ -299,6 +336,49 @@ export function parseCampaignPlan(value: unknown): CampaignPlan {
     "crates/vize/src/commands/check/runner/output.rs",
   );
   assert.equal(value.advisoryMatching.summaryGrammar, "check-text-duration-debug-v1");
+  object(value.decision, "missing prospective decision policy");
+  exactKeys(
+    value.decision,
+    [
+      "status",
+      "method",
+      "candidateEndpoints",
+      "familywiseAlpha",
+      "perEndpointAlpha",
+      "marginRatio",
+      "wallPairs",
+      "rssPairs",
+      "controls",
+      "pass",
+      "assumptions",
+    ],
+    "unknown decision policy fields",
+  );
+  assert.equal(value.decision.status, "prospective-draft-before-data");
+  assert.equal(value.decision.method, "exact-one-sided-order-statistic-upper-median");
+  assert.equal(value.decision.candidateEndpoints, 12);
+  assert.deepEqual(value.decision.familywiseAlpha, { numerator: 1, denominator: 20 });
+  assert.deepEqual(value.decision.perEndpointAlpha, { numerator: 1, denominator: 240 });
+  assert.deepEqual(value.decision.marginRatio, { numerator: 1, denominator: 1 });
+  assert.equal(value.decision.wallPairs, 24);
+  assert.equal(value.decision.rssPairs, 12);
+  assert.equal(value.decision.controls, "descriptive-only-no-cross-case-adjustment");
+  assert.equal(
+    value.decision.pass,
+    "all-12-upper-bounds-at-most-one-and-bound-custody-correctness-gates-pass",
+  );
+  strings(value.decision.assumptions, "missing decision assumptions");
+  assert(value.decision.assumptions.length >= 4);
+  object(value.retention, "missing mandatory retention policy");
+  exactKeys(
+    value.retention,
+    ["policy", "normalImages", "witnesses", "cleanup", "timing"],
+    "unknown retention policy fields",
+  );
+  assert.equal(value.retention.policy, "single-read-content-addressed-all-witness-bytes-v1");
+  assert.deepEqual(value.retention.normalImages, ["base", "head", "corsa"]);
+  for (const key of ["witnesses", "cleanup", "timing"])
+    assert(typeof value.retention[key] === "string" && value.retention[key].length > 0);
   assert.deepEqual(value.threadEnvironment, {
     "check-1": { RAYON_NUM_THREADS: "1", GOMAXPROCS: "1", servers: 1 },
     "check-max": { RAYON_NUM_THREADS: null, GOMAXPROCS: "8", servers: "default" },

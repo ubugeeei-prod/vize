@@ -2,11 +2,14 @@ import assert from "node:assert/strict";
 import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { object, sha } from "./cache-campaign-schema.ts";
+import { type BlobReference, type RetentionStore } from "./cache-campaign-retention.ts";
 
 export interface FileEvidence {
   path: string;
   bytes: number;
   sha256: string;
+  blob?: string;
+  retentionError?: string;
 }
 interface ReceiptEvidence extends FileEvidence {
   key: string;
@@ -14,38 +17,58 @@ interface ReceiptEvidence extends FileEvidence {
 export interface CacheWitness {
   receipts: ReceiptEvidence[];
   buildInfo: FileEvidence[];
+  invalid?: string[];
 }
 
-export function cacheWitness(root: string): CacheWitness {
+export function cacheWitness(root: string, store?: RetentionStore): CacheWitness {
   const receipts: ReceiptEvidence[] = [],
     buildInfo: FileEvidence[] = [];
+  const invalid: string[] = [];
   const walk = (directory: string): void => {
     for (const name of readdirSync(directory).sort()) {
       const path = join(directory, name),
         info = lstatSync(path);
-      if (info.isSymbolicLink()) continue;
+      if (info.isSymbolicLink()) {
+        if (name.endsWith(".tsbuildinfo"))
+          invalid.push(`${relative(root, path)}: build-info symlinks cannot qualify`);
+        continue;
+      }
       if (info.isDirectory()) walk(path);
       else if (info.isFile() && name.endsWith(".tsbuildinfo")) {
         const data = readFileSync(path);
-        const record = {
+        const retained: Partial<BlobReference> = store ? store.put(data) : {};
+        const record: FileEvidence = {
           path: relative(root, path).split(sep).join("/"),
           bytes: data.length,
           sha256: sha(data),
+          ...retained,
         };
+        if (data.byteLength === 0) invalid.push(`${record.path}: empty build-info file`);
+        if (record.retentionError) invalid.push(`${record.path}: ${record.retentionError}`);
         if (name.endsWith(".receipt.tsbuildinfo")) {
-          const receipt: unknown = JSON.parse(data.toString("utf8"));
-          object(receipt, "cache receipt must be an object");
-          assert(typeof receipt.key === "string" && receipt.key.length > 0, "empty receipt key");
-          receipts.push({ ...record, key: receipt.key });
+          let key = "";
+          try {
+            const receipt: unknown = JSON.parse(data.toString("utf8"));
+            object(receipt, "cache receipt must be an object");
+            assert(typeof receipt.key === "string" && receipt.key.length > 0, "empty receipt key");
+            key = receipt.key;
+          } catch (error: unknown) {
+            invalid.push(
+              `${record.path}: ${error instanceof Error ? error.message : String(error)}`,
+            );
+          }
+          receipts.push({ ...record, key });
         } else buildInfo.push(record);
       }
     }
   };
   if (existsSync(root)) walk(root);
-  return { receipts, buildInfo };
+  return invalid.length ? { receipts, buildInfo, invalid } : { receipts, buildInfo };
 }
 
 export function stableReceipts(before: CacheWitness, after: CacheWitness): void {
+  assert.equal(before.invalid, undefined, "invalid warm witness");
+  assert.equal(after.invalid, undefined, "invalid warm witness");
   assert(before.receipts.length > 0 && after.receipts.length > 0, "warm receipt evidence missing");
   assert(before.buildInfo.length > 0 && after.buildInfo.length > 0, "warm build info missing");
   assert.deepEqual(before.receipts, after.receipts, "primed receipt changed");

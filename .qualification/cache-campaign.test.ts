@@ -217,26 +217,27 @@ test("full 16-pair campaign balances lanes/cases/sides and keeps separate fresh/
     const syntheticRss = [...full.raw];
     for (const lane of fullPlan.lanes)
       for (const mode of fullPlan.modes)
-        for (const side of [0, 1] as const) {
-          const template = full.raw.find(
-            (row) =>
-              row.lane === lane &&
-              row.mode === mode &&
-              row.case === "candidate" &&
-              row.phase === "timing" &&
-              row.side === side,
-          );
-          assert(template);
-          for (let index = 0; index < 3; index++)
-            syntheticRss.push({
-              ...template,
-              phase: "rss",
-              index,
-              maxRssBytes: 1024 + index,
-              elapsedNs: 1e15,
-            });
-        }
-    const rssPlan = { ...fullPlan, rssRunsPerSide: 3 };
+        for (const caseName of ["candidate", "base-control", "head-control"] as const)
+          for (const side of [0, 1] as const) {
+            const template = full.raw.find(
+              (row) =>
+                row.lane === lane &&
+                row.mode === mode &&
+                row.case === caseName &&
+                row.phase === "timing" &&
+                row.side === side,
+            );
+            assert(template);
+            for (let index = 0; index < 3; index++)
+              syntheticRss.push({
+                ...template,
+                phase: "rss",
+                index,
+                maxRssBytes: 1024 + index,
+                elapsedNs: 1e15,
+              });
+          }
+    const rssPlan = { ...fullPlan, rssPairs: 3 };
     const withRss = summarize(rssPlan, syntheticRss),
       timingOnly = summarize(fullPlan, full.raw);
     assert.deepEqual(
@@ -307,7 +308,10 @@ test("stderr and malformed cache receipts fail with invocation evidence retained
       );
       const row = campaign.raw[0]!;
       if (behavior === "invalid-receipt") {
-        assert.equal(row.after, null);
+        assert(
+          row.after?.invalid && row.after.receipts[0]?.blob,
+          "malformed actual bytes and complete witness must be retained",
+        );
         assert(row.cacheWitnessError);
       } else assert.notEqual(row.stderrSha256, sha(""));
       assert(existsSync(join(campaign.output, "raw.json")));

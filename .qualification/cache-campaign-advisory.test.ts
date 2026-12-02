@@ -208,40 +208,41 @@ test("all 16 advisory pairs authenticate complete packets outside timing in the 
     assert.throws(() => summarize(advisoryPlan, changedWitness), /primed build info changed/u);
     const withRss: Observation[] = [...campaign.raw];
     for (const mode of advisoryPlan.modes)
-      for (const side of [0, 1] as const) {
-        const template = primary.find(
-          (row) =>
-            row.mode === mode &&
-            row.case === "candidate" &&
-            row.phase === "timing" &&
-            row.side === side,
-        );
-        assert(template);
-        const probe = authentication.find((row) => row.authenticationFor === template.rawDir);
-        assert(probe);
-        for (let index = 0; index < 3; index++) {
-          const rawDir = `${template.rawDir}-synthetic-rss-${index}`,
-            authenticationRawDir = `${rawDir}-format-authentication`;
-          withRss.push({
-            ...template,
-            rawDir,
-            authenticationRawDir,
-            phase: "rss",
-            index,
-            maxRssBytes: 1024 + index,
-            elapsedNs: 1e15,
-          });
-          withRss.push({
-            ...probe,
-            rawDir: authenticationRawDir,
-            authenticationFor: rawDir,
-            phase: "rss",
-            index,
-            elapsedNs: 1e15,
-          });
+      for (const caseName of ["candidate", "base-control", "head-control"] as const)
+        for (const side of [0, 1] as const) {
+          const template = primary.find(
+            (row) =>
+              row.mode === mode &&
+              row.case === caseName &&
+              row.phase === "timing" &&
+              row.side === side,
+          );
+          assert(template);
+          const probe = authentication.find((row) => row.authenticationFor === template.rawDir);
+          assert(probe);
+          for (let index = 0; index < 3; index++) {
+            const rawDir = `${template.rawDir}-synthetic-rss-${index}`,
+              authenticationRawDir = `${rawDir}-format-authentication`;
+            withRss.push({
+              ...template,
+              rawDir,
+              authenticationRawDir,
+              phase: "rss",
+              index,
+              maxRssBytes: 1024 + index,
+              elapsedNs: 1e15,
+            });
+            withRss.push({
+              ...probe,
+              rawDir: authenticationRawDir,
+              authenticationFor: rawDir,
+              phase: "rss",
+              index,
+              elapsedNs: 1e15,
+            });
+          }
         }
-      }
-    const rssResults = summarize({ ...advisoryPlan, rssRunsPerSide: 3 }, withRss);
+    const rssResults = summarize({ ...advisoryPlan, rssPairs: 3 }, withRss);
     assert.deepEqual(
       rssResults.map((row) => row.pairs),
       results.map((row) => row.pairs),
@@ -257,7 +258,7 @@ test("all 16 advisory pairs authenticate complete packets outside timing in the 
         ),
     );
     assert.throws(
-      () => summarize({ ...advisoryPlan, rssRunsPerSide: 3 }, withRss.slice(0, -2)),
+      () => summarize({ ...advisoryPlan, rssPairs: 3 }, withRss.slice(0, -2)),
       /missing or duplicate RSS observation/u,
     );
   });

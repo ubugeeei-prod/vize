@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "controller": "571d54a4150f3c998d346c169a7d862a19aa9442",
+  "source": "f4c8e7ab395a932c95359210d0cc10292ac828c2",
+  "workflowName": "Focused Canon key correctness",
+  "artifactName": "canon-key-correctness-f4c8e7ab395a932c95359210d0cc10292ac828c2",
+  "files": [
+    {
+      "path": "correctness-contract.ts",
+      "bytes": 3908,
+      "sha256": "cca706c21d6f97d44c0b0b79678e970ac5fed20f3b8146ae0e3334d1c53b44c2"
+    },
+    {
+      "path": "correctness.json",
+      "bytes": 7836,
+      "sha256": "1c7fe956dc9d7a1d5fb6b3d3b0d47f7f44615e793fc60dddbfaf0b561633905b"
+    },
+    {
+      "path": "correctness.test.ts",
+      "bytes": 3615,
+      "sha256": "72eea362594022516c0b3364d651d0cf9d69a42d2410c2d0497b833a296513ad"
+    },
+    {
+      "path": "run-correctness.ts",
+      "bytes": 11633,
+      "sha256": "4ec917c491d1bcaba00d9effd711dc43ec1b09c1aff381d4279bf1b7dc63f0e3"
+    },
+    {
+      "path": "verify-driver-controls.ts",
+      "bytes": 936,
+      "sha256": "c06375d911a3ed943e6cc9600a8a87c3a3cb031e9093aba215b014403e5ad100"
+    },
+    {
+      "path": "package-correctness.ts",
+      "bytes": 498,
+      "sha256": "160848106641786a4b7638d08934f4677400afc1f250645071997bb873618b16"
+    },
+    {
+      "path": "capture-process.ts",
+      "bytes": 1727,
+      "sha256": "8142027495edbc5ba4fda257d155ffa56e260e6d7fd8ac870264235f71850c4e"
+    },
+    {
+      "path": "process-fixture.ts",
+      "bytes": 364,
+      "sha256": "bf02a41dfb6ed403fdcddc5ae29e491aa4007a07c2f410b25f64feab9b26af95"
+    },
+    {
+      "path": "tsconfig.json",
+      "bytes": 156,
+      "sha256": "0df5648ade2ee3847d5a63c280653e21f54e352aa70931f7db15c201f44117c5"
+    },
+    {
+      "path": "README.md",
+      "bytes": 2505,
+      "sha256": "5a3cc048a79dc0c5884d47e582f99b606cd0f4c865eca2f84379e27eebb602e7"
+    }
+  ],
+  "runName": "Canon key correctness f4c8e7ab395a",
+  "workflowPath": ".github/workflows/pr-performance-observation.yml"
+}

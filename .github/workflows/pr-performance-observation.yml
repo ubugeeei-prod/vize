@@ -1,9 +1,18 @@
 # Validation-only ref. This temporary dispatch driver is not a shipping workflow change.
-name: Controlled Canon cache modes
-run-name: "Canon key cache modes 609a688ae09c / 34043e0bed37"
+name: Prospective Canon key decision
+run-name: "Canon key prospective decision 609a688ae09c / f4c8e7ab395a"
 on:
-  workflow_dispatch: {}
-permissions: { contents: read }
+  workflow_dispatch:
+    inputs:
+      correctness_run_id:
+        description: Successful exact frozen correctness controller run, reviewed before dispatch
+        type: string
+        required: true
+      correctness_artifact_sha256:
+        description: Reviewed actual correctness artifact ZIP SHA256, no latest lookup
+        type: string
+        required: true
+permissions: { contents: read, actions: read }
 env:
   CARGO_TERM_COLOR: never
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -13,7 +22,7 @@ env:
 jobs:
   cache-modes:
     runs-on: blacksmith-16vcpu-ubuntu-2404
-    timeout-minutes: 50
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with: { path: driver, persist-credentials: false }
@@ -24,9 +33,9 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: 34043e0bed37a741b54ab9c6c4935a14d013777b
+          ref: f4c8e7ab395a932c95359210d0cc10292ac828c2
           path: head
-          fetch-depth: 18
+          fetch-depth: 19
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
         with: { toolchain: "1.100.0" }
@@ -48,8 +57,18 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p ../evidence
-          VIZE_SOURCE_CONTROL_EVIDENCE="$GITHUB_WORKSPACE/evidence/source-rendering-controls" node --test --test-reporter=tap .qualification/cache-campaign.test.ts .qualification/cache-campaign-advisory.test.ts .qualification/source-composition.test.ts | tee ../evidence/protocol-controls.tap
+          VIZE_SOURCE_CONTROL_EVIDENCE="$GITHUB_WORKSPACE/evidence/source-rendering-controls" node --test --test-reporter=tap .qualification/*.test.ts | tee ../evidence/protocol-controls.tap
           node .qualification/verify-cache-controls.ts ../evidence/protocol-controls.tap
+      - name: Authenticate the separately reviewed actual correctness artifact before builds or timings
+        working-directory: driver
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CORRECTNESS_RUN_ID: ${{ inputs.correctness_run_id }}
+          CORRECTNESS_ARTIFACT_SHA256: ${{ inputs.correctness_artifact_sha256 }}
+        run: |
+          set -euo pipefail
+          node .qualification/fetch-correctness-input.ts
+          node .qualification/verify-correctness-input.ts ../evidence/correctness-input ../evidence/correctness-gate.json
       - name: Freeze source, campaign, runtime and CPU identities
         run: |
           set -euo pipefail
@@ -86,16 +105,28 @@ jobs:
         run: |
           set -euo pipefail
           node .qualification/run-cache-campaign.ts | tee ../evidence/summary.log
+      - name: Reauthenticate final source and full retained normal ELF cache and packet custody
+        working-directory: driver
+        run: |
+          set -euo pipefail
+          node .qualification/verify-source-composition.ts ../base ../head ../evidence/source-composition-final.json
+          node .qualification/verify-campaign-custody.ts
+      - name: Apply the frozen twelve endpoint zero margin decision without control adjustment
+        working-directory: driver
+        run: node .qualification/cache-campaign-decide.ts ../evidence/measurements/summary.json ../evidence/custody-gate.json ../evidence/correctness-gate.json ../evidence/decision.json
       - name: Package original and new raw evidence without dependency symlink traversal
         if: always()
         run: node driver/.qualification/package-cache-campaign.ts
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
-          name: canon-key-cache-modes-34043e0bed37a741b54ab9c6c4935a14d013777b
+          name: canon-key-prospective-decision-f4c8e7ab395a932c95359210d0cc10292ac828c2
           path: |
             cache-campaign-evidence.tgz
             evidence/measurements/summary.json
             evidence/campaign.json
+            evidence/decision.json
+            evidence/custody-audit.json
+            evidence/retention-audit.json
           if-no-files-found: error
           retention-days: 90

@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "base": {
+    "source": "34043e0bed37a741b54ab9c6c4935a14d013777b",
+    "tree": "c6e915a319e6957c804eadc352011268f260b18a"
+  },
+  "head": {
+    "source": "f4c8e7ab395a932c95359210d0cc10292ac828c2",
+    "tree": "d102a15809251e93c5c9ccc224e43c346ab77bb3"
+  },
+  "delta": {
+    "format": "git diff --no-ext-diff --binary --full-index",
+    "sha256": "e20f27fe2151e68402ef50e4df73aac7905a8cab520f82a07a6cf53de5a24405",
+    "files": [
+      {
+        "path": "crates/vize_canon/src/virtual_ts/expressions/native_props/bindings.rs",
+        "sha256": "f89d876ced2688313ab70e08adfbb1051a29137fc219fd85ecaf81043bde7bf9"
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/expressions/native_props/bindings/tests.rs",
+        "sha256": "a038c471d0b589f88dca2af85b5a6a8fa944af647826b4d7c9c4b05e454b8e71"
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/expressions/value_checks.rs",
+        "sha256": "453a4b7eba0e59d514d9b6910e2b8b740e58c34d773cc8a3b8dbb2b27948015b"
+      }
+    ]
+  },
+  "inverseTree": "c6e915a319e6957c804eadc352011268f260b18a",
+  "locks": [
+    {
+      "path": "Cargo.lock",
+      "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941"
+    },
+    {
+      "path": "crates/vize_incremental/providers/graph/Cargo.lock",
+      "sha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282"
+    },
+    {
+      "path": "tests/formal/creusot/Cargo.lock",
+      "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
+    },
+    {
+      "path": "editors/zed/Cargo.lock",
+      "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726"
+    }
+  ],
+  "unchangedBindingStorage": true,
+  "validation": {
+    "rustfmt": "pass",
+    "diffCheck": "pass",
+    "rustBuild": "not run",
+    "rustTests": "authored, not run",
+    "nativeMeasurement": "not run"
+  },
+  "interpretation": "Eliminates a final row scan only when the actual VNode-name OnceCell was never initialized; retains exact final-row scan for any discovered dynamic context. No peak-RSS explanation or measured speedup claimed."
+}

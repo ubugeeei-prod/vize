@@ -24,7 +24,13 @@ object(frozen.base, "base custody");
 object(frozen.head, "head custody");
 object(frozen.historicalSupplier, "historical delta custody");
 const frozenBase = frozen.base;
-const frozenHead = frozen.head;
+const optimization: unknown = JSON.parse(
+  readFileSync(join(directory, "source-optimization.json"), "utf8"),
+);
+object(optimization, "separate causal source custody");
+object(optimization.head, "causal head");
+const frozenHead = optimization.head;
+const historicalHead = frozen.head;
 const historicalSupplier = frozen.historicalSupplier;
 
 function verify(width: number, headRoot: string, output: string) {
@@ -59,6 +65,11 @@ test("source custody retains exact patch bytes under ambient Git abbreviation wi
     assert.equal(actual.inverseTree, frozenBase.tree);
     assert.equal(actual.deltaSha256, historicalSupplier.deltaSha256);
     assert.equal(actual.changedFiles, 26);
+    assert.equal(actual.historicalChangedFiles, 26);
+    assert.equal(actual.optimizationChangedFiles, 3);
+    assert.equal(actual.combinedChangedFiles, 27);
+    assert.deepEqual(actual.historicalHead, historicalHead);
+    assert.equal(actual.optimizationInverseTree, historicalHead.tree);
     assert.deepEqual(actual.locks, frozen.locks);
     assert.equal(actual.verified, true);
   }

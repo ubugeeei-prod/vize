@@ -1,8 +1,8 @@
 {
-  "schema": 1,
-  "id": "component-key-cache-successor-advisory-20261203",
+  "schema": 2,
+  "id": "component-key-prospective-decision-retention-20261203",
   "baseSource": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
-  "headSource": "34043e0bed37a741b54ab9c6c4935a14d013777b",
+  "headSource": "f4c8e7ab395a932c95359210d0cc10292ac828c2",
   "originalObservation": {
     "run": 46912894237,
     "reportSha256": "be017bf1b4b252f901c06e2f48a4e4cd544679761c48d53de6c6539a2cbd4f79",
@@ -32,11 +32,11 @@
     "base-control": ["base", "base"],
     "head-control": ["head", "head"]
   },
-  "pairs": 16,
+  "pairs": 24,
   "primeRunsPerSide": 2,
-  "rssRunsPerSide": 3,
+  "rssPairs": 12,
   "timeoutSeconds": 120,
-  "schedule": "alternate case order per pair, alternate side order AB/BA per pair; every sample retained",
+  "schedule": "24 wall pairs then 12 RSS pairs for all candidate/AA/HH cases; alternate case order and AB/BA side order in each phase; retain all calls",
   "cachePolicy": {
     "fresh": "reviewed per-invocation helper creates unique empty supported roots physically outside corpus; cleanup after primary and authentication raw receipts outside timing",
     "primed": "unique side/case/lane roots, primed twice separately; .receipt.tsbuildinfo keys/hashes and build info must remain present and stable",
@@ -44,7 +44,7 @@
     "osPageCache": "not flushed; fresh logical caches are not host-cold or 500ms qualification"
   },
   "sameBytesRelocatedProbe": ["base", "base-copy", "base-copy", "base"],
-  "interpretation": "original candidate remains visible; no threshold changes, no confirmation rerun, no automatic merge decision; report all 16 pairs and same-binary controls; native affected-project correctness requires enforced reka matrix; successor supplementary advisory argv/env lane preserves original +31% candidate and frozen b697; preparation only, no native measurements or dispatch",
+  "interpretation": "prospective draft for root review before any data; fixed zero-margin familywise decision across 12 candidate wall/RSS endpoints; controls descriptive with no AA/HH adjustment; all historical frozen evidence including original +31% candidate retained; no automatic merge decision",
   "threadEnvironment": {
     "check-1": {
       "RAYON_NUM_THREADS": "1",
@@ -75,5 +75,46 @@
     "summaryFormatterSource": "crates/vize/src/commands/check/runner/output.rs",
     "summaryFormatterSha256": "a85cd4da6d6459c101efca3377fa2c6e60f2c382ad826f878da27010fcbc6546",
     "summaryGrammar": "check-text-duration-debug-v1"
+  },
+  "decision": {
+    "status": "prospective-draft-before-data",
+    "method": "exact-one-sided-order-statistic-upper-median",
+    "candidateEndpoints": 12,
+    "familywiseAlpha": {
+      "numerator": 1,
+      "denominator": 20
+    },
+    "perEndpointAlpha": {
+      "numerator": 1,
+      "denominator": 240
+    },
+    "marginRatio": {
+      "numerator": 1,
+      "denominator": 1
+    },
+    "wallPairs": 24,
+    "rssPairs": 12,
+    "controls": "descriptive-only-no-cross-case-adjustment",
+    "pass": "all-12-upper-bounds-at-most-one-and-bound-custody-correctness-gates-pass",
+    "assumptions": [
+      "within each endpoint, independent observations with a common median/sign probability; exchangeability alone does not imply independent binomial signs",
+      "balanced serial cache/host measurements may remain dependent or nonstationary; exact nominal coverage is conditional on the stated model, not established by this schedule",
+      "Bonferroni needs no independence across endpoints; no controls offset or post-data selection",
+      "fresh logical caches are not host-cold; retention/probe I/O occurs outside recorded latency but is not OS/cache inert"
+    ]
+  },
+  "retention": {
+    "policy": "single-read-content-addressed-all-witness-bytes-v1",
+    "normalImages": ["base", "head", "corsa"],
+    "witnesses": "every nonempty receipt/build-info byte buffer before and after every call; malformed bytes retained before refusal",
+    "cleanup": "only after manifests and blobs are retained; archive partial/refused packets too",
+    "timing": "read/copy/archive outside spawned-process latency and GNU-time RSS; no claim OS I/O is inert"
+  },
+  "preflight": {
+    "cliCalls": 60,
+    "backendVersionCalls": 1,
+    "timing": "excluded",
+    "cacheRetention": "before-common-helper-cleanup",
+    "wrapper": ".qualification/preflight-native.ts"
   }
 }
