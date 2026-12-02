@@ -1,4 +1,4 @@
-name: TSRX empty fragment qualification
+name: TSRX normal whole CLI qualification
 on:
   workflow_dispatch:
     inputs:
@@ -17,10 +17,17 @@ env:
   CARGO_BUILD_JOBS: "16"
   CARGO_INCREMENTAL: "0"
   RUSTUP_TOOLCHAIN: "1.100.0"
+  GOMAXPROCS: "8"
 jobs:
   qualify:
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [ci-opt, release]
     runs-on: blacksmith-32vcpu-ubuntu-2404
-    timeout-minutes: 35
+    timeout-minutes: 60
+    env:
+      BENCH_PROFILE: ${{ matrix.profile }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
@@ -38,18 +45,35 @@ jobs:
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
         with:
           toolchain: "1.100.0"
-      - name: Install whole-process instruction counter
-        run: sudo apt-get update -qq && sudo apt-get install --no-install-recommends -y valgrind
-      - name: Build optimized exact-source probes and compare existing packets and timings
-        run: |
-          BENCH_PROFILE=ci-opt python3 tools/benchmarks/scripts/tsrx-empty-profile.py
-          mv tsrx-empty-evidence tsrx-empty-evidence-ci-opt
-          BENCH_PROFILE=release python3 tools/benchmarks/scripts/tsrx-empty-profile.py
-          mv tsrx-empty-evidence tsrx-empty-evidence-release
+          targets: x86_64-unknown-linux-gnu
+      - uses: ./.github/actions/setup-wild-http-recovery
+        if: matrix.profile == 'ci-opt'
+        with:
+          wild-version: "0.9.0"
+      - uses: goto-bus-stop/setup-zig@abea47f85e598557f500fa1fd2ab7464fcb39406
+        if: matrix.profile == 'release'
+        with:
+          version: "0.15.1"
+      - uses: ./.github/actions/setup-cargo-zigbuild
+        if: matrix.profile == 'release'
+      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
+        with:
+          version: "1.8.0"
+          node-version-file: package.json
+          run-install: false
+      - name: Install one source-pinned physical runtime provider
+        run: vp install --frozen-lockfile --prefer-offline
+      - name: Build fresh normal CLI binaries from immutable sources
+        run: python3 tools/benchmarks/scripts/tsrx-cli-build.py
+      - name: Verify complete output packets and measure alternating CLI processes with identical-binary controls
+        run: node tools/benchmarks/scripts/tsrx-cli-profile.ts
+      - name: Package evidence without dependency trees or Cargo targets
+        if: always()
+        run: tar -czf tsrx-cli-evidence-${{ matrix.profile }}.tgz tsrx-cli-evidence
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
-          name: tsrx-empty-evidence
-          path: tsrx-empty-evidence*
+          name: tsrx-cli-evidence-${{ matrix.profile }}
+          path: tsrx-cli-evidence-${{ matrix.profile }}.tgz
           if-no-files-found: error
           retention-days: 14
