@@ -41,6 +41,15 @@ on:
         description: Comma-separated surfaces to measure (empty measures all; publication requires all)
         required: false
         default: ""
+      public_version:
+        description: Exact PUBLIC npm release for macOS/Windows portable lanes (empty skips)
+        required: false
+        default: ""
+      portable_only:
+        description: Run only the public npm portable lanes, independently of the full Linux suite
+        required: true
+        type: boolean
+        default: false
       commit_results:
         description: Commit the generated docs benchmark snapshot back to the branch
         required: true
@@ -54,7 +63,7 @@ on:
     - cron: "41 5 * * 1"
 
 concurrency:
-  group: tool-benchmark-${{ github.event.pull_request.number || github.ref }}
+  group: tool-benchmark-${{ github.event.pull_request.number || github.ref }}-${{ inputs.portable_only && 'portable' || 'full' }}
   cancel-in-progress: true
 
 env:
@@ -71,6 +80,44 @@ env:
   VIZE_TOOL_BENCH_TASKS: ${{ github.event_name == 'workflow_dispatch' && inputs.tasks || '' }}
 
 jobs:
+  portable-release:
+    name: Public npm portable lanes (${{ matrix.os }})
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.public_version != '' }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: linux
+            runner: blacksmith-32vcpu-ubuntu-2404
+          - os: macos
+            runner: blacksmith-12vcpu-macos-15
+          - os: windows
+            runner: blacksmith-32vcpu-windows-2025
+    steps:
+      - name: Checkout benchmark harness
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.workflow_sha }}
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - name: Measure the exact public release without source builds
+        env:
+          VIZE_PUBLIC_VERSION: ${{ inputs.public_version }}
+          VIZE_PORTABLE_RUNNER: ${{ matrix.runner }}
+        run: node tools/benchmarks/scripts/portable-release-ci.ts
+      - name: Upload portable measurements and npm lock
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: portable-public-${{ matrix.os }}
+          path: portable-public-results.json*
+          if-no-files-found: error
+          retention-days: 30
   tool-benchmark-impact:
     name: tool-benchmark-impact
     if: ${{ github.event_name == 'pull_request' }}
@@ -129,7 +176,7 @@ jobs:
   tool-benchmark:
     name: tool-benchmark
     needs: tool-benchmark-impact
-    if: ${{ always() && !cancelled() && (github.event_name != 'pull_request' || needs.tool-benchmark-impact.outputs.runtime == 'true') }}
+    if: ${{ always() && !cancelled() && inputs.portable_only != true && (github.event_name != 'pull_request' || needs.tool-benchmark-impact.outputs.runtime == 'true') }}
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 75
     permissions:

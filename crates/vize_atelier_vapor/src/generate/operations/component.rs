@@ -88,6 +88,13 @@ pub(super) fn generate_create_component(
 
     // Determine component variable and creation function based on kind
     let (component_var, create_fn): (String, &str) = match kind {
+        ComponentKind::PlainElement(_) => {
+            ctx.use_helper("createPlainElement");
+            (
+                cstr!("\"{}\"", escape_js_string_literal(tag)),
+                "createPlainElement",
+            )
+        }
         ComponentKind::Dynamic
             if component
                 .is_expr
@@ -332,6 +339,16 @@ fn forwarded_slots_source<'a>(
 /// The trailing `once` argument of a component created under `v-once`.
 /// `createDynamicComponent` takes other arguments in that position.
 fn once_flag(component: &CreateComponentIRNode<'_>, create_fn: &str) -> &'static str {
+    if let ComponentKind::PlainElement(namespace) = component.kind {
+        return match (namespace, component.once) {
+            (vize_atelier_core::Namespace::Svg, false) => ", false, 1",
+            (vize_atelier_core::Namespace::Svg, true) => ", true, 1",
+            (vize_atelier_core::Namespace::MathMl, false) => ", false, 2",
+            (vize_atelier_core::Namespace::MathMl, true) => ", true, 2",
+            (_, false) => "",
+            (_, true) => ", true",
+        };
+    }
     if component.once && matches!(create_fn, "createComponent" | "createComponentWithFallback") {
         ", true"
     } else {

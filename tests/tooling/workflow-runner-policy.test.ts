@@ -141,6 +141,18 @@ function workflowRunnerLabels(
       });
       return [];
     }
+    if (file === "07-vue-tsc-shutdown.yml" && id === "comparison") {
+      // The independent oracle compares the affected Blacksmith host with the
+      // hosted runtime control. Neither lane runs Vize or builds native code.
+      assert.equal(value["runs-on"], "${{ matrix.runner }}");
+      assert.ok(isRecord(value.strategy));
+      assert.equal(value.strategy["fail-fast"], false);
+      assert.deepEqual(value.strategy.matrix, {
+        runner: ["ubuntu-24.04", "blacksmith-4vcpu-ubuntu-2404"],
+      });
+      assert.equal(value["continue-on-error"], undefined);
+      return [];
+    }
     if (file === "shipped-profile-measure.yml" && id === "measure") {
       assert.equal(typeof value["runs-on"], "string");
       assert.match(
@@ -234,6 +246,26 @@ jobs:
     workflowRunnerLabels(source).filter((runner) => !approvedRunnerLabels.has(runner)),
     ["blacksmith-8vcpu-ubuntu-2404"],
   );
+});
+
+test("the isolated Vue oracle retains both exact runner controls without ignored failures", () => {
+  const file = "07-vue-tsc-shutdown.yml";
+  const source = readRepoFile(`.github/workflows/${file}`);
+  assert.deepEqual(workflowRunnerLabels(source, [], file), []);
+  for (const [keys, value] of [
+    [["runs-on"], "blacksmith-32vcpu-ubuntu-2404"],
+    [["strategy", "fail-fast"], true],
+    [["strategy", "matrix", "runner"], ["ubuntu-24.04"]],
+    [
+      ["strategy", "matrix", "runner"],
+      ["ubuntu-24.04", "unreviewed-runner"],
+    ],
+    [["continue-on-error"], true],
+  ] as const) {
+    const document = parseDocument(source);
+    document.setIn(["jobs", "comparison", ...keys], value);
+    assert.throws(() => workflowRunnerLabels(document.toString(), [], file));
+  }
 });
 
 test("imported-props qualification keeps the exact reviewed hosts and selector", () => {

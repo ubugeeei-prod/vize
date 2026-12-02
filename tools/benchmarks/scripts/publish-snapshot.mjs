@@ -51,6 +51,7 @@ export async function publishSnapshot({
   const previous = JSON.parse(read(RESULT_PATH));
   const data = validatePublishedSnapshot(
     json ? JSON.parse(readFileSync(resolve(json), "utf8")) : previous,
+    { requireDev: Boolean(json) || previous.surfaces.some((s) => s.id.startsWith("vite-dev-")) },
   );
   if (json) assertFreshSnapshot(data, previous, now);
   const outputs = await preparePublication(data, read);

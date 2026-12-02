@@ -1,0 +1,6 @@
+<script setup vapor>
+defineProps(["rows", "selected"])
+</script>
+<template>
+<table><tbody><tr v-for="row of rows" :key="row.id" :class="selected === row.id ? 'danger' : ''"></tr></tbody></table>
+</template>

@@ -17,15 +17,15 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
+import {
+  diagnosticMismatch,
+  mismatchCell,
+} from "../../tools/benchmarks/scripts/benchmark-comparability.ts";
+import type { MeasuredSurface } from "../../tools/benchmarks/scripts/benchmark-types.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 
-type Surface = {
-  id: string;
-  files: number;
-  primarySpeedup: number;
-  variants: { id: string; medianMs: number }[];
-};
+type Surface = MeasuredSurface & { primarySpeedup: number };
 
 function readSnapshot(): Surface[] {
   return JSON.parse(
@@ -84,7 +84,9 @@ function expectedRow(
     tool,
     formatMs(variant(baselineId).medianMs),
     formatMs(variant(vizeId).medianMs),
-    `**${surface.primarySpeedup.toFixed(surface.primarySpeedup < 1 ? 2 : 1)}×**${speedupSuffix}`,
+    diagnosticMismatch(surface)
+      ? mismatchCell(surface)
+      : `**${surface.primarySpeedup.toFixed(surface.primarySpeedup < 1 ? 2 : 1)}×**${speedupSuffix}`,
   ];
 }
 

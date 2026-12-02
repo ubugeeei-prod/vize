@@ -45,8 +45,13 @@ pub(super) fn dynamic_source(
     source
 }
 
-pub(super) fn format_sources(sources: &[EmitDocument]) -> EmitDocument {
-    let mut result = EmitDocument::plain("{ $: [");
+pub(super) fn format_sources(sources: &[EmitDocument], base: &str) -> EmitDocument {
+    let mut result = EmitDocument::plain("{ ");
+    if !base.is_empty() {
+        result.push_str(base);
+        result.push_str(", ");
+    }
+    result.push_str("$: [");
     if sources.len() >= 2 {
         result.push_str("\n");
         for (i, source) in sources.iter().enumerate() {

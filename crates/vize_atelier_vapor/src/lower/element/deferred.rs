@@ -362,6 +362,18 @@ fn transform_split_element<'a>(
     anchor: InsertionAnchor,
     block: &mut BlockIRNode<'a>,
 ) {
+    if super::uses_plain_element(el) {
+        transform_component(
+            ctx,
+            el,
+            block,
+            Some(element_id),
+            Some(parent_id),
+            Some(anchor),
+            false,
+        );
+        return;
+    }
     let root =
         super::super::key::classify(el, ctx.is_key_non_reactive(), false, true).into_template();
     let template = ctx.element_template(root);

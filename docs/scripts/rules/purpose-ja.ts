@@ -46,8 +46,15 @@ export const purposeJa: Readonly<Record<string, string>> = {
   "ecosystem/nuxt-prefer-nuxt-link": "Nuxt の内部リンクに NuxtLink を使います。",
   "ecosystem/pinia-prefer-store-to-refs": "Pinia store の分割代入に storeToRefs() を使います。",
   "ecosystem/router-link-require-to": "RouterLink / NuxtLink に to を指定します。",
+  "ecosystem/tailwind-enforce-canonical-classes":
+    "Tailwind CSS が正規の書き方とするクラスを使います。",
+  "ecosystem/tailwind-enforce-consistent-class-order":
+    "Tailwind CSS 自身の順序でクラスを並べます。",
+  "ecosystem/tailwind-enforce-consistent-line-wrapping":
+    "長い Tailwind CSS のクラスリストを一貫した方法で折り返します。",
   "ecosystem/tailwind-no-conflicting-classes":
     "同じクラスリストで互いに上書きし合う Tailwind CSS のクラスを検出します。",
+  "ecosystem/tailwind-no-deprecated-classes": "Tailwind v4 で置き換えられたクラス名を検出します。",
   "ecosystem/tailwind-no-duplicate-classes":
     "Tailwind CSS のクラスリストで重複したクラスを検出します。",
   "ecosystem/tailwind-no-unknown-classes": "Tailwind CSS が生成しないクラスを検出します。",

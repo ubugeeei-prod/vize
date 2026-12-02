@@ -1,0 +1,11 @@
+<script setup lang="ts">
+import type { Assert, Exact, IsAny, IsNever, IsUnknown, IsReadonly } from './proofs';
+const unicode = '🌱'; void unicode;
+const target = useTemplateRef('target');
+type ImportedWitnesses = [Exact<string, string>, IsAny<string>, IsNever<never>, IsUnknown<unknown>, IsReadonly<{ readonly value: 1 }, 'value'>];
+void (null as unknown as ImportedWitnesses);
+void target;
+type AuthoredProofIsChecked = Assert<true>;
+void (null as unknown as AuthoredProofIsChecked);
+</script>
+<template><button ref="target" /></template>

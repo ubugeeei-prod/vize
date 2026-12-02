@@ -139,10 +139,11 @@ fn generate_component_spread_props<'a>(
 ) -> EmitDocument {
     let mut sources: std::vec::Vec<EmitDocument> = std::vec::Vec::new();
     let mut static_group: std::vec::Vec<&IRProp<'_>> = std::vec::Vec::new();
+    let mut base = None;
 
     for prop in props {
         if !prop.key.is_static {
-            push_component_static_prop_group(ctx, &mut sources, &mut static_group);
+            push_component_static_prop_group(ctx, &mut sources, &mut static_group, &mut base);
             let direct_key = ctx.resolve_expression_node(&prop.key);
             let key = direct_key.clone();
             let key = match prop.value_kind {
@@ -178,7 +179,7 @@ fn generate_component_spread_props<'a>(
                 map_computed,
             ));
         } else if prop.key.content == "$" {
-            push_component_static_prop_group(ctx, &mut sources, &mut static_group);
+            push_component_static_prop_group(ctx, &mut sources, &mut static_group, &mut base);
             if let Some(first) = prop.values.first() {
                 let resolved = ctx.resolve_expression_node(first);
                 sources.push(plain_source(if prop.key.is_handler_key {
@@ -191,16 +192,28 @@ fn generate_component_spread_props<'a>(
             static_group.push(prop);
         }
     }
-    push_component_static_prop_group(ctx, &mut sources, &mut static_group);
+    push_component_static_prop_group(ctx, &mut sources, &mut static_group, &mut base);
 
-    format_sources(&sources)
+    format_sources(&sources, base.as_deref().unwrap_or_default())
 }
 
 fn push_component_static_prop_group(
     ctx: &GenerateContext,
     sources: &mut std::vec::Vec<EmitDocument>,
     group: &mut std::vec::Vec<&IRProp<'_>>,
+    base: &mut Option<String>,
 ) {
+    // The first literal group stays in the base props. Even an empty group
+    // records the first dynamic boundary so later literals keep their order.
+    if base.is_none() && sources.is_empty() {
+        *base = Some(
+            generate_component_prop_entries(ctx, group)
+                .join(", ")
+                .into(),
+        );
+        group.clear();
+        return;
+    }
     if group.is_empty() {
         return;
     }

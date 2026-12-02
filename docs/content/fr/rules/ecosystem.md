@@ -29,13 +29,17 @@ Seulement dans `opinionated`, `nuxt` ou `ecosystem`. La colonne Préréglages in
 | <span id="nuxt-nuxt-config-keys-order"></span>[`nuxt/nuxt-config-keys-order`](./reference/nuxt-nuxt-config-keys-order.md) | Préférer l’ordre recommandé des propriétés de configuration Nuxt. | `nuxt` | ✓ |
 | <span id="nuxt-prefer-import-meta"></span>[`nuxt/prefer-import-meta`](./reference/nuxt-prefer-import-meta.md) | Préférer `import.meta.*` à `process.*`. | `nuxt` | ✓ |
 
-## À activer (4)
+## À activer (8)
 
 Dans aucun préréglage. Activez-les par leur nom dans `linter.rules`, passé à `withVue`.
 
 | Règle | Ce qu’elle vérifie | Correction automatique |
 | --- | --- | --- |
+| <span id="ecosystem-tailwind-enforce-canonical-classes"></span>[`ecosystem/tailwind-enforce-canonical-classes`](./reference/ecosystem-tailwind-enforce-canonical-classes.md) | Imposer l’écriture canonique des classes Tailwind CSS. | ✓ |
+| <span id="ecosystem-tailwind-enforce-consistent-class-order"></span>[`ecosystem/tailwind-enforce-consistent-class-order`](./reference/ecosystem-tailwind-enforce-consistent-class-order.md) | Imposer l’ordre des classes défini par Tailwind CSS. | ✓ |
+| <span id="ecosystem-tailwind-enforce-consistent-line-wrapping"></span>[`ecosystem/tailwind-enforce-consistent-line-wrapping`](./reference/ecosystem-tailwind-enforce-consistent-line-wrapping.md) | Imposer un retour à la ligne cohérent pour les longues listes de classes Tailwind CSS. | ✓ |
 | <span id="ecosystem-tailwind-no-conflicting-classes"></span>[`ecosystem/tailwind-no-conflicting-classes`](./reference/ecosystem-tailwind-no-conflicting-classes.md) | Interdire les classes Tailwind CSS qui se remplacent dans une même liste. |  |
+| <span id="ecosystem-tailwind-no-deprecated-classes"></span>[`ecosystem/tailwind-no-deprecated-classes`](./reference/ecosystem-tailwind-no-deprecated-classes.md) | Interdire les noms de classes Tailwind CSS remplacés par Tailwind v4. | ✓ |
 | <span id="ecosystem-tailwind-no-duplicate-classes"></span>[`ecosystem/tailwind-no-duplicate-classes`](./reference/ecosystem-tailwind-no-duplicate-classes.md) | Interdire les classes en double dans les listes de classes Tailwind CSS. | ✓ |
 | <span id="ecosystem-tailwind-no-unknown-classes"></span>[`ecosystem/tailwind-no-unknown-classes`](./reference/ecosystem-tailwind-no-unknown-classes.md) | Interdire les classes que Tailwind CSS ne génère pas. |  |
 | <span id="ecosystem-tailwind-no-unnecessary-whitespace"></span>[`ecosystem/tailwind-no-unnecessary-whitespace`](./reference/ecosystem-tailwind-no-unnecessary-whitespace.md) | Interdire les espaces inutiles dans les listes de classes Tailwind CSS. | ✓ |

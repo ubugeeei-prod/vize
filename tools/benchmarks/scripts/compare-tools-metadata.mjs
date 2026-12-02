@@ -11,10 +11,34 @@ import os from "node:os";
 
 import { buildFairnessNotes } from "./benchmark-notes.ts";
 import { collectBinaryHashes, collectVersions } from "./benchmark-provenance.mjs";
+import { VITE_DEV_BARREL_MODULES, VITE_DEV_COMPONENTS } from "./vite-dev-project.ts";
 
 export const BLACKSMITH_MAX_LABEL = "blacksmith-32vcpu-ubuntu-2404";
 export const BLACKSMITH_MAX_SPEC = "32 vCPU / 128 GB RAM / 1.5 TB storage";
 export const TOOL_BENCHMARK_RUNNER_LABEL = "ubuntu-24.04";
+
+export const DEFAULT_TASKS = [
+  "compile",
+  "large",
+  "lint",
+  "fmt",
+  "check",
+  "vite",
+  "vite-dev",
+  "nuxt",
+  "musea",
+];
+
+/** The requested surfaces, in measurement order; none requested means all. */
+export function selectedTasks(value) {
+  const requested = new Set(
+    (value ?? DEFAULT_TASKS.join(","))
+      .split(",")
+      .map((task) => task.trim())
+      .filter(Boolean),
+  );
+  return DEFAULT_TASKS.filter((task) => requested.has(task));
+}
 
 function githubRunUrl() {
   const server = process.env.GITHUB_SERVER_URL;
@@ -95,6 +119,8 @@ export function buildMetadata({ args, inputDir, files, totalBytes, taskList, opt
       viteFileCount: options.viteFileCount,
       nuxtFileCount: options.nuxtFileCount,
       museaFileCount: options.museaFileCount,
+      viteDevComponentCount: VITE_DEV_COMPONENTS,
+      viteDevBarrelModules: VITE_DEV_BARREL_MODULES,
       largeBlocks: options.largeBlocks,
       largeSfcBytes: 0,
     },
@@ -104,6 +130,6 @@ export function buildMetadata({ args, inputDir, files, totalBytes, taskList, opt
       tasks: taskList,
     },
     commands: buildCommands(files.length, options),
-    fairness: buildFairnessNotes(files.length),
+    fairness: buildFairnessNotes(files.length, taskList.includes("vite-dev")),
   };
 }

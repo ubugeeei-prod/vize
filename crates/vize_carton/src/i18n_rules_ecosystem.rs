@@ -23,6 +23,30 @@ pub(crate) static ENTRIES: &[(&str, &str, &str, &str)] = &[
         "要求 RouterLink 和 NuxtLink 组件提供 `to` 目标",
     ),
     (
+        "ecosystem/tailwind-enforce-canonical-classes.description",
+        "Enforce Tailwind CSS's canonical spelling of classes",
+        "Tailwind CSS の正規の書き方でクラスを書くことを必須にする",
+        "要求使用 Tailwind CSS 的规范写法书写类",
+    ),
+    (
+        "ecosystem/tailwind-enforce-consistent-class-order.description",
+        "Enforce Tailwind CSS's own order of classes",
+        "Tailwind CSS 自身の順序でクラスを並べることを必須にする",
+        "要求按 Tailwind CSS 自身的顺序排列类",
+    ),
+    (
+        "ecosystem/tailwind-enforce-consistent-line-wrapping.description",
+        "Enforce consistent line wrapping of long Tailwind CSS class lists",
+        "長い Tailwind CSS のクラスリストを一貫した方法で折り返すことを必須にする",
+        "要求以一致的方式换行较长的 Tailwind CSS 类列表",
+    ),
+    (
+        "ecosystem/tailwind-no-deprecated-classes.description",
+        "Disallow Tailwind CSS class names that Tailwind v4 replaced",
+        "Tailwind v4 で置き換えられた Tailwind CSS のクラス名を禁止する",
+        "禁止使用 Tailwind v4 已替换的 Tailwind CSS 类名",
+    ),
+    (
         "ecosystem/tailwind-no-conflicting-classes.description",
         "Disallow Tailwind CSS classes that override each other in one class list",
         "1 つのクラスリスト内で互いに上書きし合う Tailwind CSS のクラスを禁止する",

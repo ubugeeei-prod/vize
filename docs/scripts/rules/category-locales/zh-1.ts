@@ -34,10 +34,30 @@ export const chineseRules1: Record<string, readonly [string, string, string]> = 
     "嵌套 RouterLink 没有 `to` 目标，不能依赖根节点的属性透传。",
     '`to="/settings"` 显式提供嵌套链接目标。',
   ],
+  "ecosystem/tailwind-enforce-canonical-classes": [
+    "要求使用 Tailwind CSS 的规范写法书写类",
+    "p-[16px] 把主题中的值写成了任意值。",
+    "p-4 是 Tailwind 对同一 padding 的写法。",
+  ],
+  "ecosystem/tailwind-enforce-consistent-class-order": [
+    "要求按 Tailwind CSS 自身的顺序排列类",
+    "text-sm、p-4 和 flex 没有按 Tailwind 的顺序排列。",
+    "flex、p-4 和 text-sm 按 Tailwind 的顺序排列。",
+  ],
+  "ecosystem/tailwind-enforce-consistent-line-wrapping": [
+    "要求以一致的方式换行较长的 Tailwind CSS 类列表",
+    "类列表使这一行超过 80 个字符。",
+    "类换行到缩进的行中，每行不超过 80 个字符。",
+  ],
   "ecosystem/tailwind-no-conflicting-classes": [
     "禁止在同一类列表中出现相互覆盖的 Tailwind CSS 类",
     "后面的 p-4 覆盖了 p-2，因为两者都设置 padding。",
     "只保留一个 padding 类，并与字号类搭配。",
+  ],
+  "ecosystem/tailwind-no-deprecated-classes": [
+    "禁止使用 Tailwind v4 已替换的 Tailwind CSS 类名",
+    "flex-grow 是 Tailwind v4 已用 grow 替换的旧名称。",
+    "grow 是同一 CSS 的当前名称。",
   ],
   "ecosystem/tailwind-no-duplicate-classes": [
     "禁止 Tailwind CSS 类列表中出现重复的类",

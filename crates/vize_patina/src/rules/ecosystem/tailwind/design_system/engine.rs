@@ -1,7 +1,7 @@
 //! The process-wide cache in front of the Node.js worker.
 
 use super::worker::Worker;
-use super::{Answer, Facts};
+use super::{Facts, Reply};
 use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -12,8 +12,13 @@ use vize_l0::{FxHashMap, FxHashSet, String, cstr};
 struct EntryState {
     stamp: Option<SystemTime>,
     facts: FxHashMap<String, Facts>,
+    /// Sorted classes keyed by the authored list, joined with spaces.
+    sorted: FxHashMap<String, Vec<String>>,
     failure: Option<String>,
     notified: bool,
+    /// Set when this Tailwind version cannot canonicalize, until noted once.
+    canonical_note: Option<String>,
+    canonical_noted: bool,
 }
 
 #[derive(Default)]
@@ -24,9 +29,14 @@ struct Engine {
 
 static ENGINE: Mutex<Option<Engine>> = Mutex::new(None);
 
-pub(super) fn ask(entry: &Path, classes: &[&str], canonical: bool) -> Answer {
+/// Run `work` on the entry's state and the worker, refreshing the state when
+/// the entry file changed, and turn a failure into an unavailable reply.
+fn with_entry<T>(
+    entry: &Path,
+    work: impl FnOnce(&mut Option<Worker>, &mut EntryState) -> Result<T, String>,
+) -> Reply<T> {
     let Ok(mut guard) = ENGINE.lock() else {
-        return Answer::Unavailable {
+        return Reply::Unavailable {
             message: "the Tailwind design system is unavailable".into(),
             first: false,
         };
@@ -43,6 +53,24 @@ pub(super) fn ask(entry: &Path, classes: &[&str], canonical: bool) -> Answer {
         };
     }
     if state.failure.is_none() {
+        match work(&mut engine.worker, state) {
+            Ok(value) => return Reply::Ready(value),
+            Err(message) => state.failure = Some(message),
+        }
+    }
+    let message = state.failure.clone().unwrap_or_default();
+    let first = !std::mem::replace(&mut state.notified, true);
+    Reply::Unavailable { message, first }
+}
+
+/// Facts for `classes`, and once per entry a note when canonical spellings
+/// were asked of a Tailwind version that cannot give them.
+pub(super) fn ask(
+    entry: &Path,
+    classes: &[&str],
+    canonical: bool,
+) -> Reply<(FxHashMap<String, Facts>, Option<String>)> {
+    with_entry(entry, |worker, state| {
         let mut missing = Vec::new();
         let mut seen = FxHashSet::default();
         for &class in classes {
@@ -55,53 +83,90 @@ pub(super) fn ask(entry: &Path, classes: &[&str], canonical: bool) -> Answer {
             }
         }
         if !missing.is_empty() {
-            match fetch(&mut engine.worker, entry, &missing, canonical) {
-                Ok(facts) => {
-                    for (class, facts) in missing.iter().zip(facts) {
-                        state.facts.insert((*class).into(), facts);
-                    }
-                }
-                Err(message) => state.failure = Some(message),
+            let answer = request(
+                worker,
+                entry,
+                json!({ "classes": missing, "canonical": canonical }),
+            )?;
+            if answer.get("canonicalizes").and_then(Value::as_bool) == Some(false) {
+                let version = answer.get("version").and_then(Value::as_str).unwrap_or("4");
+                state.canonical_note.get_or_insert_with(|| {
+                    cstr!("tailwindcss {version} cannot canonicalize classes; update to 4.1.15 or later")
+                });
+            }
+            let list = answer
+                .get("facts")
+                .and_then(Value::as_array)
+                .ok_or_else(|| String::from("the Tailwind worker sent no facts"))?;
+            for (class, facts) in missing.iter().zip(list) {
+                state.facts.insert((*class).into(), facts_from_json(facts));
             }
         }
-    }
-    if let Some(message) = &state.failure {
-        let first = !state.notified;
-        state.notified = true;
-        return Answer::Unavailable {
-            message: message.clone(),
-            first,
-        };
-    }
-    let mut answer = FxHashMap::default();
-    for &class in classes {
-        if let Some(facts) = state.facts.get(class) {
-            answer.insert(class.into(), facts.clone());
+        let mut answer = FxHashMap::default();
+        for &class in classes {
+            if let Some(facts) = state.facts.get(class) {
+                answer.insert(class.into(), facts.clone());
+            }
         }
-    }
-    Answer::Facts(answer)
+        let note = if canonical && !state.canonical_noted {
+            state.canonical_noted = state.canonical_note.is_some();
+            state.canonical_note.clone()
+        } else {
+            None
+        };
+        Ok((answer, note))
+    })
 }
 
-/// Ask the worker, starting it when needed. A worker that fails is dropped
-/// so the next entry starts a fresh one.
-fn fetch(
-    worker: &mut Option<Worker>,
-    entry: &Path,
-    classes: &[&str],
-    canonical: bool,
-) -> Result<Vec<Facts>, String> {
+/// Each list in Tailwind's order. Tailwind ranks classes relative to the
+/// list it is given, so whole lists are asked and cached.
+pub(super) fn sort(entry: &Path, lists: &[Vec<&str>]) -> Reply<Vec<Vec<String>>> {
+    with_entry(entry, |worker, state| {
+        let key = |list: &[&str]| -> String { list.join(" ").as_str().into() };
+        let missing = lists
+            .iter()
+            .filter(|list| !state.sorted.contains_key(&key(list)))
+            .collect::<Vec<_>>();
+        if !missing.is_empty() {
+            let answer = request(worker, entry, json!({ "lists": missing }))?;
+            let sorted = answer
+                .get("sorted")
+                .and_then(Value::as_array)
+                .ok_or_else(|| String::from("the Tailwind worker sent no order"))?;
+            for (list, sorted) in missing.iter().zip(sorted) {
+                let classes = sorted
+                    .as_array()
+                    .map(|classes| {
+                        classes
+                            .iter()
+                            .filter_map(Value::as_str)
+                            .map(String::from)
+                            .collect()
+                    })
+                    .unwrap_or_default();
+                state.sorted.insert(key(list), classes);
+            }
+        }
+        Ok(lists
+            .iter()
+            .map(|list| state.sorted.get(&key(list)).cloned().unwrap_or_default())
+            .collect())
+    })
+}
+
+/// Send `body` for `entry`, starting the worker when needed. A worker that
+/// fails is dropped so the next request starts a fresh one.
+fn request(worker: &mut Option<Worker>, entry: &Path, mut body: Value) -> Result<Value, String> {
     if worker.is_none() {
         *worker = Some(Worker::spawn()?);
     }
     let Some(running) = worker.as_mut() else {
         return Err("the Tailwind worker is not running".into());
     };
-    let request = json!({
-        "entry": entry.to_string_lossy(),
-        "classes": classes,
-        "canonical": canonical,
-    });
-    let answer = match running.ask(request) {
+    if let Value::Object(object) = &mut body {
+        object.insert("entry".into(), Value::from(entry.to_string_lossy()));
+    }
+    let answer = match running.ask(body) {
         Ok(answer) => answer,
         Err(message) => {
             *worker = None;
@@ -111,17 +176,16 @@ fn fetch(
     if answer.get("ok").and_then(Value::as_bool) != Some(true) {
         return Err(failure_message(&answer, entry));
     }
-    let Some(list) = answer.get("facts").and_then(Value::as_array) else {
-        return Err("the Tailwind worker sent no facts".into());
-    };
-    Ok(list.iter().map(facts_from_json).collect())
+    Ok(answer)
 }
 
-/// Answer `entry` from `facts` without a worker, as if Tailwind had sent them.
+/// Answer `entry` from `facts` and `sorted` without a worker, as if Tailwind
+/// had sent them.
 #[cfg(test)]
 pub(in crate::rules::ecosystem::tailwind) fn seed(
     entry: &Path,
     facts: Vec<(String, Facts)>,
+    sorted: Vec<(String, Vec<String>)>,
     failure: Option<String>,
 ) {
     let Ok(mut guard) = ENGINE.lock() else {
@@ -136,8 +200,9 @@ pub(in crate::rules::ecosystem::tailwind) fn seed(
         EntryState {
             stamp,
             facts: facts.into_iter().collect(),
+            sorted: sorted.into_iter().collect(),
             failure,
-            notified: false,
+            ..EntryState::default()
         },
     );
 }

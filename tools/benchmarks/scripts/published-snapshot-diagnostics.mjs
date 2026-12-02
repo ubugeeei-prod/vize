@@ -109,6 +109,7 @@ export function diagnosticText(locale) {
   if (!t) throw new Error(`Unknown diagnostic locale: ${locale}`);
   return {
     ...t,
+    locale,
     heading: (surface) => `${surfaceLabel(surface, locale)}: ${t.heading}`,
     group: (group) => t.groups[group.engineClass],
     note: () => t.note,
