@@ -1,0 +1,20 @@
+import { ssrRenderAttrs as _ssrRenderAttrs, ssrRenderClass as _ssrRenderClass } from "@vue/server-renderer"
+
+
+function ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {
+  _push(`<svg${_ssrRenderAttrs(_attrs)}><style>.a{}</style><circle class="${_ssrRenderClass($props.c)}"></circle></svg>`)
+}
+
+export default {
+  __name: 'Layout',
+  props: ["c"],
+  ssrRender: ssrRender,
+  __vapor: true,
+  setup(__props, { expose: __expose }) {
+  __expose();
+
+
+return {}
+}
+
+}
