@@ -91,11 +91,17 @@ jobs:
         run: |
           set -euo pipefail
           cargo test --locked --profile ci -p vize_canon --lib virtual_ts:: 2>&1 | tee qualification-evidence/snapshots.log
+          grep -F 'test result: ok. 951 passed; 0 failed; 1 ignored;' qualification-evidence/snapshots.log
           cargo test --locked --profile ci -p vize_canon --lib tests::virtual_ts_tests:: 2>&1 | tee qualification-evidence/public-snapshots.log
+          grep -F 'test result: ok. 17 passed; 0 failed; 0 ignored;' qualification-evidence/public-snapshots.log
           cargo test --locked --profile ci -p vize_canon --lib batch::virtual_project::tests::materialize_prunes_stale_virtual_project_entries -- --exact 2>&1 | tee qualification-evidence/materialize.log
+          grep -F 'test result: ok. 1 passed; 0 failed; 0 ignored;' qualification-evidence/materialize.log
           cargo test --locked --profile ci -p vize_canon --test authored_pick_inline_helpers 2>&1 | tee qualification-evidence/authored-pick.log
+          grep -F 'test result: ok. 3 passed; 0 failed; 0 ignored;' qualification-evidence/authored-pick.log
           cargo test --locked --profile ci -p vize_canon --test patterned_typechecking root_pattern_generates_typed_scopes_and_authored_mappings -- --exact 2>&1 | tee qualification-evidence/patterned.log
+          grep -F 'test result: ok. 1 passed; 0 failed; 0 ignored;' qualification-evidence/patterned.log
           cargo test --locked --profile ci -p vize_maestro --test davinci_ts40_projection current_projection_matrix_is_exact_and_non_empty -- --exact --nocapture 2>&1 | tee qualification-evidence/maestro.log
+          grep -F 'test result: ok. 1 passed; 0 failed; 0 ignored;' qualification-evidence/maestro.log
       - name: Require fresh actual compiled constants and whole history reconstruction
         if: always()
         run: |
