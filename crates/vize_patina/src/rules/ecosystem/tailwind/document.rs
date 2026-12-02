@@ -46,12 +46,9 @@ pub(super) fn facts(
             Answer::Facts(facts) => return Some(facts),
             Answer::Unavailable { message, first } => first.then_some(message),
         },
-        EntryLookup::Unmatched => None,
-        EntryLookup::Unset => design_system::first_notice("unset").then(|| {
-            String::from(
-                "set `linter.tailwind.entry` to the CSS file that imports Tailwind (for example \"./src/app.css\")",
-            )
-        }),
+        // Without an entry the project has not opted into these checks, as
+        // when every rule is enabled at once: skip without a notice.
+        EntryLookup::Unmatched | EntryLookup::Unset => None,
         EntryLookup::Missing(path) => design_system::first_notice(&path)
             .then(|| cstr!("the Tailwind CSS entry `{path}` was not found above this file")),
     };

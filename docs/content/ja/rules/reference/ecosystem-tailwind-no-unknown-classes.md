@@ -9,7 +9,7 @@ Tailwind CSS が生成しないクラスを検出します。
 
 | 既定の重大度 | プリセット | 自動修正 | オプション |
 | --- | --- | --- | --- |
-| `warning` | なし | なし | なし |
+| `warning` | なし | なし | [ルールのオプション](../options.md) |
 
 適用範囲：Vue SFC のテンプレートと各ブロック。ルールに必要な script の文脈も例に含めています。
 
@@ -56,5 +56,6 @@ export default defineConfig({}).withVue({
 ## 関連ページ
 
 - [エコシステムと Nuxt のルール](../ecosystem.md)
+- [ルールのオプション](../options.md)
 - [全ルール](../all.md)
 - [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize_patina/src/rules/ecosystem/tailwind/no_unknown_classes.rs)

@@ -67,7 +67,9 @@ async function loadThroughTailwind(require, css, base) {
       return { path, base: dirname(path), content: readFileSync(path, "utf8") };
     },
     async loadModule(id, from) {
-      const path = id.startsWith(".") ? resolve(from, id) : createRequire(resolve(from, "x")).resolve(id);
+      const path = id.startsWith(".")
+        ? resolve(from, id)
+        : createRequire(resolve(from, "x")).resolve(id);
       const module = await import(pathToFileURL(path).href);
       return { path, base: dirname(path), module: module.default ?? module };
     },
@@ -104,7 +106,11 @@ async function loadDesignSystem(entry) {
     }
     return { version, design: await loadThroughTailwind(require, css, base) };
   } catch (error) {
-    throw new Failure("load", `Tailwind could not load ${entry}: ${error?.message ?? error}`, version);
+    throw new Failure(
+      "load",
+      `Tailwind could not load ${entry}: ${error?.message ?? error}`,
+      version,
+    );
   }
 }
 
@@ -132,7 +138,8 @@ function escapeClass(value) {
     )
       result += `\\${code.toString(16)} `;
     else if (index === 0 && code === 0x2d && value.length === 1) result += `\\${char}`;
-    else if (code >= 0x80 || code === 0x2d || code === 0x5f || /[0-9A-Za-z]/.test(char)) result += char;
+    else if (code >= 0x80 || code === 0x2d || code === 0x5f || /[0-9A-Za-z]/.test(char))
+      result += char;
     else result += `\\${char}`;
   }
   return result;
@@ -158,7 +165,8 @@ function signature(candidate, nodes) {
     }
     if (node.kind === "at-rule") {
       if (node.name === "@property" || node.name === "@keyframes") return;
-      for (const child of node.nodes ?? []) visit(child, `${context}\u0002${node.name} ${node.params}`);
+      for (const child of node.nodes ?? [])
+        visit(child, `${context}\u0002${node.name} ${node.params}`);
       return;
     }
     for (const child of node.nodes ?? []) visit(child, context);
@@ -217,12 +225,29 @@ async function answer(request) {
         version,
       );
     }
-    return { id: request.id, ok: true, version, facts: classFacts(design, request.classes, canonical) };
+    return {
+      id: request.id,
+      ok: true,
+      version,
+      facts: classFacts(design, request.classes, canonical),
+    };
   } catch (error) {
     if (error instanceof Failure) {
-      return { id: request.id, ok: false, reason: error.reason, message: error.message, version: error.version ?? null };
+      return {
+        id: request.id,
+        ok: false,
+        reason: error.reason,
+        message: error.message,
+        version: error.version ?? null,
+      };
     }
-    return { id: request.id, ok: false, reason: "load", message: String(error?.message ?? error), version: null };
+    return {
+      id: request.id,
+      ok: false,
+      reason: "load",
+      message: String(error?.message ?? error),
+      version: null,
+    };
   }
 }
 

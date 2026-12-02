@@ -83,7 +83,8 @@ function lint(): Array<{ code: string; message: string }> {
       { cwd: fixtureDir, encoding: "utf8", stdio: "pipe" },
     );
   } catch (error) {
-    output = String((error as { stdout?: string }).stdout ?? "");
+    const failure = error as { stdout?: string; stderr?: string };
+    output = `${failure.stdout ?? ""}${failure.stderr ?? ""}`;
   }
   const json = output.slice(output.indexOf("{"));
   return (JSON.parse(json) as { diagnostics: Array<{ code: string; message: string }> })

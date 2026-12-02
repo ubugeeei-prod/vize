@@ -162,7 +162,11 @@ function parseTailwindSettings(value: unknown): TailwindSettings | undefined {
   const settings: TailwindSettings = {};
   if (typeof record.entry === "string") {
     settings.entry = record.entry;
-  } else if (typeof record.entry === "object" && record.entry !== null && !Array.isArray(record.entry)) {
+  } else if (
+    typeof record.entry === "object" &&
+    record.entry !== null &&
+    !Array.isArray(record.entry)
+  ) {
     const globs = Object.entries(record.entry).filter(
       (pair): pair is [string, string] => typeof pair[1] === "string",
     );

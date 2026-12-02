@@ -15,8 +15,10 @@ fn notices_name_the_missing_install_and_tailwind_v3() {
         &json!({ "ok": false, "reason": "unsupported", "version": "3.4.17", "message": "x" }),
         entry,
     );
-    assert!(v3.starts_with("tailwindcss 3.4.17 is installed"), "{v3}");
-    assert!(v3.contains("upgrade to v4"), "{v3}");
+    assert_eq!(
+        v3,
+        "tailwindcss 3.4.17 is installed, and these rules read the Tailwind CSS v4 design system; upgrade to v4 to use them"
+    );
 }
 
 /// A Tailwind v4 package from the workspace install, when this checkout has one.

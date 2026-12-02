@@ -14,6 +14,6 @@ const tw = (...classes: Array<string | false>) => classes.filter(Boolean).join("
 
 <style scoped>
 .card-title {
-  color: red;
+  color: var(--color-brand);
 }
 </style>

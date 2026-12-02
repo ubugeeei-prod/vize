@@ -216,6 +216,8 @@ function ruleOptionsSchema(ruleName: string): unknown[] | Record<string, unknown
       return [objectSchema({ allowModifiers: { type: "boolean" } })];
     case "musea/prefer-design-tokens":
       return [designTokensSchema()];
+    case "ecosystem/tailwind-no-unknown-classes":
+      return [objectSchema({ ignore: stringArraySchema() })];
     case "vue/block-lang":
       return [blockLangSchema()];
     case "max-lines":

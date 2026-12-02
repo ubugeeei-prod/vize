@@ -243,9 +243,9 @@ Tailwind's own design system for the entry, through the project's `tailwindcss` 
 `@tailwindcss/node` (installed with `@tailwindcss/vite`, `@tailwindcss/postcss` or
 `@tailwindcss/cli`). Theme values, `@utility`, `@custom-variant` and plugins all count. Vize starts
 Node.js once for the run (`VIZE_NODE` overrides the `node` on `PATH`), loads each entry once, and
-asks about each class once. When Tailwind cannot be loaded (no entry, a missing file, Tailwind not
-installed, or Tailwind v3), the first affected file shows one notice and those two rules skip their
-checks. The other Tailwind rules keep running.
+asks about each class once. Without `entry` those two rules check nothing. When Tailwind cannot be
+loaded (a missing entry file, Tailwind not installed, or Tailwind v3), the first affected file shows
+one notice and those two rules skip their checks. The other Tailwind rules keep running.
 
 `ecosystem/tailwind-no-unknown-classes` also takes `{ ignore: string[] }`: regular expressions for
 classes that other CSS defines. Classes the component's own `<style>` blocks select, and the

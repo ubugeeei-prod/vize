@@ -97,7 +97,10 @@ fn a_missing_entry_is_reported_once_and_an_unmatched_glob_is_silent() {
         source,
     );
     assert_eq!(result.diagnostics.len(), 1);
-    assert!(result.diagnostics[0].message.contains(missing));
+    assert_eq!(
+        result.diagnostics[0].message.as_str(),
+        "Tailwind CSS checks are skipped: the Tailwind CSS entry `src/missing-entry-for-notice.css` was not found above this file"
+    );
     let again = project.lint(
         Box::new(TailwindNoUnknownClasses::configured(config, &[])),
         source,

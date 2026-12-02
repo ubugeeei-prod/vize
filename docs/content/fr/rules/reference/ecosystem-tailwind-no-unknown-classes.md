@@ -9,7 +9,7 @@ Interdire les classes que Tailwind CSS ne génère pas.
 
 | Gravité par défaut | Préréglages | Correction automatique | Options |
 | --- | --- | --- | --- |
-| `warning` | Aucune | Non | Aucune |
+| `warning` | Aucune | Non | [Options des règles](/rules/options.md) |
 
 Champ d’application : Templates et blocs des SFC Vue, avec le contexte du script requis par la règle.
 
@@ -56,5 +56,6 @@ Lancez ensuite `vp run lint`.
 ## Voir aussi
 
 - [Règles de l’écosystème et de Nuxt](../ecosystem.md)
+- [Options des règles](/rules/options.md)
 - [Toutes les règles](../all.md)
 - [Code source](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize_patina/src/rules/ecosystem/tailwind/no_unknown_classes.rs)

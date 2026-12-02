@@ -305,6 +305,7 @@ class LintRuleOptions {
   `vue/valid-v-on`: LintRuleOptionTypes.ValidVOnOptions? = null
   `vue/valid-v-slot`: LintRuleOptionTypes.ValidVSlotOptions? = null
   `musea/prefer-design-tokens`: MuseaPreferDesignTokensOptions? = null
+  `ecosystem/tailwind-no-unknown-classes`: LintRuleOptionTypes.TailwindUnknownClassesOptions? = null
 }
 
 class LinterConfig {
@@ -332,6 +333,8 @@ class LinterConfig {
   rules: Mapping<String, RuleSeverity>? = null
   ruleOptions: LintRuleOptions? = null
   categories: Mapping<String, RuleSeverity>? = null
+  /// Tailwind CSS settings shared by the ecosystem/tailwind-* rules.
+  tailwind: LintRuleOptionTypes.TailwindSettings? = null
 }
 
 class TypeCheckerConfig {

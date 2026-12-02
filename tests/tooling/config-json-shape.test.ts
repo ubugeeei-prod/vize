@@ -148,7 +148,7 @@ const configSections = [
     name: "LinterConfig",
     pkl: "LinterConfig.pkl",
     rust: [
-      { file: "linter.rs", structs: ["LinterConfig", "RawLinterConfig"] },
+      { file: "linter.rs", structs: ["LinterConfig", "RawLinterFields"] },
       { file: "linter_execution.rs", structs: ["LinterExecutionOptions"] },
     ],
   },
