@@ -108,16 +108,15 @@ pub(super) fn module<'a>(
                 .unwrap_or_default(),
         );
         render.push_str("\n}");
-        renders.push((names, free, render));
+        renders.push((names, render));
     }
     drop(prepared);
-    let mut used = Names::of_program(module.program());
-    for (_, free, _) in &renders {
-        used.extend(free.iter().copied());
-    }
+    let used = Names::of_program(module.program());
     if used
         .iter()
-        .any(|name| GENERATED.contains(name) || helpers.imports().any(|(_, alias)| alias == *name))
+        .copied()
+        .chain(renders.iter().flat_map(|(names, _)| names.free_names()))
+        .any(|name| GENERATED.contains(&name) || helpers.imports().any(|(_, alias)| alias == name))
     {
         return Err(fail(EmitIssue::GeneratedName, Span::new(0, 0)));
     }
@@ -144,7 +143,7 @@ pub(super) fn module<'a>(
         out.push_str(alias);
     }
     out.push_str(" } from \"vue\";\n");
-    for (component, (names, _, render)) in components.iter().zip(&renders) {
+    for (component, (names, render)) in components.iter().zip(&renders) {
         out.push_str(slice(source, cursor, component.span.start));
         definition(&mut out, source, component, names, render);
         cursor = component.span.end;

@@ -130,6 +130,14 @@ impl<'a> Names<'a> {
             .map(|(_, span)| *span)
     }
 
+    /// Read and tag names without allocating or removing repeated uses.
+    pub(super) fn free_names(&self) -> impl Iterator<Item = &'a str> + '_ {
+        self.reads
+            .iter()
+            .map(|read| read.name)
+            .chain(self.tags.iter().map(|(tag, _)| *tag))
+    }
+
     /// Every name read or used as a tag, in first-use order, each once.
     pub(super) fn free(&self) -> Vec<&'a str> {
         let mut names: Vec<&'a str> = Vec::new();
