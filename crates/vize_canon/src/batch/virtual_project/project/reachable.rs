@@ -35,8 +35,8 @@ impl PendingSources {
         queue: &mut Vec<PathBuf>,
         may_have_authored_vue_ts: &mut bool,
     ) {
-        // Scripts remain immediate and allocation-free. Musea adds bindings
-        // that subsequent siblings read while building.
+        // Scripts remain immediate and allocation-free. Keep Musea ordered
+        // with the project-wide ambient stub registration.
         if !self.batching
             || key.extension().is_none_or(|extension| extension != "vue")
             || is_musea_art_vue_path(&key)

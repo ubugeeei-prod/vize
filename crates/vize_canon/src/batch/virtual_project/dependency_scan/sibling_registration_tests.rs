@@ -120,7 +120,7 @@ fn broad_groups_keep_overlays_lenient_failures_and_pruning() {
 }
 
 #[test]
-fn musea_registration_is_an_ordering_barrier_between_broad_groups() {
+fn broad_groups_preserve_musea_sources_and_materialized_globals() {
     let directory = tempfile::tempdir().unwrap();
     let root = directory.path().canonicalize().unwrap();
     let host = root.join("entry.ts");
@@ -143,6 +143,16 @@ fn musea_registration_is_an_ordering_barrier_between_broad_groups() {
     let mut actual = project(&root, &host);
     actual.register_reachable_dependencies().unwrap();
     assert_whole_project(&actual, &expected);
+    expected.materialize().unwrap();
+    let stub_path = expected
+        .virtual_root()
+        .join(super::super::AUTO_IMPORT_STUBS_FILE);
+    let expected_stubs = fs::read_to_string(&stub_path).unwrap();
+    actual.materialize().unwrap();
+    let actual_stubs = fs::read_to_string(&stub_path).unwrap();
+    assert_eq!(actual_stubs, expected_stubs);
+    assert!(actual_stubs.contains("declare function defineArt<"));
+    assert!(actual_stubs.contains("declare function defineArtMeta("));
 }
 
 fn children(root: &Path, count: usize) -> Vec<PathBuf> {
