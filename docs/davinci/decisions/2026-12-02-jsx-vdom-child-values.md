@@ -34,7 +34,8 @@ frozen main `4a5515f110d01f8a7638e657203c3e0c924112a3` with this implementation:
 
 ## Optimized performance
 
-The [raw paired samples](../plan/jsx-mixed-child-values-performance-20261202.json)
+The [measurement summary](../plan/jsx-mixed-child-values-performance-20261202.json)
+links the SHA-256 authenticated, byte-identical [complete raw packet](../../../tests/_fixtures/performance/jsx-mixed-child-values-20261202.raw.json). The measurements
 use the same `child_value_profile.rs` observer for frozen main and this change,
 with the shipped release profile: optimization level 3, fat LTO and one codegen
 unit. Twelve randomized A/B pairs and six A/A controls cover three workloads
