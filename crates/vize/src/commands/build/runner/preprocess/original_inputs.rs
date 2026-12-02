@@ -1,10 +1,60 @@
 //! Source-only observer for the existing CLI's complete upstream job boundary.
 use super::{Job, pending_blocks};
+use serde_json::{Value, json};
 use vize_l0::Allocator;
 use vize_l1::container::vue::{DescriptorIssueCode, DescriptorOptions, Vue};
 use vize_l1_to_l2::style::preprocess_inputs::{OriginalPreprocessorInput, PreprocessorInputIssue};
 
-fn compare_complete_jobs(source: &str) {
+fn record(id: &str, value: Value) {
+    let Some(root) = std::env::var_os("VIZE_UPSTREAM_INPUT_RECORDS") else {
+        return;
+    };
+    assert!(
+        id.bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
+    );
+    let root = std::path::PathBuf::from(root);
+    std::fs::create_dir_all(&root).unwrap();
+    std::fs::write(
+        root.join(format!("{id}.source.vue")),
+        value.get("source").unwrap().as_str().unwrap(),
+    )
+    .unwrap();
+    std::fs::write(
+        root.join(format!("{id}.json")),
+        serde_json::to_vec(&value).unwrap(),
+    )
+    .unwrap();
+}
+
+fn fact(input: &OriginalPreprocessorInput<'_, '_>, source: &str) -> Value {
+    let span = input.block().span();
+    let slice = source.get(span.start as usize..span.end as usize).unwrap();
+    json!({
+        "body":input.source(),"block":[span.start,span.end],
+        "language":format!("{:?}",input.language()),"upstreamLanguage":input.upstream_language(),
+        "containerIndex":input.container_index(),"styleIndex":input.style_index(),"firstLine":input.first_line(),
+        "attrs":input.attrs().iter().map(|attr|json!({"name":attr.name,"value":attr.value,"span":[attr.span.start,attr.span.end]})).collect::<Vec<_>>(),
+        "rootIdentity":core::ptr::eq(input.block().root_source(),source),"sliceIdentity":core::ptr::eq(input.source(),slice),
+        "versionMatches":input.source_version().check(input).is_ok(),
+    })
+}
+
+fn jobs(pending: &[super::Pending]) -> Value {
+    serde_json::to_value(
+        pending
+            .iter()
+            .map(|block| Job {
+                file: &block.absolute,
+                lang: &block.lang,
+                source: &block.source,
+            })
+            .collect::<Vec<_>>(),
+    )
+    .unwrap()
+}
+
+fn compare_complete_jobs(id: &str, source: &str) {
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("雪😀.vue");
     std::fs::write(&path, source).unwrap();
@@ -35,10 +85,9 @@ fn compare_complete_jobs(source: &str) {
             source: input.source(),
         })
         .collect::<Vec<_>>();
-    assert_eq!(
-        serde_json::to_value(native).unwrap(),
-        serde_json::to_value(baseline).unwrap()
-    );
+    let native_jobs = serde_json::to_value(native).unwrap();
+    let reference_jobs = serde_json::to_value(baseline).unwrap();
+    assert_eq!(native_jobs, reference_jobs);
     assert_eq!(
         inputs
             .iter()
@@ -62,6 +111,17 @@ fn compare_complete_jobs(source: &str) {
                 block.first_line,
             ))
             .collect::<Vec<_>>()
+    );
+    record(
+        id,
+        json!({
+            "schema":"vize-upstream-cli-v1","kind":"comparison","id":id,"source":source,
+            "temporaryDirectory":directory.path(),"file":path,"absolute":absolute,
+            "referenceJobs":reference_jobs,"nativeJobs":native_jobs,
+            "referencePending":pending.iter().map(|block|json!({"file":block.file,"absolute":block.absolute,"index":block.index,"lang":block.lang,"source":block.source,"firstLine":block.first_line})).collect::<Vec<_>>(),
+            "nativePending":inputs.iter().map(|input|json!({"file":path,"absolute":absolute,"index":input.style_index(),"lang":input.upstream_language(),"source":input.source(),"firstLine":input.first_line()})).collect::<Vec<_>>(),
+            "facts":inputs.iter().map(|input|fact(input,&source)).collect::<Vec<_>>(),
+        }),
     );
 }
 
@@ -106,10 +166,13 @@ fn original_requests_match_all_sixteen_current_cli_evaluation_inputs() {
             ],
         ),
     ] {
-        for body in bodies {
-            compare_complete_jobs(&format!(
-                "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='{lang}'>{body}</style>"
-            ));
+        for (index, body) in bodies.into_iter().enumerate() {
+            compare_complete_jobs(
+                &format!("cli-{lang}-{index}"),
+                &format!(
+                    "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='{lang}'>{body}</style>"
+                ),
+            );
             rows += 1;
         }
     }
@@ -119,12 +182,15 @@ fn original_requests_match_all_sixteen_current_cli_evaluation_inputs() {
 #[test]
 fn original_request_vectors_keep_aliases_plain_css_style_order_and_raw_errors() {
     compare_complete_jobs(
+        "cli-aliases",
         "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style>.plain {}</style><script>export default {}</script>\r\n<style module='雪' lang='SCSS' scoped>$gap: 2px; .a {width:$gap}</style>\r\n<style lang='Sass'>=size\n  width: 2px\n.a\n  +size\n</style>\r\n<style lang='LESS'>@name: a; .@{name} {width:2px}</style>\r\n<style lang='styl'>gap = 2px\n.a\n  width gap\n</style>\r\n<style lang='STYL'>.braced { width: PI; }</style>",
     );
     compare_complete_jobs(
+        "cli-plain-css",
         "<template><div /></template><style>.plain {}</style><style lang='postcss'>.second {}</style>",
     );
     compare_complete_jobs(
+        "cli-malformed",
         "<template><div /></template><style lang='scss'>@mixin broken { width: (;</style>",
     );
 }
@@ -148,7 +214,8 @@ fn observer_records_opaque_and_external_policy_without_activating_a_replacement(
     ] {
         let path = directory.path().join(format!("{name}.vue"));
         std::fs::write(&path, source).unwrap();
-        assert_eq!(pending_blocks(&path).len(), expected_jobs);
+        let pending = pending_blocks(&path);
+        assert_eq!(pending.len(), expected_jobs);
         let arena = Allocator::default();
         let owner = Vue.observe_descriptor(&arena, source, DescriptorOptions::default());
         assert!(
@@ -159,21 +226,43 @@ fn observer_records_opaque_and_external_policy_without_activating_a_replacement(
                 .iter()
                 .any(|found| found.code == issue)
         );
+        let refusal = owner.admitted().unwrap_err();
+        record(
+            &format!("cli-policy-{name}"),
+            json!({
+                "schema":"vize-upstream-cli-v1","kind":"policy","id":format!("cli-policy-{name}"),"source":source,
+                "temporaryDirectory":directory.path(),"file":path,"absolute":std::path::absolute(&path).unwrap(),
+                "referenceJobs":jobs(&pending),
+            "native":{"kind":"descriptor-refusal","issues":refusal.issues().iter().map(|issue|json!({"code":format!("{:?}",issue.code),"containerIndex":issue.container_index,"span":[issue.span.start,issue.span.end]})).collect::<Vec<_>>(),"errors":refusal.errors().iter().map(|error|json!({"code":format!("{:?}",error.code),"offset":error.offset})).collect::<Vec<_>>()},
+            }),
+        );
     }
     let opaque = "<template><div /></template><style lang='opaque'>raw @input</style><style lang='scss'>$gap: 2px; .a {width:$gap}</style>";
     let path = directory.path().join("opaque.vue");
     std::fs::write(&path, opaque).unwrap();
-    assert_eq!(pending_blocks(&path).len(), 1);
+    let pending = pending_blocks(&path);
+    assert_eq!(pending.len(), 1);
     let arena = Allocator::default();
     let owner = Vue.observe_descriptor(&arena, opaque, DescriptorOptions::default());
     let mut styles = owner.admitted().unwrap().styles();
+    let opaque_style = styles.next().unwrap();
     assert!(matches!(
-        OriginalPreprocessorInput::from_style(styles.next().unwrap()),
+        OriginalPreprocessorInput::from_style(opaque_style),
         Err(PreprocessorInputIssue::Language)
     ));
-    assert!(
-        OriginalPreprocessorInput::from_style(styles.next().unwrap())
-            .unwrap()
-            .is_some()
+    let input = OriginalPreprocessorInput::from_style(styles.next().unwrap())
+        .unwrap()
+        .unwrap();
+    record(
+        "cli-policy-opaque",
+        json!({
+            "schema":"vize-upstream-cli-v1","kind":"policy","id":"cli-policy-opaque","source":opaque,
+            "temporaryDirectory":directory.path(),"file":path,"absolute":std::path::absolute(&path).unwrap(),
+            "referenceJobs":jobs(&pending),
+            "native":{"kind":"per-style","outcomes":[
+            {"kind":"language-refusal","rawLanguage":opaque_style.attrs().iter().find(|attr|attr.name=="lang").and_then(|attr|attr.value),"result":OriginalPreprocessorInput::from_style(opaque_style).map(|input|input.is_some()).map_err(|issue|format!("{issue:?}")),"block":[opaque_style.block().span().start,opaque_style.block().span().end]},
+                {"kind":"input","fact":fact(&input,opaque)}
+            ]},
+        }),
     );
 }

@@ -1,7 +1,44 @@
+extern crate std;
+
 use super::{OriginalPreprocessorInput, PreprocessorInputIssue, PreprocessorResultIssue};
 use alloc::{format, string::String, vec::Vec};
+use serde_json::{Value, json};
 use vize_l0::Allocator;
 use vize_l1::container::vue::{DescriptorIssueCode, DescriptorOptions, Vue};
+
+fn record(id: &str, value: Value) {
+    let Some(root) = std::env::var_os("VIZE_UPSTREAM_INPUT_RECORDS") else {
+        return;
+    };
+    assert!(
+        id.bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
+    );
+    let root = std::path::PathBuf::from(root);
+    std::fs::create_dir_all(&root).unwrap();
+    let source = value.get("source").unwrap().as_str().unwrap();
+    std::fs::write(root.join(format!("{id}.source.vue")), source).unwrap();
+    std::fs::write(
+        root.join(format!("{id}.json")),
+        serde_json::to_vec(&value).unwrap(),
+    )
+    .unwrap();
+}
+
+fn fact(input: &OriginalPreprocessorInput<'_, '_>, source: &str) -> Value {
+    let block = input.block();
+    let span = block.span();
+    let slice = source.get(span.start as usize..span.end as usize).unwrap();
+    json!({
+        "body":input.source(), "block":[span.start,span.end],
+        "language":format!("{:?}",input.language()), "upstreamLanguage":input.upstream_language(),
+        "containerIndex":input.container_index(), "styleIndex":input.style_index(), "firstLine":input.first_line(),
+        "attrs":input.attrs().iter().map(|attr| json!({"name":attr.name,"value":attr.value,"span":[attr.span.start,attr.span.end]})).collect::<Vec<_>>(),
+        "rootIdentity":core::ptr::eq(block.root_source(),source),
+        "sliceIdentity":core::ptr::eq(input.source(),slice),
+        "versionMatches":input.source_version().check(input).is_ok(),
+    })
+}
 
 #[test]
 fn all_four_upstream_inputs_keep_variables_mixins_interpolation_and_nesting_verbatim() {
@@ -44,7 +81,7 @@ fn all_four_upstream_inputs_keep_variables_mixins_interpolation_and_nesting_verb
             ],
         ),
     ] {
-        for body in bodies {
+        for (index, body) in bodies.into_iter().enumerate() {
             let source = format!(
                 "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='{lang}'>{body}</style>"
             );
@@ -59,6 +96,11 @@ fn all_four_upstream_inputs_keep_variables_mixins_interpolation_and_nesting_verb
             assert!(core::ptr::eq(input.source(), style.block().source()));
             assert!(core::ptr::eq(input.block().root_source(), source.as_str()));
             assert_eq!(input.first_line(), 3);
+            let id = format!("unit-{lang}-{index}");
+            record(
+                &id,
+                json!({"schema":"vize-upstream-unit-v1","kind":"canonical","id":id,"source":source,"facts":[fact(&input,&source)]}),
+            );
             count += 1;
         }
     }
@@ -107,6 +149,14 @@ fn original_attributes_aliases_order_and_malformed_styles_are_request_facts() {
     assert_eq!(malformed.source(), "=broken\n  color: (\n");
     assert_eq!(malformed.style_index(), 2);
     assert!(styles.next().is_none());
+    record(
+        "unit-alias-layout",
+        json!({
+            "schema":"vize-upstream-unit-v1","kind":"alias-layout","id":"unit-alias-layout","source":source,
+            "facts":[fact(&stylus,source),fact(&malformed,source)],"cssSkipped":true,
+            "observedStylusComplete":stylus.authored_classes().unwrap().is_complete(),
+        }),
+    );
 }
 
 #[test]
@@ -132,6 +182,7 @@ fn upstream_responses_reject_siblings_foreign_identical_and_stale_source_version
         result.for_input(&sibling),
         Err(PreprocessorResultIssue::StyleSelection)
     );
+    let mut foreign_results = Vec::new();
     for source in [&foreign, &stale] {
         let other_arena = Allocator::default();
         let other_owner =
@@ -149,7 +200,22 @@ fn upstream_responses_reject_siblings_foreign_identical_and_stale_source_version
             first.source_version().check(&other),
             Err(PreprocessorResultIssue::SourceVersion)
         );
+        foreign_results.push(json!({
+            "source":source,
+            "result":result.for_input(&other).map_err(|issue|format!("{issue:?}")),
+            "version":first.source_version().check(&other).map_err(|issue|format!("{issue:?}")),
+        }));
     }
+    record(
+        "unit-versions",
+        json!({
+            "schema":"vize-upstream-unit-v1","kind":"versions","id":"unit-versions","source":source,
+            "facts":[fact(&first,&source),fact(&sibling,&source)],
+            "same":result.for_input(&first).map_err(|issue|format!("{issue:?}")),
+            "sibling":result.for_input(&sibling).map_err(|issue|format!("{issue:?}")),
+            "foreign":foreign_results,
+        }),
+    );
     assert_eq!(result.into_unchecked_result(), ".card { width: 2px; }");
 }
 
@@ -199,4 +265,13 @@ fn binding_queries_keep_existing_original_file_spans_and_prefix_recovery() {
     assert_eq!(call.argument.slice(source), "size.w");
     assert!(input.block().contains_block_span(call.call));
     assert!(input.block().contains_block_span(call.argument));
+    record(
+        "unit-bindings",
+        json!({
+            "schema":"vize-upstream-unit-v1","kind":"bindings","id":"unit-bindings","source":source,
+            "facts":[fact(&input,source)],
+            "calls":calls.iter().map(|call|json!({"call":[call.call.start,call.call.end],"argument":[call.argument.start,call.argument.end],"expression":call.expression})).collect::<Vec<_>>(),
+            "legacyCalls":style.binding_calls().map(|call|json!({"call":[call.call.start,call.call.end],"argument":[call.argument.start,call.argument.end],"expression":call.expression})).collect::<Vec<_>>(),
+        }),
+    );
 }
