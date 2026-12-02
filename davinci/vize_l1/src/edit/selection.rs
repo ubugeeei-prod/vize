@@ -37,14 +37,19 @@ fn checked_edits<'source, 'replacement, K: Copy + Eq>(
     snapshot: VersionedSource<'source, K>,
     candidates: impl IntoIterator<Item = (Span, &'replacement str)>,
 ) -> impl Iterator<Item = SpanEdit<'source, 'replacement, K>> {
-    candidates
-        .into_iter()
-        .filter(move |(span, _)| snapshot.root.contains_span(*span))
-        .map(move |(span, replacement)| SpanEdit {
-            snapshot,
-            span,
-            replacement,
-        })
+    let mut candidates = candidates.into_iter();
+    core::iter::from_fn(move || {
+        for (span, replacement) in candidates.by_ref() {
+            if snapshot.root.contains_span(span) {
+                return Some(SpanEdit {
+                    snapshot,
+                    span,
+                    replacement,
+                });
+            }
+        }
+        None
+    })
 }
 
 impl<'source, K: Copy + Eq> VersionedSource<'source, K> {
