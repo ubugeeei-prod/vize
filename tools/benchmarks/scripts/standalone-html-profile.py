@@ -70,7 +70,7 @@ for role in ['base','head']:
     shutil.copy2(binary,retained)
     binary = retained
     receipt['roles'][role]={'revision':revision,'binary':str(binary),'sha256':hashlib.sha256(binary.read_bytes()).hexdigest(),'argv':argv,'features':a['features'],'profile':a['profile']}
-    for label,args in [('focused',['linter::engine::standalone::tests::','--nocapture']),('text-reads',['markup::node::tests::','--nocapture']),('surface-queries',['markup::l2::surface_index::tests::','--nocapture']),('callback-metadata',['markup::batch::tests::','--nocapture']),('external',['linter::engine::standalone::tests::standalone_html_external_corpus_preserves_complete_packets','--exact','--ignored','--nocapture'])]:
+    for label,args in [('focused',['linter::engine::standalone::tests::','--nocapture']),('text-reads',['markup::node::tests::','--nocapture']),('surface-queries',['markup::l2::surface_index::tests::','--nocapture']),('callback-metadata',['markup::batch::tests::','--nocapture']),('parse-diagnostics',['linter::engine::parse_diagnostics::tests::','--nocapture']),('facade-battery',['linter::engine::sfc::facade::tests::','--nocapture']),('external',['linter::engine::standalone::tests::standalone_html_external_corpus_preserves_complete_packets','--exact','--ignored','--nocapture'])]:
         child = subprocess.run([str(binary),*args],cwd=source,env=dict(os.environ,VIZE_STANDALONE_HTML_MANIFEST=str(external)),capture_output=True,text=True)
         (out/(role+'-'+label+'.stdout.txt')).write_text(child.stdout)
         (out/(role+'-'+label+'.stderr.txt')).write_text(child.stderr)
