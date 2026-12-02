@@ -56,6 +56,7 @@ impl CodeActionService {
         range: Range,
         lint: &ScriptLint,
         requested: &[Diagnostic],
+        #[cfg(feature = "native")] stamp: Option<super::versioned_lint_edits::LintEditStamp>,
     ) -> Vec<CodeActionOrCommand> {
         let Some(descriptor) = ctx.descriptor() else {
             return Vec::new();
@@ -93,8 +94,18 @@ impl CodeActionService {
                 lint_diag.rule_name,
                 newline,
             );
-            let mut changes = std::collections::HashMap::new();
-            changes.insert(ctx.uri.clone(), vec![edit]);
+            #[cfg(feature = "native")]
+            let workspace = match stamp {
+                Some(stamp) => {
+                    let Some(workspace) = versioned_suppression_edit(ctx, stamp, &edit) else {
+                        continue;
+                    };
+                    workspace
+                }
+                None => unversioned_suppression_edit(ctx, edit),
+            };
+            #[cfg(not(feature = "native"))]
+            let workspace = unversioned_suppression_edit(ctx, edit);
             let action = CodeAction {
                 title: format!(
                     "Suppress with eslint-disable-next-line ({})",
@@ -102,11 +113,7 @@ impl CodeActionService {
                 ),
                 kind: Some(CodeActionKind::QUICKFIX),
                 diagnostics: (!diagnostics.is_empty()).then_some(diagnostics),
-                edit: Some(WorkspaceEdit {
-                    changes: Some(changes),
-                    document_changes: None,
-                    change_annotations: None,
-                }),
+                edit: Some(workspace),
                 command: None,
                 is_preferred: Some(false),
                 disabled: None,
@@ -197,3 +204,35 @@ fn absolute_range(source: &str, start: usize, end: usize) -> Range {
         Position::new(end_line, end_character),
     )
 }
+
+fn unversioned_suppression_edit(ctx: &IdeContext, edit: TextEdit) -> WorkspaceEdit {
+    WorkspaceEdit {
+        changes: Some(std::collections::HashMap::from([(
+            ctx.uri.clone(),
+            vec![edit],
+        )])),
+        document_changes: None,
+        change_annotations: None,
+    }
+}
+
+#[cfg(feature = "native")]
+fn versioned_suppression_edit(
+    ctx: &IdeContext,
+    stamp: super::versioned_lint_edits::LintEditStamp,
+    edit: &TextEdit,
+) -> Option<WorkspaceEdit> {
+    let offset = |position: Position| {
+        crate::ide::position_to_offset(&ctx.content, position.line, position.character)
+            .and_then(|offset| u32::try_from(offset).ok())
+    };
+    let authored = vize_patina::TextEdit::new(
+        offset(edit.range.start)?,
+        offset(edit.range.end)?,
+        edit.new_text.as_str(),
+    );
+    super::versioned_lint_edits::workspace_edit(ctx, stamp, &ctx.content, 0, &[authored])
+}
+
+#[cfg(all(test, feature = "native"))]
+mod versioned_tests;

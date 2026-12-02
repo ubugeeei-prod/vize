@@ -184,3 +184,56 @@ fn script_suppression_edits_preserve_crlf_indentation_and_merge_rules() {
         "  // eslint-disable-next-line script/first-rule, script/second-rule"
     );
 }
+
+#[cfg(feature = "native")]
+#[test]
+fn real_script_rule_actions_keep_the_requested_document_version() {
+    let (_directory, state, uri) = project();
+    let diagnostics = DiagnosticService::collect(&state, &uri);
+    let diagnostic = diagnostics
+        .iter()
+        .find(|diagnostic| {
+            diagnostic.code == Some(NumberOrString::String("script/define-macros-order".into()))
+        })
+        .unwrap();
+    let offset = position_to_offset(
+        SOURCE,
+        diagnostic.range.start.line,
+        diagnostic.range.start.character,
+    )
+    .unwrap();
+    let ctx = IdeContext::new(&state, &uri, offset).unwrap();
+    let document = state.documents.get(&uri).unwrap();
+    let revision = document.revision();
+    let version = document.version;
+    drop(document);
+    let actions = CodeActionService::code_actions_for_snapshot(
+        &ctx,
+        diagnostic.range,
+        std::slice::from_ref(diagnostic),
+        revision,
+        version,
+    );
+    let action = actions
+        .iter()
+        .find_map(|action| match action {
+            CodeActionOrCommand::CodeAction(action)
+                if action.title
+                    == "Suppress with eslint-disable-next-line (script/define-macros-order)" =>
+            {
+                Some(action)
+            }
+            _ => None,
+        })
+        .unwrap();
+    let edit = serde_json::to_value(action.edit.as_ref().unwrap()).unwrap();
+    assert_eq!(
+        edit["documentChanges"][0]["textDocument"]["uri"],
+        uri.as_str()
+    );
+    assert_eq!(
+        edit["documentChanges"][0]["textDocument"]["version"],
+        version
+    );
+    assert!(edit.get("changes").is_none());
+}
