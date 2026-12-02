@@ -1,0 +1,232 @@
+{
+  "schema": "vize.composed-report-chain-qualification",
+  "run": 46901692175,
+  "source": "c3eceb4341c5d9984ddf3afbd7ee801978537033",
+  "driver": "01730a035db2b47f2f461758b2bf50b1395f6efb",
+  "runner": "ubuntu-24.04",
+  "node": "v24.14.0",
+  "scope": "Three paired report graphs after shared mock leaf completion; actual gate programs and exact CLI packets, not whole-Check latency.",
+  "providerSha256": {
+    "require-rust-tier.ts": "596f847f199e394e0874e112ccfc8382fcda46cbf82a4afafcd4e326d4b2594b",
+    "require-needs-success.ts": "d544208c90a0e8110ca33d8a31f82abc428b95df3d3e2e06c2c424459a1381fe",
+    "canonical-corpus-selection.mjs": "ff4153924873700ab97d37d4299ad57d3e39063077430dceb695bf8462cb6d5d",
+    "composed-check-report.ts": "0deca8e70af58b07ca948821a8230552e0f68d510e1028099c34ab695a4f4894",
+    "composed-check-packet.ts": "fe57a5274659626d117a00cb7c163937aee740b0c55c17d98f861fc866f5b8fb"
+  },
+  "samples": [
+    {
+      "repetition": 1,
+      "legacyMs": 66000,
+      "composedMs": 18000,
+      "savedMs": 48000,
+      "producer": {
+        "id": 143532732684,
+        "name": "sample-1 / producer",
+        "started_at": "2026-12-02T14:21:50Z",
+        "completed_at": "2026-12-02T14:21:55Z"
+      },
+      "reports": {
+        "rust-source": {
+          "id": 143532825705,
+          "name": "sample-1 / legacy-rust-source-report",
+          "started_at": "2026-12-02T14:21:58Z",
+          "completed_at": "2026-12-02T14:22:11Z"
+        },
+        "rust-products": {
+          "id": 143532826072,
+          "name": "sample-1 / legacy-rust-product-report",
+          "started_at": "2026-12-02T14:21:58Z",
+          "completed_at": "2026-12-02T14:22:15Z"
+        },
+        "source": {
+          "id": 143533054895,
+          "name": "sample-1 / legacy-source-report",
+          "started_at": "2026-12-02T14:22:18Z",
+          "completed_at": "2026-12-02T14:22:36Z"
+        },
+        "outer": {
+          "id": 143533291892,
+          "name": "sample-1 / legacy-test-report",
+          "started_at": "2026-12-02T14:22:38Z",
+          "completed_at": "2026-12-02T14:23:01Z"
+        },
+        "composed": {
+          "id": 143532825695,
+          "name": "sample-1 / composed-test-report",
+          "started_at": "2026-12-02T14:21:58Z",
+          "completed_at": "2026-12-02T14:22:13Z"
+        }
+      }
+    },
+    {
+      "repetition": 2,
+      "legacyMs": 66000,
+      "composedMs": 25000,
+      "savedMs": 41000,
+      "producer": {
+        "id": 143532733274,
+        "name": "sample-2 / producer",
+        "started_at": "2026-12-02T14:21:50Z",
+        "completed_at": "2026-12-02T14:21:55Z"
+      },
+      "reports": {
+        "rust-source": {
+          "id": 143532827082,
+          "name": "sample-2 / legacy-rust-source-report",
+          "started_at": "2026-12-02T14:21:57Z",
+          "completed_at": "2026-12-02T14:22:12Z"
+        },
+        "rust-products": {
+          "id": 143532827042,
+          "name": "sample-2 / legacy-rust-product-report",
+          "started_at": "2026-12-02T14:21:58Z",
+          "completed_at": "2026-12-02T14:22:15Z"
+        },
+        "source": {
+          "id": 143533051037,
+          "name": "sample-2 / legacy-source-report",
+          "started_at": "2026-12-02T14:22:18Z",
+          "completed_at": "2026-12-02T14:22:41Z"
+        },
+        "outer": {
+          "id": 143533347620,
+          "name": "sample-2 / legacy-test-report",
+          "started_at": "2026-12-02T14:22:44Z",
+          "completed_at": "2026-12-02T14:23:01Z"
+        },
+        "composed": {
+          "id": 143532826973,
+          "name": "sample-2 / composed-test-report",
+          "started_at": "2026-12-02T14:21:58Z",
+          "completed_at": "2026-12-02T14:22:20Z"
+        }
+      }
+    },
+    {
+      "repetition": 3,
+      "legacyMs": 59000,
+      "composedMs": 18000,
+      "savedMs": 41000,
+      "producer": {
+        "id": 143532732257,
+        "name": "sample-3 / producer",
+        "started_at": "2026-12-02T14:21:50Z",
+        "completed_at": "2026-12-02T14:21:52Z"
+      },
+      "reports": {
+        "rust-source": {
+          "id": 143532792167,
+          "name": "sample-3 / legacy-rust-source-report",
+          "started_at": "2026-12-02T14:21:55Z",
+          "completed_at": "2026-12-02T14:22:11Z"
+        },
+        "rust-products": {
+          "id": 143532792088,
+          "name": "sample-3 / legacy-rust-product-report",
+          "started_at": "2026-12-02T14:21:55Z",
+          "completed_at": "2026-12-02T14:22:08Z"
+        },
+        "source": {
+          "id": 143533010275,
+          "name": "sample-3 / legacy-source-report",
+          "started_at": "2026-12-02T14:22:13Z",
+          "completed_at": "2026-12-02T14:22:30Z"
+        },
+        "outer": {
+          "id": 143533226825,
+          "name": "sample-3 / legacy-test-report",
+          "started_at": "2026-12-02T14:22:34Z",
+          "completed_at": "2026-12-02T14:22:51Z"
+        },
+        "composed": {
+          "id": 143532792124,
+          "name": "sample-3 / composed-test-report",
+          "started_at": "2026-12-02T14:21:55Z",
+          "completed_at": "2026-12-02T14:22:10Z"
+        }
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15616760477,
+      "name": "report-chain-rust-products-2",
+      "digest": "sha256:a02d932691f21e347c99c5b3b413cd89c6e7c38ede5d8b11c0fbf959227b7184"
+    },
+    {
+      "id": 15616680714,
+      "name": "report-chain-outer-1",
+      "digest": "sha256:476f90c2620c92080c481a81217b1291c0b4a36a264f57a987c0f7cf71348e42"
+    },
+    {
+      "id": 15616555583,
+      "name": "report-chain-composed-2",
+      "digest": "sha256:66ca24d5f12901c7b41ffc59a5b8eb242193524f06b584c01a825d47663e21fe"
+    },
+    {
+      "id": 15616495673,
+      "name": "report-chain-rust-products-1",
+      "digest": "sha256:cb82e2c840583e044cdd6695fa01eb5fa9f54085910a166440a3f3cf9c958b9e"
+    },
+    {
+      "id": 15616345033,
+      "name": "report-chain-composed-3",
+      "digest": "sha256:eee923eb452b40e01cf2b77bd499c56188d33ee6943a86541652f390d3941ba7"
+    },
+    {
+      "id": 15616071266,
+      "name": "report-chain-composed-1",
+      "digest": "sha256:23ea279383903343b6decdb667475584dd4058422d2d5e60b294ee5f8362638c"
+    },
+    {
+      "id": 15615876595,
+      "name": "report-chain-source-1",
+      "digest": "sha256:24579a7371f93e0fa8efcef0223b5be0dcb202643382e616220ebdee6a90689d"
+    },
+    {
+      "id": 15615861691,
+      "name": "report-chain-rust-source-3",
+      "digest": "sha256:d312905899cdf2a89a31deb166f1b0176f56aa4be37086cdca50b9e5a5a6ad76"
+    },
+    {
+      "id": 15615851736,
+      "name": "report-chain-rust-products-3",
+      "digest": "sha256:1ce257ca0840e52c901fe06d5515d23c53df542634c303588abcacff1c0af4b8"
+    },
+    {
+      "id": 15615829680,
+      "name": "report-chain-source-2",
+      "digest": "sha256:7e1a722dd8d66290f5c3beee1e4aca956b670f34e468592208af9d750a859de2"
+    },
+    {
+      "id": 15615433981,
+      "name": "report-chain-outer-3",
+      "digest": "sha256:d7bf1dbb8c4f4022ee8ddb66eb7a1d1207bd6496fd0b8de23665f52403a5f4d3"
+    },
+    {
+      "id": 15614979045,
+      "name": "report-chain-source-3",
+      "digest": "sha256:9a9e9f6b5bc00bc33375cbaf1a90a896d868796dd61f009e314135c2dcdcc8ec"
+    },
+    {
+      "id": 15614894202,
+      "name": "report-chain-rust-source-2",
+      "digest": "sha256:d53aef331a7ae7d998f638403add5abd8de344909a8b96ee569a7835b0e2539f"
+    },
+    {
+      "id": 15614389438,
+      "name": "report-chain-summary",
+      "digest": "sha256:6c5c80e1d8be15b1a974273635df7bcd050f6264fd5dc47be749986d8aba31e8"
+    },
+    {
+      "id": 15614339203,
+      "name": "report-chain-rust-source-1",
+      "digest": "sha256:907a7f4a76586f6a126f0a9fb01c7e7d869576b0bfc856d8a732867e1e54d278"
+    },
+    {
+      "id": 15612659542,
+      "name": "report-chain-outer-2",
+      "digest": "sha256:6b4d879b9b259a4dd93c8bc10ea1e6e85218cb434d04ae447a703f37fd43671f"
+    }
+  ]
+}
