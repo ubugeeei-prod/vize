@@ -16,6 +16,7 @@ use crate::virtual_ts::VirtualTsCheckOptions;
 mod artifacts;
 mod config;
 mod package_routes;
+pub(super) mod reachable;
 #[cfg(test)]
 mod source_content_tests;
 

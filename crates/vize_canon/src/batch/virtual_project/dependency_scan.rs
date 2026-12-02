@@ -33,6 +33,7 @@ use crate::batch::error::CorsaResult;
 use crate::batch::import_rewriter::ModuleSpecifierFactsCache;
 
 use super::VirtualProject;
+use super::project::reachable::PendingSources;
 
 mod declaration_sources;
 use declaration_sources::source_backed;
@@ -313,6 +314,11 @@ impl VirtualProject {
                 };
                 DependencySpecifierIter::Parsed(parsed_occurrences.iter())
             };
+            let specifier_upper_bound = match &occurrences {
+                DependencySpecifierIter::Parsed(items) => items.len(),
+                DependencySpecifierIter::Reused { spans, .. } => spans.len(),
+            } + references.len();
+            let mut pending = PendingSources::new(specifier_upper_bound);
             let specifiers = occurrences
                 .map(|(specifier, mode)| (specifier, mode, false))
                 .chain(references.iter().map(|specifier| {
@@ -356,6 +362,14 @@ impl VirtualProject {
                 };
                 let Some(target) = native_target else {
                     if !is_reference && let Some(resolve) = package_resolver.as_deref_mut() {
+                        // Resolver callbacks can observe or change source bytes.
+                        pending.flush(
+                            self,
+                            overlays,
+                            &runtime_prop_resolve_cache,
+                            &mut queue,
+                            &mut may_have_authored_vue_ts,
+                        );
                         let _ = resolve(&importer, specifier, mode);
                     }
                     continue;
@@ -410,26 +424,22 @@ impl VirtualProject {
                 // abort the check the user actually asked for, so registration
                 // failure degrades to the pre-#3887 ambient stub for that one
                 // import instead of propagating (#3898).
-                let root_cache = runtime_prop_resolve_cache.with_shared_type_sources();
-                let registered = match overlays.get(&key) {
-                    Some(content) => {
-                        self.register_content_with_prop_cache(&key, content, Some(&root_cache))
-                    }
-                    None => match vize_carton::profile!(
-                        "canon.file.read",
-                        std::fs::read_to_string(&key)
-                    ) {
-                        Ok(content) => {
-                            self.register_content_with_prop_cache(&key, &content, Some(&root_cache))
-                        }
-                        Err(error) => Err(error.into()),
-                    },
-                };
-                if registered.is_ok() {
-                    may_have_authored_vue_ts |= self.source_has_authored_vue_ts_specifiers(&key);
-                    queue.push(key);
-                }
+                pending.register(
+                    self,
+                    key,
+                    overlays,
+                    &runtime_prop_resolve_cache,
+                    &mut queue,
+                    &mut may_have_authored_vue_ts,
+                );
             }
+            pending.flush(
+                self,
+                overlays,
+                &runtime_prop_resolve_cache,
+                &mut queue,
+                &mut may_have_authored_vue_ts,
+            );
             let released = self.replace_canonical_dependency_edges(
                 canonical_importer(&canonical_importers, &importer),
                 dependency_targets,
