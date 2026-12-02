@@ -304,7 +304,8 @@ fn old_scriptless_setup_and_authored_style_gates_remain_intact() {
     let setup = lower_selected_setup_sfc_native(&arena, setup_source, options());
     assert!(setup.admitted().is_none());
     assert_eq!(setup.original().issues()[0].kind, LowerKind::Style);
-    for attr in ["style='color:red'"] {
+    {
+        let attr = "style='color:red'";
         let source = vize_l0::cstr!(
             "<template><p {attr}/></template><style scoped>.a:empty{{color:red}}</style>"
         );
