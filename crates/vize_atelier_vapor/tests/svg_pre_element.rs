@@ -4,8 +4,6 @@
     clippy::disallowed_macros,
     clippy::disallowed_methods,
     clippy::disallowed_types,
-    clippy::expect_used,
-    clippy::indexing_slicing,
     reason = "runtime regression uses standard JSON process transport and assertions"
 )]
 
