@@ -256,3 +256,22 @@ fn identical_bytes_in_distinct_packages_keep_relative_edges_independent() {
     assert_eq!(state.parses, 1);
     assert_eq!(state.hits, 1);
 }
+
+#[test]
+fn a_source_larger_than_retention_budget_stays_uncached_and_correct() {
+    let cache = ReachabilityParses::default();
+    let padding = "x".repeat(MAX_SOURCE_BYTES);
+    let source = vize_carton::cstr!("/*{padding}*/ import 'outside-budget';");
+    for _ in 0..2 {
+        assert_eq!(
+            cache.collect(&source, SourceType::ts()),
+            parse(&source, SourceType::ts())
+        );
+    }
+    let state = cache.state.lock().unwrap();
+    assert_eq!(state.parses, 2);
+    assert_eq!(state.hits, 0);
+    assert_eq!(state.entries, 0);
+    assert_eq!(state.source_bytes, 0);
+    assert_eq!(state.fact_bytes, 0);
+}
