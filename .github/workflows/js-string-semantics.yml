@@ -20,7 +20,7 @@ jobs:
           sha256sum tools/benchmarks/scripts/js-string-semantics.ts tools/benchmarks/scripts/patina-profile-support.ts tools/benchmarks/scripts/patina-qualification-tsconfig.json .github/workflows/js-string-semantics.yml .github/actions/qualify-patina-observers/action.yml > js-string-semantics/driver-files.sha256
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: c98cff18de194574caa05939f1a9ac18de810b09
+          ref: bbffe7c9de6f5deabb3448bc53f8495a98d7c0b1
           path: head
           fetch-depth: 0
       - uses: ./.github/actions/qualify-patina-observers

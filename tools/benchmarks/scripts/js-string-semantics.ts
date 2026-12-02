@@ -8,10 +8,11 @@ import { fileURLToPath } from "node:url";
 import { cargoArtifacts, copyExecutable, executableArtifact, sha256 } from "./patina-profile-support.ts";
 
 const BASE = "609a688ae09c01a52a3c2ffa22c2acef742691d1";
-const HEAD = "c98cff18de194574caa05939f1a9ac18de810b09";
+const HEAD = "bbffe7c9de6f5deabb3448bc53f8495a98d7c0b1";
 const ALLOWED = [
   "davinci/vize_l0/src/js_string.rs",
   "davinci/vize_l0/src/js_string/tests.rs",
+  "davinci/vize_l0/tests/expression_guard_right_associative.rs",
   "davinci/vize_l1_to_l2/src/framework/vue/jsx.rs",
   "davinci/vize_l1_to_l2/src/framework/vue/jsx/quoted.rs",
   "davinci/vize_l1_to_l2/src/framework/vue/jsx/quoted/entities.rs",
@@ -26,11 +27,12 @@ interface RuntimeReceipt { vectors: number; codeUnits: number; rows: { id: strin
 interface TreeEntry { mode: string; type: string; blob: string; path: string }
 interface CommandReceipt { label: string; argv: string[]; cwd: string; status: number | null; signal: string | null; error: string | null; stdoutSha256: string; stderrSha256: string; stdoutBytes: number; stderrBytes: number }
 interface CapturedCommand { stdout: Uint8Array; stderr: Uint8Array; status: number | null; signal: string | null; error: string | null }
-interface Focus { label: string; package: string; filter: string; count: number; source: string }
+interface Focus { label: string; package: string; binary: string; filter: string; count: number; source: string }
 const FOCUSED: Focus[] = [
-  { label: "l0-js-string", package: "vize_l0", filter: "js_string::tests::", count: 5, source: "davinci/vize_l0/src/js_string/tests.rs" },
-  { label: "jsx-quoted", package: "vize_l1_to_l2", filter: "framework::vue::jsx::quoted::tests::", count: 7, source: "davinci/vize_l1_to_l2/src/framework/vue/jsx/quoted/tests.rs" },
-  { label: "ordinary-js-literal", package: "vize_l1_to_l2", filter: "framework::vue::jsx::string_literal::tests::", count: 7, source: "davinci/vize_l1_to_l2/src/framework/vue/jsx/string_literal/tests.rs" },
+  { label: "l0-js-string", package: "vize_l0", binary: "vize_l0", filter: "js_string::tests::", count: 5, source: "davinci/vize_l0/src/js_string/tests.rs" },
+  { label: "jsx-quoted", package: "vize_l1_to_l2", binary: "vize_l1_to_l2", filter: "framework::vue::jsx::quoted::tests::", count: 7, source: "davinci/vize_l1_to_l2/src/framework/vue/jsx/quoted/tests.rs" },
+  { label: "ordinary-js-literal", package: "vize_l1_to_l2", binary: "vize_l1_to_l2", filter: "framework::vue::jsx::string_literal::tests::", count: 7, source: "davinci/vize_l1_to_l2/src/framework/vue/jsx/string_literal/tests.rs" },
+  { label: "l0-expression-guard", package: "vize_l0", binary: "expression_guard_right_associative", filter: "", count: 4, source: "davinci/vize_l0/tests/expression_guard_right_associative.rs" },
 ];
 function object(value: unknown): Record<string, unknown> { assert(value !== null && typeof value === "object" && !Array.isArray(value)); return value as Record<string, unknown>; }
 function text(value: unknown): string { assert(typeof value === "string"); return value; }
@@ -184,7 +186,7 @@ async function main(): Promise<void> {
     writeJson(join(out, "unchanged-locks.json"), locksAfter);
     writeJson(join(out, "unchanged-cargo-manifests.json"), manifestsAfter);
     const changed = git("changed-paths", ["diff", "--no-renames", "--name-only", "-z", BASE, HEAD]).split("\0").filter(Boolean).sort();
-    assert.deepEqual(changed, [...ALLOWED].sort(), "product diff escaped the nine reviewed paths");
+    assert.deepEqual(changed, [...ALLOWED].sort(), "product diff escaped the ten reviewed paths");
     writeFileSync(join(out, "product.patch"), git("product-diff", ["diff", "--binary", "--no-renames", BASE, HEAD, "--", ...ALLOWED]));
     const blobs = new Map(after.map((entry) => [entry.path, entry]));
     const baseBlobs = new Map(before.map((entry) => [entry.path, entry]));
@@ -218,22 +220,26 @@ async function main(): Promise<void> {
     const binaries = new Map<string, string>();
     const builds: unknown[] = []; receipt.builds = builds;
     mkdirSync(join(out, "binaries"), { recursive: true });
-    for (const packageName of ["vize_l0", "vize_l1_to_l2"]) {
-      const argv = ["cargo", "test", "--locked", "--profile", "ci-opt", "-p", packageName, "--lib", "--no-run", "--message-format=json-render-diagnostics"];
-      const stdout = command(`${packageName}-build`, argv, source, env);
-      writeFileSync(join(out, `${packageName}-build.stdout.jsonl`), stdout);
-      const artifact = executableArtifact(cargoArtifacts(stdout), packageName);
+    for (const [packageName, target, selection] of [
+      ["vize_l0", "vize_l0", ["--lib"]],
+      ["vize_l1_to_l2", "vize_l1_to_l2", ["--lib"]],
+      ["vize_l0", "expression_guard_right_associative", ["--test", "expression_guard_right_associative"]],
+    ] as const) {
+      const argv = ["cargo", "test", "--locked", "--profile", "ci-opt", "-p", packageName, ...selection, "--no-run", "--message-format=json-render-diagnostics"];
+      const stdout = command(`${target}-build`, argv, source, env);
+      writeFileSync(join(out, `${target}-build.stdout.jsonl`), stdout);
+      const artifact = executableArtifact(cargoArtifacts(stdout), target);
       assert.equal(artifact.profile.test, true); assert.equal(artifact.profile.debug_assertions, false); assert.equal(artifact.profile.opt_level, "3");
-      const binary = join(out, "binaries", packageName);
+      const binary = join(out, "binaries", target);
       copyExecutable(artifact.executable, binary);
-      binaries.set(packageName, binary);
-      builds.push({ package: packageName, argv, artifact, retainedBinary: binary, executableSha256: sha256(readFileSync(binary)) });
+      binaries.set(target, binary);
+      builds.push({ package: packageName, target, argv, artifact, retainedBinary: binary, executableSha256: sha256(readFileSync(binary)) });
       save();
     }
     const vectorsPath = join(out, "rust-generated-code-units.json");
     const focusedResults: unknown[] = []; receipt.focusedResults = focusedResults;
     for (const focus of FOCUSED) {
-      const binary = binaries.get(focus.package); assert(binary);
+      const binary = binaries.get(focus.binary); assert(binary);
       const listed = command(`${focus.label}-list`, [binary, focus.filter, "--list"], source, env).split(/\r?\n/).filter((line) => line.endsWith(": test")).map((line) => line.slice(0, -": test".length)).sort();
       assert.deepEqual(listed, names.get(focus.label), `${focus.label}: binary/source test inventory drift`);
       const stdout = command(`${focus.label}-tests`, [binary, focus.filter, "--nocapture", "--test-threads=1"], source, { ...env, VIZE_JS_STRING_OUTPUT: vectorsPath });
