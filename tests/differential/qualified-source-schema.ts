@@ -49,12 +49,14 @@ export interface QualifiedSourcePlan {
   skippedJobs: QualifiedJobPlan[];
   afterBoundaryJobs: QualifiedJobPlan[];
   referencedWorkflows: QualifiedWorkflowReference[];
+  afterBoundaryWorkflows: QualifiedWorkflowReference[];
   scope: VerifiedSourceScope;
 }
 
 export interface QualifiedSourceReceipt {
   schema: "vize.qualified-source-receipt";
   version: 1;
+  state: "unqualified";
   identity: QualifiedSourceIdentity;
   planSha256: string;
   producerJobId: number;
@@ -166,6 +168,24 @@ export function qualifiedIdentityFromUnknown(value: unknown): QualifiedSourceIde
   };
 }
 
+function workflowReferences(
+  value: unknown,
+  identity: QualifiedSourceIdentity,
+): QualifiedWorkflowReference[] {
+  const references = jsonArray(value, "referenced workflows").map(
+    (value): QualifiedWorkflowReference => {
+      const reference = jsonRecord(value, "referenced workflow");
+      const path = jsonText(reference.path, "referenced workflow path");
+      assert(path.startsWith(`${identity.repository}/.github/workflows/`));
+      assert(path.endsWith(`@${identity.sourceRevision}`));
+      const sha = gitSha(reference.sha, "referenced workflow revision");
+      assert.equal(sha, identity.sourceRevision, "cross-source nested workflow refused");
+      return { path, sha, ref: jsonText(reference.ref, "referenced workflow ref") };
+    },
+  );
+  return references.sort((a, b) => a.path.localeCompare(b.path));
+}
+
 export function qualifiedPlanFromUnknown(value: unknown): QualifiedSourcePlan {
   const plan = jsonRecord(value, "qualified source plan");
   assert.equal(plan.schema, "vize.qualified-source-plan");
@@ -189,24 +209,12 @@ export function qualifiedPlanFromUnknown(value: unknown): QualifiedSourcePlan {
     allJobs.length,
     "duplicate source execution matrix cell",
   );
-  const referencedWorkflows = jsonArray(plan.referencedWorkflows, "referenced workflows").map(
-    (value): QualifiedWorkflowReference => {
-      const reference = jsonRecord(value, "referenced workflow");
-      const path = jsonText(reference.path, "referenced workflow path");
-      assert(path.startsWith(`${identity.repository}/.github/workflows/`));
-      assert(path.endsWith(`@${identity.sourceRevision}`));
-      return {
-        path,
-        sha: gitSha(reference.sha, "referenced workflow revision"),
-        ref: jsonText(reference.ref, "referenced workflow ref"),
-      };
-    },
-  );
-  for (const reference of referencedWorkflows)
-    assert.equal(reference.sha, identity.sourceRevision, "cross-source nested workflow refused");
+  const referencedWorkflows = workflowReferences(plan.referencedWorkflows, identity);
+  const afterBoundaryWorkflows = workflowReferences(plan.afterBoundaryWorkflows, identity);
+  const allReferences = [...referencedWorkflows, ...afterBoundaryWorkflows];
   assert.equal(
-    new Set(referencedWorkflows.map((reference) => reference.path)).size,
-    referencedWorkflows.length,
+    new Set(allReferences.map((reference) => reference.path)).size,
+    allReferences.length,
     "duplicate referenced workflow",
   );
   const scope = deletionSourceScopeFromUnknown(plan.scope);
@@ -223,7 +231,8 @@ export function qualifiedPlanFromUnknown(value: unknown): QualifiedSourcePlan {
     requiredJobs,
     skippedJobs,
     afterBoundaryJobs,
-    referencedWorkflows: referencedWorkflows.sort((a, b) => a.path.localeCompare(b.path)),
+    referencedWorkflows,
+    afterBoundaryWorkflows,
     scope,
   };
 }
@@ -236,6 +245,7 @@ export function qualifiedReceiptFromUnknown(value: unknown): QualifiedSourceRece
   const receipt = jsonRecord(value, "qualified source receipt");
   assert.equal(receipt.schema, "vize.qualified-source-receipt");
   assert.equal(receipt.version, 1);
+  assert.equal(receipt.state, "unqualified", "a receipt cannot declare itself qualified");
   const sourceJobs = jsonArray(receipt.sourceJobs, "receipt source jobs").map((value) => {
     const job = jsonRecord(value, "receipt source job");
     return {
@@ -248,6 +258,7 @@ export function qualifiedReceiptFromUnknown(value: unknown): QualifiedSourceRece
   return {
     schema: "vize.qualified-source-receipt",
     version: 1,
+    state: "unqualified",
     identity: qualifiedIdentityFromUnknown(receipt.identity),
     planSha256: digest(receipt.planSha256, "receipt source plan digest"),
     producerJobId: positiveInteger(receipt.producerJobId, "source producer job ID"),

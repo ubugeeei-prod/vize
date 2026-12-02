@@ -15,6 +15,18 @@ Top-level workflow context comes from the authenticated production job; REST
 does not supply a universal workflow_ref field. Run-name/display names are not
 workflow identities.
 
+The preflight factory reuses the same source/context checks while requiring its
+own actual producer to be in progress, without a conclusion or completion time.
+It emits a permanently `unqualified` receipt with no scope or ready result. The
+later verifier requires actual terminal producer success; the receipt cannot
+assert that success for itself. Exact-attempt API pagination refuses changed
+totals, duplicate/empty pages and a superseding attempt before or after the read.
+
+Required source workflow references remain mandatory. Fixed post-boundary audit
+references may be absent until GitHub resolves their calls; present references
+must match the independently fixed declaration exactly. They cannot replace a
+missing source workflow or waive a source cell.
+
 The source plan separates required successful leaves, explicitly inapplicable
 jobs and post-boundary audit/guard/report jobs. Reusable call paths and explicit
 matrix coordinates are independent of API display paths. Repeated invocations

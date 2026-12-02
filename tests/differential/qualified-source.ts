@@ -11,6 +11,7 @@ import {
   qualifiedReceiptFromUnknown,
   type QualifiedSourceExpectation,
   type QualifiedSourceIdentity,
+  type QualifiedSourceReceipt,
 } from "./qualified-source-schema.ts";
 
 interface SourceJob {
@@ -87,135 +88,193 @@ export interface QualifiedProducerAssessment {
   scope?: VerifiedSourceScope;
 }
 
+export type QualifiedSourceContextInput = Omit<QualifiedProducerInput, "receipt">;
+
+function sourceProducer(
+  job: SourceJob | undefined,
+  name: string,
+  phase: "preflight" | "completed",
+): SourceJob {
+  if (phase === "completed") return completedSuccess(job, name);
+  assert(job, `missing actual source producer: ${name}`);
+  assert.equal(job.status, "in_progress", "receipt producer must actually be running");
+  assert.equal(job.conclusion, null, "running producer cannot claim success");
+  assert(job.startedAt !== null, "actual producer start required");
+  assert.equal(job.completedAt, null, "running producer cannot claim completion");
+  return job;
+}
+
+function validateSourceContext(
+  input: QualifiedSourceContextInput,
+  phase: "preflight" | "completed",
+) {
+  const expected = qualifiedIdentityFromUnknown(input.expectation);
+  assert.equal(expected.workflowSha, expected.sourceRevision, "foreign source driver refused");
+  const plan = qualifiedPlanFromUnknown(input.plan);
+  sameIdentity(plan.identity, expected);
+  const expectedDigest = digest(input.expectation.planSha256, "trusted pre-run plan digest");
+  assert.equal(qualifiedPlanDigest(input.plan), expectedDigest, "stale/untrusted source plan");
+  assert.equal(
+    plan.closureSha256,
+    digest(input.expectation.closureSha256, "trusted source closure digest"),
+    "stale workflow closure",
+  );
+
+  const run = jsonRecord(input.run, "source run API");
+  assert.equal(run.id, expected.runId, "source run ID");
+  assert.equal(run.run_attempt, expected.runAttempt, "superseded source attempt");
+  assert.equal(run.head_sha, expected.sourceRevision, "source run revision");
+  assert.equal(run.event, expected.event, "source run event");
+  assert.equal(run.path, expected.workflowPath, "source workflow path");
+  assert.equal(jsonRecord(run.repository, "source repository API").full_name, expected.repository);
+  assert.equal(
+    jsonRecord(run.head_repository, "head repository API").full_name,
+    expected.repository,
+    "foreign source repository",
+  );
+  const ref = expected.workflowRef.split("@refs/")[1];
+  assert(ref);
+  assert.equal(run.head_branch, ref.replace(/^(?:heads|tags)\//, ""), "source workflow ref");
+  assert(
+    ((run.status === "queued" || run.status === "in_progress") && run.conclusion === null) ||
+      (phase === "completed" && run.status === "completed" && run.conclusion === "success"),
+    "source parent failed/cancelled or is not running",
+  );
+  const headCommit = jsonRecord(run.head_commit, "source run commit");
+  assert.equal(headCommit.id, expected.sourceRevision, "source run commit ID");
+  assert.equal(headCommit.tree_id, expected.sourceTree, "source run tree");
+  const commit = jsonRecord(input.commit, "source Git commit API");
+  assert.equal(commit.sha, expected.sourceRevision, "source Git commit");
+  assert.equal(jsonRecord(commit.tree, "source Git tree API").sha, expected.sourceTree);
+
+  const references = jsonArray(run.referenced_workflows, "actual referenced workflows").map(
+    (value) => {
+      const reference = jsonRecord(value, "actual workflow reference");
+      return {
+        path: jsonText(reference.path, "actual workflow path"),
+        sha: jsonText(reference.sha, "actual workflow revision"),
+        ref: jsonText(reference.ref, "actual workflow ref"),
+      };
+    },
+  );
+  const actualReferences = new Map(references.map((reference) => [reference.path, reference]));
+  assert.equal(actualReferences.size, references.length, "duplicate actual workflow reference");
+  for (const reference of plan.referencedWorkflows) {
+    assert.deepEqual(
+      actualReferences.get(reference.path),
+      reference,
+      "missing/cross-source source workflow",
+    );
+    actualReferences.delete(reference.path);
+  }
+  const allowedAfter = new Map(
+    plan.afterBoundaryWorkflows.map((reference) => [reference.path, reference]),
+  );
+  for (const [path, reference] of actualReferences)
+    assert.deepEqual(
+      allowedAfter.get(path),
+      reference,
+      "unplanned/cross-source post-boundary workflow",
+    );
+
+  const jobs = sourceJobsFromApi(input.jobs, expected);
+  const byName = new Map(jobs.map((job) => [job.name, job]));
+  const producer = sourceProducer(byName.get(plan.producerJobName), plan.producerJobName, phase);
+  const actualSources = plan.requiredJobs.map(({ name }) =>
+    completedSuccess(byName.get(name), name),
+  );
+
+  for (const job of actualSources)
+    assert(
+      job.completedAt !== null &&
+        producer.startedAt !== null &&
+        job.completedAt <= producer.startedAt,
+      `producer started before complete source closure: ${job.name}`,
+    );
+  for (const { name } of plan.skippedJobs) {
+    const job = byName.get(name);
+    assert(job, `missing explicitly inapplicable job: ${name}`);
+    assert.equal(job.status, "completed", `inapplicable job not terminal: ${name}`);
+    assert.equal(job.conclusion, "skipped", `inapplicable job executed unexpectedly: ${name}`);
+  }
+  const allowedNames = new Set([
+    ...plan.requiredJobs.map((job) => job.name),
+    ...plan.skippedJobs.map((job) => job.name),
+    ...plan.afterBoundaryJobs.map((job) => job.name),
+    plan.producerJobName,
+  ]);
+  for (const job of jobs) {
+    assert(allowedNames.has(job.name), `unplanned API job: ${job.name}`);
+    if (plan.afterBoundaryJobs.some((planned) => planned.name === job.name)) {
+      if (job.status === "queued") {
+        // GitHub can report created_at as started_at for a queued leaf. This
+        // is a queue timestamp, not proof that the consumer executed early.
+        assert.equal(job.conclusion, null, `queued consumer has a conclusion: ${job.name}`);
+        assert.equal(job.completedAt, null, `queued consumer has completed: ${job.name}`);
+      } else {
+        assert(
+          job.status === "in_progress" || job.status === "completed",
+          `unknown post-boundary job state: ${job.name}`,
+        );
+        assert.equal(
+          job.conclusion,
+          job.status === "completed" ? "success" : null,
+          `post-boundary consumer failed/cancelled: ${job.name}`,
+        );
+        assert(
+          producer.completedAt !== null &&
+            job.startedAt !== null &&
+            job.startedAt >= producer.completedAt,
+          `post-boundary job started before successful producer: ${job.name}`,
+        );
+        if (job.status === "in_progress") assert.equal(job.completedAt, null);
+        else assert(job.completedAt !== null && job.completedAt >= job.startedAt);
+      }
+    }
+  }
+  return {
+    plan,
+    expected,
+    expectedDigest,
+    producer,
+    sourceJobs: actualSources
+      .map(({ id, name }) => ({ id, name }))
+      .toSorted((a, b) => a.name.localeCompare(b.name)),
+  };
+}
+
+export function createQualifiedSourceReceipt(
+  input: QualifiedSourceContextInput,
+): QualifiedSourceReceipt {
+  const context = validateSourceContext(input, "preflight");
+  return {
+    schema: "vize.qualified-source-receipt",
+    version: 1,
+    state: "unqualified",
+    identity: context.expected,
+    planSha256: context.expectedDigest,
+    producerJobId: context.producer.id,
+    producerJobName: context.producer.name,
+    sourceJobs: context.sourceJobs,
+  };
+}
+
 export function verifyQualifiedProducer(
   input: QualifiedProducerInput,
 ): QualifiedProducerAssessment {
   try {
-    const expected = qualifiedIdentityFromUnknown(input.expectation);
-    assert.equal(expected.workflowSha, expected.sourceRevision, "foreign source driver refused");
-    const plan = qualifiedPlanFromUnknown(input.plan);
     const receipt = qualifiedReceiptFromUnknown(input.receipt);
-    sameIdentity(plan.identity, expected);
-    sameIdentity(receipt.identity, expected);
-    const expectedDigest = digest(input.expectation.planSha256, "trusted pre-run plan digest");
-    assert.equal(qualifiedPlanDigest(input.plan), expectedDigest, "stale/untrusted source plan");
-    assert.equal(receipt.planSha256, expectedDigest, "receipt has another source plan");
-    assert.equal(
-      plan.closureSha256,
-      digest(input.expectation.closureSha256, "trusted source closure digest"),
-      "stale workflow closure",
-    );
-    assert.equal(receipt.producerJobName, plan.producerJobName, "unexpected producer job");
-
-    const run = jsonRecord(input.run, "source run API");
-    assert.equal(run.id, expected.runId, "source run ID");
-    assert.equal(run.run_attempt, expected.runAttempt, "superseded source attempt");
-    assert.equal(run.head_sha, expected.sourceRevision, "source run revision");
-    assert.equal(run.event, expected.event, "source run event");
-    assert.equal(run.path, expected.workflowPath, "source workflow path");
-    assert.equal(
-      jsonRecord(run.repository, "source repository API").full_name,
-      expected.repository,
-    );
-    assert.equal(
-      jsonRecord(run.head_repository, "head repository API").full_name,
-      expected.repository,
-      "foreign source repository",
-    );
-    const ref = expected.workflowRef.split("@refs/")[1];
-    assert(ref);
-    assert.equal(run.head_branch, ref.replace(/^(?:heads|tags)\//, ""), "source workflow ref");
-    assert(
-      ((run.status === "queued" || run.status === "in_progress") && run.conclusion === null) ||
-        (run.status === "completed" && run.conclusion === "success"),
-      "source parent failed/cancelled or is not running",
-    );
-    const headCommit = jsonRecord(run.head_commit, "source run commit");
-    assert.equal(headCommit.id, expected.sourceRevision, "source run commit ID");
-    assert.equal(headCommit.tree_id, expected.sourceTree, "source run tree");
-    const commit = jsonRecord(input.commit, "source Git commit API");
-    assert.equal(commit.sha, expected.sourceRevision, "source Git commit");
-    assert.equal(jsonRecord(commit.tree, "source Git tree API").sha, expected.sourceTree);
-
-    const references = jsonArray(run.referenced_workflows, "actual referenced workflows").map(
-      (value) => {
-        const reference = jsonRecord(value, "actual workflow reference");
-        return {
-          path: jsonText(reference.path, "actual workflow path"),
-          sha: jsonText(reference.sha, "actual workflow revision"),
-          ref: jsonText(reference.ref, "actual workflow ref"),
-        };
-      },
-    );
-    assert.deepEqual(
-      references.sort((a, b) => a.path.localeCompare(b.path)),
-      plan.referencedWorkflows,
-      "missing/unplanned/cross-source nested workflow",
-    );
-
-    const jobs = sourceJobsFromApi(input.jobs, expected);
-    const byName = new Map(jobs.map((job) => [job.name, job]));
-    const producer = completedSuccess(byName.get(plan.producerJobName), plan.producerJobName);
-    assert.equal(producer.id, receipt.producerJobId, "receipt has another producer job ID");
-    const actualSources = plan.requiredJobs.map(({ name }) =>
-      completedSuccess(byName.get(name), name),
-    );
+    const context = validateSourceContext(input, "completed");
+    sameIdentity(receipt.identity, context.expected);
+    assert.equal(receipt.planSha256, context.expectedDigest, "receipt has another source plan");
+    assert.equal(receipt.producerJobName, context.producer.name, "unexpected producer job");
+    assert.equal(receipt.producerJobId, context.producer.id, "receipt has another producer job ID");
     assert.deepEqual(
       receipt.sourceJobs.toSorted((a, b) => a.name.localeCompare(b.name)),
-      actualSources
-        .map(({ id, name }) => ({ id, name }))
-        .toSorted((a, b) => a.name.localeCompare(b.name)),
+      context.sourceJobs,
       "receipt source job identities differ",
     );
-    for (const job of actualSources)
-      assert(
-        job.completedAt !== null &&
-          producer.startedAt !== null &&
-          job.completedAt <= producer.startedAt,
-        `producer started before complete source closure: ${job.name}`,
-      );
-    for (const { name } of plan.skippedJobs) {
-      const job = byName.get(name);
-      assert(job, `missing explicitly inapplicable job: ${name}`);
-      assert.equal(job.status, "completed", `inapplicable job not terminal: ${name}`);
-      assert.equal(job.conclusion, "skipped", `inapplicable job executed unexpectedly: ${name}`);
-    }
-    const allowedNames = new Set([
-      ...plan.requiredJobs.map((job) => job.name),
-      ...plan.skippedJobs.map((job) => job.name),
-      ...plan.afterBoundaryJobs.map((job) => job.name),
-      plan.producerJobName,
-    ]);
-    for (const job of jobs) {
-      assert(allowedNames.has(job.name), `unplanned API job: ${job.name}`);
-      if (plan.afterBoundaryJobs.some((planned) => planned.name === job.name)) {
-        if (job.status === "queued") {
-          // GitHub can report created_at as started_at for a queued leaf. This
-          // is a queue timestamp, not proof that the consumer executed early.
-          assert.equal(job.conclusion, null, `queued consumer has a conclusion: ${job.name}`);
-          assert.equal(job.completedAt, null, `queued consumer has completed: ${job.name}`);
-        } else {
-          assert(
-            job.status === "in_progress" || job.status === "completed",
-            `unknown post-boundary job state: ${job.name}`,
-          );
-          assert.equal(
-            job.conclusion,
-            job.status === "completed" ? "success" : null,
-            `post-boundary consumer failed/cancelled: ${job.name}`,
-          );
-          assert(
-            producer.completedAt !== null &&
-              job.startedAt !== null &&
-              job.startedAt >= producer.completedAt,
-            `post-boundary job started before successful producer: ${job.name}`,
-          );
-          if (job.status === "in_progress") assert.equal(job.completedAt, null);
-          else assert(job.completedAt !== null && job.completedAt >= job.startedAt);
-        }
-      }
-    }
-    return { ready: true, blockers: [], scope: plan.scope };
+    return { ready: true, blockers: [], scope: context.plan.scope };
   } catch (error) {
     return { ready: false, blockers: [error instanceof Error ? error.message : String(error)] };
   }
