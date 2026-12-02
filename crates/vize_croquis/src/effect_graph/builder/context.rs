@@ -1,7 +1,7 @@
-use super::deps::collect_binding_pattern_names;
 use super::{collect_reactive_sources, collect_vue_api_aliases, scoped_node_name};
 use oxc_ast::ast::{Declaration, Program, Statement, VariableDeclaration};
 use vize_carton::{CompactString, FxHashMap, FxHashSet};
+use vize_l1_to_l2::script_effects::reads::collect_binding_pattern_names;
 
 #[derive(Debug, Default, Clone)]
 pub(super) struct EffectBuildContext {

@@ -1,12 +1,10 @@
 //! Compiler macro-shadow bindings and project reactive edges from the same script declarations.
 use crate::{SfcDescriptor, SfcScriptBlock};
 use vize_carton::{CompactString, FxHashSet};
-use vize_croquis::{
-    EffectGraph, EffectGraphScript,
-    effect_graph::{ObservedEffectError, ObservedEffectScript, visit_sfc_effect_graph},
-};
 use vize_l1::container::vue::ScriptRole;
 use vize_l1::embed::authored_program::AuthoredProgram;
+use vize_l1_to_l2::script_effects::{ScriptEffectError, ScriptEffectInput, visit_sfc_effect_facts};
+use vize_l2::analysis::effect_graph::EffectGraph;
 use vize_l2::query::script::{DeclarationExport, ScriptDeclarationKind};
 
 #[derive(Debug)]
@@ -23,7 +21,7 @@ pub struct ScriptBindingProducts {
 pub enum ScriptBindingError {
     Selection,
     ExternalScript,
-    Effect(ObservedEffectError),
+    Effect(ScriptEffectError),
 }
 
 /// Project the descriptor's inline scripts into compiler shadow sets and the
@@ -37,7 +35,7 @@ pub fn script_binding_products(
     let setup = selected(descriptor, descriptor.script_setup.as_ref(), setup, true)?;
     let mut ordinary_names = FxHashSet::default();
     let mut setup_names = FxHashSet::default();
-    let effects = visit_sfc_effect_graph(ordinary.as_ref(), setup.as_ref(), |role, binding| {
+    let effects = visit_sfc_effect_facts(ordinary.as_ref(), setup.as_ref(), |role, binding| {
         if matches!(
             binding.export,
             DeclarationExport::Local | DeclarationExport::Named
@@ -68,7 +66,7 @@ fn selected<'p, 'a>(
     block: Option<&SfcScriptBlock<'_>>,
     program: Option<&'p AuthoredProgram<'a>>,
     setup: bool,
-) -> Result<Option<ObservedEffectScript<'p, 'a>>, ScriptBindingError> {
+) -> Result<Option<ScriptEffectInput<'p, 'a>>, ScriptBindingError> {
     let (block, program) = match (block, program) {
         (None, None) => return Ok(None),
         (Some(block), Some(program)) => (block, program),
@@ -87,8 +85,7 @@ fn selected<'p, 'a>(
     {
         return Err(ScriptBindingError::Selection);
     }
-    EffectGraphScript::new(frame.source(), block.lang.as_deref())
-        .with_original(program)
+    ScriptEffectInput::new(frame.source(), block.lang.as_deref(), program)
         .map(Some)
         .map_err(ScriptBindingError::Effect)
 }

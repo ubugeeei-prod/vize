@@ -1,6 +1,10 @@
 use super::EffectEdge;
-use std::collections::{BTreeMap, BTreeSet};
-use vize_carton::CompactString;
+use alloc::{
+    collections::{BTreeMap, BTreeSet},
+    vec,
+    vec::Vec,
+};
+use vize_l0::CompactString;
 
 pub(super) fn cycle_summary(edges: &[EffectEdge]) -> (usize, usize) {
     let mut forward: BTreeMap<CompactString, Vec<CompactString>> = BTreeMap::new();

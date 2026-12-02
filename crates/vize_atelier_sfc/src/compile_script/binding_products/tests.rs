@@ -12,6 +12,10 @@ use std::alloc::System;
 use vize_carton::{Allocator, SourceBlock, SourceRoot};
 use vize_croquis::{EffectGraphScript, build_effect_graph_from_sfc_scripts};
 use vize_l1::embed::authored_program::AuthoredProgram;
+use vize_l1_to_l2::script_effects::{
+    ScriptEffectError as ObservedEffectError, ScriptEffectInput as ObservedEffectScript,
+    visit_sfc_effect_facts as visit_sfc_effect_graph,
+};
 
 #[global_allocator]
 static ALLOCATOR: CountingAllocator<System> = CountingAllocator::system();
@@ -150,14 +154,14 @@ fn different_bytes_profiles_and_overlapping_scripts_refuse() {
     );
     let input = EffectGraphScript::new(source, Some("ts"));
     assert!(matches!(
-        EffectGraphScript::new(&copy, Some("ts")).with_original(&program),
+        ObservedEffectScript::new(&copy, Some("ts"), &program),
         Err(ObservedEffectError::Source)
     ));
     assert!(matches!(
-        EffectGraphScript::new(source, Some("tsx")).with_original(&program),
+        ObservedEffectScript::new(source, Some("tsx"), &program),
         Err(ObservedEffectError::Grammar)
     ));
-    let receipt = input.with_original(&program).unwrap();
+    let receipt = ObservedEffectScript::new(input.source, input.lang, &program).unwrap();
     assert!(matches!(
         visit_sfc_effect_graph(Some(&receipt), Some(&receipt), |_, _| {}),
         Err(ObservedEffectError::OverlappingBlocks)
@@ -167,9 +171,7 @@ fn different_bytes_profiles_and_overlapping_scripts_refuse() {
         SourceRoot::new(&copy).unwrap().whole_block(),
         program.source_type(),
     );
-    let separate = EffectGraphScript::new(&copy, Some("ts"))
-        .with_original(&other)
-        .unwrap();
+    let separate = ObservedEffectScript::new(&copy, Some("ts"), &other).unwrap();
     assert!(matches!(
         visit_sfc_effect_graph(Some(&receipt), Some(&separate), |_, _| {}),
         Err(ObservedEffectError::Source)

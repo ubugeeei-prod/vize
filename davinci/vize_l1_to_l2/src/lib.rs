@@ -74,6 +74,7 @@ pub mod native_vue2;
 pub mod partial;
 pub mod pass;
 pub mod registry;
+pub mod script_effects;
 pub mod vue_file;
 
 pub use lower::{

@@ -22,6 +22,8 @@ autotests = false
 metadata.vize.stability = "experimental"
 
 [features]
+# Project compiler shadow declarations and effect edges from original script syntax.
+script-effect-queries = ["vize_l2/script-effect-queries"]
 component-text-condense = []
 lexical-arrow-initializers = [
   "vize_l1/retained-expressions",

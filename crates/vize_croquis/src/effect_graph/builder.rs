@@ -1,13 +1,11 @@
 //! Parser-driven effect graph construction.
 
 mod context;
-mod deps;
 mod sfc;
 
 pub use sfc::{EffectGraphScript, build_effect_graph_from_sfc_scripts};
 
 use context::{EffectBuildContext, context_for_program, variable_declaration_from_statement};
-use deps::collect_argument_deps;
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
     BindingPattern, CallExpression, Expression, Program, Statement, VariableDeclaration,
@@ -15,6 +13,7 @@ use oxc_ast::ast::{
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use vize_carton::{CompactString, FxHashMap, FxHashSet, cstr};
+use vize_l1_to_l2::script_effects::reads::collect_argument_deps;
 
 use super::EffectGraph;
 

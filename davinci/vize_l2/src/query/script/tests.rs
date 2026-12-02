@@ -1,7 +1,9 @@
 use super::*;
 use alloc::format;
+use oxc_ast::ast::VariableDeclarationKind;
 use oxc_span::SourceType;
 use vize_l0::{Allocator, SourceRoot};
+use vize_l1::embed::authored_program::AuthoredProgram;
 
 #[test]
 fn ordered_direct_names_keep_forms_raw_spans_and_declaration_merging() {

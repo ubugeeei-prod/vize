@@ -4,10 +4,13 @@
 //! those facts as a deterministic, serializable contract for diagnostics,
 //! reports, editor overlays, and Playground rendering.
 
-use crate::effect_graph::{EffectGraph, EffectNodeId};
+use crate::effect_graph::EffectGraph;
 use crate::reactivity::{ReactiveKind, ReactivityLoss, ReactivityLossKind, ReactivityTracker};
 use serde::Serialize;
 use vize_carton::CompactString;
+pub use vize_l2::analysis::effect_graph::{
+    ReactivityEffectEdgeOverlay, ReactivityEffectGraphOverlay,
+};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -58,21 +61,6 @@ pub struct ReactivityLossOverlay {
     pub extracted_props: Vec<CompactString>,
     pub start: u32,
     pub end: u32,
-}
-
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct ReactivityEffectGraphOverlay {
-    pub edges: Vec<ReactivityEffectEdgeOverlay>,
-    pub cycle: Option<Vec<EffectNodeId>>,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct ReactivityEffectEdgeOverlay {
-    pub from: EffectNodeId,
-    pub to: EffectNodeId,
-    pub category: &'static str,
 }
 
 impl ReactivityOverlay {
@@ -139,12 +127,6 @@ impl ReactivityTracker {
 
     pub fn overlay_with_effect_graph(&self, effect_graph: &EffectGraph) -> ReactivityOverlay {
         ReactivityOverlay::from_tracker_and_effect_graph(self, Some(effect_graph))
-    }
-}
-
-impl EffectGraph {
-    pub fn overlay(&self) -> ReactivityEffectGraphOverlay {
-        ReactivityEffectGraphOverlay::from_effect_graph(self)
     }
 }
 
@@ -247,25 +229,6 @@ impl ReactivityLossOverlay {
         }
 
         overlay
-    }
-}
-
-impl ReactivityEffectGraphOverlay {
-    fn from_effect_graph(effect_graph: &EffectGraph) -> Self {
-        let mut edges: Vec<_> = effect_graph
-            .edges()
-            .map(|edge| ReactivityEffectEdgeOverlay {
-                from: edge.from.clone(),
-                to: edge.to.clone(),
-                category: "effectEdge",
-            })
-            .collect();
-        edges.sort_by(|left, right| left.from.cmp(&right.from).then(left.to.cmp(&right.to)));
-
-        Self {
-            edges,
-            cycle: effect_graph.find_cycle(),
-        }
     }
 }
 

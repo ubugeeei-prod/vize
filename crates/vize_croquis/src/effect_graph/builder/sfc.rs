@@ -72,15 +72,6 @@ impl EffectGraphScript<'_> {
         syntax: &'p vize_l1::embed::authored_program::AuthoredProgram<'a>,
     ) -> Result<super::observed::ObservedEffectScript<'p, 'a>, super::observed::ObservedEffectError>
     {
-        use super::observed::{ObservedEffectError, ObservedEffectScript};
-        if !core::ptr::eq(self.source, syntax.block().source()) {
-            return Err(ObservedEffectError::Source);
-        }
-        if syntax.source_type() != SourceType::from_path(self.virtual_path()).unwrap_or_default() {
-            return Err(ObservedEffectError::Grammar);
-        }
-        vize_l2::query::script::ScriptDeclarations::new(syntax)
-            .map(ObservedEffectScript::new)
-            .map_err(ObservedEffectError::Syntax)
+        super::observed::ObservedEffectScript::new(self.source, self.lang, syntax)
     }
 }

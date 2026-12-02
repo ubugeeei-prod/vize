@@ -43,6 +43,8 @@ script-queries = ["observed-queries", "vize_l1/script-queries"]
 composed-template-analysis = []
 # Direct declaration names of one original script, including destructuring.
 script-declaration-queries = ["vize_l1/authored-script-queries"]
+# Native effect facts and compiler shadow declarations over the same Programs.
+script-effect-queries = ["script-declaration-queries"]
 
 [dependencies]
 oxc_ast = { workspace = true }
@@ -52,6 +54,7 @@ oxc_span = { workspace = true }
 oxc_syntax = { workspace = true }
 vize_l0 = { workspace = true }
 vize_l1.workspace = true
+serde.workspace = true
 
 [[test]]
 name = "file_program_unwind_alloc"
@@ -60,7 +63,6 @@ harness = false
 
 [dev-dependencies]
 davinci_test_support.workspace = true
-serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
 vize_armature.workspace = true

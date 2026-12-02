@@ -194,7 +194,6 @@ paths = [
   "davinci/vize_l0/src/source_range/tests.rs",
   "crates/vize_carton/tests/loading.rs",
   "crates/vize_croquis/src/declaration_ts.rs",
-  "crates/vize_croquis/src/effect_graph.rs",
   "crates/vize_croquis/src/hoist.rs",
   "crates/vize_croquis/src/import_resolver.rs",
   "crates/vize_croquis/src/reactivity_tracking/summary.rs",

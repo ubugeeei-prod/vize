@@ -1,13 +1,14 @@
 //! Reactive dependency extraction for effect graph builders.
 
+use alloc::collections::BTreeSet;
 use oxc_ast::ast::{Argument, BindingPattern, Expression, FunctionBody, Statement};
-use vize_carton::{CompactString, FxHashSet};
+use vize_l0::{CompactString, FxHashSet};
 
-pub(super) fn collect_argument_deps(
+pub fn collect_argument_deps(
     argument: &Argument<'_>,
     reactive_sources: &FxHashSet<CompactString>,
     excluded: &FxHashSet<CompactString>,
-    deps: &mut std::collections::BTreeSet<CompactString>,
+    deps: &mut BTreeSet<CompactString>,
 ) {
     match argument {
         Argument::ArrowFunctionExpression(arrow) => {
@@ -34,7 +35,7 @@ fn collect_body_deps(
     body: &FunctionBody<'_>,
     reactive_sources: &FxHashSet<CompactString>,
     excluded: &FxHashSet<CompactString>,
-    deps: &mut std::collections::BTreeSet<CompactString>,
+    deps: &mut BTreeSet<CompactString>,
 ) {
     for statement in body.statements.iter() {
         collect_statement_deps(statement, reactive_sources, &mut excluded.clone(), deps);
@@ -45,7 +46,7 @@ fn collect_statement_deps(
     statement: &Statement<'_>,
     reactive_sources: &FxHashSet<CompactString>,
     excluded: &mut FxHashSet<CompactString>,
-    deps: &mut std::collections::BTreeSet<CompactString>,
+    deps: &mut BTreeSet<CompactString>,
 ) {
     match statement {
         Statement::ExpressionStatement(statement) => {
@@ -85,7 +86,7 @@ fn collect_expression_deps(
     expression: &Expression<'_>,
     reactive_sources: &FxHashSet<CompactString>,
     excluded: &FxHashSet<CompactString>,
-    deps: &mut std::collections::BTreeSet<CompactString>,
+    deps: &mut BTreeSet<CompactString>,
 ) {
     match expression {
         Expression::Identifier(identifier) => {
@@ -215,7 +216,7 @@ fn collect_simple_assignment_target_deps(
     target: &oxc_ast::ast::SimpleAssignmentTarget<'_>,
     reactive_sources: &FxHashSet<CompactString>,
     excluded: &FxHashSet<CompactString>,
-    deps: &mut std::collections::BTreeSet<CompactString>,
+    deps: &mut BTreeSet<CompactString>,
 ) {
     match target {
         oxc_ast::ast::SimpleAssignmentTarget::AssignmentTargetIdentifier(identifier) => {
@@ -256,7 +257,7 @@ fn collect_binding_pattern_names_from_params(
     }
 }
 
-pub(super) fn collect_binding_pattern_names(
+pub fn collect_binding_pattern_names(
     pattern: &BindingPattern<'_>,
     names: &mut FxHashSet<CompactString>,
 ) {
