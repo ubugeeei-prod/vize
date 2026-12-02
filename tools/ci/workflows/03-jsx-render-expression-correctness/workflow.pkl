@@ -4,7 +4,7 @@ import "../../lib/Actions.pkl" as ci
 // and zero steps after the dedicated host remained unavailable. No samples ran.
 
 name = "JSX fixed-source correctness (one-off)"
-`run-name` = "JSX correctness source859ae6b / ${{ github.run_id }}"
+`run-name` = "JSX correctness source356d324 / ${{ github.run_id }}"
 on {
   push { branches = List("ci/jsx-render-expression-correctness-20261203") }
 }
@@ -27,7 +27,7 @@ jobs {
     `timeout-minutes` = 90
     env {
       CORRECTNESS_SOURCE_CHECKOUT = "${{ github.workspace }}/correctness-source"
-      CORRECTNESS_PLAN_SHA256 = "7b876b3dfa279911490d4750dd1acbce19d8dab7dd46fd7d2114d6093459d853"
+      CORRECTNESS_PLAN_SHA256 = "4c6d0401a22e9674d60dc870773d3c3f6cd219aa9846071b7dc12b3a66f7bc33"
     }
     steps = new Listing {
       ci.command("Initialize retained failure evidence before tool setup", #"""
@@ -43,8 +43,9 @@ jobs {
         name = "Check out the fixed audited source and four lockfiles"
         uses = ci.checkout
         with {
-          ref = "859ae6b26c9360bedec2b066deb568df8c391863"
+          ref = "356d3248d435ce762380322ec086e17c82c799aa"
           path = "correctness-source"
+          `fetch-depth` = 2
           `persist-credentials` = false
         }
       }

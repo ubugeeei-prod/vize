@@ -17,6 +17,7 @@ import {
   sourceControls,
   sourceRef,
   sourceTree,
+  verifySourceRepair,
   write,
 } from "./contract.ts";
 
@@ -147,6 +148,7 @@ try {
   assert.deepEqual(plan.rustCases, rustCases);
   for (const [file, expected] of Object.entries(plan.scripts))
     assert.equal(hash(fs.readFileSync(path.join(scripts, file))), expected);
+  write(path.join(evidence, "source-repair.json"), verifySourceRepair(plan.sourceRepair, source));
   write(path.join(evidence, "plan.json"), plan);
   write(path.join(evidence, "observer.json"), {
     head: execFileSync("git", ["rev-parse", "HEAD"], { cwd: path.join(scripts, "../../../../..") })

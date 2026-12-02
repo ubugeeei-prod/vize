@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
-export const sourceRef = "859ae6b26c9360bedec2b066deb568df8c391863";
-export const sourceTree = "9076b0dab43ddc132d3290bc8b4b68b769294b22";
+export const sourceRef = "356d3248d435ce762380322ec086e17c82c799aa";
+export const sourceTree = "979dcfebc092169f336c6f50882c8512cda07481";
 export const locks = {
   "Cargo.lock": "9267ca6e86f728b225846ed624fedc00bbf7c212dbd1854431448c9cd4847a05",
   "crates/vize_incremental/providers/graph/Cargo.lock":
@@ -109,6 +110,41 @@ export function record(value: unknown): asserts value is Record<string, unknown>
 }
 export function array(value: unknown): asserts value is unknown[] {
   assert.ok(Array.isArray(value));
+}
+
+/** Verify the one-line repair against its failed parent without changing source. */
+export function verifySourceRepair(value: unknown, source: string) {
+  record(value);
+  assert.equal(value.baselineRef, "859ae6b26c9360bedec2b066deb568df8c391863");
+  assert.equal(value.baselineTree, "9076b0dab43ddc132d3290bc8b4b68b769294b22");
+  assert.equal(value.candidateRef, sourceRef);
+  assert.equal(value.candidateTree, sourceTree);
+  const baseline = value.baselineRef;
+  const file = "davinci/vize_l4/src/targets/ts/render_expr.rs";
+  assert.equal(value.changedPath, file);
+  const git = (...args: string[]) => execFileSync("git", args, { cwd: source });
+  assert.equal(git("rev-parse", "HEAD^").toString().trim(), baseline);
+  assert.equal(git("rev-parse", `${baseline}^{tree}`).toString().trim(), value.baselineTree);
+  assert.deepEqual(git("diff", "--name-only", baseline, sourceRef).toString().trim().split("\n"), [
+    file,
+  ]);
+  const before = git("show", `${baseline}:${file}`).toString();
+  const after = git("show", `${sourceRef}:${file}`).toString();
+  assert.equal(
+    after.replace(
+      "use super::module::{Cx, JsxModuleRefusal as ModuleProjectionError};",
+      "use super::module::{Cx, ModuleProjectionError};",
+    ),
+    before,
+  );
+  const forward = git("diff", "--binary", baseline, sourceRef, "--", file);
+  const inverse = git("diff", "--binary", sourceRef, baseline, "--", file);
+  assert.equal(hash(forward), value.forwardPatchSha256);
+  assert.equal(hash(inverse), value.inversePatchSha256);
+  assert.equal(forward.toString(), value.forwardPatch);
+  assert.equal(inverse.toString(), value.inversePatch);
+  execFileSync("git", ["apply", "--reverse", "--check"], { cwd: source, input: forward });
+  return { ...value, runtimeInverseChecked: true, sourceUnchanged: true };
 }
 export function write(file: string, value: unknown) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
