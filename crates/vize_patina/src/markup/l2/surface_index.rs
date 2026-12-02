@@ -190,7 +190,7 @@ pub(in crate::markup) fn find<'i, 'a>(
 mod tests {
     use super::super::surface::{element_at, element_with_v_pre_at, siblings_with_pre};
     use crate::markup::LintL2Template;
-    use vize_l0::{Allocator, SmallVec};
+    use vize_l0::Allocator;
     use vize_l1::markup::{Element, SurfaceChild};
 
     fn element_ptr(element: Option<&Element<'_>>) -> Option<*const ()> {
@@ -204,9 +204,13 @@ mod tests {
     }
 
     /// Every offset answers exactly as the root descent does.
-    fn assert_matches_descent(source: &str) -> bool {
+    fn assert_matches_descent(source: &str, in_dom: bool) -> bool {
         let allocator = Allocator::new();
-        let lowered = LintL2Template::lower(&allocator, source);
+        let lowered = if in_dom {
+            LintL2Template::lower_in_dom(&allocator, source)
+        } else {
+            LintL2Template::lower(&allocator, source)
+        };
         let markup = lowered.markup();
         let surface = &lowered.tree;
         let authored = lowered.authored.as_ref().unwrap_or(surface);
@@ -251,7 +255,21 @@ mod tests {
              text<br><br><pre><pre><code>{{ q }}</code></pre></pre>",
             "<div v-pre><span><b>{{ a }}</b></span></div><div><span v-pre>{{ b }}</span><i/></div>",
         ] {
-            assert!(assert_matches_descent(source), "{source:?} is a partition");
+            assert!(
+                assert_matches_descent(source, false),
+                "{source:?} is a partition"
+            );
+        }
+    }
+
+    #[test]
+    fn browser_repairs_keep_the_authored_scope_and_original_descents() {
+        for source in [
+            "<p v-pre><div><img :alt=\"x\"></div></p><img :alt=\"y\">",
+            "<table><div v-pre><tr><td>{{ raw }}</td></tr></div></table>",
+            "<a v-pre><b><a :href=\"x\">text</a></b></a><img>",
+        ] {
+            assert_matches_descent(source, true);
         }
     }
 
@@ -264,7 +282,7 @@ mod tests {
             "<p><div>x</div></p><ul><li>a<li>b</ul>",
             "<template><div><span></div></span></template>",
         ] {
-            assert_matches_descent(source);
+            assert_matches_descent(source, false);
         }
     }
 }
