@@ -1,5 +1,5 @@
 //! `<rule>.description` for the ecosystem (Nuxt, Vue Router, Pinia, vue-i18n,
-//! Void, Vue Test Utils) and Nuxt config rules. Registered by
+//! Void, Vue Test Utils, Tailwind CSS) and Nuxt config rules. Registered by
 //! [`crate::i18n_rules_markup`], whose module docs state the contract.
 
 /// `(key, en, ja, zh)`.
@@ -21,6 +21,18 @@ pub(crate) static ENTRIES: &[(&str, &str, &str, &str)] = &[
         "Require a `to` target on RouterLink and NuxtLink components",
         "RouterLink と NuxtLink コンポーネントに遷移先の `to` を必須にする",
         "要求 RouterLink 和 NuxtLink 组件提供 `to` 目标",
+    ),
+    (
+        "ecosystem/tailwind-no-duplicate-classes.description",
+        "Disallow duplicate classes in Tailwind CSS class lists",
+        "Tailwind CSS のクラスリストで同じクラスの重複を禁止する",
+        "禁止 Tailwind CSS 类列表中出现重复的类",
+    ),
+    (
+        "ecosystem/tailwind-no-unnecessary-whitespace.description",
+        "Disallow unnecessary whitespace in Tailwind CSS class lists",
+        "Tailwind CSS のクラスリストで不要な空白を禁止する",
+        "禁止 Tailwind CSS 类列表中出现多余的空白",
     ),
     (
         "ecosystem/void-link-require-href.description",

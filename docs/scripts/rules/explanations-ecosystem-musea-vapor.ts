@@ -23,6 +23,20 @@ export const ecosystemMuseaVaporExplanations: readonly ExplanationRecord[] = [
     'nav の内側にあるリンクに `to="/settings"` で移動先を明示します。',
   ],
   [
+    "ecosystem/tailwind-no-duplicate-classes",
+    "The list passed to cn() repeats the flex class.",
+    "Each class appears once in the list.",
+    "cn() に渡したリストで flex クラスが重複しています。",
+    "リストの各クラスを 1 回だけ書きます。",
+  ],
+  [
+    "ecosystem/tailwind-no-unnecessary-whitespace",
+    "The class value starts and ends with a space and separates two classes with two spaces.",
+    "One space separates the classes, with no space at the start or end of the value.",
+    "class の値が空白で始まって空白で終わり、2 つのクラスの間に空白が 2 つあります。",
+    "クラスの間を 1 つの空白で区切り、値の先頭と末尾には空白を置きません。",
+  ],
+  [
     "ecosystem/void-link-require-href",
     "The Link imported from @void/vue omits its href destination.",
     "The same imported Link receives the settings destination through href.",

@@ -33,6 +33,9 @@ const DIRECTIVES: Domain = Domain::new(
 const ECOSYSTEM: Domain = Domain::new(
     "Vue Router, Nuxt, Pinia, vue-i18n, Void and Vue Test Utils APIs used with literal arguments",
 );
+const TAILWIND_CLASSES: Domain = Domain::new(
+    "class lists spelled as written in SFC templates: class values, :class strings, template quasis and object keys, and string arguments of configured class helper calls; escaped strings and computed class names are outside",
+);
 const HTML: Domain =
     Domain::new("HTML conformance of native elements with static attributes in SFC templates");
 const MACROS: Domain = Domain::new(
@@ -121,6 +124,8 @@ pub static RULE_CONTRACTS: &[RuleEntry] = &[
     row!("ecosystem/nuxt-prefer-nuxt-link", Exact, ECOSYSTEM, Warning),
     row!("ecosystem/pinia-prefer-store-to-refs", Complete, ECOSYSTEM, Warning),
     row!("ecosystem/router-link-require-to", Exact, ECOSYSTEM, Error),
+    row!("ecosystem/tailwind-no-duplicate-classes", Exact, TAILWIND_CLASSES, Warning),
+    row!("ecosystem/tailwind-no-unnecessary-whitespace", Exact, TAILWIND_CLASSES, Warning),
     row!("ecosystem/void-link-require-href", Exact, ECOSYSTEM, Error),
     row!("ecosystem/void-link-valid-method", Exact, ECOSYSTEM, Warning),
     row!("ecosystem/vue-i18n-no-missing-key", Complete, ECOSYSTEM, Warning),
