@@ -150,7 +150,7 @@ jobs:
           node --test --test-reporter=tap .qualification/balanced.test.ts | tee
           evidence/statistical-controls.tap
 
-          grep -F "# pass 4" evidence/statistical-controls.tap
+          grep -F "# pass 6" evidence/statistical-controls.tap
 
           grep -F "# fail 0" evidence/statistical-controls.tap
 
@@ -311,7 +311,7 @@ jobs:
           node --test --test-reporter=tap .qualification/lsp-session.test.ts .qualification/balanced.test.ts |
           tee evidence/protocol-controls.log
 
-          grep -E '^# pass 16$' evidence/protocol-controls.log
+          grep -E '^# pass 18$' evidence/protocol-controls.log
 
           node .qualification/protocol-preflight.ts "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE/head"
           "$GITHUB_WORKSPACE/evidence"

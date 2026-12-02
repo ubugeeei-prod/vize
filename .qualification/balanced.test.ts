@@ -33,3 +33,23 @@ test("uncertainty can hold an improved central estimate", () => {
   assert.ok(result.upper95 > 1);
   assert.equal(result.eligibleForParentReview, false);
 });
+test("constant quantized parity or improvement cannot qualify degenerate uncertainty", () => {
+  for (const b of [9, 10]) {
+    const result = summarizeEndpoint(
+      Array.from({ length: 18 }, () => ({ a1: 10, a2: 10, b })),
+      3,
+    );
+    assert.equal(result.standardError, 0);
+    assert.equal(result.inferenceAdmitted, false);
+    assert.equal(result.eligibleForParentReview, false);
+    assert.equal(result.uncertaintyHold, "non-finite or degenerate block uncertainty");
+  }
+});
+test("a nondegenerate improvement qualifies only when its uncertainty upper bound is below one", () => {
+  const rows = [7, 7.5, 8].flatMap((b) => Array.from({ length: 6 }, () => ({ a1: 10, a2: 10, b })));
+  const result = summarizeEndpoint(rows, 3);
+  assert.ok(result.standardError > 0);
+  assert.ok(result.upper95 < 1);
+  assert.equal(result.inferenceAdmitted, true);
+  assert.equal(result.eligibleForParentReview, true);
+});

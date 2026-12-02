@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "status": "Prepared for parent review; no push or dispatch; normalCI/merge remain separate and held",
+  "status": "Conditionally authorized by root after degenerate-uncertainty guard controls; one dispatch only; normalCI/merge remain held",
   "sources": {
     "status": "Composed locally only; no pushes, runtime, Rust builds, or campaigns",
     "base": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
@@ -70,17 +70,17 @@
     {
       "path": ".github/workflows/pr-performance-observation.yml",
       "bytes": 18835,
-      "sha256": "9d75d1ceafde3ee79161dfe4e432bef3cacba77ef8efd8f73493e17f1769c3db"
+      "sha256": "4d81c367a85d07c953febc17c54eff5329dea470d71d677b1fb0710e4ea91b94"
     },
     {
       "path": ".qualification/balanced.test.ts",
-      "bytes": 1636,
-      "sha256": "ce430971a6429a3bb13a5bd2cce5bb915f003de3d4738580e9679f093565b899"
+      "bytes": 2555,
+      "sha256": "c175c99d2513bddbb4935a26a3b9723da7c2af1ea1efebe1b5deb670d3f77d09"
     },
     {
       "path": ".qualification/balanced.ts",
-      "bytes": 2855,
-      "sha256": "f4a868a3d499d4d50bf2ec45b1648a4381943606a50805224dd69628725c3141"
+      "bytes": 3350,
+      "sha256": "d9d87275ab311fa7079e7f926186fa52060417b96551e3280bbb9648ba6cff89"
     },
     {
       "path": ".qualification/build-pair.ts",
@@ -206,7 +206,7 @@
   "statistics": {
     "estimator": "Balanced6-order block means of log(B/sqrt(A1*A2));no control subtraction",
     "uncertainty": "One-sided95% Student-t upper bound on mean block log ratio;df2 CLI3blocks,df3 LSP4blocks;independent representative approximately normal block means assumed",
-    "hold": "Any endpoint upper95>1 or invalid/missing trial/functional mismatch holds.Every scenario and endpoint independently qualifies before parent review.Raw A1/A2/B and same-binary ratios retained.No tolerance/outliers/trialextension"
+    "hold": "Any endpoint upper95>1, degenerate constant block means/zero variance/standard error, nonfinite uncertainty, invalid/missing trial, or functional mismatch holds. Every scenario and endpoint independently qualifies before parent review. Raw A1/A2/B and same-binary ratios retained. No tolerance/outliers/trialextension."
   },
   "release": {
     "recipe": "Independent fresh actual --release -vv builds;actual compiler fatLTO/cgu1/opt3/stripSymbols invocation checked",
@@ -224,9 +224,10 @@
   },
   "validation": {
     "strict": "Native TS7.0.2 strict/noEmit/erasableSyntaxOnly,exact portable layout",
-    "controls": "12transport+4statistical pass16/16;missing kernel boundary and zero timing probes refuse;no productruntime/Rustbuild",
+    "controls": "12 transport +6 statistical controls verified18/18; includes exact-constant parity/improvement refusal and nondegenerate positive; local initial transport startup failure from missing Node PATH retained separately, corrected environment then all18passed; no productruntime/Rustbuild",
     "preflight": "Static original CRLF versioned envelope matches committed product fixture;all8 distinct revision packets pinned/reviewed",
-    "peerReview": "matrix_correctness cleared freshness,causal close ACK,EOF read-only;statistics awaits root review"
+    "peerReview": "matrix_correctness cleared freshness/causal close ACK/EOF read-only; root reviewed statistics and conditionally authorized only the degenerate-uncertainty guard delta before one campaign"
   },
-  "retainedFailures": "Original zero-test,stale-artifact,bad-config-admission,kernelregression,and FX3helper-regression evidence retained;no old evidence overwritten"
+  "retainedFailures": "Original zero-test,stale-artifact,bad-config-admission,kernelregression,and FX3helper-regression evidence retained;no old evidence overwritten",
+  "predecessor": "9d7bccce31d3160a84c880d75265686289bd9286 preserved; only final safety guard/control-count/manifest delta"
 }
