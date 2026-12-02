@@ -95,12 +95,11 @@ impl ServerState {
         let configured = key
             .and_then(|key| key.tsconfig.clone())
             .or_else(|| {
-                loaded
-                    .config
-                    .type_checker
-                    .tsconfig
-                    .as_deref()
-                    .map(|path| base.join(path))
+                super::host::ProjectModel::configured_tsconfig_path(
+                    Some(base),
+                    None,
+                    &loaded.config.type_checker,
+                )
             })
             .unwrap_or_else(|| {
                 conventional
@@ -186,3 +185,6 @@ impl ServerState {
         Ok(compiler)
     }
 }
+
+#[cfg(test)]
+mod tests;
