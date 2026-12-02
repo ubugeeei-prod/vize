@@ -47,8 +47,7 @@ pub(super) fn workspace_edit(
     edits: &[vize_patina::TextEdit],
 ) -> Option<WorkspaceEdit> {
     let body_end = body_start.checked_add(body.len())?;
-    let original_body = ctx.content.get(body_start..body_end)?;
-    if !core::ptr::eq(original_body, body) && original_body != body {
+    if ctx.content.get(body_start..body_end)? != body {
         return None;
     }
     let frame = VersionedSource::new(
@@ -69,7 +68,7 @@ pub(super) fn workspace_edit(
                 .edit(Span::new(start, end), edit.new_text.as_str())
                 .ok()
         })
-        .collect::<Option<vize_l0::SmallVec<[_; 2]>>>()?;
+        .collect::<Option<Vec<_>>>()?;
     let set = EditSet::new(frame, &checked).ok()?;
 
     // No guard escapes this synchronous boundary or crosses an await.
