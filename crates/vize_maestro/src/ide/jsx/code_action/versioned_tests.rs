@@ -197,3 +197,43 @@ fn copied_jsx_buffers_foreign_documents_and_forged_versions_cannot_publish() {
         expected(&uri, 0, 20, Some(7))
     );
 }
+
+#[test]
+fn real_jsx_quote_fix_preserves_both_authored_edits_in_the_complete_action() {
+    const SOURCE: &str = "// 雪🌸\r\nconst C = () => <div class='a'>x</div>;\r\n";
+    for path in ["file:///Quotes.jsx", "file:///Quotes.tsx"] {
+        let state = ServerState::new();
+        let uri = Url::parse(path).unwrap();
+        state
+            .documents
+            .open(uri.clone(), SOURCE.into(), 5, "typescriptreact".into());
+        let (content, revision, version) = snapshot(&state, &uri);
+        let requested = range(1, 27, 30);
+        let edits = serde_json::json!([
+            {"range":{"start":{"line":1,"character":27},"end":{"line":1,"character":28}},"newText":"\""},
+            {"range":{"start":{"line":1,"character":29},"end":{"line":1,"character":30}},"newText":"\""}
+        ]);
+        let expected = |edit| {
+            serde_json::json!([{
+                "title":"Fix: Use double quotes","kind":"quickfix","isPreferred":true,"edit":edit
+            }])
+        };
+        let legacy = JsxCodeActionService::code_actions(&content, &uri, requested);
+        assert_eq!(
+            serde_json::to_value(legacy).unwrap(),
+            expected(serde_json::json!({
+                "changes":{(uri.as_str()):edits}
+            }))
+        );
+        let actual = JsxCodeActionService::code_actions_for_snapshot(
+            &state, &content, &uri, requested, revision, version,
+        );
+        assert_eq!(
+            serde_json::to_value(actual).unwrap(),
+            expected(serde_json::json!({
+                "documentChanges":[{"textDocument":{"uri":uri,"version":5},"edits":edits}]
+            }))
+        );
+        assert_eq!(state.documents.text(&uri).unwrap(), SOURCE);
+    }
+}
