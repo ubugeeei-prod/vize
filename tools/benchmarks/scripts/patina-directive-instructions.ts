@@ -97,7 +97,7 @@ export async function directiveInstructions(
       const executable = join(source, "fixed-directive-instruction-bench");
       copyExecutable(build.binary, executable);
       const prefix = `${role}-${round}.callgrind`;
-      const argv = ["valgrind", "--tool=callgrind", "--instr-atstart=no", "--cache-sim=no", "--branch-sim=no", `--callgrind-out-file=${join(directory, prefix)}.%p`, executable];
+      const argv = ["valgrind", "--tool=callgrind", "--error-exitcode=97", "--instr-atstart=no", "--cache-sim=no", "--branch-sim=no", `--callgrind-out-file=${join(directory, prefix)}.%p`, executable];
       const child = retainedCommand(directory, `${role}-${round}`, argv, { cwd: source, env: guest }, recordCommand);
       writeFileSync(join(directory, `${role}-${round}.stdout.txt`), child.stdout);
       writeFileSync(join(directory, `${role}-${round}.stderr.txt`), child.stderr);

@@ -71,6 +71,8 @@ const receipt = {
   processes: [] as ProcessReceipt[],
   rustc: "", cpu: "", affinityCpu: -1,
   profile: "release; workspace fat LTO / one codegen unit; uninstrumented normal timing",
+  performanceVerdict: "PENDING: wall, RSS and optimized-copy-elision require independent review of all samples, A/A controls and actual assembly; a green job alone is not acceptance",
+  rssMethod: "original harness process-wide peak growth; S2 executes after JSX in each process, so these are process-scoped diagnostics rather than independent per-case peaks",
   buildEnvironment: { rustflags: process.env.RUSTFLAGS ?? null, encodedRustflags: process.env.CARGO_ENCODED_RUSTFLAGS ?? null, rustcWrapper: process.env.RUSTC_WRAPPER ?? null },
   sourceDateEpoch: checked(["git", "show", "-s", "--format=%ct", "HEAD"], { cwd: join(root, "base") }).trim(),
 };
@@ -208,11 +210,11 @@ for (let pair = 0; pair < 6; pair++) {
     for (const bench of ids) {
       const report = join(source, "tools/benchmarks/results/davinci", `${bench}.json`);
       assert(existsSync(report) && statSync(report).isFile(), report);
+      writeFileSync(join(out, `${role}-${pair}-${bench}.json`), readFileSync(report));
       const data = directiveReport(report);
       assert.equal(data.bench_id, bench);
       assert(data.rss_peak_bytes >= 0);
       (reports[role][bench] ??= []).push(data);
-      writeFileSync(join(out, `${role}-${pair}-${bench}.json`), readFileSync(report));
       unlinkSync(report);
     }
   }
