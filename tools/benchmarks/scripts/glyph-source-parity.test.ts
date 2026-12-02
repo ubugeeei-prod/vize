@@ -21,6 +21,8 @@ function prepare() {
   mkdirSync(sourceRoot);
   writeFileSync(join(sourceRoot, "input.vue"), "<div> input </div>\n");
   writeFileSync(join(sourceRoot, "invalid.vue"), Buffer.from([0xff, 10]));
+  for (const file of ["input.tsrx", "note.yaml", "note.yml", "note.md", "note.markdown"])
+    writeFileSync(join(sourceRoot, file), "source bytes\n");
   const git = (args: string[]) => execFileSync("git", args, { cwd: sourceRoot, encoding: "utf8" });
   git(["init", "--quiet"]);
   git(["add", "."]);
@@ -78,8 +80,8 @@ for (const file of fs.readdirSync(root)) {
 void test("complete write parity retains invalid bytes, matching typed errors and immutable inputs", () =>
   fixture(({ options }) => {
     const report = compareGlyphSource(options);
-    assert.equal(report.files, 2);
-    assert.equal(report.changedFiles, 1);
+    assert.equal(report.files, 7);
+    assert.equal(report.changedFiles, 6);
     assert.equal(report.base.status, 2);
     assert.equal(report.head.status, 2);
     assert.equal(report.sourceUnchanged, true);
@@ -97,9 +99,9 @@ void test("rewritten-file differences fail after the complete evidence is retain
     const report = JSON.parse(readFileSync(options.output, "utf8"));
     assert.deepEqual(
       report.mismatches.map((row: { file: string }) => row.file),
-      ["input.vue"],
+      ["input.tsrx", "input.vue", "note.markdown", "note.md", "note.yaml", "note.yml"],
     );
-    assert.equal(report.rows.length, 2);
+    assert.equal(report.rows.length, 7);
   }));
 
 void test("different invalid diagnostic bytes cannot collapse to matching Unicode replacement characters", () =>

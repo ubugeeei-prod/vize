@@ -20,7 +20,7 @@ const git = (root: string, args: string[]) => {
   return result.stdout;
 };
 const formatInputs =
-  /\.(?:vue|html|js|jsx|ts|tsx|mjs|cjs|mts|cts|json|jsonc|css|scss|sass|less|styl)$/;
+  /\.(?:vue|html|js|jsx|ts|tsx|tsrx|mjs|cjs|mts|cts|json|jsonc|yaml|yml|md|markdown|css|scss|sass|less|styl)$/;
 
 // Diagnostics from parallel file formatting may arrive in a different order.
 // Compare a multiset of complete lines, retaining duplicates, blank lines and

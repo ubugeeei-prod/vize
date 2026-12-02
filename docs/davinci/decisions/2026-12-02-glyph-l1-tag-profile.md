@@ -46,6 +46,9 @@ later F4 families. #6847 stays open.
   directories. Invalid UTF-8 is hashed and retained as bytes. Matching typed
   formatter refusals remain errors with their actual exit status. Signals and
   process failures cannot pass as matching refusals.
+- The frozen extension inventory includes TSRX and YAML/Markdown data files;
+  discovered unsupported files retain their original skipped bytes. The
+  evidence does not grant support to those formats or to HTML/CSS files.
 - Parallel diagnostic ordering is compared as a multiset of byte-exact lines,
   with only the physical temporary corpus prefixes normalized. Duplicate lines
   remain counted. The report retains complete raw stdout/stderr in base64,
