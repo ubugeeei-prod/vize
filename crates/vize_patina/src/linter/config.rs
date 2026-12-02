@@ -370,21 +370,20 @@ impl Linter {
     ) -> vize_l0::SmallVec<[crate::markup::RankedMarkupRule<'_>; 96]> {
         let rules = self.registry.rules();
         let rule_names = self.rule_names();
-        self.registry
-            .markup_ranks_named(names)
-            .iter()
-            .copied()
-            .filter(|&rank| rank < count)
-            .filter(|&rank| {
-                rule_names
+        let mut selected = vize_l0::SmallVec::new();
+        for &rank in self.registry.markup_ranks_named(names).iter() {
+            if rank >= count
+                || !rule_names
                     .get(rank)
                     .is_some_and(|name| self.is_rule_enabled(name))
-            })
-            .filter_map(|rank| {
-                let rule = rules.get(rank)?.as_markup_rule()?;
-                Some(crate::markup::RankedMarkupRule::new(rank, rule))
-            })
-            .collect()
+            {
+                continue;
+            }
+            if let Some(rule) = rules.get(rank).and_then(|rule| rule.as_markup_rule()) {
+                selected.push(crate::markup::RankedMarkupRule::new(rank, rule));
+            }
+        }
+        selected
     }
 
     /// Close type-aware sessions and delete this process's session directories.
