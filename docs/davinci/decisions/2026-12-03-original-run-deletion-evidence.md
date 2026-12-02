@@ -22,6 +22,9 @@ The manual deletion audit accepts a separate `differential_run_id`. It verifies 
 successful exact-audit-SHA publisher before downloading the artifact, then verifies
 each checkpoint's original source run independently. New checkpoints pin the
 original run attempt; a later rerun cannot authenticate an earlier observation.
+Legacy layouts remain readable, but a missing original attempt blocks provenance.
+Duplicate pack keys must agree on all three original files byte for byte, including
+the manifest's dialect coverage and the adapter's acceptance counts.
 Historical stability evidence must come from actual `schedule` events. An
 on-demand T2 run can supply candidate evidence but never becomes scheduled history.
 The existing Matrix-run input is unchanged; supplying both inputs fails closed.

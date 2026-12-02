@@ -92,6 +92,7 @@ function checkpoint(day, sourceRevision, tiers) {
     policySha256: policySha,
     registrySha256: registrySha,
     runs: Object.fromEntries(tiers.map((tier, index) => [tier, index + 1])),
+    runAttempts: Object.fromEntries(tiers.map((tier) => [tier, 1])),
     tiers: Object.fromEntries(
       tiers.map((tier) => [
         tier,
@@ -238,6 +239,12 @@ void test("checkpoint source run attempts reach the existing provenance verifier
   evidence.verifyRun = (_id, tier, _sha, _day, attempt) =>
     tier !== "T1" || attempt === undefined || attempt === 1;
   assert(codes(evidence).has("run-provenance"));
+  const legacy = completeEvidence();
+  delete legacy.history[0].runAttempts;
+  assert(
+    codes(legacy).has("run-provenance"),
+    "legacy layout without an original attempt never earns stability credit",
+  );
 });
 
 void test("only stability observations require scheduled source executions", () => {

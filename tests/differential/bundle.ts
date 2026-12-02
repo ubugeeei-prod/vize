@@ -184,7 +184,14 @@ function readBundleRoot(root: string, entries: Map<string, BundleEntry>) {
         const previous = entries.get(key);
         if (previous) {
           // A pack observed by two workers must agree exactly.
-          assert.deepEqual(entry.report, previous.report, `${key}: conflicting duplicate pack`);
+          for (const file of bundleFiles) {
+            assert(
+              fs
+                .readFileSync(path.join(entry.dir, file))
+                .equals(fs.readFileSync(path.join(previous.dir, file))),
+              `${key}: conflicting duplicate pack ${file}`,
+            );
+          }
           continue;
         }
         entries.set(key, entry);
