@@ -99,8 +99,7 @@ void test(
     const messages = lint()
       .filter((diagnostic) => diagnostic.code.startsWith("vize(ecosystem/tailwind-"))
       .map(
-        (diagnostic) =>
-          `${diagnostic.code} ${diagnostic.message.replace(/ \(at [^)]*\)$/u, "")}`,
+        (diagnostic) => `${diagnostic.code} ${diagnostic.message.replace(/ \(at [^)]*\)$/u, "")}`,
       )
       .sort();
     assert.deepEqual(messages, [
