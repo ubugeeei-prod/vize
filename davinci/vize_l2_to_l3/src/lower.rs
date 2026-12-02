@@ -122,7 +122,7 @@ impl<'a> Cx<'a> {
                 let kind = inherited.join(PartitionKind::Dynamic);
                 let id = self.push_op(OpKind::CreateComponent, target_region, component.span, kind);
                 self.capture_component(id, component);
-                if let l2::ComponentCallee::DirectValue(value) = &component.callee {
+                if let l2::ComponentCallee::DirectValue(value, _) = &component.callee {
                     let callee = self.push_op(
                         OpKind::EvaluateCallee,
                         target_region,
@@ -165,7 +165,28 @@ impl<'a> Cx<'a> {
                 self.capture_child_value(id, child.expression);
                 id
             }
-            l2::Op::RenderExpr(expression) => self.lower_render_expr(expression, target_region),
+            l2::Op::RenderExpr(expression) => {
+                self.lower_render_expr(expression, target_region, OpKind::RenderExpr)
+            }
+            l2::Op::RenderSlotProbeOnce(expression) => {
+                self.lower_render_expr(expression, target_region, OpKind::RenderSlotProbeOnce)
+            }
+            l2::Op::DefaultSlotValue(expression) => {
+                self.lower_render_expr(expression, target_region, OpKind::DefaultSlotValue)
+            }
+            l2::Op::SlotObjectProperties(expression) => {
+                self.lower_render_expr(expression, target_region, OpKind::SlotObjectProperties)
+            }
+            l2::Op::SlotProbeLate(probe) | l2::Op::SlotProbeOnce(probe) => {
+                let kind = if matches!(op, l2::Op::SlotProbeLate(_)) {
+                    OpKind::SlotProbeLate
+                } else {
+                    OpKind::SlotProbeOnce
+                };
+                let id = self.push_op(kind, target_region, probe.span, PartitionKind::Dynamic);
+                self.capture_child_value(id, probe.expression);
+                id
+            }
             l2::Op::Comment(comment) => {
                 let id = self.push_op(OpKind::InsertNode, target_region, comment.span, inherited);
                 self.capture_text(id, comment.content, comment.span, true);

@@ -79,7 +79,7 @@ fn both_actual_producers_retain_original_slot_range_and_intrinsic_classification
             assert_eq!(
                 matches!(
                     &component(*root).callee,
-                    vize_l2::op::ComponentCallee::DirectValue(_)
+                    vize_l2::op::ComponentCallee::DirectValue(_, _)
                 ),
                 native
             );

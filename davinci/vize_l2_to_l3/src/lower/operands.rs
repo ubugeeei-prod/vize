@@ -118,7 +118,30 @@ impl<'a> Cx<'a> {
                 None,
                 self.literal(Some(name), component.span),
             ),
-            l2::ComponentCallee::DirectValue(_) => {}
+            l2::ComponentCallee::DirectValue(_, _) => {}
+            l2::ComponentCallee::ResolvedAssetSlots(name)
+            | l2::ComponentCallee::ResolvedAssetArray(name) => {
+                self.add_operand(
+                    op,
+                    Role::Tag,
+                    None,
+                    self.literal(Some(name), component.span),
+                );
+                self.add_operand(
+                    op,
+                    Role::ComponentResolution,
+                    None,
+                    self.literal(Some("resolved-asset"), component.span),
+                );
+            }
+            l2::ComponentCallee::RuntimeValue(l2::ComponentRuntimeValue::Fragment, _) => {
+                self.add_operand(
+                    op,
+                    Role::ComponentResolution,
+                    None,
+                    self.literal(Some("runtime-fragment"), component.span),
+                );
+            }
             l2::ComponentCallee::FrameworkSelection(selection) => {
                 let role = match selection.kind() {
                     l2::FrameworkSelectorKind::Attribute => Role::ComponentAttributeSelector,
@@ -131,6 +154,18 @@ impl<'a> Cx<'a> {
                     self.literal(Some(&selection.index().to_string()), component.span),
                 );
             }
+        }
+        if let Some(children) = component.callee.children_policy() {
+            let policy = match children {
+                l2::ComponentChildren::Slots => "slots",
+                l2::ComponentChildren::Array => "array",
+            };
+            self.add_operand(
+                op,
+                Role::ComponentChildren,
+                None,
+                self.literal(Some(policy), component.span),
+            );
         }
         self.capture_attributes(op, Role::Attribute, None, &component.attributes);
     }

@@ -37,13 +37,16 @@ fn fixture(output: &Allocator) -> crate::Lowered<'_> {
     };
     root.ops.push(Op::Component(Box::new_in(
         ComponentOp {
-            callee: ComponentCallee::DirectValue(Box::new_in(
-                CalleeValue {
-                    expression: value,
-                    span: value.span(),
-                },
-                &&input,
-            )),
+            callee: ComponentCallee::DirectValue(
+                Box::new_in(
+                    CalleeValue {
+                        expression: value,
+                        span: value.span(),
+                    },
+                    &&input,
+                ),
+                vize_l2::op::ComponentChildren::Slots,
+            ),
             attributes: Vec::new_in(&&input),
             bindings,
             children: Region {

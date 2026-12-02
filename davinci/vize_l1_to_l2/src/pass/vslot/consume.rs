@@ -204,7 +204,10 @@ fn visit<'a>(
 ) -> ChildView {
     let id = walk.mint();
     match op {
-        Op::RenderExpr(host) => render_expr::visit(walk, channels, id, host),
+        Op::RenderExpr(host)
+        | Op::RenderSlotProbeOnce(host)
+        | Op::DefaultSlotValue(host)
+        | Op::SlotObjectProperties(host) => render_expr::visit(walk, channels, id, host),
         Op::Element(element) => {
             let slots = bindings(walk, channels, &element.bindings);
             let children = region(walk, channels, &element.children.ops);
@@ -246,13 +249,7 @@ fn visit<'a>(
             group::component(
                 channels,
                 id,
-                match &component.callee {
-                    vize_l2::op::ComponentCallee::Asset(name) => name,
-                    vize_l2::op::ComponentCallee::DirectValue(_) => "component",
-                    vize_l2::op::ComponentCallee::FrameworkSelection(selection) => {
-                        selection.transport_spelling().name()
-                    }
-                },
+                component.callee.legacy_transport_name(),
                 component.span,
                 &own,
                 &children,
@@ -274,9 +271,10 @@ fn visit<'a>(
             }
         }
         Op::Text(text) => implicit_default_content(id, text.span),
-        Op::Interpolation(interpolation) | Op::ChildValue(interpolation) => {
-            implicit_default_content(id, interpolation.span)
-        }
+        Op::Interpolation(interpolation)
+        | Op::ChildValue(interpolation)
+        | Op::SlotProbeLate(interpolation)
+        | Op::SlotProbeOnce(interpolation) => implicit_default_content(id, interpolation.span),
         Op::Comment(comment) => implicit_default_content(id, comment.span),
         Op::If(if_op) => {
             let wrapper = id.and_then(|id| channels.wrappers.get(id));

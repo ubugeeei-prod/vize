@@ -202,8 +202,16 @@ fn visit<'a>(
                 region(walk, channels, env, &component.children.ops);
             });
         }
-        Op::Text(_) | Op::Interpolation(_) | Op::ChildValue(_) | Op::Comment(_) => {}
-        Op::RenderExpr(host) => {
+        Op::Text(_)
+        | Op::Interpolation(_)
+        | Op::ChildValue(_)
+        | Op::SlotProbeLate(_)
+        | Op::SlotProbeOnce(_)
+        | Op::Comment(_) => {}
+        Op::RenderExpr(host)
+        | Op::RenderSlotProbeOnce(host)
+        | Op::DefaultSlotValue(host)
+        | Op::SlotObjectProperties(host) => {
             for part in &host.regions {
                 region(walk, channels, env, &part.region.ops);
             }

@@ -98,6 +98,21 @@ fn note(out: &mut Vec<KeptFragment>, id: Option<NodeId>, op: &Op<'_>) {
         return;
     };
     let mut index = id.index();
+    if let Op::Component(component) = op
+        && let Some(callee) = component.callee.direct_value()
+    {
+        index = index.saturating_add(1);
+        if let Some(node) = NodeId::from_index(index) {
+            // Historical partial packets projected the direct callee as their
+            // synthetic first binding. This is only the compatibility view.
+            out.push(KeptFragment {
+                node: node.index(),
+                span: callee.span,
+                kind: FragmentKind::Binding,
+                visible: span,
+            });
+        }
+    }
     for binding in bindings {
         index = index.saturating_add(1);
         let Some(node) = NodeId::from_index(index) else {
@@ -117,8 +132,14 @@ fn op_surface<'a>(op: &'a Op<'a>) -> (FragmentKind, Span, Option<&'a [BindingOp<
         Op::Element(op) => (FragmentKind::Element, op.span, Some(&op.bindings[..])),
         Op::Component(op) => (FragmentKind::Component, op.span, Some(&op.bindings[..])),
         Op::Text(op) => (FragmentKind::Text, op.span, None),
-        Op::Interpolation(op) | Op::ChildValue(op) => (FragmentKind::Interpolation, op.span, None),
-        Op::RenderExpr(op) => (FragmentKind::RenderExpression, op.span, None),
+        Op::Interpolation(op)
+        | Op::ChildValue(op)
+        | Op::SlotProbeLate(op)
+        | Op::SlotProbeOnce(op) => (FragmentKind::Interpolation, op.span, None),
+        Op::RenderExpr(op)
+        | Op::RenderSlotProbeOnce(op)
+        | Op::DefaultSlotValue(op)
+        | Op::SlotObjectProperties(op) => (FragmentKind::RenderExpression, op.span, None),
         Op::Comment(op) => (FragmentKind::Comment, op.span, None),
         Op::If(op) => (FragmentKind::If, op.span, None),
         Op::And(op) => (FragmentKind::If, op.span, None),

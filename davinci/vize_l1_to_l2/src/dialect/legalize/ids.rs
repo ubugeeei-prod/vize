@@ -46,11 +46,19 @@ fn collect_ops(walk: &mut PageWalk, ops: &[Op<'_>], ids: &mut StdVec<NodeId>) {
                 .regions()
                 .for_each(|region| collect_ops(walk, &region.ops, ids)),
             Op::OriginalFor(for_op) => collect_ops(walk, &for_op.region.ops, ids),
-            Op::RenderExpr(host) => host
+            Op::RenderExpr(host)
+            | Op::RenderSlotProbeOnce(host)
+            | Op::DefaultSlotValue(host)
+            | Op::SlotObjectProperties(host) => host
                 .regions
                 .iter()
                 .for_each(|part| collect_ops(walk, &part.region.ops, ids)),
-            Op::Text(_) | Op::Interpolation(_) | Op::ChildValue(_) | Op::Comment(_) => {}
+            Op::Text(_)
+            | Op::Interpolation(_)
+            | Op::ChildValue(_)
+            | Op::SlotProbeLate(_)
+            | Op::SlotProbeOnce(_)
+            | Op::Comment(_) => {}
         }
     }
 }

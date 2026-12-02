@@ -25,6 +25,11 @@ pub enum OpKind {
     /// Evaluate one direct component operand for its containing call assembly.
     /// The owner is a header; runtime creation consumes this value after props.
     EvaluateCallee = 18,
+    SlotProbeLate = 19,
+    SlotProbeOnce = 20,
+    RenderSlotProbeOnce = 21,
+    DefaultSlotValue = 22,
+    SlotObjectProperties = 23,
 }
 
 impl OpKind {
@@ -51,6 +56,11 @@ impl OpKind {
             Self::SetChildValue => "l3.set-child-value",
             Self::RenderExpr => "l3.render-expr",
             Self::EvaluateCallee => "l3.evaluate-callee",
+            Self::SlotProbeLate => "l3.slot-probe-late",
+            Self::SlotProbeOnce => "l3.slot-probe-once",
+            Self::RenderSlotProbeOnce => "l3.render-slot-probe-once",
+            Self::DefaultSlotValue => "l3.default-slot-value",
+            Self::SlotObjectProperties => "l3.slot-object-properties",
         }
     }
 
@@ -77,6 +87,11 @@ impl OpKind {
             b"l3.set-child-value" => Some(Self::SetChildValue),
             b"l3.render-expr" => Some(Self::RenderExpr),
             b"l3.evaluate-callee" => Some(Self::EvaluateCallee),
+            b"l3.slot-probe-late" => Some(Self::SlotProbeLate),
+            b"l3.slot-probe-once" => Some(Self::SlotProbeOnce),
+            b"l3.render-slot-probe-once" => Some(Self::RenderSlotProbeOnce),
+            b"l3.default-slot-value" => Some(Self::DefaultSlotValue),
+            b"l3.slot-object-properties" => Some(Self::SlotObjectProperties),
             _ => None,
         }
     }

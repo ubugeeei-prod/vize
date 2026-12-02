@@ -35,6 +35,10 @@ pub enum OperandRole {
     ComponentAttributeSelector,
     /// The exact attached binding selected by a framework component header.
     ComponentBindingSelector,
+    /// Explicit new callee resolution; legacy Asset keeps its existing packet.
+    ComponentResolution,
+    /// Explicit slot or array construction chosen before this stage.
+    ComponentChildren,
 }
 
 impl OperandRole {
@@ -61,11 +65,13 @@ impl OperandRole {
             | Self::ForIndex
             | Self::ChildValue
             | Self::ComponentAttributeSelector
-            | Self::ComponentBindingSelector => !present,
+            | Self::ComponentBindingSelector
+            | Self::ComponentResolution
+            | Self::ComponentChildren => !present,
         }
     }
 
-    pub const ALL: [Self; 21] = [
+    pub const ALL: [Self; 23] = [
         Self::Tag,
         Self::Namespace,
         Self::Attribute,
@@ -87,6 +93,8 @@ impl OperandRole {
         Self::ChildValue,
         Self::ComponentAttributeSelector,
         Self::ComponentBindingSelector,
+        Self::ComponentResolution,
+        Self::ComponentChildren,
     ];
 
     #[must_use]
@@ -118,6 +126,8 @@ impl OperandRole {
             Self::ChildValue => "child-value",
             Self::ComponentAttributeSelector => "component-attribute-selector",
             Self::ComponentBindingSelector => "component-binding-selector",
+            Self::ComponentResolution => "component-resolution",
+            Self::ComponentChildren => "component-children",
         }
     }
 }

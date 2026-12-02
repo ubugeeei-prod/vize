@@ -55,7 +55,7 @@ fn rewrite_ops<'a>(
                 );
             }
             Op::Component(component) => {
-                if let vize_l2::op::ComponentCallee::DirectValue(value) = &mut component.callee {
+                if let vize_l2::op::ComponentCallee::DirectValue(value, _) = &mut component.callee {
                     if matches!(value.expression, ExprRef::Filter(_)) {
                         facts.resolve_before_components = true;
                     }
@@ -89,10 +89,13 @@ fn rewrite_ops<'a>(
                     facts,
                 );
             }
-            Op::ChildValue(child) => {
+            Op::ChildValue(child) | Op::SlotProbeLate(child) | Op::SlotProbeOnce(child) => {
                 rewrite_expr(allocator, &mut child.expression, &mut facts.names);
             }
-            Op::RenderExpr(host) => {
+            Op::RenderExpr(host)
+            | Op::RenderSlotProbeOnce(host)
+            | Op::DefaultSlotValue(host)
+            | Op::SlotObjectProperties(host) => {
                 for part in &mut host.regions {
                     rewrite_ops(allocator, source, walk, &mut part.region.ops, texts, facts);
                 }

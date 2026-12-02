@@ -55,7 +55,16 @@ fn invalid(program: &Tables<'_, '_>, operand: &Operand<'_>) -> Option<&'static s
         return Some("owner does not resolve");
     };
     if (operand.role == OperandRole::ChildValue)
-        != matches!(owner.kind, OpKind::SetChildValue | OpKind::RenderExpr)
+        != matches!(
+            owner.kind,
+            OpKind::SetChildValue
+                | OpKind::RenderExpr
+                | OpKind::SlotProbeLate
+                | OpKind::SlotProbeOnce
+                | OpKind::RenderSlotProbeOnce
+                | OpKind::DefaultSlotValue
+                | OpKind::SlotObjectProperties
+        )
     {
         return Some("child-value operand must belong exactly to its child-value operation");
     }
@@ -90,6 +99,20 @@ fn invalid(program: &Tables<'_, '_>, operand: &Operand<'_>) -> Option<&'static s
         || operand.value.text.parse::<usize>().is_err())
     {
         return Some("component selector must be the explicit index on its call header");
+    }
+    if operand.role == OperandRole::ComponentResolution
+        && (owner.kind != OpKind::CreateComponent
+            || operand.value.kind != crate::operand::ValueKind::Literal
+            || !matches!(operand.value.text, "resolved-asset" | "runtime-fragment"))
+    {
+        return Some("component resolution must be an explicit policy on its call header");
+    }
+    if operand.role == OperandRole::ComponentChildren
+        && (owner.kind != OpKind::CreateComponent
+            || operand.value.kind != crate::operand::ValueKind::Literal
+            || !matches!(operand.value.text, "slots" | "array"))
+    {
+        return Some("component children must be an explicit policy on its call header");
     }
     if let Some(handler) = operand.value.native_handler
         && (owner.kind != OpKind::SetEvent

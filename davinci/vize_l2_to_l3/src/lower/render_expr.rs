@@ -9,13 +9,9 @@ impl Cx<'_> {
         &mut self,
         expression: &l2::RenderExprOp<'_>,
         target_region: RegionId,
+        kind: OpKind,
     ) -> OpId {
-        let id = self.push_op(
-            OpKind::RenderExpr,
-            target_region,
-            expression.span,
-            PartitionKind::Dynamic,
-        );
+        let id = self.push_op(kind, target_region, expression.span, PartitionKind::Dynamic);
         self.capture_child_value(id, expression.expression);
         // Each region runs only where its original host syntax invokes it.
         // No ordering edge may force two lazy roots to run together, or make

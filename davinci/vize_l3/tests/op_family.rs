@@ -20,9 +20,17 @@ fn op_kind_mnemonics_are_the_vapor_generalization_set() {
         (OpKind::ChildRef, "l3.child-ref"),
         (OpKind::NextRef, "l3.next-ref"),
         (OpKind::SetChildValue, "l3.set-child-value"),
+        (OpKind::RenderExpr, "l3.render-expr"),
+        (OpKind::EvaluateCallee, "l3.evaluate-callee"),
+        (OpKind::SlotProbeLate, "l3.slot-probe-late"),
+        (OpKind::SlotProbeOnce, "l3.slot-probe-once"),
+        (OpKind::RenderSlotProbeOnce, "l3.render-slot-probe-once"),
+        (OpKind::DefaultSlotValue, "l3.default-slot-value"),
+        (OpKind::SlotObjectProperties, "l3.slot-object-properties"),
     ];
-    assert_eq!(kinds.len(), 17);
-    for (kind, mnemonic) in kinds {
+    assert_eq!(kinds.len(), 24);
+    for (index, (kind, mnemonic)) in kinds.into_iter().enumerate() {
+        assert_eq!(kind as usize, index);
         assert_eq!(kind.mnemonic(), mnemonic);
         assert_eq!(OpKind::from_mnemonic(mnemonic), Some(kind));
     }
