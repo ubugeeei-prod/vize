@@ -9,6 +9,7 @@ strategy {
   `fail-fast` = false
   matrix {
     include = new Listing {
+      new Dynamic { os = "linux"; runner = "blacksmith-32vcpu-ubuntu-2404" }
       new Dynamic { os = "macos"; runner = ci.macos }
       new Dynamic { os = "windows"; runner = ci.windows }
     }

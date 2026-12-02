@@ -91,6 +91,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - os: linux
+            runner: blacksmith-32vcpu-ubuntu-2404
           - os: macos
             runner: blacksmith-12vcpu-macos-15
           - os: windows

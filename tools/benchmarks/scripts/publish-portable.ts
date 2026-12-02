@@ -22,7 +22,7 @@ export function validatePortable(
     data.commit.runUrl,
     /^https:\/\/github.com\/ubugeeei-prod\/vize\/actions\/runs\/\d+$/,
   );
-  assert.ok(["darwin", "win32"].includes(data.runner.platform));
+  assert.ok(["linux", "darwin", "win32"].includes(data.runner.platform));
   assert.ok(Number.isInteger(data.settings.runs) && data.settings.runs >= 3);
   assert.equal(data.settings.warmups, 1);
   assert.ok(Number.isInteger(data.settings.components) && data.settings.components > 0);
