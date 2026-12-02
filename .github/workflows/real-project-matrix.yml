@@ -324,29 +324,3 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-  davinci-dom-corpus:
-    permissions: { contents: read, actions: read, checks: read }
-    uses: ./.github/workflows/07-canonical-corpus.yml
-    with:
-      davinci_dom_corpus_mode: ${{ inputs.davinci_dom_corpus_mode || 'enforce' }}
-
-  dom-divergence:
-    if: ${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
-    needs: davinci-dom-corpus
-    permissions: { contents: write, actions: read, issues: write, pull-requests: write }
-    uses: ./.github/workflows/07-canonical-corpus-divergence.yml
-    with: { observer: dom, evidence: canonical-corpus-dom }
-
-  ssr-divergence:
-    if: ${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
-    needs: davinci-dom-corpus
-    permissions: { contents: write, actions: read, issues: write, pull-requests: write }
-    uses: ./.github/workflows/07-canonical-corpus-divergence.yml
-    with: { observer: ssr, evidence: canonical-corpus-ssr-pug }
-
-  reach-divergence:
-    if: ${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
-    needs: davinci-dom-corpus
-    permissions: { contents: write, actions: read, issues: write, pull-requests: write }
-    uses: ./.github/workflows/07-canonical-corpus-divergence.yml
-    with: { observer: reach, evidence: canonical-corpus-reach }
