@@ -47,6 +47,7 @@ use vize_croquis::TemplateExpression;
 use vize_relief::{DirectiveNode, Namespace};
 
 mod bindings;
+mod component_keys;
 mod dom_types;
 
 pub(crate) use bindings::collect_native_prop_bindings;
@@ -60,6 +61,13 @@ pub(crate) struct NativePropBinding {
 }
 
 impl NativePropBinding {
+    pub(super) fn dynamic_key_target(&self) -> Option<&str> {
+        match &self.target {
+            NativePropTarget::ComponentKey { dynamic_target } => dynamic_target.as_deref(),
+            _ => None,
+        }
+    }
+
     pub(super) fn dom_target_key(&self) -> Option<(&str, u8, &str)> {
         match &self.target {
             NativePropTarget::DomProperty {
@@ -84,7 +92,9 @@ enum NativePropTarget {
         namespace: Namespace,
         name: CompactString,
     },
-    ComponentKey,
+    ComponentKey {
+        dynamic_target: Option<CompactString>,
+    },
     Spread {
         tag: CompactString,
         overridden: Vec<CompactString>,
@@ -151,7 +161,17 @@ pub(super) fn generate_native_prop_statement(
         compact_read,
         share_dom_type,
         literal_target,
-    ): (&str, usize, usize, bool, bool, bool, Option<u32>),
+        dynamic_key_target,
+    ): (
+        &str,
+        usize,
+        usize,
+        bool,
+        bool,
+        bool,
+        Option<u32>,
+        Option<&str>,
+    ),
     template_offset: u32,
     indent: &str,
 ) {
@@ -174,7 +194,7 @@ pub(super) fn generate_native_prop_statement(
     let check_name_start = ts.len();
     append!(*ts, "__vize_native_prop_check_{check_id}");
     let check_name_end = ts.len();
-    let mut argument_anchor = None;
+    let mut key_anchors = None;
     if reused {
         ts.push_str(" = ");
     } else {
@@ -193,16 +213,8 @@ pub(super) fn generate_native_prop_statement(
             } => {
                 dom_types::generate(ts, tag.as_str(), *namespace, name.as_str(), share_dom_type);
             }
-            NativePropTarget::ComponentKey => {
-                // Preserve optionality instead of indexing `key`, which adds
-                // undefined even under exactOptionalPropertyTypes (#14226).
-                ts.push_str(" = (undefined as unknown as (props: ");
-                ts.push_str(crate::virtual_ts::generated_names::lib("Pick").as_str());
-                ts.push_str("<$PublicComponentInputProps, \"key\">) => void)(");
-                let start = ts.len();
-                ts.push('{');
-                argument_anchor = Some(start..ts.len());
-                ts.push_str(" key: ");
+            NativePropTarget::ComponentKey { .. } => {
+                key_anchors = Some(component_keys::open(ts, dynamic_key_target));
             }
             NativePropTarget::Spread {
                 tag,
@@ -255,7 +267,7 @@ pub(super) fn generate_native_prop_statement(
     ts.push_str(generated_expression);
     let value_full_end = ts.len();
     let value_gen_end = value_gen_start + mapped_start + mapped_len;
-    if matches!(native_prop.target, NativePropTarget::ComponentKey) {
+    if matches!(native_prop.target, NativePropTarget::ComponentKey { .. }) {
         ts.push_str(") });\n");
     } else if is_spread {
         ts.push_str(") };\n");
@@ -295,11 +307,8 @@ pub(super) fn generate_native_prop_statement(
             src_range: name_src_start..name_src_end,
         },
     ];
-    if let Some(gen_range) = argument_anchor {
-        sub_spans.push(VizeSubSpan {
-            gen_range,
-            src_range: name_src_start..name_src_end,
-        });
+    if let Some(anchors) = key_anchors {
+        anchors.map(&mut sub_spans, name_src_start..name_src_end);
     }
     if let Some(gen_range) = spread_anchor {
         // TS2698 starts on the synthetic spread operator, not its operand.

@@ -106,6 +106,7 @@ impl TemplateValueCheckTables {
             ),
             native_props: collect_native_prop_bindings(
                 options.template_ast,
+                vize_croquis::facts::component_usage_slice(summary),
                 options.check_options.check_props && !legacy_vue2,
             ),
             directive_values: crate::virtual_ts::script_facts::with_bindings(summary, |bindings| {

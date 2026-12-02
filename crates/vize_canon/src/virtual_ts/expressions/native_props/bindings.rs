@@ -10,6 +10,7 @@ use vize_relief::{
 
 pub(crate) fn collect_native_prop_bindings(
     root: Option<&RootNode<'_>>,
+    usages: &[vize_croquis::analysis::ComponentUsage],
     enabled: bool,
 ) -> NativePropBindings {
     let mut bindings = NativePropBindings::default();
@@ -17,36 +18,44 @@ pub(crate) fn collect_native_prop_bindings(
         return bindings;
     };
     for child in &root.children {
-        collect_child_bindings(child, &mut bindings);
+        collect_child_bindings(child, &mut bindings, usages);
     }
     bindings
 }
 
-fn collect_child_bindings(child: &TemplateChildNode<'_>, bindings: &mut NativePropBindings) {
+fn collect_child_bindings(
+    child: &TemplateChildNode<'_>,
+    bindings: &mut NativePropBindings,
+    usages: &[vize_croquis::analysis::ComponentUsage],
+) {
     match child {
-        TemplateChildNode::Element(element) => collect_element_bindings(element, bindings),
+        TemplateChildNode::Element(element) => collect_element_bindings(element, bindings, usages),
         TemplateChildNode::If(node) => {
             for branch in &node.branches {
                 for child in &branch.children {
-                    collect_child_bindings(child, bindings);
+                    collect_child_bindings(child, bindings, usages);
                 }
             }
         }
         TemplateChildNode::IfBranch(branch) => {
             for child in &branch.children {
-                collect_child_bindings(child, bindings);
+                collect_child_bindings(child, bindings, usages);
             }
         }
         TemplateChildNode::For(node) => {
             for child in &node.children {
-                collect_child_bindings(child, bindings);
+                collect_child_bindings(child, bindings, usages);
             }
         }
         _ => {}
     }
 }
 
-fn collect_element_bindings(element: &ElementNode<'_>, bindings: &mut NativePropBindings) {
+fn collect_element_bindings(
+    element: &ElementNode<'_>,
+    bindings: &mut NativePropBindings,
+    usages: &[vize_croquis::analysis::ComponentUsage],
+) {
     if is_native_tag(element.tag) {
         let renders_as_fragment = renders_as_fragment(element);
         for (index, prop) in element.props.iter().enumerate() {
@@ -114,7 +123,16 @@ fn collect_element_bindings(element: &ElementNode<'_>, bindings: &mut NativeProp
                 bindings.insert(
                     (location.span.start, location.span.end),
                     NativePropBinding {
-                        target: NativePropTarget::ComponentKey,
+                        target: NativePropTarget::ComponentKey {
+                            dynamic_target: (element.tag == "component")
+                                .then(|| {
+                                    usages
+                                        .iter()
+                                        .find(|usage| usage.start == element.loc.span.start)
+                                })
+                                .flatten()
+                                .map(|usage| usage.name.as_str().into()),
+                        },
                         name_start: argument.loc.span.start,
                         name_end: argument.loc.span.end,
                     },
@@ -123,7 +141,7 @@ fn collect_element_bindings(element: &ElementNode<'_>, bindings: &mut NativeProp
         }
     }
     for child in &element.children {
-        collect_child_bindings(child, bindings);
+        collect_child_bindings(child, bindings, usages);
     }
 }
 

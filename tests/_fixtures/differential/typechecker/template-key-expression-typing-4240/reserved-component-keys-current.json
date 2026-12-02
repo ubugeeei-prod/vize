@@ -2,7 +2,7 @@
   {
     "file": "src/Component.vue",
     "line": 8,
-    "column": 40,
+    "column": 37,
     "severity": 1,
     "code": 2322,
     "message": "Type 'string | null' is not assignable to type 'PropertyKey | undefined'.\nType 'null' is not assignable to type 'PropertyKey | undefined'."
@@ -10,7 +10,7 @@
   {
     "file": "src/Component.vue",
     "line": 9,
-    "column": 37,
+    "column": 34,
     "severity": 1,
     "code": 2322,
     "message": "Type '{ id: number; }' is not assignable to type 'PropertyKey | undefined'."
