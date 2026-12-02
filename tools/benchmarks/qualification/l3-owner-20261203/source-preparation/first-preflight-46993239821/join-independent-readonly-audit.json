@@ -1,0 +1,95 @@
+{
+  "schema": "vize.l3-owner-join-readonly-audit.v1",
+  "run": 46993239821,
+  "activation": {
+    "scope": "all12-build-and-correctness-only",
+    "mode": "--combine",
+    "packet": null,
+    "side": null,
+    "workflow_head": "5c5649a9163000cf46fc0af43afbd025c156ec79",
+    "run": "46993239821",
+    "attempt": "1",
+    "source_capsule": {
+      "commit": "2549cb28188f3dd5c91393fac9ff63f78f7683a2",
+      "tree": "2bfb21a4a5bf1c3c50e19f408c5fc028b13001f6",
+      "manifest_sha256": "f8f3ba5ac21065716aae183601ee1a17ac45c8b25d1576df53d342ed7d0624db",
+      "tools_sha256": "cdf0b8c989d92b6847b58f10a9c613b4a7df86fc3757e78d07ee8ddbbe95d756"
+    },
+    "performance_authorized": false,
+    "measurement_windows": 0
+  },
+  "artifact_members": [
+    {
+      "path": "activation/activation-source.completion.json",
+      "sha256": "7b4cffbbc63dadc13a6622ba6a74cb5276949ab07a51c2c2009d4f8cd1e061f6"
+    },
+    {
+      "path": "activation/activation-source.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "activation/activation-source.stdout",
+      "sha256": "e7b0e89b36fcb1f856737a49c4f2f7426a00561e52ae8a260530b62fc487a2c4"
+    },
+    {
+      "path": "activation/capsule-tree.completion.json",
+      "sha256": "7f704b14a94d189afc20af359c15f6a111bfb81bdd1ffbab0e0ded01c5c92471"
+    },
+    {
+      "path": "activation/capsule-tree.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "activation/capsule-tree.stdout",
+      "sha256": "2cd3f115519e32cacdf2545f6583711786d62aabd4afc08a03a7babc8ec27ee5"
+    },
+    {
+      "path": "activation/head.completion.json",
+      "sha256": "9bd48df7d44cbb419c9ac9abb21e463bc53afc0a94864fb29bc643870b8297c0"
+    },
+    {
+      "path": "activation/head.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "activation/head.stdout",
+      "sha256": "ce63c47ad5431a4520614646597f89e1febebbd7a580142e9a22b237c58a38f4"
+    },
+    {
+      "path": "activation/scope.json",
+      "sha256": "bd66f85b058bb8b7b4544ebdce8abecf3d79ffd4239deed2947ab90361db46e5"
+    }
+  ],
+  "member_count": 10,
+  "join_job_log_sha256": "d0dbda7fe7cf7335ead4f3768b071f7d2d64e3f45e354daae3ec98165423b8af",
+  "exact_observed_refusal": "2026-12-02T23:37:17.4642023Z Error: ENOENT: no such file or directory, lstat '/home/runner/work/_temp/l3-owner-preflight-artifacts/l3-owner-preflight-46993239821-1-D-B/build/lane-evidence.json'",
+  "lanes": [
+    {
+      "lane": "D-B",
+      "lane_evidence_present": false
+    },
+    {
+      "lane": "D-C",
+      "lane_evidence_present": false
+    },
+    {
+      "lane": "S-B",
+      "lane_evidence_present": false
+    },
+    {
+      "lane": "S-C",
+      "lane_evidence_present": false
+    },
+    {
+      "lane": "Q-B",
+      "lane_evidence_present": false
+    },
+    {
+      "lane": "Q-C",
+      "lane_evidence_present": false
+    }
+  ],
+  "all12_or328_qualification": false,
+  "performance_evidence": false,
+  "product_processes_executed_by_audit": 0
+}

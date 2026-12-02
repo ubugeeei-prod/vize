@@ -1,0 +1,1241 @@
+{
+  "schema": "vize.l3-owner-root-wire-mechanical-proposal.v1",
+  "scope": "external source-only proposal; original capsule/product/raw evidence unchanged; no build or qualification credit",
+  "run": 46993239821,
+  "lane": "S/C",
+  "build": "S-C-native",
+  "capsule_commit": "2549cb28188f3dd5c91393fac9ff63f78f7683a2",
+  "adapter_path": "src/shipping/root_wire.rs",
+  "adapter_sha256": "e172bda5344d46e5356a829f3b10bf5f8ef8c81a37e2ea89c413538c4e04c5b1",
+  "actual_cargo_completion": {
+    "argv": [
+      "/home/runner/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/cargo",
+      "build",
+      "--locked",
+      "--profile",
+      "release",
+      "--target",
+      "x86_64-unknown-linux-gnu",
+      "--manifest-path",
+      "/tmp/l3-owner-build/package/Cargo.toml",
+      "--no-default-features",
+      "--features",
+      "shipping,candidate-api",
+      "-p",
+      "vize_l3_production_profile",
+      "--bin",
+      "probe",
+      "--target-dir",
+      "/tmp/l3-owner-build/targets/S-C-native",
+      "--message-format=json"
+    ],
+    "env": {
+      "PATH": "/usr/bin:/bin",
+      "LANG": "C",
+      "LC_ALL": "C",
+      "CARGO_HOME": "/home/runner/.cargo",
+      "RUSTC": "/home/runner/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/rustc",
+      "CARGO_INCREMENTAL": "0",
+      "SOURCE_DATE_EPOCH": "1795532544",
+      "RUSTFLAGS": "-C target-cpu=x86-64",
+      "CARGO_BUILD_JOBS": "2"
+    },
+    "cwd": "/tmp/l3-owner-build/package",
+    "status": {
+      "code": 101,
+      "signal": null,
+      "error": null
+    },
+    "pid": 3342,
+    "timeout_ms": 900000,
+    "kill_signal": "SIGKILL",
+    "remaining_budget_ms": 1831973,
+    "stdout": {
+      "bytes": 336722,
+      "sha256": "9bd94827fc19430cc7de60980c321b78228a114b7a987840a21ac5e9f7da1d6d"
+    },
+    "stderr": {
+      "bytes": 10587,
+      "sha256": "806d23fe4792b6de9b52f1d7b6d524b9e1a49a8f114a8e29f6337e18b333f98b"
+    }
+  },
+  "compiler_error_count": 22,
+  "compiler_error_codes": {
+    "private-field-pattern": 1,
+    "E0638": 21
+  },
+  "compiler_errors": [
+    {
+      "code": null,
+      "message": "pattern requires `..` due to inaccessible fields",
+      "primary_spans": [
+        {
+          "file_name": "src/shipping/root_wire.rs",
+          "line_start": 249,
+          "line_end": 249,
+          "byte_start": 9204,
+          "byte_end": 9233
+        }
+      ],
+      "rendered": "error: pattern requires `..` due to inaccessible fields\n   --> src/shipping/root_wire.rs:249:9\n    |\n249 |     let oxc_span::Span { start, end } = span;\n    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    |\nhelp: ignore the inaccessible and unused fields\n    |\n249 |     let oxc_span::Span { start, end, .. } = span;\n    |                                    ++++\n\n"
+    },
+    {
+      "code": "E0638",
+      "message": "`..` required with struct marked as non-exhaustive",
+      "primary_spans": [
+        {
+          "file_name": "src/shipping/root_wire.rs",
+          "line_start": 265,
+          "line_end": 269,
+          "byte_start": 9739,
+          "byte_end": 9810
+        }
+      ],
+      "rendered": "error[E0638]: `..` required with struct marked as non-exhaustive\n   --> src/shipping/root_wire.rs:265:9\n    |\n265 |       let js::IdentifierName {\n    |  _________^\n266 | |         node_id,\n267 | |         span,\n268 | |         name,\n269 | |     } = node;\n    | |_____^\n    |\nhelp: add `..` at the end of the field list to ignore all other fields\n    |\n269 |     , .. } = node;\n    |     ++++\n\n"
+    },
+    {
+      "code": "E0638",
+      "message": "`..` required with struct marked as non-exhaustive",
+      "primary_spans": [
+        {
+          "file_name": "src/shipping/root_wire.rs",
+          "line_start": 278,
+          "line_end": 283,
+          "byte_start": 10011,
+          "byte_end": 10104
+        }
+      ],
+      "rendered": "error[E0638]: `..` required with struct marked as non-exhaustive\n   --> src/shipping/root_wire.rs:278:9\n    |\n278 |       let js::BindingIdentifier {\n    |  _________^\n279 | |         node_id,\n280 | |         span,\n281 | |         name,\n282 | |         symbol_id,\n283 | |     } = node;\n    | |_____^\n    |\nhelp: add `..` at the end of the field list to ignore all other fields\n    |\n283 |     , .. } = node;\n    |     ++++\n\n"
+    },
+    {
+      "code": "E0638",
+      "message": "`..` required with struct marked as non-exhaustive",
+      "primary_spans": [
+        {
+          "file_name": "src/shipping/root_wire.rs",
+          "line_start": 295,
+          "line_end": 300,
+          "byte_start": 10425,
+          "byte_end": 10563
+        }
+      ],
+      "rendered": "error[E0638]: `..` required with struct marked as non-exhaustive\n   --> src/shipping/root_wire.rs:295:17\n    |\n295 |               let js::IdentifierReference {\n    |  _________________^\n296 | |                 node_id,\n297 | |                 span,\n298 | |                 name,\n299 | |                 reference_id,\n300 | |             } = &**node;\n    | |_____________^\n    |\nhelp: add `..` at the end of the field list to ignore all other fields\n    |\n300 |             , .. } = &**node;\n    |             ++++\n\n"
+    },
+    {
+      "code": "E0638",
+      "message": "`..` required with struct marked as non-exhaustive",
+      "primary_spans": [
+        {
+          "file_name": "src/shipping/root_wire.rs",
+          "line_start": 310,
+          "line_end": 316,
+          "byte_start": 10891,
+          "byte_end": 11038
+        }
+      ],
+      "rendered": "error[E0638]: `..` required with struct marked as non-exhaustive\n   --> src/shipping/root_wire.rs:310:17\n    |\n310 |               let js::NumericLiteral {\n    |  _________________^\n311 | |                 node_id,\n312 | |                 span,\n313 | |                 value,\n314 | |                 raw,\n315 | |                 base,\n316 | |             } = &**node;\n    | |_____________^\n    |\nhelp: add `..` at the end of the field list to ignore all other fields\n    |\n316 |             , .. } = &**node;\n    |             ++++\n\n"
+    },
+    {
+      "code": "E0638",
+      "message": "`..` required with struct marked as non-exhaustive",
+      "primary_spans": [
+        {
+          "file_name": "src/shipping/root_wire.rs",
+          "line_start": 335,
+          "line_end": 339,
+          "byte_start": 11919,
+          "byte_end": 12023
+        }
+      ],
+      "rendered": "error[E0638]: `..` required with struct marked as non-exhaustive\n   --> src/shipping/root_wire.rs:335:17\n    |\n335 |               let js::BooleanLiteral {\n    |  _________________^\n336 | |                 node_id,\n337 | |                 span,\n338 | |                 value,\n339 | |             } = &**node;\n    | |_____________^\n    |\nhelp: add `..` at the end of the field list to ignore all other fields\n    |\n339 |             , .. } = &**node;\n    |             ++++\n\n"
+    },
+    {
+      "code": "E0638",
+      "message": "`..` required with struct marked as non-exhaustive",
+      "primary_spans": [
+        {
+          "file_name": "src/shipping/root_wire.rs",
+          "line_start": 343,
+          "line_end": 343,
+          "byte_start": 12185,
+          "byte_end": 12218
+        }
+      ],
+      "rendered": "error[E0638]: `..` required with struct marked as non-exhaustive\n   --> src/shipping/root_wire.rs:343:17\n    |\n343 |             let js::NullLiteral { node_id, span } = &**node;\n    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    |\nhelp: add `..` at the end of the field list to ignore all other fields\n    |\n343 |             let js::NullLiteral { node_id, span , .. } = &**node;\n    |                                                 ++++\n\n"
+    },
+    {
+      "code": "E0638",
+      "message": "`..` required with struct marked as non-exhaustive",
+      "primary_spans": [
+        {
+          "file_name": "src/shipping/root_wire.rs",
+          "line_start": 347,
+          "line_end": 353,
+          "byte_start": 12366,
+          "byte_end": 12523
+        }
+      ],
+      "rendered": "error[E0638]: `..` required with struct marked as non-exhaustive\n   --> src/shipping/root_wire.rs:347:17\n    |\n347 |               let js::StringLiteral {\n    |  _________________^\n348 | |                 node_id,\n349 | |                 span,\n350 | |                 value,\n351 | |                 raw,\n352 | |                 lone_surrogates,\n353 | |             } = &**node;\n    | |_____________^\n    |\nhelp: add `..` at the end of the field list to ignore all other fields\n    |\n353 |             , .. } = &**node;\n    |             ++++\n\n"
+    },
+    {
+      "code": "E0638",
+      "message": "`..` required with struct marked as non-exhaustive",
+      "primary_spans": [
+        {
+          "file_name": "src/shipping/root_wire.rs",
+          "line_start": 363,
+          "line_end": 369,
+          "byte_start": 12877,
+          "byte_end": 13042
+        }
+      ],
+      "rendered": "error[E0638]: `..` required with struct marked as non-exhaustive\n   --> src/shipping/root_wire.rs:363:17\n    |\n363 |               let js::StaticMemberExpression {\n    |  _________________^\n364 | |                 node_id,\n365 | |                 span,\n366 | |                 object,\n367 | |                 property,\n368 | |                 optional,\n369 | |             } = &**node;\n    | |_____________^\n    |\nhelp: add `..` at the end of the field list to ignore all other fields\n    |\n369 |             , .. } = &**node;\n    |             ++++\n\n"
+    },
+    {
+      "code": "E0638",
+      "message": "`..` required with struct marked as non-exhaustive",
+      "primary_spans": [
+        {
+          "file_name": "src/shipping/root_wire.rs",
+          "line_start": 379,
+          "line_end": 385,
+          "byte_start": 13387,
+          "byte_end": 13541
+        }
+      ],
+      "rendered": "error[E0638]: `..` required with struct marked as non-exhaustive\n   --> src/shipping/root_wire.rs:379:17\n    |\n379 |               let js::BinaryExpression {\n    |  _________________^\n380 | |                 node_id,\n381 | |                 span,\n382 | |                 left,\n383 | |                 operator,\n384 | |                 right,\n385 | |             } = &**node;\n    | |_____________^\n    |\nhelp: add `..` at the end of the field list to ignore all other fields\n    |\n385 |             , .. } = &**node;\n    |             ++++\n\n"
+    },
+    {
+      "code": "E0638",
+      "message": "`..` required with struct marked as non-exhaustive",
+      "primary_spans": [
+        {
+          "file_name": "src/shipping/root_wire.rs",
+          "line_start": 395,
+          "line_end": 401,
+          "byte_start": 13878,
+          "byte_end": 14033
+        }
+      ],
+      "rendered": "error[E0638]: `..` required with struct marked as non-exhaustive\n   --> src/shipping/root_wire.rs:395:17\n    |\n395 |               let js::LogicalExpression {\n    |  _________________^\n396 | |                 node_id,\n397 | |                 span,\n398 | |                 left,\n399 | |                 operator,\n400 | |                 right,\n401 | |             } = &**node;\n    | |_____________^\n    |\nhelp: add `..` at the end of the field list to ignore all other fields\n    |\n401 |             , .. } = &**node;\n    |             ++++\n\n"
+    },
+    {
+      "code": "E0638",
+      "message": "`..` required with struct marked as non-exhaustive",
+      "primary_spans": [
+        {
+          "file_name": "src/shipping/root_wire.rs",
+          "line_start": 411,
+          "line_end": 417,
+          "byte_start": 14375,
+          "byte_end": 14540
+        }
+      ],
+      "rendered": "error[E0638]: `..` required with struct marked as non-exhaustive\n   --> src/shipping/root_wire.rs:411:17\n    |\n411 |               let js::ConditionalExpression {\n    |  _________________^\n412 | |                 node_id,\n413 | |                 span,\n414 | |                 test,\n415 | |                 consequent,\n416 | |                 alternate,\n417 | |             } = &**node;\n    | |_____________^\n    |\nhelp: add `..` at the end of the field list to ignore all other fields\n    |\n417 |             , .. } = &**node;\n    |             ++++\n\n"
+    },
+    {
+      "code": "E0638",
+      "message": "`..` required with struct marked as non-exhaustive",
+      "primary_spans": [
+        {
+          "file_name": "src/shipping/root_wire.rs",
+          "line_start": 427,
+          "line_end": 431,
+          "byte_start": 14906,
+          "byte_end": 15024
+        }
+      ],
+      "rendered": "error[E0638]: `..` required with struct marked as non-exhaustive\n   --> src/shipping/root_wire.rs:427:17\n    |\n427 |               let js::ParenthesizedExpression {\n    |  _________________^\n428 | |                 node_id,\n429 | |                 span,\n430 | |                 expression,\n431 | |             } = &**node;\n    | |_____________^\n    |\nhelp: add `..` at the end of the field list to ignore all other fields\n    |\n431 |             , .. } = &**node;\n    |             ++++\n\n"
+    },
+    {
+      "code": "E0638",
+      "message": "`..` required with struct marked as non-exhaustive",
+      "primary_spans": [
+        {
+          "file_name": "src/shipping/root_wire.rs",
+          "line_start": 440,
+          "line_end": 444,
+          "byte_start": 15306,
+          "byte_end": 15420
+        }
+      ],
+      "rendered": "error[E0638]: `..` required with struct marked as non-exhaustive\n   --> src/shipping/root_wire.rs:440:17\n    |\n440 |               let js::SequenceExpression {\n    |  _________________^\n441 | |                 node_id,\n442 | |                 span,\n443 | |                 expressions,\n444 | |             } = &**node;\n    | |_____________^\n    |\nhelp: add `..` at the end of the field list to ignore all other fields\n    |\n444 |             , .. } = &**node;\n    |             ++++\n\n"
+    },
+    {
+      "code": "E0638",
+      "message": "`..` required with struct marked as non-exhaustive",
+      "primary_spans": [
+        {
+          "file_name": "src/shipping/root_wire.rs",
+          "line_start": 456,
+          "line_end": 462,
+          "byte_start": 15828,
+          "byte_end": 15930
+        }
+      ],
+      "rendered": "error[E0638]: `..` required with struct marked as non-exhaustive\n   --> src/shipping/root_wire.rs:456:9\n    |\n456 |       let js::FormalParameters {\n    |  _________^\n457 | |         node_id,\n458 | |         span,\n459 | |         kind,\n460 | |         items,\n461 | |         rest,\n462 | |     } = node;\n    | |_____^\n    |\nhelp: add `..` at the end of the field list to ignore all other fields\n    |\n462 |     , .. } = node;\n    |     ++++\n\n"
+    },
+    {
+      "code": "E0638",
+      "message": "`..` required with struct marked as non-exhaustive",
+      "primary_spans": [
+        {
+          "file_name": "src/shipping/root_wire.rs",
+          "line_start": 479,
+          "line_end": 490,
+          "byte_start": 16584,
+          "byte_end": 16804
+        }
+      ],
+      "rendered": "error[E0638]: `..` required with struct marked as non-exhaustive\n   --> src/shipping/root_wire.rs:479:9\n    |\n479 |       let js::FormalParameter {\n    |  _________^\n480 | |         node_id,\n481 | |         span,\n482 | |         decorators,\n...   |\n489 | |         r#override,\n490 | |     } = node;\n    | |_____^\n    |\nhelp: add `..` at the end of the field list to ignore all other fields\n    |\n490 |     , .. } = node;\n    |     ++++\n\n"
+    },
+    {
+      "code": "E0638",
+      "message": "`..` required with struct marked as non-exhaustive",
+      "primary_spans": [
+        {
+          "file_name": "src/shipping/root_wire.rs",
+          "line_start": 515,
+          "line_end": 521,
+          "byte_start": 17705,
+          "byte_end": 17826
+        }
+      ],
+      "rendered": "error[E0638]: `..` required with struct marked as non-exhaustive\n   --> src/shipping/root_wire.rs:515:9\n    |\n515 |       let js::FormalParameterRest {\n    |  _________^\n516 | |         node_id,\n517 | |         span,\n518 | |         decorators,\n519 | |         rest,\n520 | |         type_annotation,\n521 | |     } = node;\n    | |_____^\n    |\nhelp: add `..` at the end of the field list to ignore all other fields\n    |\n521 |     , .. } = node;\n    |     ++++\n\n"
+    },
+    {
+      "code": "E0638",
+      "message": "`..` required with struct marked as non-exhaustive",
+      "primary_spans": [
+        {
+          "file_name": "src/shipping/root_wire.rs",
+          "line_start": 542,
+          "line_end": 547,
+          "byte_start": 18473,
+          "byte_end": 18603
+        }
+      ],
+      "rendered": "error[E0638]: `..` required with struct marked as non-exhaustive\n   --> src/shipping/root_wire.rs:542:17\n    |\n542 |               let js::ObjectPattern {\n    |  _________________^\n543 | |                 node_id,\n544 | |                 span,\n545 | |                 properties,\n546 | |                 rest,\n547 | |             } = &**node;\n    | |_____________^\n    |\nhelp: add `..` at the end of the field list to ignore all other fields\n    |\n547 |             , .. } = &**node;\n    |             ++++\n\n"
+    },
+    {
+      "code": "E0638",
+      "message": "`..` required with struct marked as non-exhaustive",
+      "primary_spans": [
+        {
+          "file_name": "src/shipping/root_wire.rs",
+          "line_start": 558,
+          "line_end": 563,
+          "byte_start": 18993,
+          "byte_end": 19120
+        }
+      ],
+      "rendered": "error[E0638]: `..` required with struct marked as non-exhaustive\n   --> src/shipping/root_wire.rs:558:17\n    |\n558 |               let js::ArrayPattern {\n    |  _________________^\n559 | |                 node_id,\n560 | |                 span,\n561 | |                 elements,\n562 | |                 rest,\n563 | |             } = &**node;\n    | |_____________^\n    |\nhelp: add `..` at the end of the field list to ignore all other fields\n    |\n563 |             , .. } = &**node;\n    |             ++++\n\n"
+    },
+    {
+      "code": "E0638",
+      "message": "`..` required with struct marked as non-exhaustive",
+      "primary_spans": [
+        {
+          "file_name": "src/shipping/root_wire.rs",
+          "line_start": 574,
+          "line_end": 579,
+          "byte_start": 19535,
+          "byte_end": 19664
+        }
+      ],
+      "rendered": "error[E0638]: `..` required with struct marked as non-exhaustive\n   --> src/shipping/root_wire.rs:574:17\n    |\n574 |               let js::AssignmentPattern {\n    |  _________________^\n575 | |                 node_id,\n576 | |                 span,\n577 | |                 left,\n578 | |                 right,\n579 | |             } = &**node;\n    | |_____________^\n    |\nhelp: add `..` at the end of the field list to ignore all other fields\n    |\n579 |             , .. } = &**node;\n    |             ++++\n\n"
+    },
+    {
+      "code": "E0638",
+      "message": "`..` required with struct marked as non-exhaustive",
+      "primary_spans": [
+        {
+          "file_name": "src/shipping/root_wire.rs",
+          "line_start": 591,
+          "line_end": 598,
+          "byte_start": 19985,
+          "byte_end": 20108
+        }
+      ],
+      "rendered": "error[E0638]: `..` required with struct marked as non-exhaustive\n   --> src/shipping/root_wire.rs:591:9\n    |\n591 |       let js::BindingProperty {\n    |  _________^\n592 | |         node_id,\n593 | |         span,\n594 | |         key,\n...   |\n597 | |         computed,\n598 | |     } = node;\n    | |_____^\n    |\nhelp: add `..` at the end of the field list to ignore all other fields\n    |\n598 |     , .. } = node;\n    |     ++++\n\n"
+    },
+    {
+      "code": "E0638",
+      "message": "`..` required with struct marked as non-exhaustive",
+      "primary_spans": [
+        {
+          "file_name": "src/shipping/root_wire.rs",
+          "line_start": 612,
+          "line_end": 616,
+          "byte_start": 20567,
+          "byte_end": 20646
+        }
+      ],
+      "rendered": "error[E0638]: `..` required with struct marked as non-exhaustive\n   --> src/shipping/root_wire.rs:612:9\n    |\n612 |       let js::BindingRestElement {\n    |  _________^\n613 | |         node_id,\n614 | |         span,\n615 | |         argument,\n616 | |     } = node;\n    | |_____^\n    |\nhelp: add `..` at the end of the field list to ignore all other fields\n    |\n616 |     , .. } = node;\n    |     ++++\n\n"
+    }
+  ],
+  "upstream_git_revision": "fc702c1fa9f0412d06ec6908b58cd395b826cf7f",
+  "upstream_source_files": [
+    {
+      "path": "crates/oxc_ast/src/ast/js.rs",
+      "sha256": "54ffbc1190660b0b14e98dfe2b6b54ef3728c475646fd7387ca6b76e8ab7de97"
+    },
+    {
+      "path": "crates/oxc_ast/src/ast/literal.rs",
+      "sha256": "db0c0b096f2336cb1b004142179c7c223195830d01b799b950c250f56d6dec15"
+    },
+    {
+      "path": "crates/oxc_span/src/span.rs",
+      "sha256": "b32553184602e36992117cfb79eea09cbc0689dfd53e2e611e0e8bc12786c303"
+    },
+    {
+      "path": "crates/oxc_ast_macros/src/ast.rs",
+      "sha256": "3d6b1b63705b2768469e0707826ece4509ccf62bf1d280ae0b85ee6933464172"
+    }
+  ],
+  "public_field_inventory": [
+    {
+      "type": "IdentifierName",
+      "upstream_path": "crates/oxc_ast/src/ast/js.rs",
+      "declaration_line": 189,
+      "adapter_pattern_line": 265,
+      "declared_public_fields": [
+        {
+          "name": "node_id",
+          "type": "Cell<NodeId>",
+          "line": 190
+        },
+        {
+          "name": "span",
+          "type": "Span",
+          "line": 191
+        },
+        {
+          "name": "name",
+          "type": "Ident<'a>",
+          "line": 192
+        }
+      ],
+      "explicitly_retained_fields": [
+        "node_id",
+        "span",
+        "name"
+      ],
+      "all_current_public_fields_explicit": true,
+      "generated_restriction": "#[ast] macro adds #[non_exhaustive]; no extra semantic fields are generated"
+    },
+    {
+      "type": "BindingIdentifier",
+      "upstream_path": "crates/oxc_ast/src/ast/js.rs",
+      "declaration_line": 239,
+      "adapter_pattern_line": 278,
+      "declared_public_fields": [
+        {
+          "name": "node_id",
+          "type": "Cell<NodeId>",
+          "line": 240
+        },
+        {
+          "name": "span",
+          "type": "Span",
+          "line": 241
+        },
+        {
+          "name": "name",
+          "type": "Ident<'a>",
+          "line": 243
+        },
+        {
+          "name": "symbol_id",
+          "type": "Cell<Option<SymbolId>>",
+          "line": 250
+        }
+      ],
+      "explicitly_retained_fields": [
+        "node_id",
+        "span",
+        "name",
+        "symbol_id"
+      ],
+      "all_current_public_fields_explicit": true,
+      "generated_restriction": "#[ast] macro adds #[non_exhaustive]; no extra semantic fields are generated"
+    },
+    {
+      "type": "IdentifierReference",
+      "upstream_path": "crates/oxc_ast/src/ast/js.rs",
+      "declaration_line": 209,
+      "adapter_pattern_line": 295,
+      "declared_public_fields": [
+        {
+          "name": "node_id",
+          "type": "Cell<NodeId>",
+          "line": 210
+        },
+        {
+          "name": "span",
+          "type": "Span",
+          "line": 211
+        },
+        {
+          "name": "name",
+          "type": "Ident<'a>",
+          "line": 213
+        },
+        {
+          "name": "reference_id",
+          "type": "Cell<Option<ReferenceId>>",
+          "line": 219
+        }
+      ],
+      "explicitly_retained_fields": [
+        "node_id",
+        "span",
+        "name",
+        "reference_id"
+      ],
+      "all_current_public_fields_explicit": true,
+      "generated_restriction": "#[ast] macro adds #[non_exhaustive]; no extra semantic fields are generated"
+    },
+    {
+      "type": "NumericLiteral",
+      "upstream_path": "crates/oxc_ast/src/ast/literal.rs",
+      "declaration_line": 61,
+      "adapter_pattern_line": 310,
+      "declared_public_fields": [
+        {
+          "name": "node_id",
+          "type": "Cell<NodeId>",
+          "line": 63
+        },
+        {
+          "name": "span",
+          "type": "Span",
+          "line": 65
+        },
+        {
+          "name": "value",
+          "type": "f64",
+          "line": 67
+        },
+        {
+          "name": "raw",
+          "type": "Option<Str<'a>>",
+          "line": 73
+        },
+        {
+          "name": "base",
+          "type": "NumberBase",
+          "line": 77
+        }
+      ],
+      "explicitly_retained_fields": [
+        "node_id",
+        "span",
+        "value",
+        "raw",
+        "base"
+      ],
+      "all_current_public_fields_explicit": true,
+      "generated_restriction": "#[ast] macro adds #[non_exhaustive]; no extra semantic fields are generated"
+    },
+    {
+      "type": "BooleanLiteral",
+      "upstream_path": "crates/oxc_ast/src/ast/literal.rs",
+      "declaration_line": 29,
+      "adapter_pattern_line": 335,
+      "declared_public_fields": [
+        {
+          "name": "node_id",
+          "type": "Cell<NodeId>",
+          "line": 31
+        },
+        {
+          "name": "span",
+          "type": "Span",
+          "line": 33
+        },
+        {
+          "name": "value",
+          "type": "bool",
+          "line": 35
+        }
+      ],
+      "explicitly_retained_fields": [
+        "node_id",
+        "span",
+        "value"
+      ],
+      "all_current_public_fields_explicit": true,
+      "generated_restriction": "#[ast] macro adds #[non_exhaustive]; no extra semantic fields are generated"
+    },
+    {
+      "type": "NullLiteral",
+      "upstream_path": "crates/oxc_ast/src/ast/literal.rs",
+      "declaration_line": 46,
+      "adapter_pattern_line": 343,
+      "declared_public_fields": [
+        {
+          "name": "node_id",
+          "type": "Cell<NodeId>",
+          "line": 48
+        },
+        {
+          "name": "span",
+          "type": "Span",
+          "line": 50
+        }
+      ],
+      "explicitly_retained_fields": [
+        "node_id",
+        "span"
+      ],
+      "all_current_public_fields_explicit": true,
+      "generated_restriction": "#[ast] macro adds #[non_exhaustive]; no extra semantic fields are generated"
+    },
+    {
+      "type": "StringLiteral",
+      "upstream_path": "crates/oxc_ast/src/ast/literal.rs",
+      "declaration_line": 88,
+      "adapter_pattern_line": 347,
+      "declared_public_fields": [
+        {
+          "name": "node_id",
+          "type": "Cell<NodeId>",
+          "line": 90
+        },
+        {
+          "name": "span",
+          "type": "Span",
+          "line": 92
+        },
+        {
+          "name": "value",
+          "type": "Str<'a>",
+          "line": 97
+        },
+        {
+          "name": "raw",
+          "type": "Option<Str<'a>>",
+          "line": 104
+        },
+        {
+          "name": "lone_surrogates",
+          "type": "bool",
+          "line": 113
+        }
+      ],
+      "explicitly_retained_fields": [
+        "node_id",
+        "span",
+        "value",
+        "raw",
+        "lone_surrogates"
+      ],
+      "all_current_public_fields_explicit": true,
+      "generated_restriction": "#[ast] macro adds #[non_exhaustive]; no extra semantic fields are generated"
+    },
+    {
+      "type": "StaticMemberExpression",
+      "upstream_path": "crates/oxc_ast/src/ast/js.rs",
+      "declaration_line": 525,
+      "adapter_pattern_line": 363,
+      "declared_public_fields": [
+        {
+          "name": "node_id",
+          "type": "Cell<NodeId>",
+          "line": 526
+        },
+        {
+          "name": "span",
+          "type": "Span",
+          "line": 527
+        },
+        {
+          "name": "object",
+          "type": "Expression<'a>",
+          "line": 528
+        },
+        {
+          "name": "property",
+          "type": "IdentifierName<'a>",
+          "line": 529
+        },
+        {
+          "name": "optional",
+          "type": "bool",
+          "line": 530
+        }
+      ],
+      "explicitly_retained_fields": [
+        "node_id",
+        "span",
+        "object",
+        "property",
+        "optional"
+      ],
+      "all_current_public_fields_explicit": true,
+      "generated_restriction": "#[ast] macro adds #[non_exhaustive]; no extra semantic fields are generated"
+    },
+    {
+      "type": "BinaryExpression",
+      "upstream_path": "crates/oxc_ast/src/ast/js.rs",
+      "declaration_line": 723,
+      "adapter_pattern_line": 379,
+      "declared_public_fields": [
+        {
+          "name": "node_id",
+          "type": "Cell<NodeId>",
+          "line": 724
+        },
+        {
+          "name": "span",
+          "type": "Span",
+          "line": 725
+        },
+        {
+          "name": "left",
+          "type": "Expression<'a>",
+          "line": 726
+        },
+        {
+          "name": "operator",
+          "type": "BinaryOperator",
+          "line": 727
+        },
+        {
+          "name": "right",
+          "type": "Expression<'a>",
+          "line": 728
+        }
+      ],
+      "explicitly_retained_fields": [
+        "node_id",
+        "span",
+        "left",
+        "operator",
+        "right"
+      ],
+      "all_current_public_fields_explicit": true,
+      "generated_restriction": "#[ast] macro adds #[non_exhaustive]; no extra semantic fields are generated"
+    },
+    {
+      "type": "LogicalExpression",
+      "upstream_path": "crates/oxc_ast/src/ast/js.rs",
+      "declaration_line": 752,
+      "adapter_pattern_line": 395,
+      "declared_public_fields": [
+        {
+          "name": "node_id",
+          "type": "Cell<NodeId>",
+          "line": 753
+        },
+        {
+          "name": "span",
+          "type": "Span",
+          "line": 754
+        },
+        {
+          "name": "left",
+          "type": "Expression<'a>",
+          "line": 755
+        },
+        {
+          "name": "operator",
+          "type": "LogicalOperator",
+          "line": 756
+        },
+        {
+          "name": "right",
+          "type": "Expression<'a>",
+          "line": 757
+        }
+      ],
+      "explicitly_retained_fields": [
+        "node_id",
+        "span",
+        "left",
+        "operator",
+        "right"
+      ],
+      "all_current_public_fields_explicit": true,
+      "generated_restriction": "#[ast] macro adds #[non_exhaustive]; no extra semantic fields are generated"
+    },
+    {
+      "type": "ConditionalExpression",
+      "upstream_path": "crates/oxc_ast/src/ast/js.rs",
+      "declaration_line": 767,
+      "adapter_pattern_line": 411,
+      "declared_public_fields": [
+        {
+          "name": "node_id",
+          "type": "Cell<NodeId>",
+          "line": 768
+        },
+        {
+          "name": "span",
+          "type": "Span",
+          "line": 769
+        },
+        {
+          "name": "test",
+          "type": "Expression<'a>",
+          "line": 770
+        },
+        {
+          "name": "consequent",
+          "type": "Expression<'a>",
+          "line": 771
+        },
+        {
+          "name": "alternate",
+          "type": "Expression<'a>",
+          "line": 772
+        }
+      ],
+      "explicitly_retained_fields": [
+        "node_id",
+        "span",
+        "test",
+        "consequent",
+        "alternate"
+      ],
+      "all_current_public_fields_explicit": true,
+      "generated_restriction": "#[ast] macro adds #[non_exhaustive]; no extra semantic fields are generated"
+    },
+    {
+      "type": "ParenthesizedExpression",
+      "upstream_path": "crates/oxc_ast/src/ast/js.rs",
+      "declaration_line": 1069,
+      "adapter_pattern_line": 427,
+      "declared_public_fields": [
+        {
+          "name": "node_id",
+          "type": "Cell<NodeId>",
+          "line": 1070
+        },
+        {
+          "name": "span",
+          "type": "Span",
+          "line": 1071
+        },
+        {
+          "name": "expression",
+          "type": "Expression<'a>",
+          "line": 1072
+        }
+      ],
+      "explicitly_retained_fields": [
+        "node_id",
+        "span",
+        "expression"
+      ],
+      "all_current_public_fields_explicit": true,
+      "generated_restriction": "#[ast] macro adds #[non_exhaustive]; no extra semantic fields are generated"
+    },
+    {
+      "type": "SequenceExpression",
+      "upstream_path": "crates/oxc_ast/src/ast/js.rs",
+      "declaration_line": 999,
+      "adapter_pattern_line": 440,
+      "declared_public_fields": [
+        {
+          "name": "node_id",
+          "type": "Cell<NodeId>",
+          "line": 1000
+        },
+        {
+          "name": "span",
+          "type": "Span",
+          "line": 1001
+        },
+        {
+          "name": "expressions",
+          "type": "Vec<'a, Expression<'a>>",
+          "line": 1002
+        }
+      ],
+      "explicitly_retained_fields": [
+        "node_id",
+        "span",
+        "expressions"
+      ],
+      "all_current_public_fields_explicit": true,
+      "generated_restriction": "#[ast] macro adds #[non_exhaustive]; no extra semantic fields are generated"
+    },
+    {
+      "type": "FormalParameters",
+      "upstream_path": "crates/oxc_ast/src/ast/js.rs",
+      "declaration_line": 1881,
+      "adapter_pattern_line": 456,
+      "declared_public_fields": [
+        {
+          "name": "node_id",
+          "type": "Cell<NodeId>",
+          "line": 1882
+        },
+        {
+          "name": "span",
+          "type": "Span",
+          "line": 1883
+        },
+        {
+          "name": "kind",
+          "type": "FormalParameterKind",
+          "line": 1884
+        },
+        {
+          "name": "items",
+          "type": "Vec<'a, FormalParameter<'a>>",
+          "line": 1886
+        },
+        {
+          "name": "rest",
+          "type": "Option<Box<'a, FormalParameterRest<'a>>>",
+          "line": 1888
+        }
+      ],
+      "explicitly_retained_fields": [
+        "node_id",
+        "span",
+        "kind",
+        "items",
+        "rest"
+      ],
+      "all_current_public_fields_explicit": true,
+      "generated_restriction": "#[ast] macro adds #[non_exhaustive]; no extra semantic fields are generated"
+    },
+    {
+      "type": "FormalParameter",
+      "upstream_path": "crates/oxc_ast/src/ast/js.rs",
+      "declaration_line": 1919,
+      "adapter_pattern_line": 479,
+      "declared_public_fields": [
+        {
+          "name": "node_id",
+          "type": "Cell<NodeId>",
+          "line": 1920
+        },
+        {
+          "name": "span",
+          "type": "Span",
+          "line": 1921
+        },
+        {
+          "name": "decorators",
+          "type": "Vec<'a, Decorator<'a>>",
+          "line": 1923
+        },
+        {
+          "name": "pattern",
+          "type": "BindingPattern<'a>",
+          "line": 1925
+        },
+        {
+          "name": "type_annotation",
+          "type": "Option<Box<'a, TSTypeAnnotation<'a>>>",
+          "line": 1927
+        },
+        {
+          "name": "initializer",
+          "type": "Option<Box<'a, Expression<'a>>>",
+          "line": 1928
+        },
+        {
+          "name": "optional",
+          "type": "bool",
+          "line": 1930
+        },
+        {
+          "name": "accessibility",
+          "type": "Option<TSAccessibility>",
+          "line": 1933
+        },
+        {
+          "name": "readonly",
+          "type": "bool",
+          "line": 1936
+        },
+        {
+          "name": "r#override",
+          "type": "bool",
+          "line": 1939
+        }
+      ],
+      "explicitly_retained_fields": [
+        "node_id",
+        "span",
+        "decorators",
+        "pattern",
+        "type_annotation",
+        "initializer",
+        "optional",
+        "accessibility",
+        "readonly",
+        "r#override"
+      ],
+      "all_current_public_fields_explicit": true,
+      "generated_restriction": "#[ast] macro adds #[non_exhaustive]; no extra semantic fields are generated"
+    },
+    {
+      "type": "FormalParameterRest",
+      "upstream_path": "crates/oxc_ast/src/ast/js.rs",
+      "declaration_line": 1964,
+      "adapter_pattern_line": 515,
+      "declared_public_fields": [
+        {
+          "name": "node_id",
+          "type": "Cell<NodeId>",
+          "line": 1965
+        },
+        {
+          "name": "span",
+          "type": "Span",
+          "line": 1966
+        },
+        {
+          "name": "decorators",
+          "type": "Vec<'a, Decorator<'a>>",
+          "line": 1967
+        },
+        {
+          "name": "rest",
+          "type": "BindingRestElement<'a>",
+          "line": 1968
+        },
+        {
+          "name": "type_annotation",
+          "type": "Option<Box<'a, TSTypeAnnotation<'a>>>",
+          "line": 1969
+        }
+      ],
+      "explicitly_retained_fields": [
+        "node_id",
+        "span",
+        "decorators",
+        "rest",
+        "type_annotation"
+      ],
+      "all_current_public_fields_explicit": true,
+      "generated_restriction": "#[ast] macro adds #[non_exhaustive]; no extra semantic fields are generated"
+    },
+    {
+      "type": "ObjectPattern",
+      "upstream_path": "crates/oxc_ast/src/ast/js.rs",
+      "declaration_line": 1655,
+      "adapter_pattern_line": 542,
+      "declared_public_fields": [
+        {
+          "name": "node_id",
+          "type": "Cell<NodeId>",
+          "line": 1656
+        },
+        {
+          "name": "span",
+          "type": "Span",
+          "line": 1657
+        },
+        {
+          "name": "properties",
+          "type": "Vec<'a, BindingProperty<'a>>",
+          "line": 1658
+        },
+        {
+          "name": "rest",
+          "type": "Option<Box<'a, BindingRestElement<'a>>>",
+          "line": 1660
+        }
+      ],
+      "explicitly_retained_fields": [
+        "node_id",
+        "span",
+        "properties",
+        "rest"
+      ],
+      "all_current_public_fields_explicit": true,
+      "generated_restriction": "#[ast] macro adds #[non_exhaustive]; no extra semantic fields are generated"
+    },
+    {
+      "type": "ArrayPattern",
+      "upstream_path": "crates/oxc_ast/src/ast/js.rs",
+      "declaration_line": 1692,
+      "adapter_pattern_line": 558,
+      "declared_public_fields": [
+        {
+          "name": "node_id",
+          "type": "Cell<NodeId>",
+          "line": 1693
+        },
+        {
+          "name": "span",
+          "type": "Span",
+          "line": 1694
+        },
+        {
+          "name": "elements",
+          "type": "Vec<'a, Option<BindingPattern<'a>>>",
+          "line": 1695
+        },
+        {
+          "name": "rest",
+          "type": "Option<Box<'a, BindingRestElement<'a>>>",
+          "line": 1697
+        }
+      ],
+      "explicitly_retained_fields": [
+        "node_id",
+        "span",
+        "elements",
+        "rest"
+      ],
+      "all_current_public_fields_explicit": true,
+      "generated_restriction": "#[ast] macro adds #[non_exhaustive]; no extra semantic fields are generated"
+    },
+    {
+      "type": "AssignmentPattern",
+      "upstream_path": "crates/oxc_ast/src/ast/js.rs",
+      "declaration_line": 1637,
+      "adapter_pattern_line": 574,
+      "declared_public_fields": [
+        {
+          "name": "node_id",
+          "type": "Cell<NodeId>",
+          "line": 1638
+        },
+        {
+          "name": "span",
+          "type": "Span",
+          "line": 1639
+        },
+        {
+          "name": "left",
+          "type": "BindingPattern<'a>",
+          "line": 1640
+        },
+        {
+          "name": "right",
+          "type": "Expression<'a>",
+          "line": 1641
+        }
+      ],
+      "explicitly_retained_fields": [
+        "node_id",
+        "span",
+        "left",
+        "right"
+      ],
+      "all_current_public_fields_explicit": true,
+      "generated_restriction": "#[ast] macro adds #[non_exhaustive]; no extra semantic fields are generated"
+    },
+    {
+      "type": "BindingProperty",
+      "upstream_path": "crates/oxc_ast/src/ast/js.rs",
+      "declaration_line": 1672,
+      "adapter_pattern_line": 591,
+      "declared_public_fields": [
+        {
+          "name": "node_id",
+          "type": "Cell<NodeId>",
+          "line": 1673
+        },
+        {
+          "name": "span",
+          "type": "Span",
+          "line": 1674
+        },
+        {
+          "name": "key",
+          "type": "PropertyKey<'a>",
+          "line": 1675
+        },
+        {
+          "name": "value",
+          "type": "BindingPattern<'a>",
+          "line": 1676
+        },
+        {
+          "name": "shorthand",
+          "type": "bool",
+          "line": 1677
+        },
+        {
+          "name": "computed",
+          "type": "bool",
+          "line": 1678
+        }
+      ],
+      "explicitly_retained_fields": [
+        "node_id",
+        "span",
+        "key",
+        "value",
+        "shorthand",
+        "computed"
+      ],
+      "all_current_public_fields_explicit": true,
+      "generated_restriction": "#[ast] macro adds #[non_exhaustive]; no extra semantic fields are generated"
+    },
+    {
+      "type": "BindingRestElement",
+      "upstream_path": "crates/oxc_ast/src/ast/js.rs",
+      "declaration_line": 1718,
+      "adapter_pattern_line": 612,
+      "declared_public_fields": [
+        {
+          "name": "node_id",
+          "type": "Cell<NodeId>",
+          "line": 1719
+        },
+        {
+          "name": "span",
+          "type": "Span",
+          "line": 1720
+        },
+        {
+          "name": "argument",
+          "type": "BindingPattern<'a>",
+          "line": 1721
+        }
+      ],
+      "explicitly_retained_fields": [
+        "node_id",
+        "span",
+        "argument"
+      ],
+      "all_current_public_fields_explicit": true,
+      "generated_restriction": "#[ast] macro adds #[non_exhaustive]; no extra semantic fields are generated"
+    }
+  ],
+  "private_exclusions": [
+    {
+      "type": "oxc_span::Span",
+      "field": "_align",
+      "public_fields_explicitly_retained": [
+        "start",
+        "end"
+      ],
+      "declaration_line": 100,
+      "type_definition": "struct PointerAlign([usize; 0]);",
+      "type_definition_line": 674,
+      "reason": "private zero-sized alignment marker; only public start/end are observable and both remain explicitly serialized"
+    }
+  ],
+  "proposed_changes": {
+    "required_rest_patterns": 22,
+    "oxc_node_patterns": 21,
+    "private_span_pattern": 1,
+    "all_relief_patterns_unchanged": true,
+    "public_fields_removed": [],
+    "wire_or_schema_changes": [],
+    "features_or_dependency_changes": [],
+    "unsupported_shape_refusals_unchanged": true,
+    "module_comment_correction": true
+  },
+  "proposal_status": "rustfmt/source inspection only; requires actual rebuilt qualification",
+  "proposal_patch": {
+    "path": "/tmp/vize-l3-build-preflight-46993239821/root-wire-mechanical-proposal.patch",
+    "sha256": "adf637367876f550a11515b178ca8664ecf3140ea2e5580a30ede430158ba78e",
+    "proposed_source_sha256": "b0b641afc7c524baa266040ff5ea8a94400dd98c6c1353a8decc693ecec92a53",
+    "rustfmt_parsed": true,
+    "built": false
+  }
+}

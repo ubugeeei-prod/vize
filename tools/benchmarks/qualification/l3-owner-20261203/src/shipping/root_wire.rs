@@ -1,7 +1,11 @@
 //! Lossless wire for the untransformed public DOM roots in the frozen S cells.
 //!
-//! This is deliberately a closed serializer, not an AST printer or digest. Every
-//! admitted struct is destructured exhaustively. An unfamiliar retained-JS kind,
+//! This is deliberately a closed serializer, not an AST printer or digest.
+//! Relief patterns are exhaustive. External OXC node structs are non-exhaustive:
+//! their patterns require `..`, while every public field at the exact pinned
+//! fc702c1fa9f0412d06ec6908b58cd395b826cf7f revision is explicitly retained.
+//! Span's private zero-sized alignment marker is outside the public wire.
+//! An unfamiliar retained-JS kind,
 //! slot error/type/decorator, transformed node, or transformed owner field is a
 //! hard refusal: it cannot silently compare equal to an omitted payload. No oxc
 //! serialization features are enabled by this external observation helper.
@@ -246,7 +250,7 @@ fn js_node(
     span: &oxc_span::Span,
     fields: Value,
 ) -> Value {
-    let oxc_span::Span { start, end } = span;
+    let oxc_span::Span { start, end, .. } = span;
     let mut result = fields.as_object().expect("typed JS field object").clone();
     assert!(result.insert("kind".into(), json!(kind)).is_none());
     assert!(
@@ -266,6 +270,7 @@ fn identifier_name(node: &js::IdentifierName<'_>) -> Value {
         node_id,
         span,
         name,
+        ..
     } = node;
     js_node(
         "IdentifierName",
@@ -280,6 +285,7 @@ fn binding_identifier(node: &js::BindingIdentifier<'_>) -> Value {
         span,
         name,
         symbol_id,
+        ..
     } = node;
     js_node(
         "BindingIdentifier",
@@ -297,6 +303,7 @@ fn js_expression(node: &js::Expression<'_>) -> Value {
                 span,
                 name,
                 reference_id,
+                ..
             } = &**node;
             js_node(
                 "IdentifierReference",
@@ -313,6 +320,7 @@ fn js_expression(node: &js::Expression<'_>) -> Value {
                 value,
                 raw,
                 base,
+                ..
             } = &**node;
             let base = match base {
                 oxc_syntax::number::NumberBase::Float => "Float",
@@ -336,11 +344,12 @@ fn js_expression(node: &js::Expression<'_>) -> Value {
                 node_id,
                 span,
                 value,
+                ..
             } = &**node;
             js_node("BooleanLiteral", node_id, span, json!({"value":value}))
         }
         js::Expression::NullLiteral(node) => {
-            let js::NullLiteral { node_id, span } = &**node;
+            let js::NullLiteral { node_id, span, .. } = &**node;
             js_node("NullLiteral", node_id, span, json!({}))
         }
         js::Expression::StringLiteral(node) => {
@@ -350,6 +359,7 @@ fn js_expression(node: &js::Expression<'_>) -> Value {
                 value,
                 raw,
                 lone_surrogates,
+                ..
             } = &**node;
             js_node(
                 "StringLiteral",
@@ -366,6 +376,7 @@ fn js_expression(node: &js::Expression<'_>) -> Value {
                 object,
                 property,
                 optional,
+                ..
             } = &**node;
             js_node(
                 "StaticMemberExpression",
@@ -382,6 +393,7 @@ fn js_expression(node: &js::Expression<'_>) -> Value {
                 left,
                 operator,
                 right,
+                ..
             } = &**node;
             js_node(
                 "BinaryExpression",
@@ -398,6 +410,7 @@ fn js_expression(node: &js::Expression<'_>) -> Value {
                 left,
                 operator,
                 right,
+                ..
             } = &**node;
             js_node(
                 "LogicalExpression",
@@ -414,6 +427,7 @@ fn js_expression(node: &js::Expression<'_>) -> Value {
                 test,
                 consequent,
                 alternate,
+                ..
             } = &**node;
             js_node(
                 "ConditionalExpression",
@@ -428,6 +442,7 @@ fn js_expression(node: &js::Expression<'_>) -> Value {
                 node_id,
                 span,
                 expression,
+                ..
             } = &**node;
             js_node(
                 "ParenthesizedExpression",
@@ -441,6 +456,7 @@ fn js_expression(node: &js::Expression<'_>) -> Value {
                 node_id,
                 span,
                 expressions,
+                ..
             } = &**node;
             js_node(
                 "SequenceExpression",
@@ -459,6 +475,7 @@ fn parameters(node: &js::FormalParameters<'_>) -> Value {
         kind,
         items,
         rest,
+        ..
     } = node;
     let kind = match kind {
         js::FormalParameterKind::FormalParameter => "FormalParameter",
@@ -487,6 +504,7 @@ fn parameter(node: &js::FormalParameter<'_>) -> Value {
         accessibility,
         readonly,
         r#override,
+        ..
     } = node;
     assert!(
         decorators.is_empty(),
@@ -518,6 +536,7 @@ fn parameter_rest(node: &js::FormalParameterRest<'_>) -> Value {
         decorators,
         rest,
         type_annotation,
+        ..
     } = node;
     assert!(
         decorators.is_empty(),
@@ -544,6 +563,7 @@ fn binding_pattern(node: &js::BindingPattern<'_>) -> Value {
                 span,
                 properties,
                 rest,
+                ..
             } = &**node;
             js_node(
                 "ObjectPattern",
@@ -560,6 +580,7 @@ fn binding_pattern(node: &js::BindingPattern<'_>) -> Value {
                 span,
                 elements,
                 rest,
+                ..
             } = &**node;
             js_node(
                 "ArrayPattern",
@@ -576,6 +597,7 @@ fn binding_pattern(node: &js::BindingPattern<'_>) -> Value {
                 span,
                 left,
                 right,
+                ..
             } = &**node;
             js_node(
                 "AssignmentPattern",
@@ -595,6 +617,7 @@ fn binding_property(node: &js::BindingProperty<'_>) -> Value {
         value,
         shorthand,
         computed,
+        ..
     } = node;
     let key = match key {
         js::PropertyKey::StaticIdentifier(node) => identifier_name(node),
@@ -613,6 +636,7 @@ fn binding_rest(node: &js::BindingRestElement<'_>) -> Value {
         node_id,
         span,
         argument,
+        ..
     } = node;
     js_node(
         "BindingRestElement",

@@ -1,0 +1,1096 @@
+[
+  {
+    "lane": "D-B",
+    "raw_command_count": 13,
+    "raw_commands": [
+      {
+        "prefix": "B-before.head",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "c2452594d6be0ceaef89f7affd33c8eac086234071704ca0fbac3ae68708c5e4",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "B-before.index",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "5bc1fca08c2164a52348c133232abbf6b134dfc07df937c8003e6e6eb769649c",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "B-before.status",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "B-before.tree",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "b162e9011df8c86c8c54c285c0ec2fdfbd29329600b8c9a15cb64895ad5698ed",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "C-before.head",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "41ddd196f196b4fdc05dae1a227df3b68a16d6f4ad2ab2e8d9111dcc8fb2cbea",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "C-before.index",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "5844fc84c3d2db5f2482936942fd6367d88a4e80f63506f41866e45ac76553c5",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "C-before.status",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "C-before.tree",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "4906952a2ba4ee3cfd9700e82d2e0aa839c6e6a5d374417c4107d8557fc9f45d",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "D-B-native-metadata",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "7cb559032ff04464af4c06c3854105c13ce2f9cc099653bc412fce9f2f9a30c7",
+        "stderr_sha256": "60f42cfbdc0adf13e8010aa2d3cec347799f2be22a687256c5e73195ae6c0dde"
+      },
+      {
+        "prefix": "cargo",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "d62bac2223cd9bd1a54c0ccd82d4084b7d1d60044855e2f6a1b49f4f77e6f41c",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "kernel",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "052e53a1120defd938f3fd37f654c57ca673a721f3bd2d79f6362d01f2f3e286",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "libc",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "e78219876cbb3a4271b8644a89d469ccdd95b82433f72784c61a9dd2f88b1192",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "rustc",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "be69adad9137eaa0bdac1dd07e2fe286b1831fc8bad193ea27806ca0c7c8e7c6",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "native_partials": [],
+    "lane_evidence_exists": false
+  },
+  {
+    "lane": "Q-B",
+    "raw_command_count": 13,
+    "raw_commands": [
+      {
+        "prefix": "B-before.head",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "c2452594d6be0ceaef89f7affd33c8eac086234071704ca0fbac3ae68708c5e4",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "B-before.index",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "5bc1fca08c2164a52348c133232abbf6b134dfc07df937c8003e6e6eb769649c",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "B-before.status",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "B-before.tree",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "b162e9011df8c86c8c54c285c0ec2fdfbd29329600b8c9a15cb64895ad5698ed",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "C-before.head",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "41ddd196f196b4fdc05dae1a227df3b68a16d6f4ad2ab2e8d9111dcc8fb2cbea",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "C-before.index",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "5844fc84c3d2db5f2482936942fd6367d88a4e80f63506f41866e45ac76553c5",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "C-before.status",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "C-before.tree",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "4906952a2ba4ee3cfd9700e82d2e0aa839c6e6a5d374417c4107d8557fc9f45d",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "Q-B-native-metadata",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "c45e48d30cb3e41c474348c152d8f54ac4eb742b9a2184caca6ea7a0db99b88c",
+        "stderr_sha256": "99ee8c8a4ed9fcadccba0fdae79263306a03aa6e079570028f361b5436b12d4a"
+      },
+      {
+        "prefix": "cargo",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "d62bac2223cd9bd1a54c0ccd82d4084b7d1d60044855e2f6a1b49f4f77e6f41c",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "kernel",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "052e53a1120defd938f3fd37f654c57ca673a721f3bd2d79f6362d01f2f3e286",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "libc",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "e78219876cbb3a4271b8644a89d469ccdd95b82433f72784c61a9dd2f88b1192",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "rustc",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "be69adad9137eaa0bdac1dd07e2fe286b1831fc8bad193ea27806ca0c7c8e7c6",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "native_partials": [],
+    "lane_evidence_exists": false
+  },
+  {
+    "lane": "S-B",
+    "raw_command_count": 13,
+    "raw_commands": [
+      {
+        "prefix": "B-before.head",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "c2452594d6be0ceaef89f7affd33c8eac086234071704ca0fbac3ae68708c5e4",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "B-before.index",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "5bc1fca08c2164a52348c133232abbf6b134dfc07df937c8003e6e6eb769649c",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "B-before.status",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "B-before.tree",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "b162e9011df8c86c8c54c285c0ec2fdfbd29329600b8c9a15cb64895ad5698ed",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "C-before.head",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "41ddd196f196b4fdc05dae1a227df3b68a16d6f4ad2ab2e8d9111dcc8fb2cbea",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "C-before.index",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "5844fc84c3d2db5f2482936942fd6367d88a4e80f63506f41866e45ac76553c5",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "C-before.status",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "C-before.tree",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "4906952a2ba4ee3cfd9700e82d2e0aa839c6e6a5d374417c4107d8557fc9f45d",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "S-B-native-metadata",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "0f5b7ab6974e427906c1a5e0b2bb53908fba59029a422250fb8c6b2e1e4450f0",
+        "stderr_sha256": "821f60101c2ebc10bc556a1ec3012dddb660023a0cf4ebb2e827b0b2e81d6214"
+      },
+      {
+        "prefix": "cargo",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "d62bac2223cd9bd1a54c0ccd82d4084b7d1d60044855e2f6a1b49f4f77e6f41c",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "kernel",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "a93b7233484e4a8ec2b27358bfbe66fd85da3a047e9963998835011e2588dee9",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "libc",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "e78219876cbb3a4271b8644a89d469ccdd95b82433f72784c61a9dd2f88b1192",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "rustc",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "be69adad9137eaa0bdac1dd07e2fe286b1831fc8bad193ea27806ca0c7c8e7c6",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "native_partials": [],
+    "lane_evidence_exists": false
+  },
+  {
+    "lane": "D-C",
+    "raw_command_count": 25,
+    "raw_commands": [
+      {
+        "prefix": "B-before.head",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "c2452594d6be0ceaef89f7affd33c8eac086234071704ca0fbac3ae68708c5e4",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "B-before.index",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "5bc1fca08c2164a52348c133232abbf6b134dfc07df937c8003e6e6eb769649c",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "B-before.status",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "B-before.tree",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "b162e9011df8c86c8c54c285c0ec2fdfbd29329600b8c9a15cb64895ad5698ed",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "C-before.head",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "41ddd196f196b4fdc05dae1a227df3b68a16d6f4ad2ab2e8d9111dcc8fb2cbea",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "C-before.index",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "5844fc84c3d2db5f2482936942fd6367d88a4e80f63506f41866e45ac76553c5",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "C-before.status",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "C-before.tree",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "4906952a2ba4ee3cfd9700e82d2e0aa839c6e6a5d374417c4107d8557fc9f45d",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "D-C-instruction-build",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "59bef0568822c402ffc55edc61839942f8b14f85758d878188d915eab4eb5f51",
+        "stderr_sha256": "efb03b3bc46608eb974adeb9b22d5a4e1c59064f6b8a3d85917426c1c5c9552c"
+      },
+      {
+        "prefix": "D-C-instruction-metadata",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "34a6f831032043ed5980153cb288ce31794a35b155ccbe4d8e3cbb6845b59784",
+        "stderr_sha256": "884a3d6ffb7a4e77ff087a3ee45ead53f9b452f19f3b065aaae62da03d99cf67"
+      },
+      {
+        "prefix": "D-C-native-B-after.head",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "c2452594d6be0ceaef89f7affd33c8eac086234071704ca0fbac3ae68708c5e4",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "D-C-native-B-after.index",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "5bc1fca08c2164a52348c133232abbf6b134dfc07df937c8003e6e6eb769649c",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "D-C-native-B-after.status",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "D-C-native-B-after.tree",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "b162e9011df8c86c8c54c285c0ec2fdfbd29329600b8c9a15cb64895ad5698ed",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "D-C-native-C-after.head",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "41ddd196f196b4fdc05dae1a227df3b68a16d6f4ad2ab2e8d9111dcc8fb2cbea",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "D-C-native-C-after.index",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "5844fc84c3d2db5f2482936942fd6367d88a4e80f63506f41866e45ac76553c5",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "D-C-native-C-after.status",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "D-C-native-C-after.tree",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "4906952a2ba4ee3cfd9700e82d2e0aa839c6e6a5d374417c4107d8557fc9f45d",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "D-C-native-build",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "b898fe9bcac78a2186d8132e8c1c33a6c4abd5eebd2658a45b67f374d4d0ffdf",
+        "stderr_sha256": "4ade32ab4f57d1a5d8508d50de40017fed1e4c122d259b4bc4b445bbb5e623b5"
+      },
+      {
+        "prefix": "D-C-native-metadata",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "06c77224f0185b77982a07e58b55f4bab8c836845139f7559c8cd03ee0822979",
+        "stderr_sha256": "8169ea6f79a435864de6d3481e3e0c14899c8959ba3315096a25eb4730a9ce2b"
+      },
+      {
+        "prefix": "D-C-native-validate",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "f2d0c09d80cbe3597016a300016e4d096766c4b994a3c7060406e2725b80e991",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "cargo",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "d62bac2223cd9bd1a54c0ccd82d4084b7d1d60044855e2f6a1b49f4f77e6f41c",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "kernel",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "052e53a1120defd938f3fd37f654c57ca673a721f3bd2d79f6362d01f2f3e286",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "libc",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "e78219876cbb3a4271b8644a89d469ccdd95b82433f72784c61a9dd2f88b1192",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "rustc",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "be69adad9137eaa0bdac1dd07e2fe286b1831fc8bad193ea27806ca0c7c8e7c6",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "native_partials": [
+      {
+        "build_id": "D-C-native",
+        "rows": 12,
+        "elf_bytes": 5489328,
+        "elf_sha256": "c8fedf38aeb2198505c907ac32dcbc879a077a5050f60f61944d2463ee9345ed",
+        "measurement_windows": 0
+      }
+    ],
+    "lane_evidence_exists": false
+  },
+  {
+    "lane": "S-C",
+    "raw_command_count": 14,
+    "raw_commands": [
+      {
+        "prefix": "B-before.head",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "c2452594d6be0ceaef89f7affd33c8eac086234071704ca0fbac3ae68708c5e4",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "B-before.index",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "5bc1fca08c2164a52348c133232abbf6b134dfc07df937c8003e6e6eb769649c",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "B-before.status",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "B-before.tree",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "b162e9011df8c86c8c54c285c0ec2fdfbd29329600b8c9a15cb64895ad5698ed",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "C-before.head",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "41ddd196f196b4fdc05dae1a227df3b68a16d6f4ad2ab2e8d9111dcc8fb2cbea",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "C-before.index",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "5844fc84c3d2db5f2482936942fd6367d88a4e80f63506f41866e45ac76553c5",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "C-before.status",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "C-before.tree",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "4906952a2ba4ee3cfd9700e82d2e0aa839c6e6a5d374417c4107d8557fc9f45d",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "S-C-native-build",
+        "status": {
+          "code": 101,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "9bd94827fc19430cc7de60980c321b78228a114b7a987840a21ac5e9f7da1d6d",
+        "stderr_sha256": "806d23fe4792b6de9b52f1d7b6d524b9e1a49a8f114a8e29f6337e18b333f98b"
+      },
+      {
+        "prefix": "S-C-native-metadata",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "062181d21a13fda1155716b18c09f5d1400782a25eea6c00e24e08d7dc7fb4ba",
+        "stderr_sha256": "283610ef4654f85ecabe4883b874cab30eabd7145b31ae1329d990abb18e87a0"
+      },
+      {
+        "prefix": "cargo",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "d62bac2223cd9bd1a54c0ccd82d4084b7d1d60044855e2f6a1b49f4f77e6f41c",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "kernel",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "a93b7233484e4a8ec2b27358bfbe66fd85da3a047e9963998835011e2588dee9",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "libc",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "e78219876cbb3a4271b8644a89d469ccdd95b82433f72784c61a9dd2f88b1192",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "rustc",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "be69adad9137eaa0bdac1dd07e2fe286b1831fc8bad193ea27806ca0c7c8e7c6",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "native_partials": [],
+    "lane_evidence_exists": false
+  },
+  {
+    "lane": "Q-C",
+    "raw_command_count": 25,
+    "raw_commands": [
+      {
+        "prefix": "B-before.head",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "c2452594d6be0ceaef89f7affd33c8eac086234071704ca0fbac3ae68708c5e4",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "B-before.index",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "5bc1fca08c2164a52348c133232abbf6b134dfc07df937c8003e6e6eb769649c",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "B-before.status",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "B-before.tree",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "b162e9011df8c86c8c54c285c0ec2fdfbd29329600b8c9a15cb64895ad5698ed",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "C-before.head",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "41ddd196f196b4fdc05dae1a227df3b68a16d6f4ad2ab2e8d9111dcc8fb2cbea",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "C-before.index",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "5844fc84c3d2db5f2482936942fd6367d88a4e80f63506f41866e45ac76553c5",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "C-before.status",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "C-before.tree",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "4906952a2ba4ee3cfd9700e82d2e0aa839c6e6a5d374417c4107d8557fc9f45d",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "Q-C-instruction-build",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "d7e2bb999da9dfd8d927176984b7244870fd88b9eca2adc336ce4d1cab5f2bb5",
+        "stderr_sha256": "03cd4191fca92a5bed37795d4836e18c1769b1d0a6ba4f312af21117ac235025"
+      },
+      {
+        "prefix": "Q-C-instruction-metadata",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "bcc94faaed0604ebd42146372d514c3d1a81a739d4470857c610631f65183043",
+        "stderr_sha256": "625058a499231146e910eaadd4e24555404b6155d7d461929b99626a3ae0eb8a"
+      },
+      {
+        "prefix": "Q-C-native-B-after.head",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "c2452594d6be0ceaef89f7affd33c8eac086234071704ca0fbac3ae68708c5e4",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "Q-C-native-B-after.index",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "5bc1fca08c2164a52348c133232abbf6b134dfc07df937c8003e6e6eb769649c",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "Q-C-native-B-after.status",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "Q-C-native-B-after.tree",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "b162e9011df8c86c8c54c285c0ec2fdfbd29329600b8c9a15cb64895ad5698ed",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "Q-C-native-C-after.head",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "41ddd196f196b4fdc05dae1a227df3b68a16d6f4ad2ab2e8d9111dcc8fb2cbea",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "Q-C-native-C-after.index",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "5844fc84c3d2db5f2482936942fd6367d88a4e80f63506f41866e45ac76553c5",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "Q-C-native-C-after.status",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "Q-C-native-C-after.tree",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "4906952a2ba4ee3cfd9700e82d2e0aa839c6e6a5d374417c4107d8557fc9f45d",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "Q-C-native-build",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "79ff02d5fbe361132018f096b875efe8f42064c0593c892c865ce4aa0f23155e",
+        "stderr_sha256": "dfca38dbc4765c1e7fbe6d2d6b72f0e89f29ee08ec9cf5aafdbf74efa39d7d2b"
+      },
+      {
+        "prefix": "Q-C-native-metadata",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "9eb05d52157e96e26acc94c36afc9d609bea2b6fc9d5a9f7bc4dbbdbdd913abd",
+        "stderr_sha256": "a01beb8c6c782cabdd754cfbd2809e9166b2764b7f88f805f8c34e53a8eff14c"
+      },
+      {
+        "prefix": "Q-C-native-validate",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "b0009db601a88b738edcb1577d1085cc65b0c637185674a1f8227697a802056d",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "cargo",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "d62bac2223cd9bd1a54c0ccd82d4084b7d1d60044855e2f6a1b49f4f77e6f41c",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "kernel",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "a93b7233484e4a8ec2b27358bfbe66fd85da3a047e9963998835011e2588dee9",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "libc",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "e78219876cbb3a4271b8644a89d469ccdd95b82433f72784c61a9dd2f88b1192",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "prefix": "rustc",
+        "status": {
+          "code": 0,
+          "signal": null,
+          "error": null
+        },
+        "stdout_sha256": "be69adad9137eaa0bdac1dd07e2fe286b1831fc8bad193ea27806ca0c7c8e7c6",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "native_partials": [
+      {
+        "build_id": "Q-C-native",
+        "rows": 50,
+        "elf_bytes": 25714920,
+        "elf_sha256": "5f32187ab986acce6b6319d00af5d7e29d9b8e80f1a3cec98afb13c55d14b4fc",
+        "measurement_windows": 0
+      }
+    ],
+    "lane_evidence_exists": false
+  }
+]

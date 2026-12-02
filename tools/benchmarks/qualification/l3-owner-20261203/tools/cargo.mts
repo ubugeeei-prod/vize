@@ -97,7 +97,12 @@ export function cargoArtifacts(stdout: string, status: unknown, build: Build): A
     if (reason === "build-script-executed") {
       fields(row, ["reason", "package_id", "linked_libs", "linked_paths", "cfgs", "env", "out_dir"], reason);
       string(row.package_id); string(row.out_dir); strings(row.linked_libs, "linked libs"); strings(row.linked_paths, "linked paths"); strings(row.cfgs, "cfgs");
-      array(row.env).forEach((value) => { const pair = strings(value, "build script env"); requireThat(pair.length === 2, "build script env pair"); }); continue;
+      array(row.env).forEach((value) => {
+        const pair = array(value, "build script env pair");
+        requireThat(pair.length === 2, "build script env pair");
+        string(pair[0], "build script env key");
+        string(pair[1], "build script env value", true);
+      }); continue;
     }
     throw new Error(`unknown Cargo JSON reason ${reason}`);
   }

@@ -1,0 +1,88 @@
+{
+  "schema": "vize.l3-owner-first-build-preflight-failure.v1",
+  "run": 46993239821,
+  "head": "5c5649a9163000cf46fc0af43afbd025c156ec79",
+  "payload_commit": "2549cb28188f3dd5c91393fac9ff63f78f7683a2",
+  "payload_tree": "2bfb21a4a5bf1c3c50e19f408c5fc028b13001f6",
+  "terminal": "failure",
+  "jobs": 7,
+  "failed_jobs": 7,
+  "artifacts_authenticated": 7,
+  "B_metadata_failures": {
+    "D": 5,
+    "S": 14,
+    "Q": 20,
+    "only_field": "readme",
+    "expected_sparse_value": null,
+    "actual_full_checkout_value": "README.md"
+  },
+  "S_C_adapter_compile": {
+    "exit_code": 101,
+    "errors": 22,
+    "E0638_non_exhaustive": 21,
+    "private_Span_alignment_field": 1
+  },
+  "D_C_and_Q_C": {
+    "native_build_and_response_partials": {
+      "D": 12,
+      "Q": 50
+    },
+    "instruction_build_exit_codes": [
+      0,
+      0
+    ],
+    "instruction_parser_refusal": "valid empty build-script env VALUE rejected; no instruction ELF or validation accepted"
+  },
+  "join": "missing D-B lane-evidence.json refused; partials not promoted",
+  "accepted_instruction_elf_count": 0,
+  "accepted_validation_rows": 62,
+  "cross_source_parity_established": false,
+  "measurement_windows": 0,
+  "performance_evidence": false,
+  "host_10_migration_authority": false,
+  "raw_archive_storage": "Authenticated GitHub artifacts and local immutable /tmp/vize-l3-build-preflight-46993239821 copies; every failure retained",
+  "raw_inventory": [
+    {
+      "id": 15667324527,
+      "name": "l3-owner-preflight-join-46993239821-1",
+      "size_in_bytes": 5856,
+      "digest": "sha256:a3d24a5881142c56aaece1f63d052e78f3146e89fde74197e31e1b326d584993"
+    },
+    {
+      "id": 15667105380,
+      "name": "l3-owner-preflight-46993239821-1-D-B",
+      "size_in_bytes": 16349561,
+      "digest": "sha256:a425b7dc7d014609ca9ee526e332db05dcaf7ffb52a193934e0b7d7eca1b6c49"
+    },
+    {
+      "id": 15667051347,
+      "name": "l3-owner-preflight-46993239821-1-S-C",
+      "size_in_bytes": 16466305,
+      "digest": "sha256:ec3ca74fc6b1a3546411cb9be3a5c2957b8d267e86857abfec8d7485f82c0398"
+    },
+    {
+      "id": 15666762588,
+      "name": "l3-owner-preflight-46993239821-1-Q-C",
+      "size_in_bytes": 42575183,
+      "digest": "sha256:434ec75aaac5b7334061735640ccaa3338db1a73623bb95aeac7c04c42306c17"
+    },
+    {
+      "id": 15666032772,
+      "name": "l3-owner-preflight-46993239821-1-D-C",
+      "size_in_bytes": 33695846,
+      "digest": "sha256:7ac7bf8946377d5c63e45c4a091f96a9dec885010c14bd911cc3460d645786c4"
+    },
+    {
+      "id": 15665827095,
+      "name": "l3-owner-preflight-46993239821-1-S-B",
+      "size_in_bytes": 16412415,
+      "digest": "sha256:701ae92ba40318269d31025b67249ce940317b75678ae3f59df7929603f62d47"
+    },
+    {
+      "id": 15664867840,
+      "name": "l3-owner-preflight-46993239821-1-Q-B",
+      "size_in_bytes": 16505768,
+      "digest": "sha256:0a4ab853bdd2390ea1b6e2130518e9019c325f8df522ae948e75bb5b4245e5c9"
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "schema": "vize.l3-owner-Q-C-independent-audit.v1",
+  "run": 46993239821,
+  "attempt": 1,
+  "read_only_artifact_audit": true,
+  "product_processes_executed_by_audit": 0,
+  "source_edits": 0,
+  "builds_executed_by_audit": 0,
+  "frozen_validateOutput_sha256": "7f372176cd46d112c94ac0360ee88d82564f7f9386a4e1d3d58388d8848d8a97",
+  "corrected_cargo_parser_commit": "62805594039614a5944787ae7ade989c7670d2af",
+  "manifest_sha256": "f8f3ba5ac21065716aae183601ee1a17ac45c8b25d1576df53d342ed7d0624db",
+  "native": {
+    "validated_full_rows": 50,
+    "jsonl_lines": 51,
+    "group_counts": {
+      "resident": 21,
+      "host": 10,
+      "original": 15,
+      "lookup": 4
+    },
+    "retained_elf": {
+      "bytes": 25714920,
+      "sha256": "5f32187ab986acce6b6319d00af5d7e29d9b8e80f1a3cec98afb13c55d14b4fc"
+    },
+    "validation_receipt_sha256": "ad207f56abb2df938c4aa3e435ba41150e57f9845c922c2305b41453e4184855",
+    "source_after_sha256": "555dc856d6fbcbdb6468574d90e23ecd65b2c80c93d440d019074b56ef124975",
+    "pins_after_sha256": "22655a3613404cf1d0e40803e2d6dad46f14dc0fa1b17ff5d43a98f140198069",
+    "full_metadata_and_artifact": true,
+    "full_source_and_pin_snapshots_equal": true,
+    "cleanup_durability": true,
+    "scope_holds": [
+      {
+        "id": "q.host.small.fresh-document",
+        "reason": "SourceSnapshot public entry hardcodes NoObserver; genuine host reports/Arc/current/version and exclusive owning source path are recorded, but actual internal pass counts remain unavailable; no host migration acceptance credit."
+      },
+      {
+        "id": "q.host.small.same-Arc",
+        "reason": "SourceSnapshot public entry hardcodes NoObserver; genuine host reports/Arc/current/version and exclusive owning source path are recorded, but actual internal pass counts remain unavailable; no host migration acceptance credit."
+      },
+      {
+        "id": "q.host.small.prefix-only",
+        "reason": "SourceSnapshot public entry hardcodes NoObserver; genuine host reports/Arc/current/version and exclusive owning source path are recorded, but actual internal pass counts remain unavailable; no host migration acceptance credit."
+      },
+      {
+        "id": "q.host.small.body-edit",
+        "reason": "SourceSnapshot public entry hardcodes NoObserver; genuine host reports/Arc/current/version and exclusive owning source path are recorded, but actual internal pass counts remain unavailable; no host migration acceptance credit."
+      },
+      {
+        "id": "q.host.small.lifecycle",
+        "reason": "SourceSnapshot public entry hardcodes NoObserver; genuine host reports/Arc/current/version and exclusive owning source path are recorded, but actual internal pass counts remain unavailable; no host migration acceptance credit."
+      },
+      {
+        "id": "q.host.width64.fresh-document",
+        "reason": "SourceSnapshot public entry hardcodes NoObserver; genuine host reports/Arc/current/version and exclusive owning source path are recorded, but actual internal pass counts remain unavailable; no host migration acceptance credit."
+      },
+      {
+        "id": "q.host.width64.same-Arc",
+        "reason": "SourceSnapshot public entry hardcodes NoObserver; genuine host reports/Arc/current/version and exclusive owning source path are recorded, but actual internal pass counts remain unavailable; no host migration acceptance credit."
+      },
+      {
+        "id": "q.host.width64.prefix-only",
+        "reason": "SourceSnapshot public entry hardcodes NoObserver; genuine host reports/Arc/current/version and exclusive owning source path are recorded, but actual internal pass counts remain unavailable; no host migration acceptance credit."
+      },
+      {
+        "id": "q.host.width64.body-edit",
+        "reason": "SourceSnapshot public entry hardcodes NoObserver; genuine host reports/Arc/current/version and exclusive owning source path are recorded, but actual internal pass counts remain unavailable; no host migration acceptance credit."
+      },
+      {
+        "id": "q.host.width64.lifecycle",
+        "reason": "SourceSnapshot public entry hardcodes NoObserver; genuine host reports/Arc/current/version and exclusive owning source path are recorded, but actual internal pass counts remain unavailable; no host migration acceptance credit."
+      }
+    ],
+    "measurement_windows": 0
+  },
+  "cargo": [
+    {
+      "recipe": "Q-C-native",
+      "status": {
+        "code": 0,
+        "signal": null,
+        "error": null
+      },
+      "raw_stdout_sha256": "79ff02d5fbe361132018f096b875efe8f42064c0593c892c865ce4aa0f23155e",
+      "json_records": 435,
+      "final": {
+        "reason": "build-finished",
+        "success": true
+      },
+      "artifact_metadata": {
+        "executable": "/tmp/l3-owner-build/targets/Q-C-native/x86_64-unknown-linux-gnu/release/probe",
+        "src_path": "/tmp/l3-owner-build/package/src/main.rs",
+        "package_id": "path+file:///tmp/l3-owner-build/package#vize_l3_production_profile@0.0.0",
+        "filenames": [
+          "/tmp/l3-owner-build/targets/Q-C-native/x86_64-unknown-linux-gnu/release/probe"
+        ],
+        "features": [
+          "candidate-api",
+          "queries",
+          "query-reference"
+        ],
+        "manifest_path": "/tmp/l3-owner-build/package/Cargo.toml"
+      },
+      "empty_values": [],
+      "corrected_parser_only": false,
+      "instruction_elf_or_validation_accepted": false
+    },
+    {
+      "recipe": "Q-C-instruction",
+      "status": {
+        "code": 0,
+        "signal": null,
+        "error": null
+      },
+      "raw_stdout_sha256": "d7e2bb999da9dfd8d927176984b7244870fd88b9eca2adc336ce4d1cab5f2bb5",
+      "json_records": 472,
+      "final": {
+        "reason": "build-finished",
+        "success": true
+      },
+      "artifact_metadata": {
+        "executable": "/tmp/l3-owner-build/targets/Q-C-instruction/x86_64-unknown-linux-gnu/release/probe",
+        "src_path": "/tmp/l3-owner-build/package/src/main.rs",
+        "package_id": "path+file:///tmp/l3-owner-build/package#vize_l3_production_profile@0.0.0",
+        "filenames": [
+          "/tmp/l3-owner-build/targets/Q-C-instruction/x86_64-unknown-linux-gnu/release/probe"
+        ],
+        "features": [
+          "candidate-api",
+          "queries",
+          "query-reference"
+        ],
+        "manifest_path": "/tmp/l3-owner-build/package/Cargo.toml"
+      },
+      "empty_values": [
+        {
+          "line": 312,
+          "package_id": "registry+https://github.com/rust-lang/crates.io-index#gungraun-common@0.1.0",
+          "pair": [
+            "__GUNGRAUN_COMMON_TARGET_ABI",
+            ""
+          ]
+        }
+      ],
+      "corrected_parser_only": true,
+      "instruction_elf_or_validation_accepted": false
+    }
+  ],
+  "instruction_retained_elf_present": false,
+  "instruction_validation_present": false,
+  "lane_evidence_present": false,
+  "whole_lane_qualified": false,
+  "paired_baseline_fullwire_comparison": false,
+  "closure_evidence": false,
+  "performance_evidence": false,
+  "reason": "original run failed at instruction Cargo parser before copy/validation; all7 terminal jobs failed; native50 is bounded partial result only"
+}

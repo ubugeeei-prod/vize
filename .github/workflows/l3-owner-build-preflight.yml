@@ -1,7 +1,7 @@
 name: L3 owner build and adapter correctness preflight
 on:
   push:
-    branches: [test/l3-owner-build-preflight-20261203]
+    branches: [test/l3-owner-build-preflight-repair-20261203]
   workflow_dispatch:
 permissions:
   contents: read

@@ -1,0 +1,64 @@
+{
+  "scope": "source-preparation-metadata-only",
+  "original_hosted_run": 46993239821,
+  "original_source": "5c5649a9163000cf46fc0af43afbd025c156ec79",
+  "actual_hosted_graphs_equal": [
+    {
+      "id": "D-B-native",
+      "artifact_id": 15667105380,
+      "artifact_zip_sha256": "sha256:a425b7dc7d014609ca9ee526e332db05dcaf7ffb52a193934e0b7d7eca1b6c49",
+      "raw_sha256": "7cb559032ff04464af4c06c3854105c13ce2f9cc099653bc412fce9f2f9a30c7",
+      "prepared_sha256": "9029faf799d6f969631c195afab238754c0d3b1f3a02b5c061c2bab03a16443d"
+    },
+    {
+      "id": "S-B-native",
+      "artifact_id": 15665827095,
+      "artifact_zip_sha256": "sha256:701ae92ba40318269d31025b67249ce940317b75678ae3f59df7929603f62d47",
+      "raw_sha256": "0f5b7ab6974e427906c1a5e0b2bb53908fba59029a422250fb8c6b2e1e4450f0",
+      "prepared_sha256": "1962873512f226bdfef13bd31e592be497def83635dc78ed4acec58d071cf211"
+    },
+    {
+      "id": "Q-B-native",
+      "artifact_id": 15664867840,
+      "artifact_zip_sha256": "sha256:0a4ab853bdd2390ea1b6e2130518e9019c325f8df522ae948e75bb5b4245e5c9",
+      "raw_sha256": "c45e48d30cb3e41c474348c152d8f54ac4eb742b9a2184caca6ea7a0db99b88c",
+      "prepared_sha256": "27081b85636a76b0040fe87174cb02352cbd5ddea34523158e51e2475091e2e2"
+    },
+    {
+      "id": "D-C-native",
+      "artifact_id": 15666032772,
+      "artifact_zip_sha256": "sha256:7ac7bf8946377d5c63e45c4a091f96a9dec885010c14bd911cc3460d645786c4",
+      "raw_sha256": "06c77224f0185b77982a07e58b55f4bab8c836845139f7559c8cd03ee0822979",
+      "prepared_sha256": "90dafa340fca0a302f36bc0750420fc7e9394b33634d8b8d42c6ce6ceaa81f36"
+    },
+    {
+      "id": "D-C-instruction",
+      "artifact_id": 15666032772,
+      "artifact_zip_sha256": "sha256:7ac7bf8946377d5c63e45c4a091f96a9dec885010c14bd911cc3460d645786c4",
+      "raw_sha256": "34a6f831032043ed5980153cb288ce31794a35b155ccbe4d8e3cbb6845b59784",
+      "prepared_sha256": "c325125900207a3b6580348eb2abc2667a5e192e157b76595a618366e8b77fe3"
+    },
+    {
+      "id": "S-C-native",
+      "artifact_id": 15667051347,
+      "artifact_zip_sha256": "sha256:ec3ca74fc6b1a3546411cb9be3a5c2957b8d267e86857abfec8d7485f82c0398",
+      "raw_sha256": "062181d21a13fda1155716b18c09f5d1400782a25eea6c00e24e08d7dc7fb4ba",
+      "prepared_sha256": "90e2aea420a43d19d14dc4fc7429033a111fa242e2281344cacb08f7bc249260"
+    },
+    {
+      "id": "Q-C-native",
+      "artifact_id": 15666762588,
+      "artifact_zip_sha256": "sha256:434ec75aaac5b7334061735640ccaa3338db1a73623bb95aeac7c04c42306c17",
+      "raw_sha256": "9eb05d52157e96e26acc94c36afc9d609bea2b6fc9d5a9f7bc4dbbdbdd913abd",
+      "prepared_sha256": "8b7f91fae6ccbcd3183c779356b591b75f0a1b58d33ae31544b0782f95dc6fac"
+    },
+    {
+      "id": "Q-C-instruction",
+      "artifact_id": 15666762588,
+      "artifact_zip_sha256": "sha256:434ec75aaac5b7334061735640ccaa3338db1a73623bb95aeac7c04c42306c17",
+      "raw_sha256": "bcc94faaed0604ebd42146372d514c3d1a81a739d4470857c610631f65183043",
+      "prepared_sha256": "2dc9c4b3b6f18415d69b001d7b8e064656c8c6a5a1442ff3e61ec9c53ea6094a"
+    }
+  ],
+  "product_build_or_performance_claim": false
+}

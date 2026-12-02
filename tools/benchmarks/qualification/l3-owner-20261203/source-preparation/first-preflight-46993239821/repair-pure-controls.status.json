@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "/Users/ubugeeei/.vite-plus/bin/node",
+    "--test",
+    "tools/build-preflight.test.mts",
+    "tools/cargo-env.test.mts",
+    "tools/controls.test.mts",
+    "source-preparation/host-identity.test.mts"
+  ],
+  "cwd": "/tmp/vize-l3-owner-build-preflight-20261203",
+  "owning_host_runtime": "local Node26.13 source controls only; no Node24 product proof",
+  "explicit_environment": {
+    "VIZE_PERF_PARSER_ROOT": "/tmp/vize-l3-static-production-20261203",
+    "VIZE_L3_ACTUAL_CARGO_EVIDENCE": "/tmp/vize-l3-build-preflight-46993239821/l3-owner-preflight-46993239821-1-D-C/build"
+  },
+  "status": 0,
+  "stdout_sha256": "8a135815ffd4051bdefb34b67ed3f7ccea5c448c9266e8592802aac9dc672c1b",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}
