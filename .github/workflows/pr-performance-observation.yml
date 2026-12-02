@@ -79,6 +79,24 @@ jobs:
           set -euo pipefail
           cargo test --locked --profile ci -p vize_canon --lib virtual_ts:: 2>&1 | tee qualification-evidence/snapshots.log
           git diff --exit-code
+      - name: Preserve unaccepted actual snapshot packets for review
+        if: always()
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          const root = 'crates/vize_canon';
+          const outputs = [];
+          for (const entry of fs.readdirSync(root, { recursive: true, withFileTypes: true })) {
+            if (!entry.isFile() || !entry.name.endsWith('.snap.new')) continue;
+            const source = path.join(entry.parentPath, entry.name);
+            const target = path.join('qualification-evidence/snapshot-new', source.slice(0, -4));
+            fs.mkdirSync(path.dirname(target), { recursive: true });
+            fs.copyFileSync(source, target);
+            outputs.push(source);
+          }
+          fs.writeFileSync('qualification-evidence/snapshot-new-inventory.json', JSON.stringify(outputs, null, 2) + '\n');
+          JS
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
