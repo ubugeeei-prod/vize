@@ -1,0 +1,107 @@
+{
+  "base": "96a067b03dae28c6ffdd7aec7d90b604a9a16219",
+  "head": "4d0477d96d4f9c60b5da05b9208220e9f49fe2f0",
+  "sourceReview": "a0c762a1665bd4d7cf67bf9bed219fa78a5554b7",
+  "performanceDriverPreserved": "f29bab8a27b6fe46aaad318beffc1c8fd9db531f",
+  "performanceRunPreserved": 46953042604,
+  "planned": {
+    "layouts": 7,
+    "lanes": [
+      "A1",
+      "A2",
+      "B"
+    ],
+    "layoutSessions": 21,
+    "phasesPerLayout": 5,
+    "freshSelectedPublications": 132,
+    "actionRequests": 162,
+    "clientRequests": 414,
+    "enabledTwoActionResponses": 96,
+    "nullResponses": 66,
+    "originalTestFilesPerSource": 8,
+    "rustJobs": 2,
+    "performanceQualification": false
+  },
+  "files": [
+    {
+      "path": ".github/workflows/03-source-comparison.yml",
+      "bytes": 2714,
+      "sha256": "cd038d44a75816ff5a7b95abe8a5affdf7d17dd35003125e40ee5ff060a25dd0"
+    },
+    {
+      "path": ".qualification/root-correctness/build.ts",
+      "bytes": 6076,
+      "sha256": "99915852d189aac3c131be7cd00f2c4bcafd689674e82daf16f6880971dfe154"
+    },
+    {
+      "path": ".qualification/root-correctness/cache.ts",
+      "bytes": 3197,
+      "sha256": "8881066460654d55708af8037f51e5fb5b27c47fc3b243d32fb30eb36d59e3c8"
+    },
+    {
+      "path": ".qualification/root-correctness/common.ts",
+      "bytes": 3164,
+      "sha256": "aaf68c352a1a06c0f5aa7e688322252a565aa3a6f881615d3d24500de35286ac"
+    },
+    {
+      "path": ".qualification/root-correctness/host-controls.ts",
+      "bytes": 11623,
+      "sha256": "2810693d9868d46908a2cd097fcc0654350064788bfacbccde4cfe95f0255ed3"
+    },
+    {
+      "path": ".qualification/root-correctness/layouts.ts",
+      "bytes": 7301,
+      "sha256": "5c921b7ef9f1efe9d5706bf91bae81bcbaf53e00a3c0960790f4d14f967535fd"
+    },
+    {
+      "path": ".qualification/root-correctness/original/CodeActionUtf16.vue.txt",
+      "bytes": 63,
+      "sha256": "4e334c5f8bdef19e5e77408a7aff23ef11f57362c5171401f6a5f5932c3fc1fd"
+    },
+    {
+      "path": ".qualification/root-correctness/original/case.json",
+      "bytes": 1434,
+      "sha256": "1d9a4a2de6b5d7cd5de41c51e780f87d4877f7d872ba0518185d0a591f8790a4"
+    },
+    {
+      "path": ".qualification/root-correctness/original/response.expected.json",
+      "bytes": 1629,
+      "sha256": "6bdbc749bffaab95aad63b97553b99c115239210734d9c3c4d9bd8340890ef7a"
+    },
+    {
+      "path": ".qualification/root-correctness/original/response.with-published-diagnostic.expected.json",
+      "bytes": 2062,
+      "sha256": "33a83064b5b77e82b91141198c26def40686c859795839e7a24fadbfb0e9a580"
+    },
+    {
+      "path": ".qualification/root-correctness/packets.ts",
+      "bytes": 11777,
+      "sha256": "9a1c9959a4a37ebfc84ca17eb19ab007be9d60520fe11c43448348fbbc99fb43"
+    },
+    {
+      "path": ".qualification/root-correctness/prepare.ts",
+      "bytes": 5020,
+      "sha256": "cc572ae3c8a05eca6146ff0b8f5e76b57ef4215efbad6cde69a5c071b498a002"
+    },
+    {
+      "path": ".qualification/root-correctness/protocol.md",
+      "bytes": 10284,
+      "sha256": "ae646af28246172da46bb55fe912d7a87fc2ad95f4c517bb7d237aebc0b9dca3"
+    },
+    {
+      "path": ".qualification/root-correctness/run.ts",
+      "bytes": 13813,
+      "sha256": "e12c3d7d5c1ad0fb460f07c159c5bbd07df01c3abc5c17e5cced9f48627db5e0"
+    },
+    {
+      "path": ".qualification/root-correctness/source-custody.json",
+      "bytes": 11820,
+      "sha256": "ef4bff81992ac714403ba0a84b29a64ff031aa55dce31c50db881d98f333cb31"
+    },
+    {
+      "path": ".qualification/root-correctness/tsconfig.json",
+      "bytes": 340,
+      "sha256": "c5408774e4609cf2498decc7c72a1c8fd309b5fcde376cdf954a7c002f2d2b08"
+    }
+  ]
+}

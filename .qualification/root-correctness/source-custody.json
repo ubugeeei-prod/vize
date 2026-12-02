@@ -1,0 +1,266 @@
+{
+  "base": "96a067b03dae28c6ffdd7aec7d90b604a9a16219",
+  "baseTree": "170e4ab7f9737c1cd8c7778becd974da43789064",
+  "originalSource": "1d673e286324ae5f7f300c6391cbff0fa4b20743",
+  "originalComposition": "19f9586fcc9",
+  "originalSevenFilesByteExact": true,
+  "readerBlockByteExact": true,
+  "readerBlockSha256": "79779fcb6fee9862bb8d9ee3ed067c4fbc78c2c7d1cde9efb6e986f275ec742b",
+  "custody": [
+    {
+      "file": "crates/vize_maestro/src/server/state/project_contexts/paths.rs",
+      "blob": "3e1d5464070b34a7bb6b07eb5b8af39b975d4cec",
+      "sha256": "b6baca9a41360c932b038aa3ebe1d18b25653735ffc56e8da11437c98986f014"
+    },
+    {
+      "file": "crates/vize_maestro/src/server/state/project_contexts/current.rs",
+      "blob": "26855773f074af6a928e26e823cde587aa024635",
+      "sha256": "64629f1ae8aa6dc497bd3531f23830d53832e41772aca8d3e84e476c18038b70"
+    },
+    {
+      "file": "crates/vize_maestro/src/server/state/project_contexts/registry.rs",
+      "blob": "7db96a12694e789001f0075b091e1056dcd7f846",
+      "sha256": "32360517ea24651f4f6dcbbec9a1f1ffb01b9a1f23e07847b4a5da85b6390b55"
+    },
+    {
+      "file": "crates/vize_maestro/src/server/state/project_contexts/topology.rs",
+      "blob": "62ece861e78a3062a714ebb142342cf6bbcb0e7e",
+      "sha256": "80230c99b1ffb5a686261594d34eaa6d4862b625396b196b98d059610dcec889"
+    },
+    {
+      "file": "crates/vize_maestro/src/server/state/project_contexts/freshness.rs",
+      "blob": "76c790cb75b1e03929404d1d795f4efa50e2902b",
+      "sha256": "f03f9fdfe3ab33e170407cb260a1fcf1c5865211c69a0e14dad4726c178d0d25"
+    },
+    {
+      "file": "crates/vize_maestro/src/server/state/project_contexts/config_reload.rs",
+      "blob": "95c0cf9ecb3de715b5464185241fcdc89e344ef2",
+      "sha256": "74b5ef8e69c8028f92ec215e8cc52152f5ea4f2d1dad514ae4951d01c9b23f0b"
+    },
+    {
+      "file": "crates/vize_maestro/src/server/state/project_contexts/root_discovery/linux.rs",
+      "blob": "96577bea7f4a99d2b5d1db90ab209bbc6f87a8a3",
+      "sha256": "f8a30120f54e539c55b2ea443b42408789d31ac6c782c7db23e4dc6f8564a2fb"
+    },
+    {
+      "file": "crates/vize_maestro/src/server/state/project_contexts/root_discovery/linux/tests.rs",
+      "blob": "0c98ea596ac1a11799196de8b0c37d3588cc344a",
+      "sha256": "dbde81be4c84957d5cc7a4da12b35ae1070c8396aae2e35184c18b8f0d0f3480"
+    },
+    {
+      "file": "crates/vize_maestro/src/ide/code_action/auto_import_literal_tests.rs",
+      "blob": "560a353f216bc344414f674497e0028a41d2208e",
+      "sha256": "ff6ead30a0bb86995d2ec49a63a54065b6435c39ab079df8e9443dcc4410d4b6"
+    },
+    {
+      "file": "crates/vize_maestro/src/ide/code_action/diagnostic_selection_tests.rs",
+      "blob": "a08a4a78adb95bde6bcff7467c57a12f8efe0abb",
+      "sha256": "39e1cb9a5e75126aa3634904aea9daca8caf95ae7e3eba063e7e440290e06d4e"
+    },
+    {
+      "file": "crates/vize_maestro/src/ide/code_action/plugin_lint.rs",
+      "blob": "2452c7e91490cd1b839943c4cd925fe03e9ece53",
+      "sha256": "a9fd031f97451da8d52cd89ebbf2c3fcea2cb62681b8b5af438d4060f95df997"
+    },
+    {
+      "file": "crates/vize_maestro/src/ide/code_action/ref_value.rs",
+      "blob": "601973417e5fb7bdddb1e9c20016c37ce82d6bd8",
+      "sha256": "0dc8a9b76837dfe46b8ea7ebe03421bb44d502756291036b855d33e2041279a3"
+    },
+    {
+      "file": "crates/vize_maestro/src/ide/code_action/ref_value_tests.rs",
+      "blob": "e407e3cf7ae44af0d0346cbf7f713895849e19bf",
+      "sha256": "ed0386b275e80685bd737da112f2e7e85aecf33322281de5d62677586c23b52a"
+    },
+    {
+      "file": "crates/vize_maestro/src/ide/code_action/script_bindings.rs",
+      "blob": "98cc2367d51f3d65b26c7db2bc171ccf6097a14c",
+      "sha256": "8daf9e4fb1086321b8fc1e2941ca9131c2d9b3cfc57197e6c1e362a63a21a7d1"
+    },
+    {
+      "file": "crates/vize_maestro/src/ide/code_action/script_lint.rs",
+      "blob": "e39e80a2da4923ae74b7f6f38cc53dafdc296f91",
+      "sha256": "7dd4b34b429a50304ae179528f8859587330b6c0054506f18205588e9b8f0c7d"
+    },
+    {
+      "file": "crates/vize_maestro/src/ide/code_action/script_lint_tests.rs",
+      "blob": "70331d051b9e6bf0360cbba4db9652cfaf13d9f6",
+      "sha256": "e66c35bf77ff8f562e9a4f827c3fbac211cd953aa431f9dd1f6b0a855f923604"
+    },
+    {
+      "file": "crates/vize_maestro/src/ide/code_action/script_products.rs",
+      "blob": "f135f90f07194804045c6d5a7982954fbe99cf66",
+      "sha256": "64c8959030b17b973d80ff2df169281d340d13f8a7bd3cb422f3ad588664e9ef"
+    },
+    {
+      "file": "crates/vize_maestro/src/ide/code_action/script_products/tests.rs",
+      "blob": "1359bc7251522c3d3830baf14259feca5e6d5393",
+      "sha256": "08b85da6e5b0e9719e23f380757dc7e39f953092cea6106ff2bc5896710edb07"
+    },
+    {
+      "file": "crates/vize_maestro/src/ide/code_action/script_products/tests/corpus.rs",
+      "blob": "9d4fa360bb6fba70900a66901f670a6d83ef08f1",
+      "sha256": "cdd9f15c53bde89fac6b48023eb5fb2db8690a7bb0048f80c236c30c50f845fc"
+    },
+    {
+      "file": "crates/vize_maestro/src/ide/code_action/script_products/tests/profile.rs",
+      "blob": "37c335887a3c5aee8cbef965cee2a357e47d4647",
+      "sha256": "c3b25736eb4e212d413e0d7b08fa4b54fcc83ebfe08ec0a67da4e842c2301440"
+    },
+    {
+      "file": "crates/vize_maestro/src/ide/code_action/source_position_tests.rs",
+      "blob": "3db04779481cdffe2b19f325c3dff323775ac00f",
+      "sha256": "141570006c9a66250fe2479724511866f3a3950bb0fba469f610b554fc58342a"
+    },
+    {
+      "file": "crates/vize_maestro/src/ide/code_action/template_lint.rs",
+      "blob": "972093548290d5c7b4fabbc2db8be82ec8146f4d",
+      "sha256": "5dea4b94f5e1a9573cfe7dd33342db116968176a335b365527906baf4019de17"
+    },
+    {
+      "file": "crates/vize_maestro/src/ide/code_action/template_lint/versioned_suppression_tests.rs",
+      "blob": "315d1cd842bb44974e21daf83b9c62258833a437",
+      "sha256": "439bc3ff60b63ff9ee788844972643c4d5606647f4dd921065737443bb5c7ed3"
+    },
+    {
+      "file": "crates/vize_maestro/src/ide/code_action/tests.rs",
+      "blob": "b2f0a9eefc207d2bd9ad13f1964fca6eedd5a9bc",
+      "sha256": "2ff4c22a591f07f8d36a08b67953b29a8af0db976faecf224063ccada88211b8"
+    },
+    {
+      "file": "crates/vize_maestro/src/ide/code_action/versioned_auto_import_tests.rs",
+      "blob": "35f82e853c4f77b15baf7154459f0418c0bca32a",
+      "sha256": "731dedd9f4aa03a01e03e2ea1c66dd6647875e32a24a12518dc7e2aa121a5ff9"
+    },
+    {
+      "file": "crates/vize_maestro/src/ide/code_action/versioned_lint_edits.rs",
+      "blob": "f0c6c09efc011dbb51a346ae74c79cd200aa1d67",
+      "sha256": "d5936c93b56dd8177b22a570bfc34684efaf5c4092167583e1d80580f5309ab4"
+    },
+    {
+      "file": "crates/vize_maestro/src/ide/code_action/versioned_lint_edits/tests.rs",
+      "blob": "d49372958a943899a1ed922e87225aa9b0fa347d",
+      "sha256": "ee7e9c31f201980e8b492f9912e98e5a286e1b5296d9e201e14d11fab759e1f2"
+    },
+    {
+      "file": "tests/_fixtures/differential/lsp/code-action-utf16-original/CodeActionUtf16.vue.txt",
+      "blob": "cc0cd33a4b662a01290b56a9295a2e11faf7913e",
+      "sha256": "4e334c5f8bdef19e5e77408a7aff23ef11f57362c5171401f6a5f5932c3fc1fd"
+    },
+    {
+      "file": "tests/_fixtures/differential/lsp/code-action-utf16-original/case.json",
+      "blob": "623005c878b992cd7f04c2ee9fd7fd8ceefba69d",
+      "sha256": "1d9a4a2de6b5d7cd5de41c51e780f87d4877f7d872ba0518185d0a591f8790a4"
+    },
+    {
+      "file": "tests/_fixtures/differential/lsp/code-action-utf16-original/response.expected.json",
+      "blob": "aca9e8da307d0d5a6a936fded202fd58d227ab30",
+      "sha256": "6bdbc749bffaab95aad63b97553b99c115239210734d9c3c4d9bd8340890ef7a"
+    },
+    {
+      "file": "tests/_fixtures/differential/lsp/code-action-utf16-original/response.with-published-diagnostic.expected.json",
+      "blob": "b1f0b1f45d5f7516b05f2a1ab89c9b3bd0f2bcd2",
+      "sha256": "33a83064b5b77e82b91141198c26def40686c859795839e7a24fadbfb0e9a580"
+    }
+  ],
+  "locks": [
+    {
+      "file": "Cargo.lock",
+      "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941"
+    },
+    {
+      "file": "crates/vize_incremental/providers/graph/Cargo.lock",
+      "sha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282"
+    },
+    {
+      "file": "editors/zed/Cargo.lock",
+      "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726"
+    },
+    {
+      "file": "tests/formal/creusot/Cargo.lock",
+      "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
+    }
+  ],
+  "originalPacketTests": [
+    {
+      "file": "tests/tooling/lsp-code-action-utf16-fix-history.test.ts",
+      "sha256": "77220b50cc10aeb94a847c69aeb346984761599609155796923eb3ca4dd2b52d",
+      "changed": false
+    },
+    {
+      "file": "tests/tooling/lsp-code-action-diagnostics.test.ts",
+      "sha256": "e8dff80094e2bd07ee61b58e14c7e902bf2615a8d73f468adcdd3d8103d8084f",
+      "changed": false
+    },
+    {
+      "file": "tests/tooling/lsp-native-code-actions.test.ts",
+      "sha256": "866e4eec800d01e81789d1aea0d13d0d2c070f947bcac0196b23dd8d3b238f30",
+      "changed": false
+    },
+    {
+      "file": "tests/tooling/lsp-editor-feature-routing.test.ts",
+      "sha256": "8c12a9d6248d9e23f5016d0dd595de34d918fb088354ef61e000a9003dc9c14d",
+      "changed": false
+    },
+    {
+      "file": "tests/tooling/lsp-multi-root-workspace.test.ts",
+      "sha256": "5b7bc31c86a6f7774d3eba1d602e1a6fd392ec5cf955bd5f2170efcbbf756a16",
+      "changed": false
+    },
+    {
+      "file": "tests/tooling/lsp-workspace-tsconfig-inheritance.test.ts",
+      "sha256": "29299815e087c0914bcc7c91bf7b349b3517ebaa9e6328ad2784c9a06a3d0152",
+      "changed": false
+    },
+    {
+      "file": "tests/tooling/lsp-watched-refresh.test.ts",
+      "sha256": "1cb57f44365b9e04ad60097b8998d60d381411c539d8ef1988f4bf21a5a0c438",
+      "changed": false
+    },
+    {
+      "file": "tests/tooling/lsp-config-bundle-repair.test.ts",
+      "sha256": "aa6d8c342fa2343f2b5bfe15ce81f309cbea1922ea3d456bde979ae3c74f6651",
+      "changed": false
+    }
+  ],
+  "originalPacketInputs": [
+    {
+      "file": "tests/_fixtures/differential/lsp/code-action-utf16-original/case.json",
+      "sha256": "1d9a4a2de6b5d7cd5de41c51e780f87d4877f7d872ba0518185d0a591f8790a4"
+    },
+    {
+      "file": "tests/_fixtures/differential/lsp/code-action-utf16-original/CodeActionUtf16.vue.txt",
+      "sha256": "4e334c5f8bdef19e5e77408a7aff23ef11f57362c5171401f6a5f5932c3fc1fd"
+    },
+    {
+      "file": "tests/_fixtures/differential/lsp/code-action-utf16-original/response.expected.json",
+      "sha256": "6bdbc749bffaab95aad63b97553b99c115239210734d9c3c4d9bd8340890ef7a"
+    },
+    {
+      "file": "tests/_fixtures/differential/lsp/code-action-utf16-original/response.with-published-diagnostic.expected.json",
+      "sha256": "33a83064b5b77e82b91141198c26def40686c859795839e7a24fadbfb0e9a580"
+    }
+  ],
+  "newPairedHostTests": 3,
+  "newTestsExecuted": false,
+  "rustBuildsRun": 0,
+  "performanceDispatches": 0,
+  "f29Preserved": "f29bab8a27b6fe46aaad318beffc1c8fd9db531f",
+  "reference": {
+    "source": "96a067b03dae28c6ffdd7aec7d90b604a9a16219",
+    "file": "crates/vize_maestro/src/server/state/project_contexts/root_discovery.rs",
+    "originalFunctionSha256": "3b0c3d322c291eaa85cdfa4a534fd694affc0ed2988c96f5a7d0ef0c7c2734da",
+    "referenceFunctionSha256": "bda6f200f07e7d51e28ae99ce643618f440904235003b619322415aa24431a0a",
+    "functionIdentifierOnlyAdaptation": true,
+    "wholeRuntimeFileInverseExact": true,
+    "beforeSha256": "b863d3733698e2535427da32b6bac89559a2321a50f3324edb75161b9406cb97",
+    "currentSha256": "479ac22c20593f071f2ccc34f2102d3b07ab2c5dc8f45b5449d19cd2c823d802",
+    "newHostTests": 3,
+    "newHostTestsExecuted": false,
+    "buildsRun": 0
+  },
+  "head": "a0c762a1665bd4d7cf67bf9bed219fa78a5554b7",
+  "tree": "8efb62c3f6f327df3f5b7e2f5b20ea22458beb2f",
+  "branch": "refactor/shared-project-roots-safe-20261203",
+  "published": false
+}
