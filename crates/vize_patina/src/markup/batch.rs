@@ -80,7 +80,7 @@ pub struct MarkupRules<'r> {
     attributes_and_lists: SmallVec<[&'r RankedMarkupRule<'r>; 8]>,
     text_and_exits: SmallVec<[&'r RankedMarkupRule<'r>; 8]>,
     interpolations: SmallVec<[&'r RankedMarkupRule<'r>; 8]>,
-    directives: SmallVec<[&'r RankedMarkupRule<'r>; 16]>,
+    directives: SmallVec<[&'r RankedMarkupRule<'r>; 10]>,
     conditionals: SmallVec<[&'r RankedMarkupRule<'r>; 8]>,
     has_bindings: bool,
     requires_original_element_syntax: bool,
@@ -117,6 +117,11 @@ impl<'r> MarkupRules<'r> {
                 batch.interpolations.push(entry);
             }
             if traversal.enters_directives() {
+                // Keep the former eight-slot buffer's heap growth above
+                // this inline bound: 16, 32, ... rather than 20, 40, ... .
+                if batch.directives.len() == 10 {
+                    batch.directives.reserve_exact(6);
+                }
                 batch.directives.push(entry);
             }
             if traversal.enters_conditionals() {
