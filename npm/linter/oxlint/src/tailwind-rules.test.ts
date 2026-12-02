@@ -168,7 +168,8 @@ void test(
     const parser = require("vue-eslint-parser");
     const { default: plugin } = await import("../dist/eslint.mjs");
     const filename = path.join(fixtureDir, "src/components/Fixes.vue");
-    const source = fs.readFileSync(filename, "utf8");
+    // Exercise attribute columns after astral text in the unsaved buffer.
+    const source = fs.readFileSync(filename, "utf8").replace("😀\n  <div", "😀<div");
     const authored = JSON.parse(fs.readFileSync(path.join(fixtureDir, ".oxlintrc.json"), "utf8"));
     const config = [
       {
