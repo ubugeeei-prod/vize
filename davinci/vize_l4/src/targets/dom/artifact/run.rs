@@ -4,6 +4,9 @@
 //! Split out of `emit.rs` so the module root stays the capability index
 //! and the type declarations; nothing here is new behaviour.
 
+mod recorded;
+pub use recorded::emit_dom_recorded_with_options;
+
 use alloc::vec::Vec as StdVec;
 use vize_l0::diag::{Severity, Stage};
 use vize_l2::op::Namespace;

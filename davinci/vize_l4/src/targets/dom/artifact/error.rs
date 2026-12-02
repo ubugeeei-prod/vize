@@ -82,6 +82,14 @@ pub enum UnsupportedReason {
     /// Original iteration parameters and collection require their actual
     /// File-qualified provider; neutral emission cannot reconstruct them.
     OriginalForProviderUnavailable,
+    /// The retained host and its owned JSX regions disagree.
+    RenderExpressionContract,
+    /// Prefix rewriting needs the host's original lexical scope.
+    RenderExpressionPrefix,
+    /// The host still contains TypeScript which has no retained erasure yet.
+    RenderExpressionTypeScript,
+    /// A cache or asset needs invocation-local realization.
+    RenderExpressionBinding,
 }
 
 impl UnsupportedReason {
@@ -123,6 +131,10 @@ impl UnsupportedReason {
         Self::OriginalForProviderUnavailable,
         Self::PrefixExpressionKind,
         Self::PrefixExpressionRejected,
+        Self::RenderExpressionBinding,
+        Self::RenderExpressionContract,
+        Self::RenderExpressionPrefix,
+        Self::RenderExpressionTypeScript,
         Self::ShowExpressionNotJs,
         Self::SlotDefaultShape,
         Self::SlotFactsMissingGroup,
@@ -180,6 +192,10 @@ impl UnsupportedReason {
             Self::OnNameNotJs => "on_name_not_js",
             Self::OnNameNotStatic => "on_name_not_static",
             Self::OriginalForProviderUnavailable => "original_for_provider_unavailable",
+            Self::RenderExpressionBinding => "render_expression_binding",
+            Self::RenderExpressionContract => "render_expression_contract",
+            Self::RenderExpressionPrefix => "render_expression_prefix",
+            Self::RenderExpressionTypeScript => "render_expression_typescript",
             Self::PrefixExpressionKind => "prefix_expression_kind",
             Self::PrefixExpressionRejected => "prefix_expression_rejected",
             Self::TypeScriptLaneUnavailable => "typescript_lane_unavailable",
@@ -328,6 +344,7 @@ fn op_span(op: &Op<'_>) -> Span {
         Op::If(op) => op.span,
         Op::And(op) => op.span,
         Op::For(op) => op.span,
+        Op::RenderExpr(op) => op.span,
         Op::OriginalFor(op) => op.span,
         Op::Slot(op) => op.span,
     }

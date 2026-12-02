@@ -41,6 +41,7 @@ pub(super) fn emit_text_like<L: DomLinks>(
             }
             Op::Element(_)
             | Op::Component(_)
+            | Op::RenderExpr(_)
             | Op::ChildValue(_)
             | Op::Comment(_)
             | Op::If(_)

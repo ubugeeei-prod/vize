@@ -19,6 +19,7 @@ mod mapping;
 mod module;
 mod ops;
 mod output;
+mod render_expr;
 pub use helpers::HELPERS;
 pub use mapping::MappingError;
 pub use module::{JsxModuleRefusal, project_jsx_module};
