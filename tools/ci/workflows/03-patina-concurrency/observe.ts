@@ -223,9 +223,9 @@ if (process.argv[2] === "--worker") {
     const child = spawn(command, args, { env, stdio: ["ignore", stdout, stderr] });
     assert.ok(child.pid, `spawn ${name}`);
     const monitor = spawn(
-      "python3",
+      process.execPath,
       [
-        path.join(home, "resources.py"),
+        path.join(home, "resources.ts"),
         String(child.pid),
         path.join(output, `${name}.resources.json`),
       ],
