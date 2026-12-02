@@ -12,11 +12,12 @@ env {
   NODE_OPTIONS = ""
   NATIVE_SCRIPT_DRIVER = "tools/ci/workflows/07-native-script-checker-products/scripts/native-facts/runner.ts"
   NATIVE_SCRIPT_DRIVER_SHA = "${{ github.workflow_sha }}"
+  NATIVE_SCRIPT_RUNNER_LABEL = "ubuntu-24.04"
 }
 jobs {
   `fact-lanes` {
     name = "Original script facts (${{ matrix.lane }})"
-    `runs-on` = "blacksmith-16vcpu-ubuntu-2404"
+    `runs-on` = "ubuntu-24.04"
     `timeout-minutes` = 35
     strategy {
       `fail-fast` = false
@@ -39,6 +40,16 @@ jobs {
         uses = ci.setupRust
         with { toolchain = "1.100.0" }
       }
+      new Dynamic {
+        name = "Check out the owning pinned Creusot wrapper source"
+        uses = ci.checkout
+        with {
+          repository = "creusot-rs/creusot"
+          ref = "65349025c67e69fcd7479f1f420fa5904f69bc27"
+          path = ".native-script-creusot"
+          `persist-credentials` = false
+        }
+      }
       ci.command("Validate the frozen native correctness protocol", "node \"$NATIVE_SCRIPT_DRIVER\" --verify-plan-only")
       ci.command("Run strict source-custody rejection controls", "node --test tools/ci/workflows/07-native-script-checker-products/scripts/native-facts/evidence.test.ts")
       ci.command("Build fresh source and compare complete native observations", "node \"$NATIVE_SCRIPT_DRIVER\" \"${{ matrix.lane }}\" \"$RUNNER_TEMP/native-script-facts-${{ matrix.lane }}\"")
@@ -59,7 +70,7 @@ jobs {
     name = "Exact original script fact comparison"
     needs = new Listing { "fact-lanes" }
     `if` = "always()"
-    `runs-on` = "blacksmith-16vcpu-ubuntu-2404"
+    `runs-on` = "ubuntu-24.04"
     `timeout-minutes` = 5
     env {
       NATIVE_SCRIPT_BASELINE = "${{ github.workspace }}/.native-script-artifacts/native-script-facts-baseline-${{ github.run_id }}-${{ github.run_attempt }}"

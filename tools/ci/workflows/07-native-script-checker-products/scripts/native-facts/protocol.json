@@ -3,21 +3,14 @@
   "scope": "bounded correctness only",
   "closureEvidence": false,
   "performanceEvidence": false,
-  "runtime": {
-    "node": "24.14.0",
-    "rust": "1.100.0",
-    "profile": "ci",
-    "host": "linux-x64",
-    "independentFreshTargets": true
-  },
   "source": {
     "baseline": {
       "head": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
       "tree": "f3acb5eab85933160eafb049f044261ac3e4e519"
     },
     "candidate": {
-      "head": "4a5bfb62a5b4f4d62360dab9c26956eff604780c",
-      "tree": "e737f634b612507868e6590aeb7ec579c1cbc712"
+      "head": "2f6599c2f25ada3336138f7e577cf0cdd475ed61",
+      "tree": "1503d4ebf977e6619857ea8d8f4977fee1c27026"
     }
   },
   "diffArgv": [
@@ -38,17 +31,106 @@
     "--src-prefix=a/",
     "--dst-prefix=b/",
     "609a688ae09c01a52a3c2ffa22c2acef742691d1",
-    "4a5bfb62a5b4f4d62360dab9c26956eff604780c"
+    "2f6599c2f25ada3336138f7e577cf0cdd475ed61"
   ],
-  "patchSha256": "cf70b555d0d4617cdeefea7533208b8683c0dcbffbe688405b83d8c81517dba9",
+  "patchSha256": "29e0329a642c83e4d256910e4c442e866540477eb358acd69397d4cf9d8b206c",
   "locks": {
-    "Cargo.lock": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
-    "crates/vize_incremental/providers/graph/Cargo.lock": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282",
-    "editors/zed/Cargo.lock": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
-    "tests/formal/creusot/Cargo.lock": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
+    "baseline": {
+      "Cargo.lock": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
+      "crates/vize_incremental/providers/graph/Cargo.lock": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282",
+      "editors/zed/Cargo.lock": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
+      "tests/formal/creusot/Cargo.lock": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
+    },
+    "candidate": {
+      "Cargo.lock": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
+      "crates/vize_incremental/providers/graph/Cargo.lock": "bdb491981cca8de76aec50b5d5226e8168bff0800ee3af9e596b971bedb487ff",
+      "editors/zed/Cargo.lock": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
+      "tests/formal/creusot/Cargo.lock": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
+    }
   },
   "fixtureCount": 48,
   "fixtureSha256": "2b682f90712e63b951367f2e7ee92e75d855fe6fdbc733921795964ea59026dd",
+  "runtime": {
+    "node": "24.14.0",
+    "rust": "1.100.0",
+    "profile": "ci",
+    "host": "linux-x64",
+    "runnerLabel": "ubuntu-24.04",
+    "cargoBuildJobs": 2,
+    "independentFreshTargets": true
+  },
+  "creusot": {
+    "repository": "creusot-rs/creusot",
+    "rev": "65349025c67e69fcd7479f1f420fa5904f69bc27",
+    "wrapperSha256": "b4bdf19b4c3abbdeb51a3b22bdce58d2e517bdc78f01349fcb2497d5c0bdb2e6"
+  },
+  "metadataContexts": [
+    {
+      "id": "root",
+      "manifest": "Cargo.toml",
+      "packages": 497
+    },
+    {
+      "id": "graph",
+      "manifest": "crates/vize_incremental/providers/graph/Cargo.toml",
+      "packages": 203
+    },
+    {
+      "id": "zed",
+      "manifest": "editors/zed/Cargo.toml",
+      "packages": 86
+    },
+    {
+      "id": "creusot",
+      "manifest": "tests/formal/creusot/Cargo.toml",
+      "packages": 44
+    }
+  ],
+  "metadataCommands": [
+    {
+      "id": "root",
+      "packages": 497,
+      "argv": ["metadata", "--locked", "--manifest-path", "Cargo.toml", "--format-version", "1"]
+    },
+    {
+      "id": "graph",
+      "packages": 203,
+      "argv": [
+        "metadata",
+        "--locked",
+        "--manifest-path",
+        "crates/vize_incremental/providers/graph/Cargo.toml",
+        "--format-version",
+        "1"
+      ]
+    },
+    {
+      "id": "zed",
+      "packages": 86,
+      "argv": [
+        "metadata",
+        "--locked",
+        "--manifest-path",
+        "editors/zed/Cargo.toml",
+        "--format-version",
+        "1"
+      ]
+    },
+    {
+      "id": "creusot",
+      "packages": 44,
+      "argv": [
+        "--config",
+        "patch.crates-io.creusot-std.path=\"@creusot-std\"",
+        "metadata",
+        "--locked",
+        "--manifest-path",
+        "tests/formal/creusot/Cargo.toml",
+        "--format-version",
+        "1"
+      ]
+    }
+  ],
   "compileOptions": {
     "filenamePattern": "/native-script-facts/{fixture-name}.vue",
     "sourceMap": true,
@@ -66,7 +148,8 @@
     "candidateTests": 25,
     "observationCasesPerLane": 48,
     "cacheGroupsPerLane": 8,
-    "cacheFullSnapshotsPerLane": 23
+    "cacheFullSnapshotsPerLane": 23,
+    "fullMetadataContextsPerLane": 4
   },
   "commands": {
     "baseline": [

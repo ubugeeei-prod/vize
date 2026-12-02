@@ -13,10 +13,11 @@ env:
   NODE_OPTIONS: ""
   NATIVE_SCRIPT_DRIVER: tools/ci/workflows/07-native-script-checker-products/scripts/native-facts/runner.ts
   NATIVE_SCRIPT_DRIVER_SHA: ${{ github.workflow_sha }}
+  NATIVE_SCRIPT_RUNNER_LABEL: ubuntu-24.04
 jobs:
   fact-lanes:
     name: Original script facts (${{ matrix.lane }})
-    runs-on: blacksmith-16vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     strategy:
       fail-fast: false
@@ -37,6 +38,13 @@ jobs:
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
         with:
           toolchain: 1.100.0
+      - name: Check out the owning pinned Creusot wrapper source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: creusot-rs/creusot
+          ref: 65349025c67e69fcd7479f1f420fa5904f69bc27
+          path: .native-script-creusot
+          persist-credentials: false
       - name: Validate the frozen native correctness protocol
         run: node "$NATIVE_SCRIPT_DRIVER" --verify-plan-only
       - name: Run strict source-custody rejection controls
@@ -56,7 +64,7 @@ jobs:
     needs:
       - fact-lanes
     if: always()
-    runs-on: blacksmith-16vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     env:
       NATIVE_SCRIPT_BASELINE: ${{ github.workspace }}/.native-script-artifacts/native-script-facts-baseline-${{ github.run_id }}-${{ github.run_attempt }}

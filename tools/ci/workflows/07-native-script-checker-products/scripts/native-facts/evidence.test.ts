@@ -4,11 +4,14 @@ import {
   buildArtifact,
   commands,
   json,
+  metadataCommands,
+  metadataContexts,
   record,
   requireExit,
   requireFullObservationEquality,
   utf8,
   validateHarness,
+  validateMetadata,
   validateObservation,
 } from "./evidence.ts";
 import { childEnvironment, verifyPlan } from "./runner.ts";
@@ -140,6 +143,7 @@ test("child environment preserves HOME and excludes ambient wrappers, corpus and
   );
   assert.equal(env.HOME, "/home/native");
   assert.equal(env.CARGO_TARGET_DIR, "/fresh");
+  assert.equal(env.CARGO_BUILD_JOBS, "2");
   for (const name of [
     "RUSTFLAGS",
     "RUSTC_WRAPPER",
@@ -274,4 +278,54 @@ test("whole native snapshots are compared beyond counters and include compiler m
   assert.throws(() =>
     requireFullObservationEquality(baseline, Buffer.from(JSON.stringify(compiled))),
   );
+});
+test("all four contexts require full locked resolution and the owning Creusot wrapper patch", () => {
+  assert.equal(metadataContexts.length, 4);
+  for (const command of metadataCommands()) {
+    assert.equal(command.argv.includes("--locked"), true);
+    assert.equal(command.argv.includes("--no-deps"), false);
+    assert.equal(
+      command.argv.includes('patch.crates-io.creusot-std.path="@creusot-std"'),
+      command.id === "creusot",
+    );
+  }
+  const expected = 203;
+  function metadata(): Record<string, unknown> {
+    const packages = Array.from({ length: expected }, (_, index) => ({
+      id: `package-${index}`,
+      name: index === 0 ? "pin-project-lite" : `package-${index}`,
+      version: index === 0 ? "0.2.19" : "0.0.0",
+    }));
+    return {
+      version: 1,
+      packages,
+      workspace_members: ["package-1"],
+      resolve: { nodes: packages.map((row) => ({ id: row.id })) },
+    };
+  }
+  assert.equal(validateMetadata(metadata(), expected).resolverNodes, expected);
+  for (const mutate of [
+    (value: Record<string, unknown>) => {
+      value.resolve = null;
+    },
+    (value: Record<string, unknown>) => {
+      rows(value, "packages").pop();
+    },
+    (value: Record<string, unknown>) => {
+      record(rows(value, "packages")[0], "pin").version = "0.2.17";
+    },
+    (value: Record<string, unknown>) => {
+      value.workspace_members = [];
+    },
+    (value: Record<string, unknown>) => {
+      rows(record(value.resolve, "resolve"), "nodes").pop();
+    },
+    (value: Record<string, unknown>) => {
+      record(rows(record(value.resolve, "resolve"), "nodes")[0], "node").id = "foreign";
+    },
+  ]) {
+    const value = metadata();
+    mutate(value);
+    assert.throws(() => validateMetadata(value, expected));
+  }
 });

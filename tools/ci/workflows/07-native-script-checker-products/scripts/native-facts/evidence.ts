@@ -7,11 +7,11 @@ export const source = {
     tree: "f3acb5eab85933160eafb049f044261ac3e4e519",
   },
   candidate: {
-    head: "4a5bfb62a5b4f4d62360dab9c26956eff604780c",
-    tree: "e737f634b612507868e6590aeb7ec579c1cbc712",
+    head: "2f6599c2f25ada3336138f7e577cf0cdd475ed61",
+    tree: "1503d4ebf977e6619857ea8d8f4977fee1c27026",
   },
 } as const;
-export const patchSha256 = "cf70b555d0d4617cdeefea7533208b8683c0dcbffbe688405b83d8c81517dba9";
+export const patchSha256 = "29e0329a642c83e4d256910e4c442e866540477eb358acd69397d4cf9d8b206c";
 export const diffArgv = [
   "-c",
   "core.quotePath=true",
@@ -32,7 +32,7 @@ export const diffArgv = [
   source.baseline.head,
   source.candidate.head,
 ] as const;
-export const locks: Readonly<Record<string, string>> = {
+const baselineLocks: Readonly<Record<string, string>> = {
   "Cargo.lock": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
   "crates/vize_incremental/providers/graph/Cargo.lock":
     "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282",
@@ -40,6 +40,85 @@ export const locks: Readonly<Record<string, string>> = {
   "tests/formal/creusot/Cargo.lock":
     "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274",
 };
+export const locks: Readonly<Record<Lane, Readonly<Record<string, string>>>> = {
+  baseline: baselineLocks,
+  candidate: {
+    ...baselineLocks,
+    "crates/vize_incremental/providers/graph/Cargo.lock":
+      "bdb491981cca8de76aec50b5d5226e8168bff0800ee3af9e596b971bedb487ff",
+  },
+};
+export const creusotPin = {
+  repository: "creusot-rs/creusot",
+  rev: "65349025c67e69fcd7479f1f420fa5904f69bc27",
+  wrapperSha256: "b4bdf19b4c3abbdeb51a3b22bdce58d2e517bdc78f01349fcb2497d5c0bdb2e6",
+} as const;
+export const metadataContexts = [
+  { id: "root", manifest: "Cargo.toml", packages: 497 },
+  { id: "graph", manifest: "crates/vize_incremental/providers/graph/Cargo.toml", packages: 203 },
+  { id: "zed", manifest: "editors/zed/Cargo.toml", packages: 86 },
+  { id: "creusot", manifest: "tests/formal/creusot/Cargo.toml", packages: 44 },
+] as const;
+export function metadataCommands(): { id: string; argv: string[]; packages: number }[] {
+  return metadataContexts.map((context) => ({
+    id: context.id,
+    packages: context.packages,
+    argv: [
+      ...(context.id === "creusot"
+        ? ["--config", 'patch.crates-io.creusot-std.path="@creusot-std"']
+        : []),
+      "metadata",
+      "--locked",
+      "--manifest-path",
+      context.manifest,
+      "--format-version",
+      "1",
+    ],
+  }));
+}
+export interface MetadataCounts {
+  packages: number;
+  resolverNodes: number;
+  pinProjectLiteVersions: string[];
+}
+export function validateMetadata(value: unknown, expectedPackages: number): MetadataCounts {
+  const metadata = record(value, "full Cargo metadata");
+  invariant(metadata.version === 1, "Cargo metadata format changed");
+  const packages = array(metadata.packages, "resolved packages").map((value) =>
+    record(value, "package"),
+  );
+  invariant(
+    packages.length === expectedPackages && expectedPackages > 0,
+    "full package count changed",
+  );
+  const packageIds = packages.map((row) => string(row.id, "package id"));
+  invariant(
+    new Set(packageIds).size === packageIds.length && packageIds.every((id) => id.length > 0),
+    "missing or duplicate package IDs",
+  );
+  for (const row of packages) {
+    invariant(
+      string(row.name, "package name").length > 0 &&
+        string(row.version, "package version").length > 0,
+      "package identity incomplete",
+    );
+  }
+  const graph = record(metadata.resolve, "full resolver graph required; --no-deps is insufficient");
+  const nodes = array(graph.nodes, "resolver nodes").map((value) => record(value, "resolver node"));
+  invariant(nodes.length === expectedPackages, "full resolver node count changed");
+  const nodeIds = nodes.map((row) => string(row.id, "resolver node id"));
+  equal([...nodeIds].sort(), [...packageIds].sort(), "package/resolver identities differ");
+  const members = names(metadata.workspace_members, "workspace members");
+  invariant(
+    members.length > 0 && members.every((id) => packageIds.includes(id)),
+    "workspace members missing from full resolution",
+  );
+  const pins = packages
+    .filter((row) => row.name === "pin-project-lite")
+    .map((row) => string(row.version, "pin-project-lite version"));
+  equal(pins, ["0.2.19"], "unsafe/duplicate pin-project-lite selection");
+  return { packages: packages.length, resolverNodes: nodes.length, pinProjectLiteVersions: pins };
+}
 export function invariant(value: unknown, message: string): asserts value {
   if (!value) throw new Error(message);
 }

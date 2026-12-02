@@ -14,16 +14,20 @@ import {
 } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { availableParallelism, cpus, release, totalmem } from "node:os";
 import { fixtures } from "./fixtures.ts";
 import {
   array,
   buildArtifact,
   commands,
+  creusotPin,
   diffArgv,
   equal,
   invariant,
   json,
   locks,
+  metadataCommands,
+  metadataContexts,
   patchSha256,
   record,
   requireExit,
@@ -33,9 +37,10 @@ import {
   string,
   utf8,
   validateHarness,
+  validateMetadata,
   validateObservation,
 } from "./evidence.ts";
-import type { Lane } from "./evidence.ts";
+import type { Lane, MetadataCounts } from "./evidence.ts";
 const here = dirname(fileURLToPath(import.meta.url));
 const example = "native_script_facts_observer";
 const overlayRelative = `crates/vize_atelier_sfc/examples/${example}.rs`;
@@ -84,7 +89,7 @@ export function childEnvironment(
     RUSTUP_TOOLCHAIN: "1.100.0",
     CARGO_TERM_COLOR: "never",
     CARGO_INCREMENTAL: "0",
-    CARGO_BUILD_JOBS: "12",
+    CARGO_BUILD_JOBS: "2",
     RUST_MIN_STACK: "16777216",
     GIT_TERMINAL_PROMPT: "0",
   });
@@ -108,6 +113,7 @@ function run(
       RUSTUP_TOOLCHAIN: env.RUSTUP_TOOLCHAIN,
       CARGO_TARGET_DIR: env.CARGO_TARGET_DIR ?? null,
       CARGO_INCREMENTAL: env.CARGO_INCREMENTAL,
+      CARGO_BUILD_JOBS: env.CARGO_BUILD_JOBS,
     },
     startedAt: new Date().toISOString(),
   });
@@ -168,6 +174,14 @@ function driverCopy(directory: string): void {
     node: process.version,
     platform: process.platform,
     arch: process.arch,
+    host: {
+      declaredRunner: process.env.NATIVE_SCRIPT_RUNNER_LABEL ?? null,
+      availableParallelism: availableParallelism(),
+      logicalCpus: cpus().length,
+      processorModels: [...new Set(cpus().map((cpu) => cpu.model))],
+      release: release(),
+      totalMemoryBytes: totalmem(),
+    },
     files: records,
   });
 }
@@ -184,6 +198,9 @@ export function verifyPlan(): Record<string, unknown> {
   invariant(protocol.patchSha256 === patchSha256, "frozen source diff changed");
   equal(protocol.diffArgv, diffArgv, "canonical full diff command changed");
   equal(protocol.locks, locks, "four owning lock pins changed");
+  equal(protocol.creusot, creusotPin, "owning Creusot source/wrapper pin changed");
+  equal(protocol.metadataContexts, metadataContexts, "four full resolver contexts/counts changed");
+  equal(protocol.metadataCommands, metadataCommands(), "full locked metadata argv changed");
   equal(
     protocol.runtime,
     {
@@ -191,6 +208,8 @@ export function verifyPlan(): Record<string, unknown> {
       rust: "1.100.0",
       profile: "ci",
       host: "linux-x64",
+      runnerLabel: "ubuntu-24.04",
+      cargoBuildJobs: 2,
       independentFreshTargets: true,
     },
     "frozen qualification runtime changed",
@@ -225,6 +244,7 @@ export function verifyPlan(): Record<string, unknown> {
       observationCasesPerLane: 48,
       cacheGroupsPerLane: 8,
       cacheFullSnapshotsPerLane: 23,
+      fullMetadataContextsPerLane: 4,
     },
     "frozen positive counts changed",
   );
@@ -284,7 +304,7 @@ function verifySource(
     .split("\0")
     .filter((name) => name.length > 0);
   equal(untracked, overlayAllowed ? [overlayRelative] : [], "unexpected untracked source overlay");
-  for (const [path, hash] of Object.entries(locks)) {
+  for (const [path, hash] of Object.entries(locks[lane])) {
     const bytes = plain(join(root, path));
     const retained = join(artifact, "owning-locks", suffix, path);
     mkdirSync(dirname(retained), { recursive: true });
@@ -295,6 +315,40 @@ function verifySource(
     /^channel = "1\.100\.0"$/m.test(utf8(plain(join(root, "rust-toolchain.toml")))),
     "source Rust toolchain changed",
   );
+}
+function verifyCreusot(checkout: string, root: string, artifacts: string, suffix: string): string {
+  const path = realpathSync(join(checkout, ".native-script-creusot"));
+  invariant(
+    gitText(path, ["rev-parse", "HEAD"], join(artifacts, `creusot-${suffix}-head`)) ===
+      creusotPin.rev,
+    "Creusot source differs from owning pin",
+  );
+  invariant(
+    git(path, ["diff", "--exit-code", "HEAD", "--"], join(artifacts, `creusot-${suffix}-tracked`))
+      .length === 0,
+    "owning Creusot wrapper source mutated",
+  );
+  const wrapper = plain(join(path, "nix/creusot/mkCreusotWrapped.nix"));
+  writeFileSync(join(artifacts, `creusot-${suffix}-wrapper.nix`), wrapper, { flag: "wx" });
+  invariant(
+    sha(wrapper) === creusotPin.wrapperSha256 &&
+      utf8(wrapper).includes("patch.crates-io.creusot-std.path="),
+    "owning Creusot wrapper patch changed",
+  );
+  const flake = record(
+    json(plain(join(root, "tools/nix/creusot/flake.lock"))),
+    "owning Creusot flake",
+  );
+  const owner = record(
+    record(record(flake.nodes, "flake nodes").creusot, "Creusot node").locked,
+    "Creusot locked source",
+  );
+  invariant(
+    owner.rev === creusotPin.rev && owner.owner === "creusot-rs" && owner.repo === "creusot",
+    "source flake does not own this Creusot patch",
+  );
+  writeJson(join(artifacts, `creusot-${suffix}.json`), creusotPin);
+  return path;
 }
 export function execute(lane: Lane, artifactRoot: string): void {
   const artifacts = resolve(artifactRoot);
@@ -316,6 +370,10 @@ export function execute(lane: Lane, artifactRoot: string): void {
     invariant(
       process.versions.node === "24.14.0",
       "qualification Node runtime must match the frozen control runtime",
+    );
+    invariant(
+      process.env.NATIVE_SCRIPT_RUNNER_LABEL === "ubuntu-24.04",
+      "native correctness runner must match the prospective frozen Ubuntu controller",
     );
     invariant(
       process.env.GITHUB_EVENT_NAME === "workflow_dispatch",
@@ -359,6 +417,19 @@ export function execute(lane: Lane, artifactRoot: string): void {
     invariant(!existsSync(target), "native target must be independently fresh");
     mkdirSync(target);
     const env = childEnvironment(process.env, target);
+    active = "owning-lock-metadata";
+    const creusot = verifyCreusot(checkout, root, artifacts, "before");
+    const metadata: { id: string; counts: MetadataCounts }[] = [];
+    for (const command of metadataCommands()) {
+      active = `metadata-${command.id}`;
+      const argv = command.argv.map((arg) =>
+        arg === 'patch.crates-io.creusot-std.path="@creusot-std"'
+          ? "patch.crates-io.creusot-std.path=" + JSON.stringify(join(creusot, "creusot-std"))
+          : arg,
+      );
+      const raw = run("cargo", argv, root, join(artifacts, active), env);
+      metadata.push({ id: command.id, counts: validateMetadata(json(raw), command.packages) });
+    }
     active = "build";
     const build = array(protocol.buildArgv, "build argv").map((item) => string(item, "build arg"));
     const rawBuild = run("cargo", build, root, join(artifacts, "build"), env);
@@ -396,6 +467,7 @@ export function execute(lane: Lane, artifactRoot: string): void {
       "native observer executable/source mutated during use",
     );
     verifySource(lane, root, artifacts, "after", true);
+    verifyCreusot(checkout, root, artifacts, "after");
     writeJson(join(artifacts, "result.json"), {
       schema: "vize.native-script-facts-result.v1",
       lane,
@@ -411,6 +483,7 @@ export function execute(lane: Lane, artifactRoot: string): void {
       executableSha256: binaryHash,
       observationSha256: sha(raw),
       counts,
+      metadata,
       passed,
     });
   } catch (error) {
@@ -439,6 +512,34 @@ export function compare(baselineRoot: string, candidateRoot: string, output: str
       "lane was not accepted correctness-only evidence",
     );
     equal(result.source, source[lane], "lane exact source identity changed");
+    const metadataResults: { id: string; counts: MetadataCounts }[] = [];
+    for (const command of metadataCommands()) {
+      requireExit(json(plain(join(root, `metadata-${command.id}`, "status.json"))));
+      metadataResults.push({
+        id: command.id,
+        counts: validateMetadata(
+          json(plain(join(root, `metadata-${command.id}`, "stdout.raw"))),
+          command.packages,
+        ),
+      });
+    }
+    equal(result.metadata, metadataResults, "full owning resolver context evidence changed");
+    for (const phase of ["before", "after"]) {
+      equal(
+        json(plain(join(root, `creusot-${phase}.json`))),
+        creusotPin,
+        "owning Creusot source receipt changed",
+      );
+      invariant(
+        sha(plain(join(root, `creusot-${phase}-wrapper.nix`))) === creusotPin.wrapperSha256,
+        "retained owning wrapper bytes changed",
+      );
+      for (const [path, checksum] of Object.entries(locks[lane]))
+        invariant(
+          sha(plain(join(root, "owning-locks", phase, path))) === checksum,
+          "retained owning lock bytes changed",
+        );
+    }
     const driverSource = record(
       json(plain(join(root, "driver-source.json"))),
       "driver source receipt",
