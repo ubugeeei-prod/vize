@@ -1,0 +1,184 @@
+//! Original declaration contracts; no string parser or compatibility input.
+//!
+//! This staged producer is explicit and does not activate any compiler path.
+//! It copies the selected original block once and allocates neutral syntax
+//! rows and cooked keys. Declaration subtrees are observed separately from
+//! lexical head facts; this is not a zero-allocation or shared-walk claim.
+mod expression;
+#[cfg(test)]
+mod tests;
+
+use alloc::vec::Vec;
+use oxc_ast::ast::{
+    Declaration, ExportDefaultDeclarationKind, Statement, TSInterfaceDeclaration,
+    TSTypeAliasDeclaration, TSTypeParameterDeclaration,
+};
+use oxc_span::SourceType;
+use vize_l0::{CompactString, Span};
+use vize_l1::embed::authored_program::{
+    AuthoredProgram,
+    declarations::{DeclarationSyntaxError, ScriptDeclarations},
+};
+use vize_l2::analysis::type_contracts::{
+    TypeBinders, TypeDeclarationExport, TypeDeclarationSyntax, TypeDeclarationSyntaxKind,
+    TypeExpression, TypeExpressionKind,
+};
+
+/// Only an original Program can create this immutable declaration carrier.
+/// In particular, a mutable compatibility world cannot supply native facts.
+pub struct OriginalTypeDeclarations {
+    source: CompactString,
+    block_span: Span,
+    requested_profile: SourceType,
+    declarations: Vec<TypeDeclarationSyntax>,
+}
+
+/// A query borrows its actual carrier; its constructor and row index are private.
+pub struct DeclarationTypeQuery<'a> {
+    owner: &'a OriginalTypeDeclarations,
+    index: usize,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OriginalTypeQueryError {
+    ForeignOwner,
+}
+
+impl OriginalTypeDeclarations {
+    pub fn observe(original: &AuthoredProgram<'_>) -> Result<Self, DeclarationSyntaxError> {
+        // Refuse recovery before publishing even an earlier valid declaration.
+        // The caller retains the whole original AST and its full diagnostics.
+        let heads = ScriptDeclarations::new(original)?;
+        let mut observed = Self {
+            source: CompactString::new(original.block().source()),
+            block_span: original.block().span(),
+            requested_profile: original.source_type(),
+            declarations: Vec::new(),
+        };
+        let start = observed.block_span.start;
+        heads.visit_with_statements(
+            |_| {},
+            |statement| match statement {
+                Statement::TSInterfaceDeclaration(decl) => {
+                    observed.interface(decl, TypeDeclarationExport::Local, start);
+                }
+                Statement::TSTypeAliasDeclaration(decl) => {
+                    observed.alias(decl, TypeDeclarationExport::Local, start);
+                }
+                Statement::ExportNamedDeclaration(export) => match &export.declaration {
+                    Some(Declaration::TSInterfaceDeclaration(decl)) => {
+                        observed.interface(decl, TypeDeclarationExport::Named, start);
+                    }
+                    Some(Declaration::TSTypeAliasDeclaration(decl)) => {
+                        observed.alias(decl, TypeDeclarationExport::Named, start);
+                    }
+                    _ => {}
+                },
+                Statement::ExportDefaultDeclaration(export) => {
+                    if let ExportDefaultDeclarationKind::TSInterfaceDeclaration(decl) =
+                        &export.declaration
+                    {
+                        observed.interface(decl, TypeDeclarationExport::Default, start);
+                    }
+                }
+                _ => {}
+            },
+        );
+        Ok(observed)
+    }
+
+    pub fn declarations(&self) -> &[TypeDeclarationSyntax] {
+        &self.declarations
+    }
+
+    pub const fn block_span(&self) -> Span {
+        self.block_span
+    }
+
+    pub const fn requested_profile(&self) -> SourceType {
+        self.requested_profile
+    }
+
+    /// Read exact authored text in file coordinates, without normalizing it.
+    pub fn text(&self, span: Span) -> Option<&str> {
+        let start = span.start.checked_sub(self.block_span.start)?;
+        let end = span.end.checked_sub(self.block_span.start)?;
+        self.source.get(start as usize..end as usize)
+    }
+
+    pub fn query(&self, index: usize) -> Option<DeclarationTypeQuery<'_>> {
+        self.declarations.get(index)?;
+        Some(DeclarationTypeQuery { owner: self, index })
+    }
+
+    pub fn expression(
+        &self,
+        query: &DeclarationTypeQuery<'_>,
+    ) -> Result<&TypeExpression, OriginalTypeQueryError> {
+        if !core::ptr::eq(self, query.owner) {
+            return Err(OriginalTypeQueryError::ForeignOwner);
+        }
+        // A query can only be created by this immutable carrier.
+        Ok(&self.declarations[query.index].body)
+    }
+
+    fn interface(
+        &mut self,
+        declaration: &TSInterfaceDeclaration<'_>,
+        export: TypeDeclarationExport,
+        start: u32,
+    ) {
+        self.declarations.push(TypeDeclarationSyntax {
+            name: CompactString::new(declaration.id.name.as_str()),
+            name_span: expression::span(declaration.id.span, start),
+            span: expression::span(declaration.span, start),
+            kind: TypeDeclarationSyntaxKind::Interface,
+            body: TypeExpression {
+                span: expression::span(declaration.body.span, start),
+                kind: TypeExpressionKind::Members(expression::members(
+                    &declaration.body.body,
+                    start,
+                )),
+            },
+            extends: declaration
+                .extends
+                .iter()
+                .map(|heritage| expression::heritage(heritage, start))
+                .collect(),
+            parameters: parameters(declaration.type_parameters.as_deref(), start),
+            export,
+        });
+    }
+
+    fn alias(
+        &mut self,
+        declaration: &TSTypeAliasDeclaration<'_>,
+        export: TypeDeclarationExport,
+        start: u32,
+    ) {
+        self.declarations.push(TypeDeclarationSyntax {
+            name: CompactString::new(declaration.id.name.as_str()),
+            name_span: expression::span(declaration.id.span, start),
+            span: expression::span(declaration.span, start),
+            kind: TypeDeclarationSyntaxKind::Alias,
+            body: expression::lower(&declaration.type_annotation, start),
+            extends: Vec::new(),
+            parameters: parameters(declaration.type_parameters.as_deref(), start),
+            export,
+        });
+    }
+}
+
+fn parameters(
+    parameters: Option<&TSTypeParameterDeclaration<'_>>,
+    start: u32,
+) -> Option<TypeBinders> {
+    parameters.map(|parameters| TypeBinders {
+        span: expression::span(parameters.span, start),
+        names: parameters
+            .params
+            .iter()
+            .map(|parameter| CompactString::new(parameter.name.name.as_str()))
+            .collect(),
+    })
+}
