@@ -13,6 +13,7 @@ mod children;
 mod control_flow;
 mod directives;
 mod model;
+pub mod quoted;
 mod module;
 #[cfg(test)]
 mod module_tests;
