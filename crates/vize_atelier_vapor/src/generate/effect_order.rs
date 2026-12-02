@@ -32,6 +32,7 @@ type Key = (u32, u64);
 /// The effect operations of one block, emitted in document-order groups.
 pub(super) struct EffectOrder<'b, 'a> {
     block: &'b BlockIRNode<'a>,
+    selectors: &'b [super::selectors::Selector<'b, 'a>],
     /// Indexed by element id; empty when no effect needs to move.
     places: Places,
     /// Effects with a key below this were emitted before an inserted block.
@@ -39,7 +40,10 @@ pub(super) struct EffectOrder<'b, 'a> {
 }
 
 impl<'b, 'a> EffectOrder<'b, 'a> {
-    pub(super) fn new(block: &'b BlockIRNode<'a>) -> Self {
+    pub(super) fn new(
+        block: &'b BlockIRNode<'a>,
+        selectors: &'b [super::selectors::Selector<'b, 'a>],
+    ) -> Self {
         let inserts = !block.effect.is_empty()
             && (block.operation.iter()).any(|op| {
                 matches!(op, OperationNode::SetJsxChildren(_))
@@ -47,6 +51,7 @@ impl<'b, 'a> EffectOrder<'b, 'a> {
             });
         let mut order = Self {
             block,
+            selectors,
             places: Places::Empty,
             emitted_below: None,
         };
@@ -223,36 +228,58 @@ impl<'b, 'a> EffectOrder<'b, 'a> {
         selected: impl Fn(&OperationNode<'_>) -> bool,
         element_template_map: &FxHashMap<usize, usize>,
     ) {
-        let block = self.block;
-        let operations = || {
-            (block.effect.iter())
-                .flat_map(|effect| effect.operations.iter())
-                .filter(|op| selected(op))
-        };
-        let mut chosen = operations();
-        let Some(first) = chosen.next() else {
-            return;
-        };
-        let single = chosen.next().is_none();
-        ctx.use_helper("renderEffect");
-        let outer = core::mem::replace(&mut ctx.in_effect, true);
-        if single && let Some(code) = generate_operation_inline(ctx, first) {
-            ctx.in_effect = outer;
-            ctx.push_indent();
-            ctx.push("_renderEffect(() => ");
-            ctx.push_spanned(&code);
-            ctx.push(")\n");
-            return;
+        let mut pending = vize_carton::SmallVec::<[&OperationNode<'_>; 8]>::new();
+        for operation in self
+            .block
+            .effect
+            .iter()
+            .flat_map(|effect| effect.operations.iter())
+            .filter(|op| selected(op))
+        {
+            if let Some(selector) = self
+                .selectors
+                .iter()
+                .find(|selector| std::ptr::eq(selector.operation, operation))
+            {
+                emit_render_effect(ctx, &pending, element_template_map);
+                pending.clear();
+                selector.emit(ctx, element_template_map);
+            } else {
+                pending.push(operation);
+            }
         }
-        ctx.push_line("_renderEffect(() => {");
-        ctx.indent();
-        for op in operations() {
-            generate_operation(ctx, op, element_template_map);
-        }
-        ctx.deindent();
-        ctx.push_line("})");
-        ctx.in_effect = outer;
+        emit_render_effect(ctx, &pending, element_template_map);
     }
+}
+
+fn emit_render_effect(
+    ctx: &mut GenerateContext,
+    operations: &[&OperationNode<'_>],
+    element_template_map: &FxHashMap<usize, usize>,
+) {
+    let Some(first) = operations.first() else {
+        return;
+    };
+    ctx.use_helper("renderEffect");
+    let outer = core::mem::replace(&mut ctx.in_effect, true);
+    if operations.len() == 1
+        && let Some(code) = generate_operation_inline(ctx, first)
+    {
+        ctx.in_effect = outer;
+        ctx.push_indent();
+        ctx.push("_renderEffect(() => ");
+        ctx.push_spanned(&code);
+        ctx.push(")\n");
+        return;
+    }
+    ctx.push_line("_renderEffect(() => {");
+    ctx.indent();
+    for op in operations {
+        generate_operation(ctx, op, element_template_map);
+    }
+    ctx.deindent();
+    ctx.push_line("})");
+    ctx.in_effect = outer;
 }
 
 /// The id, insertion parent and anchor of an operation that inserts a block.

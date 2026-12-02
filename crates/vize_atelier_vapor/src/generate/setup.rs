@@ -31,7 +31,7 @@ pub(crate) fn generate_imports(ctx: &GenerateContext, runtime_module_name: &str)
             "toDisplayString" => 21,
             "setText" => 22,
             "createTemplateRefSetter" => 23,
-            "setClass" => 30,
+            "setClass" | "setClassName" => 30,
             "setProp" => 31,
             "setStyle" => 32,
             "setAttr" => 33,
@@ -54,6 +54,7 @@ pub(crate) fn generate_imports(ctx: &GenerateContext, runtime_module_name: &str)
             "renderEffect" => 79,
             "createIf" => 80,
             "createFor" => 81,
+            "createSelector" => 82,
             "template" => 100,
             _ => 50,
         }
