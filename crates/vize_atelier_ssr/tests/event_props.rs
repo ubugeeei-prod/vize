@@ -71,3 +71,23 @@ fn component_event_handlers_preserve_dynamic_key_boundaries() {
         "{code}",
     );
 }
+
+/// `@vue:` listeners on a component are its `onVnode*` hooks, as
+/// `@vue/compiler-ssr` writes them.
+#[test]
+fn component_vue_lifecycle_listeners_are_vnode_hook_props() {
+    assert_eq!(
+        compile(r#"<Comp @vue:mounted="foo" />"#),
+        "function ssrRender(_ctx, _push, _parent, _attrs) {\n  \
+         _push(_ssrRenderComponent(_resolveComponent(\"Comp\"), \
+         _mergeProps({ onVnodeMounted: _ctx.foo }, _attrs), null, _parent))\n}\n"
+    );
+    assert_eq!(
+        compile(r#"<div><Comp @vue:before-update="foo" /></div>"#),
+        "function ssrRender(_ctx, _push, _parent, _attrs) {\n  \
+         _push(`<div${_ssrRenderAttrs(_attrs)}>`)\n  \
+         _push(_ssrRenderComponent(_resolveComponent(\"Comp\"), \
+         { onVnodeBeforeUpdate: _ctx.foo }, null, _parent))\n  \
+         _push(`</div>`)\n}\n"
+    );
+}

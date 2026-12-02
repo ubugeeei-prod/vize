@@ -1165,6 +1165,48 @@
       }
     },
     {
+      "id": "compiler/sfc/component-vnode-hooks",
+      "state": "active",
+      "targets": ["ssr"],
+      "inputs": {
+        "root": "component-vnode-hooks",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "8ed8d5c8889bf8a9f7bf2b2763bb7aebf9738d6332eb580432551e0cb528c16d",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "component-vnode-hooks/module.expected.txt",
+        "sha256": "c3e7397119a9bf69e05d91901ff627086a308b8b066a924fd216004e7e2779f9",
+        "source": "crates/vize_atelier_sfc/tests/component_vnode_hooks.rs:ssr_module_matches_the_pinned_differential_reference"
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "Whole-product native compiler remains unavailable; this source-built SSR observation pins a component's @vue: lifecycle listeners as its onVnode* hook props, as @vue/compiler-ssr writes them, without native parity credit."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "requiredFacets": ["code", "css", "errors", "warnings", "macro_artifacts"]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": ["vue3-sfc", "html-template"],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      }
+    },
+    {
       "id": "compiler/sfc/computed-keep-alive-filter-11101",
       "state": "active",
       "targets": ["ssr"],

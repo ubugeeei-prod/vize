@@ -65,3 +65,14 @@ fn component_event_keys_match_the_retained_whole_name_composition() {
         }
     }
 }
+
+#[test]
+fn vue_lifecycle_events_name_vnode_hooks() {
+    for (source, expected) in [
+        ("vue:mounted", "onVnodeMounted"),
+        ("vue:before-update", "onVnodeBeforeUpdate"),
+        ("vue:beforeUnmount", "onVnodeBeforeUnmount"),
+    ] {
+        assert_eq!(create_on_name(source).as_str(), expected, "{source:?}");
+    }
+}

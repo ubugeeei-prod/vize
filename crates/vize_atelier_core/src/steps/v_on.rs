@@ -95,7 +95,17 @@ pub fn is_dynamic_event(dir: &DirectiveNode<'_>) -> bool {
 
 /// Create on-event name from event name
 /// Converts kebab-case to camelCase (e.g., "select-koma" -> "onSelectKoma")
+///
+/// A `vue:` event names a vnode lifecycle hook: Vue's `transformOn` rewrites
+/// `vue:before-update` to `vnode-before-update`, so its key is
+/// `onVnodeBeforeUpdate`.
 pub fn create_on_name(event: &str) -> String {
+    if let Some(hook) = event.strip_prefix("vue:") {
+        let mut vnode = String::with_capacity(6 + hook.len());
+        vnode.push_str("vnode-");
+        vnode.push_str(hook);
+        return create_on_name(&vnode);
+    }
     let mut result = String::with_capacity(2 + event.len());
     append_event_name_segment(&mut result, "on");
     let mut chars = event.char_indices().peekable();
