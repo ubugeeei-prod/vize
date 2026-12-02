@@ -74,6 +74,9 @@ pub enum ErrorCode {
     CacheHandlerNotSupported = 52,
     ScopeIdNotSupported = 53,
 
+    /// `@vue/compiler-dom`'s `X_IGNORED_SIDE_EFFECT_TAG`.
+    IgnoredSideEffectTag = 64,
+
     // Extended errors
     UnhandledCodePath = 100,
     ExtendPoint = 1000,
@@ -175,6 +178,9 @@ impl ErrorCode {
             Self::ModuleModeNotSupported => "ES module mode is not supported in this mode.",
             Self::CacheHandlerNotSupported => "cacheHandlers option is not supported in this mode.",
             Self::ScopeIdNotSupported => "scopeId option is not supported in this mode.",
+            Self::IgnoredSideEffectTag => {
+                "Tags with side effect (<script> and <style>) are ignored in client component templates."
+            }
 
             Self::UnhandledCodePath => "Unhandled code path.",
             Self::ExtendPoint => "Extension point.",
@@ -216,6 +222,7 @@ impl ErrorCode {
     pub fn is_transform_error(&self) -> bool {
         let code = *self as u16;
         code >= (Self::VIfNoExpression as u16) && code < (Self::PrefixIdNotSupported as u16)
+            || matches!(self, Self::IgnoredSideEffectTag)
     }
 
     /// Returns true when this code is a recovery-level diagnostic (a warning)

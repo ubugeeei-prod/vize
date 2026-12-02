@@ -1,0 +1,7 @@
+<script setup vapor>
+defineProps(["c"])
+</script>
+
+<template>
+<svg><style>.a{}</style><circle :class="c"/></svg>
+</template>

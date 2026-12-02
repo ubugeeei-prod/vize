@@ -148,6 +148,15 @@ compiler/extend-point · 编译器错误
 
 阶段: surface
 严重级别: 错误
+=== compiler/ignored-side-effect-tag
+compiler/ignored-side-effect-tag · 编译器错误
+客户端组件模板会忽略带有副作用的标签（<script> 和 <style>）。
+
+阶段: lowered
+严重级别: 错误
+
+帮助:
+  请将脚本移到组件的 script 块中，并将样式移到 SFC 的 style 块中
 === compiler/incorrectly-closed-comment
 compiler/incorrectly-closed-comment · 编译器错误
 注释的闭合方式不正确。
