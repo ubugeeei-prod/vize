@@ -10,6 +10,9 @@ import {
   type RetainedBinary,
 } from "./cache-campaign-retention.ts";
 import type { CacheWitness, FileEvidence } from "./cache-campaign-cache.ts";
+import { verifyGuardianCustody } from "./verify-guardian-custody.ts";
+import { verifyOwnedGroup, verifyRawCommand } from "./verify-owned-command.ts";
+import { strictUtf8 } from "./raw-bytes.ts";
 
 function record(value: unknown): Record<string, unknown> {
   object(value, "preflight proof object");
@@ -123,13 +126,41 @@ export function verifyPreflightCustody(evidence: string, plan: CampaignPlan) {
     natural(supervisor.processGroupId, "native supervisor process group");
     assert(supervisor.processGroupId > 0);
     assert(Array.isArray(receipt.actualCommand.args));
+    assert(
+      Array.isArray(supervisor.args) && supervisor.args.every((value) => typeof value === "string"),
+    );
     assert.deepEqual(supervisor.args, [
+      "--foreground",
       "--signal=TERM",
       "--kill-after=2s",
       "110s",
       native.path,
       ...receipt.actualCommand.args,
     ]);
+    const innerGroup = verifyOwnedGroup(
+      supervisor.group,
+      Number(receipt.nativeStatus),
+      115_000,
+      supervisor.processGroupId,
+    );
+    assert.deepEqual(json(join(raw, "preflight-group-finalization.json")), innerGroup);
+    assert.deepEqual(json(join(raw, "preflight-group-started.json")), {
+      processGroupId: innerGroup.pid,
+    });
+    assert.deepEqual(json(join(raw, "preflight-direct-outcome.json")), {
+      command: [supervisor.executable, ...supervisor.args],
+      cwd: receipt.actualCommand.cwd,
+      env: receipt.actualCommand.env,
+      status: receipt.nativeStatus,
+      signal: null,
+      error: null,
+      nativeError: null,
+      directClosed: true,
+      pid: innerGroup.pid,
+      elapsedNs: innerGroup.elapsedNs,
+      clockId: innerGroup.clockId,
+      residualAtClose: false,
+    });
     const stdout = regular(join(raw, "stdout.json")),
       stderr = regular(join(raw, "stderr.txt"));
     for (const [field, content, path] of [
@@ -237,6 +268,54 @@ export function verifyPreflightCustody(evidence: string, plan: CampaignPlan) {
         assert.equal(env.VIZE_PREFLIGHT_RETENTION, root);
         assert.equal(env.VIZE_PREFLIGHT_ROLE, role);
         assert.equal(env.VIZE_PREFLIGHT_LANE, lane);
+        assert(typeof command.executable === "string");
+        assert(
+          Array.isArray(command.args) && command.args.every((value) => typeof value === "string"),
+        );
+        assert(Object.values(env).every((value) => typeof value === "string"));
+        const payloadEnv: NodeJS.ProcessEnv = Object.fromEntries(
+          Object.entries(env).map(([key, value]) => [key, String(value)]),
+        );
+        natural(source.elapsedNs, "outer direct elapsed");
+        assert(source.elapsedNs > 0);
+        assert.equal(source.wallMs, source.elapsedNs / 1e6);
+        assert(typeof source.rawDir === "string");
+        const originalRaw = source.rawDir,
+          localRaw = join(outer, "raw", id);
+        verifyGuardianCustody(
+          evidence,
+          {
+            rawDir: originalRaw,
+            phase: "untimed-preflight",
+            payloadKind: "preflight-wrapper",
+            command: [command.executable, ...command.args],
+            supervisor: [
+              "/usr/bin/timeout",
+              "--foreground",
+              "--signal=TERM",
+              "--kill-after=2s",
+              "120s",
+              command.executable,
+              ...command.args,
+            ],
+            cwd: String(command.cwd),
+            environment: payloadEnv,
+            stdoutFile: join(originalRaw, "stdout.txt"),
+            stderrFile: join(originalRaw, "stderr.txt"),
+            rssFile: null,
+            stdoutSha256: sha(call.stdout),
+            stderrSha256: sha(Buffer.alloc(0)),
+            status: Number(source.status),
+            signal: null,
+            error: null,
+            elapsedNs: source.elapsedNs,
+            nativeOutcomePath: join(originalRaw, "native-outcome.json"),
+            processCapturePath: join(originalRaw, "process-capture.json"),
+            guardianResultPath: join(originalRaw, "guardian-group-result.json"),
+            guardianLauncherPath: join(originalRaw, "guardian-launcher.json"),
+          },
+          localRaw,
+        );
         assert.deepEqual(call.stdout, regular(join(outer, "raw", id, "stdout.txt")));
         assert.equal(regular(join(outer, "raw", id, "stderr.txt")).length, 0);
         if (id === "baseline-full") {
@@ -255,6 +334,38 @@ export function verifyPreflightCustody(evidence: string, plan: CampaignPlan) {
     }
   assert(calls.every((call) => call.matched));
   const version = json(join(root, "backend-version.json"));
+  const corsa = binaries.find((image) => image.label === "corsa");
+  assert(corsa);
+  assert.deepEqual(version.command, [corsa.path, "--version"]);
+  assert.equal(version.cwd, realpathSync(process.cwd()));
+  const versionProcess = verifyRawCommand(
+    evidence,
+    {
+      receipt: join(root, "backend-version.process.json"),
+      stdout: join(root, "backend-version.stdout"),
+      stderr: join(root, "backend-version.stderr"),
+    },
+    [corsa.path, "--version"],
+    String(version.cwd),
+    10_000,
+  );
+  assert.deepEqual(version.rawProcess, {
+    record: join(root, "backend-version.process.json"),
+    streams: {
+      stdout: {
+        path: join(root, "backend-version.stdout"),
+        bytes: versionProcess.stdout.length,
+        sha256: sha(versionProcess.stdout),
+      },
+      stderr: {
+        path: join(root, "backend-version.stderr"),
+        bytes: versionProcess.stderr.length,
+        sha256: sha(versionProcess.stderr),
+      },
+    },
+  });
+  assert.equal(version.stdout, strictUtf8(versionProcess.stdout));
+  assert.equal(version.stderr, strictUtf8(versionProcess.stderr));
   assert.equal(version.status, 0);
   assert.equal(version.signal, null);
   assert.equal(version.error, null);

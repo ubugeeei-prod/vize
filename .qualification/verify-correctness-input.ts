@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import {
   assertActualTestElf,
   assertOneActualTest,
+  cargoRows,
   parseManifest,
 } from "./correctness-source-contract.ts";
 import {
@@ -16,6 +17,7 @@ import {
   type CampaignPlan,
 } from "./cache-campaign-schema.ts";
 import type { GateEvidence, GateReceipt } from "./cache-campaign-gates.ts";
+import { strictUtf8 } from "./raw-bytes.ts";
 
 export function assertCorrectnessSelection(
   metadata: Record<string, unknown>,
@@ -218,7 +220,7 @@ export function verifyCorrectnessInput(rootArg: string, plan: CampaignPlan): Gat
     assert.equal(record.environment.RUSTUP_TOOLCHAIN, manifest.rust);
     assert.equal(record.environment.CORSA_PATH, corsaSource);
     bytes(`unpacked/evidence/${label}.stderr.txt`, record.stderr);
-    return bytes(`unpacked/evidence/${label}.stdout.txt`, record.stdout).toString("utf8");
+    return strictUtf8(bytes(`unpacked/evidence/${label}.stdout.txt`, record.stdout));
   }
   for (const [index, required] of manifest.tests.entries()) {
     const actual: unknown = receipt.tests[index];
@@ -252,10 +254,7 @@ export function verifyCorrectnessInput(rootArg: string, plan: CampaignPlan): Gat
     "--no-run",
     "--message-format=json-render-diagnostics",
   ]);
-  const artifacts: unknown[] = compilerText
-    .split(/\r?\n/u)
-    .filter((line) => line.startsWith("{"))
-    .map((line): unknown => JSON.parse(line));
+  const artifacts: unknown[] = cargoRows(compilerText);
   assert(
     artifacts.some((value) => JSON.stringify(value) === JSON.stringify(receipt.compilerArtifact)),
     "test ELF lacks its actual Cargo event",

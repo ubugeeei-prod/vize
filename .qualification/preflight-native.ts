@@ -1,11 +1,14 @@
 #!/usr/bin/env node
 /** Untimed native preflight integrity capture, before the common observer removes its roots. */
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
 import {
+  closeSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
+  openSync,
+  readFileSync,
+  statSync,
   readdirSync,
   realpathSync,
   writeFileSync,
@@ -26,6 +29,7 @@ import {
   type ManifestReference,
 } from "./cache-campaign-retention.ts";
 import { sha, type Lane, type Role } from "./cache-campaign-schema.ts";
+import { runOwnedProcess, type GroupResult } from "./owned-process-group.ts";
 
 export interface PreflightNativeOptions {
   binary: string;
@@ -95,6 +99,7 @@ interface SupervisorReceipt {
   observerExpired: boolean;
   error: string | null;
   groupCleanupError: string | null;
+  group: GroupResult;
 }
 
 function overlaps(left: string, right: string): boolean {
@@ -141,7 +146,9 @@ function cacheOwner(env: NodeJS.ProcessEnv, cwd: string, retention: string): str
   return root;
 }
 function stream(path: string, data: Buffer): StreamReference {
-  writeFileSync(path, data, { flag: "wx" });
+  if (existsSync(path))
+    assert.deepEqual(readFileSync(path), data, "preopened native stream changed");
+  else writeFileSync(path, data, { flag: "wx" });
   return { path, bytes: data.byteLength, sha256: sha(data) };
 }
 
@@ -154,6 +161,7 @@ interface TransportResult {
   observerExpired: boolean;
   processGroupId: number | null;
   groupCleanupError: string | null;
+  group: GroupResult;
 }
 async function runTransport(
   executable: string,
@@ -161,66 +169,58 @@ async function runTransport(
   cwd: string,
   env: NodeJS.ProcessEnv,
   observerTimeoutMs: number,
+  raw: string,
 ): Promise<TransportResult> {
-  const grouped = process.platform !== "win32";
-  const child = spawn(executable, args, {
-    cwd,
-    env,
-    detached: grouped,
-    stdio: ["ignore", "pipe", "pipe"],
-  });
-  const stdout: Buffer[] = [],
-    stderr: Buffer[] = [];
-  let bytes = 0,
-    error: string | null = null,
-    observerExpired = false,
-    groupCleanupError: string | null = null;
-  const stop = (): void => {
-    if (!child.pid) return;
-    try {
-      if (grouped) process.kill(-child.pid, "SIGKILL");
-      else child.kill("SIGKILL");
-    } catch (failure: unknown) {
-      if (!(failure instanceof Error && "code" in failure && failure.code === "ESRCH")) {
-        groupCleanupError = failure instanceof Error ? failure.message : String(failure);
-        child.kill("SIGKILL");
-      }
-    }
-  };
-  const collect = (target: Buffer[], chunk: Buffer): void => {
-    target.push(chunk);
-    bytes += chunk.byteLength;
-    if (bytes > 32 * 1024 * 1024) {
-      error = "native transport exceeded 32 MiB; observed partial bytes retained";
-      stop();
-    }
-  };
-  child.stdout.on("data", (chunk: Buffer) => collect(stdout, chunk));
-  child.stderr.on("data", (chunk: Buffer) => collect(stderr, chunk));
-  child.once("error", (failure: Error) => {
-    error = failure.message;
-  });
-  const timer = setTimeout(() => {
-    observerExpired = true;
-    stop();
-  }, observerTimeoutMs);
-  const completed = await new Promise<{ status: number | null; signal: NodeJS.Signals | null }>(
-    (finish) =>
-      child.once("close", (status: number | null, signal: NodeJS.Signals | null) => {
-        clearTimeout(timer);
-        finish({ status, signal });
-      }),
-  );
-  if (error || completed.signal || (completed.status !== 0 && completed.status !== 1)) stop();
-  return {
-    stdout: Buffer.concat(stdout),
-    stderr: Buffer.concat(stderr),
-    ...completed,
-    error,
-    observerExpired,
-    processGroupId: grouped ? (child.pid ?? null) : null,
-    groupCleanupError,
-  };
+  const stdoutPath = join(raw, "stdout.json"),
+    stderrPath = join(raw, "stderr.txt");
+  const stdoutFd = openSync(stdoutPath, "wx", 0o600);
+  let stderrFd: number | undefined;
+  try {
+    stderrFd = openSync(stderrPath, "wx", 0o600);
+    const group = await runOwnedProcess(executable, args, {
+      cwd,
+      env,
+      timeoutMs: observerTimeoutMs,
+      stdoutFd,
+      stderrFd,
+      onSpawn: (pid) =>
+        writeFileSync(
+          join(raw, "preflight-group-started.json"),
+          JSON.stringify({ processGroupId: pid }) + "\n",
+          { flag: "wx" },
+        ),
+      onDirectClose: (outcome) =>
+        writeFileSync(
+          join(raw, "preflight-direct-outcome.json"),
+          JSON.stringify({ command: [executable, ...args], cwd, env, ...outcome }, null, 2) + "\n",
+          { flag: "wx" },
+        ),
+    });
+    writeFileSync(
+      join(raw, "preflight-group-finalization.json"),
+      JSON.stringify(group, null, 2) + "\n",
+      { flag: "wx" },
+    );
+    assert(
+      statSync(stdoutPath).size <= 32 * 1024 * 1024 &&
+        statSync(stderrPath).size <= 32 * 1024 * 1024,
+      "oversized native raw files retained without decoding",
+    );
+    return {
+      stdout: readFileSync(stdoutPath),
+      stderr: readFileSync(stderrPath),
+      status: group.status,
+      signal: group.signal,
+      error: group.error,
+      observerExpired: group.error?.startsWith("ETIMEDOUT") ?? false,
+      processGroupId: group.pid,
+      groupCleanupError: group.finalization.error,
+      group,
+    };
+  } finally {
+    closeSync(stdoutFd);
+    if (stderrFd !== undefined) closeSync(stderrFd);
+  }
 }
 
 export async function runPreflightNative(
@@ -256,7 +256,9 @@ export async function runPreflightNative(
   const store = new RetentionStore(retention),
     receiptPath = join(raw, "invocation.json");
   const env: NodeJS.ProcessEnv = Object.fromEntries(
-    Object.entries(options.env).filter(([key]) => !key.startsWith("VIZE_PREFLIGHT_")),
+    Object.entries(options.env).filter(
+      ([key]) => !key.startsWith("VIZE_PREFLIGHT_") && !key.startsWith("CANON_KEY_"),
+    ),
   );
   let binary = options.binary,
     binaryBefore: BinaryIdentity | null = null,
@@ -303,9 +305,16 @@ export async function runPreflightNative(
     const observerTimeoutMs = options.testTimeoutMs === undefined ? 115000 : innerTimeoutMs + 250;
     const executable = linuxTimeout ? "/usr/bin/timeout" : binary;
     const args = linuxTimeout
-      ? ["--signal=TERM", "--kill-after=2s", `${innerTimeoutMs / 1000}s`, binary, ...options.args]
+      ? [
+          "--foreground",
+          "--signal=TERM",
+          "--kill-after=2s",
+          `${innerTimeoutMs / 1000}s`,
+          binary,
+          ...options.args,
+        ]
       : [...options.args];
-    const child = await runTransport(executable, args, cwd, env, observerTimeoutMs);
+    const child = await runTransport(executable, args, cwd, env, observerTimeoutMs, raw);
     stdout = child.stdout;
     stderr = child.stderr;
     status = child.status;
@@ -330,6 +339,7 @@ export async function runPreflightNative(
       observerExpired,
       error: nativeError,
       groupCleanupError: child.groupCleanupError,
+      group: child.group,
     };
     stdoutReference = stream(join(raw, "stdout.json"), stdout);
     stderrReference = stream(join(raw, "stderr.txt"), stderr);
@@ -337,6 +347,12 @@ export async function runPreflightNative(
       join(raw, "native-transport.json"),
       `${JSON.stringify({ actualCommand: { executable: binary, args: options.args, cwd, env }, binaryBefore, supervisor, stdout: stdoutReference, stderr: stderrReference }, null, 2)}\n`,
       { flag: "wx" },
+    );
+    assert.equal(child.group.directClosed, true);
+    assert.equal(
+      child.group.finalization.confirmed,
+      true,
+      "native group unresolved; preserve cache without snapshot",
     );
     after = cacheWitness(root, store);
     afterManifest = retainWitnessManifest(store, raw, "after", root, after);
@@ -427,5 +443,13 @@ async function main(): Promise<void> {
   process.stderr.write(result.stderr);
   process.exitCode = result.exitCode;
 }
-if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url))
-  await main();
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try {
+    await main();
+  } catch (error: unknown) {
+    process.stderr.write(
+      `preflight observer refused; keep original cache root: ${error instanceof Error ? error.message : String(error)}\n`,
+    );
+    process.exitCode = 2;
+  }
+}

@@ -24,6 +24,7 @@ import { authenticateAdvisorySummary } from "./cache-campaign-advisory.ts";
 import { summarize } from "./cache-campaign-summary.ts";
 import type { Observation } from "./cache-campaign-invocation.ts";
 import { validateCampaignContext } from "./cache-campaign-custody.ts";
+import { verifyGuardianCustody } from "./verify-guardian-custody.ts";
 
 function owned(root: string, path: string): string {
   assert(
@@ -204,6 +205,10 @@ export function auditRetainedCampaign(root: string, plan: CampaignPlan): Retenti
         "cacheRoot",
         "stdoutSha256",
         "stderrSha256",
+        "nativeOutcomePath",
+        "processCapturePath",
+        "guardianResultPath",
+        "guardianLauncherPath",
       ])
         assert(typeof entry[key] === "string");
       strings(entry.command, "raw command");
@@ -236,6 +241,37 @@ export function auditRetainedCampaign(root: string, plan: CampaignPlan): Retenti
       const label = `${entry.lane}-${entry.mode}-${entry.case}-${entry.phase}-${String(entry.index).padStart(2, "0")}-${entry.side}${entry.kind === "primary" ? "" : "-format-authentication"}`;
       assert.equal(basename(String(entry.rawDir)), label);
       const json = entry.kind === "format-authentication" || entry.lane !== "check-1-advisory";
+      const row = {
+        ...entry,
+        before,
+        after,
+        beforeManifest,
+        afterManifest,
+      } as unknown as Observation;
+      const rss = row.kind === "primary" && row.phase === "rss";
+      verifyGuardianCustody(root, {
+        rawDir: row.rawDir,
+        phase: label,
+        payloadKind: "original-cli",
+        command: row.command,
+        supervisor: row.supervisor,
+        cwd: row.cwdPhysical,
+        environment: row.environment,
+        stdoutFile: row.stdoutFile,
+        stderrFile: join(row.rawDir, "stderr.txt"),
+        rssFile: rss ? join(row.rawDir, "gnu-time.txt") : null,
+        stdoutSha256: row.stdoutSha256,
+        stderrSha256: row.stderrSha256,
+        status: row.exitCode,
+        signal: row.signal,
+        error: row.error,
+        elapsedNs: row.elapsedNs,
+        ...(rss ? { maxRssBytes: row.maxRssBytes } : {}),
+        nativeOutcomePath: String(entry.nativeOutcomePath),
+        processCapturePath: String(entry.processCapturePath),
+        guardianResultPath: String(entry.guardianResultPath),
+        guardianLauncherPath: String(entry.guardianLauncherPath),
+      });
       const stdout = readFileSync(join(root, "raw", label, json ? "stdout.json" : "stdout.txt"));
       const stderr = readFileSync(join(root, "raw", label, "stderr.txt"));
       assert.equal(sha(stdout), entry.stdoutSha256);
@@ -257,7 +293,7 @@ export function auditRetainedCampaign(root: string, plan: CampaignPlan): Retenti
         assert.equal(entry.supervisor[0], "/usr/bin/time", "RSS supervisor scope changed");
       }
       // Every runtime-relevant field has been checked above; optional authentication fields are checked by summarize.
-      return { ...entry, before, after, beforeManifest, afterManifest } as unknown as Observation;
+      return row;
     });
     const perLane =
       plan.modes.length * 3 * 2 * (plan.primeRunsPerSide + plan.pairs + plan.rssPairs);

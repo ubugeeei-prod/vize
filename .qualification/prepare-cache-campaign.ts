@@ -2,14 +2,15 @@ import assert from "node:assert/strict";
 import { readFileSync, writeFileSync, mkdirSync, existsSync, realpathSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
-import { spawnSync } from "node:child_process";
+import { runRawCommand } from "./raw-command.ts";
+import { strictUtf8 } from "./raw-bytes.ts";
 import { generateCorpus } from "../tools/benchmarks/scripts/generate.mjs";
 import {
   corpusInventory,
   sha256,
   writeJson,
 } from "../tools/benchmarks/scripts/pr-performance-observation-evidence.ts";
-import { qualifyCheck } from "../tools/benchmarks/scripts/pr-performance-observation-check.ts";
+import { qualifyCheck } from "./qualify-preflight.ts";
 import { RetentionStore, retainBinary, verifyNormalBinaries } from "./cache-campaign-retention.ts";
 import {
   campaignArguments,
@@ -53,20 +54,37 @@ const nativeImages = ["base", "head"].map((role) => {
 nativeImages.push(retainBinary(retained, backend, "corsa"));
 writeJson(join(preflightRetention, "normal-binaries.json"), nativeImages);
 verifyNormalBinaries(preflightRetention, nativeImages, plan.runtime.corsaSha256);
-const version = spawnSync(backend, ["--version"], { encoding: "utf8", timeout: 10_000 });
+const version = await runRawCommand({
+  command: [backend, "--version"],
+  cwd: process.cwd(),
+  env: process.env,
+  stdout: join(preflightRetention, "backend-version.stdout"),
+  stderr: join(preflightRetention, "backend-version.stderr"),
+  receipt: join(preflightRetention, "backend-version.process.json"),
+  timeoutMs: 10_000,
+});
 writeJson(join(preflightRetention, "backend-version.json"), {
   command: [backend, "--version"],
-  status: version.status,
-  signal: version.signal,
-  error: version.error?.message ?? null,
-  stdout: version.stdout,
-  stderr: version.stderr,
+  cwd: realpathSync(process.cwd()),
+  status: version.record.status,
+  signal: version.record.signal,
+  error: version.record.error,
+  stdout: strictUtf8(version.stdout),
+  stderr: strictUtf8(version.stderr),
+  rawProcess: {
+    record: join(preflightRetention, "backend-version.process.json"),
+    streams: version.streams,
+  },
 });
-assert.equal(version.error, undefined);
-assert.equal(version.signal, null);
-assert.equal(version.stderr, "");
-assert.equal(version.status, 0);
-assert.equal(version.stdout.trim(), plan.runtime.corsaVersion);
+assert.equal(version.record.error, null);
+assert.equal(version.group.error, null);
+assert.equal(version.group.directClosed, true);
+assert.equal(version.group.finalization.residualAtClose, false);
+assert.equal(version.group.finalization.confirmed, true);
+assert.equal(version.record.signal, null);
+assert.equal(version.stderr.length, 0);
+assert.equal(version.record.status, 0);
+assert.equal(strictUtf8(version.stdout).trim(), plan.runtime.corsaVersion);
 const temporary = process.env.RUNNER_TEMP;
 assert(temporary, "RUNNER_TEMP is required");
 const input = join(temporary, "pr-performance-inputs");

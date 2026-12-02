@@ -38,7 +38,7 @@
   "timeoutSeconds": 120,
   "schedule": "24 wall pairs then 12 RSS pairs for all candidate/AA/HH cases; alternate case order and AB/BA side order in each phase; retain all calls",
   "cachePolicy": {
-    "fresh": "reviewed per-invocation helper creates unique empty supported roots physically outside corpus; cleanup after primary and authentication raw receipts outside timing",
+    "fresh": "failure-aware owned lifecycle retains the reviewed392b physical supported-root/HOME policy; unique empty roots; cleanup only after callback retention admission; original392b bytes preserved",
     "primed": "unique side/case/lane roots, primed twice separately; .receipt.tsbuildinfo keys/hashes and build info must remain present and stable",
     "home": "preserved",
     "osPageCache": "not flushed; fresh logical caches are not host-cold or 500ms qualification"
@@ -116,5 +116,14 @@
     "timing": "excluded",
     "cacheRetention": "before-common-helper-cleanup",
     "wrapper": ".qualification/preflight-native.ts"
+  },
+  "processRetention": {
+    "jobMinutes": 90,
+    "workMinutes": 80,
+    "archiveReserveMinutes": 10,
+    "rawStreams": "preopened-file-descriptors",
+    "outcome": "persist-before-decode-and-cache",
+    "failure": "preserve-physical-owned-roots",
+    "ownership": "bounded-guardian-group"
   }
 }

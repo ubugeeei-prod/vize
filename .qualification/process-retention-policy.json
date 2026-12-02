@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "priorDriver": "9f6e39b2f53377bd23fe7455989740410981475e",
+  "job": {
+    "limitMinutes": 90,
+    "workMinutes": 80,
+    "archiveReserveMinutes": 10,
+    "deadlineEnv": "CANON_KEY_WORK_DEADLINE_MS"
+  },
+  "normalBuild": {
+    "owner": "tools/benchmarks/scripts/pr-performance-build.ts",
+    "sha256": "79714d22e1295ccfe334d45546816733c4de12d447fe2dc18c472a8eecd5bbe6",
+    "timeoutMs": 1800000
+  },
+  "primary": {
+    "nativeTimeoutSeconds": 120,
+    "killAfterSeconds": 2,
+    "guardianPayloadSeconds": 130,
+    "guardianExecutionSeconds": 128,
+    "guardianCleanupSeconds": 2,
+    "parentObserverSeconds": 140,
+    "launchAdmissionSeconds": 150,
+    "captureAllowanceMs": 10000,
+    "ownershipFlag": "--foreground",
+    "clock": "node-hrtime-before-payload-spawn-to-direct-close-v1",
+    "excluded": "guardian startup, direct-close persistence, owned group drain, post-close raw fsync/hash, cache retention and parsing",
+    "includedObserverWork": "the on-spawn PID custody write and fsync overlap the payload interval; no subtraction",
+    "scope": "new prospective transport; no historical reinterpretation or sample/control subtraction"
+  },
+  "cachePolicy": "failure-aware-supported-roots-v2",
+  "failure": "keep original owned roots discoverable and separately archive all uncopied bytes; no success inference"
+}

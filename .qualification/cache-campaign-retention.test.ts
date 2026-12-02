@@ -122,7 +122,7 @@ test("malformed receipts and every other witness file are archived before refusa
     );
     const row = campaign.raw[0]!;
     assert(row.after?.invalid && row.afterManifest);
-    assert(!existsSync(row.cacheRoot));
+    assert(existsSync(row.cacheRoot), "uncertain witness bytes keep the original root available");
     const receipt = row.after.receipts[0]!,
       info = row.after.buildInfo[0]!;
     assert(receipt.blob && info.blob);

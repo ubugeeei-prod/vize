@@ -24,6 +24,8 @@ jobs:
     runs-on: blacksmith-16vcpu-ubuntu-2404
     timeout-minutes: 90
     steps:
+      - name: Reserve ten minutes for original and failed-root evidence within the fixed job limit
+        run: node -e 'require("node:fs").appendFileSync(process.env.GITHUB_ENV, `CANON_KEY_WORK_DEADLINE_MS=${Date.now()+80*60_000}\n`)'
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with: { path: driver, persist-credentials: false }
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
@@ -92,7 +94,7 @@ jobs:
           set -euo pipefail
           for role in base head; do
             target="$RUNNER_TEMP/canon-key-cache-$role-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-            node driver/tools/benchmarks/scripts/pr-performance-build.ts --source-root "$GITHUB_WORKSPACE/$role" --target-dir "$target" --binary "$target/ci-opt/vize" --role "$role" --receipt "$GITHUB_WORKSPACE/evidence/build/$role.json" > "evidence/$role-build.log"
+            node driver/.qualification/build-normal.ts --source-root "$GITHUB_WORKSPACE/$role" --target-dir "$target" --binary "$target/ci-opt/vize" --role "$role" --receipt "$GITHUB_WORKSPACE/evidence/build/$role.json" > "evidence/$role-build.log"
           done
       - name: Authenticate both normal source binary bindings
         working-directory: driver

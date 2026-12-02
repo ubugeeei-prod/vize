@@ -143,6 +143,7 @@ test("preflight wrapper forwards real child argv environment exit and complete s
       assert.equal(echo.env.GOMAXPROCS, "8");
       assert.equal(echo.env.RAYON_NUM_THREADS, "1");
       assert(Object.keys(echo.env).every((key) => !key.startsWith("VIZE_PREFLIGHT_")));
+      assert(Object.keys(echo.env).every((key) => !key.startsWith("CANON_KEY_")));
       assert.equal(value.role, "base");
       assert.equal(value.lane, "check-1-advisory");
       assert.equal(value.scope, "untimed-native-preflight-integrity-only");

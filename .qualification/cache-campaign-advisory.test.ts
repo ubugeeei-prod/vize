@@ -289,8 +289,8 @@ test("a format-only probe that rewrites either build-info or receipt bytes fails
       assert(existsSync(primary.stdoutFile) && existsSync(probe.stdoutFile));
       assert(existsSync(join(probe.rawDir, "invocation.json")));
       assert(
-        !existsSync(primary.cacheRoot),
-        "reviewed fresh helper cleans only its owned root after receipts",
+        existsSync(primary.cacheRoot),
+        "refused format authentication preserves its original private cache root",
       );
     }, behavior);
 });

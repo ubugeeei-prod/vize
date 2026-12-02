@@ -1,6 +1,5 @@
 /** Process receipts and same-cache format authentication for the frozen schedule. */
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
@@ -10,11 +9,13 @@ import {
   writeFileSync,
 } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import type { ObservationCache } from "../tools/benchmarks/scripts/pr-performance-invocation-cache.ts";
 import {
-  withObservationCache,
-  type ObservationCache,
-} from "../tools/benchmarks/scripts/pr-performance-invocation-cache.ts";
-import { parseGnuTime } from "../tools/benchmarks/scripts/pr-performance-observation-evidence.ts";
+  withRetainedObservationCache,
+  registerPersistentCache,
+  finishPersistentCache,
+} from "./retained-cache-lifecycle.ts";
+import { captureProcessWithFiles } from "./retained-process-capture.ts";
 import { cacheWitness, stableReceipts, type CacheWitness } from "./cache-campaign-cache.ts";
 import { packet, type Packet } from "./cache-campaign-packet.ts";
 import { authenticateAdvisorySummary } from "./cache-campaign-advisory.ts";
@@ -68,6 +69,10 @@ export interface Observation {
   defaultSummary?: string;
   beforeManifest: ManifestReference;
   afterManifest?: ManifestReference;
+  nativeOutcomePath?: string;
+  processCapturePath?: string;
+  guardianResultPath?: string;
+  guardianLauncherPath?: string;
 }
 
 export interface InvocationContext {
@@ -89,6 +94,18 @@ interface InvocationOptions {
   index: number;
   root: string;
   memory: boolean;
+}
+export class AfterProcessSnapshotFailure extends Error {
+  readonly cacheRoot: string;
+  readonly rawDir: string;
+  readonly nativeOutcomePath: string;
+  constructor(message: string, cacheRoot: string, rawDir: string, nativeOutcomePath: string) {
+    super(message);
+    this.name = "AfterProcessSnapshotFailure";
+    this.cacheRoot = cacheRoot;
+    this.rawDir = rawDir;
+    this.nativeOutcomePath = nativeOutcomePath;
+  }
 }
 
 function save(path: string, value: unknown): void {
@@ -232,6 +249,7 @@ function capture(
     process.platform === "linux" && existsSync("/usr/bin/timeout")
       ? [
           "/usr/bin/timeout",
+          "--foreground",
           "--signal=TERM",
           "--kill-after=2s",
           `${context.plan.timeoutSeconds}s`,
@@ -246,29 +264,22 @@ function capture(
     );
     supervisor.unshift("/usr/bin/time", "-v", "-o", join(raw, "gnu-time.txt"));
   }
-  const started = process.hrtime.bigint();
-  const completed = spawnSync(supervisor[0]!, supervisor.slice(1), {
-    cwd: context.corpus,
-    env,
-    maxBuffer: 32 * 1024 * 1024,
-    timeout: (context.plan.timeoutSeconds + 10) * 1000,
-    killSignal: "SIGKILL",
-  });
-  const elapsedNs = Number(process.hrtime.bigint() - started);
-  const stdout = completed.stdout ?? Buffer.alloc(0),
-    stderr = completed.stderr ?? Buffer.alloc(0);
   const json = kind === "format-authentication" || lane !== "check-1-advisory";
   const stdoutFile = join(raw, json ? "stdout.json" : "stdout.txt");
-  writeFileSync(stdoutFile, stdout);
-  writeFileSync(join(raw, "stderr.txt"), stderr);
-  let after: CacheWitness | null = null,
-    cacheWitnessError: string | null = null;
-  try {
-    after = cacheWitness(cache.root, context.retention);
-    if (after.invalid) cacheWitnessError = after.invalid.join("\n");
-  } catch (error: unknown) {
-    cacheWitnessError = error instanceof Error ? error.message : String(error);
-  }
+  const captured = captureProcessWithFiles({
+    command: [...command],
+    supervisor,
+    cwd: context.corpus,
+    env,
+    rawDir: raw,
+    stdoutFile,
+    stderrFile: join(raw, "stderr.txt"),
+    ...(memory ? { rssFile: join(raw, "gnu-time.txt") } : {}),
+    observerTimeoutMs: (context.plan.timeoutSeconds + 20) * 1000,
+    phase: label,
+  });
+  const stdout = captured.stdout,
+    stderr = captured.stderr;
   const row: Observation = {
     kind,
     lane,
@@ -286,42 +297,55 @@ function capture(
     cwdPhysical: cache.cwdPhysical,
     cacheRoot: cache.root,
     before,
-    after,
-    cacheWitnessError,
-    elapsedNs,
-    exitCode: completed.status,
-    signal: completed.signal,
-    error: completed.error?.message ?? null,
-    stdoutSha256: sha(stdout),
-    stderrSha256: sha(stderr),
+    after: null,
+    cacheWitnessError: null,
+    elapsedNs: captured.elapsedNs,
+    exitCode: captured.status,
+    signal: captured.signal,
+    error: captured.error,
+    stdoutSha256: captured.stdoutSha256,
+    stderrSha256: captured.stderrSha256,
+    nativeOutcomePath: captured.nativeOutcomePath,
+    processCapturePath: captured.captureReceiptPath,
+    guardianResultPath: captured.guardianResultPath,
+    guardianLauncherPath: captured.guardianLauncherPath,
     beforeManifest,
   };
-  if (after)
-    row.afterManifest = retainWitnessManifest(context.retention, raw, "after", cache.root, after);
   if (authenticationFor !== undefined) row.authenticationFor = authenticationFor;
   context.raw.push(row);
   persist(context, row);
+  // The native outcome and complete row are saved before the first AFTER-cache read.
+  if (captured.maxRssBytes !== undefined) {
+    row.maxRssBytes = captured.maxRssBytes;
+    persist(context, row);
+  }
+  let after: CacheWitness | null = null;
+  try {
+    after = cacheWitness(cache.root, context.retention);
+    row.after = after;
+    row.afterManifest = retainWitnessManifest(context.retention, raw, "after", cache.root, after);
+    if (after.invalid) row.cacheWitnessError = after.invalid.join("\n");
+  } catch (error: unknown) {
+    row.cacheWitnessError = error instanceof Error ? error.message : String(error);
+    persist(context, row);
+    throw new AfterProcessSnapshotFailure(
+      row.cacheWitnessError,
+      cache.root,
+      raw,
+      captured.nativeOutcomePath,
+    );
+  }
+  persist(context, row);
+
   assert.equal(row.error, null, "CLI process failure; raw evidence retained");
   assert.equal(row.signal, null, "CLI process signaled; raw evidence retained");
   assert.equal(stderr.length, 0, "unexpected stderr; raw evidence retained");
-  assert(after, cacheWitnessError ?? "cache witness missing; raw evidence retained");
+  assert(after, row.cacheWitnessError ?? "cache witness missing; raw evidence retained");
   assert(
     after.receipts.length > 0 && after.buildInfo.length > 0,
     "actual CLI build info evidence missing",
   );
   assert.equal(after.invalid, undefined, "invalid after witness; actual bytes retained");
-  if (memory) {
-    const text = readFileSync(join(raw, "gnu-time.txt"), "utf8");
-    assert.equal(
-      text.split("Maximum resident set size (kbytes):").length,
-      2,
-      "ambiguous RSS evidence",
-    );
-    const rss = parseGnuTime(text);
-    assert(rss !== null && rss > 0, "RSS observation missing");
-    row.maxRssBytes = rss;
-    persist(context, row);
-  }
   return { row, stdout };
 }
 
@@ -410,7 +434,7 @@ export function invokeCampaign(
   const options = { lane, mode, caseName, side, phase, index, root, memory };
   if (mode === "fresh") {
     assert(!existsSync(root), "fresh root was already present");
-    return withObservationCache(context.corpus, (cache) => {
+    return withRetainedObservationCache(context.corpus, context.output, (cache) => {
       for (const directory of new Set(Object.values(cache.env)))
         assert.deepEqual(readdirSync(directory), [], "fresh cache is not empty");
       assert.deepEqual(
@@ -421,5 +445,15 @@ export function invokeCampaign(
       return observe(context, options, cache);
     });
   }
-  return observe(context, options, ownedCache(context, root));
+  const cache = ownedCache(context, root);
+  registerPersistentCache(context.output, cache);
+  let failure: unknown;
+  try {
+    return observe(context, options, cache);
+  } catch (error: unknown) {
+    failure = error;
+    throw error;
+  } finally {
+    finishPersistentCache(context.output, cache, failure);
+  }
 }

@@ -7,6 +7,9 @@ import { encoded, object, parseCampaignPlan, sha } from "./cache-campaign-schema
 import { verifyPrPerformanceBuildPair } from "../tools/benchmarks/scripts/pr-performance-build.ts";
 import type { GateEvidence, GateReceipt } from "./cache-campaign-gates.ts";
 import { verifyPreflightCustody } from "./verify-preflight-custody.ts";
+import { verifyRawCommand } from "./verify-owned-command.ts";
+import { NORMAL_BUILD_ARGS, normalArtifact } from "./build-normal.ts";
+import { strictUtf8 } from "./raw-bytes.ts";
 
 const root = resolve("../evidence"),
   measurements = join(root, "measurements");
@@ -52,6 +55,70 @@ for (const role of ["base", "head"] as const) {
   const image = selected[0];
   object(image, "retained normal image");
   const built: Record<string, unknown> = role === "base" ? pair.base : pair.head;
+  assert(typeof built.sourceRoot === "string");
+  object(built.cargoArtifact, "normal Cargo artifact receipt");
+  object(built.profile, "normal profile receipt");
+  object(built.cargo, "normal Cargo version receipt");
+  object(built.compilerEnvironment, "normal compiler environment");
+  const prefix = join(root, "build", `${role}.json`);
+  const captured = verifyRawCommand(
+    root,
+    {
+      receipt: `${prefix}.process.json`,
+      stdout: `${prefix}.stdout.jsonl`,
+      stderr: `${prefix}.stderr.txt`,
+    },
+    ["cargo", ...NORMAL_BUILD_ARGS],
+    built.sourceRoot,
+    30 * 60_000,
+  );
+  const actualArtifact = normalArtifact(captured.stdout);
+  assert.equal(actualArtifact.executable, built.cargoArtifact.executable);
+  assert.equal(actualArtifact.fresh, false);
+  assert.deepEqual(actualArtifact.features, built.cargoArtifact.features);
+  assert.deepEqual(actualArtifact.profile, built.profile.artifact);
+  object(captured.native.environment, "retained actual compiler environment");
+  for (const [key, value] of Object.entries(built.compilerEnvironment))
+    assert.equal(captured.native.environment[key] ?? null, value);
+  const cargoVersion = verifyRawCommand(
+    root,
+    {
+      receipt: `${prefix}.cargo-version.process.json`,
+      stdout: `${prefix}.cargo-version.stdout`,
+      stderr: `${prefix}.cargo-version.stderr`,
+    },
+    ["cargo", "--version"],
+    built.sourceRoot,
+    10_000,
+  );
+  const rustcVersion = verifyRawCommand(
+    root,
+    {
+      receipt: `${prefix}.rustc-version.process.json`,
+      stdout: `${prefix}.rustc-version.stdout`,
+      stderr: `${prefix}.rustc-version.stderr`,
+    },
+    [
+      typeof built.compilerEnvironment.RUSTC === "string"
+        ? built.compilerEnvironment.RUSTC
+        : "rustc",
+      "-Vv",
+    ],
+    built.sourceRoot,
+    10_000,
+  );
+  assert.equal(strictUtf8(cargoVersion.stdout).trim(), built.cargo.version);
+  assert.equal(strictUtf8(rustcVersion.stdout).trim(), built.rustc);
+  const observed: unknown = JSON.parse(readFileSync(`${prefix}.observed-native.json`, "utf8"));
+  object(observed, "observed actual native copy");
+  object(observed.retained, "observed ELF bytes");
+  const observedPath = join(root, "build/native", role);
+  assert.equal(observed.retained.path, observedPath);
+  const observedBytes = readFileSync(observedPath);
+  assert.equal(sha(observedBytes), observed.retained.sha256);
+  assert.equal(observedBytes.length, observed.retained.bytes);
+  assert.equal(observed.retained.sha256, built.binarySha256);
+  assert.equal(observed.retained.bytes, built.binaryBytes);
   assert.equal(image.path, realpathSync(String(built.binary)));
   assert.equal(image.sha256, built.binarySha256);
   assert.equal(image.bytes, built.binaryBytes);
@@ -70,10 +137,7 @@ assert.equal(audit.rawCalls, 1828);
 assert.equal(audit.manifests, 3656);
 const evidence: GateEvidence[] = [];
 for (const file of [
-  "build/base.json",
-  "build/head.json",
-  "build/base.json.stdout.jsonl",
-  "build/head.json.stdout.jsonl",
+  ...archiveFileList(join(root, "build")).map((file) => `build/${file}`),
   "source-composition-verified.json",
   "source-composition-final.json",
   "custody-audit.json",

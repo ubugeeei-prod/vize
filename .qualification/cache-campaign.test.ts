@@ -282,8 +282,8 @@ test("complete packet drift retains failed raw receipts and the fresh cache", ()
     );
     assert.equal(campaign.raw.length, 1);
     assert(
-      !existsSync(campaign.raw[0]!.cacheRoot),
-      "fresh helper cleans up after retained failure receipts",
+      existsSync(campaign.raw[0]!.cacheRoot),
+      "failed native evidence keeps its original private cache root",
     );
     assert.equal(campaign.raw[0]!.exitCode, 1);
     assert.equal(campaign.raw[0]!.stderrSha256, sha(""));
@@ -303,8 +303,8 @@ test("stderr and malformed cache receipts fail with invocation evidence retained
       );
       assert.equal(campaign.raw.length, 1);
       assert(
-        !existsSync(campaign.raw[0]!.cacheRoot),
-        "fresh helper cleans up after retained failure receipts",
+        existsSync(campaign.raw[0]!.cacheRoot),
+        "failed native evidence keeps its original private cache root",
       );
       const row = campaign.raw[0]!;
       if (behavior === "invalid-receipt") {

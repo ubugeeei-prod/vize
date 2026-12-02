@@ -189,6 +189,7 @@ export function validateCampaignContext(
     assert.deepEqual(row.environment, env, "raw thread/cache/ambient environment differs");
     let supervisor = [
       "/usr/bin/timeout",
+      "--foreground",
       "--signal=TERM",
       "--kill-after=2s",
       `${plan.timeoutSeconds}s`,

@@ -61,6 +61,12 @@ export function withFixture(
   behavior: FixtureBehavior = "normal",
 ): void {
   const root = realpathSync(mkdtempSync(join(tmpdir(), "cache-driver-control-")));
+  const priorTemporary = process.env.TMPDIR,
+    priorDeadline = process.env.CANON_KEY_WORK_DEADLINE_MS;
+  const temporary = join(root, "temporary-cache-parent");
+  mkdirSync(temporary);
+  process.env.TMPDIR = temporary;
+  process.env.CANON_KEY_WORK_DEADLINE_MS = String(Date.now() + 80 * 60_000);
   try {
     const corpus = join(root, "input");
     mkdirSync(corpus);
@@ -118,6 +124,10 @@ export function withFixture(
       campaign: new Campaign(plan, base, head, backend, corpus, join(root, "output")),
     });
   } finally {
+    if (priorTemporary === undefined) delete process.env.TMPDIR;
+    else process.env.TMPDIR = priorTemporary;
+    if (priorDeadline === undefined) delete process.env.CANON_KEY_WORK_DEADLINE_MS;
+    else process.env.CANON_KEY_WORK_DEADLINE_MS = priorDeadline;
     rmSync(root, { recursive: true, force: true });
   }
 }

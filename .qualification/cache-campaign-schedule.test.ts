@@ -22,6 +22,12 @@ import { validateCampaignContext } from "./cache-campaign-custody.ts";
 import { auditRetainedCampaign } from "./cache-campaign-archive.ts";
 import { retainWitnessManifest } from "./cache-campaign-retention.ts";
 import { expected } from "./cache-campaign-fixtures.ts";
+import {
+  syntheticGuardianExpected,
+  writeSyntheticGuardian,
+} from "./cache-campaign-guardian-fixture.ts";
+import { object } from "./cache-campaign-schema.ts";
+import { verifyGuardianCustody } from "./verify-guardian-custody.ts";
 
 class ScheduleDouble extends Campaign {
   private readonly states = new Map<string, CacheWitness>();
@@ -99,6 +105,7 @@ class ScheduleDouble extends Campaign {
     const supervisor = (command: string[], rss: boolean): string[] => {
       const base = [
         "/usr/bin/timeout",
+        "--foreground",
         "--signal=TERM",
         "--kill-after=2s",
         `${this.plan.timeoutSeconds}s`,
@@ -139,6 +146,7 @@ test("prospective schedule retains 1372 primary and 456 authentication calls wit
       lanes: [...frozen.lanes],
       pairs: 24,
       rssPairs: 12,
+      timeoutSeconds: 120,
     };
     const campaign = new ScheduleDouble(
       prospective,
@@ -242,6 +250,7 @@ test("independent archive audit replays a complete typed packet then refuses mis
       lanes: [...frozen.lanes],
       pairs: 24,
       rssPairs: 12,
+      timeoutSeconds: 120,
       runtime: { ...plan.runtime, corsaSha256: images[2]!.sha256 },
     };
     const campaign = new ScheduleDouble(
@@ -253,7 +262,7 @@ test("independent archive audit replays a complete typed packet then refuses mis
       join(root, "retained-typed-packet"),
     );
     campaign.run();
-    for (const row of campaign.raw) {
+    for (const [index, row] of campaign.raw.entries()) {
       mkdirSync(row.rawDir, { recursive: true });
       assert(row.after);
       row.beforeManifest = retainWitnessManifest(
@@ -283,6 +292,7 @@ test("independent archive audit replays a complete typed packet then refuses mis
           join(row.rawDir, "gnu-time.txt"),
           `Maximum resident set size (kbytes): ${row.maxRssBytes! / 1024}\n`,
         );
+      writeSyntheticGuardian(row, index);
     }
     const raw = join(campaign.output, "raw.json");
     writeFileSync(raw, JSON.stringify(campaign.raw));
@@ -291,6 +301,20 @@ test("independent archive audit replays a complete typed packet then refuses mis
     assert.equal(positive.rawCalls, 1828);
     assert.equal(positive.manifests, 3656);
     assert.equal("gate" in positive, false);
+    const guardian = campaign.raw[4]!.guardianLauncherPath!,
+      guardianBytes = readFileSync(guardian);
+    const alteredLauncher: unknown = JSON.parse(guardianBytes.toString("utf8"));
+    object(alteredLauncher, "typed launcher");
+    alteredLauncher.status = 1;
+    writeFileSync(guardian, JSON.stringify(alteredLauncher));
+    const guardianRefusal = auditRetainedCampaign(campaign.output, prospective);
+    assert.equal(guardianRefusal.status, "HOLD");
+    assert(
+      guardianRefusal.errors.some((message) =>
+        message.includes("guardian launcher outcome differs"),
+      ),
+    );
+    writeFileSync(guardian, guardianBytes);
     const changed = structuredClone(campaign.raw);
     changed[4]!.role = "head";
     writeFileSync(raw, JSON.stringify(changed));
@@ -305,6 +329,92 @@ test("independent archive audit replays a complete typed packet then refuses mis
   });
 });
 
+test("independent guardian custody refuses clock launcher residual environment elapsed and missing-proof mutants", () => {
+  withFixture(({ plan, base, head, backend, corpus, root }) => {
+    const campaign = new ScheduleDouble(
+      { ...plan, timeoutSeconds: 120 },
+      base,
+      head,
+      backend,
+      corpus,
+      join(root, "guardian-mutants"),
+    );
+    const row = campaign.invoke(
+      "check-1",
+      "fresh",
+      "candidate",
+      0,
+      "prime",
+      0,
+      join(root, "mock-cache"),
+    );
+    mkdirSync(row.rawDir, { recursive: true });
+    const stdout = Buffer.from(`${JSON.stringify(expected)}\n`);
+    writeFileSync(row.stdoutFile, stdout);
+    writeFileSync(join(row.rawDir, "stderr.txt"), "");
+    row.stdoutSha256 = sha(stdout);
+    writeSyntheticGuardian(row, 0);
+    const wanted = syntheticGuardianExpected(row),
+      check = () => verifyGuardianCustody(campaign.output, wanted);
+    check();
+    const mutate = (
+      file: string,
+      edit: (value: Record<string, unknown>) => void,
+      message: RegExp,
+    ): void => {
+      const path = join(row.rawDir, file),
+        original = readFileSync(path);
+      const value: unknown = JSON.parse(original.toString("utf8"));
+      object(value, "typed proof mutant");
+      edit(value);
+      writeFileSync(path, JSON.stringify(value));
+      try {
+        assert.throws(check, message, file);
+      } finally {
+        writeFileSync(path, original);
+      }
+    };
+    mutate(
+      "guardian-group-result.json",
+      (value) => {
+        object(value.clock, "clock");
+        value.clock.onSpawnHookInsideInterval = false;
+      },
+      /group\/clock\/outcome differs/u,
+    );
+    mutate(
+      "guardian-launcher.json",
+      (value) => {
+        value.status = 1;
+      },
+      /guardian launcher outcome differs/u,
+    );
+    mutate(
+      "guardian-group-result.json",
+      (value) => {
+        object(value.finalization, "finalization");
+        value.finalization.residualAtClose = true;
+      },
+      /group\/clock\/outcome differs/u,
+    );
+    mutate(
+      "native-outcome.json",
+      (value) => {
+        object(value.environment, "environment");
+        value.environment.GOMAXPROCS = "8";
+      },
+      /native direct outcome differs/u,
+    );
+    assert.throws(
+      () =>
+        verifyGuardianCustody(campaign.output, { ...wanted, elapsedNs: row.elapsedNs + 100000 }),
+      /group\/clock\/outcome differs/u,
+    );
+    rmSync(join(row.rawDir, "payload-spawn.json"));
+    assert.throws(check, /ENOENT/u);
+  });
+});
+
 test("independent custody refuses wrong roles order commands thread settings and reused fresh or primed scopes", () => {
   withFixture(({ plan, base, head, backend, corpus, root }) => {
     const prospective: CampaignPlan = {
@@ -312,6 +422,7 @@ test("independent custody refuses wrong roles order commands thread settings and
       lanes: [...frozen.lanes],
       pairs: 24,
       rssPairs: 12,
+      timeoutSeconds: 120,
     };
     const campaign = new ScheduleDouble(
       prospective,

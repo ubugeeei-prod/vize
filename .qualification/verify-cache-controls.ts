@@ -44,6 +44,23 @@ const names = [
   "preflight native entrypoint is a static typed executable with dispatchable mode",
   "preflight timeout retains partial child streams and cache bytes before common cleanup",
   "untimed preflight audit replays all sixty complete records and refuses byte control and owner drift",
+  "raw normal builder preserves the frozen owner recipe and refuses malformed or profiled artifacts",
+  "all preflight negative repair and full-corpus predicates retain their original source bytes",
+  "failed retention preserves the physical cache and archives uncopied binary bytes before cleanup",
+  "a job budget refuses a late launch instead of consuming the archive reserve",
+  "correctness consumer refuses unknown Cargo lines and invalid UTF8 after preserving raw bytes",
+  "raw compiler capture retains invalid UTF8 and timeout output with status before decoding",
+  "descriptor capture retains exact non-UTF8 bytes and native timeout outcome before decoding",
+  "native status and raw RSS bytes survive malformed RSS decoding before any after-cache read",
+  "corrupt first AFTER-cache snapshot preserves the prior native outcome raw row and original cache root",
+  "insufficient absolute work budget refuses before the native process is launched",
+  "owned process group clean close records direct outcome before confirmed finalization",
+  "owned process group refuses exit-zero orphan and retains direct outcome before descendant finalization",
+  "owned process group timeout kills same-group grandchild and retains partial streams",
+  "owned process group catches persistence-hook failure and still completes bounded finalization",
+  "guardian refuses orphaned payload even after kill while preserving immutable native outcome and raw bytes",
+  "guardian restricts wrapper controls to explicit preflight payload and preserves the exact child environment",
+  "independent guardian custody refuses clock launcher residual environment elapsed and missing-proof mutants",
 ];
 const lines = readFileSync(path, "utf8").split(/\r?\n/u);
 const passed = lines.filter((line) => /^ok [0-9]+ - /u.test(line));

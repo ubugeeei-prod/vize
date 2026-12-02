@@ -19,6 +19,15 @@ export type RelocatedRole = "base" | "base-copy";
 
 export interface CampaignPlan {
   schema: 2;
+  processRetention: {
+    jobMinutes: 90;
+    workMinutes: 80;
+    archiveReserveMinutes: 10;
+    rawStreams: "preopened-file-descriptors";
+    outcome: "persist-before-decode-and-cache";
+    failure: "preserve-physical-owned-roots";
+    ownership: "bounded-guardian-group";
+  };
   id: string;
   baseSource: string;
   headSource: string;
@@ -160,6 +169,7 @@ export function parseCampaignPlan(value: unknown): CampaignPlan {
     value,
     [
       "schema",
+      "processRetention",
       "id",
       "baseSource",
       "headSource",
@@ -186,6 +196,15 @@ export function parseCampaignPlan(value: unknown): CampaignPlan {
     "unknown campaign plan fields",
   );
   assert.equal(value.schema, 2);
+  assert.deepEqual(value.processRetention, {
+    jobMinutes: 90,
+    workMinutes: 80,
+    archiveReserveMinutes: 10,
+    rawStreams: "preopened-file-descriptors",
+    outcome: "persist-before-decode-and-cache",
+    failure: "preserve-physical-owned-roots",
+    ownership: "bounded-guardian-group",
+  });
   assert.deepEqual(value.preflight, {
     cliCalls: 60,
     backendVersionCalls: 1,
