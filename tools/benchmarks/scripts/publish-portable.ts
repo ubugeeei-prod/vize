@@ -1,10 +1,11 @@
 /** Import portable release measurements together with their exact npm lock. */
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import type { PortableSnapshot } from "./benchmark-types.ts";
+import { format } from "oxfmt";
 import { createSurface } from "./compare-tools-report.mjs";
 import { assertViteDevRun, VITE_DEV_STEPS } from "./compare-tools-vite-dev.ts";
 
@@ -71,17 +72,21 @@ export function validatePortable(
   return { ...data, surfaces: data.surfaces.map(createSurface) };
 }
 
-export function publishPortable(input: string): void {
+export async function publishPortable(input: string): Promise<void> {
   const lock = readFileSync(`${input}.package-lock.json`);
   const data = validatePortable(JSON.parse(readFileSync(input, "utf8")), lock);
   const base = fileURLToPath(
     new URL(`../results/portable-public-${data.runner.platform}`, import.meta.url),
   );
-  writeFileSync(`${base}.json`, `${JSON.stringify(data, null, 2)}\n`);
-  writeFileSync(`${base}.package-lock.json`, lock);
+  const formatted = await format(`${base}.json`, `${JSON.stringify(data, null, 2)}\n`);
+  if (formatted.errors.length)
+    throw new Error(`portable JSON formatting: ${JSON.stringify(formatted.errors)}`);
+  writeFileSync(`${base}.json`, formatted.code);
+  mkdirSync(base, { recursive: true });
+  writeFileSync(`${base}/package-lock.json`, lock);
   console.log(`Imported public ${data.release} measurements for ${data.runner.platform}.`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  for (const input of process.argv.slice(2)) publishPortable(resolve(input));
+  for (const input of process.argv.slice(2)) await publishPortable(resolve(input));
 }
