@@ -81,6 +81,7 @@ impl<'source, 'replacement, K: Copy + Eq> SelectedEdits<'source, 'replacement, K
     /// Obtain the validated view, including all ordered same-offset inserts.
     /// The host supplies its current snapshot when publishing or applying.
     #[must_use]
+    #[inline]
     pub fn as_edit_set(&self) -> EditSet<'_, 'source, 'replacement, K> {
         EditSet {
             snapshot: self.snapshot,

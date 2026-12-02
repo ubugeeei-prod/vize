@@ -17,16 +17,18 @@ fn profile(label: &str, source: &str, messages: Vec<LintDiagnostic>) {
         diagnostics: messages,
     };
     compare(source, &result);
+    const ITERATIONS: usize = 32_768;
     let time = |operation: fn(&str, &LintResult) -> Option<String>| {
         let start = Instant::now();
-        for _ in 0..256 {
+        for _ in 0..ITERATIONS {
             black_box(operation(black_box(source), black_box(&result)));
         }
-        start.elapsed().as_nanos() / 256
+        start.elapsed().as_nanos() as f64 / ITERATIONS as f64
     };
     let mut old = vec![];
     let mut new = vec![];
     let mut ratios = vec![];
+    let mut controls = vec![];
     time(original);
     time(selected);
     for i in 0..31 {
@@ -38,7 +40,10 @@ fn profile(label: &str, source: &str, messages: Vec<LintDiagnostic>) {
         };
         old.push(a);
         new.push(b);
-        ratios.push(b as f64 / a as f64);
+        ratios.push(b / a);
+        let first = time(original);
+        let second = time(original);
+        controls.push((first, second));
     }
     for (pair, (a, b)) in old.iter().zip(&new).enumerate() {
         let first = if pair % 2 == 0 {
@@ -47,15 +52,24 @@ fn profile(label: &str, source: &str, messages: Vec<LintDiagnostic>) {
             "selected"
         };
         eprintln!(
-            "sample {label} pair={pair} first={first} iterations=256 original_ns={a} selected_ns={b} selected_over_original={:.6}",
-            *b as f64 / *a as f64
+            "sample {label} pair={pair} first={first} iterations={ITERATIONS} original_ns={a:.3} selected_ns={b:.3} selected_over_original={:.6}",
+            *b / *a
         );
     }
-    old.sort_unstable();
-    new.sort_unstable();
+    for (pair, (first, second)) in controls.iter().enumerate() {
+        eprintln!(
+            "control {label} pair={pair} iterations={ITERATIONS} first_ns={first:.3} second_ns={second:.3} same_over_same={:.6}",
+            second / first
+        );
+    }
+    let mut control_ratios: Vec<_> = controls.iter().map(|(a, b)| b / a).collect();
+    control_ratios.sort_by(f64::total_cmp);
+    eprintln!("control {label}: median_ratio={:.6}", control_ratios[15]);
+    old.sort_by(f64::total_cmp);
+    new.sort_by(f64::total_cmp);
     ratios.sort_by(f64::total_cmp);
     eprintln!(
-        "{label}: original_p50_ns={} selected_p50_ns={} original_p95_ns={} selected_p95_ns={} median_ratio={:.3}",
+        "{label}: original_p50_ns={:.3} selected_p50_ns={:.3} original_p95_ns={:.3} selected_p95_ns={:.3} median_ratio={:.3}",
         old[15], new[15], old[29], new[29], ratios[15]
     );
 }
