@@ -58,6 +58,14 @@ fn unused_recursive_custom_properties_preserve_instances_and_actual_read_errors(
         install_mapper_manifest(root);
         install_vue_package(root);
         assert_success(&check_project(&host, root, "tsconfig.json"));
+        write(
+            root,
+            "src/main.ts",
+            &vize_l0::cstr!(
+                "{MAIN}\nimport {{ h, useTemplateRef }} from 'vue'\nexport const vnode = h(App)\nexport const reference = useTemplateRef<InstanceType<typeof App>>('app')\n"
+            ),
+        );
+        assert_success(&check_project(&host, root, "tsconfig.json"));
 
         let globals = GLOBALS.replace(
             "readonly editorTheme:",
