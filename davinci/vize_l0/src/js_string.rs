@@ -146,10 +146,16 @@ fn push_control_escape(output: &mut String, byte: u8) {
 }
 
 fn push_code_unit_escape(output: &mut String, unit: u16) {
-    const HEX: &[u8; 16] = b"0123456789abcdef";
     output.push_str("\\u");
-    for shift in [12, 8, 4, 0] {
-        output.push(char::from(HEX[usize::from((unit >> shift) & 0x0f)]));
+    for byte in unit.to_be_bytes() {
+        for nibble in [byte >> 4, byte & 0x0f] {
+            let ascii = if nibble < 10 {
+                b'0' + nibble
+            } else {
+                b'a' + nibble - 10
+            };
+            output.push(char::from(ascii));
+        }
     }
 }
 
