@@ -18,6 +18,7 @@ mod module;
 #[cfg(test)]
 mod module_tests;
 mod slots;
+pub mod string_literal;
 #[cfg(test)]
 mod slots_tests;
 mod syntax;
