@@ -259,3 +259,58 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           BENCHMARK_COMMENT_KEY: ${{ github.event.pull_request.head.sha }}
         run: node tools/benchmarks/scripts/comment-pr.mjs --body benchmark-summary.md --comment-key "$BENCHMARK_COMMENT_KEY"
+
+  checked-autofix:
+    name: Exact-source checked autofix parity and optimized pairs
+    runs-on: blacksmith-32vcpu-ubuntu-2404
+    timeout-minutes: 30
+    permissions: { contents: read }
+    env:
+      CARGO_INCREMENTAL: "0"
+      CARGO_BUILD_JOBS: "16"
+      RUSTUP_TOOLCHAIN: "1.100.0"
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: "319d9d0ebcc561cec4bd7ba802204bcf34daebe1"
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with: { toolchain: "1.100.0" }
+      - uses: ./.github/actions/setup-wild-http-recovery
+        with: { wild-version: "0.9.0" }
+      - uses: ./.github/actions/setup-rust-sticky-cache
+        with:
+          key: checked-autofix-qualification
+          cache-key-suffix: Linux-X64
+      - name: Pin actual source and normal optimized recipe
+        run: |
+          mkdir -p autofix-evidence
+          git rev-parse HEAD | tee autofix-evidence/source.txt
+          rustc --version --verbose | tee autofix-evidence/rustc.txt
+          sha256sum davinci/vize_l0/src/source_frame.rs davinci/vize_l1/src/edit.rs davinci/vize_l1/src/edit/selection.rs crates/vize_patina/src/linter/config/fixes.rs crates/vize_patina/src/linter/config/fixes/tests.rs crates/vize/src/commands/lint/tests/edit_selection.rs crates/vize/src/commands/lint/tests/edit_selection/profile.rs | tee autofix-evidence/sources.sha256
+      - name: Exhaustive range and authentic batch parity
+        run: |
+          set -o pipefail
+          cargo test --locked --profile ci-opt -p vize_patina --lib linter::config::fixes::tests -- --nocapture 2>&1 | tee autofix-evidence/patina-parity.log
+          grep -E "test result: ok. 4 passed" autofix-evidence/patina-parity.log
+      - name: Original committed fixed-byte history
+        run: |
+          set -o pipefail
+          cargo test --locked --profile ci-opt -p vize --lib existing_fix_history_replays_cli_edits_and_all_fixed_bytes -- --nocapture 2>&1 | tee autofix-evidence/fix-history.log
+          grep -F "existing_fix_history_replays_cli_edits_and_all_fixed_bytes ... ok" autofix-evidence/fix-history.log
+          grep -E "test result: ok. 1 passed" autofix-evidence/fix-history.log
+      - name: Alternating optimized independent-original and actual shared batches
+        run: |
+          set -o pipefail
+          cargo test --locked --profile ci-opt -p vize --lib paired_fix_batches -- --ignored --nocapture 2>&1 | tee autofix-evidence/optimized-pairs.log
+          grep -F "paired_fix_batches ... ok" autofix-evidence/optimized-pairs.log
+          grep -E "test result: ok. 1 passed" autofix-evidence/optimized-pairs.log
+          test "$(grep -c original_p50_ns= autofix-evidence/optimized-pairs.log)" -eq 7
+          test "$(grep -c 'control .*: median_ratio=' autofix-evidence/optimized-pairs.log)" -eq 7
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: checked-autofix-exact-source
+          path: autofix-evidence/
+          if-no-files-found: error
+          retention-days: 90
