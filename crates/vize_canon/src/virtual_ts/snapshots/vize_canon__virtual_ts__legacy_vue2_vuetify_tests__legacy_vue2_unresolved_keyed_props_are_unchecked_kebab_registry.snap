@@ -240,8 +240,8 @@ defineProps<Props>()
   const __vize_prop_check_0_hide_details: __v_select_0_prop_hide_details = hideDetails;
   void __vize_prop_check_0_hide_details;
   (undefined as unknown as __v_select_Check_0)({
-    "width": width,
-    "hideDetails": hideDetails,
+    "width": (<__V,>(__v: __V) => __v)(width),
+    "hideDetails": (<__V,>(__v: __V) => __v)(hideDetails),
   });
   type $SlotContract_0 = $StructuralSlots<typeof v_select>;
   const __vize_required_slots_0: $RequiredSlots<$SlotContract_0, {}> = {};

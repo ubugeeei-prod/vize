@@ -243,7 +243,7 @@ fn component_prop_assignments_are_ignored_only_when_the_literal_owns_them() {
         .expect("owned per-prop check");
     let literal = result
         .text
-        .find("\"count\": value")
+        .find("\"count\": (<__V,>(__v: __V) => __v)(value)")
         .expect("whole-props entry");
 
     // Its name keeps only what the literal leaves unchecked (#12458).

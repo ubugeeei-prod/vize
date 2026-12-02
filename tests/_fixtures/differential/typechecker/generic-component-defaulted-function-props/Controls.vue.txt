@@ -1,0 +1,9 @@
+<script setup lang="ts">
+import List from "../components/List.vue";
+import { useThings, type Paged } from "../things";
+</script>
+<template>
+  <List :list-hook="useThings" :columns="[{ key: 'id' }, { key: 'name' }]" />
+  <List :list-hook="useThings<Paged>" :columns="[{ key: 'name' }]" />
+  <List :list-hook="useThings" :columns="[{ key: 'missing' }]" />
+</template>

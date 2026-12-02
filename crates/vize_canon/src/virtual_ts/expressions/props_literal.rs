@@ -22,6 +22,7 @@ use vize_croquis::{
 };
 use vize_l0::ts;
 
+mod binding_read;
 mod dynamic_names;
 pub(crate) use dynamic_names::{append_camelized_key_alias, is_dynamic_name_binding};
 mod entry_marks;

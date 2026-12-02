@@ -1,0 +1,5 @@
+import { ref, type Ref } from "vue";
+export interface Paged { items?: { id: number; name: string }[] }
+export function useThings<TData = Paged>(): { data: Ref<TData | undefined> } {
+  return { data: ref() as Ref<TData | undefined> };
+}
