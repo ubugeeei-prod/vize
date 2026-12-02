@@ -164,7 +164,7 @@ for (const side of ["base", "head"] as const) {
     rustc: run("rustc", ["-Vv"]),
     cargo: run("cargo", ["--version"]),
     zig: profile === "release" ? run("zig", ["version"]) : null,
-    cargoZigbuild: profile === "release" ? run("cargo", ["zigbuild", "--version"]) : null,
+    cargoZigbuild: profile === "release" ? run("cargo-zigbuild", ["--version"]) : null,
     glibcVerification: glibc,
     manifests: Object.fromEntries(
       ["Cargo.toml", "Cargo.lock", ".cargo/config.toml", ".cargo/config"].map((name) => [
