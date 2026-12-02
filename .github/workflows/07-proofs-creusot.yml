@@ -33,7 +33,9 @@ jobs:
           persist-credentials: false
           ref: ${{ github.sha }}
           path: .why3-custody-driver
-          sparse-checkout: tools/ci/why3-toolchain-custody.ts
+          sparse-checkout: |
+            tools/ci/why3-toolchain-custody.ts
+            tools/ci/commands/creusot-metadata-capture.ts
           sparse-checkout-cone-mode: false
       - name: Set up the pinned native TypeScript runtime
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
@@ -41,12 +43,15 @@ jobs:
           node-version: 24.14.0
       - name: Stage the exact controller outside the actual source checkout
         env:
-          CONTROLLER_SHA256: 4f9add4742bc3b29e10f461bdd299e41a4d712a428c73d98a5aff2c9ecebeb51
+          CONTROLLER_SHA256: 07343fdcc5c1720cc3f67304c7f31e012da8e0ce6b84e5ef8f18908aed6f4c79
+          CAPTURE_SHA256: cbbbe4c9e2da6ba5ada25aed33abb11c501234e134750710cda3e56076022eb2
         shell: bash
         run: |
-          mkdir -p "$RUNNER_TEMP/why3-custody-controller"
+          mkdir -p "$RUNNER_TEMP/why3-custody-controller/commands"
           install -m 0444 .why3-custody-driver/tools/ci/why3-toolchain-custody.ts "$RUNNER_TEMP/why3-custody-controller/why3-toolchain-custody.ts"
+          install -m 0444 .why3-custody-driver/tools/ci/commands/creusot-metadata-capture.ts "$RUNNER_TEMP/why3-custody-controller/commands/creusot-metadata-capture.ts"
           printf '%s  %s\n' "$CONTROLLER_SHA256" "$RUNNER_TEMP/why3-custody-controller/why3-toolchain-custody.ts" | sha256sum --check --status
+          printf '%s  %s\n' "$CAPTURE_SHA256" "$RUNNER_TEMP/why3-custody-controller/commands/creusot-metadata-capture.ts" | sha256sum --check --status
           printf '%s\n' '{"type":"module"}' > "$RUNNER_TEMP/why3-custody-controller/package.json"
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
@@ -287,7 +292,9 @@ jobs:
           persist-credentials: false
           ref: ${{ github.sha }}
           path: .why3-custody-driver
-          sparse-checkout: tools/ci/why3-toolchain-custody.ts
+          sparse-checkout: |
+            tools/ci/why3-toolchain-custody.ts
+            tools/ci/commands/creusot-metadata-capture.ts
           sparse-checkout-cone-mode: false
       - name: Set up the pinned native TypeScript runtime
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
@@ -295,12 +302,15 @@ jobs:
           node-version: 24.14.0
       - name: Stage the exact controller outside the actual source checkout
         env:
-          CONTROLLER_SHA256: 4f9add4742bc3b29e10f461bdd299e41a4d712a428c73d98a5aff2c9ecebeb51
+          CONTROLLER_SHA256: 07343fdcc5c1720cc3f67304c7f31e012da8e0ce6b84e5ef8f18908aed6f4c79
+          CAPTURE_SHA256: cbbbe4c9e2da6ba5ada25aed33abb11c501234e134750710cda3e56076022eb2
         shell: bash
         run: |
-          mkdir -p "$RUNNER_TEMP/why3-custody-controller"
+          mkdir -p "$RUNNER_TEMP/why3-custody-controller/commands"
           install -m 0444 .why3-custody-driver/tools/ci/why3-toolchain-custody.ts "$RUNNER_TEMP/why3-custody-controller/why3-toolchain-custody.ts"
+          install -m 0444 .why3-custody-driver/tools/ci/commands/creusot-metadata-capture.ts "$RUNNER_TEMP/why3-custody-controller/commands/creusot-metadata-capture.ts"
           printf '%s  %s\n' "$CONTROLLER_SHA256" "$RUNNER_TEMP/why3-custody-controller/why3-toolchain-custody.ts" | sha256sum --check --status
+          printf '%s  %s\n' "$CAPTURE_SHA256" "$RUNNER_TEMP/why3-custody-controller/commands/creusot-metadata-capture.ts" | sha256sum --check --status
           printf '%s\n' '{"type":"module"}' > "$RUNNER_TEMP/why3-custody-controller/package.json"
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
@@ -535,6 +545,14 @@ jobs:
           path: ${{ runner.temp }}/why3-source-proof
           if-no-files-found: error
           retention-days: 30
+      - name: Retain consumer shell metadata before decoding
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: creusot-toolchain-consumer-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/creusot-toolchain-prerequisite
+          if-no-files-found: error
+          retention-days: 7
   editor-projection-discovery:
     name: Discover editor projection certificates
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.discover_editor_projection }}

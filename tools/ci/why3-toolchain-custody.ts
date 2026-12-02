@@ -1,9 +1,17 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { appendFileSync, lstatSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  lstatSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  writeFileSync,
+} from "node:fs";
 import { isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { captureMetadata } from "./commands/creusot-metadata-capture.ts";
 
 export const SOURCE = "e4c5543c9d3cf4f10a44a5119c5b1e96a9d498cf";
 export const ROOT_DRV = "/nix/store/xihrr3vf0np1fnfvnk4h5r7w5a4m8w6k-creusot-wrapped.drv";
@@ -28,7 +36,7 @@ export interface ClosureRecord {
 }
 export interface Manifest {
   schema: "vize.creusot.toolchain-prerequisite";
-  version: 2;
+  version: 3;
   role: "build-only";
   proofReplayed: false;
   context: Context;
@@ -40,9 +48,21 @@ export interface Manifest {
   proofShell: ProofShell;
 }
 export type Command = (args: readonly string[], options?: { cwd: string }) => string;
-const command: Command = ([file, ...args], options) => {
-  assert(file);
-  return execFileSync(file, args, { encoding: "utf8", cwd: options?.cwd }).trim();
+let captureDirectory: string | undefined;
+const command: Command = (args, options) => {
+  if (!captureDirectory) {
+    const temp = text(process.env.RUNNER_TEMP, /^\/.+/);
+    assert(realpathSync(temp) === temp);
+    const operation = text(process.env.TOOLCHAIN_OPERATION, /^(plan-shell|create|verify)$/);
+    const root = join(
+      temp,
+      operation === "verify" ? "creusot-toolchain-prerequisite" : "why3-source-proof",
+    );
+    mkdirSync(root, { recursive: true });
+    assert(realpathSync(root) === root);
+    captureDirectory = mkdtempSync(join(root, `metadata-${operation}-`));
+  }
+  return captureMetadata(args, captureDirectory, options?.cwd).toString("utf8").trim();
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -111,7 +131,7 @@ export function validateSourceReceipt(value: unknown, context: Context): void {
 }
 export interface ProofShell {
   drvPath: string;
-  nativeBuildInputs: { drvPath: string; outPath: string }[];
+  nativeBuildInputs: { drvPath: string; outputPath: string }[];
 }
 export function parseProofShell(value: unknown): ProofShell {
   const row = object(value, ["drvPath", "nativeBuildInputs"]);
@@ -121,25 +141,36 @@ export function parseProofShell(value: unknown): ProofShell {
     Array.isArray(row.nativeBuildInputs) && row.nativeBuildInputs.length === 1,
     "the actual proof shell must contain exactly the reviewed free toolchain",
   );
-  const input = object(row.nativeBuildInputs[0], ["drvPath", "outPath"]);
+  const input = object(row.nativeBuildInputs[0], ["drvPath", "outputPath"]);
   assert.equal(input.drvPath, ROOT_DRV);
-  assert.equal(input.outPath, ROOT_OUT);
-  return { drvPath, nativeBuildInputs: [{ drvPath: ROOT_DRV, outPath: ROOT_OUT }] };
+  assert.equal(input.outputPath, ROOT_OUT);
+  return { drvPath, nativeBuildInputs: [{ drvPath: ROOT_DRV, outputPath: ROOT_OUT }] };
 }
+export const PROOF_SHELL_PROJECTION =
+  "shell: { drvPath = shell.drvPath; nativeBuildInputs = map (dep: { drvPath = dep.drvPath; outputPath = dep.outPath; }) shell.nativeBuildInputs; }";
 export function evaluateProofShell(run: Command = command): ProofShell {
-  const apply =
-    "shell: { drvPath = shell.drvPath; nativeBuildInputs = map (dep: { drvPath = dep.drvPath; outPath = dep.outPath; }) shell.nativeBuildInputs; }";
   const raw: unknown = JSON.parse(
     run([
       "nix",
       "eval",
       "--json",
       "--apply",
-      apply,
+      PROOF_SHELL_PROJECTION,
       "path:./tools/nix/creusot#devShells.x86_64-linux.default",
     ]),
   );
   return parseProofShell(raw);
+}
+export function verifyShellSerializer(run: Command = command): void {
+  const shell = `{ drvPath = "/nix/store/${"2".repeat(32)}-nix-shell.drv"; nativeBuildInputs = [ { drvPath = "${ROOT_DRV}"; outPath = "${ROOT_OUT}"; } ]; }`;
+  const evaluate = (projection: string): unknown =>
+    JSON.parse(run(["nix", "eval", "--json", "--expr", `(${projection}) (${shell})`]));
+  assert.deepEqual(parseProofShell(evaluate(PROOF_SHELL_PROJECTION)), {
+    drvPath: `/nix/store/${"2".repeat(32)}-nix-shell.drv`,
+    nativeBuildInputs: [{ drvPath: ROOT_DRV, outputPath: ROOT_OUT }],
+  });
+  const incompatible = evaluate(PROOF_SHELL_PROJECTION.replace("outputPath =", "outPath ="));
+  assert.throws(() => parseProofShell(incompatible));
 }
 export function validateProofShell(run: Command = command): void {
   run(["nix", "develop", "path:../../../tools/nix/creusot", "--command", "true"], {
@@ -166,7 +197,7 @@ export function parseManifest(
     "proofShell",
   ]);
   assert.equal(row.schema, "vize.creusot.toolchain-prerequisite");
-  assert.equal(row.version, 2);
+  assert.equal(row.version, 3);
   assert.equal(row.role, "build-only");
   assert.equal(row.proofReplayed, false);
   const parsedContext = parseContext(row.context);
@@ -182,7 +213,7 @@ export function parseManifest(
     assert.deepEqual(closure, parseClosure(actual), "restored closure differs from prerequisite");
   return {
     schema: "vize.creusot.toolchain-prerequisite",
-    version: 2,
+    version: 3,
     role: "build-only",
     proofReplayed: false,
     context: parsedContext,
@@ -247,6 +278,7 @@ export function main(env: NodeJS.ProcessEnv = process.env, run: Command = comman
   validateSourceReceipt(receipt.value, context);
   const receiptSha = digest(receipt.body);
   if (operation === "plan-shell") {
+    verifyShellSerializer(run);
     const proofShell = evaluateProofShell(run);
     console.log(JSON.stringify({ operation, source: SOURCE, proofShell, proofReplayed: false }));
     return;
@@ -279,7 +311,7 @@ export function main(env: NodeJS.ProcessEnv = process.env, run: Command = comman
     manifest = parseManifest(
       {
         schema: "vize.creusot.toolchain-prerequisite",
-        version: 2,
+        version: 3,
         role: "build-only",
         proofReplayed: false,
         context,

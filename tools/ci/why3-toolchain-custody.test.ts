@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { captureMetadata } from "./commands/creusot-metadata-capture.ts";
 import { execFileSync, spawnSync } from "node:child_process";
 import {
   chmodSync,
@@ -6,6 +7,7 @@ import {
   mkdtempSync,
   mkdirSync,
   readFileSync,
+  readdirSync,
   realpathSync,
   rmSync,
   writeFileSync,
@@ -21,6 +23,7 @@ import {
   parseProofShell,
   evaluateProofShell,
   validateProofShell,
+  verifyShellSerializer,
   ROOT_DRV,
   ROOT_OUT,
   SOURCE,
@@ -61,11 +64,11 @@ const closure = [
 ].sort((a, b) => a.path.localeCompare(b.path));
 const proofShell = {
   drvPath: `/nix/store/${"2".repeat(32)}-nix-shell.drv`,
-  nativeBuildInputs: [{ drvPath: ROOT_DRV, outPath: ROOT_OUT }],
+  nativeBuildInputs: [{ drvPath: ROOT_DRV, outputPath: ROOT_OUT }],
 };
 const manifest: Manifest = {
   schema: "vize.creusot.toolchain-prerequisite",
-  version: 2,
+  version: 3,
   role: "build-only",
   proofReplayed: false,
   context,
@@ -177,12 +180,12 @@ const mutations: Mutation[] = [
     },
   ],
 ];
-test("inert complete metadata positive grants no built-output or proof credit", () => {
+void test("inert complete metadata positive grants no built-output or proof credit", () => {
   validateSourceReceipt(receipt, context);
   assert.deepEqual(parseManifest(manifest, context, digest(receiptBody), closure), manifest);
 });
 for (const [name, mutate] of mutations)
-  test(`rejects ${name}`, () => {
+  void test(`rejects ${name}`, () => {
     const changed = clone();
     mutate(changed);
     assert.throws(() => parseManifest(changed, context, digest(receiptBody), closure));
@@ -208,7 +211,7 @@ for (const tool of ["nix", "nix-store", "nix-hash"]) {
   chmodSync(path, 0o755);
 }
 for (const [name, mutate] of mutations.slice(0, 12))
-  test(`${name} rejects in CLI before Nix`, () => {
+  void test(`${name} rejects in CLI before Nix`, () => {
     const changed = clone();
     mutate(changed);
     const body = JSON.stringify(changed);
@@ -247,7 +250,7 @@ const physicalCommand =
     }
     throw new Error(`unexpected command ${args.join(" ")}`);
   };
-test("every declared runtime path is physically hashed", () => {
+void test("every declared runtime path is physically hashed", () => {
   const calls: string[] = [];
   assert.deepEqual(storeClosure(physicalCommand(calls)), closure);
   assert.deepEqual(
@@ -255,7 +258,7 @@ test("every declared runtime path is physically hashed", () => {
     closure.map((row) => row.path),
   );
 });
-test("registered hash cannot hide changed physical NAR bytes", () => {
+void test("registered hash cannot hide changed physical NAR bytes", () => {
   const normal = physicalCommand([]);
   assert.throws(
     () => storeClosure((args) => (args[0] === "nix-hash" ? "1".repeat(52) : normal(args))),
@@ -272,10 +275,10 @@ for (const value of [
   { ...manifest, closure: [null] },
   { ...manifest, closureSha256: "bad" },
 ])
-  test(`unknown schema rejects ${JSON.stringify(value)?.slice(0, 90)}`, () => {
+  void test(`unknown schema rejects ${JSON.stringify(value)?.slice(0, 90)}`, () => {
     assert.throws(() => parseManifest(value, context, digest(receiptBody)));
   });
-test("source receipt consumed fields reject malformed types and partial claims", () => {
+void test("source receipt consumed fields reject malformed types and partial claims", () => {
   for (const value of [
     null,
     [],
@@ -286,7 +289,7 @@ test("source receipt consumed fields reject malformed types and partial claims",
     assert.throws(() => validateSourceReceipt(value, context));
   }
 });
-test("one native TypeScript controller is used by both jobs", () => {
+void test("one native TypeScript controller is used by both jobs", () => {
   const workflow = readFileSync(join(repo, ".github/workflows/07-proofs-creusot.yml"), "utf8");
   assert.equal(
     (
@@ -299,7 +302,7 @@ test("one native TypeScript controller is used by both jobs", () => {
   assert(workflow.includes("node-version: 24.14.0"));
   assert.equal(dirname(helper), join(repo, "tools/ci"));
 });
-test("actual shell metadata binds only the complete free-toolchain input", () => {
+void test("actual shell metadata binds only the complete free-toolchain input", () => {
   assert.deepEqual(parseProofShell(proofShell), proofShell);
   const calls: string[][] = [];
   const actual = evaluateProofShell((args) => {
@@ -319,13 +322,13 @@ for (const value of [
     ...proofShell,
     nativeBuildInputs: [...proofShell.nativeBuildInputs, ...proofShell.nativeBuildInputs],
   },
-  { ...proofShell, nativeBuildInputs: [{ drvPath: ROOT_DRV, outPath: "foreign" }] },
+  { ...proofShell, nativeBuildInputs: [{ drvPath: ROOT_DRV, outputPath: "foreign" }] },
   { ...proofShell, ignored: true },
 ])
-  test("malformed or unbound proof shell fails", () => {
+  void test("malformed or unbound proof shell fails", () => {
     assert.throws(() => parseProofShell(value));
   });
-test("shell validation uses the original nix-develop target before any proof", () => {
+void test("shell validation uses the original nix-develop target before any proof", () => {
   let calls = 0;
   validateProofShell((args, options) => {
     calls++;
@@ -345,4 +348,86 @@ test("shell validation uses the original nix-develop target before any proof", (
       throw new Error("invalid actual shell");
     }),
   );
+});
+
+void test("serializer controls require the exact two known Nix output shapes", () => {
+  let calls = 0;
+  verifyShellSerializer((args) => {
+    calls++;
+    assert.deepEqual(args.slice(0, 4), ["nix", "eval", "--json", "--expr"]);
+    assert(args[4]?.includes(calls === 1 ? "outputPath = dep.outPath" : "outPath = dep.outPath"));
+    return JSON.stringify(
+      calls === 1 ? proofShell : { ...proofShell, nativeBuildInputs: [ROOT_OUT] },
+    );
+  });
+  assert.equal(calls, 2);
+});
+for (const failure of ["process", "invalid-json", "unexpected-success"])
+  void test(`serializer controls do not mistake ${failure} for the expected refusal`, () => {
+    let calls = 0;
+    assert.throws(() =>
+      verifyShellSerializer(() => {
+        if (++calls === 1) return JSON.stringify(proofShell);
+        if (failure === "process") throw new Error("Nix command failed");
+        if (failure === "invalid-json") return "{";
+        return JSON.stringify(proofShell);
+      }),
+    );
+    assert.equal(calls, 2);
+  });
+
+void test("actual command raw bytes and status precede failed decoding or assertions", () => {
+  const directory = join(temp, "raw-control");
+  mkdirSync(directory);
+  assert.throws(() =>
+    captureMetadata(
+      [
+        process.execPath,
+        "-e",
+        "process.stdout.write(Buffer.from([255]));process.stderr.write('raw-error');process.exit(7)",
+      ],
+      directory,
+    ),
+  );
+  const file = readdirSync(directory).find((name) => name.endsWith(".status.json"));
+  assert(file);
+  const status: unknown = JSON.parse(readFileSync(join(directory, file), "utf8"));
+  const row = record(status);
+  assert.equal(row.exitCode, 7);
+  assert.equal(row.signal, null);
+  assert(typeof row.stdout === "string" && typeof row.stderr === "string");
+  assert.deepEqual(readFileSync(row.stdout), Buffer.from([255]));
+  assert.equal(readFileSync(row.stderr, "utf8"), "raw-error");
+});
+
+void test("successful malformed JSON still retains raw bytes before parsing", () => {
+  const directory = join(temp, "json-control");
+  mkdirSync(directory);
+  const bytes = captureMetadata(
+    [process.execPath, "-e", "process.stdout.write('{');process.stderr.write('warning')"],
+    directory,
+  );
+  assert.throws(() => JSON.parse(bytes.toString("utf8")));
+  const file = readdirSync(directory).find((name) => name.endsWith(".status.json"));
+  assert(file);
+  const row = record(JSON.parse(readFileSync(join(directory, file), "utf8")));
+  assert.equal(row.exitCode, 0);
+  assert.equal(row.signal, null);
+  assert.equal(row.error, null);
+  assert(typeof row.stdout === "string" && typeof row.stderr === "string");
+  assert.equal(readFileSync(row.stdout, "utf8"), "{");
+  assert.equal(readFileSync(row.stderr, "utf8"), "warning");
+});
+
+void test("both exact staged native modules are independently hash-bound", () => {
+  const workflow = readFileSync(join(repo, ".github/workflows/07-proofs-creusot.yml"), "utf8");
+  for (const [name, path] of [
+    ["CONTROLLER", "tools/ci/why3-toolchain-custody.ts"],
+    ["CAPTURE", "tools/ci/commands/creusot-metadata-capture.ts"],
+  ]) {
+    const sha = digest(readFileSync(join(repo, path)));
+    assert.equal(workflow.split(`${name}_SHA256: ${sha}`).length - 1, 2);
+    assert.equal(workflow.split(`            ${path}\n`).length - 1, 2);
+    assert.equal(workflow.split(`"$${name}_SHA256"`).length - 1, 2);
+  }
 });
