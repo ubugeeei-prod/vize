@@ -1,0 +1,68 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+
+const root = new URL("../../", import.meta.url);
+const read = (path: string) => readFileSync(new URL(path, root));
+const cases = [
+  {
+    source: "crates/vize_canon/src/projection/expr.rs",
+    before: "tests/_fixtures/byte-custody/crates/vize_canon/src/projection/expr.rs",
+    digest: "c0a867ee80e8a32940eb3c13bfdcf5efc5e21a94072cbedec0ba837021c4c3dc",
+    additions: [
+      "mod render_expr;\n",
+      "        Op::RenderExpr(host) => render_expr::project(document, dialect, host),\n",
+    ],
+  },
+  {
+    source: "crates/vize_atelier_ssr/src/l4/string_plan/lower.rs",
+    before: "tests/_fixtures/byte-custody/crates/vize_atelier_ssr/src/l4/string_plan/lower.rs",
+    digest: "afef79a948fcd326402aa70f409679e058928cea37f3e664573349f2abfec1ad",
+    additions: [
+      "mod render_expr;\n\n",
+      "            l2::Op::RenderExpr(host) => self.refuse_render_expr(host),\n",
+    ],
+  },
+  {
+    source: "crates/vize_atelier_ssr/src/l4/string_plan.rs",
+    before: "tests/_fixtures/byte-custody/crates/vize_atelier_ssr/src/l4/string_plan.rs",
+    digest: "f223a188b5b19bebb0486b306d320fcad52bbcd93408affba6d5480fb6b17ba8",
+    additions: [
+      "    /// A lazy render expression needs an SSR host-expression realization.\n    UnsupportedRenderExpression,\n",
+    ],
+  },
+  {
+    source: "crates/vize_atelier_vapor/src/l3/retained.rs",
+    before: "tests/_fixtures/byte-custody/crates/vize_atelier_vapor/src/l3/retained.rs",
+    digest: "f6c8299221832116fd48215aa8ee207c1f97714c62ac088d381d66c6a48afea8",
+    additions: [
+      "mod render_expr;\n\n",
+      "                    Op::RenderExpr(host) => retained.render_expr(host, &mut pending),\n",
+    ],
+  },
+  {
+    source: "crates/vize_patina/src/plugin_batch/document.rs",
+    before: "tests/_fixtures/render-expr-compatibility/plugin-document.before.rs.fixture",
+    digest: "a9afbe9393c56acdc71f09e3c90736b6e34abf056a4629657f36a262d210a9f4",
+    additions: [
+      "mod render_expr;\n\n",
+      "            Op::RenderExpr(host) => self.render_expr(host, parent),\n",
+    ],
+  },
+] as const;
+
+for (const entry of cases) {
+  test(`${entry.source}: only the exact reviewed RenderExpr additions extend the frozen owner`, () => {
+    const before = read(entry.before);
+    assert.equal(createHash("sha256").update(before).digest("hex"), entry.digest);
+    let recovered = read(entry.source).toString("utf8");
+    for (const addition of entry.additions) {
+      const at = recovered.indexOf(addition);
+      assert.notEqual(at, -1, `missing exact addition: ${addition}`);
+      assert.equal(recovered.indexOf(addition, at + addition.length), -1, "duplicate addition");
+      recovered = recovered.slice(0, at) + recovered.slice(at + addition.length);
+    }
+    assert.deepEqual(Buffer.from(recovered), before);
+  });
+}

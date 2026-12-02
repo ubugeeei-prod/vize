@@ -56,6 +56,11 @@ enum Owner<'a> {
     And {
         left: ExprRef<'a>,
     },
+    RenderExpr {
+        expression: ExprRef<'a>,
+        regions: vize_l0::Vec<'a, crate::op::RenderExprRegion<'a>>,
+    },
+    RenderRegion,
 }
 
 impl Owner<'_> {
@@ -70,6 +75,8 @@ impl Owner<'_> {
                 | Self::HostRegion
                 | Self::CallbackFor { .. }
                 | Self::And { .. }
+                | Self::RenderExpr { .. }
+                | Self::RenderRegion
         )
     }
 }
@@ -89,6 +96,8 @@ pub use host_for::{HostForBuilder, HostForHead};
 mod native_if;
 mod original_for;
 mod region;
+mod render_expr;
+pub use render_expr::RenderExprBuilder;
 mod text;
 pub use factory::{ComponentBody, ComponentFactory};
 pub use region::RegionBuilder;

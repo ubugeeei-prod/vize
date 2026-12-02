@@ -21,6 +21,8 @@ pub mod v1 {
         /// Select the historical wire writer without copying the tree.
         /// Runtime slots objects retain the old generic directive record;
         /// reading that wire grants only its legacy view, not the typed op.
+        /// A lazy render expression has no historical representation; printing
+        /// a page containing one returns [`fmt::Error`].
         #[must_use]
         pub fn from_current(page: CurrentPage) -> Self {
             Self(page)

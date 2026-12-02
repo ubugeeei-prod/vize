@@ -18,6 +18,8 @@ use vize_l2::{
     op::{BindingOp, DynamicName, Op, Region},
 };
 
+mod render_expr;
+
 #[cfg(test)]
 mod host_empty_tests;
 
@@ -70,6 +72,7 @@ impl<'s, 'a> Retained<'s, 'a> {
                         retained.insert(and.left, false);
                         pending.push(&and.region);
                     }
+                    Op::RenderExpr(host) => retained.render_expr(host, &mut pending),
                     Op::For(each) => {
                         retained.insert(each.binding.source, false);
                         pending.extend(each.regions());

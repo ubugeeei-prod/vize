@@ -233,6 +233,25 @@ fn print_op_guarded<W: Write>(w: &mut W, op: &Op, depth: usize, mode: Style) -> 
             }
             Ok(())
         }
+        Op::RenderExpr(host) => {
+            // The published historical grammar has no lazy-host operation.
+            if matches!(mode.grammar, Grammar::HistoricalV1) {
+                return Err(core::fmt::Error);
+            }
+            indent(w, depth)?;
+            w.write_str("ui.render-expr ")?;
+            print_expr(w, &host.expression, mode)?;
+            end_line(w, host.span, mode)?;
+            for region in &host.regions {
+                indent(w, depth + 1)?;
+                w.write_str("region")?;
+                end_line(w, region.span, mode)?;
+                for child in &region.ops {
+                    print_op(w, child, depth + 2, mode)?;
+                }
+            }
+            Ok(())
+        }
         Op::For(for_op) => {
             indent(w, depth)?;
             w.write_str("ui.for source=")?;

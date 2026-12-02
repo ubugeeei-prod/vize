@@ -40,6 +40,10 @@ struct Collect {
 }
 
 impl<'a> Visit<'a> for Collect {
+    // These expressions are represented separately by the owned lazy regions.
+    fn visit_jsx_element(&mut self, _: &oxc_ast::ast::JSXElement<'a>) {}
+    fn visit_jsx_fragment(&mut self, _: &oxc_ast::ast::JSXFragment<'a>) {}
+
     fn enter_node(&mut self, kind: AstKind<'a>) {
         let (node_kind, span) = match kind {
             AstKind::LogicalExpression(it) => {
@@ -67,7 +71,7 @@ impl<'a> Visit<'a> for Collect {
 /// node list's parent links alone.
 pub fn expression_facts(source: &str) -> Vec<ExprInfo> {
     let allocator = Allocator::new();
-    let parsed = oxc_parser::Parser::new(allocator.as_oxc(), source, SourceType::ts())
+    let parsed = oxc_parser::Parser::new(allocator.as_oxc(), source, SourceType::tsx())
         .parse_expression()
         .expect("folio js(...) text re-parses: it was admitted once");
     let mut collect = Collect::default();

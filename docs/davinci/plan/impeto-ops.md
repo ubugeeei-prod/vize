@@ -58,6 +58,7 @@ for fact/schedule edges that are not DOM order.
 | `l3.child-ref`         | Resolve the first child anchor/reference for a region owner.         | `child-ref`             | `child-ref`            | Structural reference op used by backend scheduling and insertion.                              |
 | `l3.next-ref`          | Resolve the next sibling anchor/reference.                           | `next-ref`              | `next-ref`             | Structural reference op used when stable insertion points matter.                              |
 | `l3.set-child-value`   | Normalize an opaque JSX child value through the owning backend.      | `normalize-child-value` | `child-value-effect`   | Appended stable tag 16; existing tags 0 through 15 keep their original meaning.                |
+| `l3.render-expr`       | Evaluate retained host syntax with exclusively owned lazy render regions. | `evaluate-render-expression` | `render-expression-effect` | Appended stable tag 17. Each replacement region has its own effect order; outer continuation depends on the host. Runtime target support remains explicitly qualified per backend. |
 
 The VDOM and Vapor labels above are intentionally small observations, not code
 generation byte strings. They are the trace vocabulary used by the independent

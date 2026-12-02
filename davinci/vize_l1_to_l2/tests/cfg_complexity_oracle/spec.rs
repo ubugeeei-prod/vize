@@ -147,6 +147,13 @@ impl Eval<'_> {
                 self.expr_in(&interpolation.expression, id, line, EntityContext::Text)
             }
             DumpOp::ChildValue(child) => self.expr(&child.expression, id, line),
+            DumpOp::RenderExpr(host) => {
+                let mut cur = self.expr(&host.expression, id, line);
+                for region in &host.regions {
+                    cur = self.region(&region.ops, cur);
+                }
+                cur
+            }
             DumpOp::If(if_op) => self.if_chain(if_op, id, line),
             // `left && <region>` decides like a one-branch `v-if`.
             DumpOp::And(and) => {

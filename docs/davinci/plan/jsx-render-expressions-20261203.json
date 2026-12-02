@@ -1,0 +1,47 @@
+{
+  "issue": 12477,
+  "scope": "Native client VDOM; mapped and unmapped; original host JavaScript and lazy JSX regions",
+  "baselineRef": "93e34c470d81aec7014abfe6c025f952b97e0c37",
+  "baselineProductionCommit": "7b86a16a69e9e6c0e8c7e6b783c2963c2e91f674",
+  "observerInputCommit": "694dbedd763620ba31aee9f8c8729a285fe7b8d8",
+  "installed": {
+    "vue": "3.6.0-rc.10",
+    "jsxVapor": "3.2.26"
+  },
+  "before": {
+    "path": "tests/_fixtures/differential/jsx/render-expressions-12477/before.json",
+    "sha256": "3a48743f8a41c110ba4cd3c533f5844724c146279efc5910a57aa5965bf8eae8"
+  },
+  "after": {
+    "path": "tests/_fixtures/differential/jsx/render-expressions-12477/after.json",
+    "sha256": "f96936b3b3926f8237adbc933c00e08883ef540a9ed2586de361a1a47758800a"
+  },
+  "additionalReferencePackets": [
+    {
+      "path": "tests/_fixtures/differential/jsx/render-expression-vnode-metadata-reference-20261203.json",
+      "sha256": "0317576688d91beef3d6c7bc8491cb4c07ac9997080177de17c3231e14ed484b",
+      "cases": 3,
+      "phasesPerCase": 6
+    },
+    {
+      "path": "tests/_fixtures/differential/jsx/render-expression-raw-slots-reference-20261203.json",
+      "sha256": "829d8f4e62ff0e09410e2ae0aa69d0ddbadc39cf68cdee9ba1a2076a024c74f9",
+      "cases": 3,
+      "phasesPerCase": 4
+    }
+  ],
+  "originalRoutes": 24,
+  "candidateRoutes": 38,
+  "phasesPerRoute": 5,
+  "originalReferencePackets": "exact code and complete expected traces preserved",
+  "originalBeforeDivergences": 24,
+  "originalAfterDivergences": 0,
+  "candidateDivergences": 0,
+  "remaining": [
+    "Babel compatibility lowering",
+    "Vapor and SSR runtime realization",
+    "Host TypeScript erasure",
+    "Invocation-local model/directive/cache and unbound asset resolution",
+    "Variadic or multi-statement component slot functions"
+  ]
+}

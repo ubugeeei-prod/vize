@@ -166,6 +166,15 @@ impl<'a> RegionBuilder<'_, 'a> {
     ) -> Result<NodeId, L2TemplateError> {
         self.builder.and(left, span, children)
     }
+    /// Preserve complete host evaluation with lazy maximal JSX regions.
+    pub fn render_expr(
+        &mut self,
+        expression: ExprRef<'a>,
+        span: Span,
+        regions: impl FnOnce(&mut super::RenderExprBuilder<'_, 'a>, NodeId),
+    ) -> Result<NodeId, L2TemplateError> {
+        self.builder.render_expr(expression, span, regions)
+    }
     /// Create one `ui.if`; the callback adds its branches in authored order.
     pub fn conditional(
         &mut self,

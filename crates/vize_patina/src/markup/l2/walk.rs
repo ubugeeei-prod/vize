@@ -85,6 +85,12 @@ fn walk_region<'a>(
                 let step = scope_region(doc, and.span, &and.region.ops);
                 walk_step(doc, step, enter, exit);
             }
+            Op::RenderExpr(host) => {
+                // Host control flow is unknown; these are owned lazy regions.
+                for region in &host.regions {
+                    walk_region(doc, &region.region.ops, enter, exit);
+                }
+            }
             Op::For(for_op) => {
                 let step = scope_region(doc, for_op.span, &for_op.region.ops);
                 walk_step(doc, step, enter, exit);

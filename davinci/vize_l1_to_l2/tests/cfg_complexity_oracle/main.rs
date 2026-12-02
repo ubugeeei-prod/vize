@@ -28,6 +28,7 @@ mod ast;
 mod composed;
 mod coordinates;
 mod graph;
+mod render_expr;
 mod runner;
 mod spec;
 

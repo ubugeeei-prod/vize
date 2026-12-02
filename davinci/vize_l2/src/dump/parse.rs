@@ -260,8 +260,17 @@ impl Parser {
                     | Frame::Empty(_)
                     | Frame::OriginalFor(_)
                     | Frame::And(_)
+                    | Frame::RenderExpr(_)
+                    | Frame::RenderRegion(_)
                     | Frame::Slot(..),
                 ) => Err(err(line_no, cstr!("`branch` outside `ui.if`"))),
+            },
+            Item::RenderRegion(region) => match self.stack.last() {
+                Some(Frame::RenderExpr(_)) => {
+                    self.stack.push(Frame::RenderRegion(region));
+                    Ok(())
+                }
+                _ => Err(err(line_no, cstr!("`region` outside `ui.render-expr`"))),
             },
             Item::Empty => match self.stack.last() {
                 Some(Frame::For(For {
@@ -283,6 +292,7 @@ impl Parser {
                     }
                     Op::If(if_op) => self.stack.push(Frame::If(if_op)),
                     Op::And(and) => self.stack.push(Frame::And(and)),
+                    Op::RenderExpr(host) => self.stack.push(Frame::RenderExpr(host)),
                     Op::For(for_op) => self.stack.push(Frame::For(for_op)),
                     Op::OriginalFor(for_op) => self.stack.push(Frame::OriginalFor(for_op)),
                     Op::Slot(slot) => self.stack.push(Frame::Slot(slot, Phase::Attrs)),

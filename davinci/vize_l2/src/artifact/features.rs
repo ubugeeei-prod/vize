@@ -58,6 +58,8 @@ pub enum OpFamily {
     /// A `class` binding whose value reaches the runtime as authored and is
     /// normalized as `createVNode` does.
     RuntimeClass,
+    /// A host expression with lazy render regions.
+    RenderExpr,
 }
 
 /// Feature bits the lowering observed while building L2.
@@ -103,7 +105,13 @@ impl LoweringFeatures {
     /// Whether a genuine child-value mint requires complete child patching.
     #[must_use]
     pub const fn has_child_values(self) -> bool {
-        self.holds(OpFamily::ChildValue)
+        self.holds(OpFamily::ChildValue) || self.has_render_exprs()
+    }
+
+    /// Whether a host expression owns lazy render regions.
+    #[must_use]
+    pub const fn has_render_exprs(self) -> bool {
+        self.holds(OpFamily::RenderExpr)
     }
 
     /// Whether a JSX `class` value reaches the runtime as authored.
@@ -135,6 +143,7 @@ impl OpFamily {
             OpFamily::Model => 1 << 4,
             OpFamily::ChildValue => 1 << 5,
             OpFamily::RuntimeClass => 1 << 6,
+            OpFamily::RenderExpr => 1 << 7,
         }
     }
 }
@@ -143,7 +152,7 @@ impl OpFamily {
 mod tests {
     use super::{LoweringFeatures, OpFamily};
 
-    const EVERY: [OpFamily; 7] = [
+    const EVERY: [OpFamily; 8] = [
         OpFamily::If,
         OpFamily::For,
         OpFamily::SlotCarrier,
@@ -151,6 +160,7 @@ mod tests {
         OpFamily::Model,
         OpFamily::ChildValue,
         OpFamily::RuntimeClass,
+        OpFamily::RenderExpr,
     ];
 
     #[test]

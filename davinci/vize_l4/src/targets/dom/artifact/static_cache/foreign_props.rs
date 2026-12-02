@@ -112,6 +112,11 @@ pub(super) fn region_has_non_branch_foreign_props_hoist(
                     return true;
                 }
             }
+            Op::RenderExpr(host) => {
+                for part in &host.regions {
+                    super::skip_region(walk, &part.region.ops);
+                }
+            }
             Op::Text(_) | Op::Interpolation(_) | Op::ChildValue(_) | Op::Comment(_) => {}
         }
     }

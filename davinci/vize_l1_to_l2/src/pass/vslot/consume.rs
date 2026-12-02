@@ -17,6 +17,7 @@ use super::super::walk::PageWalk;
 use super::spell::spelling;
 use super::{MISPLACED_MESSAGE, SlotAnalysis, SlotName, SlotParams, group};
 use vize_l2::analysis::fragment_facts::{BranchFragments, LoopFragment};
+mod render_expr;
 
 /// The pass's channels: the read-only scope table, the unified output
 /// channels, and the pass state.
@@ -203,6 +204,7 @@ fn visit<'a>(
 ) -> ChildView {
     let id = walk.mint();
     match op {
+        Op::RenderExpr(host) => render_expr::visit(walk, channels, id, host),
         Op::Element(element) => {
             let slots = bindings(walk, channels, &element.bindings);
             let children = region(walk, channels, &element.children.ops);

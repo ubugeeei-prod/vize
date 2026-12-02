@@ -1,0 +1,2246 @@
+{
+  "sourceBase": "c67f17b99a73f0256d71b4e6681fb164af1848b5",
+  "versions": {
+    "babel": "7.29.0",
+    "jsx": "2.0.1",
+    "vue": "3.6.0-rc.10"
+  },
+  "cases": [
+    {
+      "id": "implicit-default",
+      "source": "receive(<Local id={state.id}>prefix:{state.slotText}<i>{state.slotText}</i></Local>)",
+      "reference": "import { createVNode as _createVNode, createTextVNode as _createTextVNode } from \"vue\";\nconst Local = LocalComponent;\nconst render = () => receive(_createVNode(Local, {\n  \"id\": state.id\n}, {\n  default: () => [_createTextVNode(\"prefix:\"), state.slotText, _createVNode(\"i\", null, [state.slotText])]\n}));",
+      "expected": [
+        {
+          "phase": "initial",
+          "html": "<li id=\"first\">prefix:alpha<i>alpha</i></li>",
+          "events": [
+            "prop-id",
+            "receive",
+            "invoke-one",
+            "slot-text",
+            "slot-text",
+            "invoke-two",
+            "slot-text",
+            "slot-text",
+            "slot-text",
+            "slot-text"
+          ],
+          "observations": [
+            {
+              "keys": ["default", "_ctx"],
+              "marker": {
+                "own": false,
+                "value": null
+              },
+              "owner": true,
+              "functionKeys": ["length", "name"],
+              "name": "default",
+              "length": 0,
+              "n": {
+                "own": false,
+                "value": null
+              },
+              "c": {
+                "own": false,
+                "value": null
+              },
+              "d": {
+                "own": false,
+                "value": null
+              },
+              "objectIdentity": false,
+              "functionIdentity": false,
+              "first": [
+                {
+                  "type": "Text",
+                  "children": {
+                    "type": "string",
+                    "value": "prefix:"
+                  }
+                },
+                {
+                  "type": "string",
+                  "value": "alpha"
+                },
+                {
+                  "type": "i",
+                  "children": [
+                    {
+                      "type": "string",
+                      "value": "alpha"
+                    }
+                  ]
+                }
+              ],
+              "second": [
+                {
+                  "type": "Text",
+                  "children": {
+                    "type": "string",
+                    "value": "prefix:"
+                  }
+                },
+                {
+                  "type": "string",
+                  "value": "alpha"
+                },
+                {
+                  "type": "i",
+                  "children": [
+                    {
+                      "type": "string",
+                      "value": "alpha"
+                    }
+                  ]
+                }
+              ],
+              "freshArray": true,
+              "freshFirstNode": true,
+              "after": {
+                "n": {
+                  "own": false,
+                  "value": null
+                },
+                "c": {
+                  "own": false,
+                  "value": null
+                },
+                "d": {
+                  "own": false,
+                  "value": null
+                }
+              }
+            }
+          ],
+          "warnings": []
+        },
+        {
+          "phase": "id-only",
+          "html": "<li id=\"second\">prefix:alpha<i>alpha</i></li>",
+          "events": [
+            "prop-id",
+            "receive",
+            "invoke-one",
+            "slot-text",
+            "slot-text",
+            "invoke-two",
+            "slot-text",
+            "slot-text",
+            "slot-text",
+            "slot-text",
+            "prop-id",
+            "receive",
+            "invoke-one",
+            "slot-text",
+            "slot-text",
+            "invoke-two",
+            "slot-text",
+            "slot-text",
+            "slot-text",
+            "slot-text"
+          ],
+          "observations": [
+            {
+              "keys": ["default", "_ctx"],
+              "marker": {
+                "own": false,
+                "value": null
+              },
+              "owner": true,
+              "functionKeys": ["length", "name"],
+              "name": "default",
+              "length": 0,
+              "n": {
+                "own": false,
+                "value": null
+              },
+              "c": {
+                "own": false,
+                "value": null
+              },
+              "d": {
+                "own": false,
+                "value": null
+              },
+              "objectIdentity": false,
+              "functionIdentity": false,
+              "first": [
+                {
+                  "type": "Text",
+                  "children": {
+                    "type": "string",
+                    "value": "prefix:"
+                  }
+                },
+                {
+                  "type": "string",
+                  "value": "alpha"
+                },
+                {
+                  "type": "i",
+                  "children": [
+                    {
+                      "type": "string",
+                      "value": "alpha"
+                    }
+                  ]
+                }
+              ],
+              "second": [
+                {
+                  "type": "Text",
+                  "children": {
+                    "type": "string",
+                    "value": "prefix:"
+                  }
+                },
+                {
+                  "type": "string",
+                  "value": "alpha"
+                },
+                {
+                  "type": "i",
+                  "children": [
+                    {
+                      "type": "string",
+                      "value": "alpha"
+                    }
+                  ]
+                }
+              ],
+              "freshArray": true,
+              "freshFirstNode": true,
+              "after": {
+                "n": {
+                  "own": false,
+                  "value": null
+                },
+                "c": {
+                  "own": false,
+                  "value": null
+                },
+                "d": {
+                  "own": false,
+                  "value": null
+                }
+              }
+            },
+            {
+              "keys": ["default", "_ctx"],
+              "marker": {
+                "own": false,
+                "value": null
+              },
+              "owner": true,
+              "functionKeys": ["length", "name"],
+              "name": "default",
+              "length": 0,
+              "n": {
+                "own": false,
+                "value": null
+              },
+              "c": {
+                "own": false,
+                "value": null
+              },
+              "d": {
+                "own": false,
+                "value": null
+              },
+              "objectIdentity": false,
+              "functionIdentity": false,
+              "first": [
+                {
+                  "type": "Text",
+                  "children": {
+                    "type": "string",
+                    "value": "prefix:"
+                  }
+                },
+                {
+                  "type": "string",
+                  "value": "alpha"
+                },
+                {
+                  "type": "i",
+                  "children": [
+                    {
+                      "type": "string",
+                      "value": "alpha"
+                    }
+                  ]
+                }
+              ],
+              "second": [
+                {
+                  "type": "Text",
+                  "children": {
+                    "type": "string",
+                    "value": "prefix:"
+                  }
+                },
+                {
+                  "type": "string",
+                  "value": "alpha"
+                },
+                {
+                  "type": "i",
+                  "children": [
+                    {
+                      "type": "string",
+                      "value": "alpha"
+                    }
+                  ]
+                }
+              ],
+              "freshArray": true,
+              "freshFirstNode": true,
+              "after": {
+                "n": {
+                  "own": false,
+                  "value": null
+                },
+                "c": {
+                  "own": false,
+                  "value": null
+                },
+                "d": {
+                  "own": false,
+                  "value": null
+                }
+              }
+            }
+          ],
+          "warnings": []
+        },
+        {
+          "phase": "slot-only",
+          "html": "<li id=\"second\">prefix:beta<i>beta</i></li>",
+          "events": [
+            "prop-id",
+            "receive",
+            "invoke-one",
+            "slot-text",
+            "slot-text",
+            "invoke-two",
+            "slot-text",
+            "slot-text",
+            "slot-text",
+            "slot-text",
+            "prop-id",
+            "receive",
+            "invoke-one",
+            "slot-text",
+            "slot-text",
+            "invoke-two",
+            "slot-text",
+            "slot-text",
+            "slot-text",
+            "slot-text",
+            "prop-id",
+            "receive",
+            "invoke-one",
+            "slot-text",
+            "slot-text",
+            "invoke-two",
+            "slot-text",
+            "slot-text",
+            "slot-text",
+            "slot-text"
+          ],
+          "observations": [
+            {
+              "keys": ["default", "_ctx"],
+              "marker": {
+                "own": false,
+                "value": null
+              },
+              "owner": true,
+              "functionKeys": ["length", "name"],
+              "name": "default",
+              "length": 0,
+              "n": {
+                "own": false,
+                "value": null
+              },
+              "c": {
+                "own": false,
+                "value": null
+              },
+              "d": {
+                "own": false,
+                "value": null
+              },
+              "objectIdentity": false,
+              "functionIdentity": false,
+              "first": [
+                {
+                  "type": "Text",
+                  "children": {
+                    "type": "string",
+                    "value": "prefix:"
+                  }
+                },
+                {
+                  "type": "string",
+                  "value": "alpha"
+                },
+                {
+                  "type": "i",
+                  "children": [
+                    {
+                      "type": "string",
+                      "value": "alpha"
+                    }
+                  ]
+                }
+              ],
+              "second": [
+                {
+                  "type": "Text",
+                  "children": {
+                    "type": "string",
+                    "value": "prefix:"
+                  }
+                },
+                {
+                  "type": "string",
+                  "value": "alpha"
+                },
+                {
+                  "type": "i",
+                  "children": [
+                    {
+                      "type": "string",
+                      "value": "alpha"
+                    }
+                  ]
+                }
+              ],
+              "freshArray": true,
+              "freshFirstNode": true,
+              "after": {
+                "n": {
+                  "own": false,
+                  "value": null
+                },
+                "c": {
+                  "own": false,
+                  "value": null
+                },
+                "d": {
+                  "own": false,
+                  "value": null
+                }
+              }
+            },
+            {
+              "keys": ["default", "_ctx"],
+              "marker": {
+                "own": false,
+                "value": null
+              },
+              "owner": true,
+              "functionKeys": ["length", "name"],
+              "name": "default",
+              "length": 0,
+              "n": {
+                "own": false,
+                "value": null
+              },
+              "c": {
+                "own": false,
+                "value": null
+              },
+              "d": {
+                "own": false,
+                "value": null
+              },
+              "objectIdentity": false,
+              "functionIdentity": false,
+              "first": [
+                {
+                  "type": "Text",
+                  "children": {
+                    "type": "string",
+                    "value": "prefix:"
+                  }
+                },
+                {
+                  "type": "string",
+                  "value": "alpha"
+                },
+                {
+                  "type": "i",
+                  "children": [
+                    {
+                      "type": "string",
+                      "value": "alpha"
+                    }
+                  ]
+                }
+              ],
+              "second": [
+                {
+                  "type": "Text",
+                  "children": {
+                    "type": "string",
+                    "value": "prefix:"
+                  }
+                },
+                {
+                  "type": "string",
+                  "value": "alpha"
+                },
+                {
+                  "type": "i",
+                  "children": [
+                    {
+                      "type": "string",
+                      "value": "alpha"
+                    }
+                  ]
+                }
+              ],
+              "freshArray": true,
+              "freshFirstNode": true,
+              "after": {
+                "n": {
+                  "own": false,
+                  "value": null
+                },
+                "c": {
+                  "own": false,
+                  "value": null
+                },
+                "d": {
+                  "own": false,
+                  "value": null
+                }
+              }
+            },
+            {
+              "keys": ["default", "_ctx"],
+              "marker": {
+                "own": false,
+                "value": null
+              },
+              "owner": true,
+              "functionKeys": ["length", "name"],
+              "name": "default",
+              "length": 0,
+              "n": {
+                "own": false,
+                "value": null
+              },
+              "c": {
+                "own": false,
+                "value": null
+              },
+              "d": {
+                "own": false,
+                "value": null
+              },
+              "objectIdentity": false,
+              "functionIdentity": false,
+              "first": [
+                {
+                  "type": "Text",
+                  "children": {
+                    "type": "string",
+                    "value": "prefix:"
+                  }
+                },
+                {
+                  "type": "string",
+                  "value": "beta"
+                },
+                {
+                  "type": "i",
+                  "children": [
+                    {
+                      "type": "string",
+                      "value": "beta"
+                    }
+                  ]
+                }
+              ],
+              "second": [
+                {
+                  "type": "Text",
+                  "children": {
+                    "type": "string",
+                    "value": "prefix:"
+                  }
+                },
+                {
+                  "type": "string",
+                  "value": "beta"
+                },
+                {
+                  "type": "i",
+                  "children": [
+                    {
+                      "type": "string",
+                      "value": "beta"
+                    }
+                  ]
+                }
+              ],
+              "freshArray": true,
+              "freshFirstNode": true,
+              "after": {
+                "n": {
+                  "own": false,
+                  "value": null
+                },
+                "c": {
+                  "own": false,
+                  "value": null
+                },
+                "d": {
+                  "own": false,
+                  "value": null
+                }
+              }
+            }
+          ],
+          "warnings": []
+        },
+        {
+          "phase": "unmount",
+          "html": "",
+          "events": [
+            "prop-id",
+            "receive",
+            "invoke-one",
+            "slot-text",
+            "slot-text",
+            "invoke-two",
+            "slot-text",
+            "slot-text",
+            "slot-text",
+            "slot-text",
+            "prop-id",
+            "receive",
+            "invoke-one",
+            "slot-text",
+            "slot-text",
+            "invoke-two",
+            "slot-text",
+            "slot-text",
+            "slot-text",
+            "slot-text",
+            "prop-id",
+            "receive",
+            "invoke-one",
+            "slot-text",
+            "slot-text",
+            "invoke-two",
+            "slot-text",
+            "slot-text",
+            "slot-text",
+            "slot-text"
+          ],
+          "observations": [
+            {
+              "keys": ["default", "_ctx"],
+              "marker": {
+                "own": false,
+                "value": null
+              },
+              "owner": true,
+              "functionKeys": ["length", "name"],
+              "name": "default",
+              "length": 0,
+              "n": {
+                "own": false,
+                "value": null
+              },
+              "c": {
+                "own": false,
+                "value": null
+              },
+              "d": {
+                "own": false,
+                "value": null
+              },
+              "objectIdentity": false,
+              "functionIdentity": false,
+              "first": [
+                {
+                  "type": "Text",
+                  "children": {
+                    "type": "string",
+                    "value": "prefix:"
+                  }
+                },
+                {
+                  "type": "string",
+                  "value": "alpha"
+                },
+                {
+                  "type": "i",
+                  "children": [
+                    {
+                      "type": "string",
+                      "value": "alpha"
+                    }
+                  ]
+                }
+              ],
+              "second": [
+                {
+                  "type": "Text",
+                  "children": {
+                    "type": "string",
+                    "value": "prefix:"
+                  }
+                },
+                {
+                  "type": "string",
+                  "value": "alpha"
+                },
+                {
+                  "type": "i",
+                  "children": [
+                    {
+                      "type": "string",
+                      "value": "alpha"
+                    }
+                  ]
+                }
+              ],
+              "freshArray": true,
+              "freshFirstNode": true,
+              "after": {
+                "n": {
+                  "own": false,
+                  "value": null
+                },
+                "c": {
+                  "own": false,
+                  "value": null
+                },
+                "d": {
+                  "own": false,
+                  "value": null
+                }
+              }
+            },
+            {
+              "keys": ["default", "_ctx"],
+              "marker": {
+                "own": false,
+                "value": null
+              },
+              "owner": true,
+              "functionKeys": ["length", "name"],
+              "name": "default",
+              "length": 0,
+              "n": {
+                "own": false,
+                "value": null
+              },
+              "c": {
+                "own": false,
+                "value": null
+              },
+              "d": {
+                "own": false,
+                "value": null
+              },
+              "objectIdentity": false,
+              "functionIdentity": false,
+              "first": [
+                {
+                  "type": "Text",
+                  "children": {
+                    "type": "string",
+                    "value": "prefix:"
+                  }
+                },
+                {
+                  "type": "string",
+                  "value": "alpha"
+                },
+                {
+                  "type": "i",
+                  "children": [
+                    {
+                      "type": "string",
+                      "value": "alpha"
+                    }
+                  ]
+                }
+              ],
+              "second": [
+                {
+                  "type": "Text",
+                  "children": {
+                    "type": "string",
+                    "value": "prefix:"
+                  }
+                },
+                {
+                  "type": "string",
+                  "value": "alpha"
+                },
+                {
+                  "type": "i",
+                  "children": [
+                    {
+                      "type": "string",
+                      "value": "alpha"
+                    }
+                  ]
+                }
+              ],
+              "freshArray": true,
+              "freshFirstNode": true,
+              "after": {
+                "n": {
+                  "own": false,
+                  "value": null
+                },
+                "c": {
+                  "own": false,
+                  "value": null
+                },
+                "d": {
+                  "own": false,
+                  "value": null
+                }
+              }
+            },
+            {
+              "keys": ["default", "_ctx"],
+              "marker": {
+                "own": false,
+                "value": null
+              },
+              "owner": true,
+              "functionKeys": ["length", "name"],
+              "name": "default",
+              "length": 0,
+              "n": {
+                "own": false,
+                "value": null
+              },
+              "c": {
+                "own": false,
+                "value": null
+              },
+              "d": {
+                "own": false,
+                "value": null
+              },
+              "objectIdentity": false,
+              "functionIdentity": false,
+              "first": [
+                {
+                  "type": "Text",
+                  "children": {
+                    "type": "string",
+                    "value": "prefix:"
+                  }
+                },
+                {
+                  "type": "string",
+                  "value": "beta"
+                },
+                {
+                  "type": "i",
+                  "children": [
+                    {
+                      "type": "string",
+                      "value": "beta"
+                    }
+                  ]
+                }
+              ],
+              "second": [
+                {
+                  "type": "Text",
+                  "children": {
+                    "type": "string",
+                    "value": "prefix:"
+                  }
+                },
+                {
+                  "type": "string",
+                  "value": "beta"
+                },
+                {
+                  "type": "i",
+                  "children": [
+                    {
+                      "type": "string",
+                      "value": "beta"
+                    }
+                  ]
+                }
+              ],
+              "freshArray": true,
+              "freshFirstNode": true,
+              "after": {
+                "n": {
+                  "own": false,
+                  "value": null
+                },
+                "c": {
+                  "own": false,
+                  "value": null
+                },
+                "d": {
+                  "own": false,
+                  "value": null
+                }
+              }
+            }
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "spread-only",
+      "source": "receive(<Local id={state.id} v-slots={getSlots()}/>)",
+      "reference": "import { createVNode as _createVNode } from \"vue\";\nconst Local = LocalComponent;\nconst render = () => receive(_createVNode(Local, {\n  \"id\": state.id\n}, getSlots()));",
+      "expected": [
+        {
+          "phase": "initial",
+          "html": "<li id=\"first\">external:alpha|tail:alpha</li>",
+          "events": [
+            "prop-id",
+            "slots-expression",
+            "receive",
+            "default-getter",
+            "default-getter",
+            "invoke-one",
+            "external-default-call",
+            "slot-text",
+            "invoke-two",
+            "external-default-call",
+            "slot-text",
+            "default-getter",
+            "tail-getter",
+            "external-default-call",
+            "slot-text",
+            "external-tail-call",
+            "slot-text"
+          ],
+          "observations": [
+            {
+              "keys": ["default", "tail", "_ctx"],
+              "marker": {
+                "own": false,
+                "value": null
+              },
+              "owner": true,
+              "functionKeys": ["length", "name", "_d"],
+              "name": "externalDefault",
+              "length": 0,
+              "n": {
+                "own": false,
+                "value": null
+              },
+              "c": {
+                "own": false,
+                "value": null
+              },
+              "d": {
+                "own": true,
+                "value": false
+              },
+              "objectIdentity": true,
+              "functionIdentity": true,
+              "first": [
+                {
+                  "type": "string",
+                  "value": "external:alpha"
+                }
+              ],
+              "second": [
+                {
+                  "type": "string",
+                  "value": "external:alpha"
+                }
+              ],
+              "freshArray": true,
+              "freshFirstNode": null,
+              "after": {
+                "n": {
+                  "own": false,
+                  "value": null
+                },
+                "c": {
+                  "own": false,
+                  "value": null
+                },
+                "d": {
+                  "own": true,
+                  "value": false
+                }
+              }
+            }
+          ],
+          "warnings": []
+        },
+        {
+          "phase": "id-only",
+          "html": "<li id=\"second\">external:alpha|tail:alpha</li>",
+          "events": [
+            "prop-id",
+            "slots-expression",
+            "receive",
+            "default-getter",
+            "default-getter",
+            "invoke-one",
+            "external-default-call",
+            "slot-text",
+            "invoke-two",
+            "external-default-call",
+            "slot-text",
+            "default-getter",
+            "tail-getter",
+            "external-default-call",
+            "slot-text",
+            "external-tail-call",
+            "slot-text",
+            "prop-id",
+            "slots-expression",
+            "receive",
+            "default-getter",
+            "default-getter",
+            "invoke-one",
+            "external-default-call",
+            "slot-text",
+            "invoke-two",
+            "external-default-call",
+            "slot-text",
+            "default-getter",
+            "tail-getter",
+            "default-getter",
+            "tail-getter",
+            "external-default-call",
+            "slot-text",
+            "external-tail-call",
+            "slot-text"
+          ],
+          "observations": [
+            {
+              "keys": ["default", "tail", "_ctx"],
+              "marker": {
+                "own": false,
+                "value": null
+              },
+              "owner": true,
+              "functionKeys": ["length", "name", "_d"],
+              "name": "externalDefault",
+              "length": 0,
+              "n": {
+                "own": false,
+                "value": null
+              },
+              "c": {
+                "own": false,
+                "value": null
+              },
+              "d": {
+                "own": true,
+                "value": false
+              },
+              "objectIdentity": true,
+              "functionIdentity": true,
+              "first": [
+                {
+                  "type": "string",
+                  "value": "external:alpha"
+                }
+              ],
+              "second": [
+                {
+                  "type": "string",
+                  "value": "external:alpha"
+                }
+              ],
+              "freshArray": true,
+              "freshFirstNode": null,
+              "after": {
+                "n": {
+                  "own": false,
+                  "value": null
+                },
+                "c": {
+                  "own": false,
+                  "value": null
+                },
+                "d": {
+                  "own": true,
+                  "value": false
+                }
+              }
+            },
+            {
+              "keys": ["default", "tail", "_ctx"],
+              "marker": {
+                "own": false,
+                "value": null
+              },
+              "owner": true,
+              "functionKeys": ["length", "name", "_d"],
+              "name": "externalDefault",
+              "length": 0,
+              "n": {
+                "own": false,
+                "value": null
+              },
+              "c": {
+                "own": false,
+                "value": null
+              },
+              "d": {
+                "own": true,
+                "value": false
+              },
+              "objectIdentity": true,
+              "functionIdentity": true,
+              "first": [
+                {
+                  "type": "string",
+                  "value": "external:alpha"
+                }
+              ],
+              "second": [
+                {
+                  "type": "string",
+                  "value": "external:alpha"
+                }
+              ],
+              "freshArray": true,
+              "freshFirstNode": null,
+              "after": {
+                "n": {
+                  "own": false,
+                  "value": null
+                },
+                "c": {
+                  "own": false,
+                  "value": null
+                },
+                "d": {
+                  "own": true,
+                  "value": false
+                }
+              }
+            }
+          ],
+          "warnings": []
+        },
+        {
+          "phase": "slot-only",
+          "html": "<li id=\"second\">external:beta|tail:beta</li>",
+          "events": [
+            "prop-id",
+            "slots-expression",
+            "receive",
+            "default-getter",
+            "default-getter",
+            "invoke-one",
+            "external-default-call",
+            "slot-text",
+            "invoke-two",
+            "external-default-call",
+            "slot-text",
+            "default-getter",
+            "tail-getter",
+            "external-default-call",
+            "slot-text",
+            "external-tail-call",
+            "slot-text",
+            "prop-id",
+            "slots-expression",
+            "receive",
+            "default-getter",
+            "default-getter",
+            "invoke-one",
+            "external-default-call",
+            "slot-text",
+            "invoke-two",
+            "external-default-call",
+            "slot-text",
+            "default-getter",
+            "tail-getter",
+            "default-getter",
+            "tail-getter",
+            "external-default-call",
+            "slot-text",
+            "external-tail-call",
+            "slot-text",
+            "prop-id",
+            "slots-expression",
+            "receive",
+            "default-getter",
+            "default-getter",
+            "invoke-one",
+            "external-default-call",
+            "slot-text",
+            "invoke-two",
+            "external-default-call",
+            "slot-text",
+            "default-getter",
+            "tail-getter",
+            "default-getter",
+            "tail-getter",
+            "external-default-call",
+            "slot-text",
+            "external-tail-call",
+            "slot-text"
+          ],
+          "observations": [
+            {
+              "keys": ["default", "tail", "_ctx"],
+              "marker": {
+                "own": false,
+                "value": null
+              },
+              "owner": true,
+              "functionKeys": ["length", "name", "_d"],
+              "name": "externalDefault",
+              "length": 0,
+              "n": {
+                "own": false,
+                "value": null
+              },
+              "c": {
+                "own": false,
+                "value": null
+              },
+              "d": {
+                "own": true,
+                "value": false
+              },
+              "objectIdentity": true,
+              "functionIdentity": true,
+              "first": [
+                {
+                  "type": "string",
+                  "value": "external:alpha"
+                }
+              ],
+              "second": [
+                {
+                  "type": "string",
+                  "value": "external:alpha"
+                }
+              ],
+              "freshArray": true,
+              "freshFirstNode": null,
+              "after": {
+                "n": {
+                  "own": false,
+                  "value": null
+                },
+                "c": {
+                  "own": false,
+                  "value": null
+                },
+                "d": {
+                  "own": true,
+                  "value": false
+                }
+              }
+            },
+            {
+              "keys": ["default", "tail", "_ctx"],
+              "marker": {
+                "own": false,
+                "value": null
+              },
+              "owner": true,
+              "functionKeys": ["length", "name", "_d"],
+              "name": "externalDefault",
+              "length": 0,
+              "n": {
+                "own": false,
+                "value": null
+              },
+              "c": {
+                "own": false,
+                "value": null
+              },
+              "d": {
+                "own": true,
+                "value": false
+              },
+              "objectIdentity": true,
+              "functionIdentity": true,
+              "first": [
+                {
+                  "type": "string",
+                  "value": "external:alpha"
+                }
+              ],
+              "second": [
+                {
+                  "type": "string",
+                  "value": "external:alpha"
+                }
+              ],
+              "freshArray": true,
+              "freshFirstNode": null,
+              "after": {
+                "n": {
+                  "own": false,
+                  "value": null
+                },
+                "c": {
+                  "own": false,
+                  "value": null
+                },
+                "d": {
+                  "own": true,
+                  "value": false
+                }
+              }
+            },
+            {
+              "keys": ["default", "tail", "_ctx"],
+              "marker": {
+                "own": false,
+                "value": null
+              },
+              "owner": true,
+              "functionKeys": ["length", "name", "_d"],
+              "name": "externalDefault",
+              "length": 0,
+              "n": {
+                "own": false,
+                "value": null
+              },
+              "c": {
+                "own": false,
+                "value": null
+              },
+              "d": {
+                "own": true,
+                "value": false
+              },
+              "objectIdentity": true,
+              "functionIdentity": true,
+              "first": [
+                {
+                  "type": "string",
+                  "value": "external:beta"
+                }
+              ],
+              "second": [
+                {
+                  "type": "string",
+                  "value": "external:beta"
+                }
+              ],
+              "freshArray": true,
+              "freshFirstNode": null,
+              "after": {
+                "n": {
+                  "own": false,
+                  "value": null
+                },
+                "c": {
+                  "own": false,
+                  "value": null
+                },
+                "d": {
+                  "own": true,
+                  "value": false
+                }
+              }
+            }
+          ],
+          "warnings": []
+        },
+        {
+          "phase": "unmount",
+          "html": "",
+          "events": [
+            "prop-id",
+            "slots-expression",
+            "receive",
+            "default-getter",
+            "default-getter",
+            "invoke-one",
+            "external-default-call",
+            "slot-text",
+            "invoke-two",
+            "external-default-call",
+            "slot-text",
+            "default-getter",
+            "tail-getter",
+            "external-default-call",
+            "slot-text",
+            "external-tail-call",
+            "slot-text",
+            "prop-id",
+            "slots-expression",
+            "receive",
+            "default-getter",
+            "default-getter",
+            "invoke-one",
+            "external-default-call",
+            "slot-text",
+            "invoke-two",
+            "external-default-call",
+            "slot-text",
+            "default-getter",
+            "tail-getter",
+            "default-getter",
+            "tail-getter",
+            "external-default-call",
+            "slot-text",
+            "external-tail-call",
+            "slot-text",
+            "prop-id",
+            "slots-expression",
+            "receive",
+            "default-getter",
+            "default-getter",
+            "invoke-one",
+            "external-default-call",
+            "slot-text",
+            "invoke-two",
+            "external-default-call",
+            "slot-text",
+            "default-getter",
+            "tail-getter",
+            "default-getter",
+            "tail-getter",
+            "external-default-call",
+            "slot-text",
+            "external-tail-call",
+            "slot-text"
+          ],
+          "observations": [
+            {
+              "keys": ["default", "tail", "_ctx"],
+              "marker": {
+                "own": false,
+                "value": null
+              },
+              "owner": true,
+              "functionKeys": ["length", "name", "_d"],
+              "name": "externalDefault",
+              "length": 0,
+              "n": {
+                "own": false,
+                "value": null
+              },
+              "c": {
+                "own": false,
+                "value": null
+              },
+              "d": {
+                "own": true,
+                "value": false
+              },
+              "objectIdentity": true,
+              "functionIdentity": true,
+              "first": [
+                {
+                  "type": "string",
+                  "value": "external:alpha"
+                }
+              ],
+              "second": [
+                {
+                  "type": "string",
+                  "value": "external:alpha"
+                }
+              ],
+              "freshArray": true,
+              "freshFirstNode": null,
+              "after": {
+                "n": {
+                  "own": false,
+                  "value": null
+                },
+                "c": {
+                  "own": false,
+                  "value": null
+                },
+                "d": {
+                  "own": true,
+                  "value": false
+                }
+              }
+            },
+            {
+              "keys": ["default", "tail", "_ctx"],
+              "marker": {
+                "own": false,
+                "value": null
+              },
+              "owner": true,
+              "functionKeys": ["length", "name", "_d"],
+              "name": "externalDefault",
+              "length": 0,
+              "n": {
+                "own": false,
+                "value": null
+              },
+              "c": {
+                "own": false,
+                "value": null
+              },
+              "d": {
+                "own": true,
+                "value": false
+              },
+              "objectIdentity": true,
+              "functionIdentity": true,
+              "first": [
+                {
+                  "type": "string",
+                  "value": "external:alpha"
+                }
+              ],
+              "second": [
+                {
+                  "type": "string",
+                  "value": "external:alpha"
+                }
+              ],
+              "freshArray": true,
+              "freshFirstNode": null,
+              "after": {
+                "n": {
+                  "own": false,
+                  "value": null
+                },
+                "c": {
+                  "own": false,
+                  "value": null
+                },
+                "d": {
+                  "own": true,
+                  "value": false
+                }
+              }
+            },
+            {
+              "keys": ["default", "tail", "_ctx"],
+              "marker": {
+                "own": false,
+                "value": null
+              },
+              "owner": true,
+              "functionKeys": ["length", "name", "_d"],
+              "name": "externalDefault",
+              "length": 0,
+              "n": {
+                "own": false,
+                "value": null
+              },
+              "c": {
+                "own": false,
+                "value": null
+              },
+              "d": {
+                "own": true,
+                "value": false
+              },
+              "objectIdentity": true,
+              "functionIdentity": true,
+              "first": [
+                {
+                  "type": "string",
+                  "value": "external:beta"
+                }
+              ],
+              "second": [
+                {
+                  "type": "string",
+                  "value": "external:beta"
+                }
+              ],
+              "freshArray": true,
+              "freshFirstNode": null,
+              "after": {
+                "n": {
+                  "own": false,
+                  "value": null
+                },
+                "c": {
+                  "own": false,
+                  "value": null
+                },
+                "d": {
+                  "own": true,
+                  "value": false
+                }
+              }
+            }
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "spread-overrides-default",
+      "source": "receive(<Local id={state.id} v-slots={getSlots()}>{state.slotText}</Local>)",
+      "reference": "import { createVNode as _createVNode } from \"vue\";\nconst Local = LocalComponent;\nconst render = () => receive(_createVNode(Local, {\n  \"id\": state.id\n}, {\n  default: () => [state.slotText],\n  ...getSlots()\n}));",
+      "expected": [
+        {
+          "phase": "initial",
+          "html": "<li id=\"first\">external:alpha|tail:alpha</li>",
+          "events": [
+            "prop-id",
+            "slots-expression",
+            "default-getter",
+            "tail-getter",
+            "receive",
+            "invoke-one",
+            "external-default-call",
+            "slot-text",
+            "invoke-two",
+            "external-default-call",
+            "slot-text",
+            "external-default-call",
+            "slot-text",
+            "external-tail-call",
+            "slot-text"
+          ],
+          "observations": [
+            {
+              "keys": ["default", "tail", "_ctx"],
+              "marker": {
+                "own": false,
+                "value": null
+              },
+              "owner": true,
+              "functionKeys": ["length", "name", "_d"],
+              "name": "externalDefault",
+              "length": 0,
+              "n": {
+                "own": false,
+                "value": null
+              },
+              "c": {
+                "own": false,
+                "value": null
+              },
+              "d": {
+                "own": true,
+                "value": false
+              },
+              "objectIdentity": false,
+              "functionIdentity": true,
+              "first": [
+                {
+                  "type": "string",
+                  "value": "external:alpha"
+                }
+              ],
+              "second": [
+                {
+                  "type": "string",
+                  "value": "external:alpha"
+                }
+              ],
+              "freshArray": true,
+              "freshFirstNode": null,
+              "after": {
+                "n": {
+                  "own": false,
+                  "value": null
+                },
+                "c": {
+                  "own": false,
+                  "value": null
+                },
+                "d": {
+                  "own": true,
+                  "value": false
+                }
+              }
+            }
+          ],
+          "warnings": []
+        },
+        {
+          "phase": "id-only",
+          "html": "<li id=\"second\">external:alpha|tail:alpha</li>",
+          "events": [
+            "prop-id",
+            "slots-expression",
+            "default-getter",
+            "tail-getter",
+            "receive",
+            "invoke-one",
+            "external-default-call",
+            "slot-text",
+            "invoke-two",
+            "external-default-call",
+            "slot-text",
+            "external-default-call",
+            "slot-text",
+            "external-tail-call",
+            "slot-text",
+            "prop-id",
+            "slots-expression",
+            "default-getter",
+            "tail-getter",
+            "receive",
+            "invoke-one",
+            "external-default-call",
+            "slot-text",
+            "invoke-two",
+            "external-default-call",
+            "slot-text",
+            "external-default-call",
+            "slot-text",
+            "external-tail-call",
+            "slot-text"
+          ],
+          "observations": [
+            {
+              "keys": ["default", "tail", "_ctx"],
+              "marker": {
+                "own": false,
+                "value": null
+              },
+              "owner": true,
+              "functionKeys": ["length", "name", "_d"],
+              "name": "externalDefault",
+              "length": 0,
+              "n": {
+                "own": false,
+                "value": null
+              },
+              "c": {
+                "own": false,
+                "value": null
+              },
+              "d": {
+                "own": true,
+                "value": false
+              },
+              "objectIdentity": false,
+              "functionIdentity": true,
+              "first": [
+                {
+                  "type": "string",
+                  "value": "external:alpha"
+                }
+              ],
+              "second": [
+                {
+                  "type": "string",
+                  "value": "external:alpha"
+                }
+              ],
+              "freshArray": true,
+              "freshFirstNode": null,
+              "after": {
+                "n": {
+                  "own": false,
+                  "value": null
+                },
+                "c": {
+                  "own": false,
+                  "value": null
+                },
+                "d": {
+                  "own": true,
+                  "value": false
+                }
+              }
+            },
+            {
+              "keys": ["default", "tail", "_ctx"],
+              "marker": {
+                "own": false,
+                "value": null
+              },
+              "owner": true,
+              "functionKeys": ["length", "name", "_d"],
+              "name": "externalDefault",
+              "length": 0,
+              "n": {
+                "own": false,
+                "value": null
+              },
+              "c": {
+                "own": false,
+                "value": null
+              },
+              "d": {
+                "own": true,
+                "value": false
+              },
+              "objectIdentity": false,
+              "functionIdentity": true,
+              "first": [
+                {
+                  "type": "string",
+                  "value": "external:alpha"
+                }
+              ],
+              "second": [
+                {
+                  "type": "string",
+                  "value": "external:alpha"
+                }
+              ],
+              "freshArray": true,
+              "freshFirstNode": null,
+              "after": {
+                "n": {
+                  "own": false,
+                  "value": null
+                },
+                "c": {
+                  "own": false,
+                  "value": null
+                },
+                "d": {
+                  "own": true,
+                  "value": false
+                }
+              }
+            }
+          ],
+          "warnings": []
+        },
+        {
+          "phase": "slot-only",
+          "html": "<li id=\"second\">external:beta|tail:beta</li>",
+          "events": [
+            "prop-id",
+            "slots-expression",
+            "default-getter",
+            "tail-getter",
+            "receive",
+            "invoke-one",
+            "external-default-call",
+            "slot-text",
+            "invoke-two",
+            "external-default-call",
+            "slot-text",
+            "external-default-call",
+            "slot-text",
+            "external-tail-call",
+            "slot-text",
+            "prop-id",
+            "slots-expression",
+            "default-getter",
+            "tail-getter",
+            "receive",
+            "invoke-one",
+            "external-default-call",
+            "slot-text",
+            "invoke-two",
+            "external-default-call",
+            "slot-text",
+            "external-default-call",
+            "slot-text",
+            "external-tail-call",
+            "slot-text",
+            "prop-id",
+            "slots-expression",
+            "default-getter",
+            "tail-getter",
+            "receive",
+            "invoke-one",
+            "external-default-call",
+            "slot-text",
+            "invoke-two",
+            "external-default-call",
+            "slot-text",
+            "external-default-call",
+            "slot-text",
+            "external-tail-call",
+            "slot-text"
+          ],
+          "observations": [
+            {
+              "keys": ["default", "tail", "_ctx"],
+              "marker": {
+                "own": false,
+                "value": null
+              },
+              "owner": true,
+              "functionKeys": ["length", "name", "_d"],
+              "name": "externalDefault",
+              "length": 0,
+              "n": {
+                "own": false,
+                "value": null
+              },
+              "c": {
+                "own": false,
+                "value": null
+              },
+              "d": {
+                "own": true,
+                "value": false
+              },
+              "objectIdentity": false,
+              "functionIdentity": true,
+              "first": [
+                {
+                  "type": "string",
+                  "value": "external:alpha"
+                }
+              ],
+              "second": [
+                {
+                  "type": "string",
+                  "value": "external:alpha"
+                }
+              ],
+              "freshArray": true,
+              "freshFirstNode": null,
+              "after": {
+                "n": {
+                  "own": false,
+                  "value": null
+                },
+                "c": {
+                  "own": false,
+                  "value": null
+                },
+                "d": {
+                  "own": true,
+                  "value": false
+                }
+              }
+            },
+            {
+              "keys": ["default", "tail", "_ctx"],
+              "marker": {
+                "own": false,
+                "value": null
+              },
+              "owner": true,
+              "functionKeys": ["length", "name", "_d"],
+              "name": "externalDefault",
+              "length": 0,
+              "n": {
+                "own": false,
+                "value": null
+              },
+              "c": {
+                "own": false,
+                "value": null
+              },
+              "d": {
+                "own": true,
+                "value": false
+              },
+              "objectIdentity": false,
+              "functionIdentity": true,
+              "first": [
+                {
+                  "type": "string",
+                  "value": "external:alpha"
+                }
+              ],
+              "second": [
+                {
+                  "type": "string",
+                  "value": "external:alpha"
+                }
+              ],
+              "freshArray": true,
+              "freshFirstNode": null,
+              "after": {
+                "n": {
+                  "own": false,
+                  "value": null
+                },
+                "c": {
+                  "own": false,
+                  "value": null
+                },
+                "d": {
+                  "own": true,
+                  "value": false
+                }
+              }
+            },
+            {
+              "keys": ["default", "tail", "_ctx"],
+              "marker": {
+                "own": false,
+                "value": null
+              },
+              "owner": true,
+              "functionKeys": ["length", "name", "_d"],
+              "name": "externalDefault",
+              "length": 0,
+              "n": {
+                "own": false,
+                "value": null
+              },
+              "c": {
+                "own": false,
+                "value": null
+              },
+              "d": {
+                "own": true,
+                "value": false
+              },
+              "objectIdentity": false,
+              "functionIdentity": true,
+              "first": [
+                {
+                  "type": "string",
+                  "value": "external:beta"
+                }
+              ],
+              "second": [
+                {
+                  "type": "string",
+                  "value": "external:beta"
+                }
+              ],
+              "freshArray": true,
+              "freshFirstNode": null,
+              "after": {
+                "n": {
+                  "own": false,
+                  "value": null
+                },
+                "c": {
+                  "own": false,
+                  "value": null
+                },
+                "d": {
+                  "own": true,
+                  "value": false
+                }
+              }
+            }
+          ],
+          "warnings": []
+        },
+        {
+          "phase": "unmount",
+          "html": "",
+          "events": [
+            "prop-id",
+            "slots-expression",
+            "default-getter",
+            "tail-getter",
+            "receive",
+            "invoke-one",
+            "external-default-call",
+            "slot-text",
+            "invoke-two",
+            "external-default-call",
+            "slot-text",
+            "external-default-call",
+            "slot-text",
+            "external-tail-call",
+            "slot-text",
+            "prop-id",
+            "slots-expression",
+            "default-getter",
+            "tail-getter",
+            "receive",
+            "invoke-one",
+            "external-default-call",
+            "slot-text",
+            "invoke-two",
+            "external-default-call",
+            "slot-text",
+            "external-default-call",
+            "slot-text",
+            "external-tail-call",
+            "slot-text",
+            "prop-id",
+            "slots-expression",
+            "default-getter",
+            "tail-getter",
+            "receive",
+            "invoke-one",
+            "external-default-call",
+            "slot-text",
+            "invoke-two",
+            "external-default-call",
+            "slot-text",
+            "external-default-call",
+            "slot-text",
+            "external-tail-call",
+            "slot-text"
+          ],
+          "observations": [
+            {
+              "keys": ["default", "tail", "_ctx"],
+              "marker": {
+                "own": false,
+                "value": null
+              },
+              "owner": true,
+              "functionKeys": ["length", "name", "_d"],
+              "name": "externalDefault",
+              "length": 0,
+              "n": {
+                "own": false,
+                "value": null
+              },
+              "c": {
+                "own": false,
+                "value": null
+              },
+              "d": {
+                "own": true,
+                "value": false
+              },
+              "objectIdentity": false,
+              "functionIdentity": true,
+              "first": [
+                {
+                  "type": "string",
+                  "value": "external:alpha"
+                }
+              ],
+              "second": [
+                {
+                  "type": "string",
+                  "value": "external:alpha"
+                }
+              ],
+              "freshArray": true,
+              "freshFirstNode": null,
+              "after": {
+                "n": {
+                  "own": false,
+                  "value": null
+                },
+                "c": {
+                  "own": false,
+                  "value": null
+                },
+                "d": {
+                  "own": true,
+                  "value": false
+                }
+              }
+            },
+            {
+              "keys": ["default", "tail", "_ctx"],
+              "marker": {
+                "own": false,
+                "value": null
+              },
+              "owner": true,
+              "functionKeys": ["length", "name", "_d"],
+              "name": "externalDefault",
+              "length": 0,
+              "n": {
+                "own": false,
+                "value": null
+              },
+              "c": {
+                "own": false,
+                "value": null
+              },
+              "d": {
+                "own": true,
+                "value": false
+              },
+              "objectIdentity": false,
+              "functionIdentity": true,
+              "first": [
+                {
+                  "type": "string",
+                  "value": "external:alpha"
+                }
+              ],
+              "second": [
+                {
+                  "type": "string",
+                  "value": "external:alpha"
+                }
+              ],
+              "freshArray": true,
+              "freshFirstNode": null,
+              "after": {
+                "n": {
+                  "own": false,
+                  "value": null
+                },
+                "c": {
+                  "own": false,
+                  "value": null
+                },
+                "d": {
+                  "own": true,
+                  "value": false
+                }
+              }
+            },
+            {
+              "keys": ["default", "tail", "_ctx"],
+              "marker": {
+                "own": false,
+                "value": null
+              },
+              "owner": true,
+              "functionKeys": ["length", "name", "_d"],
+              "name": "externalDefault",
+              "length": 0,
+              "n": {
+                "own": false,
+                "value": null
+              },
+              "c": {
+                "own": false,
+                "value": null
+              },
+              "d": {
+                "own": true,
+                "value": false
+              },
+              "objectIdentity": false,
+              "functionIdentity": true,
+              "first": [
+                {
+                  "type": "string",
+                  "value": "external:beta"
+                }
+              ],
+              "second": [
+                {
+                  "type": "string",
+                  "value": "external:beta"
+                }
+              ],
+              "freshArray": true,
+              "freshFirstNode": null,
+              "after": {
+                "n": {
+                  "own": false,
+                  "value": null
+                },
+                "c": {
+                  "own": false,
+                  "value": null
+                },
+                "d": {
+                  "own": true,
+                  "value": false
+                }
+              }
+            }
+          ],
+          "warnings": []
+        }
+      ]
+    }
+  ]
+}

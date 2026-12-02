@@ -58,6 +58,12 @@ pub(super) fn collect_region<'a>(
                 expressions.push(and.left);
                 collect_region(&and.region, expressions, elements);
             }
+            Op::RenderExpr(host) => {
+                expressions.push(host.expression);
+                for region in &host.regions {
+                    collect_region(&region.region, expressions, elements);
+                }
+            }
             Op::OriginalFor(for_op) => collect_region(&for_op.region, expressions, elements),
             Op::Slot(slot) => {
                 collect_dynamic_name(slot.name, expressions);
@@ -126,3 +132,5 @@ fn collect_dynamic_name<'a>(name: DynamicName<'a>, expressions: &mut std::vec::V
 }
 #[cfg(test)]
 mod host_empty_tests;
+#[cfg(test)]
+mod render_expr_tests;

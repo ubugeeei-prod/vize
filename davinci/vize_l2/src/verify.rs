@@ -22,6 +22,7 @@
 //! | L2V004 | canonical  | `ui.if` owns at least one branch                 |
 //! | L2V005 | canonical  | the leading branch carries a condition           |
 //! | L2V006 | canonical  | an unconditional branch is the trailing branch   |
+//! | L2V007 | structural | render-expression regions match maximal JSX roots |
 //!
 //! [`Rigor`] follows `PassKind`: the structural set holds after every
 //! pass; the canonical set additionally holds from the first
@@ -91,6 +92,8 @@ pub enum ViolationCode {
     LeadingElse,
     /// L2V006 — an unconditional branch is not the trailing branch.
     BranchOrder,
+    /// L2V007 — a host expression and its maximal lazy regions disagree.
+    RenderRegions,
 }
 
 impl ViolationCode {
@@ -104,6 +107,7 @@ impl ViolationCode {
             ViolationCode::EmptyIf => "L2V004",
             ViolationCode::LeadingElse => "L2V005",
             ViolationCode::BranchOrder => "L2V006",
+            ViolationCode::RenderRegions => "L2V007",
         }
     }
 }

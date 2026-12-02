@@ -91,6 +91,16 @@ fn describe(op: &Op<'_>, out: &mut vize_l0::String) {
             write!(out, "{{{}}} ", child.expression.source()).unwrap();
             return;
         }
+        Op::RenderExpr(host) => {
+            write!(out, "render[{}: ", host.expression.source()).unwrap();
+            for region in &host.regions {
+                for child in &region.region.ops {
+                    describe(child, out);
+                }
+            }
+            out.push_str("] ");
+            return;
+        }
         Op::Interpolation(text) => {
             write!(out, "{{{{{}}}}} ", text.expression.source()).unwrap();
             return;
@@ -254,21 +264,14 @@ fn unlanded_constructs_refuse_the_whole_root() {
         "const A = <B v-models={[]} />;",
         "const A = <B v-models={[[a], [f()]]} />;",
         "const A = <div v-models={[[a]]} />;",
-        "const A = <Comp vSlots={{ default: () => 'x' }} />;",
         "const A = <div vSlots={slots} />;",
         "const A = <B vSlots:default={slots} />;",
-        "const A = <div>a {b}</div>;",
         "const A = <div>{ok ? <i /> : <b>{x}</b> || <s />}</div>;",
         "const A = <div>{ok && <i />}</div>;",
         "const A = <p>{a ? n && <i /> : <b />}</p>;",
         "const A = <div>{ok ? <><i /></> : <b />}</div>;",
         "const A = <div>{(a > b) && <></>}</div>;",
-        "const A = <ul>{xs.map(x => { const y = x; return <li>{y}</li>; })}</ul>;",
-        "const A = <ul>{xs.map((x, i, all) => <li>{all}</li>)}</ul>;",
-        "const A = <ul>{xs.map?.(x => <li />)}</ul>;",
-        "const A = <ul>{xs.map(x => <li />)}{y}</ul>;",
         "const A = <div>{...items}</div>;",
-        "const A = <Comp>{x}</Comp>;",
         "const A = <div a={<i />} />;",
         "const A = <svg:rect />;",
         "const A = <main><style scoped>{`a{}`}</style></main>;",
@@ -415,9 +418,17 @@ fn map_calls_become_ui_for_with_their_parameters_in_scope() {
 
 #[test]
 fn value_children_that_are_not_control_flow_stay_jsx_child_values() {
+    for source in [
+        "const A = <Comp vSlots={{ default: () => 'x' }} />;",
+        "const A = <div>a {b}</div>;",
+        "const A = <ul>{xs.map(x => <li />)}{y}</ul>;",
+        "const A = <Comp>{x}</Comp>;",
+    ] {
+        assert!(lower(source, Exec::ReRender).is_ok(), "{source}");
+    }
     assert_eq!(
-        lower("const A = <p>{a ? 'x' : 'y'}{}</p>;", Exec::ReRender),
-        Err(JsxRefusal::Child)
+        lower("const A = <p>{a ? 'x' : 'y'}{}</p>;", Exec::ReRender).as_deref(),
+        Ok("ops=2 <p> {a ? 'x' : 'y'} ")
     );
     assert_eq!(
         lower("const A = <p>{xs.map(format)}</p>;", Exec::ReRender).as_deref(),

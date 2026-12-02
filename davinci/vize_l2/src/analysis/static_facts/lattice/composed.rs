@@ -2,7 +2,7 @@
 
 use super::{
     ChildLevel, Contribution, RegionSummary, StaticAnalysis, children_ns, component_facts,
-    element_contribution, element_facts, slot_props_static,
+    element_contribution, element_facts, host_barrier, slot_props_static,
 };
 use crate::analysis::{static_facts::remarks, template_complexity as complexity};
 use crate::op::{DynamicName, Namespace, Op, Region};
@@ -61,7 +61,7 @@ pub fn run(
         provenance,
         remarks,
     };
-    pass.region(roots, Namespace::Html, 0);
+    pass.region::<false>(roots, Namespace::Html, 0);
     assert_accounting(&pass.ids, node_count, "hoist-static+template-complexity");
     pass.complexity
         .contributions
@@ -89,7 +89,12 @@ impl<P: ProvenanceSink, R: RemarkSink> Walk<'_, P, R> {
         }
     }
 
-    fn region(&mut self, ops: &[Op<'_>], ns: Namespace, depth: u32) -> RegionSummary {
+    fn region<const LAZY: bool>(
+        &mut self,
+        ops: &[Op<'_>],
+        ns: Namespace,
+        depth: u32,
+    ) -> RegionSummary {
         let mut summary = RegionSummary::empty();
         if ops.is_empty() {
             return summary;
@@ -97,7 +102,7 @@ impl<P: ProvenanceSink, R: RemarkSink> Walk<'_, P, R> {
         self.complexity.max_nesting = self.complexity.max_nesting.max(depth);
         ensure_sufficient_stack(|| {
             for op in ops {
-                let contribution = self.op(op, ns, depth);
+                let contribution = self.op::<LAZY>(op, ns, depth);
                 if R::ENABLED {
                     summary.note_blocker(&contribution, op.mnemonic());
                 }
@@ -107,7 +112,7 @@ impl<P: ProvenanceSink, R: RemarkSink> Walk<'_, P, R> {
         summary
     }
 
-    fn op(&mut self, op: &Op<'_>, ns: Namespace, depth: u32) -> Contribution {
+    fn op<const LAZY: bool>(&mut self, op: &Op<'_>, ns: Namespace, depth: u32) -> Contribution {
         let id = self.ids.mint();
         let dynamic = Contribution {
             level: ChildLevel::Dynamic,
@@ -122,14 +127,14 @@ impl<P: ProvenanceSink, R: RemarkSink> Walk<'_, P, R> {
                     depth,
                     &mut self.complexity,
                 );
-                let children = self.region(
+                let children = self.region::<LAZY>(
                     &element.children.ops,
                     children_ns(element.namespace, element.tag),
                     inner,
                 );
-                let fact = element_facts(element, &children);
+                let fact = host_barrier::<LAZY>(element_facts(element, &children));
                 self.publish(id, "ui.element", element.span, fact);
-                if R::ENABLED {
+                if R::ENABLED && !LAZY {
                     remarks::element(self.remarks, element, fact, &children);
                 }
                 element_contribution(element, fact)
@@ -141,10 +146,10 @@ impl<P: ProvenanceSink, R: RemarkSink> Walk<'_, P, R> {
                     depth,
                     &mut self.complexity,
                 );
-                let children = self.region(&component.children.ops, ns, inner);
-                let fact = component_facts(component, ns, &children);
+                let children = self.region::<LAZY>(&component.children.ops, ns, inner);
+                let fact = host_barrier::<LAZY>(component_facts(component, ns, &children));
                 self.publish(id, "ui.component", component.span, fact);
-                if R::ENABLED {
+                if R::ENABLED && !LAZY {
                     remarks::component(self.remarks, component, fact);
                 }
                 dynamic
@@ -173,7 +178,7 @@ impl<P: ProvenanceSink, R: RemarkSink> Walk<'_, P, R> {
             Op::If(test) => {
                 for (index, branch) in test.branches.iter().enumerate() {
                     complexity::score_branch(branch, index, id, depth, &mut self.complexity);
-                    self.region(&branch.region.ops, ns, depth + 1);
+                    self.region::<LAZY>(&branch.region.ops, ns, depth + 1);
                 }
                 dynamic
             }
@@ -186,7 +191,14 @@ impl<P: ProvenanceSink, R: RemarkSink> Walk<'_, P, R> {
                     &mut self.complexity,
                 );
                 complexity::score(and.left, id, depth, &mut self.complexity);
-                self.region(&and.region.ops, ns, depth + 1);
+                self.region::<LAZY>(&and.region.ops, ns, depth + 1);
+                dynamic
+            }
+            Op::RenderExpr(host) => {
+                complexity::score(host.expression, id, depth, &mut self.complexity);
+                for region in &host.regions {
+                    self.region::<true>(&region.region.ops, ns, depth);
+                }
                 dynamic
             }
             Op::For(iteration) => {
@@ -199,9 +211,9 @@ impl<P: ProvenanceSink, R: RemarkSink> Walk<'_, P, R> {
                     &mut self.complexity,
                 );
                 complexity::score(source, id, depth, &mut self.complexity);
-                self.region(&iteration.region.ops, ns, depth + 1);
+                self.region::<LAZY>(&iteration.region.ops, ns, depth + 1);
                 if let Some(empty) = iteration.empty_region() {
-                    self.region(&empty.ops, ns, depth);
+                    self.region::<LAZY>(&empty.ops, ns, depth);
                 }
                 dynamic
             }
@@ -213,7 +225,7 @@ impl<P: ProvenanceSink, R: RemarkSink> Walk<'_, P, R> {
                     depth,
                     &mut self.complexity,
                 );
-                self.region(&iteration.region.ops, ns, depth + 1);
+                self.region::<LAZY>(&iteration.region.ops, ns, depth + 1);
                 dynamic
             }
             Op::Slot(slot) => {
@@ -226,7 +238,7 @@ impl<P: ProvenanceSink, R: RemarkSink> Walk<'_, P, R> {
                     depth,
                     &mut self.complexity,
                 );
-                self.region(&slot.fallback.ops, ns, depth);
+                self.region::<LAZY>(&slot.fallback.ops, ns, depth);
                 Contribution {
                     nested: slot_props_static(slot),
                     ..dynamic

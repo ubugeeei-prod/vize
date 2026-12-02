@@ -163,6 +163,8 @@ pub enum ControlKind {
     Loop,
     /// Slot outlet fallback. Grouped slot-content scopes are unfinished.
     Slot,
+    /// Lazy render regions embedded in an original host expression.
+    Expression,
 }
 
 /// Control containment beside the L2 tree, keyed by its owning L2 node.

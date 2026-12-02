@@ -1,0 +1,882 @@
+{
+  "sourceBase": "cdc62f7a0485de4caa1c0d5ee3d85c006d3850dd",
+  "versions": {
+    "babel": "7.29.0",
+    "jsx": "2.0.1",
+    "vue": "3.6.0-rc.10"
+  },
+  "cases": [
+    {
+      "id": "native-static-ref",
+      "source": "receive(<li ref=\"picked\"/>)",
+      "reference": "import { createVNode as _createVNode } from \"vue\";\nconst Local = LocalComponent;\nconst render = () => receive(_createVNode(\"li\", {\n  \"ref\": \"picked\"\n}, null));",
+      "expected": [
+        {
+          "phase": "initial",
+          "html": "<li></li>",
+          "picked": {
+            "kind": "element",
+            "tag": "li"
+          },
+          "callbacks": [],
+          "nodes": [
+            {
+              "ref": {
+                "owner": true,
+                "kind": "string",
+                "f": false,
+                "key": null
+              },
+              "hasRefFor": false,
+              "refFor": null,
+              "patchFlag": 0,
+              "dynamicProps": null
+            }
+          ],
+          "warnings": []
+        },
+        {
+          "phase": "id-and-class",
+          "html": "<li></li>",
+          "picked": {
+            "kind": "element",
+            "tag": "li"
+          },
+          "callbacks": [],
+          "nodes": [
+            {
+              "ref": {
+                "owner": true,
+                "kind": "string",
+                "f": false,
+                "key": null
+              },
+              "hasRefFor": false,
+              "refFor": null,
+              "patchFlag": 0,
+              "dynamicProps": null
+            }
+          ],
+          "warnings": []
+        },
+        {
+          "phase": "class-only",
+          "html": "<li></li>",
+          "picked": {
+            "kind": "element",
+            "tag": "li"
+          },
+          "callbacks": [],
+          "nodes": [
+            {
+              "ref": {
+                "owner": true,
+                "kind": "string",
+                "f": false,
+                "key": null
+              },
+              "hasRefFor": false,
+              "refFor": null,
+              "patchFlag": 0,
+              "dynamicProps": null
+            }
+          ],
+          "warnings": []
+        },
+        {
+          "phase": "id-only",
+          "html": "<li></li>",
+          "picked": {
+            "kind": "element",
+            "tag": "li"
+          },
+          "callbacks": [],
+          "nodes": [
+            {
+              "ref": {
+                "owner": true,
+                "kind": "string",
+                "f": false,
+                "key": null
+              },
+              "hasRefFor": false,
+              "refFor": null,
+              "patchFlag": 0,
+              "dynamicProps": null
+            }
+          ],
+          "warnings": []
+        },
+        {
+          "phase": "slot-only",
+          "html": "<li></li>",
+          "picked": {
+            "kind": "element",
+            "tag": "li"
+          },
+          "callbacks": [],
+          "nodes": [
+            {
+              "ref": {
+                "owner": true,
+                "kind": "string",
+                "f": false,
+                "key": null
+              },
+              "hasRefFor": false,
+              "refFor": null,
+              "patchFlag": 0,
+              "dynamicProps": null
+            }
+          ],
+          "warnings": []
+        },
+        {
+          "phase": "unmount",
+          "html": "",
+          "picked": {
+            "kind": "null"
+          },
+          "callbacks": [],
+          "nodes": [
+            {
+              "ref": {
+                "owner": true,
+                "kind": "string",
+                "f": false,
+                "key": null
+              },
+              "hasRefFor": false,
+              "refFor": null,
+              "patchFlag": 0,
+              "dynamicProps": null
+            }
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "mutable-native-props",
+      "source": "receive(<li id={state.id} ref={state.bind}/>)",
+      "reference": "import { createVNode as _createVNode } from \"vue\";\nconst Local = LocalComponent;\nconst render = () => receive(_createVNode(\"li\", {\n  \"id\": state.id,\n  \"ref\": state.bind\n}, null));",
+      "expected": [
+        {
+          "phase": "initial",
+          "html": "<li id=\"first\" class=\"one\"></li>",
+          "picked": {
+            "kind": "undefined"
+          },
+          "callbacks": [
+            {
+              "kind": "element",
+              "tag": "li"
+            }
+          ],
+          "nodes": [
+            {
+              "ref": {
+                "owner": true,
+                "kind": "function",
+                "f": false,
+                "key": null
+              },
+              "hasRefFor": false,
+              "refFor": null,
+              "patchFlag": 0,
+              "dynamicProps": null
+            }
+          ],
+          "warnings": []
+        },
+        {
+          "phase": "id-and-class",
+          "html": "<li id=\"next\" class=\"two\"></li>",
+          "picked": {
+            "kind": "undefined"
+          },
+          "callbacks": [
+            {
+              "kind": "element",
+              "tag": "li"
+            },
+            {
+              "kind": "element",
+              "tag": "li"
+            }
+          ],
+          "nodes": [
+            {
+              "ref": {
+                "owner": true,
+                "kind": "function",
+                "f": false,
+                "key": null
+              },
+              "hasRefFor": false,
+              "refFor": null,
+              "patchFlag": 0,
+              "dynamicProps": null
+            },
+            {
+              "ref": {
+                "owner": true,
+                "kind": "function",
+                "f": false,
+                "key": null
+              },
+              "hasRefFor": false,
+              "refFor": null,
+              "patchFlag": 0,
+              "dynamicProps": null
+            }
+          ],
+          "warnings": []
+        },
+        {
+          "phase": "class-only",
+          "html": "<li id=\"next\" class=\"three\"></li>",
+          "picked": {
+            "kind": "undefined"
+          },
+          "callbacks": [
+            {
+              "kind": "element",
+              "tag": "li"
+            },
+            {
+              "kind": "element",
+              "tag": "li"
+            },
+            {
+              "kind": "element",
+              "tag": "li"
+            }
+          ],
+          "nodes": [
+            {
+              "ref": {
+                "owner": true,
+                "kind": "function",
+                "f": false,
+                "key": null
+              },
+              "hasRefFor": false,
+              "refFor": null,
+              "patchFlag": 0,
+              "dynamicProps": null
+            },
+            {
+              "ref": {
+                "owner": true,
+                "kind": "function",
+                "f": false,
+                "key": null
+              },
+              "hasRefFor": false,
+              "refFor": null,
+              "patchFlag": 0,
+              "dynamicProps": null
+            },
+            {
+              "ref": {
+                "owner": true,
+                "kind": "function",
+                "f": false,
+                "key": null
+              },
+              "hasRefFor": false,
+              "refFor": null,
+              "patchFlag": 0,
+              "dynamicProps": null
+            }
+          ],
+          "warnings": []
+        },
+        {
+          "phase": "id-only",
+          "html": "<li id=\"last\" class=\"three\"></li>",
+          "picked": {
+            "kind": "undefined"
+          },
+          "callbacks": [
+            {
+              "kind": "element",
+              "tag": "li"
+            },
+            {
+              "kind": "element",
+              "tag": "li"
+            },
+            {
+              "kind": "element",
+              "tag": "li"
+            },
+            {
+              "kind": "element",
+              "tag": "li"
+            }
+          ],
+          "nodes": [
+            {
+              "ref": {
+                "owner": true,
+                "kind": "function",
+                "f": false,
+                "key": null
+              },
+              "hasRefFor": false,
+              "refFor": null,
+              "patchFlag": 0,
+              "dynamicProps": null
+            },
+            {
+              "ref": {
+                "owner": true,
+                "kind": "function",
+                "f": false,
+                "key": null
+              },
+              "hasRefFor": false,
+              "refFor": null,
+              "patchFlag": 0,
+              "dynamicProps": null
+            },
+            {
+              "ref": {
+                "owner": true,
+                "kind": "function",
+                "f": false,
+                "key": null
+              },
+              "hasRefFor": false,
+              "refFor": null,
+              "patchFlag": 0,
+              "dynamicProps": null
+            },
+            {
+              "ref": {
+                "owner": true,
+                "kind": "function",
+                "f": false,
+                "key": null
+              },
+              "hasRefFor": false,
+              "refFor": null,
+              "patchFlag": 0,
+              "dynamicProps": null
+            }
+          ],
+          "warnings": []
+        },
+        {
+          "phase": "slot-only",
+          "html": "<li id=\"last\" class=\"three\"></li>",
+          "picked": {
+            "kind": "undefined"
+          },
+          "callbacks": [
+            {
+              "kind": "element",
+              "tag": "li"
+            },
+            {
+              "kind": "element",
+              "tag": "li"
+            },
+            {
+              "kind": "element",
+              "tag": "li"
+            },
+            {
+              "kind": "element",
+              "tag": "li"
+            }
+          ],
+          "nodes": [
+            {
+              "ref": {
+                "owner": true,
+                "kind": "function",
+                "f": false,
+                "key": null
+              },
+              "hasRefFor": false,
+              "refFor": null,
+              "patchFlag": 0,
+              "dynamicProps": null
+            },
+            {
+              "ref": {
+                "owner": true,
+                "kind": "function",
+                "f": false,
+                "key": null
+              },
+              "hasRefFor": false,
+              "refFor": null,
+              "patchFlag": 0,
+              "dynamicProps": null
+            },
+            {
+              "ref": {
+                "owner": true,
+                "kind": "function",
+                "f": false,
+                "key": null
+              },
+              "hasRefFor": false,
+              "refFor": null,
+              "patchFlag": 0,
+              "dynamicProps": null
+            },
+            {
+              "ref": {
+                "owner": true,
+                "kind": "function",
+                "f": false,
+                "key": null
+              },
+              "hasRefFor": false,
+              "refFor": null,
+              "patchFlag": 0,
+              "dynamicProps": null
+            }
+          ],
+          "warnings": []
+        },
+        {
+          "phase": "unmount",
+          "html": "",
+          "picked": {
+            "kind": "undefined"
+          },
+          "callbacks": [
+            {
+              "kind": "element",
+              "tag": "li"
+            },
+            {
+              "kind": "element",
+              "tag": "li"
+            },
+            {
+              "kind": "element",
+              "tag": "li"
+            },
+            {
+              "kind": "element",
+              "tag": "li"
+            },
+            {
+              "kind": "null"
+            }
+          ],
+          "nodes": [
+            {
+              "ref": {
+                "owner": true,
+                "kind": "function",
+                "f": false,
+                "key": null
+              },
+              "hasRefFor": false,
+              "refFor": null,
+              "patchFlag": 0,
+              "dynamicProps": null
+            },
+            {
+              "ref": {
+                "owner": true,
+                "kind": "function",
+                "f": false,
+                "key": null
+              },
+              "hasRefFor": false,
+              "refFor": null,
+              "patchFlag": 0,
+              "dynamicProps": null
+            },
+            {
+              "ref": {
+                "owner": true,
+                "kind": "function",
+                "f": false,
+                "key": null
+              },
+              "hasRefFor": false,
+              "refFor": null,
+              "patchFlag": 0,
+              "dynamicProps": null
+            },
+            {
+              "ref": {
+                "owner": true,
+                "kind": "function",
+                "f": false,
+                "key": null
+              },
+              "hasRefFor": false,
+              "refFor": null,
+              "patchFlag": 0,
+              "dynamicProps": null
+            }
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "mutable-component-props",
+      "source": "receive(<Local id={state.id} ref={state.bind}>{state.slotText}</Local>)",
+      "reference": "import { createVNode as _createVNode } from \"vue\";\nconst Local = LocalComponent;\nconst render = () => receive(_createVNode(Local, {\n  \"id\": state.id,\n  \"ref\": state.bind\n}, {\n  default: () => [state.slotText]\n}));",
+      "expected": [
+        {
+          "phase": "initial",
+          "html": "<li class=\"one\" id=\"first\">alpha</li>",
+          "picked": {
+            "kind": "undefined"
+          },
+          "callbacks": [
+            {
+              "kind": "object"
+            }
+          ],
+          "nodes": [
+            {
+              "ref": {
+                "owner": true,
+                "kind": "function",
+                "f": false,
+                "key": null
+              },
+              "hasRefFor": false,
+              "refFor": null,
+              "patchFlag": 0,
+              "dynamicProps": null
+            }
+          ],
+          "warnings": []
+        },
+        {
+          "phase": "id-and-class",
+          "html": "<li class=\"two\" id=\"next\">alpha</li>",
+          "picked": {
+            "kind": "undefined"
+          },
+          "callbacks": [
+            {
+              "kind": "object"
+            },
+            {
+              "kind": "object"
+            }
+          ],
+          "nodes": [
+            {
+              "ref": {
+                "owner": true,
+                "kind": "function",
+                "f": false,
+                "key": null
+              },
+              "hasRefFor": false,
+              "refFor": null,
+              "patchFlag": 0,
+              "dynamicProps": null
+            },
+            {
+              "ref": {
+                "owner": true,
+                "kind": "function",
+                "f": false,
+                "key": null
+              },
+              "hasRefFor": false,
+              "refFor": null,
+              "patchFlag": 0,
+              "dynamicProps": null
+            }
+          ],
+          "warnings": []
+        },
+        {
+          "phase": "class-only",
+          "html": "<li class=\"three\" id=\"next\">alpha</li>",
+          "picked": {
+            "kind": "undefined"
+          },
+          "callbacks": [
+            {
+              "kind": "object"
+            },
+            {
+              "kind": "object"
+            },
+            {
+              "kind": "object"
+            }
+          ],
+          "nodes": [
+            {
+              "ref": {
+                "owner": true,
+                "kind": "function",
+                "f": false,
+                "key": null
+              },
+              "hasRefFor": false,
+              "refFor": null,
+              "patchFlag": 0,
+              "dynamicProps": null
+            },
+            {
+              "ref": {
+                "owner": true,
+                "kind": "function",
+                "f": false,
+                "key": null
+              },
+              "hasRefFor": false,
+              "refFor": null,
+              "patchFlag": 0,
+              "dynamicProps": null
+            },
+            {
+              "ref": {
+                "owner": true,
+                "kind": "function",
+                "f": false,
+                "key": null
+              },
+              "hasRefFor": false,
+              "refFor": null,
+              "patchFlag": 0,
+              "dynamicProps": null
+            }
+          ],
+          "warnings": []
+        },
+        {
+          "phase": "id-only",
+          "html": "<li class=\"three\" id=\"last\">alpha</li>",
+          "picked": {
+            "kind": "undefined"
+          },
+          "callbacks": [
+            {
+              "kind": "object"
+            },
+            {
+              "kind": "object"
+            },
+            {
+              "kind": "object"
+            },
+            {
+              "kind": "object"
+            }
+          ],
+          "nodes": [
+            {
+              "ref": {
+                "owner": true,
+                "kind": "function",
+                "f": false,
+                "key": null
+              },
+              "hasRefFor": false,
+              "refFor": null,
+              "patchFlag": 0,
+              "dynamicProps": null
+            },
+            {
+              "ref": {
+                "owner": true,
+                "kind": "function",
+                "f": false,
+                "key": null
+              },
+              "hasRefFor": false,
+              "refFor": null,
+              "patchFlag": 0,
+              "dynamicProps": null
+            },
+            {
+              "ref": {
+                "owner": true,
+                "kind": "function",
+                "f": false,
+                "key": null
+              },
+              "hasRefFor": false,
+              "refFor": null,
+              "patchFlag": 0,
+              "dynamicProps": null
+            },
+            {
+              "ref": {
+                "owner": true,
+                "kind": "function",
+                "f": false,
+                "key": null
+              },
+              "hasRefFor": false,
+              "refFor": null,
+              "patchFlag": 0,
+              "dynamicProps": null
+            }
+          ],
+          "warnings": []
+        },
+        {
+          "phase": "slot-only",
+          "html": "<li class=\"three\" id=\"last\">beta</li>",
+          "picked": {
+            "kind": "undefined"
+          },
+          "callbacks": [
+            {
+              "kind": "object"
+            },
+            {
+              "kind": "object"
+            },
+            {
+              "kind": "object"
+            },
+            {
+              "kind": "object"
+            }
+          ],
+          "nodes": [
+            {
+              "ref": {
+                "owner": true,
+                "kind": "function",
+                "f": false,
+                "key": null
+              },
+              "hasRefFor": false,
+              "refFor": null,
+              "patchFlag": 0,
+              "dynamicProps": null
+            },
+            {
+              "ref": {
+                "owner": true,
+                "kind": "function",
+                "f": false,
+                "key": null
+              },
+              "hasRefFor": false,
+              "refFor": null,
+              "patchFlag": 0,
+              "dynamicProps": null
+            },
+            {
+              "ref": {
+                "owner": true,
+                "kind": "function",
+                "f": false,
+                "key": null
+              },
+              "hasRefFor": false,
+              "refFor": null,
+              "patchFlag": 0,
+              "dynamicProps": null
+            },
+            {
+              "ref": {
+                "owner": true,
+                "kind": "function",
+                "f": false,
+                "key": null
+              },
+              "hasRefFor": false,
+              "refFor": null,
+              "patchFlag": 0,
+              "dynamicProps": null
+            }
+          ],
+          "warnings": []
+        },
+        {
+          "phase": "unmount",
+          "html": "",
+          "picked": {
+            "kind": "undefined"
+          },
+          "callbacks": [
+            {
+              "kind": "object"
+            },
+            {
+              "kind": "object"
+            },
+            {
+              "kind": "object"
+            },
+            {
+              "kind": "object"
+            },
+            {
+              "kind": "null"
+            }
+          ],
+          "nodes": [
+            {
+              "ref": {
+                "owner": true,
+                "kind": "function",
+                "f": false,
+                "key": null
+              },
+              "hasRefFor": false,
+              "refFor": null,
+              "patchFlag": 0,
+              "dynamicProps": null
+            },
+            {
+              "ref": {
+                "owner": true,
+                "kind": "function",
+                "f": false,
+                "key": null
+              },
+              "hasRefFor": false,
+              "refFor": null,
+              "patchFlag": 0,
+              "dynamicProps": null
+            },
+            {
+              "ref": {
+                "owner": true,
+                "kind": "function",
+                "f": false,
+                "key": null
+              },
+              "hasRefFor": false,
+              "refFor": null,
+              "patchFlag": 0,
+              "dynamicProps": null
+            },
+            {
+              "ref": {
+                "owner": true,
+                "kind": "function",
+                "f": false,
+                "key": null
+              },
+              "hasRefFor": false,
+              "refFor": null,
+              "patchFlag": 0,
+              "dynamicProps": null
+            }
+          ],
+          "warnings": []
+        }
+      ]
+    }
+  ]
+}

@@ -32,8 +32,6 @@ fn component_children_are_control_flow_or_slot_templates() {
         Ok("ops=15 <C:Card> <template #Some(Static(\"header\"))(None)> <h1> \"T\" <template #Some(Static(\"footer\"))(Some(\"p\"))> <i> {p} <b> <template #Some(Static(\"body\"))(None)> if[ ok? <i> else: <b> ] scope@6=[\"p\" ] ")
     );
     for source in [
-        "const A = <Card>{() => 'x'}</Card>;",
-        "const A = <Card>{() => a || <i />}</Card>;",
         "const A = <Card>{(a, b) => <i />}</Card>;",
         "const A = <Card>{(...xs) => <i />}</Card>;",
         "const A = <Card>{() => { const x = 1; return <i />; }}</Card>;",
@@ -42,7 +40,6 @@ fn component_children_are_control_flow_or_slot_templates() {
         "const A = <Card>{{ header }}</Card>;",
         "const A = <Card>{{ [key]: () => <i /> }}</Card>;",
         "const A = <Card>{{ 1: () => <i /> }}</Card>;",
-        "const A = <Card>{x}</Card>;",
     ] {
         assert_eq!(
             lower(source, Exec::ReRender),
@@ -50,6 +47,18 @@ fn component_children_are_control_flow_or_slot_templates() {
             "{source}"
         );
     }
+    assert_eq!(
+        lower("const A = <Card>{() => 'x'}</Card>;", Exec::ReRender).as_deref(),
+        Ok("ops=4 <C:Card> <template #Some(Static(\"default\"))(None)> \"x\" ")
+    );
+    assert_eq!(
+        lower("const A = <Card>{() => a || <i />}</Card>;", Exec::ReRender).as_deref(),
+        Ok("ops=5 <C:Card> <template #Some(Static(\"default\"))(None)> render[a || <i />: <i> ] ")
+    );
+    assert_eq!(
+        lower("const A = <Card>{x}</Card>;", Exec::ReRender).as_deref(),
+        Ok("ops=2 <C:Card> {x} ")
+    );
     assert_eq!(
         lower(
             "const A = <Card v-slots={slots} title=\"t\" x={1}>text</Card>;",

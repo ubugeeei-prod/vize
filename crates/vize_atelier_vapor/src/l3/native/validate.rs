@@ -135,6 +135,9 @@ pub(super) fn admit<'a>(
                     .map(|(_, key)| *key);
                 control::for_loop(values, retained, carrier, op.span)?
             }
+            OpKind::RenderExpr => {
+                return Err(AdmissionFailure::UnsupportedRenderExpression { span: op.span });
+            }
             OpKind::CreateComponent => component::component(values, alloc, source)?,
             OpKind::SlotOutlet => component::outlet(values, retained)?,
             _ => return Err(LegacyReason::Operation.into()),

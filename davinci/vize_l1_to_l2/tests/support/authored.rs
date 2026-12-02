@@ -74,6 +74,14 @@ fn assert_op(source: &str, root: SourceRoot<'_>, op: &Op<'_>) {
             assert_span(source, root, child.span, "jsx child value");
             assert_expr(source, root, child.expression);
         }
+        Op::RenderExpr(host) => {
+            assert_span(source, root, host.span, "render expression");
+            assert_expr(source, root, host.expression);
+            for region in &host.regions {
+                assert_span(source, root, region.span, "render root");
+                assert_region(source, root, &region.region);
+            }
+        }
         Op::If(if_op) => {
             assert_span(source, root, if_op.span, "if");
             for branch in &if_op.branches {

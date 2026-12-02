@@ -16,6 +16,9 @@ mod model;
 mod module;
 #[cfg(test)]
 mod module_tests;
+mod render_expr;
+#[cfg(test)]
+mod render_expr_tests;
 mod slots;
 #[cfg(test)]
 mod slots_tests;
@@ -162,6 +165,7 @@ struct Cx<'a, 's, S: syntax::SyntaxSink = syntax::NoSyntax> {
     next_scope: u32,
     scopes: SideTable<ScopeAnalysis>,
     features: LoweringFeatures,
+    in_render_expr: bool,
     syntax: S,
 }
 
@@ -260,6 +264,7 @@ fn lower_component_with_sink<'a, S: syntax::SyntaxSink>(
         next_scope: 0,
         scopes: SideTable::new(),
         features: LoweringFeatures::EMPTY,
+        in_render_expr: false,
         syntax,
     };
     let (ops, root_span) = match root {

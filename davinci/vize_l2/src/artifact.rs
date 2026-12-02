@@ -30,7 +30,7 @@ mod features;
 pub(crate) use builder::ElementAllocation;
 pub use builder::{
     BranchBuilder, Builder, CallbackForHead, ComponentBody, ComponentFactory, HostForBuilder,
-    HostForHead, RegionBuilder,
+    HostForHead, RegionBuilder, RenderExprBuilder,
 };
 pub use features::{LoweringFeatures, OpFamily};
 #[cfg(test)]
@@ -182,6 +182,8 @@ pub enum L2TemplateError {
     InvalidOriginalForReference { node: NodeId, original: NodeId },
     /// A host loop's binding is not the collection plus the authored left side.
     InvalidHostFor { node: NodeId },
+    /// A host expression and its maximal render regions disagree.
+    InvalidRenderExpr { node: NodeId, span: Span },
     /// An authored span is inverted, outside source, or cuts UTF-8.
     InvalidSpan { node: Option<NodeId>, span: Span },
     /// A node or payload span escapes its immediate source owner.

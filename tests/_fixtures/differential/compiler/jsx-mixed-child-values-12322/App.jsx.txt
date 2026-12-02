@@ -1,0 +1,1 @@
+const App = () => <section>hi {state.value}!<FixtureCard>{{ default: () => state.value }}</FixtureCard></section>;

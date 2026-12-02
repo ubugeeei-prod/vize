@@ -16,7 +16,12 @@ pub(crate) fn visit_sealed_nodes<'s, 'a>(
             Op::Text(_) | Op::Interpolation(_) | Op::ChildValue(_) | Op::Comment(_) => (&[], &[]),
             // The original event walker owns the shape of branches, loop
             // fallbacks and slots. It mints the wrapper and all its descendants.
-            Op::If(_) | Op::And(_) | Op::For(_) | Op::OriginalFor(_) | Op::Slot(_) => {
+            Op::If(_)
+            | Op::And(_)
+            | Op::RenderExpr(_)
+            | Op::For(_)
+            | Op::OriginalFor(_)
+            | Op::Slot(_) => {
                 visit_control(walk, op, visit)?;
                 ops = siblings;
                 continue;

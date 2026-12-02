@@ -92,6 +92,12 @@ fn op_branch_key_count<L: DomLinks>(cx: &EmitCx<'_, L>, op: &Op<'_>, walk: &mut 
             .regions()
             .map(|region| region_branch_key_count(cx, region, walk))
             .sum(),
+        Op::RenderExpr(host) => {
+            for part in &host.regions {
+                skip_ops_for_count(walk, &part.region.ops);
+            }
+            0
+        }
         Op::OriginalFor(for_op) => region_branch_key_count(cx, &for_op.region, walk),
         Op::Slot(slot) => {
             walk.skip(slot.bindings.len());

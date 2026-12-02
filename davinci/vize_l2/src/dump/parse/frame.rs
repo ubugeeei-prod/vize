@@ -8,7 +8,8 @@ use vize_l0::cstr;
 use vize_l0::dump::Error as DumpError;
 
 use crate::dump::owned::{
-    And, Attribute, Binding, Branch, Component, Element, For, If, Model, Op, OriginalFor, Slot,
+    And, Attribute, Binding, Branch, Component, Element, For, If, Model, Op, OriginalFor,
+    RenderExpr, RenderExprRegion, Slot,
 };
 use crate::dump::parse::Parser;
 use crate::dump::parse::line::err;
@@ -34,6 +35,8 @@ pub(super) enum Frame {
     Empty(alloc::vec::Vec<Op>),
     OriginalFor(OriginalFor),
     And(And),
+    RenderExpr(RenderExpr),
+    RenderRegion(RenderExprRegion),
     Slot(Slot, Phase),
 }
 
@@ -73,13 +76,18 @@ impl Parser {
                 Ok(())
             }
             Some(Frame::If(_)) => Err(err(line_no, cstr!("expected `branch` under `ui.if`"))),
+            Some(Frame::RenderExpr(_)) => Err(err(
+                line_no,
+                cstr!("expected `region` under `ui.render-expr`"),
+            )),
             None
             | Some(
                 Frame::Branch(_)
                 | Frame::For(_)
                 | Frame::Empty(_)
                 | Frame::OriginalFor(_)
-                | Frame::And(_),
+                | Frame::And(_)
+                | Frame::RenderRegion(_),
             ) => Err(err(line_no, cstr!("`attr` outside an element"))),
         }
     }
@@ -115,13 +123,18 @@ impl Parser {
             }
             Some(Frame::Model(_)) => Err(err(line_no, cstr!("expected `attr` under `ui.model`"))),
             Some(Frame::If(_)) => Err(err(line_no, cstr!("expected `branch` under `ui.if`"))),
+            Some(Frame::RenderExpr(_)) => Err(err(
+                line_no,
+                cstr!("expected `region` under `ui.render-expr`"),
+            )),
             None
             | Some(
                 Frame::Branch(_)
                 | Frame::For(_)
                 | Frame::Empty(_)
                 | Frame::OriginalFor(_)
-                | Frame::And(_),
+                | Frame::And(_)
+                | Frame::RenderRegion(_),
             ) => Err(err(line_no, cstr!("binding outside an element"))),
         }
     }
@@ -131,6 +144,10 @@ impl Parser {
     pub(super) fn guard_child(&self, line_no: usize) -> Result<(), DumpError> {
         match self.stack.last() {
             Some(Frame::If(_)) => Err(err(line_no, cstr!("expected `branch` under `ui.if`"))),
+            Some(Frame::RenderExpr(_)) => Err(err(
+                line_no,
+                cstr!("expected `region` under `ui.render-expr`"),
+            )),
             Some(Frame::Model(_)) => Err(err(line_no, cstr!("expected `attr` under `ui.model`"))),
             None
             | Some(
@@ -141,6 +158,7 @@ impl Parser {
                 | Frame::Empty(_)
                 | Frame::OriginalFor(_)
                 | Frame::And(_)
+                | Frame::RenderRegion(_)
                 | Frame::Slot(..),
             ) => Ok(()),
         }
@@ -163,12 +181,13 @@ impl Parser {
             Some(Frame::Empty(ops)) => ops.push(op),
             Some(Frame::OriginalFor(for_op)) => for_op.ops.push(op),
             Some(Frame::And(and)) => and.ops.push(op),
+            Some(Frame::RenderRegion(region)) => region.ops.push(op),
             Some(Frame::Slot(slot, phase)) => {
                 *phase = Phase::Children;
                 slot.fallback.push(op);
             }
             // `guard_child` rejects these parents before the op is parsed.
-            Some(Frame::If(_) | Frame::Model(_)) => {
+            Some(Frame::If(_) | Frame::RenderExpr(_) | Frame::Model(_)) => {
                 return Err(err(line_no, cstr!("child under a `ui.if` or model frame")));
             }
         }
@@ -189,6 +208,11 @@ impl Parser {
             Frame::For(for_op) => self.attach_op(Op::For(for_op), line_no)?,
             Frame::OriginalFor(for_op) => self.attach_op(Op::OriginalFor(for_op), line_no)?,
             Frame::And(and) => self.attach_op(Op::And(and), line_no)?,
+            Frame::RenderExpr(host) => self.attach_op(Op::RenderExpr(host), line_no)?,
+            Frame::RenderRegion(region) => match self.stack.last_mut() {
+                Some(Frame::RenderExpr(host)) => host.regions.push(region),
+                _ => return Err(err(line_no, cstr!("`region` outside `ui.render-expr`"))),
+            },
             Frame::Slot(slot, _) => self.attach_op(Op::Slot(slot), line_no)?,
             Frame::Empty(ops) => match self.stack.last_mut() {
                 Some(Frame::For(For {

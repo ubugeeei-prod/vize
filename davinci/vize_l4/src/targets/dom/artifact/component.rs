@@ -203,6 +203,11 @@ pub(super) fn emit_call<L: DomLinks>(
     if for_item {
         flag &= !512;
     }
+    if cx.lazy_render_children {
+        // A host callback can mutate props outside the authored binding list.
+        flag = 0;
+        patch.dynamic_props.clear();
+    }
     let emit_flag = flag != 0;
     if let Some(alias) = hoisted_static_props.as_ref() {
         cx.buf.push(", ");

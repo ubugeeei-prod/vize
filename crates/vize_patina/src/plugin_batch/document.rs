@@ -17,6 +17,8 @@
     reason = "N-API values cross the boundary as std `String`s"
 )]
 
+mod render_expr;
+
 use serde::Serialize;
 // The compiler's descriptor: `<script vapor>` is the setup block there.
 use vize_atelier_sfc::parse_sfc;
@@ -240,6 +242,7 @@ impl Walk {
                 }) as u32;
                 self.region(&and.region, Some(at));
             }
+            Op::RenderExpr(host) => self.render_expr(host, parent),
             Op::For(for_op) => {
                 let binding = &for_op.binding;
                 let at = self.push(parent, op.mnemonic(), for_op.span, |node| {

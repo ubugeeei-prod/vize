@@ -337,6 +337,12 @@ pub fn advance_ops(ops: &[DumpOp], next: &mut u32) {
                 *next += 1;
                 advance_ops(&and.ops, next);
             }
+            DumpOp::RenderExpr(host) => {
+                *next += 1;
+                for region in &host.regions {
+                    advance_ops(&region.ops, next);
+                }
+            }
             DumpOp::For(for_op) => {
                 *next += 1;
                 advance_ops(&for_op.ops, next);

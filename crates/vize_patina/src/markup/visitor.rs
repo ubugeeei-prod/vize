@@ -183,6 +183,12 @@ impl<'rule, 'ctx, 'mc, 'a, R: MarkupRule + ?Sized> MarkupDocumentVisitor<'rule, 
                     self.conditional(MarkupConditional::from_l2_and(and, doc));
                     self.visit_l2_step(doc, scope_region(doc, and.span, &and.region.ops));
                 }
+                Op::RenderExpr(host) => {
+                    self.interpolation(super::l2_range(host.span));
+                    for region in &host.regions {
+                        self.visit_l2_region(doc, &region.region.ops);
+                    }
+                }
                 Op::For(for_op) => {
                     self.list(MarkupList::from_l2(for_op, doc));
                     self.visit_l2_step(doc, scope_region(doc, for_op.span, &for_op.region.ops));
@@ -263,3 +269,6 @@ impl<'rule, 'ctx, 'mc, 'a, R: MarkupRule + ?Sized> MarkupDocumentVisitor<'rule, 
         );
     }
 }
+
+#[cfg(test)]
+mod render_expr_tests;

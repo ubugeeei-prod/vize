@@ -90,6 +90,10 @@ pub(super) fn advance_after_op(walk: &mut PageWalk, op: &Op<'_>) {
         Op::For(for_op) => for_op
             .regions()
             .for_each(|region| advance_after_ops(walk, &region.ops)),
+        Op::RenderExpr(host) => host
+            .regions
+            .iter()
+            .for_each(|part| advance_after_ops(walk, &part.region.ops)),
         Op::OriginalFor(for_op) => advance_after_ops(walk, &for_op.region.ops),
         Op::Slot(slot) => {
             walk.skip(slot.bindings.len());
@@ -171,6 +175,10 @@ fn skip_op<L: DomLinks>(cx: &mut EmitCx<'_, L>, op: &Op<'_>) {
         Op::For(for_op) => for_op
             .regions()
             .for_each(|region| skip_ops(cx, &region.ops)),
+        Op::RenderExpr(host) => host
+            .regions
+            .iter()
+            .for_each(|part| skip_ops(cx, &part.region.ops)),
         Op::OriginalFor(for_op) => skip_ops(cx, &for_op.region.ops),
         Op::Slot(slot) => {
             cx.walk.skip(slot.bindings.len());

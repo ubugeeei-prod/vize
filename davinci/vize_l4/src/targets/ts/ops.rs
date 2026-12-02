@@ -71,6 +71,10 @@ fn op(cx: &mut Cx<'_>, op: &Op<'_>, items: &mut Items) -> Result<(), JsxModuleRe
     match op {
         Op::Text(_) => Ok(()),
         Op::Element(element) => self::element(cx, element, items),
+        Op::RenderExpr(host) => {
+            items.next(cx);
+            super::render_expr::write(cx, host)
+        }
         Op::ChildValue(child) => {
             items.next(cx);
             cx.out.push("(");
