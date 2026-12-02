@@ -111,7 +111,16 @@ pub(super) async fn code_actions(
                     ))
                 })
                 .as_ref()?;
-            actions.extend(CodeActionService::native_actions(ctx, range, &range_kinds).await);
+            actions.extend(
+                CodeActionService::native_actions(
+                    ctx,
+                    range,
+                    &range_kinds,
+                    snapshot.revision,
+                    snapshot.version,
+                )
+                .await,
+            );
         }
         // Source actions rewrite the whole script, so they are returned only
         // when the client asks for them (`only`), as on save.
@@ -129,7 +138,15 @@ pub(super) async fn code_actions(
                     ))
                 })
                 .as_ref()?;
-            actions.extend(CodeActionService::native_source_actions(ctx, &source_kinds).await);
+            actions.extend(
+                CodeActionService::native_source_actions(
+                    ctx,
+                    &source_kinds,
+                    snapshot.revision,
+                    snapshot.version,
+                )
+                .await,
+            );
         }
         actions
     };

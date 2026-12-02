@@ -14,8 +14,27 @@ use super::editor_typecheck_fixture::{
 };
 use crate::ide::{CodeActionService, IdeContext, position_to_offset};
 
+mod real_packets;
+
 const REFACTOR_FIXTURE: &str =
     include_str!("../../../tests/fixtures/native-refactor-expression.vue");
+
+fn snapshot_stamp(ctx: &IdeContext<'_>) -> (u64, i32) {
+    let document = ctx
+        .state
+        .documents
+        .get(ctx.uri)
+        .expect("actual open fixture");
+    (document.revision(), document.version)
+}
+
+async fn source_actions(
+    ctx: &IdeContext<'_>,
+    kinds: &[CodeActionKind],
+) -> Vec<CodeActionOrCommand> {
+    let (revision, version) = snapshot_stamp(ctx);
+    CodeActionService::native_source_actions(ctx, kinds, revision, version).await
+}
 
 const SOURCE: &str = "<script setup lang=\"ts\">
 import { c, a } from \"./lib\";
@@ -120,8 +139,7 @@ fn organize_imports_keeps_template_only_imports_and_edits_authored_script_only()
         let ctx = IdeContext::new(&state, &uri, 0).expect("SFC context");
 
         let organize = CodeActionKind::from("source.organizeImports".to_string());
-        let actions =
-            CodeActionService::native_source_actions(&ctx, std::slice::from_ref(&organize)).await;
+        let actions = source_actions(&ctx, std::slice::from_ref(&organize)).await;
         assert_eq!(actions.len(), 1, "one organize-imports action: {actions:?}");
         let CodeActionOrCommand::CodeAction(action) = &actions[0] else {
             panic!("organize imports is a code action");
@@ -136,8 +154,7 @@ fn organize_imports_keeps_template_only_imports_and_edits_authored_script_only()
             ("source.removeUnusedImports", UNUSED_REMOVED),
         ] {
             let kind = CodeActionKind::from(kind.to_string());
-            let actions =
-                CodeActionService::native_source_actions(&ctx, std::slice::from_ref(&kind)).await;
+            let actions = source_actions(&ctx, std::slice::from_ref(&kind)).await;
             assert_eq!(actions.len(), 1, "{}: one action", kind.as_str());
             let CodeActionOrCommand::CodeAction(action) = &actions[0] else {
                 panic!("{} is a code action", kind.as_str());
@@ -218,7 +235,7 @@ fn organize_imports_keeps_component_directive_and_type_reads_and_refuses_broken_
             state.load_workspace_config(root);
             let ctx = IdeContext::new(&state, &uri, 0).expect("SFC context");
             let organize = CodeActionKind::from("source.organizeImports".to_string());
-            let actions = CodeActionService::native_source_actions(&ctx, &[organize]).await;
+            let actions = source_actions(&ctx, &[organize]).await;
             assert_eq!(actions.len(), 1, "{name}: one organize-imports action");
             assert_eq!(apply(source, &actions[0]), *expected, "{name}");
             if let Some(bridge) = state.get_corsa_bridge().await {
@@ -286,9 +303,7 @@ fn fix_all_edits_only_authored_script_text() {
             let state = state_for_fixture(root, &uri, source);
             state.load_workspace_config(root);
             let ctx = IdeContext::new(&state, &uri, 0).expect("SFC context");
-            let actions =
-                CodeActionService::native_source_actions(&ctx, std::slice::from_ref(&fix_all))
-                    .await;
+            let actions = source_actions(&ctx, std::slice::from_ref(&fix_all)).await;
             let applied: Vec<_> = actions.iter().map(|action| apply(source, action)).collect();
             assert_eq!(
                 applied,
@@ -335,10 +350,14 @@ fn pinned_tsgo_refactor_gap_stays_explicit_and_unadvertised() {
             tower_lsp::lsp_types::Position::new(start_line, start_character),
             tower_lsp::lsp_types::Position::new(end_line, end_character),
         );
+        let ctx = IdeContext::new(&state, &uri, start).expect("SFC context");
+        let (revision, version) = snapshot_stamp(&ctx);
         let actions = CodeActionService::native_actions(
-            &IdeContext::new(&state, &uri, start).expect("SFC context"),
+            &ctx,
             range,
             std::slice::from_ref(&CodeActionKind::REFACTOR),
+            revision,
+            version,
         )
         .await;
         assert!(

@@ -4,17 +4,21 @@
     reason = "tower-lsp lsp_types take std String/HashMap values, built with to_string/format!"
 )]
 
+#[cfg(test)]
+use tower_lsp::lsp_types::WorkspaceEdit;
 use tower_lsp::lsp_types::{
-    CodeAction, CodeActionKind, CodeActionOrCommand, DocumentChanges, OneOf,
-    OptionalVersionedTextDocumentIdentifier, Position, Range, TextDocumentEdit, TextEdit,
-    WorkspaceEdit,
+    CodeAction, CodeActionKind, CodeActionOrCommand, DocumentChanges, OneOf, Position, Range,
+    TextEdit,
 };
 use vize_canon::{LspPosition, LspRange};
+use vize_l0::diag::TextEdit as AuthoredEdit;
 
-use super::code_action::CodeActionService;
+use super::code_action::{CodeActionService, LintEditStamp, workspace_edit_with_lsp_coordinates};
 use crate::ide::{IdeContext, corsa_support, position_to_offset};
 use import_projection::ImportProjection;
 
+#[cfg(test)]
+mod authority_tests;
 mod binding_origins;
 mod import_projection;
 #[cfg(test)]
@@ -25,6 +29,8 @@ impl CodeActionService {
         ctx: &IdeContext<'_>,
         range: Range,
         kinds: &[CodeActionKind],
+        revision: u64,
+        version: i32,
     ) -> Vec<CodeActionOrCommand> {
         if kinds.is_empty()
             || !ctx.state.is_lsp_typecheck_enabled()
@@ -33,14 +39,7 @@ impl CodeActionService {
         {
             return vec![];
         }
-        let Some(version) = ctx
-            .state
-            .documents
-            .get(ctx.uri)
-            .map(|document| document.version)
-        else {
-            return vec![];
-        };
+        let stamp = LintEditStamp { revision, version };
         let Some(bridge) = ctx.state.get_corsa_bridge().await else {
             return vec![];
         };
@@ -76,7 +75,7 @@ impl CodeActionService {
                 let CodeActionOrCommand::CodeAction(action) = action else {
                     return None;
                 };
-                map_action(ctx, &document, version, kinds, action)
+                map_action(ctx, &document, stamp, kinds, action)
                     .map(CodeActionOrCommand::CodeAction)
             })
             .collect()
@@ -99,6 +98,8 @@ impl CodeActionService {
     pub(crate) async fn native_source_actions(
         ctx: &IdeContext<'_>,
         kinds: &[CodeActionKind],
+        revision: u64,
+        version: i32,
     ) -> Vec<CodeActionOrCommand> {
         if kinds.is_empty()
             || !ctx.state.is_lsp_typecheck_enabled()
@@ -107,21 +108,14 @@ impl CodeActionService {
         {
             return vec![];
         }
-        let Some(version) = ctx
-            .state
-            .documents
-            .get(ctx.uri)
-            .map(|document| document.version)
-        else {
-            return vec![];
-        };
+        let stamp = LintEditStamp { revision, version };
         let (fix_all, imports): (Vec<_>, Vec<_>) = kinds
             .iter()
             .cloned()
             .partition(|kind| kind.as_str() == FIX_ALL);
-        let mut actions = Self::import_source_actions(ctx, &imports, version).await;
+        let mut actions = Self::import_source_actions(ctx, &imports, stamp).await;
         if !fix_all.is_empty() {
-            actions.extend(Self::fix_all_actions(ctx, version).await);
+            actions.extend(Self::fix_all_actions(ctx, stamp).await);
         }
         actions
     }
@@ -129,7 +123,10 @@ impl CodeActionService {
     /// Fix all runs on the canonical document, where the checker sees the
     /// whole SFC. Like a quick fix, every edit must map exactly onto authored
     /// text and keep its references' bindings, or the action is dropped whole.
-    async fn fix_all_actions(ctx: &IdeContext<'_>, version: i32) -> Vec<CodeActionOrCommand> {
+    async fn fix_all_actions(
+        ctx: &IdeContext<'_>,
+        stamp: LintEditStamp,
+    ) -> Vec<CodeActionOrCommand> {
         let Some(bridge) = ctx.state.get_corsa_bridge().await else {
             return vec![];
         };
@@ -164,8 +161,7 @@ impl CodeActionService {
                 if action.kind.as_ref()?.as_str() != FIX_ALL {
                     return None;
                 }
-                map_action_edits(ctx, &document, version, action)
-                    .map(CodeActionOrCommand::CodeAction)
+                map_action_edits(ctx, &document, stamp, action).map(CodeActionOrCommand::CodeAction)
             })
             .collect()
     }
@@ -175,7 +171,7 @@ impl CodeActionService {
     async fn import_source_actions(
         ctx: &IdeContext<'_>,
         kinds: &[CodeActionKind],
-        version: i32,
+        stamp: LintEditStamp,
     ) -> Vec<CodeActionOrCommand> {
         if kinds.is_empty() {
             return vec![];
@@ -229,7 +225,7 @@ impl CodeActionService {
                 {
                     return None;
                 }
-                map_projection_action(ctx, &projection, &request_uri, version, action)
+                map_projection_action(ctx, &projection, &request_uri, stamp, action)
                     .map(CodeActionOrCommand::CodeAction)
             })
             .collect()
@@ -240,7 +236,7 @@ fn map_projection_action(
     ctx: &IdeContext<'_>,
     projection: &ImportProjection,
     request_uri: &str,
-    version: i32,
+    stamp: LintEditStamp,
     mut action: CodeAction,
 ) -> Option<CodeAction> {
     if action.command.is_some() {
@@ -252,9 +248,11 @@ fn map_projection_action(
         if uri != request_uri {
             return None;
         }
-        edits.push(TextEdit {
-            range: projection.authored_range(ctx, edit.range)?,
-            new_text: edit.new_text,
+        let span = projection.authored_span(ctx, edit.range)?;
+        edits.push(AuthoredEdit {
+            start: span.start,
+            end: span.end,
+            new_text: vize_l0::String::from_string_buffer(edit.new_text),
         });
         Some(())
     };
@@ -283,16 +281,7 @@ fn map_projection_action(
     if edits.is_empty() {
         return None;
     }
-    action.edit = Some(WorkspaceEdit {
-        document_changes: Some(DocumentChanges::Edits(vec![TextDocumentEdit {
-            text_document: OptionalVersionedTextDocumentIdentifier {
-                uri: ctx.uri.clone(),
-                version: Some(version),
-            },
-            edits: edits.into_iter().map(OneOf::Left).collect(),
-        }])),
-        ..Default::default()
-    });
+    action.edit = Some(workspace_edit_with_lsp_coordinates(ctx, stamp, edits)?);
     action.diagnostics = None;
     action.data = None;
     Some(action)
@@ -330,7 +319,7 @@ fn request_range(
 fn map_action(
     ctx: &IdeContext<'_>,
     document: &corsa_support::CanonicalVirtualDocument,
-    version: i32,
+    stamp: LintEditStamp,
     requested: &[CodeActionKind],
     action: CodeAction,
 ) -> Option<CodeAction> {
@@ -346,7 +335,7 @@ fn map_action(
     {
         return None;
     }
-    map_action_edits(ctx, document, version, action)
+    map_action_edits(ctx, document, stamp, action)
 }
 
 fn is_native_range_kind(kind: &CodeActionKind) -> bool {
@@ -359,7 +348,7 @@ fn is_native_range_kind(kind: &CodeActionKind) -> bool {
 fn map_action_edits(
     ctx: &IdeContext<'_>,
     document: &corsa_support::CanonicalVirtualDocument,
-    version: i32,
+    stamp: LintEditStamp,
     mut action: CodeAction,
 ) -> Option<CodeAction> {
     if action.command.is_some() {
@@ -375,14 +364,26 @@ fn map_action_edits(
         if uri != document.request_uri.as_str() {
             return None;
         }
-        let range = corsa_support::map_canonical_exact_edit_range(ctx, document, edit.range)?;
-        let new_text = relayout(
-            &edit.new_text,
-            line_layout(&document.virtual_result.code, edit.range.start.line).0,
-            line_layout(&ctx.content, range.start.line),
-        );
+        let span = corsa_support::map_canonical_exact_edit_span(ctx, document, edit.range)?;
+        let new_text = if edit.new_text.contains('\n') {
+            let (authored_line, _) =
+                crate::ide::offset_to_position(&ctx.content, span.start as usize);
+            relayout(
+                &edit.new_text,
+                line_layout(&document.virtual_result.code, edit.range.start.line).0,
+                line_layout(&ctx.content, authored_line),
+            )
+        } else {
+            // The existing layout function copies a single line unchanged.
+            // Do not scan source/generated lines for unused indentation.
+            edit.new_text.clone()
+        };
         generated_edits.push(edit);
-        edits.push(TextEdit { range, new_text });
+        edits.push(AuthoredEdit {
+            start: span.start,
+            end: span.end,
+            new_text: vize_l0::String::from_string_buffer(new_text),
+        });
         Some(())
     };
     if let Some(changes) = original.changes {
@@ -412,16 +413,7 @@ fn map_action_edits(
         return None;
     }
     binding_origins::preserves_binding_origins(ctx, document, generated_edits)?;
-    action.edit = Some(WorkspaceEdit {
-        document_changes: Some(DocumentChanges::Edits(vec![TextDocumentEdit {
-            text_document: OptionalVersionedTextDocumentIdentifier {
-                uri: ctx.uri.clone(),
-                version: Some(version),
-            },
-            edits: edits.into_iter().map(OneOf::Left).collect(),
-        }])),
-        ..Default::default()
-    });
+    action.edit = Some(workspace_edit_with_lsp_coordinates(ctx, stamp, edits)?);
     action.diagnostics = None;
     action.data = None;
     Some(action)
@@ -465,22 +457,32 @@ fn relayout(text: &str, generated: &str, (indent, crlf): (&str, bool)) -> String
     out
 }
 
-fn ordered_edits(mut edits: Vec<TextEdit>) -> Option<Vec<TextEdit>> {
-    crate::ide::corsa_support::sort_text_edits(&mut edits);
-    let mut ordered: Vec<TextEdit> = Vec::new();
-    for edit in edits {
-        if let Some(previous) = ordered.last_mut() {
-            if previous.range == edit.range && edit.range.start == edit.range.end {
+fn ordered_edits(mut edits: Vec<AuthoredEdit>) -> Option<Vec<AuthoredEdit>> {
+    edits.sort_by_key(|edit| (edit.start, edit.end));
+    let mut retained = 0;
+    for index in 0..edits.len() {
+        if retained > 0 {
+            let previous = edits.get(retained - 1)?;
+            let edit = edits.get(index)?;
+            if previous.start == edit.start && previous.end == edit.end && edit.start == edit.end {
                 // LSP preserves the original array order for same-position
                 // insertions. Coalesce them so every client applies it alike.
-                previous.new_text.push_str(&edit.new_text);
+                let replacement = core::mem::take(&mut edits.get_mut(index)?.new_text);
+                let previous = edits.get_mut(retained - 1)?;
+                let mut buffer = core::mem::take(&mut previous.new_text).into_string();
+                buffer.push_str(&replacement);
+                previous.new_text = vize_l0::String::from_string_buffer(buffer);
                 continue;
             }
-            if previous.range.end > edit.range.start || previous.range.start == edit.range.start {
+            if previous.end > edit.start || previous.start == edit.start {
                 return None;
             }
         }
-        ordered.push(edit);
+        if retained != index {
+            edits.swap(retained, index);
+        }
+        retained += 1;
     }
-    Some(ordered)
+    edits.truncate(retained);
+    Some(edits)
 }

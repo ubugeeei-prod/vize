@@ -1,6 +1,7 @@
 //! Writable ranges require a complete, length-preserving authored projection.
 
 use tower_lsp::lsp_types::{Position, Range};
+use vize_l0::Span;
 
 use super::CanonicalVirtualDocument;
 use crate::ide::{
@@ -15,11 +16,27 @@ pub(crate) fn map_canonical_exact_edit_range(
     map_exact_range(&ctx.content, &document.virtual_result, range)
 }
 
+pub(crate) fn map_canonical_exact_edit_span(
+    ctx: &IdeContext<'_>,
+    document: &CanonicalVirtualDocument,
+    range: Range,
+) -> Option<Span> {
+    map_exact_span(&ctx.content, &document.virtual_result, range)
+}
+
 pub(super) fn map_exact_range(
     source: &str,
     document: &VirtualTsResult,
     range: Range,
 ) -> Option<Range> {
+    let span = map_exact_span(source, document, range)?;
+    let (line, character) = offset_to_position(source, span.start as usize);
+    let start = Position::new(line, character);
+    let (line, character) = offset_to_position(source, span.end as usize);
+    Some(Range::new(start, Position::new(line, character)))
+}
+
+fn map_exact_span(source: &str, document: &VirtualTsResult, range: Range) -> Option<Span> {
     let start = position_to_offset(&document.code, range.start.line, range.start.character)?;
     let end = position_to_offset(&document.code, range.end.line, range.end.character)?;
     if start > end {
@@ -63,10 +80,10 @@ pub(super) fn map_exact_range(
         authored = Some(candidate);
     }
     let (start, end) = authored?;
-    let (line, character) = offset_to_position(source, start);
-    let start = Position::new(line, character);
-    let (line, character) = offset_to_position(source, end);
-    Some(Range::new(start, Position::new(line, character)))
+    Some(Span::new(
+        u32::try_from(start).ok()?,
+        u32::try_from(end).ok()?,
+    ))
 }
 
 #[cfg(test)]

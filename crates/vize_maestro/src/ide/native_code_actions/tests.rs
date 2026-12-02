@@ -6,6 +6,26 @@ use tower_lsp::lsp_types::{Command, Url};
 const REFACTOR_FIXTURE: &str =
     include_str!("../../../tests/fixtures/native-refactor-expression.vue");
 
+fn map_action(
+    ctx: &IdeContext<'_>,
+    document: &corsa_support::CanonicalVirtualDocument,
+    version: i32,
+    requested: &[CodeActionKind],
+    action: CodeAction,
+) -> Option<CodeAction> {
+    let current = ctx.state.documents.get(ctx.uri).unwrap();
+    assert_eq!(
+        current.version, version,
+        "fixture uses its real open-document version"
+    );
+    let stamp = LintEditStamp {
+        revision: current.revision(),
+        version: current.version,
+    };
+    drop(current);
+    super::map_action(ctx, document, stamp, requested, action)
+}
+
 #[test]
 fn quick_fixes_are_atomic_versioned_and_do_not_leak_backend_commands() {
     let source = "<script setup lang=\"ts\">const value = 1;</script>";
@@ -132,19 +152,12 @@ fn quick_fixes_are_atomic_versioned_and_do_not_leak_backend_commands() {
 
 #[test]
 fn same_position_insertions_keep_order_and_overlapping_replacements_are_rejected() {
-    let range = Range::new(Position::new(1, 3), Position::new(1, 3));
-    let edit = |text: &str| TextEdit {
-        range,
-        new_text: text.to_string(),
-    };
+    let edit = |text: &str| AuthoredEdit::insert(3, text);
     assert_eq!(
-        ordered_edits(vec![edit("first"), edit("second")]).unwrap(),
-        vec![edit("firstsecond")]
+        serde_json::to_value(ordered_edits(vec![edit("first"), edit("second")]).unwrap()).unwrap(),
+        serde_json::json!([{"start":3,"end":3,"new_text":"firstsecond"}])
     );
-    let first = TextEdit {
-        range: Range::new(Position::new(1, 1), Position::new(1, 5)),
-        new_text: "a".to_string(),
-    };
+    let first = AuthoredEdit::replace(1, 5, "a");
     assert!(ordered_edits(vec![first, edit("inside")]).is_none());
 }
 

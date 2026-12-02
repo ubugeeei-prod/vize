@@ -12,9 +12,10 @@ use oxc_allocator::Allocator;
 use oxc_ast::ast::{ImportDeclarationSpecifier, ImportOrExportKind, Statement};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use tower_lsp::lsp_types::{Position, Range};
+use tower_lsp::lsp_types::Range;
+use vize_l0::Span;
 
-use crate::ide::{IdeContext, offset_to_position, position_to_offset};
+use crate::ide::{IdeContext, position_to_offset};
 
 pub(super) struct ImportProjection {
     /// Overlay path beside the SFC, so relative specifiers read the same.
@@ -69,16 +70,17 @@ impl ImportProjection {
     }
 
     /// Map a projection range onto the SFC, refusing the appended statement.
-    pub(super) fn authored_range(&self, ctx: &IdeContext<'_>, range: Range) -> Option<Range> {
-        let map = |position: Position| {
+    pub(super) fn authored_span(&self, ctx: &IdeContext<'_>, range: Range) -> Option<Span> {
+        let map = |position: tower_lsp::lsp_types::Position| {
             let offset = position_to_offset(&self.text, position.line, position.character)?;
             if offset > self.script_len {
                 return None;
             }
-            let (line, character) = offset_to_position(&ctx.content, self.script_start + offset);
-            Some(Position::new(line, character))
+            u32::try_from(self.script_start.checked_add(offset)?).ok()
         };
-        Some(Range::new(map(range.start)?, map(range.end)?))
+        let span = Span::new(map(range.start)?, map(range.end)?);
+        ctx.content.get(span.start as usize..span.end as usize)?;
+        Some(span)
     }
 }
 

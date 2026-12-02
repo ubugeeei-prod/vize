@@ -1,16 +1,17 @@
 //! Original authored edits bound to the actual open-document snapshot.
 
 use tower_lsp::lsp_types::{
-    CodeActionOrCommand, Diagnostic, DocumentChanges, OneOf,
-    OptionalVersionedTextDocumentIdentifier, Position, Range, TextDocumentEdit, TextEdit, Url,
-    WorkspaceEdit,
+    CodeActionOrCommand, Diagnostic, DocumentChanges, OptionalVersionedTextDocumentIdentifier,
+    Range, TextDocumentEdit, Url, WorkspaceEdit,
 };
-use vize_l0::line_index::offset_to_line_col;
 use vize_l0::{SourceRoot, Span};
 use vize_l1::edit::{EditSet, VersionedSource};
 
 use super::{CodeActionService, IdeContext};
 use crate::server::ServerState;
+
+mod payload;
+use payload::{Coordinates, EditPayload, LfCoordinates, LspCoordinates};
 
 /// Supplied together with the request's real URI and shared authored buffer.
 #[derive(Clone, Copy)]
@@ -70,6 +71,36 @@ pub(in crate::ide) fn workspace_edit_for_snapshot(
     body_start: usize,
     edits: &[vize_l0::diag::TextEdit],
 ) -> Option<WorkspaceEdit> {
+    checked_workspace_edit::<LfCoordinates, _>(state, uri, content, stamp, body, body_start, edits)
+}
+
+/// Native source projections retain authored byte spans and their LSP line
+/// convention, transferring existing replacement buffers into the final packet.
+pub(in crate::ide) fn workspace_edit_with_lsp_coordinates(
+    ctx: &IdeContext,
+    stamp: LintEditStamp,
+    edits: Vec<vize_l0::diag::TextEdit>,
+) -> Option<WorkspaceEdit> {
+    checked_workspace_edit::<LspCoordinates, _>(
+        ctx.state,
+        ctx.uri,
+        &ctx.content,
+        stamp,
+        &ctx.content,
+        0,
+        edits,
+    )
+}
+
+fn checked_workspace_edit<C: Coordinates, E: EditPayload>(
+    state: &ServerState,
+    uri: &Url,
+    content: &str,
+    stamp: LintEditStamp,
+    body: &str,
+    body_start: usize,
+    edits: E,
+) -> Option<WorkspaceEdit> {
     let body_end = body_start.checked_add(body.len())?;
     if content.get(body_start..body_end)? != body {
         return None;
@@ -80,6 +111,7 @@ pub(in crate::ide) fn workspace_edit_for_snapshot(
         SourceRoot::new(content).ok()?,
     );
     let checked = edits
+        .as_edits()
         .iter()
         .map(|edit| {
             let start = u32::try_from(body_start.checked_add(edit.start as usize)?).ok()?;
@@ -104,22 +136,12 @@ pub(in crate::ide) fn workspace_edit_for_snapshot(
         SourceRoot::new(&current_source).ok()?,
     );
     set.check_current(current).ok()?;
-    let edits = set
-        .edits()
-        .iter()
-        .map(|edit| {
-            let span = edit.span();
-            let (start_line, start_character) = offset_to_line_col(content, span.start as usize);
-            let (end_line, end_character) = offset_to_line_col(content, span.end as usize);
-            OneOf::Left(TextEdit {
-                range: Range::new(
-                    Position::new(start_line, start_character),
-                    Position::new(end_line, end_character),
-                ),
-                new_text: edit.replacement().into(),
-            })
-        })
-        .collect();
+    let mut output = payload::positioned::<C>(content, set.edits().iter().map(|edit| edit.span()));
+    // The private payload implementations never mutate the checked spans. End
+    // their temporary borrows before moving an owned replacement into LSP.
+    // The actual document guard stays alive through complete packet creation.
+    drop(checked);
+    edits.attach_replacements(&mut output)?;
     Some(WorkspaceEdit {
         changes: None,
         document_changes: Some(DocumentChanges::Edits(vec![TextDocumentEdit {
@@ -127,7 +149,7 @@ pub(in crate::ide) fn workspace_edit_for_snapshot(
                 uri: uri.clone(),
                 version: Some(stamp.version),
             },
-            edits,
+            edits: output,
         }])),
         change_annotations: None,
     })
