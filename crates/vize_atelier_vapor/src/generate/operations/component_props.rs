@@ -238,7 +238,7 @@ fn push_component_static_prop_group(
     group.clear();
 }
 
-fn generate_component_prop_entries(
+pub(super) fn generate_component_prop_entries(
     ctx: &GenerateContext,
     props: &[&IRProp<'_>],
 ) -> std::vec::Vec<String> {
@@ -355,7 +355,7 @@ fn component_prop_getter_value(ctx: &GenerateContext, prop: &IRProp<'_>) -> Stri
     cstr!("() => ({})", component_prop_expression_value(ctx, prop))
 }
 
-fn component_prop_expression_value(ctx: &GenerateContext, prop: &IRProp<'_>) -> String {
+pub(super) fn component_prop_expression_value(ctx: &GenerateContext, prop: &IRProp<'_>) -> String {
     let value = if let Some(first) = prop.values.first() {
         match prop.value_kind {
             PropValueKind::ModelUpdate => {
@@ -406,7 +406,7 @@ fn component_prop_expression_value(ctx: &GenerateContext, prop: &IRProp<'_>) -> 
     value
 }
 
-fn same_component_key(left: &IRProp<'_>, right: &IRProp<'_>) -> bool {
+pub(super) fn same_component_key(left: &IRProp<'_>, right: &IRProp<'_>) -> bool {
     let (left_suffix, right_suffix) = (handler_option_suffix(left), handler_option_suffix(right));
     if left.key.content == right.key.content {
         return left_suffix == right_suffix;
@@ -421,7 +421,7 @@ fn same_component_key(left: &IRProp<'_>, right: &IRProp<'_>) -> bool {
         .chain(right_suffix.bytes()))
 }
 
-fn handler_option_suffix(prop: &IRProp<'_>) -> &'static str {
+pub(super) fn handler_option_suffix(prop: &IRProp<'_>) -> &'static str {
     let Some(modifiers) = prop.handler_modifiers else {
         return "";
     };

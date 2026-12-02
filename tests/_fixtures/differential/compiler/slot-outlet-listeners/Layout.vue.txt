@@ -1,0 +1,8 @@
+<script setup vapor>
+const onPick = () => {}
+const onShown = () => {}
+</script>
+
+<template>
+  <slot name="item" @pick="onPick" @vue:mounted="onShown" />
+</template>

@@ -155,16 +155,25 @@ pub(crate) fn transform_directive<'a>(
                         None
                     };
 
-                    // Parse modifiers
-                    let modifiers = crate::ir::EventModifiers::from_names(
-                        ctx.allocator,
-                        key_exp.is_static.then_some(key_exp.content),
-                        dir.modifiers.iter().map(|modifier| modifier.content),
-                    );
-                    let event_name = if key_exp.is_static {
-                        modifiers.event_name(key_exp.content)
+                    // Most listeners have no modifiers. Preserve their event name
+                    // without classifying keyboard aliases or scanning mouse guards.
+                    let (modifiers, event_name) = if dir.modifiers.is_empty() {
+                        (
+                            crate::ir::EventModifiers::new(ctx.allocator),
+                            key_exp.content,
+                        )
                     } else {
-                        key_exp.content
+                        let modifiers = crate::ir::EventModifiers::from_names(
+                            ctx.allocator,
+                            key_exp.is_static.then_some(key_exp.content),
+                            dir.modifiers.iter().map(|modifier| modifier.content),
+                        );
+                        let event_name = if key_exp.is_static {
+                            modifiers.event_name(key_exp.content)
+                        } else {
+                            key_exp.content
+                        };
+                        (modifiers, event_name)
                     };
                     let mut key = key;
                     key.content = event_name;
