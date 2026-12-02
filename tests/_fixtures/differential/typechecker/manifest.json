@@ -70718,6 +70718,35 @@
       }
     },
     {
+      "id": "typechecker/regression/package-local-native-attrs-14279",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "package-local-native-attrs-14279/Box.vue.txt",
+          "role": "issue-authored-reproduction",
+          "sha256": "0789d85aa4a2d749c02c4a73b5649c8a7baf875ea122be83a17a1af50d283e8f"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "native_attrs_keep_local_class_style_and_authored_negative_controls: exact reported attrs-forwarding SFC; package-local native class/style, aliased/namespaced useAttrs, preserved public attrs, and authored invalid/native/shadowing controls."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/plain-script-ambient-capture",
       "state": "active",
       "targets": [

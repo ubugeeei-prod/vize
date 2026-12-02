@@ -70,7 +70,6 @@ use self::setup_helpers::{SetupHelperComponentContext, SetupHelperPlan, emit_set
 use self::setup_imports::SetupImportPlan;
 use self::setup_props::{emit_template_context, generate_setup_props, prop_source};
 use self::setup_type_exports::SetupTypeExportsPlan;
-use self::spans::template_usage;
 use self::type_only_imports::syntactic_type_only_imported_names;
 use super::{
     macro_type_mappings::MacroTypeMappings,
@@ -123,10 +122,8 @@ pub(crate) fn generate_virtual_ts_with_shared_parses(
     let mut semantic_links = Vec::new();
     let mut prop_default_key_links = Vec::new();
     let preserve_unused_diagnostics = generation_options.preserve_unused_diagnostics;
-    let (template_usage_names, template_value_usage_names, has_template_scope) =
-        template_usage(summary, template_ast, generation_options);
-    let mut setup_imports =
-        SetupImportPlan::new(script_content, summary, template_ast, check_options);
+    let (mut setup_imports, template_usage_names, template_value_usage_names, has_template_scope) =
+        SetupImportPlan::for_template((script_content, summary), template_ast, generation_options);
     let inferred_slots = setup_imports.infers_slots();
     let lib_references = generation_options
         .lib_references

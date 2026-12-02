@@ -47,7 +47,7 @@ fn script_slot_consumers_require_a_runtime_vue_accessor_reference() {
         let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
         analyzer.analyze_script_setup(script);
         let summary = analyzer.finish();
-        let plan = SetupImportPlan::new(Some(script), &summary, None, Default::default());
+        let plan = SetupImportPlan::new(Some(script), &summary, None, Default::default(), false);
         assert_eq!(plan.has_untyped_script_slots(), expected, "{script}");
     }
 }
@@ -65,7 +65,7 @@ fn inferred_dollar_slots_keep_script_slot_consumers_closed() {
         let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
         analyzer.analyze_script_setup(script);
         let summary = analyzer.finish();
-        let plan = SetupImportPlan::new(Some(script), &summary, None, checks);
+        let plan = SetupImportPlan::new(Some(script), &summary, None, checks, false);
         assert!(plan.has_own_slots(), "{script}");
         assert!(!plan.has_untyped_script_slots(), "{script}");
     }

@@ -7,7 +7,7 @@ use oxc_ast::AstKind;
 use oxc_ast::ast::{ImportDeclarationSpecifier, ImportOrExportKind, Statement};
 use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
-use vize_carton::{String, append};
+use vize_carton::{FxHashSet, String, append, config::VueVersion};
 use vize_croquis::script_parser::parse_program_for_analysis;
 use vize_l0::ts;
 
@@ -40,19 +40,61 @@ struct ImportSpec {
 }
 
 impl SetupImportPlan {
+    pub(super) fn for_template(
+        (script, summary): (Option<&str>, &vize_croquis::Croquis),
+        template: Option<&vize_relief::RootNode<'_>>,
+        options: crate::virtual_ts::types::VirtualTsGenerationOptions<'_>,
+    ) -> (Self, FxHashSet<String>, FxHashSet<String>, bool) {
+        let (names, value_names, has_scope) =
+            super::spans::template_usage(summary, template, options);
+        // Reuse the existing read set: attrs typing adds no expression walk or
+        // parse. The import planner still proves ownership of Vue accessors.
+        let modern =
+            !options.legacy_vue2 && !matches!(options.dialect, VueVersion::V2 | VueVersion::V2_7);
+        let normalize_attrs = modern
+            && (value_names.contains("$attrs")
+                || script.is_some_and(|script| script.contains("useAttrs")));
+        let plan = Self::new(
+            script,
+            summary,
+            template,
+            options.check_options,
+            normalize_attrs,
+        );
+        (plan, names, value_names, has_scope)
+    }
+
     pub(super) fn new(
         script: Option<&str>,
         summary: &vize_croquis::Croquis,
         template: Option<&vize_relief::RootNode<'_>>,
         checks: crate::virtual_ts::types::VirtualTsCheckOptions,
+        normalize_attrs: bool,
     ) -> Self {
         let inferred_slots = super::component_public_types::infers_slots(summary, template, checks);
         let slots_type = checks.infer_template_dollar_slots.then(|| {
             super::component_public_types::template_slots_type(summary, inferred_slots, script)
         });
-        let attrs_type = checks.infer_template_dollar_attrs.then(|| {
-            let mut ty = String::from("import('vue').ComponentPublicInstance['$attrs']");
-            if checks.fallthrough_attributes
+        let attrs_type = (checks.infer_template_dollar_attrs || normalize_attrs).then(|| {
+            // Multiple runtime-dom packages can augment the same runtime-core
+            // through a project's paths mapping. Keep Vue's other public attrs,
+            // but read class/style from the same local native-element table as
+            // native prop checks, rather than another package's augmentation.
+            let mut ty = if normalize_attrs {
+                let mut ty = String::default();
+                // Key remapping retains named public attrs alongside the string
+                // index signature; Omit would erase those named property types.
+                let public = "import('vue').ComponentPublicInstance['$attrs']";
+                // A missing or unchecked native table must keep Vue's original
+                // attrs rather than widen authored useAttrs() properties. Test
+                // keys first: an unresolved export poisons value conditionals.
+                append!(ty, "(string extends keyof $NativeElement<'div'> ? {public} : unknown extends $NativeElementProp<$NativeElement<'div'>, 'class'> | $NativeElementProp<$NativeElement<'div'>, 'style'> ? {public} : {{ [K in keyof {public} as K extends 'class' | 'style' ? never : K]: {public}[K] }} & {{ class?: $NativeElementProp<$NativeElement<'div'>, 'class'>; style?: $NativeElementProp<$NativeElement<'div'>, 'style'> }})");
+                ty
+            } else {
+                String::from("import('vue').ComponentPublicInstance['$attrs']")
+            };
+            if checks.infer_template_dollar_attrs
+                && checks.fallthrough_attributes
                 && let Some(inherited) =
                     super::fallthrough::fallthrough_attrs_type_ref(summary, template, checks)
             {
