@@ -197,10 +197,28 @@ function validateSourceContext(
     assert.equal(job.status, "completed", `inapplicable job not terminal: ${name}`);
     assert.equal(job.conclusion, "skipped", `inapplicable job executed unexpectedly: ${name}`);
   }
+  const parentCompleted = run.status === "completed";
+  for (const { name } of plan.afterBoundarySkippedJobs) {
+    const job = byName.get(name);
+    if (!job) {
+      assert(!parentCompleted, `missing final skipped consumer: ${name}`);
+      continue;
+    }
+    if (!parentCompleted && job.status === "queued") {
+      assert.equal(job.conclusion, null, `queued false consumer has a conclusion: ${name}`);
+      assert.equal(job.completedAt, null, `queued false consumer has completed: ${name}`);
+    } else {
+      assert.equal(job.status, "completed", `inapplicable consumer executed: ${name}`);
+      assert.equal(job.conclusion, "skipped", `inapplicable consumer was not skipped: ${name}`);
+    }
+  }
+  if (parentCompleted)
+    for (const { name } of plan.afterBoundaryJobs) completedSuccess(byName.get(name), name);
   const allowedNames = new Set([
     ...plan.requiredJobs.map((job) => job.name),
     ...plan.skippedJobs.map((job) => job.name),
     ...plan.afterBoundaryJobs.map((job) => job.name),
+    ...plan.afterBoundarySkippedJobs.map((job) => job.name),
     plan.producerJobName,
   ]);
   for (const job of jobs) {
@@ -237,6 +255,7 @@ function validateSourceContext(
     expected,
     expectedDigest,
     producer,
+    byName,
     sourceJobs: actualSources
       .map(({ id, name }) => ({ id, name }))
       .toSorted((a, b) => a.name.localeCompare(b.name)),
@@ -274,6 +293,46 @@ export function verifyQualifiedProducer(
       context.sourceJobs,
       "receipt source job identities differ",
     );
+    return { ready: true, blockers: [], scope: context.plan.scope };
+  } catch (error) {
+    return { ready: false, blockers: [error instanceof Error ? error.message : String(error)] };
+  }
+}
+
+// This verifies the finalizer's real in-progress state. Its successful API
+// conclusion is still produced only when the actual job finishes normally.
+export function verifyQualifiedSourceFinalizer(
+  input: QualifiedProducerInput,
+  finalizerJobName: string,
+): QualifiedProducerAssessment {
+  try {
+    assert.equal(finalizerJobName, "qualified-source-final", "fixed finalizer role required");
+    const source = verifyQualifiedProducer(input);
+    assert(source.ready, source.blockers.join("\n"));
+    const context = validateSourceContext(input, "completed");
+    const planned = context.plan.afterBoundaryJobs.find((job) => job.name === finalizerJobName);
+    assert(planned, "canonical finalizer job required");
+    assert.deepEqual(planned.callPath, [finalizerJobName], "root finalizer execution required");
+    assert.deepEqual(planned.matrix, {}, "finalizer must not be an ambiguous matrix job");
+    const finalizer = context.byName.get(finalizerJobName);
+    assert(finalizer, "actual finalizer API job required");
+    assert.equal(finalizer.status, "in_progress", "finalizer must actually be executing");
+    assert.equal(finalizer.conclusion, null, "running finalizer cannot claim success");
+    assert(finalizer.startedAt !== null && finalizer.completedAt === null);
+    for (const { name } of context.plan.afterBoundaryJobs) {
+      if (name === finalizerJobName) continue;
+      const job = completedSuccess(context.byName.get(name), name);
+      assert(
+        job.completedAt !== null && job.completedAt <= finalizer.startedAt,
+        "finalizer must follow all applicable consumers",
+      );
+    }
+    for (const { name } of context.plan.afterBoundarySkippedJobs) {
+      const job = context.byName.get(name);
+      assert(job, `missing terminal inapplicable consumer: ${name}`);
+      assert.equal(job.status, "completed", `false consumer not terminal: ${name}`);
+      assert.equal(job.conclusion, "skipped", `false consumer executed: ${name}`);
+    }
     return { ready: true, blockers: [], scope: context.plan.scope };
   } catch (error) {
     return { ready: false, blockers: [error instanceof Error ? error.message : String(error)] };

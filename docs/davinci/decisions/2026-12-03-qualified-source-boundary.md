@@ -38,6 +38,27 @@ failed/cancelled completed parent is refused. Queued leaf started_at values can
 be queue timestamps; execution ordering applies to running/completed consumers,
 while contradictory queued conclusions/completion times are refused.
 
+Genuinely inapplicable source jobs remain terminal skipped prerequisites. A
+separate `afterBoundarySkippedJobs` list contains only the canonical root audit,
+guard and report consumers whose original source condition resolves false. Its
+pre-run certificate binds the owning workflow, exact condition, resolved policy
+context, event and workflow ref to the trusted plan digest. Observed absence
+cannot supply this certificate. Retirement merge groups require an empty list;
+their audit, guard and report remain applicable consumers of the producer.
+
+An inapplicable future consumer may be absent or queued without a conclusion
+while the parent is nonterminal. This provisional state cannot satisfy the final
+boundary. A later running, successful, failed or cancelled execution contradicts
+the source plan and is refused. The fixed `qualified-source-final` job must
+actually be in progress after every applicable consumer succeeds and every
+inapplicable consumer is terminal skipped. It never claims its own success. An
+independently completed parent also requires every declared consumer's actual
+terminal state; the independent-base integration must authenticate real finalizer
+success in addition to whole Check success and the separate audit authority.
+The owning DAG must keep this finalizer outside the producer's source closure
+and order it after producer, audit, guard and report. It introduces no replacement
+for the existing required report or required-context owner.
+
 The pre-run T1 catalog independently enumerates the six existing writer files
 that produce eight packs. It uses the original manifest loaders and every case,
 including compiler CLI valid/error behavior. It reads no observed result bundle.

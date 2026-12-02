@@ -39,6 +39,15 @@ export type QualifiedMatrixValue =
   | QualifiedMatrixValue[]
   | { [key: string]: QualifiedMatrixValue };
 
+export interface QualifiedInapplicableConsumerPlan extends QualifiedJobPlan {
+  condition: {
+    workflowPath: string;
+    expression: string;
+    context: Record<string, QualifiedMatrixValue>;
+    value: false;
+  };
+}
+
 export interface QualifiedSourcePlan {
   schema: "vize.qualified-source-plan";
   version: 1;
@@ -48,6 +57,7 @@ export interface QualifiedSourcePlan {
   requiredJobs: QualifiedJobPlan[];
   skippedJobs: QualifiedJobPlan[];
   afterBoundaryJobs: QualifiedJobPlan[];
+  afterBoundarySkippedJobs: QualifiedInapplicableConsumerPlan[];
   referencedWorkflows: QualifiedWorkflowReference[];
   afterBoundaryWorkflows: QualifiedWorkflowReference[];
   scope: VerifiedSourceScope;
@@ -138,6 +148,60 @@ function matrixRecord(value: unknown): Record<string, unknown> {
   return record;
 }
 
+function inapplicableConsumers(
+  value: unknown,
+  identity: QualifiedSourceIdentity,
+): QualifiedInapplicableConsumerPlan[] {
+  const raw = jsonArray(value, "canonically inapplicable consumers");
+  const jobs = jobPlans(raw, "canonically inapplicable consumer");
+  const byName = new Map(
+    raw.map((value) => {
+      const job = jsonRecord(value, "inapplicable consumer");
+      return [jsonText(job.name, "inapplicable consumer name"), job];
+    }),
+  );
+  return jobs.map((job) => {
+    assert(
+      job.callPath.length === 1 &&
+        ["level-deletion-audit", "legacy-deletion-guard", "test-report"].includes(
+          job.callPath[0]!,
+        ) &&
+        job.name === job.callPath[0],
+      "only canonical root consumers may be deferred; source jobs and finalizer cannot be reclassified",
+    );
+    const condition = jsonRecord(byName.get(job.name)?.condition, "canonical consumer condition");
+    const workflowPath = jsonText(condition.workflowPath, "condition workflow path");
+    assert.equal(
+      workflowPath,
+      identity.workflowPath,
+      "inapplicable consumer has another owning workflow",
+    );
+    const expression = jsonText(condition.expression, "original job condition");
+    assert(expression.trim().length > 0, "a false condition cannot be inferred from absence");
+    assert.equal(condition.value, false, "source-planned false condition required");
+    const context = matrixRecord(condition.context);
+    assert.equal(context.event, identity.event, "consumer condition has another event");
+    assert.equal(
+      context.workflowRef,
+      identity.workflowRef,
+      "consumer condition has another source ref",
+    );
+    return {
+      ...job,
+      condition: {
+        workflowPath,
+        expression,
+        value: false,
+        context: Object.fromEntries(
+          Object.keys(context)
+            .sort()
+            .map((key) => [key, matrixValue(context[key])]),
+        ),
+      },
+    };
+  });
+}
+
 export function qualifiedIdentityFromUnknown(value: unknown): QualifiedSourceIdentity {
   const identity = jsonRecord(value, "qualified source identity");
   const repository = jsonText(identity.repository, "source repository");
@@ -200,8 +264,18 @@ export function qualifiedPlanFromUnknown(value: unknown): QualifiedSourcePlan {
   assert(requiredJobs.length > 0, "full source closure must not be empty");
   const skippedJobs = jobPlans(plan.skippedJobs, "explicitly inapplicable job");
   const afterBoundaryJobs = jobPlans(plan.afterBoundaryJobs, "post-boundary job");
+  const afterBoundarySkippedJobs = inapplicableConsumers(plan.afterBoundarySkippedJobs, identity);
+  assert(
+    identity.event !== "merge_group" || afterBoundarySkippedJobs.length === 0,
+    "retirement queue consumers must all remain applicable to the required report boundary",
+  );
   const producerJobName = jsonText(plan.producerJobName, "source producer job");
-  const allJobs = [...requiredJobs, ...skippedJobs, ...afterBoundaryJobs];
+  const allJobs = [
+    ...requiredJobs,
+    ...skippedJobs,
+    ...afterBoundaryJobs,
+    ...afterBoundarySkippedJobs,
+  ];
   const allNames = [...allJobs.map((job) => job.name), producerJobName];
   assert.equal(new Set(allNames).size, allNames.length, "overlapping source job roles");
   assert.equal(
@@ -231,6 +305,7 @@ export function qualifiedPlanFromUnknown(value: unknown): QualifiedSourcePlan {
     requiredJobs,
     skippedJobs,
     afterBoundaryJobs,
+    afterBoundarySkippedJobs,
     referencedWorkflows,
     afterBoundaryWorkflows,
     scope,

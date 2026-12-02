@@ -58,6 +58,7 @@ export function qualifiedSourceFixture() {
       jobPlan("legacy-deletion-guard", "legacy-deletion-guard"),
       jobPlan("test-report", "test-report"),
     ],
+    afterBoundarySkippedJobs: [],
     afterBoundaryWorkflows: [],
     referencedWorkflows: [
       {

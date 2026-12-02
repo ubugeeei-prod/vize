@@ -19,6 +19,21 @@ test("completed successful parent is independently accepted without literal API 
   const input = fixture();
   input.run.status = "completed";
   input.run.conclusion = "success";
+  assert.equal(verifyQualifiedProducer(input).ready, false);
+  const audit = input.jobs.jobs[7]!;
+  audit.status = "completed";
+  audit.conclusion = "success";
+  audit.completed_at = "2026-12-02T00:05:00Z";
+  input.plan.afterBoundaryJobs.slice(1).forEach(({ name }, index) => {
+    input.jobs.jobs.push({
+      ...audit,
+      id: 103 + index,
+      name,
+      started_at: `2026-12-02T00:0${6 + index * 2}:00Z`,
+      completed_at: `2026-12-02T00:0${7 + index * 2}:00Z`,
+    });
+  });
+  input.jobs.total_count = input.jobs.jobs.length;
   assert.equal(verifyQualifiedProducer(input).ready, true);
 });
 
