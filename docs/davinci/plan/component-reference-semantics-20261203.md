@@ -165,9 +165,13 @@ slots-object value, an opaque slot probe with an eager captured result, and an
 opaque slot probe retaining a late Identifier expression. It must own the
 original `ExprRef`/regions and evaluation policy before analysis. L4 must not
 reinspect JSX syntax or guess from generic `ChildValue` text. A callee-only
-implementation cannot claim these additional cases are complete; if their
-neutral form is unavailable, they need a typed refusal rather than changed
-accepted runtime behavior.
+implementation cannot extend admission or claim these additional cases are
+complete until their neutral form exists. Preserve every baseline accepted and
+equivalent case under the same A/B gate, without worsening any divergence
+dimension. An unfinished representation does not authorize new refusals for
+valid inputs. Explicit refusal applies only to new unsupported surfaces already
+covered by the current admission contract. Existing production remains unchanged
+by this proposal.
 
 ## Implementation and qualification after review
 
