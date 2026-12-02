@@ -229,5 +229,6 @@ pub(super) fn lsp_suppression_edit(source: &str, edit: vize_patina::TextEdit) ->
     }
 }
 
-#[cfg(all(test, feature = "native"))]
+#[cfg(test)]
+#[cfg(feature = "native")]
 mod versioned_tests;
