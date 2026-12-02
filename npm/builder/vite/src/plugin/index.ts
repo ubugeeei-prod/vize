@@ -14,7 +14,7 @@ import {
   normalizePrecompileBatchSize,
 } from "./state.ts";
 import { CompiledModuleCache } from "./compiled-module-cache.ts";
-import { processFilesystemEpoch } from "./filesystem-epoch.ts";
+import { fileEventKind, processFilesystemEpoch } from "./filesystem-epoch.ts";
 import { compileAll, PrecompileDiagnosticsError } from "./precompile-run.ts";
 import { precompileInputOwners } from "./precompile-owner.ts";
 import { resolveIdHook } from "./resolve.ts";
@@ -331,7 +331,9 @@ export function vize(
       state.server = devServer;
       // Vite forwards file events to `watchChange`, but not directory events,
       // and a remounted workspace link is a directory event.
-      devServer.watcher.on("all", () => processFilesystemEpoch.advance());
+      devServer.watcher.on("all", (event: string, file: string) =>
+        processFilesystemEpoch.advanceForFile(file, event === "change" ? "change" : "structure"),
+      );
       configBridge.configureServerCleanup(devServer);
       installDevMiddleware(devServer, state);
     },
@@ -419,12 +421,12 @@ export function vize(
       processFilesystemEpoch.releaseTypeResolution();
     },
 
-    watchChange() {
-      processFilesystemEpoch.advance();
+    watchChange(id, change) {
+      processFilesystemEpoch.advanceForFile(id, fileEventKind(change?.event));
     },
 
     async hotUpdate(options) {
-      processFilesystemEpoch.advance();
+      processFilesystemEpoch.advanceForFile(options.file, fileEventKind(options.type));
       return handleHotUpdateEnvironmentHook(state, this.environment, options);
     },
 

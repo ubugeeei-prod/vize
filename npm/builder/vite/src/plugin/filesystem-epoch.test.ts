@@ -233,6 +233,58 @@ void test("a remounted workspace link is observed again in the next epoch", (t) 
   assert.deepEqual(ownersOfDependency(cache, dependency), [owners[0], owners[1]]);
 });
 
+void test("an edit asks again where its own file leads, not where its dependencies lead", async (t) => {
+  const { models, barrel, types, components } = barrelProject(t, 4, 12);
+  const dependencies = [...models, barrel, types];
+  const epoch = new FilesystemEpoch();
+  const cache = new CompiledModuleCache(epoch);
+  for (const component of components) cache.set(component, compiled(dependencies));
+  const [edited] = components;
+
+  // What the dev server reports for the save of one component.
+  epoch.advanceForFile(edited, "change");
+  assert.deepEqual(
+    await realpathCalls(() => cache.set(edited, compiled(dependencies))),
+    once([edited]),
+  );
+  assert.deepEqual(ownersOfDependency(cache, models[0]), components.slice(1).concat(edited));
+
+  // An entry added anywhere may be a link or a file an absent path now finds.
+  epoch.advanceForFile(path.join(path.dirname(barrel), "Added.ts"), "structure");
+  assert.equal(
+    total(await realpathCalls(() => cache.set(edited, compiled(dependencies)))),
+    dependencies.length + 1,
+  );
+});
+
+void test("a content event drops each answer that passes through or leads to its path", async (t) => {
+  const { linked, remount, dependency, physical, owners } = linkedPackage(t);
+  if (!linked) {
+    t.skip("directory symlinks are unavailable");
+    return;
+  }
+  const link = path.dirname(dependency);
+  const epoch = new FilesystemEpoch();
+  const cache = new CompiledModuleCache(epoch);
+  cache.set(owners[0], compiled([dependency]));
+
+  // The link names a new target; a watcher reports the link itself as changed.
+  remount();
+  epoch.advanceForFile(link, "change");
+  cache.set(owners[0], compiled([dependency]));
+  assert.deepEqual(ownersOfDependency(cache, physical[1]), [owners[0]]);
+  assert.deepEqual(ownersOfDependency(cache, physical[0]), []);
+
+  // An event reported from the target's side drops the answer that led there.
+  assert.deepEqual(await realpathCalls(() => epoch.pathIdentities(dependency)), new Map());
+  epoch.advanceForFile(path.dirname(physical[1]), "change");
+  assert.deepEqual(await realpathCalls(() => epoch.pathIdentities(dependency)), once([dependency]));
+
+  // A configured build or dev server starts from nothing.
+  epoch.advance();
+  assert.deepEqual(await realpathCalls(() => epoch.pathIdentities(dependency)), once([dependency]));
+});
+
 void test("a new TypeScript project revision ends the epoch without a host event", async (t) => {
   const { linked, remount, dependency, physical, owners } = linkedPackage(t);
   if (!linked) {
