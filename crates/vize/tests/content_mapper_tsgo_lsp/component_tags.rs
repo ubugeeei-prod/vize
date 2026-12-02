@@ -28,14 +28,6 @@ pub(super) async fn assert_navigation(client: &LspClient, project: &Path) {
     }
     let uri = file_uri(&project.join("src/Parent.vue"));
     let import = position(PARENT, PARENT.find("import MyCard").unwrap() + 7);
-    let refs = references(client, &uri, &import).await;
-    let mut actual = refs
-        .as_array()
-        .expect("reference list")
-        .iter()
-        .filter(|entry| entry["uri"].as_str() == Some(uri.as_str()))
-        .map(|entry| entry["range"].clone())
-        .collect::<Vec<_>>();
     let mut expected = vec![
         json!({"start":import,"end":position(PARENT,PARENT.find("import MyCard").unwrap()+13)}),
     ];
@@ -54,12 +46,26 @@ pub(super) async fn assert_navigation(client: &LspClient, project: &Path) {
             range["start"]["character"].as_u64().unwrap(),
         )
     };
-    actual.sort_by_key(key);
     expected.sort_by_key(key);
-    assert_eq!(
-        actual, expected,
-        "all five component tags and the import must be references"
-    );
+    for origin in [
+        import.clone(),
+        position(PARENT, PARENT.find("</MyCard>").unwrap() + 2),
+        position(PARENT, PARENT.find("</my-card>").unwrap() + 2),
+    ] {
+        let refs = references(client, &uri, &origin).await;
+        let mut actual = refs
+            .as_array()
+            .expect("reference list")
+            .iter()
+            .filter(|entry| entry["uri"].as_str() == Some(uri.as_str()))
+            .map(|entry| entry["range"].clone())
+            .collect::<Vec<_>>();
+        actual.sort_by_key(key);
+        assert_eq!(
+            actual, expected,
+            "import and closing-tag cursors must resolve to the same six references: {origin}"
+        );
+    }
 
     let edits = rename(client, &uri, &import, "NewName").await;
     for (at, _) in PARENT.match_indices("MyCard") {

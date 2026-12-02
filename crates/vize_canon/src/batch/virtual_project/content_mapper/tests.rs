@@ -1,5 +1,3 @@
-use std::path::Path;
-
 use super::ContentMapperSpanKind;
 use super::span_features::{
     CONTENT_MAPPER_SPAN_FEATURE_BITS, CONTENT_MAPPER_SPAN_FEATURES_ALL,
@@ -12,6 +10,7 @@ use crate::batch::{
     ContentMapperTransformOptions, generate_vue_content_mapper_transform,
     generate_vue_content_mapper_transform_with_options,
 };
+use std::path::Path;
 
 mod attribute_boundaries;
 mod component_exports;
