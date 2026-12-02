@@ -1,4 +1,4 @@
-# Temporary source qualification; approved Ubuntu24.04 correctness host and original proof recipe.
+# Proposed explicit toolchain prerequisite; original30m proof job remains unchanged.
 name: Qualify pinned Why3 source and original Creusot replay
 on:
   workflow_dispatch:
@@ -20,7 +20,328 @@ permissions:
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 jobs:
+  prepare-toolchain:
+    name: Build immutable pinned toolchain without proof credit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    outputs:
+      sha256: ${{ steps.toolchain.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+          ref: 3c8cd1db365cade9bc2691eb2e1ac748de3a8abc
+          fetch-depth: 2
+      - uses: cachix/install-nix-action@8aa03977d8d733052d78f4e008a241fd1dbf36b3
+        with:
+          extra_nix_config: |
+            keep-derivations = true
+            keep-outputs = true
+      - name: Cache the Creusot toolchain
+        uses: nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569
+        with:
+          primary-key: creusot-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/nix/creusot/flake.nix', 'tools/nix/creusot/flake.lock') }}
+          restore-prefixes-first-match: creusot-${{ runner.os }}-${{ runner.arch }}-
+          gc-max-store-size-linux: 8G
+      - name: Authenticate resolved free-toolchain closure and original source tree
+        shell: bash
+        run: |
+          python3 - <<'PYPREFLIGHT'
+          from pathlib import Path
+          import base64, hashlib, io, json, os, re, subprocess, tarfile
+
+          SOURCE = '3c8cd1db365cade9bc2691eb2e1ac748de3a8abc'
+          BASE = '609a688ae09c01a52a3c2ffa22c2acef742691d1'
+          WHY3 = '05bf4ddf55cb3042f34c3bc0ed3aff56a226978a'
+          CREUSOT = '65349025c67e69fcd7479f1f420fa5904f69bc27'
+          API = 'https://gitlab.inria.fr/api/v4/projects/why3%2Fwhy3/repository/archive.tar.gz?sha=' + WHY3
+          HASH = '6927674eaa81ee6a477f51ae921c5a4db6f28436e05dcb8011ebe3d418d940e5'
+          INVENTORY = '19cbee0fc66de7afc86bb8055c2e981af1844e26e2c76782467e9fee4c621d6c'
+          out = Path(os.environ['RUNNER_TEMP']) / 'why3-source-proof'
+          out.mkdir()
+
+          def command(*args):
+              return subprocess.check_output(args, text=True).strip()
+
+          assert command('git', 'rev-parse', 'HEAD') == SOURCE
+          assert command('git', 'status', '--porcelain', '--untracked-files=no') == ''
+          locks = ['Cargo.lock', 'crates/vize_incremental/providers/graph/Cargo.lock',
+                   'editors/zed/Cargo.lock', 'tests/formal/creusot/Cargo.lock']
+          for file in locks:
+              original = subprocess.check_output(['git', 'show', BASE + ':' + file])
+              assert Path(file).read_bytes() == original
+          flake = json.loads(Path('tools/nix/creusot/flake.lock').read_text())
+          assert flake['nodes']['creusot']['locked']['rev'] == CREUSOT
+          assert Path('tools/nix/creusot/flake.lock').read_bytes() == subprocess.check_output(
+              ['git', 'show', BASE + ':tools/nix/creusot/flake.lock'])
+          baseline = out / 'baseline'
+          baseline.mkdir()
+          archive = subprocess.check_output(['git', 'archive', BASE, 'tools/nix/creusot'])
+          with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
+              tar.extractall(baseline)
+
+          def normalize_graph(data, root_drv):
+              store = str(Path(root_drv).parent)
+              def path(value):
+                  assert isinstance(value, str)
+                  if value.startswith(store + '/'):
+                      base = value[len(store) + 1:]
+                  else:
+                      base = value
+                  assert '/' not in base and re.fullmatch(r'[0123456789abcdfghijklmnpqrsvwxyz]{32}-.+', base), value
+                  return store + '/' + base
+              result = {}
+              for key, value in data.items():
+                  version = value.get('version')
+                  assert version in (None, 1, 2, 3, 4), ('unsupported derivation JSON', version)
+                  if version == 4:
+                      dependencies = value['inputs']['drvs']
+                      name = value['name']
+                  else:
+                      dependencies = value['inputDrvs']
+                      name = value.get('name', value['env'].get('name'))
+                  assert isinstance(name, str) and name
+                  assert isinstance(dependencies, dict) and isinstance(value['env'], dict)
+                  outputs = {name: dict(output) for name, output in value['outputs'].items()}
+                  for output in outputs.values():
+                      if 'path' in output:
+                          output['path'] = path(output['path'])
+                  full = path(key)
+                  assert full not in result
+                  structured = value.get('structuredAttrs', {})
+                  assert isinstance(structured, dict)
+                  result[full] = {'name': name, 'version': version, 'env': value['env'], 'outputs': outputs,
+                                  'structuredAttrs': structured,
+                                  'inputDrvs': {path(key): item for key, item in dependencies.items()}}
+              assert root_drv in result
+              return result
+
+          def graph(root, label):
+              attr = 'path:' + str(root.resolve()) + '#packages.x86_64-linux.default'
+              drv = command('nix', 'eval', '--raw', attr + '.drvPath')
+              raw = command('nix', 'derivation', 'show', '--recursive', drv)
+              (out / (label + '-derivations.json')).write_text(raw + '\n')
+              data = json.loads(raw)
+              if 'derivations' in data:
+                  data = data['derivations']
+              return drv, normalize_graph(data, drv)
+
+          old_root, old = graph(baseline / 'tools/nix/creusot', 'original')
+          new_root, new = graph(Path('tools/nix/creusot'), 'candidate')
+
+          def one(data, name):
+              matches = [(key, drv) for key, drv in data.items() if drv['name'] == name]
+              assert len(matches) == 1, (name, len(matches))
+              return matches[0]
+
+          def attribute(drv, name):
+              structured, env = drv['structuredAttrs'], drv['env']
+              if name in structured and name in env:
+                  assert structured[name] == env[name], ('conflicting derivation attribute', name)
+              value = structured[name] if name in structured else env.get(name)
+              assert value is not None, ('required derivation attribute', name)
+              return value
+
+          old_why, old_why_drv = one(old, 'why3-' + WHY3)
+          new_why, new_why_drv = one(new, 'why3-' + WHY3)
+          assert old_why != new_why
+          old_sources = [(key, drv) for key, drv in old.items()
+                         if drv['name'] == 'why3-' + WHY3 + '.tar.gz']
+          new_sources = [(key, drv) for key, drv in new.items()
+                         if drv['name'] == 'why3-' + WHY3 + '.tar.gz']
+          assert len(old_sources) == len(new_sources) == 1
+          old_src, old_src_drv = old_sources[0]
+          new_src, new_src_drv = new_sources[0]
+          assert old_src not in new, 'old Why3 source remains in the actual free toolchain closure'
+          assert new_src in new_why_drv['inputDrvs'], 'resolved Why3 must depend on the API fetch'
+          urls = attribute(new_src_drv, 'urls')
+          assert urls == ([API] if 'urls' in new_src_drv['structuredAttrs'] else API)
+          assert attribute(new_src_drv, 'outputHashMode') == 'flat'
+          sri = 'sha256-' + base64.b64encode(bytes.fromhex(HASH)).decode()
+          assert attribute(new_src_drv, 'outputHash') in {HASH, sri}
+          if 'outputHashAlgo' in new_src_drv['structuredAttrs'] or 'outputHashAlgo' in new_src_drv['env']:
+              assert attribute(new_src_drv, 'outputHashAlgo') == 'sha256'
+          if new_src_drv['version'] == 4:
+              fixed = new_src_drv['outputs']['out']
+              assert set(fixed) == {'method', 'hash'}
+              assert fixed['method'] == 'flat' and fixed['hash'] == sri
+          else:
+              assert attribute(new_src_drv, 'outputHashAlgo') == 'sha256'
+          changed_old, changed_new = set(old) - set(new), set(new) - set(old)
+          old_names = sorted(old[key]['name'] for key in changed_old)
+          new_names = sorted(new[key]['name'] for key in changed_new)
+          assert old_names == new_names, 'dependency set changed beyond the source replacement'
+          allowed = re.compile(r'^(why3-' + WHY3 + r'(\.tar\.gz)?|ocaml[0-9.]+-why3find-0f054b93c86ac7ba20bca7df5d1563a9a4434a30|creusot-why3|creusot-wrapped)$')
+          assert len(new_names) == 5 and all(allowed.fullmatch(name) for name in new_names), new_names
+          assert len(set(old) & set(new)) > 50, 'actual complete toolchain graph required'
+          old_framework, old_framework_drv = one(old, 'creusot-why3')
+          new_framework, new_framework_drv = one(new, 'creusot-why3')
+          old_framework_out = old_framework_drv['outputs']['out']['path']
+          new_framework_out = new_framework_drv['outputs']['out']['path']
+
+          def replace_path(value, before, after):
+              if isinstance(value, str):
+                  return value.replace(before, after)
+              if isinstance(value, list):
+                  return [replace_path(item, before, after) for item in value]
+              if isinstance(value, dict):
+                  return {key: replace_path(item, before, after) for key, item in value.items()}
+              return value
+
+          def wrapper_paths(drv):
+              name = 'chosenOutputs' if 'chosenOutputs' in drv['structuredAttrs'] else 'paths'
+              value = attribute(drv, name)
+              if name == 'chosenOutputs':
+                  assert isinstance(value, list) and value
+                  for item in value:
+                      assert isinstance(item, dict) and set(item) == {'paths', 'priority'}
+                      assert type(item['priority']) is int
+                      assert isinstance(item['paths'], list) and item['paths']
+                      assert all(isinstance(path, str) and path.startswith('/nix/store/') for path in item['paths'])
+              else:
+                  assert isinstance(value, str) and value
+              return name, value
+
+          old_paths_name, old_paths = wrapper_paths(old[old_root])
+          new_paths_name, new_paths = wrapper_paths(new[new_root])
+          assert old_paths_name == new_paths_name
+          assert replace_path(old_paths, old_framework_out, new_framework_out) == new_paths, 'free wrapper paths changed'
+
+          source_file = command('nix-store', '--realise', new_src).splitlines()[-1]
+          assert attribute(new_why_drv, 'src') == source_file, 'actual Why3 build selects another source'
+          assert hashlib.sha256(Path(source_file).read_bytes()).hexdigest() == HASH
+          items = []
+          with tarfile.open(source_file, 'r:gz') as tar:
+              for member in tar.getmembers():
+                  _, separator, name = member.name.partition('/')
+                  if not separator or not name:
+                      continue
+                  body = tar.extractfile(member).read() if member.isfile() else b''
+                  items.append({'path': name, 'type': member.type.decode(), 'mode': member.mode,
+                                'mtime': member.mtime, 'link': member.linkname,
+                                'sha256': hashlib.sha256(body).hexdigest()})
+          items.sort(key=lambda item: item['path'])
+          inventory = hashlib.sha256(json.dumps(items, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+          assert len(items) == 5382 and inventory == INVENTORY
+          receipt = {'source': SOURCE, 'driver': os.environ['GITHUB_SHA'], 'base': BASE,
+                     'creusotRevision': CREUSOT, 'why3Revision': WHY3,
+                     'originalRootDrv': old_root, 'candidateRootDrv': new_root,
+                     'actualWhy3Drv': new_why, 'actualWhy3SrcDrv': new_src, 'apiUrl': API,
+                     'flatArchiveSha256': HASH, 'relativeInventorySha256': inventory,
+                     'relativeMemberCount': len(items), 'changedDerivationNames': new_names,
+                     'unchangedDerivationCount': len(set(old) & set(new)),
+                     'freeWrapperPathsPreserved': True, 'allOtherPinsPreserved': True}
+          (out / 'receipt.json').write_text(json.dumps(receipt, indent=2) + '\n')
+          print(json.dumps(receipt))
+          PYPREFLIGHT
+      - name: Build the pinned toolchain
+        run: nix build 'path:./tools/nix/creusot' --out-link "$RUNNER_TEMP/creusot" --print-build-logs
+      - name: Seal the actual built toolchain closure
+        id: toolchain
+        env:
+          TOOLCHAIN_OPERATION: create
+        shell: bash
+        run: |
+          python3 - <<'PYCUSTODY'
+          from pathlib import Path
+          import hashlib,json,os,re,subprocess
+
+          SOURCE='3c8cd1db365cade9bc2691eb2e1ac748de3a8abc'
+          ROOT_DRV='/nix/store/xihrr3vf0np1fnfvnk4h5r7w5a4m8w6k-creusot-wrapped.drv'
+          ROOT_OUT='/nix/store/jpjvdwmixgx4zcqfc4sdjql5f6v7fqzv-creusot-wrapped'
+          HASH='6927674eaa81ee6a477f51ae921c5a4db6f28436e05dcb8011ebe3d418d940e5'
+          INVENTORY='19cbee0fc66de7afc86bb8055c2e981af1844e26e2c76782467e9fee4c621d6c'
+
+          def digest(value):return hashlib.sha256(value).hexdigest()
+          def canonical(value):return json.dumps(value,sort_keys=True,separators=(',',':')).encode()
+          def command(*args):return subprocess.check_output(args,text=True).strip()
+          def records(value):
+              assert isinstance(value,list) and len(value)>10
+              paths=[]
+              for item in value:
+                  assert isinstance(item,dict) and set(item)=={'path','narHash'}
+                  assert isinstance(item['path'],str) and re.fullmatch(r'/nix/store/[0123456789abcdfghijklmnpqrsvwxyz]{32}-[A-Za-z0-9+._?=-]+',item['path'])
+                  assert isinstance(item['narHash'],str) and re.fullmatch(r'sha256:[0123456789abcdfghijklmnpqrsvwxyz]{52}',item['narHash'])
+                  paths.append(item['path'])
+              assert paths==sorted(set(paths)) and ROOT_OUT in paths
+              return value
+
+          def source_receipt(value,context):
+              assert isinstance(value,dict)
+              assert value['source']==SOURCE and value['driver']==context['driver']
+              assert value['candidateRootDrv']==ROOT_DRV
+              assert value['flatArchiveSha256']==HASH and value['relativeInventorySha256']==INVENTORY
+              assert type(value['relativeMemberCount']) is int and value['relativeMemberCount']==5382
+              assert value['freeWrapperPathsPreserved'] is True and value['allOtherPinsPreserved'] is True
+              assert type(value['unchangedDerivationCount']) is int and value['unchangedDerivationCount']==2711
+
+          def validate_manifest(value,context,receipt_sha,actual=None):
+              assert isinstance(value,dict) and set(value)=={'schema','version','role','proofReplayed','context','rootDerivation','toolchainRoot','sourceReceiptSha256','closureSha256','closure'}
+              assert value['schema']=='vize.creusot.toolchain-prerequisite'
+              assert type(value['version']) is int and value['version']==1
+              assert value['role']=='build-only' and value['proofReplayed'] is False
+              assert value['context']==context
+              assert value['rootDerivation']==ROOT_DRV and value['toolchainRoot']==ROOT_OUT
+              assert value['sourceReceiptSha256']==receipt_sha
+              closure=records(value['closure'])
+              assert value['closureSha256']==digest(canonical(closure))
+              if actual is not None:assert closure==records(actual),'restored closure differs from built prerequisite'
+
+          def store_closure():
+              paths=sorted(set(command('nix-store','--query','--requisites',ROOT_OUT).splitlines()))
+              return records([{'path':p,'narHash':command('nix-store','--query','--hash',p)} for p in paths])
+
+          def main():
+              operation=os.environ['TOOLCHAIN_OPERATION']
+              assert operation in ['create','verify']
+              assert command('git','rev-parse','HEAD')==SOURCE
+              assert command('git','status','--porcelain','--untracked-files=no')==''
+              context={'source':SOURCE,'sourceTree':command('git','rev-parse','HEAD^{tree}'),'driver':os.environ['GITHUB_SHA'],'runId':os.environ['GITHUB_RUN_ID'],'runAttempt':os.environ['GITHUB_RUN_ATTEMPT']}
+              for key in ['sourceTree','driver']:assert re.fullmatch(r'[a-f0-9]{40}',context[key])
+              for key in ['runId','runAttempt']:assert re.fullmatch(r'[1-9][0-9]*',context[key])
+              directory=Path(os.environ['RUNNER_TEMP'])/('why3-source-proof' if operation=='create' else 'creusot-toolchain-prerequisite')
+              receipt_path=directory/'receipt.json'
+              assert directory.is_absolute() and directory.resolve()==directory and not receipt_path.is_symlink()
+              receipt_bytes=receipt_path.read_bytes();receipt=json.loads(receipt_bytes)
+              source_receipt(receipt,context)
+              receipt_sha=digest(receipt_bytes)
+              manifest_path=directory/'toolchain.json'
+              if operation=='verify':
+                  assert not manifest_path.is_symlink()
+                  body=manifest_path.read_bytes()
+                  expected=os.environ['EXPECTED_TOOLCHAIN_MANIFEST_SHA256']
+                  assert re.fullmatch(r'[a-f0-9]{64}',expected)
+                  assert digest(body)==expected,'protected prerequisite manifest digest changed'
+                  manifest=json.loads(body)
+                  validate_manifest(manifest,context,receipt_sha)
+              attr='path:./tools/nix/creusot#packages.x86_64-linux.default'
+              assert command('nix','eval','--raw',attr+'.drvPath')==ROOT_DRV
+              assert command('nix','eval','--raw',attr+'.outPath')==ROOT_OUT
+              if operation=='create':assert os.path.realpath(Path(os.environ['RUNNER_TEMP'])/'creusot')==ROOT_OUT
+              # Check physical cached bytes; never repair a mismatching cache in place.
+              subprocess.run(['nix-store','--verify','--check-contents'],check=True)
+              actual=store_closure()
+              if operation=='create':
+                  manifest={'schema':'vize.creusot.toolchain-prerequisite','version':1,'role':'build-only','proofReplayed':False,'context':context,'rootDerivation':ROOT_DRV,'toolchainRoot':ROOT_OUT,'sourceReceiptSha256':receipt_sha,'closureSha256':digest(canonical(actual)),'closure':actual}
+                  validate_manifest(manifest,context,receipt_sha,actual)
+                  body=json.dumps(manifest,indent=2).encode()+b'\n'
+                  manifest_path.write_bytes(body)
+                  with open(os.environ['GITHUB_OUTPUT'],'a') as output:output.write('sha256='+digest(body)+'\n')
+              else:validate_manifest(manifest,context,receipt_sha,actual)
+              print(json.dumps({'operation':operation,'source':SOURCE,'rootDerivation':ROOT_DRV,'toolchainRoot':ROOT_OUT,'closureSha256':manifest['closureSha256'],'paths':len(actual),'proofReplayed':False}))
+
+          if __name__=='__main__':main()
+          PYCUSTODY
+      - name: Retain actual derivation and source receipts
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: creusot-toolchain-prerequisite-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/why3-source-proof
+          if-no-files-found: error
+          retention-days: 30
   prove:
+    needs: prepare-toolchain
     name: Creusot proofs
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -41,6 +362,109 @@ jobs:
           primary-key: creusot-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/nix/creusot/flake.nix', 'tools/nix/creusot/flake.lock') }}
           restore-prefixes-first-match: creusot-${{ runner.os }}-${{ runner.arch }}-
           gc-max-store-size-linux: 8G
+      - name: Download the immutable toolchain prerequisite manifest
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: creusot-toolchain-prerequisite-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/creusot-toolchain-prerequisite
+          digest-mismatch: error
+      - name: Verify the restored immutable toolchain closure
+        id: toolchain
+        env:
+          TOOLCHAIN_OPERATION: verify
+          EXPECTED_TOOLCHAIN_MANIFEST_SHA256: ${{ needs.prepare-toolchain.outputs.sha256 }}
+        shell: bash
+        run: |
+          python3 - <<'PYCUSTODY'
+          from pathlib import Path
+          import hashlib,json,os,re,subprocess
+
+          SOURCE='3c8cd1db365cade9bc2691eb2e1ac748de3a8abc'
+          ROOT_DRV='/nix/store/xihrr3vf0np1fnfvnk4h5r7w5a4m8w6k-creusot-wrapped.drv'
+          ROOT_OUT='/nix/store/jpjvdwmixgx4zcqfc4sdjql5f6v7fqzv-creusot-wrapped'
+          HASH='6927674eaa81ee6a477f51ae921c5a4db6f28436e05dcb8011ebe3d418d940e5'
+          INVENTORY='19cbee0fc66de7afc86bb8055c2e981af1844e26e2c76782467e9fee4c621d6c'
+
+          def digest(value):return hashlib.sha256(value).hexdigest()
+          def canonical(value):return json.dumps(value,sort_keys=True,separators=(',',':')).encode()
+          def command(*args):return subprocess.check_output(args,text=True).strip()
+          def records(value):
+              assert isinstance(value,list) and len(value)>10
+              paths=[]
+              for item in value:
+                  assert isinstance(item,dict) and set(item)=={'path','narHash'}
+                  assert isinstance(item['path'],str) and re.fullmatch(r'/nix/store/[0123456789abcdfghijklmnpqrsvwxyz]{32}-[A-Za-z0-9+._?=-]+',item['path'])
+                  assert isinstance(item['narHash'],str) and re.fullmatch(r'sha256:[0123456789abcdfghijklmnpqrsvwxyz]{52}',item['narHash'])
+                  paths.append(item['path'])
+              assert paths==sorted(set(paths)) and ROOT_OUT in paths
+              return value
+
+          def source_receipt(value,context):
+              assert isinstance(value,dict)
+              assert value['source']==SOURCE and value['driver']==context['driver']
+              assert value['candidateRootDrv']==ROOT_DRV
+              assert value['flatArchiveSha256']==HASH and value['relativeInventorySha256']==INVENTORY
+              assert type(value['relativeMemberCount']) is int and value['relativeMemberCount']==5382
+              assert value['freeWrapperPathsPreserved'] is True and value['allOtherPinsPreserved'] is True
+              assert type(value['unchangedDerivationCount']) is int and value['unchangedDerivationCount']==2711
+
+          def validate_manifest(value,context,receipt_sha,actual=None):
+              assert isinstance(value,dict) and set(value)=={'schema','version','role','proofReplayed','context','rootDerivation','toolchainRoot','sourceReceiptSha256','closureSha256','closure'}
+              assert value['schema']=='vize.creusot.toolchain-prerequisite'
+              assert type(value['version']) is int and value['version']==1
+              assert value['role']=='build-only' and value['proofReplayed'] is False
+              assert value['context']==context
+              assert value['rootDerivation']==ROOT_DRV and value['toolchainRoot']==ROOT_OUT
+              assert value['sourceReceiptSha256']==receipt_sha
+              closure=records(value['closure'])
+              assert value['closureSha256']==digest(canonical(closure))
+              if actual is not None:assert closure==records(actual),'restored closure differs from built prerequisite'
+
+          def store_closure():
+              paths=sorted(set(command('nix-store','--query','--requisites',ROOT_OUT).splitlines()))
+              return records([{'path':p,'narHash':command('nix-store','--query','--hash',p)} for p in paths])
+
+          def main():
+              operation=os.environ['TOOLCHAIN_OPERATION']
+              assert operation in ['create','verify']
+              assert command('git','rev-parse','HEAD')==SOURCE
+              assert command('git','status','--porcelain','--untracked-files=no')==''
+              context={'source':SOURCE,'sourceTree':command('git','rev-parse','HEAD^{tree}'),'driver':os.environ['GITHUB_SHA'],'runId':os.environ['GITHUB_RUN_ID'],'runAttempt':os.environ['GITHUB_RUN_ATTEMPT']}
+              for key in ['sourceTree','driver']:assert re.fullmatch(r'[a-f0-9]{40}',context[key])
+              for key in ['runId','runAttempt']:assert re.fullmatch(r'[1-9][0-9]*',context[key])
+              directory=Path(os.environ['RUNNER_TEMP'])/('why3-source-proof' if operation=='create' else 'creusot-toolchain-prerequisite')
+              receipt_path=directory/'receipt.json'
+              assert directory.is_absolute() and directory.resolve()==directory and not receipt_path.is_symlink()
+              receipt_bytes=receipt_path.read_bytes();receipt=json.loads(receipt_bytes)
+              source_receipt(receipt,context)
+              receipt_sha=digest(receipt_bytes)
+              manifest_path=directory/'toolchain.json'
+              if operation=='verify':
+                  assert not manifest_path.is_symlink()
+                  body=manifest_path.read_bytes()
+                  expected=os.environ['EXPECTED_TOOLCHAIN_MANIFEST_SHA256']
+                  assert re.fullmatch(r'[a-f0-9]{64}',expected)
+                  assert digest(body)==expected,'protected prerequisite manifest digest changed'
+                  manifest=json.loads(body)
+                  validate_manifest(manifest,context,receipt_sha)
+              attr='path:./tools/nix/creusot#packages.x86_64-linux.default'
+              assert command('nix','eval','--raw',attr+'.drvPath')==ROOT_DRV
+              assert command('nix','eval','--raw',attr+'.outPath')==ROOT_OUT
+              if operation=='create':assert os.path.realpath(Path(os.environ['RUNNER_TEMP'])/'creusot')==ROOT_OUT
+              # Check physical cached bytes; never repair a mismatching cache in place.
+              subprocess.run(['nix-store','--verify','--check-contents'],check=True)
+              actual=store_closure()
+              if operation=='create':
+                  manifest={'schema':'vize.creusot.toolchain-prerequisite','version':1,'role':'build-only','proofReplayed':False,'context':context,'rootDerivation':ROOT_DRV,'toolchainRoot':ROOT_OUT,'sourceReceiptSha256':receipt_sha,'closureSha256':digest(canonical(actual)),'closure':actual}
+                  validate_manifest(manifest,context,receipt_sha,actual)
+                  body=json.dumps(manifest,indent=2).encode()+b'\n'
+                  manifest_path.write_bytes(body)
+                  with open(os.environ['GITHUB_OUTPUT'],'a') as output:output.write('sha256='+digest(body)+'\n')
+              else:validate_manifest(manifest,context,receipt_sha,actual)
+              print(json.dumps({'operation':operation,'source':SOURCE,'rootDerivation':ROOT_DRV,'toolchainRoot':ROOT_OUT,'closureSha256':manifest['closureSha256'],'paths':len(actual),'proofReplayed':False}))
+
+          if __name__=='__main__':main()
+          PYCUSTODY
       - name: Authenticate resolved free-toolchain closure and original source tree
         shell: bash
         run: |
