@@ -1,0 +1,15 @@
+<script setup lang="ts">
+import type { VNode, VNodeProps } from 'vue'
+const Hybrid = null as unknown as VNode & { new (): { $props: VNodeProps & { label: string } } }
+const Ctor = null as unknown as { new (): { $props: VNodeProps & { label: string } } }
+const Callable = null as unknown as VNode & ((props: VNodeProps & { label: string }) => VNode)
+const Node = null as unknown as VNode
+const bigintKey: bigint = 1n
+</script>
+<template>
+  <component :is="Hybrid" :key="bigintKey" label="x" />
+  <component :is="Callable" :key="bigintKey" label="x" />
+  <Hybrid :key="bigintKey" label="x" />
+  <component :is="Ctor" :key="bigintKey" label="x" />
+  <component :is="Node" :key="bigintKey" label="x" />
+</template>

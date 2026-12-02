@@ -2,7 +2,8 @@
 //! `key` binding is not a fresh component-prop assignment in vue-tsc.
 
 use super::super::{create_project_case_without_node_modules, write_test_vue_stub};
-use super::{create_project_case, resolve_test_tsgo_binary, snapshot_project_diagnostics};
+use super::real_vue::create_project_case;
+use super::{resolve_test_tsgo_binary, snapshot_project_diagnostics};
 
 #[test]
 fn vnode_dynamic_targets_do_not_add_component_key_errors() {
@@ -153,4 +154,65 @@ fn missing_vnode_type_keeps_dynamic_constructor_key_checks() {
             "exact={exact}"
         );
     }
+}
+
+#[test]
+fn vnode_shaped_callable_and_constructor_targets_keep_key_checks() {
+    if resolve_test_tsgo_binary().is_none() {
+        assert!(
+            std::env::var_os("VIZE_TEST_REQUIRE_TSGO").is_none(),
+            "required native checker must execute this regression"
+        );
+        return;
+    }
+    let project = create_project_case(
+        "vnode-shaped-definite-components",
+        &[
+            (
+                "src/Hybrid.vue",
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/component-key-vnode-targets-20261202/Hybrid.vue.txt"
+                )),
+            ),
+            (
+                "tsconfig.json",
+                include_str!(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../tests/_fixtures/differential/typechecker/component-key-vnode-targets-20261202/tsconfig.json.txt"
+                )),
+            ),
+        ],
+    );
+    let diagnostics =
+        snapshot_project_diagnostics(&project).expect("check definite component keys");
+    let _ = std::fs::remove_dir_all(&project);
+    assert_eq!(
+        diagnostics
+            .iter()
+            .map(|(file, code, message)| (file.as_str(), *code, message.as_str()))
+            .collect::<Vec<_>>(),
+        [
+            (
+                "src/Hybrid.vue",
+                Some(2322),
+                "10:28:error Type 'bigint' is not assignable to type 'PropertyKey | undefined'."
+            ),
+            (
+                "src/Hybrid.vue",
+                Some(2322),
+                "11:30:error Type 'bigint' is not assignable to type 'PropertyKey | undefined'."
+            ),
+            (
+                "src/Hybrid.vue",
+                Some(2322),
+                "12:12:error Type 'bigint' is not assignable to type 'PropertyKey | undefined'."
+            ),
+            (
+                "src/Hybrid.vue",
+                Some(2322),
+                "13:26:error Type 'bigint' is not assignable to type 'PropertyKey | undefined'."
+            ),
+        ]
+    );
 }
