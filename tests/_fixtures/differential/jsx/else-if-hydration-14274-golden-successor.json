@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "causePullRequest": 14274,
+  "rendererSource": "8bf980df5f66821d00e445dfec1c8c6d1d3f1f26",
+  "restorations": [
+    {
+      "path": "crates/vize_atelier_jsx/tests/snapshots/vapor_ssr__client_codegen_matrix_when_ssr_is_off.snap",
+      "sha256": "8bdc9f8f30afbda82f23fe9e86c798f58c755bb62b4b6cfead189db1fd5af5f1",
+      "sourceCommit": "183dfa6521c77870e5431adca07ce5867fb8470a"
+    },
+    {
+      "path": "crates/vize_atelier_jsx/tests/snapshots/vapor_ssr__client_codegen_matrix_when_ssr_is_off_child_values_6890_inert_template.snap",
+      "sha256": "67ba6b3bd6a97be4510562ac8d25a77a947cd5f8e7a628b155a8d957fcbdc01a",
+      "sourceCommit": "183dfa6521c77870e5431adca07ce5867fb8470a"
+    },
+    {
+      "path": "crates/vize_atelier_jsx/tests/snapshots/vapor_ssr__client_codegen_matrix_when_ssr_is_off_child_values_6890.snap",
+      "sha256": "98d210bde287b11c51c620e6ffc091374d224be7c46c4950d3062313b6eb8289",
+      "sourceCommit": "183dfa6521c77870e5431adca07ce5867fb8470a"
+    },
+    {
+      "path": "crates/vize_atelier_jsx/tests/snapshots/parity_vapor__vapor_parity_matrix_snapshot.snap",
+      "sha256": "2a1de1521e730979268ed5d99ae1fa18c420914e6191a1a79f92d13445d150c4",
+      "sourceCommit": "183dfa6521c77870e5431adca07ce5867fb8470a"
+    }
+  ],
+  "previous": "crates/vize_atelier_jsx/tests/snapshots/vapor_ssr__client_codegen_matrix_when_ssr_is_off_child_values_6890_inert_template.snap",
+  "previousSha256": "67ba6b3bd6a97be4510562ac8d25a77a947cd5f8e7a628b155a8d957fcbdc01a",
+  "successor": "crates/vize_atelier_jsx/tests/snapshots/vapor_ssr__client_codegen_matrix_when_ssr_is_off_child_values_6890_else_if_hydration_14274.snap",
+  "successorSha256": "66a362ab204ae793d48fe010737b911104a3cbb493609765c69cd0ecaaa13e90",
+  "onlyChange": {
+    "before": "}, 5 /* TRUE_SINGLE_ROOT, FALSE_SINGLE_ROOT */), 5 /* TRUE_SINGLE_ROOT, FALSE_SINGLE_ROOT */)",
+    "after": "}, 5 /* TRUE_SINGLE_ROOT, FALSE_SINGLE_ROOT */), 13 /* TRUE_SINGLE_ROOT, FALSE_ELSE_IF */)"
+  },
+  "runtime": "The current source-built JSX branch shapes are independently hydrated and updated against the pinned official Vue rc.17 compiler by jsx_else_if_hydration."
+}
