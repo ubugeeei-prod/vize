@@ -14,18 +14,14 @@ impl EmitDocument {
         generated: String,
         positions: impl IntoIterator<Item = (u32, u32)>,
     ) -> Option<Self> {
-        let mut source_links: Vec<_> = self
-            .links
-            .iter()
-            .map(|link| {
-                let copied = self
-                    .text
-                    .get(link.generated.start as usize..link.generated.end as usize)
-                    .zip(source.get(link.authored.start as usize..link.authored.end as usize))
-                    .is_some_and(|(output, input)| output == input);
-                (link, copied)
-            })
-            .collect();
+        let mut source_links = Vec::with_capacity(self.links.len());
+        for link in &self.links {
+            let output = self
+                .text
+                .get(link.generated.start as usize..link.generated.end as usize)?;
+            let input = source.get(link.authored.start as usize..link.authored.end as usize)?;
+            source_links.push((link, output == input));
+        }
         source_links.sort_by_key(|(link, _)| link.generated.start);
         let mut end = 0;
         let ends: Vec<_> = source_links
@@ -103,6 +99,31 @@ mod tests {
         assert!(
             original
                 .remap_positions(source, generated, [(1, 3)])
+                .is_none()
+        );
+    }
+
+    #[test]
+    fn invalid_retained_ranges_refuse_composition_instead_of_becoming_clamped_anchors() {
+        let mut invalid_source = EmitDocument::default();
+        invalid_source.push_linked("x", Span::new(1, 2));
+        assert!(
+            invalid_source
+                .remap_positions("é", String::from("x"), [(0, 0)])
+                .is_none()
+        );
+        let invalid_generated = EmitDocument::from_parts(
+            String::from("é"),
+            alloc::vec![super::SpanLink {
+                generated: Span::new(1, 2),
+                authored: Span::new(0, 1),
+                name: None,
+                segment: true,
+            }],
+        );
+        assert!(
+            invalid_generated
+                .remap_positions("x", String::from("x"), [(0, 0)])
                 .is_none()
         );
     }
