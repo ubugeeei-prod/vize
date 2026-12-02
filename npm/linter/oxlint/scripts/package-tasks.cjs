@@ -266,6 +266,13 @@ const tasks = {
       "arguments": [
         "src/attribute-ignore-tags-oxlint.test.ts"
       ]
+    },
+    {
+      "program": "node",
+      "arguments": [
+        "--test",
+        "src/tailwind-rules.test.ts"
+      ]
     }
   ]
 };

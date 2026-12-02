@@ -23,11 +23,25 @@ export const ecosystemMuseaVaporExplanations: readonly ExplanationRecord[] = [
     'nav の内側にあるリンクに `to="/settings"` で移動先を明示します。',
   ],
   [
+    "ecosystem/tailwind-no-conflicting-classes",
+    "The later p-4 overrides p-2, because both set padding.",
+    "One padding class remains with the font-size class.",
+    "後ろの p-4 が p-2 を上書きします。どちらも padding を設定するためです。",
+    "padding のクラスを 1 つだけ残し、font-size のクラスと組み合わせます。",
+  ],
+  [
     "ecosystem/tailwind-no-duplicate-classes",
     "The list passed to cn() repeats the flex class.",
     "Each class appears once in the list.",
     "cn() に渡したリストで flex クラスが重複しています。",
     "リストの各クラスを 1 回だけ書きます。",
+  ],
+  [
+    "ecosystem/tailwind-no-unknown-classes",
+    "rounded-wer is a typo that Tailwind generates no CSS for.",
+    "rounded-lg is a class the Tailwind design system generates.",
+    "rounded-wer は Tailwind が CSS を生成しない書き間違いです。",
+    "rounded-lg は Tailwind のデザインシステムが生成するクラスです。",
   ],
   [
     "ecosystem/tailwind-no-unnecessary-whitespace",

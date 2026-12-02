@@ -378,14 +378,16 @@ description: "Vize linter 提供的全部规则，按类别分组。打开规则
 | <span id="vapor-prefer-static-class"></span>[`vapor/prefer-static-class`](./reference/vapor-prefer-static-class.md) | 字符串字面量优先使用静态 class，而不是动态 class 绑定。 | `nuxt`, `opinionated` | ✓ |
 | <span id="vapor-require-vapor-attribute"></span>[`vapor/require-vapor-attribute`](./reference/vapor-require-vapor-attribute.md) | 建议为 script setup 添加 vapor 属性。 | `nuxt`, `opinionated` |  |
 
-## 生态系统与 Nuxt 规则 (15)
+## 生态系统与 Nuxt 规则 (17)
 
 | 规则 | 检查内容 | 预设 | 自动修复 |
 | --- | --- | --- | --- |
 | <span id="ecosystem-nuxt-prefer-nuxt-link"></span>[`ecosystem/nuxt-prefer-nuxt-link`](./reference/ecosystem-nuxt-prefer-nuxt-link.md) | 应用内部链接优先使用 NuxtLink。 | `nuxt` |  |
 | <span id="ecosystem-pinia-prefer-store-to-refs"></span>[`ecosystem/pinia-prefer-store-to-refs`](./reference/ecosystem-pinia-prefer-store-to-refs.md) | 解构 Pinia store 时优先使用 storeToRefs()。 | `ecosystem` |  |
 | <span id="ecosystem-router-link-require-to"></span>[`ecosystem/router-link-require-to`](./reference/ecosystem-router-link-require-to.md) | 要求 RouterLink 和 NuxtLink 组件具有 `to` 目标。 | `ecosystem` |  |
+| <span id="ecosystem-tailwind-no-conflicting-classes"></span>[`ecosystem/tailwind-no-conflicting-classes`](./reference/ecosystem-tailwind-no-conflicting-classes.md) | 禁止在同一类列表中出现相互覆盖的 Tailwind CSS 类。 | — |  |
 | <span id="ecosystem-tailwind-no-duplicate-classes"></span>[`ecosystem/tailwind-no-duplicate-classes`](./reference/ecosystem-tailwind-no-duplicate-classes.md) | 禁止 Tailwind CSS 类列表中出现重复的类。 | — | ✓ |
+| <span id="ecosystem-tailwind-no-unknown-classes"></span>[`ecosystem/tailwind-no-unknown-classes`](./reference/ecosystem-tailwind-no-unknown-classes.md) | 禁止使用 Tailwind CSS 不会生成的类。 | — |  |
 | <span id="ecosystem-tailwind-no-unnecessary-whitespace"></span>[`ecosystem/tailwind-no-unnecessary-whitespace`](./reference/ecosystem-tailwind-no-unnecessary-whitespace.md) | 禁止 Tailwind CSS 类列表中出现多余的空白。 | — | ✓ |
 | <span id="ecosystem-void-link-require-href"></span>[`ecosystem/void-link-require-href`](./reference/ecosystem-void-link-require-href.md) | 要求 Void Vue Link 组件具有 `href`。 | `ecosystem` |  |
 | <span id="ecosystem-void-link-valid-method"></span>[`ecosystem/void-link-valid-method`](./reference/ecosystem-void-link-valid-method.md) | 验证 Void Vue Link 的静态 method prop。 | `ecosystem` |  |

@@ -81,6 +81,7 @@ export default defineConfig({}).withVue({
 | `vue/no-mutating-props` | `{ shallowOnly?: boolean }` | 既定は `false` です。`true` では、プロパティ自体の再代入を禁止したまま、入れ子のプロパティの変更を許可します。 |
 | `vue/multi-word-component-names` | `{ ignores?: string[] }` | 組み込みの `App` と Vue コンポーネントの除外に加えるリストで、既定は空です。重複のない名前を完全一致で指定し、PascalCase の項目は kebab-case 表記も許可します。 |
 | `vue/no-use-v-if-with-v-for` | `{ allowUsingIterationVar?: boolean }` | 既定は `false` です。`true` では、同じ要素の `v-if` が `v-for` の反復変数を参照する場合だけ許可し、無関係な条件は引き続き報告します。 |
+| `ecosystem/tailwind-no-unknown-classes` | `{ ignore?: string[] }` | 既定は空のリストです。ほかの CSS が定義するクラスを正規表現で指定します。共有のエントリーとヘルパー名は [`linter.tailwind`](./options-template.md#tailwind-csslintertailwind) に書きます。 |
 | `vue/enforce-style-attribute` | `{ allow?: Array<"plain" \| "scoped" \| "module"> }` | 既定は `["scoped"]` です。許可する style ブロックのモードを指定します。 |
 | `vue/no-restricted-syntax` | `Array<string \| { selector: string, message?: string }>` または `{ selectors?: Array<string \| { selector: string, message?: string }> }` | 既定は `[]` です。eslint-plugin-vue 形式で、vue-eslint-parser のテンプレート AST と各式の TS-ESTree ノードに対する esquery セレクターを、任意のメッセージとともに指定します。[対応するセレクターのサブセット](#vue-no-restricted-syntax-selectors)を参照してください。範囲外のセレクターは設定エラーになります。 |
 | `vue/no-restricted-html-elements` | `string \| Array<string \| { element: string \| string[]; message?: string }>` | 設定するまで何も検査しません。指定した名前のネイティブ要素を報告します。エントリの `message` は既定の `Unexpected use of forbidden element <name>.` を置き換えます。同じ要素を複数のエントリが指定している場合は、最初のエントリのメッセージを使います。[禁止する要素](#vue-no-restricted-html-elements)を参照してください。 |

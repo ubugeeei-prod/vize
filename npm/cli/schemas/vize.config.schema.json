@@ -269,6 +269,34 @@
         "ruleOptions": {
           "$ref": "#/definitions/LintRuleOptions"
         },
+        "tailwind": {
+          "description": "Tailwind CSS settings shared by the ecosystem/tailwind-* rules",
+          "type": "object",
+          "properties": {
+            "entry": {
+              "description": "The Tailwind v4 CSS entry (the file that imports tailwindcss), or a map from file globs to entries for one entry per app",
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              ]
+            },
+            "callees": {
+              "description": "Helper functions whose arguments are class lists; replaces the built-in list (cn, clsx, cva, cx, tv, twMerge, ...)",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
         "categories": {
           "description": "Category-level severity overrides",
           "type": "object",
@@ -2808,6 +2836,19 @@
           "properties": {
             "ignorePattern": {
               "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "ecosystem/tailwind-no-unknown-classes": {
+          "type": "object",
+          "properties": {
+            "ignore": {
+              "description": "Regular expressions for class names that other CSS defines",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
             }
           },
           "additionalProperties": false

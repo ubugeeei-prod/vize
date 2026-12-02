@@ -226,3 +226,49 @@ Good with this config:
   <div v-html="sanitizedBody" />
 </template>
 ```
+
+## Tailwind CSS (`linter.tailwind`)
+
+The `ecosystem/tailwind-*` rules read every class list in a template: `class`, the strings,
+template literals, object keys and array items of `:class`, and the string arguments of class
+helper calls in any `v-bind` expression. `linter.tailwind` holds the settings they share.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `entry` | none | The Tailwind v4 CSS entry, the file that has `@import "tailwindcss"`. A relative path is found from the linted file's directory upwards. A map from file globs to entries gives each app of a monorepo its own entry; the first matching glob wins. |
+| `callees` | `cc`, `clb`, `clsx`, `cn`, `cnb`, `ctl`, `cva`, `cx`, `dcnb`, `objstr`, `tv`, `twJoin`, `twMerge` | Helper functions whose arguments are class lists. A list replaces the built-in names. |
+
+`ecosystem/tailwind-no-unknown-classes` and `ecosystem/tailwind-no-conflicting-classes` ask
+Tailwind's own design system for the entry, through the project's `tailwindcss` and
+`@tailwindcss/node` (installed with `@tailwindcss/vite`, `@tailwindcss/postcss` or
+`@tailwindcss/cli`). Theme values, `@utility`, `@custom-variant` and plugins all count. Vize starts
+Node.js once for the run (`VIZE_NODE` overrides the `node` on `PATH`), loads each entry once, and
+asks about each class once. When Tailwind cannot be loaded (no entry, a missing file, Tailwind not
+installed, or Tailwind v3), the first affected file shows one notice and those two rules skip their
+checks. The other Tailwind rules keep running.
+
+`ecosystem/tailwind-no-unknown-classes` also takes `{ ignore: string[] }`: regular expressions for
+classes that other CSS defines. Classes the component's own `<style>` blocks select, and the
+`group` and `peer` markers, are never reported.
+
+```ts
+import { defineConfig } from "@vizejs/vite-plugin/vite-plus";
+
+export default defineConfig({}).withVue({
+  linter: {
+    rules: {
+      "ecosystem/tailwind-no-unknown-classes": "warn",
+      "ecosystem/tailwind-no-conflicting-classes": "warn",
+    },
+    tailwind: {
+      entry: { "apps/web/**": "apps/web/src/app.css", "apps/admin/**": "apps/admin/src/main.css" },
+      callees: ["cn", "cva"],
+    },
+    ruleOptions: {
+      "ecosystem/tailwind-no-unknown-classes": { ignore: ["^js-"] },
+    },
+  },
+});
+```
+
+With Oxlint, put the same object under `settings.vize.tailwind`.

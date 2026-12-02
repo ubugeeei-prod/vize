@@ -23,6 +23,12 @@ pub(crate) static ENTRIES: &[(&str, &str, &str, &str)] = &[
         "要求 RouterLink 和 NuxtLink 组件提供 `to` 目标",
     ),
     (
+        "ecosystem/tailwind-no-conflicting-classes.description",
+        "Disallow Tailwind CSS classes that override each other in one class list",
+        "1 つのクラスリスト内で互いに上書きし合う Tailwind CSS のクラスを禁止する",
+        "禁止在同一类列表中出现相互覆盖的 Tailwind CSS 类",
+    ),
+    (
         "ecosystem/tailwind-no-duplicate-classes.description",
         "Disallow duplicate classes in Tailwind CSS class lists",
         "Tailwind CSS のクラスリストで同じクラスの重複を禁止する",
@@ -33,6 +39,12 @@ pub(crate) static ENTRIES: &[(&str, &str, &str, &str)] = &[
         "Disallow unnecessary whitespace in Tailwind CSS class lists",
         "Tailwind CSS のクラスリストで不要な空白を禁止する",
         "禁止 Tailwind CSS 类列表中出现多余的空白",
+    ),
+    (
+        "ecosystem/tailwind-no-unknown-classes.description",
+        "Disallow classes that Tailwind CSS does not generate",
+        "Tailwind CSS が生成しないクラスを禁止する",
+        "禁止使用 Tailwind CSS 不会生成的类",
     ),
     (
         "ecosystem/void-link-require-href.description",

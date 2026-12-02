@@ -340,6 +340,7 @@ class LintRuleOptions {
   `vue/no-static-inline-styles`: LintRuleOptionTypes.NoStaticInlineStylesOptions? = null
   `vue/no-unused-components`: LintRuleOptionTypes.NoUnusedComponentsOptions? = null
   `vue/no-v-html`: LintRuleOptionTypes.NoVHtmlOptions? = null
+  `ecosystem/tailwind-no-unknown-classes`: LintRuleOptionTypes.TailwindUnknownClassesOptions? = null
 }
 
 class LinterConfig {
@@ -378,6 +379,9 @@ class LinterConfig {
 
   /// Typed per-rule options for rules that accept project-local configuration.
   ruleOptions: LintRuleOptions? = null
+
+  /// Tailwind CSS settings shared by the ecosystem/tailwind-* rules.
+  tailwind: LintRuleOptionTypes.TailwindSettings? = null
 
   /// Category-level severity overrides.
   categories: Mapping<RuleCategory, RuleSeverity> = new Mapping {}

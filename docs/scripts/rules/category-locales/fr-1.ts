@@ -39,10 +39,20 @@ export const frenchRules1 = {
     "Le RouterLink imbriqué n’a pas de destination `to` ; il ne peut pas compter sur la transmission automatique des attributs racines.",
     '`to="/settings"` fournit explicitement la destination du lien imbriqué.',
   ],
+  "ecosystem/tailwind-no-conflicting-classes": [
+    "Interdire les classes Tailwind CSS qui se remplacent dans une même liste",
+    "Le p-4 placé après remplace p-2, car les deux définissent padding.",
+    "Une seule classe de padding reste, avec la classe de taille de police.",
+  ],
   "ecosystem/tailwind-no-duplicate-classes": [
     "Interdire les classes en double dans les listes de classes Tailwind CSS",
     "La liste passée à cn() répète la classe flex.",
     "Chaque classe n’apparaît qu’une fois dans la liste.",
+  ],
+  "ecosystem/tailwind-no-unknown-classes": [
+    "Interdire les classes que Tailwind CSS ne génère pas",
+    "rounded-wer est une faute de frappe pour laquelle Tailwind ne génère aucun CSS.",
+    "rounded-lg est une classe que le système de design Tailwind génère.",
   ],
   "ecosystem/tailwind-no-unnecessary-whitespace": [
     "Interdire les espaces inutiles dans les listes de classes Tailwind CSS",

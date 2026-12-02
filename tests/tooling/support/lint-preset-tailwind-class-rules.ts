@@ -5,11 +5,13 @@ import { canonical, identity, jsonBytes } from "./lint-preset-source-successors.
 const membershipPath =
   "crates/vize_patina/src/preset/snapshots/vize_patina__preset__tests__lint_preset_rule_membership.snap";
 
-// This branch adds two opt-in Tailwind CSS class-list rules. No preset
-// enables them, so only the opt-in list changes.
+// The Tailwind CSS rules are opt-in: no preset enables them, so only the
+// opt-in list changes.
 const rules = [
   "ecosystem/tailwind-no-unnecessary-whitespace",
   "ecosystem/tailwind-no-duplicate-classes",
+  "ecosystem/tailwind-no-unknown-classes",
+  "ecosystem/tailwind-no-conflicting-classes",
 ] as const;
 
 // Remove only those opt-in entries before the older ledgers replay.
@@ -18,8 +20,8 @@ const rules = [
 export function inverseTailwindClassRules(name: string, body: Buffer): Buffer {
   if (name !== membershipPath) return body;
   identity(body, {
-    bytes: 40487,
-    sha256: "1ac0f36c072c1ef7dc23942ac0ba07e404a9531825bef29dced238e933e6acfc",
+    bytes: 40581,
+    sha256: "62718702706399c8cc82fa68f44b043e6373610806d67c44f5b343a1d981a3e6",
   });
   const text = body.toString();
   const at = text.indexOf("{");

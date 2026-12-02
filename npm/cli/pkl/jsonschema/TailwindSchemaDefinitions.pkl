@@ -1,0 +1,44 @@
+/// JSON Schema for the Tailwind CSS settings and rule options.
+module vize.jsonschema.TailwindSchemaDefinitions
+
+import "@json_schema/JsonSchema.pkl"
+
+local stringList: JsonSchema = new JsonSchema {
+  type = "array"
+  items = new JsonSchema { type = "string" }
+}
+
+/// `linter.tailwind`.
+settingsDef: JsonSchema = new JsonSchema {
+  type = "object"
+  description = "Tailwind CSS settings shared by the ecosystem/tailwind-* rules"
+  properties {
+    ["entry"] = new JsonSchema {
+      description = "The Tailwind v4 CSS entry (the file that imports tailwindcss), or a map from file globs to entries for one entry per app"
+      oneOf = new Listing {
+        new JsonSchema { type = "string" }
+        new JsonSchema {
+          type = "object"
+          additionalProperties = new JsonSchema { type = "string" }
+        }
+      }
+    }
+    ["callees"] = (stringList) {
+      description = "Helper functions whose arguments are class lists; replaces the built-in list (cn, clsx, cva, cx, tv, twMerge, ...)"
+    }
+  }
+  additionalProperties = false
+}
+
+/// Rule options merged into `linter.ruleOptions`.
+ruleOptionProperties: Mapping<String, JsonSchema> = new {
+  ["ecosystem/tailwind-no-unknown-classes"] = new JsonSchema {
+    type = "object"
+    properties {
+      ["ignore"] = (stringList) {
+        description = "Regular expressions for class names that other CSS defines"
+      }
+    }
+    additionalProperties = false
+  }
+}

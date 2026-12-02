@@ -46,8 +46,11 @@ export const purposeJa: Readonly<Record<string, string>> = {
   "ecosystem/nuxt-prefer-nuxt-link": "Nuxt の内部リンクに NuxtLink を使います。",
   "ecosystem/pinia-prefer-store-to-refs": "Pinia store の分割代入に storeToRefs() を使います。",
   "ecosystem/router-link-require-to": "RouterLink / NuxtLink に to を指定します。",
+  "ecosystem/tailwind-no-conflicting-classes":
+    "同じクラスリストで互いに上書きし合う Tailwind CSS のクラスを検出します。",
   "ecosystem/tailwind-no-duplicate-classes":
     "Tailwind CSS のクラスリストで重複したクラスを検出します。",
+  "ecosystem/tailwind-no-unknown-classes": "Tailwind CSS が生成しないクラスを検出します。",
   "ecosystem/tailwind-no-unnecessary-whitespace":
     "Tailwind CSS のクラスリストにある不要な空白を検出します。",
   "ecosystem/void-link-require-href": "Void Vue の Link に href を指定します。",

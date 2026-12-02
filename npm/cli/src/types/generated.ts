@@ -252,6 +252,23 @@ export interface LinterConfig {
   };
   ruleOptions?: LintRuleOptions;
   /**
+   * Tailwind CSS settings shared by the ecosystem/tailwind-* rules
+   */
+  tailwind?: {
+    /**
+     * The Tailwind v4 CSS entry (the file that imports tailwindcss), or a map from file globs to entries for one entry per app
+     */
+    entry?:
+      | string
+      | {
+          [k: string]: string;
+        };
+    /**
+     * Helper functions whose arguments are class lists; replaces the built-in list (cn, clsx, cva, cx, tv, twMerge, ...)
+     */
+    callees?: string[];
+  };
+  /**
    * Category-level severity overrides
    */
   categories?: {
@@ -942,6 +959,12 @@ export interface LintRuleOptions {
   };
   "vue/no-v-html"?: {
     ignorePattern?: string;
+  };
+  "ecosystem/tailwind-no-unknown-classes"?: {
+    /**
+     * Regular expressions for class names that other CSS defines
+     */
+    ignore?: string[];
   };
 }
 export interface NoRestrictedGlobalsOptions {

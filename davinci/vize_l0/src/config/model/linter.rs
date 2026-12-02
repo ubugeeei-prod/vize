@@ -3,7 +3,7 @@
 use serde::{Deserialize, Serialize};
 
 use super::linter_execution::LinterExecutionOptions;
-use super::linter_rule_options::ConfigLintRuleOptions;
+use super::linter_rule_options::{ConfigLintRuleOptions, TailwindSettings};
 use crate::{FxHashMap, String};
 
 const CATEGORY_LINT_MARKER_PREFIX: &str = "__vize_internal/category/";
@@ -35,8 +35,23 @@ pub struct LinterConfig {
 /// than the public [`LinterConfig`], so the public surface stays additively
 /// stable for `cargo-semver-checks` (mirroring `type_aware`/`categories`).
 #[derive(Debug, Clone, Default, Deserialize)]
-#[serde(default, rename_all = "camelCase")]
+#[serde(from = "RawLinterFields")]
 pub(crate) struct RawLinterConfig {
+    config: LinterConfig,
+    type_aware: bool,
+    strict_reactivity: bool,
+    no_inline_config: Option<bool>,
+    report_unused_disable_directives: Option<bool>,
+    execution: LinterExecutionOptions,
+    categories: FxHashMap<String, LintRuleSeverity>,
+    rule_options: ConfigLintRuleOptions,
+}
+
+/// The authored `linter` object. `tailwind` travels inside the rule options so
+/// `entries[]` scope it like any other rule option.
+#[derive(Default, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+struct RawLinterFields {
     #[serde(flatten)]
     config: LinterConfig,
     type_aware: bool,
@@ -47,6 +62,26 @@ pub(crate) struct RawLinterConfig {
     execution: LinterExecutionOptions,
     categories: FxHashMap<String, LintRuleSeverity>,
     rule_options: ConfigLintRuleOptions,
+    tailwind: Option<TailwindSettings>,
+}
+
+impl From<RawLinterFields> for RawLinterConfig {
+    fn from(fields: RawLinterFields) -> Self {
+        let mut rule_options = fields.rule_options;
+        if let Some(settings) = fields.tailwind {
+            rule_options.set_tailwind_settings(settings);
+        }
+        Self {
+            config: fields.config,
+            type_aware: fields.type_aware,
+            strict_reactivity: fields.strict_reactivity,
+            no_inline_config: fields.no_inline_config,
+            report_unused_disable_directives: fields.report_unused_disable_directives,
+            execution: fields.execution,
+            categories: fields.categories,
+            rule_options,
+        }
+    }
 }
 
 impl RawLinterConfig {

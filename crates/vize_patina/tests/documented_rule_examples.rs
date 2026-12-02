@@ -22,6 +22,12 @@ fn documented_type_aware_examples_match_with_the_required_corsa_runtime() {
     public_expression_reports::verify_required_reports();
 }
 
+/// Rules whose findings come from the project's Tailwind design system.
+const DESIGN_SYSTEM_RULES: [&str; 2] = [
+    "ecosystem/tailwind-no-conflicting-classes",
+    "ecosystem/tailwind-no-unknown-classes",
+];
+
 fn reference_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/content/rules/reference")
 }
@@ -42,7 +48,7 @@ fn verify_examples(type_aware: bool) {
     ];
     assert_eq!(
         paths.len(),
-        377 + operational_pages.len(),
+        379 + operational_pages.len(),
         "all current rule implementations and authored operational diagnostics"
     );
     for page in operational_pages {
@@ -54,10 +60,11 @@ fn verify_examples(type_aware: bool) {
     // Parser/project examples have their own full-report and failure controls.
     // Keep the complete registered-rule preset/configuration corpus.
     paths.retain(|path| !operational_pages.contains(&path.file_name().unwrap().to_str().unwrap()));
-    assert_eq!(paths.len(), 377, "all current rule implementations");
+    assert_eq!(paths.len(), 379, "all current rule implementations");
     let mut checked = 0;
     let mut unavailable = 0;
     let mut parser_owned = 0;
+    let mut design_system = 0;
     let mut failures = Vec::new();
     for path in paths {
         let page = std::fs::read_to_string(&path).expect("reference page");
@@ -66,6 +73,12 @@ fn verify_examples(type_aware: bool) {
             .find_map(|line| line.strip_prefix("# `").and_then(|id| id.strip_suffix('`')))
             .expect("literal rule identity");
         if rule.starts_with("type/") != type_aware {
+            continue;
+        }
+        // Their examples need a project with Tailwind installed; the Oxlint
+        // Tailwind test runs them against a real Tailwind v4 project.
+        if DESIGN_SYSTEM_RULES.contains(&rule) {
+            design_system += 1;
             continue;
         }
         checked += 1;
@@ -130,6 +143,7 @@ fn verify_examples(type_aware: bool) {
     assert_eq!(checked, if type_aware { 46 } else { 331 });
     assert_eq!(unavailable, if type_aware { 0 } else { 2 });
     assert_eq!(parser_owned, if type_aware { 0 } else { 1 });
+    assert_eq!(design_system, if type_aware { 0 } else { 2 });
     eprintln!(
         "documentation corpus: catalog={checked} non_emitted={unavailable} parser_owned={parser_owned} type_aware={type_aware}"
     );

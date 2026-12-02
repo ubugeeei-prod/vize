@@ -324,3 +324,14 @@ class NoUnusedComponentsOptions {
 class NoVHtmlOptions {
   ignorePattern: String? = null
 }
+
+/// `linter.tailwind`: the Tailwind v4 CSS entry, or one entry per file glob, and the
+/// helper functions whose arguments are class lists.
+class TailwindSettings {
+  entry: (String | Mapping<String, String>)? = null
+  callees: Listing<String>? = null
+}
+
+class TailwindUnknownClassesOptions {
+  ignore: Listing<String>? = null
+}
