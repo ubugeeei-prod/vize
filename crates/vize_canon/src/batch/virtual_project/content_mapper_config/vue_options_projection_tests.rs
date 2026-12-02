@@ -65,7 +65,11 @@ const ROWS: &[(&str, &str, &str)] = &[
     ("inferComponentDollarRefs", "", TEMPLATE_GLOBALS),
     ("inferTemplateDollarRefs", "", TEMPLATE_GLOBALS),
     ("inferTemplateDollarSlots", "", TEMPLATE_GLOBALS),
-    ("inferTemplateDollarAttrs", "", TEMPLATE_GLOBALS),
+    (
+        "inferTemplateDollarAttrs",
+        r#""fallthroughAttributes": true"#,
+        TEMPLATE_GLOBALS,
+    ),
     ("fallthroughAttributes", "", COMPONENT_ROOT),
     (
         "checkRequiredFallthroughAttributes",

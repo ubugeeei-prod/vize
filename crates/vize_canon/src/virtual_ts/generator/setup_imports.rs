@@ -7,7 +7,7 @@ use oxc_ast::AstKind;
 use oxc_ast::ast::{ImportDeclarationSpecifier, ImportOrExportKind, Statement};
 use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
-use vize_carton::{String, append};
+use vize_carton::{FxHashSet, String, append, config::VueVersion};
 use vize_croquis::script_parser::parse_program_for_analysis;
 use vize_l0::ts;
 
@@ -23,6 +23,9 @@ pub(super) struct SetupImportPlan {
     imports: Vec<ImportSpec>,
     slots_type: Option<TemplateSlotsType>,
     attrs_type: Option<String>,
+    native_attrs_helper: Option<String>,
+    accessor_attrs_type: Option<String>,
+    actual_accessor_return: bool,
     /// `<script setup>` binds `$slots` itself, which the template then reads.
     authored_dollar_slots: bool,
     /// Script consumers can read slots which have no template outlet.
@@ -40,19 +43,68 @@ struct ImportSpec {
 }
 
 impl SetupImportPlan {
+    pub(super) fn for_template(
+        (script, summary): (Option<&str>, &vize_croquis::Croquis),
+        template: Option<&vize_relief::RootNode<'_>>,
+        options: crate::virtual_ts::types::VirtualTsGenerationOptions<'_>,
+    ) -> (Self, FxHashSet<String>, FxHashSet<String>, bool) {
+        let (names, value_names, has_scope) =
+            super::spans::template_usage(summary, template, options);
+        // Reuse the existing read set: attrs typing adds no expression walk or
+        // parse. The import planner still proves ownership of Vue accessors.
+        let modern =
+            !options.legacy_vue2 && !matches!(options.dialect, VueVersion::V2 | VueVersion::V2_7);
+        let normalize_attrs = modern
+            && (value_names.contains("$attrs")
+                || script.is_some_and(|script| script.contains("useAttrs")));
+        let plan = Self::new(
+            script,
+            summary,
+            template,
+            options.check_options,
+            normalize_attrs,
+        );
+        (plan, names, value_names, has_scope)
+    }
+
     pub(super) fn new(
         script: Option<&str>,
         summary: &vize_croquis::Croquis,
         template: Option<&vize_relief::RootNode<'_>>,
         checks: crate::virtual_ts::types::VirtualTsCheckOptions,
+        normalize_attrs: bool,
     ) -> Self {
         let inferred_slots = super::component_public_types::infers_slots(summary, template, checks);
         let slots_type = checks.infer_template_dollar_slots.then(|| {
             super::component_public_types::template_slots_type(summary, inferred_slots, script)
         });
-        let attrs_type = checks.infer_template_dollar_attrs.then(|| {
-            let mut ty = String::from("import('vue').ComponentPublicInstance['$attrs']");
-            if checks.fallthrough_attributes
+        let native_attrs_helper = normalize_attrs.then(|| {
+            let mut name = String::from("$NativeAttrs");
+            let mut suffix = 0;
+            while script.is_some_and(|script| script.contains(name.as_str())) {
+                suffix += 1;
+                name.clear();
+                append!(name, "$NativeAttrs_{suffix}");
+            }
+            name
+        });
+        let attrs_type = (checks.infer_template_dollar_attrs || normalize_attrs).then(|| {
+            // Multiple runtime-dom packages can augment the same runtime-core
+            // through a project's paths mapping. Keep Vue's other public attrs,
+            // but read class/style from the same local native-element table as
+            // native prop checks, rather than another package's augmentation.
+            let mut ty = if let Some(helper) = &native_attrs_helper {
+                let mut ty = String::default();
+                append!(
+                    ty,
+                    "{helper}<import('vue').ComponentPublicInstance['$attrs']>"
+                );
+                ty
+            } else {
+                String::from("import('vue').ComponentPublicInstance['$attrs']")
+            };
+            if checks.infer_template_dollar_attrs
+                && checks.fallthrough_attributes
                 && let Some(inherited) =
                     super::fallthrough::fallthrough_attrs_type_ref(summary, template, checks)
             {
@@ -60,6 +112,21 @@ impl SetupImportPlan {
             }
             ty
         });
+        let actual_accessor_return = normalize_attrs && !checks.infer_template_dollar_attrs;
+        let accessor_attrs_type = script
+            .filter(|script| script.contains("useAttrs"))
+            .and(attrs_type.as_ref())
+            .map(|attrs| {
+                if actual_accessor_return && let Some(helper) = &native_attrs_helper {
+                    // The authored accessor may expose less than the public
+                    // instance; keep its actual return unless inference is on.
+                    let mut ty = String::default();
+                    append!(ty, "{helper}<__Attrs>");
+                    ty
+                } else {
+                    attrs.clone()
+                }
+            });
         let authored_dollar_slots =
             crate::virtual_ts::script_facts::with_bindings(summary, |bindings| {
                 bindings.is_script_setup() && bindings.contains_binding("$slots")
@@ -67,6 +134,9 @@ impl SetupImportPlan {
         let mut plan = Self {
             slots_type,
             attrs_type,
+            native_attrs_helper,
+            accessor_attrs_type,
+            actual_accessor_return,
             authored_dollar_slots,
             inferred_slots,
             ..Self::default()
@@ -216,13 +286,26 @@ impl SetupImportPlan {
     }
 
     pub(super) fn emit_setup(
-        &self,
+        &mut self,
         ts: &mut crate::virtual_ts::TextBuf,
         options: &VirtualTsOptions,
         mappings: &mut Vec<VizeMapping>,
         links: &mut Vec<VizeSemanticLink>,
         source_offset: &dyn Fn(usize) -> usize,
     ) {
+        if let Some(helper) = self.native_attrs_helper.clone() {
+            let local = crate::virtual_ts::generated_names::declared_dynamic(&helper);
+            if local != helper {
+                for ty in [&mut self.attrs_type, &mut self.accessor_attrs_type]
+                    .into_iter()
+                    .flatten()
+                {
+                    *ty = ty.replace(helper.as_str(), local.as_str()).into();
+                }
+            }
+            let normalized = local_native_attrs_type("__Attrs");
+            append!(*ts, "  type {local}<__Attrs> = {normalized};\n");
+        }
         if self.imports.is_empty() {
             return;
         }
@@ -237,9 +320,16 @@ impl SetupImportPlan {
             ts.push_str(";\n");
         }
         if self.imports.iter().any(|import| import.attrs)
-            && let Some(attrs) = &self.attrs_type
+            && let Some(attrs) = &self.accessor_attrs_type
         {
-            append!(*ts, "  type $UseAttrs = () => {attrs};\n");
+            // Bind the authored return once. Repeating its infer expression
+            // inside mapped keys can erase an index signature's unknown value.
+            let parameters = if self.actual_accessor_return {
+                "<__Attrs = (typeof import('vue').useAttrs extends () => infer __ReturnAttrs ? __ReturnAttrs : never)>"
+            } else {
+                ""
+            };
+            append!(*ts, "  type $UseAttrs{parameters} = () => {attrs};\n");
         }
         for (index, import) in self.imports.iter().enumerate() {
             let ImportSpec {
@@ -300,6 +390,20 @@ impl SetupImportPlan {
             }
         }
     }
+}
+
+// Preserve compatible attrs exactly. Otherwise map only incompatible
+// class/style fields; mapping retains required/readonly/optional modifiers and
+// named public attrs beside an index signature, unlike Omit.
+fn local_native_attrs_type(public: &str) -> String {
+    let mut ty = String::default();
+    // Test keys first: an unresolved NativeElements export poisons value
+    // conditionals. Unknown or unchecked tables retain the original attrs.
+    append!(
+        ty,
+        "(string extends keyof $NativeElement<'div'> ? {public} : unknown extends $NativeElementProp<$NativeElement<'div'>, 'class'> | $NativeElementProp<$NativeElement<'div'>, 'style'> ? {public} : {public} extends $NativeElement<'div'> ? {public} : keyof {{ [K in keyof {public} as K extends 'class' | 'style' ? unknown extends {public}[K] ? never : {public}[K] extends $NativeElementProp<$NativeElement<'div'>, K> ? never : K : never]: never }} extends never ? {public} : {{ [K in keyof {public}]: K extends 'class' | 'style' ? unknown extends {public}[K] ? {public}[K] : {public}[K] extends $NativeElementProp<$NativeElement<'div'>, K> ? {public}[K] : $NativeElementProp<$NativeElement<'div'>, K> : {public}[K] }})"
+    );
+    ty
 }
 
 fn emit_css_module_type(ts: &mut crate::virtual_ts::TextBuf, options: &VirtualTsOptions) {

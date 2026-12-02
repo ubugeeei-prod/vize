@@ -255,7 +255,10 @@ fn authored_setup_bindings_win_over_template_context_members() {
     }
     let unbound = generate_template_code("const title = 1\n", template, true);
     assert_eq!(
-        exact_line_count(&unbound, "    const $attrs = __ctx.$attrs;"),
+        exact_line_count(
+            &unbound,
+            "    const $attrs = (void 0) as unknown as $NativeAttrs<import('vue').ComponentPublicInstance['$attrs']>;"
+        ),
         1,
         "{unbound}"
     );
