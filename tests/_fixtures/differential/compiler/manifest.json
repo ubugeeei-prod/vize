@@ -2861,7 +2861,7 @@
         "sha256": "953b1cc2871d125a7274ff2babd1a787c6b97e4df2d19574a9cf1f38d49ac45b",
         "cssPath": "scoped-css-string-ends/style.expected.css",
         "cssSha256": "b50e3f4fafe34258c4b3a3436a810d6389dd5888ed3cbee68279be510c7b7107",
-        "source": "compiler-cli-ssr-v1 on Layout.vue at the fix. Before it, `.title` stayed unscoped after the escaped backslash in `\"\\\\\"` (plain scoped style), and every CSS-module rule after `\"Ģ\"` stayed unscoped because U+0122's low byte is `\"`. crates/vize_atelier_sfc/src/css/tests/string_bodies.rs pins both scanners on the same strings."
+        "source": "compiler-cli-ssr-v1 on Layout.vue at the fix. Before it, `.title` stayed unscoped after the escaped backslash in `\"\\\\\"` (plain scoped style), and every CSS-module rule after `\"\u0122\"` stayed unscoped because U+0122's low byte is `\"`. crates/vize_atelier_sfc/src/css/tests/string_bodies.rs pins both scanners on the same strings."
       },
       "adapters": {
         "legacy": "compiler-cli-ssr-v1",
@@ -5845,6 +5845,52 @@
             "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
           }
         ]
+      }
+    },
+    {
+      "id": "compiler/sfc/vapor-svg-pre-element",
+      "state": "active",
+      "targets": ["ssr"],
+      "inputs": {
+        "root": "vapor-svg-pre-element",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "50cf32864ec59d41f131da7eb2635ca31ad105480f7c5e9359f912a9b3c6f5b4",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "vapor-svg-pre-element/module.expected.txt",
+        "sha256": "66f876a69cd2673c62418d1b1b90c8fcdd31a8920b1eae9341a247ec7e64a172",
+        "source": "Complete module captured from source-built vize_atelier_sfc at 39bf139b49 by tests/svg_pre_element.rs; initial failed expectation retained in /tmp/tp2-vapor-finish/fix-vapor-keyed-selectors/svg-pre-source.log. Server whitespace is unchanged; client namespace/whitespace parity is qualified separately."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "Whole-product native compiler remains unavailable; this pins the corrected SVG text SSR module without native parity credit. Namespace-aware plain-element creation is independently compared with the supported official Vapor compiler/runtime in both lowering lanes."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "requiredFacets": ["code", "css", "errors", "warnings", "macro_artifacts"]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": ["vue3-sfc", "html-template"],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      },
+      "provenance": {
+        "issue": "https://github.com/ubugeeei-prod/vize/issues/14252",
+        "reporter": "ubugeeei"
       }
     },
     {

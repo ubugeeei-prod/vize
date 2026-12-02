@@ -17,6 +17,7 @@ pub(crate) fn generate_imports(ctx: &GenerateContext, runtime_module_name: &str)
             "resolveComponent" => 1,
             "createComponentWithFallback" => 2,
             "createComponent" => 3,
+            "createPlainElement" => 3,
             "createDynamicComponent" => 4,
             "VaporTeleport" => 5,
             "VaporKeepAlive" => 6,
