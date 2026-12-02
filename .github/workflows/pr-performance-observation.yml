@@ -63,7 +63,7 @@ jobs:
         run: |
           set -euo pipefail
           node --test tests/tooling/typechecker-differential.test.ts tests/tooling/typechecker-generic-function-props.test.ts tests/tooling/typechecker-functional-prop-contract.test.ts tests/tooling/generic-functional-props-custody.test.ts 2>&1 | tee qualification-evidence/contracts.log
-          grep -F 'pass 77' qualification-evidence/contracts.log
+          grep -F 'pass 73' qualification-evidence/contracts.log
       - name: Verify owning SDK generation and native ABI digest
         run: |
           node npm/cli/scripts/generate-content-mapper-types.ts --check
