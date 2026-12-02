@@ -1,114 +1,427 @@
-# DO NOT EDIT. Generated from tools/config/pkl/workflows/checks/pr-performance-observation.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
-name: PR performance observation
-
-# Measurements only. This workflow is deliberately independent of Check,
-# merge_group, release gates, and the existing historical benchmark budgets.
+# Validation-only campaign. Product checkouts remain clean and source-pinned; normal CI/merge approval is separate.
+name: Davinci checked edits qualification
+run-name: Checked edits 6bdd22205c9 / 53fe2d1a1e1
 on:
-  pull_request:
-    types: [opened, synchronize, reopened]
-  workflow_dispatch:
-    inputs:
-      base_sha:
-        description: Exact base commit to compare
-        required: true
-        type: string
-      head_sha:
-        description: Exact authored head commit; independent of the measurement driver
-        required: true
-        type: string
-
-permissions: { contents: read }
+  workflow_dispatch: {}
+permissions:
+  contents: read
 concurrency:
-  group: pr-performance-observation-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
-env:
-  BASE_SHA: ${{ github.event.pull_request.base.sha || inputs.base_sha }}
-  HEAD_SHA: ${{ github.event.pull_request.head.sha || inputs.head_sha }}
-  DRIVER_SHA: ${{ github.workflow_sha }}
-  CARGO_INCREMENTAL: "0"
-  CARGO_BUILD_JOBS: "8"
-  GOMAXPROCS: "8"
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  RUSTUP_TOOLCHAIN: "1.100.0"
-
+  group: davinci-checked-edits-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
-  observe:
-    name: Performance observations (optional)
-    runs-on: blacksmith-16vcpu-ubuntu-2404
-    timeout-minutes: 50
+  checked-autofix:
+    name: Exact-source checked autofix parity and optimized pairs
+    runs-on: blacksmith-32vcpu-ubuntu-2404
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      CARGO_INCREMENTAL: "0"
+      CARGO_BUILD_JOBS: "16"
+      RUSTUP_TOOLCHAIN: 1.100.0
     steps:
-      - name: Check out the workflow's scripts
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: ${{ github.workflow_sha }}
-          path: .vize-workflow-tools
+          ref: 6bdd22205c97beefb67f222be5b75b6b481151d6
           persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |-
-            /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /.github/scripts/workflows/pr-performance-observation/
-      - name: Stage scripts outside the source checkout
-        uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
         with:
-          path: driver
-          ref: ${{ env.DRIVER_SHA }}
+          toolchain: 1.100.0
+      - uses: ./.github/actions/setup-wild-http-recovery
+        with:
+          wild-version: 0.9.0
+      - uses: ./.github/actions/setup-rust-sticky-cache
+        with:
+          key: checked-autofix-qualification
+          cache-key-suffix: Linux-X64
+      - name: Pin actual source and normal optimized recipe
+        run: >
+          mkdir -p autofix-evidence
+
+          git rev-parse HEAD | tee autofix-evidence/source.txt
+
+          rustc --version --verbose | tee autofix-evidence/rustc.txt
+
+          sha256sum davinci/vize_l0/src/source_frame.rs davinci/vize_l1/src/edit.rs
+          davinci/vize_l1/src/edit/selection.rs crates/vize_patina/src/linter/config/fixes.rs
+          crates/vize_patina/src/linter/config/fixes/tests.rs
+          crates/vize/src/commands/lint/tests/edit_selection.rs
+          crates/vize/src/commands/lint/tests/edit_selection/profile.rs | tee autofix-evidence/sources.sha256
+      - name: Exhaustive range and authentic batch parity
+        run: >
+          set -o pipefail
+
+          cargo test --locked --profile ci-opt -p vize_patina --lib linter::config::fixes::tests --
+          --nocapture 2>&1 | tee autofix-evidence/patina-parity.log
+
+          grep -E "test result: ok. 4 passed" autofix-evidence/patina-parity.log
+      - name: Original committed fixed-byte history
+        run: >
+          set -o pipefail
+
+          cargo test --locked --profile ci-opt -p vize --lib
+          existing_fix_history_replays_cli_edits_and_all_fixed_bytes -- --nocapture 2>&1 | tee
+          autofix-evidence/fix-history.log
+
+          grep -F "existing_fix_history_replays_cli_edits_and_all_fixed_bytes ... ok"
+          autofix-evidence/fix-history.log
+
+          grep -E "test result: ok. 1 passed" autofix-evidence/fix-history.log
+      - name: Alternating optimized independent-original and actual shared batches
+        run: >
+          set -o pipefail
+
+          cargo test --locked --profile ci-opt -p vize --lib paired_fix_batches -- --ignored --nocapture
+          --test-threads=1 2>&1 | tee autofix-evidence/optimized-pairs.log
+
+          grep -F "profile::paired_fix_batches ..." autofix-evidence/optimized-pairs.log
+
+          grep -F "profile::paired_fix_batches_mixed ..." autofix-evidence/optimized-pairs.log
+
+          grep -E "test result: ok. 2 passed" autofix-evidence/optimized-pairs.log
+
+          labels=(empty no-fix invalid one two "3 inline reversed" "4 inline reversed" "16 reversed" "128
+          reversed" mixed)
+
+          for label in "${labels[@]}"; do
+            grep -F "${label}: original_p50_ns=" autofix-evidence/optimized-pairs.log
+            grep -F "control ${label}: median_ratio=" autofix-evidence/optimized-pairs.log
+            test "$(grep -Fc "sample ${label} pair=" autofix-evidence/optimized-pairs.log)" -eq 31
+            test "$(grep -Fc "control ${label} pair=" autofix-evidence/optimized-pairs.log)" -eq 31
+          done
+
+          test "$(grep -c original_p50_ns= autofix-evidence/optimized-pairs.log)" -eq 10
+
+          test "$(grep -c 'control .*: median_ratio=' autofix-evidence/optimized-pairs.log)" -eq 10
+
+          awk '/original_p50_ns=/ { for (i = 1; i <= NF; i++) if ($i ~ /^(original|selected)_p(50|95)_ns=/ ||
+          $i ~ /^median_ratio=/) { split($i, value, "="); if (!(value[2] + 0 > 0)) exit 1 } }'
+          autofix-evidence/optimized-pairs.log
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: checked-autofix-exact-source
+          path: autofix-evidence/
+          if-no-files-found: error
+          retention-days: 90
+  normal-cli-fixes:
+    runs-on: blacksmith-16vcpu-ubuntu-2404
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
           persist-credentials: false
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          path: head
-          ref: ${{ env.HEAD_SHA }}
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-        with:
+          ref: ${{ env.EXPECTED_BASE_SOURCE }}
           path: base
-          ref: ${{ env.BASE_SHA }}
           persist-credentials: false
-      - name: Record exact comparison sources
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          OBSERVATION_PR: ${{ github.event.pull_request.number }}
-        run: . "${{ env.VIZE_CI_FILES }}/record-exact-comparison-sources.sh"
-      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0 # stable
-        with: { toolchain: "1.100.0" }
-      - uses: ./driver/.github/actions/setup-wild-http-recovery
-        with: { wild-version: "0.9.0" }
-      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa # v1
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ env.EXPECTED_HEAD_SOURCE }}
+          path: head
+          persist-credentials: false
+      - name: Freeze actual source and protocol custody
+        run: |
+          set -o pipefail
+          mkdir evidence
+          git rev-parse HEAD > evidence/driver-source.txt
+          git -C base rev-parse HEAD > evidence/base-source.txt
+          git -C head rev-parse HEAD > evidence/head-source.txt
+          sha256sum .qualification/*.ts .qualification/tsconfig.json > evidence/driver.sha256
+          lscpu > evidence/cpu.txt
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with:
+          toolchain: 1.100.0
+      - uses: ./.github/actions/setup-wild-http-recovery
+        with:
+          wild-version: 0.9.0
+      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
         with:
           version: 1.8.0
-          node-version-file: driver/package.json
+          node-version-file: package.json
           run-install: false
-      - name: Install one pinned physical dependency provider
-        working-directory: driver
+      - name: Install the pinned tooling provider
         run: vp install --frozen-lockfile --prefer-offline
-      - name: Validate measurement and source custody controls
-        working-directory: driver
-        run: node --test tests/tooling/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-build.test.ts
+      - name: Check strict TypeScript before normal builds
+        run: >
+          node tests/node_modules/typescript/bin/tsc --project .qualification/tsconfig.json
+
+          node --test --test-reporter=tap .qualification/balanced.test.ts | tee
+          evidence/statistical-controls.tap
+
+          grep -F "# pass 4" evidence/statistical-controls.tap
+
+          grep -F "# fail 0" evidence/statistical-controls.tap
+
+          rustc --version --verbose > evidence/rustc.txt
       - name: Build normal source binaries in independent fresh targets
-        run: . "${{ env.VIZE_CI_FILES }}/build-normal-source-binaries-in-independent-fresh-targets.sh"
-      - name: Validate identical normal build recipes
-        run: . "${{ env.VIZE_CI_FILES }}/validate-identical-normal-build-recipes.sh"
-      - name: Generate identical public inputs and pin the native runtime
-        working-directory: driver
-        run: . "${{ env.VIZE_CI_FILES }}/generate-identical-public-inputs-and-pin-the-native-runtime.sh"
-      - name: Observe alternating latency, separate memory, and binary sizes
-        run: . "${{ env.VIZE_CI_FILES }}/observe-alternating-latency-separate-memory-and-binary-sizes.sh"
-      - name: Publish the observation summary
-        if: always()
-        run: . "${{ env.VIZE_CI_FILES }}/publish-the-observation-summary.sh"
-      - name: Package evidence without traversing dependency symlinks
-        if: always()
-        run: . "${{ env.VIZE_CI_FILES }}/package-evidence-without-traversing-dependency-symlinks.sh"
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        run: >
+          for role in base head; do
+            target="$RUNNER_TEMP/cli-fixes-$role-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+            node tools/benchmarks/scripts/pr-performance-build.ts --source-root "$GITHUB_WORKSPACE/$role" --target-dir "$target" --binary "$target/ci-opt/vize" --role "$role" --receipt "$GITHUB_WORKSPACE/evidence/build/$role.json" > "evidence/$role-receipt.log"
+          done
+      - name: Verify actual source bindings and identical normal build recipes
+        run: node .qualification/build-pair.ts "$EXPECTED_BASE_SOURCE" "$EXPECTED_HEAD_SOURCE"
+      - name: Measure all fixed files and process latency with same-binary controls
+        run: >
+          set -o pipefail
+
+          base_binary=$(cat evidence/base-binary.txt)
+
+          head_binary=$(cat evidence/head-binary.txt)
+
+          node .qualification/cli-fix-driver.ts "$base_binary" "$head_binary"
+          "$GITHUB_WORKSPACE/evidence/measurements" | tee evidence/summary.log
+
+          test "$(find evidence/measurements -maxdepth 1 -name 'summary-*.json' | wc -l)" -eq 8
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
-          name: pr-performance-${{ github.event.pull_request.number || 'manual' }}-${{ env.HEAD_SHA }}-${{ github.run_attempt }}
-          path: |
-            performance-observation.tgz
-            performance-observation/measurements/summary.md
-            performance-observation/measurements/report.json
-          if-no-files-found: warn
+          name: normal-cli-fixes-6bdd22205c9
+          path: evidence/
+          if-no-files-found: error
           retention-days: 90
+    env:
+      EXPECTED_BASE_SOURCE: 609a688ae09c01a52a3c2ffa22c2acef742691d1
+      EXPECTED_HEAD_SOURCE: 6bdd22205c97beefb67f222be5b75b6b481151d6
+      CARGO_TERM_COLOR: never
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+      RUSTUP_TOOLCHAIN: 1.100.0
+      CARGO_BUILD_JOBS: "8"
+      CARGO_INCREMENTAL: "0"
+  release-cli-size:
+    runs-on: blacksmith-32vcpu-ubuntu-2404
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ env.EXPECTED_BASE_SOURCE }}
+          path: base
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ env.EXPECTED_HEAD_SOURCE }}
+          path: head
+          persist-credentials: false
+      - name: Freeze actual release source custody
+        run: |
+          mkdir evidence
+          git rev-parse HEAD > evidence/driver-source.txt
+          git -C base rev-parse HEAD > evidence/base-source.txt
+          git -C head rev-parse HEAD > evidence/head-source.txt
+          sha256sum .qualification/*.ts .qualification/tsconfig.json > evidence/driver.sha256
+          lscpu > evidence/cpu.txt
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with:
+          toolchain: 1.100.0
+      - uses: ./.github/actions/setup-wild-http-recovery
+        with:
+          wild-version: 0.9.0
+      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
+        with:
+          version: 1.8.0
+          node-version-file: package.json
+          run-install: false
+      - name: Check strict TypeScript with the pinned provider
+        run: |
+          vp install --frozen-lockfile --prefer-offline
+          node tests/node_modules/typescript/bin/tsc --project .qualification/tsconfig.json
+          rustc --version --verbose > evidence/rustc.txt
+      - name: Build and identify independent fresh normal release payloads
+        run: >
+          for role in base head; do
+            target="$RUNNER_TEMP/release-size-$role-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+            test ! -e "$target"
+            (cd "$role" && CARGO_TARGET_DIR="$target" cargo build --locked --release -vv -p vize --bin vize --message-format=json-render-diagnostics) > "evidence/$role-build.jsonl" 2> "evidence/$role-build.stderr"
+            node .qualification/release-receipt.ts "$role" "$role" "evidence/$role-build.jsonl" "evidence/$role-build.stderr" "$target" evidence > "evidence/$role-receipt.log"
+          done
+      - name: Require the normal fat-LTO recipe and no release payload growth
+        run: node .qualification/release-pair.ts "$EXPECTED_BASE_SOURCE" "$EXPECTED_HEAD_SOURCE"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: release-cli-size-6bdd22205c9
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
+    env:
+      EXPECTED_BASE_SOURCE: 609a688ae09c01a52a3c2ffa22c2acef742691d1
+      EXPECTED_HEAD_SOURCE: 6bdd22205c97beefb67f222be5b75b6b481151d6
+      CARGO_TERM_COLOR: never
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+      RUSTUP_TOOLCHAIN: 1.100.0
+      CARGO_BUILD_JOBS: "16"
+      CARGO_INCREMENTAL: "0"
+  normal-lsp-actions:
+    runs-on: blacksmith-16vcpu-ubuntu-2404
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ env.EXPECTED_BASE_SOURCE }}
+          path: base
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ env.EXPECTED_HEAD_SOURCE }}
+          path: head
+          persist-credentials: false
+      - name: Freeze actual source and protocol custody
+        run: >
+          set -o pipefail
+
+          mkdir evidence
+
+          git rev-parse HEAD > evidence/driver-source.txt
+
+          git -C base rev-parse HEAD > evidence/base-source.txt
+
+          git -C head rev-parse HEAD > evidence/head-source.txt
+
+          sha256sum .qualification/*.ts .qualification/oracles/*.json .qualification/tsconfig.json >
+          evidence/driver.sha256
+
+          lscpu > evidence/cpu.txt
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with:
+          toolchain: 1.100.0
+      - uses: ./.github/actions/setup-wild-http-recovery
+        with:
+          wild-version: 0.9.0
+      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
+        with:
+          version: 1.8.0
+          node-version-file: package.json
+          run-install: false
+      - name: Install the pinned tooling provider
+        run: vp install --frozen-lockfile --prefer-offline
+      - name: Check strict TypeScript and complete input envelope derivation before builds
+        run: >
+          set -o pipefail
+
+          node tests/node_modules/typescript/bin/tsc --project .qualification/tsconfig.json
+
+          node --test --test-reporter=tap .qualification/lsp-session.test.ts .qualification/balanced.test.ts |
+          tee evidence/protocol-controls.log
+
+          grep -E '^# pass 16$' evidence/protocol-controls.log
+
+          node .qualification/protocol-preflight.ts "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE/head"
+          "$GITHUB_WORKSPACE/evidence"
+
+          rustc --version --verbose > evidence/rustc.txt
+      - name: Build normal source binaries in independent fresh targets
+        run: >
+          for role in base head; do
+            target="$RUNNER_TEMP/lsp-actions-$role-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+            node tools/benchmarks/scripts/pr-performance-build.ts --source-root "$GITHUB_WORKSPACE/$role" --target-dir "$target" --binary "$target/ci-opt/vize" --role "$role" --receipt "$GITHUB_WORKSPACE/evidence/build/$role.json" > "evidence/$role-receipt.log"
+          done
+      - name: Verify actual source bindings and identical normal build recipes
+        run: node .qualification/build-pair.ts "$EXPECTED_BASE_SOURCE" "$EXPECTED_HEAD_SOURCE"
+      - name: Measure complete stdio actions and same-binary controls
+        run: >
+          set -o pipefail
+
+          base_binary=$(cat evidence/base-binary.txt)
+
+          head_binary=$(cat evidence/head-binary.txt)
+
+          node .qualification/lsp-driver.ts "$base_binary" "$head_binary" "$GITHUB_WORKSPACE"
+          "$GITHUB_WORKSPACE/evidence/measurements" | tee evidence/summary.log
+
+          test "$(find evidence/measurements -maxdepth 1 -name 'summary-*.json' | wc -l)" -eq 8
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: normal-lsp-actions-53fe2d1a1e1
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
+    env:
+      EXPECTED_BASE_SOURCE: 609a688ae09c01a52a3c2ffa22c2acef742691d1
+      EXPECTED_HEAD_SOURCE: 53fe2d1a1e162b052eea92aa76de672c4c178507
+      CARGO_TERM_COLOR: never
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+      RUSTUP_TOOLCHAIN: 1.100.0
+      CARGO_BUILD_JOBS: "8"
+      CARGO_INCREMENTAL: "0"
+  codegen-history:
+    runs-on: blacksmith-32vcpu-ubuntu-2404
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ env.EXPECTED_BASE_SOURCE }}
+          path: base
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ env.EXPECTED_HEAD_SOURCE }}
+          path: head
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with:
+          toolchain: 1.100.0
+      - uses: ./.github/actions/setup-wild-http-recovery
+        with:
+          wild-version: 0.9.0
+      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
+        with:
+          version: 1.8.0
+          node-version-file: package.json
+          run-install: false
+      - name: Install pinned strict TypeScript tooling
+        run: vp install --frozen-lockfile --prefer-offline
+      - name: Freeze exact source and identical test-only observer
+        run: |
+          set -o pipefail
+          node tests/node_modules/typescript/bin/tsc --project .qualification/tsconfig.json
+          node .qualification/observer-artifacts.ts prepare "$EXPECTED_BASE_SOURCE" "$EXPECTED_HEAD_SOURCE"
+          rustc --version --verbose > evidence/rustc.txt
+          lscpu > evidence/cpu.txt
+          sha256sum .qualification/*.ts .qualification/profile.rs > evidence/driver.sha256
+          test ! -e "$RUNNER_TEMP/codegen-base-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          test ! -e "$RUNNER_TEMP/codegen-head-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+      - name: Build independent optimized baseline observer
+        working-directory: base
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/codegen-base-${{ github.run_id }}-${{ github.run_attempt }}
+        run: cargo test --locked --profile ci-opt -p vize_maestro --lib --no-run --message-format=json >
+          ../evidence/base-build.jsonl
+      - name: Build independent optimized candidate observer
+        working-directory: head
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/codegen-head-${{ github.run_id }}-${{ github.run_attempt }}
+        run: cargo test --locked --profile ci-opt -p vize_maestro --lib --no-run --message-format=json >
+          ../evidence/head-build.jsonl
+      - name: Authenticate actual fresh test ELFs and record caller instructions
+        run: node .qualification/observer-artifacts.ts binaries "$EXPECTED_BASE_SOURCE" "$EXPECTED_HEAD_SOURCE"
+      - name: Retain combined and isolated helper histories with same-binary controls
+        run: |
+          set -o pipefail
+          node .qualification/observer-driver.ts | tee evidence/summary.log
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: lsp-edit-codegen-history-53fe2d1a1e1
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
+    env:
+      EXPECTED_BASE_SOURCE: 609a688ae09c01a52a3c2ffa22c2acef742691d1
+      EXPECTED_HEAD_SOURCE: 53fe2d1a1e162b052eea92aa76de672c4c178507
+      CARGO_TERM_COLOR: never
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+      RUSTUP_TOOLCHAIN: 1.100.0
+      CARGO_BUILD_JOBS: "16"
+      CARGO_INCREMENTAL: "0"
