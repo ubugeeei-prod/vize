@@ -17,6 +17,7 @@ on:
       - tools/ci/commands/creusot-toolchain-custody.ts
       - tests/tooling/creusot-toolchain-custody.test.ts
       - tests/tooling/creusot-toolchain-workflow.test.ts
+      - tests/_fixtures/tooling/creusot/workflow-before-toolchain.json
       - tools/ci/workflows/07-proofs-creusot/workflow.pkl
       - "tests/formal/creusot/**"
       - crates/vize_atelier_core/src/codegen/helpers/creusot.rs
@@ -74,6 +75,7 @@ on:
       - tools/ci/commands/creusot-toolchain-custody.ts
       - tests/tooling/creusot-toolchain-custody.test.ts
       - tests/tooling/creusot-toolchain-workflow.test.ts
+      - tests/_fixtures/tooling/creusot/workflow-before-toolchain.json
       - tools/ci/workflows/07-proofs-creusot/workflow.pkl
       - "tests/formal/creusot/**"
       - crates/vize_atelier_core/src/codegen/helpers/creusot.rs

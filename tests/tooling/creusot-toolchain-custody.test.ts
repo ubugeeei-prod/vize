@@ -32,7 +32,7 @@ import {
   type Manifest,
 } from "../../tools/ci/commands/creusot-toolchain-custody.ts";
 
-const SOURCE = "3c8cd1db365cade9bc2691eb2e1ac748de3a8abc";
+const SOURCE = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
 const helper = fileURLToPath(
   new URL("../../tools/ci/commands/creusot-toolchain-custody.ts", import.meta.url),
 );

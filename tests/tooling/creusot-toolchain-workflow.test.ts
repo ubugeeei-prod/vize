@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { parse } from "yaml";
-const SOURCE = "3c8cd1db365cade9bc2691eb2e1ac748de3a8abc";
+
 const repo = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
 function record(value: unknown): Record<string, unknown> {
   assert(value !== null && typeof value === "object" && !Array.isArray(value));
@@ -14,11 +15,19 @@ function workflow(source: string): Record<string, unknown> {
   const raw: unknown = parse(source);
   return record(raw);
 }
-const originalWorkflow = workflow(
-  execFileSync("git", ["show", `${SOURCE}:.github/workflows/07-proofs-creusot.yml`], {
-    encoding: "utf8",
-  }),
+const baseline: unknown = JSON.parse(
+  execFileSync(
+    "git",
+    ["show", "HEAD:tests/_fixtures/tooling/creusot/workflow-before-toolchain.json"],
+    { encoding: "utf8" },
+  ),
 );
+assert.equal(
+  createHash("sha256").update(JSON.stringify(baseline)).digest("hex"),
+  "8e3f7f72e8d2ad35b09e25102b421858e45388f1a1e4e08b53112fea17fc7724",
+  "frozen original workflow differs",
+);
+const originalWorkflow = record(baseline);
 const actualWorkflow = workflow(
   readFileSync(join(repo, ".github/workflows/07-proofs-creusot.yml"), "utf8"),
 );
@@ -133,6 +142,7 @@ function validateWorkflow(value: Record<string, unknown>): void {
       "tools/ci/commands/creusot-toolchain-custody.ts",
       "tests/tooling/creusot-toolchain-custody.test.ts",
       "tests/tooling/creusot-toolchain-workflow.test.ts",
+      "tests/_fixtures/tooling/creusot/workflow-before-toolchain.json",
       "tools/ci/workflows/07-proofs-creusot/workflow.pkl",
     ];
     for (const path of additions) assert(actual.paths.includes(path));
