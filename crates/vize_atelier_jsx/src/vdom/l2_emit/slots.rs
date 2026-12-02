@@ -1,15 +1,22 @@
 use vize_l2::expr::ExprRef;
-use vize_l2::op::{BindingOp, DynamicName, ElementOp, SlotContentOp};
+use vize_l2::op::{BindingOp, DynamicName, ElementOp, Region, SlotContentOp};
 
 use super::region_is_supported;
 
 pub(super) fn slot_template_is_supported(element: &ElementOp<'_>) -> bool {
+    slot_template_is_supported_with(element, region_is_supported)
+}
+
+pub(super) fn slot_template_is_supported_with(
+    element: &ElementOp<'_>,
+    check: fn(&Region<'_>) -> bool,
+) -> bool {
     element.attributes.is_empty()
         && matches!(
             element.bindings.as_slice(),
             [BindingOp::SlotContent(content)] if slot_content_is_supported(content)
         )
-        && region_is_supported(&element.children)
+        && check(&element.children)
 }
 
 pub(super) fn has_slot_content(bindings: &[BindingOp<'_>]) -> bool {

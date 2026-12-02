@@ -42,6 +42,7 @@ pub mod lower;
 pub mod mode;
 pub mod parse;
 mod runtime_aliases;
+mod runtime_imports;
 pub mod scoped;
 mod source;
 use runtime_aliases::lower_source_with_alias_candidates;
@@ -69,10 +70,11 @@ use vize_relief::RootNode;
 pub use compat::JsxCompatMode;
 pub use compile::{
     BabelIsCustomElement, BabelJsxCustomizations, BabelJsxOptions, JsxCompileConfig,
-    JsxCompileOutput, JsxComponent, compile_jsx, compile_jsx_with_babel_customizations,
+    JsxCompileOutput, JsxCompileWithImports, JsxComponent, compile_jsx,
+    compile_jsx_with_babel_customizations, compile_jsx_with_babel_customizations_and_imports,
     compile_jsx_with_babel_merge_props, compile_jsx_with_babel_object_slots,
     compile_jsx_with_babel_options, compile_jsx_with_babel_pragma,
-    compile_jsx_with_babel_pragma_and_merge_props, resolve_mode,
+    compile_jsx_with_babel_pragma_and_merge_props, compile_jsx_with_imports, resolve_mode,
 };
 pub use diagnostics::{JsxDiagnostic, Severity};
 pub use lang::JsxLang;
@@ -80,6 +82,7 @@ use lower::BabelLoweringOptions;
 pub use lower::Lowerer;
 pub use mode::JsxOutputMode;
 pub use parse::{ParsedModule, parse_module};
+pub use runtime_imports::{DomRuntimeImport, DomRuntimeSource, JsxDomRuntimeImports};
 pub use scoped::ScopedStyle;
 pub use span::SpanMapper;
 pub use ssr::{SsrCompileOptions, SsrComponent, SsrOutput, compile_to_ssr};
@@ -88,7 +91,10 @@ pub use syntax::{
     lower_source_with_lint_syntax_for_vdom,
 };
 pub use vapor::{VaporCompileOptions, VaporComponent, VaporOutput, compile_to_vapor};
-pub use vdom::{VdomCompileOptions, VdomComponent, VdomOutput, compile_to_vdom};
+pub use vdom::{
+    VdomCompileOptions, VdomComponent, VdomOutput, VdomOutputWithImports, compile_to_vdom,
+    compile_to_vdom_with_imports,
+};
 
 /// A single lowered render root plus the component metadata recovered from its
 /// enclosing function.

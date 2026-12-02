@@ -7,7 +7,7 @@ use vize_l1_to_l2::{LegacyCaps, Lowered};
 use vize_l2::artifact::L2TemplateParts;
 use vize_l2::op::{Op, Region};
 use vize_l4::targets::dom::artifact::{
-    DomEmitMode, DomEmitOptions, emit_dom_recorded_with_options, emit_dom_with_options,
+    DomEmitMode, DomEmitOptions, emit_dom_recorded_with_imports, emit_dom_with_imports,
 };
 use vize_l4::write::document::EmitDocument;
 
@@ -34,7 +34,7 @@ pub(in crate::vdom) fn emit<'a>(
                 .into(),
         ));
     }
-    let mut lowered = Lowered {
+    let mut lowered: Lowered<'a> = Lowered {
         allocator,
         artifact: L2TemplateParts {
             scopes: root.scopes,
@@ -72,14 +72,15 @@ pub(in crate::vdom) fn emit<'a>(
         bindings: None,
     };
     let (emit, map) = if options.source_map {
-        let recorded = emit_dom_recorded_with_options(&lowered, &facts, &emit_options)
-            .map_err(|error| refusal(cstr!("render expression refused: {error:?}")))?;
+        let recorded =
+            emit_dom_recorded_with_imports(&lowered, &facts, &emit_options, compat.dom_aliases)
+                .map_err(|error| refusal(cstr!("render expression refused: {error:?}")))?;
         let map = EmitDocument::from_parts(recorded.emit.code.clone(), recorded.links)
             .source_map(if is_ts { "module.tsx" } else { "module.jsx" }, root.source);
         (recorded.emit, Some(map))
     } else {
         (
-            emit_dom_with_options(&lowered, &facts, &emit_options)
+            emit_dom_with_imports(&lowered, &facts, &emit_options, aliases)
                 .map_err(|error| refusal(cstr!("render expression refused: {error:?}")))?,
             None,
         )
@@ -88,20 +89,26 @@ pub(in crate::vdom) fn emit<'a>(
         code: emit.code,
         preamble: emit.preamble,
         map,
+        imports: crate::runtime_imports::RootDomRuntimeImports {
+            runtime: emit.runtime,
+            imports: emit.imports,
+            preamble_imports_len: emit.sections.imports_len,
+        },
     })
 }
 
-fn supported(region: &Region<'_>) -> bool {
-    region.ops.iter().all(|op| match op {
-        Op::RenderExpr(host) => host.regions.iter().all(|part| supported(&part.region)),
+pub(in crate::vdom) fn supported(region: &Region<'_>) -> bool {
+    vize_l0::ensure_sufficient_stack(|| {
+        region.ops.iter().all(|op| match op {
+        Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) | Op::DefaultSlotValue(host) | Op::SlotObjectProperties(host) => host.regions.iter().all(|part| supported(&part.region)),
         Op::Element(element) => {
+            if element.tag == "template" && super::has_slot_content(&element.bindings) {
+                return super::slots::slot_template_is_supported_with(element, supported);
+            }
             super::element_bindings_are_supported(element) && supported(&element.children)
         }
         Op::Component(component) => {
-            component
-                .callee
-                .asset_name()
-                .is_none_or(|name| !super::component_name_needs_component_semantics(name))
+            !matches!(&component.callee, vize_l2::op::ComponentCallee::Asset(name) if super::component_name_needs_component_semantics(name))
                 && component.bindings.iter().all(|binding| {
                     super::component_binding_is_supported(binding)
                         || matches!(binding, vize_l2::op::BindingOp::Bind(bind)
@@ -110,6 +117,9 @@ fn supported(region: &Region<'_>) -> bool {
                 })
                 && supported(&component.children)
         }
+        Op::If(if_op) => super::control_flow::if_is_supported_with(if_op, supported),
+        Op::For(for_op) => super::control_flow::for_is_supported_with(for_op, supported),
         other => super::op_is_supported(other),
+    })
     })
 }

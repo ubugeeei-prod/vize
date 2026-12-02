@@ -22,9 +22,11 @@ use vize_atelier_core::options::{CodegenMode, CodegenOptions, TransformOptions};
 // `CodegenMode::Module` is the only supported JSX target: JSX/TSX is authored
 // for bundlers, and the runtime `Function` (with-block) mode emits an empty
 // body under JSX's no-prefix closure model.
+use crate::runtime_imports::{JsxDomRuntimeImports, RootDomRuntimeImports};
 use vize_atelier_core::CompilerError;
 use vize_atelier_core::lane::ScriptTables;
 use vize_l0::{Allocator, String};
+use vize_l4::targets::dom::artifact::DomEmitAliases;
 
 use crate::diagnostics::JsxDiagnostic;
 use crate::scoped::{ScopedStyle, build_scoped_style};
@@ -88,6 +90,7 @@ pub(crate) struct VdomCompatOptions<'a> {
     pub merge_props: bool,
     pub allow_static_v_model_arg_on_element: bool,
     pub custom_element_spans: &'a [(u32, u32)],
+    pub dom_aliases: DomEmitAliases<'a>,
 }
 
 impl Default for VdomCompatOptions<'_> {
@@ -99,8 +102,15 @@ impl Default for VdomCompatOptions<'_> {
             merge_props: true,
             allow_static_v_model_arg_on_element: false,
             custom_element_spans: &[],
+            dom_aliases: DomEmitAliases::default(),
         }
     }
+}
+
+/// Additive actual-import result; the historical public output stays unchanged.
+pub struct VdomOutputWithImports {
+    pub output: VdomOutput,
+    pub dom_runtime_imports: Vec<JsxDomRuntimeImports>,
 }
 
 impl VdomOutput {
@@ -117,18 +127,35 @@ pub fn compile_to_vdom(
     lang: JsxLang,
     options: VdomCompileOptions,
 ) -> VdomOutput {
-    let (lowered, _) = crate::lower_source_with_compat(
+    compile_to_vdom_with_imports(allocator, source, lang, options).output
+}
+
+pub fn compile_to_vdom_with_imports(
+    allocator: &Allocator,
+    source: &str,
+    lang: JsxLang,
+    options: VdomCompileOptions,
+) -> VdomOutputWithImports {
+    let annotated = crate::lower_source_with_alias_candidates(
         allocator,
         allocator.as_oxc(),
         source,
         lang,
-        crate::JsxCompatMode::Native,
-        JsxOutputMode::Vdom,
-        crate::lower::BabelLoweringOptions {
-            vdom_lane: true,
-            ..Default::default()
+        crate::LoweringOptions {
+            compat: crate::JsxCompatMode::Native,
+            default_mode: JsxOutputMode::Vdom,
+            babel: crate::lower::BabelLoweringOptions {
+                vdom_lane: true,
+                ..Default::default()
+            },
+            preserve_slot_parameter_types: false,
         },
+        crate::runtime_aliases::CANONICAL_CANDIDATES,
     );
+    let lowered = annotated.output;
+    let helper_overrides = annotated.aliases.helper_overrides();
+    let aliases = annotated.aliases.emit_aliases(&helper_overrides);
+    let mut dom_runtime_imports = Vec::new();
     let mut diagnostics = lowered.diagnostics;
     let is_ts = lang.is_typescript();
 
@@ -138,7 +165,7 @@ pub fn compile_to_vdom(
 
     let mut components = Vec::with_capacity(lowered.roots.len());
     for lowered_root in lowered.roots {
-        components.push(compile_root_to_vdom(
+        let (component, imports) = compile_root_to_vdom_with_imports(
             allocator,
             lowered_root,
             script_tables,
@@ -147,18 +174,27 @@ pub fn compile_to_vdom(
             VdomCompatOptions::default(),
             &mut diagnostics,
             source,
-        ));
+            aliases,
+        );
+        if let Some(imports) = imports {
+            dom_runtime_imports.push(imports.at(components.len()));
+        }
+        components.push(component);
     }
 
-    VdomOutput {
-        components,
-        diagnostics,
+    VdomOutputWithImports {
+        output: VdomOutput {
+            components,
+            diagnostics,
+        },
+        dom_runtime_imports,
     }
 }
 
 /// Compile a single already-lowered root to a VDOM [`VdomComponent`], appending
 /// any transform diagnostics. Shared by [`compile_to_vdom`] and the mode-aware
 /// dispatcher in [`crate::compile`].
+#[cfg(test)]
 #[expect(clippy::too_many_arguments, reason = "independent compile inputs")]
 pub(crate) fn compile_root_to_vdom<'a>(
     allocator: &'a Allocator,
@@ -170,6 +206,36 @@ pub(crate) fn compile_root_to_vdom<'a>(
     diagnostics: &mut Vec<JsxDiagnostic>,
     source: &'a str,
 ) -> VdomComponent {
+    compile_root_to_vdom_with_imports(
+        allocator,
+        lowered,
+        script_tables,
+        is_ts,
+        options,
+        compat,
+        diagnostics,
+        source,
+        DomEmitAliases::default(),
+    )
+    .0
+}
+
+#[expect(clippy::too_many_arguments, reason = "independent compile inputs")]
+pub(crate) fn compile_root_to_vdom_with_imports<'a>(
+    allocator: &'a Allocator,
+    lowered: LoweredRoot<'a>,
+    script_tables: &ScriptTables,
+    is_ts: bool,
+    options: &VdomCompileOptions,
+    compat: VdomCompatOptions<'_>,
+    diagnostics: &mut Vec<JsxDiagnostic>,
+    source: &'a str,
+    aliases: DomEmitAliases<'_>,
+) -> (VdomComponent, Option<RootDomRuntimeImports>) {
+    let compat = VdomCompatOptions {
+        dom_aliases: aliases,
+        ..compat
+    };
     let LoweredRoot {
         mut root,
         l2,
@@ -190,7 +256,15 @@ pub(crate) fn compile_root_to_vdom<'a>(
         scoped_css.map(|css| build_scoped_style(component_name.as_deref(), css.as_str()));
 
     let emit = match l2 {
-        Ok(root) if root.native && root.features.has_render_exprs() => {
+        Ok(root)
+            if root.native
+                && (root.features.has_render_exprs()
+                    || (compat.is_native_l2_surface()
+                        && !options.hoist_static
+                        && !options.cache_handlers
+                        && l2_emit::requires_current_semantics(&root)
+                        && l2_emit::render_expr::supported(&root.root))) =>
+        {
             match l2_emit::render_expr::emit(
                 allocator,
                 root,
@@ -203,19 +277,22 @@ pub(crate) fn compile_root_to_vdom<'a>(
                 Ok(emit) => Some(emit),
                 Err(refusal) => {
                     diagnostics.push(refusal);
-                    return VdomComponent {
-                        component_name,
-                        component_setup,
-                        mode: mode.unwrap_or(JsxOutputMode::Vdom),
-                        code: String::default(),
-                        preamble: String::default(),
-                        map: None,
-                        scoped_style,
-                    };
+                    return (
+                        VdomComponent {
+                            component_name,
+                            component_setup,
+                            mode: mode.unwrap_or(JsxOutputMode::Vdom),
+                            code: String::default(),
+                            preamble: String::default(),
+                            map: None,
+                            scoped_style,
+                        },
+                        None,
+                    );
                 }
             }
         }
-        l2 => l2_emit::try_emit_l2_vdom(
+        l2 => l2_emit::try_emit_l2_vdom_with_aliases(
             allocator,
             l2,
             is_ts,
@@ -226,15 +303,18 @@ pub(crate) fn compile_root_to_vdom<'a>(
         ),
     };
     if let Some(emit) = emit {
-        return VdomComponent {
-            component_name,
-            component_setup,
-            mode: mode.unwrap_or(JsxOutputMode::Vdom),
-            code: emit.code,
-            preamble: emit.preamble,
-            map: emit.map,
-            scoped_style,
-        };
+        return (
+            VdomComponent {
+                component_name,
+                component_setup,
+                mode: mode.unwrap_or(JsxOutputMode::Vdom),
+                code: emit.code,
+                preamble: emit.preamble,
+                map: emit.map,
+                scoped_style,
+            },
+            Some(emit.imports),
+        );
     }
 
     let transform_opts = TransformOptions {
@@ -316,15 +396,18 @@ pub(crate) fn compile_root_to_vdom<'a>(
         preamble.push_str("(s);\n}\n");
     }
 
-    VdomComponent {
-        component_name,
-        component_setup,
-        mode: mode.unwrap_or(JsxOutputMode::Vdom),
-        code: result.code,
-        preamble,
-        map: result.map,
-        scoped_style,
-    }
+    (
+        VdomComponent {
+            component_name,
+            component_setup,
+            mode: mode.unwrap_or(JsxOutputMode::Vdom),
+            code: result.code,
+            preamble,
+            map: result.map,
+            scoped_style,
+        },
+        None,
+    )
 }
 
 fn compiler_error_to_diagnostic(error: &CompilerError) -> JsxDiagnostic {

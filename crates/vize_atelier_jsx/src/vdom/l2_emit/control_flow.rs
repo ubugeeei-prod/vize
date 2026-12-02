@@ -1,25 +1,29 @@
 use vize_l2::expr::ExprRef;
-use vize_l2::op::{ForOp, IfBranch, IfOp, Op, Region};
+use vize_l2::op::{ForOp, IfOp, Op, Region};
 
-use super::{
-    component_is_supported, element_bindings_are_supported, has_slot_content, region_is_supported,
-    slot_template_is_supported,
-};
+use super::region_is_supported;
 
 pub(super) fn if_is_supported(if_op: &IfOp<'_>) -> bool {
-    !if_op.branches.is_empty() && if_op.branches.iter().all(if_branch_is_supported)
+    if_is_supported_with(if_op, region_is_supported)
 }
 
-fn if_branch_is_supported(branch: &IfBranch<'_>) -> bool {
-    branch
-        .condition
-        .as_ref()
-        .is_none_or(expr_is_js_or_raw_emittable)
-        && branch_region_is_supported(&branch.region)
+pub(super) fn if_is_supported_with(if_op: &IfOp<'_>, check: fn(&Region<'_>) -> bool) -> bool {
+    !if_op.branches.is_empty()
+        && if_op.branches.iter().all(|branch| {
+            branch
+                .condition
+                .as_ref()
+                .is_none_or(expr_is_js_or_raw_emittable)
+                && branch_region_is_supported(&branch.region, check)
+        })
 }
 
 pub(super) fn for_is_supported(for_op: &ForOp<'_>) -> bool {
-    // This compatibility admission describes authored JSX callbacks only.
+    for_is_supported_with(for_op, region_is_supported)
+}
+
+pub(super) fn for_is_supported_with(for_op: &ForOp<'_>, check: fn(&Region<'_>) -> bool) -> bool {
+    // Preserve the exact old authored-callback shape while composing recursion.
     for_op.host.is_none()
         && matches!(&for_op.binding.source, ExprRef::Js(_))
         && expr_is_js_or_raw_emittable(&for_op.binding.value)
@@ -33,22 +37,16 @@ pub(super) fn for_is_supported(for_op: &ForOp<'_>) -> bool {
             .index
             .as_ref()
             .is_none_or(expr_is_js_or_raw_emittable)
-        && branch_region_is_supported(&for_op.region)
+        && branch_region_is_supported(&for_op.region, check)
 }
 
-fn branch_region_is_supported(region: &Region<'_>) -> bool {
-    match region.ops.as_slice() {
-        [Op::Element(element)] => {
-            if element.tag == "template" && has_slot_content(&element.bindings) {
-                return slot_template_is_supported(element);
-            }
-            element_bindings_are_supported(element) && region_is_supported(&element.children)
-        }
-        [Op::Component(component)] => component_is_supported(component),
-        [Op::For(for_op)] => for_is_supported(for_op),
+fn branch_region_is_supported(region: &Region<'_>, check: fn(&Region<'_>) -> bool) -> bool {
+    vize_l0::ensure_sufficient_stack(|| match region.ops.as_slice() {
+        [Op::Element(_) | Op::Component(_)] => check(region),
+        [Op::For(for_op)] => for_is_supported_with(for_op, check),
         [Op::OriginalFor(_)] => false,
         other => value_arm_is_supported(other),
-    }
+    })
 }
 
 /// A value arm: the keyed text fragment `<template v-if>` renders. Kept out

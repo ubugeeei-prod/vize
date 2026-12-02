@@ -2,6 +2,36 @@ use super::RuntimeAliases;
 use crate::{JsxLang, parse};
 use oxc_semantic::{Scoping, SemanticBuilder};
 
+#[test]
+fn canonical_requests_cover_only_supported_writes_and_actual_probe_names_agree() {
+    let candidates = super::CANONICAL_CANDIDATES;
+    assert_eq!(
+        candidates[..4].to_vec(),
+        vize_l4::targets::dom::artifact::supported_dom_helper_aliases().collect::<Vec<_>>()
+    );
+    let scopes = scoping(
+        "const _isVNode = 0; function nested(_isSlot, _createVNode) { return _createVNode; }",
+    );
+    let aliases = RuntimeAliases::allocate(&scopes, candidates);
+    let helpers = aliases.helper_overrides();
+    let actual = aliases.emit_aliases(&helpers);
+    let probe = actual.slot_probe.unwrap();
+    assert_eq!(probe.is_slot, "_isSlot$1");
+    assert_eq!(probe.is_vnode, "_isVNode$1");
+    assert_eq!(
+        helpers
+            .iter()
+            .find(|helper| helper.export == "isVNode")
+            .unwrap()
+            .alias,
+        probe.is_vnode
+    );
+    assert!(helpers.iter().all(|helper| !helper.export.starts_with('@')));
+    assert!(aliases.iter().all(|(_, name)| {
+        !vize_l4::targets::dom::artifact::canonical_dom_helpers().any(|(_, fixed)| fixed == name)
+    }));
+}
+
 pub(super) const CANDIDATES: &[(&str, &str)] = &[
     ("createVNode", "_createVNode"),
     ("resolveComponent", "_resolveComponent"),

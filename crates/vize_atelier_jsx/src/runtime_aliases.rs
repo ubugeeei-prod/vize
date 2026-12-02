@@ -1,9 +1,20 @@
 //! Private naming facts from the original scope graph, without source authority.
 
 use oxc_semantic::Scoping;
+use vize_l0::{String, cstr};
+use vize_l4::targets::dom::artifact::{DomEmitAliases, DomHelperAlias, SlotProbeAliases};
 
 mod source;
 pub(crate) use source::lower_source_with_alias_candidates;
+
+const SLOT_PROBE_KEY: &str = "@private-slot-probe";
+pub(crate) const CANONICAL_CANDIDATES: &[(&str, &str)] = &[
+    ("resolveComponent", "_resolveComponent"),
+    ("Fragment", "_Fragment"),
+    ("createVNode", "_createVNode"),
+    ("isVNode", "_isVNode"),
+    (SLOT_PROBE_KEY, "_isSlot"),
+];
 
 /// Only explicit overrides, independent of the parse arena and scope graph.
 /// These current naming facts grant no native, cooked-text or callee authority.
@@ -23,12 +34,14 @@ impl RuntimeAliases {
                 continue;
             }
             for suffix in 1u64.. {
-                let name = format!("{canonical}${suffix}");
+                let name = cstr!("{canonical}${suffix}");
                 if !reserved(scoping, &name)
                     && !candidates.iter().any(|(_, canonical)| *canonical == name)
                     && !aliases.iter().any(|(_, chosen)| chosen == name)
+                    && !vize_l4::targets::dom::artifact::canonical_dom_helpers()
+                        .any(|(_, fixed)| fixed == name)
                 {
-                    aliases.overrides.push((key.to_owned(), name));
+                    aliases.overrides.push((String::from(key), name));
                     break;
                 }
             }
@@ -50,6 +63,30 @@ impl RuntimeAliases {
 
     pub(crate) fn is_empty(&self) -> bool {
         self.overrides.is_empty()
+    }
+
+    pub(crate) fn helper_overrides(&self) -> Vec<DomHelperAlias<'_>> {
+        if self.is_empty() {
+            return Vec::new();
+        }
+        self.iter()
+            .filter(|(export, _)| *export != SLOT_PROBE_KEY)
+            .map(|(export, alias)| DomHelperAlias { export, alias })
+            .collect()
+    }
+
+    pub(crate) fn emit_aliases<'s>(
+        &'s self,
+        helpers: &'s [DomHelperAlias<'s>],
+    ) -> DomEmitAliases<'s> {
+        DomEmitAliases {
+            helpers,
+            slot_probe: (self.lookup(SLOT_PROBE_KEY).is_some() || self.lookup("isVNode").is_some())
+                .then(|| SlotProbeAliases {
+                    is_slot: self.lookup(SLOT_PROBE_KEY).unwrap_or("_isSlot"),
+                    is_vnode: self.lookup("isVNode").unwrap_or("_isVNode"),
+                }),
+        }
     }
 }
 

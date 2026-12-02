@@ -9,7 +9,7 @@ use vize_l2::expr::ExprRef;
 use vize_l2::op::{
     BindingOp, ComponentOp, DynamicName, ElementOp, ModelOp, Op, Region, VueDirectiveOp,
 };
-use vize_l4::targets::dom::artifact::{DomEmitMode, DomEmitOptions, emit_dom_with_options};
+use vize_l4::targets::dom::artifact::{DomEmitMode, DomEmitOptions, emit_dom_with_imports};
 
 use crate::l2::{JsxL2Root, L2Refusal};
 
@@ -20,9 +20,31 @@ pub(super) struct L2VdomEmit {
     pub code: String,
     pub preamble: String,
     pub map: Option<String>,
+    pub imports: crate::runtime_imports::RootDomRuntimeImports,
 }
 
+#[cfg(test)]
 pub(super) fn try_emit_l2_vdom<'a>(
+    allocator: &'a Allocator,
+    l2: Result<JsxL2Root<'a>, L2Refusal>,
+    is_ts: bool,
+    component_name: Option<&str>,
+    scope_id: Option<&str>,
+    options: &VdomCompileOptions,
+    compat: &VdomCompatOptions<'_>,
+) -> Option<L2VdomEmit> {
+    try_emit_l2_vdom_with_aliases(
+        allocator,
+        l2,
+        is_ts,
+        component_name,
+        scope_id,
+        options,
+        compat,
+    )
+}
+
+pub(super) fn try_emit_l2_vdom_with_aliases<'a>(
     allocator: &'a Allocator,
     l2: Result<JsxL2Root<'a>, L2Refusal>,
     is_ts: bool,
@@ -44,7 +66,7 @@ pub(super) fn try_emit_l2_vdom<'a>(
         return None;
     }
 
-    let mut lowered = L2Lowered {
+    let mut lowered: L2Lowered<'a> = L2Lowered {
         allocator,
         artifact: L2TemplateParts {
             scopes: l2.scopes,
@@ -64,7 +86,7 @@ pub(super) fn try_emit_l2_vdom<'a>(
             .without_static_analysis()
             .without_complexity_analysis(),
     );
-    let emit = emit_dom_with_options(
+    let emit = emit_dom_with_imports(
         &lowered,
         &facts,
         &DomEmitOptions {
@@ -85,6 +107,7 @@ pub(super) fn try_emit_l2_vdom<'a>(
             custom_element_predicate: None,
             bindings: None,
         },
+        compat.dom_aliases,
     )
     .ok()?;
 
@@ -92,11 +115,16 @@ pub(super) fn try_emit_l2_vdom<'a>(
         code: emit.code,
         preamble: emit.preamble,
         map: None,
+        imports: crate::runtime_imports::RootDomRuntimeImports {
+            runtime: emit.runtime,
+            imports: emit.imports,
+            preamble_imports_len: emit.sections.imports_len,
+        },
     })
 }
 
 impl VdomCompatOptions<'_> {
-    fn is_native_l2_surface(&self) -> bool {
+    pub(super) fn is_native_l2_surface(&self) -> bool {
         self.transform_on_helper.is_none()
             && self.object_slots_helpers.is_none()
             && self.vnode_factory.is_none()
@@ -110,13 +138,48 @@ fn root_is_supported(root: &JsxL2Root<'_>) -> bool {
     region_is_supported(&root.root)
 }
 
+/// Route explicit current use policies without guessing from authored names.
+pub(super) fn requires_current_semantics(root: &JsxL2Root<'_>) -> bool {
+    root.features.has_slot_carriers() && current_region(&root.root)
+}
+
+fn current_region(region: &Region<'_>) -> bool {
+    vize_l0::ensure_sufficient_stack(|| {
+        region.ops.iter().any(|op| match op {
+            Op::Component(component) => {
+                component.callee.children_policy().is_some() || current_region(&component.children)
+            }
+            Op::SlotProbeLate(_)
+            | Op::SlotProbeOnce(_)
+            | Op::RenderSlotProbeOnce(_)
+            | Op::DefaultSlotValue(_)
+            | Op::SlotObjectProperties(_) => true,
+            Op::Element(element) => current_region(&element.children),
+            Op::RenderExpr(host) => host.regions.iter().any(|part| current_region(&part.region)),
+            Op::If(if_op) => if_op
+                .branches
+                .iter()
+                .any(|branch| current_region(&branch.region)),
+            Op::For(for_op) => for_op.regions().any(current_region),
+            Op::OriginalFor(for_op) => current_region(&for_op.region),
+            Op::And(and) => current_region(&and.region),
+            Op::Slot(slot) => current_region(&slot.fallback),
+            Op::Text(_) | Op::Interpolation(_) | Op::ChildValue(_) | Op::Comment(_) => false,
+        })
+    })
+}
+
 fn region_is_supported(region: &Region<'_>) -> bool {
     region.ops.iter().all(op_is_supported)
 }
 
 fn op_is_supported(op: &Op<'_>) -> bool {
     match op {
-        Op::Text(_) | Op::Interpolation(_) | Op::ChildValue(_) => true,
+        Op::Text(_)
+        | Op::Interpolation(_)
+        | Op::ChildValue(_)
+        | Op::SlotProbeLate(_)
+        | Op::SlotProbeOnce(_) => true,
         Op::Element(element) => {
             if element.tag == "template" && has_slot_content(&element.bindings) {
                 return slot_template_is_supported(element);
@@ -129,7 +192,13 @@ fn op_is_supported(op: &Op<'_>) -> bool {
         // The neutral emitter has no File-qualified original-head provider.
         Op::OriginalFor(_) => false,
         // The JSX lowering does not build `ui.and` yet.
-        Op::Comment(_) | Op::Slot(_) | Op::And(_) | Op::RenderExpr(_) => false,
+        Op::Comment(_)
+        | Op::Slot(_)
+        | Op::And(_)
+        | Op::RenderExpr(_)
+        | Op::RenderSlotProbeOnce(_)
+        | Op::DefaultSlotValue(_)
+        | Op::SlotObjectProperties(_) => false,
     }
 }
 
@@ -219,10 +288,7 @@ fn bind_may_set_type(binding: &BindingOp<'_>) -> bool {
 
 fn component_is_supported(component: &ComponentOp<'_>) -> bool {
     region_is_supported(&component.children)
-        && component
-            .callee
-            .asset_name()
-            .is_none_or(|name| !component_name_needs_component_semantics(name))
+        && !matches!(&component.callee, vize_l2::op::ComponentCallee::Asset(name) if component_name_needs_component_semantics(name))
         && component
             .bindings
             .iter()

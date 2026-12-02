@@ -2,7 +2,7 @@ use super::source::AliasLowerOutput;
 use super::tests::CANDIDATES;
 use crate::lower_source_with_alias_candidates;
 use crate::{JsxLang, LowerOutput, LoweringOptions, lower::BabelLoweringOptions};
-use vize_l0::Allocator;
+use vize_l0::{Allocator, String, cstr};
 
 fn options(native: bool) -> LoweringOptions<'static> {
     LoweringOptions {
@@ -30,7 +30,7 @@ fn complete(output: &LowerOutput<'_>) -> String {
         .roots
         .iter()
         .map(|root| {
-            format!(
+            cstr!(
                 "{:?}",
                 (
                     &root.root,
@@ -45,7 +45,7 @@ fn complete(output: &LowerOutput<'_>) -> String {
             )
         })
         .collect();
-    format!(
+    cstr!(
         "{roots:?} {:?} {:?} {:?}",
         output.diagnostics,
         output.analysis.bindings,

@@ -1,6 +1,71 @@
 //! Deduplicating the per-component runtime-helper preambles of one module.
 
+use super::JsxComponent;
+use crate::{DomRuntimeSource, JsxDiagnostic, JsxDomRuntimeImports};
 use vize_l0::{FxHashSet, String};
+
+/// The canonical route consumes the actual ordered import packet. The recorded
+/// boundary preserves auxiliary declarations without reparsing helper names.
+pub(super) fn merge_component_preambles(
+    components: &[JsxComponent],
+    imports: &[JsxDomRuntimeImports],
+) -> Result<String, JsxDiagnostic> {
+    if imports.is_empty() {
+        return Ok(merge_preambles(
+            components.iter().map(JsxComponent::preamble),
+        ));
+    }
+    let invalid =
+        || JsxDiagnostic::error("canonical DOM import packet does not match its root", 0, 0);
+    let mut next = imports.iter().peekable();
+    let mut preambles = Vec::with_capacity(components.len());
+    for (index, component) in components.iter().enumerate() {
+        if next.peek().is_some_and(|packet| packet.root_index < index) {
+            return Err(invalid());
+        }
+        let Some(packet) = next.next_if(|packet| packet.root_index == index) else {
+            preambles.push(std::borrow::Cow::Borrowed(component.preamble()));
+            continue;
+        };
+        if !matches!(component, JsxComponent::Vdom(_)) {
+            return Err(invalid());
+        }
+        let DomRuntimeSource::Module(module) = &packet.runtime else {
+            return Err(invalid());
+        };
+        let mut actual = String::default();
+        if !packet.imports.is_empty() {
+            actual.push_str("import { ");
+            for (position, import) in packet.imports.iter().enumerate() {
+                if position > 0 {
+                    actual.push_str(", ");
+                }
+                actual.push_str(import.export);
+                actual.push_str(" as ");
+                actual.push_str(import.alias.as_str());
+            }
+            actual.push_str(" } from ");
+            vize_l0::js_string::push_js_string_literal(&mut actual, module.as_str());
+            actual.push('\n');
+        }
+        let original = component.preamble();
+        if original.get(..packet.preamble_imports_len) != Some(actual.as_str()) {
+            return Err(invalid());
+        }
+        actual.push_str(
+            original
+                .get(packet.preamble_imports_len..)
+                .ok_or_else(invalid)?,
+        );
+        preambles.push(std::borrow::Cow::Owned(actual.into_string()));
+    }
+    if next.next().is_some() {
+        return Err(invalid());
+    }
+    Ok(merge_preambles(
+        preambles.iter().map(|preamble| preamble.as_ref()),
+    ))
+}
 
 /// Merge a sequence of per-component preambles into one deduplicated preamble.
 ///
@@ -107,6 +172,58 @@ fn parse_named_import(line: &str) -> Option<(&str, &str)> {
 #[cfg(test)]
 mod tests {
     use super::{merge_preambles, parse_named_import};
+
+    #[test]
+    fn actual_alias_packets_drive_assembly_and_missing_or_rebound_rows_fail() {
+        use crate::{
+            DomRuntimeImport, DomRuntimeSource, JsxComponent, JsxDomRuntimeImports, VdomComponent,
+        };
+        let preamble = "import { isVNode as _isVNode$1, createVNode as _createVNode$2 } from \"vue\"\nfunction _isSlot$1(s) { return s; }\n";
+        let components = [JsxComponent::Vdom(VdomComponent {
+            component_name: None,
+            component_setup: None,
+            mode: crate::JsxOutputMode::Vdom,
+            code: "function render() {}".into(),
+            preamble: preamble.into(),
+            map: None,
+            scoped_style: None,
+        })];
+        let imports_len = preamble.find('\n').unwrap() + 1;
+        let packet = JsxDomRuntimeImports {
+            root_index: 0,
+            runtime: DomRuntimeSource::Module("vue".into()),
+            imports: vec![
+                DomRuntimeImport {
+                    export: "isVNode",
+                    alias: "_isVNode$1".into(),
+                },
+                DomRuntimeImport {
+                    export: "createVNode",
+                    alias: "_createVNode$2".into(),
+                },
+            ],
+            preamble_imports_len: imports_len,
+        };
+        assert_eq!(
+            super::merge_component_preambles(&components, &[packet.clone()]).unwrap(),
+            preamble
+        );
+        for mutation in 0..5 {
+            let mut invalid = packet.clone();
+            match mutation {
+                0 => {
+                    invalid.imports.remove(0);
+                }
+                1 => invalid.root_index = 1,
+                2 => invalid.imports[0].alias = "_guessed".into(),
+                3 => invalid.preamble_imports_len -= 1,
+                4 => invalid.runtime = DomRuntimeSource::Global("Vue".into()),
+                _ => unreachable!(),
+            }
+            assert!(super::merge_component_preambles(&components, &[invalid]).is_err());
+        }
+        assert!(super::merge_component_preambles(&components, &[packet.clone(), packet]).is_err());
+    }
 
     #[test]
     fn parses_named_import_specifiers_and_source() {

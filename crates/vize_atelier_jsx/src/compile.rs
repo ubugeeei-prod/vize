@@ -18,13 +18,14 @@ use vize_l0::{Allocator, String};
 use crate::compat::{JsxCompatMode, unsupported_with_vapor};
 use crate::diagnostics::JsxDiagnostic;
 use crate::lower::BabelLoweringOptions;
+use crate::runtime_imports::JsxDomRuntimeImports;
 use crate::spread_children::reject_spread_children;
 use crate::ssr::{SsrLane, compile_root_with_origins};
 use crate::vapor::{VaporCompileOptions, compile_root_to_vapor_with_origins};
-use crate::vdom::{VdomCompatOptions, VdomCompileOptions, compile_root_to_vdom};
-use crate::{JsxLang, JsxOutputMode, lower_source_with_compat};
+use crate::vdom::{VdomCompatOptions, VdomCompileOptions, compile_root_to_vdom_with_imports};
+use crate::{JsxLang, JsxOutputMode};
 
-use self::preamble::merge_preambles;
+use self::preamble::merge_component_preambles;
 
 use self::babel::{
     collision_free_object_slot_helpers, collision_free_transform_on_helper, resolve_vnode_factory,
@@ -85,6 +86,12 @@ pub struct JsxCompileOutput {
     pub diagnostics: Vec<JsxDiagnostic>,
 }
 
+/// Additive canonical DOM import packets, with the historical output unchanged.
+pub struct JsxCompileWithImports {
+    pub output: JsxCompileOutput,
+    pub dom_runtime_imports: Vec<JsxDomRuntimeImports>,
+}
+
 impl JsxCompileOutput {
     /// Whether any error-severity diagnostic was produced.
     pub fn has_errors(&self) -> bool {
@@ -126,6 +133,42 @@ pub fn compile_jsx(
     compile_jsx_with_babel_options(allocator, source, lang, config, &BabelJsxOptions::default())
 }
 
+/// Compile with the complete actual imports for each canonical DOM root.
+pub fn compile_jsx_with_imports(
+    allocator: &Allocator,
+    source: &str,
+    lang: JsxLang,
+    config: &JsxCompileConfig,
+) -> JsxCompileWithImports {
+    compile_jsx_with_imports_inner(
+        allocator,
+        source,
+        lang,
+        config,
+        &BabelJsxOptions::default(),
+        BabelJsxCustomizations::default(),
+    )
+}
+
+/// All existing Babel options, with additive canonical DOM import packets.
+pub fn compile_jsx_with_babel_customizations_and_imports(
+    allocator: &Allocator,
+    source: &str,
+    lang: JsxLang,
+    config: &JsxCompileConfig,
+    babel_options: &BabelJsxOptions,
+    customizations: BabelJsxCustomizations<'_>,
+) -> JsxCompileWithImports {
+    compile_jsx_with_imports_inner(
+        allocator,
+        source,
+        lang,
+        config,
+        babel_options,
+        customizations,
+    )
+}
+
 pub(crate) fn compile_jsx_with_babel_customizations_inner(
     allocator: &Allocator,
     source: &str,
@@ -134,6 +177,25 @@ pub(crate) fn compile_jsx_with_babel_customizations_inner(
     babel_options: &BabelJsxOptions,
     customizations: BabelJsxCustomizations<'_>,
 ) -> JsxCompileOutput {
+    compile_jsx_with_imports_inner(
+        allocator,
+        source,
+        lang,
+        config,
+        babel_options,
+        customizations,
+    )
+    .output
+}
+
+fn compile_jsx_with_imports_inner(
+    allocator: &Allocator,
+    source: &str,
+    lang: JsxLang,
+    config: &JsxCompileConfig,
+    babel_options: &BabelJsxOptions,
+    customizations: BabelJsxCustomizations<'_>,
+) -> JsxCompileWithImports {
     let transform_on_helper =
         (config.compat.is_babel() && babel_options.transform_on && !config.ssr)
             .then(|| collision_free_transform_on_helper(source));
@@ -146,28 +208,37 @@ pub(crate) fn compile_jsx_with_babel_customizations_inner(
     } else {
         None
     };
-    let (lowered, custom_element_spans) = lower_source_with_compat(
+    let annotated = crate::lower_source_with_alias_candidates(
         allocator,
         allocator.as_oxc(),
         source,
         lang,
-        config.compat,
-        config.default_mode,
-        BabelLoweringOptions {
-            vapor_client: if !config.ssr && !config.vapor.ssr {
-                crate::lower::VaporClientTarget::SelectedVapor
-            } else {
-                crate::lower::VaporClientTarget::Disabled
+        crate::LoweringOptions {
+            compat: config.compat,
+            default_mode: config.default_mode,
+            preserve_slot_parameter_types: false,
+            babel: BabelLoweringOptions {
+                vapor_client: if !config.ssr && !config.vapor.ssr {
+                    crate::lower::VaporClientTarget::SelectedVapor
+                } else {
+                    crate::lower::VaporClientTarget::Disabled
+                },
+                vdom_compat: !config.ssr,
+                transform_on_helper: transform_on_helper.as_deref(),
+                object_slots_helper: object_slot_helpers
+                    .as_ref()
+                    .map(|helpers| helpers.is_slot.as_str()),
+                is_custom_element,
+                vdom_lane: !config.ssr,
             },
-            vdom_compat: !config.ssr,
-            transform_on_helper: transform_on_helper.as_deref(),
-            object_slots_helper: object_slot_helpers
-                .as_ref()
-                .map(|helpers| helpers.is_slot.as_str()),
-            is_custom_element,
-            vdom_lane: !config.ssr,
         },
+        crate::runtime_aliases::CANONICAL_CANDIDATES,
     );
+    let lowered = annotated.output;
+    let custom_element_spans = annotated.custom_element_spans;
+    let helper_overrides = annotated.aliases.helper_overrides();
+    let aliases = annotated.aliases.emit_aliases(&helper_overrides);
+    let mut dom_runtime_imports = Vec::new();
     let mut diagnostics = lowered.diagnostics;
     let is_ts = lang.is_typescript();
     let has_vdom_root = !config.ssr
@@ -249,25 +320,33 @@ pub(crate) fn compile_jsx_with_babel_customizations_inner(
                 diagnostics.push(unsupported_with_vapor(loc.span.start, loc.span.end));
             }
             match mode {
-                JsxOutputMode::Vdom => JsxComponent::Vdom(compile_root_to_vdom(
-                    allocator,
-                    lowered_root,
-                    script_tables,
-                    is_ts,
-                    &config.vdom,
-                    VdomCompatOptions {
-                        transform_on_helper: transform_on_helper.as_deref(),
-                        object_slots_helpers: object_slot_helpers
-                            .as_ref()
-                            .map(|helpers| (helpers.is_slot.as_str(), helpers.is_vnode.as_str())),
-                        vnode_factory,
-                        merge_props,
-                        allow_static_v_model_arg_on_element: config.compat.is_babel(),
-                        custom_element_spans: &custom_element_spans,
-                    },
-                    &mut diagnostics,
-                    source,
-                )),
+                JsxOutputMode::Vdom => {
+                    let (component, imports) = compile_root_to_vdom_with_imports(
+                        allocator,
+                        lowered_root,
+                        script_tables,
+                        is_ts,
+                        &config.vdom,
+                        VdomCompatOptions {
+                            transform_on_helper: transform_on_helper.as_deref(),
+                            object_slots_helpers: object_slot_helpers.as_ref().map(|helpers| {
+                                (helpers.is_slot.as_str(), helpers.is_vnode.as_str())
+                            }),
+                            vnode_factory,
+                            merge_props,
+                            allow_static_v_model_arg_on_element: config.compat.is_babel(),
+                            custom_element_spans: &custom_element_spans,
+                            dom_aliases: aliases,
+                        },
+                        &mut diagnostics,
+                        source,
+                        aliases,
+                    );
+                    if let Some(imports) = imports {
+                        dom_runtime_imports.push(imports.at(components.len()));
+                    }
+                    JsxComponent::Vdom(component)
+                }
                 JsxOutputMode::Vapor => {
                     let (component, map) = compile_root_to_vapor_with_origins(
                         allocator,
@@ -289,7 +368,21 @@ pub(crate) fn compile_jsx_with_babel_customizations_inner(
         components.push(component);
     }
 
-    let preamble = merge_preambles(components.iter().map(JsxComponent::preamble));
+    let preamble = match merge_component_preambles(&components, &dom_runtime_imports) {
+        Ok(preamble) => preamble,
+        Err(diagnostic) => {
+            diagnostics.push(diagnostic);
+            return JsxCompileWithImports {
+                output: JsxCompileOutput {
+                    components,
+                    module: String::default(),
+                    module_map: None,
+                    diagnostics,
+                },
+                dom_runtime_imports,
+            };
+        }
+    };
     // Native module admission must not cascade a second ownership diagnostic
     // after lowering already rejected the root. Keep original diagnostics and
     // per-component producer packets, but publish no executable native module.
@@ -320,10 +413,13 @@ pub(crate) fn compile_jsx_with_babel_customizations_inner(
             }
         }
     };
-    JsxCompileOutput {
-        components,
-        module,
-        module_map,
-        diagnostics,
+    JsxCompileWithImports {
+        output: JsxCompileOutput {
+            components,
+            module,
+            module_map,
+            diagnostics,
+        },
+        dom_runtime_imports,
     }
 }
