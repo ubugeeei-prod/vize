@@ -1,0 +1,232 @@
+[
+  {
+    "id": "positive-scss",
+    "language": "scss",
+    "source": "<!-- 雪😀 -->\r\n<style lang='scss'>\r\n.card { padding: 2px; &.active { margin: 0 4px; } .child { opacity: 1; } }\n.final { width: 5px; }</style>"
+  },
+  {
+    "id": "positive-SCSS",
+    "language": "SCSS",
+    "source": "<!-- 雪😀 -->\r\n<style lang='SCSS'>\r\n.card { padding: 2px; &.active { margin: 0 4px; } .child { opacity: 1; } }\n.final { width: 5px; }</style>"
+  },
+  {
+    "id": "positive-sass",
+    "language": "sass",
+    "source": "<!-- 雪😀 -->\r\n<style lang='sass'>\r\n.card\n  padding: 2px\n  &.active\n    margin: 0 4px\n  .child\n    opacity: 1\n.final\n  width: 5px\n</style>"
+  },
+  {
+    "id": "positive-Sass",
+    "language": "Sass",
+    "source": "<!-- 雪😀 -->\r\n<style lang='Sass'>\r\n.card\n  padding: 2px\n  &.active\n    margin: 0 4px\n  .child\n    opacity: 1\n.final\n  width: 5px\n</style>"
+  },
+  {
+    "id": "positive-less",
+    "language": "less",
+    "source": "<!-- 雪😀 -->\r\n<style lang='less'>\r\n.card { padding: 2px; &.active { margin: 0 4px; } .child { opacity: 1; } }\n.final { width: 5px; }</style>"
+  },
+  {
+    "id": "positive-LESS",
+    "language": "LESS",
+    "source": "<!-- 雪😀 -->\r\n<style lang='LESS'>\r\n.card { padding: 2px; &.active { margin: 0 4px; } .child { opacity: 1; } }\n.final { width: 5px; }</style>"
+  },
+  {
+    "id": "positive-stylus",
+    "language": "stylus",
+    "source": "<!-- 雪😀 -->\r\n<style lang='stylus'>\r\n.card\n  padding 2px\n  &.active\n    margin 0 4px\n  .child\n    opacity 1\n.final\n  width 5px\n</style>"
+  },
+  {
+    "id": "positive-styl",
+    "language": "styl",
+    "source": "<!-- 雪😀 -->\r\n<style lang='styl'>\r\n.card\n  padding 2px\n  &.active\n    margin 0 4px\n  .child\n    opacity 1\n.final\n  width 5px\n</style>"
+  },
+  {
+    "id": "positive-STYL",
+    "language": "STYL",
+    "source": "<!-- 雪😀 -->\r\n<style lang='STYL'>\r\n.card { padding: 2px; &.active { margin: 0 4px; } .child { opacity: 1; } }\n.final { width: 5px; }</style>"
+  },
+  {
+    "id": "value-scss",
+    "language": "scss",
+    "source": "<!-- 雪😀 -->\r\n<style lang='scss'>\r\n.good { width: 1px; } .bad { width: $missing; }</style>"
+  },
+  {
+    "id": "value-sass",
+    "language": "sass",
+    "source": "<!-- 雪😀 -->\r\n<style lang='sass'>\r\n.good\n  width: 1px\n.bad\n  width: $missing\n</style>"
+  },
+  {
+    "id": "value-less",
+    "language": "less",
+    "source": "<!-- 雪😀 -->\r\n<style lang='less'>\r\n.good { width: 1px; } .bad { width: @missing; }</style>"
+  },
+  {
+    "id": "value-stylus",
+    "language": "stylus",
+    "source": "<!-- 雪😀 -->\r\n<style lang='stylus'>\r\n.good\n  width 1px\n.bad\n  width PI\n</style>"
+  },
+  {
+    "id": "evaluation-scss-0",
+    "language": "scss",
+    "source": "<!-- 雪😀 -->\r\n<style lang='scss'>\r\n$size: 2px; .a { width: $size; }</style>"
+  },
+  {
+    "id": "evaluation-scss-1",
+    "language": "scss",
+    "source": "<!-- 雪😀 -->\r\n<style lang='scss'>\r\n.a { &.active { width: 1px; } width: 2px; }</style>"
+  },
+  {
+    "id": "evaluation-scss-2",
+    "language": "scss",
+    "source": "<!-- 雪😀 -->\r\n<style lang='scss'>\r\n@use 'sheet';</style>"
+  },
+  {
+    "id": "evaluation-scss-3",
+    "language": "scss",
+    "source": "<!-- 雪😀 -->\r\n<style lang='scss'>\r\n.a { width: calc(1px + 2px); }</style>"
+  },
+  {
+    "id": "evaluation-scss-4",
+    "language": "scss",
+    "source": "<!-- 雪😀 -->\r\n<style lang='scss'>\r\n/*keep*/ .a { width: 1px; }</style>"
+  },
+  {
+    "id": "evaluation-sass-0",
+    "language": "sass",
+    "source": "<!-- 雪😀 -->\r\n<style lang='sass'>\r\n$size: 2px\n.a\n  width: $size\n</style>"
+  },
+  {
+    "id": "evaluation-sass-1",
+    "language": "sass",
+    "source": "<!-- 雪😀 -->\r\n<style lang='sass'>\r\n.a\n  &.active\n    width: 1px\n  width: 2px\n</style>"
+  },
+  {
+    "id": "evaluation-sass-2",
+    "language": "sass",
+    "source": "<!-- 雪😀 -->\r\n<style lang='sass'>\r\n@use 'sheet'\n</style>"
+  },
+  {
+    "id": "evaluation-sass-3",
+    "language": "sass",
+    "source": "<!-- 雪😀 -->\r\n<style lang='sass'>\r\n.a\n  width: calc(1px + 2px)\n</style>"
+  },
+  {
+    "id": "evaluation-sass-4",
+    "language": "sass",
+    "source": "<!-- 雪😀 -->\r\n<style lang='sass'>\r\n//keep\n.a\n  width: 1px\n</style>"
+  },
+  {
+    "id": "evaluation-less-0",
+    "language": "less",
+    "source": "<!-- 雪😀 -->\r\n<style lang='less'>\r\n@size: 2px; .a { width: @size; }</style>"
+  },
+  {
+    "id": "evaluation-less-1",
+    "language": "less",
+    "source": "<!-- 雪😀 -->\r\n<style lang='less'>\r\n.a { &.active { width: 1px; } width: 2px; }</style>"
+  },
+  {
+    "id": "evaluation-less-2",
+    "language": "less",
+    "source": "<!-- 雪😀 -->\r\n<style lang='less'>\r\n.mixin();</style>"
+  },
+  {
+    "id": "evaluation-less-3",
+    "language": "less",
+    "source": "<!-- 雪😀 -->\r\n<style lang='less'>\r\n.a { width: 1px + 2px; }</style>"
+  },
+  {
+    "id": "evaluation-less-4",
+    "language": "less",
+    "source": "<!-- 雪😀 -->\r\n<style lang='less'>\r\n/*keep*/ .a { width: 1px; }</style>"
+  },
+  {
+    "id": "evaluation-stylus-0",
+    "language": "stylus",
+    "source": "<!-- 雪😀 -->\r\n<style lang='stylus'>\r\nsize = 2px\n.a\n  width size\n</style>"
+  },
+  {
+    "id": "evaluation-stylus-1",
+    "language": "stylus",
+    "source": "<!-- 雪😀 -->\r\n<style lang='stylus'>\r\n.a\n  &.active\n    width 1px\n  width 2px\n</style>"
+  },
+  {
+    "id": "evaluation-stylus-2",
+    "language": "stylus",
+    "source": "<!-- 雪😀 -->\r\n<style lang='stylus'>\r\n@import 'sheet'\n</style>"
+  },
+  {
+    "id": "evaluation-stylus-3",
+    "language": "stylus",
+    "source": "<!-- 雪😀 -->\r\n<style lang='stylus'>\r\n.a\n  width 1px + 2px\n</style>"
+  },
+  {
+    "id": "evaluation-stylus-4",
+    "language": "stylus",
+    "source": "<!-- 雪😀 -->\r\n<style lang='stylus'>\r\n//keep\n.a\n  width 1px\n</style>"
+  },
+  {
+    "id": "indentation-0",
+    "language": "sass",
+    "source": "<!-- 雪😀 -->\r\n<style lang='sass'>\r\n.a\n    width: 1px\n  height: 2px\n</style>"
+  },
+  {
+    "id": "indentation-1",
+    "language": "sass",
+    "source": "<!-- 雪😀 -->\r\n<style lang='sass'>\r\n.a\n\twidth: 1px\n</style>"
+  },
+  {
+    "id": "indentation-2",
+    "language": "stylus",
+    "source": "<!-- 雪😀 -->\r\n<style lang='stylus'>\r\n.a\n    width 1px\n  height 2px\n</style>"
+  },
+  {
+    "id": "indentation-3",
+    "language": "stylus",
+    "source": "<!-- 雪😀 -->\r\n<style lang='stylus'>\r\n .a\n   width 1px\n</style>"
+  },
+  {
+    "id": "incomplete-scss",
+    "language": "scss",
+    "source": "<!-- 雪😀 -->\r\n<style lang='scss'>\r\n.good {width: 1px;} .bad {width: 2px;</style>"
+  },
+  {
+    "id": "interpolation-scss",
+    "language": "scss",
+    "source": "<!-- 雪😀 -->\r\n<style lang='scss'>\r\n.good {width: 1px;} .item-#{$name} {width: 2px;}</style>"
+  },
+  {
+    "id": "incomplete-sass",
+    "language": "sass",
+    "source": "<!-- 雪😀 -->\r\n<style lang='sass'>\r\n.good\n  width: 1px\n.bad\n  content: 'unfinished\n</style>"
+  },
+  {
+    "id": "interpolation-sass",
+    "language": "sass",
+    "source": "<!-- 雪😀 -->\r\n<style lang='sass'>\r\n.good\n  width: 1px\n.item-#{$name}\n  width: 2px\n</style>"
+  },
+  {
+    "id": "incomplete-less",
+    "language": "less",
+    "source": "<!-- 雪😀 -->\r\n<style lang='less'>\r\n.good {width: 1px;} .bad {width: 2px;</style>"
+  },
+  {
+    "id": "interpolation-less",
+    "language": "less",
+    "source": "<!-- 雪😀 -->\r\n<style lang='less'>\r\n.good {width: 1px;} .item-@{name} {width: 2px;}</style>"
+  },
+  {
+    "id": "incomplete-stylus",
+    "language": "stylus",
+    "source": "<!-- 雪😀 -->\r\n<style lang='stylus'>\r\n.good\n  width 1px\n.bad\n  content 'unfinished\n</style>"
+  },
+  {
+    "id": "interpolation-stylus",
+    "language": "stylus",
+    "source": "<!-- 雪😀 -->\r\n<style lang='stylus'>\r\n.good\n  width 1px\n.item-{name}\n  width 2px\n</style>"
+  },
+  {
+    "id": "css-language",
+    "language": "css",
+    "source": "<!-- 雪😀 -->\r\n<style lang='css'>\r\n.a {width: 1px;}</style>"
+  }
+]

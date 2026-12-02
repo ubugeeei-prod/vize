@@ -1,0 +1,6593 @@
+{
+  "schema": "vize-literal-style-reference-bundle-v1",
+  "nodeVersion": "v24.14.0",
+  "pins": [
+    {
+      "name": "sass",
+      "version": "1.108.1",
+      "tarball": "https://registry.npmjs.org/sass/-/sass-1.108.1.tgz",
+      "integrity": "sha512-sIYgSvOPeD9wABwDS/ofNjHASSck+7h3jLkk7wG1NPFL3XeS6vOQjBlAFSmRV09kZr1yt/Tuayt6kKtBbLjHNQ=="
+    },
+    {
+      "name": "less",
+      "version": "4.2.0",
+      "tarball": "https://registry.npmjs.org/less/-/less-4.2.0.tgz",
+      "integrity": "sha512-P3b3HJDBtSzsXUl0im2L7gTO5Ubg8mEN6G8qoTS77iXxXX4Hvu4Qj540PZDvQ8V6DmX6iXo98k7Md0Cm1PrLaA=="
+    },
+    {
+      "name": "stylus",
+      "version": "0.64.0",
+      "tarball": "https://registry.npmjs.org/stylus/-/stylus-0.64.0.tgz",
+      "integrity": "sha512-ZIdT8eUv8tegmqy1tTIdJv9We2DumkNZFdCF5mz/Kpq3OcTaxSuCAYZge6HKK2CmNC02G1eJig2RV7XTw5hQrA=="
+    },
+    {
+      "name": "postcss",
+      "version": "8.5.6",
+      "tarball": "https://registry.npmjs.org/postcss/-/postcss-8.5.6.tgz",
+      "integrity": "sha512-3Ybi1tAuwAP9s0r1UQ2J4n5Y0G05bJkpUIO0/bI9MhwmD70S5aTWbXGBwxHrelT+XM1k6dM0pk+SwNkpTRN7Pg=="
+    },
+    {
+      "name": "@jridgewell/sourcemap-codec",
+      "version": "1.6.0",
+      "tarball": "https://registry.npmjs.org/@jridgewell/sourcemap-codec/-/sourcemap-codec-1.6.0.tgz",
+      "integrity": "sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw=="
+    }
+  ],
+  "packageLockSha256": "64b27c8f414239bbdc6d34261a27b113b335535c34d1afcb8fefe0726bc984ee",
+  "archiveProof": [
+    {
+      "name": "sass",
+      "version": "1.108.1",
+      "tarball": "https://registry.npmjs.org/sass/-/sass-1.108.1.tgz",
+      "integrity": "sha512-sIYgSvOPeD9wABwDS/ofNjHASSck+7h3jLkk7wG1NPFL3XeS6vOQjBlAFSmRV09kZr1yt/Tuayt6kKtBbLjHNQ==",
+      "sha256": "7239b5374233970a049c51af7175dd3842e708c69cd6716771111c2d164f7d15",
+      "bytes": 947735
+    },
+    {
+      "name": "less",
+      "version": "4.2.0",
+      "tarball": "https://registry.npmjs.org/less/-/less-4.2.0.tgz",
+      "integrity": "sha512-P3b3HJDBtSzsXUl0im2L7gTO5Ubg8mEN6G8qoTS77iXxXX4Hvu4Qj540PZDvQ8V6DmX6iXo98k7Md0Cm1PrLaA==",
+      "sha256": "45a9c7dd34bf354a6c27ff61fcb2afc1c15dcce704b62c6e48f77b4ad53f9531",
+      "bytes": 643360
+    },
+    {
+      "name": "stylus",
+      "version": "0.64.0",
+      "tarball": "https://registry.npmjs.org/stylus/-/stylus-0.64.0.tgz",
+      "integrity": "sha512-ZIdT8eUv8tegmqy1tTIdJv9We2DumkNZFdCF5mz/Kpq3OcTaxSuCAYZge6HKK2CmNC02G1eJig2RV7XTw5hQrA==",
+      "sha256": "adf0640453d8cc37cfc7997a53a468917b37dceb1b48774545abd6598b7ecd96",
+      "bytes": 87381
+    },
+    {
+      "name": "postcss",
+      "version": "8.5.6",
+      "tarball": "https://registry.npmjs.org/postcss/-/postcss-8.5.6.tgz",
+      "integrity": "sha512-3Ybi1tAuwAP9s0r1UQ2J4n5Y0G05bJkpUIO0/bI9MhwmD70S5aTWbXGBwxHrelT+XM1k6dM0pk+SwNkpTRN7Pg==",
+      "sha256": "21595b4d4c069b22358bf7eb861b6807e0c55645ebf7605c673ae27650a0f94d",
+      "bytes": 47839
+    },
+    {
+      "name": "@jridgewell/sourcemap-codec",
+      "version": "1.6.0",
+      "tarball": "https://registry.npmjs.org/@jridgewell/sourcemap-codec/-/sourcemap-codec-1.6.0.tgz",
+      "integrity": "sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw==",
+      "sha256": "f30a35f6af8c347d01b8ff2f8662272f7d986cf21b916704d86c249a90b97e25",
+      "bytes": 18401
+    }
+  ],
+  "referenceRows": [
+    {
+      "id": "positive-scss",
+      "dialect": "scss",
+      "source": "<!-- 雪😀 -->\r\n<style lang='scss'>\r\n.card { padding: 2px; &.active { margin: 0 4px; } .child { opacity: 1; } }\n.final { width: 5px; }</style>",
+      "block": "\r\n.card { padding: 2px; &.active { margin: 0 4px; } .child { opacity: 1; } }\n.final { width: 5px; }",
+      "sourceSha256": "cb1d7bbee71a6a539a302a82cd90a03cc2cb1e6cfab9de8cb98a3cfe4ee16001",
+      "blockSha256": "d1149488057e45aa982c7dc683834466b171baad2725c32ebf00e0dde5698bc1",
+      "css": ".card {\n  padding: 2px;\n}\n.card.active {\n  margin: 0 4px;\n}\n.card .child {\n  opacity: 1;\n}\n\n.final {\n  width: 5px;\n}",
+      "cssSha256": "7dbd30c4bab1e7537671e4ad0ee12de9f1b25436d47df10a2a0d41c7b21cb1d0",
+      "rules": [
+        {
+          "selector": ".card",
+          "declarations": [
+            {
+              "property": "padding",
+              "value": "2px",
+              "important": false
+            }
+          ]
+        },
+        {
+          "selector": ".card.active",
+          "declarations": [
+            {
+              "property": "margin",
+              "value": "0 4px",
+              "important": false
+            }
+          ]
+        },
+        {
+          "selector": ".card .child",
+          "declarations": [
+            {
+              "property": "opacity",
+              "value": "1",
+              "important": false
+            }
+          ]
+        },
+        {
+          "selector": ".final",
+          "declarations": [
+            {
+              "property": "width",
+              "value": "5px",
+              "important": false
+            }
+          ]
+        }
+      ],
+      "warnings": [],
+      "errors": [],
+      "nodeVersion": "v24.14.0"
+    },
+    {
+      "id": "positive-SCSS",
+      "dialect": "scss",
+      "source": "<!-- 雪😀 -->\r\n<style lang='SCSS'>\r\n.card { padding: 2px; &.active { margin: 0 4px; } .child { opacity: 1; } }\n.final { width: 5px; }</style>",
+      "block": "\r\n.card { padding: 2px; &.active { margin: 0 4px; } .child { opacity: 1; } }\n.final { width: 5px; }",
+      "sourceSha256": "f3fcbd20a10ee553c521efd006cd3c2ef2edf338a8098fc88db7185f26d6c604",
+      "blockSha256": "d1149488057e45aa982c7dc683834466b171baad2725c32ebf00e0dde5698bc1",
+      "css": ".card {\n  padding: 2px;\n}\n.card.active {\n  margin: 0 4px;\n}\n.card .child {\n  opacity: 1;\n}\n\n.final {\n  width: 5px;\n}",
+      "cssSha256": "7dbd30c4bab1e7537671e4ad0ee12de9f1b25436d47df10a2a0d41c7b21cb1d0",
+      "rules": [
+        {
+          "selector": ".card",
+          "declarations": [
+            {
+              "property": "padding",
+              "value": "2px",
+              "important": false
+            }
+          ]
+        },
+        {
+          "selector": ".card.active",
+          "declarations": [
+            {
+              "property": "margin",
+              "value": "0 4px",
+              "important": false
+            }
+          ]
+        },
+        {
+          "selector": ".card .child",
+          "declarations": [
+            {
+              "property": "opacity",
+              "value": "1",
+              "important": false
+            }
+          ]
+        },
+        {
+          "selector": ".final",
+          "declarations": [
+            {
+              "property": "width",
+              "value": "5px",
+              "important": false
+            }
+          ]
+        }
+      ],
+      "warnings": [],
+      "errors": [],
+      "nodeVersion": "v24.14.0"
+    },
+    {
+      "id": "positive-sass",
+      "dialect": "sass",
+      "source": "<!-- 雪😀 -->\r\n<style lang='sass'>\r\n.card\n  padding: 2px\n  &.active\n    margin: 0 4px\n  .child\n    opacity: 1\n.final\n  width: 5px\n</style>",
+      "block": "\r\n.card\n  padding: 2px\n  &.active\n    margin: 0 4px\n  .child\n    opacity: 1\n.final\n  width: 5px\n",
+      "sourceSha256": "1bb29a2e38b42248510de83c9f3757b2a02f1fe87642aeba8718fe0ffb381467",
+      "blockSha256": "5135f17151ec0f1f6f9e974f14a11e885354ca0471218c586e73b21018afcac2",
+      "css": ".card {\n  padding: 2px;\n}\n.card.active {\n  margin: 0 4px;\n}\n.card .child {\n  opacity: 1;\n}\n\n.final {\n  width: 5px;\n}",
+      "cssSha256": "7dbd30c4bab1e7537671e4ad0ee12de9f1b25436d47df10a2a0d41c7b21cb1d0",
+      "rules": [
+        {
+          "selector": ".card",
+          "declarations": [
+            {
+              "property": "padding",
+              "value": "2px",
+              "important": false
+            }
+          ]
+        },
+        {
+          "selector": ".card.active",
+          "declarations": [
+            {
+              "property": "margin",
+              "value": "0 4px",
+              "important": false
+            }
+          ]
+        },
+        {
+          "selector": ".card .child",
+          "declarations": [
+            {
+              "property": "opacity",
+              "value": "1",
+              "important": false
+            }
+          ]
+        },
+        {
+          "selector": ".final",
+          "declarations": [
+            {
+              "property": "width",
+              "value": "5px",
+              "important": false
+            }
+          ]
+        }
+      ],
+      "warnings": [],
+      "errors": [],
+      "nodeVersion": "v24.14.0"
+    },
+    {
+      "id": "positive-Sass",
+      "dialect": "sass",
+      "source": "<!-- 雪😀 -->\r\n<style lang='Sass'>\r\n.card\n  padding: 2px\n  &.active\n    margin: 0 4px\n  .child\n    opacity: 1\n.final\n  width: 5px\n</style>",
+      "block": "\r\n.card\n  padding: 2px\n  &.active\n    margin: 0 4px\n  .child\n    opacity: 1\n.final\n  width: 5px\n",
+      "sourceSha256": "cd9efc00acb503ba2cbe7762b58c990853c80eeb4243d98a25a2f11611753772",
+      "blockSha256": "5135f17151ec0f1f6f9e974f14a11e885354ca0471218c586e73b21018afcac2",
+      "css": ".card {\n  padding: 2px;\n}\n.card.active {\n  margin: 0 4px;\n}\n.card .child {\n  opacity: 1;\n}\n\n.final {\n  width: 5px;\n}",
+      "cssSha256": "7dbd30c4bab1e7537671e4ad0ee12de9f1b25436d47df10a2a0d41c7b21cb1d0",
+      "rules": [
+        {
+          "selector": ".card",
+          "declarations": [
+            {
+              "property": "padding",
+              "value": "2px",
+              "important": false
+            }
+          ]
+        },
+        {
+          "selector": ".card.active",
+          "declarations": [
+            {
+              "property": "margin",
+              "value": "0 4px",
+              "important": false
+            }
+          ]
+        },
+        {
+          "selector": ".card .child",
+          "declarations": [
+            {
+              "property": "opacity",
+              "value": "1",
+              "important": false
+            }
+          ]
+        },
+        {
+          "selector": ".final",
+          "declarations": [
+            {
+              "property": "width",
+              "value": "5px",
+              "important": false
+            }
+          ]
+        }
+      ],
+      "warnings": [],
+      "errors": [],
+      "nodeVersion": "v24.14.0"
+    },
+    {
+      "id": "positive-less",
+      "dialect": "less",
+      "source": "<!-- 雪😀 -->\r\n<style lang='less'>\r\n.card { padding: 2px; &.active { margin: 0 4px; } .child { opacity: 1; } }\n.final { width: 5px; }</style>",
+      "block": "\r\n.card { padding: 2px; &.active { margin: 0 4px; } .child { opacity: 1; } }\n.final { width: 5px; }",
+      "sourceSha256": "c0dfab292e8745ff5a6e94e97e24b6b773fe8f42674590c631533948f972de13",
+      "blockSha256": "d1149488057e45aa982c7dc683834466b171baad2725c32ebf00e0dde5698bc1",
+      "css": ".card {\n  padding: 2px;\n}\n.card.active {\n  margin: 0 4px;\n}\n.card .child {\n  opacity: 1;\n}\n.final {\n  width: 5px;\n}\n",
+      "cssSha256": "9100e120bd2becda64e30a3bd18050623ff8a6f0539884165d16016e10dd318e",
+      "rules": [
+        {
+          "selector": ".card",
+          "declarations": [
+            {
+              "property": "padding",
+              "value": "2px",
+              "important": false
+            }
+          ]
+        },
+        {
+          "selector": ".card.active",
+          "declarations": [
+            {
+              "property": "margin",
+              "value": "0 4px",
+              "important": false
+            }
+          ]
+        },
+        {
+          "selector": ".card .child",
+          "declarations": [
+            {
+              "property": "opacity",
+              "value": "1",
+              "important": false
+            }
+          ]
+        },
+        {
+          "selector": ".final",
+          "declarations": [
+            {
+              "property": "width",
+              "value": "5px",
+              "important": false
+            }
+          ]
+        }
+      ],
+      "warnings": [],
+      "errors": [],
+      "nodeVersion": "v24.14.0"
+    },
+    {
+      "id": "positive-LESS",
+      "dialect": "less",
+      "source": "<!-- 雪😀 -->\r\n<style lang='LESS'>\r\n.card { padding: 2px; &.active { margin: 0 4px; } .child { opacity: 1; } }\n.final { width: 5px; }</style>",
+      "block": "\r\n.card { padding: 2px; &.active { margin: 0 4px; } .child { opacity: 1; } }\n.final { width: 5px; }",
+      "sourceSha256": "008162bdf19d5d1e7061d88b6c8861c032a7e4b0850ad244e439c467ed79f933",
+      "blockSha256": "d1149488057e45aa982c7dc683834466b171baad2725c32ebf00e0dde5698bc1",
+      "css": ".card {\n  padding: 2px;\n}\n.card.active {\n  margin: 0 4px;\n}\n.card .child {\n  opacity: 1;\n}\n.final {\n  width: 5px;\n}\n",
+      "cssSha256": "9100e120bd2becda64e30a3bd18050623ff8a6f0539884165d16016e10dd318e",
+      "rules": [
+        {
+          "selector": ".card",
+          "declarations": [
+            {
+              "property": "padding",
+              "value": "2px",
+              "important": false
+            }
+          ]
+        },
+        {
+          "selector": ".card.active",
+          "declarations": [
+            {
+              "property": "margin",
+              "value": "0 4px",
+              "important": false
+            }
+          ]
+        },
+        {
+          "selector": ".card .child",
+          "declarations": [
+            {
+              "property": "opacity",
+              "value": "1",
+              "important": false
+            }
+          ]
+        },
+        {
+          "selector": ".final",
+          "declarations": [
+            {
+              "property": "width",
+              "value": "5px",
+              "important": false
+            }
+          ]
+        }
+      ],
+      "warnings": [],
+      "errors": [],
+      "nodeVersion": "v24.14.0"
+    },
+    {
+      "id": "positive-stylus",
+      "dialect": "stylus",
+      "source": "<!-- 雪😀 -->\r\n<style lang='stylus'>\r\n.card\n  padding 2px\n  &.active\n    margin 0 4px\n  .child\n    opacity 1\n.final\n  width 5px\n</style>",
+      "block": "\r\n.card\n  padding 2px\n  &.active\n    margin 0 4px\n  .child\n    opacity 1\n.final\n  width 5px\n",
+      "sourceSha256": "4b3dd9fa171e01089f03505aaace5484f4435020c979a46c38856639ec8c94b2",
+      "blockSha256": "22bc6f8e83e13465243d52d1380ca68980dba4bc83533bfb36457435dc836d5b",
+      "css": ".card {\n  padding: 2px;\n}\n.card.active {\n  margin: 0 4px;\n}\n.card .child {\n  opacity: 1;\n}\n.final {\n  width: 5px;\n}\n",
+      "cssSha256": "9100e120bd2becda64e30a3bd18050623ff8a6f0539884165d16016e10dd318e",
+      "rules": [
+        {
+          "selector": ".card",
+          "declarations": [
+            {
+              "property": "padding",
+              "value": "2px",
+              "important": false
+            }
+          ]
+        },
+        {
+          "selector": ".card.active",
+          "declarations": [
+            {
+              "property": "margin",
+              "value": "0 4px",
+              "important": false
+            }
+          ]
+        },
+        {
+          "selector": ".card .child",
+          "declarations": [
+            {
+              "property": "opacity",
+              "value": "1",
+              "important": false
+            }
+          ]
+        },
+        {
+          "selector": ".final",
+          "declarations": [
+            {
+              "property": "width",
+              "value": "5px",
+              "important": false
+            }
+          ]
+        }
+      ],
+      "warnings": [],
+      "errors": [],
+      "nodeVersion": "v24.14.0"
+    },
+    {
+      "id": "positive-styl",
+      "dialect": "stylus",
+      "source": "<!-- 雪😀 -->\r\n<style lang='styl'>\r\n.card\n  padding 2px\n  &.active\n    margin 0 4px\n  .child\n    opacity 1\n.final\n  width 5px\n</style>",
+      "block": "\r\n.card\n  padding 2px\n  &.active\n    margin 0 4px\n  .child\n    opacity 1\n.final\n  width 5px\n",
+      "sourceSha256": "44cc78080a50370ff29a3f0c2476d6dd0cc1bace4c58cf7a60864a727bc90a86",
+      "blockSha256": "22bc6f8e83e13465243d52d1380ca68980dba4bc83533bfb36457435dc836d5b",
+      "css": ".card {\n  padding: 2px;\n}\n.card.active {\n  margin: 0 4px;\n}\n.card .child {\n  opacity: 1;\n}\n.final {\n  width: 5px;\n}\n",
+      "cssSha256": "9100e120bd2becda64e30a3bd18050623ff8a6f0539884165d16016e10dd318e",
+      "rules": [
+        {
+          "selector": ".card",
+          "declarations": [
+            {
+              "property": "padding",
+              "value": "2px",
+              "important": false
+            }
+          ]
+        },
+        {
+          "selector": ".card.active",
+          "declarations": [
+            {
+              "property": "margin",
+              "value": "0 4px",
+              "important": false
+            }
+          ]
+        },
+        {
+          "selector": ".card .child",
+          "declarations": [
+            {
+              "property": "opacity",
+              "value": "1",
+              "important": false
+            }
+          ]
+        },
+        {
+          "selector": ".final",
+          "declarations": [
+            {
+              "property": "width",
+              "value": "5px",
+              "important": false
+            }
+          ]
+        }
+      ],
+      "warnings": [],
+      "errors": [],
+      "nodeVersion": "v24.14.0"
+    },
+    {
+      "id": "positive-STYL",
+      "dialect": "stylus",
+      "source": "<!-- 雪😀 -->\r\n<style lang='STYL'>\r\n.card { padding: 2px; &.active { margin: 0 4px; } .child { opacity: 1; } }\n.final { width: 5px; }</style>",
+      "block": "\r\n.card { padding: 2px; &.active { margin: 0 4px; } .child { opacity: 1; } }\n.final { width: 5px; }",
+      "sourceSha256": "31bf211d15493e31c36ad0edf393714153dbc9c87307bb245ef1c1ace005007e",
+      "blockSha256": "d1149488057e45aa982c7dc683834466b171baad2725c32ebf00e0dde5698bc1",
+      "css": ".card {\n  padding: 2px;\n}\n.card.active {\n  margin: 0 4px;\n}\n.card .child {\n  opacity: 1;\n}\n.final {\n  width: 5px;\n}\n",
+      "cssSha256": "9100e120bd2becda64e30a3bd18050623ff8a6f0539884165d16016e10dd318e",
+      "rules": [
+        {
+          "selector": ".card",
+          "declarations": [
+            {
+              "property": "padding",
+              "value": "2px",
+              "important": false
+            }
+          ]
+        },
+        {
+          "selector": ".card.active",
+          "declarations": [
+            {
+              "property": "margin",
+              "value": "0 4px",
+              "important": false
+            }
+          ]
+        },
+        {
+          "selector": ".card .child",
+          "declarations": [
+            {
+              "property": "opacity",
+              "value": "1",
+              "important": false
+            }
+          ]
+        },
+        {
+          "selector": ".final",
+          "declarations": [
+            {
+              "property": "width",
+              "value": "5px",
+              "important": false
+            }
+          ]
+        }
+      ],
+      "warnings": [],
+      "errors": [],
+      "nodeVersion": "v24.14.0"
+    }
+  ],
+  "expectedCapture": {
+    "schema": "vize-literal-style-capture-v1",
+    "rows": [
+      {
+        "id": "positive-scss",
+        "language": "scss",
+        "source": "<!-- 雪😀 -->\r\n<style lang='scss'>\r\n.card { padding: 2px; &.active { margin: 0 4px; } .child { opacity: 1; } }\n.final { width: 5px; }</style>",
+        "result": {
+          "kind": "output",
+          "block": "\r\n.card { padding: 2px; &.active { margin: 0 4px; } .child { opacity: 1; } }\n.final { width: 5px; }",
+          "rules": [
+            {
+              "selector": ".card",
+              "selectorSpan": [
+                39,
+                44
+              ],
+              "group": 0,
+              "declarations": [
+                {
+                  "name": "padding",
+                  "value": "2px",
+                  "nameSpan": [
+                    47,
+                    54
+                  ],
+                  "valueSpan": [
+                    56,
+                    59
+                  ]
+                }
+              ]
+            },
+            {
+              "selector": ".card.active",
+              "selectorSpan": [
+                61,
+                69
+              ],
+              "group": 0,
+              "declarations": [
+                {
+                  "name": "margin",
+                  "value": "0 4px",
+                  "nameSpan": [
+                    72,
+                    78
+                  ],
+                  "valueSpan": [
+                    80,
+                    85
+                  ]
+                }
+              ]
+            },
+            {
+              "selector": ".card .child",
+              "selectorSpan": [
+                89,
+                95
+              ],
+              "group": 0,
+              "declarations": [
+                {
+                  "name": "opacity",
+                  "value": "1",
+                  "nameSpan": [
+                    98,
+                    105
+                  ],
+                  "valueSpan": [
+                    107,
+                    108
+                  ]
+                }
+              ]
+            },
+            {
+              "selector": ".final",
+              "selectorSpan": [
+                114,
+                120
+              ],
+              "group": 6,
+              "declarations": [
+                {
+                  "name": "width",
+                  "value": "5px",
+                  "nameSpan": [
+                    123,
+                    128
+                  ],
+                  "valueSpan": [
+                    130,
+                    133
+                  ]
+                }
+              ]
+            }
+          ],
+          "classes": {
+            "names": [
+              "active",
+              "card",
+              "child",
+              "final"
+            ],
+            "complete": true
+          },
+          "plain": {
+            "code": ".card {\n  padding: 2px;\n}\n.card.active {\n  margin: 0 4px;\n}\n.card .child {\n  opacity: 1;\n}\n\n.final {\n  width: 5px;\n}",
+            "links": [],
+            "sourceMap": null
+          },
+          "mapped": {
+            "code": ".card {\n  padding: 2px;\n}\n.card.active {\n  margin: 0 4px;\n}\n.card .child {\n  opacity: 1;\n}\n\n.final {\n  width: 5px;\n}",
+            "links": [
+              {
+                "generated": [
+                  0,
+                  5
+                ],
+                "authored": [
+                  39,
+                  44
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  10,
+                  17
+                ],
+                "authored": [
+                  47,
+                  54
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  19,
+                  22
+                ],
+                "authored": [
+                  56,
+                  59
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  26,
+                  38
+                ],
+                "authored": [
+                  61,
+                  69
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  43,
+                  49
+                ],
+                "authored": [
+                  72,
+                  78
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  51,
+                  56
+                ],
+                "authored": [
+                  80,
+                  85
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  60,
+                  72
+                ],
+                "authored": [
+                  89,
+                  95
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  77,
+                  84
+                ],
+                "authored": [
+                  98,
+                  105
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  86,
+                  87
+                ],
+                "authored": [
+                  107,
+                  108
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  92,
+                  98
+                ],
+                "authored": [
+                  114,
+                  120
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  103,
+                  108
+                ],
+                "authored": [
+                  123,
+                  128
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  110,
+                  113
+                ],
+                "authored": [
+                  130,
+                  133
+                ],
+                "name": null,
+                "segment": true
+              }
+            ],
+            "sourceMap": {
+              "version": 3,
+              "file": "Original.vue",
+              "sources": [
+                "Original.vue"
+              ],
+              "sourcesContent": [
+                "<!-- 雪😀 -->\r\n<style lang='scss'>\r\n.card { padding: 2px; &.active { margin: 0 4px; } .child { opacity: 1; } }\n.final { width: 5px; }</style>"
+              ],
+              "names": [],
+              "mappings": "AAEA;EAAQ,SAAS;;AAAK;EAAW,QAAQ;;AAAS;EAAS,SAAS;;;AACpE;EAAS,OAAO"
+            }
+          },
+          "scoped": {
+            "code": ".card[data-v-literal] {\n  padding: 2px;\n}\n.card.active[data-v-literal] {\n  margin: 0 4px;\n}\n.card .child[data-v-literal] {\n  opacity: 1;\n}\n\n.final[data-v-literal] {\n  width: 5px;\n}",
+            "links": [],
+            "sourceMap": null
+          },
+          "scopedMapped": {
+            "code": ".card[data-v-literal] {\n  padding: 2px;\n}\n.card.active[data-v-literal] {\n  margin: 0 4px;\n}\n.card .child[data-v-literal] {\n  opacity: 1;\n}\n\n.final[data-v-literal] {\n  width: 5px;\n}",
+            "links": [
+              {
+                "generated": [
+                  0,
+                  5
+                ],
+                "authored": [
+                  39,
+                  44
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  26,
+                  33
+                ],
+                "authored": [
+                  47,
+                  54
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  35,
+                  38
+                ],
+                "authored": [
+                  56,
+                  59
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  42,
+                  54
+                ],
+                "authored": [
+                  61,
+                  69
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  75,
+                  81
+                ],
+                "authored": [
+                  72,
+                  78
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  83,
+                  88
+                ],
+                "authored": [
+                  80,
+                  85
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  92,
+                  104
+                ],
+                "authored": [
+                  89,
+                  95
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  125,
+                  132
+                ],
+                "authored": [
+                  98,
+                  105
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  134,
+                  135
+                ],
+                "authored": [
+                  107,
+                  108
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  140,
+                  146
+                ],
+                "authored": [
+                  114,
+                  120
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  167,
+                  172
+                ],
+                "authored": [
+                  123,
+                  128
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  174,
+                  177
+                ],
+                "authored": [
+                  130,
+                  133
+                ],
+                "name": null,
+                "segment": true
+              }
+            ],
+            "sourceMap": {
+              "version": 3,
+              "file": "Original.vue",
+              "sources": [
+                "Original.vue"
+              ],
+              "sourcesContent": [
+                "<!-- 雪😀 -->\r\n<style lang='scss'>\r\n.card { padding: 2px; &.active { margin: 0 4px; } .child { opacity: 1; } }\n.final { width: 5px; }</style>"
+              ],
+              "names": [],
+              "mappings": "AAEA;EAAQ,SAAS;;AAAK;EAAW,QAAQ;;AAAS;EAAS,SAAS;;;AACpE;EAAS,OAAO"
+            }
+          },
+          "trimmed": {
+            "code": ".card[data-v-literal] {\n  padding: 2px;\n}\n.card.active[data-v-literal] {\n  margin: 0 4px;\n}\n.card .child[data-v-literal] {\n  opacity: 1;\n}\n.final[data-v-literal] {\n  width: 5px;\n}",
+            "links": [],
+            "sourceMap": null
+          },
+          "trimmedMapped": {
+            "code": ".card[data-v-literal] {\n  padding: 2px;\n}\n.card.active[data-v-literal] {\n  margin: 0 4px;\n}\n.card .child[data-v-literal] {\n  opacity: 1;\n}\n.final[data-v-literal] {\n  width: 5px;\n}",
+            "links": [
+              {
+                "generated": [
+                  0,
+                  5
+                ],
+                "authored": [
+                  39,
+                  44
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  26,
+                  33
+                ],
+                "authored": [
+                  47,
+                  54
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  35,
+                  38
+                ],
+                "authored": [
+                  56,
+                  59
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  42,
+                  54
+                ],
+                "authored": [
+                  61,
+                  69
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  75,
+                  81
+                ],
+                "authored": [
+                  72,
+                  78
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  83,
+                  88
+                ],
+                "authored": [
+                  80,
+                  85
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  92,
+                  104
+                ],
+                "authored": [
+                  89,
+                  95
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  125,
+                  132
+                ],
+                "authored": [
+                  98,
+                  105
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  134,
+                  135
+                ],
+                "authored": [
+                  107,
+                  108
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  139,
+                  145
+                ],
+                "authored": [
+                  114,
+                  120
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  166,
+                  171
+                ],
+                "authored": [
+                  123,
+                  128
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  173,
+                  176
+                ],
+                "authored": [
+                  130,
+                  133
+                ],
+                "name": null,
+                "segment": true
+              }
+            ],
+            "sourceMap": {
+              "version": 3,
+              "file": "Original.vue",
+              "sources": [
+                "Original.vue"
+              ],
+              "sourcesContent": [
+                "<!-- 雪😀 -->\r\n<style lang='scss'>\r\n.card { padding: 2px; &.active { margin: 0 4px; } .child { opacity: 1; } }\n.final { width: 5px; }</style>"
+              ],
+              "names": [],
+              "mappings": "AAEA;EAAQ,SAAS;;AAAK;EAAW,QAAQ;;AAAS;EAAS,SAAS;;AACpE;EAAS,OAAO"
+            }
+          },
+          "diagnostics": [],
+          "fallbackCount": 0
+        }
+      },
+      {
+        "id": "positive-SCSS",
+        "language": "SCSS",
+        "source": "<!-- 雪😀 -->\r\n<style lang='SCSS'>\r\n.card { padding: 2px; &.active { margin: 0 4px; } .child { opacity: 1; } }\n.final { width: 5px; }</style>",
+        "result": {
+          "kind": "output",
+          "block": "\r\n.card { padding: 2px; &.active { margin: 0 4px; } .child { opacity: 1; } }\n.final { width: 5px; }",
+          "rules": [
+            {
+              "selector": ".card",
+              "selectorSpan": [
+                39,
+                44
+              ],
+              "group": 0,
+              "declarations": [
+                {
+                  "name": "padding",
+                  "value": "2px",
+                  "nameSpan": [
+                    47,
+                    54
+                  ],
+                  "valueSpan": [
+                    56,
+                    59
+                  ]
+                }
+              ]
+            },
+            {
+              "selector": ".card.active",
+              "selectorSpan": [
+                61,
+                69
+              ],
+              "group": 0,
+              "declarations": [
+                {
+                  "name": "margin",
+                  "value": "0 4px",
+                  "nameSpan": [
+                    72,
+                    78
+                  ],
+                  "valueSpan": [
+                    80,
+                    85
+                  ]
+                }
+              ]
+            },
+            {
+              "selector": ".card .child",
+              "selectorSpan": [
+                89,
+                95
+              ],
+              "group": 0,
+              "declarations": [
+                {
+                  "name": "opacity",
+                  "value": "1",
+                  "nameSpan": [
+                    98,
+                    105
+                  ],
+                  "valueSpan": [
+                    107,
+                    108
+                  ]
+                }
+              ]
+            },
+            {
+              "selector": ".final",
+              "selectorSpan": [
+                114,
+                120
+              ],
+              "group": 6,
+              "declarations": [
+                {
+                  "name": "width",
+                  "value": "5px",
+                  "nameSpan": [
+                    123,
+                    128
+                  ],
+                  "valueSpan": [
+                    130,
+                    133
+                  ]
+                }
+              ]
+            }
+          ],
+          "classes": {
+            "names": [
+              "active",
+              "card",
+              "child",
+              "final"
+            ],
+            "complete": true
+          },
+          "plain": {
+            "code": ".card {\n  padding: 2px;\n}\n.card.active {\n  margin: 0 4px;\n}\n.card .child {\n  opacity: 1;\n}\n\n.final {\n  width: 5px;\n}",
+            "links": [],
+            "sourceMap": null
+          },
+          "mapped": {
+            "code": ".card {\n  padding: 2px;\n}\n.card.active {\n  margin: 0 4px;\n}\n.card .child {\n  opacity: 1;\n}\n\n.final {\n  width: 5px;\n}",
+            "links": [
+              {
+                "generated": [
+                  0,
+                  5
+                ],
+                "authored": [
+                  39,
+                  44
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  10,
+                  17
+                ],
+                "authored": [
+                  47,
+                  54
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  19,
+                  22
+                ],
+                "authored": [
+                  56,
+                  59
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  26,
+                  38
+                ],
+                "authored": [
+                  61,
+                  69
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  43,
+                  49
+                ],
+                "authored": [
+                  72,
+                  78
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  51,
+                  56
+                ],
+                "authored": [
+                  80,
+                  85
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  60,
+                  72
+                ],
+                "authored": [
+                  89,
+                  95
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  77,
+                  84
+                ],
+                "authored": [
+                  98,
+                  105
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  86,
+                  87
+                ],
+                "authored": [
+                  107,
+                  108
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  92,
+                  98
+                ],
+                "authored": [
+                  114,
+                  120
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  103,
+                  108
+                ],
+                "authored": [
+                  123,
+                  128
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  110,
+                  113
+                ],
+                "authored": [
+                  130,
+                  133
+                ],
+                "name": null,
+                "segment": true
+              }
+            ],
+            "sourceMap": {
+              "version": 3,
+              "file": "Original.vue",
+              "sources": [
+                "Original.vue"
+              ],
+              "sourcesContent": [
+                "<!-- 雪😀 -->\r\n<style lang='SCSS'>\r\n.card { padding: 2px; &.active { margin: 0 4px; } .child { opacity: 1; } }\n.final { width: 5px; }</style>"
+              ],
+              "names": [],
+              "mappings": "AAEA;EAAQ,SAAS;;AAAK;EAAW,QAAQ;;AAAS;EAAS,SAAS;;;AACpE;EAAS,OAAO"
+            }
+          },
+          "scoped": {
+            "code": ".card[data-v-literal] {\n  padding: 2px;\n}\n.card.active[data-v-literal] {\n  margin: 0 4px;\n}\n.card .child[data-v-literal] {\n  opacity: 1;\n}\n\n.final[data-v-literal] {\n  width: 5px;\n}",
+            "links": [],
+            "sourceMap": null
+          },
+          "scopedMapped": {
+            "code": ".card[data-v-literal] {\n  padding: 2px;\n}\n.card.active[data-v-literal] {\n  margin: 0 4px;\n}\n.card .child[data-v-literal] {\n  opacity: 1;\n}\n\n.final[data-v-literal] {\n  width: 5px;\n}",
+            "links": [
+              {
+                "generated": [
+                  0,
+                  5
+                ],
+                "authored": [
+                  39,
+                  44
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  26,
+                  33
+                ],
+                "authored": [
+                  47,
+                  54
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  35,
+                  38
+                ],
+                "authored": [
+                  56,
+                  59
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  42,
+                  54
+                ],
+                "authored": [
+                  61,
+                  69
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  75,
+                  81
+                ],
+                "authored": [
+                  72,
+                  78
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  83,
+                  88
+                ],
+                "authored": [
+                  80,
+                  85
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  92,
+                  104
+                ],
+                "authored": [
+                  89,
+                  95
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  125,
+                  132
+                ],
+                "authored": [
+                  98,
+                  105
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  134,
+                  135
+                ],
+                "authored": [
+                  107,
+                  108
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  140,
+                  146
+                ],
+                "authored": [
+                  114,
+                  120
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  167,
+                  172
+                ],
+                "authored": [
+                  123,
+                  128
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  174,
+                  177
+                ],
+                "authored": [
+                  130,
+                  133
+                ],
+                "name": null,
+                "segment": true
+              }
+            ],
+            "sourceMap": {
+              "version": 3,
+              "file": "Original.vue",
+              "sources": [
+                "Original.vue"
+              ],
+              "sourcesContent": [
+                "<!-- 雪😀 -->\r\n<style lang='SCSS'>\r\n.card { padding: 2px; &.active { margin: 0 4px; } .child { opacity: 1; } }\n.final { width: 5px; }</style>"
+              ],
+              "names": [],
+              "mappings": "AAEA;EAAQ,SAAS;;AAAK;EAAW,QAAQ;;AAAS;EAAS,SAAS;;;AACpE;EAAS,OAAO"
+            }
+          },
+          "trimmed": {
+            "code": ".card[data-v-literal] {\n  padding: 2px;\n}\n.card.active[data-v-literal] {\n  margin: 0 4px;\n}\n.card .child[data-v-literal] {\n  opacity: 1;\n}\n.final[data-v-literal] {\n  width: 5px;\n}",
+            "links": [],
+            "sourceMap": null
+          },
+          "trimmedMapped": {
+            "code": ".card[data-v-literal] {\n  padding: 2px;\n}\n.card.active[data-v-literal] {\n  margin: 0 4px;\n}\n.card .child[data-v-literal] {\n  opacity: 1;\n}\n.final[data-v-literal] {\n  width: 5px;\n}",
+            "links": [
+              {
+                "generated": [
+                  0,
+                  5
+                ],
+                "authored": [
+                  39,
+                  44
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  26,
+                  33
+                ],
+                "authored": [
+                  47,
+                  54
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  35,
+                  38
+                ],
+                "authored": [
+                  56,
+                  59
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  42,
+                  54
+                ],
+                "authored": [
+                  61,
+                  69
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  75,
+                  81
+                ],
+                "authored": [
+                  72,
+                  78
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  83,
+                  88
+                ],
+                "authored": [
+                  80,
+                  85
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  92,
+                  104
+                ],
+                "authored": [
+                  89,
+                  95
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  125,
+                  132
+                ],
+                "authored": [
+                  98,
+                  105
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  134,
+                  135
+                ],
+                "authored": [
+                  107,
+                  108
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  139,
+                  145
+                ],
+                "authored": [
+                  114,
+                  120
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  166,
+                  171
+                ],
+                "authored": [
+                  123,
+                  128
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  173,
+                  176
+                ],
+                "authored": [
+                  130,
+                  133
+                ],
+                "name": null,
+                "segment": true
+              }
+            ],
+            "sourceMap": {
+              "version": 3,
+              "file": "Original.vue",
+              "sources": [
+                "Original.vue"
+              ],
+              "sourcesContent": [
+                "<!-- 雪😀 -->\r\n<style lang='SCSS'>\r\n.card { padding: 2px; &.active { margin: 0 4px; } .child { opacity: 1; } }\n.final { width: 5px; }</style>"
+              ],
+              "names": [],
+              "mappings": "AAEA;EAAQ,SAAS;;AAAK;EAAW,QAAQ;;AAAS;EAAS,SAAS;;AACpE;EAAS,OAAO"
+            }
+          },
+          "diagnostics": [],
+          "fallbackCount": 0
+        }
+      },
+      {
+        "id": "positive-sass",
+        "language": "sass",
+        "source": "<!-- 雪😀 -->\r\n<style lang='sass'>\r\n.card\n  padding: 2px\n  &.active\n    margin: 0 4px\n  .child\n    opacity: 1\n.final\n  width: 5px\n</style>",
+        "result": {
+          "kind": "output",
+          "block": "\r\n.card\n  padding: 2px\n  &.active\n    margin: 0 4px\n  .child\n    opacity: 1\n.final\n  width: 5px\n",
+          "rules": [
+            {
+              "selector": ".card",
+              "selectorSpan": [
+                39,
+                44
+              ],
+              "group": 0,
+              "declarations": [
+                {
+                  "name": "padding",
+                  "value": "2px",
+                  "nameSpan": [
+                    47,
+                    54
+                  ],
+                  "valueSpan": [
+                    56,
+                    59
+                  ]
+                }
+              ]
+            },
+            {
+              "selector": ".card.active",
+              "selectorSpan": [
+                62,
+                70
+              ],
+              "group": 0,
+              "declarations": [
+                {
+                  "name": "margin",
+                  "value": "0 4px",
+                  "nameSpan": [
+                    75,
+                    81
+                  ],
+                  "valueSpan": [
+                    83,
+                    88
+                  ]
+                }
+              ]
+            },
+            {
+              "selector": ".card .child",
+              "selectorSpan": [
+                91,
+                97
+              ],
+              "group": 0,
+              "declarations": [
+                {
+                  "name": "opacity",
+                  "value": "1",
+                  "nameSpan": [
+                    102,
+                    109
+                  ],
+                  "valueSpan": [
+                    111,
+                    112
+                  ]
+                }
+              ]
+            },
+            {
+              "selector": ".final",
+              "selectorSpan": [
+                113,
+                119
+              ],
+              "group": 6,
+              "declarations": [
+                {
+                  "name": "width",
+                  "value": "5px",
+                  "nameSpan": [
+                    122,
+                    127
+                  ],
+                  "valueSpan": [
+                    129,
+                    132
+                  ]
+                }
+              ]
+            }
+          ],
+          "classes": {
+            "names": [
+              "active",
+              "card",
+              "child",
+              "final"
+            ],
+            "complete": true
+          },
+          "plain": {
+            "code": ".card {\n  padding: 2px;\n}\n.card.active {\n  margin: 0 4px;\n}\n.card .child {\n  opacity: 1;\n}\n\n.final {\n  width: 5px;\n}",
+            "links": [],
+            "sourceMap": null
+          },
+          "mapped": {
+            "code": ".card {\n  padding: 2px;\n}\n.card.active {\n  margin: 0 4px;\n}\n.card .child {\n  opacity: 1;\n}\n\n.final {\n  width: 5px;\n}",
+            "links": [
+              {
+                "generated": [
+                  0,
+                  5
+                ],
+                "authored": [
+                  39,
+                  44
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  10,
+                  17
+                ],
+                "authored": [
+                  47,
+                  54
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  19,
+                  22
+                ],
+                "authored": [
+                  56,
+                  59
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  26,
+                  38
+                ],
+                "authored": [
+                  62,
+                  70
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  43,
+                  49
+                ],
+                "authored": [
+                  75,
+                  81
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  51,
+                  56
+                ],
+                "authored": [
+                  83,
+                  88
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  60,
+                  72
+                ],
+                "authored": [
+                  91,
+                  97
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  77,
+                  84
+                ],
+                "authored": [
+                  102,
+                  109
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  86,
+                  87
+                ],
+                "authored": [
+                  111,
+                  112
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  92,
+                  98
+                ],
+                "authored": [
+                  113,
+                  119
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  103,
+                  108
+                ],
+                "authored": [
+                  122,
+                  127
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  110,
+                  113
+                ],
+                "authored": [
+                  129,
+                  132
+                ],
+                "name": null,
+                "segment": true
+              }
+            ],
+            "sourceMap": {
+              "version": 3,
+              "file": "Original.vue",
+              "sources": [
+                "Original.vue"
+              ],
+              "sourcesContent": [
+                "<!-- 雪😀 -->\r\n<style lang='sass'>\r\n.card\n  padding: 2px\n  &.active\n    margin: 0 4px\n  .child\n    opacity: 1\n.final\n  width: 5px\n</style>"
+              ],
+              "names": [],
+              "mappings": "AAEA;EACE,SAAS;;AACT;EACE,QAAQ;;AACV;EACE,SAAS;;;AACb;EACE,OAAO"
+            }
+          },
+          "scoped": {
+            "code": ".card[data-v-literal] {\n  padding: 2px;\n}\n.card.active[data-v-literal] {\n  margin: 0 4px;\n}\n.card .child[data-v-literal] {\n  opacity: 1;\n}\n\n.final[data-v-literal] {\n  width: 5px;\n}",
+            "links": [],
+            "sourceMap": null
+          },
+          "scopedMapped": {
+            "code": ".card[data-v-literal] {\n  padding: 2px;\n}\n.card.active[data-v-literal] {\n  margin: 0 4px;\n}\n.card .child[data-v-literal] {\n  opacity: 1;\n}\n\n.final[data-v-literal] {\n  width: 5px;\n}",
+            "links": [
+              {
+                "generated": [
+                  0,
+                  5
+                ],
+                "authored": [
+                  39,
+                  44
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  26,
+                  33
+                ],
+                "authored": [
+                  47,
+                  54
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  35,
+                  38
+                ],
+                "authored": [
+                  56,
+                  59
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  42,
+                  54
+                ],
+                "authored": [
+                  62,
+                  70
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  75,
+                  81
+                ],
+                "authored": [
+                  75,
+                  81
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  83,
+                  88
+                ],
+                "authored": [
+                  83,
+                  88
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  92,
+                  104
+                ],
+                "authored": [
+                  91,
+                  97
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  125,
+                  132
+                ],
+                "authored": [
+                  102,
+                  109
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  134,
+                  135
+                ],
+                "authored": [
+                  111,
+                  112
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  140,
+                  146
+                ],
+                "authored": [
+                  113,
+                  119
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  167,
+                  172
+                ],
+                "authored": [
+                  122,
+                  127
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  174,
+                  177
+                ],
+                "authored": [
+                  129,
+                  132
+                ],
+                "name": null,
+                "segment": true
+              }
+            ],
+            "sourceMap": {
+              "version": 3,
+              "file": "Original.vue",
+              "sources": [
+                "Original.vue"
+              ],
+              "sourcesContent": [
+                "<!-- 雪😀 -->\r\n<style lang='sass'>\r\n.card\n  padding: 2px\n  &.active\n    margin: 0 4px\n  .child\n    opacity: 1\n.final\n  width: 5px\n</style>"
+              ],
+              "names": [],
+              "mappings": "AAEA;EACE,SAAS;;AACT;EACE,QAAQ;;AACV;EACE,SAAS;;;AACb;EACE,OAAO"
+            }
+          },
+          "trimmed": {
+            "code": ".card[data-v-literal] {\n  padding: 2px;\n}\n.card.active[data-v-literal] {\n  margin: 0 4px;\n}\n.card .child[data-v-literal] {\n  opacity: 1;\n}\n.final[data-v-literal] {\n  width: 5px;\n}",
+            "links": [],
+            "sourceMap": null
+          },
+          "trimmedMapped": {
+            "code": ".card[data-v-literal] {\n  padding: 2px;\n}\n.card.active[data-v-literal] {\n  margin: 0 4px;\n}\n.card .child[data-v-literal] {\n  opacity: 1;\n}\n.final[data-v-literal] {\n  width: 5px;\n}",
+            "links": [
+              {
+                "generated": [
+                  0,
+                  5
+                ],
+                "authored": [
+                  39,
+                  44
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  26,
+                  33
+                ],
+                "authored": [
+                  47,
+                  54
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  35,
+                  38
+                ],
+                "authored": [
+                  56,
+                  59
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  42,
+                  54
+                ],
+                "authored": [
+                  62,
+                  70
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  75,
+                  81
+                ],
+                "authored": [
+                  75,
+                  81
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  83,
+                  88
+                ],
+                "authored": [
+                  83,
+                  88
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  92,
+                  104
+                ],
+                "authored": [
+                  91,
+                  97
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  125,
+                  132
+                ],
+                "authored": [
+                  102,
+                  109
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  134,
+                  135
+                ],
+                "authored": [
+                  111,
+                  112
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  139,
+                  145
+                ],
+                "authored": [
+                  113,
+                  119
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  166,
+                  171
+                ],
+                "authored": [
+                  122,
+                  127
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  173,
+                  176
+                ],
+                "authored": [
+                  129,
+                  132
+                ],
+                "name": null,
+                "segment": true
+              }
+            ],
+            "sourceMap": {
+              "version": 3,
+              "file": "Original.vue",
+              "sources": [
+                "Original.vue"
+              ],
+              "sourcesContent": [
+                "<!-- 雪😀 -->\r\n<style lang='sass'>\r\n.card\n  padding: 2px\n  &.active\n    margin: 0 4px\n  .child\n    opacity: 1\n.final\n  width: 5px\n</style>"
+              ],
+              "names": [],
+              "mappings": "AAEA;EACE,SAAS;;AACT;EACE,QAAQ;;AACV;EACE,SAAS;;AACb;EACE,OAAO"
+            }
+          },
+          "diagnostics": [],
+          "fallbackCount": 0
+        }
+      },
+      {
+        "id": "positive-Sass",
+        "language": "Sass",
+        "source": "<!-- 雪😀 -->\r\n<style lang='Sass'>\r\n.card\n  padding: 2px\n  &.active\n    margin: 0 4px\n  .child\n    opacity: 1\n.final\n  width: 5px\n</style>",
+        "result": {
+          "kind": "output",
+          "block": "\r\n.card\n  padding: 2px\n  &.active\n    margin: 0 4px\n  .child\n    opacity: 1\n.final\n  width: 5px\n",
+          "rules": [
+            {
+              "selector": ".card",
+              "selectorSpan": [
+                39,
+                44
+              ],
+              "group": 0,
+              "declarations": [
+                {
+                  "name": "padding",
+                  "value": "2px",
+                  "nameSpan": [
+                    47,
+                    54
+                  ],
+                  "valueSpan": [
+                    56,
+                    59
+                  ]
+                }
+              ]
+            },
+            {
+              "selector": ".card.active",
+              "selectorSpan": [
+                62,
+                70
+              ],
+              "group": 0,
+              "declarations": [
+                {
+                  "name": "margin",
+                  "value": "0 4px",
+                  "nameSpan": [
+                    75,
+                    81
+                  ],
+                  "valueSpan": [
+                    83,
+                    88
+                  ]
+                }
+              ]
+            },
+            {
+              "selector": ".card .child",
+              "selectorSpan": [
+                91,
+                97
+              ],
+              "group": 0,
+              "declarations": [
+                {
+                  "name": "opacity",
+                  "value": "1",
+                  "nameSpan": [
+                    102,
+                    109
+                  ],
+                  "valueSpan": [
+                    111,
+                    112
+                  ]
+                }
+              ]
+            },
+            {
+              "selector": ".final",
+              "selectorSpan": [
+                113,
+                119
+              ],
+              "group": 6,
+              "declarations": [
+                {
+                  "name": "width",
+                  "value": "5px",
+                  "nameSpan": [
+                    122,
+                    127
+                  ],
+                  "valueSpan": [
+                    129,
+                    132
+                  ]
+                }
+              ]
+            }
+          ],
+          "classes": {
+            "names": [
+              "active",
+              "card",
+              "child",
+              "final"
+            ],
+            "complete": true
+          },
+          "plain": {
+            "code": ".card {\n  padding: 2px;\n}\n.card.active {\n  margin: 0 4px;\n}\n.card .child {\n  opacity: 1;\n}\n\n.final {\n  width: 5px;\n}",
+            "links": [],
+            "sourceMap": null
+          },
+          "mapped": {
+            "code": ".card {\n  padding: 2px;\n}\n.card.active {\n  margin: 0 4px;\n}\n.card .child {\n  opacity: 1;\n}\n\n.final {\n  width: 5px;\n}",
+            "links": [
+              {
+                "generated": [
+                  0,
+                  5
+                ],
+                "authored": [
+                  39,
+                  44
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  10,
+                  17
+                ],
+                "authored": [
+                  47,
+                  54
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  19,
+                  22
+                ],
+                "authored": [
+                  56,
+                  59
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  26,
+                  38
+                ],
+                "authored": [
+                  62,
+                  70
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  43,
+                  49
+                ],
+                "authored": [
+                  75,
+                  81
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  51,
+                  56
+                ],
+                "authored": [
+                  83,
+                  88
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  60,
+                  72
+                ],
+                "authored": [
+                  91,
+                  97
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  77,
+                  84
+                ],
+                "authored": [
+                  102,
+                  109
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  86,
+                  87
+                ],
+                "authored": [
+                  111,
+                  112
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  92,
+                  98
+                ],
+                "authored": [
+                  113,
+                  119
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  103,
+                  108
+                ],
+                "authored": [
+                  122,
+                  127
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  110,
+                  113
+                ],
+                "authored": [
+                  129,
+                  132
+                ],
+                "name": null,
+                "segment": true
+              }
+            ],
+            "sourceMap": {
+              "version": 3,
+              "file": "Original.vue",
+              "sources": [
+                "Original.vue"
+              ],
+              "sourcesContent": [
+                "<!-- 雪😀 -->\r\n<style lang='Sass'>\r\n.card\n  padding: 2px\n  &.active\n    margin: 0 4px\n  .child\n    opacity: 1\n.final\n  width: 5px\n</style>"
+              ],
+              "names": [],
+              "mappings": "AAEA;EACE,SAAS;;AACT;EACE,QAAQ;;AACV;EACE,SAAS;;;AACb;EACE,OAAO"
+            }
+          },
+          "scoped": {
+            "code": ".card[data-v-literal] {\n  padding: 2px;\n}\n.card.active[data-v-literal] {\n  margin: 0 4px;\n}\n.card .child[data-v-literal] {\n  opacity: 1;\n}\n\n.final[data-v-literal] {\n  width: 5px;\n}",
+            "links": [],
+            "sourceMap": null
+          },
+          "scopedMapped": {
+            "code": ".card[data-v-literal] {\n  padding: 2px;\n}\n.card.active[data-v-literal] {\n  margin: 0 4px;\n}\n.card .child[data-v-literal] {\n  opacity: 1;\n}\n\n.final[data-v-literal] {\n  width: 5px;\n}",
+            "links": [
+              {
+                "generated": [
+                  0,
+                  5
+                ],
+                "authored": [
+                  39,
+                  44
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  26,
+                  33
+                ],
+                "authored": [
+                  47,
+                  54
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  35,
+                  38
+                ],
+                "authored": [
+                  56,
+                  59
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  42,
+                  54
+                ],
+                "authored": [
+                  62,
+                  70
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  75,
+                  81
+                ],
+                "authored": [
+                  75,
+                  81
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  83,
+                  88
+                ],
+                "authored": [
+                  83,
+                  88
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  92,
+                  104
+                ],
+                "authored": [
+                  91,
+                  97
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  125,
+                  132
+                ],
+                "authored": [
+                  102,
+                  109
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  134,
+                  135
+                ],
+                "authored": [
+                  111,
+                  112
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  140,
+                  146
+                ],
+                "authored": [
+                  113,
+                  119
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  167,
+                  172
+                ],
+                "authored": [
+                  122,
+                  127
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  174,
+                  177
+                ],
+                "authored": [
+                  129,
+                  132
+                ],
+                "name": null,
+                "segment": true
+              }
+            ],
+            "sourceMap": {
+              "version": 3,
+              "file": "Original.vue",
+              "sources": [
+                "Original.vue"
+              ],
+              "sourcesContent": [
+                "<!-- 雪😀 -->\r\n<style lang='Sass'>\r\n.card\n  padding: 2px\n  &.active\n    margin: 0 4px\n  .child\n    opacity: 1\n.final\n  width: 5px\n</style>"
+              ],
+              "names": [],
+              "mappings": "AAEA;EACE,SAAS;;AACT;EACE,QAAQ;;AACV;EACE,SAAS;;;AACb;EACE,OAAO"
+            }
+          },
+          "trimmed": {
+            "code": ".card[data-v-literal] {\n  padding: 2px;\n}\n.card.active[data-v-literal] {\n  margin: 0 4px;\n}\n.card .child[data-v-literal] {\n  opacity: 1;\n}\n.final[data-v-literal] {\n  width: 5px;\n}",
+            "links": [],
+            "sourceMap": null
+          },
+          "trimmedMapped": {
+            "code": ".card[data-v-literal] {\n  padding: 2px;\n}\n.card.active[data-v-literal] {\n  margin: 0 4px;\n}\n.card .child[data-v-literal] {\n  opacity: 1;\n}\n.final[data-v-literal] {\n  width: 5px;\n}",
+            "links": [
+              {
+                "generated": [
+                  0,
+                  5
+                ],
+                "authored": [
+                  39,
+                  44
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  26,
+                  33
+                ],
+                "authored": [
+                  47,
+                  54
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  35,
+                  38
+                ],
+                "authored": [
+                  56,
+                  59
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  42,
+                  54
+                ],
+                "authored": [
+                  62,
+                  70
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  75,
+                  81
+                ],
+                "authored": [
+                  75,
+                  81
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  83,
+                  88
+                ],
+                "authored": [
+                  83,
+                  88
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  92,
+                  104
+                ],
+                "authored": [
+                  91,
+                  97
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  125,
+                  132
+                ],
+                "authored": [
+                  102,
+                  109
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  134,
+                  135
+                ],
+                "authored": [
+                  111,
+                  112
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  139,
+                  145
+                ],
+                "authored": [
+                  113,
+                  119
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  166,
+                  171
+                ],
+                "authored": [
+                  122,
+                  127
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  173,
+                  176
+                ],
+                "authored": [
+                  129,
+                  132
+                ],
+                "name": null,
+                "segment": true
+              }
+            ],
+            "sourceMap": {
+              "version": 3,
+              "file": "Original.vue",
+              "sources": [
+                "Original.vue"
+              ],
+              "sourcesContent": [
+                "<!-- 雪😀 -->\r\n<style lang='Sass'>\r\n.card\n  padding: 2px\n  &.active\n    margin: 0 4px\n  .child\n    opacity: 1\n.final\n  width: 5px\n</style>"
+              ],
+              "names": [],
+              "mappings": "AAEA;EACE,SAAS;;AACT;EACE,QAAQ;;AACV;EACE,SAAS;;AACb;EACE,OAAO"
+            }
+          },
+          "diagnostics": [],
+          "fallbackCount": 0
+        }
+      },
+      {
+        "id": "positive-less",
+        "language": "less",
+        "source": "<!-- 雪😀 -->\r\n<style lang='less'>\r\n.card { padding: 2px; &.active { margin: 0 4px; } .child { opacity: 1; } }\n.final { width: 5px; }</style>",
+        "result": {
+          "kind": "output",
+          "block": "\r\n.card { padding: 2px; &.active { margin: 0 4px; } .child { opacity: 1; } }\n.final { width: 5px; }",
+          "rules": [
+            {
+              "selector": ".card",
+              "selectorSpan": [
+                39,
+                44
+              ],
+              "group": 0,
+              "declarations": [
+                {
+                  "name": "padding",
+                  "value": "2px",
+                  "nameSpan": [
+                    47,
+                    54
+                  ],
+                  "valueSpan": [
+                    56,
+                    59
+                  ]
+                }
+              ]
+            },
+            {
+              "selector": ".card.active",
+              "selectorSpan": [
+                61,
+                69
+              ],
+              "group": 0,
+              "declarations": [
+                {
+                  "name": "margin",
+                  "value": "0 4px",
+                  "nameSpan": [
+                    72,
+                    78
+                  ],
+                  "valueSpan": [
+                    80,
+                    85
+                  ]
+                }
+              ]
+            },
+            {
+              "selector": ".card .child",
+              "selectorSpan": [
+                89,
+                95
+              ],
+              "group": 0,
+              "declarations": [
+                {
+                  "name": "opacity",
+                  "value": "1",
+                  "nameSpan": [
+                    98,
+                    105
+                  ],
+                  "valueSpan": [
+                    107,
+                    108
+                  ]
+                }
+              ]
+            },
+            {
+              "selector": ".final",
+              "selectorSpan": [
+                114,
+                120
+              ],
+              "group": 6,
+              "declarations": [
+                {
+                  "name": "width",
+                  "value": "5px",
+                  "nameSpan": [
+                    123,
+                    128
+                  ],
+                  "valueSpan": [
+                    130,
+                    133
+                  ]
+                }
+              ]
+            }
+          ],
+          "classes": {
+            "names": [
+              "active",
+              "card",
+              "child",
+              "final"
+            ],
+            "complete": true
+          },
+          "plain": {
+            "code": ".card {\n  padding: 2px;\n}\n.card.active {\n  margin: 0 4px;\n}\n.card .child {\n  opacity: 1;\n}\n\n.final {\n  width: 5px;\n}",
+            "links": [],
+            "sourceMap": null
+          },
+          "mapped": {
+            "code": ".card {\n  padding: 2px;\n}\n.card.active {\n  margin: 0 4px;\n}\n.card .child {\n  opacity: 1;\n}\n\n.final {\n  width: 5px;\n}",
+            "links": [
+              {
+                "generated": [
+                  0,
+                  5
+                ],
+                "authored": [
+                  39,
+                  44
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  10,
+                  17
+                ],
+                "authored": [
+                  47,
+                  54
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  19,
+                  22
+                ],
+                "authored": [
+                  56,
+                  59
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  26,
+                  38
+                ],
+                "authored": [
+                  61,
+                  69
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  43,
+                  49
+                ],
+                "authored": [
+                  72,
+                  78
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  51,
+                  56
+                ],
+                "authored": [
+                  80,
+                  85
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  60,
+                  72
+                ],
+                "authored": [
+                  89,
+                  95
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  77,
+                  84
+                ],
+                "authored": [
+                  98,
+                  105
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  86,
+                  87
+                ],
+                "authored": [
+                  107,
+                  108
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  92,
+                  98
+                ],
+                "authored": [
+                  114,
+                  120
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  103,
+                  108
+                ],
+                "authored": [
+                  123,
+                  128
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  110,
+                  113
+                ],
+                "authored": [
+                  130,
+                  133
+                ],
+                "name": null,
+                "segment": true
+              }
+            ],
+            "sourceMap": {
+              "version": 3,
+              "file": "Original.vue",
+              "sources": [
+                "Original.vue"
+              ],
+              "sourcesContent": [
+                "<!-- 雪😀 -->\r\n<style lang='less'>\r\n.card { padding: 2px; &.active { margin: 0 4px; } .child { opacity: 1; } }\n.final { width: 5px; }</style>"
+              ],
+              "names": [],
+              "mappings": "AAEA;EAAQ,SAAS;;AAAK;EAAW,QAAQ;;AAAS;EAAS,SAAS;;;AACpE;EAAS,OAAO"
+            }
+          },
+          "scoped": {
+            "code": ".card[data-v-literal] {\n  padding: 2px;\n}\n.card.active[data-v-literal] {\n  margin: 0 4px;\n}\n.card .child[data-v-literal] {\n  opacity: 1;\n}\n\n.final[data-v-literal] {\n  width: 5px;\n}",
+            "links": [],
+            "sourceMap": null
+          },
+          "scopedMapped": {
+            "code": ".card[data-v-literal] {\n  padding: 2px;\n}\n.card.active[data-v-literal] {\n  margin: 0 4px;\n}\n.card .child[data-v-literal] {\n  opacity: 1;\n}\n\n.final[data-v-literal] {\n  width: 5px;\n}",
+            "links": [
+              {
+                "generated": [
+                  0,
+                  5
+                ],
+                "authored": [
+                  39,
+                  44
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  26,
+                  33
+                ],
+                "authored": [
+                  47,
+                  54
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  35,
+                  38
+                ],
+                "authored": [
+                  56,
+                  59
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  42,
+                  54
+                ],
+                "authored": [
+                  61,
+                  69
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  75,
+                  81
+                ],
+                "authored": [
+                  72,
+                  78
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  83,
+                  88
+                ],
+                "authored": [
+                  80,
+                  85
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  92,
+                  104
+                ],
+                "authored": [
+                  89,
+                  95
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  125,
+                  132
+                ],
+                "authored": [
+                  98,
+                  105
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  134,
+                  135
+                ],
+                "authored": [
+                  107,
+                  108
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  140,
+                  146
+                ],
+                "authored": [
+                  114,
+                  120
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  167,
+                  172
+                ],
+                "authored": [
+                  123,
+                  128
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  174,
+                  177
+                ],
+                "authored": [
+                  130,
+                  133
+                ],
+                "name": null,
+                "segment": true
+              }
+            ],
+            "sourceMap": {
+              "version": 3,
+              "file": "Original.vue",
+              "sources": [
+                "Original.vue"
+              ],
+              "sourcesContent": [
+                "<!-- 雪😀 -->\r\n<style lang='less'>\r\n.card { padding: 2px; &.active { margin: 0 4px; } .child { opacity: 1; } }\n.final { width: 5px; }</style>"
+              ],
+              "names": [],
+              "mappings": "AAEA;EAAQ,SAAS;;AAAK;EAAW,QAAQ;;AAAS;EAAS,SAAS;;;AACpE;EAAS,OAAO"
+            }
+          },
+          "trimmed": {
+            "code": ".card[data-v-literal] {\n  padding: 2px;\n}\n.card.active[data-v-literal] {\n  margin: 0 4px;\n}\n.card .child[data-v-literal] {\n  opacity: 1;\n}\n.final[data-v-literal] {\n  width: 5px;\n}",
+            "links": [],
+            "sourceMap": null
+          },
+          "trimmedMapped": {
+            "code": ".card[data-v-literal] {\n  padding: 2px;\n}\n.card.active[data-v-literal] {\n  margin: 0 4px;\n}\n.card .child[data-v-literal] {\n  opacity: 1;\n}\n.final[data-v-literal] {\n  width: 5px;\n}",
+            "links": [
+              {
+                "generated": [
+                  0,
+                  5
+                ],
+                "authored": [
+                  39,
+                  44
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  26,
+                  33
+                ],
+                "authored": [
+                  47,
+                  54
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  35,
+                  38
+                ],
+                "authored": [
+                  56,
+                  59
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  42,
+                  54
+                ],
+                "authored": [
+                  61,
+                  69
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  75,
+                  81
+                ],
+                "authored": [
+                  72,
+                  78
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  83,
+                  88
+                ],
+                "authored": [
+                  80,
+                  85
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  92,
+                  104
+                ],
+                "authored": [
+                  89,
+                  95
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  125,
+                  132
+                ],
+                "authored": [
+                  98,
+                  105
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  134,
+                  135
+                ],
+                "authored": [
+                  107,
+                  108
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  139,
+                  145
+                ],
+                "authored": [
+                  114,
+                  120
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  166,
+                  171
+                ],
+                "authored": [
+                  123,
+                  128
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  173,
+                  176
+                ],
+                "authored": [
+                  130,
+                  133
+                ],
+                "name": null,
+                "segment": true
+              }
+            ],
+            "sourceMap": {
+              "version": 3,
+              "file": "Original.vue",
+              "sources": [
+                "Original.vue"
+              ],
+              "sourcesContent": [
+                "<!-- 雪😀 -->\r\n<style lang='less'>\r\n.card { padding: 2px; &.active { margin: 0 4px; } .child { opacity: 1; } }\n.final { width: 5px; }</style>"
+              ],
+              "names": [],
+              "mappings": "AAEA;EAAQ,SAAS;;AAAK;EAAW,QAAQ;;AAAS;EAAS,SAAS;;AACpE;EAAS,OAAO"
+            }
+          },
+          "diagnostics": [],
+          "fallbackCount": 0
+        }
+      },
+      {
+        "id": "positive-LESS",
+        "language": "LESS",
+        "source": "<!-- 雪😀 -->\r\n<style lang='LESS'>\r\n.card { padding: 2px; &.active { margin: 0 4px; } .child { opacity: 1; } }\n.final { width: 5px; }</style>",
+        "result": {
+          "kind": "output",
+          "block": "\r\n.card { padding: 2px; &.active { margin: 0 4px; } .child { opacity: 1; } }\n.final { width: 5px; }",
+          "rules": [
+            {
+              "selector": ".card",
+              "selectorSpan": [
+                39,
+                44
+              ],
+              "group": 0,
+              "declarations": [
+                {
+                  "name": "padding",
+                  "value": "2px",
+                  "nameSpan": [
+                    47,
+                    54
+                  ],
+                  "valueSpan": [
+                    56,
+                    59
+                  ]
+                }
+              ]
+            },
+            {
+              "selector": ".card.active",
+              "selectorSpan": [
+                61,
+                69
+              ],
+              "group": 0,
+              "declarations": [
+                {
+                  "name": "margin",
+                  "value": "0 4px",
+                  "nameSpan": [
+                    72,
+                    78
+                  ],
+                  "valueSpan": [
+                    80,
+                    85
+                  ]
+                }
+              ]
+            },
+            {
+              "selector": ".card .child",
+              "selectorSpan": [
+                89,
+                95
+              ],
+              "group": 0,
+              "declarations": [
+                {
+                  "name": "opacity",
+                  "value": "1",
+                  "nameSpan": [
+                    98,
+                    105
+                  ],
+                  "valueSpan": [
+                    107,
+                    108
+                  ]
+                }
+              ]
+            },
+            {
+              "selector": ".final",
+              "selectorSpan": [
+                114,
+                120
+              ],
+              "group": 6,
+              "declarations": [
+                {
+                  "name": "width",
+                  "value": "5px",
+                  "nameSpan": [
+                    123,
+                    128
+                  ],
+                  "valueSpan": [
+                    130,
+                    133
+                  ]
+                }
+              ]
+            }
+          ],
+          "classes": {
+            "names": [
+              "active",
+              "card",
+              "child",
+              "final"
+            ],
+            "complete": true
+          },
+          "plain": {
+            "code": ".card {\n  padding: 2px;\n}\n.card.active {\n  margin: 0 4px;\n}\n.card .child {\n  opacity: 1;\n}\n\n.final {\n  width: 5px;\n}",
+            "links": [],
+            "sourceMap": null
+          },
+          "mapped": {
+            "code": ".card {\n  padding: 2px;\n}\n.card.active {\n  margin: 0 4px;\n}\n.card .child {\n  opacity: 1;\n}\n\n.final {\n  width: 5px;\n}",
+            "links": [
+              {
+                "generated": [
+                  0,
+                  5
+                ],
+                "authored": [
+                  39,
+                  44
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  10,
+                  17
+                ],
+                "authored": [
+                  47,
+                  54
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  19,
+                  22
+                ],
+                "authored": [
+                  56,
+                  59
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  26,
+                  38
+                ],
+                "authored": [
+                  61,
+                  69
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  43,
+                  49
+                ],
+                "authored": [
+                  72,
+                  78
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  51,
+                  56
+                ],
+                "authored": [
+                  80,
+                  85
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  60,
+                  72
+                ],
+                "authored": [
+                  89,
+                  95
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  77,
+                  84
+                ],
+                "authored": [
+                  98,
+                  105
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  86,
+                  87
+                ],
+                "authored": [
+                  107,
+                  108
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  92,
+                  98
+                ],
+                "authored": [
+                  114,
+                  120
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  103,
+                  108
+                ],
+                "authored": [
+                  123,
+                  128
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  110,
+                  113
+                ],
+                "authored": [
+                  130,
+                  133
+                ],
+                "name": null,
+                "segment": true
+              }
+            ],
+            "sourceMap": {
+              "version": 3,
+              "file": "Original.vue",
+              "sources": [
+                "Original.vue"
+              ],
+              "sourcesContent": [
+                "<!-- 雪😀 -->\r\n<style lang='LESS'>\r\n.card { padding: 2px; &.active { margin: 0 4px; } .child { opacity: 1; } }\n.final { width: 5px; }</style>"
+              ],
+              "names": [],
+              "mappings": "AAEA;EAAQ,SAAS;;AAAK;EAAW,QAAQ;;AAAS;EAAS,SAAS;;;AACpE;EAAS,OAAO"
+            }
+          },
+          "scoped": {
+            "code": ".card[data-v-literal] {\n  padding: 2px;\n}\n.card.active[data-v-literal] {\n  margin: 0 4px;\n}\n.card .child[data-v-literal] {\n  opacity: 1;\n}\n\n.final[data-v-literal] {\n  width: 5px;\n}",
+            "links": [],
+            "sourceMap": null
+          },
+          "scopedMapped": {
+            "code": ".card[data-v-literal] {\n  padding: 2px;\n}\n.card.active[data-v-literal] {\n  margin: 0 4px;\n}\n.card .child[data-v-literal] {\n  opacity: 1;\n}\n\n.final[data-v-literal] {\n  width: 5px;\n}",
+            "links": [
+              {
+                "generated": [
+                  0,
+                  5
+                ],
+                "authored": [
+                  39,
+                  44
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  26,
+                  33
+                ],
+                "authored": [
+                  47,
+                  54
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  35,
+                  38
+                ],
+                "authored": [
+                  56,
+                  59
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  42,
+                  54
+                ],
+                "authored": [
+                  61,
+                  69
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  75,
+                  81
+                ],
+                "authored": [
+                  72,
+                  78
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  83,
+                  88
+                ],
+                "authored": [
+                  80,
+                  85
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  92,
+                  104
+                ],
+                "authored": [
+                  89,
+                  95
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  125,
+                  132
+                ],
+                "authored": [
+                  98,
+                  105
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  134,
+                  135
+                ],
+                "authored": [
+                  107,
+                  108
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  140,
+                  146
+                ],
+                "authored": [
+                  114,
+                  120
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  167,
+                  172
+                ],
+                "authored": [
+                  123,
+                  128
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  174,
+                  177
+                ],
+                "authored": [
+                  130,
+                  133
+                ],
+                "name": null,
+                "segment": true
+              }
+            ],
+            "sourceMap": {
+              "version": 3,
+              "file": "Original.vue",
+              "sources": [
+                "Original.vue"
+              ],
+              "sourcesContent": [
+                "<!-- 雪😀 -->\r\n<style lang='LESS'>\r\n.card { padding: 2px; &.active { margin: 0 4px; } .child { opacity: 1; } }\n.final { width: 5px; }</style>"
+              ],
+              "names": [],
+              "mappings": "AAEA;EAAQ,SAAS;;AAAK;EAAW,QAAQ;;AAAS;EAAS,SAAS;;;AACpE;EAAS,OAAO"
+            }
+          },
+          "trimmed": {
+            "code": ".card[data-v-literal] {\n  padding: 2px;\n}\n.card.active[data-v-literal] {\n  margin: 0 4px;\n}\n.card .child[data-v-literal] {\n  opacity: 1;\n}\n.final[data-v-literal] {\n  width: 5px;\n}",
+            "links": [],
+            "sourceMap": null
+          },
+          "trimmedMapped": {
+            "code": ".card[data-v-literal] {\n  padding: 2px;\n}\n.card.active[data-v-literal] {\n  margin: 0 4px;\n}\n.card .child[data-v-literal] {\n  opacity: 1;\n}\n.final[data-v-literal] {\n  width: 5px;\n}",
+            "links": [
+              {
+                "generated": [
+                  0,
+                  5
+                ],
+                "authored": [
+                  39,
+                  44
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  26,
+                  33
+                ],
+                "authored": [
+                  47,
+                  54
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  35,
+                  38
+                ],
+                "authored": [
+                  56,
+                  59
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  42,
+                  54
+                ],
+                "authored": [
+                  61,
+                  69
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  75,
+                  81
+                ],
+                "authored": [
+                  72,
+                  78
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  83,
+                  88
+                ],
+                "authored": [
+                  80,
+                  85
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  92,
+                  104
+                ],
+                "authored": [
+                  89,
+                  95
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  125,
+                  132
+                ],
+                "authored": [
+                  98,
+                  105
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  134,
+                  135
+                ],
+                "authored": [
+                  107,
+                  108
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  139,
+                  145
+                ],
+                "authored": [
+                  114,
+                  120
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  166,
+                  171
+                ],
+                "authored": [
+                  123,
+                  128
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  173,
+                  176
+                ],
+                "authored": [
+                  130,
+                  133
+                ],
+                "name": null,
+                "segment": true
+              }
+            ],
+            "sourceMap": {
+              "version": 3,
+              "file": "Original.vue",
+              "sources": [
+                "Original.vue"
+              ],
+              "sourcesContent": [
+                "<!-- 雪😀 -->\r\n<style lang='LESS'>\r\n.card { padding: 2px; &.active { margin: 0 4px; } .child { opacity: 1; } }\n.final { width: 5px; }</style>"
+              ],
+              "names": [],
+              "mappings": "AAEA;EAAQ,SAAS;;AAAK;EAAW,QAAQ;;AAAS;EAAS,SAAS;;AACpE;EAAS,OAAO"
+            }
+          },
+          "diagnostics": [],
+          "fallbackCount": 0
+        }
+      },
+      {
+        "id": "positive-stylus",
+        "language": "stylus",
+        "source": "<!-- 雪😀 -->\r\n<style lang='stylus'>\r\n.card\n  padding 2px\n  &.active\n    margin 0 4px\n  .child\n    opacity 1\n.final\n  width 5px\n</style>",
+        "result": {
+          "kind": "output",
+          "block": "\r\n.card\n  padding 2px\n  &.active\n    margin 0 4px\n  .child\n    opacity 1\n.final\n  width 5px\n",
+          "rules": [
+            {
+              "selector": ".card",
+              "selectorSpan": [
+                41,
+                46
+              ],
+              "group": 0,
+              "declarations": [
+                {
+                  "name": "padding",
+                  "value": "2px",
+                  "nameSpan": [
+                    49,
+                    56
+                  ],
+                  "valueSpan": [
+                    57,
+                    60
+                  ]
+                }
+              ]
+            },
+            {
+              "selector": ".card.active",
+              "selectorSpan": [
+                63,
+                71
+              ],
+              "group": 0,
+              "declarations": [
+                {
+                  "name": "margin",
+                  "value": "0 4px",
+                  "nameSpan": [
+                    76,
+                    82
+                  ],
+                  "valueSpan": [
+                    83,
+                    88
+                  ]
+                }
+              ]
+            },
+            {
+              "selector": ".card .child",
+              "selectorSpan": [
+                91,
+                97
+              ],
+              "group": 0,
+              "declarations": [
+                {
+                  "name": "opacity",
+                  "value": "1",
+                  "nameSpan": [
+                    102,
+                    109
+                  ],
+                  "valueSpan": [
+                    110,
+                    111
+                  ]
+                }
+              ]
+            },
+            {
+              "selector": ".final",
+              "selectorSpan": [
+                112,
+                118
+              ],
+              "group": 6,
+              "declarations": [
+                {
+                  "name": "width",
+                  "value": "5px",
+                  "nameSpan": [
+                    121,
+                    126
+                  ],
+                  "valueSpan": [
+                    127,
+                    130
+                  ]
+                }
+              ]
+            }
+          ],
+          "classes": {
+            "names": [
+              "active",
+              "card",
+              "child",
+              "final"
+            ],
+            "complete": true
+          },
+          "plain": {
+            "code": ".card {\n  padding: 2px;\n}\n.card.active {\n  margin: 0 4px;\n}\n.card .child {\n  opacity: 1;\n}\n\n.final {\n  width: 5px;\n}",
+            "links": [],
+            "sourceMap": null
+          },
+          "mapped": {
+            "code": ".card {\n  padding: 2px;\n}\n.card.active {\n  margin: 0 4px;\n}\n.card .child {\n  opacity: 1;\n}\n\n.final {\n  width: 5px;\n}",
+            "links": [
+              {
+                "generated": [
+                  0,
+                  5
+                ],
+                "authored": [
+                  41,
+                  46
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  10,
+                  17
+                ],
+                "authored": [
+                  49,
+                  56
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  19,
+                  22
+                ],
+                "authored": [
+                  57,
+                  60
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  26,
+                  38
+                ],
+                "authored": [
+                  63,
+                  71
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  43,
+                  49
+                ],
+                "authored": [
+                  76,
+                  82
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  51,
+                  56
+                ],
+                "authored": [
+                  83,
+                  88
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  60,
+                  72
+                ],
+                "authored": [
+                  91,
+                  97
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  77,
+                  84
+                ],
+                "authored": [
+                  102,
+                  109
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  86,
+                  87
+                ],
+                "authored": [
+                  110,
+                  111
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  92,
+                  98
+                ],
+                "authored": [
+                  112,
+                  118
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  103,
+                  108
+                ],
+                "authored": [
+                  121,
+                  126
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  110,
+                  113
+                ],
+                "authored": [
+                  127,
+                  130
+                ],
+                "name": null,
+                "segment": true
+              }
+            ],
+            "sourceMap": {
+              "version": 3,
+              "file": "Original.vue",
+              "sources": [
+                "Original.vue"
+              ],
+              "sourcesContent": [
+                "<!-- 雪😀 -->\r\n<style lang='stylus'>\r\n.card\n  padding 2px\n  &.active\n    margin 0 4px\n  .child\n    opacity 1\n.final\n  width 5px\n</style>"
+              ],
+              "names": [],
+              "mappings": "AAEA;EACE,SAAQ;;AACR;EACE,QAAO;;AACT;EACE,SAAQ;;;AACZ;EACE,OAAM"
+            }
+          },
+          "scoped": {
+            "code": ".card[data-v-literal] {\n  padding: 2px;\n}\n.card.active[data-v-literal] {\n  margin: 0 4px;\n}\n.card .child[data-v-literal] {\n  opacity: 1;\n}\n\n.final[data-v-literal] {\n  width: 5px;\n}",
+            "links": [],
+            "sourceMap": null
+          },
+          "scopedMapped": {
+            "code": ".card[data-v-literal] {\n  padding: 2px;\n}\n.card.active[data-v-literal] {\n  margin: 0 4px;\n}\n.card .child[data-v-literal] {\n  opacity: 1;\n}\n\n.final[data-v-literal] {\n  width: 5px;\n}",
+            "links": [
+              {
+                "generated": [
+                  0,
+                  5
+                ],
+                "authored": [
+                  41,
+                  46
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  26,
+                  33
+                ],
+                "authored": [
+                  49,
+                  56
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  35,
+                  38
+                ],
+                "authored": [
+                  57,
+                  60
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  42,
+                  54
+                ],
+                "authored": [
+                  63,
+                  71
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  75,
+                  81
+                ],
+                "authored": [
+                  76,
+                  82
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  83,
+                  88
+                ],
+                "authored": [
+                  83,
+                  88
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  92,
+                  104
+                ],
+                "authored": [
+                  91,
+                  97
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  125,
+                  132
+                ],
+                "authored": [
+                  102,
+                  109
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  134,
+                  135
+                ],
+                "authored": [
+                  110,
+                  111
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  140,
+                  146
+                ],
+                "authored": [
+                  112,
+                  118
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  167,
+                  172
+                ],
+                "authored": [
+                  121,
+                  126
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  174,
+                  177
+                ],
+                "authored": [
+                  127,
+                  130
+                ],
+                "name": null,
+                "segment": true
+              }
+            ],
+            "sourceMap": {
+              "version": 3,
+              "file": "Original.vue",
+              "sources": [
+                "Original.vue"
+              ],
+              "sourcesContent": [
+                "<!-- 雪😀 -->\r\n<style lang='stylus'>\r\n.card\n  padding 2px\n  &.active\n    margin 0 4px\n  .child\n    opacity 1\n.final\n  width 5px\n</style>"
+              ],
+              "names": [],
+              "mappings": "AAEA;EACE,SAAQ;;AACR;EACE,QAAO;;AACT;EACE,SAAQ;;;AACZ;EACE,OAAM"
+            }
+          },
+          "trimmed": {
+            "code": ".card[data-v-literal] {\n  padding: 2px;\n}\n.card.active[data-v-literal] {\n  margin: 0 4px;\n}\n.card .child[data-v-literal] {\n  opacity: 1;\n}\n.final[data-v-literal] {\n  width: 5px;\n}",
+            "links": [],
+            "sourceMap": null
+          },
+          "trimmedMapped": {
+            "code": ".card[data-v-literal] {\n  padding: 2px;\n}\n.card.active[data-v-literal] {\n  margin: 0 4px;\n}\n.card .child[data-v-literal] {\n  opacity: 1;\n}\n.final[data-v-literal] {\n  width: 5px;\n}",
+            "links": [
+              {
+                "generated": [
+                  0,
+                  5
+                ],
+                "authored": [
+                  41,
+                  46
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  26,
+                  33
+                ],
+                "authored": [
+                  49,
+                  56
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  35,
+                  38
+                ],
+                "authored": [
+                  57,
+                  60
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  42,
+                  54
+                ],
+                "authored": [
+                  63,
+                  71
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  75,
+                  81
+                ],
+                "authored": [
+                  76,
+                  82
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  83,
+                  88
+                ],
+                "authored": [
+                  83,
+                  88
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  92,
+                  104
+                ],
+                "authored": [
+                  91,
+                  97
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  125,
+                  132
+                ],
+                "authored": [
+                  102,
+                  109
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  134,
+                  135
+                ],
+                "authored": [
+                  110,
+                  111
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  139,
+                  145
+                ],
+                "authored": [
+                  112,
+                  118
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  166,
+                  171
+                ],
+                "authored": [
+                  121,
+                  126
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  173,
+                  176
+                ],
+                "authored": [
+                  127,
+                  130
+                ],
+                "name": null,
+                "segment": true
+              }
+            ],
+            "sourceMap": {
+              "version": 3,
+              "file": "Original.vue",
+              "sources": [
+                "Original.vue"
+              ],
+              "sourcesContent": [
+                "<!-- 雪😀 -->\r\n<style lang='stylus'>\r\n.card\n  padding 2px\n  &.active\n    margin 0 4px\n  .child\n    opacity 1\n.final\n  width 5px\n</style>"
+              ],
+              "names": [],
+              "mappings": "AAEA;EACE,SAAQ;;AACR;EACE,QAAO;;AACT;EACE,SAAQ;;AACZ;EACE,OAAM"
+            }
+          },
+          "diagnostics": [],
+          "fallbackCount": 0
+        }
+      },
+      {
+        "id": "positive-styl",
+        "language": "styl",
+        "source": "<!-- 雪😀 -->\r\n<style lang='styl'>\r\n.card\n  padding 2px\n  &.active\n    margin 0 4px\n  .child\n    opacity 1\n.final\n  width 5px\n</style>",
+        "result": {
+          "kind": "output",
+          "block": "\r\n.card\n  padding 2px\n  &.active\n    margin 0 4px\n  .child\n    opacity 1\n.final\n  width 5px\n",
+          "rules": [
+            {
+              "selector": ".card",
+              "selectorSpan": [
+                39,
+                44
+              ],
+              "group": 0,
+              "declarations": [
+                {
+                  "name": "padding",
+                  "value": "2px",
+                  "nameSpan": [
+                    47,
+                    54
+                  ],
+                  "valueSpan": [
+                    55,
+                    58
+                  ]
+                }
+              ]
+            },
+            {
+              "selector": ".card.active",
+              "selectorSpan": [
+                61,
+                69
+              ],
+              "group": 0,
+              "declarations": [
+                {
+                  "name": "margin",
+                  "value": "0 4px",
+                  "nameSpan": [
+                    74,
+                    80
+                  ],
+                  "valueSpan": [
+                    81,
+                    86
+                  ]
+                }
+              ]
+            },
+            {
+              "selector": ".card .child",
+              "selectorSpan": [
+                89,
+                95
+              ],
+              "group": 0,
+              "declarations": [
+                {
+                  "name": "opacity",
+                  "value": "1",
+                  "nameSpan": [
+                    100,
+                    107
+                  ],
+                  "valueSpan": [
+                    108,
+                    109
+                  ]
+                }
+              ]
+            },
+            {
+              "selector": ".final",
+              "selectorSpan": [
+                110,
+                116
+              ],
+              "group": 6,
+              "declarations": [
+                {
+                  "name": "width",
+                  "value": "5px",
+                  "nameSpan": [
+                    119,
+                    124
+                  ],
+                  "valueSpan": [
+                    125,
+                    128
+                  ]
+                }
+              ]
+            }
+          ],
+          "classes": {
+            "names": [
+              "active",
+              "card",
+              "child",
+              "final"
+            ],
+            "complete": true
+          },
+          "plain": {
+            "code": ".card {\n  padding: 2px;\n}\n.card.active {\n  margin: 0 4px;\n}\n.card .child {\n  opacity: 1;\n}\n\n.final {\n  width: 5px;\n}",
+            "links": [],
+            "sourceMap": null
+          },
+          "mapped": {
+            "code": ".card {\n  padding: 2px;\n}\n.card.active {\n  margin: 0 4px;\n}\n.card .child {\n  opacity: 1;\n}\n\n.final {\n  width: 5px;\n}",
+            "links": [
+              {
+                "generated": [
+                  0,
+                  5
+                ],
+                "authored": [
+                  39,
+                  44
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  10,
+                  17
+                ],
+                "authored": [
+                  47,
+                  54
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  19,
+                  22
+                ],
+                "authored": [
+                  55,
+                  58
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  26,
+                  38
+                ],
+                "authored": [
+                  61,
+                  69
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  43,
+                  49
+                ],
+                "authored": [
+                  74,
+                  80
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  51,
+                  56
+                ],
+                "authored": [
+                  81,
+                  86
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  60,
+                  72
+                ],
+                "authored": [
+                  89,
+                  95
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  77,
+                  84
+                ],
+                "authored": [
+                  100,
+                  107
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  86,
+                  87
+                ],
+                "authored": [
+                  108,
+                  109
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  92,
+                  98
+                ],
+                "authored": [
+                  110,
+                  116
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  103,
+                  108
+                ],
+                "authored": [
+                  119,
+                  124
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  110,
+                  113
+                ],
+                "authored": [
+                  125,
+                  128
+                ],
+                "name": null,
+                "segment": true
+              }
+            ],
+            "sourceMap": {
+              "version": 3,
+              "file": "Original.vue",
+              "sources": [
+                "Original.vue"
+              ],
+              "sourcesContent": [
+                "<!-- 雪😀 -->\r\n<style lang='styl'>\r\n.card\n  padding 2px\n  &.active\n    margin 0 4px\n  .child\n    opacity 1\n.final\n  width 5px\n</style>"
+              ],
+              "names": [],
+              "mappings": "AAEA;EACE,SAAQ;;AACR;EACE,QAAO;;AACT;EACE,SAAQ;;;AACZ;EACE,OAAM"
+            }
+          },
+          "scoped": {
+            "code": ".card[data-v-literal] {\n  padding: 2px;\n}\n.card.active[data-v-literal] {\n  margin: 0 4px;\n}\n.card .child[data-v-literal] {\n  opacity: 1;\n}\n\n.final[data-v-literal] {\n  width: 5px;\n}",
+            "links": [],
+            "sourceMap": null
+          },
+          "scopedMapped": {
+            "code": ".card[data-v-literal] {\n  padding: 2px;\n}\n.card.active[data-v-literal] {\n  margin: 0 4px;\n}\n.card .child[data-v-literal] {\n  opacity: 1;\n}\n\n.final[data-v-literal] {\n  width: 5px;\n}",
+            "links": [
+              {
+                "generated": [
+                  0,
+                  5
+                ],
+                "authored": [
+                  39,
+                  44
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  26,
+                  33
+                ],
+                "authored": [
+                  47,
+                  54
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  35,
+                  38
+                ],
+                "authored": [
+                  55,
+                  58
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  42,
+                  54
+                ],
+                "authored": [
+                  61,
+                  69
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  75,
+                  81
+                ],
+                "authored": [
+                  74,
+                  80
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  83,
+                  88
+                ],
+                "authored": [
+                  81,
+                  86
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  92,
+                  104
+                ],
+                "authored": [
+                  89,
+                  95
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  125,
+                  132
+                ],
+                "authored": [
+                  100,
+                  107
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  134,
+                  135
+                ],
+                "authored": [
+                  108,
+                  109
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  140,
+                  146
+                ],
+                "authored": [
+                  110,
+                  116
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  167,
+                  172
+                ],
+                "authored": [
+                  119,
+                  124
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  174,
+                  177
+                ],
+                "authored": [
+                  125,
+                  128
+                ],
+                "name": null,
+                "segment": true
+              }
+            ],
+            "sourceMap": {
+              "version": 3,
+              "file": "Original.vue",
+              "sources": [
+                "Original.vue"
+              ],
+              "sourcesContent": [
+                "<!-- 雪😀 -->\r\n<style lang='styl'>\r\n.card\n  padding 2px\n  &.active\n    margin 0 4px\n  .child\n    opacity 1\n.final\n  width 5px\n</style>"
+              ],
+              "names": [],
+              "mappings": "AAEA;EACE,SAAQ;;AACR;EACE,QAAO;;AACT;EACE,SAAQ;;;AACZ;EACE,OAAM"
+            }
+          },
+          "trimmed": {
+            "code": ".card[data-v-literal] {\n  padding: 2px;\n}\n.card.active[data-v-literal] {\n  margin: 0 4px;\n}\n.card .child[data-v-literal] {\n  opacity: 1;\n}\n.final[data-v-literal] {\n  width: 5px;\n}",
+            "links": [],
+            "sourceMap": null
+          },
+          "trimmedMapped": {
+            "code": ".card[data-v-literal] {\n  padding: 2px;\n}\n.card.active[data-v-literal] {\n  margin: 0 4px;\n}\n.card .child[data-v-literal] {\n  opacity: 1;\n}\n.final[data-v-literal] {\n  width: 5px;\n}",
+            "links": [
+              {
+                "generated": [
+                  0,
+                  5
+                ],
+                "authored": [
+                  39,
+                  44
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  26,
+                  33
+                ],
+                "authored": [
+                  47,
+                  54
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  35,
+                  38
+                ],
+                "authored": [
+                  55,
+                  58
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  42,
+                  54
+                ],
+                "authored": [
+                  61,
+                  69
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  75,
+                  81
+                ],
+                "authored": [
+                  74,
+                  80
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  83,
+                  88
+                ],
+                "authored": [
+                  81,
+                  86
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  92,
+                  104
+                ],
+                "authored": [
+                  89,
+                  95
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  125,
+                  132
+                ],
+                "authored": [
+                  100,
+                  107
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  134,
+                  135
+                ],
+                "authored": [
+                  108,
+                  109
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  139,
+                  145
+                ],
+                "authored": [
+                  110,
+                  116
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  166,
+                  171
+                ],
+                "authored": [
+                  119,
+                  124
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  173,
+                  176
+                ],
+                "authored": [
+                  125,
+                  128
+                ],
+                "name": null,
+                "segment": true
+              }
+            ],
+            "sourceMap": {
+              "version": 3,
+              "file": "Original.vue",
+              "sources": [
+                "Original.vue"
+              ],
+              "sourcesContent": [
+                "<!-- 雪😀 -->\r\n<style lang='styl'>\r\n.card\n  padding 2px\n  &.active\n    margin 0 4px\n  .child\n    opacity 1\n.final\n  width 5px\n</style>"
+              ],
+              "names": [],
+              "mappings": "AAEA;EACE,SAAQ;;AACR;EACE,QAAO;;AACT;EACE,SAAQ;;AACZ;EACE,OAAM"
+            }
+          },
+          "diagnostics": [],
+          "fallbackCount": 0
+        }
+      },
+      {
+        "id": "positive-STYL",
+        "language": "STYL",
+        "source": "<!-- 雪😀 -->\r\n<style lang='STYL'>\r\n.card { padding: 2px; &.active { margin: 0 4px; } .child { opacity: 1; } }\n.final { width: 5px; }</style>",
+        "result": {
+          "kind": "output",
+          "block": "\r\n.card { padding: 2px; &.active { margin: 0 4px; } .child { opacity: 1; } }\n.final { width: 5px; }",
+          "rules": [
+            {
+              "selector": ".card",
+              "selectorSpan": [
+                39,
+                44
+              ],
+              "group": 0,
+              "declarations": [
+                {
+                  "name": "padding",
+                  "value": "2px",
+                  "nameSpan": [
+                    47,
+                    54
+                  ],
+                  "valueSpan": [
+                    56,
+                    59
+                  ]
+                }
+              ]
+            },
+            {
+              "selector": ".card.active",
+              "selectorSpan": [
+                61,
+                69
+              ],
+              "group": 0,
+              "declarations": [
+                {
+                  "name": "margin",
+                  "value": "0 4px",
+                  "nameSpan": [
+                    72,
+                    78
+                  ],
+                  "valueSpan": [
+                    80,
+                    85
+                  ]
+                }
+              ]
+            },
+            {
+              "selector": ".card .child",
+              "selectorSpan": [
+                89,
+                95
+              ],
+              "group": 0,
+              "declarations": [
+                {
+                  "name": "opacity",
+                  "value": "1",
+                  "nameSpan": [
+                    98,
+                    105
+                  ],
+                  "valueSpan": [
+                    107,
+                    108
+                  ]
+                }
+              ]
+            },
+            {
+              "selector": ".final",
+              "selectorSpan": [
+                114,
+                120
+              ],
+              "group": 6,
+              "declarations": [
+                {
+                  "name": "width",
+                  "value": "5px",
+                  "nameSpan": [
+                    123,
+                    128
+                  ],
+                  "valueSpan": [
+                    130,
+                    133
+                  ]
+                }
+              ]
+            }
+          ],
+          "classes": {
+            "names": [
+              "active",
+              "card",
+              "child",
+              "final"
+            ],
+            "complete": true
+          },
+          "plain": {
+            "code": ".card {\n  padding: 2px;\n}\n.card.active {\n  margin: 0 4px;\n}\n.card .child {\n  opacity: 1;\n}\n\n.final {\n  width: 5px;\n}",
+            "links": [],
+            "sourceMap": null
+          },
+          "mapped": {
+            "code": ".card {\n  padding: 2px;\n}\n.card.active {\n  margin: 0 4px;\n}\n.card .child {\n  opacity: 1;\n}\n\n.final {\n  width: 5px;\n}",
+            "links": [
+              {
+                "generated": [
+                  0,
+                  5
+                ],
+                "authored": [
+                  39,
+                  44
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  10,
+                  17
+                ],
+                "authored": [
+                  47,
+                  54
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  19,
+                  22
+                ],
+                "authored": [
+                  56,
+                  59
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  26,
+                  38
+                ],
+                "authored": [
+                  61,
+                  69
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  43,
+                  49
+                ],
+                "authored": [
+                  72,
+                  78
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  51,
+                  56
+                ],
+                "authored": [
+                  80,
+                  85
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  60,
+                  72
+                ],
+                "authored": [
+                  89,
+                  95
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  77,
+                  84
+                ],
+                "authored": [
+                  98,
+                  105
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  86,
+                  87
+                ],
+                "authored": [
+                  107,
+                  108
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  92,
+                  98
+                ],
+                "authored": [
+                  114,
+                  120
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  103,
+                  108
+                ],
+                "authored": [
+                  123,
+                  128
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  110,
+                  113
+                ],
+                "authored": [
+                  130,
+                  133
+                ],
+                "name": null,
+                "segment": true
+              }
+            ],
+            "sourceMap": {
+              "version": 3,
+              "file": "Original.vue",
+              "sources": [
+                "Original.vue"
+              ],
+              "sourcesContent": [
+                "<!-- 雪😀 -->\r\n<style lang='STYL'>\r\n.card { padding: 2px; &.active { margin: 0 4px; } .child { opacity: 1; } }\n.final { width: 5px; }</style>"
+              ],
+              "names": [],
+              "mappings": "AAEA;EAAQ,SAAS;;AAAK;EAAW,QAAQ;;AAAS;EAAS,SAAS;;;AACpE;EAAS,OAAO"
+            }
+          },
+          "scoped": {
+            "code": ".card[data-v-literal] {\n  padding: 2px;\n}\n.card.active[data-v-literal] {\n  margin: 0 4px;\n}\n.card .child[data-v-literal] {\n  opacity: 1;\n}\n\n.final[data-v-literal] {\n  width: 5px;\n}",
+            "links": [],
+            "sourceMap": null
+          },
+          "scopedMapped": {
+            "code": ".card[data-v-literal] {\n  padding: 2px;\n}\n.card.active[data-v-literal] {\n  margin: 0 4px;\n}\n.card .child[data-v-literal] {\n  opacity: 1;\n}\n\n.final[data-v-literal] {\n  width: 5px;\n}",
+            "links": [
+              {
+                "generated": [
+                  0,
+                  5
+                ],
+                "authored": [
+                  39,
+                  44
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  26,
+                  33
+                ],
+                "authored": [
+                  47,
+                  54
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  35,
+                  38
+                ],
+                "authored": [
+                  56,
+                  59
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  42,
+                  54
+                ],
+                "authored": [
+                  61,
+                  69
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  75,
+                  81
+                ],
+                "authored": [
+                  72,
+                  78
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  83,
+                  88
+                ],
+                "authored": [
+                  80,
+                  85
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  92,
+                  104
+                ],
+                "authored": [
+                  89,
+                  95
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  125,
+                  132
+                ],
+                "authored": [
+                  98,
+                  105
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  134,
+                  135
+                ],
+                "authored": [
+                  107,
+                  108
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  140,
+                  146
+                ],
+                "authored": [
+                  114,
+                  120
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  167,
+                  172
+                ],
+                "authored": [
+                  123,
+                  128
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  174,
+                  177
+                ],
+                "authored": [
+                  130,
+                  133
+                ],
+                "name": null,
+                "segment": true
+              }
+            ],
+            "sourceMap": {
+              "version": 3,
+              "file": "Original.vue",
+              "sources": [
+                "Original.vue"
+              ],
+              "sourcesContent": [
+                "<!-- 雪😀 -->\r\n<style lang='STYL'>\r\n.card { padding: 2px; &.active { margin: 0 4px; } .child { opacity: 1; } }\n.final { width: 5px; }</style>"
+              ],
+              "names": [],
+              "mappings": "AAEA;EAAQ,SAAS;;AAAK;EAAW,QAAQ;;AAAS;EAAS,SAAS;;;AACpE;EAAS,OAAO"
+            }
+          },
+          "trimmed": {
+            "code": ".card[data-v-literal] {\n  padding: 2px;\n}\n.card.active[data-v-literal] {\n  margin: 0 4px;\n}\n.card .child[data-v-literal] {\n  opacity: 1;\n}\n.final[data-v-literal] {\n  width: 5px;\n}",
+            "links": [],
+            "sourceMap": null
+          },
+          "trimmedMapped": {
+            "code": ".card[data-v-literal] {\n  padding: 2px;\n}\n.card.active[data-v-literal] {\n  margin: 0 4px;\n}\n.card .child[data-v-literal] {\n  opacity: 1;\n}\n.final[data-v-literal] {\n  width: 5px;\n}",
+            "links": [
+              {
+                "generated": [
+                  0,
+                  5
+                ],
+                "authored": [
+                  39,
+                  44
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  26,
+                  33
+                ],
+                "authored": [
+                  47,
+                  54
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  35,
+                  38
+                ],
+                "authored": [
+                  56,
+                  59
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  42,
+                  54
+                ],
+                "authored": [
+                  61,
+                  69
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  75,
+                  81
+                ],
+                "authored": [
+                  72,
+                  78
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  83,
+                  88
+                ],
+                "authored": [
+                  80,
+                  85
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  92,
+                  104
+                ],
+                "authored": [
+                  89,
+                  95
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  125,
+                  132
+                ],
+                "authored": [
+                  98,
+                  105
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  134,
+                  135
+                ],
+                "authored": [
+                  107,
+                  108
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  139,
+                  145
+                ],
+                "authored": [
+                  114,
+                  120
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  166,
+                  171
+                ],
+                "authored": [
+                  123,
+                  128
+                ],
+                "name": null,
+                "segment": true
+              },
+              {
+                "generated": [
+                  173,
+                  176
+                ],
+                "authored": [
+                  130,
+                  133
+                ],
+                "name": null,
+                "segment": true
+              }
+            ],
+            "sourceMap": {
+              "version": 3,
+              "file": "Original.vue",
+              "sources": [
+                "Original.vue"
+              ],
+              "sourcesContent": [
+                "<!-- 雪😀 -->\r\n<style lang='STYL'>\r\n.card { padding: 2px; &.active { margin: 0 4px; } .child { opacity: 1; } }\n.final { width: 5px; }</style>"
+              ],
+              "names": [],
+              "mappings": "AAEA;EAAQ,SAAS;;AAAK;EAAW,QAAQ;;AAAS;EAAS,SAAS;;AACpE;EAAS,OAAO"
+            }
+          },
+          "diagnostics": [],
+          "fallbackCount": 0
+        }
+      },
+      {
+        "id": "value-scss",
+        "language": "scss",
+        "source": "<!-- 雪😀 -->\r\n<style lang='scss'>\r\n.good { width: 1px; } .bad { width: $missing; }</style>",
+        "result": {
+          "kind": "refusal",
+          "issue": {
+            "code": "value",
+            "span": [
+              75,
+              83
+            ]
+          }
+        }
+      },
+      {
+        "id": "value-sass",
+        "language": "sass",
+        "source": "<!-- 雪😀 -->\r\n<style lang='sass'>\r\n.good\n  width: 1px\n.bad\n  width: $missing\n</style>",
+        "result": {
+          "kind": "refusal",
+          "issue": {
+            "code": "value",
+            "span": [
+              72,
+              80
+            ]
+          }
+        }
+      },
+      {
+        "id": "value-less",
+        "language": "less",
+        "source": "<!-- 雪😀 -->\r\n<style lang='less'>\r\n.good { width: 1px; } .bad { width: @missing; }</style>",
+        "result": {
+          "kind": "refusal",
+          "issue": {
+            "code": "value",
+            "span": [
+              75,
+              83
+            ]
+          }
+        }
+      },
+      {
+        "id": "value-stylus",
+        "language": "stylus",
+        "source": "<!-- 雪😀 -->\r\n<style lang='stylus'>\r\n.good\n  width 1px\n.bad\n  width PI\n</style>",
+        "result": {
+          "kind": "refusal",
+          "issue": {
+            "code": "value",
+            "span": [
+              72,
+              74
+            ]
+          }
+        }
+      },
+      {
+        "id": "evaluation-scss-0",
+        "language": "scss",
+        "source": "<!-- 雪😀 -->\r\n<style lang='scss'>\r\n$size: 2px; .a { width: $size; }</style>",
+        "result": {
+          "kind": "refusal",
+          "issue": {
+            "code": "statement",
+            "span": [
+              39,
+              49
+            ]
+          }
+        }
+      },
+      {
+        "id": "evaluation-scss-1",
+        "language": "scss",
+        "source": "<!-- 雪😀 -->\r\n<style lang='scss'>\r\n.a { &.active { width: 1px; } width: 2px; }</style>",
+        "result": {
+          "kind": "refusal",
+          "issue": {
+            "code": "declaration-after-nested-rule",
+            "span": [
+              69,
+              79
+            ]
+          }
+        }
+      },
+      {
+        "id": "evaluation-scss-2",
+        "language": "scss",
+        "source": "<!-- 雪😀 -->\r\n<style lang='scss'>\r\n@use 'sheet';</style>",
+        "result": {
+          "kind": "refusal",
+          "issue": {
+            "code": "statement",
+            "span": [
+              39,
+              51
+            ]
+          }
+        }
+      },
+      {
+        "id": "evaluation-scss-3",
+        "language": "scss",
+        "source": "<!-- 雪😀 -->\r\n<style lang='scss'>\r\n.a { width: calc(1px + 2px); }</style>",
+        "result": {
+          "kind": "refusal",
+          "issue": {
+            "code": "value",
+            "span": [
+              51,
+              66
+            ]
+          }
+        }
+      },
+      {
+        "id": "evaluation-scss-4",
+        "language": "scss",
+        "source": "<!-- 雪😀 -->\r\n<style lang='scss'>\r\n/*keep*/ .a { width: 1px; }</style>",
+        "result": {
+          "kind": "refusal",
+          "issue": {
+            "code": "comment",
+            "span": [
+              39,
+              47
+            ]
+          }
+        }
+      },
+      {
+        "id": "evaluation-sass-0",
+        "language": "sass",
+        "source": "<!-- 雪😀 -->\r\n<style lang='sass'>\r\n$size: 2px\n.a\n  width: $size\n</style>",
+        "result": {
+          "kind": "refusal",
+          "issue": {
+            "code": "statement",
+            "span": [
+              39,
+              49
+            ]
+          }
+        }
+      },
+      {
+        "id": "evaluation-sass-1",
+        "language": "sass",
+        "source": "<!-- 雪😀 -->\r\n<style lang='sass'>\r\n.a\n  &.active\n    width: 1px\n  width: 2px\n</style>",
+        "result": {
+          "kind": "refusal",
+          "issue": {
+            "code": "declaration-after-nested-rule",
+            "span": [
+              70,
+              80
+            ]
+          }
+        }
+      },
+      {
+        "id": "evaluation-sass-2",
+        "language": "sass",
+        "source": "<!-- 雪😀 -->\r\n<style lang='sass'>\r\n@use 'sheet'\n</style>",
+        "result": {
+          "kind": "refusal",
+          "issue": {
+            "code": "statement",
+            "span": [
+              39,
+              51
+            ]
+          }
+        }
+      },
+      {
+        "id": "evaluation-sass-3",
+        "language": "sass",
+        "source": "<!-- 雪😀 -->\r\n<style lang='sass'>\r\n.a\n  width: calc(1px + 2px)\n</style>",
+        "result": {
+          "kind": "refusal",
+          "issue": {
+            "code": "value",
+            "span": [
+              51,
+              66
+            ]
+          }
+        }
+      },
+      {
+        "id": "evaluation-sass-4",
+        "language": "sass",
+        "source": "<!-- 雪😀 -->\r\n<style lang='sass'>\r\n//keep\n.a\n  width: 1px\n</style>",
+        "result": {
+          "kind": "refusal",
+          "issue": {
+            "code": "comment",
+            "span": [
+              39,
+              45
+            ]
+          }
+        }
+      },
+      {
+        "id": "evaluation-less-0",
+        "language": "less",
+        "source": "<!-- 雪😀 -->\r\n<style lang='less'>\r\n@size: 2px; .a { width: @size; }</style>",
+        "result": {
+          "kind": "refusal",
+          "issue": {
+            "code": "statement",
+            "span": [
+              39,
+              49
+            ]
+          }
+        }
+      },
+      {
+        "id": "evaluation-less-1",
+        "language": "less",
+        "source": "<!-- 雪😀 -->\r\n<style lang='less'>\r\n.a { &.active { width: 1px; } width: 2px; }</style>",
+        "result": {
+          "kind": "refusal",
+          "issue": {
+            "code": "declaration-after-nested-rule",
+            "span": [
+              69,
+              79
+            ]
+          }
+        }
+      },
+      {
+        "id": "evaluation-less-2",
+        "language": "less",
+        "source": "<!-- 雪😀 -->\r\n<style lang='less'>\r\n.mixin();</style>",
+        "result": {
+          "kind": "refusal",
+          "issue": {
+            "code": "statement",
+            "span": [
+              39,
+              47
+            ]
+          }
+        }
+      },
+      {
+        "id": "evaluation-less-3",
+        "language": "less",
+        "source": "<!-- 雪😀 -->\r\n<style lang='less'>\r\n.a { width: 1px + 2px; }</style>",
+        "result": {
+          "kind": "refusal",
+          "issue": {
+            "code": "value",
+            "span": [
+              51,
+              60
+            ]
+          }
+        }
+      },
+      {
+        "id": "evaluation-less-4",
+        "language": "less",
+        "source": "<!-- 雪😀 -->\r\n<style lang='less'>\r\n/*keep*/ .a { width: 1px; }</style>",
+        "result": {
+          "kind": "refusal",
+          "issue": {
+            "code": "comment",
+            "span": [
+              39,
+              47
+            ]
+          }
+        }
+      },
+      {
+        "id": "evaluation-stylus-0",
+        "language": "stylus",
+        "source": "<!-- 雪😀 -->\r\n<style lang='stylus'>\r\nsize = 2px\n.a\n  width size\n</style>",
+        "result": {
+          "kind": "refusal",
+          "issue": {
+            "code": "statement",
+            "span": [
+              41,
+              51
+            ]
+          }
+        }
+      },
+      {
+        "id": "evaluation-stylus-1",
+        "language": "stylus",
+        "source": "<!-- 雪😀 -->\r\n<style lang='stylus'>\r\n.a\n  &.active\n    width 1px\n  width 2px\n</style>",
+        "result": {
+          "kind": "refusal",
+          "issue": {
+            "code": "declaration-after-nested-rule",
+            "span": [
+              71,
+              80
+            ]
+          }
+        }
+      },
+      {
+        "id": "evaluation-stylus-2",
+        "language": "stylus",
+        "source": "<!-- 雪😀 -->\r\n<style lang='stylus'>\r\n@import 'sheet'\n</style>",
+        "result": {
+          "kind": "refusal",
+          "issue": {
+            "code": "statement",
+            "span": [
+              41,
+              56
+            ]
+          }
+        }
+      },
+      {
+        "id": "evaluation-stylus-3",
+        "language": "stylus",
+        "source": "<!-- 雪😀 -->\r\n<style lang='stylus'>\r\n.a\n  width 1px + 2px\n</style>",
+        "result": {
+          "kind": "refusal",
+          "issue": {
+            "code": "value",
+            "span": [
+              52,
+              61
+            ]
+          }
+        }
+      },
+      {
+        "id": "evaluation-stylus-4",
+        "language": "stylus",
+        "source": "<!-- 雪😀 -->\r\n<style lang='stylus'>\r\n//keep\n.a\n  width 1px\n</style>",
+        "result": {
+          "kind": "refusal",
+          "issue": {
+            "code": "comment",
+            "span": [
+              41,
+              47
+            ]
+          }
+        }
+      },
+      {
+        "id": "indentation-0",
+        "language": "sass",
+        "source": "<!-- 雪😀 -->\r\n<style lang='sass'>\r\n.a\n    width: 1px\n  height: 2px\n</style>",
+        "result": {
+          "kind": "refusal",
+          "issue": {
+            "code": "indentation",
+            "span": [
+              59,
+              70
+            ]
+          }
+        }
+      },
+      {
+        "id": "indentation-1",
+        "language": "sass",
+        "source": "<!-- 雪😀 -->\r\n<style lang='sass'>\r\n.a\n\twidth: 1px\n</style>",
+        "result": {
+          "kind": "refusal",
+          "issue": {
+            "code": "indentation",
+            "span": [
+              43,
+              53
+            ]
+          }
+        }
+      },
+      {
+        "id": "indentation-2",
+        "language": "stylus",
+        "source": "<!-- 雪😀 -->\r\n<style lang='stylus'>\r\n.a\n    width 1px\n  height 2px\n</style>",
+        "result": {
+          "kind": "refusal",
+          "issue": {
+            "code": "indentation",
+            "span": [
+              60,
+              70
+            ]
+          }
+        }
+      },
+      {
+        "id": "indentation-3",
+        "language": "stylus",
+        "source": "<!-- 雪😀 -->\r\n<style lang='stylus'>\r\n .a\n   width 1px\n</style>",
+        "result": {
+          "kind": "refusal",
+          "issue": {
+            "code": "indentation",
+            "span": [
+              42,
+              44
+            ]
+          }
+        }
+      },
+      {
+        "id": "incomplete-scss",
+        "language": "scss",
+        "source": "<!-- 雪😀 -->\r\n<style lang='scss'>\r\n.good {width: 1px;} .bad {width: 2px;</style>",
+        "result": {
+          "kind": "refusal",
+          "issue": {
+            "code": "incomplete-structure",
+            "span": null
+          }
+        }
+      },
+      {
+        "id": "interpolation-scss",
+        "language": "scss",
+        "source": "<!-- 雪😀 -->\r\n<style lang='scss'>\r\n.good {width: 1px;} .item-#{$name} {width: 2px;}</style>",
+        "result": {
+          "kind": "refusal",
+          "issue": {
+            "code": "statement",
+            "span": [
+              59,
+              73
+            ]
+          }
+        }
+      },
+      {
+        "id": "incomplete-sass",
+        "language": "sass",
+        "source": "<!-- 雪😀 -->\r\n<style lang='sass'>\r\n.good\n  width: 1px\n.bad\n  content: 'unfinished\n</style>",
+        "result": {
+          "kind": "refusal",
+          "issue": {
+            "code": "incomplete-structure",
+            "span": null
+          }
+        }
+      },
+      {
+        "id": "interpolation-sass",
+        "language": "sass",
+        "source": "<!-- 雪😀 -->\r\n<style lang='sass'>\r\n.good\n  width: 1px\n.item-#{$name}\n  width: 2px\n</style>",
+        "result": {
+          "kind": "refusal",
+          "issue": {
+            "code": "statement",
+            "span": [
+              58,
+              72
+            ]
+          }
+        }
+      },
+      {
+        "id": "incomplete-less",
+        "language": "less",
+        "source": "<!-- 雪😀 -->\r\n<style lang='less'>\r\n.good {width: 1px;} .bad {width: 2px;</style>",
+        "result": {
+          "kind": "refusal",
+          "issue": {
+            "code": "incomplete-structure",
+            "span": null
+          }
+        }
+      },
+      {
+        "id": "interpolation-less",
+        "language": "less",
+        "source": "<!-- 雪😀 -->\r\n<style lang='less'>\r\n.good {width: 1px;} .item-@{name} {width: 2px;}</style>",
+        "result": {
+          "kind": "refusal",
+          "issue": {
+            "code": "statement",
+            "span": [
+              59,
+              72
+            ]
+          }
+        }
+      },
+      {
+        "id": "incomplete-stylus",
+        "language": "stylus",
+        "source": "<!-- 雪😀 -->\r\n<style lang='stylus'>\r\n.good\n  width 1px\n.bad\n  content 'unfinished\n</style>",
+        "result": {
+          "kind": "refusal",
+          "issue": {
+            "code": "incomplete-structure",
+            "span": null
+          }
+        }
+      },
+      {
+        "id": "interpolation-stylus",
+        "language": "stylus",
+        "source": "<!-- 雪😀 -->\r\n<style lang='stylus'>\r\n.good\n  width 1px\n.item-{name}\n  width 2px\n</style>",
+        "result": {
+          "kind": "refusal",
+          "issue": {
+            "code": "statement",
+            "span": [
+              59,
+              71
+            ]
+          }
+        }
+      },
+      {
+        "id": "css-language",
+        "language": "css",
+        "source": "<!-- 雪😀 -->\r\n<style lang='css'>\r\n.a {width: 1px;}</style>",
+        "result": {
+          "kind": "refusal",
+          "issue": {
+            "code": "language",
+            "span": null
+          }
+        }
+      }
+    ]
+  }
+}

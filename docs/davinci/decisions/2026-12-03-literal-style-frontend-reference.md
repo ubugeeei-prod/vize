@@ -33,7 +33,7 @@ default-switch, complete-input, deletion or release claim.
 
 ## One focused protocol
 
-The typed protocol and complete report shape are in
+The initial typed protocol and complete report shape are in
 `crates/vize_atelier_sfc/tests/preprocessor_products/protocol.ts`. It performs
 no execution. The provider pins below were read from the actual npm registry
 version records; SCSS and indented Sass deliberately select two syntax modes
@@ -47,15 +47,25 @@ of the same Dart Sass distribution.
 | Stylus | `stylus@0.64.0` | normal Stylus render, no plugins/import providers |
 
 Exact tarball URLs and SHA512 integrities are mandatory protocol fields.
-Resolve the complete provider dependency closure into a separate reference
-directory, retain its generated package lock and verify every downloaded
-archive's integrity. Repository lockfiles remain unchanged. Any dependency
-closure change requires a new reviewed reference bundle before native runs.
+The complete provider dependency closure is frozen in
+`crates/vize_atelier_sfc/tests/preprocessor_products/reference/package-lock.json`.
+The reference directory is independent of repository package installation.
+Node v24.14.0 and its npm 11.9.0 generated the closure and executed all four
+provider modes. Actual archive bytes matched every pinned SHA512, including
+PostCSS and `@jridgewell/sourcemap-codec@1.6.0`. Repository Rust lockfiles
+remain unchanged. A dependency closure change requires a new reviewed bundle.
 
-Before the hosted native run, freeze the nine authored input rows, their
+Before any hosted native run, the independent reference producer froze the
+nine authored input rows, their
 whole-file/block bytes and SHA256 values, the complete independent provider
 outputs/warnings/errors and their hashes, and the provider installation
-manifest. Candidate output cannot construct this bundle. Provider failures
+manifest. The first immutable bundle SHA256 is
+`b13b54fc155ec21ca723a314f831a865dd4394f39770bdce163795c753e4f94b`.
+The provider outputs passed the complete four-rule/property contract in every
+row with empty complete warning/error vectors. The native expected bytes,
+properties, ranges and maps come from fixed authored contracts and the
+independent source-map codec, before executing the native producer.
+Candidate output cannot construct this bundle. Provider failures
 are failures; unsupported native rows remain typed refusals and do not enter
 the positive reference roster.
 
@@ -72,15 +82,33 @@ upstream raw CSS do not replace those native byte contracts. The PostCSS
 tarball URL and actual registry SHA512 integrity are also pinned in the typed
 protocol; retain its complete dependency closure in the reference bundle.
 
-The report consumer must parse external JSON as `unknown`, reject missing or
+The concrete executable programs are under
+`tools/ci/workflows/07-literal-style-input-correctness/scripts/`.
+The report consumer parses external JSON as `unknown`, rejects missing or
 extra fields and malformed nested values before narrowing, verify all source,
 protocol, bundle and lock hashes, reject duplicate/missing/reordered row IDs,
 and enforce both minimum and maximum counts from the typed protocol. The
 complete provider and native warning/error/refusal vectors must match their
 frozen expectations. Unknown errors or provider output cannot be accepted
-with a cast, baseline rewrite, retry, skip or tolerance. The executable driver
-and reference bundle require review before dispatch; neither exists as a
-claimed completed qualification in this source change.
+with a cast, baseline rewrite, retry, skip or tolerance. Every external command
+stores stdout/stderr as raw Buffers and records status/signal before any decode
+or assertion. The guard tests include a real nonzero process emitting invalid
+UTF-8 on both streams, so decoding a failed process cannot obscure its status.
+
+The driver validates reviewed checkout and workflow SHAs, the exact tree,
+an allowlisted observer-only diff from the owning production source and all
+four audited lock hashes. It applies the complete inverse to a separate Git
+index and requires the exact production tree. It replays all independent
+references against every complete frozen provider result, validates the full
+46-row native capture and independently parses complete native CSS into the
+same ordered provider rules. Unknown, duplicate, missing, reordered or altered
+codes, maps, declarations, classes, refusals and fallback counts fail closed.
+
+The additive dispatch workflow is generated from its Pkl source using the
+repository's existing YAML/catalog renderers. It uses Ubuntu 24.04, two Cargo
+jobs, Node 24.14.0 and Rust 1.100.0. A separate NONMERGE on-push transport can
+pin this shipping source/tree and oracle for its first reviewed run; it must
+match one unique qualification branch. No reference replay is a native result.
 
 ## Existing and new native contracts
 
@@ -88,6 +116,7 @@ Use the existing hosted Rust toolchain and `ci-opt` profile, with `--locked`:
 
 ```sh
 cargo test --locked --profile ci-opt -p vize_atelier_sfc --features original-preprocessor-products,original-scss-products --test preprocessor_products --test scss_products
+cargo test --locked --profile ci-opt -p vize_atelier_sfc --features original-preprocessor-products --test preprocessor_reference_capture
 cargo test --locked --profile ci-opt -p vize_l2 --features end-scoped-rule-program --test end_scoped_rule_program
 cargo test --locked --profile ci-opt -p vize_l2 --features end-scoped-rule-program --doc EndScopedRuleProgram
 ```
@@ -110,11 +139,27 @@ The new neutral target has two ordinary test functions: five accepted
 finalized-selector rows, ten rejected selector rows and three rejected
 provenance rows. One new compile-fail documentation test verifies that the
 validated storage has no public mutation bypass. Totals for the commands
-above are nine ordinary passes, three existing ignored functions and one
-compile-fail pass; each target must report its own positive counts.
+above plus the new capture observer are ten ordinary passes, three existing
+ignored functions and one compile-fail pass. Each target must report its own
+positive counts. The capture records all 46 original inputs: nine complete
+outputs and 37 complete typed refusals. It adds complete mapped scoped and
+trimmed snapshots, for 27 full source maps. The primary plain maps retain
+108 links; all three mapped variants retain 324 links in total.
 
-No native test or reference run is reported as passed here. Rustfmt, source
-diff checks, old-SCSS/L4 byte preservation and exact inverse restoration were
-checked without a Rust build. The all-product gates #11550, #11551, #11552 and
+Before native tests, the driver runs full `cargo metadata --locked` for the
+root, incremental graph, Zed and Creusot manifests, retaining every complete
+graph and process result. It never substitutes `--no-deps` output for these
+four actual contexts. Exact lock hashes are checked before and afterward.
+
+Three Node driver tests pass under the actual Node 24.14 owner: a complete
+frozen packet, malformed/altered contracts, and raw invalid-UTF-8 failure
+custody. Strict TypeScript checks, Rustfmt, the generated workflow's
+actionlint 1.7.12 validation and a fresh independent reference replay pass.
+
+No native Rust test has run or been reported as passed here. Source diff
+checks, old-SCSS/L4 byte preservation and exact inverse restoration were
+checked without a Rust build. The driver/source/tree/protocol/oracle package
+requires review before one focused correctness push/dispatch. The all-product
+gates #11550, #11551, #11552 and
 #11553 remain open until complete integration, differential evidence and a
 published release satisfy their actual requirements.
