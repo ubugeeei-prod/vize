@@ -571,3 +571,5 @@ l4	emit	davinci/vize_l4/src/targets/dom/artifact/buf/recorded_spans.rs	1	7	1	1	0
 l4	-	davinci/vize_l4/src/targets/dom/artifact/links.rs	0	0	1	0	0	0	0	0
 l4	emit	davinci/vize_l4/src/targets/dom/artifact/links/for_aliases.rs	1	4	0	0	0	0	0	0
 l4	-	davinci/vize_l4/src/targets/dom/artifact/links/static_tree.rs	0	0	2	0	0	0	0	0
+l2	contract	davinci/vize_l2/src/artifact/builder/semantic.rs	1	5	0	0	3	0	0	0
+l2	analysis	davinci/vize_l2/src/artifact/builder/semantic/tests.rs	1	0	0	0	0	0	0	0

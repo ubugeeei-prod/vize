@@ -89,6 +89,11 @@ pub use host_for::{HostForBuilder, HostForHead};
 mod native_if;
 mod original_for;
 mod region;
+mod semantic;
+pub use semantic::{
+    CompleteTextTemplate, PreparedTextAttributes, RejectedTextTemplate, SemanticBuilder,
+    SemanticRegion, TextBuildError,
+};
 mod text;
 pub use factory::{ComponentBody, ComponentFactory};
 pub use region::RegionBuilder;

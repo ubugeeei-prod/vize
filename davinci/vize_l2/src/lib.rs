@@ -62,6 +62,7 @@ extern crate alloc;
 
 pub mod analysis;
 pub mod artifact;
+pub mod attribute_text;
 pub mod component;
 pub mod dialect;
 pub mod dump;

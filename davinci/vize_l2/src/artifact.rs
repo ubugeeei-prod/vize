@@ -29,8 +29,9 @@ mod check;
 mod features;
 pub(crate) use builder::ElementAllocation;
 pub use builder::{
-    BranchBuilder, Builder, CallbackForHead, ComponentBody, ComponentFactory, HostForBuilder,
-    HostForHead, RegionBuilder,
+    BranchBuilder, Builder, CallbackForHead, CompleteTextTemplate, ComponentBody, ComponentFactory,
+    HostForBuilder, HostForHead, PreparedTextAttributes, RegionBuilder, RejectedTextTemplate,
+    SemanticBuilder, SemanticRegion, TextBuildError,
 };
 pub use features::{LoweringFeatures, OpFamily};
 #[cfg(test)]
