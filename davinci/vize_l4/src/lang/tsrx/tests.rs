@@ -50,8 +50,9 @@ fn dom_host_loops_outside_the_emitted_shapes_are_refused() {
         "@for (const item of items; key item) {\n\t\t<li key={item}>{item}</li>\n\t}",
         "@for (const item of items) {\n\t\t@if (item) {\n\t\t\t<b>{item}</b>\n\t\t}\n\t}",
     ] {
-        let source =
-            format!("export function List({{ items }}: {{ items: string[] }}) @{{\n\t{body}\n}}\n");
+        let source = vize_l0::cstr!(
+            "export function List({{ items }}: {{ items: string[] }}) @{{\n\t{body}\n}}\n"
+        );
         let [diagnostic] = diagnostics(&source, &OPTIONS).try_into().unwrap();
         assert_eq!(diagnostic.code, Code::Emit(EmitIssue::Dom), "{body}");
     }
@@ -295,6 +296,31 @@ fn dom_hashbangs_and_directive_prologues_stay_before_the_runtime_import() {
         compile(source, &OPTIONS).unwrap().code.as_str(),
         "'use client';\nimport { defineComponent as _defineComponent, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\";\n export const A = /* @__PURE__ */ _defineComponent(function A() {\n\treturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"p\"))\n};\n});\n"
     );
+}
+
+#[test]
+fn dom_name_analysis_stays_with_its_component_across_parameter_shapes_and_compiles() {
+    let components = [
+        "export function A() @{\n\t<p>first</p>\n}\n",
+        "export function B({ label }) @{\n\t<p>{label}</p>\n}\n",
+        "export function C(props) @{\n\t<p>{props.value}</p>\n}\n",
+        "export function D() @{\n\t<p>last</p>\n}\n",
+    ];
+    let definitions = |sources: &[&str]| {
+        let mut out = vize_l0::String::default();
+        for source in sources {
+            let code = compile(source, &OPTIONS).unwrap().code;
+            out.push_str(code.split_once('\n').unwrap().1);
+        }
+        out
+    };
+    let expected = definitions(&components);
+    let code = compile(&components.concat(), &OPTIONS).unwrap().code;
+    assert_eq!(code.split_once('\n').unwrap().1, expected);
+    let reversed: Vec<_> = components.into_iter().rev().collect();
+    let expected = definitions(&reversed);
+    let code = compile(&reversed.concat(), &OPTIONS).unwrap().code;
+    assert_eq!(code.split_once('\n').unwrap().1, expected);
 }
 
 #[test]

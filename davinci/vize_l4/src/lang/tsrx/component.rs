@@ -13,7 +13,6 @@
 //! ([`super::props`]).
 
 use alloc::vec::Vec;
-use core::cell::OnceCell;
 use oxc_ast::ast::{
     ArrowFunctionExpression, BindingPattern, Class, Declaration, ExportDefaultDeclarationKind,
     Expression, FormalParameters, Function, FunctionBody, ReturnStatement, Statement,
@@ -21,13 +20,16 @@ use oxc_ast::ast::{
 };
 use oxc_ast_visit::Visit;
 use oxc_syntax::scope::ScopeFlags;
-use vize_l0::Span;
+use vize_l0::{SmallVec, Span};
 use vize_l1::markup::tsrx::{Node, Region, RegionSite, TsrxModule};
 use vize_l2::lang::tsrx::TsrxRegion;
 
 use super::EmitIssue;
 use super::names::Names;
 use super::props::{self, Props};
+
+/// Most modules admit one component; retaining its analysis needs no heap buffer.
+pub(super) type PreparedNames<'a> = SmallVec<[Names<'a>; 1]>;
 
 /// One component whose body region is emitted.
 pub(super) struct Component<'a> {
@@ -48,22 +50,9 @@ pub(super) struct Component<'a> {
     /// An arrow whose body is its returned expression.
     pub expression: bool,
     pub props: Props<'a>,
-    /// The immutable parse owner of the body and all nested markup regions.
-    module: &'a TsrxModule<'a>,
-    /// Shared by prop admission and DOM binding emission for this component.
-    names: OnceCell<Names<'a>>,
 }
 
 impl<'a> Component<'a> {
-    /// Both readers inspect the same immutable host body and region borrowed
-    /// from this module. Admission changes only props, which the collector
-    /// never reads; neither caller receives mutable access to these names.
-    /// The cache belongs to this compile's component and remains demand-only.
-    pub(super) fn names(&self) -> &Names<'a> {
-        self.names
-            .get_or_init(|| Names::of_component(self.module, self))
-    }
-
     /// The rendered node: the returned region, or a `@{ … }` body's output.
     pub(super) fn render(&self) -> Option<&'a Node<'a>> {
         match (self.body, &self.region.node) {
@@ -85,34 +74,41 @@ pub(super) enum Form {
     ExportDefault,
 }
 
+struct Admission<'n, 'a> {
+    module: &'a TsrxModule<'a>,
+    names: &'n mut PreparedNames<'a>,
+}
+
 /// Every top-level component of the module, in source order. A lowered
 /// region (`regions`) that is not a component body is refused.
 pub(super) fn collect<'a>(
     module: &'a TsrxModule<'a>,
     regions: &[TsrxRegion<'_>],
+    names: &mut PreparedNames<'a>,
 ) -> Result<Vec<Component<'a>>, (EmitIssue, Span)> {
     let mut found = Vec::new();
+    let mut admission = Admission { module, names };
     for statement in &module.program().body {
         match statement {
             Statement::FunctionDeclaration(function) => {
-                declaration(module, function, Form::Declaration, &mut found)?;
+                declaration(&mut admission, function, Form::Declaration, &mut found)?;
             }
             Statement::VariableDeclaration(variables) => {
-                declarators(module, variables, &mut found)?;
+                declarators(&mut admission, variables, &mut found)?;
             }
             Statement::ExportDefaultDeclaration(export) => {
                 if let ExportDefaultDeclarationKind::FunctionDeclaration(function) =
                     &export.declaration
                 {
-                    declaration(module, function, Form::ExportDefault, &mut found)?;
+                    declaration(&mut admission, function, Form::ExportDefault, &mut found)?;
                 }
             }
             Statement::ExportNamedDeclaration(export) => match &export.declaration {
                 Some(Declaration::FunctionDeclaration(function)) => {
-                    declaration(module, function, Form::Declaration, &mut found)?;
+                    declaration(&mut admission, function, Form::Declaration, &mut found)?;
                 }
                 Some(Declaration::VariableDeclaration(variables)) => {
-                    declarators(module, variables, &mut found)?;
+                    declarators(&mut admission, variables, &mut found)?;
                 }
                 _ => {}
             },
@@ -131,7 +127,7 @@ pub(super) fn collect<'a>(
 }
 
 fn declaration<'a>(
-    module: &'a TsrxModule<'a>,
+    admission: &mut Admission<'_, 'a>,
     function: &'a Function<'a>,
     form: Form,
     found: &mut Vec<Component<'a>>,
@@ -141,7 +137,7 @@ fn declaration<'a>(
     };
     let span = span(function.span);
     if let Some(component) = component(
-        module,
+        admission,
         id.name.as_str(),
         span,
         &function.params,
@@ -155,7 +151,7 @@ fn declaration<'a>(
 }
 
 fn declarators<'a>(
-    module: &'a TsrxModule<'a>,
+    admission: &mut Admission<'_, 'a>,
     variables: &'a VariableDeclaration<'a>,
     found: &mut Vec<Component<'a>>,
 ) -> Result<(), (EmitIssue, Span)> {
@@ -184,7 +180,7 @@ fn declarators<'a>(
             _ => continue,
         };
         if let Some(component) = component(
-            module,
+            admission,
             id.name.as_str(),
             span(start),
             params,
@@ -199,7 +195,7 @@ fn declarators<'a>(
 }
 
 fn component<'a>(
-    module: &'a TsrxModule<'a>,
+    admission: &mut Admission<'_, 'a>,
     name: &'a str,
     span: Span,
     params: &'a FormalParameters<'a>,
@@ -207,6 +203,7 @@ fn component<'a>(
     expression: bool,
     unsupported: bool,
 ) -> Result<Option<Component<'a>>, (EmitIssue, Span)> {
+    let module = admission.module;
     let (region, host_body) = match module
         .body_region(body)
         .filter(|region| region.site == RegionSite::FunctionBody)
@@ -241,8 +238,6 @@ fn component<'a>(
         body: host_body,
         expression,
         props: Props::None,
-        module,
-        names: OnceCell::new(),
     };
     // Setup statements, without the host body's final `return`.
     let setup = match (host_body, &region.node) {
@@ -260,7 +255,7 @@ fn component<'a>(
     if let Some(early) = returns.0 {
         return Err((EmitIssue::EarlyReturn, early));
     }
-    component.props = props::props(module, &component)?;
+    component.props = props::props(module, &component, admission.names)?;
     Ok(Some(component))
 }
 

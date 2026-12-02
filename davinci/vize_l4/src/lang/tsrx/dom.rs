@@ -35,19 +35,29 @@ pub(super) fn module<'a>(
 ) -> Result<String, Failure> {
     let source = module.program().source_text;
     let fail = |issue: EmitIssue, span: Span| Failure::emit(issue, span);
-    let components = component::collect(module, artifacts.regions())
+    // Retain admission's analyses of this immutable module; Names ignores props/form.
+    // No-parameter components keep their layout and one demand-time traversal.
+    let mut prepared = component::PreparedNames::new();
+    let components = component::collect(module, artifacts.regions(), &mut prepared)
         .map_err(|(issue, span)| fail(issue, span))?;
+    let mut prepared = prepared.into_iter();
     let mut helpers = RuntimeHelpers::default();
     let mut renders = Vec::with_capacity(components.len());
     for (component, region) in components.iter().zip(artifacts.into_regions()) {
         if component.region.span != region.span() {
             return Err(fail(EmitIssue::OutsideComponent, region.span()));
         }
-        let names = component.names();
+        let names = match component.props {
+            Props::None => Names::of_component(module, component),
+            _ => prepared
+                .next()
+                .ok_or_else(|| fail(EmitIssue::Dom, component.region.span))?,
+        };
         if component.render().is_none() {
             return Err(fail(EmitIssue::NoRender, component.region.span));
         }
-        let table = bindings(names, &component.props);
+        let free = names.free();
+        let table = bindings(&free, &component.props);
         let mut lowered = Lowered {
             allocator,
             op_count: region.artifact().node_count(),
@@ -98,10 +108,13 @@ pub(super) fn module<'a>(
                 .unwrap_or_default(),
         );
         render.push_str("\n}");
-        renders.push((names, render));
+        renders.push((names, free, render));
     }
+    drop(prepared);
     let mut used = Names::of_program(module.program());
-    used.extend(renders.iter().flat_map(|(names, _)| names.free()));
+    for (_, free, _) in &renders {
+        used.extend(free.iter().copied());
+    }
     if used
         .iter()
         .any(|name| GENERATED.contains(name) || helpers.imports().any(|(_, alias)| alias == *name))
@@ -131,7 +144,7 @@ pub(super) fn module<'a>(
         out.push_str(alias);
     }
     out.push_str(" } from \"vue\";\n");
-    for (component, (names, render)) in components.iter().zip(&renders) {
+    for (component, (names, _, render)) in components.iter().zip(&renders) {
         out.push_str(slice(source, cursor, component.span.start));
         definition(&mut out, source, component, names, render);
         cursor = component.span.end;
@@ -165,8 +178,7 @@ fn prologue_end(program: &oxc_ast::ast::Program<'_>) -> u32 {
 
 /// Lexical names, with destructured props read through `__props` and a
 /// renamed prop read as its key.
-fn bindings(names: &Names<'_>, props: &Props<'_>) -> BindingTable {
-    let free = names.free();
+fn bindings(free: &[&str], props: &Props<'_>) -> BindingTable {
     let kind = |name: &str| match props.local(name) {
         Some(prop) if prop.key == name => BindingKind::Props,
         Some(_) => BindingKind::PropsAliased,

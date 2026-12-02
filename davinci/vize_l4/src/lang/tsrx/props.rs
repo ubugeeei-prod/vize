@@ -24,7 +24,8 @@ use vize_l0::Span;
 use vize_l1::markup::tsrx::TsrxModule;
 
 use super::EmitIssue;
-use super::component::Component;
+use super::component::{Component, PreparedNames};
+use super::names::Names;
 
 /// How a component reads its props.
 pub(super) enum Props<'a> {
@@ -92,6 +93,7 @@ impl<'a> Props<'a> {
 pub(super) fn props<'a>(
     module: &'a TsrxModule<'a>,
     component: &Component<'a>,
+    prepared: &mut PreparedNames<'a>,
 ) -> Result<Props<'a>, (EmitIssue, Span)> {
     let source = module.program().source_text;
     let params = component.params;
@@ -105,16 +107,16 @@ pub(super) fn props<'a>(
     if param.initializer.is_some() || !param.decorators.is_empty() {
         return refuse;
     }
-    let names = component.names();
+    let names = Names::of_component(module, component);
     let pattern = match &param.pattern {
         BindingPattern::BindingIdentifier(id) => {
             let name = id.name.as_str();
             if let Some(use_) = names.value_reads(name).next() {
                 return Err((EmitIssue::PropsValue, use_));
             }
-            return Ok(Props::Identifier {
-                keys: names.member_keys(name),
-            });
+            let keys = names.member_keys(name);
+            prepared.push(names);
+            return Ok(Props::Identifier { keys });
         }
         BindingPattern::ObjectPattern(pattern) => pattern,
         _ => return refuse,
@@ -173,6 +175,7 @@ pub(super) fn props<'a>(
             return refuse;
         }
     }
+    prepared.push(names);
     Ok(Props::Destructured {
         param: span(param.span),
         props: declared,
