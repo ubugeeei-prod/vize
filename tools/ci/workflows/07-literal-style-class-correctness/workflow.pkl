@@ -1,0 +1,74 @@
+import "../../lib/Actions.pkl" as ci
+
+name = "Literal style class proof correctness (NONMERGE successor)"
+on {
+  push {
+    branches = new Listing { "ci/literal-style-class-proof-20261203-01" }
+  }
+}
+permissions { contents = "read" }
+concurrency {
+  group = "literal-style-class-correctness-${{ github.ref }}"
+  `cancel-in-progress` = false
+}
+jobs {
+  correctness {
+    name = "Frozen four-provider source correctness"
+    `runs-on` = "ubuntu-24.04"
+    `timeout-minutes` = 60
+    env {
+      CARGO_BUILD_JOBS = "2"
+      CARGO_INCREMENTAL = "0"
+      RUST_MIN_STACK = "16777216"
+      RUSTUP_TOOLCHAIN = "1.100.0"
+      VIZE_LITERAL_SOURCE_SHA = "df4b9f44c902b81f88ae12ed2ba83f01d12bd3db"
+      VIZE_LITERAL_SOURCE_TREE = "56c31a812852fa501c10818de230ecf604ade993"
+      VIZE_LITERAL_DRIVER_SHA = "${{ github.sha }}"
+      VIZE_LITERAL_CREUSOT_SOURCE = "${{ github.workspace }}/creusot-context"
+    }
+    steps = new Listing {
+      ...ci.stageWorkflow("07-literal-style-input-correctness")
+      new Dynamic {
+        uses = ci.checkout
+        with {
+          ref = "df4b9f44c902b81f88ae12ed2ba83f01d12bd3db"
+          path = "source"
+          `persist-credentials` = false
+        }
+      }
+      new Dynamic {
+        uses = ci.checkout
+        with {
+          repository = "creusot-rs/creusot"
+          ref = "65349025c67e69fcd7479f1f420fa5904f69bc27"
+          path = "creusot-context"
+          `persist-credentials` = false
+        }
+      }
+      ci.rust("1.100.0")
+      new Dynamic {
+        uses = "./source/.github/actions/setup-wild-http-recovery"
+        with { `wild-version` = "0.9.0" }
+      }
+      new Dynamic {
+        uses = ci.setupNode
+        with {
+          `node-version` = "24.14.0"
+          `package-manager-cache` = false
+        }
+      }
+      ci.command("Verify frozen source, inverse, locks and complete contracts", #"node "$VIZE_CI_FILES/literal-style-driver.ts" correctness "$GITHUB_WORKSPACE/source" "$RUNNER_TEMP/literal-style-correctness""#)
+      new Dynamic {
+        name = "Retain complete raw correctness evidence"
+        `if` = "always()"
+        uses = ci.uploadArtifact
+        with {
+          name = "literal-style-class-correctness-${{ github.run_id }}"
+          path = "${{ runner.temp }}/literal-style-correctness/*.json\n${{ runner.temp }}/literal-style-correctness/*.bin\n${{ runner.temp }}/literal-style-correctness/archives/*\n${{ runner.temp }}/literal-style-correctness/guards/**\n${{ runner.temp }}/literal-style-correctness/references/package.json\n${{ runner.temp }}/literal-style-correctness/references/package-lock.json"
+          `if-no-files-found` = "error"
+          `retention-days` = 14
+        }
+      }
+    }
+  }
+}
