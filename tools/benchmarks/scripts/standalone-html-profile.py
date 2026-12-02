@@ -25,13 +25,19 @@ for name in files:
         paths.append(path)
 receipt['nonStringInputs'] = non_string_inputs
 assert paths
-manifest = out/'manifest.json'
-manifest.write_text(json.dumps([str(head/p) for p in paths]))
+input_manifest = out/'manifest.json'
+input_manifest.write_text(json.dumps([str(head/p) for p in paths]))
 external = out/'external-manifest.txt'
 external.write_text(''.join(str(head/p)+'\0' for p in paths))
 receipt['inputs'] = [{'path':p,'sha256':hashlib.sha256((head/p).read_bytes()).hexdigest()} for p in paths]
 observer = root/'tools/benchmarks/scripts/standalone-html-profile.rs'
 receipt['observerSha256'] = hashlib.sha256(observer.read_bytes()).hexdigest()
+public_observer = observer.read_text().replace('use super::Linter;', 'use vize_patina::Linter;').replace('crate::preset::LintPreset', 'vize_patina::LintPreset')
+public_observer = public_observer.replace('#[test]\n#[ignore = "complete original HTML public-entry packets and paired timings"]\nfn standalone_html_profile()', 'fn main()')
+assert 'fn main()' in public_observer and '#[test]' not in public_observer
+receipt['publicObserverSha256'] = hashlib.sha256(public_observer.encode()).hexdigest()
+receipt['timingConsumer'] = 'standalone bench linking the normal cfg(test)=false vize_patina library'
+
 receipt['rustc'] = subprocess.check_output(['rustc','-Vv'],text=True)
 receipt['cpu'] = subprocess.check_output(['lscpu'],text=True)
 source = root/'measurement-source'
@@ -71,6 +77,25 @@ for role in ['base','head']:
         assert child.returncode == 0, child.stdout[-8000:]+child.stderr[-8000:]
         if label != 'text-reads' or role == 'head':
             assert re.search(r'test result: ok\. [1-9][0-9]* passed', child.stdout), (role,label,'empty focused control',child.stdout)
+    receipt['roles'][role]['unitControls'] = dict(receipt['roles'][role])
+    manifest = source/'crates/vize_patina/Cargo.toml'
+    manifest.write_text(manifest.read_text()+'\n[[bench]]\nname = "html_public_entry_profile"\nharness = false\n')
+    bench_source = source/'crates/vize_patina/benches/html_public_entry_profile.rs'
+    bench_source.write_text(public_observer)
+    (out/(role+'-public-observer.rs')).write_text(public_observer)
+    (out/(role+'-observer-recipe.patch')).write_text(subprocess.check_output(['git','diff','--','crates/vize_patina/Cargo.toml','crates/vize_patina/src/linter/engine/standalone.rs'],cwd=source,text=True))
+    argv = ['cargo','bench','--locked','--profile','ci-opt','-p','vize_patina','--bench','html_public_entry_profile','--no-run','--message-format=json-render-diagnostics']
+    child = subprocess.run(argv,cwd=source,env=dict(os.environ,CARGO_TARGET_DIR=os.environ['RUNNER_TEMP']+'/standalone-html-target'),capture_output=True,text=True)
+    (out/(role+'-public-build.stderr.txt')).write_text(child.stderr)
+    (out/(role+'-public-build.stdout.jsonl')).write_text(child.stdout)
+    assert child.returncode == 0, child.stderr[-8000:]
+    built = [a for line in child.stdout.splitlines() if (a:=json.loads(line)).get('reason')=='compiler-artifact' and a.get('target',{}).get('name')=='html_public_entry_profile' and a.get('executable')]
+    assert len(built)==1
+    a=built[0];binary=pathlib.Path(a['executable'])
+    retained = pathlib.Path(os.environ['RUNNER_TEMP'])/(role+'-public-profile-binary')
+    shutil.copy2(binary,retained)
+    unit=receipt['roles'][role]['unitControls']
+    receipt['roles'][role]={'revision':revision,'binary':str(retained),'sha256':hashlib.sha256(retained.read_bytes()).hexdigest(),'argv':argv,'features':a['features'],'profile':a['profile'],'unitControls':unit}
     shutil.rmtree(pathlib.Path(os.environ['RUNNER_TEMP'])/'standalone-html-target')
 
 summary=[]
@@ -80,8 +105,8 @@ for group, preset in [(group,preset) for group in ['all','small'] for preset in 
         for role in (['base','head'] if pair%2==0 else ['head','base']):
             packet=out/f'{group}-{preset}-{role}-{pair}.json'
             memory=packet.with_suffix('.rss.txt')
-            argv=['/usr/bin/time','-f','%M','-o',str(memory),receipt['roles'][role]['binary'],'linter::engine::standalone::profile::standalone_html_profile','--exact','--ignored','--nocapture']
-            env=dict(os.environ,VIZE_HTML_MANIFEST=str(manifest),VIZE_HTML_OUTPUT=str(packet),VIZE_HTML_PRESET=preset,VIZE_HTML_GROUP=group)
+            argv=['/usr/bin/time','-f','%M','-o',str(memory),receipt['roles'][role]['binary']]
+            env=dict(os.environ,VIZE_HTML_MANIFEST=str(input_manifest),VIZE_HTML_OUTPUT=str(packet),VIZE_HTML_PRESET=preset,VIZE_HTML_GROUP=group)
             child=subprocess.run(argv,cwd=source,env=env,capture_output=True,text=True)
             (out/f'{group}-{preset}-{role}-{pair}.stderr.txt').write_text(child.stderr)
             assert child.returncode==0,child.stdout[-8000:]+child.stderr[-8000:]
