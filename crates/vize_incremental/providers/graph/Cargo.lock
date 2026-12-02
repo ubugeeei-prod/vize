@@ -1693,6 +1693,7 @@ dependencies = [
 name = "vize_l1_to_l2"
 version = "0.474.0"
 dependencies = [
+ "oxc_allocator",
  "oxc_ast",
  "oxc_ast_visit",
  "oxc_semantic",

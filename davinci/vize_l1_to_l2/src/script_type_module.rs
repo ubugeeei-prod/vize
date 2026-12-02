@@ -1,6 +1,7 @@
 //! Original module binding and dependency observations below L2.
 //! Compatibility parsers return mutable rows only; they mint no native receipt.
 use alloc::{vec, vec::Vec};
+use oxc_allocator::Allocator;
 use oxc_ast::ast::{
     Declaration, ExportDefaultDeclarationKind, ImportDeclarationSpecifier, Statement, TSImportType,
     TSInterfaceDeclaration, TSTypeAliasDeclaration, TSTypeName, TSTypeReference,
@@ -8,7 +9,7 @@ use oxc_ast::ast::{
 use oxc_ast_visit::{Visit, walk};
 use oxc_parser::{Parser, ParserReturn};
 use oxc_span::{GetSpan, SourceType, Span};
-use vize_l0::{Allocator, CompactString, FxHashSet};
+use vize_l0::{CompactString, FxHashSet};
 use vize_l2::analysis::type_world::{
     TypeDeclaration, TypeDeclarationKind, TypeExportBinding, TypeImport, TypeModule,
     TypeModuleReference,

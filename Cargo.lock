@@ -4963,6 +4963,7 @@ dependencies = [
  "davinci_harness",
  "davinci_test_support",
  "insta",
+ "oxc_allocator",
  "oxc_ast",
  "oxc_ast_visit",
  "oxc_semantic",
