@@ -4,14 +4,17 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { Commands } from "./commands.ts";
+import { Commands, type CommandResult } from "./commands.ts";
 import {
   hash,
+  errorDetails,
+  rawUtf8,
   listedTests,
   read,
   repairDiffArgs,
   rustResults,
   verifyRepairStep,
+  workDeadline,
   type RustCase,
 } from "./contract.ts";
 
@@ -24,6 +27,40 @@ const spec: RustCase = {
 };
 const successful =
   "test real_case ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n";
+function retainControl(row: CommandResult) {
+  const capture = process.env.JSX_CORRECTNESS_CONTROL_CAPTURE;
+  if (!capture) return;
+  fs.mkdirSync(capture, { recursive: true });
+  fs.cpSync(path.dirname(row.stdout), path.join(capture, row.id), {
+    recursive: true,
+    errorOnExist: true,
+    force: false,
+  });
+}
+test("aggregate packet failures retain every nested per-route assertion cause", () => {
+  let assertion: unknown;
+  try {
+    assert.deepEqual({ code: "changed" }, { code: "original" });
+  } catch (error) {
+    assertion = error;
+  }
+  const detail = errorDetails(
+    new AggregateError(
+      [
+        new Error("route0/native/map=false", { cause: assertion }),
+        new Error("route19/babel/map=true", { cause: new Error("public key order changed") }),
+      ],
+      "two routes differ",
+    ),
+  );
+  const persisted = JSON.parse(JSON.stringify(detail));
+  assert.equal(persisted.errors.length, 2);
+  assert.match(persisted.errors[0].message, /route0\/native/);
+  assert.match(persisted.errors[0].cause.message, /changed/);
+  assert.match(persisted.errors[0].cause.message, /original/);
+  assert.match(persisted.errors[1].message, /route19\/babel/);
+  assert.match(persisted.errors[1].cause.message, /public key order changed/);
+});
 test("case census requires every selected name and refuses zero, filtered, truncated or new ignored results", () => {
   assert.deepEqual(listedTests("real_case: test\n\n1 test, 0 benchmarks\n"), ["real_case"]);
   assert.deepEqual(rustResults(successful, ["real_case"], spec, process.cwd()), [
@@ -44,13 +81,15 @@ test("case census requires every selected name and refuses zero, filtered, trunc
 test("failed commands retain exact argv, both raw streams and nonzero outcome without retry", async () => {
   const evidence = fs.mkdtempSync(path.join(os.tmpdir(), "jsx-correctness-command-"));
   try {
-    const runner = new Commands(evidence, process.env);
+    const deadline = process.hrtime.bigint() + 10_000_000_000n;
+    const runner = new Commands(evidence, process.env, () => deadline);
     const argv = [
       process.execPath,
       "-e",
       "process.stdout.write('actual stdout');process.stderr.write('actual stderr');process.exitCode=3",
     ];
     const row = await runner.run("constructed-failure", argv, process.cwd());
+    retainControl(row);
     assert.equal(row.status, 3);
     assert.equal(row.error, null);
     assert.equal(row.signal, null);
@@ -58,6 +97,129 @@ test("failed commands retain exact argv, both raw streams and nonzero outcome wi
     assert.equal(fs.readFileSync(row.stderr, "utf8"), "actual stderr");
     assert.deepEqual(read(path.join(evidence, "commands.json")), [{ ...row, argv }]);
     assert.equal(runner.rows.length, 1);
+  } finally {
+    fs.rmSync(evidence, { recursive: true, force: true });
+  }
+});
+test("first-step budget fixes80minutes work plus10minutes archive inside the original90minutes", () => {
+  const started = process.hrtime.bigint() - 1_000_000n;
+  const value = {
+    schema: "vize.jsx-correctness.budget/v1",
+    observer: "fixed-observer",
+    startedNs: started.toString(),
+    workDeadlineNs: (started + 80n * 60n * 1_000_000_000n).toString(),
+    archiveDeadlineNs: (started + 90n * 60n * 1_000_000_000n).toString(),
+  };
+  assert.equal(workDeadline(value, "fixed-observer"), BigInt(value.workDeadlineNs));
+  for (const changed of [
+    { observer: "other-observer" },
+    { workDeadlineNs: (BigInt(value.workDeadlineNs) + 1n).toString() },
+    { archiveDeadlineNs: (BigInt(value.archiveDeadlineNs) + 1n).toString() },
+  ])
+    assert.throws(() => workDeadline({ ...value, ...changed }, "fixed-observer"));
+});
+test("late commands refuse launch and retain terminal empty streams and source phases", async () => {
+  const evidence = fs.mkdtempSync(path.join(os.tmpdir(), "jsx-late-command-"));
+  try {
+    const marker = path.join(evidence, "must-not-exist");
+    const phases: string[] = [];
+    const deadline = process.hrtime.bigint() - 1n;
+    const runner = new Commands(
+      evidence,
+      process.env,
+      () => deadline,
+      (_, phase) => phases.push(phase),
+    );
+    const row = await runner.run(
+      "late",
+      [
+        process.execPath,
+        "-e",
+        "require('node:fs').writeFileSync(process.argv[1], 'launched')",
+        marker,
+      ],
+      process.cwd(),
+    );
+    retainControl(row);
+    assert.equal(row.launchRefused, true);
+    assert.equal(row.finalized, true);
+    assert.equal(row.process, null);
+    assert.equal(row.status, null);
+    assert.match(row.error!, /deadline expired before launch/);
+    assert.equal(fs.existsSync(marker), false);
+    assert.deepEqual(phases, ["before", "after"]);
+    assert.equal(fs.readFileSync(row.stdout).length, 0);
+    assert.equal(fs.readFileSync(row.stderr).length, 0);
+    assert.equal((read(path.join(evidence, "commands.json")) as unknown[]).length, 1);
+  } finally {
+    fs.rmSync(evidence, { recursive: true, force: true });
+  }
+});
+test("bounded owned-group timeout and exit0orphans always refuse qualification", async () => {
+  const evidence = fs.mkdtempSync(path.join(os.tmpdir(), "jsx-owned-group-"));
+  try {
+    for (const [id, program] of [
+      [
+        "timeout",
+        "process.stdout.write('raw timeout');process.stderr.write('raw stderr');setInterval(()=>{},1000)",
+      ],
+      [
+        "exit0orphan",
+        "const {spawn}=require('node:child_process');process.stdout.write('raw parent');const child=spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{stdio:'inherit'});child.unref()",
+      ],
+    ]) {
+      const deadline = process.hrtime.bigint() + 2_000_000_000n;
+      const runner = new Commands(evidence, process.env, () => deadline);
+      const row = await runner.run(id!, [process.execPath, "-e", program!], process.cwd());
+      retainControl(row);
+      assert.equal(row.finalized, true);
+      assert.equal(row.launchRefused, false);
+      assert.ok(row.error, "neither timeout nor residual descendants may pass");
+      assert.ok(row.process);
+      assert.equal(row.process.cleanup.killAttempted, true);
+      assert.ok(row.process.timeoutMs <= 2_000);
+      assert.equal(
+        row.process.executionTimeoutMs + row.process.cleanupReserveMs,
+        row.process.timeoutMs,
+      );
+      assert.ok(fs.readFileSync(row.stdout, "utf8").startsWith("raw "));
+      const persisted = read(path.join(evidence, "commands", id!, "command.json")) as typeof row;
+      assert.deepEqual(persisted, row);
+      if (id === "exit0orphan") {
+        assert.equal(row.status, 0);
+        assert.equal(row.process.cleanup.residualAtClose, true);
+      }
+    }
+  } finally {
+    fs.rmSync(evidence, { recursive: true, force: true });
+  }
+});
+test("raw bytes and terminal status persist before fatalUTF8 decoding", async () => {
+  const evidence = fs.mkdtempSync(path.join(os.tmpdir(), "jsx-invalid-utf8-"));
+  try {
+    const deadline = process.hrtime.bigint() + 10_000_000_000n;
+    const runner = new Commands(evidence, process.env, () => deadline);
+    const row = await runner.run(
+      "invalid-utf8",
+      [
+        process.execPath,
+        "-e",
+        "process.stdout.write(Buffer.from([255]));process.stderr.write('retained stderr')",
+      ],
+      process.cwd(),
+    );
+    retainControl(row);
+    assert.equal(row.status, 0);
+    assert.equal(row.error, null);
+    assert.equal(row.process!.cleanup.confirmed, true);
+    assert.deepEqual(fs.readFileSync(row.stdout), Buffer.from([255]));
+    assert.equal(fs.readFileSync(row.stderr, "utf8"), "retained stderr");
+    assert.equal(
+      (read(path.join(evidence, "commands", "invalid-utf8", "command.json")) as typeof row)
+        .finalized,
+      true,
+    );
+    assert.throws(() => rawUtf8(row.stdout), TypeError);
   } finally {
     fs.rmSync(evidence, { recursive: true, force: true });
   }

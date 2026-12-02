@@ -218,12 +218,13 @@
   "retries": 0,
   "performanceMeasurements": false,
   "scripts": {
-    "commands.ts": "d9be7f8c05c6aa41f113cd38f557245327aea632e18af6c53d61ffb25e08b818",
-    "contract.test.ts": "17721f5a0757dfc9f618e39485ee725211304af340587cd40d908b23057fe620",
-    "contract.ts": "0e9b3139026cb9b8bdd31019fc22c650e64abbbef14c30873b19f82553d5220a",
-    "driver.ts": "1c3657bba69ceccb1d1d96a90d2f66d156f53c13737383e966382faa7358671e",
-    "napi-probe.ts": "db669f1f3d4d0f1db6b9fe33f60f7fa900067de7a31a058b2587b446f6ae8fcd",
-    "typecheck.ts": "0d293e2f0947fcec6bc317542c6c44f9b05db48edc10a6821df7a5296922f772"
+    "commands.ts": "d6e14ef5a9502a4cbb3bdd4da88c3788e3d1ecb203fd7c6f45c35670d40982a7",
+    "contract.test.ts": "23635132745994cbc6dbb830810324dbd7d3d4cc81e81902e474e1a363cef0ac",
+    "contract.ts": "c1bb726e137f1e9e3d2afe67655df4a8ef62c4f1e0b8953b9aaa66be25fcd205",
+    "driver.ts": "f76c5de1979edb6bc2f3b917aa2c3bcd4c143e9bca2a2725a0cb08056d5d2f68",
+    "napi-probe.ts": "6e2fc004a6ccd5a67a41db82ab3afd771fb20dce1859c37c2a6a254b94b169b9",
+    "typecheck.ts": "0d293e2f0947fcec6bc317542c6c44f9b05db48edc10a6821df7a5296922f772",
+    "capture-process.ts": "b79d2b903dd7baaf7acd9458099ea8ea49dea57325a499bfe00d2d2ce41a1a8b"
   },
   "sourceRepair": {
     "baselineRef": "859ae6b26c9360bedec2b066deb568df8c391863",
@@ -581,5 +582,26 @@
       "artifactSha256": "71feea27b0050c267e067fbe1534534d6ebdd83eab8999f31da9ab98fa46fb27",
       "kind": "original640 source tree identical to609; native public-output replay only; no runtime or performance credit"
     }
-  ]
+  ],
+  "executionBudget": {
+    "origin": "first workflow step before checkout/tool setup",
+    "record": "first-step-budget.json",
+    "clock": "process.hrtime.bigint; same runner monotonic clock",
+    "workMinutes": 80,
+    "archiveReserveMinutes": 10,
+    "totalJobMinutes": 90,
+    "lateLaunch": "refused with terminal raw/status receipt",
+    "cleanupReserve": "min(2000ms,floor(remainingWorkMs/4)); included in each child cap",
+    "pipes": "none; raw file descriptors stay open through bounded owned-group drain",
+    "residualAtClose": "failure even after successful group cleanup",
+    "controlTests": 8,
+    "protocolEvidence": "protocol-controls: exact raw stdout/stderr and terminal command/group receipts for nonzero, late, timeout, exit0orphan and invalidUTF8 controls"
+  },
+  "ownedGroupCapture": {
+    "originRef": "2d09600cc83862280cb424ac447254aa58c99c2f",
+    "originPath": ".product-diagnostics/capture-process.ts",
+    "originSha256": "65a5fef536bb65a271f2b4e20b5207bd3a7e8cd3982e0a30a76a6fb56f632df5",
+    "localPath": "scripts/capture-process.ts",
+    "coreBytesUnchanged": true
+  }
 }

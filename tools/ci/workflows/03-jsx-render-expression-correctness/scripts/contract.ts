@@ -119,6 +119,40 @@ export function record(value: unknown): asserts value is Record<string, unknown>
 export function array(value: unknown): asserts value is unknown[] {
   assert.ok(Array.isArray(value));
 }
+export function workDeadline(value: unknown, observer: string): bigint {
+  record(value);
+  assert.equal(value.schema, "vize.jsx-correctness.budget/v1");
+  assert.equal(value.observer, observer);
+  for (const key of ["startedNs", "workDeadlineNs", "archiveDeadlineNs"])
+    assert.ok(typeof value[key] === "string" && /^[0-9]+$/u.test(value[key]));
+  const started = BigInt(value.startedNs as string);
+  const deadline = BigInt(value.workDeadlineNs as string);
+  const archive = BigInt(value.archiveDeadlineNs as string);
+  assert.equal(deadline - started, 80n * 60n * 1_000_000_000n);
+  assert.equal(archive - deadline, 10n * 60n * 1_000_000_000n);
+  assert.ok(
+    process.hrtime.bigint() >= started,
+    "first-step monotonic origin cannot be in the future",
+  );
+  return deadline;
+}
+export function rawUtf8(file: string): string {
+  return new TextDecoder("utf-8", { fatal: true }).decode(fs.readFileSync(file));
+}
+/** Keep every per-route assertion cause when a comparison aggregates failures. */
+export function errorDetails(error: unknown): Record<string, unknown> {
+  return {
+    message: String(error),
+    ...(error instanceof Error
+      ? {
+          name: error.name,
+          stack: error.stack,
+          ...(error.cause === undefined ? {} : { cause: errorDetails(error.cause) }),
+        }
+      : {}),
+    ...(error instanceof AggregateError ? { errors: error.errors.map(errorDetails) } : {}),
+  };
+}
 
 /** Canonical bytes are independent of repository config and object population. */
 export const repairDiffArgs = [

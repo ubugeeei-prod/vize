@@ -27,12 +27,13 @@ jobs {
     `timeout-minutes` = 90
     env {
       CORRECTNESS_SOURCE_CHECKOUT = "${{ github.workspace }}/correctness-source"
-      CORRECTNESS_PLAN_SHA256 = "59c3b9dd3b818475af89cbb4dcc73cf758d977f121e38f9d80dadeeb1ed4dfbe"
+      CORRECTNESS_PLAN_SHA256 = "60bdbfca805cce9fa6f7dad965ab32ed6f0a9b5f7478cace1ea2910df48a85c1"
     }
     steps = new Listing {
       ci.command("Initialize retained failure evidence before tool setup", #"""
         mkdir -p "$RUNNER_TEMP/jsx-render-expression-correctness"
         printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/jsx-render-expression-correctness/observer-dispatch-sha.txt"
+        node -e 'const fs = require("node:fs"); const start = process.hrtime.bigint(); fs.writeFileSync(process.env.RUNNER_TEMP + "/jsx-render-expression-correctness/first-step-budget.json", JSON.stringify({schema: "vize.jsx-correctness.budget/v1", observer: process.env.GITHUB_SHA, startedNs: start.toString(), startedWallMs: Date.now(), workDeadlineNs: (start + 4800000000000n).toString(), archiveDeadlineNs: (start + 5400000000000n).toString()}, null, 2) + "\n")'
         """#)
       new Dynamic {
         name = "Check out only the reviewed correctness driver"
@@ -67,7 +68,7 @@ jobs {
         uses = "./.github/actions/setup-wild-http-recovery"
         with { `wild-version` = "0.9.0" }
       }
-      ci.command("Require non-vacuous census and failure-capture controls", "node --test tools/ci/workflows/03-jsx-render-expression-correctness/scripts/contract.test.ts")
+      ci.command("Require non-vacuous census and failure-capture controls", #"JSX_CORRECTNESS_CONTROL_CAPTURE="$RUNNER_TEMP/jsx-render-expression-correctness/protocol-controls" node --test tools/ci/workflows/03-jsx-render-expression-correctness/scripts/contract.test.ts"#)
       ci.command("Run one correctness campaign and aggregate all preserved failures", "node tools/ci/workflows/03-jsx-render-expression-correctness/scripts/driver.ts")
       new Dynamic {
         name = "Preserve raw packets, logs, source custody and actual native image on every outcome"

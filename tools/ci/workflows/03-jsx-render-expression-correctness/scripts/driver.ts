@@ -11,6 +11,7 @@ import {
   listedTests,
   locks,
   read,
+  rawUtf8,
   record,
   rustCases,
   rustResults,
@@ -19,6 +20,7 @@ import {
   sourceTree,
   sourceTestCount,
   verifySourceRepair,
+  workDeadline,
   write,
 } from "./contract.ts";
 
@@ -44,18 +46,27 @@ environment.PATH = [
   path.join(source, "node_modules/.bin"),
   process.env.PATH ?? "",
 ].join(path.delimiter);
-const commands = new Commands(evidence, environment, (id, phase) => {
-  const state = snapshot();
-  write(path.join(evidence, "source-phases", `${id}.${phase}.json`), state);
-  assert.equal(state.head, sourceRef);
-  assert.equal(state.tree, sourceTree);
-  assert.deepEqual(state.locks, locks);
-  for (const line of state.status.split("\n").filter(Boolean))
-    assert.ok(
-      [" M npm/native/index.js", " M npm/native/index.d.ts"].includes(line),
-      `source changed in ${id}/${phase}: ${line}`,
-    );
-});
+let deadline: bigint | undefined;
+const commands = new Commands(
+  evidence,
+  environment,
+  () => {
+    assert.ok(deadline !== undefined, "first-step budget must be authenticated before work");
+    return deadline;
+  },
+  (id, phase) => {
+    const state = snapshot();
+    write(path.join(evidence, "source-phases", `${id}.${phase}.json`), state);
+    assert.equal(state.head, sourceRef);
+    assert.equal(state.tree, sourceTree);
+    assert.deepEqual(state.locks, locks);
+    for (const line of state.status.split("\n").filter(Boolean))
+      assert.ok(
+        [" M npm/native/index.js", " M npm/native/index.d.ts"].includes(line),
+        `source changed in ${id}/${phase}: ${line}`,
+      );
+  },
+);
 const failures: { id: string; error: string }[] = [];
 const counts: Record<string, number> = {};
 const git = (...args: string[]) =>
@@ -81,6 +92,13 @@ function successful(row: Awaited<ReturnType<Commands["run"]>>) {
   assert.equal(row.status, 0, row.id);
   assert.equal(row.signal, null);
   assert.equal(row.error, null);
+  assert.equal(row.finalized, true);
+  assert.equal(row.launchRefused, false);
+  assert.ok(row.process);
+  assert.equal(row.process.directClosed, true);
+  assert.equal(row.process.cleanup.residualAtClose, false);
+  assert.equal(row.process.cleanup.confirmed, true);
+  assert.equal(row.process.cleanup.error, null);
 }
 async function rust(spec: (typeof rustCases)[number]) {
   const argv = [
@@ -107,7 +125,7 @@ async function rust(spec: (typeof rustCases)[number]) {
   let names: string[] = [];
   await check(`${spec.id}-selected-names`, () => {
     successful(listed);
-    names = listedTests(fs.readFileSync(listed.stdout, "utf8"));
+    names = listedTests(rawUtf8(listed.stdout));
     write(path.join(evidence, "test-names", `${spec.id}.listed.json`), names);
   });
   const result = await commands.run(
@@ -117,7 +135,7 @@ async function rust(spec: (typeof rustCases)[number]) {
     env,
   );
   await check(`${spec.id}-results`, () => {
-    const text = fs.readFileSync(result.stdout, "utf8");
+    const text = rawUtf8(result.stdout);
     const rows = rustResults(text, names, spec, source);
     write(path.join(evidence, "test-names", `${spec.id}.results.json`), rows);
     successful(result);
@@ -125,6 +143,10 @@ async function rust(spec: (typeof rustCases)[number]) {
 }
 
 try {
+  const initialBudget = read(path.join(evidence, "first-step-budget.json"));
+  assert.ok(process.env.GITHUB_SHA);
+  deadline = workDeadline(initialBudget, process.env.GITHUB_SHA);
+  write(path.join(evidence, "authenticated-work-budget.json"), initialBudget);
   const before = snapshot();
   write(path.join(evidence, "source-before.json"), before);
   assert.equal(before.head, sourceRef);
@@ -184,7 +206,7 @@ try {
       source,
     );
     successful(row);
-    const text = fs.readFileSync(row.stdout, "utf8");
+    const text = rawUtf8(row.stdout);
     assert.match(text, new RegExp(`^# tests ${sourceTestCount}$`, "m"));
     assert.match(text, new RegExp(`^# pass ${sourceTestCount}$`, "m"));
     counts.sourceTests = sourceTestCount;
@@ -213,7 +235,7 @@ try {
     );
     successful(row);
     assert.match(
-      fs.readFileSync(row.stdout, "utf8"),
+      rawUtf8(row.stdout),
       /byte custody: 844 pinned sources \(487 enforced\), 0 problem\(s\), 0 stale row\(s\)/,
     );
   });

@@ -4,7 +4,7 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { array, hash, read, record, write } from "./contract.ts";
+import { array, errorDetails, hash, read, record, write } from "./contract.ts";
 
 const [root, evidence, expectedPath] = process.argv.slice(2);
 assert.ok(root && evidence && expectedPath);
@@ -220,6 +220,11 @@ try {
     const comparison: unknown = baseline.validateOriginalAdmissionPackets(admissionPackets);
     write(path.join(evidence, "napi-original-admission-comparison.json"), comparison);
   } catch (error) {
+    write(path.join(evidence, "napi-original-admission-comparison.json"), {
+      outcome: "failure",
+      routesAttempted: admissionPackets.length,
+      error: errorDetails(error),
+    });
     problems.push(`original admission: ${String(error)}`);
   }
   write(path.join(evidence, "napi-comparison.json"), {
