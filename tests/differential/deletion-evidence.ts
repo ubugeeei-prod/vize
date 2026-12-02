@@ -6,14 +6,32 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { bundleFiles, copyBundle, readBundles, type BundleEntry, type Tier } from "./bundle.ts";
-import { deletionProducts, deletionTiers } from "./deletion-readiness.mjs";
+import {
+  bundleFiles,
+  bundleTiers,
+  copyBundle,
+  readBundles,
+  type BundleEntry,
+  type Tier,
+} from "./bundle.ts";
+import { deletionProducts } from "./deletion-readiness.mjs";
 import { loadProductManifest, sha256 } from "./harness.mjs";
-
-type Json = Record<string, any>;
+import {
+  checkpointFromUnknown,
+  isTier,
+  jsonArray,
+  jsonRecord,
+  positiveInteger,
+  readUnknownJson,
+  sourceRunFromUnknown,
+  type BundleCheckpoint,
+  type BundleInventoryEntry,
+  type EvidencePair,
+  type LoadedDeletionSnapshot,
+} from "./deletion-evidence-schema.ts";
 
 export function verifyDeletionSourceRun(
-  run: Json,
+  value: unknown,
   expected: {
     id: number;
     tier: Tier;
@@ -23,24 +41,30 @@ export function verifyDeletionSourceRun(
     scheduledOnly?: boolean;
   },
 ): boolean {
-  return (
-    Number.isSafeInteger(expected.id) &&
-    expected.id > 0 &&
-    Number.isSafeInteger(expected.runAttempt) &&
-    (expected.runAttempt ?? 0) > 0 &&
-    run.id === expected.id &&
-    run.head_sha === expected.sourceRevision &&
-    run.status === "completed" &&
-    run.conclusion === "success" &&
-    run.run_attempt === expected.runAttempt &&
-    run.created_at?.slice(0, 10) === expected.day &&
-    (expected.tier === "T1"
-      ? run.path === ".github/workflows/check.yml" && run.event === "merge_group"
-      : run.path === ".github/workflows/real-project-matrix.yml" &&
-        (expected.scheduledOnly
-          ? run.event === "schedule"
-          : ["schedule", "workflow_dispatch"].includes(run.event)))
-  );
+  try {
+    const run = sourceRunFromUnknown(value);
+    return (
+      isTier(expected.tier) &&
+      Number.isSafeInteger(expected.id) &&
+      expected.id > 0 &&
+      Number.isSafeInteger(expected.runAttempt) &&
+      (expected.runAttempt ?? 0) > 0 &&
+      run.id === expected.id &&
+      run.head_sha === expected.sourceRevision &&
+      run.status === "completed" &&
+      run.conclusion === "success" &&
+      run.run_attempt === expected.runAttempt &&
+      run.created_at?.slice(0, 10) === expected.day &&
+      (expected.tier === "T1"
+        ? run.path === ".github/workflows/check.yml" && run.event === "merge_group"
+        : run.path === ".github/workflows/real-project-matrix.yml" &&
+          (expected.scheduledOnly
+            ? run.event === "schedule"
+            : ["schedule", "workflow_dispatch"].includes(run.event)))
+    );
+  } catch {
+    return false;
+  }
 }
 
 export function withinEvidence(evidenceDir: string, relativePath: string): string {
@@ -72,26 +96,29 @@ function refuseLinks(directory: string): void {
   }
 }
 
-function inventory(entries: BundleEntry[]) {
-  return entries.map((entry) => ({
-    tier: entry.tier,
-    product: entry.product,
-    pack: entry.pack,
-    files: Object.fromEntries(
-      bundleFiles.map((name) => [name, sha256(fs.readFileSync(path.join(entry.dir, name)))]),
-    ),
-  }));
+function inventory(entries: BundleEntry[]): BundleInventoryEntry[] {
+  return entries.map((entry) => {
+    const files: Record<string, string> = {};
+    for (const name of bundleFiles)
+      files[name] = sha256(fs.readFileSync(path.join(entry.dir, name)));
+    return {
+      tier: entry.tier,
+      product: entry.product,
+      pack: entry.pack,
+      files,
+    };
+  });
 }
 
-export function loadDeletionSnapshot(snapshot: Json, evidenceDir: string): Json {
-  const tiers: Json = {};
-  if (snapshot.bundle !== undefined) {
-    assert(snapshot.tiers === undefined, "a checkpoint cannot mix bundle and legacy evidence");
+export function loadDeletionSnapshot(value: unknown, evidenceDir: string): LoadedDeletionSnapshot {
+  const snapshot = checkpointFromUnknown(value);
+  const tiers: LoadedDeletionSnapshot["tiers"] = {};
+  if ("bundle" in snapshot) {
     const checkpoint = path.dirname(snapshot.bundle);
     for (const [name, digest] of [
       ["policy.json", snapshot.policySha256],
       ["registry.json", snapshot.registrySha256],
-    ]) {
+    ] as const) {
       assert.equal(
         sha256(fs.readFileSync(withinEvidence(evidenceDir, path.join(checkpoint, name)))),
         digest,
@@ -114,33 +141,34 @@ export function loadDeletionSnapshot(snapshot: Json, evidenceDir: string): Json 
         "checkpoint source revision drifted",
       );
       assert(deletionProducts.includes(entry.product), "unknown deletion product");
-      assert(
-        Number.isSafeInteger(snapshot.runs?.[entry.tier]) && snapshot.runs[entry.tier] > 0,
+      positiveInteger(
+        snapshot.runs[entry.tier],
         "every bundled tier requires its original source run",
       );
-      assert(
-        Number.isSafeInteger(snapshot.runAttempts?.[entry.tier]) &&
-          snapshot.runAttempts[entry.tier] > 0,
+      positiveInteger(
+        snapshot.runAttempts[entry.tier],
         "every bundled tier requires its original run attempt",
       );
-      tiers[entry.tier] ??= {};
-      tiers[entry.tier][entry.product] ??= { packs: {} };
-      tiers[entry.tier][entry.product].packs[entry.pack] = {
+      const products = (tiers[entry.tier] ??= {});
+      const product = (products[entry.product] ??= { packs: {} });
+      assert("packs" in product);
+      product.packs[entry.pack] = {
         loaded: entry.loaded,
         report: entry.report,
       };
     }
   } else {
-    for (const tier of deletionTiers) {
-      tiers[tier] = {};
+    for (const tier of bundleTiers) {
+      const products: Record<string, EvidencePair> = {};
+      tiers[tier] = products;
+      for (const product of Object.keys(snapshot.tiers[tier] ?? {}))
+        assert(deletionProducts.includes(product), "unknown deletion product");
       for (const product of deletionProducts) {
-        const item = snapshot.tiers?.[tier]?.[product];
+        const item = snapshot.tiers[tier]?.[product];
         if (!item) continue;
         const loaded = loadProductManifest(withinEvidence(evidenceDir, item.manifest), product);
-        const report = JSON.parse(
-          fs.readFileSync(withinEvidence(evidenceDir, item.result), "utf8"),
-        );
-        tiers[tier][product] = { loaded, report };
+        const report = readUnknownJson(withinEvidence(evidenceDir, item.result));
+        products[product] = { loaded, report };
       }
     }
   }
@@ -150,12 +178,14 @@ export function loadDeletionSnapshot(snapshot: Json, evidenceDir: string): Json 
 export function writeDeletionCheckpoint(options: {
   tier: Tier;
   entries: BundleEntry[];
-  sourceRun: Json;
+  sourceRun: unknown;
   policyBytes: Buffer;
   registryBytes: Buffer;
   out: string;
-}) {
-  const { tier, entries, sourceRun, policyBytes, registryBytes, out } = options;
+}): BundleCheckpoint {
+  const { tier, entries, policyBytes, registryBytes, out } = options;
+  const sourceRun = sourceRunFromUnknown(options.sourceRun);
+  assert(isTier(tier), "checkpoint tier required");
   assert(entries.length > 0, "no product runner evidence was found");
   assert(Number.isSafeInteger(sourceRun.id) && sourceRun.id > 0, "original source run ID required");
   assert(
@@ -185,11 +215,13 @@ export function writeDeletionCheckpoint(options: {
     );
     assert(deletionProducts.includes(entry.product), "unknown deletion product");
   }
-  const policy = JSON.parse(policyBytes.toString("utf8"));
+  const policyValue: unknown = JSON.parse(policyBytes.toString("utf8"));
+  const policy = jsonRecord(policyValue, "source policy");
   assert.equal(policy.schema, "vize.deletion-readiness.policy");
   assert.equal(policy.version, 1);
-  const registry = JSON.parse(registryBytes.toString("utf8"));
-  assert(Array.isArray(registry.projects), "source project registry is required");
+  const registryValue: unknown = JSON.parse(registryBytes.toString("utf8"));
+  const registry = jsonRecord(registryValue, "source registry");
+  jsonArray(registry.projects, "source project registry");
   const bundle = "bundle";
   assert(!fs.existsSync(out), "checkpoint output must be fresh");
   fs.mkdirSync(out, { recursive: true });
@@ -197,7 +229,7 @@ export function writeDeletionCheckpoint(options: {
   const copied = readBundles([path.join(out, bundle)]);
   const bundleInventory = inventory(entries);
   assert.deepEqual(inventory(copied), bundleInventory, "checkpoint must copy original bytes");
-  const snapshot = {
+  const snapshot: BundleCheckpoint = {
     day: sourceRun.created_at.slice(0, 10),
     sourceRevision: sourceRun.head_sha,
     policySha256: sha256(policyBytes),
@@ -228,7 +260,7 @@ function main() {
     (tier === "T1" || tier === "T2") && runFile && bundleDir && output,
     "usage: deletion-evidence.ts TIER SOURCE_RUN_JSON BUNDLE_DIR OUT",
   );
-  const sourceRun = JSON.parse(fs.readFileSync(runFile, "utf8"));
+  const sourceRun = sourceRunFromUnknown(readUnknownJson(runFile));
   const sourceRevision = execFileSync("git", ["rev-parse", "HEAD"], {
     encoding: "utf8",
     timeout: 10_000,

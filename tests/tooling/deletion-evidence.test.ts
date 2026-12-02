@@ -4,13 +4,27 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { summarizeNativeAcceptance } from "../differential/acceptance-rates.mjs";
-import { readBundles, writeBundleEntry, type Tier } from "../differential/bundle.ts";
+import {
+  readBundles,
+  writeBundleEntry,
+  type BundleEntry,
+  type Tier,
+} from "../differential/bundle.ts";
 import {
   loadDeletionSnapshot,
   verifyDeletionSourceRun,
   writeDeletionCheckpoint,
 } from "../differential/deletion-evidence.ts";
 import { loadProductManifest } from "../differential/harness.mjs";
+import {
+  jsonArray,
+  jsonRecord,
+  readUnknownJson,
+  sourceRunFromUnknown,
+  type EvidencePair,
+  type LegacyCheckpoint,
+  type LoadedDeletionSnapshot,
+} from "../differential/deletion-evidence-schema.ts";
 
 const sourceRevision = "a".repeat(40);
 const sourceRun = {
@@ -39,7 +53,7 @@ function withRoot(run: (root: string) => void) {
   }
 }
 
-function fixtureEntries(root: string, tier: Tier = "T2") {
+function fixtureEntries(root: string, tier: Tier = "T2"): BundleEntry[] {
   for (const [pack, target] of [
     ["dom-api", "dom"],
     ["ssr-api", "ssr"],
@@ -103,6 +117,21 @@ function fixtureEntries(root: string, tier: Tier = "T2") {
   return readBundles([path.join(root, "input")]);
 }
 
+function packs(snapshot: LoadedDeletionSnapshot, tier: Tier) {
+  const product = snapshot.tiers[tier]?.compiler;
+  assert(product && "packs" in product);
+  return product.packs;
+}
+
+function nativeState(pair: EvidencePair): unknown {
+  const report = jsonRecord(pair.report, "fixture report");
+  const row = jsonRecord(jsonArray(report.rows, "fixture rows")[0], "fixture row");
+  return jsonRecord(row.native, "fixture native result").state;
+}
+
+const historyAt = (out: string) =>
+  jsonRecord(readUnknownJson(path.join(out, "history.json")), "fixture history");
+
 function record(root: string, tier: Tier = "T2") {
   return writeDeletionCheckpoint({
     tier,
@@ -126,15 +155,12 @@ void test("checkpoint copies every original pack byte and retains failed source 
     assert.equal(snapshot.sourceRevision, sourceRevision);
     const out = path.join(root, "checkpoint");
     assert.equal(
-      JSON.parse(fs.readFileSync(path.join(out, "source-run.json"), "utf8")).conclusion,
+      sourceRunFromUnknown(readUnknownJson(path.join(out, "source-run.json"))).conclusion,
       "failure",
     );
     const loaded = loadDeletionSnapshot(snapshot, out);
-    assert.deepEqual(Object.keys(loaded.tiers.T2.compiler.packs), ["dom-api", "ssr-api"]);
-    assert.equal(
-      loaded.tiers.T2.compiler.packs["dom-api"].report.rows[0].native.state,
-      "unsupported",
-    );
+    assert.deepEqual(Object.keys(packs(loaded, "T2")), ["dom-api", "ssr-api"]);
+    assert.equal(nativeState(packs(loaded, "T2")["dom-api"]), "unsupported");
     assert.deepEqual(fs.readFileSync(path.join(out, "policy.json")), policyBytes);
     assert.deepEqual(fs.readFileSync(path.join(out, "registry.json")), registryBytes);
     for (const item of snapshot.bundleInventory) {
@@ -146,7 +172,7 @@ void test("checkpoint copies every original pack byte and retains failed source 
         );
       }
     }
-    const history = JSON.parse(fs.readFileSync(path.join(out, "history.json"), "utf8"));
+    const history = historyAt(out);
     assert.equal(history.candidate, undefined);
     assert.deepEqual(history.observations, [snapshot]);
     assert.throws(
@@ -268,11 +294,8 @@ void test("a T1 checkpoint is never mislabeled as a scheduled T2 stability obser
     const snapshot = record(root, "T1"),
       out = path.join(root, "checkpoint");
     assert.deepEqual(snapshot.runs, { T1: 123 });
-    assert.equal(
-      Object.keys(loadDeletionSnapshot(snapshot, out).tiers.T1.compiler.packs).length,
-      2,
-    );
-    const history = JSON.parse(fs.readFileSync(path.join(out, "history.json"), "utf8"));
+    assert.equal(Object.keys(packs(loadDeletionSnapshot(snapshot, out), "T1")).length, 2);
+    const history = historyAt(out);
     assert.deepEqual(history.observations, []);
     assert.equal(history.candidate, undefined);
   });
@@ -290,14 +313,8 @@ void test("an on-demand T2 checkpoint remains candidate evidence rather than sch
       out,
     });
     assert.deepEqual(snapshot.runs, { T2: 123 });
-    assert.equal(
-      Object.keys(loadDeletionSnapshot(snapshot, out).tiers.T2.compiler.packs).length,
-      2,
-    );
-    assert.deepEqual(
-      JSON.parse(fs.readFileSync(path.join(out, "history.json"), "utf8")).observations,
-      [],
-    );
+    assert.equal(Object.keys(packs(loadDeletionSnapshot(snapshot, out), "T2")).length, 2);
+    assert.deepEqual(historyAt(out).observations, []);
   });
 });
 
@@ -339,4 +356,77 @@ void test("the source-run verifier distinguishes scheduled history, on-demand ca
     verifyDeletionSourceRun({ ...t1, event: "push" }, { ...expected, tier: "T1" }),
     false,
   );
+});
+
+void test("JSON metadata boundaries reject wrong field types without credit", () => {
+  withRoot((root) => {
+    const snapshot = record(root),
+      out = path.join(root, "checkpoint");
+    for (const value of [
+      null,
+      [],
+      "checkpoint",
+      { ...snapshot, runs: { T2: "123" } },
+      { ...snapshot, runAttempts: { T2: "2" } },
+      { ...snapshot, bundleInventory: {} },
+    ]) {
+      assert.throws(() => loadDeletionSnapshot(value, out));
+    }
+    const expected = {
+      id: sourceRun.id,
+      tier: "T2" as const,
+      sourceRevision,
+      day: "2026-12-02",
+      runAttempt: 2,
+    };
+    for (const value of [
+      null,
+      [],
+      { ...sourceRun, id: "123" },
+      { ...sourceRun, created_at: 1 },
+      { ...sourceRun, head_sha: "unknown" },
+    ])
+      assert.equal(verifyDeletionSourceRun(value, expected), false);
+  });
+});
+
+void test("legacy file references remain readable while a missing original attempt stays unverified", () => {
+  withRoot((root) => {
+    const snapshot = record(root),
+      out = path.join(root, "checkpoint");
+    fs.copyFileSync(path.join(root, "dom-api.json"), path.join(out, "legacy-manifest.json"));
+    fs.copyFileSync(
+      path.join(root, "input/T2/compiler/dom-api/result.json"),
+      path.join(out, "legacy-result.json"),
+    );
+    const legacy: LegacyCheckpoint = {
+      day: snapshot.day,
+      sourceRevision: snapshot.sourceRevision,
+      policySha256: snapshot.policySha256,
+      registrySha256: snapshot.registrySha256,
+      runs: snapshot.runs,
+      runAttempts: {},
+      tiers: {
+        T2: { compiler: { manifest: "legacy-manifest.json", result: "legacy-result.json" } },
+      },
+    };
+    const loaded = loadDeletionSnapshot(legacy, out);
+    const pair = loaded.tiers.T2?.compiler;
+    assert(pair && !("packs" in pair));
+    assert.equal(nativeState(pair), "unsupported");
+    assert.equal(
+      verifyDeletionSourceRun(
+        { ...sourceRun, conclusion: "success" },
+        {
+          id: sourceRun.id,
+          tier: "T2",
+          sourceRevision: loaded.sourceRevision,
+          day: loaded.day,
+          runAttempt: loaded.runAttempts.T2,
+          scheduledOnly: true,
+        },
+      ),
+      false,
+    );
+  });
 });
