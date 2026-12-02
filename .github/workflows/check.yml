@@ -60,9 +60,9 @@ jobs:
     timeout-minutes: 120
     env:
       VIZE_ROUTE_SOURCE: ${{ github.workspace }}/measurement-source
-      VIZE_ROUTE_FROZEN: ${{ runner.temp }}/route-frozen
-      VIZE_ROUTE_RESULTS: ${{ runner.temp }}/route-results
-      VIZE_ROUTE_TARGET_ROOT: ${{ runner.temp }}/route-targets
+      VIZE_ROUTE_FROZEN: ${{ github.workspace }}/route-frozen
+      VIZE_ROUTE_RESULTS: ${{ github.workspace }}/route-results
+      VIZE_ROUTE_TARGET_ROOT: ${{ github.workspace }}/route-targets
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with: { persist-credentials: false, ref: "${{ github.sha }}" }
@@ -88,7 +88,7 @@ jobs:
           cat /proc/cpuinfo > "$RUNNER_TEMP/route-builds/cpuinfo.txt"
       - name: Build and freeze exact baseline owner probe
         env:
-          CARGO_TARGET_DIR: ${{ runner.temp }}/route-targets/base
+          CARGO_TARGET_DIR: ${{ env.VIZE_ROUTE_TARGET_ROOT }}/base
           VIZE_ROUTE_BUILD_MESSAGES: ${{ runner.temp }}/route-builds/base.jsonl
         run: |
           node tests/performance/support/route-discovery-controls.ts init-target base
@@ -100,7 +100,7 @@ jobs:
         run: git -C "$VIZE_ROUTE_SOURCE" checkout --detach 3c89522932170ce76223586d4e1b6065e91c3581
       - name: Build and freeze exact candidate owner probe
         env:
-          CARGO_TARGET_DIR: ${{ runner.temp }}/route-targets/candidate
+          CARGO_TARGET_DIR: ${{ env.VIZE_ROUTE_TARGET_ROOT }}/candidate
           VIZE_ROUTE_BUILD_MESSAGES: ${{ runner.temp }}/route-builds/candidate.jsonl
         run: |
           node tests/performance/support/route-discovery-controls.ts init-target candidate
@@ -115,7 +115,7 @@ jobs:
       - name: Check candidate Rust formatting and production library lint
         working-directory: measurement-source
         env:
-          CARGO_TARGET_DIR: ${{ runner.temp }}/route-targets/candidate
+          CARGO_TARGET_DIR: ${{ env.VIZE_ROUTE_TARGET_ROOT }}/candidate
         run: |
           cargo fmt --all -- --check
           cargo clippy --locked --profile ci -p vize_canon --lib -- -D warnings
@@ -128,7 +128,7 @@ jobs:
           name: lsp-parser-controls-${{ github.sha }}-${{ github.run_id }}
           path: |
             ${{ runner.temp }}/route-builds
-            ${{ runner.temp }}/route-frozen
-            ${{ runner.temp }}/route-results
+            ${{ env.VIZE_ROUTE_FROZEN }}
+            ${{ env.VIZE_ROUTE_RESULTS }}
           if-no-files-found: error
           retention-days: 30
