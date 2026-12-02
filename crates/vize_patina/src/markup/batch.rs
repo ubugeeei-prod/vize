@@ -117,11 +117,6 @@ impl<'r> MarkupRules<'r> {
                 batch.interpolations.push(entry);
             }
             if traversal.enters_directives() {
-                // Keep the former eight-slot buffer's heap growth above
-                // this inline bound: 16, 32, ... rather than 20, 40, ... .
-                if batch.directives.len() == 10 {
-                    batch.directives.reserve_exact(6);
-                }
                 batch.directives.push(entry);
             }
             if traversal.enters_conditionals() {
