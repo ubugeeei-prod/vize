@@ -85,6 +85,15 @@ jobs:
           cargo test --locked --profile ci -p vize_canon --lib tests::virtual_ts_tests:: 2>&1 | tee qualification-evidence/public-snapshots.log
           cargo test --locked --profile ci -p vize_canon --lib batch::virtual_project::tests::materialize_prunes_stale_virtual_project_entries -- --exact 2>&1 | tee qualification-evidence/materialize-snapshot.log
           git diff --exit-code
+      - name: Observe complete Maestro projection packets
+        if: always()
+        env:
+          INSTA_UPDATE: new
+          INSTA_FORCE_PASS: "0"
+          VIZE_TEMPLATE_EMIT_TS40_CAPTURE: ${{ github.workspace }}/qualification-evidence/maestro-ts40
+        run: |
+          set -euo pipefail
+          cargo test --locked --profile ci -p vize_maestro --test davinci_ts40_projection current_projection_matrix_is_exact_and_non_empty -- --exact --nocapture 2>&1 | tee qualification-evidence/maestro-ts40.log
       - name: Capture the actual compiled preambles before frozen custody assertions
         if: always()
         env:
@@ -98,8 +107,8 @@ jobs:
           node --input-type=module <<'JS'
           import fs from 'node:fs';
           import path from 'node:path';
-          const root = 'crates/vize_canon';
           const outputs = [];
+          for (const root of ['crates/vize_canon', 'crates/vize_maestro']) {
           for (const entry of fs.readdirSync(root, { recursive: true, withFileTypes: true })) {
             if (!entry.isFile() || !entry.name.endsWith('.snap.new')) continue;
             const source = path.join(entry.parentPath, entry.name);
@@ -107,6 +116,7 @@ jobs:
             fs.mkdirSync(path.dirname(target), { recursive: true });
             fs.copyFileSync(source, target);
             outputs.push(source);
+          }
           }
           fs.writeFileSync('qualification-evidence/snapshot-new-inventory.json', JSON.stringify(outputs, null, 2) + '\n');
           JS
