@@ -15,6 +15,7 @@ export interface OutputSpec { source: string; name: string }
 export interface CapturedOutput {
   source: string; retained: string; available: boolean; kind: string;
   files: { path: string; kind: string; bytes: number; sha256: string }[];
+  error: string | null;
 }
 
 /** Copy every available output before interpreting any output's contents. */
@@ -22,27 +23,36 @@ export function captureProcessOutputs(directory: string, label: string, outputs:
   const destination = join(directory, `${label}-outputs`);
   mkdirSync(destination, { recursive: true });
   const captured: CapturedOutput[] = [];
+  const failures: unknown[] = [];
   for (const output of outputs) {
     const retained = join(destination, output.name);
-    const metadata = lstatSync(output.source, { throwIfNoEntry: false });
-    const row: CapturedOutput = { source: output.source, retained, available: metadata !== undefined, kind: "missing", files: [] };
+    const row: CapturedOutput = { source: output.source, retained, available: false, kind: "missing", files: [], error: null };
     captured.push(row);
-    if (metadata !== undefined) {
-      row.kind = metadata.isDirectory() ? "directory" : metadata.isFile() ? "file" : metadata.isSymbolicLink() ? "symlink" : "other";
-      cpSync(output.source, retained, { recursive: true, dereference: false, verbatimSymlinks: true, errorOnExist: true, force: false });
-      const collect = (path: string, relative: string): void => {
-        const stat = lstatSync(path);
-        if (stat.isDirectory()) {
-          for (const child of readdirSync(path).sort()) collect(join(path, child), relative ? `${relative}/${child}` : child);
-        } else if (stat.isFile() || stat.isSymbolicLink()) {
-          const bytes = stat.isSymbolicLink() ? readlinkSync(path, { encoding: "buffer" }) : readFileSync(path);
-          row.files.push({ path: relative, kind: stat.isSymbolicLink() ? "symlink" : "file", bytes: bytes.byteLength, sha256: sha256(bytes) });
-        }
-      };
-      collect(retained, "");
+    try {
+      const metadata = lstatSync(output.source, { throwIfNoEntry: false });
+      row.available = metadata !== undefined;
+      if (metadata !== undefined) {
+        row.kind = metadata.isDirectory() ? "directory" : metadata.isFile() ? "file" : metadata.isSymbolicLink() ? "symlink" : "other";
+        cpSync(output.source, retained, { recursive: true, dereference: false, verbatimSymlinks: true, errorOnExist: true, force: false });
+        const collect = (path: string, relative: string): void => {
+          const stat = lstatSync(path);
+          if (stat.isDirectory()) {
+            for (const child of readdirSync(path).sort()) collect(join(path, child), relative ? `${relative}/${child}` : child);
+          } else if (stat.isFile() || stat.isSymbolicLink()) {
+            const bytes = stat.isSymbolicLink() ? readlinkSync(path, { encoding: "buffer" }) : readFileSync(path);
+            row.files.push({ path: relative, kind: stat.isSymbolicLink() ? "symlink" : "file", bytes: bytes.byteLength, sha256: sha256(bytes) });
+          }
+        };
+        collect(retained, "");
+      }
+    } catch (error: unknown) {
+      row.error = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+      failures.push(error);
     }
-    writeJson(join(destination, "outputs.json"), captured, true);
+    try { writeJson(join(destination, "outputs.json"), captured, true); }
+    catch (error: unknown) { failures.push(error); }
   }
+  if (failures.length > 0) throw new AggregateError(failures, "failed to retain every produced output after attempting all outputs");
   return captured;
 }
 

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -89,4 +89,40 @@ process.stderr.write('original stderr');process.exitCode=scenario.status;`;
       assert.equal(readFileSync(join(out, "process.stderr.bin"), "utf8"), "original stderr");
     }
   } finally { rmSync(root, { recursive: true }); }
+});
+
+test("one failed output copy still attempts later reports and retains the original process failure", () => {
+  const out = mkdtempSync(join(tmpdir(), "patina-output-copy-failure-"));
+  try {
+    const source = join(out, "source"); mkdirSync(source);
+    const retained = join(out, "process-outputs"); mkdirSync(retained);
+    writeFileSync(join(retained, "first.json"), "preserved earlier file");
+    const program = `const fs=require('node:fs'),path=require('node:path'),root=process.argv[1];
+fs.writeFileSync(path.join(root,'first.json'),'first raw report');
+fs.writeFileSync(path.join(root,'second.json'),'second raw report');
+fs.mkdirSync(path.join(root,'criterion'),{recursive:true});
+fs.writeFileSync(path.join(root,'criterion','sample.json'),'raw sample');
+process.stdout.write('stdout before exit');process.exitCode=17;`;
+    const records: CommandEvidence[] = [];
+    assert.throws(() => retainedCommand(out, "process", [process.execPath, "-e", program, source], { cwd: out, env: process.env }, (record) => records.push(record), () => {
+      captureProcessOutputs(out, "process", [
+        { source: join(source, "first.json"), name: "first.json" },
+        { source: join(source, "second.json"), name: "second.json" },
+        { source: join(source, "criterion"), name: "criterion" },
+      ]);
+    }), (error: unknown) => {
+      assert(error instanceof AggregateError);
+      const original: unknown = error.errors[0];
+      assert(original instanceof Error); assert.match(original.message, /status 17/);
+      return true;
+    });
+    assert.equal(records[0]?.status, 17);
+    assert.equal(readFileSync(join(retained, "first.json"), "utf8"), "preserved earlier file");
+    assert.equal(readFileSync(join(retained, "second.json"), "utf8"), "second raw report");
+    assert.equal(readFileSync(join(retained, "criterion/sample.json"), "utf8"), "raw sample");
+    const outputs = JSON.parse(readFileSync(join(retained, "outputs.json"), "utf8")) as CapturedOutput[];
+    assert.equal(outputs.length, 3); assert.match(outputs[0]?.error ?? "", /EEXIST/);
+    assert.equal(outputs[1]?.error, null); assert.equal(outputs[2]?.error, null);
+    assert.equal(readFileSync(join(out, "process.stdout.bin"), "utf8"), "stdout before exit");
+  } finally { rmSync(out, { recursive: true }); }
 });
