@@ -37,6 +37,8 @@ use super::VirtualProject;
 mod declaration_sources;
 use declaration_sources::source_backed;
 mod entrypoints;
+mod observation;
+use observation::{Observation, Work};
 mod package_roots;
 mod references;
 pub(super) use references::path_references;
@@ -72,6 +74,7 @@ impl VirtualProject {
         // imported props; rebuilding that snapshot per file repeats the entire
         // imported-type graph. Derived runtime facts remain root-local, and a
         // later walk always starts fresh.
+        let mut observation = Observation::new();
         let runtime_prop_resolve_cache = self.runtime_prop_resolve_cache();
         let aliases = self.dependency_alias_map();
         let mut source_cache = FxHashMap::default();
@@ -342,6 +345,7 @@ impl VirtualProject {
                 // even without `./`; import aliases and packages do not apply.
                 // The walk's probes answer from the batch's directory listings.
                 let probes = runtime_prop_resolve_cache.passthrough_probes();
+                let started = observation.start();
                 let native_target = if is_reference {
                     resolution::probe_candidates_listed(&importer_dir.join(specifier), probes)
                 } else {
@@ -354,17 +358,22 @@ impl VirtualProject {
                         may_have_authored_vue_ts,
                     )
                 };
+                observation.record(Work::Resolution, started);
                 let Some(target) = native_target else {
                     if !is_reference && let Some(resolve) = package_resolver.as_deref_mut() {
+                        let started = observation.start();
                         let _ = resolve(&importer, specifier, mode);
+                        observation.record(Work::Package, started);
                     }
                     continue;
                 };
-                let Some(key) = canonical_keys
+                let started = observation.start();
+                let key = canonical_keys
                     .entry(target)
                     .or_insert_with_key(|target| canonical_key(target))
-                    .clone()
-                else {
+                    .clone();
+                observation.record(Work::Canonical, started);
+                let Some(key) = key else {
                     continue;
                 };
                 let package_local = importer_package_roots
@@ -410,6 +419,7 @@ impl VirtualProject {
                 // abort the check the user actually asked for, so registration
                 // failure degrades to the pre-#3887 ambient stub for that one
                 // import instead of propagating (#3898).
+                let started = observation.start();
                 let root_cache = runtime_prop_resolve_cache.with_shared_type_sources();
                 let registered = match overlays.get(&key) {
                     Some(content) => {
@@ -425,6 +435,7 @@ impl VirtualProject {
                         Err(error) => Err(error.into()),
                     },
                 };
+                observation.record(Work::Registration, started);
                 if registered.is_ok() {
                     may_have_authored_vue_ts |= self.source_has_authored_vue_ts_specifiers(&key);
                     queue.push(key);
