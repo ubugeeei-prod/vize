@@ -49,11 +49,11 @@ pub(super) fn is_alias_projection(generated: &str, original: &str) -> bool {
     if original_name == "v-model" && generated_name == "modelValue" {
         return true;
     }
-    if original_name.contains('-')
-        && !original_name.ends_with('-')
-        && generated_name == vue_template_camelize(original_name)
-    {
-        return true;
+    if original_name.contains('-') && !original_name.ends_with('-') {
+        let camel = vue_template_camelize(original_name);
+        if generated_name == camel || generated_name == vize_carton::capitalize(&camel) {
+            return true;
+        }
     }
     generated_name.strip_prefix("update:") == Some(original_name)
 }

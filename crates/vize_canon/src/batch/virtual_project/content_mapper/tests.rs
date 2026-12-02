@@ -15,6 +15,7 @@ use crate::batch::{
 
 mod attribute_boundaries;
 mod component_exports;
+mod component_tags;
 mod diagnostic_origin;
 mod diagnostic_ownership;
 mod helper_modes;

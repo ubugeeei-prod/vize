@@ -257,6 +257,15 @@ impl<'a> Parser<'a> {
 
         // Find matching open tag
         if let Some(i) = open_element_index {
+            if let Some(output) = &self.component_closing_tags
+                && let Some(entry) = self.stack.get(i)
+                && !entry.implicit
+            {
+                output.borrow_mut().insert(
+                    entry.element.loc.span.start,
+                    vize_l0::Span::new(start as u32, end as u32),
+                );
+            }
             self.close_stack_element_at(i, true);
             return;
         }

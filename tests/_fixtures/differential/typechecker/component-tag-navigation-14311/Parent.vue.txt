@@ -1,0 +1,8 @@
+<script setup lang="ts">
+import MyCard from './MyCard.vue';
+</script>
+<template>
+  <MyCard>text</MyCard>
+  <my-card>x</my-card>
+  <MyCard />
+</template>

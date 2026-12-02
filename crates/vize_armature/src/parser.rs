@@ -139,6 +139,9 @@ pub struct Parser<'a> {
     v_pre_elements: Option<Vec<'a, vize_l0::Span>>,
     /// Demand-only syntax custody; native owners contain normally dropped diagnostics.
     template_syntax_facts: Option<template_syntax::TemplateSyntaxCapture<'a>>,
+    /// Editor-only end-tag coordinates recorded by the original close callback.
+    component_closing_tags:
+        Option<std::rc::Rc<std::cell::RefCell<vize_l0::FxHashMap<u32, vize_l0::Span>>>>,
     open_table_count: usize,
     open_p_count: usize,
     open_a_count: usize,
@@ -211,6 +214,16 @@ pub(super) struct CurrentDirective<'a> {
 }
 
 impl<'a> Parser<'a> {
+    /// Record component end tags without a second markup parse or a larger AST.
+    #[doc(hidden)]
+    pub fn capture_component_closing_tags(
+        mut self,
+        output: std::rc::Rc<std::cell::RefCell<vize_l0::FxHashMap<u32, vize_l0::Span>>>,
+    ) -> Self {
+        self.component_closing_tags = Some(output);
+        self
+    }
+
     /// Parse the source and return the AST
     pub fn parse(self) -> (RootNode<'a>, std::vec::Vec<CompilerError>) {
         let (root, errors, _, _) = self.parse_inner();

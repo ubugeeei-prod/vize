@@ -1165,6 +1165,65 @@
       }
     },
     {
+      "id": "compiler/sfc/component-tag-navigation-14311",
+      "state": "active",
+      "targets": [
+        "ssr"
+      ],
+      "inputs": {
+        "root": "component-tag-navigation-14311",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "5ff5ae49021a4028b002ddfae5c5b2b9ce718aaa93087aee1ce195b11b02c191",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "component-tag-navigation-14311/module.expected.txt",
+        "sha256": "21d9e15056ffe924d946b092d255ee45856d43890667540b4f524627c03b80ee",
+        "source": "Independent published @vizejs/native 0.834.0 complete SSR module of the original #14311 parent SFC, compiled as Layout.vue. Editor-only parser end-tag capture must leave ordinary compilation unchanged; navigation is independently verified by mapper range and real LSP tests."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "No whole-product native compiler adapter is admitted; the module is a compatibility control, without native parity credit."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "scriptLang": "ts",
+        "requiredFacets": [
+          "code",
+          "css",
+          "errors",
+          "warnings",
+          "macro_artifacts"
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      },
+      "provenance": {
+        "issue": "https://github.com/ubugeeei-prod/vize/issues/14311",
+        "reporter": "makarasty"
+      }
+    },
+    {
       "id": "compiler/sfc/component-v-once-10815",
       "state": "active",
       "targets": ["ssr"],
