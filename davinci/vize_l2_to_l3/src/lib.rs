@@ -29,3 +29,6 @@ pub use vize_l3::jsx::{JsxAnalysis, RejectedJsxAnalysis, build_jsx_decisions};
 mod graph;
 #[cfg(feature = "graph-queries")]
 pub use graph::lower_ir;
+
+#[cfg(test)]
+mod tests;
