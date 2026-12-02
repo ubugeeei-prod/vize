@@ -3,8 +3,10 @@ use std::{hint::black_box, time::Instant};
 use vize_patina::{Fix, LintDiagnostic, TextEdit};
 
 fn fixture(edits: Vec<TextEdit>) -> Vec<LintDiagnostic> {
-    vec![LintDiagnostic::warn("test/selection", "fixture", 0, 0)
-        .with_fix(Fix::with_edits("edits", edits))]
+    vec![
+        LintDiagnostic::warn("test/selection", "fixture", 0, 0)
+            .with_fix(Fix::with_edits("edits", edits)),
+    ]
 }
 
 fn profile(label: &str, source: &str, messages: Vec<LintDiagnostic>) {
@@ -170,7 +172,10 @@ fn paired_fix_batches_mixed() {
     }
     const ROUNDS: usize = 128;
     let iterations = ROUNDS * batches.len();
-    eprintln!("mixed corpus: empty=64 no-fix=64 invalid=16 one=128 two=96 reversed16=24 reversed128=8 seed=0x6876 batches={}", batches.len());
+    eprintln!(
+        "mixed corpus: empty=64 no-fix=64 invalid=16 one=128 two=96 reversed16=24 reversed128=8 seed=0x6876 batches={}",
+        batches.len()
+    );
     profile_samples("mixed", iterations, |operation| {
         let start = Instant::now();
         for _ in 0..ROUNDS {

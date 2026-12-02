@@ -50,18 +50,32 @@ fn checked_edits<'source, 'replacement, K: Copy + Eq>(
 impl<'source, K: Copy + Eq> VersionedSource<'source, K> {
     /// Select diagnostic edits and apply them without retaining an owned batch.
     ///
+    /// The caller can discover the first candidate before constructing a source
+    /// snapshot. Its remaining iterator continues directly, without prepending
+    /// an iterator adapter. Invalid first candidates are dropped as usual.
     /// One or two valid edits remain on fixed stack slices. Larger batches use
     /// the same owned selector as publication. Every path applies an EditSet
     /// against the supplied current host snapshot.
-    #[inline]
+    #[inline(always)]
     pub fn apply_selected_edits<'replacement>(
         self,
-        candidates: impl IntoIterator<Item = (Span, &'replacement str)>,
+        first: (Span, &'replacement str),
+        rest: impl IntoIterator<Item = (Span, &'replacement str)>,
         current: VersionedSource<'_, K>,
     ) -> Result<Option<String>, EditError> {
-        let mut valid = checked_edits(self, candidates);
-        let Some(first) = valid.next() else {
-            return Ok(None);
+        let mut valid = checked_edits(self, rest);
+        let (span, replacement) = first;
+        let first = if self.root.contains_span(span) {
+            SpanEdit {
+                snapshot: self,
+                span,
+                replacement,
+            }
+        } else {
+            let Some(first) = valid.next() else {
+                return Ok(None);
+            };
+            first
         };
         let Some(second) = valid.next() else {
             return apply_small(self, &[first], current).map(Some);
