@@ -1,0 +1,61 @@
+name: Qualify pin-project-lite lock repair
+on:
+  push:
+    branches: [ci/qualify-pin-project-lite-20261203]
+  workflow_dispatch: {}
+permissions: { contents: read }
+jobs:
+  rust-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SOURCE_SHA: 131fe07e676455a547193101db2abb6a6e2d5d1c
+      EXPECTED_LOCK_SHA256: 422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          fetch-depth: 1
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with: { toolchain: 1.100.0 }
+      - uses: taiki-e/install-action@184183c2401be73c3bf42c2e61268aa5855379c1
+        with: { tool: cargo-audit }
+      - name: Fresh locked resolver and fatal fresh audit on exact source
+        shell: bash
+        run: |
+          set -euo pipefail
+          export CARGO_HOME="$RUNNER_TEMP/pin-project-lite-cargo"
+          test ! -e "$CARGO_HOME"
+          test ! -e "$RUNNER_TEMP/pin-project-lite-advisory-db"
+          mkdir -p "$CARGO_HOME" "$RUNNER_TEMP/pin-project-lite-proof"
+          cp Cargo.lock "$RUNNER_TEMP/pin-project-lite-proof/Cargo.lock.before"
+          rustc -vV > "$RUNNER_TEMP/pin-project-lite-proof/rustc.txt"
+          cargo -V > "$RUNNER_TEMP/pin-project-lite-proof/cargo.txt"
+          cargo audit --version > "$RUNNER_TEMP/pin-project-lite-proof/cargo-audit.txt"
+          cargo metadata --locked --format-version 1 > "$RUNNER_TEMP/pin-project-lite-proof/metadata.json"
+          cmp Cargo.lock "$RUNNER_TEMP/pin-project-lite-proof/Cargo.lock.before"
+          cargo audit --deny warnings --db "$RUNNER_TEMP/pin-project-lite-advisory-db" --json > "$RUNNER_TEMP/pin-project-lite-proof/audit.json"
+          git -C "$RUNNER_TEMP/pin-project-lite-advisory-db" rev-parse HEAD > "$RUNNER_TEMP/pin-project-lite-proof/advisory-db.txt"
+          git diff --exit-code
+          python3 - <<'PYPROOF'
+          from pathlib import Path
+          import hashlib,json,os,subprocess
+          out=Path(os.environ['RUNNER_TEMP'])/'pin-project-lite-proof'
+          actual=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+          assert actual==os.environ['SOURCE_SHA']
+          checksum=hashlib.sha256(Path('Cargo.lock').read_bytes()).hexdigest()
+          assert checksum==os.environ['EXPECTED_LOCK_SHA256']
+          metadata=json.loads((out/'metadata.json').read_text())
+          packages=[p for p in metadata['packages'] if p['name']=='pin-project-lite']
+          assert len(packages)==1 and packages[0]['version']=='0.2.19'
+          receipt={'source':actual,'lockSha256':checksum,'package':packages[0]['id'],'freshCargoHome':True,'freshAdvisoryDb':True,'auditCommand':'cargo audit --deny warnings --db <fresh-directory> --json','auditExit':0,'advisoryDb':(out/'advisory-db.txt').read_text().strip(),'auditSha256':hashlib.sha256((out/'audit.json').read_bytes()).hexdigest()}
+          (out/'qualification.json').write_text(json.dumps(receipt,indent=2)+'\n')
+          print(json.dumps(receipt,indent=2))
+          PYPROOF
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: ${{ !cancelled() }}
+        with:
+          name: pin-project-lite-rust-qualification
+          path: ${{ runner.temp }}/pin-project-lite-proof
+          if-no-files-found: error
+          retention-days: 30
