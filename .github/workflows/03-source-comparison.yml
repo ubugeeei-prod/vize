@@ -35,7 +35,7 @@ jobs:
         run: |
           mkdir -p record-profile
           python3 - <<'PYTHON'
-          import hashlib,json,os,pathlib,shutil,statistics,subprocess
+          import hashlib,itertools,json,os,pathlib,shutil,statistics,subprocess
           root=pathlib.Path.cwd(); out=root/'record-profile'; source=root/'measurement-source'; binaries=pathlib.Path(os.environ['RUNNER_TEMP'])/'configuration-profile-binaries'; binaries.mkdir()
           fixture_path='crates/vize_maestro/src/server/state/project_contexts/freshness/profile.rs'
           module_path='crates/vize_maestro/src/server/state/project_contexts/freshness.rs'
@@ -65,21 +65,24 @@ jobs:
                   run([str(destination),'server::state::project_contexts','--test-threads=2','--nocapture'],cwd=source,env=env,stdout=stdout,stderr=subprocess.STDOUT)
           (out/'metadata.json').write_text(json.dumps(metadata,indent=2))
           observations=[]
-          for pair in range(11):
-              order=['base','candidate'] if pair%2==0 else ['candidate','base']
+          orders=list(itertools.permutations(['base','candidate','base_control']))
+          for pair in range(84):
+              order=orders[pair%len(orders)]
               for label in order:
                   packet=out/(str(pair)+'-'+label+'.json'); local_env=dict(env,VIZE_CONFIGURATION_COPY_PROFILE=str(packet))
+                  executable='base' if label=='base_control' else label
                   with (out/(str(pair)+'-'+label+'.log')).open('w') as stdout:
-                      run([str(binaries/(label+'-bin')),'profile_configuration_record_copies','--ignored','--nocapture'],cwd=source,env=local_env,stdout=stdout,stderr=subprocess.STDOUT)
-              a=json.loads((out/(str(pair)+'-base.json')).read_text()); b=json.loads((out/(str(pair)+'-candidate.json')).read_text())
+                      run([str(binaries/(executable+'-bin')),'profile_configuration_record_copies','--ignored','--nocapture'],cwd=source,env=local_env,stdout=stdout,stderr=subprocess.STDOUT)
+              a=json.loads((out/(str(pair)+'-base.json')).read_text()); b=json.loads((out/(str(pair)+'-candidate.json')).read_text()); control=json.loads((out/(str(pair)+'-base_control.json')).read_text())
               normalized=[]
-              for packet in [a,b]:
+              for packet in [a,b,control]:
                   value=json.loads(json.dumps(packet))
                   for row in value['rows']: row.pop('elapsed_ns'); row.pop('constructor_elapsed_ns')
                   value['admission'].pop('elapsed_ns'); value['admission'].pop('cold_owner_ns')
                   normalized.append(value)
-              assert normalized[0]==normalized[1],('complete-packet-mismatch',pair)
-              observations.append({'pair':pair,'order':order,'copies':[{'paths':x['inputs'],'base_ns':statistics.median(x['elapsed_ns'])/x['copies_per_sample'],'candidate_ns':statistics.median(y['elapsed_ns'])/y['copies_per_sample']} for x,y in zip(a['rows'],b['rows'])],'constructors':[{'paths':x['inputs'],'base_ns':statistics.median(x['constructor_elapsed_ns'])/x['constructor_operations_per_sample'],'candidate_ns':statistics.median(y['constructor_elapsed_ns'])/y['constructor_operations_per_sample']} for x,y in zip(a['rows'],b['rows'])],'admission':{'base_ns':statistics.median(a['admission']['elapsed_ns'])/a['admission']['operations_per_sample'],'candidate_ns':statistics.median(b['admission']['elapsed_ns'])/b['admission']['operations_per_sample']},'cold_owner':{'base_ns':a['admission']['cold_owner_ns'],'candidate_ns':b['admission']['cold_owner_ns']}})
+              assert normalized[0]==normalized[1]==normalized[2],('complete-packet-mismatch',pair)
+              def distribution(key,operations): return {name+'_ns':statistics.median(packet['admission'][key])/packet['admission'][operations] for name,packet in [('base',a),('candidate',b),('base_control',control)]}
+              observations.append({'pair':pair,'order':order,'copies':[{'paths':x['inputs'],'base_ns':statistics.median(x['elapsed_ns'])/x['copies_per_sample'],'candidate_ns':statistics.median(y['elapsed_ns'])/y['copies_per_sample'],'base_control_ns':statistics.median(z['elapsed_ns'])/z['copies_per_sample']} for x,y,z in zip(a['rows'],b['rows'],control['rows'])],'constructors':[{'paths':x['inputs'],'base_ns':statistics.median(x['constructor_elapsed_ns'])/x['constructor_operations_per_sample'],'candidate_ns':statistics.median(y['constructor_elapsed_ns'])/y['constructor_operations_per_sample'],'base_control_ns':statistics.median(z['constructor_elapsed_ns'])/z['constructor_operations_per_sample']} for x,y,z in zip(a['rows'],b['rows'],control['rows'])],'admission':distribution('elapsed_ns','operations_per_sample'),'cold_owner':{name+'_ns':packet['admission']['cold_owner_ns'] for name,packet in [('base',a),('candidate',b),('base_control',control)]}})
           rows=[]
           for index in range(len(observations[0]['copies'])):
               values=[p['copies'][index] for p in observations]; a=statistics.median(v['base_ns'] for v in values); b=statistics.median(v['candidate_ns'] for v in values); rows.append({'metric':'record copy','paths':values[0]['paths'],'base_ns':a,'candidate_ns':b,'ratio':b/a})
@@ -87,11 +90,13 @@ jobs:
               values=[p['constructors'][index] for p in observations]; a=statistics.median(v['base_ns'] for v in values); b=statistics.median(v['candidate_ns'] for v in values); rows.append({'metric':'record construction and drop','paths':values[0]['paths'],'base_ns':a,'candidate_ns':b,'ratio':b/a})
           for key in ['admission','cold_owner']:
               a=statistics.median(p[key]['base_ns'] for p in observations); b=statistics.median(p[key]['candidate_ns'] for p in observations); rows.append({'metric':key,'base_ns':a,'candidate_ns':b,'ratio':b/a})
-          report={'schema':'vize.configuration-record-paired.v1','metadata':metadata,'pairs':observations,'summary':rows,'packet_mismatches':0,'scope':'record copies and two-package configuration admission only; no native project or complete LSP session claim'}
+          for key in ['admission','cold_owner']:
+              a=statistics.median(p[key]['base_ns'] for p in observations); b=statistics.median(p[key]['base_control_ns'] for p in observations); rows.append({'metric':'A/A '+key,'base_ns':a,'candidate_ns':b,'ratio':b/a})
+          report={'schema':'vize.configuration-record-paired.v2','metadata':metadata,'pairs':observations,'summary':rows,'packet_mismatches':0,'experiment':'84 triplets; six equally balanced orders; base_control executes the exact base binary; all earlier runs remain retained','scope':'record copies and two-package configuration admission only; no native project or complete LSP session claim'}
           (out/'report.json').write_text(json.dumps(report,indent=2)); print(json.dumps(rows,indent=2))
           summary='| Metric | Inputs | Base (us) | Candidate (us) | Ratio |\n| --- | ---: | ---: | ---: | ---: |\n'+''.join('| {metric} | {paths} | {a:.3f} | {b:.3f} | {ratio:.5f} |\n'.format(**{**row,'paths':row.get('paths',''),'a':row['base_ns']/1000,'b':row['candidate_ns']/1000})for row in rows)
           (out/'summary.md').write_text(summary)
-          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as stream: stream.write(summary+'\nComplete normalized packets equal in all11 alternating pairs. Scope is bounded configuration work; full LSP latency remains separate.\n')
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as stream: stream.write(summary+'\nComplete normalized packets equal in all 84 triplets, using all six balanced orders and an identical-baseline-binary control. Scope is bounded configuration work; full LSP latency remains separate.\n')
           PYTHON
       - name: Retain complete source-qualified observations
         if: ${{ always() }}
