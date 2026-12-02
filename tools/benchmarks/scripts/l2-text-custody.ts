@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { constants, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { cargoArtifacts, executableArtifact, object, array, string, number, sha256, writeJson } from "./patina-profile-support.ts";
@@ -229,6 +229,23 @@ async function main(): Promise<void> {
       const retained = join(out, basename(path)); copyFileSync(path, retained); return { name, path, retained, sha256: sha256(readFileSync(path)), features: row.features, profile };
     });
     const nativeSearch = [...new Set(messages.filter((r) => r.reason === "build-script-executed").flatMap((r) => array(r.linked_paths).map(string)))];
+    // Cargo's build directory may keep each dependency in its own output
+    // directory. Resolve only outputs reported by this exact normal build.
+    const dependencyDirectory = join(out, "normal-dependencies"); mkdirSync(dependencyDirectory);
+    const dependencyArtifacts = messages.filter((r) => r.reason === "compiler-artifact").map((row, artifactIndex) => {
+      const files = array(row.filenames).map(string).filter((path) => /\.(?:rlib|rmeta|so)$/.test(path)).map((path, fileIndex) => {
+        assert.equal(path, resolve(path));
+        assert(path.startsWith(resolve(target) + "/"), "normal dependency escaped the fresh Cargo target");
+        const retained = join(dependencyDirectory, `${artifactIndex}-${fileIndex}-${basename(path)}`);
+        copyFileSync(path, retained, constants.COPYFILE_EXCL);
+        const digest = sha256(readFileSync(path)); assert.equal(sha256(readFileSync(retained)), digest);
+        return { path, retained, sha256: digest };
+      });
+      return { packageId: string(row.package_id), target: object(row.target), features: array(row.features).map(string), profile: object(row.profile), files };
+    }).filter((row) => row.files.length > 0);
+    const dependencySearch = [...new Set(dependencyArtifacts.flatMap((row) => row.files.map((file) => dirname(file.path))))].sort();
+    assert(dependencySearch.length > 0, "normal build reported no library dependency directories");
+    receipt.normalDependencies = { artifacts: dependencyArtifacts, search: dependencySearch }; save();
     const units = checked("unit-build", ["cargo", "test", "--locked", "--profile", "ci-opt", "-p", "vize_l2", "--lib", "--no-run", "--message-format=json-render-diagnostics"], env);
     const artifact = executableArtifact(cargoArtifacts(units), "vize_l2"); assert.deepEqual(artifact.features, []);
     assert.equal(git("source-clean-after-build", ["status", "--porcelain=v1", "--untracked-files=all"]), "");
@@ -243,8 +260,12 @@ async function main(): Promise<void> {
       const executed = [...run.stdout.matchAll(/^test ([^\n]+) \.\.\. ok$/gm)].map((m) => m[1]).sort(); assert.deepEqual(executed, expected); receipt.executedUnits = executed; save();
     });
     const controls = join(out, "compiler-contracts"); mkdirSync(controls);
-    const rustcBase = ["--edition=2024", "-C", "opt-level=3", "-C", "debug-assertions=off", "--error-format=json", ...libraries.flatMap((r) => ["--extern", `${r.name}=${r.path}`, "-L", `dependency=${dirname(r.path)}`]), ...nativeSearch.flatMap((path) => ["-L", path])];
+    const rustcBase = ["--edition=2024", "-C", "opt-level=3", "-C", "debug-assertions=off", "--error-format=json", ...libraries.flatMap((r) => ["--extern", `${r.name}=${r.path}`]), ...dependencySearch.flatMap((path) => ["-L", `dependency=${path}`]), ...nativeSearch.flatMap((path) => ["-L", path])];
     for (const library of libraries) assert.equal(sha256(readFileSync(library.path)), library.sha256);
+    for (const artifact of dependencyArtifacts) for (const file of artifact.files) {
+      assert.equal(sha256(readFileSync(file.path)), file.sha256, "normal dependency changed during the test build");
+      assert.equal(sha256(readFileSync(file.retained)), file.sha256, "retained normal dependency changed during the test build");
+    }
     stage("positive-ownership-and-lifetime", () => {
       const path = join(controls, "positive.rs"), executable = join(controls, "positive"); writeFileSync(path, plan.positive);
       const build = command("positive-compile", ["rustc", ...rustcBase, "--crate-name", "text_custody_positive", path, "-o", executable], env); assert.equal(build.status, 0, build.stderr);
