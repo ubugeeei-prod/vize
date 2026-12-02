@@ -2,6 +2,10 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import {
+  recoverParentCalleeExtensions,
+  recoverSlotProbeExtensions,
+} from "./helpers/slot-probe-consumer-custody.ts";
 
 const root = new URL("../../", import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, root));
@@ -53,10 +57,13 @@ const cases = [
 ] as const;
 
 for (const entry of cases) {
-  test(`${entry.source}: only the exact reviewed RenderExpr additions extend the frozen owner`, () => {
+  test(`${entry.source}: exact reviewed extension layers recover the frozen owner`, () => {
     const before = read(entry.before);
     assert.equal(createHash("sha256").update(before).digest("hex"), entry.digest);
-    let recovered = read(entry.source).toString("utf8");
+    let recovered = recoverParentCalleeExtensions(
+      entry.source,
+      recoverSlotProbeExtensions(entry.source, read(entry.source).toString("utf8")),
+    );
     for (const addition of entry.additions) {
       const at = recovered.indexOf(addition);
       assert.notEqual(at, -1, `missing exact addition: ${addition}`);

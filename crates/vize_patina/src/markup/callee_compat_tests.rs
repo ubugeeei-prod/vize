@@ -26,7 +26,10 @@ fn no_surface_rule_tags_keep_the_historical_component_family() {
         let [op @ Op::Component(component)] = page.root.ops.as_slice() else {
             panic!("component: {source}");
         };
-        assert!(matches!(component.callee, ComponentCallee::DirectValue(_)));
+        assert!(matches!(
+            component.callee,
+            ComponentCallee::DirectValue(_, _)
+        ));
         assert_eq!(
             L2ElementOp::from_op(op).unwrap().tag(),
             "component",

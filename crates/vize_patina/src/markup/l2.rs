@@ -417,10 +417,13 @@ impl<'a> L2ElementOp<'a> {
             Op::Text(_)
             | Op::Interpolation(_)
             | Op::ChildValue(_)
+            | Op::SlotProbeLate(_)
+            | Op::SlotProbeOnce(_)
             | Op::Comment(_)
             | Op::If(_)
             | Op::And(_)
             | Op::RenderExpr(_)
+            | Op::RenderSlotProbeOnce(_)
             | Op::For(_)
             | Op::OriginalFor(_) => None,
         }

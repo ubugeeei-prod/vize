@@ -74,9 +74,10 @@ mod tests {
     fn walk_interpolations<'a>(ops: &'a [Op<'a>], visit: &mut impl FnMut(vize_l0::Span)) {
         for op in ops {
             match op {
-                Op::Interpolation(interpolation) | Op::ChildValue(interpolation) => {
-                    visit(interpolation.span)
-                }
+                Op::Interpolation(interpolation)
+                | Op::ChildValue(interpolation)
+                | Op::SlotProbeLate(interpolation)
+                | Op::SlotProbeOnce(interpolation) => visit(interpolation.span),
                 Op::Element(element) => walk_interpolations(&element.children.ops, visit),
                 Op::Component(component) => walk_interpolations(&component.children.ops, visit),
                 Op::Slot(slot) => walk_interpolations(&slot.fallback.ops, visit),
@@ -86,7 +87,7 @@ mod tests {
                     }
                 }
                 Op::And(and) => walk_interpolations(&and.region.ops, visit),
-                Op::RenderExpr(host) => {
+                Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => {
                     for region in &host.regions {
                         walk_interpolations(&region.region.ops, visit);
                     }

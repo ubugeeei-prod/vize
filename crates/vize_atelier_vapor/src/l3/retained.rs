@@ -19,6 +19,7 @@ use vize_l2::{
 };
 
 mod render_expr;
+mod slot_probe;
 
 #[cfg(test)]
 mod host_empty_tests;
@@ -73,6 +74,10 @@ impl<'s, 'a> Retained<'s, 'a> {
                         pending.push(&and.region);
                     }
                     Op::RenderExpr(host) => retained.render_expr(host, &mut pending),
+                    Op::SlotProbeLate(probe) | Op::SlotProbeOnce(probe) => {
+                        retained.slot_probe(probe)
+                    }
+                    Op::RenderSlotProbeOnce(host) => retained.render_expr(host, &mut pending),
                     Op::For(each) => {
                         retained.insert(each.binding.source, false);
                         pending.extend(each.regions());
@@ -80,6 +85,7 @@ impl<'s, 'a> Retained<'s, 'a> {
                     // Original head expressions remain with their File owner.
                     Op::OriginalFor(each) => pending.push(&each.region),
                     Op::Component(component) => {
+                        retained.callee(component);
                         retained.bindings(&component.bindings);
                         pending.push(&component.children);
                     }

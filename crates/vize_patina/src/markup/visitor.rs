@@ -160,7 +160,10 @@ impl<'rule, 'ctx, 'mc, 'a, R: MarkupRule + ?Sized> MarkupDocumentVisitor<'rule, 
                         self.text(children::text_node(doc, text));
                     }
                 }
-                Op::Interpolation(interpolation) | Op::ChildValue(interpolation) => {
+                Op::Interpolation(interpolation)
+                | Op::ChildValue(interpolation)
+                | Op::SlotProbeLate(interpolation)
+                | Op::SlotProbeOnce(interpolation) => {
                     if self.traversal.keeps_text_and_exits()
                         || self.traversal.enters_interpolations()
                     {
@@ -183,7 +186,7 @@ impl<'rule, 'ctx, 'mc, 'a, R: MarkupRule + ?Sized> MarkupDocumentVisitor<'rule, 
                     self.conditional(MarkupConditional::from_l2_and(and, doc));
                     self.visit_l2_step(doc, scope_region(doc, and.span, &and.region.ops));
                 }
-                Op::RenderExpr(host) => {
+                Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => {
                     self.interpolation(super::l2_range(host.span));
                     for region in &host.regions {
                         self.visit_l2_region(doc, &region.region.ops);

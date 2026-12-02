@@ -4,6 +4,9 @@ use vize_l2::expr::ExprRef;
 use vize_l2::op::{BindingOp, DynamicName, Op, Region};
 use vize_relief::Namespace;
 
+#[cfg(test)]
+mod slot_probe_tests;
+
 #[derive(Clone, Copy)]
 pub(super) struct ElementIdentity {
     pub(super) start: u32,
@@ -30,6 +33,9 @@ pub(super) fn collect_region<'a>(
                 collect_region(&element.children, expressions, elements);
             }
             Op::Component(component) => {
+                if let Some(callee) = component.callee.direct_value() {
+                    expressions.push(callee.expression);
+                }
                 elements.push(ElementIdentity {
                     start: component.span.start,
                     namespace: Namespace::Html,
@@ -37,7 +43,10 @@ pub(super) fn collect_region<'a>(
                 collect_bindings(&component.bindings, expressions);
                 collect_region(&component.children, expressions, elements);
             }
-            Op::Interpolation(interpolation) | Op::ChildValue(interpolation) => {
+            Op::Interpolation(interpolation)
+            | Op::ChildValue(interpolation)
+            | Op::SlotProbeLate(interpolation)
+            | Op::SlotProbeOnce(interpolation) => {
                 expressions.push(interpolation.expression);
             }
             Op::If(if_op) => {
@@ -58,7 +67,7 @@ pub(super) fn collect_region<'a>(
                 expressions.push(and.left);
                 collect_region(&and.region, expressions, elements);
             }
-            Op::RenderExpr(host) => {
+            Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => {
                 expressions.push(host.expression);
                 for region in &host.regions {
                     collect_region(&region.region, expressions, elements);

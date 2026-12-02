@@ -20,6 +20,7 @@
 #[cfg(test)]
 mod component_callees;
 mod render_expr;
+mod slot_probe;
 
 use serde::Serialize;
 // The compiler's descriptor: `<script vapor>` is the setup block there.
@@ -253,6 +254,8 @@ impl Walk {
                 self.region(&and.region, Some(at));
             }
             Op::RenderExpr(host) => self.render_expr(host, parent),
+            Op::SlotProbeLate(probe) | Op::SlotProbeOnce(probe) => self.slot_probe(probe, parent),
+            Op::RenderSlotProbeOnce(host) => self.render_expr(host, parent),
             Op::For(for_op) => {
                 let binding = &for_op.binding;
                 let at = self.push(parent, op.mnemonic(), for_op.span, |node| {

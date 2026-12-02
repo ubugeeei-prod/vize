@@ -2,6 +2,9 @@
 use super::schema::{Attribute as WireAttribute, Node};
 use vize_l2::op::{Attribute, Namespace, Op, Region};
 
+#[cfg(test)]
+mod slot_probe_tests;
+
 pub(super) fn visit<'a>(
     region: &mut Region<'a>,
     next: &mut u32,
@@ -25,6 +28,7 @@ fn visit_guarded<'a>(
                 visit(&mut owner.children, next, visitor);
             }
             Op::Component(owner) => {
+                *next += owner.callee.attached_count() as u32;
                 *next += owner.bindings.len() as u32;
                 visit(&mut owner.children, next, visitor);
             }
@@ -38,7 +42,7 @@ fn visit_guarded<'a>(
                 }
             }
             Op::And(owner) => visit(&mut owner.region, next, visitor),
-            Op::RenderExpr(host) => {
+            Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => {
                 for region in &mut host.regions {
                     visit(&mut region.region, next, visitor);
                 }
@@ -47,7 +51,12 @@ fn visit_guarded<'a>(
                 .regions_mut()
                 .for_each(|region| visit(region, next, visitor)),
             Op::OriginalFor(owner) => visit(&mut owner.region, next, visitor),
-            Op::Text(_) | Op::Interpolation(_) | Op::ChildValue(_) | Op::Comment(_) => {}
+            Op::Text(_)
+            | Op::Interpolation(_)
+            | Op::ChildValue(_)
+            | Op::SlotProbeLate(_)
+            | Op::SlotProbeOnce(_)
+            | Op::Comment(_) => {}
         }
     }
 }

@@ -147,7 +147,7 @@ fn l2<'a>(
                 );
                 path.pop();
             }
-            Op::RenderExpr(host) => {
+            Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => {
                 // Authored regions may execute together, repeatedly, or never.
                 // Do not manufacture mutually exclusive branch choices.
                 for region in &host.regions {
@@ -172,7 +172,12 @@ fn l2<'a>(
                 let step = scope_region(doc, for_op.span, &for_op.region.ops);
                 l2_step(doc, step, path, visitor);
             }
-            Op::Text(_) | Op::Interpolation(_) | Op::ChildValue(_) | Op::Comment(_) => {}
+            Op::Text(_)
+            | Op::Interpolation(_)
+            | Op::ChildValue(_)
+            | Op::SlotProbeLate(_)
+            | Op::SlotProbeOnce(_)
+            | Op::Comment(_) => {}
         }
     }
 }

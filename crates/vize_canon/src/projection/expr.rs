@@ -18,6 +18,7 @@ use vize_l2::op::{DynamicName, Op, Region};
 
 mod bindings;
 mod render_expr;
+mod slot_probe;
 use bindings::project_bindings;
 
 use crate::virtual_ts::ProjectionMapping;
@@ -55,6 +56,7 @@ fn project_op<D: ExprDialect>(document: &mut EmitDocument, dialect: &D, op: &Op<
             project_region(document, dialect, &element.children);
         }
         Op::Component(component) => {
+            slot_probe::project_callee(document, dialect, component);
             project_bindings(document, dialect, &component.bindings);
             project_region(document, dialect, &component.children);
         }
@@ -74,6 +76,10 @@ fn project_op<D: ExprDialect>(document: &mut EmitDocument, dialect: &D, op: &Op<
             project_region(document, dialect, &and.region);
         }
         Op::RenderExpr(host) => render_expr::project(document, dialect, host),
+        Op::SlotProbeLate(probe) | Op::SlotProbeOnce(probe) => {
+            slot_probe::project(document, dialect, probe)
+        }
+        Op::RenderSlotProbeOnce(host) => render_expr::project(document, dialect, host),
         Op::For(for_op) => {
             project_expr(document, dialect, for_op.binding.source);
             for region in for_op.regions() {
