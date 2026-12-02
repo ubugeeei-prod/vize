@@ -1,6 +1,7 @@
 use vize_carton::{FxHashMap, FxHashSet, String, ToCompactString};
 
 mod conditional;
+mod lexical;
 mod members;
 #[cfg(test)]
 use members::strip_comments;
@@ -388,7 +389,21 @@ fn split_top_level(input: &str, delimiter: char) -> Vec<String> {
     let mut depth = 0i32;
     let mut prev = '\0';
 
-    for ch in input.chars() {
+    let mut chars = input.chars().peekable();
+    while let Some(ch) = chars.next() {
+        // Comments and literal contents cannot change type nesting or split a union.
+        // Keep their original bytes in each part for subsequent parsing and diagnostics.
+        if matches!(ch, '\'' | '"' | '`') {
+            lexical::append_literal(&mut chars, &mut current, ch);
+            prev = ch;
+            continue;
+        }
+        if ch == '/' && matches!(chars.peek(), Some('/' | '*')) {
+            current.push(ch);
+            lexical::append_comment_tail(&mut chars, &mut current);
+            prev = '\0';
+            continue;
+        }
         match ch {
             '{' | '<' | '(' | '[' => depth += 1,
             '}' | ')' | ']' if depth > 0 => depth -= 1,
