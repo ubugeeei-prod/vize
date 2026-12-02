@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "sourceRecords": "actual frozen primary old diagnostic artifact",
+  "schemaSha256": "3fe34c6f11a061758049f4a306eed6a871f250103a5f432f7294e17ecb1000b4",
+  "results": [
+    {
+      "side": "base",
+      "actualCargoPackets": 463,
+      "rejectedProductMutants": 5
+    },
+    {
+      "side": "head",
+      "actualCargoPackets": 463,
+      "rejectedProductMutants": 5
+    }
+  ]
+}

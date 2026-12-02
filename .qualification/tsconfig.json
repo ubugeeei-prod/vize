@@ -1,0 +1,25 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "noUncheckedIndexedAccess": true
+  },
+  "files": [
+    "types.ts",
+    "rng.ts",
+    "prepare.ts",
+    "build-probes.ts",
+    "driver.ts",
+    "full-cli.ts",
+    "invoke.ts",
+    "metrics.ts",
+    "execute-native.ts",
+    "cache-campaign-packet.ts",
+    "cache-campaign-schema.ts",
+    "bind-build.ts",
+    "host-controls.ts",
+    "schema.ts"
+  ],
+  "include": [],
+  "exclude": [],
+  "references": []
+}
