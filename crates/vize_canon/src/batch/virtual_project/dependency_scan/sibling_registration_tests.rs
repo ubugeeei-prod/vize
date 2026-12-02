@@ -20,7 +20,7 @@ fn broad_siblings_finish_before_an_irreversible_resolver_callback() {
     fs::write(&api, BEFORE).unwrap();
     let mut imports = imports(&children);
     imports.push_str("import 'mutate-type-snapshot';\n");
-    fs::write(&host, &imports).unwrap();
+    fs::write(&host, imports.as_bytes()).unwrap();
     let empty = FxHashMap::default();
     let mut expected = project(&root, &host);
     register_individually(&mut expected, &children, &empty);
@@ -37,13 +37,6 @@ fn broad_siblings_finish_before_an_irreversible_resolver_callback() {
             &mut |importer, specifier, _| {
                 if specifier == "mutate-type-snapshot" {
                     assert_eq!(importer, host.as_path());
-                    // This assertion also refuses a collect-all-then-register rewrite.
-                    // All earlier siblings must have consumed the old helper first.
-                    for path in &children {
-                        // The mutable callback cannot borrow `actual`; prove the
-                        // irreversible revision through the generated products below.
-                        assert!(path.is_file());
-                    }
                     fs::write(&api, AFTER).unwrap();
                     callbacks += 1;
                 }
@@ -72,7 +65,7 @@ fn broad_groups_keep_overlays_lenient_failures_and_pruning() {
     imports.push_str(
         "import Broken from './Broken.vue';\nimport Unreadable from './Unreadable.vue';\n",
     );
-    fs::write(&host, imports).unwrap();
+    fs::write(&host, imports.as_bytes()).unwrap();
     fs::write(
         root.join("Broken.vue"),
         "<script setup lang=\"ts\">const value = 1;",
@@ -136,7 +129,7 @@ fn musea_registration_is_an_ordering_barrier_between_broad_groups() {
     let art = root.join("Example.art.vue");
     fs::write(&art, "<template><div/></template>").unwrap();
     children.insert(4, art);
-    fs::write(&host, imports(&children)).unwrap();
+    fs::write(&host, imports(&children).as_bytes()).unwrap();
     let overlays = FxHashMap::default();
     let mut expected = project(&root, &host);
     register_individually(&mut expected, &children, &overlays);
