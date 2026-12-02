@@ -10,9 +10,17 @@ pub enum ComponentCallee<'a> {
     /// Resolve an authored framework asset name.
     Asset(&'a str),
     /// Evaluate this attachment once before props and pass its value directly.
-    DirectValue(Box<'a, CalleeValue<'a>>),
+    DirectValue(Box<'a, CalleeValue<'a>>, ComponentChildren),
     /// Framework selection reads only the exact designated existing slot.
     FrameworkSelection(FrameworkSelection),
+}
+
+/// The authored call's component-child construction policy.
+/// This ordinary use policy grants no source or native-admission authority.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ComponentChildren {
+    Slots,
+    Array,
 }
 
 /// Nonzero arena allocation identifying one direct callee attachment.
@@ -152,14 +160,14 @@ impl<'a> ComponentCallee<'a> {
 
     pub fn direct_value(&self) -> Option<&CalleeValue<'a>> {
         match self {
-            Self::DirectValue(value) => Some(value),
+            Self::DirectValue(value, _) => Some(value),
             Self::Asset(_) | Self::FrameworkSelection(_) => None,
         }
     }
 
     pub const fn attached_count(&self) -> usize {
         match self {
-            Self::DirectValue(_) => 1,
+            Self::DirectValue(_, _) => 1,
             Self::Asset(_) | Self::FrameworkSelection(_) => 0,
         }
     }
@@ -167,7 +175,16 @@ impl<'a> ComponentCallee<'a> {
     pub fn asset_name(&self) -> Option<&'a str> {
         match self {
             Self::Asset(name) => Some(name),
-            Self::DirectValue(_) | Self::FrameworkSelection(_) => None,
+            Self::DirectValue(_, _) | Self::FrameworkSelection(_) => None,
+        }
+    }
+
+    /// The explicit direct-value policy; assets/selectors retain their own
+    /// existing framework meaning rather than acquiring an invented default.
+    pub const fn direct_children_policy(&self) -> Option<ComponentChildren> {
+        match self {
+            Self::DirectValue(_, policy) => Some(*policy),
+            Self::Asset(_) | Self::FrameworkSelection(_) => None,
         }
     }
 }

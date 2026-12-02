@@ -42,12 +42,15 @@ fn visit_region_guarded(
                 visit_nested(walk, &component.children.ops, inner, facts);
             }
             Op::Text(_) | Op::Comment(_) => {}
-            Op::Interpolation(interpolation) | Op::ChildValue(interpolation) => {
+            Op::Interpolation(interpolation)
+            | Op::ChildValue(interpolation)
+            | Op::SlotProbeLate(interpolation)
+            | Op::SlotProbeOnce(interpolation) => {
                 score(interpolation.expression, id, depth, facts);
             }
             Op::If(if_op) => visit_if(walk, if_op, id, depth, facts),
             Op::And(and) => visit_and(walk, and, id, depth, facts),
-            Op::RenderExpr(host) => {
+            Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => {
                 score(host.expression, id, depth, facts);
                 for region in &host.regions {
                     visit_nested(walk, &region.region.ops, depth, facts);

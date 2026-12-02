@@ -57,6 +57,7 @@ enum Owner<'a> {
         left: ExprRef<'a>,
     },
     RenderExpr {
+        kind: render_expr::RenderExprKind,
         expression: ExprRef<'a>,
         regions: vize_l0::Vec<'a, crate::op::RenderExprRegion<'a>>,
     },
@@ -85,6 +86,7 @@ mod and;
 mod binding;
 mod callback_for;
 mod callee;
+mod child;
 pub use callback_for::CallbackForHead;
 mod close;
 mod conditional;
@@ -161,28 +163,6 @@ impl<'a> Builder<'a> {
         check::expression(self.parts.source, id, expression, span)?;
         self.mint();
         self.push(Op::Interpolation(Box::new_in(
-            InterpolationOp {
-                expression,
-                raw_html: false,
-                span,
-            },
-            &self.allocator,
-        )));
-        Ok(id)
-    }
-
-    /// A JSX-style child value: text, a node or a list, never display text.
-    pub fn child_value(
-        &mut self,
-        expression: ExprRef<'a>,
-        span: Span,
-    ) -> Result<NodeId, L2TemplateError> {
-        let id = self.prepare(span)?;
-        check::expression(self.parts.source, id, expression, span)?;
-        self.mint();
-        // Raw child values need complete child patching on every target.
-        self.parts.features = self.parts.features.observing(OpFamily::ChildValue);
-        self.push(Op::ChildValue(Box::new_in(
             InterpolationOp {
                 expression,
                 raw_html: false,

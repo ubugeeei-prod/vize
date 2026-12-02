@@ -231,8 +231,10 @@ pub struct Slot {
 impl Page {
     /// Project a live arena tree into the frozen role-free document model.
     ///
-    /// Direct callees regain their old first synthetic `is` binding. This is
-    /// intentionally one-way: parsed bytes cannot reconstruct callee roles or
+    /// Direct callees regain their old first synthetic `is` binding. Explicit
+    /// probes project to the old child/host payload with the same count,
+    /// operand and span. This is intentionally one-way: parsed bytes cannot
+    /// reconstruct use roles or
     /// certify original source. Use [`super::SemanticPage`] for semantic keys.
     #[must_use]
     pub fn of(ops: &[IrOp<'_>]) -> Self {
@@ -281,11 +283,13 @@ fn own_op_guarded(op: &IrOp<'_>) -> Op {
             raw_html: interpolation.raw_html,
             span: interpolation.span,
         }),
-        IrOp::ChildValue(child) => Op::ChildValue(Interpolation {
-            expression: own_expr(&child.expression),
-            raw_html: child.raw_html,
-            span: child.span,
-        }),
+        IrOp::ChildValue(child) | IrOp::SlotProbeLate(child) | IrOp::SlotProbeOnce(child) => {
+            Op::ChildValue(Interpolation {
+                expression: own_expr(&child.expression),
+                raw_html: child.raw_html,
+                span: child.span,
+            })
+        }
         IrOp::Comment(comment) => Op::Comment(Comment {
             content: String::from(comment.content),
             span: comment.span,
@@ -307,7 +311,7 @@ fn own_op_guarded(op: &IrOp<'_>) -> Op {
             ops: own_region(&and.region),
             span: and.span,
         }),
-        IrOp::RenderExpr(host) => Op::RenderExpr(RenderExpr {
+        IrOp::RenderExpr(host) | IrOp::RenderSlotProbeOnce(host) => Op::RenderExpr(RenderExpr {
             expression: own_expr(&host.expression),
             regions: host
                 .regions

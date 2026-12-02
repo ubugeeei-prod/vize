@@ -6,6 +6,12 @@ use crate::expr::ExprRef;
 use crate::op::{Region, RenderExprRegion};
 use vize_l0::{Span, id::NodeId};
 
+#[derive(Clone, Copy)]
+pub(super) enum RenderExprKind {
+    Child,
+    SlotProbeOnce,
+}
+
 /// The lazy regions of one host expression, in authored order.
 pub struct RenderExprBuilder<'s, 'a> {
     builder: &'s mut Builder<'a>,
@@ -30,12 +36,33 @@ impl<'a> Builder<'a> {
         span: Span,
         regions: impl FnOnce(&mut RenderExprBuilder<'_, 'a>, NodeId),
     ) -> Result<NodeId, L2TemplateError> {
+        self.render_host(RenderExprKind::Child, expression, span, regions)
+    }
+
+    /// Evaluate one retained host after props; its JSX regions remain lazy.
+    pub fn render_slot_probe_once(
+        &mut self,
+        expression: ExprRef<'a>,
+        span: Span,
+        regions: impl FnOnce(&mut RenderExprBuilder<'_, 'a>, NodeId),
+    ) -> Result<NodeId, L2TemplateError> {
+        self.render_host(RenderExprKind::SlotProbeOnce, expression, span, regions)
+    }
+
+    fn render_host(
+        &mut self,
+        kind: RenderExprKind,
+        expression: ExprRef<'a>,
+        span: Span,
+        regions: impl FnOnce(&mut RenderExprBuilder<'_, 'a>, NodeId),
+    ) -> Result<NodeId, L2TemplateError> {
         let id = self.prepare(span)?;
         check::expression(self.parts.source, id, expression, span)?;
         self.mint();
         self.frames.push(Frame {
             id,
             owner: Owner::RenderExpr {
+                kind,
                 expression,
                 regions: vize_l0::Vec::new_in(&self.allocator),
             },
@@ -58,6 +85,7 @@ impl<'a> Builder<'a> {
         let Owner::RenderExpr {
             expression,
             regions,
+            ..
         } = &frame.owner
         else {
             return Err(L2TemplateError::UnfinishedOwner { node: id });
@@ -93,6 +121,7 @@ impl<'a> Builder<'a> {
         let Owner::RenderExpr {
             expression,
             regions,
+            ..
         } = &frame.owner
         else {
             return Err(L2TemplateError::UnfinishedOwner { node });

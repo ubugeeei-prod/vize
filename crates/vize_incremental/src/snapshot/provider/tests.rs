@@ -53,13 +53,16 @@ fn capture(arena: &Allocator, direct: bool, start: u32) -> SemanticRegionLowerin
     let value = ExprRef::Js(JsExpr::parse_in(arena, "Chosen", span).unwrap());
     let (callee, bindings) = if direct {
         (
-            ComponentCallee::DirectValue(Box::new_in(
-                CalleeValue {
-                    expression: value,
-                    span,
-                },
-                &arena,
-            )),
+            ComponentCallee::DirectValue(
+                Box::new_in(
+                    CalleeValue {
+                        expression: value,
+                        span,
+                    },
+                    &arena,
+                ),
+                vize_l2::op::ComponentChildren::Slots,
+            ),
             ArenaVec::new_in(&arena),
         )
     } else {

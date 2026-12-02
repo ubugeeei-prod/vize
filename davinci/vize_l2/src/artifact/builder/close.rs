@@ -81,16 +81,25 @@ impl<'a> Builder<'a> {
                 &self.allocator,
             )),
             Owner::RenderExpr {
+                kind,
                 expression,
                 regions,
-            } => Op::RenderExpr(Box::new_in(
-                crate::op::RenderExprOp {
-                    expression,
-                    regions,
-                    span,
-                },
-                &self.allocator,
-            )),
+            } => {
+                let payload = Box::new_in(
+                    crate::op::RenderExprOp {
+                        expression,
+                        regions,
+                        span,
+                    },
+                    &self.allocator,
+                );
+                match kind {
+                    super::render_expr::RenderExprKind::Child => Op::RenderExpr(payload),
+                    super::render_expr::RenderExprKind::SlotProbeOnce => {
+                        Op::RenderSlotProbeOnce(payload)
+                    }
+                }
+            }
             Owner::RenderRegion => {
                 self.close_render_region(children, span);
                 return ClosedFrame {

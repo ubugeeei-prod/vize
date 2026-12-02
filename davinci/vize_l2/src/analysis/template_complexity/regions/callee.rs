@@ -12,7 +12,7 @@ pub(in crate::analysis) fn component_bindings(
 ) -> u32 {
     match &component.callee {
         ComponentCallee::Asset(_) => owner_bindings(walk, &component.bindings, depth, facts),
-        ComponentCallee::DirectValue(value) => {
+        ComponentCallee::DirectValue(value, _) => {
             let id = walk.mint_attached();
             score(value.expression, id, depth, facts);
             owner_bindings(walk, &component.bindings, depth, facts)

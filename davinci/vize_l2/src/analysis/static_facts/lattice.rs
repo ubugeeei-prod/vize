@@ -182,7 +182,7 @@ fn visit_region_guarded<const LAZY: bool, P: ProvenanceSink, R: RemarkSink>(
                 nested: true,
                 native: true,
             },
-            Op::ChildValue(_) => Contribution {
+            Op::ChildValue(_) | Op::SlotProbeLate(_) | Op::SlotProbeOnce(_) => Contribution {
                 level: ChildLevel::Dynamic,
                 nested: false,
                 native: false,
@@ -224,7 +224,7 @@ fn visit_region_guarded<const LAZY: bool, P: ProvenanceSink, R: RemarkSink>(
                     native: false,
                 }
             }
-            Op::RenderExpr(host) => {
+            Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => {
                 for region in &host.regions {
                     visit_region_with::<true, P, R>(
                         walk,

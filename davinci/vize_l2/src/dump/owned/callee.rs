@@ -10,12 +10,12 @@ use crate::op::{ComponentCallee, ComponentOp};
 pub(super) fn project(component: &ComponentOp<'_>) -> Component {
     let name = match &component.callee {
         ComponentCallee::Asset(name) => *name,
-        ComponentCallee::DirectValue(_) => "component",
+        ComponentCallee::DirectValue(_, _) => "component",
         ComponentCallee::FrameworkSelection(selection) => selection.transport_spelling().name(),
     };
     let mut bindings =
         Vec::with_capacity(component.bindings.len() + component.callee.attached_count());
-    if let ComponentCallee::DirectValue(value) = &component.callee {
+    if let ComponentCallee::DirectValue(value, _) = &component.callee {
         bindings.push(Binding::Bind(Bind {
             name: Some(Name::Static(String::from("is"))),
             modifiers: Vec::new(),

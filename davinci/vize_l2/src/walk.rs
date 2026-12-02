@@ -143,14 +143,19 @@ fn visit_ops_guarded<'a>(
                 walk.skip(component.bindings.len());
                 visit_ops(walk, &mut component.children.ops, visit);
             }
-            Op::Text(_) | Op::Interpolation(_) | Op::ChildValue(_) | Op::Comment(_) => {}
+            Op::Text(_)
+            | Op::Interpolation(_)
+            | Op::ChildValue(_)
+            | Op::SlotProbeLate(_)
+            | Op::SlotProbeOnce(_)
+            | Op::Comment(_) => {}
             Op::If(if_op) => {
                 for branch in if_op.branches.iter_mut() {
                     visit_ops(walk, &mut branch.region.ops, visit);
                 }
             }
             Op::And(and) => visit_ops(walk, &mut and.region.ops, visit),
-            Op::RenderExpr(host) => {
+            Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => {
                 for region in &mut host.regions {
                     visit_ops(walk, &mut region.region.ops, visit);
                 }

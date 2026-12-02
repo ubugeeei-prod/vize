@@ -54,8 +54,8 @@ mod original_for;
 pub use element::{Attribute, ComponentOp, ElementOp, Namespace};
 mod callee;
 pub use callee::{
-    CalleeValue, ComponentCallee, ComponentTransportSpelling, FrameworkSelection,
-    FrameworkSelectorKind, InvalidCallee,
+    CalleeValue, ComponentCallee, ComponentChildren, ComponentTransportSpelling,
+    FrameworkSelection, FrameworkSelectorKind, InvalidCallee,
 };
 pub use handler::{HandlerId, OnHandlerRef};
 pub use model::{BindingContract, ModelOp};
@@ -107,6 +107,12 @@ pub enum Op<'a> {
     And(Box<'a, AndOp<'a>>),
     /// `ui.render-expr` - complete host control flow with lazy render regions.
     RenderExpr(Box<'a, RenderExprOp<'a>>),
+    /// `ui.slot-probe-late` - probe the value now, preserving later reads.
+    SlotProbeLate(Box<'a, InterpolationOp<'a>>),
+    /// `ui.slot-probe-once` - evaluate the authored operand once after props.
+    SlotProbeOnce(Box<'a, InterpolationOp<'a>>),
+    /// `ui.render-slot-probe-once` - capture one lazy-host result after props.
+    RenderSlotProbeOnce(Box<'a, RenderExprOp<'a>>),
 }
 
 impl Op<'_> {
@@ -124,6 +130,9 @@ impl Op<'_> {
             Self::If(_) => "ui.if",
             Self::And(_) => "ui.and",
             Self::RenderExpr(_) => "ui.render-expr",
+            Self::SlotProbeLate(_) => "ui.slot-probe-late",
+            Self::SlotProbeOnce(_) => "ui.slot-probe-once",
+            Self::RenderSlotProbeOnce(_) => "ui.render-slot-probe-once",
             Self::For(_) => "ui.for",
             Self::OriginalFor(_) => "ui.for",
             Self::Slot(_) => "ui.slot",

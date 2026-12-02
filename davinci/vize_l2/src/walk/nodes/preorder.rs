@@ -13,12 +13,18 @@ pub(crate) fn visit_sealed_nodes<'s, 'a>(
         let (bindings, children): (&[BindingOp<'a>], &[Op<'a>]) = match op {
             Op::Element(element) => (&element.bindings, &element.children.ops),
             Op::Component(component) => (&component.bindings, &component.children.ops),
-            Op::Text(_) | Op::Interpolation(_) | Op::ChildValue(_) | Op::Comment(_) => (&[], &[]),
+            Op::Text(_)
+            | Op::Interpolation(_)
+            | Op::ChildValue(_)
+            | Op::SlotProbeLate(_)
+            | Op::SlotProbeOnce(_)
+            | Op::Comment(_) => (&[], &[]),
             // The original event walker owns the shape of branches, loop
             // fallbacks and slots. It mints the wrapper and all its descendants.
             Op::If(_)
             | Op::And(_)
             | Op::RenderExpr(_)
+            | Op::RenderSlotProbeOnce(_)
             | Op::For(_)
             | Op::OriginalFor(_)
             | Op::Slot(_) => {
@@ -50,8 +56,12 @@ pub(crate) fn visit_sealed_nodes<'s, 'a>(
             match children {
                 [] => {}
                 [
-                    leaf
-                    @ (Op::Text(_) | Op::Interpolation(_) | Op::ChildValue(_) | Op::Comment(_)),
+                    leaf @ (Op::Text(_)
+                    | Op::Interpolation(_)
+                    | Op::ChildValue(_)
+                    | Op::SlotProbeLate(_)
+                    | Op::SlotProbeOnce(_)
+                    | Op::Comment(_)),
                 ] => {
                     visit(walk.mint().ok_or(NodeLimit)?, NodeRef::Op(leaf));
                 }

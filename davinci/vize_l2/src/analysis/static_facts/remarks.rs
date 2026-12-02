@@ -131,7 +131,7 @@ pub(super) fn component<R: RemarkSink>(
     }
     let label = match &component.callee {
         ComponentCallee::Asset(name) => *name,
-        ComponentCallee::DirectValue(_) => "direct-value",
+        ComponentCallee::DirectValue(_, _) => "direct-value",
         ComponentCallee::FrameworkSelection(_) => "framework-selection",
     };
     props_result(

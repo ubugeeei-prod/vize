@@ -118,14 +118,19 @@ fn regions<'s, 'a>(
                     bindings(walk, &component.bindings, id, span, visit)?;
                     regions(walk, &component.children.ops, Some(id), Some(span), visit)?;
                 }
-                Op::Text(_) | Op::Interpolation(_) | Op::ChildValue(_) | Op::Comment(_) => {}
+                Op::Text(_)
+                | Op::Interpolation(_)
+                | Op::ChildValue(_)
+                | Op::SlotProbeLate(_)
+                | Op::SlotProbeOnce(_)
+                | Op::Comment(_) => {}
                 Op::If(if_op) => {
                     for branch in &if_op.branches {
                         regions(walk, &branch.region.ops, Some(id), Some(branch.span), visit)?;
                     }
                 }
                 Op::And(and) => regions(walk, &and.region.ops, Some(id), Some(span), visit)?,
-                Op::RenderExpr(host) => {
+                Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => {
                     for region in &host.regions {
                         regions(walk, &region.region.ops, Some(id), Some(region.span), visit)?;
                     }

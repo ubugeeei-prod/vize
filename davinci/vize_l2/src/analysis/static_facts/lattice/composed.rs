@@ -171,7 +171,7 @@ impl<P: ProvenanceSink, R: RemarkSink> Walk<'_, P, R> {
                     native: true,
                 }
             }
-            Op::ChildValue(value) => {
+            Op::ChildValue(value) | Op::SlotProbeLate(value) | Op::SlotProbeOnce(value) => {
                 complexity::score(value.expression, id, depth, &mut self.complexity);
                 dynamic
             }
@@ -194,7 +194,7 @@ impl<P: ProvenanceSink, R: RemarkSink> Walk<'_, P, R> {
                 self.region::<LAZY>(&and.region.ops, ns, depth + 1);
                 dynamic
             }
-            Op::RenderExpr(host) => {
+            Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host) => {
                 complexity::score(host.expression, id, depth, &mut self.complexity);
                 for region in &host.regions {
                     self.region::<true>(&region.region.ops, ns, depth);

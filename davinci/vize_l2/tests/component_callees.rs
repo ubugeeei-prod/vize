@@ -30,13 +30,16 @@ fn expression<'a>(arena: &'a Allocator, source: &'a str, text: &'a str) -> ExprR
 }
 
 fn direct<'a>(arena: &'a Allocator, value: ExprRef<'a>) -> ComponentCallee<'a> {
-    ComponentCallee::DirectValue(Box::new_in(
-        CalleeValue {
-            expression: value,
-            span: value.span(),
-        },
-        &arena,
-    ))
+    ComponentCallee::DirectValue(
+        Box::new_in(
+            CalleeValue {
+                expression: value,
+                span: value.span(),
+            },
+            &arena,
+        ),
+        vize_l2::op::ComponentChildren::Slots,
+    )
 }
 
 fn binding<'a>(arena: &'a Allocator, value: ExprRef<'a>) -> BindingOp<'a> {

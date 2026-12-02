@@ -6,35 +6,40 @@ use vize_l0::stage::Stage;
 use vize_l0::{Span, ensure_sufficient_stack};
 
 use super::Page;
-use crate::op::{ComponentCallee, FrameworkSelectorKind, Op};
+use crate::op::{ComponentCallee, ComponentChildren, FrameworkSelectorKind, Op};
 
 /// Owned semantic key input. The legacy page remains a one-way projection.
 ///
 /// This carries current IR roles, never source or native-admission authority.
 /// The retained expression payload/source/span is included in `transport` at
-/// the direct callee's former synthetic binding position. `callees` preserves
+/// the direct callee's former synthetic binding position. `roles` preserves
 /// the role and exact selector position that transport necessarily loses.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SemanticPage {
     transport: Page,
-    callees: Vec<CalleeRole>,
+    roles: Vec<SemanticRole>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-enum CalleeRole {
-    Asset,
-    DirectValue(Span),
-    FrameworkSelection(FrameworkSelectorKind, usize),
+enum SemanticRole {
+    ComponentAsset,
+    ComponentDirectValue(Span, ComponentChildren),
+    ComponentFrameworkSelection(FrameworkSelectorKind, usize),
+    ChildValue,
+    SlotProbeLate,
+    SlotProbeOnce,
+    RenderExpr,
+    RenderSlotProbeOnce,
 }
 
 impl SemanticPage {
     /// Capture the current semantic roles in the same preorder as the page.
     pub fn of(ops: &[Op<'_>]) -> Self {
-        let mut callees = Vec::new();
-        collect(ops, &mut callees);
+        let mut roles = Vec::new();
+        collect(ops, &mut roles);
         Self {
             transport: Page::of(ops),
-            callees,
+            roles,
         }
     }
 
@@ -54,8 +59,8 @@ impl SemanticPage {
     pub fn shifted(&self, from: u32, to: u32) -> Option<Self> {
         let mut moved = self.clone();
         super::shift::try_shift_ops(&mut moved.transport.ops, from, to).ok()?;
-        for role in &mut moved.callees {
-            if let CalleeRole::DirectValue(span) = role {
+        for role in &mut moved.roles {
+            if let SemanticRole::ComponentDirectValue(span, _) = role {
                 super::shift::offset_span(span, from, to).ok()?;
             }
         }
@@ -66,13 +71,13 @@ impl SemanticPage {
     pub fn assemble<'s>(pages: impl IntoIterator<Item = &'s Self>) -> Self {
         let mut page = Self {
             transport: Page::default(),
-            callees: Vec::new(),
+            roles: Vec::new(),
         };
         for part in pages {
             page.transport
                 .ops
                 .extend(part.transport.ops.iter().cloned());
-            page.callees.extend(part.callees.iter().cloned());
+            page.roles.extend(part.roles.iter().cloned());
         }
         page
     }
@@ -80,21 +85,26 @@ impl SemanticPage {
 
 impl KeyedArtifact for SemanticPage {
     const STAGE: Stage = Stage::Semantic;
-    // Recipe 4 remains the historical role-free page's exact public contract.
+    // Recipe 4 remains frozen. This still-unpublished recipe 5 uses the complete
+    // ordered use-role stream, including default child/host uses.
     const SCHEMA_VERSION: u32 = schema::L2_SEMANTIC_PAGE;
 
     fn feed_key(&self, sink: &mut KeySink) {
         self.transport.feed_key(sink);
-        sink.feed_str("vize.l2.component-callee-roles.v1");
-        sink.feed_str(&self.callees.len().to_string());
-        for role in &self.callees {
+        sink.feed_str("vize.l2.use-roles.v2");
+        sink.feed_str(&self.roles.len().to_string());
+        for role in &self.roles {
             match role {
-                CalleeRole::Asset => sink.feed_tag(0),
-                CalleeRole::DirectValue(span) => {
+                SemanticRole::ComponentAsset => sink.feed_tag(0),
+                SemanticRole::ComponentDirectValue(span, children) => {
                     sink.feed_tag(1);
                     sink.feed_span(*span);
+                    sink.feed_tag(match children {
+                        ComponentChildren::Slots => 0,
+                        ComponentChildren::Array => 1,
+                    });
                 }
-                CalleeRole::FrameworkSelection(kind, index) => {
+                SemanticRole::ComponentFrameworkSelection(kind, index) => {
                     sink.feed_tag(2);
                     sink.feed_tag(match kind {
                         FrameworkSelectorKind::Attribute => 0,
@@ -102,21 +112,31 @@ impl KeyedArtifact for SemanticPage {
                     });
                     sink.feed_str(&index.to_string());
                 }
+                SemanticRole::ChildValue => sink.feed_tag(3),
+                SemanticRole::SlotProbeLate => sink.feed_tag(4),
+                SemanticRole::SlotProbeOnce => sink.feed_tag(5),
+                SemanticRole::RenderExpr => sink.feed_tag(6),
+                SemanticRole::RenderSlotProbeOnce => sink.feed_tag(7),
             }
         }
     }
 }
 
-fn collect(ops: &[Op<'_>], roles: &mut Vec<CalleeRole>) {
+fn collect(ops: &[Op<'_>], roles: &mut Vec<SemanticRole>) {
     ensure_sufficient_stack(|| {
         for op in ops {
             match op {
                 Op::Component(component) => {
                     roles.push(match &component.callee {
-                        ComponentCallee::Asset(_) => CalleeRole::Asset,
-                        ComponentCallee::DirectValue(value) => CalleeRole::DirectValue(value.span),
+                        ComponentCallee::Asset(_) => SemanticRole::ComponentAsset,
+                        ComponentCallee::DirectValue(value, children) => {
+                            SemanticRole::ComponentDirectValue(value.span, *children)
+                        }
                         ComponentCallee::FrameworkSelection(selection) => {
-                            CalleeRole::FrameworkSelection(selection.kind(), selection.index())
+                            SemanticRole::ComponentFrameworkSelection(
+                                selection.kind(),
+                                selection.index(),
+                            )
                         }
                     });
                     collect(&component.children.ops, roles);
@@ -129,10 +149,20 @@ fn collect(ops: &[Op<'_>], roles: &mut Vec<CalleeRole>) {
                 }
                 Op::And(and) => collect(&and.region.ops, roles),
                 Op::RenderExpr(host) => {
+                    roles.push(SemanticRole::RenderExpr);
                     for region in &host.regions {
                         collect(&region.region.ops, roles);
                     }
                 }
+                Op::RenderSlotProbeOnce(host) => {
+                    roles.push(SemanticRole::RenderSlotProbeOnce);
+                    for region in &host.regions {
+                        collect(&region.region.ops, roles);
+                    }
+                }
+                Op::ChildValue(_) => roles.push(SemanticRole::ChildValue),
+                Op::SlotProbeLate(_) => roles.push(SemanticRole::SlotProbeLate),
+                Op::SlotProbeOnce(_) => roles.push(SemanticRole::SlotProbeOnce),
                 Op::For(iteration) => {
                     for region in iteration.regions() {
                         collect(&region.ops, roles);
@@ -140,7 +170,7 @@ fn collect(ops: &[Op<'_>], roles: &mut Vec<CalleeRole>) {
                 }
                 Op::OriginalFor(iteration) => collect(&iteration.region.ops, roles),
                 Op::Slot(slot) => collect(&slot.fallback.ops, roles),
-                Op::Text(_) | Op::Interpolation(_) | Op::ChildValue(_) | Op::Comment(_) => {}
+                Op::Text(_) | Op::Interpolation(_) | Op::Comment(_) => {}
             }
         }
     });

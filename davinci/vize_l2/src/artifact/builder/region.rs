@@ -126,6 +126,20 @@ impl<'a> RegionBuilder<'_, 'a> {
     ) -> Result<NodeId, L2TemplateError> {
         self.builder.child_value(expression, span)
     }
+    pub fn slot_probe_late(
+        &mut self,
+        expression: ExprRef<'a>,
+        span: Span,
+    ) -> Result<NodeId, L2TemplateError> {
+        self.builder.slot_probe_late(expression, span)
+    }
+    pub fn slot_probe_once(
+        &mut self,
+        expression: ExprRef<'a>,
+        span: Span,
+    ) -> Result<NodeId, L2TemplateError> {
+        self.builder.slot_probe_once(expression, span)
+    }
     /// Create one host-syntax `ui.for`; the callback builds its body, then
     /// optionally its `@empty` region.
     pub fn host_for(
@@ -163,6 +177,15 @@ impl<'a> RegionBuilder<'_, 'a> {
         regions: impl FnOnce(&mut super::RenderExprBuilder<'_, 'a>, NodeId),
     ) -> Result<NodeId, L2TemplateError> {
         self.builder.render_expr(expression, span, regions)
+    }
+    pub fn render_slot_probe_once(
+        &mut self,
+        expression: ExprRef<'a>,
+        span: Span,
+        regions: impl FnOnce(&mut super::RenderExprBuilder<'_, 'a>, NodeId),
+    ) -> Result<NodeId, L2TemplateError> {
+        self.builder
+            .render_slot_probe_once(expression, span, regions)
     }
     /// Create one `ui.if`; the callback adds its branches in authored order.
     pub fn conditional(

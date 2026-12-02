@@ -108,7 +108,7 @@ fn check_node(
     if let Some(error) = error {
         return Err(error);
     }
-    if let NodeRef::Op(Op::RenderExpr(host)) = node {
+    if let NodeRef::Op(Op::RenderExpr(host) | Op::RenderSlotProbeOnce(host)) = node {
         render_expression(
             parts.source,
             id,

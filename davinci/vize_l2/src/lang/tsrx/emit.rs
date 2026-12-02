@@ -182,13 +182,16 @@ fn element<'a>(
         builder.observe(OpFamily::SlotCarrier);
         let callee = match tag {
             None => op::ComponentCallee::Asset(name),
-            Some((span, ast)) => op::ComponentCallee::DirectValue(vize_l0::Box::new_in(
-                op::CalleeValue {
-                    expression: ExprRef::Js(expression(cx.allocator, cx.source, ast)?),
-                    span,
-                },
-                &cx.allocator,
-            )),
+            Some((span, ast)) => op::ComponentCallee::DirectValue(
+                vize_l0::Box::new_in(
+                    op::CalleeValue {
+                        expression: ExprRef::Js(expression(cx.allocator, cx.source, ast)?),
+                        span,
+                    },
+                    &cx.allocator,
+                ),
+                op::ComponentChildren::Slots,
+            ),
         };
         builder.component_callee(callee, attributes, element.span, |region, _| {
             body(region, parent);

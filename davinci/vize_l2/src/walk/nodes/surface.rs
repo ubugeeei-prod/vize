@@ -26,11 +26,14 @@ impl<'s, 'a> NodeRef<'s, 'a> {
                 Op::Element(it) => it.span,
                 Op::Component(it) => it.span,
                 Op::Text(it) => it.span,
-                Op::Interpolation(it) | Op::ChildValue(it) => it.span,
+                Op::Interpolation(it)
+                | Op::ChildValue(it)
+                | Op::SlotProbeLate(it)
+                | Op::SlotProbeOnce(it) => it.span,
                 Op::Comment(it) => it.span,
                 Op::If(it) => it.span,
                 Op::And(it) => it.span,
-                Op::RenderExpr(it) => it.span,
+                Op::RenderExpr(it) | Op::RenderSlotProbeOnce(it) => it.span,
                 Op::For(it) => it.span,
                 Op::OriginalFor(it) => it.span,
                 Op::Slot(it) => it.span,
@@ -68,10 +71,13 @@ impl<'s, 'a> NodeRef<'s, 'a> {
                 Op::Text(_)
                 | Op::Interpolation(_)
                 | Op::ChildValue(_)
+                | Op::SlotProbeLate(_)
+                | Op::SlotProbeOnce(_)
                 | Op::Comment(_)
                 | Op::If(_)
                 | Op::And(_)
                 | Op::RenderExpr(_)
+                | Op::RenderSlotProbeOnce(_)
                 | Op::For(_)
                 | Op::OriginalFor(_),
             )
@@ -105,14 +111,17 @@ impl<'s, 'a> NodeRef<'s, 'a> {
             Self::Callee(value) => visit(value.expression),
             Self::Op(op) => match op {
                 Op::Element(_) | Op::Component(_) | Op::Text(_) | Op::Comment(_) => {}
-                Op::Interpolation(it) | Op::ChildValue(it) => visit(it.expression),
+                Op::Interpolation(it)
+                | Op::ChildValue(it)
+                | Op::SlotProbeLate(it)
+                | Op::SlotProbeOnce(it) => visit(it.expression),
                 Op::If(it) => {
                     for branch in &it.branches {
                         optional(branch.condition, visit);
                     }
                 }
                 Op::And(it) => visit(it.left),
-                Op::RenderExpr(it) => visit(it.expression),
+                Op::RenderExpr(it) | Op::RenderSlotProbeOnce(it) => visit(it.expression),
                 Op::For(it) => {
                     visit(it.binding.source);
                     visit(it.binding.value);

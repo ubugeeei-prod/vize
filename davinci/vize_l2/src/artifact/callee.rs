@@ -81,10 +81,13 @@ impl<'s, 'a> CalleeOp<'s, 'a> {
             | Op::Text(_)
             | Op::Interpolation(_)
             | Op::ChildValue(_)
+            | Op::SlotProbeLate(_)
+            | Op::SlotProbeOnce(_)
             | Op::Comment(_)
             | Op::If(_)
             | Op::And(_)
             | Op::RenderExpr(_)
+            | Op::RenderSlotProbeOnce(_)
             | Op::For(_)
             | Op::OriginalFor(_)
             | Op::Slot(_) => None,
@@ -106,7 +109,7 @@ impl<'s, 'a> CalleeOp<'s, 'a> {
                 }
             }
             Op::And(it) => region(&it.region),
-            Op::RenderExpr(it) => {
+            Op::RenderExpr(it) | Op::RenderSlotProbeOnce(it) => {
                 for part in &it.regions {
                     region(&part.region);
                 }
@@ -119,7 +122,12 @@ impl<'s, 'a> CalleeOp<'s, 'a> {
             }
             Op::OriginalFor(it) => region(&it.region),
             Op::Slot(it) => region(&it.fallback),
-            Op::Text(_) | Op::Interpolation(_) | Op::ChildValue(_) | Op::Comment(_) => {}
+            Op::Text(_)
+            | Op::Interpolation(_)
+            | Op::ChildValue(_)
+            | Op::SlotProbeLate(_)
+            | Op::SlotProbeOnce(_)
+            | Op::Comment(_) => {}
         }
     }
 }
