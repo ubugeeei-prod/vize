@@ -81,7 +81,7 @@ fn recorded_newline_component_name_retains_all_lowering_laws() {
         "ns=svg",
     ] {
         for quote in ['\"', '\''] {
-            let input = format!("<button is={quote}vue:{name}{quote} />");
+            let input = vize_l0::cstr!("<button is={quote}vue:{name}{quote} />");
             crate::support::assert_sound(&input, name);
         }
     }

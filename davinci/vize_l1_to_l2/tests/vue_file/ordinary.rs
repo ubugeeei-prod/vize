@@ -23,8 +23,9 @@ fn original_js_and_ts_empty_default_complete_with_directives_comments_and_zero_b
             2,
         ),
     ] {
-        let source =
-            format!("🌸<script>{content}</script><template><p>kept<!--tail--></p></template>");
+        let source = vize_l0::cstr!(
+            "🌸<script>{content}</script><template><p>kept<!--tail--></p></template>"
+        );
         let (syntax, script_block) = script(&arena, &source, content, lang).unwrap();
         let original = syntax.program().unwrap();
         let mut producer = VueL2IrProducer::new(&arena, &source).unwrap();
@@ -125,7 +126,7 @@ fn similar_options_families_keep_the_original_staged_issue_and_never_start_templ
             "export default {};",
         ),
     ] {
-        let source = format!("<script>{content}</script><template>kept</template>");
+        let source = vize_l0::cstr!("<script>{content}</script><template>kept</template>");
         let (syntax, script_block) = script(&arena, &source, content, lang).unwrap();
         assert_eq!(syntax.diagnostics().count(), 0, "{content}");
         let mut producer = VueL2IrProducer::new(&arena, &source).unwrap();
@@ -150,7 +151,9 @@ fn similar_options_families_keep_the_original_staged_issue_and_never_start_templ
             assert_eq!(issue.unit, Some(unit));
             assert_eq!(issue.scope, Some(rejected.ordinary().unwrap().scope()));
             assert_eq!(
-                &source[issue.span.start as usize..issue.span.end as usize],
+                source
+                    .get(issue.span.start as usize..issue.span.end as usize)
+                    .unwrap(),
                 expected
             );
         }
@@ -240,7 +243,9 @@ fn template_interruption_keeps_the_staged_options_issue_and_all_original_owners(
         .unwrap();
     assert_eq!(issue.unit, Some(unit));
     assert_eq!(
-        &source[issue.span.start as usize..issue.span.end as usize],
+        source
+            .get(issue.span.start as usize..issue.span.end as usize)
+            .unwrap(),
         "export default {};"
     );
     let partial = rejected.rejected_file().unwrap();

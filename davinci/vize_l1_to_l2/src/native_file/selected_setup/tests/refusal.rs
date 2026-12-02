@@ -16,7 +16,7 @@ fn setup_eligibility_refuses_before_any_original_template_node_and_keeps_stock_o
         "",
     ] {
         let arena = Allocator::default();
-        let source = std::format!(
+        let source = vize_l0::cstr!(
             "<template><i title='must not mint'/></template><script setup lang=ts>{content}</script>"
         );
         let owner = lower_selected_setup_sfc_native(&arena, &source, options());

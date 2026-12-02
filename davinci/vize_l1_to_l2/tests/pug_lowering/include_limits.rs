@@ -6,10 +6,16 @@ struct Branching {
     reads: usize,
 }
 
+impl Branching {
+    fn assert_read_budget(&self) {
+        assert!(self.reads <= 4096, "acyclic graph exceeded the load budget");
+    }
+}
+
 impl PugIncludes for Branching {
     fn read(&mut self, _from: &str, path: &str) -> Result<(String, String), String> {
         self.reads += 1;
-        assert!(self.reads <= 4096, "acyclic graph exceeded the load budget");
+        self.assert_read_budget();
         let depth = path
             .trim_end_matches(".pug")
             .parse::<usize>()
@@ -59,7 +65,7 @@ impl PugIncludes for Raw {
 
 #[test]
 fn cached_includes_have_an_independent_expansion_budget() {
-    let source = format!(
+    let source = vize_l0::cstr!(
         "mixin leaf\n  include leaf.txt\n{}",
         "+leaf()\n".repeat(4097)
     );
@@ -78,7 +84,7 @@ fn cached_includes_have_an_independent_expansion_budget() {
 
 #[test]
 fn cached_raw_files_cannot_multiply_output_past_sixteen_mib() {
-    let source = format!("mixin leaf\n  include leaf.txt\n{}", "+leaf()\n".repeat(9));
+    let source = vize_l0::cstr!("mixin leaf\n  include leaf.txt\n{}", "+leaf()\n".repeat(9));
     let mut reader = Raw {
         reads: 0,
         bytes: 2 * 1024 * 1024,
@@ -105,7 +111,7 @@ fn absolute_paths_never_reach_the_host_reader() {
         r"\\server\share\root.pug",
         r"\\?\C:\root.pug",
     ] {
-        let source = format!("include {path}\n");
+        let source = vize_l0::cstr!("include {path}\n");
         let mut reader = Raw { reads: 0, bytes: 1 };
         let result = derive_template_source_including(
             &source,

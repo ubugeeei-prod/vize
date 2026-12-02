@@ -10,10 +10,18 @@ use vize_l2::artifact::Builder;
 use vize_l2::expr::ExprRef;
 use vize_l2::op::{BindingOp, Op};
 
-fn span(source: &str, text: &str) -> Span {
-    let start = source.find(text).unwrap() as u32;
-    Span::new(start, start + text.len() as u32)
+#[cfg(test)]
+mod helpers {
+    use vize_l0::Span;
+
+    pub(super) fn span(source: &str, text: &str) -> Span {
+        let start = source.find(text).unwrap() as u32;
+        Span::new(start, start + text.len() as u32)
+    }
 }
+
+#[cfg(test)]
+use helpers::span;
 
 fn row(source: &str, text: &str, kind: DecisionKind, node: u32, nesting: u32) -> Contribution {
     Contribution {
@@ -32,13 +40,14 @@ fn actual_native_and_compatibility_producers_agree_on_complete_encoded_expressio
         for (quote, literal) in [('"', "'😀'"), ('\'', "\"😀\"")] {
             for and in ["&amp;&amp;", "&#38;&#x26;", "&amp;&amp"] {
                 let a = Allocator::default();
-                let binding = format!("a {and} (b ? {literal} : c)");
-                let conditional = format!("x ? (y {and} z) : end");
-                let body = format!("<p :title={quote}{binding}{quote}>{{{{ {conditional} }}}}</p>");
-                let file = format!(
+                let binding = vize_l0::cstr!("a {and} (b ? {literal} : c)");
+                let conditional = vize_l0::cstr!("x ? (y {and} z) : end");
+                let body =
+                    vize_l0::cstr!("<p :title={quote}{binding}{quote}>{{{{ {conditional} }}}}</p>");
+                let file = vize_l0::cstr!(
                     "<script>// 作者😀{newline}</script>{newline}<template>{body}</template>"
                 );
-                let start = file.find(&body).unwrap();
+                let start = file.find(body.as_str()).unwrap();
                 let body = file.get(start..start + body.len()).unwrap();
                 let block = SourceRoot::new(&file)
                     .unwrap()
@@ -58,13 +67,19 @@ fn actual_native_and_compatibility_producers_agree_on_complete_encoded_expressio
                         row(&file, &binding, DecisionKind::Logical, 1, 0),
                         row(
                             &file,
-                            &format!("b ? {literal} : c"),
+                            &vize_l0::cstr!("b ? {literal} : c"),
                             DecisionKind::Conditional,
                             1,
                             0,
                         ),
                         row(&file, &conditional, DecisionKind::Conditional, 2, 0),
-                        row(&file, &format!("y {and} z"), DecisionKind::Logical, 2, 1),
+                        row(
+                            &file,
+                            &vize_l0::cstr!("y {and} z"),
+                            DecisionKind::Logical,
+                            2,
+                            1,
+                        ),
                     ],
                 };
                 assert_eq!(facts, expected);

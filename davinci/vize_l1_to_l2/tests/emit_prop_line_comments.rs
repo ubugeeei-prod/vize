@@ -4,7 +4,6 @@
     clippy::disallowed_macros,
     clippy::disallowed_methods,
     clippy::expect_used,
-    clippy::panic,
     reason = "whole-source, whole-module and executable compiler regression oracles"
 )]
 

@@ -58,38 +58,6 @@ fn ends_in_line_comment(allocator: &Allocator, source: &str) -> bool {
         .is_some_and(|comment| comment.is_line() && comment.span.end as usize == source.len() + 1)
 }
 
-#[cfg(test)]
-mod trim_tests {
-    use super::trimmed_attribute_expression_text;
-    use vize_l0::Allocator;
-
-    #[test]
-    fn trailing_line_comments_keep_exactly_their_authored_terminator() {
-        let allocator = Allocator::new();
-        let trim = |text| trimmed_attribute_expression_text(&allocator, text);
-        assert_eq!(trim("  id // note\n  "), "id // note\n");
-        assert_eq!(trim("id // note\r\n\t"), "id // note\r\n");
-        assert_eq!(trim("id // note"), "id // note");
-        assert_eq!(trim("a + 1\n  "), "a + 1");
-    }
-
-    #[test]
-    fn line_comments_before_the_last_token_keep_plain_trimming() {
-        let allocator = Allocator::new();
-        let trim = |text| trimmed_attribute_expression_text(&allocator, text);
-        assert_eq!(
-            trim("\n  // https://example.com/a\n  $attrs.style as CSSProperties\n"),
-            "// https://example.com/a\n  $attrs.style as CSSProperties"
-        );
-        assert_eq!(
-            trim("cn(\n  // @ts-ignore\n  a?.[b],\n)\n  "),
-            "cn(\n  // @ts-ignore\n  a?.[b],\n)"
-        );
-        assert_eq!(trim("'http://x'\n"), "'http://x'");
-        assert_eq!(trim("a /* // b */\n"), "a /* // b */");
-    }
-}
-
 /// Lower one expression position: trim, then admit through the shared
 /// JS rule. Total — refused text comes back as the classified escape.
 pub(crate) fn expr_at<'a>(cx: &Cx<'a, impl ProvenanceSink>, text: &'a str) -> ExprRef<'a> {
@@ -232,5 +200,37 @@ pub(crate) fn simple_identifier<'a>(expr: &ExprRef<'a>) -> Option<&'a str> {
             _ => None,
         },
         ExprRef::Foreign(_) | ExprRef::Filter(_) | ExprRef::Opaque(_) => None,
+    }
+}
+
+#[cfg(test)]
+mod trim_tests {
+    use super::trimmed_attribute_expression_text;
+    use vize_l0::Allocator;
+
+    #[test]
+    fn trailing_line_comments_keep_exactly_their_authored_terminator() {
+        let allocator = Allocator::new();
+        let trim = |text| trimmed_attribute_expression_text(&allocator, text);
+        assert_eq!(trim("  id // note\n  "), "id // note\n");
+        assert_eq!(trim("id // note\r\n\t"), "id // note\r\n");
+        assert_eq!(trim("id // note"), "id // note");
+        assert_eq!(trim("a + 1\n  "), "a + 1");
+    }
+
+    #[test]
+    fn line_comments_before_the_last_token_keep_plain_trimming() {
+        let allocator = Allocator::new();
+        let trim = |text| trimmed_attribute_expression_text(&allocator, text);
+        assert_eq!(
+            trim("\n  // https://example.com/a\n  $attrs.style as CSSProperties\n"),
+            "// https://example.com/a\n  $attrs.style as CSSProperties"
+        );
+        assert_eq!(
+            trim("cn(\n  // @ts-ignore\n  a?.[b],\n)\n  "),
+            "cn(\n  // @ts-ignore\n  a?.[b],\n)"
+        );
+        assert_eq!(trim("'http://x'\n"), "'http://x'");
+        assert_eq!(trim("a /* // b */\n"), "a /* // b */");
     }
 }

@@ -7,13 +7,19 @@ struct Reader {
     files: Vec<(&'static str, &'static str)>,
 }
 
-impl PugIncludes for Reader {
-    fn read(&mut self, _from: &str, path: &str) -> Result<(String, String), String> {
-        self.reads += 1;
+impl Reader {
+    fn assert_read_budget(&self) {
         assert!(
             self.reads <= 8,
             "cycle was not refused before recursive expansion"
         );
+    }
+}
+
+impl PugIncludes for Reader {
+    fn read(&mut self, _from: &str, path: &str) -> Result<(String, String), String> {
+        self.reads += 1;
+        self.assert_read_budget();
         let content = self
             .files
             .iter()

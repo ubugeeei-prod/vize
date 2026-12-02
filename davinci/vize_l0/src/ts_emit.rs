@@ -349,7 +349,7 @@ mod tests {
         );
         ts! { &mut ts => export type { $Slots as Slots }; }
         assert_eq!(
-            &ts["type $Slots<T> = Awaited<ReturnType<typeof __setup<T>>>[\"__vize_typed_slots\"];\n".len()..],
+            ts.get("type $Slots<T> = Awaited<ReturnType<typeof __setup<T>>>[\"__vize_typed_slots\"];\n".len()..).unwrap(),
             "export type { $Slots as Slots };\n"
         );
         let mut empty = String::default();

@@ -16,7 +16,7 @@ fn span(source: &str, token: &str) -> Result<Span, String> {
 }
 
 #[test]
-fn real_lowering_and_pass_aliases_borrow_the_canonical_fact_type() -> Result<(), String> {
+fn real_lowering_and_pass_aliases_borrow_the_canonical_fact_type() {
     let source =
         "<p v-if='ready' :title='label' :key='id' key='late'>x</p><slot v-else key='fallback'/>";
     support::with_transformed(source, |lowered, folio, _, _| {
@@ -84,4 +84,5 @@ fn real_lowering_and_pass_aliases_borrow_the_canonical_fact_type() -> Result<(),
         assert_eq!(lowered.diagnostics, vec![]);
         Ok(())
     })
+    .unwrap();
 }

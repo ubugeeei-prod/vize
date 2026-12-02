@@ -176,7 +176,7 @@ fn document_projects_compiler_ssr() {
 #[test]
 fn document_ignores_non_string_whitespace_without_losing_other_compiler_fields() {
     for value in ["1e400", "-1e400", "[1e400]", "{\"nested\":[1e400]}"] {
-        let json = format!(r#"{{"compiler":{{"whitespace":{value},"vapor":true}}}}"#);
+        let json = vize_l0::cstr!(r#"{{"compiler":{{"whitespace":{value},"vapor":true}}}}"#);
         let document: ConfigDocument = serde_json::from_str(&json).unwrap();
         assert_eq!(document.compiler_whitespace(), None, "{json}");
         assert_eq!(document.compiler_vapor(), Some(true), "{json}");
@@ -188,7 +188,7 @@ fn document_ignores_non_string_whitespace_without_losing_other_compiler_fields()
     assert_eq!(document.compiler_whitespace(), Some("preserve"));
     assert_eq!(document.compiler_vapor(), Some(true));
     for malformed in ["1e", "[1e400,]", "{\"nested\":}"] {
-        let json = format!(r#"{{"compiler":{{"whitespace":{malformed}}}}}"#);
+        let json = vize_l0::cstr!(r#"{{"compiler":{{"whitespace":{malformed}}}}}"#);
         assert!(
             serde_json::from_str::<ConfigDocument>(&json).is_err(),
             "{json}"

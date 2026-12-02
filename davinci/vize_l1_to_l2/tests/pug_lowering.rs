@@ -244,7 +244,7 @@ impl vize_l1_to_l2::lower::pug::PugIncludes for FileIncludes {
                     content.as_str().into(),
                 )
             })
-            .map_err(|error| error.to_string().as_str().into())
+            .map_err(|error| vize_l0::cstr!("{error}"))
     }
 }
 
