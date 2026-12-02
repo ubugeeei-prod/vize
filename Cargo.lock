@@ -5023,6 +5023,7 @@ dependencies = [
 name = "vize_l3"
 version = "0.474.0"
 dependencies = [
+ "davinci_harness",
  "davinci_test_support",
  "oxc_ast",
  "oxc_span",

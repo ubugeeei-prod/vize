@@ -15,17 +15,30 @@ pub(super) struct Tables<'p, 'a> {
     pub(super) dense_ops: bool,
     pub(super) dense_regions: bool,
     pub(super) dense_effects: bool,
+    decreasing_parents: bool,
 }
 
 impl<'p, 'a> Tables<'p, 'a> {
     pub(super) fn new(l3ir: &'p L3Ir<'a>) -> Self {
+        // Fold both properties in the existing density scan. A separate
+        // parent-order walk costs measurable time on wide, shallow graphs.
+        let mut decreasing_parents = true;
+        let dense_regions = l3ir.regions.iter().enumerate().all(|(i, region)| {
+            decreasing_parents &= region.parent.is_none_or(|parent| parent < region.id);
+            region.id.index() as usize == i
+        });
         Self {
             l3ir,
             dense_ops: (l3ir.ops.iter().enumerate()).all(|(i, op)| op.id.index() as usize == i),
-            dense_regions: (l3ir.regions.iter().enumerate())
-                .all(|(i, region)| region.id.index() as usize == i),
+            dense_regions,
             dense_effects: (l3ir.effects.iter().enumerate())
                 .all(|(i, effect)| effect.id.index() as usize == i),
+            // A strictly decreasing id chain cannot cycle. Native lowering
+            // mints parents before children. Prove that once instead of
+            // walking every ancestor again for every nested region.
+            // A sparse table may have stopped the scan early; retain the
+            // general cycle check unless every original row was inspected.
+            decreasing_parents: dense_regions && decreasing_parents,
         }
     }
 }
@@ -68,6 +81,9 @@ pub(super) fn effect_scope<'t>(
 }
 
 pub(super) fn region_has_cycle(program: &Tables<'_, '_>, start: RegionId) -> bool {
+    if program.decreasing_parents {
+        return false;
+    }
     let mut current = region(program, start).and_then(|region| region.parent);
     let mut steps = 0usize;
     while let Some(id) = current {
@@ -108,3 +124,6 @@ pub(super) fn op_inside_region(program: &Tables<'_, '_>, id: OpId, ancestor: Reg
         .map(|op| region_is_or_descendant(program, op.region, ancestor))
         .unwrap_or(false)
 }
+
+#[cfg(test)]
+mod tests;
