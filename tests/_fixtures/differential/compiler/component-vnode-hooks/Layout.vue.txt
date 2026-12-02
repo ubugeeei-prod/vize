@@ -1,0 +1,7 @@
+<script setup>
+const track = () => {}
+</script>
+
+<template>
+  <Panel @vue:mounted="track" @vue:before-unmount="track" />
+</template>
