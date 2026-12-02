@@ -1,0 +1,164 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+
+export const sourceRef = "859ae6b26c9360bedec2b066deb568df8c391863";
+export const sourceTree = "9076b0dab43ddc132d3290bc8b4b68b769294b22";
+export const locks = {
+  "Cargo.lock": "9267ca6e86f728b225846ed624fedc00bbf7c212dbd1854431448c9cd4847a05",
+  "crates/vize_incremental/providers/graph/Cargo.lock":
+    "359e2a9367113b47858e4ca6d88e3e776a6979e75e3fda7bb117bff535610df6",
+  "editors/zed/Cargo.lock": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
+  "tests/formal/creusot/Cargo.lock":
+    "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274",
+};
+export const sourceControls = [
+  "jsx-render-expression-evidence",
+  "render-expression-consumer-custody",
+  "jsx-child-golden-custody",
+  "jsx-else-if-golden-custody",
+  "davinci-level-input-placement",
+  "davinci-storage-policy",
+  "davinci-impeto-ops-doc",
+].map((name) => `tests/tooling/${name}.test.ts`);
+export const sourceTypeFiles = [
+  "tests/tooling/jsx-vapor-oracle/render-expressions.ts",
+  "tests/tooling/support/jsx-render-expression-vnode-metadata.ts",
+  "tests/tooling/support/jsx-render-expression-raw-slots.ts",
+];
+export interface RustCase {
+  id: string;
+  package: string;
+  selector: string[];
+  features?: string;
+  exact?: number;
+  required?: string[];
+}
+export const rustCases: RustCase[] = [
+  { id: "l1-lib", package: "vize_l1", selector: ["--lib"] },
+  { id: "l1-to-l2-lib", package: "vize_l1_to_l2", selector: ["--lib"] },
+  { id: "l2-lib", package: "vize_l2", selector: ["--lib"], features: "composed-template-analysis" },
+  { id: "l2-to-l3-lib", package: "vize_l2_to_l3", selector: ["--lib"] },
+  { id: "l3-lib", package: "vize_l3", selector: ["--lib"] },
+  { id: "l4-lib", package: "vize_l4", selector: ["--lib"], features: "typescript" },
+  {
+    id: "l2-render",
+    package: "vize_l2",
+    selector: ["--test", "render_expr"],
+    features: "composed-template-analysis",
+    exact: 10,
+  },
+  { id: "l2-op-family", package: "vize_l2", selector: ["--test", "op_family"], exact: 3 },
+  { id: "cfg-oracle", package: "vize_l1_to_l2", selector: ["--test", "cfg_complexity_oracle"] },
+  { id: "metamorphic", package: "vize_l1_to_l2", selector: ["--test", "metamorphic"] },
+  {
+    id: "l4-render",
+    package: "vize_l4",
+    selector: ["--test", "render_expressions"],
+    features: "typescript",
+  },
+  {
+    id: "frontend-render",
+    package: "vize_atelier_jsx",
+    selector: ["--test", "render_expressions"],
+    exact: 2,
+    required: [
+      "host_render_expressions_preserve_callbacks_and_complete_mounted_traces",
+      "unrepresented_render_expression_options_and_scopes_refuse_explicitly",
+    ],
+  },
+  {
+    id: "historical-oracle",
+    package: "vize_atelier_jsx",
+    selector: ["--test", "vue_jsx_vapor_compat_oracle"],
+    exact: 1,
+    required: ["real_vue_jsx_vapor_mount_and_updates_match_inventory"],
+  },
+  {
+    id: "compiler-corpus",
+    package: "vize_atelier_jsx",
+    selector: ["--test", "compiler_corpus"],
+    exact: 1,
+    required: ["jsx_entry_cases_match_their_pinned_modules"],
+  },
+];
+export const existingIgnores = {
+  "css::lang::observation::tests::corpus::external_style_corpus": {
+    package: "vize_l1",
+    file: "davinci/vize_l1/src/css/lang/observation/tests/corpus.rs",
+    reason: "NUL-delimited repository or pinned Vue and standalone style paths",
+  },
+  "query::vue::tests::corpus::external_vue_corpus": {
+    package: "vize_l2",
+    file: "davinci/vize_l2/src/query/vue/tests/corpus.rs",
+    reason: "accepts a NUL-delimited manifest of pinned real project Vue files",
+  },
+  "query::vue::tests::profile::paired_ordinary_passes": {
+    package: "vize_l2",
+    file: "davinci/vize_l2/src/query/vue/tests/profile.rs",
+    reason: "paired opt-in observations, run in the optimized ci-opt profile",
+  },
+};
+export const hash = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
+export function read(file: string): unknown {
+  return JSON.parse(fs.readFileSync(file, "utf8"));
+}
+export function record(value: unknown): asserts value is Record<string, unknown> {
+  assert.ok(value !== null && typeof value === "object" && !Array.isArray(value));
+}
+export function array(value: unknown): asserts value is unknown[] {
+  assert.ok(Array.isArray(value));
+}
+export function write(file: string, value: unknown) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(value, null, 2) + "\n");
+}
+export function listedTests(text: string): string[] {
+  const names = [...text.matchAll(/^(.+): test$/gm)].map((m) => m[1]!);
+  assert.ok(names.length > 0, "no selected Rust test names");
+  assert.equal(new Set(names).size, names.length, "duplicate listed test");
+  return names.sort();
+}
+export function rustResults(text: string, listed: string[], spec: RustCase, root: string) {
+  const rows = [...text.matchAll(/^test (.+?) \.\.\. (ok|FAILED|ignored)(?:, (.*))?$/gm)].map(
+    (m) => ({ name: m[1]!, outcome: m[2]!, reason: m[3] ?? null }),
+  );
+  const summary = [
+    ...text.matchAll(
+      /test result: (?:ok|FAILED)\. (\d+) passed; (\d+) failed; (\d+) ignored; (\d+) measured; (\d+) filtered out/g,
+    ),
+  ];
+  assert.equal(summary.length, 1, "one complete libtest summary is required");
+  assert.equal(Number(summary[0]![5]), 0, "silently filtered tests");
+  assert.equal(Number(summary[0]![4]), 0, "correctness run cannot measure tests");
+  assert.deepEqual(
+    rows.map((row) => row.name).sort(),
+    listed,
+    "every selected test must have a result",
+  );
+  if (spec.exact !== undefined) assert.equal(rows.length, spec.exact);
+  for (const name of spec.required ?? [])
+    assert.ok(
+      rows.some((row) => row.name === name),
+      name,
+    );
+  for (const row of rows.filter((row) => row.outcome === "ignored")) {
+    assert.deepEqual(spec.selector, ["--lib"], "focused bins cannot ignore tests");
+    assert.ok(Object.hasOwn(existingIgnores, row.name), `new ignored test: ${row.name}`);
+    const declared = existingIgnores[row.name as keyof typeof existingIgnores];
+    assert.equal(declared.package, spec.package);
+    assert.equal(row.reason, declared.reason);
+    const leaf = row.name.split("::").at(-1)!;
+    const source = fs.readFileSync(path.join(root, declared.file), "utf8");
+    assert.ok(source.includes(`#[ignore = "${declared.reason}"]\nfn ${leaf}(`));
+  }
+  assert.equal(rows.filter((row) => row.outcome === "ok").length, Number(summary[0]![1]));
+  assert.equal(rows.filter((row) => row.outcome === "FAILED").length, Number(summary[0]![2]));
+  assert.equal(rows.filter((row) => row.outcome === "ignored").length, Number(summary[0]![3]));
+  assert.ok(
+    rows.some((row) => row.outcome !== "ignored"),
+    "zero executed tests",
+  );
+  return rows;
+}

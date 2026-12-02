@@ -1,0 +1,164 @@
+{
+  "schema": "vize.jsx-render-expression.correctness.v1",
+  "sourceRef": "859ae6b26c9360bedec2b066deb568df8c391863",
+  "sourceTree": "9076b0dab43ddc132d3290bc8b4b68b769294b22",
+  "locks": {
+    "Cargo.lock": "9267ca6e86f728b225846ed624fedc00bbf7c212dbd1854431448c9cd4847a05",
+    "crates/vize_incremental/providers/graph/Cargo.lock": "359e2a9367113b47858e4ca6d88e3e776a6979e75e3fda7bb117bff535610df6",
+    "editors/zed/Cargo.lock": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
+    "tests/formal/creusot/Cargo.lock": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
+  },
+  "node": "24.14.0",
+  "rust": "1.100.0",
+  "rustProfile": "ci",
+  "nativeBuildCommand": ["node", "scripts/build-ci.mjs", "--request-ci-capture"],
+  "nativeBuild": ["node", "scripts/build-ci.mjs"],
+  "nativeFeatures": ["napi", "legacy", "glyph"],
+  "sourceControls": [
+    "tests/tooling/jsx-render-expression-evidence.test.ts",
+    "tests/tooling/render-expression-consumer-custody.test.ts",
+    "tests/tooling/jsx-child-golden-custody.test.ts",
+    "tests/tooling/jsx-else-if-golden-custody.test.ts",
+    "tests/tooling/davinci-level-input-placement.test.ts",
+    "tests/tooling/davinci-storage-policy.test.ts",
+    "tests/tooling/davinci-impeto-ops-doc.test.ts"
+  ],
+  "sourceTypeFiles": [
+    "tests/tooling/jsx-vapor-oracle/render-expressions.ts",
+    "tests/tooling/support/jsx-render-expression-vnode-metadata.ts",
+    "tests/tooling/support/jsx-render-expression-raw-slots.ts"
+  ],
+  "rustCases": [
+    {
+      "id": "l1-lib",
+      "package": "vize_l1",
+      "selector": ["--lib"]
+    },
+    {
+      "id": "l1-to-l2-lib",
+      "package": "vize_l1_to_l2",
+      "selector": ["--lib"]
+    },
+    {
+      "id": "l2-lib",
+      "package": "vize_l2",
+      "selector": ["--lib"],
+      "features": "composed-template-analysis"
+    },
+    {
+      "id": "l2-to-l3-lib",
+      "package": "vize_l2_to_l3",
+      "selector": ["--lib"]
+    },
+    {
+      "id": "l3-lib",
+      "package": "vize_l3",
+      "selector": ["--lib"]
+    },
+    {
+      "id": "l4-lib",
+      "package": "vize_l4",
+      "selector": ["--lib"],
+      "features": "typescript"
+    },
+    {
+      "id": "l2-render",
+      "package": "vize_l2",
+      "selector": ["--test", "render_expr"],
+      "features": "composed-template-analysis",
+      "exact": 10
+    },
+    {
+      "id": "l2-op-family",
+      "package": "vize_l2",
+      "selector": ["--test", "op_family"],
+      "exact": 3
+    },
+    {
+      "id": "cfg-oracle",
+      "package": "vize_l1_to_l2",
+      "selector": ["--test", "cfg_complexity_oracle"]
+    },
+    {
+      "id": "metamorphic",
+      "package": "vize_l1_to_l2",
+      "selector": ["--test", "metamorphic"]
+    },
+    {
+      "id": "l4-render",
+      "package": "vize_l4",
+      "selector": ["--test", "render_expressions"],
+      "features": "typescript"
+    },
+    {
+      "id": "frontend-render",
+      "package": "vize_atelier_jsx",
+      "selector": ["--test", "render_expressions"],
+      "exact": 2,
+      "required": [
+        "host_render_expressions_preserve_callbacks_and_complete_mounted_traces",
+        "unrepresented_render_expression_options_and_scopes_refuse_explicitly"
+      ]
+    },
+    {
+      "id": "historical-oracle",
+      "package": "vize_atelier_jsx",
+      "selector": ["--test", "vue_jsx_vapor_compat_oracle"],
+      "exact": 1,
+      "required": ["real_vue_jsx_vapor_mount_and_updates_match_inventory"]
+    },
+    {
+      "id": "compiler-corpus",
+      "package": "vize_atelier_jsx",
+      "selector": ["--test", "compiler_corpus"],
+      "exact": 1,
+      "required": ["jsx_entry_cases_match_their_pinned_modules"]
+    }
+  ],
+  "existingIgnores": {
+    "css::lang::observation::tests::corpus::external_style_corpus": {
+      "package": "vize_l1",
+      "file": "davinci/vize_l1/src/css/lang/observation/tests/corpus.rs",
+      "reason": "NUL-delimited repository or pinned Vue and standalone style paths"
+    },
+    "query::vue::tests::corpus::external_vue_corpus": {
+      "package": "vize_l2",
+      "file": "davinci/vize_l2/src/query/vue/tests/corpus.rs",
+      "reason": "accepts a NUL-delimited manifest of pinned real project Vue files"
+    },
+    "query::vue::tests::profile::paired_ordinary_passes": {
+      "package": "vize_l2",
+      "file": "davinci/vize_l2/src/query/vue/tests/profile.rs",
+      "reason": "paired opt-in observations, run in the optimized ci-opt profile"
+    }
+  },
+  "expected": {
+    "sourceTests": 23,
+    "custodyPinned": 844,
+    "custodyEnforced": 487,
+    "sourceModules": 22,
+    "renderRoutes": 44,
+    "phasesPerRoute": 5,
+    "historicalRoutes": 167,
+    "compilerEntries": 9,
+    "compilerModules": 36,
+    "nativeRenderRoutes": 44,
+    "nativeCompilerModules": 36
+  },
+  "snapshotPolicy": {
+    "INSTA_UPDATE": "no",
+    "INSTA_FORCE_PASS": "cleared",
+    "allowedGeneratedPaths": ["npm/native/index.js", "npm/native/index.d.ts"],
+    "sourceSnapshots": "before and after every command"
+  },
+  "retries": 0,
+  "performanceMeasurements": false,
+  "scripts": {
+    "commands.ts": "d9be7f8c05c6aa41f113cd38f557245327aea632e18af6c53d61ffb25e08b818",
+    "contract.test.ts": "8a9de68209dc12f192790a148cc1a0d118ad767f65f52b15afec7805550d342f",
+    "contract.ts": "c921c2ba37c93d2c774d47e83f52237168471213e493f8eb18eac2774f692602",
+    "driver.ts": "2fa9819d42ca1f1aea5bd28b7df7be03e1545b98a05fe3dce167f9e24c0405c7",
+    "napi-probe.ts": "c322c977bef06bd4b7b6ea9c42d59c3687ae60ac9cb9aba772597eb72c5adf74",
+    "typecheck.ts": "0d293e2f0947fcec6bc317542c6c44f9b05db48edc10a6821df7a5296922f772"
+  }
+}

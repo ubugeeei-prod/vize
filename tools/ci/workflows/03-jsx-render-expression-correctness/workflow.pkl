@@ -1,0 +1,84 @@
+import "../../lib/Actions.pkl" as ci
+
+name = "JSX fixed-source correctness (one-off)"
+`run-name` = "JSX correctness source859ae6b / ${{ github.run_id }}"
+on {
+  push { branches = List("ci/jsx-render-expression-correctness-20261203") }
+}
+permissions { contents = "read" }
+concurrency {
+  group = "jsx-render-expression-correctness-${{ github.ref }}"
+  `cancel-in-progress` = false
+}
+env {
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true
+  CARGO_TERM_COLOR = "never"
+  CARGO_BUILD_JOBS = "2"
+  CARGO_INCREMENTAL = "0"
+  INSTA_UPDATE = "no"
+}
+jobs {
+  correctness {
+    name = "Capture complete unchanged JSX compiler and runtime contracts"
+    `runs-on` = ci.linux
+    `timeout-minutes` = 90
+    env {
+      CORRECTNESS_SOURCE_CHECKOUT = "${{ github.workspace }}/correctness-source"
+      CORRECTNESS_PLAN_SHA256 = "7b876b3dfa279911490d4750dd1acbce19d8dab7dd46fd7d2114d6093459d853"
+    }
+    steps = new Listing {
+      ci.command("Initialize retained failure evidence before tool setup", #"""
+        mkdir -p "$RUNNER_TEMP/jsx-render-expression-correctness"
+        printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/jsx-render-expression-correctness/observer-dispatch-sha.txt"
+        """#)
+      new Dynamic {
+        name = "Check out only the reviewed correctness driver"
+        uses = ci.checkout
+        with { ref = "${{ github.sha }}"; `persist-credentials` = false }
+      }
+      new Dynamic {
+        name = "Check out the fixed audited source and four lockfiles"
+        uses = ci.checkout
+        with {
+          ref = "859ae6b26c9360bedec2b066deb568df8c391863"
+          path = "correctness-source"
+          `persist-credentials` = false
+        }
+      }
+      ci.rust("1.100.0")
+      new Dynamic {
+        uses = ci.setupNode
+        with { `node-version` = "24.14.0"; `package-manager-cache` = false }
+      }
+      new Dynamic {
+        uses = ci.setupVp
+        with {
+          version = ci.vpVersion
+          `node-version-file` = "package.json"
+          cache = false
+          `run-install` = false
+        }
+      }
+      new Dynamic {
+        uses = "./.github/actions/setup-wild-http-recovery"
+        with { `wild-version` = "0.9.0" }
+      }
+      ci.command("Require non-vacuous census and failure-capture controls", "node --test tools/ci/workflows/03-jsx-render-expression-correctness/scripts/contract.test.ts")
+      ci.command("Run one correctness campaign and aggregate all preserved failures", "node tools/ci/workflows/03-jsx-render-expression-correctness/scripts/driver.ts")
+      new Dynamic {
+        name = "Preserve raw packets, logs, source custody and actual native image on every outcome"
+        `if` = "always()"
+        uses = ci.uploadArtifact
+        with {
+          name = "jsx-render-expression-correctness-${{ github.run_id }}-${{ github.run_attempt }}"
+          path = "${{ runner.temp }}/jsx-render-expression-correctness/"
+          `include-hidden-files` = true
+          `if-no-files-found` = "error"
+          `compression-level` = 0
+          `retention-days` = 30
+          overwrite = false
+        }
+      }
+    }
+  }
+}

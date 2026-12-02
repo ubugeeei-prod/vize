@@ -1,0 +1,72 @@
+name: JSX fixed-source correctness (one-off)
+run-name: JSX correctness source859ae6b / ${{ github.run_id }}
+'on':
+  push:
+    branches:
+    - ci/jsx-render-expression-correctness-20261203
+permissions:
+  contents: read
+concurrency:
+  group: jsx-render-expression-correctness-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  CARGO_TERM_COLOR: never
+  CARGO_BUILD_JOBS: '2'
+  CARGO_INCREMENTAL: '0'
+  INSTA_UPDATE: 'no'
+jobs:
+  correctness:
+    name: Capture complete unchanged JSX compiler and runtime contracts
+    runs-on: blacksmith-32vcpu-ubuntu-2404
+    timeout-minutes: 90
+    env:
+      CORRECTNESS_SOURCE_CHECKOUT: ${{ github.workspace }}/correctness-source
+      CORRECTNESS_PLAN_SHA256: 7b876b3dfa279911490d4750dd1acbce19d8dab7dd46fd7d2114d6093459d853
+    steps:
+    - name: Initialize retained failure evidence before tool setup
+      run: |-
+        mkdir -p "$RUNNER_TEMP/jsx-render-expression-correctness"
+        printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/jsx-render-expression-correctness/observer-dispatch-sha.txt"
+    - name: Check out only the reviewed correctness driver
+      uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      with:
+        ref: ${{ github.sha }}
+        persist-credentials: false
+    - name: Check out the fixed audited source and four lockfiles
+      uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      with:
+        ref: 859ae6b26c9360bedec2b066deb568df8c391863
+        path: correctness-source
+        persist-credentials: false
+    - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+      with:
+        toolchain: 1.100.0
+    - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+      with:
+        node-version: 24.14.0
+        package-manager-cache: false
+    - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
+      with:
+        version: 1.8.0
+        node-version-file: package.json
+        cache: false
+        run-install: false
+    - uses: ./.github/actions/setup-wild-http-recovery
+      with:
+        wild-version: 0.9.0
+    - name: Require non-vacuous census and failure-capture controls
+      run: node --test tools/ci/workflows/03-jsx-render-expression-correctness/scripts/contract.test.ts
+    - name: Run one correctness campaign and aggregate all preserved failures
+      run: node tools/ci/workflows/03-jsx-render-expression-correctness/scripts/driver.ts
+    - name: Preserve raw packets, logs, source custody and actual native image on every outcome
+      if: always()
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      with:
+        name: jsx-render-expression-correctness-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/jsx-render-expression-correctness/
+        include-hidden-files: true
+        if-no-files-found: error
+        compression-level: 0
+        retention-days: 30
+        overwrite: false
