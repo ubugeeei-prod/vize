@@ -1,6 +1,5 @@
 //! Independent v3 consumer checks over real public TSRX compiler output.
 #![expect(
-    clippy::unwrap_used,
     clippy::expect_used,
     reason = "real compiler and independent consumer oracles must produce successful bounded fixture results"
 )]
