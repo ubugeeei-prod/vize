@@ -18,6 +18,9 @@ import {
   closureDigest,
   digest,
   parseManifest,
+  parseProofShell,
+  evaluateProofShell,
+  validateProofShell,
   ROOT_DRV,
   ROOT_OUT,
   SOURCE,
@@ -56,9 +59,13 @@ const closure = [
     narHash: `sha256:${"0".repeat(52)}`,
   })),
 ].sort((a, b) => a.path.localeCompare(b.path));
+const proofShell = {
+  drvPath: `/nix/store/${"2".repeat(32)}-nix-shell.drv`,
+  nativeBuildInputs: [{ drvPath: ROOT_DRV, outPath: ROOT_OUT }],
+};
 const manifest: Manifest = {
   schema: "vize.creusot.toolchain-prerequisite",
-  version: 1,
+  version: 2,
   role: "build-only",
   proofReplayed: false,
   context,
@@ -67,6 +74,7 @@ const manifest: Manifest = {
   sourceReceiptSha256: digest(receiptBody),
   closureSha256: closureDigest(closure),
   closure,
+  proofShell,
 };
 
 function record(value: unknown): Record<string, unknown> {
@@ -285,9 +293,56 @@ test("one native TypeScript controller is used by both jobs", () => {
       workflow.match(/node "\$RUNNER_TEMP\/why3-custody-controller\/why3-toolchain-custody.ts"/g) ??
       []
     ).length,
-    2,
+    3,
   );
   assert(!workflow.includes("PYCUSTODY"));
   assert(workflow.includes("node-version: 24.14.0"));
   assert.equal(dirname(helper), join(repo, "tools/ci"));
+});
+test("actual shell metadata binds only the complete free-toolchain input", () => {
+  assert.deepEqual(parseProofShell(proofShell), proofShell);
+  const calls: string[][] = [];
+  const actual = evaluateProofShell((args) => {
+    calls.push([...args]);
+    return JSON.stringify(proofShell);
+  });
+  assert.deepEqual(actual, proofShell);
+  assert(calls[0]?.includes("path:./tools/nix/creusot#devShells.x86_64-linux.default"));
+});
+for (const value of [
+  null,
+  [],
+  {},
+  { ...proofShell, nativeBuildInputs: [] },
+  { ...proofShell, nativeBuildInputs: ["function", "x86_64-linux"] },
+  {
+    ...proofShell,
+    nativeBuildInputs: [...proofShell.nativeBuildInputs, ...proofShell.nativeBuildInputs],
+  },
+  { ...proofShell, nativeBuildInputs: [{ drvPath: ROOT_DRV, outPath: "foreign" }] },
+  { ...proofShell, ignored: true },
+])
+  test("malformed or unbound proof shell fails", () => {
+    assert.throws(() => parseProofShell(value));
+  });
+test("shell validation uses the original nix-develop target before any proof", () => {
+  let calls = 0;
+  validateProofShell((args, options) => {
+    calls++;
+    assert.deepEqual(args, [
+      "nix",
+      "develop",
+      "path:../../../tools/nix/creusot",
+      "--command",
+      "true",
+    ]);
+    assert.equal(options?.cwd, join(repo, "tests/formal/creusot"));
+    return "";
+  });
+  assert.equal(calls, 1);
+  assert.throws(() =>
+    validateProofShell(() => {
+      throw new Error("invalid actual shell");
+    }),
+  );
 });

@@ -1,4 +1,4 @@
-# Proposed explicit toolchain prerequisite; original30m proof job remains unchanged.
+# Corrected actual proof-shell application; complete preflight and original30m replay.
 name: Qualify pinned Why3 source and original Creusot replay
 on:
   workflow_dispatch:
@@ -41,7 +41,7 @@ jobs:
           node-version: 24.14.0
       - name: Stage the exact controller outside the actual source checkout
         env:
-          CONTROLLER_SHA256: 7a7a8ac9704d1280938c2ccde6769cd58a79f032d7c7806bfae10a70b34bce67
+          CONTROLLER_SHA256: 4f9add4742bc3b29e10f461bdd299e41a4d712a428c73d98a5aff2c9ecebeb51
         shell: bash
         run: |
           mkdir -p "$RUNNER_TEMP/why3-custody-controller"
@@ -51,8 +51,8 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           persist-credentials: false
-          ref: 3c8cd1db365cade9bc2691eb2e1ac748de3a8abc
-          fetch-depth: 2
+          ref: e4c5543c9d3cf4f10a44a5119c5b1e96a9d498cf
+          fetch-depth: 3
       - uses: cachix/install-nix-action@8aa03977d8d733052d78f4e008a241fd1dbf36b3
         with:
           extra_nix_config: |
@@ -71,7 +71,7 @@ jobs:
           from pathlib import Path
           import base64, hashlib, io, json, os, re, subprocess, tarfile
 
-          SOURCE = '3c8cd1db365cade9bc2691eb2e1ac748de3a8abc'
+          SOURCE = 'e4c5543c9d3cf4f10a44a5119c5b1e96a9d498cf'
           BASE = '609a688ae09c01a52a3c2ffa22c2acef742691d1'
           WHY3 = '05bf4ddf55cb3042f34c3bc0ed3aff56a226978a'
           CREUSOT = '65349025c67e69fcd7479f1f420fa5904f69bc27'
@@ -255,6 +255,10 @@ jobs:
           (out / 'receipt.json').write_text(json.dumps(receipt, indent=2) + '\n')
           print(json.dumps(receipt))
           PYPREFLIGHT
+      - name: Validate the actual proof shell before building
+        env:
+          TOOLCHAIN_OPERATION: plan-shell
+        run: node "$RUNNER_TEMP/why3-custody-controller/why3-toolchain-custody.ts"
       - name: Build the pinned toolchain
         run: nix build 'path:./tools/nix/creusot' --out-link "$RUNNER_TEMP/creusot" --print-build-logs
       - name: Seal the actual built toolchain closure
@@ -291,7 +295,7 @@ jobs:
           node-version: 24.14.0
       - name: Stage the exact controller outside the actual source checkout
         env:
-          CONTROLLER_SHA256: 7a7a8ac9704d1280938c2ccde6769cd58a79f032d7c7806bfae10a70b34bce67
+          CONTROLLER_SHA256: 4f9add4742bc3b29e10f461bdd299e41a4d712a428c73d98a5aff2c9ecebeb51
         shell: bash
         run: |
           mkdir -p "$RUNNER_TEMP/why3-custody-controller"
@@ -301,8 +305,8 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           persist-credentials: false
-          ref: 3c8cd1db365cade9bc2691eb2e1ac748de3a8abc
-          fetch-depth: 2
+          ref: e4c5543c9d3cf4f10a44a5119c5b1e96a9d498cf
+          fetch-depth: 3
       - uses: cachix/install-nix-action@8aa03977d8d733052d78f4e008a241fd1dbf36b3
         with:
           extra_nix_config: |
@@ -334,7 +338,7 @@ jobs:
           from pathlib import Path
           import base64, hashlib, io, json, os, re, subprocess, tarfile
 
-          SOURCE = '3c8cd1db365cade9bc2691eb2e1ac748de3a8abc'
+          SOURCE = 'e4c5543c9d3cf4f10a44a5119c5b1e96a9d498cf'
           BASE = '609a688ae09c01a52a3c2ffa22c2acef742691d1'
           WHY3 = '05bf4ddf55cb3042f34c3bc0ed3aff56a226978a'
           CREUSOT = '65349025c67e69fcd7479f1f420fa5904f69bc27'
