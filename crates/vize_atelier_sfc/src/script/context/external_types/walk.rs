@@ -232,9 +232,11 @@ impl<'a, V: Visit> Walk<'a, V> {
         // of waiting one behind the other on each. The order of the walk
         // below, and so of the merge, does not change.
         if followed.len() > 1 && graph.is_shared() {
-            for (dependency, edge, ..) in &followed {
-                graph.read_ahead(module, dependency, edge, self.project);
-            }
+            let edges: Vec<_> = followed
+                .iter()
+                .map(|(dependency, edge, ..)| (*dependency, *edge))
+                .collect();
+            graph.read_ahead_all(module, &edges, self.project);
         }
         for (dependency, edge, next, next_request) in followed {
             let Some(target) = graph.target(module, dependency, edge, self.project) else {
