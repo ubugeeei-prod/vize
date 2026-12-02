@@ -1,0 +1,7 @@
+import vue from '@vitejs/plugin-vue'
+import vize from '@vizejs/vite-plugin'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [process.env.COMPILER === 'vize' ? vize() : vue()],
+})

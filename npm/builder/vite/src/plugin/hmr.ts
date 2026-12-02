@@ -222,7 +222,16 @@ async function handleVueFileHotUpdate(
     compiled: newCompiled,
     repeated,
     ssr: ssrCompiled,
-  } = await compileHotUpdatedSfc(state, file, source);
+  } = await compileHotUpdatedSfc(state, file, source).catch((error: unknown) => {
+    // Recover a failed module even when undo restores the last successful
+    // source byte for byte (#14326).
+    evictCompiledModule(state.cache, file);
+    evictCompiledModule(state.ssrCache, file);
+    state.collectedCss.delete(file);
+    state.precompileMetadata.delete(file);
+    state.pendingHmrUpdateTypes.delete(file);
+    throw error;
+  });
   // A file reported twice in one wave: the first report carries the update.
   if (repeated) prevCompiled = newCompiled;
   // The SSR output compiled with it, or none: the SSR request compiles again.
