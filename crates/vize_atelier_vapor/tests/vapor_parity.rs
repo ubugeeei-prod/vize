@@ -107,13 +107,28 @@ fn run_script(script: &str, input: &Value) -> Value {
 
 #[test]
 fn slot_outlet_listeners_reach_slot_consumers_like_upstream() {
+    let report = include_str!(
+        "../../../tests/_fixtures/differential/compiler/slot-outlet-listeners/Layout.vue.txt"
+    );
+    let reported_template = report
+        .split_once("<template>")
+        .expect("reported template")
+        .1
+        .split_once("</template>")
+        .expect("template close")
+        .0
+        .trim();
     let sources = [
-        r#"<slot name="item" @pick="onPick" @vue:mounted="onShown"/>"#,
+        reported_template,
         r#"<slot @[event].once="onPick"/>"#,
         r#"<slot @pick="count++"/>"#,
         r#"<slot @pick.stop.once="onPick"/>"#,
         r#"<slot v-on="listeners"/>"#,
         r#"<slot label="literal" @pick="onPick" v-bind="extra" v-on:pick="onShown"/>"#,
+        r#"<slot :onPick="onPick" @pick="onShown"/>"#,
+        r#"<slot @pick="onShown" :onPick="onPick"/>"#,
+        r#"<slot @pick.once="onShown" :onPick="onPick"/>"#,
+        r#"<slot @pick.once="onShown" :onPickOnce="onPick"/>"#,
     ];
     let mut cases = Vec::new();
     for retained in [false, true] {

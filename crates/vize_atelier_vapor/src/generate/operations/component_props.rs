@@ -393,7 +393,7 @@ pub(super) fn component_prop_expression_value(ctx: &GenerateContext, prop: &IRPr
     value
 }
 
-fn same_component_key(left: &IRProp<'_>, right: &IRProp<'_>) -> bool {
+pub(super) fn same_component_key(left: &IRProp<'_>, right: &IRProp<'_>) -> bool {
     let (left_suffix, right_suffix) = (handler_option_suffix(left), handler_option_suffix(right));
     if left.key.content == right.key.content {
         return left_suffix == right_suffix;

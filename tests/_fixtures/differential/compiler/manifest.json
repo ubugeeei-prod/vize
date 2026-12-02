@@ -3735,6 +3735,52 @@
       }
     },
     {
+      "id": "compiler/sfc/slot-outlet-listeners",
+      "state": "active",
+      "targets": ["ssr"],
+      "inputs": {
+        "root": "slot-outlet-listeners",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "540ec5a30af5a7aabfd7d32b3e92c993f9c899bd6034e49c0397305bb5239371",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "slot-outlet-listeners/module.expected.txt",
+        "sha256": "7f17b3beeff957bf2e397950f09619783c7ecb12236ee4cd79cfa15990cb966d",
+        "source": "Published @vizejs/wasm 0.829.0 complete SSR module, independently checked by crates/vize_atelier_sfc/tests/slot_outlet_listeners.rs:reported_slot_outlet_keeps_its_complete_ssr_module. The same reported template is compiled in both Vapor lowering lanes and exercised against the official slot-consumer runtime in crates/vize_atelier_vapor/tests/vapor_parity.rs."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "Whole-product native compiler remains unavailable; this pins the unchanged SSR module of the reported SFC without native parity credit. Client listener delivery is tested independently under the supported Vue Vapor runtime."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "requiredFacets": ["code", "css", "errors", "warnings", "macro_artifacts"]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": ["vue3-sfc", "html-template"],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      },
+      "provenance": {
+        "issue": "https://github.com/ubugeeei-prod/vize/issues/14266",
+        "reporter": "ubugeeei"
+      }
+    },
+    {
       "id": "compiler/sfc/snapshot-paths-witness-12802",
       "state": "active",
       "targets": ["ssr"],

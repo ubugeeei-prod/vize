@@ -70,6 +70,12 @@ for (const [index, { source, code }] of cases.entries()) {
   const upstream = upstreamClient(source);
   assert.deepEqual(upstream.errors, [], source);
   const expected = await observe(upstream.code);
+  if (source === '<slot :onPick="onPick" @pick="onShown"/>') {
+    assert.deepEqual(expected.calls, ["pick", "shown", "updated", "shown"]);
+  }
+  if (source === '<slot @pick="onShown" :onPick="onPick"/>') {
+    assert.deepEqual(expected.calls, ["shown", "pick", "shown", "updated"]);
+  }
   assert.deepEqual(await observe(code), expected, source);
   if (index === 0) {
     assert.deepEqual(expected.calls, ["pick", "shown", "updated", "shown"]);

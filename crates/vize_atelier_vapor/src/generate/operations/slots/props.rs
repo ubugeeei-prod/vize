@@ -7,6 +7,7 @@ use vize_carton::{String, camelize, cstr};
 
 use super::super::component_props::{
     component_prop_expression_value, generate_component_prop_entries, handler_option_suffix,
+    same_component_key,
 };
 use super::quote_key;
 
@@ -91,18 +92,18 @@ fn entries(ctx: &GenerateContext, props: &[&IRProp<'_>]) -> String {
     let mut entries = Vec::new();
     for (index, prop) in props.iter().enumerate() {
         let key = prop.key.content;
-        if prop.key.is_handler_key {
+        if crate::ir::is_on(key) {
             if props
                 .iter()
                 .take(index)
-                .any(|prior| prior.key.content == key)
+                .any(|prior| same_component_key(prior, prop))
             {
                 continue;
             }
             let handlers = props
                 .iter()
                 .copied()
-                .filter(|other| other.key.content == key)
+                .filter(|other| same_component_key(other, prop))
                 .collect::<Vec<_>>();
             entries.extend(generate_component_prop_entries(ctx, &handlers));
             continue;
