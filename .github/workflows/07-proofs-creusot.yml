@@ -1,4 +1,4 @@
-# Temporary qualification driver; product checkout and original proof recipe are source-bound.
+# Temporary source qualification; approved16CPU correctness host and original proof recipe.
 name: Qualify pinned Why3 source and original Creusot replay
 on:
   workflow_dispatch:
@@ -22,7 +22,7 @@ env:
 jobs:
   prove:
     name: Creusot proofs
-    runs-on: blacksmith-32vcpu-ubuntu-2404
+    runs-on: blacksmith-16vcpu-ubuntu-2404
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
@@ -78,6 +78,42 @@ jobs:
           with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
               tar.extractall(baseline)
 
+          def normalize_graph(data, root_drv):
+              store = str(Path(root_drv).parent)
+              def path(value):
+                  assert isinstance(value, str)
+                  if value.startswith(store + '/'):
+                      base = value[len(store) + 1:]
+                  else:
+                      base = value
+                  assert '/' not in base and re.fullmatch(r'[0123456789abcdfghijklmnpqrsvwxyz]{32}-.+', base), value
+                  return store + '/' + base
+              result = {}
+              for key, value in data.items():
+                  version = value.get('version')
+                  assert version in (None, 1, 2, 3, 4), ('unsupported derivation JSON', version)
+                  if version == 4:
+                      dependencies = value['inputs']['drvs']
+                      name = value['name']
+                  else:
+                      dependencies = value['inputDrvs']
+                      name = value.get('name', value['env'].get('name'))
+                  assert isinstance(name, str) and name
+                  assert isinstance(dependencies, dict) and isinstance(value['env'], dict)
+                  outputs = {name: dict(output) for name, output in value['outputs'].items()}
+                  for output in outputs.values():
+                      if 'path' in output:
+                          output['path'] = path(output['path'])
+                  full = path(key)
+                  assert full not in result
+                  structured = value.get('structuredAttrs', {})
+                  assert isinstance(structured, dict)
+                  result[full] = {'name': name, 'env': value['env'], 'outputs': outputs,
+                                  'structuredAttrs': structured,
+                                  'inputDrvs': {path(key): item for key, item in dependencies.items()}}
+              assert root_drv in result
+              return result
+
           def graph(root, label):
               attr = 'path:' + str(root.resolve()) + '#packages.x86_64-linux.default'
               drv = command('nix', 'eval', '--raw', attr + '.drvPath')
@@ -86,14 +122,13 @@ jobs:
               data = json.loads(raw)
               if 'derivations' in data:
                   data = data['derivations']
-              assert drv in data, 'root derivation must be in its resolved graph'
-              return drv, data
+              return drv, normalize_graph(data, drv)
 
           old_root, old = graph(baseline / 'tools/nix/creusot', 'original')
           new_root, new = graph(Path('tools/nix/creusot'), 'candidate')
 
           def one(data, name):
-              matches = [(key, drv) for key, drv in data.items() if drv['env'].get('name') == name]
+              matches = [(key, drv) for key, drv in data.items() if drv['name'] == name]
               assert len(matches) == 1, (name, len(matches))
               return matches[0]
 
@@ -101,9 +136,9 @@ jobs:
           new_why, new_why_drv = one(new, 'why3-' + WHY3)
           assert old_why != new_why
           old_sources = [(key, drv) for key, drv in old.items()
-                         if drv['env'].get('name') == 'why3-' + WHY3 + '.tar.gz']
+                         if drv['name'] == 'why3-' + WHY3 + '.tar.gz']
           new_sources = [(key, drv) for key, drv in new.items()
-                         if drv['env'].get('name') == 'why3-' + WHY3 + '.tar.gz']
+                         if drv['name'] == 'why3-' + WHY3 + '.tar.gz']
           assert len(old_sources) == len(new_sources) == 1
           old_src, old_src_drv = old_sources[0]
           new_src, new_src_drv = new_sources[0]
@@ -115,8 +150,8 @@ jobs:
           assert new_src_drv['env']['outputHash'] in {
               HASH, 'sha256-' + base64.b64encode(bytes.fromhex(HASH)).decode()}
           changed_old, changed_new = set(old) - set(new), set(new) - set(old)
-          old_names = sorted(old[key]['env']['name'] for key in changed_old)
-          new_names = sorted(new[key]['env']['name'] for key in changed_new)
+          old_names = sorted(old[key]['name'] for key in changed_old)
+          new_names = sorted(new[key]['name'] for key in changed_new)
           assert old_names == new_names, 'dependency set changed beyond the source replacement'
           allowed = re.compile(r'^(why3-' + WHY3 + r'(\.tar\.gz)?|ocaml[0-9.]+-why3find-0f054b93c86ac7ba20bca7df5d1563a9a4434a30|creusot-why3|creusot-wrapped)$')
           assert len(new_names) == 5 and all(allowed.fullmatch(name) for name in new_names), new_names
@@ -125,9 +160,24 @@ jobs:
           new_framework, new_framework_drv = one(new, 'creusot-why3')
           old_framework_out = old_framework_drv['outputs']['out']['path']
           new_framework_out = new_framework_drv['outputs']['out']['path']
-          assert old[old_root]['env']['paths'].replace(old_framework_out, new_framework_out) == new[new_root]['env']['paths'], 'free wrapper paths changed'
+          def attribute(drv, name):
+              value = drv['structuredAttrs'].get(name, drv['env'].get(name))
+              assert value is not None, ('required derivation attribute', name)
+              return value
+
+          def replace_path(value, before, after):
+              if isinstance(value, str):
+                  return value.replace(before, after)
+              if isinstance(value, list):
+                  return [replace_path(item, before, after) for item in value]
+              if isinstance(value, dict):
+                  return {key: replace_path(item, before, after) for key, item in value.items()}
+              return value
+
+          assert replace_path(attribute(old[old_root], 'paths'), old_framework_out, new_framework_out) == attribute(new[new_root], 'paths'), 'free wrapper paths changed'
 
           source_file = command('nix-store', '--realise', new_src).splitlines()[-1]
+          assert attribute(new_why_drv, 'src') == source_file, 'actual Why3 build selects another source'
           assert hashlib.sha256(Path(source_file).read_bytes()).hexdigest() == HASH
           items = []
           with tarfile.open(source_file, 'r:gz') as tar:
