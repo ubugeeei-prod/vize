@@ -109,6 +109,7 @@ jobs:
           node --input-type=module <<'JS' 2>&1 | tee source-toolchain-proof.log
           import assert from 'node:assert/strict';
           import fs from 'node:fs';
+          import path from 'node:path';
           import {spawnSync} from 'node:child_process';
           import {rustcIdentity} from './tools/support/compat/github/source-cli-identity.ts';
           const root = process.cwd();
@@ -121,9 +122,10 @@ jobs:
             assert.equal(result.status, 0, result.stderr);
             return result.stdout;
           };
-          const before = checked('rustup', ['toolchain', 'list']);
-          assert.match(before, /stable-/);
-          assert.ok(!before.includes(`${channel}-`), 'pinned toolchain must be absent initially');
+          const toolchains = path.join(process.env.RUSTUP_HOME, 'toolchains');
+          const before = fs.readdirSync(toolchains);
+          assert.ok(before.some(entry => entry.startsWith('stable-')));
+          assert.ok(!before.some(entry => entry.startsWith(`${channel}-`)), 'pinned toolchain must be physically absent initially');
           console.log('before:', before);
           const action = fs.readFileSync('.github/actions/restore-source-cli/action.yml', 'utf8');
           const command = action.match(/- name: Install the checkout-selected Rust toolchain before identity verification\n\s+shell: bash\n\s+run: ([^\n]+)/)?.[1];
@@ -131,6 +133,12 @@ jobs:
           const install = spawnSync('/bin/bash', ['--noprofile', '--norc', '-e', '-o', 'pipefail', '-c', command], {cwd: root, stdio: 'inherit', timeout: 1200000});
           assert.equal(install.error, undefined);
           assert.equal(install.status, 0);
+          const selected = fs.readdirSync(toolchains).filter(entry => entry.startsWith(`${channel}-`));
+          assert.equal(selected.length, 1);
+          const compiler = path.join(toolchains, selected[0]);
+          for (const file of ['bin/rustc', 'bin/clippy-driver', 'bin/rustfmt', 'lib/rustlib/src/rust/library/Cargo.toml']) assert.ok(fs.existsSync(path.join(compiler, file)), file);
+          for (const target of ['wasm32-unknown-unknown', 'wasm32-wasip2']) assert.ok(fs.existsSync(path.join(compiler, 'lib/rustlib', target, 'lib')), target);
+          console.log('All pinned compiler/components/targets physically present before bounded identity');
           const start = performance.now();
           const identity = rustcIdentity(root);
           assert.equal(identity.split('\n')[0].split(' ')[1], channel);
