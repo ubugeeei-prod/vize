@@ -54,7 +54,7 @@ SFC compile (15,000 files): **46.3× faster**; Lint (15,000 files): **218.9× fa
 
 Slower in this run: Vite dev: component edit, hot-update hooks, Vite dev: shared type edit, hot-update hooks.
 
-[Full benchmarks](https://vizejs.dev/benchmarks): every row, dev-server edits, public npm results on macOS/Windows, and reproducible methodology. Type-check comparisons with differing diagnostics are withheld; results depend on the workload.
+[Full benchmarks](https://vizejs.dev/benchmarks): every row, dev-server edits, public npm results on Linux/macOS/Windows, and reproducible methodology. Type-check comparisons with differing diagnostics are withheld; results depend on the workload.
 
 <!-- benchmark:readme:end -->
 
