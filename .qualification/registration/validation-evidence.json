@@ -1,0 +1,37 @@
+{
+  "scope": "Offline preparation helper only. No actual campaign seeds, CLI/product executions, builds, downloads, dispatch, repository/worktree writes, or completed qualification verdict. Tests used deterministic synthetic injected seeds and tiny non-executable artifact text; temporary fixtures removed.",
+  "helperSha256": "40c0308e73c78b618ade4e9a04b0cb73c1597fac1583829cf56fd401a7c27a39",
+  "testsSha256": "6a060789b26d6df2d7606fd274e1ec2d1d71a939ec5a459d007e07c98b0185d4",
+  "commands": [
+    {
+      "command": "/Users/ubugeeei/.vite-plus/bin/node node_modules/typescript/bin/tsc --noEmit",
+      "cwd": "/tmp/vize-formatter-registration-20261203",
+      "result": {
+        "status": "fulfilled",
+        "value": {
+          "chunk_id": "60f180",
+          "wall_time_seconds": 1.164562625,
+          "exit_code": 0,
+          "original_token_count": 0,
+          "output": ""
+        }
+      }
+    },
+    {
+      "command": "/Users/ubugeeei/.vite-plus/bin/node --test prepare-registration.test.ts",
+      "cwd": "/tmp/vize-formatter-registration-20261203",
+      "result": {
+        "status": "fulfilled",
+        "value": {
+          "chunk_id": "6819f4",
+          "wall_time_seconds": 0.219368583,
+          "exit_code": 0,
+          "original_token_count": 199,
+          "output": "✔ valid synthetic preparation composes the exact family module and binds immutable source/correctness/workload bytes (16.777167ms)\n✔ wrong source/tree/normal binary/profile/recipe/features/compiler/env/locks/code hashes reject BEFORE lotteries (165.187833ms)\n✔ duplicate/invalid injected seeds reject without retry or output, and import has no lottery side effects (9.227875ms)\n✔ immutable owner overwrite is rejected before consuming any further deterministic seeds (10.225292ms)\n✔ source changes during seed generation cannot become a written registration (7.893583ms)\n✔ bounded synthetic fixture writes stay below1MiB and never contain product corpora (0.099291ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 312.252125\n"
+        }
+      }
+    }
+  ],
+  "checks": "6 tests include 26 table-driven pre-entropy faults plus native-v1/actual-source/log/recipe/seed/overwrite/cross-phase mutation checks.",
+  "frozenFamilyModuleSha256": "8b7e5db21f3d8bf746f9449918311a24e2e47ef66ebbdac0ff2408afb817f36e"
+}

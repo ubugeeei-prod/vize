@@ -1,0 +1,38 @@
+{
+  "scope": "Pure prospective controller guards and synthetic unit tests only. No actual campaign seeds, OS lotteries, CLI/product executions, host setup, builds, worktrees, downloads or dispatch. No analyzeFamily/Monte Carlo rerun; frozen validation deterministically verifies existing fixture schedules.",
+  "guardSha256": "124bea9d804c57b96b5d2c74a4dc79c2be117b4349116fc4c3ad623920d0c44e",
+  "testsSha256": "fda67382e3b58abc205c7f775a71bbd403c92582f0b010ba63224c9f9ddd3aaa",
+  "preservedFrozenModuleSha256": "8b7e5db21f3d8bf746f9449918311a24e2e47ef66ebbdac0ff2408afb817f36e",
+  "commands": [
+    {
+      "command": "/Users/ubugeeei/.vite-plus/bin/node node_modules/typescript/bin/tsc --noEmit",
+      "cwd": "/tmp/vize-formatter-protocol-guards-20261203",
+      "result": {
+        "status": "fulfilled",
+        "value": {
+          "chunk_id": "917b7c",
+          "wall_time_seconds": 1.465769833,
+          "exit_code": 0,
+          "original_token_count": 0,
+          "output": ""
+        }
+      }
+    },
+    {
+      "command": "/Users/ubugeeei/.vite-plus/bin/node --test protocol-guards.test.ts",
+      "cwd": "/tmp/vize-formatter-protocol-guards-20261203",
+      "result": {
+        "status": "fulfilled",
+        "value": {
+          "chunk_id": "b441bc",
+          "wall_time_seconds": 0.000015375,
+          "exit_code": 0,
+          "original_token_count": 221,
+          "output": "✔ carryover critical independently matches cos22 reduction; dominance uses strict >1/4 (1.352375ms)\n✔ clean zero contexts retain all3072 contributors without inventing equivalence intervals (117.709916ms)\n✔ latent A-label-balanced previous-B cost is invisible to AA yet triggers context HOLD (71.45675ms)\n✔ constant nonzero context holds without a point interval; varying neutral context stays descriptive (135.638292ms)\n✔ observed dominant stratum holds even while all candidate upper bounds are strongly negative (65.680458ms)\n✔ underlying root HOLD can never be overridden by otherwise clear guard diagnostics (132.787084ms)\n✔ sparse/wrong-position/role/count/source/custody/unknown faults return HOLD and preserve rejected raw input (740.652875ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1398.636083\n"
+        }
+      }
+    }
+  ],
+  "independentCriticalReference": "Within the unit test: cos^22 integral reduction for odd df23 with100-step bisection, no beta/gamma code; agrees with frozen tCritical(.05/32,23) within5e-12.",
+  "coverage": "7 tests;17 table-driven malformed-input cases; all16×24 C values and3072 contributor rows retained on valid complete data."
+}

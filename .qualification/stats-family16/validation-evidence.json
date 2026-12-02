@@ -1,0 +1,27 @@
+{
+  "scope": "Qualification-only v2; synthetic identifiers/numbers only. No actual campaign seeds, formatter workloads, production builds or repository source edits.",
+  "moduleSha256": "8b7e5db21f3d8bf746f9449918311a24e2e47ef66ebbdac0ff2408afb817f36e",
+  "testsSha256": "72e4ac4173933ad861332a5f2e67c420614ebc9ed4fe575fc9ac8ecf84a89f84",
+  "preservedOriginalModuleSha256": "036061c4ea0cfd803d22e0a55aaa6d5171d689428d14b0c88f13c83e4b5a566c",
+  "commands": [
+    {
+      "command": "/Users/ubugeeei/.vite-plus/bin/node node_modules/typescript/bin/tsc --noEmit",
+      "cwd": "/tmp/vize-triplet-statistics-family16-20261203",
+      "exitCode": 0,
+      "output": ""
+    },
+    {
+      "command": "/Users/ubugeeei/.vite-plus/bin/node --test statistics.test.ts",
+      "cwd": "/tmp/vize-triplet-statistics-family16-20261203",
+      "exitCode": 0,
+      "output": "✔ both seeded plans are reproducible and all144 blocks per cell preserve legal balance (30.561542ms)\n✔ global source/driver/base bytes and all four independent seed identities are guarded (0.572917ms)\n✔ finalized variant cannot replace registered seeds, source/driver/bytes, module or manifest (36.354542ms)\n✔ exclusive archives distinguish global pre-either-B, variant pre-own-B and later reconciliation (24.981166ms)\n✔ unbiased integer draws reject the high-word modulo tail (0.177708ms)\n✔ family16 t critical matches an independent cos22 integral and analytical quantiles (0.67325ms)\n✔ missing job/cell, duplicate slot/cohort, incomplete statuses/custody and source drift reject the family (155.159417ms)\n✔ Holm16 is one global family, not two permissive eight-test corrections (0.276583ms)\n✔ complete synthetic improvement uses16 bounds/16 diagnostics and retains every raw descriptive row (1529.456667ms)\n✔ one regressed variant holds the whole family despite improvement in the other (1726.759833ms)\n✔ degenerate non-integer contrasts in either job hold the family without point equivalence (1432.320708ms)\n✔ F5 A-label artifact triggers the global Holm16 gate even with sixteen improved means (1788.336875ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 6834.824584\n"
+    }
+  ],
+  "independentCriticalReference": {
+    "df": 23,
+    "upperTail": 0.003125,
+    "value": 3.0094539285447355,
+    "script": "reference-critical.py",
+    "method": "Python math cos^22 integral reduction plus bisection; independently checked against TypeScript incomplete beta and analytical df1/df2."
+  }
+}
