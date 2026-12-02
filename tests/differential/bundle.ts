@@ -13,7 +13,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { validateResultEnvelope } from "./harness.mjs";
+import { loadProductManifest, validateResultEnvelope } from "./harness.mjs";
 import { sha256 } from "./sha256.ts";
 
 export const bundleTiers = ["T1", "T2"] as const;
@@ -141,15 +141,11 @@ export function assertAcceptanceMatchesRows(entry: Omit<BundleEntry, "sourceRevi
 }
 
 function readEntry(dir: string, tier: Tier, product: string, pack: string): BundleEntry {
-  const manifestBytes = fs.readFileSync(path.join(dir, "manifest.json"));
-  const manifest = JSON.parse(manifestBytes.toString("utf8"));
-  assert.equal(manifest.schema, "vize.differential.manifest", `${dir}: manifest schema`);
-  assert.equal(manifest.product, product, `${dir}: manifest product`);
-  const loaded = {
-    manifest,
-    cases: manifest.cases,
-    manifestSha256: manifest.sourceManifest?.sha256 ?? sha256(manifestBytes),
-  };
+  const loaded = loadProductManifest(path.join(dir, "manifest.json"), product);
+  // Bundles retain the original source manifest digest after projecting its
+  // planned cases. Validate the complete plan before retaining that identity.
+  loaded.manifestSha256 = loaded.manifest.sourceManifest?.sha256 ?? loaded.manifestSha256;
+  assert.match(loaded.manifestSha256, /^[0-9a-f]{64}$/, `${dir}: source manifest digest`);
   const report = readJson(path.join(dir, "result.json"));
   const acceptance = readJson(path.join(dir, "acceptance.json"));
   assert.match(report.sourceRevision ?? "", /^[a-f0-9]{40}$/, `${dir}: source revision`);
@@ -170,15 +166,23 @@ function readBundleRoot(root: string, entries: Map<string, BundleEntry>) {
     for (const product of fs.readdirSync(tierDir).sort()) {
       const productDir = path.join(tierDir, product);
       if (!productPattern.test(product) || !fs.statSync(productDir).isDirectory()) continue;
-      const packs = fs.existsSync(path.join(productDir, "manifest.json"))
+      const packs: Array<[string, string]> = bundleFiles.some((file) =>
+        fs.existsSync(path.join(productDir, file)),
+      )
         ? [[realProjectPack, productDir]]
-        : fs
-            .readdirSync(productDir)
-            .sort()
-            .filter((pack) => packPattern.test(pack))
-            .map((pack) => [pack, path.join(productDir, pack)]);
+        : [];
+      for (const pack of fs.readdirSync(productDir).sort()) {
+        const dir = path.join(productDir, pack);
+        if (packPattern.test(pack) && fs.statSync(dir).isDirectory()) packs.push([pack, dir]);
+      }
       for (const [pack, dir] of packs) {
-        if (!fs.existsSync(path.join(dir, "acceptance.json"))) continue;
+        const present = bundleFiles.filter((file) => fs.existsSync(path.join(dir, file)));
+        if (!present.length) continue;
+        assert.equal(
+          present.length,
+          bundleFiles.length,
+          `${tier}/${product}/${pack}: incomplete bundle pack`,
+        );
         const entry = readEntry(dir, tier, product, pack);
         const key = `${tier}/${product}/${pack}`;
         const previous = entries.get(key);

@@ -181,6 +181,18 @@ void test("every recorded file and pack remains mandatory when the audit loads a
   });
 });
 
+void test("a partial pack added after recording is rejected before inventory comparison", () => {
+  withRoot((root) => {
+    const snapshot = record(root),
+      out = path.join(root, "checkpoint");
+    const partial = path.join(out, "bundle/T2/compiler/partial");
+    fs.mkdirSync(partial);
+    for (const name of ["manifest.json", "result.json"])
+      fs.copyFileSync(path.join(out, "bundle/T2/compiler/dom-api", name), path.join(partial, name));
+    assert.throws(() => loadDeletionSnapshot(snapshot, out), /incomplete bundle pack/);
+  });
+});
+
 void test("bundle source, tier provenance and filesystem boundaries fail closed", () => {
   withRoot((root) => {
     const snapshot = record(root),

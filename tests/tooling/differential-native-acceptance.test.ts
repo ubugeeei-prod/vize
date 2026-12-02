@@ -315,3 +315,53 @@ void test("duplicate pack keys require identical manifest, result and acceptance
     );
   });
 });
+
+void test("partial packs cannot disappear from the observed denominator", () => {
+  withRoot((root) => {
+    const bundle = path.join(root, "bundle");
+    const dir = writeBundleEntry({
+      repoRoot: root,
+      bundleDir: bundle,
+      tier: "T1",
+      pack: "cli",
+      ...pack(root, mixedRows),
+    });
+    const partial = path.join(bundle, "T1/compiler/partial");
+    fs.cpSync(dir, partial, { recursive: true });
+    for (const name of ["manifest.json", "result.json", "acceptance.json"]) {
+      const file = path.join(partial, name),
+        original = fs.readFileSync(file);
+      fs.unlinkSync(file);
+      assert.throws(() => readBundles([bundle]), /incomplete bundle pack/);
+      fs.writeFileSync(file, original);
+    }
+  });
+});
+
+void test("bundle plans retain the legacy manifest's nonempty target requirement", () => {
+  withRoot((root) => {
+    const bundle = path.join(root, "bundle");
+    const dir = writeBundleEntry({
+      repoRoot: root,
+      bundleDir: bundle,
+      tier: "T1",
+      pack: "cli",
+      ...pack(root, mixedRows),
+    });
+    const manifestFile = path.join(dir, "manifest.json");
+    const manifest = JSON.parse(fs.readFileSync(manifestFile, "utf8"));
+    manifest.cases.push({
+      ...manifest.cases[0],
+      id: "compiler/unexecuted",
+      targets: [],
+      projectId: "unexecuted-project",
+    });
+    fs.writeFileSync(manifestFile, JSON.stringify(manifest));
+    const resultFile = path.join(dir, "result.json");
+    const result = JSON.parse(fs.readFileSync(resultFile, "utf8"));
+    result.summary.plannedCases += 1;
+    fs.writeFileSync(resultFile, JSON.stringify(result));
+    assert.throws(() => loadProductManifest(manifestFile, "compiler"));
+    assert.throws(() => readBundles([bundle]));
+  });
+});
