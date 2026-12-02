@@ -38,13 +38,21 @@ jobs:
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
         with:
           toolchain: "1.100.0"
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - name: Verify retired-language ratchet against the frozen base
+        run: |
+          git fetch --no-tags ./base/.git "$BASE_SHA"
+          node --test tests/tooling/retired-tooling-languages.test.ts
       - name: Install whole-process instruction counter
         run: sudo apt-get update -qq && sudo apt-get install --no-install-recommends -y valgrind
       - name: Build optimized exact-source probes and compare existing packets and timings
         run: |
-          BENCH_PROFILE=ci-opt python3 tools/benchmarks/scripts/tsrx-empty-profile.py
+          BENCH_PROFILE=ci-opt node tools/benchmarks/scripts/tsrx-empty-profile.ts
           mv tsrx-empty-evidence tsrx-empty-evidence-ci-opt
-          BENCH_PROFILE=release python3 tools/benchmarks/scripts/tsrx-empty-profile.py
+          BENCH_PROFILE=release node tools/benchmarks/scripts/tsrx-empty-profile.ts
           mv tsrx-empty-evidence tsrx-empty-evidence-release
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
