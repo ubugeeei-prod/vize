@@ -27,6 +27,11 @@ runs {
       }
     }
     new Dynamic {
+      name = "Install the checkout-selected Rust toolchain before identity verification"
+      shell = "bash"
+      run = "rustup toolchain install"
+    }
+    new Dynamic {
       name = "Validate and install original producer binaries and receipt"
       shell = "bash"
       env {
