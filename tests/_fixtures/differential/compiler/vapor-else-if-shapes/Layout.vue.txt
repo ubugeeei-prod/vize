@@ -1,0 +1,9 @@
+<script setup vapor>
+defineProps(["data"])
+</script>
+
+<template>
+<div v-if="data === 'a'">foo</div>
+          <div v-else-if="data === 'b'">bar</div>
+          <div v-else>baz</div>
+</template>

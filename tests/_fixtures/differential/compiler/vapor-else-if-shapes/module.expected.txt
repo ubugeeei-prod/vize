@@ -1,0 +1,26 @@
+import { ssrRenderAttrs as _ssrRenderAttrs } from "@vue/server-renderer"
+
+
+function ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {
+  if ($props.data === 'a') {
+    _push(`<div${_ssrRenderAttrs(_attrs)}>foo</div>`)
+  } else if ($props.data === 'b') {
+    _push(`<div${_ssrRenderAttrs(_attrs)}>bar</div>`)
+  } else {
+    _push(`<div${_ssrRenderAttrs(_attrs)}>baz</div>`)
+  }
+}
+
+export default {
+  __name: 'Layout',
+  props: ["data"],
+  ssrRender: ssrRender,
+  __vapor: true,
+  setup(__props, { expose: __expose }) {
+  __expose();
+
+
+return {}
+}
+
+}

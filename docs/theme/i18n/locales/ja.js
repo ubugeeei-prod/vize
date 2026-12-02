@@ -101,6 +101,7 @@
       "/architecture/crates": "クレート",
       "/architecture/source-guide": "ソースガイド",
       "/architecture/language-engineering-practices": "言語エンジニアリング",
+      "/benchmarks": "ベンチマーク",
       "/architecture/performance": "パフォーマンス",
       "/architecture/performance-blacksmith": "ベンチマークのスナップショット",
       "/philosophy": "設計思想",

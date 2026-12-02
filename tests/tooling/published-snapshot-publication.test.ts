@@ -62,12 +62,12 @@ test("every locale labels the tsrs engine class in both ranking tables", async (
 
 test("one publisher reproduces the README, JSON and all ten public pages exactly", async () => {
   const outputs = await preparePublication(artifact, read);
-  assert.equal(outputs.size, 12);
+  assert.equal(outputs.size, 33);
   for (const [file, content] of outputs) {
     assert.equal(content, read(file), file);
     if (file === "docs/content/ja/architecture/performance-blacksmith.md")
       assert.equal(content.split(reviewedJapaneseMarker).length - 1, 1);
-    if (file !== RESULT_PATH)
+    if (file.includes("/architecture/"))
       assert.equal(content.match(/<details class="benchmark-provenance">/g)?.length, 1, file);
   }
   assert.deepEqual(await publishSnapshot({ check: true }), []);

@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-import { readFileSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { format } from "oxfmt";
+import { prepareShowcase } from "./publish-showcase.ts";
 import { SNAPSHOT_LOCALES } from "./published-snapshot-locales.mjs";
 import { RESULT_PATH, snapshotPage } from "./published-snapshot-render.mjs";
 import { updatePerformance, updateReadme } from "./published-snapshot-sections.mjs";
@@ -38,6 +39,7 @@ export async function preparePublication(input, read) {
       throw new Error(`benchmark publication: ${file}: ${JSON.stringify(result.errors)}`);
     outputs.set(file, result.code);
   }
+  for (const [file, source] of await prepareShowcase(data, read)) outputs.set(file, source);
   return outputs;
 }
 
@@ -55,12 +57,18 @@ export async function publishSnapshot({
   );
   if (json) assertFreshSnapshot(data, previous, now);
   const outputs = await preparePublication(data, read);
-  const changed = [...outputs].filter(([file, source]) => read(file) !== source);
+  const changed = [...outputs].filter(
+    ([file, source]) => !existsSync(resolve(root, file)) || read(file) !== source,
+  );
   if (check && changed.length)
     throw new Error(
       `benchmark publication: stale generated files: ${changed.map(([file]) => file).join(", ")}`,
     );
-  if (!check) for (const [file, source] of changed) writeFileSync(resolve(root, file), source);
+  if (!check)
+    for (const [file, source] of changed) {
+      mkdirSync(dirname(resolve(root, file)), { recursive: true });
+      writeFileSync(resolve(root, file), source);
+    }
   return changed.map(([file]) => file);
 }
 

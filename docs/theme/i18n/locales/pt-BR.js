@@ -101,6 +101,7 @@
       "/architecture/crates": "Crates",
       "/architecture/source-guide": "Guia do código-fonte",
       "/architecture/language-engineering-practices": "Engenharia de linguagens",
+      "/benchmarks": "Benchmarks",
       "/architecture/performance": "Desempenho",
       "/architecture/performance-blacksmith": "Snapshot de benchmarks",
       "/philosophy": "Filosofia",
