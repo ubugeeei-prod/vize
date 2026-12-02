@@ -29,10 +29,11 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Require the exact authored source
-        env: { EXPECTED_SOURCE: "${{ inputs.head_sha }}" }
+        env: { EXPECTED_SOURCE: "${{ inputs.head_sha }}", EXPECTED_BASE: "${{ inputs.base_sha }}" }
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
+          test "$(git rev-parse HEAD^)" = "$EXPECTED_BASE"
           mkdir -p qualification-evidence
           git rev-parse HEAD > qualification-evidence/source.txt
           sha256sum crates/vize_canon/tests/fix_history_diagnostics.rs crates/vize_canon/tests/library_generic_props_fallback.rs tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/cases.json > qualification-evidence/input-sha256.txt
