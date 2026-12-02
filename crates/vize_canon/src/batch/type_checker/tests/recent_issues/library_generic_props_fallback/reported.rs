@@ -119,3 +119,37 @@ fn reported_project_strict_mode_keeps_every_excess_property_row() {
         "the pinned strict packet must match exactly"
     );
 }
+
+#[test]
+fn callable_constructor_keeps_constructor_props_priority() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let source = pack_root().join("constructor-priority");
+    let libs = std::fs::read_to_string(source.join("src/libs.ts.txt")).unwrap();
+    let app = std::fs::read_to_string(source.join("src/App.vue.txt")).unwrap();
+    let root = create_project_case(
+        "library-generic-callable-constructor-priority",
+        &[
+            ("src/libs.ts", libs.as_str()),
+            ("src/App.vue", app.as_str()),
+        ],
+    );
+    std::fs::copy(
+        pack_root().join("reported/tsconfig.strict.json.txt"),
+        root.join("tsconfig.json"),
+    )
+    .unwrap();
+    let actual = snapshot_project_diagnostics(&root)
+        .expect("the production checker must return the complete hybrid packet");
+    let _ = std::fs::remove_dir_all(root);
+    assert_eq!(
+        actual,
+        vec![(
+            String::from("src/App.vue"),
+            Some(2322),
+            String::from("5:12:error Type 'number' is not assignable to type 'string'."),
+        )],
+        "a generic call signature must not erase the constructor's string prop",
+    );
+}

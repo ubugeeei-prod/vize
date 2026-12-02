@@ -1,0 +1,23 @@
+import type { VNode } from "vue";
+import type { $PropChecker, $IsLibraryGenericExport, $ComponentRawProps } from "vize:virtual-ts";
+type Assert<T extends true> = T;
+type KeepAny = Assert<$IsLibraryGenericExport<() => any> extends false ? true : false>;
+type KeepUnknown = Assert<$IsLibraryGenericExport<() => unknown> extends false ? true : false>;
+declare const NoCtx: <T>(props: { items: T[]; itemSize?: (item: T) => number }) => VNode;
+declare const strict: $PropChecker<typeof NoCtx, unknown, { key?: string }>;
+declare const loose: $PropChecker<typeof NoCtx, unknown, Record<string, unknown>>;
+strict({ items: [1, 2], itemSize: item => item.toFixed().length });
+loose({ items: [1, 2], buffer: 200, itemSize: item => item.toFixed().length });
+strict({ items: [1, 2], buffer: 200 });
+strict({ items: [1, 2], dataIndex: 0 });
+strict({ items: [1, 2], itemSize: item => item.noSuchMember });
+loose({ items: [1, 2], itemSize: item => item.noSuchMember, buffer: 200 });
+loose({ buffer: 200 });
+loose({ items: 1, buffer: 200 });
+declare const Hybrid: {
+  new(props: { value: string }): { $props: { value: string } };
+  <T>(props: { value: T }): VNode;
+};
+declare const hybrid: $PropChecker<typeof Hybrid, $ComponentRawProps<typeof Hybrid>, { key?: string }>;
+hybrid({ value: 1 });
+hybrid({ value: "valid" });

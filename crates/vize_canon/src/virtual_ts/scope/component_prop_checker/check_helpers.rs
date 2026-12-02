@@ -300,7 +300,9 @@ fn append_prop_check_helpers_text(
     // A generic SFC compiled by vue-tsc (a library such as reka-ui) is a
     // function returning `VNode & { __ctx?: ... }`. A functional component
     // can return a plain `VNode` without `__ctx`. Recognize its public VNode
-    // shape without resolving a second, ambient Vue package. Extracting props
+    // shape without resolving a second, ambient Vue package. A callable
+    // constructor keeps its constructor/$props contract ahead of this new
+    // plain-VNode path. Extracting props
     // instantiates the generics with their constraints, so it is called
     // directly instead, as vue-tsc does, and TypeScript infers them.
     //
@@ -314,7 +316,7 @@ fn append_prop_check_helpers_text(
     // unchanged, and intersects the parameters into `Props<X> & T`, the type a
     // declaration with the term already has. Strict files call `C` itself.
     ts.push_str(
-        "  type $IsLibraryGenericExport<C> = C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : '__ctx' extends keyof __R ? true : __R extends { type: unknown; props: unknown; key: unknown; children: unknown; component: unknown; el: unknown } ? true : false : false;\n",
+        "  type $IsLibraryGenericExport<C> = C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : '__ctx' extends keyof __R ? true : C extends abstract new (...args: any[]) => any ? false : __R extends { type: unknown; props: unknown; key: unknown; children: unknown; component: unknown; el: unknown } ? true : false : false;\n",
     );
     ts.push_str(
         "  type $PropChecker<C, P, T = $ComponentCheckTail<C>> = $IsAny<C> extends true ? (props: { readonly [K in keyof P]: P[K] } & Record<string, unknown>) => void : C extends { __vizeCheck: infer __F } ? $IsAny<__F> extends true ? (props: $ComponentCheckProps<P, T>) => void : unknown extends __F ? (props: $ComponentCheckProps<P, T>) => void : __F extends (...args: any[]) => any ? __F : (props: $ComponentCheckProps<P, T>) => void : $IsLibraryGenericExport<C> extends true ? [keyof { [K in keyof T as string extends K ? never : K]: 0 }] extends [never] ? C | ((props: T) => void) : C : (props: $ComponentCheckProps<P, T>) => void;\n",
