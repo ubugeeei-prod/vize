@@ -26,7 +26,7 @@
   },
   {
     "target": "vapor-ssr",
-    "code": "import { ssrInterpolate as _ssrInterpolate } from \"@vue/server-renderer\"\n\nconst App = ({\n__ssrInlineRender: true,\n__vapor: true,\nname: \"App\",\nsetup() {\nreturn (() => {\n\n\nreturn ((_ctx, _push, _parent, _attrs) => {\n  _push(`<!--[--><span data-kind=\"left\">${_ssrInterpolate(state.left)}</span><span data-kind=\"right\">${_ssrInterpolate(state.right)}</span><!--]-->`)\n})\n})()\n}\n});\n",
+    "code": "import { ssrInterpolate as _ssrInterpolate } from \"@vue/server-renderer\"\n\nconst App = ({\n__ssrInlineRender: true,\n__vapor: true,\nname: \"App\",\nsetup() {\nreturn (() => {\n\n\nreturn ((_ctx, _push, _parent, _attrs) => {\n  _push(`<!--[$--><span data-kind=\"left\">${_ssrInterpolate(state.left)}</span><span data-kind=\"right\">${_ssrInterpolate(state.right)}</span><!--]-->`)\n})\n})()\n}\n});\n",
     "errors": [],
     "warnings": [],
     "scopedStyles": []
