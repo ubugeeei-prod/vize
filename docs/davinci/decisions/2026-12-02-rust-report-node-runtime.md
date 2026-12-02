@@ -50,7 +50,7 @@ do not freeze the live gate sources for future maintenance.
 
 The two generated workflows match their Pkl sources; the complete repository
 generator checks 1020 outputs and five ush programs using the pinned ush 0.19.0.
-All 64 focused workflow, report, sparse-closure, selector, runner and merge-queue
-tests pass locally. The original gate packet and subprocess tests also pass.
+All 95 focused workflow, report, sparse-closure, selector, runner, merge-queue
+and feature-pool custody tests pass locally. The original gate packet and subprocess tests also pass.
 The full local tools typecheck cannot resolve dependencies absent from the
 inherited installation; fresh exact-head Actions remains required.
