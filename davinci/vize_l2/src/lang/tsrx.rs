@@ -50,7 +50,9 @@ use crate::expr::js::{JsCoordinateError, JsCoordinates};
 mod check;
 mod emit;
 mod nested;
+mod original;
 mod text;
+pub use original::OriginalRegion;
 
 /// Why a module, or one construct in it, is refused.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -135,6 +137,12 @@ impl<'a> TsrxL2Templates<'a> {
     #[must_use]
     pub fn into_regions(self) -> Vec<TsrxRegion<'a>> {
         self.regions
+    }
+
+    /// Borrow each actual original region while this immutable lower owner lives.
+    /// No source/region pairing, span lookup or resealing is performed by callers.
+    pub fn original_regions(&self) -> impl ExactSizeIterator<Item = OriginalRegion<'_, 'a>> + '_ {
+        OriginalRegion::issued_by(self)
     }
 }
 

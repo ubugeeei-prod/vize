@@ -11,6 +11,7 @@ use vize_l2::op::{CommentOp, ElementOp, InterpolationOp, TextOp};
 pub(super) mod build;
 mod file;
 mod model;
+mod prepared;
 mod scoped;
 mod setup;
 mod template;
@@ -18,6 +19,7 @@ mod template;
 mod tests;
 pub use file::{SsrL2IrAnalysis, build_ssr_file_decisions};
 pub use model::SsrL2IrModel;
+pub use prepared::{PreparedSsr, build_prepared_ssr};
 pub use scoped::{TemplateScopedSsrAnalysis, build_scoped_template_ssr_decisions};
 use setup::SsrSetupAccess;
 pub use setup::{

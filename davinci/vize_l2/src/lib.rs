@@ -84,6 +84,8 @@ pub mod module;
 
 /// Source-bound Vue/JS file semantics and its canonical component region.
 pub use file::L2Ir;
+/// Genuine borrowed original-region authority from an immutable lower owner.
+pub use lang::tsrx::OriginalRegion;
 
 #[cfg(feature = "expanded-css")]
 pub mod style;
