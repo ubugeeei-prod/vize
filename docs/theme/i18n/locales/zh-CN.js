@@ -101,6 +101,7 @@
       "/architecture/crates": "Crate",
       "/architecture/source-guide": "源码指南",
       "/architecture/language-engineering-practices": "语言工程",
+      "/benchmarks": "基准测试",
       "/architecture/performance": "性能",
       "/architecture/performance-blacksmith": "基准测试快照",
       "/philosophy": "理念",
