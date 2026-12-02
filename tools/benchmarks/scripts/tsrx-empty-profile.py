@@ -70,16 +70,28 @@ for label, binary in binaries.items():
     write_json(f"packet-{label}.json", packets[label])
 assert packets["base"] == packets["head"], "existing complete output packets changed"
 control = corpus.parent / "syntax-empty-container.tsrx"
-write_json("control-inputs.json", [{"name": str(control.relative_to(root)), "sha256": sha256(control)}])
-control_packets = {}
-for label, binary in binaries.items():
-    control_packets[label] = json.loads(run([str(binary), "packet", str(corpus), "no-props"]))
-    write_json(f"packet-no-props-{label}.json", control_packets[label])
-assert control_packets["base"] == control_packets["head"], "no-parameter control output changed"
+control_source = control.read_text()
+assert control_source.count("A()") == 1
+unused_source = control_source.replace("A()", "A(props)", 1)
+(evidence / "control-unused-props.tsrx").write_text(unused_source)
+write_json("control-inputs.json", [
+    {"name": str(control.relative_to(root)), "sha256": sha256(control)},
+    {"name": "control-unused-props.tsrx", "source_origin": str(control.relative_to(root)),
+     "source_origin_sha256": sha256(control), "edit": "replace the single A() with A(props)",
+     "sha256": sha256(evidence / "control-unused-props.tsrx")},
+])
+for lane in ["no-props", "unused-props"]:
+    control_packets = {}
+    for label, binary in binaries.items():
+        control_packets[label] = json.loads(run([str(binary), "packet", str(corpus), lane]))
+        write_json(f"packet-{lane}-{label}.json", control_packets[label])
+    assert control_packets["base"] == control_packets["head"], f"{lane} complete output changed"
 
 
 lanes = {}
-for lane, iterations in [("all", 10000), ("empty", 200000), ("no-props", 500000), ("all-aa", 10000)]:
+for lane, iterations in [("all", 10000), ("empty", 200000), ("no-props", 500000),
+                         ("unused-props", 500000), ("all-aa", 10000), ("empty-aa", 200000),
+                         ("no-props-aa", 500000), ("unused-props-aa", 500000)]:
     samples = []
     for pair in range(9):
         observed = {}
@@ -89,8 +101,8 @@ for lane, iterations in [("all", 10000), ("empty", 200000), ("no-props", 500000)
             result = json.loads(run([
                 "/usr/bin/time", "-f", "%M", "-o", str(rss_file),
                 "taskset", "-c", str(min(os.sched_getaffinity(0))),
-                str(binaries["base" if lane == "all-aa" else label]), "measure", str(corpus),
-                "all" if lane == "all-aa" else lane, str(iterations),
+                str(binaries["base" if lane.endswith("-aa") else label]), "measure", str(corpus),
+                lane.removesuffix("-aa"), str(iterations),
             ]))
             result["maxrss_kib"] = int(rss_file.read_text().strip())
             observed[label] = result
@@ -103,7 +115,8 @@ for lane, iterations in [("all", 10000), ("empty", 200000), ("no-props", 500000)
                    "head_median_ns": statistics.median(sample["head"]["elapsed_ns"] for sample in samples)}
 
 instructions = {}
-for lane, iterations in [("all", 500), ("empty", 5000), ("no-props", 5000), ("all-aa", 500), ("empty-aa", 5000), ("no-props-aa", 5000)]:
+for lane, iterations in [("all", 500), ("empty", 5000), ("no-props", 5000), ("unused-props", 5000),
+                         ("all-aa", 500), ("empty-aa", 5000), ("no-props-aa", 5000), ("unused-props-aa", 5000)]:
     pairs = []
     probe_lane = lane.removesuffix("-aa")
     for pair in range(3):
@@ -143,7 +156,8 @@ for lane, observed in lanes.items():
 summary.extend(["", "Nine alternating process pairs per workload; 100 warmup iterations per process.",
                 "The all lane repeats 18 existing TSRX modules 10,000 times; empty repeats the existing @empty module 200,000 times.",
                 "The no-props lane repeats the existing syntax-empty-container.tsrx 500,000 times, guarding cache-miss components.",
-                "The all-aa lane compares the baseline executable against itself as a noise control.",
+                "The unused-props lane applies the recorded single A() to A(props) edit to that same fixture, guarding an empty admitted analysis.",
+                "Every -aa lane compares the baseline executable against itself on the corresponding workload as a noise control.",
                 "Native resident and dirty memory are read from smaps_rollup after the timed region; maxrss is also retained.",
                 "Newly admitted inputs have no successful baseline output and are qualified by exact mounted parity separately."])
 summary.extend(["", "Whole-process Callgrind instructions (three alternating pairs per lane, warmup/IO/startup included):"])
