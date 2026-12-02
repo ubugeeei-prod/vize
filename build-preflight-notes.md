@@ -45,9 +45,9 @@ Six packet×source jobs (D/S/Q×B/C) each build the two exact normal/instruction
 feature recipes. Every target/source/path/feature/release-profile contract is
 preserved. The jobs use full physical B/C checkouts and jobs2; controller35min,
 command15min/minremaining, shellfalse and SIGKILL. The hosted source bounds each
-lane at70min, including bounded source checkout/tool installation/uploads; the
-read-only final join has10min. These are unexecuted review inputs, not deadline
-extensions or results from an earlier run. Separate hosts provide correctness
+lane at75min, including bounded source checkout/tool installation/uploads; the
+read-only final join has15min. These are unexecuted review inputs, not deadline
+extensions or results from an earlier run. External build steps have40min (3min bounded authentication +35min controller +2min raw-flush margin); the join step has6min within its15min job so its authentication and read-only comparison can retain refusals. Separate hosts provide correctness
 receipts, without any measured-host or wall-time equivalence claim.
 
 Actual Cargo metadata, full graph projection, compiler JSON/effective profile,
