@@ -40,7 +40,7 @@ pub(super) fn module<'a>(
     let mut prepared = component::PreparedNames::new();
     let components = component::collect(module, artifacts.regions(), &mut prepared)
         .map_err(|(issue, span)| fail(issue, span))?;
-    let mut prepared = prepared.into_iter();
+    let mut prepared = prepared.drain(..);
     let mut helpers = RuntimeHelpers::default();
     let mut renders = Vec::with_capacity(components.len());
     for (component, region) in components.iter().zip(artifacts.into_regions()) {
