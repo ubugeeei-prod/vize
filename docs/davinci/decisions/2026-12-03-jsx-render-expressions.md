@@ -47,6 +47,10 @@ Subsequent runtime qualification also checks ordinary scalar refs and arbitrary
 host mutation of returned VNode props. Lazy hosts therefore do not create
 template-loop ref collection or binding-list patch restrictions. Their new
 complete runtime comparisons require hosted qualification before merge.
+Plain implicit slot closures retain their fresh child arrays without template
+slot markers or `withCtx`. Forwarded slot objects retain identity, and a spread
+after the implicit default preserves override order and getter counts. Separate
+additive packets pin both reference families; the older captures remain exact.
 
 This slice supports Native client VDOM. Babel compatibility admission, Vapor
 and SSR realization, host TypeScript erasure, invocation-local model/directive

@@ -16,6 +16,20 @@
     "path": "tests/_fixtures/differential/jsx/render-expressions-12477/after.json",
     "sha256": "f96936b3b3926f8237adbc933c00e08883ef540a9ed2586de361a1a47758800a"
   },
+  "additionalReferencePackets": [
+    {
+      "path": "tests/_fixtures/differential/jsx/render-expression-vnode-metadata-reference-20261203.json",
+      "sha256": "0317576688d91beef3d6c7bc8491cb4c07ac9997080177de17c3231e14ed484b",
+      "cases": 3,
+      "phasesPerCase": 6
+    },
+    {
+      "path": "tests/_fixtures/differential/jsx/render-expression-raw-slots-reference-20261203.json",
+      "sha256": "829d8f4e62ff0e09410e2ae0aa69d0ddbadc39cf68cdee9ba1a2076a024c74f9",
+      "cases": 3,
+      "phasesPerCase": 4
+    }
+  ],
   "originalRoutes": 24,
   "candidateRoutes": 38,
   "phasesPerRoute": 5,

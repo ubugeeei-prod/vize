@@ -20,6 +20,19 @@ test("original callback references and all complete candidate traces retain exac
   };
   const before = load(receipt.before);
   const after = load(receipt.after);
+  assert.equal(receipt.additionalReferencePackets.length, 2);
+  for (const reference of receipt.additionalReferencePackets) {
+    const frozen = load(reference);
+    assert.deepEqual(frozen.versions, {
+      babel: "7.29.0",
+      jsx: "2.0.1",
+      vue: "3.6.0-rc.10",
+    });
+    assert.equal(frozen.cases.length, reference.cases);
+    for (const row of frozen.cases) {
+      assert.equal(row.expected.length, reference.phasesPerCase);
+    }
+  }
   assert.deepEqual(before.installed, after.installed);
   assert.equal(before.cases.length, receipt.originalRoutes);
   assert.equal(after.cases.length, receipt.candidateRoutes);
