@@ -16,7 +16,9 @@ thread_local! {
     static CLOSING_TAGS: RefCell<ClosingTags> = RefCell::default();
 }
 
+#[cfg(any(feature = "native", test))]
 pub(crate) struct ClosingTagScope(ClosingTags);
+#[cfg(any(feature = "native", test))]
 impl Drop for ClosingTagScope {
     fn drop(&mut self) {
         CLOSING_TAGS.with(|current| {
@@ -25,6 +27,7 @@ impl Drop for ClosingTagScope {
     }
 }
 
+#[cfg(any(feature = "native", test))]
 pub(crate) fn bind_closing_tags(source: &str, ranges: FxHashMap<u32, Span>) -> ClosingTagScope {
     ClosingTagScope(CLOSING_TAGS.with(|current| {
         current.replace(ClosingTags {
