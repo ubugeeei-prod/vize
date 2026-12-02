@@ -1,0 +1,392 @@
+{
+  "schema": "vize.project-discovery.workload-contract-audit",
+  "version": 1,
+  "sources": {
+    "base": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+    "head": "96a067b03dae28c6ffdd7aec7d90b604a9a16219"
+  },
+  "scope": "source inspection and retained failed-attempt inventory; no new product runtime or performance credit",
+  "fixedScheduleSha256": "6ff052e06523ec828ca54eeffad37e68bc1584e3c7945c9e136a1a2e776d11b2",
+  "retainedAssessmentSha256": "21ea9cbd4116faf22eefb31d883b525c0cbe48984605e82cc1c95bdfe15938a7",
+  "sourceContractPins": ".qualification/negative-source-contracts.json",
+  "allDeclaredWorkloads": [
+    {
+      "id": "command-deep-ts",
+      "kind": "source-bound Cargo example diagnostic",
+      "expectedNativeStatus": 0,
+      "unchangedGate": "probe requires status0, empty stderr, complete exact packet and iteration count",
+      "retainedAttempt": {
+        "run": 46953042604,
+        "timedSamples": 54,
+        "triplets": 18,
+        "authority": "diagnostic only; not actual shipping/LSP equivalence"
+      }
+    },
+    {
+      "id": "bounded-deep-ts",
+      "kind": "source-bound Cargo example diagnostic",
+      "expectedNativeStatus": 0,
+      "unchangedGate": "probe requires status0, empty stderr, complete exact packet and iteration count",
+      "retainedAttempt": {
+        "run": 46953042604,
+        "timedSamples": 54,
+        "triplets": 18,
+        "authority": "diagnostic only; not actual shipping/LSP equivalence"
+      }
+    },
+    {
+      "id": "session-deep-ts",
+      "kind": "source-bound Cargo example diagnostic",
+      "expectedNativeStatus": 0,
+      "unchangedGate": "probe requires status0, empty stderr, complete exact packet and iteration count",
+      "retainedAttempt": {
+        "run": 46953042604,
+        "timedSamples": 54,
+        "triplets": 18,
+        "authority": "diagnostic only; not actual shipping/LSP equivalence"
+      }
+    },
+    {
+      "id": "command-nearest-js",
+      "kind": "source-bound Cargo example diagnostic",
+      "expectedNativeStatus": 0,
+      "unchangedGate": "probe requires status0, empty stderr, complete exact packet and iteration count",
+      "retainedAttempt": {
+        "run": 46953042604,
+        "timedSamples": 54,
+        "triplets": 18,
+        "authority": "diagnostic only; not actual shipping/LSP equivalence"
+      }
+    },
+    {
+      "id": "command-deep-js",
+      "kind": "source-bound Cargo example diagnostic",
+      "expectedNativeStatus": 0,
+      "unchangedGate": "probe requires status0, empty stderr, complete exact packet and iteration count",
+      "retainedAttempt": {
+        "run": 46953042604,
+        "timedSamples": 54,
+        "triplets": 18,
+        "authority": "diagnostic only; not actual shipping/LSP equivalence"
+      }
+    },
+    {
+      "id": "session-js-shell",
+      "kind": "source-bound Cargo example diagnostic",
+      "expectedNativeStatus": 0,
+      "unchangedGate": "probe requires status0, empty stderr, complete exact packet and iteration count",
+      "retainedAttempt": {
+        "run": 46953042604,
+        "timedSamples": 54,
+        "triplets": 18,
+        "authority": "diagnostic only; not actual shipping/LSP equivalence"
+      }
+    },
+    {
+      "id": "bounded-miss",
+      "kind": "source-bound Cargo example diagnostic",
+      "expectedNativeStatus": 0,
+      "unchangedGate": "probe requires status0, empty stderr, complete exact packet and iteration count",
+      "retainedAttempt": {
+        "run": 46953042604,
+        "timedSamples": 54,
+        "triplets": 18,
+        "authority": "diagnostic only; not actual shipping/LSP equivalence"
+      }
+    },
+    {
+      "id": "session-miss",
+      "kind": "source-bound Cargo example diagnostic",
+      "expectedNativeStatus": 0,
+      "unchangedGate": "probe requires status0, empty stderr, complete exact packet and iteration count",
+      "retainedAttempt": {
+        "run": 46953042604,
+        "timedSamples": 54,
+        "triplets": 18,
+        "authority": "diagnostic only; not actual shipping/LSP equivalence"
+      }
+    },
+    {
+      "id": "bounded-outside",
+      "kind": "source-bound Cargo example diagnostic",
+      "expectedNativeStatus": 0,
+      "unchangedGate": "probe requires status0, empty stderr, complete exact packet and iteration count",
+      "retainedAttempt": {
+        "run": 46953042604,
+        "timedSamples": 54,
+        "triplets": 18,
+        "authority": "diagnostic only; not actual shipping/LSP equivalence"
+      }
+    },
+    {
+      "id": "directory-invalid",
+      "kind": "source-bound Cargo example diagnostic",
+      "expectedNativeStatus": 0,
+      "unchangedGate": "probe requires status0, empty stderr, complete exact packet and iteration count",
+      "retainedAttempt": {
+        "run": 46953042604,
+        "timedSamples": 54,
+        "triplets": 18,
+        "authority": "diagnostic only; not actual shipping/LSP equivalence"
+      }
+    },
+    {
+      "id": "constructor-relative",
+      "kind": "source-bound Cargo example diagnostic",
+      "expectedNativeStatus": 0,
+      "unchangedGate": "probe requires status0, empty stderr, complete exact packet and iteration count",
+      "retainedAttempt": {
+        "run": 46953042604,
+        "timedSamples": 54,
+        "triplets": 18,
+        "authority": "diagnostic only; not actual shipping/LSP equivalence"
+      }
+    },
+    {
+      "id": "constructor-absolute",
+      "kind": "source-bound Cargo example diagnostic",
+      "expectedNativeStatus": 0,
+      "unchangedGate": "probe requires status0, empty stderr, complete exact packet and iteration count",
+      "retainedAttempt": {
+        "run": 46953042604,
+        "timedSamples": 54,
+        "triplets": 18,
+        "authority": "diagnostic only; not actual shipping/LSP equivalence"
+      }
+    },
+    {
+      "id": "constructor-unrooted",
+      "kind": "source-bound Cargo example diagnostic",
+      "expectedNativeStatus": 0,
+      "unchangedGate": "probe requires status0, empty stderr, complete exact packet and iteration count",
+      "retainedAttempt": {
+        "run": 46953042604,
+        "timedSamples": 54,
+        "triplets": 18,
+        "authority": "diagnostic only; not actual shipping/LSP equivalence"
+      }
+    },
+    {
+      "id": "admission-relative",
+      "kind": "source-bound Cargo example diagnostic",
+      "expectedNativeStatus": 0,
+      "unchangedGate": "probe requires status0, empty stderr, complete exact packet and iteration count",
+      "retainedAttempt": {
+        "run": 46953042604,
+        "timedSamples": 54,
+        "triplets": 18,
+        "authority": "diagnostic only; not actual shipping/LSP equivalence"
+      }
+    },
+    {
+      "id": "admission-absolute",
+      "kind": "source-bound Cargo example diagnostic",
+      "expectedNativeStatus": 0,
+      "unchangedGate": "probe requires status0, empty stderr, complete exact packet and iteration count",
+      "retainedAttempt": {
+        "run": 46953042604,
+        "timedSamples": 54,
+        "triplets": 18,
+        "authority": "diagnostic only; not actual shipping/LSP equivalence"
+      }
+    },
+    {
+      "id": "admission-none",
+      "kind": "source-bound Cargo example diagnostic",
+      "expectedNativeStatus": 0,
+      "unchangedGate": "probe requires status0, empty stderr, complete exact packet and iteration count",
+      "retainedAttempt": {
+        "run": 46953042604,
+        "timedSamples": 54,
+        "triplets": 18,
+        "authority": "diagnostic only; not actual shipping/LSP equivalence"
+      }
+    },
+    {
+      "id": "cli-empty-typescript",
+      "kind": "declared negative actual normal CLI",
+      "expectedNativeStatus": 2,
+      "args": [
+        "check",
+        "--no-config",
+        "--quiet"
+      ],
+      "selectedConfig": {
+        "path": "<same owned fixture>/typescript/tsconfig.json",
+        "kind": "file",
+        "bytesUtf8": "{\"files\":[],\"include\":[]}"
+      },
+      "reason": "selected empty TypeScript project -> report_no_inputs",
+      "expectedOutcome": "empty raw stdout; exact source-derived full stderr with selected absolute config path; signal=null; error=null",
+      "retainedAttempt": {
+        "run": 46953042604,
+        "observed": "initial base outcome2, full raw retained"
+      }
+    },
+    {
+      "id": "cli-deep-typescript",
+      "kind": "declared negative actual normal CLI",
+      "expectedNativeStatus": 2,
+      "args": [
+        "check",
+        "--no-config",
+        "--quiet"
+      ],
+      "selectedConfig": {
+        "path": "<same owned fixture>/typescript/tsconfig.json",
+        "kind": "file",
+        "bytesUtf8": "{\"files\":[],\"include\":[]}"
+      },
+      "reason": "ancestor empty TypeScript project -> report_no_inputs",
+      "expectedOutcome": "empty raw stdout; exact source-derived full stderr with selected absolute config path; signal=null; error=null",
+      "retainedAttempt": {
+        "run": 46953042604,
+        "observed": "not executed; prospectively bound from exact owning source/inputs"
+      }
+    },
+    {
+      "id": "cli-empty-javascript",
+      "kind": "declared negative actual normal CLI",
+      "expectedNativeStatus": 2,
+      "args": [
+        "check",
+        "--no-config",
+        "--quiet"
+      ],
+      "selectedConfig": {
+        "path": "<same owned fixture>/javascript/jsconfig.json",
+        "kind": "file",
+        "bytesUtf8": "{\"files\":[],\"include\":[]}"
+      },
+      "reason": "selected empty JavaScript project -> report_no_inputs using unchanged TypeScript-project wording",
+      "expectedOutcome": "empty raw stdout; exact source-derived full stderr with selected absolute config path; signal=null; error=null",
+      "retainedAttempt": {
+        "run": 46953042604,
+        "observed": "not executed; prospectively bound from exact owning source/inputs"
+      }
+    },
+    {
+      "id": "cli-invalid-selected",
+      "kind": "declared negative actual normal CLI",
+      "expectedNativeStatus": 2,
+      "args": [
+        "check",
+        "--no-config",
+        "--quiet",
+        "--tsconfig",
+        "tsconfig.json"
+      ],
+      "selectedConfig": {
+        "path": "<same owned fixture>/invalid/tsconfig.json",
+        "kind": "directory",
+        "bytesUtf8": null
+      },
+      "reason": "explicit selected directory -> validate_tsconfig_chain is_file false -> validate_selected_tsconfig",
+      "expectedOutcome": "empty raw stdout; exact source-derived full stderr with selected absolute config path; signal=null; error=null",
+      "retainedAttempt": {
+        "run": 46953042604,
+        "observed": "not executed; prospectively bound from exact owning source/inputs"
+      }
+    },
+    {
+      "id": "compile",
+      "kind": "full1000SFC actual normal CLI",
+      "genericStatusAdmissionUnchanged": [
+        0,
+        1
+      ],
+      "expectedNativeStatus": 0,
+      "unchangedFunctionalContract": "1000 compiled success summary; only existing numeric duration normalization; independent complete1000 JSON artifact byte inventory",
+      "retainedAttempt": {
+        "run": 46953042604,
+        "executed": false
+      }
+    },
+    {
+      "id": "lint",
+      "kind": "full1000SFC actual normal CLI",
+      "genericStatusAdmissionUnchanged": [
+        0,
+        1
+      ],
+      "expectedNativeStatus": "0 iff complete JSON error counts total0, otherwise1",
+      "unchangedFunctionalContract": "complete1000-file lint JSON and all message/error/warning counts",
+      "retainedAttempt": {
+        "run": 46953042604,
+        "executed": false
+      }
+    },
+    {
+      "id": "lint-max",
+      "kind": "full1000SFC actual normal CLI",
+      "genericStatusAdmissionUnchanged": [
+        0,
+        1
+      ],
+      "expectedNativeStatus": "0 iff complete JSON error counts total0, otherwise1",
+      "unchangedFunctionalContract": "complete1000-file lint JSON and all message/error/warning counts",
+      "retainedAttempt": {
+        "run": 46953042604,
+        "executed": false
+      }
+    },
+    {
+      "id": "fmt",
+      "kind": "full1000SFC actual normal CLI",
+      "genericStatusAdmissionUnchanged": [
+        0,
+        1
+      ],
+      "expectedNativeStatus": "1 for declared intentionally unformatted check corpus;0/1 remains existing observer status guard",
+      "unchangedFunctionalContract": "Found1000/Checked1000; only existing Would-reformat row-order normalization",
+      "retainedAttempt": {
+        "run": 46953042604,
+        "executed": false
+      }
+    },
+    {
+      "id": "fmt-max",
+      "kind": "full1000SFC actual normal CLI",
+      "genericStatusAdmissionUnchanged": [
+        0,
+        1
+      ],
+      "expectedNativeStatus": "1 for declared intentionally unformatted check corpus;0/1 remains existing observer status guard",
+      "unchangedFunctionalContract": "Found1000/Checked1000; only existing Would-reformat row-order normalization",
+      "retainedAttempt": {
+        "run": 46953042604,
+        "executed": false
+      }
+    },
+    {
+      "id": "check",
+      "kind": "full1000SFC actual normal CLI",
+      "genericStatusAdmissionUnchanged": [
+        0,
+        1
+      ],
+      "expectedNativeStatus": 1,
+      "unchangedFunctionalContract": "complete1001-file/700-error/0-warning packet, positive1000SFC inventory and actual native cache witnesses",
+      "retainedAttempt": {
+        "run": 46953042604,
+        "executed": false
+      }
+    },
+    {
+      "id": "check-max",
+      "kind": "full1000SFC actual normal CLI",
+      "genericStatusAdmissionUnchanged": [
+        0,
+        1
+      ],
+      "expectedNativeStatus": 1,
+      "unchangedFunctionalContract": "complete1001-file/700-error/0-warning packet, positive1000SFC inventory and actual native cache witnesses",
+      "retainedAttempt": {
+        "run": 46953042604,
+        "executed": false
+      }
+    }
+  ],
+  "otherNecessaryImpossibleAdmissionFound": false,
+  "limits": "Other parser/runtime/provider/build/config errors remain failures; no blanket status2 acceptance. Root must choose exact retained artifact reuse or demonstrated identical rebuild before dispatch."
+}

@@ -1,5 +1,5 @@
-name: Targeted shared project discovery shipping qualification
-run-name: "Shared project discovery shipping A/A/B @ 96a067b03dae28c6ffdd7aec7d90b604a9a16219"
+name: Targeted shared project discovery scoped-negative shipping qualification
+run-name: "Shared project discovery scoped-negative A/A/B @ 96a067b03dae28c6ffdd7aec7d90b604a9a16219"
 on:
   workflow_dispatch: {}
 permissions:
@@ -49,6 +49,7 @@ jobs:
           node .qualification/prepare.ts
           node .qualification/bind-build.ts
           node .qualification/host-controls.ts
+          node .qualification/scoped-status-controls.ts
       - name: Execute 13 topology, configuration, CLI, Canon, and actual Maestro tests
         working-directory: head
         run: |

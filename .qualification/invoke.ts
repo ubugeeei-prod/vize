@@ -15,6 +15,7 @@ import {
 } from "../tools/benchmarks/scripts/pr-performance-invocation-cache.ts";
 import { sha } from "./types.ts";
 import { object } from "./schema.ts";
+import { assertNativeOutcome, negativeReceipt, type NegativeScope } from "./scoped-status.ts";
 export type Packet = { status: number; stdout: string; stderr: string };
 export type NativeSample = { nanos: number; peakRssKiB: number; packet: Packet; receipt: string };
 export const SAFE_ENV_KEYS = [
@@ -38,6 +39,7 @@ export function invoke(options: {
   env: NodeJS.ProcessEnv;
   owner: string;
   checkWitness?: boolean;
+  negativeOutcome?: NegativeScope;
 }): NativeSample {
   assert.equal(existsSync(options.owner), false, "fresh raw owner");
   mkdirSync(options.owner, { recursive: true });
@@ -76,6 +78,7 @@ export function invoke(options: {
       killSignal: "SIGKILL",
     });
     const nanos = Number(process.hrtime.bigint() - start);
+    const nativeError = run.error?.message ?? null;
     const stdout = run.stdout ?? Buffer.alloc(0),
       stderr = run.stderr ?? Buffer.alloc(0);
     // Preserve byte output before checking exit/signal/error, parsing or decoding.
@@ -140,7 +143,10 @@ export function invoke(options: {
           peakRssKiB,
           command: { executable: options.binary, args: options.args, cwd: options.cwd, env },
           supervisor: { executable: "/usr/bin/time", args: supervisorArgs, timeoutMs: 125000 },
-          child: { status: run.status, signal: run.signal, error: run.error?.message ?? null },
+          child: { status: run.status, signal: run.signal, error: nativeError },
+          declaredNegativeOutcome: options.negativeOutcome
+            ? negativeReceipt(options.negativeOutcome)
+            : null,
           stdoutSha256: sha(stdout),
           stderrSha256: sha(stderr),
           cache: {
@@ -154,7 +160,7 @@ export function invoke(options: {
             captureError,
           },
           timingScope:
-            "direct native CLI under GNU time and process-group timeout; cache roots created before timer; output/cache witness IO after timer; OS page cache not excluded",
+            "direct native CLI under GNU time and process-group timeout; cache roots created before timer; output/cache/declared-negative-input witness IO after timer; OS page cache not excluded",
         },
         null,
         2,
@@ -163,7 +169,17 @@ export function invoke(options: {
     // Failure evidence is now durable, including native cache bytes and verdict.
     assert.equal(run.error, undefined);
     assert.equal(run.signal, null);
-    assert(run.status === 0 || run.status === 1, `native status ${run.status}`);
+    assertNativeOutcome(
+      {
+        binary: options.binary,
+        args: options.args,
+        cwd: options.cwd,
+        noColor: options.env.NO_COLOR,
+      },
+      { status: run.status, signal: run.signal, error: nativeError, stdout, stderr },
+      options.negativeOutcome,
+    );
+    assert(run.status !== null);
     assert.equal(captureError, null);
     assert(peakRssKiB !== null && Number.isSafeInteger(peakRssKiB) && peakRssKiB > 0);
     if (options.checkWitness) {

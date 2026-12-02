@@ -9,6 +9,7 @@ import { observationEnvironment } from "../tools/benchmarks/scripts/pr-performan
 import { runFullCli } from "./full-cli.ts";
 import { assertRandomPlan, Random } from "./rng.ts";
 import { median, sha, type BinaryRecord, type Side, type SourceRecord } from "./types.ts";
+import { bindNormalArtifact, negativeScope, type NegativeWorkload } from "./scoped-status.ts";
 
 type Label = "A1" | "A2" | "B";
 type Timed = { nanos: number };
@@ -23,6 +24,11 @@ type Triplet<T extends Timed> = { index: number; order: Label[]; iterations?: nu
 
 const output = path.resolve("evidence");
 const records = readJson(path.join(output, "binaries.json"), isBinaryRecords);
+const sourceRecords = readJson(path.join(output, "sources.json"), isSourceRecords);
+const normalArtifacts = {
+  base: bindNormalArtifact("base", records.base.cli, sourceRecords.base),
+  head: bindNormalArtifact("head", records.head.cli, sourceRecords.head),
+};
 const plan = readJson(".qualification/frozen-schedule.json", isSchedule);
 writeFileSync(
   path.join(output, "frozen-schedule.json"),
@@ -218,7 +224,7 @@ try {
     retain({ name, kind: item.kind, summary: item.summary }, item);
   }
 
-  const cliScenarios: [string, string, string[]][] = [
+  const cliScenarios: [NegativeWorkload, string, string[]][] = [
     ["cli-empty-typescript", tsroot, ["check", "--no-config", "--quiet"]],
     ["cli-deep-typescript", path.dirname(deep(tsroot)), ["check", "--no-config", "--quiet"]],
     ["cli-empty-javascript", jsroot, ["check", "--no-config", "--quiet"]],
@@ -229,6 +235,10 @@ try {
     ],
   ];
   for (const [name, cwd, args] of cliScenarios) {
+    const declaredNegative = {
+      base: negativeScope(fixture, name, normalArtifacts.base),
+      head: negativeScope(fixture, name, normalArtifacts.head),
+    };
     function cli(side: Side, index: string): CliSample {
       const env = observationEnvironment(1);
       env.GOMAXPROCS = "8";
@@ -238,6 +248,7 @@ try {
         cwd,
         env,
         owner: path.join(output, "discovery-cli-raw", name, side, index),
+        negativeOutcome: declaredNegative[side],
       });
     }
     const baseline = cli("base", "initial");

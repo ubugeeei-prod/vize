@@ -19,7 +19,9 @@
     "host-controls.ts",
     "schema.ts",
     "cargo-artifacts.ts",
-    "retain-cli.ts"
+    "retain-cli.ts",
+    "scoped-status.ts",
+    "scoped-status-controls.ts"
   ],
   "include": [],
   "exclude": [],

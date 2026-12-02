@@ -1,0 +1,75 @@
+{
+  "schema": "vize.project-discovery.negative-source-contracts",
+  "version": 1,
+  "sources": {
+    "609a688ae09c01a52a3c2ffa22c2acef742691d1": {
+      "crates/vize/src/commands/check/runner/input_scope.rs": "80ac1b65e7e71ca3c70ed0d8ddd15e4c1b049b5f7af664fb32803ea04d24f554",
+      "crates/vize/src/commands/check/runner/direct.rs": "54338cbba0d050d854939f58272cd19afc8d406885386076dbbbf36f3fcbe5a9",
+      "crates/vize/src/commands/check/runner/invocation.rs": "3e7b5c8681b2fcfca240ad9330565ba18147e7c4fc1579ac3bc0bdb1d06a361b",
+      "crates/vize/src/commands/check/runner/resolve.rs": "8d882264ba3dd1cdbf6787a5e673f19e19cff28fe48731a418c77a81ec7f86f7",
+      "crates/vize/src/commands/check/runner/resolve/config.rs": "32a2c0d9a4ae2bdab50d605f398701223424d45d35a75e75db63430ed07742fb",
+      "crates/vize_carton/src/config/project.rs": "72bc143c6a64689e6fd236aa52782369cf36a0468eaaeada767270bc1a79e73d"
+    },
+    "96a067b03dae28c6ffdd7aec7d90b604a9a16219": {
+      "crates/vize/src/commands/check/runner/input_scope.rs": "80ac1b65e7e71ca3c70ed0d8ddd15e4c1b049b5f7af664fb32803ea04d24f554",
+      "crates/vize/src/commands/check/runner/direct.rs": "54338cbba0d050d854939f58272cd19afc8d406885386076dbbbf36f3fcbe5a9",
+      "crates/vize/src/commands/check/runner/invocation.rs": "3e7b5c8681b2fcfca240ad9330565ba18147e7c4fc1579ac3bc0bdb1d06a361b",
+      "crates/vize/src/commands/check/runner/resolve.rs": "8d882264ba3dd1cdbf6787a5e673f19e19cff28fe48731a418c77a81ec7f86f7",
+      "crates/vize/src/commands/check/runner/resolve/config.rs": "ec1d49b03cb3cc00b7ddcdefed8cd331048c85a420559c455b87764d3374aeb0",
+      "crates/vize_carton/src/config/project.rs": "9276d8f9602118458ee41210a4b606b728a2fb01a4185b93466f9d0a69f8bff5"
+    }
+  },
+  "originalAttempt": {
+    "driver": "f29bab8a27b6fe46aaad318beffc1c8fd9db531f",
+    "run": 46953042604,
+    "artifact": 15657008244,
+    "artifactSha256": "c1b0a2c41af334378d2cfe29936a8733548897c5f8debb5e2108212ab3d1de72",
+    "firstRaw": {
+      "workload": "cli-empty-typescript",
+      "side": "base",
+      "status": 2,
+      "signal": null,
+      "error": null,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e5281f30147479f979bdc7e493db0bad942ab39050253691ccbf449a63e510b5"
+    }
+  },
+  "normalReference": {
+    "base": {
+      "source": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+      "tree": "f3acb5eab85933160eafb049f044261ac3e4e519",
+      "sha256": "e00332293e26c220dfb04eace16d8f687f7c4c4c3889e53a6e1087f4df069cae",
+      "bytes": 68251736,
+      "features": [
+        "default",
+        "glyph",
+        "maestro"
+      ],
+      "profile": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      }
+    },
+    "head": {
+      "source": "96a067b03dae28c6ffdd7aec7d90b604a9a16219",
+      "tree": "170e4ab7f9737c1cd8c7778becd974da43789064",
+      "sha256": "fcab8b01c5d2fd54ef8b84ca16ac37d5a0a26831958d84798fbec6ff7d4ec275",
+      "bytes": 68251736,
+      "features": [
+        "default",
+        "glyph",
+        "maestro"
+      ],
+      "profile": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      }
+    }
+  }
+}

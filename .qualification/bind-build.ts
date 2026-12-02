@@ -83,6 +83,17 @@ writeFileSync(
       targetStartedEmpty: { base: true, head: true },
       priorAttempts: [
         {
+          run: 46953042604,
+          result:
+            "16 diagnostic kernels completed; first initial shipping baseline returned established original no-input status2, rejected by generic0/1 observer guard; full raw outcome and actual normal binaries retained",
+          diagnosticTimedObservations: 864,
+          shippingMeasuredTriplets: 0,
+          candidateShippingInvocations: 0,
+          fullCliInvocations: 0,
+          artifact: 15657008244,
+          artifactSha256: "c1b0a2c41af334378d2cfe29936a8733548897c5f8debb5e2108212ab3d1de72",
+        },
+        {
           run: 46939774739,
           result:
             "failed before tests/builds/timing: observer cargo zigbuild --version unsupported; cancelled request after terminal",
