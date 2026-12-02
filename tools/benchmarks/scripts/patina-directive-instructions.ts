@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "nod
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
-  cargoArtifacts, checked, checkoutClean, copyExecutable, executableArtifact,
+  cargoArtifacts, copyExecutable, executableArtifact,
   readText, sha256, writeJson,
 } from "./patina-profile-support.ts";
 import type { JsonObject } from "./patina-profile-support.ts";
@@ -32,7 +32,7 @@ function number(value: unknown): number {
 }
 
 export async function directiveInstructions(
-  root: string, source: string, out: string, temporary: string,
+  root: string, source: string, out: string, temporary: string, deadlineAtMs: number,
 ): Promise<void> {
   const directory = join(out, "instructions");
   mkdirSync(directory);
@@ -55,7 +55,7 @@ export async function directiveInstructions(
     protocolSha256: sha256(readFileSync(protocolPath)), sourceDateEpoch,
     profile: "release (fat LTO / one codegen unit); diagnostic feature only on davinci_harness",
     ceilingMethodologyIsUnchanged: true, comparesCiOptCeilings: false,
-    valgrind: checked(["valgrind", "--version"]).trim(),
+    valgrind: "",
     guestEnvironment: guest,
     buildRustflags: buildEnv.RUSTFLAGS,
     commands: [] as CommandEvidence[],
@@ -64,6 +64,18 @@ export async function directiveInstructions(
   };
   const save = (): void => writeJson(join(directory, "receipt.json"), receipt, true);
   const recordCommand = (record: CommandEvidence): void => { receipt.commands.push(record); save(); };
+  let metadataCommand = 0;
+  function checked(argv: readonly string[], options: { cwd?: string } = {}): string {
+    const child = retainedCommand(directory, `metadata-${metadataCommand++}`, argv, { cwd: options.cwd ?? process.cwd(), env: process.env, deadlineAtMs }, recordCommand);
+    assert.equal(child.status, 0, child.stdout.slice(-8000) + child.stderr.slice(-8000));
+    return child.stdout;
+  }
+  function checkoutClean(source: string, revision: string): void {
+    checked(["git", "checkout", "--detach", "--force", revision], { cwd: source });
+    checked(["git", "clean", "-ffd"], { cwd: source });
+    assert.equal(checked(["git", "status", "--porcelain"], { cwd: source }), "");
+  }
+  receipt.valgrind = checked(["valgrind", "--version"]).trim();
   save();
   const target = join(temporary, "patina-directive-instruction-target");
   assertFreshTarget(target);
@@ -74,7 +86,7 @@ export async function directiveInstructions(
     const revision = checked(["git", "rev-parse", "HEAD"], { cwd: join(root, role) }).trim();
     checkoutClean(source, revision);
     const argv = ["cargo", "bench", "--locked", "-p", "vize_patina", "--bench", "davinci_markup", "--features", "davinci_harness/instruction-counts", "--no-run", "--message-format=json-render-diagnostics"];
-    const child = retainedCommand(directory, `${role}-build`, argv, { cwd: source, env: { ...buildEnv, CARGO_TARGET_DIR: target } }, recordCommand);
+    const child = retainedCommand(directory, `${role}-build`, argv, { cwd: source, env: { ...buildEnv, CARGO_TARGET_DIR: target }, deadlineAtMs }, recordCommand);
     writeFileSync(join(directory, `${role}-build.stdout.jsonl`), child.stdout);
     writeFileSync(join(directory, `${role}-build.stderr.txt`), child.stderr);
     assert.equal(child.status, 0, child.stderr.slice(-8000));
@@ -98,7 +110,7 @@ export async function directiveInstructions(
       copyExecutable(build.binary, executable);
       const prefix = `${role}-${round}.callgrind`;
       const argv = ["valgrind", "--tool=callgrind", "--error-exitcode=97", "--instr-atstart=no", "--cache-sim=no", "--branch-sim=no", `--callgrind-out-file=${join(directory, prefix)}.%p`, executable];
-      const child = retainedCommand(directory, `${role}-${round}`, argv, { cwd: source, env: guest }, recordCommand);
+      const child = retainedCommand(directory, `${role}-${round}`, argv, { cwd: source, env: guest, deadlineAtMs }, recordCommand);
       writeFileSync(join(directory, `${role}-${round}.stdout.txt`), child.stdout);
       writeFileSync(join(directory, `${role}-${round}.stderr.txt`), child.stderr);
       assert.equal(child.status, 0, child.stderr.slice(-8000));

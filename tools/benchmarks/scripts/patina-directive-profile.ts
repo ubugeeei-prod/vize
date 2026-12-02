@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import {
-  array, cargoArtifacts, checked, checkoutClean, copyExecutable, executableArtifact,
+  array, cargoArtifacts, copyExecutable, executableArtifact,
   firstAllowedCpu, median, number, object, pairedRatios, positiveNumber,
   readJson, readText, requiredEnv, sha256, string, writeJson,
 } from "./patina-profile-support.ts";
@@ -81,6 +81,9 @@ function originalCriterionSamples(directory: string, bench: string, report: Dire
 
 const root = requiredEnv("GITHUB_WORKSPACE");
 const out = join(root, "patina-directive-performance");
+const jobStartedSeconds = Number(requiredEnv("VIZE_QUALIFICATION_STARTED_SECONDS"));
+assert(Number.isSafeInteger(jobStartedSeconds) && jobStartedSeconds > 0);
+const deadlineAtMs = jobStartedSeconds * 1000 + 64 * 60 * 1000;
 mkdirSync(out, { recursive: true });
 const receipt = {
   driver: requiredEnv("GITHUB_SHA"),
@@ -94,13 +97,26 @@ const receipt = {
   performanceVerdict: "PENDING: wall, RSS and optimized-copy-elision require independent review of all samples, A/A controls and actual assembly; a green job alone is not acceptance",
   rssMethod: "original harness process-wide peak growth; S2 executes after JSX in each process, so these are process-scoped diagnostics rather than independent per-case peaks",
   buildEnvironment: { rustflags: process.env.RUSTFLAGS ?? null, encodedRustflags: process.env.CARGO_ENCODED_RUSTFLAGS ?? null, rustcWrapper: process.env.RUSTC_WRAPPER ?? null },
-  sourceDateEpoch: checked(["git", "show", "-s", "--format=%ct", "HEAD"], { cwd: join(root, "base") }).trim(),
+  sourceDateEpoch: "",
+  budget: { jobStartedSeconds, deadlineAtMs, workMinutes: 64, originalJobMinutes: 75, reservedCleanupAndArtifactMinutes: 11 },
 };
 const save = (): void => writeJson(join(out, "receipt.json"), receipt, true);
 const recordCommand = (row: CommandEvidence): void => { receipt.commands.push(row); save(); };
 function command(label: string, argv: string[], cwd: string, env = process.env, capture?: (record: CommandEvidence) => void): { stdout: string; stderr: string; status: number | null } {
-  return retainedCommand(out, label, argv, { cwd, env }, recordCommand, capture);
+  return retainedCommand(out, label, argv, { cwd, env, deadlineAtMs }, recordCommand, capture);
 }
+let metadataCommand = 0;
+function checked(argv: readonly string[], options: { cwd?: string } = {}): string {
+  const child = command(`metadata-${metadataCommand++}`, [...argv], options.cwd ?? process.cwd());
+  assert.equal(child.status, 0, child.stdout.slice(-8000) + child.stderr.slice(-8000));
+  return child.stdout;
+}
+function checkoutClean(source: string, revision: string): void {
+  checked(["git", "checkout", "--detach", "--force", revision], { cwd: source });
+  checked(["git", "clean", "-ffd"], { cwd: source });
+  assert.equal(checked(["git", "status", "--porcelain"], { cwd: source }), "");
+}
+receipt.sourceDateEpoch = checked(["git", "show", "-s", "--format=%ct", "HEAD"], { cwd: join(root, "base") }).trim();
 function git(args: string[]): string { return checked(["git", ...args], { cwd: join(root, "head") }); }
 assert.equal(git(["rev-parse", "HEAD"]).trim(), HEAD);
 assert.equal(checked(["git", "rev-parse", "HEAD"], { cwd: join(root, "base") }).trim(), BASE);
@@ -297,4 +313,4 @@ for (const [bench, baselineAllocs, ceiling] of [
 writeJson(join(out, "receipt.json"), receipt, true);
 writeJson(join(out, "summary.json"), summary, true);
 console.log(JSON.stringify(summary, null, 2));
-await directiveInstructions(root, source, out, requiredEnv("RUNNER_TEMP"));
+await directiveInstructions(root, source, out, requiredEnv("RUNNER_TEMP"), deadlineAtMs);

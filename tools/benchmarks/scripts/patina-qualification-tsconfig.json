@@ -24,6 +24,8 @@
     "patina-directive-profile.ts",
     "patina-directive-instructions.ts",
     "patina-command.ts",
+    "patina-command-worker.ts",
+    "patina-command-child.ts",
     "patina-command.test.ts",
     "patina-directive-layout.ts",
     "patina-entity-correctness.ts",

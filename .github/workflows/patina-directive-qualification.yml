@@ -12,12 +12,15 @@ jobs:
     runs-on: blacksmith-16vcpu-ubuntu-2404
     timeout-minutes: 75
     steps:
+      - name: Start qualification work deadline before checkout and setup
+        run: date -u '+VIZE_QUALIFICATION_STARTED_SECONDS=%s' >> "$GITHUB_ENV"
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       - name: Initialize evidence before tool setup
         run: |
           mkdir -p patina-directive-performance
+          printf '%s\n' "$VIZE_QUALIFICATION_STARTED_SECONDS" > patina-directive-performance/job-started-seconds.txt
           git rev-parse HEAD > patina-directive-performance/driver-revision.txt
-          sha256sum .github/workflows/patina-directive-qualification.yml .github/actions/qualify-patina-observers/action.yml tools/benchmarks/scripts/patina-directive-profile.ts tools/benchmarks/scripts/patina-directive-instructions.ts tools/benchmarks/scripts/patina-command.ts tools/benchmarks/scripts/patina-command.test.ts tools/benchmarks/scripts/patina-profile-support.ts tools/benchmarks/scripts/patina-qualification-tsconfig.json > patina-directive-performance/driver-files.sha256
+          sha256sum .github/workflows/patina-directive-qualification.yml .github/actions/qualify-patina-observers/action.yml tools/benchmarks/scripts/patina-directive-profile.ts tools/benchmarks/scripts/patina-directive-instructions.ts tools/benchmarks/scripts/patina-command.ts tools/benchmarks/scripts/patina-command-worker.ts tools/benchmarks/scripts/patina-command-child.ts tools/benchmarks/scripts/patina-command.test.ts tools/benchmarks/scripts/patina-profile-support.ts tools/benchmarks/scripts/patina-qualification-tsconfig.json > patina-directive-performance/driver-files.sha256
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with: { ref: '609a688ae09c01a52a3c2ffa22c2acef742691d1', path: base }
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
