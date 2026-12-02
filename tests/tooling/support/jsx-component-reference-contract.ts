@@ -345,3 +345,10 @@ export async function captureComponentReferenceContract() {
 export async function captureComponentChildPolicyContract() {
   return captureModules(componentChildPolicyInputs, true);
 }
+
+/** Additive scope/array controls use authored observations before receive. */
+export async function captureAdditionalComponentPolicies(
+  inputs: readonly { id: string; source: string }[],
+) {
+  return captureModules(inputs);
+}
