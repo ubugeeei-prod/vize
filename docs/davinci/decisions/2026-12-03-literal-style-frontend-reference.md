@@ -1,5 +1,19 @@
 # Literal style frontend producer and focused reference protocol
 
+The first hosted campaign [46967747888](https://github.com/ubugeeei-prod/vize/actions/runs/46967747888)
+failed with Rust E0599 before any native contract ran: the explicit product
+feature omitted the existing `vize_l1/independent-style-blocks` capability
+needed by its original style-only observations. Its full artifact SHA256 is
+`c928e886eb14c51d38f14b74b75317e43d4636a0c9d8ac5b34bcf840a985e320`.
+Provider replays, five Node guards and all four actual locked metadata
+contexts passed before that failure; none is native-test credit.
+
+The causal core correction is `8e69b62cf8b62541479fa36c2801a93c6eb350c6`,
+tree `52d4ee718745d73f7f8ff10ce465b67605f9ce8e`, one feature edge added to
+`original-preprocessor-products` on the original `1103` source. The successor
+source guard pins this corrected owner. Defaults, existing SCSS/L4 and source
+logic, every input/refusal/oracle byte and all test counts stay unchanged.
+
 The candidate source is `1103bcc1380beb77c2cd81fd94d069addf876db1`, tree
 `adf42671fa25558cf0104fb17015809bbdfd9edc`, directly based on audited
 `609a688ae09c01a52a3c2ffa22c2acef742691d1`. Its complete inverse reconstructs
