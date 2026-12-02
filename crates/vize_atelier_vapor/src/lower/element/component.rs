@@ -161,43 +161,9 @@ pub(super) fn transform_component<'a>(
                         props.push(IRProp::new(key, values, true));
                     }
                 } else if dir.name == "on" {
-                    if let Some(ref arg) = dir.arg
-                        && let ExpressionNode::Simple(event_exp) = arg
+                    if dir.arg.is_some()
+                        && let Some(prop) = super::event_prop::lower_listener_prop(ctx, dir)
                     {
-                        let modifiers: Option<&crate::ir::EventModifiers<'a>> =
-                            (!dir.modifiers.is_empty()).then(|| {
-                                let modifiers = crate::ir::EventModifiers::from_names(
-                                    ctx.allocator,
-                                    event_exp.is_static.then_some(event_exp.content),
-                                    dir.modifiers.iter().map(|modifier| modifier.content),
-                                );
-                                &*ctx.allocator.as_oxc().alloc(modifiers)
-                            });
-                        let mut key_node = if event_exp.is_static {
-                            let on_name = vize_atelier_core::steps::create_on_name(
-                                modifiers.map_or(event_exp.content, |modifiers| {
-                                    modifiers.event_name(event_exp.content)
-                                }),
-                            );
-                            SimpleExpressionNode::new(
-                                ctx.allocator.alloc_str(&on_name),
-                                true,
-                                event_exp.loc.clone(),
-                            )
-                        } else {
-                            SimpleExpressionNode::from_node(event_exp)
-                        };
-                        key_node.is_handler_key = true;
-                        let key = Box::new_in(key_node, &ctx.allocator);
-                        let mut values = Vec::new_in(&ctx.allocator);
-                        if let Some(ref exp) = dir.exp
-                            && let ExpressionNode::Simple(val_exp) = exp
-                        {
-                            let val_node = SimpleExpressionNode::from_node(val_exp);
-                            values.push(Box::new_in(val_node, &ctx.allocator));
-                        }
-                        let mut prop = IRProp::new(key, values, true);
-                        prop.handler_modifiers = modifiers;
                         props.push(prop);
                     }
                 } else if matches!(dir.name, "text" | "html") {

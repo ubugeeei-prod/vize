@@ -27,6 +27,22 @@ pub(super) fn generate_slot_outlet(ctx: &mut GenerateContext, slot: &SlotOutletI
         cstr!("() => ({})", ctx.resolve_expression_node(&slot.name))
     };
 
+    for prop in &slot.props {
+        if !prop.key.is_static && prop.key.is_handler_key {
+            ctx.use_helper("toHandlerKey");
+        }
+        if prop.key.content == "$" && prop.key.is_handler_key {
+            ctx.use_helper("toHandlers");
+        }
+        if let Some(modifiers) = prop.handler_modifiers {
+            if !modifiers.non_keys.is_empty() {
+                ctx.use_helper("withModifiers");
+            }
+            if !modifiers.keys.is_empty() {
+                ctx.use_helper("withKeys");
+            }
+        }
+    }
     let slot_props = build_slot_props(ctx, slot);
     let flags = if slot.flags == 0 {
         String::default()

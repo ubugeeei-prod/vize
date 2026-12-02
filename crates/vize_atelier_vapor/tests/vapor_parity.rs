@@ -74,8 +74,13 @@ fn compiled_corpus(name: &str) -> Value {
 }
 
 fn run(input: &Value) -> Value {
+    run_script("run.ts", input)
+}
+
+fn run_script(script: &str, input: &Value) -> Value {
     let runner = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../tests/tooling/support/vapor-parity/run.ts");
+        .join("../../tests/tooling/support/vapor-parity")
+        .join(script);
     let mut child = Command::new("node")
         .arg(runner)
         .stdin(Stdio::piped())
@@ -98,6 +103,41 @@ fn run(input: &Value) -> Value {
     );
     serde_json::from_slice(&output.stdout)
         .unwrap_or_else(|error| panic!("{error}: {}", String::from_utf8_lossy(&output.stdout)))
+}
+
+#[test]
+fn slot_outlet_listeners_reach_slot_consumers_like_upstream() {
+    let sources = [
+        r#"<slot name="item" @pick="onPick" @vue:mounted="onShown"/>"#,
+        r#"<slot @[event].once="onPick"/>"#,
+        r#"<slot @pick="count++"/>"#,
+        r#"<slot @pick.stop.once="onPick"/>"#,
+        r#"<slot v-on="listeners"/>"#,
+        r#"<slot label="literal" @pick="onPick" v-bind="extra" v-on:pick="onShown"/>"#,
+    ];
+    let mut cases = Vec::new();
+    for retained in [false, true] {
+        for source in sources {
+            let allocator = Allocator::new();
+            let result = compile_vapor(
+                &allocator,
+                source,
+                VaporCompilerOptions {
+                    prefix_identifiers: true,
+                    davinci_retained_lane: retained,
+                    ..Default::default()
+                },
+            );
+            assert!(
+                result.error_messages.is_empty(),
+                "{source}: {:?}",
+                result.error_messages
+            );
+            cases.push(json!({ "source": source, "code": result.code.as_str() }));
+        }
+    }
+    let receipt = run_script("slot-listeners.ts", &json!({ "cases": cases }));
+    assert_eq!(receipt["cases"], sources.len() * 2);
 }
 
 fn ids(value: &Value) -> BTreeSet<String> {

@@ -2,6 +2,7 @@
 
 mod component;
 mod deferred;
+mod event_prop;
 mod insertion;
 mod outlet;
 pub(super) use outlet::transform_slot;

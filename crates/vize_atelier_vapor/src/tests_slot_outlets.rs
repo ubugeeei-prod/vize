@@ -115,6 +115,65 @@ fn test_compile_slot_outlet_static_and_spread_props() {
 }
 
 #[test]
+fn outlet_listeners_are_lazy_props_in_both_lowering_lanes() {
+    for retained in [false, true] {
+        for (source, expected) in [
+            (
+                r#"<slot name="item" @pick="onPick" @vue:mounted="onShown"/>"#,
+                vec![
+                    "onPick: () => (_ctx.onPick)",
+                    "onVnodeMounted: () => (_ctx.onShown)",
+                ],
+            ),
+            (
+                r#"<slot @[event].once="onPick"/>"#,
+                vec!["_toHandlerKey(_ctx.event)", "+ \"Once\"", "_ctx.onPick"],
+            ),
+            (
+                r#"<slot @pick="count++"/>"#,
+                vec!["onPick: () => (", "_ctx.count++"],
+            ),
+            (
+                r#"<slot @pick.stop.once="onPick"/>"#,
+                vec!["onPickOnce: () => (_withModifiers(_ctx.onPick, [\"stop\"]))"],
+            ),
+            (
+                r#"<slot v-on="listeners"/>"#,
+                vec!["$: [() => (_toHandlers(_ctx.listeners))]"],
+            ),
+        ] {
+            let allocator = vize_carton::Allocator::new();
+            let result = compile_vapor(
+                &allocator,
+                source,
+                crate::VaporCompilerOptions {
+                    prefix_identifiers: true,
+                    davinci_retained_lane: retained,
+                    ..Default::default()
+                },
+            );
+            assert!(
+                result.error_messages.is_empty(),
+                "{:?}",
+                result.error_messages
+            );
+            assert_parses_as_module(&result.code);
+            for expected in expected {
+                assert!(
+                    result.code.contains(expected),
+                    "{source} retained={retained}\n{}",
+                    result.code
+                );
+            }
+            assert!(
+                !result.code.contains("_on("),
+                "slot listeners are props, not DOM listeners"
+            );
+        }
+    }
+}
+
+#[test]
 fn forwarding_slot_roots_match_the_retained_lane_and_runtime_flags() {
     // Exact RC.9 compiler-vapor boundaries: a stable sibling prevents
     // forwarding, while an outlet-only root inherits its owner's fallback.
