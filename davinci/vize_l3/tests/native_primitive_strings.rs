@@ -1,6 +1,7 @@
 use vize_l0::{
     Allocator,
     config::{VueDialect, VueVersion},
+    cstr,
 };
 use vize_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
 use vize_l1_to_l2::native_file::lower_selected_setup_sfc_native;
@@ -34,7 +35,7 @@ fn genuine_selected_dom_and_ssr_reads_preserve_all_original_primitive_classes() 
             ("var", DeclarationKind::Var, VueReadKind::SetupLet),
         ] {
             let arena = Allocator::default();
-            let source = format!(
+            let source = cstr!(
                 "<script setup>{keyword} value={literal};</script><template>{{{{value}}}}</template>"
             );
             let observation = lower_selected_setup_sfc_native(

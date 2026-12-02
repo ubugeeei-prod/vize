@@ -3,6 +3,7 @@
 use vize_l0::{
     Allocator,
     config::{VueDialect, VueVersion},
+    cstr,
 };
 use vize_l1::{
     container::{Vue, vue::DescriptorOptions},
@@ -24,7 +25,10 @@ use vize_l3::decision::{
 
 mod original_for_decision_cases;
 
-fn prepared<'a>(arena: &'a Allocator, source: &'a str) -> NativeTemplateOwner<'a> {
+fn prepared<'a>(
+    arena: &'a Allocator,
+    source: &'a str,
+) -> Result<NativeTemplateOwner<'a>, &'static str> {
     let descriptor = Vue.observe_descriptor(
         arena,
         source,
@@ -34,52 +38,62 @@ fn prepared<'a>(arena: &'a Allocator, source: &'a str) -> NativeTemplateOwner<'a
             template: SurfaceParseOptions::default(),
         },
     );
-    let admitted = descriptor.admitted().unwrap();
-    let script = admitted.setup().unwrap();
+    let admitted = descriptor.admitted().map_err(|_| "descriptor")?;
+    let script = admitted.setup().ok_or("setup")?;
     let syntax = parse_program_once(
         arena,
-        EmbedSource::authored(source, script.block().span()).unwrap(),
+        EmbedSource::authored(source, script.block().span()).map_err(|_| "script source")?,
         ProgramOptions::module(script.lang()),
     );
     let selected = SelectedTemplateComponent::parse_in(arena, admitted)
-        .unwrap()
-        .unwrap();
-    let mut owner = NativeTemplateOwner::new(selected).unwrap_or_else(|_| panic!("owner"));
+        .map_err(|_| "template parse")?
+        .ok_or("selected template")?;
+    let mut owner = NativeTemplateOwner::new(selected).map_err(|_| "owner")?;
     owner
-        .setup_program(syntax.admitted_program().unwrap())
-        .unwrap();
-    owner
+        .setup_program(syntax.admitted_program().ok_or("script program")?)
+        .map_err(|_| "setup program")?;
+    Ok(owner)
 }
 
-fn completed<'a>(arena: &'a Allocator, source: &'a str) -> NativeTemplateL2Ir<'a> {
-    let mut owner = prepared(arena, source);
+fn completed<'a>(
+    arena: &'a Allocator,
+    source: &'a str,
+) -> Result<NativeTemplateL2Ir<'a>, &'static str> {
+    let mut owner = prepared(arena, source)?;
     {
-        let mut walk = owner.begin().unwrap();
+        let mut walk = owner.begin().map_err(|_| "begin walk")?;
         for child in walk.selected().children() {
-            walk.child(child).unwrap();
+            walk.child(child).map_err(|_| "child walk")?;
         }
-        walk.complete().unwrap();
+        walk.complete().map_err(|_| "complete walk")?;
     }
-    core::hint::black_box(owner.finish())
+    Ok(core::hint::black_box(owner.finish()))
 }
 
-fn first<'f, 'a>(owner: &'f NativeTemplateL2Ir<'a>) -> &'f OriginalForOp<'a> {
-    let [Op::OriginalFor(original)] = owner.file().unwrap().artifact().root().ops.as_slice() else {
-        panic!("actual original For")
+fn first<'f, 'a>(owner: &'f NativeTemplateL2Ir<'a>) -> Result<&'f OriginalForOp<'a>, &'static str> {
+    let [Op::OriginalFor(original)] = owner
+        .file()
+        .ok_or("original File")?
+        .artifact()
+        .root()
+        .ops
+        .as_slice()
+    else {
+        return Err("actual original For");
     };
-    original
+    Ok(original)
 }
 
 #[test]
 fn js_and_ts_receipts_retain_original_file_allocation_source_and_stock_parameters() {
     let arena = Allocator::default();
     for lang in ["", " lang='ts'"] {
-        let source = format!(
+        let source = cstr!(
             "<script setup{lang}>const items=2;</script><template><div v-for='(item,index) in items'>text</div></template>"
         );
-        let owner = completed(&arena, &source);
+        let owner = completed(&arena, &source).unwrap();
         let file = owner.file().unwrap();
-        let original = first(&owner);
+        let original = first(&owner).unwrap();
         let lower = file.for_head_for(original).unwrap();
         let facts = lower.resolution().unwrap();
         let analysis = build_template_dom_decisions(owner.view().unwrap()).unwrap();
@@ -201,10 +215,10 @@ fn foreign_equal_bytes_and_ids_never_replace_the_retained_allocation() {
     let arena = Allocator::default();
     let source =
         "<script setup>const items=2;</script><template><div v-for='item in items'/></template>";
-    let first_owner = completed(&arena, source);
-    let second_owner = completed(&arena, source);
-    let original = first(&first_owner);
-    let foreign = first(&second_owner);
+    let first_owner = completed(&arena, source).unwrap();
+    let second_owner = completed(&arena, source).unwrap();
+    let original = first(&first_owner).unwrap();
+    let foreign = first(&second_owner).unwrap();
     assert_eq!(original.id(), foreign.id());
     assert_eq!(original.span, foreign.span);
     let analysis = build_dom_file_decisions(first_owner.file().unwrap()).unwrap();
@@ -232,8 +246,9 @@ fn bare_artifact_keeps_the_loop_refusal_without_file_custody() {
     let owner = completed(
         &arena,
         "<script setup>const items=2;</script><template><div v-for='item in items'/></template>",
-    );
-    let original = first(&owner);
+    )
+    .unwrap();
+    let original = first(&owner).unwrap();
     let analysis =
         build_dom_decisions(owner.file().unwrap().artifact(), &LiteralExpressions).unwrap();
     assert!(

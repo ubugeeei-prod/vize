@@ -97,7 +97,7 @@ fn original_title_family_keeps_same_file_full_preparation_in_each_sole_target_wa
     ];
     for (template, expected) in cases {
         let arena = Allocator::default();
-        let source = alloc::format!("<template>{template}</template>");
+        let source = vize_l0::cstr!("<template>{template}</template>");
         let original = completed(&arena, &source)?;
         let file = original.file().ok_or("normal File")?;
         let actual = element(file, 0)?;

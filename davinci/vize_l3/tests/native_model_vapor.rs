@@ -3,6 +3,7 @@
 use vize_l0::{
     Allocator,
     config::{VueDialect, VueVersion},
+    cstr,
     id::NodeId,
 };
 use vize_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
@@ -27,32 +28,30 @@ fn descriptor() -> DescriptorOptions {
 }
 
 #[test]
-fn original_models_retain_their_write_owner_and_neutral_analysis_cannot_promote_them()
--> Result<(), String> {
+fn original_models_retain_their_write_owner_and_neutral_analysis_cannot_promote_them() {
     let pack: serde_json::Value = serde_json::from_str(include_str!(
         "../../../crates/vize_atelier_sfc/tests/fixtures/native_original_input_model_inputs_vue_3_5_35.json"
-    )).map_err(|error| format!("{error}"))?;
-    let fixtures = pack["fixtures"].as_array().ok_or("original inputs")?;
+    )).expect("original input fixtures");
+    let fixtures = pack["fixtures"].as_array().expect("original inputs");
     assert_eq!(fixtures.len(), 7);
     for fixture in fixtures {
-        let source = fixture["source"].as_str().ok_or("whole source")?;
-        let name = fixture["binding"].as_str().ok_or("authored target")?;
+        let source = fixture["source"].as_str().expect("whole source");
+        let name = fixture["binding"].as_str().expect("authored target");
         let arena = Allocator::default();
         let observation = lower_selected_setup_sfc_native(&arena, source, descriptor());
-        let selected = observation.admitted().ok_or("actual selected completion")?;
+        let selected = observation.admitted().expect("actual selected completion");
         let setup = selected.setup();
         let file = setup.l2ir();
         let before = file.artifact().provenance().to_vec();
-        let analysis =
-            build_selected_setup_vapor_decisions(setup).map_err(|error| format!("{error:?}"))?;
-        let facts = analysis.vapor().ok_or("Vapor facts")?;
+        let analysis = build_selected_setup_vapor_decisions(setup).expect("original decisions");
+        let facts = analysis.vapor().expect("Vapor facts");
         assert!(
             facts.unsupported().is_empty(),
             "{source}: {:?}",
             facts.unsupported()
         );
         let [root] = facts.roots() else {
-            return Err("one original root".into());
+            panic!("one original root");
         };
         let [
             VaporPart::Open {
@@ -61,25 +60,25 @@ fn original_models_retain_their_write_owner_and_neutral_analysis_cannot_promote_
                 void: true,
             },
             VaporPart::Model { model },
-        ] = facts.parts(root).ok_or("actual contiguous root")?
+        ] = facts.parts(root).expect("actual contiguous root")
         else {
-            return Err("one original void input and canonical Model role".into());
+            panic!("one original void input and canonical Model role");
         };
         assert_eq!(facts.inherit_attrs(), Some(*node));
         assert_eq!(root.node(), *node);
-        let original = model.original().ok_or("original Model")?;
+        let original = model.original().expect("original Model");
         assert!(original.accepts_element(*node, element));
         assert_eq!(
             original.state(),
             NativeL2IrModelState::Admitted(model.resolution().node())
         );
-        let occurrence = model.occurrence().ok_or("original occurrence")?;
-        let binding = model.binding().ok_or("actual binding")?;
-        let declaration = binding.declaration().ok_or("actual declaration")?;
+        let occurrence = model.occurrence().expect("original occurrence");
+        let binding = model.binding().expect("actual binding");
+        let declaration = binding.declaration().expect("actual declaration");
         assert_eq!(occurrence.usage, Usage::ReadWrite);
         assert_eq!(occurrence.name, name);
         assert_eq!(
-            model.authored_span().ok_or("authored span")?.slice(source),
+            model.authored_span().expect("authored span").slice(source),
             name
         );
         assert!(matches!(
@@ -99,9 +98,9 @@ fn original_models_retain_their_write_owner_and_neutral_analysis_cannot_promote_
                 .is_some_and(|row| row.dynamic_bindings.as_slice() == [model.resolution().node()])
         );
         assert_eq!(file.artifact().provenance(), before);
-        let neutral = build_decisions(file.artifact(), TargetPolicy::Vapor)
-            .map_err(|error| format!("{error:?}"))?;
-        let neutral = neutral.vapor().ok_or("neutral facts")?;
+        let neutral =
+            build_decisions(file.artifact(), TargetPolicy::Vapor).expect("original decisions");
+        let neutral = neutral.vapor().expect("neutral facts");
         assert!(
             neutral
                 .unsupported()
@@ -117,31 +116,28 @@ fn original_models_retain_their_write_owner_and_neutral_analysis_cannot_promote_
                     .all(|part| !matches!(part, VaporPart::Model { .. }))))
         );
     }
-    Ok(())
 }
 
 #[test]
-fn foreign_equal_roots_do_not_replace_original_model_ownership() -> Result<(), String> {
+fn foreign_equal_roots_do_not_replace_original_model_ownership() {
     let source =
         "<script setup>let draft='x'</script><template><input v-model='draft'/></template>";
     let arena = Allocator::default();
     let first = lower_selected_setup_sfc_native(&arena, source, descriptor());
     let second = lower_selected_setup_sfc_native(&arena, source, descriptor());
-    let first_view = first.admitted().ok_or("first setup")?;
-    let second_view = second.admitted().ok_or("second setup")?;
+    let first_view = first.admitted().expect("first setup");
+    let second_view = second.admitted().expect("second setup");
     let first_setup = first_view.setup();
     let second_setup = second_view.setup();
-    let first =
-        build_selected_setup_vapor_decisions(first_setup).map_err(|error| format!("{error:?}"))?;
-    let second =
-        build_selected_setup_vapor_decisions(second_setup).map_err(|error| format!("{error:?}"))?;
-    let first_facts = first.vapor().ok_or("first facts")?;
-    let second_facts = second.vapor().ok_or("second facts")?;
+    let first = build_selected_setup_vapor_decisions(first_setup).expect("original decisions");
+    let second = build_selected_setup_vapor_decisions(second_setup).expect("original decisions");
+    let first_facts = first.vapor().expect("first facts");
+    let second_facts = second.vapor().expect("second facts");
     let [first_root] = first_facts.roots() else {
-        return Err("first root".into());
+        panic!("first root");
     };
     let [second_root] = second_facts.roots() else {
-        return Err("second root".into());
+        panic!("second root");
     };
     assert_eq!(first_root.node(), second_root.node());
     assert!(first_facts.parts(second_root).is_none());
@@ -149,39 +145,36 @@ fn foreign_equal_roots_do_not_replace_original_model_ownership() -> Result<(), S
     let [
         VaporPart::Open { node, element, .. },
         VaporPart::Model { model },
-    ] = second_facts.parts(second_root).ok_or("second parts")?
+    ] = second_facts.parts(second_root).expect("second parts")
     else {
-        return Err("second canonical parts".into());
+        panic!("second canonical parts");
     };
     let [first_original] = first.l2ir().native_models() else {
-        return Err("first original".into());
+        panic!("first original");
     };
     assert!(!first_original.accepts_element(*node, element));
     assert!(!core::ptr::eq(model.resolution().l2ir(), first.l2ir()));
     assert!(
         first_setup
-            .binding(model.binding().ok_or("second binding")?)
+            .binding(model.binding().expect("second binding"))
             .is_err()
     );
-    Ok(())
 }
 
 #[test]
-fn ordinary_input_keeps_its_old_nonvoid_refusal_and_lexical_reads_stay_reads() -> Result<(), String>
-{
+fn ordinary_input_keeps_its_old_nonvoid_refusal_and_lexical_reads_stay_reads() {
     for template in ["<input/>", "{{draft}}"] {
-        let source = format!("<script setup>let draft='x'</script><template>{template}</template>");
+        let source = cstr!("<script setup>let draft='x'</script><template>{template}</template>");
         let arena = Allocator::default();
         let observation = lower_selected_setup_sfc_native(&arena, &source, descriptor());
-        let selected = observation.admitted().ok_or("actual setup")?;
+        let selected = observation.admitted().expect("actual setup");
         let setup = selected.setup();
-        let analysis =
-            build_selected_setup_vapor_decisions(setup).map_err(|error| format!("{error:?}"))?;
-        let facts = analysis.vapor().ok_or("facts")?;
+        let analysis = build_selected_setup_vapor_decisions(setup).expect("original decisions");
+        let facts = analysis.vapor().expect("facts");
         let [root] = facts.roots() else {
-            return Err("one root".into());
+            panic!("one root");
         };
-        let parts = facts.parts(root).ok_or("parts")?;
+        let parts = facts.parts(root).expect("parts");
         if template == "<input/>" {
             assert_eq!(facts.unsupported().len(), 1);
             assert_eq!(
@@ -195,20 +188,19 @@ fn ordinary_input_keeps_its_old_nonvoid_refusal_and_lexical_reads_stay_reads() -
         } else {
             assert!(facts.unsupported().is_empty());
             let [VaporPart::Interpolation { expression, .. }] = parts else {
-                return Err("original normal read".into());
+                panic!("original normal read");
             };
             let [read] = expression
                 .resolution()
                 .table()
-                .ok_or("table")?
+                .expect("table")
                 .occurrences()
             else {
-                return Err("one read".into());
+                panic!("one read");
             };
             assert_eq!(read.usage, Usage::Read);
         }
     }
-    Ok(())
 }
 
 #[test]

@@ -4,65 +4,80 @@ use vize_l1::markup::SurfaceChild;
 use vize_l3::decision::dom::DomChild;
 
 #[test]
-fn all_twenty_four_pinned_static_root_packets_retain_complete_file_and_l3_order()
--> Result<(), &'static str> {
+fn all_twenty_four_pinned_static_root_packets_retain_complete_file_and_l3_order() {
     let packet: Value = serde_json::from_str(include_str!(
         "../../../vize_l1/tests/fixtures/native-root-text-vue-3.5.35.json"
     ))
-    .map_err(|_| "pinned upstream packet")?;
-    check(packet["vueVersion"] == "3.5.35")?;
+    .map_err(|_| "pinned upstream packet")
+    .expect("pinned upstream packet");
+    check(packet["vueVersion"] == "3.5.35").expect("original invariant");
     let mut executed = 0;
-    for case in packet["cases"].as_array().ok_or("complete cases")? {
-        let slots = case["rootSlots"].as_array().ok_or("original slots")?;
+    for case in packet["cases"].as_array().expect("complete cases") {
+        let slots = case["rootSlots"].as_array().expect("original slots");
         if case["nativeEligible"] != true
             || slots.iter().any(|slot| slot["kind"] == "interpolation")
         {
             continue;
         }
         executed += 1;
-        let source = case["source"].as_str().ok_or("whole original source")?;
+        let source = case["source"].as_str().expect("whole original source");
         let texts = case["rootText"]
             .as_array()
-            .ok_or("complete original text facts")?;
-        let expected = expected_ops(slots, texts)?;
+            .expect("complete original text facts");
+        let expected = expected_ops(slots, texts).expect("original expected ops");
         let arena = Allocator::default();
-        let mut original = owner(&arena, source)?;
+        let mut original = owner(&arena, source).expect("original owner");
         {
-            let mut walk = original.begin().map_err(|_| "actual lower start")?;
+            let mut walk = original
+                .begin()
+                .map_err(|_| "actual lower start")
+                .expect("actual lower start");
             let selected = walk.selected();
             for child in selected.children() {
                 if matches!(child.surface(), SurfaceChild::Text(_)) {
                     let receipt = selected
                         .prepare_condensed_root_text(child)
-                        .map_err(|_| "genuine original root receipt")?;
-                    walk.root_text(&receipt).map_err(|_| "actual cursor text")?;
+                        .map_err(|_| "genuine original root receipt")
+                        .expect("genuine original root receipt");
+                    walk.root_text(&receipt)
+                        .map_err(|_| "actual cursor text")
+                        .expect("actual cursor text");
                 } else {
-                    walk.child(child).map_err(|_| "original nontext")?;
+                    walk.child(child)
+                        .map_err(|_| "original nontext")
+                        .expect("original nontext");
                 }
             }
-            walk.complete().map_err(|_| "complete original cursor")?;
+            walk.complete()
+                .map_err(|_| "complete original cursor")
+                .expect("complete original cursor");
         }
         let output = core::hint::black_box(original.finish());
-        let analysis = build_template_dom_decisions(output.view().map_err(|_| "view")?)
-            .map_err(|_| "genuine owner analysis")?;
-        check(core::ptr::eq(analysis.owner(), &output))?;
+        let analysis =
+            build_template_dom_decisions(output.view().map_err(|_| "view").expect("view"))
+                .map_err(|_| "genuine owner analysis")
+                .expect("genuine owner analysis");
+        check(core::ptr::eq(analysis.owner(), &output)).expect("original invariant");
         check(core::ptr::eq(
             analysis.l2ir(),
-            output.file().ok_or("sole File")?,
-        ))?;
+            output.file().expect("sole File"),
+        ))
+        .expect("original invariant");
         check(core::ptr::eq(
             analysis.artifact(),
             analysis.l2ir().artifact(),
-        ))?;
-        check(core::ptr::eq(analysis.artifact().source(), source))?;
-        check(analysis.l2ir().is_complete())?;
+        ))
+        .expect("original invariant");
+        check(core::ptr::eq(analysis.artifact().source(), source)).expect("original invariant");
+        check(analysis.l2ir().is_complete()).expect("original invariant");
         let actual = analysis
             .artifact()
             .root()
             .ops
             .iter()
             .map(actual_op)
-            .collect::<Result<Vec<_>, _>>()?;
+            .collect::<Result<Vec<_>, _>>()
+            .expect("actual operations");
         assert_eq!(
             actual, expected,
             "{}: complete original operation packet",
@@ -70,9 +85,9 @@ fn all_twenty_four_pinned_static_root_packets_retain_complete_file_and_l3_order(
         );
         assert_eq!(analysis.artifact().node_count() as usize, expected.len());
         assert_eq!(analysis.tables().nodes.len(), expected.len());
-        check(analysis.tables().controls.is_empty())?;
-        let dom = analysis.dom().ok_or("whole DOM facts")?;
-        check(dom.unsupported().is_empty())?;
+        check(analysis.tables().controls.is_empty()).expect("original invariant");
+        let dom = analysis.dom().expect("whole DOM facts");
+        check(dom.unsupported().is_empty()).expect("original invariant");
         let actual_children = dom
             .root()
             .children
@@ -103,15 +118,16 @@ fn all_twenty_four_pinned_static_root_packets_retain_complete_file_and_l3_order(
             case["id"]
         );
         for (index, op) in analysis.artifact().root().ops.iter().enumerate() {
-            let node = NodeId::from_index(u32::try_from(index).map_err(|_| "index")?)
-                .ok_or("original node")?;
-            check(core::ptr::eq(dom.node(node).ok_or("DOM node")?.op(), op))?;
-            check(analysis.expression(node).is_none())?;
+            let node =
+                NodeId::from_index(u32::try_from(index).map_err(|_| "index").expect("index"))
+                    .expect("original node");
+            check(core::ptr::eq(dom.node(node).expect("DOM node").op(), op))
+                .expect("original invariant");
+            check(analysis.expression(node).is_none()).expect("original invariant");
         }
         assert_eq!(output.selected().children().len(), slots.len());
     }
     assert_eq!(executed, 24, "every bounded static original root packet");
-    Ok(())
 }
 
 fn expected_ops(slots: &[Value], texts: &[Value]) -> Result<Vec<Value>, &'static str> {

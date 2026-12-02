@@ -154,7 +154,7 @@ mod tests {
         ] {
             let arena = Allocator::default();
             let source =
-                alloc::format!("<!--雪🌸-->\r\n<template><button @click='{body}'/></template>");
+                vize_l0::cstr!("<!--雪🌸-->\r\n<template><button @click='{body}'/></template>");
             let owner = completed(&arena, &source);
             let resolution = resolution(&owner);
             assert!(
@@ -207,7 +207,7 @@ mod tests {
             "let u;{var x=1;}{$event.c=x;}",
         ] {
             let arena = Allocator::default();
-            let source = alloc::format!("<template><button @click='{body}'/></template>");
+            let source = vize_l0::cstr!("<template><button @click='{body}'/></template>");
             let owner = completed(&arena, &source);
             let resolution = resolution(&owner);
             let (index, reference) = resolution
@@ -285,7 +285,7 @@ mod tests {
             "let u;{let x=1;new x;}",
         ] {
             let arena = Allocator::default();
-            let source = alloc::format!("<template><button @click='{body}'/></template>");
+            let source = vize_l0::cstr!("<template><button @click='{body}'/></template>");
             let owner = completed(&arena, &source);
             let resolution = resolution(&owner);
             let (index, reference) = resolution

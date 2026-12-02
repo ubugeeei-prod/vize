@@ -1,5 +1,5 @@
 use vize_l0::{
-    Allocator,
+    Allocator, String,
     config::{VueDialect, VueVersion},
 };
 use vize_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
@@ -21,25 +21,23 @@ fn descriptor() -> DescriptorOptions {
 }
 
 #[test]
-fn seven_original_models_retain_write_identity_without_becoming_generic_reads() -> Result<(), String>
-{
+fn seven_original_models_retain_write_identity_without_becoming_generic_reads() {
     let pack: serde_json::Value = serde_json::from_str(include_str!(
         "../../../crates/vize_atelier_sfc/tests/fixtures/native_original_input_model_inputs_vue_3_5_35.json"
-    )).map_err(|error| format!("{error}"))?;
-    let fixtures = pack["fixtures"].as_array().ok_or("original fixtures")?;
+    )).expect("original input fixtures");
+    let fixtures = pack["fixtures"].as_array().expect("original fixtures");
     assert_eq!(fixtures.len(), 7);
     for fixture in fixtures {
-        let source = fixture["source"].as_str().ok_or("whole original source")?;
-        let name = fixture["binding"].as_str().ok_or("authored binding")?;
+        let source = fixture["source"].as_str().expect("whole original source");
+        let name = fixture["binding"].as_str().expect("authored binding");
         let arena = Allocator::default();
         let observation = lower_selected_setup_sfc_native(&arena, source, descriptor());
-        let admitted = observation.admitted().ok_or("genuine setup completion")?;
+        let admitted = observation.admitted().expect("genuine setup completion");
         let setup = admitted.setup();
         let file = setup.l2ir();
         let provenance = file.artifact().provenance().to_vec();
-        let analysis =
-            build_selected_setup_ssr_decisions(setup).map_err(|error| format!("{error:?}"))?;
-        let facts = analysis.ssr().ok_or("SSR decisions")?;
+        let analysis = build_selected_setup_ssr_decisions(setup).expect("original decisions");
+        let facts = analysis.ssr().expect("SSR decisions");
         assert!(
             facts.unsupported().is_empty(),
             "{source}: {:?}",
@@ -53,25 +51,25 @@ fn seven_original_models_retain_write_identity_without_becoming_generic_reads() 
             },
         ] = facts.parts()
         else {
-            return Err(format!("{source}: sole actual void opening"));
+            panic!("{source}: sole actual void opening");
         };
         let [original] = file.native_models() else {
-            return Err("one actual Model".into());
+            panic!("one actual Model");
         };
         let NativeL2IrModelState::Admitted(node) = original.state() else {
-            return Err("normally closed Model".into());
+            panic!("normally closed Model");
         };
         let expression = analysis
             .expression(node)
-            .ok_or("canonical Model value role")?;
+            .expect("canonical Model value role");
         assert!(
             expression.reads().is_empty(),
             "ReadWrite never becomes a normal SSR read"
         );
         let row = analysis
             .model(*root, element)
-            .map_err(|error| format!("{error:?}"))?
-            .ok_or("separate Model receipt")?;
+            .expect("original decisions")
+            .expect("separate Model receipt");
         assert!(core::ptr::eq(row.original(), original));
         assert!(row.original().accepts(row.model()));
         assert!(row.original().accepts_element(*root, element));
@@ -83,7 +81,7 @@ fn seven_original_models_retain_write_identity_without_becoming_generic_reads() 
         assert_eq!(row.authored_span().slice(source), name);
         assert!(row.resolution().accepts(row.binding()));
         assert!(setup.binding(row.binding()).is_ok());
-        let declaration = row.binding().declaration().ok_or("actual declaration")?;
+        let declaration = row.binding().declaration().expect("actual declaration");
         assert!(matches!(
             declaration.kind,
             DeclarationKind::Let | DeclarationKind::Var
@@ -93,19 +91,18 @@ fn seven_original_models_retain_write_identity_without_becoming_generic_reads() 
         let [occurrence] = expression
             .resolution()
             .table()
-            .ok_or("actual table")?
+            .expect("actual table")
             .occurrences()
         else {
-            return Err("one original semantic occurrence".into());
+            panic!("one original semantic occurrence");
         };
         assert!(core::ptr::eq(row.occurrence(), occurrence));
         assert_eq!(file.artifact().provenance(), provenance);
     }
-    Ok(())
 }
 
 #[test]
-fn equal_foreign_ids_and_source_bytes_cannot_supply_an_opening_owner() -> Result<(), String> {
+fn equal_foreign_ids_and_source_bytes_cannot_supply_an_opening_owner() {
     let source_a = String::from(
         "<script setup>let draft='x'</script><template><input v-model='draft'/></template>",
     );
@@ -114,21 +111,21 @@ fn equal_foreign_ids_and_source_bytes_cannot_supply_an_opening_owner() -> Result
     let arena_b = Allocator::default();
     let observation_a = lower_selected_setup_sfc_native(&arena_a, &source_a, descriptor());
     let observation_b = lower_selected_setup_sfc_native(&arena_b, &source_b, descriptor());
-    let admitted_a = observation_a.admitted().ok_or("first setup")?;
-    let admitted_b = observation_b.admitted().ok_or("second setup")?;
-    let analysis_a = build_selected_setup_ssr_decisions(admitted_a.setup())
-        .map_err(|error| format!("{error:?}"))?;
-    let analysis_b = build_selected_setup_ssr_decisions(admitted_b.setup())
-        .map_err(|error| format!("{error:?}"))?;
+    let admitted_a = observation_a.admitted().expect("first setup");
+    let admitted_b = observation_b.admitted().expect("second setup");
+    let analysis_a =
+        build_selected_setup_ssr_decisions(admitted_a.setup()).expect("original decisions");
+    let analysis_b =
+        build_selected_setup_ssr_decisions(admitted_b.setup()).expect("original decisions");
     let [
         SsrPart::Open {
             node: a,
             element: element_a,
             ..
         },
-    ] = analysis_a.ssr().ok_or("first SSR")?.parts()
+    ] = analysis_a.ssr().expect("first SSR").parts()
     else {
-        return Err("first opening".into());
+        panic!("first opening");
     };
     let [
         SsrPart::Open {
@@ -136,9 +133,9 @@ fn equal_foreign_ids_and_source_bytes_cannot_supply_an_opening_owner() -> Result
             element: element_b,
             ..
         },
-    ] = analysis_b.ssr().ok_or("second SSR")?.parts()
+    ] = analysis_b.ssr().expect("second SSR").parts()
     else {
-        return Err("second opening".into());
+        panic!("second opening");
     };
     assert_eq!(a, b);
     assert_eq!(source_a, source_b);
@@ -148,27 +145,26 @@ fn equal_foreign_ids_and_source_bytes_cannot_supply_an_opening_owner() -> Result
     assert!(
         analysis_a
             .model(*a, element_a)
-            .map_err(|error| format!("{error:?}"))?
+            .expect("original decisions")
             .is_some()
     );
     assert!(
         analysis_b
             .model(*b, element_b)
-            .map_err(|error| format!("{error:?}"))?
+            .expect("original decisions")
             .is_some()
     );
-    Ok(())
 }
 
 #[test]
-fn ordinary_read_receipts_and_model_absence_keep_their_existing_policy() -> Result<(), String> {
+fn ordinary_read_receipts_and_model_absence_keep_their_existing_policy() {
     let source = "<script setup>let draft='x'</script><template><p>{{draft}}</p></template>";
     let arena = Allocator::default();
     let observation = lower_selected_setup_sfc_native(&arena, source, descriptor());
-    let admitted = observation.admitted().ok_or("actual setup")?;
-    let analysis = build_selected_setup_ssr_decisions(admitted.setup())
-        .map_err(|error| format!("{error:?}"))?;
-    let facts = analysis.ssr().ok_or("SSR decisions")?;
+    let admitted = observation.admitted().expect("actual setup");
+    let analysis =
+        build_selected_setup_ssr_decisions(admitted.setup()).expect("original decisions");
+    let facts = analysis.ssr().expect("SSR decisions");
     assert!(facts.unsupported().is_empty());
     let [
         SsrPart::Open { node, element, .. },
@@ -176,23 +172,22 @@ fn ordinary_read_receipts_and_model_absence_keep_their_existing_policy() -> Resu
         SsrPart::Close { .. },
     ] = facts.parts()
     else {
-        return Err("original direct-child shape".into());
+        panic!("original direct-child shape");
     };
     assert!(
         analysis
             .model(*node, element)
-            .map_err(|error| format!("{error:?}"))?
+            .expect("original decisions")
             .is_none()
     );
     let [occurrence] = analysis
         .expression(*read)
-        .ok_or("normal interpolation")?
+        .expect("normal interpolation")
         .reads()
     else {
-        return Err("one normal read".into());
+        panic!("one normal read");
     };
     assert_eq!(occurrence.occurrence().usage, Usage::Read);
-    Ok(())
 }
 
 #[test]

@@ -3,6 +3,7 @@
 use vize_l0::{
     Allocator, Span,
     config::{VueDialect, VueVersion},
+    cstr,
 };
 use vize_l1::{
     container::{Vue, vue::DescriptorOptions},
@@ -17,7 +18,10 @@ use vize_l3::decision::{
     dom::{DomUnsupported, LiteralExpressions},
 };
 
-fn completed<'a>(arena: &'a Allocator, source: &'a str) -> NativeTemplateL2Ir<'a> {
+fn completed<'a>(
+    arena: &'a Allocator,
+    source: &'a str,
+) -> Result<NativeTemplateL2Ir<'a>, &'static str> {
     let descriptor = Vue.observe_descriptor(
         arena,
         source,
@@ -27,26 +31,28 @@ fn completed<'a>(arena: &'a Allocator, source: &'a str) -> NativeTemplateL2Ir<'a
             template: SurfaceParseOptions::default(),
         },
     );
-    let selected = SelectedTemplateComponent::parse_in(arena, descriptor.admitted().unwrap())
-        .unwrap()
-        .unwrap();
-    let mut original =
-        NativeTemplateOwner::new(selected).unwrap_or_else(|_| panic!("original File owner"));
+    let selected = SelectedTemplateComponent::parse_in(
+        arena,
+        descriptor.admitted().map_err(|_| "descriptor")?,
+    )
+    .map_err(|_| "template parse")?
+    .ok_or("selected template")?;
+    let mut original = NativeTemplateOwner::new(selected).map_err(|_| "original File owner")?;
     {
-        let mut walk = original.begin().unwrap();
+        let mut walk = original.begin().map_err(|_| "begin walk")?;
         for child in walk.selected().children() {
-            walk.child(child).unwrap();
+            walk.child(child).map_err(|_| "child walk")?;
         }
-        walk.complete().unwrap();
+        walk.complete().map_err(|_| "complete walk")?;
     }
-    core::hint::black_box(original.finish())
+    Ok(core::hint::black_box(original.finish()))
 }
 
 #[test]
 fn sole_binding_walk_retains_same_file_on_body_source_and_complete_resolver() {
     let arena = Allocator::default();
     let source = "<template><button @click='/*original*/ var x=$event; return x;'/></template>";
-    let original = completed(&arena, source);
+    let original = completed(&arena, source).unwrap();
     let file = original.view().unwrap().file().unwrap();
     let [Op::Element(element)] = file.artifact().root().ops.as_slice() else {
         panic!("element")
@@ -88,8 +94,8 @@ fn sole_binding_walk_retains_same_file_on_body_source_and_complete_resolver() {
 fn comments_empty_input_and_entities_keep_original_complete_observation() {
     let arena = Allocator::default();
     for body in ["", "/*empty*/", "return $event &amp;&amp; 1;"] {
-        let source = format!("<template><button @click='{body}'/></template>");
-        let original = completed(&arena, &source);
+        let source = cstr!("<template><button @click='{body}'/></template>");
+        let original = completed(&arena, &source).unwrap();
         let file = original.view().unwrap().file().unwrap();
         let [Op::Element(element)] = file.artifact().root().ops.as_slice() else {
             panic!("element")
@@ -124,8 +130,8 @@ fn comments_empty_input_and_entities_keep_original_complete_observation() {
 fn equal_ids_and_copied_on_do_not_replace_the_actual_joined_allocation() {
     let arena = Allocator::default();
     let source = "<template><button @click='return $event;'/></template>";
-    let first = completed(&arena, source);
-    let second = completed(&arena, source);
+    let first = completed(&arena, source).unwrap();
+    let second = completed(&arena, source).unwrap();
     let file = first.view().unwrap().file().unwrap();
     let foreign = second.view().unwrap().file().unwrap();
     let [Op::Element(first_element)] = file.artifact().root().ops.as_slice() else {
@@ -171,7 +177,7 @@ fn equal_ids_and_copied_on_do_not_replace_the_actual_joined_allocation() {
 fn bare_artifact_context_has_no_original_file_handler_authority() {
     let arena = Allocator::default();
     let source = "<template><button @click='return $event;'/></template>";
-    let original = completed(&arena, source);
+    let original = completed(&arena, source).unwrap();
     let file = original.view().unwrap().file().unwrap();
     let [Op::Element(element)] = file.artifact().root().ops.as_slice() else {
         panic!("element")

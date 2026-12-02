@@ -1,10 +1,11 @@
-use crate::{Allocator, NodeId, Op, StaticLevel, TargetPolicy, build_template_dom_decisions};
-use crate::{check, completed, owner};
-use vize_l0::Span;
+use vize_l0::{Span, cstr};
 use vize_l2::{lang::js::NativeTemplateIssueKind, op::Namespace, walk::NodeRef};
 use vize_l3::decision::dom::{
     DomChanges, DomChild, DomChildren, DomDependency, DomRootKind, DomText,
 };
+
+use crate::{Allocator, NodeId, Op, StaticLevel, TargetPolicy, build_template_dom_decisions};
+use crate::{check, completed, owner};
 
 const SOURCE: &str = "<template><section><span>hé</span><!--note--><br/></section></template>";
 
@@ -129,7 +130,7 @@ fn selected_nested_html_retains_exact_ops_spans_decisions_and_dependency_order()
 fn refused_nested_html_retains_its_prefix_without_native_analysis() -> Result<(), &'static str> {
     let arena = Allocator::default();
     for body in ["bad  text", "&amp;", "<svg/>"] {
-        let source = format!("<template><section>ok<span>{body}</span></section>tail</template>");
+        let source = cstr!("<template><section>ok<span>{body}</span></section>tail</template>");
         let mut original = owner(&arena, &source)?;
         let refusal;
         {

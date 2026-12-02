@@ -27,7 +27,7 @@ fn original_setup_reads_borrow_the_same_complete_file_and_occurrences() {
         ),
     ] {
         let arena = Allocator::default();
-        let source = alloc::format!(
+        let source = vize_l0::cstr!(
             "<script setup>{declaration}</script><template>{{{{{value}}}}}</template>"
         );
         let observation = lower_selected_setup_sfc_native(&arena, &source, options());
@@ -83,7 +83,7 @@ fn original_decoded_string_hazards_refuse_only_the_vapor_target() {
     ] {
         for expression in ["count", literal] {
             let arena = Allocator::default();
-            let source = alloc::format!(
+            let source = vize_l0::cstr!(
                 "<script setup>const count={literal}</script><template>{{{{{expression}}}}}</template>"
             );
             let observation = lower_selected_setup_sfc_native(&arena, &source, options());
@@ -103,7 +103,7 @@ fn original_decoded_string_hazards_refuse_only_the_vapor_target() {
 fn compound_and_escaped_original_reads_have_precise_target_refusals() {
     for expression in ["count+1", "\\u0063ount", "count.toString()"] {
         let arena = Allocator::default();
-        let source = alloc::format!(
+        let source = vize_l0::cstr!(
             "<script setup>let count=1</script><template>{{{{{expression}}}}}</template>"
         );
         let observation = lower_selected_setup_sfc_native(&arena, &source, options());
@@ -132,7 +132,7 @@ fn genuine_completed_control_handler_and_nested_inputs_keep_vapor_target_refusal
     ] {
         let arena = Allocator::default();
         let source =
-            alloc::format!("<script setup>let count=1</script><template>{template}</template>");
+            vize_l0::cstr!("<script setup>let count=1</script><template>{template}</template>");
         let observation = lower_selected_setup_sfc_native(&arena, &source, options());
         assert_eq!(observation.original().issues(), [], "{source}");
         let selected = observation.admitted().unwrap();

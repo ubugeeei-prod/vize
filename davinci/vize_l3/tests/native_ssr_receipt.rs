@@ -11,11 +11,10 @@ use vize_l3::decision::ssr::{
     SsrPart, SsrTemplateBuildError, SsrUnsupported, build_template_ssr_decisions,
 };
 
-#[expect(
-    clippy::unwrap_used,
-    reason = "invalid original fixture must fail admission"
-)]
-fn completed<'a>(arena: &'a Allocator, source: &'a str) -> NativeTemplateL2Ir<'a> {
+fn completed<'a>(
+    arena: &'a Allocator,
+    source: &'a str,
+) -> Result<NativeTemplateL2Ir<'a>, &'static str> {
     let component = {
         let descriptor = Vue.observe_descriptor(
             arena,
@@ -26,20 +25,20 @@ fn completed<'a>(arena: &'a Allocator, source: &'a str) -> NativeTemplateL2Ir<'a
                 template: SurfaceParseOptions::default(),
             },
         );
-        SelectedTemplateComponent::parse_in(arena, descriptor.admitted().unwrap())
-            .unwrap()
-            .unwrap()
+        SelectedTemplateComponent::parse_in(arena, descriptor.admitted().map_err(|_| "descriptor")?)
+            .map_err(|_| "template parse")?
+            .ok_or("selected template")?
     };
-    let mut owner = NativeTemplateOwner::new(component).unwrap_or_else(|_| panic!("owner"));
+    let mut owner = NativeTemplateOwner::new(component).map_err(|_| "owner")?;
     {
-        let mut walk = owner.begin().unwrap();
+        let mut walk = owner.begin().map_err(|_| "begin walk")?;
         let selected = walk.selected();
         for child in selected.children() {
-            walk.child(child).unwrap();
+            walk.child(child).map_err(|_| "child walk")?;
         }
-        walk.complete().unwrap();
+        walk.complete().map_err(|_| "complete walk")?;
     }
-    core::hint::black_box(owner.finish())
+    Ok(core::hint::black_box(owner.finish()))
 }
 
 #[test]
@@ -50,7 +49,7 @@ fn original_completed_owner_supplies_all_ssr_decisions_after_descriptor_drop() {
         "<template><div><br/><p>hé</p></div></template>",
     ] {
         let arena = Allocator::default();
-        let output = completed(&arena, source);
+        let output = completed(&arena, source).unwrap();
         let file = output.file().unwrap();
         let original = file.artifact().provenance().to_vec();
         let receipt = build_template_ssr_decisions(output.view().unwrap()).unwrap();
@@ -85,7 +84,7 @@ fn every_authentic_style_block_refuses_before_output_authority_is_returned() {
         "<template><div/></template><style lang=scss>$x:red;</style>",
     ] {
         let arena = Allocator::default();
-        let output = completed(&arena, source);
+        let output = completed(&arena, source).unwrap();
         assert!(output.selected().has_styles());
         let Err(error) = build_template_ssr_decisions(output.view().unwrap()) else {
             panic!("styled source cannot mint this bounded receipt");
@@ -103,7 +102,7 @@ fn every_authentic_style_block_refuses_before_output_authority_is_returned() {
 fn original_search_role_remains_an_exact_whole_view_semantic_refusal() {
     let arena = Allocator::default();
     let source = "<template><div><search/></div></template>";
-    let output = completed(&arena, source);
+    let output = completed(&arena, source).unwrap();
     let receipt = build_template_ssr_decisions(output.view().unwrap()).unwrap();
     let rejected = &receipt.ssr().unwrap().unsupported()[0];
     assert_eq!(rejected.reason, SsrUnsupported::ElementSemantics);

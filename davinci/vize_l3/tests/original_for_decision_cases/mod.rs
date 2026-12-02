@@ -1,6 +1,8 @@
-use super::*;
+use vize_l0::cstr;
 use vize_l2::{file::Namespace, op::BindingOp, resolution::HandlerBindingRef};
 use vize_l3::decision::DecisionBuildError;
+
+use super::*;
 
 #[test]
 fn nested_same_name_collection_borrows_parent_alias_before_child_shadowing() {
@@ -8,8 +10,8 @@ fn nested_same_name_collection_borrows_parent_alias_before_child_shadowing() {
     let owner = completed(
         &arena,
         "<script setup>const items=2;</script><template><div v-for='item in items'><span @click='const e=item;' v-for='item in item'/></div></template>",
-    );
-    let outer = first(&owner);
+    ).unwrap();
+    let outer = first(&owner).unwrap();
     let [Op::Element(div)] = outer.region.ops.as_slice() else {
         panic!("div")
     };
@@ -79,11 +81,11 @@ fn nested_same_name_collection_borrows_parent_alias_before_child_shadowing() {
 #[test]
 fn moved_owner_and_many_genuine_siblings_keep_exact_head_and_parameter_storage() {
     let arena = Allocator::default();
-    let source = format!(
+    let source = cstr!(
         "<script setup>const items=2;</script><template>{}</template>",
         "<div v-for='item in items'/>".repeat(64)
     );
-    let owner = completed(&arena, &source);
+    let owner = completed(&arena, &source).unwrap();
     let pointers: Vec<_> = owner
         .file()
         .unwrap()
@@ -136,7 +138,7 @@ fn forgotten_dropped_and_unwound_root_with_attached_for_never_returns_analysis()
     let arena = Allocator::default();
     let source = "<script setup>const items=2;</script><template><div v-for='item in items'/>tail</template>";
     for mode in 0..3 {
-        let mut owner = prepared(&arena, source);
+        let mut owner = prepared(&arena, source).unwrap();
         let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             let mut walk = owner.begin().unwrap();
             walk.child(walk.selected().children().next().unwrap())
@@ -170,7 +172,7 @@ fn later_header_hole_retains_the_whole_input_but_never_mints_a_receipt() {
     let mut owner = prepared(
         &arena,
         "<script setup>const items=2;</script><template>prefix<div v-for='item in items' :id='unsupported'/></template>",
-    );
+    ).unwrap();
     {
         let mut walk = owner.begin().unwrap();
         let mut children = walk.selected().children();

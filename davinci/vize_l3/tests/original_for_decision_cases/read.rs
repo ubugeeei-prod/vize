@@ -1,16 +1,18 @@
-use super::*;
+use vize_l0::cstr;
 use vize_l2::resolution::Usage;
 use vize_l3::decision::dom::vue::VueReadKind;
+
+use super::*;
 
 #[test]
 fn original_primitive_string_refinements_preserve_const_collection_read_classification() {
     let arena = Allocator::default();
     for initializer in [r#"'a\0b'"#, r#"'a\rb'"#, r#"'a\ud800b'"#, r#"'a\nb'"#] {
-        let source = format!(
+        let source = cstr!(
             "<script setup>const items={initializer};</script><template><div v-for='item in items'/></template>"
         );
-        let owner = completed(&arena, &source);
-        let original = first(&owner);
+        let owner = completed(&arena, &source).unwrap();
+        let original = first(&owner).unwrap();
         let analysis = build_template_dom_decisions(owner.view().unwrap()).unwrap();
         let row = analysis.for_head(original.id().node()).unwrap();
         let read = row.collection_read().unwrap();
@@ -40,11 +42,11 @@ fn js_ts_const_let_and_var_classify_the_actual_retained_setup_collection_read() 
             ("let", VueReadKind::SetupLet),
             ("var", VueReadKind::SetupLet),
         ] {
-            let source = format!(
+            let source = cstr!(
                 "<script setup{lang}>{declaration} 項目=2;</script><template><div v-for='品 in 項目'/></template>"
             );
-            let owner = completed(&arena, &source);
-            let original = first(&owner);
+            let owner = completed(&arena, &source).unwrap();
+            let original = first(&owner).unwrap();
             let lower = owner.file().unwrap().for_head_for(original).unwrap();
             let resolution = lower.resolution().unwrap();
             let actual = resolution.collection_occurrence();
@@ -99,8 +101,9 @@ fn same_name_alias_never_substitutes_for_the_original_enclosing_setup_read() {
     let owner = completed(
         &arena,
         "<script setup>let item=2;</script><template><div v-for='item in item'/></template>",
-    );
-    let original = first(&owner);
+    )
+    .unwrap();
+    let original = first(&owner).unwrap();
     let analysis = build_template_dom_decisions(owner.view().unwrap()).unwrap();
     let row = analysis.for_head(original.id().node()).unwrap();
     let read = row.collection_read().unwrap();
@@ -121,8 +124,8 @@ fn a_parent_alias_retains_original_custody_and_gets_distinct_access_refusal() {
     let owner = completed(
         &arena,
         "<script setup>const items=2;</script><template><div v-for='item in items'><span v-for='child in item'/></div></template>",
-    );
-    let original = first(&owner);
+    ).unwrap();
+    let original = first(&owner).unwrap();
     let [Op::Element(div)] = original.region.ops.as_slice() else {
         panic!("div")
     };
@@ -170,13 +173,15 @@ fn foreign_equal_collection_occurrences_and_bindings_never_replace_the_read() {
     let arena = Allocator::default();
     let source =
         "<script setup>const items=2;</script><template><div v-for='item in items'/></template>";
-    let owner = completed(&arena, source);
-    let foreign = completed(&arena, source);
+    let owner = completed(&arena, source).unwrap();
+    let foreign = completed(&arena, source).unwrap();
     let analysis = build_template_dom_decisions(owner.view().unwrap()).unwrap();
     let other = build_template_dom_decisions(foreign.view().unwrap()).unwrap();
-    let original = first(&owner);
+    let original = first(&owner).unwrap();
     let row = analysis.for_head(original.id().node()).unwrap();
-    let other_row = other.for_head(first(&foreign).id().node()).unwrap();
+    let other_row = other
+        .for_head(first(&foreign).unwrap().id().node())
+        .unwrap();
     let read = row.collection_read().unwrap();
     let foreign_read = other_row.collection_read().unwrap();
     assert_eq!(read.occurrence(), foreign_read.occurrence());
@@ -195,14 +200,20 @@ fn movement_preserves_the_normally_owned_occurrence_source_and_read_binding() {
     let arena = Allocator::default();
     let source =
         "<script setup>var items=2;</script><template><div v-for='item in items'/></template>";
-    let owner = completed(&arena, source);
-    let lower = owner.file().unwrap().for_head_for(first(&owner)).unwrap();
+    let owner = completed(&arena, source).unwrap();
+    let lower = owner
+        .file()
+        .unwrap()
+        .for_head_for(first(&owner).unwrap())
+        .unwrap();
     let pointer = lower.resolution().unwrap().collection_occurrence() as *const _;
     let original_collection = lower.resolution().unwrap().input().collection() as *const _;
     let binding_id = lower.resolution().unwrap().collection().binding;
     let owner = core::hint::black_box(owner);
     let analysis = build_template_dom_decisions(owner.view().unwrap()).unwrap();
-    let row = analysis.for_head(first(&owner).id().node()).unwrap();
+    let row = analysis
+        .for_head(first(&owner).unwrap().id().node())
+        .unwrap();
     let read = row.collection_read().unwrap();
     assert!(core::ptr::eq(read.occurrence(), pointer));
     assert!(core::ptr::eq(
@@ -223,8 +234,8 @@ fn whole_setup_policy_and_entity_refusals_never_gain_a_collection_read() {
         ("const items=2;", "item in &#105;tems"),
     ] {
         let source =
-            format!("<script setup>{script}</script><template><div v-for='{head}'/></template>");
-        let mut owner = prepared(&arena, &source);
+            cstr!("<script setup>{script}</script><template><div v-for='{head}'/></template>");
+        let mut owner = prepared(&arena, &source).unwrap();
         {
             let mut walk = owner.begin().unwrap();
             assert!(
@@ -245,7 +256,7 @@ fn whole_setup_policy_and_entity_refusals_never_gain_a_collection_read() {
     let mut exported = prepared(
         &arena,
         "<script setup>const items=2;export{items};</script><template><div v-for='item in items'/></template>",
-    );
+    ).unwrap();
     assert_eq!(
         exported.begin().err().unwrap().kind,
         vize_l2::lang::js::NativeTemplateIssueKind::UnsupportedExport
