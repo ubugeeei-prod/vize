@@ -1,4 +1,4 @@
-# Temporary source qualification; approved16CPU correctness host and original proof recipe.
+# Temporary source qualification; approved Ubuntu24.04 correctness host and original proof recipe.
 name: Qualify pinned Why3 source and original Creusot replay
 on:
   workflow_dispatch:
@@ -22,7 +22,7 @@ env:
 jobs:
   prove:
     name: Creusot proofs
-    runs-on: blacksmith-16vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
