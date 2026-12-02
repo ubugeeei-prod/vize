@@ -149,7 +149,11 @@ fn nuxt_builder_declaration_imports_keep_typed_glob_and_program_boundaries() {
                 .iter()
                 .filter(|file| !file["diagnostics"].as_array().unwrap().is_empty())
                 .collect::<Vec<_>>();
-            assert_eq!(failures[0]["file"], "server/check.ts", "{report}");
+            assert_eq!(
+                failures[0]["file"].as_str().unwrap().replace('\\', "/"),
+                "server/check.ts",
+                "{report}"
+            );
         }
     }
 }
