@@ -234,7 +234,9 @@ if (mode === "bindings") {
     referenceSource: unknown;
   };
   assert.equal(typeof module.prepareReferenceSource, "function");
-  const raw = await module.prepareReferenceSource(path.join(env("EVIDENCE"), "reference"));
+  const referenceOutput = path.join(env("EVIDENCE"), "reference");
+  fs.mkdirSync(referenceOutput, { recursive: true });
+  const raw = await module.prepareReferenceSource(referenceOutput);
   assert.ok(raw && typeof raw === "object");
   const result = raw as {
     source: unknown;

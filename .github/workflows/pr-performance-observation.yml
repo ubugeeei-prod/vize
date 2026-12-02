@@ -6,6 +6,7 @@ on:
       canon_sha: { type: string, required: true }
       n8n_sha: { type: string, required: true }
       source_bindings_sha256: { type: string, required: true }
+      reference_only: { type: boolean, default: false }
 permissions: { contents: read }
 concurrency:
   group: safe-functional-props-${{ github.ref }}
@@ -32,6 +33,7 @@ jobs:
         with: { name: safe-source-admission, path: admission-evidence/, if-no-files-found: error, retention-days: 30 }
   functional:
     needs: admission
+    if: inputs.reference_only != true
     defaults:
       run:
         working-directory: source
@@ -157,6 +159,7 @@ jobs:
         with: { name: "safe-reference-${{ inputs.n8n_sha }}-${{ github.run_attempt }}", path: source/qualification-evidence/, if-no-files-found: error, retention-days: 30 }
   normal-cli-preflight:
     needs: admission
+    if: inputs.reference_only != true
     strategy:
       fail-fast: false
       matrix: { profile: [ci-opt, release] }
