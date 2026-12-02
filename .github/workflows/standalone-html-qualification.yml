@@ -1,0 +1,47 @@
+name: Standalone HTML markup qualification
+on:
+  workflow_dispatch:
+    inputs:
+      base_sha:
+        description: Exact base source commit
+        type: string
+        required: true
+      head_sha:
+        description: Exact candidate source commit
+        type: string
+        required: true
+permissions:
+  contents: read
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  CARGO_INCREMENTAL: '0'
+  CARGO_BUILD_JOBS: '8'
+  RUSTUP_TOOLCHAIN: '1.100.0'
+jobs:
+  compare:
+    runs-on: blacksmith-32vcpu-ubuntu-2404
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ inputs.base_sha }}
+          path: base
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ inputs.head_sha }}
+          path: head
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with: { toolchain: '1.100.0' }
+      - uses: wild-linker/action@0bbbfa5df4380cab8e63cb8505a1ce65e1d10203
+        with: { wild-version: "0.9.0" }
+      - name: Compare original HTML diagnostics and public-entry timings
+        run: python3 tools/benchmarks/scripts/standalone-html-profile.py
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: standalone-html-qualification-${{ github.sha }}
+          path: standalone-html-performance/
+          retention-days: 14
+          if-no-files-found: error
