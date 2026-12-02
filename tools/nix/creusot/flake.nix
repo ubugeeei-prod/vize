@@ -72,7 +72,7 @@
         in
         {
           default = pkgs.mkShell {
-            packages = [ pinnedFreeToolchain system ];
+            packages = [ (pinnedFreeToolchain system) ];
           };
         }
       );
