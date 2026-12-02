@@ -6,10 +6,16 @@ on:
         description: Exact source commit to qualify
         type: string
         required: true
+      task:
+        description: Bounded source qualification
+        type: choice
+        options: [coverage, l3-static]
+        default: coverage
 permissions:
   contents: read
 jobs:
   coverage:
+    if: ${{ inputs.task != 'l3-static' }}
     runs-on: blacksmith-16vcpu-ubuntu-2404
     timeout-minutes: 30
     env:
@@ -69,5 +75,51 @@ jobs:
             fixture-coverage.log
             authority-controls.log
             upstream-authorities.log
+          if-no-files-found: error
+          retention-days: 14
+  l3-static:
+    if: ${{ inputs.task == 'l3-static' }}
+    runs-on: blacksmith-16vcpu-ubuntu-2404
+    timeout-minutes: 30
+    env:
+      SOURCE_SHA: ${{ inputs.source }}
+      CARGO_TERM_COLOR: always
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ inputs.source }}
+          persist-credentials: false
+      - name: Bind qualification to the exact source
+        run: |
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          git rev-parse HEAD | tee source-sha.txt
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with:
+          toolchain: "1.100.0"
+          components: clippy
+      - uses: ./.github/actions/setup-rust-sticky-cache
+        with:
+          key: clippy-test
+          cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}
+      - name: Compare static columns and both paired builders
+        env:
+          VIZE_DAVINCI_DIFFERENTIAL_CORPUS: ${{ github.workspace }}
+        run: |
+          set -o pipefail
+          cargo test --locked --profile ci -p vize_l3 --features static-hoist-decisions,client-server-decisions --lib --test static_hoist_decisions -- --nocapture 2>&1 | tee l3-static-runtime.log
+      - name: Compile-check the combined feature consumers
+        run: |
+          set -o pipefail
+          cargo clippy --locked -p vize_l3 --features static-hoist-decisions,client-server-decisions --lib --tests -- -D warnings 2>&1 | tee l3-static-clippy.log
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: l3-static-${{ inputs.source }}-${{ github.run_attempt }}
+          path: |
+            source-sha.txt
+            l3-static-runtime.log
+            l3-static-clippy.log
           if-no-files-found: error
           retention-days: 14
