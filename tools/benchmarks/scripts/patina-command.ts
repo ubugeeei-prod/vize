@@ -125,6 +125,10 @@ export function retainedCommand(
       if (metadata?.outputsStable !== true || metadata.error !== null || metadata.residualDescendants === true) {
         record.error ??= "original command output did not reach a clean process-group end"; record.status = null;
       }
+      if (!record.timedOut && record.error === null && (metadata === null || child.status !== metadata.guardianStatus || child.signal !== null || metadata.guardianSignal !== null || typeof childStatus !== "number" || metadata.guardianStatus !== childStatus || childSignal !== null)) {
+        record.error = "watchdog and guardian did not preserve the original command's exit status";
+        record.status = null;
+      }
       if (record.timedOut || child.error || child.signal || metadata?.outputsStable !== true) {
         const group = metadata?.processGroup;
         if (typeof group === "number" && Number.isSafeInteger(group) && group > 1 && metadata?.watchdogPid === child.pid && metadata.guardianPid === group) {
