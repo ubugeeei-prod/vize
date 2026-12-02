@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import {
   existsSync,
   mkdtempSync,
@@ -7,6 +8,7 @@ import {
   readFileSync,
   rmSync,
   statSync,
+  symlinkSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -123,7 +125,7 @@ void test("the same binary cannot replay a side's state across warmup timing or 
         phase.endsWith("rss") && process.platform === "linux" && existsSync("/usr/bin/time");
       const run = runObservation({
         executable: process.execPath,
-        args: [toolingProgram("commands/pr-performance-observation/observe-cache-state.js")],
+        args: [toolingProgram("commands/pr-performance-observation/observe-cache-state.ts")],
         cwd: dir,
         env,
         rawDir: join(dir, "raw", phase),
@@ -156,6 +158,37 @@ void test("the same binary cannot replay a side's state across warmup timing or 
     assert.equal(roots.size, 8);
     assert.equal(readFileSync(join(canon, "same-binary-state.json"), "utf8"), "prior-shared-state");
     assert.equal(env.VIZE_CANON_CACHE_ROOT, canon);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+void test("physical temporary roots inside the corpus are refused before Canon can fall back", () => {
+  const dir = mkdtempSync(join(tmpdir(), "vize-pr-observer-cache-boundary-"));
+  try {
+    const cwd = join(dir, "corpus"),
+      inside = join(cwd, "tmp"),
+      linked = join(dir, "linked-tmp");
+    mkdirSync(inside, { recursive: true });
+    symlinkSync(inside, linked, "junction");
+    for (const [index, temporary] of [inside, linked].entries()) {
+      const rawDir = join(dir, `raw-${index}`);
+      const run = spawnSync(
+        process.execPath,
+        [
+          toolingProgram("commands/pr-performance-observation/invoke-cache-observation.ts"),
+          cwd,
+          rawDir,
+        ],
+        {
+          env: { ...process.env, TMPDIR: temporary, TMP: temporary, TEMP: temporary },
+          encoding: "utf8",
+        },
+      );
+      assert.notEqual(run.status, 0);
+      assert.match(run.stderr, /cache parent must be physically outside the invocation cwd/);
+      assert.equal(existsSync(join(rawDir, "invocation.json")), false);
+    }
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
