@@ -60,8 +60,10 @@ jobs:
         run: node tools/ci/workflows/03-patina-concurrency/observe.ts --prepare
       - name: Build the ordinary native library
         run: vp run --filter ./npm/native build:ci
-      - name: Check worker policy and build custody
-        run: node --test npm/ui/scripts/source-quality/lint-sfc.test.ts tools/ci/workflows/03-patina-concurrency/custody.test.ts
+      - name: Check worker environment policy
+        run: node --test npm/ui/scripts/source-quality/lint-sfc.test.ts tools/ci/workflows/03-patina-concurrency/worker-policy.test.ts
+      - name: Check native build custody
+        run: node --test tools/ci/workflows/03-patina-concurrency/custody.test.ts
       - name: Compare original whole UI and complete native results
         run: node tools/ci/workflows/03-patina-concurrency/observe.ts
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
