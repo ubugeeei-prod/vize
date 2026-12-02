@@ -75,15 +75,26 @@ assert.deepEqual(
   {
     sourceMap: false,
     ssr: true,
-    vapor: false,
+    vapor: true,
     customRenderer: false,
     templateSyntax: "standard",
     templateComments: false,
     styleTrim: true,
     isProd: true,
   },
-  "SSR requests should continue to use the VDOM compiler while client builds hydrate with Vapor",
+  "SSR requests should keep Vapor enabled so the Vapor client can hydrate the server markup",
 );
+
+// Vue 3.6's Vapor runtime hydrates a multi-root component only from one
+// `<!--[$-->` range. The VDOM server render writes `<!--[-->`, which it rejects.
+const vaporSsrCode = compileFile(
+  "/src/MultiRoot.vue",
+  new Map(),
+  getCompileOptionsForRequest({ isProduction: true, mergedOptions: { vapor: true } }, true),
+  "<script setup>\nconst a = 1;\n</script>\n<template><span>{{ a }}</span><span>b</span></template>",
+).code;
+assert.match(vaporSsrCode, /<!--\[\$-->/, "A Vapor server build should write the Vapor range");
+assert.match(vaporSsrCode, /__vapor: true/, "A Vapor server build should mark the component");
 
 assert.deepEqual(
   getCompileOptionsForRequest(
