@@ -1,0 +1,25 @@
+{
+  "schema": "vize.sourceprep.locked-missing-archive.v1",
+  "name": "minimal-lexical",
+  "version": "0.2.1",
+  "url": "https://static.crates.io/crates/minimal-lexical/minimal-lexical-0.2.1.crate",
+  "status": 200,
+  "bytes": 94841,
+  "expected_sha256": "68354c5c6bd36d73ff3feceb05efa59b6acb7626617f4962be322a825e61f79a",
+  "actual_sha256": "68354c5c6bd36d73ff3feceb05efa59b6acb7626617f4962be322a825e61f79a",
+  "uncompressed_tar_bytes": 374784,
+  "installed": true,
+  "cache_path": "/Users/ubugeeei/.cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/minimal-lexical-0.2.1.crate",
+  "batch": {
+    "archives": 7,
+    "compressed_bytes": 459872,
+    "uncompressed_tar_bytes": 2143232,
+    "caps": {
+      "archives": 20,
+      "compressed": 10485760,
+      "extracted": 52428800
+    }
+  },
+  "no_build": true,
+  "no_network_resolution": true
+}

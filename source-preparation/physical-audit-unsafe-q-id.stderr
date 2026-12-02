@@ -1,0 +1,12 @@
+file:///private/tmp/vize-l3-production-perf-driver-20261203/tools/guards.mts:6
+  if (!value) throw new Error(message);
+                    ^
+
+Error: runtime manifest must refuse actual unavailable hashes after other source validators
+    at requireThat (file:///private/tmp/vize-l3-production-perf-driver-20261203/tools/guards.mts:6:21)
+    at file:///private/tmp/vize-l3-perf-physical-audit-20261203.mts:13:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:569:25)
+    at async node:internal/modules/esm/loader:650:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:105:5)
+
+Node.js v26.13.0

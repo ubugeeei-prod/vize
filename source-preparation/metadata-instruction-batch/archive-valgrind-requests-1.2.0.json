@@ -1,0 +1,25 @@
+{
+  "schema": "vize.sourceprep.locked-missing-archive.v1",
+  "name": "valgrind-requests",
+  "version": "1.2.0",
+  "url": "https://static.crates.io/crates/valgrind-requests/valgrind-requests-1.2.0.crate",
+  "status": 200,
+  "bytes": 50085,
+  "expected_sha256": "def0bceca49604595157f0604b14e8cf1658ef6af16ef0dbaf78596d1fae777f",
+  "actual_sha256": "def0bceca49604595157f0604b14e8cf1658ef6af16ef0dbaf78596d1fae777f",
+  "uncompressed_tar_bytes": 247296,
+  "installed": true,
+  "cache_path": "/Users/ubugeeei/.cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/valgrind-requests-1.2.0.crate",
+  "batch": {
+    "archives": 12,
+    "compressed_bytes": 739043,
+    "uncompressed_tar_bytes": 3745280,
+    "caps": {
+      "archives": 20,
+      "compressed": 10485760,
+      "extracted": 52428800
+    }
+  },
+  "no_build": true,
+  "no_network_resolution": true
+}

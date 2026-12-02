@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "/Users/ubugeeei/.cargo/bin/cargo",
+    "metadata",
+    "--locked",
+    "--offline",
+    "--format-version",
+    "1",
+    "--filter-platform",
+    "x86_64-unknown-linux-gnu",
+    "--manifest-path",
+    "/tmp/l3-owner-build/package/Cargo.toml",
+    "--no-default-features",
+    "--features",
+    "shipping,baseline-api,davinci_harness/instruction-counts"
+  ],
+  "cwd": "/tmp/vize-l3-production-perf-baseline-20261203",
+  "status": 0,
+  "signal": null,
+  "error": null,
+  "source_realpath": "/private/tmp/vize-l3-production-perf-baseline-20261203"
+}

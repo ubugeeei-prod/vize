@@ -1,0 +1,25 @@
+{
+  "schema": "vize.sourceprep.locked-missing-archive.v1",
+  "name": "gungraun-common",
+  "version": "0.1.0",
+  "url": "https://static.crates.io/crates/gungraun-common/gungraun-common-0.1.0.crate",
+  "status": 200,
+  "bytes": 11387,
+  "expected_sha256": "bc270ba55639babb5806b62d4bfbc35e15ca15791e3ec00c7b92b39c62a9d8eb",
+  "actual_sha256": "bc270ba55639babb5806b62d4bfbc35e15ca15791e3ec00c7b92b39c62a9d8eb",
+  "uncompressed_tar_bytes": 41472,
+  "installed": true,
+  "cache_path": "/Users/ubugeeei/.cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/gungraun-common-0.1.0.crate",
+  "batch": {
+    "archives": 5,
+    "compressed_bytes": 334809,
+    "uncompressed_tar_bytes": 1625088,
+    "caps": {
+      "archives": 20,
+      "compressed": 10485760,
+      "extracted": 52428800
+    }
+  },
+  "no_build": true,
+  "no_network_resolution": true
+}

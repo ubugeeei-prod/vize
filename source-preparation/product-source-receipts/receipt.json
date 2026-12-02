@@ -1,0 +1,300 @@
+{
+  "schema": "vize.l3-production-source-composition.v1",
+  "generated_utc": "2026-12-02T20:11:27.729Z",
+  "physical_root": "/private/tmp/vize-l3-static-production-20261203",
+  "branch": "refactor/l3-static-production-609-20261203",
+  "refs": {
+    "repair": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+    "baseline": "629c8e3d20d6f05a47d3c4cb882a39546f8ba95f",
+    "candidate": "5452bc76eb980a1c5ac56c2b1bd1979f071b3a1e",
+    "fixtureCandidate": "4e53e2c6ce6a07bc05baa340c0cfde4596fa8bf0",
+    "previousCandidate": "e40dac4fe361aa8007224d8ace2b8788d3c2dd5a",
+    "failedCandidate": "95ca79611d90b096fab7eca29a518bdefb36bec9",
+    "original": "16ef9f5c2de6cc6da4fe68984e17335ac615f9c6",
+    "originalParent": "08ca0c722c520ad363e2910ff5c528f12c7ab706",
+    "beforeRepair": "c5aea51235aa10aee944a1b73ed2fe2f603ee64d"
+  },
+  "trees": {
+    "repair": "f3acb5eab85933160eafb049f044261ac3e4e519",
+    "baseline": "07618fc07ad707e8e5c8e0ed99affc337f124861",
+    "candidate": "edc1530bc8cbaff54d98896c76e961eb98984725",
+    "original": "a37baf4d80b5acc44855d63acece694c1808a66c"
+  },
+  "source_comparison": {
+    "differing_paths": [
+      "Cargo.lock",
+      "crates/vize_atelier_jsx/src/vdom/l2_emit.rs",
+      "crates/vize_incremental/providers/graph/Cargo.lock",
+      "davinci/vize_l1_to_l2/tests/emit_unsupported_direct.rs",
+      "davinci/vize_l4/src/targets/dom/analysis/legacy.rs",
+      "davinci/vize_l4/src/targets/dom/analysis/plan.rs",
+      "editors/zed/Cargo.lock",
+      "tests/formal/creusot/Cargo.lock",
+      "tests/tooling/rust-feature-evidence.test.ts",
+      "tools/support/ci/rust-feature-evidence.ts"
+    ],
+    "all_other_product_source_bytes_equal": true,
+    "reviewed_tool_paths": [
+      "tests/tooling/rust-feature-evidence.test.ts",
+      "tools/support/ci/rust-feature-evidence.ts"
+    ],
+    "reviewed_product_followup": {
+      "path": "crates/vize_atelier_jsx/src/vdom/l2_emit.rs",
+      "from": "95ca79611d90b096fab7eca29a518bdefb36bec9",
+      "to": "e40dac4fe361aa8007224d8ace2b8788d3c2dd5a",
+      "reason": "Restore former ordinary default provenance type inference with an explicit L2Lowered lifetime annotation; no authority/semantic/count change"
+    },
+    "reviewed_test_followup": {
+      "paths": [
+        "davinci/vize_l4/src/targets/dom/analysis/legacy.rs",
+        "davinci/vize_l4/src/targets/dom/analysis/plan.rs"
+      ],
+      "from": "e40dac4fe361aa8007224d8ace2b8788d3c2dd5a",
+      "to": "4e53e2c6ce6a07bc05baa340c0cfde4596fa8bf0",
+      "reason": "Match existing GetAllocator implementation for &Allocator in two unit fixture constructors; no expectation/count/semantic change"
+    },
+    "reviewed_accounting_followup": {
+      "path": "davinci/vize_l1_to_l2/tests/emit_unsupported_direct.rs",
+      "from": "4e53e2c6ce6a07bc05baa340c0cfde4596fa8bf0",
+      "to": "5452bc76eb980a1c5ac56c2b1bd1979f071b3a1e",
+      "counter": "canonical PageWalk.minted includes attached binding IDs",
+      "positive_control": "direct_fixture_accounting_includes_the_attached_model_binding",
+      "ten_original_cases_and_wrong_count_control_unchanged": true,
+      "root_reviewed_runtime_count_increment": 1
+    }
+  },
+  "product_patch": {
+    "sha256": "135f28ec2333ff0ac403a5853361cbadb542ef2d68f4b51d0f4fd70962a81b08",
+    "bytes": 371713
+  },
+  "inverse_tree": "07618fc07ad707e8e5c8e0ed99affc337f124861",
+  "forward_tree": "edc1530bc8cbaff54d98896c76e961eb98984725",
+  "normal_index_clean": true,
+  "internal_lock_additions": [
+    "+ \"vize_l3\",",
+    "+ \"vize_l4\",",
+    "+ \"vize_l4\",",
+    "+ \"vize_l3\",",
+    "+ \"vize_l4\",",
+    "+ \"vize_l3\",",
+    "+ \"vize_l4\",",
+    "+ \"vize_l3\",",
+    "+ \"vize_l4\","
+  ],
+  "locks": [
+    {
+      "path": "Cargo.lock",
+      "repair": {
+        "blob": "228e54915eba3228858542a1a0ba7a5f0ae62864",
+        "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
+        "bytes": 133130,
+        "pin_project_lite_versions": [
+          "0.2.19"
+        ]
+      },
+      "baseline": {
+        "blob": "228e54915eba3228858542a1a0ba7a5f0ae62864",
+        "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
+        "bytes": 133130,
+        "pin_project_lite_versions": [
+          "0.2.19"
+        ]
+      },
+      "candidate": {
+        "blob": "2e22acd65c0e9a8f5db7418cbf0a2fa856bf03f5",
+        "sha256": "620b9ea1b9aecb833f7ff3d2766fd60499662a8365463137eb6d6ebe5330f26e",
+        "bytes": 133238,
+        "pin_project_lite_versions": [
+          "0.2.19"
+        ]
+      },
+      "original": {
+        "blob": "3b435e81ac0e6b3deb38cbbdd10c5e88c53e0e30",
+        "sha256": "83a18de0bea4f1320d0f5f7035be3241a19476b7fb027dbdee51e856a8bdf640",
+        "bytes": 133238,
+        "pin_project_lite_versions": [
+          "0.2.17"
+        ]
+      }
+    },
+    {
+      "path": "crates/vize_incremental/providers/graph/Cargo.lock",
+      "repair": {
+        "blob": "1ce456d357b27e463b392bbe0ff22357faad5c5b",
+        "sha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282",
+        "bytes": 47549,
+        "pin_project_lite_versions": [
+          "0.2.19"
+        ]
+      },
+      "baseline": {
+        "blob": "1ce456d357b27e463b392bbe0ff22357faad5c5b",
+        "sha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282",
+        "bytes": 47549,
+        "pin_project_lite_versions": [
+          "0.2.19"
+        ]
+      },
+      "candidate": {
+        "blob": "1ce456d357b27e463b392bbe0ff22357faad5c5b",
+        "sha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282",
+        "bytes": 47549,
+        "pin_project_lite_versions": [
+          "0.2.19"
+        ]
+      },
+      "original": {
+        "blob": "f99c2a345db7e538aa19a9d80048fa3a92edbaae",
+        "sha256": "b69e1a5ae2c84f988e04af3177e9832152d623d8c24e178ccd250db49ab08f18",
+        "bytes": 47549,
+        "pin_project_lite_versions": [
+          "0.2.17"
+        ]
+      }
+    },
+    {
+      "path": "editors/zed/Cargo.lock",
+      "repair": {
+        "blob": "6de91c7321e7fe899907eca0fd25131e437cd14c",
+        "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
+        "bytes": 20547,
+        "pin_project_lite_versions": [
+          "0.2.19"
+        ]
+      },
+      "baseline": {
+        "blob": "6de91c7321e7fe899907eca0fd25131e437cd14c",
+        "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
+        "bytes": 20547,
+        "pin_project_lite_versions": [
+          "0.2.19"
+        ]
+      },
+      "candidate": {
+        "blob": "6de91c7321e7fe899907eca0fd25131e437cd14c",
+        "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
+        "bytes": 20547,
+        "pin_project_lite_versions": [
+          "0.2.19"
+        ]
+      },
+      "original": {
+        "blob": "fde97694f1f73552b2c0ad169a5d4cedfa1b6938",
+        "sha256": "311d7c42c84dd2a8e740a867cc206b3aa9779bc04a63f29d551d6ec71495f761",
+        "bytes": 20547,
+        "pin_project_lite_versions": [
+          "0.2.17"
+        ]
+      }
+    },
+    {
+      "path": "tests/external-consumers/armature-tokenizer/baseline/Cargo.lock",
+      "repair": {
+        "blob": "f415a8eef3e5bc9c43ea854b3fe1366e1f089946",
+        "sha256": "b08b8629d9f0c7cac572624e431cd3a5b2d4f7c861320fbff00191da6f90248f",
+        "bytes": 28774,
+        "pin_project_lite_versions": []
+      },
+      "baseline": {
+        "blob": "f415a8eef3e5bc9c43ea854b3fe1366e1f089946",
+        "sha256": "b08b8629d9f0c7cac572624e431cd3a5b2d4f7c861320fbff00191da6f90248f",
+        "bytes": 28774,
+        "pin_project_lite_versions": []
+      },
+      "candidate": {
+        "blob": "f415a8eef3e5bc9c43ea854b3fe1366e1f089946",
+        "sha256": "b08b8629d9f0c7cac572624e431cd3a5b2d4f7c861320fbff00191da6f90248f",
+        "bytes": 28774,
+        "pin_project_lite_versions": []
+      },
+      "original": {
+        "blob": "f415a8eef3e5bc9c43ea854b3fe1366e1f089946",
+        "sha256": "b08b8629d9f0c7cac572624e431cd3a5b2d4f7c861320fbff00191da6f90248f",
+        "bytes": 28774,
+        "pin_project_lite_versions": []
+      }
+    },
+    {
+      "path": "tests/formal/creusot/Cargo.lock",
+      "repair": {
+        "blob": "a99732ebd84f25c9003379330a8ce402bf22e560",
+        "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274",
+        "bytes": 7508,
+        "pin_project_lite_versions": [
+          "0.2.19"
+        ]
+      },
+      "baseline": {
+        "blob": "a99732ebd84f25c9003379330a8ce402bf22e560",
+        "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274",
+        "bytes": 7508,
+        "pin_project_lite_versions": [
+          "0.2.19"
+        ]
+      },
+      "candidate": {
+        "blob": "a99732ebd84f25c9003379330a8ce402bf22e560",
+        "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274",
+        "bytes": 7508,
+        "pin_project_lite_versions": [
+          "0.2.19"
+        ]
+      },
+      "original": {
+        "blob": "cc433a9c2859af9df5885f9ac66ceb3b941e4eda",
+        "sha256": "8661845f79f0375f627d7182bf63e9d7cd21b01f8743a81f4ad8694f5d9fef93",
+        "bytes": 7508,
+        "pin_project_lite_versions": [
+          "0.2.17"
+        ]
+      }
+    }
+  ],
+  "frozen_source_refs_equal_expected": {
+    "checked_utc": "2026-12-02T20:11:27.812Z",
+    "actual": {
+      "refs/heads/fix/compiler-source-coverage-20261202": "5698f5dd9fdb3121c2da6fcc386e491a3ac34b38",
+      "refs/heads/fix/source-cli-toolchain-preflight-20261202": "84ebd32d17410fbdcf58fae32c86632167bbe3fb",
+      "refs/heads/refactor/backend-native-decisions-20261202": "75df1bea1d96b089352d939cd939a293d3d09ee0"
+    }
+  },
+  "candidate_runtime_builds": false,
+  "candidate_runtime_dispatch": false,
+  "previous_attempt": {
+    "run": 46947625424,
+    "job": 143700181766,
+    "artifact": 15643481840,
+    "source": "95ca79611d90b096fab7eca29a518bdefb36bec9",
+    "baseline_accepted": true,
+    "candidate_qualified": false,
+    "cause": "E0283 in current ordinary JSX bridge before candidate tests or borrow proof"
+  },
+  "second_attempt": {
+    "run": 46955607325,
+    "job": 143728917465,
+    "artifact": 15647490101,
+    "source": "e40dac4fe361aa8007224d8ace2b8788d3c2dd5a",
+    "baseline_accepted": true,
+    "production_libraries_build_check_clippy": true,
+    "l3_unit_passed": 65,
+    "l3_integration_passed": 9,
+    "corpus_files": 2148,
+    "candidate_qualified": false,
+    "cause": "E0277 in two new unit allocator fixture constructors before L4 prepared tests/remaining tests/docs/borrow probe"
+  },
+  "latest_attempt": {
+    "run": 46957846264,
+    "job": 143737116927,
+    "artifact": 15649090104,
+    "source": "4e53e2c6ce6a07bc05baa340c0cfde4596fa8bf0",
+    "baseline_accepted": true,
+    "production_libraries_build_check_clippy": true,
+    "l3_unit_passed": 65,
+    "l3_integration_passed": 9,
+    "corpus_files": 2148,
+    "l4_prepared_passed": 3,
+    "lowerer_hoist_passed": 22,
+    "candidate_qualified": false,
+    "cause": "New refusal-fixture transport counted structural visits rather than canonical minted IDs including attached Model binding; strict PreparedDom count refusal retained"
+  }
+}

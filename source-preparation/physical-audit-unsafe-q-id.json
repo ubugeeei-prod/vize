@@ -1,0 +1,12 @@
+{
+  "kind": "retained source-only failure reproduction before correction;not product execution",
+  "argv": [
+    "/Users/ubugeeei/.vite-plus/bin/node",
+    "/tmp/vize-l3-perf-physical-audit-20261203.mts"
+  ],
+  "status": 1,
+  "signal": null,
+  "error": null,
+  "validator_sha256": "d0a0b22228d913da19a62edc1773c293196ae860bcccdf13c94f17bc0819c23b",
+  "cause": "10 authored Q cell IDs use +; full validator disallowed it before reaching unavailable toolidentity"
+}

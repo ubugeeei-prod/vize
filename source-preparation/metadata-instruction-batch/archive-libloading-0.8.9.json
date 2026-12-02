@@ -1,0 +1,25 @@
+{
+  "schema": "vize.sourceprep.locked-missing-archive.v1",
+  "name": "libloading",
+  "version": "0.8.9",
+  "url": "https://static.crates.io/crates/libloading/libloading-0.8.9.crate",
+  "status": 200,
+  "bytes": 30222,
+  "expected_sha256": "d7c4b02199fee7c5d21a5ae7d8cfa79a6ef5bb2fc834d6e9058e89c825efdc55",
+  "actual_sha256": "d7c4b02199fee7c5d21a5ae7d8cfa79a6ef5bb2fc834d6e9058e89c825efdc55",
+  "uncompressed_tar_bytes": 143360,
+  "installed": true,
+  "cache_path": "/Users/ubugeeei/.cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/libloading-0.8.9.crate",
+  "batch": {
+    "archives": 6,
+    "compressed_bytes": 365031,
+    "uncompressed_tar_bytes": 1768448,
+    "caps": {
+      "archives": 20,
+      "compressed": 10485760,
+      "extracted": 52428800
+    }
+  },
+  "no_build": true,
+  "no_network_resolution": true
+}

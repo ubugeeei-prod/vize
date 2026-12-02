@@ -1,0 +1,25 @@
+{
+  "schema": "vize.sourceprep.locked-missing-archive.v1",
+  "name": "clang-sys",
+  "version": "1.9.1",
+  "url": "https://static.crates.io/crates/clang-sys/clang-sys-1.9.1.crate",
+  "status": 200,
+  "bytes": 47227,
+  "expected_sha256": "157a8ba7b480713b56f4c09fd13fc3e0a22a5dfab8097ba61cbc5feef950788a",
+  "actual_sha256": "157a8ba7b480713b56f4c09fd13fc3e0a22a5dfab8097ba61cbc5feef950788a",
+  "uncompressed_tar_bytes": 247808,
+  "installed": true,
+  "cache_path": "/Users/ubugeeei/.cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/clang-sys-1.9.1.crate",
+  "batch": {
+    "archives": 3,
+    "compressed_bytes": 316192,
+    "uncompressed_tar_bytes": 1552896,
+    "caps": {
+      "archives": 20,
+      "compressed": 10485760,
+      "extracted": 52428800
+    }
+  },
+  "no_build": true,
+  "no_network_resolution": true
+}
