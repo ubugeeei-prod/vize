@@ -68,9 +68,11 @@ configuration path for the later diagnostic. Session identity selects only an
 actual `tsconfig.json` file and falls back to the root shell path even when absent.
 The shared walk does not reinterpret these policies or resolve symlinks.
 
-Independent preimages from `712dea29a3fae961a309eb45db7a58c673815d32`
+Independent reference policies from `712dea29a3fae961a309eb45db7a58c673815d32`
 check live creation, deletion, rename, invalid path kinds, ownership ceilings,
-symlink retargeting, dangling-link repair, and non-UTF-8 path spellings. Existing
+symlink retargeting, dangling-link repair, and non-UTF-8 path spellings. The
+command reference combines its two original loops; it is not a byte-frozen
+source record. Existing
 CLI and editor-session fixtures stay in place. This is a discovery-owner slice;
 LSP directory-marker workspace selection and the full invalidation lifecycle
 still have their current owners, so #6874 remains open. Exact-head Actions and
