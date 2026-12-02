@@ -1,0 +1,1804 @@
+diff --git a/crates/vize_canon/src/batch/type_checker/tests/recent_issues.rs b/crates/vize_canon/src/batch/type_checker/tests/recent_issues.rs
+index fe0efb1a9ed..7e86cc439d7 100644
+--- a/crates/vize_canon/src/batch/type_checker/tests/recent_issues.rs
++++ b/crates/vize_canon/src/batch/type_checker/tests/recent_issues.rs
+@@ -8,6 +8,7 @@ mod beyond_vue_tsc;
+ mod component_event_assignment_scope;
+ mod component_function_ref_contract;
+ mod component_function_ref_instance;
++mod component_key_vnode_targets;
+ mod component_listener_alias_scope;
+ mod component_listener_guard_share;
+ mod component_listener_prop_duplicate;
+diff --git a/crates/vize_canon/src/batch/type_checker/tests/recent_issues/component_key_vnode_targets.rs b/crates/vize_canon/src/batch/type_checker/tests/recent_issues/component_key_vnode_targets.rs
+new file mode 100644
+index 00000000000..1b44b30c249
+--- /dev/null
++++ b/crates/vize_canon/src/batch/type_checker/tests/recent_issues/component_key_vnode_targets.rs
+@@ -0,0 +1,218 @@
++//! A VNode used as `<component :is>` is already constructed. Its incidental
++//! `key` binding is not a fresh component-prop assignment in vue-tsc.
++
++use super::super::{create_project_case_without_node_modules, write_test_vue_stub};
++use super::real_vue::create_project_case;
++use super::{resolve_test_tsgo_binary, snapshot_project_diagnostics};
++
++#[test]
++fn vnode_dynamic_targets_do_not_add_component_key_errors() {
++    if resolve_test_tsgo_binary().is_none() {
++        assert!(
++            std::env::var_os("VIZE_TEST_REQUIRE_TSGO").is_none(),
++            "required native checker must execute this regression"
++        );
++        return;
++    }
++    let project = create_project_case(
++        "component-key-vnode-targets",
++        &[("src/Child.vue", CHILD), ("src/App.vue", APP)],
++    );
++    std::fs::write(
++        project.join("tsconfig.json"),
++        include_str!(concat!(
++            env!("CARGO_MANIFEST_DIR"),
++            "/../../tests/_fixtures/differential/typechecker/component-key-vnode-targets-20261202/tsconfig.json.txt"
++        )),
++    ).expect("write the pinned key-check configuration");
++    let diagnostics = snapshot_project_diagnostics(&project).expect("check VNode key targets");
++    let _ = std::fs::remove_dir_all(&project);
++    assert_eq!(
++        diagnostics
++            .iter()
++            .map(|(file, code, message)| (file.as_str(), *code, message.as_str()))
++            .collect::<Vec<_>>(),
++        [
++            (
++                "src/App.vue",
++                Some(2322),
++                "19:11:error Type 'bigint' is not assignable to type 'PropertyKey | undefined'."
++            ),
++            (
++                "src/App.vue",
++                Some(2322),
++                "20:27:error Type '{ id: number; }' is not assignable to type 'PropertyKey | undefined'."
++            ),
++            (
++                "src/App.vue",
++                Some(2339),
++                "21:41:error Property 'missing' does not exist on type '{ id: number; }'."
++            ),
++        ],
++        "VNode targets stay clean; ordinary constructor keys and authored expressions stay checked"
++    );
++}
++
++const CHILD: &str = include_str!(concat!(
++    env!("CARGO_MANIFEST_DIR"),
++    "/../../tests/_fixtures/differential/typechecker/component-key-vnode-targets-20261202/Child.vue.txt"
++));
++
++const APP: &str = include_str!(concat!(
++    env!("CARGO_MANIFEST_DIR"),
++    "/../../tests/_fixtures/differential/typechecker/component-key-vnode-targets-20261202/App.vue.txt"
++));
++
++#[test]
++fn missing_vnode_type_keeps_dynamic_constructor_key_checks() {
++    if resolve_test_tsgo_binary().is_none() {
++        assert!(
++            std::env::var_os("VIZE_TEST_REQUIRE_TSGO").is_none(),
++            "required native checker must execute this regression"
++        );
++        return;
++    }
++    for exact in [false, true] {
++        let project = create_project_case_without_node_modules(
++            &format!("missing-vnode-constructor-keys-{exact}"),
++            &[(
++                "src/Shim.vue",
++                include_str!(concat!(
++                    env!("CARGO_MANIFEST_DIR"),
++                    "/../../tests/_fixtures/differential/typechecker/component-key-vnode-targets-20261202/Shim.vue.txt"
++                )),
++            )],
++        );
++        write_test_vue_stub(&project.join("node_modules")).expect("write supported Vue shim");
++        std::fs::write(project.join("node_modules/@vue/runtime-dom/index.d.ts"), include_str!(concat!(
++            env!("CARGO_MANIFEST_DIR"),
++            "/../../tests/_fixtures/differential/typechecker/component-key-vnode-targets-20261202/VueWithoutVNode.d.ts.txt"
++        ))).expect("omit only the optional public VNode type");
++        let config_path = project.join("tsconfig.json");
++        let mut config: serde_json::Value = serde_json::from_slice(
++            &std::fs::read(&config_path).expect("read checker configuration"),
++        )
++        .expect("parse checker configuration");
++        config["compilerOptions"]["exactOptionalPropertyTypes"] = exact.into();
++        std::fs::write(config_path, serde_json::to_vec(&config).unwrap()).unwrap();
++        let diagnostics =
++            snapshot_project_diagnostics(&project).expect("check shim constructor keys");
++        let _ = std::fs::remove_dir_all(&project);
++        let expected = if exact {
++            vec![
++                (
++                    "src/Shim.vue",
++                    Some(2322),
++                    "8:10:error Type 'bigint' is not assignable to type 'PropertyKey'.",
++                ),
++                (
++                    "src/Shim.vue",
++                    Some(2322),
++                    "9:26:error Type 'bigint' is not assignable to type 'PropertyKey'.",
++                ),
++                (
++                    "src/Shim.vue",
++                    Some(2339),
++                    "12:38:error Property 'missing' does not exist on type '{ id: number; }'.",
++                ),
++                (
++                    "src/Shim.vue",
++                    Some(2379),
++                    "10:10:error Argument of type '{ key: undefined; }' is not assignable to parameter of type 'Pick<$PublicComponentInputProps, \"key\">' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.\nTypes of property 'key' are incompatible.\nType 'undefined' is not assignable to type 'PropertyKey'.",
++                ),
++                (
++                    "src/Shim.vue",
++                    Some(2379),
++                    "11:26:error Argument of type '{ key: undefined; }' is not assignable to parameter of type 'Pick<$PublicComponentInputProps, \"key\">' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.\nTypes of property 'key' are incompatible.\nType 'undefined' is not assignable to type 'PropertyKey'.",
++                ),
++            ]
++        } else {
++            vec![
++                (
++                    "src/Shim.vue",
++                    Some(2322),
++                    "8:10:error Type 'bigint' is not assignable to type 'PropertyKey | undefined'.",
++                ),
++                (
++                    "src/Shim.vue",
++                    Some(2322),
++                    "9:26:error Type 'bigint' is not assignable to type 'PropertyKey | undefined'.",
++                ),
++                (
++                    "src/Shim.vue",
++                    Some(2339),
++                    "12:38:error Property 'missing' does not exist on type '{ id: number; }'.",
++                ),
++            ]
++        };
++        assert_eq!(
++            diagnostics
++                .iter()
++                .map(|(file, code, message)| (file.as_str(), *code, message.as_str()))
++                .collect::<Vec<_>>(),
++            expected,
++            "exact={exact}"
++        );
++    }
++}
++
++#[test]
++fn vnode_shaped_callable_and_constructor_targets_keep_key_checks() {
++    if resolve_test_tsgo_binary().is_none() {
++        assert!(
++            std::env::var_os("VIZE_TEST_REQUIRE_TSGO").is_none(),
++            "required native checker must execute this regression"
++        );
++        return;
++    }
++    let project = create_project_case(
++        "vnode-shaped-definite-components",
++        &[
++            (
++                "src/Hybrid.vue",
++                include_str!(concat!(
++                    env!("CARGO_MANIFEST_DIR"),
++                    "/../../tests/_fixtures/differential/typechecker/component-key-vnode-targets-20261202/Hybrid.vue.txt"
++                )),
++            ),
++            (
++                "tsconfig.json",
++                include_str!(concat!(
++                    env!("CARGO_MANIFEST_DIR"),
++                    "/../../tests/_fixtures/differential/typechecker/component-key-vnode-targets-20261202/tsconfig.json.txt"
++                )),
++            ),
++        ],
++    );
++    let diagnostics =
++        snapshot_project_diagnostics(&project).expect("check definite component keys");
++    let _ = std::fs::remove_dir_all(&project);
++    assert_eq!(
++        diagnostics
++            .iter()
++            .map(|(file, code, message)| (file.as_str(), *code, message.as_str()))
++            .collect::<Vec<_>>(),
++        [
++            (
++                "src/Hybrid.vue",
++                Some(2322),
++                "10:28:error Type 'bigint' is not assignable to type 'PropertyKey | undefined'."
++            ),
++            (
++                "src/Hybrid.vue",
++                Some(2322),
++                "11:30:error Type 'bigint' is not assignable to type 'PropertyKey | undefined'."
++            ),
++            (
++                "src/Hybrid.vue",
++                Some(2322),
++                "12:12:error Type 'bigint' is not assignable to type 'PropertyKey | undefined'."
++            ),
++            (
++                "src/Hybrid.vue",
++                Some(2322),
++                "13:26:error Type 'bigint' is not assignable to type 'PropertyKey | undefined'."
++            ),
++        ]
++    );
++}
+diff --git a/crates/vize_canon/src/batch/type_checker/tests/recent_issues/template_key_expressions/snapshots/component_key_value_contract.snap b/crates/vize_canon/src/batch/type_checker/tests/recent_issues/template_key_expressions/snapshots/component_key_value_contract.snap
+index 4144408d6bf..efe955bf1a8 100644
+--- a/crates/vize_canon/src/batch/type_checker/tests/recent_issues/template_key_expressions/snapshots/component_key_value_contract.snap
++++ b/crates/vize_canon/src/batch/type_checker/tests/recent_issues/template_key_expressions/snapshots/component_key_value_contract.snap
+@@ -8,13 +8,13 @@ expression: snapshot
+         Some(
+             2322,
+         ),
+-        "8:40:error Type 'string | null' is not assignable to type 'PropertyKey | undefined'.\nType 'null' is not assignable to type 'PropertyKey | undefined'.",
++        "8:37:error Type 'string | null' is not assignable to type 'PropertyKey | undefined'.\nType 'null' is not assignable to type 'PropertyKey | undefined'.",
+     ),
+     (
+         "src/Component.vue",
+         Some(
+             2322,
+         ),
+-        "9:37:error Type '{ id: number; }' is not assignable to type 'PropertyKey | undefined'.",
++        "9:34:error Type '{ id: number; }' is not assignable to type 'PropertyKey | undefined'.",
+     ),
+ ]
+diff --git a/crates/vize_canon/src/virtual_ts/expressions.rs b/crates/vize_canon/src/virtual_ts/expressions.rs
+index 490eec91eb6..772c14b228a 100644
+--- a/crates/vize_canon/src/virtual_ts/expressions.rs
++++ b/crates/vize_canon/src/virtual_ts/expressions.rs
+@@ -26,7 +26,11 @@ mod incomplete;
+ mod model_modifiers;
+ pub(super) mod model_update;
+ mod native_props;
+-pub(crate) use native_props::{binds_dom_property, dom_property_key, push_dom_element_lookup};
++pub(crate) use native_props::{
++    binds_dom_property, dom_property_key, emit_vnode_import, push_dom_element_lookup,
++};
++#[cfg(test)]
++mod component_key_mapping_tests;
+ #[cfg(test)]
+ mod native_props_tests;
+ #[cfg(test)]
+diff --git a/crates/vize_canon/src/virtual_ts/expressions/component_key_mapping_tests.rs b/crates/vize_canon/src/virtual_ts/expressions/component_key_mapping_tests.rs
+new file mode 100644
+index 00000000000..6aa4ade7bf1
+--- /dev/null
++++ b/crates/vize_canon/src/virtual_ts/expressions/component_key_mapping_tests.rs
+@@ -0,0 +1,47 @@
++//! Reserved component keys keep the authored attribute-name location.
++
++use super::super::{
++    generate_virtual_ts,
++    mapping::{map_generated_offset_to_source, mapping_for_generated_offset},
++};
++use vize_croquis::{Analyzer, AnalyzerOptions};
++
++#[test]
++fn component_key_property_name_maps_to_the_authored_key() {
++    let script = "import Child from './Child.vue'; const key: bigint = 1n";
++    let template = r#"<Child :key="key" />"#;
++    let allocator = vize_carton::Allocator::new();
++    let (root, _) = vize_armature::parse(&allocator, template);
++    let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
++    analyzer.analyze_script_setup(script);
++    analyzer.analyze_template(&root);
++    let output = generate_virtual_ts(&analyzer.finish(), Some(script), Some(&root), 0);
++    let generated = output.code.find("{ key: (key)").unwrap() + 2;
++    let authored = template.find("key=").unwrap();
++    let mapping = mapping_for_generated_offset(output.mapping.spans(), generated).unwrap();
++    let anchor = mapping
++        .sub_spans
++        .iter()
++        .find(|span| span.gen_range.start == generated)
++        .unwrap();
++    assert_eq!(output.code.get(anchor.gen_range.clone()), Some("key:"));
++    assert_eq!(anchor.src_range.len(), 3);
++    insta::assert_snapshot!("component_key_diagnostic_anchor", output.code.as_str());
++    assert_eq!(
++        map_generated_offset_to_source(mapping, generated),
++        authored,
++        "TS2322 on the generated property must start at authored `key`"
++    );
++}
++
++#[test]
++fn dynamic_key_vnode_import_avoids_an_authored_type_name() {
++    let script = "type __vize$KeyVNode = number; const target = null as unknown as import('vue').VNode; const key: bigint = 1n";
++    let allocator = vize_carton::Allocator::new();
++    let (root, _) = vize_armature::parse(&allocator, r#"<component :is="target" :key="key" />"#);
++    let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
++    analyzer.analyze_script_setup(script);
++    analyzer.analyze_template(&root);
++    let output = generate_virtual_ts(&analyzer.finish(), Some(script), Some(&root), 0);
++    insta::assert_snapshot!("dynamic_key_import_hygiene", output.code.as_str());
++}
+diff --git a/crates/vize_canon/src/virtual_ts/expressions/native_props.rs b/crates/vize_canon/src/virtual_ts/expressions/native_props.rs
+index 38ec0dc02b3..9ad0dad04e2 100644
+--- a/crates/vize_canon/src/virtual_ts/expressions/native_props.rs
++++ b/crates/vize_canon/src/virtual_ts/expressions/native_props.rs
+@@ -13,13 +13,10 @@
+ //! Naming the module per file, or per use site, reported `TS2307`/`TS2694` on
+ //! correct code.
+ //!
+-//! The `// @ts-ignore` on the alias is load-bearing, not cosmetic. Without it
+-//! the alias still degrades to `any`, but it *also* emits a real `TS2694`
+-//! against the helpers file. The diagnostics path drops that, because the
+-//! helpers text carries no mapping back to authored source, so the degrade
+-//! looked complete — but declaration emit (`vize check --declaration`) shells
+-//! out to Corsa and treats any non-zero exit as fatal, so the same unmapped
+-//! diagnostic aborted the whole emit with `corsa error (exit code 1)`.
++//! The optional import must not emit TS2694: helpers lack an authored
++//! mapping, so diagnostics may drop it, but declaration emit treats any
++//! nonzero Corsa exit as fatal. Ignoring this alias keeps declaration emit
++//! working in packages without NativeElements.
+ //!
+ //! The neighbouring `type __Ref<T> = import('vue').Ref<T>;` needs no guard:
+ //! `Ref` predates every Vue version vize supports.
+@@ -47,9 +44,11 @@ use vize_croquis::TemplateExpression;
+ use vize_relief::{DirectiveNode, Namespace};
+ 
+ mod bindings;
++mod component_keys;
+ mod dom_types;
+ 
+ pub(crate) use bindings::collect_native_prop_bindings;
++pub(crate) use component_keys::{DynamicKeyTarget, emit_vnode_import};
+ 
+ pub(crate) type NativePropBindings = FxHashMap<(u32, u32), NativePropBinding>;
+ 
+@@ -60,6 +59,15 @@ pub(crate) struct NativePropBinding {
+ }
+ 
+ impl NativePropBinding {
++    pub(super) fn dynamic_key_target(&self) -> Option<DynamicKeyTarget<'_>> {
++        match &self.target {
++            NativePropTarget::ComponentKey { dynamic_target } => dynamic_target
++                .as_ref()
++                .map(|(target, vnode)| (target.as_str(), vnode.as_str())),
++            _ => None,
++        }
++    }
++
+     pub(super) fn dom_target_key(&self) -> Option<(&str, u8, &str)> {
+         match &self.target {
+             NativePropTarget::DomProperty {
+@@ -84,7 +92,9 @@ enum NativePropTarget {
+         namespace: Namespace,
+         name: CompactString,
+     },
+-    ComponentKey,
++    ComponentKey {
++        dynamic_target: Option<(CompactString, CompactString)>,
++    },
+     Spread {
+         tag: CompactString,
+         overridden: Vec<CompactString>,
+@@ -151,7 +161,17 @@ pub(super) fn generate_native_prop_statement(
+         compact_read,
+         share_dom_type,
+         literal_target,
+-    ): (&str, usize, usize, bool, bool, bool, Option<u32>),
++        dynamic_key_target,
++    ): (
++        &str,
++        usize,
++        usize,
++        bool,
++        bool,
++        bool,
++        Option<u32>,
++        Option<DynamicKeyTarget<'_>>,
++    ),
+     template_offset: u32,
+     indent: &str,
+ ) {
+@@ -174,7 +194,7 @@ pub(super) fn generate_native_prop_statement(
+     let check_name_start = ts.len();
+     append!(*ts, "__vize_native_prop_check_{check_id}");
+     let check_name_end = ts.len();
+-    let mut argument_anchor = None;
++    let mut key_anchors = None;
+     if reused {
+         ts.push_str(" = ");
+     } else {
+@@ -193,16 +213,8 @@ pub(super) fn generate_native_prop_statement(
+             } => {
+                 dom_types::generate(ts, tag.as_str(), *namespace, name.as_str(), share_dom_type);
+             }
+-            NativePropTarget::ComponentKey => {
+-                // Preserve optionality instead of indexing `key`, which adds
+-                // undefined even under exactOptionalPropertyTypes (#14226).
+-                ts.push_str(" = (undefined as unknown as (props: ");
+-                ts.push_str(crate::virtual_ts::generated_names::lib("Pick").as_str());
+-                ts.push_str("<$PublicComponentInputProps, \"key\">) => void)(");
+-                let start = ts.len();
+-                ts.push('{');
+-                argument_anchor = Some(start..ts.len());
+-                ts.push_str(" key: ");
++            NativePropTarget::ComponentKey { .. } => {
++                key_anchors = Some(component_keys::open(ts, dynamic_key_target));
+             }
+             NativePropTarget::Spread {
+                 tag,
+@@ -255,7 +267,7 @@ pub(super) fn generate_native_prop_statement(
+     ts.push_str(generated_expression);
+     let value_full_end = ts.len();
+     let value_gen_end = value_gen_start + mapped_start + mapped_len;
+-    if matches!(native_prop.target, NativePropTarget::ComponentKey) {
++    if matches!(native_prop.target, NativePropTarget::ComponentKey { .. }) {
+         ts.push_str(") });\n");
+     } else if is_spread {
+         ts.push_str(") };\n");
+@@ -295,11 +307,8 @@ pub(super) fn generate_native_prop_statement(
+             src_range: name_src_start..name_src_end,
+         },
+     ];
+-    if let Some(gen_range) = argument_anchor {
+-        sub_spans.push(VizeSubSpan {
+-            gen_range,
+-            src_range: name_src_start..name_src_end,
+-        });
++    if let Some(anchors) = key_anchors {
++        anchors.map(&mut sub_spans, name_src_start..name_src_end);
+     }
+     if let Some(gen_range) = spread_anchor {
+         // TS2698 starts on the synthetic spread operator, not its operand.
+diff --git a/crates/vize_canon/src/virtual_ts/expressions/native_props/bindings.rs b/crates/vize_canon/src/virtual_ts/expressions/native_props/bindings.rs
+index df9cdc40119..042d7e476cf 100644
+--- a/crates/vize_canon/src/virtual_ts/expressions/native_props/bindings.rs
++++ b/crates/vize_canon/src/virtual_ts/expressions/native_props/bindings.rs
+@@ -3,50 +3,66 @@
+ use super::{
+     NativePropBinding, NativePropBindings, NativePropTarget, binds_dom_property, dom_property_key,
+ };
+-use vize_carton::is_native_tag;
++use std::cell::OnceCell;
++use vize_carton::{FxHashMap, is_native_tag};
+ use vize_relief::{
+     DirectiveNode, ElementNode, ExpressionNode, PropNode, RootNode, TemplateChildNode,
+ };
+ 
+ pub(crate) fn collect_native_prop_bindings(
+     root: Option<&RootNode<'_>>,
++    summary: &vize_croquis::Croquis,
+     enabled: bool,
+ ) -> NativePropBindings {
+     let mut bindings = NativePropBindings::default();
+     let Some(root) = root.filter(|_| enabled) else {
+         return bindings;
+     };
++    let targets = ComponentTargets {
++        summary,
++        usages: vize_croquis::facts::component_usage_slice(summary),
++        by_start: OnceCell::new(),
++        vnode_type: OnceCell::new(),
++    };
+     for child in &root.children {
+-        collect_child_bindings(child, &mut bindings);
++        collect_child_bindings(child, &mut bindings, &targets);
+     }
+     bindings
+ }
+ 
+-fn collect_child_bindings(child: &TemplateChildNode<'_>, bindings: &mut NativePropBindings) {
++fn collect_child_bindings(
++    child: &TemplateChildNode<'_>,
++    bindings: &mut NativePropBindings,
++    targets: &ComponentTargets<'_>,
++) {
+     match child {
+-        TemplateChildNode::Element(element) => collect_element_bindings(element, bindings),
++        TemplateChildNode::Element(element) => collect_element_bindings(element, bindings, targets),
+         TemplateChildNode::If(node) => {
+             for branch in &node.branches {
+                 for child in &branch.children {
+-                    collect_child_bindings(child, bindings);
++                    collect_child_bindings(child, bindings, targets);
+                 }
+             }
+         }
+         TemplateChildNode::IfBranch(branch) => {
+             for child in &branch.children {
+-                collect_child_bindings(child, bindings);
++                collect_child_bindings(child, bindings, targets);
+             }
+         }
+         TemplateChildNode::For(node) => {
+             for child in &node.children {
+-                collect_child_bindings(child, bindings);
++                collect_child_bindings(child, bindings, targets);
+             }
+         }
+         _ => {}
+     }
+ }
+ 
+-fn collect_element_bindings(element: &ElementNode<'_>, bindings: &mut NativePropBindings) {
++fn collect_element_bindings(
++    element: &ElementNode<'_>,
++    bindings: &mut NativePropBindings,
++    targets: &ComponentTargets<'_>,
++) {
+     if is_native_tag(element.tag) {
+         let renders_as_fragment = renders_as_fragment(element);
+         for (index, prop) in element.props.iter().enumerate() {
+@@ -114,7 +130,19 @@ fn collect_element_bindings(element: &ElementNode<'_>, bindings: &mut NativeProp
+                 bindings.insert(
+                     (location.span.start, location.span.end),
+                     NativePropBinding {
+-                        target: NativePropTarget::ComponentKey,
++                        target: NativePropTarget::ComponentKey {
++                            dynamic_target: (element.tag == "component"
++                                && element.props.iter().any(|prop| {
++                                    matches!(prop, PropNode::Directive(directive)
++                                        if directive.name == "bind"
++                                            && matches!(&directive.arg,
++                                                Some(ExpressionNode::Simple(argument))
++                                                    if argument.is_static && argument.content == "is"))
++                                }))
++                                .then(|| targets.name(element.loc.span.start))
++                                .flatten()
++                                .map(|target| (target.into(), targets.vnode_type.get_or_init(|| super::component_keys::vnode_type_name(targets.summary)).clone())),
++                        },
+                         name_start: argument.loc.span.start,
+                         name_end: argument.loc.span.end,
+                     },
+@@ -123,7 +151,30 @@ fn collect_element_bindings(element: &ElementNode<'_>, bindings: &mut NativeProp
+         }
+     }
+     for child in &element.children {
+-        collect_child_bindings(child, bindings);
++        collect_child_bindings(child, bindings, targets);
++    }
++}
++
++/// Index only a file that actually binds a dynamic component key. Repeated
++/// keys must not rescan every component usage and introduce quadratic work.
++struct ComponentTargets<'a> {
++    summary: &'a vize_croquis::Croquis,
++    vnode_type: OnceCell<vize_carton::String>,
++    usages: &'a [vize_croquis::analysis::ComponentUsage],
++    by_start: OnceCell<FxHashMap<u32, &'a str>>,
++}
++
++impl ComponentTargets<'_> {
++    fn name(&self, start: u32) -> Option<&str> {
++        self.by_start
++            .get_or_init(|| {
++                self.usages
++                    .iter()
++                    .map(|usage| (usage.start, usage.name.as_str()))
++                    .collect()
++            })
++            .get(&start)
++            .copied()
+     }
+ }
+ 
+diff --git a/crates/vize_canon/src/virtual_ts/expressions/native_props/component_keys.rs b/crates/vize_canon/src/virtual_ts/expressions/native_props/component_keys.rs
+new file mode 100644
+index 00000000000..c2159f261f7
+--- /dev/null
++++ b/crates/vize_canon/src/virtual_ts/expressions/native_props/component_keys.rs
+@@ -0,0 +1,73 @@
++//! Optional VNode props and their two TypeScript diagnostic anchors.
++
++use crate::virtual_ts::{TextBuf, VizeSubSpan};
++use std::ops::Range;
++use vize_carton::{String, append, cstr};
++use vize_croquis::Croquis;
++
++pub(super) fn vnode_type_name(summary: &Croquis) -> String {
++    let mut name = String::const_new("__vize$KeyVNode");
++    let mut suffix = 0;
++    while crate::virtual_ts::helpers::hygiene::authored_binding(summary, &name) {
++        suffix += 1;
++        name = cstr!("__vize$KeyVNode_{suffix}");
++    }
++    crate::virtual_ts::generated_names::declared_dynamic(&name)
++}
++
++pub(crate) fn emit_vnode_import(ts: &mut TextBuf, summary: &Croquis) {
++    let name = vnode_type_name(summary);
++    // Resolve an unavailable type before contextual checking. An ignored
++    // inline import type poisons the checked call even behind a guard.
++    append!(
++        *ts,
++        "// @ts-ignore TS2305/TS2307: optional VNode discrimination.\nimport type {{ VNode as {name} }} from 'vue';\n"
++    );
++}
++
++pub(crate) type DynamicKeyTarget<'a> = (&'a str, &'a str);
++
++pub(super) struct KeyAnchors {
++    argument: Range<usize>,
++    name: Range<usize>,
++}
++
++pub(super) fn open(ts: &mut TextBuf, dynamic_target: Option<DynamicKeyTarget<'_>>) -> KeyAnchors {
++    // A property lookup would admit undefined even when the optional property
++    // rejects it under exactOptionalPropertyTypes (#14226).
++    ts.push_str(" = (undefined as unknown as (props: ");
++    if let Some((target, vnode)) = dynamic_target {
++        // Published Vue types omit the internal VNode marker. Preserve the
++        // old component check for definite call/construct signatures and when
++        // the optional public import is unavailable.
++        append!(
++            *ts,
++            "[typeof {target} extends ((...args: any[]) => any) | (abstract new (...args: any[]) => any) ? never : {}<typeof {target}, unknown extends {vnode} ? never : {vnode}>] extends [never] ? ",
++            crate::virtual_ts::generated_names::lib("Extract")
++        );
++    }
++    ts.push_str(crate::virtual_ts::generated_names::lib("Pick").as_str());
++    ts.push_str("<$PublicComponentInputProps, \"key\">");
++    if dynamic_target.is_some() {
++        ts.push_str(" : unknown");
++    }
++    ts.push_str(") => void)(");
++    let argument = ts.len()..ts.len() + 1;
++    ts.push_str("{ ");
++    // Include synthetic punctuation: this is a diagnostic anchor, never a
++    // byte-for-byte authored property copy authorizing an editor operation.
++    let name = ts.len()..ts.len() + 4;
++    ts.push_str("key: ");
++    KeyAnchors { argument, name }
++}
++
++impl KeyAnchors {
++    pub(super) fn map(self, spans: &mut Vec<VizeSubSpan>, source: Range<usize>) {
++        for generated in [self.argument, self.name] {
++            spans.push(VizeSubSpan {
++                gen_range: generated,
++                src_range: source.clone(),
++            });
++        }
++    }
++}
+diff --git a/crates/vize_canon/src/virtual_ts/expressions/snapshots/vize_canon__virtual_ts__expressions__component_key_mapping_tests__component_key_diagnostic_anchor.snap b/crates/vize_canon/src/virtual_ts/expressions/snapshots/vize_canon__virtual_ts__expressions__component_key_mapping_tests__component_key_diagnostic_anchor.snap
+new file mode 100644
+index 00000000000..ad53f70f96f
+--- /dev/null
++++ b/crates/vize_canon/src/virtual_ts/expressions/snapshots/vize_canon__virtual_ts__expressions__component_key_mapping_tests__component_key_diagnostic_anchor.snap
+@@ -0,0 +1,267 @@
++---
++source: crates/vize_canon/src/virtual_ts/expressions/component_key_mapping_tests.rs
++expression: output.code.as_str()
++---
++/// <reference lib="es2022" />
++/// <reference lib="dom" />
++/// <reference lib="dom.iterable" />
++// ============================================
++// Virtual TypeScript for Vue SFC Type Checking
++// Generated by vize
++// ============================================
++
++// ImportMeta augmentation (reference existing framework types)
++/// <reference types="vite/client" />
++declare global {
++  // Extend ImportMeta with Nuxt-specific properties not covered by vite/client
++  interface ImportMeta {
++    client: boolean;
++    server: boolean;
++    dev: boolean;
++    prod: boolean;
++    ssr: boolean;
++  }
++}
++
++// ========== Module Scope (imports) ==========
++type __EmitShape<T> = T extends (...args: any[]) => any ? T : T extends Record<string, any> ? { [K in keyof T]: T[K] extends (...args: infer A) => any ? A : T[K] extends any[] ? T[K] : any[]; } : Record<string, any[]>;
++type __EmitArgs<T, K extends keyof T> = T[K] extends any[] ? T[K] : any[];
++type __EmitFn<T, __S = __EmitShape<T>, __K extends keyof __S & string = keyof __S & string, __U = { [K in __K]: (event: K, ...args: __EmitArgs<__S, K>) => void }[__K]> = __S extends (...args: any[]) => any ? __S : [__K] extends [never] ? (event: never, ...args: any[]) => void : (__U extends unknown ? (fn: __U) => void : never) extends (fn: infer __I) => void ? __I : never;
++type __RuntimePropValue<T> = T extends (...args: any[]) => infer V ? V : T extends abstract new (...args: any[]) => infer V ? V : never;
++type __RuntimePropCtorInner<T> = T extends null | undefined ? never : T extends readonly (infer U)[] ? __RuntimePropCtorInner<U> : T extends { type: infer U } ? __RuntimePropCtorInner<U> : T extends StringConstructor ? string : T extends NumberConstructor ? number : T extends BooleanConstructor ? boolean : T extends ArrayConstructor ? unknown[] : T extends ObjectConstructor ? Record<string, any> : T extends DateConstructor ? Date : T extends FunctionConstructor ? (...args: any[]) => any : __RuntimePropValue<T>;
++type __RuntimePropCtor<T> = [__RuntimePropCtorInner<T>] extends [never] ? unknown : __RuntimePropCtorInner<T>;
++type __RuntimePropHasBoolean<T> = T extends BooleanConstructor ? true : T extends readonly (infer U)[] ? __RuntimePropHasBoolean<U> : T extends { type: infer U } ? __RuntimePropHasBoolean<U> : false;
++type __RuntimePropResolved<T> = T extends { required: true } ? true : T extends { default: any } ? true : __RuntimePropHasBoolean<T>;
++type __RuntimePropShape<T extends Record<string, any>> = { [K in keyof T]: __RuntimePropResolved<T[K]> extends true ? __RuntimePropCtor<T[K]> : __RuntimePropCtor<T[K]> | undefined; };
++type $IsAny<T> = 0 extends (1 & T) ? true : false;
++type __LooseRequired<T> = { [P in keyof (T & Required<T>)]: T[P] };
++type $BooleanKey<T, K extends keyof T = keyof T> = K extends any ? [Exclude<T[K], undefined>] extends [never] ? never : [Exclude<T[K], undefined>] extends [boolean] ? K : never : never; type __DefineProps<T, __BKeys extends keyof T = $BooleanKey<T>> = Readonly<T> & { readonly [K in __BKeys]-?: boolean };
++type $IfAny<T, Y, N> = 0 extends (1 & T) ? Y : N;
++type $NotUndefined<T> = T extends undefined ? never : T;
++type $MappedOmit<T, K extends keyof any> = { [P in keyof T as P extends K ? never : P]: T[P] };
++type $DefaultNativeType = null | undefined | number | string | boolean | symbol | Function;
++type $InferDefault<P, T> = ((props: P) => T & {}) | (T extends $DefaultNativeType ? T : never);
++type __WithDefaultsArgs<T> = { [K in keyof T]?: $InferDefault<T, T[K]> };
++type __WithDefaultsResult<T, D, __BKeys extends keyof T = never> = T extends unknown ? Readonly<$MappedOmit<T, keyof D>> & { readonly [K in keyof D as K extends keyof T ? K : never]-?: K extends keyof T ? D[K] extends undefined ? $IfAny<D[K], $NotUndefined<T[K]>, T[K]> : $NotUndefined<T[K]> : never } & { readonly [K in __BKeys]-?: K extends keyof D ? D[K] extends undefined ? boolean | undefined : boolean : boolean } : never;
++type __Ref<T> = import('vue').Ref<T>;
++type __ShallowRef<T> = import('vue').ShallowRef<T>;
++type $KebabCase<S extends string, Acc extends string = ""> = S extends `${infer Head}${infer Tail}` ? Head extends Lowercase<Head> ? $KebabCase<Tail, `${Acc}${Head}`> : $KebabCase<Tail, `${Acc}-${Lowercase<Head>}`> : `${Acc}${S}`;
++type $KebabProps<T> = { [K in keyof T & string as $KebabCase<K>]: T[K] };
++type $RequiredKeys<T> = { [K in keyof T]-?: {} extends Pick<T, K> ? never : K }[keyof T];
++type $DomListenerProps = { [K in keyof GlobalEventHandlersEventMap as K extends string ? `on${Capitalize<K>}` : never]?: (event: GlobalEventHandlersEventMap[K]) => void };
++type $FallthroughAttrs<Owned = {}> = { class?: unknown; style?: unknown } & { [K in `data-${string}` | `data${Capitalize<string>}`]?: unknown } & { [K in `aria-${string}` | `aria${Capitalize<string>}`]?: unknown } & Omit<$DomListenerProps, keyof Owned>;
++type $PublicComponentInputProps = import('vue').VNodeProps & import('vue').AllowedComponentProps & import('vue').ComponentCustomProps;
++type $ComponentMetadataKeys<T> = $IsAny<T> extends true ? never : T extends unknown ? keyof NonNullable<T> : never;
++type $ComponentOwnKeys<P = {}, E = {}> = keyof $PublicComponentInputProps | $ComponentMetadataKeys<P> | $ComponentMetadataKeys<E>;
++type $UnownedComponentAttrs<F, P = {}, E = {}, __O = $ComponentOwnKeys<P, E>> = $IsAny<F> extends true ? F : unknown extends F ? F : F extends unknown ? F extends null | undefined ? F : { [K in keyof F as K extends __O ? never : K]: F[K] } : never;
++type $Prettify<T> = (T extends any ? { [K in keyof T]: T[K] } : { [K in keyof T as K]: T[K] }) & {};
++type $ComponentFallthroughSurface<C> = (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : Record<string, unknown>) & (C extends { readonly __vizeFallthroughProps?: infer __F } ? $IsAny<__F> extends true ? {} : NonNullable<__F> : {});
++type $ComponentFallthroughProps<C> = { [K in keyof $ComponentFallthroughSurface<C>]: $ComponentFallthroughSurface<C>[K] };
++type $ComponentInputProps<T, Declared = {}> = T extends unknown ? Partial<T> & Partial<$KebabProps<T>> & Declared & $FallthroughAttrs<T & Declared> & $PublicComponentInputProps : never;
++type $MissingRequiredInputKeys<T, A, K = $RequiredKeys<T>> = K extends string ? K extends keyof A ? never : $KebabCase<K> extends keyof A ? never : K : never;
++type $IsPropKeyUnion<T, U = T> = T extends unknown ? U extends T ? false : true : false;
++type $ExtraInputKeys<_T, _Declared, Authored, Allowed> = Exclude<keyof Authored, keyof Allowed>;
++type $ComponentMissingInputGuard<T, Authored> = T extends unknown ? [$MissingRequiredInputKeys<T, Authored>] extends [never] ? {} : { readonly __vizeInvalidComponentProps: { readonly missing: $MissingRequiredInputKeys<T, Authored>; readonly extra: never; } } : never;
++type $ComponentInputGuardFor<T, D, A, B, M = $MissingRequiredInputKeys<T, A>, X = $ExtraInputKeys<T, D, A, B>> = [M | X] extends [never] ? {} : { readonly __vizeInvalidComponentProps: { readonly missing: M; readonly extra: X; } };
++type $ComponentInputFor<T, D, A, B> = B & $ComponentInputGuardFor<T, D, A, B>;
++type $ComponentInput<T, Declared, Authored> = $UsePublicInstance<Authored> extends true ? $ComponentInputProps<T, Declared> : T extends unknown ? $ComponentInputFor<T, Declared, Authored, $ComponentInputProps<T, Declared>> : never;
++type $AuthoredKeyWitness<T> = { [K in keyof T]: unknown };
++type $JsxWeakKeys<T, A, K = $RequiredKeys<T>> = K extends string ? A extends { [P in K]: unknown } ? never : A extends { [P in $KebabCase<K>]: unknown } ? never : K : never;
++type $IsUnit<T> = [T] extends [string | number | bigint | boolean | symbol | null | undefined] ? [Extract<string | number | bigint | symbol, T>] extends [never] ? true : false : false;
++type $JsxStrict<T, K = keyof T> = string extends (T extends unknown ? keyof T : never) ? unknown : K extends keyof T ? true extends $IsPropKeyUnion<T extends unknown ? [T[K]] : never> ? true extends (T extends unknown ? $IsUnit<T[K]> : never) ? unknown : never : never : never;
++type $ComponentInputGuard<T, D, A, U, X = Exclude<keyof A, keyof $ComponentInputProps<T, D>>, M = $MissingRequiredInputKeys<T, A>, O = $JsxWeakKeys<T, A>, W = U extends unknown ? U & $KebabProps<U> : never> = [M | (X extends $JsxStrict<U> ? X : never)] extends [never] ? [X | O] extends [never] ? {} : { [P in X & string]?: (W extends unknown ? P extends keyof W ? W[P] : never : never) | undefined } & Pick<T, O & keyof T> : { readonly __vizeInvalidComponentProps: { readonly missing: M; readonly extra: X; } };
++type $ComponentInstanceFor<I, O, B, T, Declared, Authored, Jsx, Src = unknown, U = T> = $IsAny<Authored> extends true ? I : $IsUnknown<Authored> extends true ? $UsePublicInstance<Jsx> extends true ? I : $ReplaceComponentProps<O, keyof Src extends keyof any ? (Pick<$AuthoredKeyWitness<Jsx>, keyof Jsx & ($IsAny<Declared & $PublicComponentInputProps> extends true ? never : T extends unknown ? keyof $ComponentInputProps<T, Declared> : never)> & (T extends unknown ? $ComponentInputProps<T, Declared> & { [K in 0 as Jsx extends 0 ? 0 : 0]: $ComponentInputGuard<T, Declared, Jsx, U> }[0] : never)) | (true extends $IsPropKeyUnion<Src> ? T extends unknown ? $ComponentInputProps<T, Declared> & T : never : never) : Src> & B : $ReplaceComponentProps<O, $ComponentInputProps<T, Declared> & $ComponentMissingInputGuard<T, Authored>> & B;
++type $IsUnknown<T> = unknown extends T ? [keyof T] extends [never] ? true : false : false;
++type $UsePublicInstance<T> = $IsAny<T> extends true ? true : $IsUnknown<T>;
++type $LiteralKeys<T> = keyof { [K in keyof T as K extends string ? string extends K ? never : K extends `$${infer R}` ? string extends R ? never : K : K : number extends K ? never : symbol extends K ? never : K]: unknown };
++type $PatternSafeOmit<T, K extends PropertyKey, B = Omit<T, K>, L extends PropertyKey = $LiteralKeys<T>> = B & Pick<T, Extract<Exclude<L, K>, keyof T>>;
++type $ReplaceComponentProps<T, P> = $PatternSafeOmit<T, '$props'> & { $props: P };
++type $PublicEmit<T, S = __EmitShape<T>, K extends keyof S & string = keyof S & string> = S extends (...args: any[]) => any ? S : [K] extends [never] ? (event: string, ...args: any[]) => void : __EmitFn<T>;
++type $PublicSlots<T> = [keyof T] extends [never] ? import('vue').ComponentPublicInstance['$slots'] : T;
++// @ts-ignore TS2694/TS2307: a `vue` without `ComponentPublicInstance` must degrade component public extras to unchecked, never error.
++type $ComponentPublicBase<I = import('vue').ComponentPublicInstance, C = import('vue').ComponentCustomProperties> = $PatternSafeOmit<I, '$props' | '$emit' | '$slots', symbol extends keyof C ? {} : C, '$' | '$data' | '$attrs' | '$refs' | '$root' | '$parent' | '$host' | '$el' | '$options' | '$forceUpdate' | '$nextTick' | '$watch'>;
++// @ts-ignore TS2694/TS2307: a `vue` without `NativeElements` must degrade native prop checks to unchecked, never error. See virtual_ts/expressions/native_props.rs.
++type $NativeElements = import('vue').NativeElements;
++type $NativeElement<Tag extends PropertyKey> = Tag extends keyof $NativeElements ? $NativeElements[Tag] : unknown;
++type $NativeElementProp<Element, Prop extends PropertyKey> = Prop extends keyof Element ? Element[Prop] : unknown;
++type $DomElementProp<Map, Tag extends PropertyKey, Prop extends PropertyKey> = [Map] extends [{ [K in Tag]: infer __Element }] ? Prop extends keyof __Element ? __Element[Prop] : unknown : unknown;
++declare function __vizeNativeElementProp<__Tag extends PropertyKey, __Prop extends PropertyKey, __Map = never>(value: $NativeElementProp<$NativeElement<__Tag>, __Prop>, __dom?: $DomElementProp<__Map, __Tag, __Prop>): void;
++type $ComponentAttrCamel<S extends string> = S extends `${infer __H}-${infer __T}` ? `${__H}${Capitalize<$ComponentAttrCamel<__T>>}` : S;
++type $ComponentNativeElementNames = Extract<keyof $NativeElements, string>;
++type $ComponentNativeAttrNames = { [K in $ComponentNativeElementNames]: keyof $NativeElements[K] & string }[$ComponentNativeElementNames];
++type $ComponentGlobalHtmlAttrs = $IsAny<$NativeElements> extends true ? {} : { [K in $ComponentNativeAttrNames as K | $ComponentAttrCamel<K & `${string}-${string}`>]?: unknown } & { [K in `data-${string}` | `data${Capitalize<string>}`]?: unknown };
++declare function __vizeComponentGlobalHtmlAttrs(value: $ComponentGlobalHtmlAttrs): void;
++// The key witness of a generic export's fallthrough surface. Shared, it is
++// computed once per surface instead of once per generic instantiation; the
++// tuple element carries no alias name, so diagnostics still print its keys.
++type $FallthroughKeyWitness<F> = [{ [K in keyof F as string extends K ? never : K]?: unknown }];
++declare function __vForList<const T>(source: T): T extends number ? [item: number, key: number][] : T extends string ? [item: string, key: number][] : T extends readonly any[] ? (T extends readonly (infer U)[] ? [item: U, key: number] : never)[] : T extends Iterable<any> ? (T extends Iterable<infer U> ? [item: U, key: number] : never)[] : [item: T[keyof T], key: keyof T extends string ? keyof T : `${keyof T & (string | number)}`, index: number][];type $DirectiveHook<D, H = Extract<D[keyof D & ('created' | 'beforeMount' | 'mounted' | 'beforeUpdate' | 'updated' | 'beforeUnmount' | 'unmounted')], (...args: any[]) => any>> = D extends (...args: any[]) => any ? D : [H] extends [never] ? (el: unknown, binding: { value?: unknown; arg?: unknown; modifiers?: unknown }, ...args: any[]) => void : H;
++type $DirectiveCall<H> = H extends (...args: any[]) => any ? Parameters<H>['length'] extends 0 | 1 ? (el: unknown, binding: { value?: unknown; arg?: unknown; modifiers?: unknown }) => void : H : never;
++declare function __vizeDirective<D>(directive: D): $DirectiveCall<$DirectiveHook<D>>;
++// @ts-ignore TS2694/TS2307: a `vue` without `GlobalDirectives` must degrade registered directives to unchecked, never error.
++type $GlobalDirectives = import('vue').GlobalDirectives;
++// @ts-ignore TS2694/TS2307: a `vue` without `Directive` must degrade registered directives to unchecked, never error.
++type $OwnDirectives<D> = D extends infer L & Record<string, import('vue').Directive> ? L : D;
++type $LocalDirectives<C> = C extends { directives?: infer D } ? { [K in keyof $OwnDirectives<NonNullable<D>> & string as string extends K ? never : `v${Capitalize<K>}`]: $OwnDirectives<NonNullable<D>>[K] } : {};
++declare function __vizeRegisteredDirective<C, K extends string>(): K extends keyof $LocalDirectives<C> ? $LocalDirectives<C>[K] : K extends keyof $GlobalDirectives ? $GlobalDirectives[K] : unknown;
++declare function __vizeVaporDirective<D>(directive: D): D extends (...args: any[]) => any ? D : (node: unknown, value?: () => unknown, argument?: unknown, modifiers?: unknown) => void;
++declare const __vizeDirectiveBindingRest: { instance: null; oldValue: null; modifiers: any; dir: any };
++declare function __vizeDirectiveTail<F extends (...args: any[]) => any>(hook: F): 4 extends Parameters<F>['length'] ? [never, never] : 3 extends Parameters<F>['length'] ? [never] : [];
++
++import Child from './Child.vue';
++
++// ========== Exported Types ==========
++export type Props = {};
++
++// ========== Setup Scope ==========
++function __setup() {
++  // Compiler macros (only valid in setup scope, not global)
++  function defineProps<_T = unknown>(): __DefineProps<__LooseRequired<_T>, Extract<$BooleanKey<_T>, keyof __LooseRequired<_T>>>;
++  function defineProps<const _T extends readonly string[]>(_props: _T): { [K in _T[number]]?: any };
++  function defineProps<const _T extends Record<string, any>>(_props: _T): __RuntimePropShape<_T>;
++  function defineProps(_props?: any) { void _props; return undefined as any; }
++  function defineEmits<_T = unknown>(): __EmitFn<_T>;
++  function defineEmits<const _T extends readonly string[]>(_events: _T): (event: _T[number], ...args: any[]) => void;
++  function defineEmits<const _T extends Record<string, any>>(_events: _T): __EmitFn<_T>;
++  function defineEmits(_events?: any) { void _events; return (() => {}) as any; }
++  function defineExpose<_T = unknown>(_exposed?: _T): void { void _exposed; }
++  const defineModel = (void 0) as unknown as typeof import('vue') extends { defineModel: infer __Macro } ? __Macro : never;
++  function defineSlots<_T = unknown>(): _T { return undefined as unknown as _T; }
++  function withDefaults<_T, _BKeys extends keyof _T, _D extends __WithDefaultsArgs<_T>>(_props: __DefineProps<_T, _BKeys>, _defaults: _D): __WithDefaultsResult<_T, _D, _BKeys>; function withDefaults(_props: any, _defaults: any) { void _props; void _defaults; return undefined as any; }
++  function useTemplateRef<_T = any>(_key: string): __ShallowRef<_T | null> { void _key; return undefined as unknown as __ShallowRef<_T | null>; }
++  // Mark compiler macros as used
++  void defineProps; void defineEmits; void defineExpose; void defineModel; void defineSlots; void withDefaults; void useTemplateRef;
++
++  // User setup code
++                                 const key: bigint = 1n
++  // @vize-map: 16899:16955 -> 0:55
++
++  // ========== Template Scope (inherits from setup) ==========
++  ;(function __template() {
++    // Vue template context (delegates to ComponentPublicInstance)
++    // @ts-ignore TS2694/TS2307: a `vue` without `ComponentPublicInstance` must degrade template context extras to unchecked, never error.
++    type __Ctx = import('vue').ComponentPublicInstance;
++    const __ctx = (void 0) as unknown as __Ctx;
++    const $attrs = __ctx.$attrs;
++    const $slots = __ctx.$slots;
++    const $refs = __ctx.$refs;
++    const $emit = __ctx.$emit;
++    void __ctx; void $attrs; void $slots; void $refs; void $emit;
++
++  const __vize_native_prop_check_13 = (undefined as unknown as (props: Pick<$PublicComponentInputProps, "key">) => void)({ key: (key) });
++  void __vize_native_prop_check_13; // VBind
++
++  // Component props type declarations
++  type $IsAny<T> = 0 extends (1 & T) ? true : false;
++  type $ComponentNavigationProps<P> = $IsAny<P> extends true ? Record<string, unknown> : unknown extends P ? {} : P;
++  type $EmitListeners<C> = C extends { __vizeEmitProps?: infer __E } ? $IsAny<__E> extends true ? {} : NonNullable<__E> : {};
++  type $IsGeneratedComponent<C> = C extends { readonly __vizeComponentMarker: true } ? true : false;
++  type $HasFallthroughProps<C> = $IsGeneratedComponent<C> extends true ? C extends { readonly __vizeHasFallthroughProps: true } ? true : false : false;
++  type $FallthroughProps<C> = $HasFallthroughProps<C> extends true ? C extends { readonly __vizeFallthroughProps?: infer __F } ? $IsAny<__F> extends true ? {} : NonNullable<__F> : {} : {};
++  type $RequiredFallthroughProps<C, __F = $FallthroughProps<C>, __K = $RequiredKeys<__F>> = [__K] extends [never] ? {} : { [K in keyof __F as K extends __K ? K : never]: __F[K] };
++  type $VueVNodeProps = import('vue').VNodeProps;
++  type $VueAllowedComponentProps = import('vue').AllowedComponentProps;
++  type $VueComponentCustomProps = import('vue').ComponentCustomProps;
++  interface $PublicComponentAttrs extends $VueVNodeProps, $VueAllowedComponentProps, $VueComponentCustomProps {}
++  type $AllowedFallthroughAttrs<C> = $HasFallthroughProps<C> extends true ? Record<string, unknown> : {};
++  type $ComponentCheckTail<C> = $IsGeneratedComponent<C> extends true ? $PublicComponentAttrs & $ComponentGlobalHtmlAttrs & $AllowedFallthroughAttrs<C> : $PublicComponentAttrs & $ComponentGlobalHtmlAttrs;
++  type $ComponentCheckProps<P, T> = { readonly [K in keyof P]: P[K] } & T;
++  type $PublicProps<C> = C extends abstract new (...args: any[]) => infer __I ? $IsAny<__I> extends true ? Record<string, unknown> : __I extends { $props: infer __P } ? __P : {} : C extends (props: infer __P, ...args: any[]) => any ? __P : {};
++  type $HasInstanceRawProps<C> = $IsGeneratedComponent<C> extends true ? C extends { new (): { readonly __vizeRawProps?: infer __P } } ? unknown extends __P ? false : true : false : false;
++  type $HasStaticRawProps<C> = $IsGeneratedComponent<C> extends true ? C extends { readonly __vizeRawProps?: infer __P } ? $IsAny<__P> extends true ? false : true : false : false;
++  type $GeneratedStaticRawProps<C> = C extends { readonly __vizeRawProps?: infer __P } ? unknown extends __P ? $PublicProps<C> : __P : $PublicProps<C>;
++  type $PickInstanceProps<I, K> = I extends { $props: infer __P } ? Pick<__P, Extract<keyof __P, K>> : unknown;
++  type $IntersectedConstructorProps<C, P, K> = [K] extends [never] ? P : C extends { new (): infer __A; new (): infer __B; new (): infer __D; new (): infer __E } ? P & $PickInstanceProps<__A, K> & $PickInstanceProps<__B, K> & $PickInstanceProps<__D, K> & $PickInstanceProps<__E, K> : P;
++  type $OwnPropKeys<P> = keyof P | `on${string}`;
++  type $WrapperAddedProps<C, P> = C extends { setup?: { (this: void, props: infer __A, ctx: any): any; (this: void, props: infer __B, ctx: any): any } } ? C extends { setup?: { (this: void, props: infer __X, ctx: any): any; (this: void, props: any, ctx: any): any; (this: void, props: any, ctx: any): any } } ? $IntersectedConstructorProps<C, P, Exclude<keyof __X | keyof __A | keyof __B, $OwnPropKeys<P>>> : $IntersectedConstructorProps<C, P, Exclude<keyof __A | keyof __B, $OwnPropKeys<P>>> : P;
++  type $ComponentRawProps<C, __P = C extends { readonly __vizeComponentMarker: true; mixins?: infer __M } ? unknown extends __M ? C extends { new (): { readonly __vizeRawProps?: infer __R } } ? unknown extends __R ? $GeneratedStaticRawProps<C> : __R : $GeneratedStaticRawProps<C> : C extends { readonly __vizeAuthoredOptions: true } ? C extends { new (): { readonly __vizeRawProps?: infer __R } } ? unknown extends __R ? $GeneratedStaticRawProps<C> : __R : $GeneratedStaticRawProps<C> : $WrapperAddedProps<C, C extends { new (): { readonly __vizeRawProps?: infer __R } } ? unknown extends __R ? $GeneratedStaticRawProps<C> : __R : $GeneratedStaticRawProps<C>> : $PublicProps<C>> = unknown extends __P ? Record<string, unknown> : __P;
++  type $HasRawProps<C> = $HasInstanceRawProps<C> extends true ? true : $HasStaticRawProps<C>;
++  type $FallthroughValue<C, K extends PropertyKey> = $HasFallthroughProps<C> extends true ? C extends { readonly __vizeFallthroughProps?: infer __F } ? $IsAny<__F> extends true ? unknown : $PropValue<NonNullable<__F>, K, unknown> : unknown : unknown;
++  type $IsLibraryGenericExport<C> = C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : '__ctx' extends keyof __R ? true : false : false;
++  type $PropChecker<C, P, T = $ComponentCheckTail<C>> = $IsAny<C> extends true ? (props: { readonly [K in keyof P]: P[K] } & Record<string, unknown>) => void : C extends { __vizeCheck: infer __F } ? $IsAny<__F> extends true ? (props: $ComponentCheckProps<P, T>) => void : unknown extends __F ? (props: $ComponentCheckProps<P, T>) => void : __F extends (...args: any[]) => any ? __F : (props: $ComponentCheckProps<P, T>) => void : $IsLibraryGenericExport<C> extends true ? [keyof { [K in keyof T as string extends K ? never : K]: 0 }] extends [never] ? C | ((props: T) => void) : C : (props: $ComponentCheckProps<P, T>) => void;
++  type $PropValue<P, K extends PropertyKey, F = unknown, __V = P extends unknown ? (K extends keyof P ? P[K] : never) : never> = [__V] extends [never] ? F : __V;
++  type $PropValueOr<P, K extends PropertyKey, C, FK extends PropertyKey = K, __V = P extends unknown ? (K extends keyof P ? P[K] : never) : never> = [__V] extends [never] ? $FallthroughValue<C, FK> : __V;
++  type $StructuralSlots<C> = C extends { readonly __vizeSlots?: infer __S } ? NonNullable<__S> : any;
++  type $EmptyVueNavigationSlots<C> = ('__isFragment' | '__isTeleport' | '__isSuspense' | 'slots') extends keyof C ? $IsAny<C[Extract<'__isFragment' | '__isTeleport' | '__isSuspense', keyof C>]> extends true ? any : [NonNullable<C[Extract<'__isFragment' | '__isTeleport' | '__isSuspense', keyof C>]>] extends [never] ? C extends { slots?: infer __S } ? $IsAny<__S> extends true ? any : unknown extends __S ? any : [keyof NonNullable<__S>] extends [never] ? C extends { setup?: (props: infer __P, ...args: any[]) => any } ? string extends keyof __P ? any : {} : {} : any : any : any : any;
++  type $NativeNavigationSlots<C> = C extends new (...args: any[]) => { $slots: any } ? $IsAny<InstanceType<C>> extends true ? $EmptyVueNavigationSlots<C> : $IsAny<InstanceType<C>['$slots']> extends true ? any : unknown extends InstanceType<C>['$slots'] ? any : InstanceType<C>['$slots'] : any;
++  type $NavigationSlots<C> = $IsAny<C> extends true ? any : C extends { readonly __vizeSlots?: infer __S } ? $IsAny<__S> extends true ? __S : unknown extends __S ? [keyof NonNullable<__S>] extends [never] ? $NativeNavigationSlots<C> : NonNullable<__S> : NonNullable<__S> : $NativeNavigationSlots<C>;
++  type $RequiredSlotKeys<__S> = { [__K in keyof __S]-?: undefined extends __S[__K] ? never : __K }[keyof __S];
++  type $MissingRequiredSlots<__S, __P> = Exclude<$RequiredSlotKeys<__S>, keyof __P>;
++  type $RequiredSlots<__S, __P> = $IsAny<__S> extends true ? {} : string extends keyof __S ? {} : [keyof __S] extends [never] ? {} : [$MissingRequiredSlots<__S, __P>] extends [never] ? {} : { readonly __vizeMissingSlots: $MissingRequiredSlots<__S, __P> };
++  // @vize-map: component -> 0:20
++  type __Child_Props_0 = typeof Child extends { __vizeCheck: infer __F } ? ($IsAny<__F> extends true ? $ComponentRawProps<typeof Child> : Record<string, unknown>) : $ComponentRawProps<typeof Child>;
++  type __Child_Component_0 = typeof Child;
++  type __Child_CheckProps_0 = __Child_Props_0 & $EmitListeners<__Child_Component_0> & ($FallthroughProps<__Child_Component_0> extends infer __F ? [__F extends unknown ? {} extends __F ? never : __F : never] extends [never] ? $RequiredFallthroughProps<__Child_Component_0, __F, never> : $RequiredFallthroughProps<__Child_Component_0, __F> : never);
++  type __Child_CheckTail_0 = $ComponentCheckTail<__Child_Component_0>;
++  type __Child_Check_0 = $PropChecker<__Child_Component_0, __Child_CheckProps_0, __Child_CheckTail_0>;
++
++  // Component template navigation references
++  void Child;
++  const { } = undefined as unknown as $ComponentNavigationProps<__Child_Props_0>;
++
++  // Component props value checks (template scope)
++  void [
++    () => {
++      (undefined as unknown as __Child_Check_0)({
++      });
++      type $SlotContract_0 = $StructuralSlots<typeof Child>;
++      const __vize_required_slots_0: $RequiredSlots<$SlotContract_0, {}> = {};
++      void __vize_required_slots_0;
++    },
++  ];
++
++  // Mark used components as referenced
++  void Child;
++
++  // Reference setup bindings (used in template/CSS v-bind)
++  void key;
++  })();
++}
++
++// Invoke setup to verify types
++__setup();
++
++export type Emits = {};
++type $Slots = {};
++export type { $Slots as Slots };
++
++// ========== Default Export ==========
++type $ComponentInstance = {
++  $props: Props;
++  readonly __vizeRawProps?: Props;
++  $emit: $PublicEmit<Emits>;
++  $slots: $PublicSlots<$Slots>;
++} & $ComponentPublicBase;
++type $ComponentConstructor = new <$AuthoredProps = unknown, $JsxProps = unknown, $JsxSource = unknown>(props?: $AuthoredProps & $ComponentInput<Props, {}, $AuthoredProps>, ...args: any[]) => ($IsAny<$AuthoredProps> extends true ? true : $IsUnknown<$AuthoredProps> extends true ? $UsePublicInstance<$JsxProps> : false) extends true ? $ComponentInstance : NoInfer<$ComponentInstanceFor<$ComponentInstance, {
++  $props: Props;
++  readonly __vizeRawProps?: Props;
++  $emit: $PublicEmit<Emits>;
++  $slots: $PublicSlots<$Slots>;
++}, $ComponentPublicBase, Props, {}, $AuthoredProps, $JsxProps, $JsxSource>>;
++type $VueComponentOptions = {
++  [key: string]: any;
++  name?: string;
++  __name?: string;
++  __file?: string;
++  __vccOpts?: any;
++  props?: any;
++  emits?: any;
++  slots?: any;
++  setup?: (this: void, props: Readonly<Props>, ctx: any) => any;
++  render?: Function;
++  components?: any;
++  directives?: any;
++  inheritAttrs?: boolean;
++  compatConfig?: any;
++  call?: (this: unknown, ...args: unknown[]) => never;
++  __isFragment?: never;
++  __isTeleport?: never;
++  __isSuspense?: never;
++  __defaults?: any;
++  __vapor?: boolean;
++  __multiRoot?: boolean;
++  __isKeepAlive?: boolean;
++  __isBuiltIn?: boolean;
++};
++declare const __vize_component__: { readonly __vizeComponentMarker: true; readonly __vizeRawProps?: Props; readonly __vizeFallthroughSource?: Record<string, unknown>; readonly __vizeHasFallthroughProps: true; readonly __vizeFallthroughProps?: $UnownedComponentAttrs<Record<string, unknown>, Props, {}>; } & $ComponentConstructor & $VueComponentOptions;
++export default __vize_component__;
+diff --git a/crates/vize_canon/src/virtual_ts/expressions/snapshots/vize_canon__virtual_ts__expressions__component_key_mapping_tests__dynamic_key_import_hygiene.snap b/crates/vize_canon/src/virtual_ts/expressions/snapshots/vize_canon__virtual_ts__expressions__component_key_mapping_tests__dynamic_key_import_hygiene.snap
+new file mode 100644
+index 00000000000..465a13088fa
+--- /dev/null
++++ b/crates/vize_canon/src/virtual_ts/expressions/snapshots/vize_canon__virtual_ts__expressions__component_key_mapping_tests__dynamic_key_import_hygiene.snap
+@@ -0,0 +1,271 @@
++---
++source: crates/vize_canon/src/virtual_ts/expressions/component_key_mapping_tests.rs
++expression: output.code.as_str()
++---
++/// <reference lib="es2022" />
++/// <reference lib="dom" />
++/// <reference lib="dom.iterable" />
++// ============================================
++// Virtual TypeScript for Vue SFC Type Checking
++// Generated by vize
++// ============================================
++
++// ImportMeta augmentation (reference existing framework types)
++/// <reference types="vite/client" />
++declare global {
++  // Extend ImportMeta with Nuxt-specific properties not covered by vite/client
++  interface ImportMeta {
++    client: boolean;
++    server: boolean;
++    dev: boolean;
++    prod: boolean;
++    ssr: boolean;
++  }
++}
++
++// ========== Module Scope (imports) ==========
++type __EmitShape<T> = T extends (...args: any[]) => any ? T : T extends Record<string, any> ? { [K in keyof T]: T[K] extends (...args: infer A) => any ? A : T[K] extends any[] ? T[K] : any[]; } : Record<string, any[]>;
++type __EmitArgs<T, K extends keyof T> = T[K] extends any[] ? T[K] : any[];
++type __EmitFn<T, __S = __EmitShape<T>, __K extends keyof __S & string = keyof __S & string, __U = { [K in __K]: (event: K, ...args: __EmitArgs<__S, K>) => void }[__K]> = __S extends (...args: any[]) => any ? __S : [__K] extends [never] ? (event: never, ...args: any[]) => void : (__U extends unknown ? (fn: __U) => void : never) extends (fn: infer __I) => void ? __I : never;
++type __RuntimePropValue<T> = T extends (...args: any[]) => infer V ? V : T extends abstract new (...args: any[]) => infer V ? V : never;
++type __RuntimePropCtorInner<T> = T extends null | undefined ? never : T extends readonly (infer U)[] ? __RuntimePropCtorInner<U> : T extends { type: infer U } ? __RuntimePropCtorInner<U> : T extends StringConstructor ? string : T extends NumberConstructor ? number : T extends BooleanConstructor ? boolean : T extends ArrayConstructor ? unknown[] : T extends ObjectConstructor ? Record<string, any> : T extends DateConstructor ? Date : T extends FunctionConstructor ? (...args: any[]) => any : __RuntimePropValue<T>;
++type __RuntimePropCtor<T> = [__RuntimePropCtorInner<T>] extends [never] ? unknown : __RuntimePropCtorInner<T>;
++type __RuntimePropHasBoolean<T> = T extends BooleanConstructor ? true : T extends readonly (infer U)[] ? __RuntimePropHasBoolean<U> : T extends { type: infer U } ? __RuntimePropHasBoolean<U> : false;
++type __RuntimePropResolved<T> = T extends { required: true } ? true : T extends { default: any } ? true : __RuntimePropHasBoolean<T>;
++type __RuntimePropShape<T extends Record<string, any>> = { [K in keyof T]: __RuntimePropResolved<T[K]> extends true ? __RuntimePropCtor<T[K]> : __RuntimePropCtor<T[K]> | undefined; };
++type $IsAny<T> = 0 extends (1 & T) ? true : false;
++type __LooseRequired<T> = { [P in keyof (T & Required<T>)]: T[P] };
++type $BooleanKey<T, K extends keyof T = keyof T> = K extends any ? [Exclude<T[K], undefined>] extends [never] ? never : [Exclude<T[K], undefined>] extends [boolean] ? K : never : never; type __DefineProps<T, __BKeys extends keyof T = $BooleanKey<T>> = Readonly<T> & { readonly [K in __BKeys]-?: boolean };
++type $IfAny<T, Y, N> = 0 extends (1 & T) ? Y : N;
++type $NotUndefined<T> = T extends undefined ? never : T;
++type $MappedOmit<T, K extends keyof any> = { [P in keyof T as P extends K ? never : P]: T[P] };
++type $DefaultNativeType = null | undefined | number | string | boolean | symbol | Function;
++type $InferDefault<P, T> = ((props: P) => T & {}) | (T extends $DefaultNativeType ? T : never);
++type __WithDefaultsArgs<T> = { [K in keyof T]?: $InferDefault<T, T[K]> };
++type __WithDefaultsResult<T, D, __BKeys extends keyof T = never> = T extends unknown ? Readonly<$MappedOmit<T, keyof D>> & { readonly [K in keyof D as K extends keyof T ? K : never]-?: K extends keyof T ? D[K] extends undefined ? $IfAny<D[K], $NotUndefined<T[K]>, T[K]> : $NotUndefined<T[K]> : never } & { readonly [K in __BKeys]-?: K extends keyof D ? D[K] extends undefined ? boolean | undefined : boolean : boolean } : never;
++type __Ref<T> = import('vue').Ref<T>;
++type __ShallowRef<T> = import('vue').ShallowRef<T>;
++type $KebabCase<S extends string, Acc extends string = ""> = S extends `${infer Head}${infer Tail}` ? Head extends Lowercase<Head> ? $KebabCase<Tail, `${Acc}${Head}`> : $KebabCase<Tail, `${Acc}-${Lowercase<Head>}`> : `${Acc}${S}`;
++type $KebabProps<T> = { [K in keyof T & string as $KebabCase<K>]: T[K] };
++type $RequiredKeys<T> = { [K in keyof T]-?: {} extends Pick<T, K> ? never : K }[keyof T];
++type $DomListenerProps = { [K in keyof GlobalEventHandlersEventMap as K extends string ? `on${Capitalize<K>}` : never]?: (event: GlobalEventHandlersEventMap[K]) => void };
++type $FallthroughAttrs<Owned = {}> = { class?: unknown; style?: unknown } & { [K in `data-${string}` | `data${Capitalize<string>}`]?: unknown } & { [K in `aria-${string}` | `aria${Capitalize<string>}`]?: unknown } & Omit<$DomListenerProps, keyof Owned>;
++type $PublicComponentInputProps = import('vue').VNodeProps & import('vue').AllowedComponentProps & import('vue').ComponentCustomProps;
++type $ComponentMetadataKeys<T> = $IsAny<T> extends true ? never : T extends unknown ? keyof NonNullable<T> : never;
++type $ComponentOwnKeys<P = {}, E = {}> = keyof $PublicComponentInputProps | $ComponentMetadataKeys<P> | $ComponentMetadataKeys<E>;
++type $UnownedComponentAttrs<F, P = {}, E = {}, __O = $ComponentOwnKeys<P, E>> = $IsAny<F> extends true ? F : unknown extends F ? F : F extends unknown ? F extends null | undefined ? F : { [K in keyof F as K extends __O ? never : K]: F[K] } : never;
++type $Prettify<T> = (T extends any ? { [K in keyof T]: T[K] } : { [K in keyof T as K]: T[K] }) & {};
++type $ComponentFallthroughSurface<C> = (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : Record<string, unknown>) & (C extends { readonly __vizeFallthroughProps?: infer __F } ? $IsAny<__F> extends true ? {} : NonNullable<__F> : {});
++type $ComponentFallthroughProps<C> = { [K in keyof $ComponentFallthroughSurface<C>]: $ComponentFallthroughSurface<C>[K] };
++type $ComponentInputProps<T, Declared = {}> = T extends unknown ? Partial<T> & Partial<$KebabProps<T>> & Declared & $FallthroughAttrs<T & Declared> & $PublicComponentInputProps : never;
++type $MissingRequiredInputKeys<T, A, K = $RequiredKeys<T>> = K extends string ? K extends keyof A ? never : $KebabCase<K> extends keyof A ? never : K : never;
++type $IsPropKeyUnion<T, U = T> = T extends unknown ? U extends T ? false : true : false;
++type $ExtraInputKeys<_T, _Declared, Authored, Allowed> = Exclude<keyof Authored, keyof Allowed>;
++type $ComponentMissingInputGuard<T, Authored> = T extends unknown ? [$MissingRequiredInputKeys<T, Authored>] extends [never] ? {} : { readonly __vizeInvalidComponentProps: { readonly missing: $MissingRequiredInputKeys<T, Authored>; readonly extra: never; } } : never;
++type $ComponentInputGuardFor<T, D, A, B, M = $MissingRequiredInputKeys<T, A>, X = $ExtraInputKeys<T, D, A, B>> = [M | X] extends [never] ? {} : { readonly __vizeInvalidComponentProps: { readonly missing: M; readonly extra: X; } };
++type $ComponentInputFor<T, D, A, B> = B & $ComponentInputGuardFor<T, D, A, B>;
++type $ComponentInput<T, Declared, Authored> = $UsePublicInstance<Authored> extends true ? $ComponentInputProps<T, Declared> : T extends unknown ? $ComponentInputFor<T, Declared, Authored, $ComponentInputProps<T, Declared>> : never;
++type $AuthoredKeyWitness<T> = { [K in keyof T]: unknown };
++type $JsxWeakKeys<T, A, K = $RequiredKeys<T>> = K extends string ? A extends { [P in K]: unknown } ? never : A extends { [P in $KebabCase<K>]: unknown } ? never : K : never;
++type $IsUnit<T> = [T] extends [string | number | bigint | boolean | symbol | null | undefined] ? [Extract<string | number | bigint | symbol, T>] extends [never] ? true : false : false;
++type $JsxStrict<T, K = keyof T> = string extends (T extends unknown ? keyof T : never) ? unknown : K extends keyof T ? true extends $IsPropKeyUnion<T extends unknown ? [T[K]] : never> ? true extends (T extends unknown ? $IsUnit<T[K]> : never) ? unknown : never : never : never;
++type $ComponentInputGuard<T, D, A, U, X = Exclude<keyof A, keyof $ComponentInputProps<T, D>>, M = $MissingRequiredInputKeys<T, A>, O = $JsxWeakKeys<T, A>, W = U extends unknown ? U & $KebabProps<U> : never> = [M | (X extends $JsxStrict<U> ? X : never)] extends [never] ? [X | O] extends [never] ? {} : { [P in X & string]?: (W extends unknown ? P extends keyof W ? W[P] : never : never) | undefined } & Pick<T, O & keyof T> : { readonly __vizeInvalidComponentProps: { readonly missing: M; readonly extra: X; } };
++type $ComponentInstanceFor<I, O, B, T, Declared, Authored, Jsx, Src = unknown, U = T> = $IsAny<Authored> extends true ? I : $IsUnknown<Authored> extends true ? $UsePublicInstance<Jsx> extends true ? I : $ReplaceComponentProps<O, keyof Src extends keyof any ? (Pick<$AuthoredKeyWitness<Jsx>, keyof Jsx & ($IsAny<Declared & $PublicComponentInputProps> extends true ? never : T extends unknown ? keyof $ComponentInputProps<T, Declared> : never)> & (T extends unknown ? $ComponentInputProps<T, Declared> & { [K in 0 as Jsx extends 0 ? 0 : 0]: $ComponentInputGuard<T, Declared, Jsx, U> }[0] : never)) | (true extends $IsPropKeyUnion<Src> ? T extends unknown ? $ComponentInputProps<T, Declared> & T : never : never) : Src> & B : $ReplaceComponentProps<O, $ComponentInputProps<T, Declared> & $ComponentMissingInputGuard<T, Authored>> & B;
++type $IsUnknown<T> = unknown extends T ? [keyof T] extends [never] ? true : false : false;
++type $UsePublicInstance<T> = $IsAny<T> extends true ? true : $IsUnknown<T>;
++type $LiteralKeys<T> = keyof { [K in keyof T as K extends string ? string extends K ? never : K extends `$${infer R}` ? string extends R ? never : K : K : number extends K ? never : symbol extends K ? never : K]: unknown };
++type $PatternSafeOmit<T, K extends PropertyKey, B = Omit<T, K>, L extends PropertyKey = $LiteralKeys<T>> = B & Pick<T, Extract<Exclude<L, K>, keyof T>>;
++type $ReplaceComponentProps<T, P> = $PatternSafeOmit<T, '$props'> & { $props: P };
++type $PublicEmit<T, S = __EmitShape<T>, K extends keyof S & string = keyof S & string> = S extends (...args: any[]) => any ? S : [K] extends [never] ? (event: string, ...args: any[]) => void : __EmitFn<T>;
++type $PublicSlots<T> = [keyof T] extends [never] ? import('vue').ComponentPublicInstance['$slots'] : T;
++// @ts-ignore TS2694/TS2307: a `vue` without `ComponentPublicInstance` must degrade component public extras to unchecked, never error.
++type $ComponentPublicBase<I = import('vue').ComponentPublicInstance, C = import('vue').ComponentCustomProperties> = $PatternSafeOmit<I, '$props' | '$emit' | '$slots', symbol extends keyof C ? {} : C, '$' | '$data' | '$attrs' | '$refs' | '$root' | '$parent' | '$host' | '$el' | '$options' | '$forceUpdate' | '$nextTick' | '$watch'>;
++// @ts-ignore TS2694/TS2307: a `vue` without `NativeElements` must degrade native prop checks to unchecked, never error. See virtual_ts/expressions/native_props.rs.
++type $NativeElements = import('vue').NativeElements;
++type $NativeElement<Tag extends PropertyKey> = Tag extends keyof $NativeElements ? $NativeElements[Tag] : unknown;
++type $NativeElementProp<Element, Prop extends PropertyKey> = Prop extends keyof Element ? Element[Prop] : unknown;
++type $DomElementProp<Map, Tag extends PropertyKey, Prop extends PropertyKey> = [Map] extends [{ [K in Tag]: infer __Element }] ? Prop extends keyof __Element ? __Element[Prop] : unknown : unknown;
++declare function __vizeNativeElementProp<__Tag extends PropertyKey, __Prop extends PropertyKey, __Map = never>(value: $NativeElementProp<$NativeElement<__Tag>, __Prop>, __dom?: $DomElementProp<__Map, __Tag, __Prop>): void;
++type $ComponentAttrCamel<S extends string> = S extends `${infer __H}-${infer __T}` ? `${__H}${Capitalize<$ComponentAttrCamel<__T>>}` : S;
++type $ComponentNativeElementNames = Extract<keyof $NativeElements, string>;
++type $ComponentNativeAttrNames = { [K in $ComponentNativeElementNames]: keyof $NativeElements[K] & string }[$ComponentNativeElementNames];
++type $ComponentGlobalHtmlAttrs = $IsAny<$NativeElements> extends true ? {} : { [K in $ComponentNativeAttrNames as K | $ComponentAttrCamel<K & `${string}-${string}`>]?: unknown } & { [K in `data-${string}` | `data${Capitalize<string>}`]?: unknown };
++declare function __vizeComponentGlobalHtmlAttrs(value: $ComponentGlobalHtmlAttrs): void;
++// The key witness of a generic export's fallthrough surface. Shared, it is
++// computed once per surface instead of once per generic instantiation; the
++// tuple element carries no alias name, so diagnostics still print its keys.
++type $FallthroughKeyWitness<F> = [{ [K in keyof F as string extends K ? never : K]?: unknown }];
++declare function __vForList<const T>(source: T): T extends number ? [item: number, key: number][] : T extends string ? [item: string, key: number][] : T extends readonly any[] ? (T extends readonly (infer U)[] ? [item: U, key: number] : never)[] : T extends Iterable<any> ? (T extends Iterable<infer U> ? [item: U, key: number] : never)[] : [item: T[keyof T], key: keyof T extends string ? keyof T : `${keyof T & (string | number)}`, index: number][];type $DirectiveHook<D, H = Extract<D[keyof D & ('created' | 'beforeMount' | 'mounted' | 'beforeUpdate' | 'updated' | 'beforeUnmount' | 'unmounted')], (...args: any[]) => any>> = D extends (...args: any[]) => any ? D : [H] extends [never] ? (el: unknown, binding: { value?: unknown; arg?: unknown; modifiers?: unknown }, ...args: any[]) => void : H;
++type $DirectiveCall<H> = H extends (...args: any[]) => any ? Parameters<H>['length'] extends 0 | 1 ? (el: unknown, binding: { value?: unknown; arg?: unknown; modifiers?: unknown }) => void : H : never;
++declare function __vizeDirective<D>(directive: D): $DirectiveCall<$DirectiveHook<D>>;
++// @ts-ignore TS2694/TS2307: a `vue` without `GlobalDirectives` must degrade registered directives to unchecked, never error.
++type $GlobalDirectives = import('vue').GlobalDirectives;
++// @ts-ignore TS2694/TS2307: a `vue` without `Directive` must degrade registered directives to unchecked, never error.
++type $OwnDirectives<D> = D extends infer L & Record<string, import('vue').Directive> ? L : D;
++type $LocalDirectives<C> = C extends { directives?: infer D } ? { [K in keyof $OwnDirectives<NonNullable<D>> & string as string extends K ? never : `v${Capitalize<K>}`]: $OwnDirectives<NonNullable<D>>[K] } : {};
++declare function __vizeRegisteredDirective<C, K extends string>(): K extends keyof $LocalDirectives<C> ? $LocalDirectives<C>[K] : K extends keyof $GlobalDirectives ? $GlobalDirectives[K] : unknown;
++declare function __vizeVaporDirective<D>(directive: D): D extends (...args: any[]) => any ? D : (node: unknown, value?: () => unknown, argument?: unknown, modifiers?: unknown) => void;
++declare const __vizeDirectiveBindingRest: { instance: null; oldValue: null; modifiers: any; dir: any };
++declare function __vizeDirectiveTail<F extends (...args: any[]) => any>(hook: F): 4 extends Parameters<F>['length'] ? [never, never] : 3 extends Parameters<F>['length'] ? [never] : [];
++
++type __vize$KeyVNode = number;
++
++// ========== Exported Types ==========
++export type Props = {};
++
++// ========== Setup Scope ==========
++function __setup() {
++  // Compiler macros (only valid in setup scope, not global)
++  function defineProps<_T = unknown>(): __DefineProps<__LooseRequired<_T>, Extract<$BooleanKey<_T>, keyof __LooseRequired<_T>>>;
++  function defineProps<const _T extends readonly string[]>(_props: _T): { [K in _T[number]]?: any };
++  function defineProps<const _T extends Record<string, any>>(_props: _T): __RuntimePropShape<_T>;
++  function defineProps(_props?: any) { void _props; return undefined as any; }
++  function defineEmits<_T = unknown>(): __EmitFn<_T>;
++  function defineEmits<const _T extends readonly string[]>(_events: _T): (event: _T[number], ...args: any[]) => void;
++  function defineEmits<const _T extends Record<string, any>>(_events: _T): __EmitFn<_T>;
++  function defineEmits(_events?: any) { void _events; return (() => {}) as any; }
++  function defineExpose<_T = unknown>(_exposed?: _T): void { void _exposed; }
++  const defineModel = (void 0) as unknown as typeof import('vue') extends { defineModel: infer __Macro } ? __Macro : never;
++  function defineSlots<_T = unknown>(): _T { return undefined as unknown as _T; }
++  function withDefaults<_T, _BKeys extends keyof _T, _D extends __WithDefaultsArgs<_T>>(_props: __DefineProps<_T, _BKeys>, _defaults: _D): __WithDefaultsResult<_T, _D, _BKeys>; function withDefaults(_props: any, _defaults: any) { void _props; void _defaults; return undefined as any; }
++  function useTemplateRef<_T = any>(_key: string): __ShallowRef<_T | null> { void _key; return undefined as unknown as __ShallowRef<_T | null>; }
++  // Mark compiler macros as used
++  void defineProps; void defineEmits; void defineExpose; void defineModel; void defineSlots; void withDefaults; void useTemplateRef;
++
++  // User setup code
++                               const target = null as unknown as import('vue').VNode; const key: bigint = 1n
++  // @vize-map: 16897:17006 -> 0:108
++
++  // ========== Template Scope (inherits from setup) ==========
++  ;(function __template() {
++    // Vue template context (delegates to ComponentPublicInstance)
++    // @ts-ignore TS2694/TS2307: a `vue` without `ComponentPublicInstance` must degrade template context extras to unchecked, never error.
++    type __Ctx = import('vue').ComponentPublicInstance;
++    const __ctx = (void 0) as unknown as __Ctx;
++    const $attrs = __ctx.$attrs;
++    const $slots = __ctx.$slots;
++    const $refs = __ctx.$refs;
++    const $emit = __ctx.$emit;
++    void __ctx; void $attrs; void $slots; void $refs; void $emit;
++
++  void (target); // VBind
++  // @vize-map: expr -> 16:22
++  const __vize_native_prop_check_30 = (undefined as unknown as (props: [typeof target extends ((...args: any[]) => any) | (abstract new (...args: any[]) => any) ? never : Extract<typeof target, unknown extends __vize$KeyVNode_1 ? never : __vize$KeyVNode_1>] extends [never] ? Pick<$PublicComponentInputProps, "key"> : unknown) => void)({ key: (key) });
++  void __vize_native_prop_check_30; // VBind
++
++  // Component props type declarations
++  type $IsAny<T> = 0 extends (1 & T) ? true : false;
++  type $ComponentNavigationProps<P> = $IsAny<P> extends true ? Record<string, unknown> : unknown extends P ? {} : P;
++  type $EmitListeners<C> = C extends { __vizeEmitProps?: infer __E } ? $IsAny<__E> extends true ? {} : NonNullable<__E> : {};
++  type $IsGeneratedComponent<C> = C extends { readonly __vizeComponentMarker: true } ? true : false;
++  type $HasFallthroughProps<C> = $IsGeneratedComponent<C> extends true ? C extends { readonly __vizeHasFallthroughProps: true } ? true : false : false;
++  type $FallthroughProps<C> = $HasFallthroughProps<C> extends true ? C extends { readonly __vizeFallthroughProps?: infer __F } ? $IsAny<__F> extends true ? {} : NonNullable<__F> : {} : {};
++  type $RequiredFallthroughProps<C, __F = $FallthroughProps<C>, __K = $RequiredKeys<__F>> = [__K] extends [never] ? {} : { [K in keyof __F as K extends __K ? K : never]: __F[K] };
++  type $VueVNodeProps = import('vue').VNodeProps;
++  type $VueAllowedComponentProps = import('vue').AllowedComponentProps;
++  type $VueComponentCustomProps = import('vue').ComponentCustomProps;
++  interface $PublicComponentAttrs extends $VueVNodeProps, $VueAllowedComponentProps, $VueComponentCustomProps {}
++  type $AllowedFallthroughAttrs<C> = $HasFallthroughProps<C> extends true ? Record<string, unknown> : {};
++  type $ComponentCheckTail<C> = $IsGeneratedComponent<C> extends true ? $PublicComponentAttrs & $ComponentGlobalHtmlAttrs & $AllowedFallthroughAttrs<C> : $PublicComponentAttrs & $ComponentGlobalHtmlAttrs;
++  type $ComponentCheckProps<P, T> = { readonly [K in keyof P]: P[K] } & T;
++  type $PublicProps<C> = C extends abstract new (...args: any[]) => infer __I ? $IsAny<__I> extends true ? Record<string, unknown> : __I extends { $props: infer __P } ? __P : {} : C extends (props: infer __P, ...args: any[]) => any ? __P : {};
++  type $HasInstanceRawProps<C> = $IsGeneratedComponent<C> extends true ? C extends { new (): { readonly __vizeRawProps?: infer __P } } ? unknown extends __P ? false : true : false : false;
++  type $HasStaticRawProps<C> = $IsGeneratedComponent<C> extends true ? C extends { readonly __vizeRawProps?: infer __P } ? $IsAny<__P> extends true ? false : true : false : false;
++  type $GeneratedStaticRawProps<C> = C extends { readonly __vizeRawProps?: infer __P } ? unknown extends __P ? $PublicProps<C> : __P : $PublicProps<C>;
++  type $PickInstanceProps<I, K> = I extends { $props: infer __P } ? Pick<__P, Extract<keyof __P, K>> : unknown;
++  type $IntersectedConstructorProps<C, P, K> = [K] extends [never] ? P : C extends { new (): infer __A; new (): infer __B; new (): infer __D; new (): infer __E } ? P & $PickInstanceProps<__A, K> & $PickInstanceProps<__B, K> & $PickInstanceProps<__D, K> & $PickInstanceProps<__E, K> : P;
++  type $OwnPropKeys<P> = keyof P | `on${string}`;
++  type $WrapperAddedProps<C, P> = C extends { setup?: { (this: void, props: infer __A, ctx: any): any; (this: void, props: infer __B, ctx: any): any } } ? C extends { setup?: { (this: void, props: infer __X, ctx: any): any; (this: void, props: any, ctx: any): any; (this: void, props: any, ctx: any): any } } ? $IntersectedConstructorProps<C, P, Exclude<keyof __X | keyof __A | keyof __B, $OwnPropKeys<P>>> : $IntersectedConstructorProps<C, P, Exclude<keyof __A | keyof __B, $OwnPropKeys<P>>> : P;
++  type $ComponentRawProps<C, __P = C extends { readonly __vizeComponentMarker: true; mixins?: infer __M } ? unknown extends __M ? C extends { new (): { readonly __vizeRawProps?: infer __R } } ? unknown extends __R ? $GeneratedStaticRawProps<C> : __R : $GeneratedStaticRawProps<C> : C extends { readonly __vizeAuthoredOptions: true } ? C extends { new (): { readonly __vizeRawProps?: infer __R } } ? unknown extends __R ? $GeneratedStaticRawProps<C> : __R : $GeneratedStaticRawProps<C> : $WrapperAddedProps<C, C extends { new (): { readonly __vizeRawProps?: infer __R } } ? unknown extends __R ? $GeneratedStaticRawProps<C> : __R : $GeneratedStaticRawProps<C>> : $PublicProps<C>> = unknown extends __P ? Record<string, unknown> : __P;
++  type $HasRawProps<C> = $HasInstanceRawProps<C> extends true ? true : $HasStaticRawProps<C>;
++  type $FallthroughValue<C, K extends PropertyKey> = $HasFallthroughProps<C> extends true ? C extends { readonly __vizeFallthroughProps?: infer __F } ? $IsAny<__F> extends true ? unknown : $PropValue<NonNullable<__F>, K, unknown> : unknown : unknown;
++  type $IsLibraryGenericExport<C> = C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : '__ctx' extends keyof __R ? true : false : false;
++  type $PropChecker<C, P, T = $ComponentCheckTail<C>> = $IsAny<C> extends true ? (props: { readonly [K in keyof P]: P[K] } & Record<string, unknown>) => void : C extends { __vizeCheck: infer __F } ? $IsAny<__F> extends true ? (props: $ComponentCheckProps<P, T>) => void : unknown extends __F ? (props: $ComponentCheckProps<P, T>) => void : __F extends (...args: any[]) => any ? __F : (props: $ComponentCheckProps<P, T>) => void : $IsLibraryGenericExport<C> extends true ? [keyof { [K in keyof T as string extends K ? never : K]: 0 }] extends [never] ? C | ((props: T) => void) : C : (props: $ComponentCheckProps<P, T>) => void;
++  type $PropValue<P, K extends PropertyKey, F = unknown, __V = P extends unknown ? (K extends keyof P ? P[K] : never) : never> = [__V] extends [never] ? F : __V;
++  type $PropValueOr<P, K extends PropertyKey, C, FK extends PropertyKey = K, __V = P extends unknown ? (K extends keyof P ? P[K] : never) : never> = [__V] extends [never] ? $FallthroughValue<C, FK> : __V;
++  type $StructuralSlots<C> = C extends { readonly __vizeSlots?: infer __S } ? NonNullable<__S> : any;
++  type $EmptyVueNavigationSlots<C> = ('__isFragment' | '__isTeleport' | '__isSuspense' | 'slots') extends keyof C ? $IsAny<C[Extract<'__isFragment' | '__isTeleport' | '__isSuspense', keyof C>]> extends true ? any : [NonNullable<C[Extract<'__isFragment' | '__isTeleport' | '__isSuspense', keyof C>]>] extends [never] ? C extends { slots?: infer __S } ? $IsAny<__S> extends true ? any : unknown extends __S ? any : [keyof NonNullable<__S>] extends [never] ? C extends { setup?: (props: infer __P, ...args: any[]) => any } ? string extends keyof __P ? any : {} : {} : any : any : any : any;
++  type $NativeNavigationSlots<C> = C extends new (...args: any[]) => { $slots: any } ? $IsAny<InstanceType<C>> extends true ? $EmptyVueNavigationSlots<C> : $IsAny<InstanceType<C>['$slots']> extends true ? any : unknown extends InstanceType<C>['$slots'] ? any : InstanceType<C>['$slots'] : any;
++  type $NavigationSlots<C> = $IsAny<C> extends true ? any : C extends { readonly __vizeSlots?: infer __S } ? $IsAny<__S> extends true ? __S : unknown extends __S ? [keyof NonNullable<__S>] extends [never] ? $NativeNavigationSlots<C> : NonNullable<__S> : NonNullable<__S> : $NativeNavigationSlots<C>;
++  type $RequiredSlotKeys<__S> = { [__K in keyof __S]-?: undefined extends __S[__K] ? never : __K }[keyof __S];
++  type $MissingRequiredSlots<__S, __P> = Exclude<$RequiredSlotKeys<__S>, keyof __P>;
++  type $RequiredSlots<__S, __P> = $IsAny<__S> extends true ? {} : string extends keyof __S ? {} : [keyof __S] extends [never] ? {} : [$MissingRequiredSlots<__S, __P>] extends [never] ? {} : { readonly __vizeMissingSlots: $MissingRequiredSlots<__S, __P> };
++  // @vize-map: component -> 0:37
++  type __target_Props_0 = typeof target extends { __vizeCheck: infer __F } ? ($IsAny<__F> extends true ? $ComponentRawProps<typeof target> : Record<string, unknown>) : $ComponentRawProps<typeof target>;
++  type __target_Component_0 = typeof target;
++  type __target_CheckProps_0 = __target_Props_0 & $EmitListeners<__target_Component_0> & ($FallthroughProps<__target_Component_0> extends infer __F ? [__F extends unknown ? {} extends __F ? never : __F : never] extends [never] ? $RequiredFallthroughProps<__target_Component_0, __F, never> : $RequiredFallthroughProps<__target_Component_0, __F> : never);
++  type __target_CheckTail_0 = $ComponentCheckTail<__target_Component_0>;
++  type __target_Check_0 = $PropChecker<__target_Component_0, __target_CheckProps_0, __target_CheckTail_0>;
++
++  // Component template navigation references
++  void target;
++  const { } = undefined as unknown as $ComponentNavigationProps<__target_Props_0>;
++
++  // Component props value checks (template scope)
++  void [
++    () => {
++      (undefined as unknown as __target_Check_0)({
++      });
++      type $SlotContract_0 = $StructuralSlots<typeof target>;
++      const __vize_required_slots_0: $RequiredSlots<$SlotContract_0, {}> = {};
++      void __vize_required_slots_0;
++    },
++  ];
++
++  // Mark used components as referenced
++  void target;
++
++  // Reference setup bindings (used in template/CSS v-bind)
++  void key; void target;
++  })();
++}
++
++// @ts-ignore TS2305/TS2307: optional VNode discrimination.
++import type { VNode as __vize$KeyVNode_1 } from 'vue';
++// Invoke setup to verify types
++__setup();
++
++export type Emits = {};
++type $Slots = {};
++export type { $Slots as Slots };
++
++// ========== Default Export ==========
++type $ComponentInstance = {
++  $props: Props;
++  readonly __vizeRawProps?: Props;
++  $emit: $PublicEmit<Emits>;
++  $slots: $PublicSlots<$Slots>;
++} & $ComponentPublicBase;
++type $ComponentConstructor = new <$AuthoredProps = unknown, $JsxProps = unknown, $JsxSource = unknown>(props?: $AuthoredProps & $ComponentInput<Props, {}, $AuthoredProps>, ...args: any[]) => ($IsAny<$AuthoredProps> extends true ? true : $IsUnknown<$AuthoredProps> extends true ? $UsePublicInstance<$JsxProps> : false) extends true ? $ComponentInstance : NoInfer<$ComponentInstanceFor<$ComponentInstance, {
++  $props: Props;
++  readonly __vizeRawProps?: Props;
++  $emit: $PublicEmit<Emits>;
++  $slots: $PublicSlots<$Slots>;
++}, $ComponentPublicBase, Props, {}, $AuthoredProps, $JsxProps, $JsxSource>>;
++type $VueComponentOptions = {
++  [key: string]: any;
++  name?: string;
++  __name?: string;
++  __file?: string;
++  __vccOpts?: any;
++  props?: any;
++  emits?: any;
++  slots?: any;
++  setup?: (this: void, props: Readonly<Props>, ctx: any) => any;
++  render?: Function;
++  components?: any;
++  directives?: any;
++  inheritAttrs?: boolean;
++  compatConfig?: any;
++  call?: (this: unknown, ...args: unknown[]) => never;
++  __isFragment?: never;
++  __isTeleport?: never;
++  __isSuspense?: never;
++  __defaults?: any;
++  __vapor?: boolean;
++  __multiRoot?: boolean;
++  __isKeepAlive?: boolean;
++  __isBuiltIn?: boolean;
++};
++declare const __vize_component__: { readonly __vizeComponentMarker: true; readonly __vizeRawProps?: Props; readonly __vizeFallthroughSource?: Record<string, unknown>; readonly __vizeHasFallthroughProps: true; readonly __vizeFallthroughProps?: $UnownedComponentAttrs<Record<string, unknown>, Props, {}>; } & $ComponentConstructor & $VueComponentOptions;
++export default __vize_component__;
+diff --git a/crates/vize_canon/src/virtual_ts/expressions/statements.rs b/crates/vize_canon/src/virtual_ts/expressions/statements.rs
+index 9fa6048cbd4..db9acd626a4 100644
+--- a/crates/vize_canon/src/virtual_ts/expressions/statements.rs
++++ b/crates/vize_canon/src/virtual_ts/expressions/statements.rs
+@@ -333,6 +333,10 @@ fn emit_expression_statement(
+     let mapped_bounds = isolated_expression.mapped_bounds();
+ 
+     if let Some(native_prop) = native_prop {
++        let dynamic_target = native_prop.dynamic_key_target();
++        let rewritten_target = dynamic_target.and_then(|(target, _)| {
++            rewrite_reserved_template_binding(target, template_binding_access)
++        });
+         generate_native_prop_statement(
+             ts,
+             mappings,
+@@ -346,6 +350,8 @@ fn emit_expression_statement(
+                 checks.compact_native_reads,
+                 checks.share_dom_prop_types,
+                 checks.native_literal_target,
++                dynamic_target
++                    .map(|(target, vnode)| (rewritten_target.as_deref().unwrap_or(target), vnode)),
+             ),
+             template_offset,
+             indent,
+diff --git a/crates/vize_canon/src/virtual_ts/expressions/value_checks.rs b/crates/vize_canon/src/virtual_ts/expressions/value_checks.rs
+index cc0194f2623..4541b5ca508 100644
+--- a/crates/vize_canon/src/virtual_ts/expressions/value_checks.rs
++++ b/crates/vize_canon/src/virtual_ts/expressions/value_checks.rs
+@@ -106,6 +106,7 @@ impl TemplateValueCheckTables {
+             ),
+             native_props: collect_native_prop_bindings(
+                 options.template_ast,
++                summary,
+                 options.check_options.check_props && !legacy_vue2,
+             ),
+             directive_values: crate::virtual_ts::script_facts::with_bindings(summary, |bindings| {
+@@ -129,6 +130,12 @@ impl TemplateValueCheckTables {
+         }
+     }
+ 
++    pub(crate) fn needs_key_vnode_import(&self) -> bool {
++        self.native_props
++            .values()
++            .any(|binding| binding.dynamic_key_target().is_some())
++    }
++
+     pub(crate) fn emit_valueless_directives(
+         &self,
+         ts: &mut crate::virtual_ts::TextBuf,
+diff --git a/crates/vize_canon/src/virtual_ts/generator.rs b/crates/vize_canon/src/virtual_ts/generator.rs
+index 80336aca666..300be7e85a7 100644
+--- a/crates/vize_canon/src/virtual_ts/generator.rs
++++ b/crates/vize_canon/src/virtual_ts/generator.rs
+@@ -100,7 +100,6 @@ pub(crate) fn generate_virtual_ts_with_shared_parses(
+ ) -> VirtualTsOutput {
+     let _bindings_scope = super::script_facts::cache_bindings(summary);
+     let check_options = generation_options.check_options;
+-    let check_props = check_options.check_props;
+     let script_source_offset =
+         |offset| generation_options.script_source_offset(script_offset, offset);
+     let dialect = generation_options.dialect;
+@@ -358,6 +357,7 @@ pub(crate) fn generate_virtual_ts_with_shared_parses(
+     let mut has_root_el = false;
+     let mut define_emits_runtime_args: Option<&String> = None;
+     let mut authored_default = super::types::AuthoredDefaultKind::None;
++    let mut needs_key_vnode_import = false;
+     ts! { &mut ts =>
+         #("() ") {
+             #("\n")
+@@ -561,7 +561,7 @@ pub(crate) fn generate_virtual_ts_with_shared_parses(
+                 setup_props_plan.generate_props_variables(
+                     &mut ts,
+                     src,
+-                    check_props && !legacy_vue2,
++                    check_options.check_props && !legacy_vue2,
+                     &mut semantic_links,
+                     &mut prop_default_key_links,
+                     crate::virtual_ts::props::TemplatePropsScope::new(
+@@ -616,7 +616,7 @@ pub(crate) fn generate_virtual_ts_with_shared_parses(
+             );
+             template_binding_access.emit_instance_receiver_alias(&mut ts);
+             if check_options.any_enabled() {
+-                profile!(
++                needs_key_vnode_import = profile!(
+                     "canon.virtual_ts.generate_scope_closures",
+                     generate_scope_closures(
+                         &mut ts,
+@@ -679,7 +679,7 @@ pub(crate) fn generate_virtual_ts_with_shared_parses(
+         }
+         #("\n\n")
+     }
+-    ts.push_str("// Invoke setup to verify types\n");
++    preamble::emit_post_setup_preamble(&mut ts, summary, needs_key_vnode_import);
+     semantic_links.extend(script_module::emit_exports(
+         &mut ts,
+         &mut mappings,
+diff --git a/crates/vize_canon/src/virtual_ts/generator/preamble.rs b/crates/vize_canon/src/virtual_ts/generator/preamble.rs
+index 7246d69922d..27bd9117818 100644
+--- a/crates/vize_canon/src/virtual_ts/generator/preamble.rs
++++ b/crates/vize_canon/src/virtual_ts/generator/preamble.rs
+@@ -89,6 +89,18 @@ pub(super) fn emit_module_preamble(
+     emit_slot_payload_helpers(ts, summary, !options.hoist_shared_preamble);
+ }
+ 
++/// Imports needed by retained template checks stay at module scope.
++pub(super) fn emit_post_setup_preamble(
++    ts: &mut crate::virtual_ts::TextBuf,
++    summary: &Croquis,
++    needs_key_vnode_import: bool,
++) {
++    if needs_key_vnode_import {
++        crate::virtual_ts::expressions::emit_vnode_import(ts, summary);
++    }
++    ts.push_str("// Invoke setup to verify types\n");
++}
++
+ /// Standalone native documents cannot rely on the program-wide ambient file.
+ fn emit_embedded_helpers(
+     ts: &mut crate::virtual_ts::TextBuf,
+diff --git a/crates/vize_canon/src/virtual_ts/scope/closures.rs b/crates/vize_canon/src/virtual_ts/scope/closures.rs
+index 57138b14d95..8c50dfac12d 100644
+--- a/crates/vize_canon/src/virtual_ts/scope/closures.rs
++++ b/crates/vize_canon/src/virtual_ts/scope/closures.rs
+@@ -32,7 +32,7 @@ pub(super) fn emit_scope_closures(
+         bool,
+         Option<&vize_croquis::script_parser::ScriptParses<'_>>,
+     ),
+-) {
++) -> bool {
+     let (options, pack_root_owners, parses) = options;
+     super::component_events::reset_emit_resolvers();
+     super::component_slots::reset_slot_contracts();
+@@ -474,4 +474,5 @@ pub(super) fn emit_scope_closures(
+     slot_outlets.emit_root_result(ts, summary, &record);
+     super::component_events::flush_emit_resolvers(ts);
+     super::component_slots::flush_slot_contracts(ts);
++    check_tables.needs_key_vnode_import()
+ }
+diff --git a/crates/vize_canon/src/virtual_ts/scope/entry.rs b/crates/vize_canon/src/virtual_ts/scope/entry.rs
+index bab524ce3bc..0594bf37053 100644
+--- a/crates/vize_canon/src/virtual_ts/scope/entry.rs
++++ b/crates/vize_canon/src/virtual_ts/scope/entry.rs
+@@ -16,9 +16,9 @@ pub(crate) fn generate_scope_closures(
+     template_binding_access: &TemplateBindingAccess,
+     template_offset: u32,
+     (options, parses): (ScopeGenerationOptions<'_, '_>, Option<&ScriptParses<'_>>),
+-) {
++) -> bool {
+     let template = options.template_ast.map(|root| root.source);
+-    emit_scope_closures(
++    let needs_key_vnode_import = emit_scope_closures(
+         ts,
+         mappings,
+         semantic_links,
+@@ -33,4 +33,5 @@ pub(crate) fn generate_scope_closures(
+         template,
+         template_offset,
+     );
++    needs_key_vnode_import
+ }
+diff --git a/crates/vize_canon/tests/support/fix_history_runner/component_reserved_keys.rs b/crates/vize_canon/tests/support/fix_history_runner/component_reserved_keys.rs
+index a48cbe5fa4d..1b29104156f 100644
+--- a/crates/vize_canon/tests/support/fix_history_runner/component_reserved_keys.rs
++++ b/crates/vize_canon/tests/support/fix_history_runner/component_reserved_keys.rs
+@@ -38,7 +38,7 @@ pub(super) fn expected(fixtures: &Path, frozen_pack: &[u8], case: &Case) -> Vec<
+         .expect("the current key vector exists");
+     assert_eq!(
+         digest(&bytes),
+-        "7f13dcbf3ad2bc8002e2a3af3d61a8fccf969304e83a8910b0868140b2993618",
++        "7ef820c3eb33db5cac8b3011dfa03f24ffd04c0209885481daa7109670f9b277",
+         "the complete current key vector stays exact"
+     );
+     serde_json::from_slice(&bytes).expect("the complete current key vector is valid")
+diff --git a/tests/_fixtures/compat-documented-differences.json b/tests/_fixtures/compat-documented-differences.json
+index fc41af04d77..722493a1240 100644
+--- a/tests/_fixtures/compat-documented-differences.json
++++ b/tests/_fixtures/compat-documented-differences.json
+@@ -215,20 +215,6 @@
+       "issue": 5722,
+       "reason": "vue-tsc applies the Histoire Story layout prop surface differently for this story file; the exact baseline-only row is tracked for follow-up under issue 5722."
+     },
+-    {
+-      "project": "reka-ui",
+-      "file": "packages/core/src/TagsInput/story/TagsInputCombobox.story.vue",
+-      "severity": "error",
+-      "line": 41,
+-      "column": 16,
+-      "vize": null,
+-      "baseline": {
+-        "code": 2322,
+-        "message": "Type 'AcceptableInputValue' is not assignable to type 'PropertyKey | undefined'."
+-      },
+-      "issue": 5722,
+-      "reason": "vue-tsc reports this baseline-only real-project diagnostic while Vize accepts the same source; the exact row is tracked for follow-up under issue 5722."
+-    },
+     {
+       "project": "vue-vben-admin",
+       "file": "playground/src/views/examples/count-to/index.vue",
+diff --git a/tests/_fixtures/differential/typechecker/component-key-vnode-targets-20261202/App.vue.txt b/tests/_fixtures/differential/typechecker/component-key-vnode-targets-20261202/App.vue.txt
+new file mode 100644
+index 00000000000..81d52d8e3a6
+--- /dev/null
++++ b/tests/_fixtures/differential/typechecker/component-key-vnode-targets-20261202/App.vue.txt
+@@ -0,0 +1,29 @@
++<script setup lang="ts">
++import type { VNode } from 'vue'
++import Child from './Child.vue'
++const node = {} as VNode
++const bigintKey: bigint = 1n
++const objectKey = { id: 1 }
++const rows: { node: VNode; key: bigint }[] = []
++const optionalNode = undefined as VNode | undefined
++const nullableNode = null as VNode | null
++const unionNode = {} as VNode | typeof Child
++const nativeNode = {} as VNode | 'div'
++const holder = { node }
++function makeNode() { return node }
++const flag = true
++</script>
++<template>
++  <component :is="node" :key="bigintKey" />
++  <component v-for="{ node: entry, key } in rows" :is="entry" :key="key" />
++  <Child :key="bigintKey" label="x" />
++  <component :is="Child" :key="objectKey" label="x" />
++  <component :is="node" :key="objectKey.missing" />
++  <component :is="optionalNode" :key="bigintKey" />
++  <component :is="nullableNode" :key="bigintKey" />
++  <component :is="unionNode" :key="bigintKey" label="x" />
++  <component :is="nativeNode" :key="bigintKey" />
++  <component :is="makeNode()" :key="bigintKey" />
++  <component :is="flag ? node : holder.node" :key="bigintKey" />
++  <component :is="holder.node" :key="bigintKey" />
++</template>
+diff --git a/tests/_fixtures/differential/typechecker/component-key-vnode-targets-20261202/Child.vue.txt b/tests/_fixtures/differential/typechecker/component-key-vnode-targets-20261202/Child.vue.txt
+new file mode 100644
+index 00000000000..b1dc0036591
+--- /dev/null
++++ b/tests/_fixtures/differential/typechecker/component-key-vnode-targets-20261202/Child.vue.txt
+@@ -0,0 +1,4 @@
++<script setup lang="ts">
++const props = defineProps<{ label: string }>()
++</script>
++<template><span>{{ props.label }}</span></template>
+diff --git a/tests/_fixtures/differential/typechecker/component-key-vnode-targets-20261202/Hybrid.vue.txt b/tests/_fixtures/differential/typechecker/component-key-vnode-targets-20261202/Hybrid.vue.txt
+new file mode 100644
+index 00000000000..cfb74153df6
+--- /dev/null
++++ b/tests/_fixtures/differential/typechecker/component-key-vnode-targets-20261202/Hybrid.vue.txt
+@@ -0,0 +1,15 @@
++<script setup lang="ts">
++import type { VNode, VNodeProps } from 'vue'
++const Hybrid = null as unknown as VNode & { new (): { $props: VNodeProps & { label: string } } }
++const Ctor = null as unknown as { new (): { $props: VNodeProps & { label: string } } }
++const Callable = null as unknown as VNode & ((props: VNodeProps & { label: string }) => VNode)
++const Node = null as unknown as VNode
++const bigintKey: bigint = 1n
++</script>
++<template>
++  <component :is="Hybrid" :key="bigintKey" label="x" />
++  <component :is="Callable" :key="bigintKey" label="x" />
++  <Hybrid :key="bigintKey" label="x" />
++  <component :is="Ctor" :key="bigintKey" label="x" />
++  <component :is="Node" :key="bigintKey" label="x" />
++</template>
+diff --git a/tests/_fixtures/differential/typechecker/component-key-vnode-targets-20261202/Shim.vue.txt b/tests/_fixtures/differential/typechecker/component-key-vnode-targets-20261202/Shim.vue.txt
+new file mode 100644
+index 00000000000..ca7f3ac50b3
+--- /dev/null
++++ b/tests/_fixtures/differential/typechecker/component-key-vnode-targets-20261202/Shim.vue.txt
+@@ -0,0 +1,13 @@
++<script setup lang="ts">
++const Ctor = null as unknown as new () => { $props: { label: string } }
++const bigintKey: bigint = 1n
++const undefinedKey: undefined = undefined
++const holder = { id: 1 }
++</script>
++<template>
++  <Ctor :key="bigintKey" label="x" />
++  <component :is="Ctor" :key="bigintKey" label="x" />
++  <Ctor :key="undefinedKey" label="x" />
++  <component :is="Ctor" :key="undefinedKey" label="x" />
++  <component :is="Ctor" :key="holder.missing" label="x" />
++</template>
+diff --git a/tests/_fixtures/differential/typechecker/component-key-vnode-targets-20261202/VueWithoutVNode.d.ts.txt b/tests/_fixtures/differential/typechecker/component-key-vnode-targets-20261202/VueWithoutVNode.d.ts.txt
+new file mode 100644
+index 00000000000..c2345bd05ec
+--- /dev/null
++++ b/tests/_fixtures/differential/typechecker/component-key-vnode-targets-20261202/VueWithoutVNode.d.ts.txt
+@@ -0,0 +1,184 @@
++import type { ComponentCustomProps as RuntimeCoreComponentCustomProps } from "@vue/runtime-core";
++
++export interface ComponentCustomProperties {}
++export type Slots = Readonly<Record<string, ((...args: any[]) => any) | undefined>>;
++export interface ShimInternalNode { readonly __v_isVNode: true; }
++type DistributeRef<T> = T extends Ref<infer V> ? V : T;
++export type ShallowUnwrapRef<T> = { [K in keyof T]: DistributeRef<T[K]> };
++
++export interface ComponentPublicInstance<Props = {}> extends ComponentCustomProperties {
++  $props: Props;
++  $attrs: { [key: string]: unknown };
++  $slots: Slots;
++  $refs: { [key: string]: unknown };
++  $emit: (...args: any[]) => void;
++}
++
++export interface VNodeProps {
++  key?: PropertyKey;
++  ref?: unknown;
++  ref_for?: boolean;
++  ref_key?: string;
++  onVnodeBeforeMount?: unknown;
++  onVnodeMounted?: unknown;
++  onVnodeBeforeUpdate?: unknown;
++  onVnodeUpdated?: unknown;
++  onVnodeBeforeUnmount?: unknown;
++  onVnodeUnmounted?: unknown;
++}
++
++export interface AllowedComponentProps {
++  class?: unknown;
++  style?: unknown;
++}
++
++export interface ComponentCustomProps extends RuntimeCoreComponentCustomProps {}
++
++export type PublicProps = VNodeProps & AllowedComponentProps & ComponentCustomProps;
++
++export type NativeElements = Record<string, Record<string, unknown>>;
++
++export type DefineComponent<
++  Props = {},
++  RawBindings = {},
++  D = {},
++  C = {},
++  M = {},
++  Mixin = {},
++  Extends = {},
++  E = {},
++  EE = string,
++  PP = Props,
++  PropsDefaults = {},
++  MakeDefaultsOptional = true,
++  Options = {},
++  S = {}
++> = {
++  new (): ComponentPublicInstance<Props>;
++} & ComponentOptions<Props, RawBindings, D, C, M>;
++
++export type ComponentOptions<
++  Props = {},
++  RawBindings = any,
++  D = any,
++  C = any,
++  M = any
++> = {
++  name?: string;
++  __name?: string;
++  __file?: string;
++  __vccOpts?: any;
++  props?: any;
++  emits?: any;
++  slots?: any;
++  setup?: any;
++  render?: Function;
++  components?: any;
++  directives?: any;
++  inheritAttrs?: boolean;
++  compatConfig?: any;
++  call?: (this: unknown, ...args: unknown[]) => never;
++  __isFragment?: never;
++  __isTeleport?: never;
++  __isSuspense?: never;
++  __defaults?: any;
++  __vapor?: boolean;
++  __multiRoot?: boolean;
++  __isKeepAlive?: boolean;
++  __isBuiltIn?: boolean;
++};
++
++export interface FunctionalComponent<
++  P = {},
++  E = {},
++  S = any
++> {
++  (props: P, ctx: any): any;
++  props?: any;
++  emits?: any;
++  slots?: any;
++  inheritAttrs?: boolean;
++  displayName?: string;
++  compatConfig?: any;
++}
++
++export type ConcreteComponent<
++  Props = {},
++  RawBindings = any,
++  D = any,
++  C = any,
++  M = any,
++  E = {},
++  S = any
++> = ComponentOptions<Props, RawBindings, D, C, M> | FunctionalComponent<Props, E, S>;
++
++declare const RefSymbol: unique symbol;
++
++export interface Ref<T = unknown, _Raw = T> {
++  value: T;
++  [RefSymbol]: true;
++}
++
++export interface ComputedRef<T = unknown> extends Ref<T> {
++  readonly value: T;
++}
++
++export interface WritableComputedRef<T = unknown> extends Ref<T> {
++  value: T;
++}
++
++export interface ShallowRef<T = unknown, _Raw = T> extends Ref<T, _Raw> {
++  readonly __v_isShallow?: true;
++}
++
++export type InjectionKey<T> = symbol & { readonly __v_vlsInjection?: T };
++export type PropType<T> = { new (...args: any[]): T & {} } | { (): T } | null;
++
++export interface DirectiveBinding<Value = any, Modifiers extends string = string, Arg = any> {
++  instance: ComponentPublicInstance | Record<string, any> | null;
++  value: Value;
++  oldValue: Value | null;
++  arg?: Arg;
++  modifiers: Partial<Record<Modifiers, boolean>>;
++  dir: ObjectDirective<any, Value, Modifiers, Arg>;
++}
++export type DirectiveHook<HostElement = any, Prev = any, Value = any, Modifiers extends string = string, Arg = any> = (el: HostElement, binding: DirectiveBinding<Value, Modifiers, Arg>, vnode: any, prevVNode: Prev) => void;
++export interface ObjectDirective<HostElement = any, Value = any, Modifiers extends string = string, Arg = any> {
++  created?: DirectiveHook<HostElement, null, Value, Modifiers, Arg>;
++  beforeMount?: DirectiveHook<HostElement, null, Value, Modifiers, Arg>;
++  mounted?: DirectiveHook<HostElement, null, Value, Modifiers, Arg>;
++  beforeUpdate?: DirectiveHook<HostElement, any, Value, Modifiers, Arg>;
++  updated?: DirectiveHook<HostElement, any, Value, Modifiers, Arg>;
++  beforeUnmount?: DirectiveHook<HostElement, null, Value, Modifiers, Arg>;
++  unmounted?: DirectiveHook<HostElement, null, Value, Modifiers, Arg>;
++  deep?: boolean;
++}
++export type FunctionDirective<HostElement = any, V = any, Modifiers extends string = string, Arg = any> = DirectiveHook<HostElement, any, V, Modifiers, Arg>;
++export type Directive<HostElement = any, Value = any, Modifiers extends string = string, Arg = any> = ObjectDirective<HostElement, Value, Modifiers, Arg> | FunctionDirective<HostElement, Value, Modifiers, Arg>;
++export type DirectiveModifiers<K extends string = string> = Partial<Record<K, boolean>>;
++
++export declare const Transition: DefineComponent;
++export declare function defineComponent(options: any): DefineComponent;
++export declare function defineAsyncComponent(source: any): DefineComponent;
++export declare function defineProps<T = {}>(): T;
++export declare function computed<T>(getter: () => T): ComputedRef<T>;
++export declare function computed<T>(options: { get: () => T; set: (value: T) => void }): WritableComputedRef<T>;
++export declare function ref<T>(value: T): Ref<T>;
++export declare function reactive<T extends object>(target: T): T;
++export declare function shallowRef<T>(value: T): ShallowRef<T>;
++export declare function toRef<T extends object, K extends keyof T>(object: T, key: K): Ref<T[K]>;
++export declare function useTemplateRef<T = unknown>(key: string): ShallowRef<T | null>;
++export declare function useCssModule(name?: string): Record<string, string>;
++export declare function useId(): string;
++export declare function watch<T>(source: T, callback: (...args: any[]) => void, options?: any): void;
++export declare function watchEffect(effect: (onCleanup: (cleanupFn: () => void) => void) => void): void;
++export declare function onMounted(callback: () => void): void;
++export declare function customRef<T>(factory: any): Ref<T>;
++export declare function provide<T>(key: InjectionKey<T> | string | symbol, value: T): void;
++export declare function inject<T>(key: InjectionKey<T> | string | symbol): T | undefined;
++export declare function inject<T>(key: InjectionKey<T> | string | symbol, defaultValue: T): T;
++export declare function markRaw<T extends object>(value: T): T;
++export declare function createApp(root: any): {
++  config: { globalProperties: { [key: string]: any }; };
++  mount(container: string | Element): ComponentPublicInstance; unmount(): void; use(plugin: any, ...options: any[]): any;
++};
+diff --git a/tests/_fixtures/differential/typechecker/component-key-vnode-targets-20261202/tsconfig.json.txt b/tests/_fixtures/differential/typechecker/component-key-vnode-targets-20261202/tsconfig.json.txt
+new file mode 100644
+index 00000000000..8ebdde0df43
+--- /dev/null
++++ b/tests/_fixtures/differential/typechecker/component-key-vnode-targets-20261202/tsconfig.json.txt
+@@ -0,0 +1,11 @@
++{
++  "compilerOptions": {
++    "strict": true,
++    "target": "ES2022",
++    "module": "ESNext",
++    "moduleResolution": "bundler",
++    "noEmit": true
++  },
++  "vueCompilerOptions": { "strictTemplates": true },
++  "include": ["src/**/*"]
++}
+diff --git a/tests/_fixtures/differential/typechecker/manifest.json b/tests/_fixtures/differential/typechecker/manifest.json
+index c72d78806ce..181c7b2e78a 100644
+--- a/tests/_fixtures/differential/typechecker/manifest.json
++++ b/tests/_fixtures/differential/typechecker/manifest.json
+@@ -67597,7 +67597,7 @@
+         },
+         {
+           "path": "template-key-expression-typing-4240/reserved-component-keys-current.json",
+-          "sha256": "7f13dcbf3ad2bc8002e2a3af3d61a8fccf969304e83a8910b0868140b2993618",
++          "sha256": "7ef820c3eb33db5cac8b3011dfa03f24ffd04c0209885481daa7109670f9b277",
+           "role": "current-diagnostic-reference"
+         }
+       ],
+@@ -67617,6 +67617,60 @@
+         ]
+       }
+     },
++    {
++      "id": "typechecker/regression/component-key-vnode-targets-20261202",
++      "state": "active",
++      "targets": [
++        "batch"
++      ],
++      "inputs": [
++        {
++          "path": "component-key-vnode-targets-20261202/App.vue.txt",
++          "sha256": "1faac699f164db3b761af23282973a7f8fbd6bf7c1dc339c8794e3f8683e58f9",
++          "role": "regression-reproduction"
++        },
++        {
++          "path": "component-key-vnode-targets-20261202/Child.vue.txt",
++          "sha256": "512cabf2a36678c1adbd75b7c9392d18851da8c7349ac758c94e8d7d4b74f9a9",
++          "role": "component-dependency"
++        },
++        {
++          "path": "component-key-vnode-targets-20261202/tsconfig.json.txt",
++          "sha256": "97fe2cd88a02b6ee5680212cba048feac1cb807d26fd4a5ef3c2dede7874117e",
++          "role": "regression-configuration"
++        },
++        {
++          "path": "component-key-vnode-targets-20261202/Shim.vue.txt",
++          "sha256": "ac0d76c27910c8f7b5e3866a5930c22a4e6bfc356dc0cdcf7243c9aa68fc8b05",
++          "role": "missing-vnode-constructor-control"
++        },
++        {
++          "path": "component-key-vnode-targets-20261202/VueWithoutVNode.d.ts.txt",
++          "sha256": "c8600e76b2d453e2fb032cf1a656e8547a836cb4f390cdaa5365d27be7df4ea8",
++          "role": "supported-vue-shim-without-optional-vnode-type"
++        },
++        {
++          "path": "component-key-vnode-targets-20261202/Hybrid.vue.txt",
++          "sha256": "27d256a374fcc51a5994ae4247cd1abd4904f2618131faa4ca11f9f6c738d1a9",
++          "role": "vnode-shaped-definite-component-controls"
++        }
++      ],
++      "dialectCoverage": {
++        "state": "source-inspected",
++        "registryRef": null,
++        "evidence": [
++          {
++            "kind": "source-inspection",
++            "dialects": [
++              "vue3-sfc",
++              "html-template",
++              "ts"
++            ],
++            "selector": "vnode_dynamic_targets_do_not_add_component_key_errors: pinned constructor and dynamic VNode keys, scoped v-for target aliases, and invalid key member reads; component_key_property_name_maps_to_the_authored_key checks the diagnostic-only source anchor; missing_vnode_type_keeps_dynamic_constructor_key_checks preserves the complete constructor-key vectors under both exactOptionalPropertyTypes settings when only the optional public VNode type is absent; vnode_shaped_callable_and_constructor_targets_keep_key_checks preserves definite component key contracts despite public VNode fields."
++          }
++        ]
++      }
++    },
+     {
+       "id": "typechecker/regression/component-listener-branch-narrowing-11730",
+       "state": "active",
+diff --git a/tests/_fixtures/differential/typechecker/template-key-expression-typing-4240/reserved-component-keys-current.json b/tests/_fixtures/differential/typechecker/template-key-expression-typing-4240/reserved-component-keys-current.json
+index 1b74508962b..5bb25409a79 100644
+--- a/tests/_fixtures/differential/typechecker/template-key-expression-typing-4240/reserved-component-keys-current.json
++++ b/tests/_fixtures/differential/typechecker/template-key-expression-typing-4240/reserved-component-keys-current.json
+@@ -2,7 +2,7 @@
+   {
+     "file": "src/Component.vue",
+     "line": 8,
+-    "column": 40,
++    "column": 37,
+     "severity": 1,
+     "code": 2322,
+     "message": "Type 'string | null' is not assignable to type 'PropertyKey | undefined'.\nType 'null' is not assignable to type 'PropertyKey | undefined'."
+@@ -10,7 +10,7 @@
+   {
+     "file": "src/Component.vue",
+     "line": 9,
+-    "column": 37,
++    "column": 34,
+     "severity": 1,
+     "code": 2322,
+     "message": "Type '{ id: number; }' is not assignable to type 'PropertyKey | undefined'."

@@ -9,7 +9,7 @@ export type JsonValue =
   | JsonValue[]
   | { [key: string]: JsonValue };
 export type JsonObject = { [key: string]: JsonValue };
-export type Lane = "check-1" | "check-max";
+export type Lane = "check-1" | "check-max" | "check-1-advisory";
 export type Mode = "fresh" | "primed";
 export type Role = "base" | "head";
 export type CaseName = "candidate" | "base-control" | "head-control";
@@ -51,9 +51,24 @@ export interface CampaignPlan {
   cachePolicy: { fresh: string; primed: string; home: "preserved"; osPageCache: string };
   sameBytesRelocatedProbe: RelocatedRole[];
   interpretation: string;
+  advisoryMatching: {
+    preregistration: string;
+    preregistrationSha256: string;
+    status: "prepared-not-dispatched";
+    timedFormat: "default";
+    authentication: "same-cache-format-only-json";
+    originalInvocation: string;
+    originalInvocationSha256: string;
+    originalStdout: string;
+    originalStdoutSha256: string;
+    summaryFormatterSource: string;
+    summaryFormatterSha256: string;
+    summaryGrammar: "check-text-duration-debug-v1";
+  };
   threadEnvironment: {
     "check-1": { RAYON_NUM_THREADS: "1"; GOMAXPROCS: "1"; servers: 1 };
     "check-max": { RAYON_NUM_THREADS: null; GOMAXPROCS: "8"; servers: "default" };
+    "check-1-advisory": { RAYON_NUM_THREADS: "1"; GOMAXPROCS: "8"; servers: 1 };
   };
 }
 
@@ -136,6 +151,7 @@ export function parseCampaignPlan(value: unknown): CampaignPlan {
       "sameBytesRelocatedProbe",
       "interpretation",
       "threadEnvironment",
+      "advisoryMatching",
     ],
     "unknown campaign plan fields",
   );
@@ -214,7 +230,9 @@ export function parseCampaignPlan(value: unknown): CampaignPlan {
   assert(
     value.lanes.length > 0 &&
       new Set(value.lanes).size === value.lanes.length &&
-      value.lanes.every((lane) => lane === "check-1" || lane === "check-max"),
+      value.lanes.every(
+        (lane) => lane === "check-1" || lane === "check-max" || lane === "check-1-advisory",
+      ),
   );
   assert.deepEqual(value.modes, ["fresh", "primed"]);
   object(value.cases, "missing same-binary controls");
@@ -233,9 +251,58 @@ export function parseCampaignPlan(value: unknown): CampaignPlan {
   for (const key of ["fresh", "primed", "osPageCache"])
     assert(typeof value.cachePolicy[key] === "string" && value.cachePolicy[key].length > 0);
   assert.deepEqual(value.sameBytesRelocatedProbe, ["base", "base-copy", "base-copy", "base"]);
+  object(value.advisoryMatching, "missing advisory preregistration");
+  exactKeys(
+    value.advisoryMatching,
+    [
+      "preregistration",
+      "preregistrationSha256",
+      "status",
+      "timedFormat",
+      "authentication",
+      "originalInvocation",
+      "originalInvocationSha256",
+      "originalStdout",
+      "originalStdoutSha256",
+      "summaryFormatterSource",
+      "summaryFormatterSha256",
+      "summaryGrammar",
+    ],
+    "unknown advisory protocol fields",
+  );
+  assert.equal(
+    value.advisoryMatching.preregistration,
+    ".qualification/advisory-matching-preregistration.json",
+  );
+  assert(
+    typeof value.advisoryMatching.preregistrationSha256 === "string" &&
+      /^[a-f0-9]{64}$/u.test(value.advisoryMatching.preregistrationSha256),
+  );
+  assert.equal(value.advisoryMatching.status, "prepared-not-dispatched");
+  assert.equal(value.advisoryMatching.timedFormat, "default");
+  assert.equal(value.advisoryMatching.authentication, "same-cache-format-only-json");
+  assert.equal(
+    value.advisoryMatching.originalInvocation,
+    ".qualification/original-advisory-invocation.json",
+  );
+  assert.equal(
+    value.advisoryMatching.originalStdout,
+    ".qualification/original-advisory-stdout.txt",
+  );
+  for (const key of ["originalInvocationSha256", "originalStdoutSha256", "summaryFormatterSha256"])
+    assert(
+      typeof value.advisoryMatching[key] === "string" &&
+        /^[a-f0-9]{64}$/u.test(value.advisoryMatching[key]),
+    );
+  assert.equal(
+    value.advisoryMatching.summaryFormatterSource,
+    "crates/vize/src/commands/check/runner/output.rs",
+  );
+  assert.equal(value.advisoryMatching.summaryGrammar, "check-text-duration-debug-v1");
   assert.deepEqual(value.threadEnvironment, {
     "check-1": { RAYON_NUM_THREADS: "1", GOMAXPROCS: "1", servers: 1 },
     "check-max": { RAYON_NUM_THREADS: null, GOMAXPROCS: "8", servers: "default" },
+    "check-1-advisory": { RAYON_NUM_THREADS: "1", GOMAXPROCS: "8", servers: 1 },
   });
   // Every nested field and literal has been checked above.
   return value as unknown as CampaignPlan;

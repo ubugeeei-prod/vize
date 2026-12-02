@@ -6,12 +6,16 @@ import { spawnSync } from "node:child_process";
 import { generateCorpus } from "../tools/benchmarks/scripts/generate.mjs";
 import {
   corpusInventory,
-  observationEnvironment,
   sha256,
   writeJson,
 } from "../tools/benchmarks/scripts/pr-performance-observation-evidence.ts";
 import { qualifyCheck } from "../tools/benchmarks/scripts/pr-performance-observation-check.ts";
-import { packet, parseCampaignPlan } from "./cache-campaign.ts";
+import {
+  campaignArguments,
+  campaignEnvironment,
+  packet,
+  parseCampaignPlan,
+} from "./cache-campaign.ts";
 
 const plan = parseCampaignPlan(
   JSON.parse(readFileSync(".qualification/cache-campaign.json", "utf8")) as unknown,
@@ -66,10 +70,8 @@ const diagnosticPacket = {
   warningCount: frozen.warningCount,
   fileCount: frozen.fileCount,
 };
-for (const [lane, threads] of [
-  ["check-1", 1],
-  ["check-max", "max"],
-] as const) {
+for (const lane of plan.lanes) {
+  const threads = lane === "check-max" ? "max" : 1;
   for (const side of ["base", "head"] as const) {
     const receipt: unknown = JSON.parse(
       readFileSync(join(evidence, "build", side + ".json"), "utf8"),
@@ -80,28 +82,14 @@ for (const [lane, threads] of [
         "binary" in receipt &&
         typeof receipt.binary === "string",
     );
-    const owner = join(evidence, "preflight-cache", lane, side);
-    const env = observationEnvironment(threads);
-    env.GOMAXPROCS = threads === 1 ? "1" : "8";
-    for (const [name, child] of [
-      ["VIZE_CANON_CACHE_ROOT", "canon"],
-      ["XDG_CACHE_HOME", "xdg"],
-      ["TMPDIR", "tmp"],
-    ] as const) {
-      mkdirSync(join(owner, child), { recursive: true });
-      env[name] = join(owner, child);
+    const env = campaignEnvironment(lane);
+    const args = campaignArguments(lane, input, backend);
+    // qualifyCheck owns the single JSON-reporting flag for its untimed witnesses.
+    const format = args.indexOf("--format");
+    if (format >= 0) {
+      assert.equal(args[format + 1], "json");
+      args.splice(format, 2);
     }
-    const args = [
-      "check",
-      ".",
-      "--quiet",
-      "--no-config",
-      "--tsconfig",
-      configPath,
-      "--corsa-path",
-      backend,
-    ];
-    if (threads === 1) args.push("--servers", "1");
     const control = qualifyCheck({
       binary: receipt.binary,
       backend,

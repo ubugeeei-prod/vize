@@ -1,0 +1,256 @@
+{
+  "schema": 1,
+  "status": "prepared source custody only; no successor runtime or performance qualification",
+  "base": {
+    "source": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+    "tree": "f3acb5eab85933160eafb049f044261ac3e4e519"
+  },
+  "head": {
+    "source": "34043e0bed37a741b54ab9c6c4935a14d013777b",
+    "tree": "c6e915a319e6957c804eadc352011268f260b18a"
+  },
+  "historicalSupplier": {
+    "base": "4a5515f110d01f8a7638e657203c3e0c924112a3",
+    "head": "7f5e8fd0008479c1d6f56e0b9912d866fd72df68",
+    "deltaSha256": "9ef033062c3dab75c7d488b27bcc7d3c8c3c14000859301b751f7257e3ffa1f6",
+    "changedFiles": 26
+  },
+  "inverse": {
+    "recoveredTree": "f3acb5eab85933160eafb049f044261ac3e4e519",
+    "equalsBase": true
+  },
+  "locks": [
+    {
+      "path": "Cargo.lock",
+      "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
+      "bytes": 133130
+    },
+    {
+      "path": "crates/vize_incremental/providers/graph/Cargo.lock",
+      "sha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282",
+      "bytes": 47549
+    },
+    {
+      "path": "tests/formal/creusot/Cargo.lock",
+      "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274",
+      "bytes": 7508
+    },
+    {
+      "path": "editors/zed/Cargo.lock",
+      "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
+      "bytes": 20547
+    }
+  ],
+  "files": [
+    {
+      "path": "crates/vize_canon/src/batch/type_checker/tests/recent_issues.rs",
+      "headBlob": "7e86cc439d7ca20b66805287a675cf3151a706c5",
+      "sha256": "d790acc56e284daa6b19707e452cd30a50c187ee69b147ebc2782ef73aaf2648"
+    },
+    {
+      "path": "crates/vize_canon/src/batch/type_checker/tests/recent_issues/component_key_vnode_targets.rs",
+      "headBlob": "1b44b30c2497bdcdfa2dde82437cbeb20280efce",
+      "sha256": "19a3c786926d23b929d91e4b95937aea7022b042161d74ffdc504dc34cac1200"
+    },
+    {
+      "path": "crates/vize_canon/src/batch/type_checker/tests/recent_issues/template_key_expressions/snapshots/component_key_value_contract.snap",
+      "headBlob": "efe955bf1a865d1cff0a5d67a58890bdb2445294",
+      "sha256": "af680cc823f64554cf106b3db14b60a364874b1949e89d58e9f24eb7f3a6fcbf"
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/expressions.rs",
+      "headBlob": "772c14b228a5405fd3ac24d3194a6553dd0f10da",
+      "sha256": "b0c2130293661f3246279654d7c54b11b27c04b226f2a8db8eac05ecd8a5b8b9"
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/expressions/component_key_mapping_tests.rs",
+      "headBlob": "6aa4ade7bf1b9638a81a5adc0d8d0c93aa8c0199",
+      "sha256": "2feb8196bdc66dfd36d2cfc37957e45acc87f1fea70437c0499143f57d40f161"
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/expressions/native_props.rs",
+      "headBlob": "9ad0dad04e2aefa05a83675b6d106dfc5918b966",
+      "sha256": "83f88c3528d5d23836a84bf48833a50a416c40a9da76d46e79416f83248619e3"
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/expressions/native_props/bindings.rs",
+      "headBlob": "042d7e476cfd02ee6a8c7df372cd1a2450586825",
+      "sha256": "5b02095ced31c7cd30182fead8f963fbded969a8657694f5e393bde19598f8dc"
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/expressions/native_props/component_keys.rs",
+      "headBlob": "c2159f261f737e2c8ee5f7bc2a61b62c0d684b0e",
+      "sha256": "a8a1a04c62cf79bb91dccebd46b1f637adc239fef08791cd16ef9d8286092fef"
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/expressions/snapshots/vize_canon__virtual_ts__expressions__component_key_mapping_tests__component_key_diagnostic_anchor.snap",
+      "headBlob": "ad53f70f96f25bfb85a64014fbfc9b9497dfbef3",
+      "sha256": "f8d2a975f3f15a7e56f636ccbaf1c8a3b6c68ba91e07d1bdb08a148454bab199"
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/expressions/snapshots/vize_canon__virtual_ts__expressions__component_key_mapping_tests__dynamic_key_import_hygiene.snap",
+      "headBlob": "465a13088fa7feeed9c454f025bf3dfdd2f92ee7",
+      "sha256": "405a17780553353d779d82c58ad5d1043d21727fb816fc9137d20e3370dbc625"
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/expressions/statements.rs",
+      "headBlob": "db9acd626a4eb6352944540856fccf4f266c1297",
+      "sha256": "215fcd0900c1fe6dd9cbf38632d72dceef47041c211e4262ef06567edcd2a140"
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/expressions/value_checks.rs",
+      "headBlob": "4541b5ca508e81d64b9818d5de2b06a71d6978de",
+      "sha256": "067f58d66007454599a844e237a4a029cf284a407e1e4065b0f19e615ec0a3ab"
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/generator.rs",
+      "headBlob": "300be7e85a7ab475d89f3a1ccac91e7c7dcd7a7d",
+      "sha256": "5819267d18ec4c19a51c5051b8f6bd2f476d77e8835cb3be2e8acd9faa5cb6d9"
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/generator/preamble.rs",
+      "headBlob": "27bd911781814e568d4409caf2e6edc2b9816b52",
+      "sha256": "46b059ac25509ed4a74ae11b981f19eb0a8aa93eef356dc35dd0470d4f5a2ea6"
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/scope/closures.rs",
+      "headBlob": "8c50dfac12d048dddc4c2d159a630b9ca4537577",
+      "sha256": "ecd1931e9eb2bb6d0735739b852e45e39771df23ff45ab01e84d1d51f23b7007"
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/scope/entry.rs",
+      "headBlob": "0594bf37053e601e28045ad4c3df8f48a002d2ee",
+      "sha256": "f19b127d608b34a9b1f4de4ab735bbc7b1e2854a34263aed22aa53f72e9d4036"
+    },
+    {
+      "path": "crates/vize_canon/tests/support/fix_history_runner/component_reserved_keys.rs",
+      "headBlob": "1b29104156f8a27674d4fe572eca219d62a702cc",
+      "sha256": "49248fcd186a7e479c50e4834cfbdb83ed73ac1284b73b4f1c006453bb21772a"
+    },
+    {
+      "path": "tests/_fixtures/compat-documented-differences.json",
+      "headBlob": "722493a1240d0d9ddfe891af5e3a7634902c37a0",
+      "sha256": "d6e83efbe2620df112502e20dbf5ab74fb4f98d850dd59f596afe54de2d70ceb"
+    },
+    {
+      "path": "tests/_fixtures/differential/typechecker/component-key-vnode-targets-20261202/App.vue.txt",
+      "headBlob": "81d52d8e3a6c8c050ed2689d4edde025e3fd3533",
+      "sha256": "1faac699f164db3b761af23282973a7f8fbd6bf7c1dc339c8794e3f8683e58f9"
+    },
+    {
+      "path": "tests/_fixtures/differential/typechecker/component-key-vnode-targets-20261202/Child.vue.txt",
+      "headBlob": "b1dc00365918993a3ae922d7e61342f6c54a6f71",
+      "sha256": "512cabf2a36678c1adbd75b7c9392d18851da8c7349ac758c94e8d7d4b74f9a9"
+    },
+    {
+      "path": "tests/_fixtures/differential/typechecker/component-key-vnode-targets-20261202/Hybrid.vue.txt",
+      "headBlob": "cfb74153df6291cf8394d44ed990eace404e234a",
+      "sha256": "27d256a374fcc51a5994ae4247cd1abd4904f2618131faa4ca11f9f6c738d1a9"
+    },
+    {
+      "path": "tests/_fixtures/differential/typechecker/component-key-vnode-targets-20261202/Shim.vue.txt",
+      "headBlob": "ca7f3ac50b35ae6634a1e0b16511850d59fff735",
+      "sha256": "ac0d76c27910c8f7b5e3866a5930c22a4e6bfc356dc0cdcf7243c9aa68fc8b05"
+    },
+    {
+      "path": "tests/_fixtures/differential/typechecker/component-key-vnode-targets-20261202/VueWithoutVNode.d.ts.txt",
+      "headBlob": "c2345bd05ec47501e0bfd588c67498ec96972104",
+      "sha256": "c8600e76b2d453e2fb032cf1a656e8547a836cb4f390cdaa5365d27be7df4ea8"
+    },
+    {
+      "path": "tests/_fixtures/differential/typechecker/component-key-vnode-targets-20261202/tsconfig.json.txt",
+      "headBlob": "8ebdde0df4345f2b453aac295fffb556004f0d4c",
+      "sha256": "97fe2cd88a02b6ee5680212cba048feac1cb807d26fd4a5ef3c2dede7874117e"
+    },
+    {
+      "path": "tests/_fixtures/differential/typechecker/manifest.json",
+      "headBlob": "181c7b2e78af8b264f0b57ba750663603fb78a78",
+      "sha256": "9dcf17d19f65720b88edef24a5abb91dae8a30eac2e0fbf806609806f2802aa4"
+    },
+    {
+      "path": "tests/_fixtures/differential/typechecker/template-key-expression-typing-4240/reserved-component-keys-current.json",
+      "headBlob": "5bb25409a790250cb0a63e0c3a1069eef0cfb426",
+      "sha256": "7ef820c3eb33db5cac8b3011dfa03f24ffd04c0209885481daa7109670f9b277"
+    }
+  ],
+  "commitMap": [
+    {
+      "original": "5fb9b52b32c7696cb2131bb9ba7195fe3bd0908e",
+      "successor": "764df66445d7412953bbd266809bc6899c63baff"
+    },
+    {
+      "original": "2debc9831a1f22137ecfdafe1cab91170315b89a",
+      "successor": "a543d79da8e03dbbd3f47d29d863f07e21297cfa"
+    },
+    {
+      "original": "5f92174d84f53941dc169c69c387d102f763fb50",
+      "successor": "386ff288e1ede3ca25afe3c39fba6aafb6b299a6"
+    },
+    {
+      "original": "bfc2779361995f40eb6c425e15ab2286fbdda51b",
+      "successor": "9f9c88ec0ebf74d33ef95cb218670ba04a298ba1"
+    },
+    {
+      "original": "889c0826777ac76242d5525a5620a9de64a2fbf0",
+      "successor": "928e10627cdfca9b25ff0f247a681c4d49dee10a"
+    },
+    {
+      "original": "01280a8ac4fad8c3db05bc64d52b13134e3bb762",
+      "successor": "c1c30f9b34917c96705d81ed6f715d60ec11d052"
+    },
+    {
+      "original": "5fdaacd94e92cb2e5e7a739e3e671fe5f4c0324a",
+      "successor": "f4a4663ebab034a6a2959266c15da192a0bc1252"
+    },
+    {
+      "original": "1e69b4093d7ad0b6e8832b99f006a4d66c742743",
+      "successor": "0d5480e3640372266fbdcf2f63a6310a37217092"
+    },
+    {
+      "original": "c6b2cf6d2e150314da61bedbbd8914cfc8b01dbe",
+      "successor": "eb441590de1282c925dd3010023871c5012da64b"
+    },
+    {
+      "original": "6a5386a481bd1c0cd5c68f88c207acadc4c1fc3c",
+      "successor": "0bb61db99dc35149d7d0dc3da0cbc586173f9792"
+    },
+    {
+      "original": "f6b23945fe6bec876b2c84c2c9c4cc03568d13b3",
+      "successor": "aaa0d97e6a4e9aa3a7b29a7b123c76beee869d27"
+    },
+    {
+      "original": "33241f11cbb1422e44cee092f800441388d05e93",
+      "successor": "aa0810f3931950374a8145da2afb36dca9b9abc1"
+    },
+    {
+      "original": "8b62ffa1f10256e3bfc9f3ed784b3f6e4564d45e",
+      "successor": "31bcb2b9228f214243d91e26ecac0c4df386f7c6"
+    },
+    {
+      "original": "a98aab5776a718fb0c2d7d7910732344aac54119",
+      "successor": "7268ffa975886502ca710d659920fcc6e7b99557"
+    },
+    {
+      "original": "fefec1cb37f4c3657fb88fd8dea797f1365ca24c",
+      "successor": "e4d6f6826ad9f7600eaa067232a527098510eec9"
+    },
+    {
+      "original": "084b49e294bc36b647d6d06a8084b93188596263",
+      "successor": "1738694920bb23bcc46e6e237a90a92f90e7f4ee"
+    },
+    {
+      "original": "7f5e8fd0008479c1d6f56e0b9912d866fd72df68",
+      "successor": "34043e0bed37a741b54ab9c6c4935a14d013777b"
+    }
+  ],
+  "validationObserver": {
+    "supplier": "392b2e363fc3cbf3b3b5b45990d91963b9d6fc75",
+    "scope": "validation driver only; no observer tooling in runtime source delta"
+  },
+  "holds": [
+    "root review of exact final source/driver pins before one dispatch",
+    "original advisory +31% candidate retained; successor does not erase history",
+    "enforced affected-project matrix and normal required backend tests remain required",
+    "central UI ordinary merge hold"
+  ]
+}

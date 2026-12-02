@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "supplier": "392b2e363fc3cbf3b3b5b45990d91963b9d6fc75",
+  "scope": "validation driver only; never part of runtime source delta",
+  "sourceFilesExact": true,
+  "files": [
+    {
+      "path": "tests/tooling/programs/commands/pr-performance-observation/invoke-cache-observation.ts",
+      "sha256": "7558d9522ae71dd017a573bd79759508dffd0f6157b1ab86bcb0f234d9130465",
+      "bytes": 513
+    },
+    {
+      "path": "tests/tooling/programs/commands/pr-performance-observation/observe-cache-state.ts",
+      "sha256": "65ce6d94aa17747beda0c1cdfc89f8be07cda688981b2fabc9e52579b8a6eff1",
+      "bytes": 903
+    },
+    {
+      "path": "tools/benchmarks/scripts/pr-performance-invocation-cache.ts",
+      "sha256": "6b3e9fb300ca007ce2cfdea501882f067129f1e7c495db8e06fe4d3fe9a3a3c9",
+      "bytes": 1987
+    },
+    {
+      "path": "tools/benchmarks/scripts/pr-performance-observation-evidence.ts",
+      "sha256": "6425b85ef4d79af2b30d6798ca74ff2aea7f5bf835924b95dd297e876833e0cb",
+      "bytes": 6932
+    },
+    {
+      "path": "tools/benchmarks/scripts/pr-performance-observation-report.ts",
+      "sha256": "98d6d509dd8e3c1790c26cd669d17c9fe70eee629432e055142034c139b0e5fd",
+      "bytes": 5386
+    },
+    {
+      "path": "tools/benchmarks/scripts/pr-performance-observation.test.ts",
+      "sha256": "8b331b026e00d055efb50deddc2ae301c2dbc5a1329a2a0bf9465db80425a061",
+      "bytes": 15402
+    }
+  ],
+  "actualSameBinaryIntegrity": {
+    "run": 46934577606,
+    "driver": "4b08aaa810e7b9977c4904275fc0a363935c4716",
+    "runtimeSource": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+    "scope": "integrity only;12fresh cache scopes/full packets/actual receipt copies; not latency qualification"
+  }
+}

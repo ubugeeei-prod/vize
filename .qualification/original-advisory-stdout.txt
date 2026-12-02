@@ -1,0 +1,3 @@
+
+✗ Type checked 1001 files in 1.92s (collect: 7.25ms, imports: 21.28ms, gen: 377.57ms, corsa: 1.51s)
+  700 error(s)

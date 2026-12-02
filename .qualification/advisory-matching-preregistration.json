@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "component-key-advisory-matching-1t-20261203",
+  "status": "preregistered protocol only; no executable dispatch until actual main/lock source re-pin",
+  "historicalAnchors": {
+    "originalObservationRun": 46912894237,
+    "baseSource": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
+    "headSource": "7f5e8fd0008479c1d6f56e0b9912d866fd72df68",
+    "controlledJsonPlanCommit": "b6972c6122"
+  },
+  "executionSources": {
+    "base": null,
+    "head": null,
+    "bindingRequirement": "root must select immutable sources after actualmain/lock repair; no alteration of frozen historical refs"
+  },
+  "timedRecipe": {
+    "argv": [
+      "check",
+      ".",
+      "--quiet",
+      "--servers",
+      "1",
+      "--tsconfig",
+      "<same-canonical-corpus>/tsconfig.json",
+      "--no-config",
+      "--corsa-path",
+      "<explicit-pinned-runtime>"
+    ],
+    "RAYON_NUM_THREADS": "1",
+    "GOMAXPROCS": "8",
+    "HOME": "preserved",
+    "format": "original default reporting; no --format json in timed command",
+    "timeoutSeconds": 120
+  },
+  "modes": [
+    "fresh-independent-per-invocation",
+    "separately-primed-per-side-case"
+  ],
+  "pairs": 16,
+  "order": "balanced AB/BA; balanced case order; all rows retained",
+  "cases": [
+    "candidate A/B",
+    "same-physical-executable A/A",
+    "same-physical-executable H/H"
+  ],
+  "primeRunsPerSide": 2,
+  "rssRunsPerSide": 3,
+  "supportedCacheRoots": [
+    "VIZE_CANON_CACHE_ROOT",
+    "XDG_CACHE_HOME",
+    "TMPDIR"
+  ],
+  "cacheAdmission": "physical roots outside corpus; fresh before empty; warm actual receipt keys and buildinfo present+stable before/after each timed call",
+  "completePacketAuthentication": {
+    "timing": "retain full default stdout/stderr, exactcommand/env/exit/signal/cache witness for every timed call",
+    "outsideTiming": "immediately after each timed invocation, run exact same source/args/cache context plus --format json; preserve complete programs/options/files/counts/duplicate diagnostics against independently frozen source expected vectors",
+    "probeAdmission": "report-format-only probe must preserve actual receipt key and buildinfo bytes; otherwise no causal interpretation",
+    "freshCleanup": "remove only owned fresh roots after timed+JSON witnesses, outside timing"
+  },
+  "identityChecks": "normal independent fresh source binaries with source/recipe receipts, source+input+runtime+binary identities before/after; same canonical input path",
+  "interpretation": "supplementary control links old argv/env with corrected cache policy; does not retroactively erase original +31% candidate; no gate/tolerance changes; no favorable retry; OS pagecache remains warm, not500ms qualification",
+  "sourceEligibilityHold": "official central0.2.17 soundness yank; await root repin decision before any newheavymeasurement"
+}

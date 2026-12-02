@@ -1,0 +1,46 @@
+/** Require every frozen protocol control to execute positively in hosted TAP. */
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const [path, ...extra] = process.argv.slice(2);
+assert(path && extra.length === 0, "protocol-controls.tap");
+const names = [
+  "sorted-key encoding matches the frozen full original packet",
+  "the full packet preserves duplicate diagnostics and all program options",
+  "packet validation rejects missing coverage, duplicate files, wrong counts, and unknown metadata",
+  "the plan parser rejects missing controls and unbalanced or unpinned settings",
+  "warm witnesses refuse missing receipts and rewritten or dropped build info",
+  "full 16-pair campaign balances lanes/cases/sides and keeps separate fresh/primed roots",
+  "complete packet drift retains failed raw receipts and the fresh cache",
+  "stderr and malformed cache receipts fail with invocation evidence retained",
+  "unowned/existing fresh roots and a changed complete corpus are rejected",
+  "advisory recipe matches original argument order and one-thread/Go-eight environment",
+  "the pinned source grammar ignores only named finite nonnegative Duration fields",
+  "malformed default reporting cannot qualify through a valid JSON packet",
+  "all 16 advisory pairs authenticate complete packets outside timing in the same stable caches",
+  "a format-only probe that rewrites either build-info or receipt bytes fails with both raw receipts",
+  "physical cache admission rejects direct and symlinked roots inside the corpus",
+];
+const lines = readFileSync(path, "utf8").split(/\r?\n/u);
+const passed = lines.filter((line) => /^ok [0-9]+ - /u.test(line));
+assert.equal(passed.length, names.length, "missing or extra named protocol controls");
+for (const name of names)
+  assert.equal(
+    passed.filter((line) => line.replace(/^ok [0-9]+ - /u, "") === name).length,
+    1,
+    `missing, skipped or duplicate control: ${name}`,
+  );
+for (const expected of [
+  `1..${names.length}`,
+  `# tests ${names.length}`,
+  `# pass ${names.length}`,
+  "# fail 0",
+  "# cancelled 0",
+  "# skipped 0",
+  "# todo 0",
+])
+  assert.equal(
+    lines.filter((line) => line === expected).length,
+    1,
+    `missing positive TAP guard: ${expected}`,
+  );
+console.log(`verified ${names.length} named protocol controls with no skips`);

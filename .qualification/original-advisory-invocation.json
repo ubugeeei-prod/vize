@@ -1,0 +1,57 @@
+{
+  "startedAt": "2026-12-02T15:27:48.800Z",
+  "finishedAt": "2026-12-02T15:27:50.736Z",
+  "command": {
+    "executable": "/home/runner/_work/_temp/pr-performance-base-46912894237-1/ci-opt/vize",
+    "args": [
+      "check",
+      ".",
+      "--quiet",
+      "--servers",
+      "1",
+      "--tsconfig",
+      "/home/runner/_work/_temp/pr-performance-inputs/tsconfig.json",
+      "--no-config",
+      "--corsa-path",
+      "/home/runner/_work/vize/vize/driver/node_modules/.pnpm/@typescript+typescript-linux-x64@7.0.2/node_modules/@typescript/typescript-linux-x64/lib/tsc"
+    ],
+    "cwd": "/home/runner/_work/_temp/pr-performance-inputs",
+    "env": {
+      "NO_COLOR": "1",
+      "VIZE_BENCH": "1",
+      "LC_ALL": "C",
+      "LANG": "C",
+      "PATH": "/home/runner/.vite-plus/js_runtime/node/24.14.0/bin:/home/runner/.vite-plus/bin:/snap/bin:/home/runner/.local/bin:/opt/pipx_bin:/home/runner/.cargo/bin:/home/runner/.config/composer/vendor/bin:/home/runner/.dotnet/tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin",
+      "HOME": "/home/runner",
+      "GOMAXPROCS": "8",
+      "RAYON_NUM_THREADS": "1"
+    }
+  },
+  "supervisor": {
+    "executable": "/usr/bin/timeout",
+    "args": [
+      "--signal=TERM",
+      "--kill-after=2s",
+      "120s",
+      "/home/runner/_work/_temp/pr-performance-base-46912894237-1/ci-opt/vize",
+      "check",
+      ".",
+      "--quiet",
+      "--servers",
+      "1",
+      "--tsconfig",
+      "/home/runner/_work/_temp/pr-performance-inputs/tsconfig.json",
+      "--no-config",
+      "--corsa-path",
+      "/home/runner/_work/vize/vize/driver/node_modules/.pnpm/@typescript+typescript-linux-x64@7.0.2/node_modules/@typescript/typescript-linux-x64/lib/tsc"
+    ],
+    "timeoutMs": 120000,
+    "processGroupTimeout": true
+  },
+  "status": 1,
+  "signal": null,
+  "error": null,
+  "wallMs": 1936.0805220000002,
+  "maxRssBytes": null,
+  "rawDir": "/home/runner/_work/vize/vize/performance-observation/measurements/raw/check/timing-0-base"
+}

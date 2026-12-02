@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "id": "component-key-cache-modes-20261203",
-  "baseSource": "c773ec34518e1eb325a48efa28cb49c8394ec1e9",
-  "headSource": "7f5e8fd0008479c1d6f56e0b9912d866fd72df68",
+  "id": "component-key-cache-successor-advisory-20261203",
+  "baseSource": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+  "headSource": "34043e0bed37a741b54ab9c6c4935a14d013777b",
   "originalObservation": {
     "run": 46912894237,
     "reportSha256": "be017bf1b4b252f901c06e2f48a4e4cd544679761c48d53de6c6539a2cbd4f79",
@@ -25,27 +25,12 @@
     "corsaSha256": "4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4",
     "corsaVersion": "Version 7.0.2"
   },
-  "lanes": [
-    "check-1",
-    "check-max"
-  ],
-  "modes": [
-    "fresh",
-    "primed"
-  ],
+  "lanes": ["check-1", "check-max", "check-1-advisory"],
+  "modes": ["fresh", "primed"],
   "cases": {
-    "candidate": [
-      "base",
-      "head"
-    ],
-    "base-control": [
-      "base",
-      "base"
-    ],
-    "head-control": [
-      "head",
-      "head"
-    ]
+    "candidate": ["base", "head"],
+    "base-control": ["base", "base"],
+    "head-control": ["head", "head"]
   },
   "pairs": 16,
   "primeRunsPerSide": 2,
@@ -53,18 +38,13 @@
   "timeoutSeconds": 120,
   "schedule": "alternate case order per pair, alternate side order AB/BA per pair; every sample retained",
   "cachePolicy": {
-    "fresh": "unique empty VIZE_CANON_CACHE_ROOT/XDG_CACHE_HOME/TMPDIR per invocation; removal only after timing and witness capture",
+    "fresh": "reviewed per-invocation helper creates unique empty supported roots physically outside corpus; cleanup after primary and authentication raw receipts outside timing",
     "primed": "unique side/case/lane roots, primed twice separately; .receipt.tsbuildinfo keys/hashes and build info must remain present and stable",
     "home": "preserved",
     "osPageCache": "not flushed; fresh logical caches are not host-cold or 500ms qualification"
   },
-  "sameBytesRelocatedProbe": [
-    "base",
-    "base-copy",
-    "base-copy",
-    "base"
-  ],
-  "interpretation": "original candidate remains visible; no threshold changes, no confirmation rerun, no automatic merge decision; report all 16 pairs and same-binary controls; native affected-project correctness requires enforced reka matrix",
+  "sameBytesRelocatedProbe": ["base", "base-copy", "base-copy", "base"],
+  "interpretation": "original candidate remains visible; no threshold changes, no confirmation rerun, no automatic merge decision; report all 16 pairs and same-binary controls; native affected-project correctness requires enforced reka matrix; successor supplementary advisory argv/env lane preserves original +31% candidate and frozen b697; preparation only, no native measurements or dispatch",
   "threadEnvironment": {
     "check-1": {
       "RAYON_NUM_THREADS": "1",
@@ -75,6 +55,25 @@
       "RAYON_NUM_THREADS": null,
       "GOMAXPROCS": "8",
       "servers": "default"
+    },
+    "check-1-advisory": {
+      "RAYON_NUM_THREADS": "1",
+      "GOMAXPROCS": "8",
+      "servers": 1
     }
+  },
+  "advisoryMatching": {
+    "preregistration": ".qualification/advisory-matching-preregistration.json",
+    "preregistrationSha256": "300dcccce9a184ba1458d1770cd7b4ae9fcbc70837c3c1b738ba4b50f49f6887",
+    "status": "prepared-not-dispatched",
+    "timedFormat": "default",
+    "authentication": "same-cache-format-only-json",
+    "originalInvocation": ".qualification/original-advisory-invocation.json",
+    "originalInvocationSha256": "2802aa86495d1b6840335594c1253f19a10d84e11213bd2e101b9cfc0b75e710",
+    "originalStdout": ".qualification/original-advisory-stdout.txt",
+    "originalStdoutSha256": "1321ce3f312ea0b67c00f0bdaf3f4f1a01bf0510d1286b9fbee77029f480b41b",
+    "summaryFormatterSource": "crates/vize/src/commands/check/runner/output.rs",
+    "summaryFormatterSha256": "a85cd4da6d6459c101efca3377fa2c6e60f2c382ad826f878da27010fcbc6546",
+    "summaryGrammar": "check-text-duration-debug-v1"
   }
 }
