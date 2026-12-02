@@ -93,12 +93,13 @@ export function parseGnuTime(text: string): number | null {
 }
 
 export function runObservation(options: Invocation) {
-  return withObservationCache((cache) =>
+  return withObservationCache(options.cwd, (cache) =>
     runObservationIn(
       { ...options, env: { ...options.env, ...cache.env } },
       {
         policy: OBSERVATION_CACHE_POLICY.id,
         root: cache.root,
+        cwdPhysical: cache.cwdPhysical,
         roots: cache.env,
         emptyBefore: true,
       },
@@ -111,6 +112,7 @@ function runObservationIn(
   cache: {
     policy: string;
     root: string;
+    cwdPhysical: string;
     roots: ObservationCache["env"];
     emptyBefore: boolean;
   },

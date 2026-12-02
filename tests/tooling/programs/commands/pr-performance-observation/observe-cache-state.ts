@@ -1,8 +1,18 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const names = ["VIZE_CANON_CACHE_ROOT", "XDG_CACHE_HOME", "TMPDIR", "TMP", "TEMP"];
-const roots = Object.fromEntries(names.map((name) => [name, process.env[name]]));
+function requiredRoot(name: string): string {
+  const value = process.env[name];
+  if (!value) throw new Error(`missing supported root ${name}`);
+  return value;
+}
+const roots = {
+  VIZE_CANON_CACHE_ROOT: requiredRoot("VIZE_CANON_CACHE_ROOT"),
+  XDG_CACHE_HOME: requiredRoot("XDG_CACHE_HOME"),
+  TMPDIR: requiredRoot("TMPDIR"),
+  TMP: requiredRoot("TMP"),
+  TEMP: requiredRoot("TEMP"),
+};
 const before = Object.fromEntries(
   [...new Set(Object.values(roots))].map((root) => [root, readdirSync(root)]),
 );
