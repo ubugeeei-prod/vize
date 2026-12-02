@@ -69,9 +69,19 @@ The implementation removes the alternate source-to-document consumers and
 their Rust tests, capture actions and capture-specific workflow contract test.
 It preserves the syntax-independent `Doc`, `Line`, `PrintOptions` and iterative
 printer, including their layout laws. It also preserves the independent pinned
-Vue 1/Vue 2 reference oracles and their reference fixtures. Default formatter
-source, formatter differential packs, fix-history fixtures, options, CLI/API
-entry points and instruction ceilings are untouched.
+Vue 1/Vue 2 reference oracles and their reference fixtures. Formatter
+differential packs, fix-history fixtures, options, CLI/API entry points and
+instruction ceilings are preserved.
+
+The first retirement candidate `ed529488e2fb690aa406ead639583d0e29b5a1bc`
+in [instruction run 46891712192](https://github.com/ubugeeei-prod/vize/actions/runs/46891712192)
+passes the absolute ceilings but increases the complex-template routine by
+25 instructions against frozen `c773ec34518e1eb325a48efa28cb49c8394ec1e9`
+(243,774 to 243,799, identical across three samples). This does not qualify
+under the no-regression rule. The default closing-tag helper now borrows its
+original source name, preserving the exact existing scalar read and recovery
+while removing the temporary name copy. That optimization needs its own paired
+qualification. F4 subsequently moves the syntax owner to L1.
 
 F4 remains the route to `products.formatter`: replace the default formatter's
 scanner families with one L1 formatter surface per template while preserving
