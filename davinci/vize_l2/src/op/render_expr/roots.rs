@@ -4,7 +4,8 @@ use oxc_ast::ast::{Expression, JSXElement, JSXFragment, Statement};
 use oxc_ast_visit::{Visit, walk};
 use vize_l0::ensure_sufficient_stack;
 
-pub(super) fn fragments(expression: &Expression<'_>) -> Vec<bool> {
+/// Whether each maximal retained render root produces a fragment, in source order.
+pub fn fragments(expression: &Expression<'_>) -> Vec<bool> {
     let mut roots = Roots(Vec::new());
     ensure_sufficient_stack(|| roots.visit_expression(expression));
     roots.0

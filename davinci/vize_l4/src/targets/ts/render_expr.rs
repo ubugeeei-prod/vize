@@ -1,16 +1,16 @@
 //! Lazy JSX checks remain inside their authored host's lexical scopes.
-use super::module::{Cx, JsxModuleRefusal};
+use super::module::{Cx, ModuleProjectionError};
 use super::ops::{self, Items};
 use super::output::LinkRole;
 use vize_l0::Span;
 use vize_l2::op::RenderExprOp;
 
-pub(super) fn write(cx: &mut Cx<'_>, host: &RenderExprOp<'_>) -> Result<(), JsxModuleRefusal> {
+pub(super) fn write(cx: &mut Cx<'_>, host: &RenderExprOp<'_>) -> Result<(), ModuleProjectionError> {
     vize_l2::op::render_expr::validate_render_regions(
         host.expression,
         host.regions.iter().map(|part| part.span),
     )
-    .map_err(|_| JsxModuleRefusal::Span)?;
+    .map_err(|_| ModuleProjectionError::Span)?;
     let span = host.expression.span();
     cx.anchor(host.span, LinkRole::Expression, |cx| {
         cx.out.push("(");

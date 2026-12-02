@@ -143,7 +143,7 @@ l1	-	davinci/vize_l1/src/markup/htmlish/surface.rs	0	0	0	0	1	3	0	0
 l2	analysis	davinci/vize_l2/src/expr/filter.rs	2	0	0	0	1	2	0	0
 l2	-	davinci/vize_l2/src/lang/foreign.rs	0	0	0	0	1	1	0	0
 l2	contract	davinci/vize_l2/src/artifact.rs	1	1	0	0	0	0	0	0
-l2	contract	davinci/vize_l2/src/artifact/builder.rs	1	2	0	0	10	0	0	0
+l2	contract	davinci/vize_l2/src/artifact/builder.rs	1	2	0	0	11	0	0	0
 l2	-	davinci/vize_l2/src/artifact/builder/region.rs	0	0	0	0	3	0	0	0
 l2	-	davinci/vize_l2/src/artifact/builder/binding.rs	0	0	0	0	1	0	0	0
 l2	analysis	davinci/vize_l2/src/artifact/builder/binding/tests.rs	1	0	0	0	1	6	0	0
@@ -157,7 +157,7 @@ l2	-	davinci/vize_l2/src/lang/dump/owned.rs	0	0	1	10	0	0	0	0
 l2	contract	davinci/vize_l2/src/dump/parse.rs	2	4	1	0	0	0	0	0
 l2	contract	davinci/vize_l2/src/dump/parse/binding_line.rs	1	8	1	3	0	0	0	0
 l2	-	davinci/vize_l2/src/lang/dump/parse.rs	0	0	1	1	0	0	0	0
-l2	contract	davinci/vize_l2/src/dump/parse/line.rs	14	0	1	6	0	0	0	0
+l2	contract	davinci/vize_l2/src/dump/parse/line.rs	16	0	1	6	0	0	0	0
 l2	-	davinci/vize_l2/src/dump/print/binding.rs	0	0	1	1	0	0	0	0
 l2	contract	davinci/vize_l2/src/dump/provenance.rs	1	1	1	4	0	0	0	0
 l2	-	davinci/vize_l2/src/op.rs	0	0	0	0	1	1	0	0
@@ -567,3 +567,10 @@ l4	emit	davinci/vize_l4/src/targets/dom/artifact/buf/recorded_spans.rs	1	7	1	1	0
 l4	-	davinci/vize_l4/src/targets/dom/artifact/links.rs	0	0	1	0	0	0	0	0
 l4	emit	davinci/vize_l4/src/targets/dom/artifact/links/for_aliases.rs	1	4	0	0	0	0	0	0
 l4	-	davinci/vize_l4/src/targets/dom/artifact/links/static_tree.rs	0	0	2	0	0	0	0	0
+l2	-	davinci/vize_l2/src/artifact/builder/render_expr.rs	0	0	0	0	5	0	0	0
+l2	contract	davinci/vize_l2/src/dump/owned/render_expr.rs	1	2	0	0	0	0	0	0
+l2	-	davinci/vize_l2/src/op/render_expr.rs	0	0	0	0	1	1	0	0
+l2	analysis	davinci/vize_l2/src/op/render_expr/roots.rs	1	3	0	0	0	0	0	0
+l1_to_l2	-	davinci/vize_l1_to_l2/src/framework/vue/jsx/render_expr.rs	0	0	0	0	1	4	0	0
+l1_to_l2	-	davinci/vize_l1_to_l2/src/framework/vue/jsx/render_expr_tests.rs	0	0	1	0	0	0	0	0
+l2_to_l3	analysis	davinci/vize_l2_to_l3/src/tests/render_expr.rs	1	11	1	1	4	0	0	0

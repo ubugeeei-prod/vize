@@ -1,11 +1,10 @@
 //! Authored host expressions with exclusively owned, lazy JSX substitutions.
 pub(super) mod children;
-mod roots;
-mod typescript;
 
 use super::{EmitCx, EmitError, UnsupportedReason as Reason, buf::DomLinks};
 use vize_l0::Span;
 use vize_l2::expr::ExprRef;
+use vize_l2::op::render_expr::{contains_typescript, fragments};
 use vize_l2::op::{BindingOp, Op, Region, RenderExprOp};
 
 /// The host, including its callbacks and control flow, retains evaluation ownership.
@@ -30,7 +29,7 @@ pub(super) fn emit<L: DomLinks>(
             host.span,
         ));
     }
-    if typescript::contains_typescript(js.ast) {
+    if contains_typescript(js.ast) {
         return Err(EmitError::unsupported_at(
             Reason::RenderExpressionTypeScript,
             host.span,
@@ -39,7 +38,7 @@ pub(super) fn emit<L: DomLinks>(
     for part in &host.regions {
         admit(&part.region, cx.source)?;
     }
-    let fragments = roots::fragments(js.ast);
+    let fragments = fragments(js.ast);
     let saved = (
         cx.untracked_children,
         cx.lazy_render_children,

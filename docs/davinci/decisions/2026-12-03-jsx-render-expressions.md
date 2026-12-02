@@ -24,6 +24,15 @@ entries, and keeps empty Fragment children `null`, matching the pinned runtime
 reference. Mapped output records source links during this same emission. It
 does not parse generated JavaScript or JSX again.
 
+Retained syntax queries belong to L2: maximal root shape and host TypeScript
+admission use the same guarded visitors there, and L4 consumes those results.
+This relocation adds no payload field or traversal. The storage inventory
+records the source-sized arena region lists, two owned Folio vectors, the
+temporary root-shape query, and the independently checked test collections.
+The existing builder gains one arena-vector type position; the Folio parser
+gains two owned-vector constructors for host regions. These are reviewed
+representation costs, rather than new storage-policy exceptions.
+
 The [complete semantic receipt](../plan/jsx-render-expressions-20261203.json)
 authenticates the unchanged baseline packets and all new candidate packets.
 The original twelve cases in both map modes retain byte-identical reference
@@ -32,6 +41,12 @@ matches. Nineteen sources in both map modes cover five mounted phases each,
 callback side effects, sparse arrays, receivers, third/rest parameters, early
 returns, local scopes, raw VNode child observations, keyed bound components and
 slots, precise host source-map anchors, and disposal.
+
+That receipt preserves the original 38-route candidate capture unchanged.
+Subsequent runtime qualification also checks ordinary scalar refs and arbitrary
+host mutation of returned VNode props. Lazy hosts therefore do not create
+template-loop ref collection or binding-list patch restrictions. Their new
+complete runtime comparisons require hosted qualification before merge.
 
 This slice supports Native client VDOM. Babel compatibility admission, Vapor
 and SSR realization, host TypeScript erasure, invocation-local model/directive

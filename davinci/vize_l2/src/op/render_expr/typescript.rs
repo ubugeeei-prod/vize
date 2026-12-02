@@ -3,7 +3,8 @@ use oxc_ast::{AstKind, ast};
 use oxc_ast_visit::{Visit, walk};
 use vize_l0::ensure_sufficient_stack;
 
-pub(super) fn contains_typescript(expression: &ast::Expression<'_>) -> bool {
+/// Whether host syntax requires type erasure, excluding separately owned render roots.
+pub fn contains_typescript(expression: &ast::Expression<'_>) -> bool {
     let mut visitor = TypeScript(false);
     ensure_sufficient_stack(|| visitor.visit_expression(expression));
     visitor.0

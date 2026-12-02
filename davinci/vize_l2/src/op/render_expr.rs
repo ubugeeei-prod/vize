@@ -1,5 +1,11 @@
 //! A host-language expression whose nested render roots execute lazily.
 
+mod roots;
+mod typescript;
+
+pub use roots::fragments;
+pub use typescript::contains_typescript;
+
 use oxc_ast::ast::{JSXElement, JSXFragment};
 use oxc_ast_visit::{Visit, walk};
 use oxc_span::GetSpan;
