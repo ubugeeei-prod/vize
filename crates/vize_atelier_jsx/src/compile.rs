@@ -169,6 +169,10 @@ pub(crate) fn compile_jsx_with_babel_customizations_inner(
         },
     );
     let mut diagnostics = lowered.diagnostics;
+    let child_admission_error = lowered.roots.iter().any(|root| {
+        resolve_mode(root.mode, config.default_mode) == JsxOutputMode::Vdom
+            && crate::vdom::has_child_admission_error(root, &diagnostics, config.compat)
+    });
     let is_ts = lang.is_typescript();
     let has_vdom_root = !config.ssr
         && lowered
@@ -264,6 +268,7 @@ pub(crate) fn compile_jsx_with_babel_customizations_inner(
                         merge_props,
                         allow_static_v_model_arg_on_element: config.compat.is_babel(),
                         custom_element_spans: &custom_element_spans,
+                        jsx_compat: config.compat,
                     },
                     &mut diagnostics,
                     source,
@@ -293,10 +298,11 @@ pub(crate) fn compile_jsx_with_babel_customizations_inner(
     // Native module admission must not cascade a second ownership diagnostic
     // after lowering already rejected the root. Keep original diagnostics and
     // per-component producer packets, but publish no executable native module.
-    let (module, module_map) = if diagnostics.iter().any(JsxDiagnostic::is_error)
-        && components
-            .iter()
-            .any(|component| !matches!(component, JsxComponent::Vdom(_)))
+    let (module, module_map) = if child_admission_error
+        || (diagnostics.iter().any(JsxDiagnostic::is_error)
+            && components
+                .iter()
+                .any(|component| !matches!(component, JsxComponent::Vdom(_))))
     {
         (String::default(), None)
     } else {

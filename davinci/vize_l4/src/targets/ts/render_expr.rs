@@ -1,5 +1,5 @@
 //! Lazy JSX checks remain inside their authored host's lexical scopes.
-use super::module::{Cx, JsxModuleRefusal as ModuleProjectionError};
+use super::module::{Cx, ModuleProjectionError};
 use super::ops::{self, Items};
 use super::output::LinkRole;
 use vize_l0::Span;
