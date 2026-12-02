@@ -29,7 +29,7 @@ reports={'base':{},'head':{}}
 ids=['patina_jsx_markup_one_root','patina_s2_markup_one_root']
 for pair in range(5):
     for role in (['base','head'] if pair%2==0 else ['head','base']):
-        argv=[receipt['roles'][role]['binary'],'--quick']
+        argv=[receipt['roles'][role]['binary'],'--bench','--quick']
         child=subprocess.run(argv,cwd=source,capture_output=True,text=True)
         (out/f'{role}-{pair}.stdout.txt').write_text(child.stdout)
         (out/f'{role}-{pair}.stderr.txt').write_text(child.stderr)

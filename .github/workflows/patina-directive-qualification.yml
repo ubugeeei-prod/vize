@@ -1,5 +1,10 @@
 name: Patina directive allocation qualification
 on:
+  push:
+    branches: [test/patina-html-qualification-20261202]
+    paths:
+      - .github/workflows/patina-directive-qualification.yml
+      - tools/benchmarks/scripts/patina-directive-profile.py
   workflow_dispatch:
     inputs:
       base_sha:
@@ -23,9 +28,9 @@ jobs:
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with: { ref: '${{ inputs.base_sha }}', path: base }
+        with: { ref: "${{ inputs.base_sha || 'c773ec34518e1eb325a48efa28cb49c8394ec1e9' }}", path: base }
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with: { ref: '${{ inputs.head_sha }}', path: head, fetch-depth: 0 }
+        with: { ref: "${{ inputs.head_sha || 'e269ab9f417e92f3f8b2c734b8c987128eff948a' }}", path: head, fetch-depth: 0 }
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
         with: { toolchain: '1.100.0' }
       - uses: ./head/.github/actions/setup-wild-http-recovery
