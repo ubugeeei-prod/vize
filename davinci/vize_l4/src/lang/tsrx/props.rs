@@ -25,7 +25,6 @@ use vize_l1::markup::tsrx::TsrxModule;
 
 use super::EmitIssue;
 use super::component::Component;
-use super::names::Names;
 
 /// How a component reads its props.
 pub(super) enum Props<'a> {
@@ -106,7 +105,7 @@ pub(super) fn props<'a>(
     if param.initializer.is_some() || !param.decorators.is_empty() {
         return refuse;
     }
-    let names = Names::of_component(module, component);
+    let names = component.names();
     let pattern = match &param.pattern {
         BindingPattern::BindingIdentifier(id) => {
             let name = id.name.as_str();

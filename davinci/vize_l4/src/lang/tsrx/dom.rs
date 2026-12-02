@@ -43,11 +43,11 @@ pub(super) fn module<'a>(
         if component.region.span != region.span() {
             return Err(fail(EmitIssue::OutsideComponent, region.span()));
         }
-        let names = Names::of_component(module, component);
+        let names = component.names();
         if component.render().is_none() {
             return Err(fail(EmitIssue::NoRender, component.region.span));
         }
-        let table = bindings(&names, &component.props);
+        let table = bindings(names, &component.props);
         let mut lowered = Lowered {
             allocator,
             op_count: region.artifact().node_count(),
