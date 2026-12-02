@@ -1029,6 +1029,65 @@
       }
     },
     {
+      "id": "compiler/sfc/comment-props-interface-14323",
+      "state": "active",
+      "targets": [
+        "ssr"
+      ],
+      "inputs": {
+        "root": "comment-props-interface-14323",
+        "files": [
+          {
+            "path": "App.vue.txt",
+            "sha256": "3f3b99432840780c4381088e0b914f31e9fb79c1e082472ececa25b4471629f9",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "comment-props-interface-14323/module.expected.txt",
+        "sha256": "ee9f452d31e520347141b5df37c74474469676cdd53ae18b793f469e805431ed",
+        "source": "Independent published @vizejs/native 0.834.0 SSR control with only the comment replaced by /** plain */. The original #14323 input must match this complete module."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "Whole-product native compiler adapter is unavailable; retain original reported input and complete SSR output without native parity credit."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "scriptLang": "ts",
+        "requiredFacets": [
+          "code",
+          "css",
+          "errors",
+          "warnings",
+          "macro_artifacts"
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      },
+      "provenance": {
+        "issue": "https://github.com/ubugeeei-prod/vize/issues/14323",
+        "reporter": "AndreyYolkin"
+      }
+    },
+    {
       "id": "compiler/sfc/comment-union-props-14312",
       "state": "active",
       "targets": [
