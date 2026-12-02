@@ -1038,7 +1038,7 @@
         "root": "comment-props-interface-14323",
         "files": [
           {
-            "path": "App.vue.txt",
+            "path": "Layout.vue.txt",
             "sha256": "3f3b99432840780c4381088e0b914f31e9fb79c1e082472ececa25b4471629f9",
             "role": "entry"
           }
@@ -1046,8 +1046,8 @@
       },
       "reference": {
         "path": "comment-props-interface-14323/module.expected.txt",
-        "sha256": "ee9f452d31e520347141b5df37c74474469676cdd53ae18b793f469e805431ed",
-        "source": "Independent published @vizejs/native 0.834.0 SSR control with only the comment replaced by /** plain */. The original #14323 input must match this complete module."
+        "sha256": "2879dd415abae9d33f6879bae75dddad040d2143fc5844113e92c4e51d562f3b",
+        "source": "Independent published @vizejs/native 0.834.0 SSR control with only the comment replaced by /** plain */; adapter filename Layout.vue. The original #14323 source bytes must match this complete module."
       },
       "adapters": {
         "legacy": "compiler-cli-ssr-v1",

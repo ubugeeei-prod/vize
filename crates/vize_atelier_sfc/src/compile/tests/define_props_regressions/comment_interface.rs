@@ -25,7 +25,7 @@ fn reported_interface_props_ignore_comment_delimiters() {
             (
                 true,
                 include_str!(
-                    "../../../../../../tests/_fixtures/differential/compiler/comment-props-interface-14323/module.expected.txt"
+                    "../../../../../../tests/_fixtures/differential/compiler/comment-props-interface-14323/ssr-app.expected.txt"
                 ),
             ),
         ] {

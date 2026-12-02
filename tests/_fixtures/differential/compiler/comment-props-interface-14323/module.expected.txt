@@ -6,7 +6,7 @@ function ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options
 }
 
 export default {
-  __name: 'App',
+  __name: 'Layout',
   props: {
     item: { type: Object, required: true },
     label: { type: String, required: false }
