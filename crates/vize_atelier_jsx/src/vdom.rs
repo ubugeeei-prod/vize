@@ -94,6 +94,7 @@ pub(crate) struct VdomCompatOptions<'a> {
     pub allow_static_v_model_arg_on_element: bool,
     pub custom_element_spans: &'a [(u32, u32)],
     pub dom_aliases: DomEmitAliases<'a>,
+    pub jsx_compat: crate::JsxCompatMode,
 }
 
 impl Default for VdomCompatOptions<'_> {
@@ -106,6 +107,7 @@ impl Default for VdomCompatOptions<'_> {
             allow_static_v_model_arg_on_element: false,
             custom_element_spans: &[],
             dom_aliases: DomEmitAliases::default(),
+            jsx_compat: crate::JsxCompatMode::Native,
         }
     }
 }
@@ -123,14 +125,16 @@ impl VdomOutput {
     }
 }
 
-/// An error in this producer-owned raw-child root cannot fall back to executable
-/// text containing unlowered JSX. Babel roots keep their existing unmarked role.
+/// Native raw-child admission errors cannot publish unlowered JSX.
+/// The actual frontend compatibility choice preserves Babel recovery behavior.
 pub(crate) fn has_child_admission_error(
     root: &LoweredRoot<'_>,
     diagnostics: &[JsxDiagnostic],
+    compat: crate::JsxCompatMode,
 ) -> bool {
     let span = root.root.loc.span;
-    root.vdom_value_children
+    !compat.is_babel()
+        && root.vdom_value_children
         && diagnostics.iter().any(|diagnostic| {
             diagnostic.is_error() && span.start <= diagnostic.start && diagnostic.end <= span.end
         })
@@ -260,7 +264,7 @@ pub(crate) fn compile_root_to_vdom_collecting<'a, const COLLECT_IMPORTS: bool>(
         dom_aliases: aliases,
         ..compat
     };
-    let child_admission_error = has_child_admission_error(&lowered, diagnostics);
+    let child_admission_error = has_child_admission_error(&lowered, diagnostics, compat.jsx_compat);
     let LoweredRoot {
         mut root,
         l2,
