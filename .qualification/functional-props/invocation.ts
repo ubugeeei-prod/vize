@@ -101,7 +101,8 @@ export function measureInvocation(
   assert.ok(!fs.existsSync(raw));
   fs.mkdirSync(raw, { recursive: true });
   const beforeRetained = retainNativeCache(root, path.join(raw, "cache-before"));
-  const before = validateNativeCache(beforeRetained, startsEmpty).witness;
+  const beforeContext = state.nativeContexts.get(root);
+  const before = validateNativeCache(beforeRetained, startsEmpty, beforeContext).witness;
   if (startsEmpty) {
     assert.deepEqual(before, { receipts: [], buildInfo: [] });
     for (const child of ["canon", "xdg", "tmp"])
@@ -173,6 +174,7 @@ export function measureInvocation(
                 project,
                 state.sdkSnapshots[role],
                 path.join(raw, "sdk-before"),
+                beforeContext,
               )
             : null,
         }
@@ -211,37 +213,7 @@ export function measureInvocation(
     result,
   );
   const { stdout, stderr } = retained;
-  const after = validateNativeCache(retained.cache).witness;
-  const row: Row & Record<string, unknown> = {
-    campaignMode: state.options.mode,
-    profile: state.options.profile,
-    lane,
-    cacheMode: mode,
-    comparison,
-    case: id,
-    label,
-    role,
-    phase,
-    index,
-    elapsedNs,
-    command: args,
-    supervisor,
-    environment: childEnv,
-    project,
-    cacheRoot: root,
-    before,
-    after,
-    exitCode: result.status,
-    signal: result.signal,
-    spawnError: result.error?.message ?? null,
-    stdoutSha256: sha(stdout),
-    stderrSha256: sha(stderr),
-    sdkEvidenceBefore: sdkBefore,
-    sdkIsolationBefore: isolationBefore,
-  };
-  state.rows.push(row);
-  save(path.join(raw, "invocation.json"), row);
-  save(path.join(state.out, "observations.json"), state.rows);
+  const spawnError = result.error?.message ?? null;
   assert.equal(result.error, undefined);
   assert.equal(result.signal, null);
   assert.equal(stderr.length, 0, "unexpected stderr; raw evidence retained");
@@ -270,6 +242,39 @@ export function measureInvocation(
     assert.equal(result.status, expected.exitCode);
   }
   save(path.join(raw, "full-packet.json"), actual);
+  verifyInputs(state.plan, id, project);
+  const nativeContext = { project, packet: actual, workload };
+  const after = validateNativeCache(retained.cache, false, nativeContext).witness;
+  const row: Row & Record<string, unknown> = {
+    campaignMode: state.options.mode,
+    profile: state.options.profile,
+    lane,
+    cacheMode: mode,
+    comparison,
+    case: id,
+    label,
+    role,
+    phase,
+    index,
+    elapsedNs,
+    command: args,
+    supervisor,
+    environment: childEnv,
+    project,
+    cacheRoot: root,
+    before,
+    after,
+    exitCode: result.status,
+    signal: result.signal,
+    spawnError,
+    stdoutSha256: sha(stdout),
+    stderrSha256: sha(stderr),
+    sdkEvidenceBefore: sdkBefore,
+    sdkIsolationBefore: isolationBefore,
+  };
+  state.rows.push(row);
+  save(path.join(raw, "invocation.json"), row);
+  save(path.join(state.out, "observations.json"), state.rows);
   assert.ok(after.receipts.length && after.buildInfo.length, "actual CLI cache witnesses absent");
   if (mode === "primed" && (phase !== "prime" || index > 0)) stable(before, after);
   if (memory) {
@@ -290,6 +295,7 @@ export function measureInvocation(
         project,
         state.sdkSnapshots[role],
         path.join(raw, "sdk-after"),
+        nativeContext,
       ),
     };
     if (mode === "primed" && (phase !== "prime" || index > 0)) {
@@ -314,9 +320,11 @@ export function measureInvocation(
       root,
       state.sdkSnapshots[role].declarations.map((file) => path.basename(file.path)),
       path.join(raw, "no-sdk-after"),
+      nativeContext,
     );
   save(path.join(raw, "invocation.json"), row);
   verifyInputs(state.plan, id, project);
+  if (!fresh) state.nativeContexts.set(root, nativeContext);
   if (fresh) fs.rmSync(root, { recursive: true });
   return row;
 }

@@ -5,6 +5,7 @@ import path from "node:path";
 import { object, save, sha, string } from "./protocol.ts";
 import type { SdkSnapshot } from "./sdk-provider.ts";
 import { nativeBuildInfo, retainNativeCache, validateNativeCache } from "./cache-evidence.ts";
+import type { NativeCheckContext } from "./native-source-evidence.ts";
 export const REQUIRED_SDK_FILES = [
   "virtual-ts.d.mts",
   "virtual-ts-raw-props.d.ts",
@@ -89,9 +90,10 @@ export function observeSdkDependencies(
   project: string,
   snapshot: SdkSnapshot,
   evidence: string,
+  context?: NativeCheckContext,
 ): unknown {
   const retained = retainNativeCache(cacheRoot, evidence);
-  const state = validateNativeCache(retained);
+  const state = validateNativeCache(retained, false, context);
   const matched: unknown[] = [],
     allFiles: unknown[] = [];
   for (const entry of retained.files) {
@@ -127,9 +129,10 @@ export function observeNoSdkDependencies(
   cacheRoot: string,
   sdkNames: string[],
   evidence: string,
+  context?: NativeCheckContext,
 ): unknown {
   const retained = retainNativeCache(cacheRoot, evidence);
-  const state = validateNativeCache(retained);
+  const state = validateNativeCache(retained, false, context);
   const files = state.programs.map(({ entry, program }) => {
     const file = entry.original,
       names = program.fileNames;

@@ -3,7 +3,11 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { array, fatalUtf8, object, parseJson, save, sha, string } from "./protocol.ts";
+import { nativeSemanticState } from "./native-semantic-state.ts";
+import type { NativeSemanticState } from "./native-semantic-state.ts";
 import type { Witness } from "./protocol.ts";
+import { retainNativeInputs, verifyNativeSourceContext } from "./native-source-evidence.ts";
+import type { NativeCheckContext } from "./native-source-evidence.ts";
 export interface RetainedCacheFile {
   path: string;
   original: string;
@@ -14,16 +18,19 @@ export interface RetainedCacheFile {
 }
 export interface RetainedCache {
   root: string;
+  evidence: string;
   files: RetainedCacheFile[];
+  inputs: RetainedCacheFile[];
 }
 export interface NativeBuildInfo {
   raw: Record<string, unknown>;
   fileNames: string[];
   fileInfos: unknown[];
+  semanticState: NativeSemanticState;
 }
 export interface ValidatedCache {
   witness: Witness;
-  programs: { entry: RetainedCacheFile; program: NativeBuildInfo }[];
+  programs: { entry: RetainedCacheFile; program: NativeBuildInfo; sourceContext?: unknown }[];
   receipts: { entry: RetainedCacheFile; key: string; buildInfo: string }[];
 }
 /** No UTF-8 decoding, JSON parsing, hash expectation, or schema checks in this pass. */
@@ -53,13 +60,15 @@ export function retainNativeCache(root: string, evidence: string): RetainedCache
     }
   };
   if (fs.existsSync(root)) walk(root);
+  const inputs = retainNativeInputs(root, evidence, files);
   // This index is also present when the first JSON/schema validation fails.
   save(path.join(evidence, "retained-cache.json"), {
     root,
     files: files.map(({ data: _data, ...entry }) => entry),
+    inputs: inputs.map(({ data: _data, ...entry }) => entry),
     validationStarted: false,
   });
-  return { root, files };
+  return { root, evidence, files, inputs };
 }
 /** Call after the complete cache collection has been retained. */
 export function nativeBuildInfo(data: Uint8Array): NativeBuildInfo {
@@ -72,18 +81,19 @@ export function nativeBuildInfo(data: Uint8Array): NativeBuildInfo {
     "nonempty native fileNames required",
   );
   assert.equal(fileNames.length, fileInfos.length, "native fileNames/fileInfos length mismatch");
+  assert.equal(new Set(fileNames).size, fileNames.length, "duplicate native fileNames");
   for (const info of fileInfos) {
     const version = typeof info === "string" ? info : string(object(info).version);
     assert.ok(version.length > 0, "native content version required");
   }
-  assert.ok(
-    array(raw.semanticDiagnosticsPerFile).length > 0,
-    "nonempty native semanticDiagnosticsPerFile required",
-  );
-  object(raw.options);
-  return { raw, fileNames, fileInfos };
+  const semanticState = nativeSemanticState(raw, fileNames.length);
+  return { raw, fileNames, fileInfos, semanticState };
 }
-export function validateNativeCache(retained: RetainedCache, allowEmpty = false): ValidatedCache {
+export function validateNativeCache(
+  retained: RetainedCache,
+  allowEmpty = false,
+  context?: NativeCheckContext,
+): ValidatedCache {
   const result: ValidatedCache = {
     witness: { receipts: [], buildInfo: [] },
     programs: [],
@@ -107,7 +117,13 @@ export function validateNativeCache(retained: RetainedCache, allowEmpty = false)
         buildInfo: relative.replace(/\.receipt\.tsbuildinfo$/u, ".tsbuildinfo"),
       });
     } else {
-      result.programs.push({ entry, program: nativeBuildInfo(data) });
+      const program = nativeBuildInfo(data);
+      if (program.semanticState.kind === "unchanged-clean")
+        assert.ok(context, "clean native state requires complete checked packet/source context");
+      const sourceContext = context
+        ? verifyNativeSourceContext(entry, program, retained.inputs, context)
+        : undefined;
+      result.programs.push({ entry, program, sourceContext });
       result.witness.buildInfo.push(row);
     }
   }
@@ -119,5 +135,22 @@ export function validateNativeCache(retained: RetainedCache, allowEmpty = false)
       result.programs.some((program) => program.entry.path === receipt.buildInfo),
       "each receipt must own matching actual build-info in the same cache root",
     );
+  for (const program of result.programs)
+    assert.equal(
+      result.receipts.filter((receipt) => receipt.buildInfo === program.entry.path).length,
+      1,
+      "each actual build-info requires exactly one paired receipt",
+    );
+  save(path.join(retained.evidence, "validated-native-context.json"), {
+    witness: result.witness,
+    programs: result.programs.map(({ entry, program, sourceContext }) => ({
+      path: entry.path,
+      sha256: entry.sha256,
+      bytes: entry.bytes,
+      semanticState: program.semanticState,
+      raw: program.raw,
+      sourceContext,
+    })),
+  });
   return result;
 }

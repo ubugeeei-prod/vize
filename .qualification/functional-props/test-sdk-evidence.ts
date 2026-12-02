@@ -20,7 +20,7 @@ function synthetic(ctx: ReturnType<typeof context>): Record<string, unknown> {
     // Synthetic envelope only: matching pinned fields grants no host credit.
     version: "7.0.2",
     options: { strict: true },
-    semanticDiagnosticsPerFile: [1],
+    semanticDiagnosticsPerFile: [[1, [{ code: 2322, messageKey: "synthetic-only" }]]],
     fileNames: [
       path.join(ctx.project, "src/sdk-consumer.ts"),
       ...REQUIRED_SDK_FILES.map((file) => path.join(ctx.provider, file)),
@@ -130,7 +130,7 @@ test("no-SDK original-workload evidence rejects public SDK module loading", () =
       JSON.stringify({
         version: "7.0.2",
         options: { strict: true },
-        semanticDiagnosticsPerFile: [1],
+        semanticDiagnosticsPerFile: [[1, [{ code: 2322, messageKey: "synthetic-only" }]]],
         fileNames: [
           path.join(ctx.project, "src/App.vue"),
           path.join(ctx.cache, "__vize_helpers.d.ts"),
@@ -148,7 +148,7 @@ test("no-SDK original-workload evidence rejects public SDK module loading", () =
       JSON.stringify({
         version: "7.0.2",
         options: {},
-        semanticDiagnosticsPerFile: [1],
+        semanticDiagnosticsPerFile: [[1, [{ code: 2322, messageKey: "synthetic-only" }]]],
         fileNames: [path.join(ctx.provider, "virtual-ts.d.mts")],
         fileInfos: ["unit-version"],
       }),

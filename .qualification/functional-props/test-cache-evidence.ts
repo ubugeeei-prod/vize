@@ -17,10 +17,7 @@ const native = (): Record<string, unknown> => ({
     "synthetic-first-version",
     { version: "synthetic-second-version", affectsGlobalScope: true },
   ],
-  semanticDiagnosticsPerFile: [
-    1,
-    [2, [{ category: 1, code: 2322, messageText: "synthetic-only" }]],
-  ],
+  semanticDiagnosticsPerFile: [[2, [{ category: 1, code: 2322, messageKey: "synthetic-only" }]]],
 });
 function cache(files: Record<string, string | Buffer>): {
   root: string;
@@ -230,7 +227,7 @@ test("receipt keys and same-directory matching buildinfo remain mandatory", () =
     ctx.cleanup();
   }
 });
-test("Corsa version, file names/info versions, nonempty semantic list and finite options reject malformed envelopes", () => {
+test("Corsa version, file names/info versions, semantic shape and finite options reject malformed envelopes", () => {
   const mutations: ((value: Record<string, unknown>) => void)[] = [
     (value) => {
       value.version = "7.0.1";
@@ -262,9 +259,6 @@ test("Corsa version, file names/info versions, nonempty semantic list and finite
     },
     (value) => {
       value.options = [];
-    },
-    (value) => {
-      value.semanticDiagnosticsPerFile = [];
     },
     (value) => {
       value.semanticDiagnosticsPerFile = {};

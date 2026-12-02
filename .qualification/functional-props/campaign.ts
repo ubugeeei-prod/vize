@@ -14,6 +14,7 @@ import { loadTs6 } from "./sdk-resolution.ts";
 import { assertIsolatedEvidenceRoot } from "./sdk-isolation.ts";
 import type { SdkSnapshot } from "./sdk-provider.ts";
 import type { TypeScript } from "./sdk-resolution.ts";
+import type { NativeCheckContext } from "./native-source-evidence.ts";
 import {
   ROOT,
   binaryIdentity,
@@ -116,6 +117,7 @@ export class Campaign {
   readonly lock: Record<string, unknown> | null;
   readonly rows: Row[] = [];
   readonly preflightPackets = new Map<string, Packet>();
+  readonly nativeContexts = new Map<string, NativeCheckContext>();
   constructor(options: Options) {
     assert.equal(process.platform, "linux", "hosted Linux protocol required");
     this.options = options;
@@ -259,6 +261,9 @@ export class Campaign {
         ["sdkDependenciesSha256", "sdk-dependencies.ts"],
         ["sdkOracleSha256", "sdk-oracle.ts"],
         ["sdkIsolationSha256", "sdk-isolation.ts"],
+        ["cacheEvidenceSha256", "cache-evidence.ts"],
+        ["nativeSemanticStateSha256", "native-semantic-state.ts"],
+        ["nativeSourceEvidenceSha256", "native-source-evidence.ts"],
       ])
         assert.equal(this.lock[key!], sha(fs.readFileSync(path.join(ROOT, file!))));
       assert.equal(this.lock.runnerSha256, sha(fs.readFileSync(path.join(ROOT, "campaign.ts"))));
@@ -302,6 +307,11 @@ export class Campaign {
         head: this.sdkSnapshots.head.identity,
       },
       normalBinaryIdentities: this.identities,
+      nativeEvidenceDrivers: Object.fromEntries(
+        ["cache-evidence.ts", "native-semantic-state.ts", "native-source-evidence.ts"].map(
+          (file) => [file, sha(fs.readFileSync(path.join(ROOT, file)))],
+        ),
+      ),
       prepOnlyOrigin: true,
     });
   }
