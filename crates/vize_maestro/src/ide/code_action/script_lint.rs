@@ -56,6 +56,7 @@ impl CodeActionService {
         range: Range,
         lint: &ScriptLint,
         requested: &[Diagnostic],
+        #[cfg(feature = "native")] stamp: Option<super::versioned_lint_edits::LintEditStamp>,
     ) -> Vec<CodeActionOrCommand> {
         let Some(descriptor) = ctx.descriptor() else {
             return Vec::new();
@@ -85,16 +86,33 @@ impl CodeActionService {
             };
 
             let relative_start = start.saturating_sub(block.loc.start);
-            let edit = script_suppression_edit(
-                &ctx.content,
+            let Some(edit) = script_suppression_edit(
                 &block.content,
                 block.loc.start,
                 relative_start,
                 lint_diag.rule_name,
                 newline,
-            );
-            let mut changes = std::collections::HashMap::new();
-            changes.insert(ctx.uri.clone(), vec![edit]);
+            ) else {
+                continue;
+            };
+            #[cfg(feature = "native")]
+            let workspace = match stamp {
+                Some(stamp) => {
+                    let Some(workspace) = super::versioned_lint_edits::workspace_edit(
+                        ctx,
+                        stamp,
+                        &ctx.content,
+                        0,
+                        &[edit],
+                    ) else {
+                        continue;
+                    };
+                    workspace
+                }
+                None => unversioned_suppression_edit(ctx, edit),
+            };
+            #[cfg(not(feature = "native"))]
+            let workspace = unversioned_suppression_edit(ctx, edit);
             let action = CodeAction {
                 title: format!(
                     "Suppress with eslint-disable-next-line ({})",
@@ -102,11 +120,7 @@ impl CodeActionService {
                 ),
                 kind: Some(CodeActionKind::QUICKFIX),
                 diagnostics: (!diagnostics.is_empty()).then_some(diagnostics),
-                edit: Some(WorkspaceEdit {
-                    changes: Some(changes),
-                    document_changes: None,
-                    change_annotations: None,
-                }),
+                edit: Some(workspace),
                 command: None,
                 is_preferred: Some(false),
                 disabled: None,
@@ -120,13 +134,12 @@ impl CodeActionService {
 }
 
 pub(super) fn script_suppression_edit(
-    source: &str,
     block_content: &str,
     block_start: usize,
     relative_start: usize,
     rule_name: &str,
     newline: &str,
-) -> TextEdit {
+) -> Option<vize_patina::TextEdit> {
     let line_start = block_content
         .get(..relative_start)
         .and_then(|head| head.rfind('\n'))
@@ -148,29 +161,23 @@ pub(super) fn script_suppression_edit(
         if let Some(previous_line) = block_content.get(previous_start..previous_end) {
             const DIRECTIVE: &str = "// eslint-disable-next-line ";
             if previous_line.trim_start().starts_with(DIRECTIVE) {
-                let start = block_start + previous_start;
-                let end = block_start + previous_end;
-                let (start_line, start_character) = offset_to_line_col(source, start);
-                let (end_line, end_character) = offset_to_line_col(source, end);
-                return TextEdit {
-                    range: Range::new(
-                        Position::new(start_line, start_character),
-                        Position::new(end_line, end_character),
-                    ),
-                    new_text: format!("{previous_line}, {rule_name}"),
-                };
+                let start = u32::try_from(block_start.checked_add(previous_start)?).ok()?;
+                let end = u32::try_from(block_start.checked_add(previous_end)?).ok()?;
+                return Some(vize_patina::TextEdit::new(
+                    start,
+                    end,
+                    format!("{previous_line}, {rule_name}"),
+                ));
             }
         }
     }
 
-    let insert_offset = block_start + line_start;
-    let (line, character) = offset_to_line_col(source, insert_offset);
-    let insert_position = Position { line, character };
+    let insert_offset = u32::try_from(block_start.checked_add(line_start)?).ok()?;
     let indent = get_line_indent(block_content, relative_start);
-    TextEdit {
-        range: Range::new(insert_position, insert_position),
-        new_text: format!("{indent}// eslint-disable-next-line {rule_name}{newline}"),
-    }
+    Some(vize_patina::TextEdit::insert(
+        insert_offset,
+        format!("{indent}// eslint-disable-next-line {rule_name}{newline}"),
+    ))
 }
 
 fn script_block_at<'a>(
@@ -197,3 +204,31 @@ fn absolute_range(source: &str, start: usize, end: usize) -> Range {
         Position::new(end_line, end_character),
     )
 }
+
+fn unversioned_suppression_edit(ctx: &IdeContext, edit: vize_patina::TextEdit) -> WorkspaceEdit {
+    let edit = lsp_suppression_edit(&ctx.content, edit);
+    WorkspaceEdit {
+        changes: Some(std::collections::HashMap::from([(
+            ctx.uri.clone(),
+            vec![edit],
+        )])),
+        document_changes: None,
+        change_annotations: None,
+    }
+}
+
+pub(super) fn lsp_suppression_edit(source: &str, edit: vize_patina::TextEdit) -> TextEdit {
+    let (start_line, start_character) = offset_to_line_col(source, edit.start as usize);
+    let (end_line, end_character) = offset_to_line_col(source, edit.end as usize);
+    TextEdit {
+        range: Range::new(
+            Position::new(start_line, start_character),
+            Position::new(end_line, end_character),
+        ),
+        new_text: edit.new_text.into_string(),
+    }
+}
+
+#[cfg(test)]
+#[cfg(feature = "native")]
+mod versioned_tests;
