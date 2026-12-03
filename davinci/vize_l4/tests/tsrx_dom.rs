@@ -7,7 +7,7 @@ mod cases {
     use std::path::Path;
     use vize_l4::lang::tsrx::{CompileOptions, Target, compile};
 
-    const MODULES: [&str; 18] = [
+    const MODULES: [&str; 19] = [
         "and",
         "attributes",
         "branches",
@@ -17,6 +17,7 @@ mod cases {
         "dynamic",
         "empty",
         "empty-consumers",
+        "empty-fragments",
         "loops",
         "map",
         "nested",
