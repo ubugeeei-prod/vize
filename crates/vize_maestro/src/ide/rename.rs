@@ -113,6 +113,9 @@ impl RenameService {
         {
             return None;
         }
+        if let Some(response) = Self::component_prepare(ctx) {
+            return Some(response);
+        }
         if let Some(response) = Self::private_setup_prepare(ctx) {
             return Some(response);
         }

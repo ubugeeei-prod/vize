@@ -9,6 +9,8 @@ use super::{
 };
 
 #[cfg(test)]
+mod component_tests;
+#[cfg(test)]
 mod prepare_tests;
 #[cfg(test)]
 mod private_tests;
@@ -30,6 +32,9 @@ impl RenameService {
             && crate::ide::corsa_support::in_static_attribute_value(&ctx.content, ctx.offset)
         {
             return None;
+        }
+        if let Some(edit) = Self::component_rename(ctx, new_name) {
+            return Some(edit);
         }
         if let Some(edit) = Self::private_setup_rename(ctx, new_name) {
             return Some(edit);
@@ -88,6 +93,38 @@ impl RenameService {
         // authored edits carry the other blocks of this SFC.
         corsa::merge_authored_rename(ctx, corsa_result, Self::rename(ctx, new_name))
             .filter(|edit| corsa::RenameScope::native(ctx).admits_authored(edit))
+    }
+
+    fn component_rename(ctx: &IdeContext<'_>, new_name: &str) -> Option<WorkspaceEdit> {
+        if !Self::is_valid_identifier(new_name) || Self::is_keyword(new_name) {
+            return None;
+        }
+        let resident = Self::private_rename_resident(ctx)?;
+        let edits = crate::ide::references::structural::component_rename(ctx, new_name)?;
+        if edits.is_empty() {
+            return None;
+        }
+        let mut changes = std::collections::HashMap::new();
+        changes.insert(ctx.uri.clone(), edits);
+        let edit = WorkspaceEdit {
+            changes: Some(changes),
+            ..Default::default()
+        };
+        if !corsa::RenameScope::native(ctx).admits_authored(&edit)
+            || Self::private_rename_resident(ctx)? != resident
+        {
+            return None;
+        }
+        Some(edit)
+    }
+
+    pub(super) fn component_prepare(ctx: &IdeContext<'_>) -> Option<PrepareRenameResponse> {
+        let resident = Self::private_rename_resident(ctx)?;
+        let range = crate::ide::references::structural::component_prepare(ctx)?;
+        if Self::private_rename_resident(ctx)? != resident {
+            return None;
+        }
+        Some(PrepareRenameResponse::Range(range))
     }
 
     /// Return only a complete transaction for one positively proved private

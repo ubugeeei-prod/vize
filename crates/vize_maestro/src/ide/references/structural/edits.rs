@@ -7,6 +7,10 @@ use oxc_syntax::node::NodeId;
 #[derive(Clone, Copy)]
 pub(super) enum Kind {
     Identifier,
+    #[cfg(feature = "native")]
+    ComponentPascal,
+    #[cfg(feature = "native")]
+    ComponentKebab,
     ObjectShorthand,
     ImportShorthand,
     ExportShorthand,
@@ -40,6 +44,10 @@ pub(super) fn kind(semantic: &Semantic<'_>, node: NodeId) -> Kind {
 pub(super) fn render(kind: Kind, original: &str, new: &str) -> std::string::String {
     match kind {
         Kind::Identifier => new.into(),
+        #[cfg(feature = "native")]
+        Kind::ComponentPascal => new.into(),
+        #[cfg(feature = "native")]
+        Kind::ComponentKebab => super::component::hyphenate(new),
         Kind::ObjectShorthand => vize_l0::cstr!("{original}: {new}").into(),
         Kind::ImportShorthand => vize_l0::cstr!("{original} as {new}").into(),
         Kind::ExportShorthand => vize_l0::cstr!("{new} as {original}").into(),

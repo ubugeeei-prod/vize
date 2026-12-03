@@ -8,6 +8,8 @@ use oxc_parser::Parser;
 use oxc_semantic::SemanticBuilder;
 use oxc_span::{SourceType, Span};
 
+#[cfg(feature = "native")]
+mod component;
 mod edits;
 mod guard;
 pub(super) mod snapshot;
@@ -175,7 +177,15 @@ fn select(
     new_name: Option<&str>,
     entry: &snapshot::Entry,
 ) -> Option<Vec<Occurrence>> {
-    let occurrences = &entry.facts.occurrences;
+    select_from(ctx, new_name, entry, &entry.facts.occurrences)
+}
+
+fn select_from(
+    ctx: &IdeContext<'_>,
+    new_name: Option<&str>,
+    entry: &snapshot::Entry,
+    occurrences: &[Occurrence],
+) -> Option<Vec<Occurrence>> {
     let scoping = &entry.facts.scoping;
     let candidates: FxHashSet<_> = occurrences
         .iter()
@@ -226,7 +236,14 @@ fn select(
 }
 
 pub(super) fn references(ctx: &IdeContext<'_>, include_declaration: bool) -> Option<Vec<Location>> {
-    let entries = resolve(ctx, None)?;
+    locations(ctx, resolve(ctx, None)?, include_declaration)
+}
+
+fn locations(
+    ctx: &IdeContext<'_>,
+    entries: Vec<Occurrence>,
+    include_declaration: bool,
+) -> Option<Vec<Location>> {
     let declarations: FxHashSet<_> = entries
         .iter()
         .filter(|entry| entry.declaration)
@@ -442,4 +459,41 @@ fn authored_span(
     let (authored_start, authored_end) = map_generated_range_to_source(mappings, start, end)?;
     (source.get(authored_start..authored_end)? == code.get(start..end)?)
         .then_some((authored_start, authored_end))
+}
+
+/// A default-import local alias has no exported binding name to rename. Only
+/// a parser-owned component usage and its exact lexical declaration admit this
+/// route; named imports, public setup exports and uncertain surfaces use native.
+#[cfg(feature = "native")]
+pub(in crate::ide) fn component_references(
+    ctx: &IdeContext<'_>,
+    include_declaration: bool,
+) -> Option<Vec<Location>> {
+    let declaration = component::local_declaration(ctx)?;
+    let entry = resolve_entry(ctx)?;
+    let selected = component::select_local(ctx, None, &entry, declaration)?;
+    locations(ctx, selected, include_declaration)
+}
+
+#[cfg(feature = "native")]
+pub(in crate::ide) fn component_rename(
+    ctx: &IdeContext<'_>,
+    new_name: &str,
+) -> Option<Vec<tower_lsp::lsp_types::TextEdit>> {
+    let declaration = component::local_declaration(ctx)?;
+    let entry = resolve_entry(ctx)?;
+    render_rename(ctx, new_name, || {
+        component::select_local(ctx, Some(new_name), &entry, declaration)
+    })
+}
+
+#[cfg(feature = "native")]
+pub(in crate::ide) fn component_prepare(ctx: &IdeContext<'_>) -> Option<Range> {
+    let declaration = component::local_declaration(ctx)?;
+    let entry = resolve_entry(ctx)?;
+    component::select_local(ctx, None, &entry, declaration)?
+        .iter()
+        .filter_map(|occurrence| occurrence.authored)
+        .find(|&(start, end)| start <= ctx.offset && ctx.offset < end)
+        .map(|span| location(ctx, span).range)
 }
