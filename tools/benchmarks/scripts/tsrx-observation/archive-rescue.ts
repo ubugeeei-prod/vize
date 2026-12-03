@@ -9,6 +9,7 @@ import { runPhaseCommand } from "./phase-driver.ts";
 import { archiveDeadlineMs, BUDGET_LEDGER_ENV, jobDeadlineMs } from "./work-budget.ts";
 import { object } from "./schema.ts";
 import { strictUtf8 } from "./raw-bytes.ts";
+import { retainReadableFallback } from "./readable-fallback.ts";
 
 const inside = (parent: string, child: string) => {
   const path = relative(parent, child);
@@ -40,13 +41,14 @@ export async function archiveRescue(options: {
     }
   };
   let sequence = 0;
-  const command = async (parts: string[]) => {
+  const command = async (parts: string[], maximumMs?: number) => {
     const raw = join(owner, "commands", String(sequence++).padStart(5, "0"));
     await runPhaseCommand({
       command: parts,
       cwd: workspace,
       phase: "archive",
       owner: raw,
+      ...(maximumMs === undefined ? {} : { maximumMs }),
     });
     return raw;
   };
@@ -193,28 +195,68 @@ export async function archiveRescue(options: {
     errors,
   });
   let packaged = false;
+  let readableFallback: string | null = null;
   try {
     assert(!fs.existsSync(options.archive), "archive cannot overwrite existing evidence");
-    await command([
-      "tar",
-      "-czf",
-      resolve(options.archive),
-      "--exclude=tsrx-archive-evidence/commands",
-      "--",
-      ...inputNames,
-      basename(owner),
-    ]);
+    // Recovery consumes the existing archive window, never the upload reserve.
+    const primaryBound = archiveDeadlineMs() - Date.now() - 30_000;
+    assert(primaryBound >= 20, "final tar cannot consume readable-recovery reserve");
+    await command(
+      [
+        "tar",
+        "-czf",
+        resolve(options.archive),
+        "--exclude=tsrx-archive-evidence/commands",
+        "--",
+        ...inputNames,
+        basename(owner),
+      ],
+      primaryBound,
+    );
     packaged = true;
   } catch (error: unknown) {
+    attempt("retain-package-refusal", options.archive, () =>
+      save(join(owner, "strict-package-failure.json"), {
+        archive: resolve(options.archive),
+        error: error instanceof Error ? error.message : String(error),
+        packaged: false,
+        qualified: false,
+        originalRootsPreserved: true,
+      }),
+    );
+    try {
+      const fixed = [
+        "tsrx-protocol-evidence",
+        "tsrx-functional-evidence",
+        "tsrx-cli-evidence",
+        "tsrx-setup-evidence",
+        "tsrx-empty-evidence",
+        "tsrx-empty-evidence-ci-opt",
+        "tsrx-empty-evidence-release",
+      ];
+      const roots = [...new Set([...fixed, ...inputNames])].map((name) => join(workspace, name));
+      const recovery = retainReadableFallback(
+        roots,
+        workspace,
+        join(owner, "readable-fallback"),
+        archiveDeadlineMs(),
+      );
+      readableFallback = join(owner, "readable-fallback.json");
+      save(readableFallback, recovery);
+    } catch (recoveryError: unknown) {
+      recordError("readable-fallback", owner, recoveryError);
+    }
+    // The original strict-package refusal remains the final summary failure.
     recordError("package-evidence", options.archive, error);
   }
   save(join(owner, "package-result.json"), {
     qualified: false,
     packaged,
     archive: resolve(options.archive),
+    readableFallback,
     errors,
   });
-  return { archive: resolve(options.archive), owner, packaged, errors };
+  return { archive: resolve(options.archive), owner, packaged, errors, readableFallback };
 }
 if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const archive = process.argv[2];
