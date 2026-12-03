@@ -71,4 +71,5 @@ required-features = ["resident-template-passes"]
 
 [[example]]
 name = "resident_static_ab"
+path = "examples/resident_static_ab/main.rs"
 required-features = ["resident-template-passes"]
