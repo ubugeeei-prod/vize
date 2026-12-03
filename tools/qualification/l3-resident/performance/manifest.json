@@ -1,0 +1,69 @@
+{
+  "schema": "vize.resident-controller.v1",
+  "base": "9b4af6523004ea4a5389fd1c1d91ee7dcd4005cb",
+  "candidate": "38a0301aee70bb99fcdc9c063dc24502db2821a6",
+  "adapters": [
+    {
+      "path": "crates/vize_incremental/examples/resident_static_ab/main.rs",
+      "sha256": "1025b00f3965f23241ce222dd22f7730fdbad7420c36696e63b6756c53733b53"
+    },
+    {
+      "path": "crates/vize_incremental/examples/resident_static_ab/witness.rs",
+      "sha256": "2de1ef43740ed1b57b8f28c8ee5af172c0d63c0a2bd16a5a926be57d06118399"
+    }
+  ],
+  "files": [
+    {
+      "path": "tools/qualification/l3-resident/performance/build.mts",
+      "bytes": 10463,
+      "sha256": "81c72c77da99039552afc36fd5718d21a63366fa6a36b0c5071df87cf53e9041"
+    },
+    {
+      "path": "tools/qualification/l3-resident/performance/measure.mts",
+      "bytes": 13872,
+      "sha256": "1b8585ccc7e8fd54600412572f084afbdae33ca1a2b017d91fb976d3bbf723d6"
+    },
+    {
+      "path": "tools/qualification/l3-resident/performance/runtime.mts",
+      "bytes": 16763,
+      "sha256": "a95a9b9ed82f24e85e5e842725d11135f939e0bd0ae88239f6ab152467f2b611"
+    },
+    {
+      "path": "tools/qualification/l3-resident/performance/schema.mts",
+      "bytes": 24721,
+      "sha256": "77b893f2aea3454f30289c0a4a55a2ffa3a0fb6b91ec65a7136a4f5cc7da3387"
+    },
+    {
+      "path": "tools/qualification/l3-resident/performance/guards.mts",
+      "bytes": 5072,
+      "sha256": "1341771831452eb9443f2a75d8a3699155a8c3bb735864eac9745be0fd54db60"
+    },
+    {
+      "path": "tools/qualification/l3-resident/performance/custody.mts",
+      "bytes": 4949,
+      "sha256": "e52a2e59ed9abe64e11843d828fb3cbbdf968ffc356de16975e6aa619db2f2bc"
+    },
+    {
+      "path": "tools/qualification/l3-resident/performance/runtime.test.mts",
+      "bytes": 4764,
+      "sha256": "5e9e1a368007be794735d90c4e3b03cce751b9099e37855095416fa74ae37be8"
+    }
+  ],
+  "schedule": {
+    "cells": 14,
+    "BC_pairs": 31,
+    "AA_pairs": 31,
+    "allocation_repeats_per_side": 3,
+    "instruction_repeats_per_side": 3,
+    "processes": 136
+  },
+  "budget": {
+    "build_aggregate_ms": 4500000,
+    "build_command_ms": 2100000,
+    "measurement_aggregate_ms": 900000,
+    "measurement_command_ms": 120000,
+    "raw_stream_bytes": 67108864,
+    "decoded_stream_bytes": 16777216,
+    "cleanup_ms": 2000
+  }
+}
