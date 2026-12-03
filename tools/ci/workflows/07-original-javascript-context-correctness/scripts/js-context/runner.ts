@@ -7,6 +7,7 @@ import { here, plan, requireReviewed, verifyDocumentation } from "./protocol.ts"
 import { prepareEvidenceDirectory } from "./evidence-directory.ts";
 import { sourceState } from "./source-state.ts";
 import { runWitnesses } from "./witnesses.ts";
+import { retainNativeLinkInputs } from "./linked.ts";
 import { retainInputs } from "./retention.ts";
 import { array, equal, invariant, record, sha, text, utf8, writeJson } from "./values.ts";
 function packageArgs(specification: Record<string, unknown>): string[] {
@@ -205,16 +206,20 @@ async function execute(
       driver,
       join(artifacts, "driver-controls"),
     );
-    for (const line of ["# tests 12", "# pass 12", "# fail 0", "# skipped 0", "# cancelled 0"])
+    for (const line of ["# tests 15", "# pass 15", "# fail 0", "# skipped 0", "# cancelled 0"])
       invariant(
         utf8(controlsRaw.stdout).split("\n").includes(line),
-        "Exact twelve driver controls",
+        "Exact fifteen driver controls",
       );
     const identity = utf8(
       run(context, "rustc", ["--version", "--verbose"], source, join(artifacts, "rustc-version"))
         .stdout,
     );
-    invariant(identity.startsWith("rustc 1.100.0 "), "Actual pinned Rust compiler");
+    invariant(
+      identity.startsWith("rustc 1.100.0 ") &&
+        identity.split("\n").includes("host: x86_64-unknown-linux-gnu"),
+      "Actual pinned Linux x64 Rust compiler",
+    );
     run(context, "cargo", ["--version", "--verbose"], source, join(artifacts, "cargo-version"));
     // Exact qualified three Linux process/group controls; no whole-donor-campaign credit.
     const controls = join(artifacts, "linux-budget-controls");
@@ -259,7 +264,22 @@ async function execute(
     mkdirSync(libraryCopies);
     const retained = retainRlibs(libraries, libraryCopies, allBuildArtifacts);
     writeJson(join(artifacts, "rlib-receipt.json"), retained.records);
-    runWitnesses(context, source, artifacts, target, ownerMap, profile, retained, selected);
+    const nativeInputs = retainNativeLinkInputs(
+      rawBuild.stdout,
+      target,
+      join(artifacts, "native-link-inputs"),
+    );
+    runWitnesses(
+      context,
+      source,
+      artifacts,
+      target,
+      ownerMap,
+      profile,
+      retained,
+      nativeInputs,
+      selected,
+    );
     complete = true;
   } catch (error: unknown) {
     failure = error;
@@ -288,6 +308,7 @@ async function execute(
     source: selected.source,
     runtime: 27,
     positive: 7,
+    positiveExecutions: 7,
     negative: 7,
     poststate,
     nativeFacts: false,
@@ -305,6 +326,7 @@ export async function main(argv: readonly string[]): Promise<void> {
         reviewed: selected.reviewed,
         runtime: 27,
         positive: 7,
+        positiveExecutions: 7,
         negative: 7,
         rustExecuted: false,
       }),

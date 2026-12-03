@@ -17,6 +17,7 @@ export interface CompileCase {
   negativeSha256: string;
   positive: string;
   positiveSha256: string;
+  positiveStdout: string;
   expectedCode: string | null;
   expectedMessage: string | null;
   target: string;
@@ -30,7 +31,14 @@ export function plan(value?: unknown) {
   );
   equal(
     row.counts,
-    { runtime: 27, negative: 7, positive: 7, qualifiedLinuxBudgetControls: 3, driverControls: 12 },
+    {
+      runtime: 27,
+      negative: 7,
+      positive: 7,
+      qualifiedLinuxBudgetControls: 3,
+      driverControls: 15,
+      positiveExecutions: 7,
+    },
     "Exact frozen witness partitions",
   );
   const source = record(row.source, "source");
@@ -72,12 +80,18 @@ export function plan(value?: unknown) {
       negativeSha256: text(entry.negativeSha256, "negative hash"),
       positive: text(entry.positive, "positive"),
       positiveSha256: text(entry.positiveSha256, "positive hash"),
+      positiveStdout: text(entry.positiveStdout, "positive stdout"),
       expectedCode: entry.expectedCode === null ? null : text(entry.expectedCode, "expected code"),
       expectedMessage:
         entry.expectedMessage === null ? null : text(entry.expectedMessage, "message"),
       target: text(entry.target, "target"),
     };
     invariant(/^[a-z_]+$/.test(result.id), "Fixture identity");
+    equal(
+      result.positiveStdout,
+      `original-js-positive:${result.id}:linked-owner-ok\n`,
+      "Declared linked owner execution witness",
+    );
     for (const kind of ["negative", "positive"] as const) {
       invariant(result[kind] === `fixtures/${result.id}.${kind}.rs`, "Fixture path");
       invariant(

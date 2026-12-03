@@ -1,0 +1,18 @@
+{
+  "schema": "vize.original-js-linked-positive-recipe.v1",
+  "source": "3b551e342945928d30eefa600089b880e593c1d1",
+  "host": "x86_64-unknown-linux-gnu",
+  "crateType": "bin",
+  "emit": "link",
+  "compilerArgs": [
+    "-Copt-level=0",
+    "-Cdebuginfo=0",
+    "-Cdebug-assertions=yes",
+    "-Coverflow-checks=yes",
+    "-Cpanic=unwind",
+    "-Ccodegen-units=256"
+  ],
+  "profile": "ci",
+  "nativeLinkSearch": "Exact recorded Cargo build-script linked_paths; dependency native-link declarations stay in the source-built rlib metadata; no fabricated -l flags",
+  "metadataFallback": false
+}

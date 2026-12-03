@@ -265,10 +265,11 @@
       "negative": "fixtures/declarations_private.negative.rs",
       "negativeSha256": "d339248d1847781dc843f9397ca74e76ee74e2d5b306187d34a5a5c44a674958",
       "positive": "fixtures/declarations_private.positive.rs",
-      "positiveSha256": "aa0fa9e2746eca691fb5b406166456dde49c169275469bf0b743769385ae5b61",
+      "positiveSha256": "f447e6dcf1e60347b3586be6bf3fcb4d39ff79628e2ba9b8a93ac8cea38a231a",
       "expectedCode": "E0451",
       "expectedMessage": null,
-      "target": "AdmittedScriptDeclarations { original, admitted, block }"
+      "target": "AdmittedScriptDeclarations { original, admitted, block }",
+      "positiveStdout": "original-js-positive:declarations_private:linked-owner-ok\n"
     },
     {
       "id": "declarations_owner_drop",
@@ -278,10 +279,11 @@
       "negative": "fixtures/declarations_owner_drop.negative.rs",
       "negativeSha256": "cc86bbf576687c16574391491e28653bf3fd9a0ff877d36e1942889029acb3a2",
       "positive": "fixtures/declarations_owner_drop.positive.rs",
-      "positiveSha256": "01ed0c3df195689ed66d5b51102e935512ea12a0ff2e40c71e0db8f18e7e8c96",
+      "positiveSha256": "e76321b95247ee68cfb40594c2c72a659a9fedd7c4616e29848204fe11f67c7b",
       "expectedCode": "E0505",
       "expectedMessage": null,
-      "target": "drop(owner);"
+      "target": "drop(owner);",
+      "positiveStdout": "original-js-positive:declarations_owner_drop:linked-owner-ok\n"
     },
     {
       "id": "declarations_lifetime",
@@ -291,10 +293,11 @@
       "negative": "fixtures/declarations_lifetime.negative.rs",
       "negativeSha256": "35d2436134eaa729fd7044c4122a4d6f6ab0cbcfd51cbf8ef18ae3380376f5cd",
       "positive": "fixtures/declarations_lifetime.positive.rs",
-      "positiveSha256": "c8989687f5684489a7700431a27082268107b53577bc590b08624312cc007d9b",
+      "positiveSha256": "6fb29be233a757cdce9523b905ded2511aacfd8037f8357bd8366f5afb95cafa",
       "expectedCode": null,
       "expectedMessage": "lifetime may not live long enough",
-      "target": "view.program()"
+      "target": "view.program()",
+      "positiveStdout": "original-js-positive:declarations_lifetime:linked-owner-ok\n"
     },
     {
       "id": "file_context_private",
@@ -304,10 +307,11 @@
       "negative": "fixtures/file_context_private.negative.rs",
       "negativeSha256": "500194b95e621076efb2a95c7d694247113c4fe807dde652cafd90370effb15c",
       "positive": "fixtures/file_context_private.positive.rs",
-      "positiveSha256": "c169e2e73c248d651c4625c2c770cec8dd524f857fed56210284dbbd93897598",
+      "positiveSha256": "47398d957b3ac3c6cbf0fd02bc237c2e734a017ee4546ee1d4d167c7c4597351",
       "expectedCode": "E0451",
       "expectedMessage": null,
-      "target": "AdmittedJavaScriptContext { native, selected, declarations, unit }"
+      "target": "AdmittedJavaScriptContext { native, selected, declarations, unit }",
+      "positiveStdout": "original-js-positive:file_context_private:linked-owner-ok\n"
     },
     {
       "id": "file_context_lifetime",
@@ -317,10 +321,11 @@
       "negative": "fixtures/file_context_lifetime.negative.rs",
       "negativeSha256": "00d9310922f82e932d3a2e9d8b877ab4108c376730c880299a1501ed32f29b5e",
       "positive": "fixtures/file_context_lifetime.positive.rs",
-      "positiveSha256": "c169e2e73c248d651c4625c2c770cec8dd524f857fed56210284dbbd93897598",
+      "positiveSha256": "d44004afe2236c7012b2f9114ed96d1a17ff189a11a3c296e8fe54bf6fb83fd0",
       "expectedCode": "E0515",
       "expectedMessage": null,
-      "target": "AdmittedJavaScriptContext::from_observation(&owner).unwrap()"
+      "target": "AdmittedJavaScriptContext::from_observation(&owner).unwrap()",
+      "positiveStdout": "original-js-positive:file_context_lifetime:linked-owner-ok\n"
     },
     {
       "id": "parser_setup_private",
@@ -330,10 +335,11 @@
       "negative": "fixtures/parser_setup_private.negative.rs",
       "negativeSha256": "d278294cc35b7be8a7c577d458964b9247da3a495c1068212620d0b3a684af50",
       "positive": "fixtures/parser_setup_private.positive.rs",
-      "positiveSha256": "05c1cdc7644af8a8a7c72ed83f3779ce7496f468dd1e09e7562625a64e304701",
+      "positiveSha256": "7a89bbd1dc66d7baffed5a6e2c52e06943b334794097abe4bb9db9911b8280fd",
       "expectedCode": "E0451",
       "expectedMessage": null,
-      "target": "OriginalJavaScriptSetup { owner, declarations, container_index: 0 }"
+      "target": "OriginalJavaScriptSetup { owner, declarations, container_index: 0 }",
+      "positiveStdout": "original-js-positive:parser_setup_private:linked-owner-ok\n"
     },
     {
       "id": "parser_setup_lifetime",
@@ -343,10 +349,11 @@
       "negative": "fixtures/parser_setup_lifetime.negative.rs",
       "negativeSha256": "72203a390302c1c6443e90aaff8cf0b87cef07cdb63e86ab706df13b85e52b3d",
       "positive": "fixtures/parser_setup_lifetime.positive.rs",
-      "positiveSha256": "05c1cdc7644af8a8a7c72ed83f3779ce7496f468dd1e09e7562625a64e304701",
+      "positiveSha256": "c278dde36d69aecb5ad237ca4bd78a32ebdf34f61ffaa306ad7bdcdb4dfd7e87",
       "expectedCode": "E0515",
       "expectedMessage": null,
-      "target": "OriginalJavaScriptSetup::from_observation(&owner).unwrap()"
+      "target": "OriginalJavaScriptSetup::from_observation(&owner).unwrap()",
+      "positiveStdout": "original-js-positive:parser_setup_lifetime:linked-owner-ok\n"
     }
   ],
   "counts": {
@@ -354,7 +361,8 @@
     "negative": 7,
     "positive": 7,
     "qualifiedLinuxBudgetControls": 3,
-    "driverControls": 12
+    "driverControls": 15,
+    "positiveExecutions": 7
   },
   "donor": {
     "head": "8a15781296b725703de6f5c0931f89635aa9f62e",
@@ -466,5 +474,6 @@
     "artifact": 15648114376,
     "artifactZipSha256": "9b9cc177d6c8054de8c435285ca2c3368e03bfc3840ac68ad55da29a985a4d0e",
     "limit": "Original L3 owner template provenance only; no compiled credit for these seven new JavaScript cases."
-  }
+  },
+  "positiveLinkRecipeSha256": "f77fac2cdee8654bb9820bede2a3cb43fd9288542b2fe12b4d03dfabf0113e29"
 }

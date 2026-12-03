@@ -1,6 +1,7 @@
 import { existsSync, lstatSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { CompileCase } from "./protocol.ts";
+import { linkedElf } from "./linked.ts";
 import type { Result } from "./custody.ts";
 import { array, equal, invariant, natural, parse, record, text, utf8 } from "./values.ts";
 function point(bytes: Buffer, offset: number): { line: number; column: number } {
@@ -60,8 +61,9 @@ export function validateCompiler(
         lstatSync(emitted).isFile() &&
         !lstatSync(emitted).isSymbolicLink() &&
         lstatSync(emitted).size > 0,
-      "Real positive compiler metadata/exit required",
+      "Real positive linked compiler artifact/exit required",
     );
+    linkedElf(emitted);
     return diagnostics;
   }
   const summary = errors.filter((row) =>

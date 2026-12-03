@@ -7,6 +7,13 @@ import { cargoMessages, retainRlibs, selectArtifacts } from "./artifacts.ts";
 import { cleanGroup, validateList, validateRuntime, type Result } from "./custody.ts";
 import { validateCompiler } from "./diagnostics.ts";
 import { here, plan, requireReviewed, verifyDocumentation } from "./protocol.ts";
+import {
+  copyLinkedElf,
+  linkedElf,
+  requireNativeLinkInputs,
+  retainNativeLinkInputs,
+  validatePositiveExecution,
+} from "./linked.ts";
 import { prepareEvidenceDirectory } from "./evidence-directory.ts";
 import { sourceState } from "./source-state.ts";
 import { parse, record, utf8 } from "./values.ts";
@@ -319,6 +326,96 @@ test("separate exact prelude admits a fresh result root and rejects every preexi
     assert.throws(() => prepareEvidenceDirectory(prelude, prelude, deadline));
     writeFileSync(join(prelude, "unknown.txt"), "foreign");
     assert.throws(() => prepareEvidenceDirectory(join(root, "another-result"), prelude, deadline));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("linked ELF structural and copy guards refuse metadata, altered architecture and changed bytes", () => {
+  const root = mkdtempSync(join(tmpdir(), "js-context-elf-"));
+  try {
+    const input = join(root, "built"),
+      copied = join(root, "copy");
+    writeFileSync(input, "metadata-only");
+    assert.throws(() => linkedElf(input));
+    const header = Buffer.alloc(64);
+    Buffer.from([127, 69, 76, 70, 2, 1, 1]).copy(header);
+    header.writeUInt16LE(3, 16);
+    header.writeUInt16LE(62, 18);
+    header.writeUInt32LE(1, 20);
+    header.writeUInt16LE(64, 52);
+    writeFileSync(input, header);
+    const identity = copyLinkedElf(input, copied);
+    assert.equal(identity.sha256, linkedElf(input).sha256);
+    const foreign = Buffer.from(header);
+    foreign.writeUInt16LE(183, 18);
+    writeFileSync(input, foreign);
+    assert.throws(() => linkedElf(input));
+    header[63] = 1;
+    writeFileSync(copied, header);
+    assert.notEqual(linkedElf(copied).sha256, identity.sha256);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+test("linked positive execution requires its declared observable witness and clean owned completion", () => {
+  const item = plan().cases[0];
+  assert.ok(item);
+  const group = {
+    exitCode: 0,
+    signal: null,
+    spawnError: null,
+    budgetExhaustedBeforeSpawn: false,
+    groupFinalization: { forcedCleanup: false, drained: true, termSent: false, killSent: false },
+  };
+  const valid: Result = {
+    stdout: Buffer.from(item.positiveStdout),
+    stderr: Buffer.alloc(0),
+    status: { exitCode: 0, signal: null, spawnError: null },
+    supervision: group,
+  };
+  validatePositiveExecution(valid, item.positiveStdout);
+  for (const changed of [
+    { ...valid, stdout: Buffer.alloc(0) },
+    { ...valid, stdout: Buffer.from("wrapper-only") },
+    { ...valid, stderr: Buffer.from("panic") },
+    { ...valid, status: { ...valid.status, exitCode: 1 } },
+    {
+      ...valid,
+      supervision: {
+        ...group,
+        groupFinalization: { ...group.groupFinalization, forcedCleanup: true },
+      },
+    },
+  ])
+    assert.throws(() => validatePositiveExecution(changed, item.positiveStdout));
+});
+
+test("native link inputs are copied from the exact fresh build target and copied graph mutations refuse", () => {
+  const root = mkdtempSync(join(tmpdir(), "js-context-native-link-"));
+  try {
+    const target = join(root, "target"),
+      native = join(target, "ci/build/psm/out"),
+      retained = join(root, "retained");
+    mkdirSync(native, { recursive: true });
+    writeFileSync(join(native, "libpsm_s.a"), "source-built-archive-fixture");
+    const cargo = Buffer.from(
+      JSON.stringify({ reason: "build-script-executed", linked_paths: [`native=${native}`] }),
+    );
+    const inputs = retainNativeLinkInputs(cargo, target, retained);
+    assert.equal(inputs.files.length, 1);
+    requireNativeLinkInputs(inputs);
+    const copied = inputs.files[0];
+    assert.ok(copied);
+    assert.deepEqual(readFileSync(copied.retained), readFileSync(copied.original));
+    writeFileSync(copied.original, "later-build-output");
+    requireNativeLinkInputs(inputs);
+    writeFileSync(copied.retained, "changed-retained-graph");
+    assert.throws(() => requireNativeLinkInputs(inputs));
+    const foreign = Buffer.from(
+      JSON.stringify({ reason: "build-script-executed", linked_paths: [`native=${root}`] }),
+    );
+    assert.throws(() => retainNativeLinkInputs(foreign, target, join(root, "foreign-copy")));
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
