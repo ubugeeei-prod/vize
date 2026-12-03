@@ -97,6 +97,8 @@ jobs:
             ${{ runner.temp }}/upstream-style-products/final-controls/**
             ${{ runner.temp }}/upstream-style-products/owner-controls/**
             ${{ runner.temp }}/upstream-style-products/domain-controls/**
+            !${{ runner.temp }}/upstream-style-products/domain-controls/**/node_modules
+            !${{ runner.temp }}/upstream-style-products/domain-controls/**/node_modules/**
             ${{ runner.temp }}/upstream-style-products/references/*.json
           if-no-files-found: error
           retention-days: 14
