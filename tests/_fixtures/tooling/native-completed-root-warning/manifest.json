@@ -1,0 +1,14 @@
+{
+  "schema": "vize.nativeCompletedRootWarning.fixture.v1",
+  "run": 47066414653,
+  "job": 144114442180,
+  "artifact": 15699613955,
+  "head": "c99fffe98a1817dca344f10a9f9af722e22bc265",
+  "source": "13fa41356d075047a229f580014b637d3bbeb57f",
+  "sdk": "7.0.2",
+  "fixtureSha256": "0c80592d51b87a28e349235a6cc83f6e5920131d6f34fad6941b04801f68f4d1",
+  "fixtureBytes": 10844429,
+  "originalMergedTraceSha256": "9baf0aa3037c1ee37ea5e3e8e0748c8e5334aa666a161c2993a6d279efc7944d",
+  "originalMergedTraceBytes": 1050421063,
+  "scope": "Original captured owner, IO, channels and provenance without payload, ID, position or path normalization. Historical before-only refusal; no native, functional, lifecycle or registration qualification."
+}

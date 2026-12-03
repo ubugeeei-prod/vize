@@ -416,25 +416,20 @@
     },
     "slots/object-children-value": {
       "verdict": "divergent",
-      "basis": "Vapor differs from vue-jsx-vapor in dom, text; VDOM differs from Babel in dom, text, elementIdentities across the falsy, array and nested-VNode phases",
+      "basis": "VDOM matches Babel for every falsy, array and nested-VNode phase; Vapor retains the recorded dom, text difference from vue-jsx-vapor",
       "differs": ["dom", "text"],
-      "issue": 12322,
-      "vdomDiffers": ["dom", "text", "elementIdentities"],
-      "vdomIssue": 12322
+      "issue": 12322
     },
     "slots/render-prop-value": {
       "verdict": "divergent",
-      "basis": "Vapor differs from vue-jsx-vapor in dom, text; VDOM differs from Babel in dom, text, elementIdentities across the falsy, array and nested-VNode phases",
+      "basis": "VDOM matches Babel for every falsy, array and nested-VNode phase; Vapor retains the recorded dom, text difference from vue-jsx-vapor",
       "differs": ["dom", "text"],
-      "issue": 12322,
-      "vdomDiffers": ["dom", "text", "elementIdentities"],
-      "vdomIssue": 12322
+      "issue": 12322
     },
     "slots/scoped-param-value": {
-      "verdict": "divergent",
-      "basis": "VDOM differs from Babel in dom, text, elementIdentities across the falsy, array and nested-VNode phases",
-      "vdomDiffers": ["dom", "text", "elementIdentities"],
-      "vdomIssue": 12322
+      "verdict": "equivalent",
+      "basis": "Both Vize backends match their own reference across every value/update phase; Babel normalizes JSX child values while vue-jsx-vapor retains its recorded text behavior",
+      "referenceConflicts": [8]
     },
     "slots/v-slots-with-children-value": {
       "verdict": "divergent",
@@ -450,19 +445,15 @@
     },
     "slots/v-slots-object-literal-value": {
       "verdict": "divergent",
-      "basis": "Vapor differs from vue-jsx-vapor in dom, text; VDOM differs from Babel in dom, text, elementIdentities across the falsy, array and nested-VNode phases",
+      "basis": "VDOM matches Babel for every falsy, array and nested-VNode phase; Vapor retains the recorded dom, text difference from vue-jsx-vapor",
       "differs": ["dom", "text"],
-      "issue": 12322,
-      "vdomDiffers": ["dom", "text", "elementIdentities"],
-      "vdomIssue": 12322
+      "issue": 12322
     },
     "slots/v-slots-object-with-children-value": {
       "verdict": "divergent",
-      "basis": "Vapor differs from vue-jsx-vapor in dom, text; VDOM differs from Babel in dom, text, elementIdentities across the falsy, array and nested-VNode phases",
+      "basis": "VDOM matches Babel for every falsy, array and nested-VNode phase; Vapor retains the recorded dom, text difference from vue-jsx-vapor",
       "differs": ["dom", "text"],
-      "issue": 12322,
-      "vdomDiffers": ["dom", "text", "elementIdentities"],
-      "vdomIssue": 12322
+      "issue": 12322
     },
     "slots/element-children-value": {
       "verdict": "equivalent",
@@ -474,10 +465,9 @@
       "basis": "both Vize/reference pairs agree across the falsy, array and nested-VNode phases"
     },
     "children/text-mix-value": {
-      "verdict": "divergent",
-      "basis": "VDOM differs from Babel in dom, text, elementIdentities across the falsy, array and nested-VNode phases",
-      "vdomDiffers": ["dom", "text", "elementIdentities"],
-      "vdomIssue": 12322
+      "verdict": "equivalent",
+      "basis": "Both Vize backends match their own reference across every value/update phase; Babel normalizes JSX child values while vue-jsx-vapor retains its recorded text behavior",
+      "referenceConflicts": [8]
     },
     "children/spread-child-value": {
       "verdict": "equivalent",
@@ -530,17 +520,16 @@
     },
     "optimize/slots-stability-value": {
       "verdict": "divergent",
-      "basis": "Vapor differs from vue-jsx-vapor in dom, text; VDOM differs from Babel in dom, text, elementIdentities across the falsy, array and nested-VNode phases",
+      "basis": "VDOM normalizes slot values as JSX children; the optimize:true Babel reference keeps its recorded primitive-slot and header update differences; Vapor is unchanged",
       "differs": ["dom", "text"],
       "issue": 12322,
-      "vdomDiffers": ["dom", "text", "elementIdentities"],
+      "vdomDiffers": ["dom", "text"],
       "vdomIssue": 12322
     },
     "optimize/scoped-slot-stability-value": {
-      "verdict": "divergent",
-      "basis": "VDOM differs from Babel in dom, text, elementIdentities across the falsy, array and nested-VNode phases",
-      "vdomDiffers": ["dom", "text", "elementIdentities"],
-      "vdomIssue": 12322
+      "verdict": "equivalent",
+      "basis": "Both Vize backends match their own reference across every value/update phase; Babel normalizes JSX child values while vue-jsx-vapor retains its recorded text behavior",
+      "referenceConflicts": [8]
     },
     "optimize/v-slots-stability-value": {
       "verdict": "divergent",

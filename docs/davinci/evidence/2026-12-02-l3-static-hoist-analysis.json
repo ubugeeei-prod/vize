@@ -1,0 +1,238 @@
+{
+  "schema": "vize.l3-static-hoist.analysis-replay.v1",
+  "source": "9c358343c6827a8f289867738745bc3adb513350",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "machine": "arm64",
+  "scope": "analysis-only; same source; baseline separate L2 static_facts plus default L3 decisions; candidate combined L3 decisions; parsing/lowering/validation excluded",
+  "samples": [
+    {
+      "pair": 0,
+      "baseline": {
+        "feature": false,
+        "iterations": 50000,
+        "inputs": 7,
+        "nodes": 42,
+        "checksum": 3200000,
+        "nanoseconds": 566784875
+      },
+      "combined": {
+        "feature": true,
+        "iterations": 50000,
+        "inputs": 7,
+        "nodes": 42,
+        "checksum": 3200000,
+        "nanoseconds": 521122166
+      },
+      "ratio": 0.9194355548037516
+    },
+    {
+      "pair": 1,
+      "baseline": {
+        "feature": false,
+        "iterations": 50000,
+        "inputs": 7,
+        "nodes": 42,
+        "checksum": 3200000,
+        "nanoseconds": 542642709
+      },
+      "combined": {
+        "feature": true,
+        "iterations": 50000,
+        "inputs": 7,
+        "nodes": 42,
+        "checksum": 3200000,
+        "nanoseconds": 515287292
+      },
+      "ratio": 0.9495885293466645
+    },
+    {
+      "pair": 2,
+      "baseline": {
+        "feature": false,
+        "iterations": 50000,
+        "inputs": 7,
+        "nodes": 42,
+        "checksum": 3200000,
+        "nanoseconds": 566329291
+      },
+      "combined": {
+        "feature": true,
+        "iterations": 50000,
+        "inputs": 7,
+        "nodes": 42,
+        "checksum": 3200000,
+        "nanoseconds": 511610500
+      },
+      "ratio": 0.9033799030536106
+    },
+    {
+      "pair": 3,
+      "baseline": {
+        "feature": false,
+        "iterations": 50000,
+        "inputs": 7,
+        "nodes": 42,
+        "checksum": 3200000,
+        "nanoseconds": 567848416
+      },
+      "combined": {
+        "feature": true,
+        "iterations": 50000,
+        "inputs": 7,
+        "nodes": 42,
+        "checksum": 3200000,
+        "nanoseconds": 506356958
+      },
+      "ratio": 0.8917114915400239
+    },
+    {
+      "pair": 4,
+      "baseline": {
+        "feature": false,
+        "iterations": 50000,
+        "inputs": 7,
+        "nodes": 42,
+        "checksum": 3200000,
+        "nanoseconds": 541529167
+      },
+      "combined": {
+        "feature": true,
+        "iterations": 50000,
+        "inputs": 7,
+        "nodes": 42,
+        "checksum": 3200000,
+        "nanoseconds": 503136792
+      },
+      "ratio": 0.9291037725397346
+    },
+    {
+      "pair": 5,
+      "baseline": {
+        "feature": false,
+        "iterations": 50000,
+        "inputs": 7,
+        "nodes": 42,
+        "checksum": 3200000,
+        "nanoseconds": 565740167
+      },
+      "combined": {
+        "feature": true,
+        "iterations": 50000,
+        "inputs": 7,
+        "nodes": 42,
+        "checksum": 3200000,
+        "nanoseconds": 509907000
+      },
+      "ratio": 0.9013095228926886
+    },
+    {
+      "pair": 6,
+      "baseline": {
+        "feature": false,
+        "iterations": 50000,
+        "inputs": 7,
+        "nodes": 42,
+        "checksum": 3200000,
+        "nanoseconds": 545788084
+      },
+      "combined": {
+        "feature": true,
+        "iterations": 50000,
+        "inputs": 7,
+        "nodes": 42,
+        "checksum": 3200000,
+        "nanoseconds": 514344916
+      },
+      "ratio": 0.9423894201398505
+    },
+    {
+      "pair": 7,
+      "baseline": {
+        "feature": false,
+        "iterations": 50000,
+        "inputs": 7,
+        "nodes": 42,
+        "checksum": 3200000,
+        "nanoseconds": 542929833
+      },
+      "combined": {
+        "feature": true,
+        "iterations": 50000,
+        "inputs": 7,
+        "nodes": 42,
+        "checksum": 3200000,
+        "nanoseconds": 521948667
+      },
+      "ratio": 0.961355658273433
+    },
+    {
+      "pair": 8,
+      "baseline": {
+        "feature": false,
+        "iterations": 50000,
+        "inputs": 7,
+        "nodes": 42,
+        "checksum": 3200000,
+        "nanoseconds": 552045959
+      },
+      "combined": {
+        "feature": true,
+        "iterations": 50000,
+        "inputs": 7,
+        "nodes": 42,
+        "checksum": 3200000,
+        "nanoseconds": 511706334
+      },
+      "ratio": 0.9269270531876134
+    },
+    {
+      "pair": 9,
+      "baseline": {
+        "feature": false,
+        "iterations": 50000,
+        "inputs": 7,
+        "nodes": 42,
+        "checksum": 3200000,
+        "nanoseconds": 542424667
+      },
+      "combined": {
+        "feature": true,
+        "iterations": 50000,
+        "inputs": 7,
+        "nodes": 42,
+        "checksum": 3200000,
+        "nanoseconds": 504310292
+      },
+      "ratio": 0.9297333301400174
+    },
+    {
+      "pair": 10,
+      "baseline": {
+        "feature": false,
+        "iterations": 50000,
+        "inputs": 7,
+        "nodes": 42,
+        "checksum": 3200000,
+        "nanoseconds": 586665375
+      },
+      "combined": {
+        "feature": true,
+        "iterations": 50000,
+        "inputs": 7,
+        "nodes": 42,
+        "checksum": 3200000,
+        "nanoseconds": 504820208
+      },
+      "ratio": 0.8604908854557848
+    }
+  ],
+  "summary": {
+    "pairs": 11,
+    "baselineMedianMs": 552.045959,
+    "combinedMedianMs": 511.6105,
+    "pairedMedianRatio": 0.9269270531876134
+  },
+  "compiler": "rustc 1.100.0",
+  "profile": "release",
+  "machineModel": "Apple M2 Max"
+}

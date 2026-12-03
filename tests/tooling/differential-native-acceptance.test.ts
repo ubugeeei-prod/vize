@@ -5,6 +5,11 @@ import path from "node:path";
 import { test } from "node:test";
 import { summarizeNativeAcceptance } from "../differential/acceptance-rates.mjs";
 import { copyBundle, readBundles, writeBundleEntry } from "../differential/bundle.ts";
+import {
+  jsonArray,
+  jsonRecord,
+  readUnknownJson,
+} from "../differential/deletion-evidence-schema.ts";
 import { loadProductManifest } from "../differential/harness.mjs";
 import {
   buildCensus,
@@ -271,5 +276,107 @@ void test("bundles refuse acceptance their rows contradict, mixed revisions and 
         buildCensus(readBundles([bundle]).slice(0, 1), { ...policy, targets: {} }, "c".repeat(64)),
       /product is not in the deletion-readiness policy/,
     );
+  });
+});
+
+void test("duplicate pack keys require identical manifest, result and acceptance bytes", () => {
+  withRoot((root) => {
+    const bundle = path.join(root, "bundle"),
+      duplicate = path.join(root, "duplicate");
+    writeBundleEntry({
+      repoRoot: root,
+      bundleDir: bundle,
+      tier: "T1",
+      pack: "cli",
+      ...pack(root, mixedRows),
+    });
+    copyBundle(readBundles([bundle]), duplicate);
+    assert.equal(readBundles([bundle, duplicate]).length, 1);
+    const directory = path.join(duplicate, "T1/compiler/cli");
+    for (const name of ["manifest.json", "result.json", "acceptance.json"]) {
+      const file = path.join(directory, name),
+        original = fs.readFileSync(file);
+      fs.writeFileSync(file, Buffer.concat([original, Buffer.from(" ")]));
+      assert.throws(() => readBundles([bundle, duplicate]), /conflicting duplicate pack/);
+      fs.writeFileSync(file, original);
+    }
+    const manifestFile = path.join(directory, "manifest.json"),
+      manifestBytes = fs.readFileSync(manifestFile);
+    const manifest = jsonRecord(readUnknownJson(manifestFile), "fixture manifest");
+    const first = jsonRecord(jsonArray(manifest.cases, "fixture cases")[0], "fixture case");
+    const coverage = jsonRecord(first.dialectCoverage, "fixture coverage");
+    const evidence = jsonRecord(
+      jsonArray(coverage.evidence, "fixture coverage evidence")[0],
+      "fixture evidence",
+    );
+    evidence.dialects = ["pug-template"];
+    fs.writeFileSync(manifestFile, JSON.stringify(manifest));
+    assert.throws(
+      () => readBundles([bundle, duplicate]),
+      /conflicting duplicate pack manifest.json/,
+    );
+    fs.writeFileSync(manifestFile, manifestBytes);
+    const acceptanceFile = path.join(directory, "acceptance.json");
+    const acceptance = jsonRecord(readUnknownJson(acceptanceFile), "fixture acceptance");
+    const targets = jsonRecord(acceptance.targets, "fixture targets");
+    jsonRecord(targets.dom, "fixture target").nativeEquivalent = 0;
+    fs.writeFileSync(acceptanceFile, JSON.stringify(acceptance));
+    assert.throws(
+      () => readBundles([bundle, duplicate]),
+      /conflicting duplicate pack acceptance.json/,
+    );
+  });
+});
+
+void test("partial packs cannot disappear from the observed denominator", () => {
+  withRoot((root) => {
+    const bundle = path.join(root, "bundle");
+    const dir = writeBundleEntry({
+      repoRoot: root,
+      bundleDir: bundle,
+      tier: "T1",
+      pack: "cli",
+      ...pack(root, mixedRows),
+    });
+    const partial = path.join(bundle, "T1/compiler/partial");
+    fs.cpSync(dir, partial, { recursive: true });
+    for (const name of ["manifest.json", "result.json", "acceptance.json"]) {
+      const file = path.join(partial, name),
+        original = fs.readFileSync(file);
+      fs.unlinkSync(file);
+      assert.throws(() => readBundles([bundle]), /incomplete bundle pack/);
+      fs.writeFileSync(file, original);
+    }
+  });
+});
+
+void test("bundle plans retain the legacy manifest's nonempty target requirement", () => {
+  withRoot((root) => {
+    const bundle = path.join(root, "bundle");
+    const dir = writeBundleEntry({
+      repoRoot: root,
+      bundleDir: bundle,
+      tier: "T1",
+      pack: "cli",
+      ...pack(root, mixedRows),
+    });
+    const manifestFile = path.join(dir, "manifest.json");
+    const manifest = jsonRecord(readUnknownJson(manifestFile), "fixture manifest");
+    const cases = jsonArray(manifest.cases, "fixture cases");
+    cases.push({
+      ...jsonRecord(cases[0], "fixture case"),
+      id: "compiler/unexecuted",
+      targets: [],
+      projectId: "unexecuted-project",
+    });
+    fs.writeFileSync(manifestFile, JSON.stringify(manifest));
+    const resultFile = path.join(dir, "result.json");
+    const result = jsonRecord(readUnknownJson(resultFile), "fixture result");
+    const summary = jsonRecord(result.summary, "fixture summary");
+    assert(typeof summary.plannedCases === "number");
+    summary.plannedCases += 1;
+    fs.writeFileSync(resultFile, JSON.stringify(result));
+    assert.throws(() => loadProductManifest(manifestFile, "compiler"));
+    assert.throws(() => readBundles([bundle]));
   });
 });

@@ -10,6 +10,11 @@ on {
         required = false
         type = "string"
       }
+      differential_run_id {
+        description = "Successful exact-SHA differential publisher run with retained original-run evidence"
+        required = false
+        type = "string"
+      }
     }
   }
 }
@@ -38,11 +43,12 @@ jobs {
       }
       new Dynamic {
         name = "Download exact-SHA differential evidence"
-        `if` = "${{ inputs.evidence_run_id != '' }}"
+        `if` = "${{ inputs.evidence_run_id != '' || inputs.differential_run_id != '' }}"
         env {
           GH_TOKEN = "${{ github.token }}"
           GH_REPO = "${{ github.repository }}"
           EVIDENCE_RUN_ID = "${{ inputs.evidence_run_id }}"
+          DIFFERENTIAL_RUN_ID = "${{ inputs.differential_run_id }}"
         }
         run = ci.workflowScript("download-exact-sha-differential-evidence.sh")
       }

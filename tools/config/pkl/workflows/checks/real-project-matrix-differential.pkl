@@ -114,6 +114,20 @@ jobs {
         run = "node census-tool/tests/differential/native-acceptance.ts --out real-project-differential/acceptance real-project-differential"
       }
       new Dynamic {
+        name = "Retain original-run deletion evidence"
+        run = #"node census-tool/tests/differential/deletion-evidence.ts T2 "$RUNNER_TEMP/matrix-run.json" real-project-differential "$RUNNER_TEMP/davinci-deletion-evidence""#
+      }
+      new Dynamic {
+        name = "Upload deletion evidence checkpoint"
+        uses = ci.uploadArtifact
+        with {
+          name = "davinci-deletion-evidence"
+          path = "${{ runner.temp }}/davinci-deletion-evidence"
+          `if-no-files-found` = "error"
+          `retention-days` = 90
+        }
+      }
+      new Dynamic {
         name = "Upload per-product results"
         `if` = "${{ always() }}"
         uses = ci.uploadArtifact

@@ -1,0 +1,25 @@
+===
+name: v-if/v-else-if/v-else
+options: vapor
+--- INPUT ---
+<div v-if="a">A</div><div v-else-if="b">B</div><div v-else>C</div>
+--- OUTPUT ---
+import { createIf as _createIf, template as _template } from 'vue';
+const t0 = _template("<div>A</div>", true)
+const t1 = _template("<div>B</div>", true)
+const t2 = _template("<div>C</div>", true)
+
+export function render(_ctx) {
+  const n0 = _createIf(() => (_ctx.a), () => {
+    const n2 = t0()
+    return n2
+  }, () => _createIf(() => (_ctx.b), () => {
+    const n4 = t1()
+    return n4
+  }, () => {
+    const n7 = t2()
+    return n7
+  }, 5 /* TRUE_SINGLE_ROOT, FALSE_SINGLE_ROOT */), 13 /* TRUE_SINGLE_ROOT, FALSE_ELSE_IF */)
+  return n0
+}
+

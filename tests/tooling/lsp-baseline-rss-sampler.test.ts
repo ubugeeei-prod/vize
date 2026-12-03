@@ -4,7 +4,11 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { owned, parseStat } from "../performance/support/current-baseline/sample-rss.ts";
+import {
+  owned,
+  parseDeadlineMs,
+  parseStat,
+} from "../performance/support/current-baseline/sample-rss.ts";
 
 const samplerPath = path.resolve(
   import.meta.dirname,
@@ -109,6 +113,75 @@ void test(
       );
     } finally {
       child.kill("SIGKILL");
+      fs.rmSync(directory, { recursive: true, force: true });
+    }
+  },
+);
+
+void test("RSS bounds retain the default and reject invalid or unbounded values", () => {
+  assert.equal(parseDeadlineMs(), 330_000);
+  assert.equal(parseDeadlineMs("624000"), 624_000);
+  for (const value of ["", "0", "-1", "1.5", "NaN", "Infinity", "2147483648"]) {
+    assert.throws(() => parseDeadlineMs(value), /RSS deadline/u);
+  }
+});
+
+void test(
+  "an explicit RSS watchdog expires and cleans only its owned process",
+  { skip: process.platform !== "linux", timeout: 20_000 },
+  async () => {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), "lsp-bounded-rss-"));
+    const child = spawn("sleep", ["30"], { stdio: "ignore" });
+    const unrelated = spawn("sleep", ["30"], { stdio: "ignore" });
+    let sampler: ReturnType<typeof spawn> | undefined;
+    try {
+      assert.ok(child.pid);
+      assert.ok(unrelated.pid);
+      const stat = fs.readFileSync(`/proc/${child.pid}/stat`, "utf8");
+      const ticks = stat.slice(stat.lastIndexOf(")") + 2).split(" ")[19];
+      assert.ok(ticks);
+      const destination = path.join(directory, "rss.jsonl");
+      const beforeSpawnNs = process.hrtime.bigint();
+      const running = spawn(
+        process.execPath,
+        [samplerPath, String(child.pid), ticks, destination, "1000"],
+        {
+          stdio: ["pipe", "ignore", "pipe"],
+        },
+      );
+      sampler = running;
+      let stderr = "";
+      running.stderr.on("data", (bytes: Buffer) => {
+        stderr += bytes.toString("utf8");
+      });
+      const status = await new Promise<number | null>((resolve, reject) => {
+        running.once("error", reject);
+        running.once("close", resolve);
+      });
+      assert.equal(status, 1, stderr);
+      const rows = fs
+        .readFileSync(destination, "utf8")
+        .trimEnd()
+        .split("\n")
+        .map((line) => JSON.parse(line) as Record<string, unknown>);
+      const start = rows[0];
+      const finish = rows.at(-1);
+      assert.ok(start && finish);
+      assert.equal(start.deadlineMs, 1000);
+      assert.equal(finish.deadlineMs, 1000);
+      assert.equal(finish.stopped, false);
+      assert.equal(finish.failure, "RSS sampler exceeded finite deadline");
+      assert.ok(BigInt(String(finish.ns)) - beforeSpawnNs >= 1_000_000_000n);
+      assert.deepEqual(finish.survivorsBeforeForcedCleanup, [
+        { pid: child.pid, startTicks: ticks },
+      ]);
+      assert.equal(unrelated.exitCode, null);
+      assert.equal(unrelated.signalCode, null);
+      assert.equal(unrelated.kill(0), true, "the unowned sibling remains alive");
+    } finally {
+      sampler?.kill("SIGKILL");
+      child.kill("SIGKILL");
+      unrelated.kill("SIGKILL");
       fs.rmSync(directory, { recursive: true, force: true });
     }
   },

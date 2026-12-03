@@ -1,5 +1,15 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, statSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import {
+  existsSync,
+  mkdtempSync,
+  mkdirSync,
+  writeFileSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  symlinkSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -76,6 +86,109 @@ void test("a hung command is unavailable with raw timeout evidence, never a fast
     assert.equal(invocationSucceeded(run, true), false);
     assert.ok(run.receipt.error || run.receipt.status === 124 || run.receipt.signal);
     assert.ok(readFileSync(join(dir, "raw", "invocation.json"), "utf8").includes("timeoutMs"));
+    assert.equal(existsSync(run.receipt.cache.root), false);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+void test("the same binary cannot replay a side's state across warmup timing or RSS boundaries", () => {
+  const dir = mkdtempSync(join(tmpdir(), "vize-pr-observer-cache-control-"));
+  try {
+    const home = join(dir, "home"),
+      canon = join(dir, "shared-canon"),
+      xdg = join(dir, "shared-xdg"),
+      temporary = join(dir, "shared-tmp");
+    for (const root of [home, canon, xdg, temporary]) mkdirSync(root);
+    writeFileSync(join(canon, "same-binary-state.json"), "prior-shared-state");
+    const env = {
+      ...observationEnvironment(1),
+      HOME: home,
+      VIZE_CANON_CACHE_ROOT: canon,
+      XDG_CACHE_HOME: xdg,
+      TMPDIR: temporary,
+      TMP: temporary,
+      TEMP: temporary,
+    };
+    const roots = new Set<string>();
+    for (const phase of [
+      "base-warmup",
+      "head-warmup",
+      "base-timing-0",
+      "head-timing-0",
+      "head-timing-1",
+      "base-timing-1",
+      "base-rss",
+      "head-rss",
+    ]) {
+      const memory =
+        phase.endsWith("rss") && process.platform === "linux" && existsSync("/usr/bin/time");
+      const run = runObservation({
+        executable: process.execPath,
+        args: [toolingProgram("commands/pr-performance-observation/observe-cache-state.ts")],
+        cwd: dir,
+        env,
+        rawDir: join(dir, "raw", phase),
+        timeoutMs: 2000,
+        memory,
+      });
+      assert.equal(invocationSucceeded(run, false), true, run.stderr);
+      const observed = JSON.parse(run.stdout) as {
+        previous: string | null;
+        before: Record<string, string[]>;
+        roots: Record<string, string>;
+        home: string;
+      };
+      assert.equal(observed.previous, null, phase);
+      assert(
+        Object.values(observed.before).every((entries) => entries.length === 0),
+        phase,
+      );
+      assert.equal(observed.home, home, phase);
+      const receipt = JSON.parse(readFileSync(join(dir, "raw", phase, "invocation.json"), "utf8"));
+      assert.deepEqual(receipt.cache.roots, observed.roots);
+      for (const [name, root] of Object.entries(observed.roots))
+        assert.equal(receipt.command.env[name], root);
+      assert.equal(receipt.cache.policy, "per-invocation-supported-roots-v1");
+      assert.equal(receipt.cache.emptyBefore, true);
+      assert.equal(existsSync(receipt.cache.root), false);
+      if (memory) assert(run.receipt.maxRssBytes && run.receipt.maxRssBytes > 0);
+      roots.add(receipt.cache.root);
+    }
+    assert.equal(roots.size, 8);
+    assert.equal(readFileSync(join(canon, "same-binary-state.json"), "utf8"), "prior-shared-state");
+    assert.equal(env.VIZE_CANON_CACHE_ROOT, canon);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+void test("physical temporary roots inside the corpus are refused before Canon can fall back", () => {
+  const dir = mkdtempSync(join(tmpdir(), "vize-pr-observer-cache-boundary-"));
+  try {
+    const cwd = join(dir, "corpus"),
+      inside = join(cwd, "tmp"),
+      linked = join(dir, "linked-tmp");
+    mkdirSync(inside, { recursive: true });
+    symlinkSync(inside, linked, "junction");
+    for (const [index, temporary] of [inside, linked].entries()) {
+      const rawDir = join(dir, `raw-${index}`);
+      const run = spawnSync(
+        process.execPath,
+        [
+          toolingProgram("commands/pr-performance-observation/invoke-cache-observation.ts"),
+          cwd,
+          rawDir,
+        ],
+        {
+          env: { ...process.env, TMPDIR: temporary, TMP: temporary, TEMP: temporary },
+          encoding: "utf8",
+        },
+      );
+      assert.notEqual(run.status, 0);
+      assert.match(run.stderr, /cache parent must be physically outside the invocation cwd/);
+      assert.equal(existsSync(join(rawDir, "invocation.json")), false);
+    }
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -107,6 +220,8 @@ void test("check lanes without explicit backend publish no timing or memory win"
     assert.equal(report.advisory, true);
     assert.equal(report.failOnRegression, false);
     assert.equal(report.methodology.coldQualified, false);
+    assert.equal(report.schemaVersion, 2);
+    assert.equal(report.methodology.cachePolicy.id, "per-invocation-supported-roots-v1");
     assert.equal(report.results[0].comparison.availability, "unavailable");
     assert.equal(report.results[0].comparison.result, null);
     assert.deepEqual(report.results[0].baseRuns, []);

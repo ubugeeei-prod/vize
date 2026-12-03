@@ -21,6 +21,8 @@ const inventoryFile = path.join(
 );
 
 type Step = {
+  name?: string;
+  env?: Record<string, unknown>;
   run?: string;
   uses?: string;
   with?: Record<string, unknown>;
@@ -36,9 +38,55 @@ type Workflow = {
   };
   jobs: Record<
     string,
-    { name?: string; steps: Step[]; if?: unknown; "continue-on-error"?: unknown }
+    {
+      name?: string;
+      steps: Step[];
+      if?: unknown;
+      needs?: unknown;
+      "timeout-minutes"?: unknown;
+      "runs-on"?: unknown;
+      "continue-on-error"?: unknown;
+    }
   >;
 };
+
+/** Discovery inputs cannot suppress replay or turn a failed prerequisite into a skip. */
+function assertFullReplay(workflow: Workflow): void {
+  const job = workflow.jobs.prove!;
+  assert.equal(job.if, "${{ !cancelled() }}");
+  assert.deepEqual(job.needs, ["prepare-toolchain"]);
+  assert.equal(job["timeout-minutes"], 30);
+  assert.equal(job["runs-on"], "blacksmith-32vcpu-ubuntu-2404");
+  const prepare = workflow.jobs["prepare-toolchain"]!;
+  assert.equal(prepare.if, undefined);
+  assert.equal(prepare["timeout-minutes"], 120);
+  assert.equal(prepare["runs-on"], job["runs-on"]);
+  assert(!prepare.steps.some((step) => step.run?.includes("cargo creusot")));
+  const required = job.steps.filter(
+    (step) => step.name === "Require the actual successful toolchain prerequisite",
+  );
+  assert.equal(required.length, 1);
+  assert.deepEqual(required[0]!.env, {
+    TOOLCHAIN_OPERATION: "require",
+    TOOLCHAIN_RESULT: "${{ needs.prepare-toolchain.result }}",
+    EXPECTED_TOOLCHAIN_MANIFEST_SHA256: "${{ needs.prepare-toolchain.outputs.sha256 }}",
+  });
+  assert.equal(required[0]!.run, "node tools/ci/commands/creusot-toolchain-custody.ts");
+  for (const step of job.steps) {
+    if (step.name === "Retain proof-shell custody diagnostics") {
+      assert.equal(step.if, "${{ always() }}");
+      assert.equal(step.uses, "actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a");
+    } else assert.equal(step.if, undefined);
+    if (step.name === "Cache the Creusot toolchain") {
+      assert.equal(
+        step.uses,
+        "nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569",
+      );
+      assert.equal(step["continue-on-error"], true);
+    } else
+      assert.ok(step["continue-on-error"] === undefined || step["continue-on-error"] === false);
+  }
+}
 
 /** Each proof package's library root, which sits next to its kernel. */
 function proofRoots(): string[] {
@@ -75,7 +123,7 @@ function includedKernels(): string[] {
   return [...kernels].sort();
 }
 
-test("the Creusot workflow replays every proof whenever a proved kernel changes", () => {
+void test("the Creusot workflow replays every proof whenever a proved kernel changes", () => {
   const workflow = parseYaml(fs.readFileSync(workflowFile, "utf8")) as Workflow;
   const kernels = includedKernels();
   assert.ok(kernels.length > 0);
@@ -83,6 +131,15 @@ test("the Creusot workflow replays every proof whenever a proved kernel changes"
     ".github/workflows/07-proofs-creusot.yml",
     "tools/nix/creusot/**",
     "tools/ci/commands/editor-projection-mutants.ts",
+    "tools/ci/commands/creusot-toolchain-custody.ts",
+    "tools/ci/commands/creusot-metadata-capture.ts",
+    "tools/ci/commands/creusot-toolchain-transport.ts",
+    "tools/ci/workflows/07-proofs-creusot/workflow.pkl",
+    "tests/tooling/creusot-toolchain-custody.test.ts",
+    "tests/tooling/creusot-toolchain-transport.test.ts",
+    "tests/tooling/creusot-metadata-capture.test.ts",
+    "tests/tooling/creusot-toolchain-workflow.test.ts",
+    "tests/_fixtures/tooling/creusot/workflow-before-toolchain.json",
     "tests/formal/creusot/**",
   ];
   const expected = [...own, ...kernels];
@@ -94,15 +151,16 @@ test("the Creusot workflow replays every proof whenever a proved kernel changes"
   assert.deepEqual(Object.keys(workflow.jobs).sort(), [
     "editor-projection-discovery",
     "editor-projection-mutants",
+    "prepare-toolchain",
     "prove",
   ]);
   const job = workflow.jobs.prove!;
   assert.equal(job.name, "Creusot proofs");
-  assert.equal(job.if, undefined, "full replay always runs, including discovery dispatches");
+  assertFullReplay(workflow);
   assert.ok(job["continue-on-error"] === undefined || job["continue-on-error"] === false);
   const runs = job.steps.flatMap((step) => {
-    assert.equal(step.if, undefined);
-    assert.ok(step["continue-on-error"] === undefined || step["continue-on-error"] === false);
+    if (step.name !== "Cache the Creusot toolchain")
+      assert.ok(step["continue-on-error"] === undefined || step["continue-on-error"] === false);
     return step.run ? [[step["working-directory"] ?? ".", step.run.trim()]] : [];
   });
   assert.deepEqual(runs.at(-1), [
@@ -111,7 +169,7 @@ test("the Creusot workflow replays every proof whenever a proved kernel changes"
   ]);
 });
 
-test("certificate discovery has a separate manual check and never substitutes for replay", () => {
+void test("certificate discovery has a separate manual check and never substitutes for replay", () => {
   const workflow = parseYaml(fs.readFileSync(workflowFile, "utf8")) as Workflow;
   const job = workflow.jobs["editor-projection-discovery"]!;
   assert.equal(job.name, "Discover editor projection certificates");
@@ -151,10 +209,10 @@ test("certificate discovery has a separate manual check and never substitutes fo
       ],
     ],
   );
-  assert.equal(workflow.jobs.prove!.if, undefined);
+  assertFullReplay(workflow);
 });
 
-test("mutants use a separate manual check and cannot suppress complete replay", () => {
+void test("mutants use a separate manual check and cannot suppress complete replay", () => {
   const workflow = parseYaml(fs.readFileSync(workflowFile, "utf8")) as Workflow;
   const job = workflow.jobs["editor-projection-mutants"]!;
   assert.equal(
@@ -179,10 +237,10 @@ test("mutants use a separate manual check and cannot suppress complete replay", 
         "nix develop 'path:./tools/nix/creusot' --command node tools/ci/commands/editor-projection-mutants.ts",
     ),
   );
-  assert.equal(workflow.jobs.prove!.if, undefined);
+  assertFullReplay(workflow);
 });
 
-test("the product workspace never depends on Creusot", () => {
+void test("the product workspace never depends on Creusot", () => {
   const lock = fs.readFileSync(path.join(repoRoot, "Cargo.lock"), "utf8");
   assert.doesNotMatch(lock, /name = "creusot-std/u);
   const manifest = fs.readFileSync(path.join(repoRoot, "Cargo.toml"), "utf8");
@@ -205,7 +263,7 @@ test("the product workspace never depends on Creusot", () => {
   }
 });
 
-test("every trusted item in the proofs is listed in the inventory", () => {
+void test("every trusted item in the proofs is listed in the inventory", () => {
   const sources = [
     ...proofRoots(),
     ...includedKernels().map((kernel) => path.join(repoRoot, kernel)),

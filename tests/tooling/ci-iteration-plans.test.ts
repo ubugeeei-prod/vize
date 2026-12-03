@@ -377,7 +377,10 @@ test("differential commands retain their original corpus and production environm
       assert.equal(calls.length, lane.steps.length, lane.name);
       for (const call of calls) {
         const has = (target: string) => call.args.includes(target);
-        const workspace = has("davinci_ssr_corpus") || has("davinci_markup_differential");
+        const workspace =
+          has("davinci_ssr_corpus") ||
+          has("davinci_markup_differential") ||
+          has("static_hoist_decisions");
         assert.equal(call.corpus, workspace ? cwd : undefined, call.args.join(" "));
         const production = [
           "davinci_vapor_upstream_parity",

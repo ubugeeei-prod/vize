@@ -7,7 +7,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
 const intervalMs = 50;
-const deadlineMs = 330_000;
+const defaultDeadlineMs = 330_000;
 const cleanupMs = 1_000;
 const quotaBytes = 64 * 1024 * 1024;
 
@@ -88,13 +88,23 @@ function denied(error: unknown): boolean {
   return code === "EACCES" || code === "EPERM";
 }
 
+/** Explicit observer bound, independent of the workload's own deadline. */
+export function parseDeadlineMs(value = String(defaultDeadlineMs)): number {
+  const parsed = Number(value);
+  if (!/^[1-9]\d*$/u.test(value) || !Number.isSafeInteger(parsed) || parsed > 2_147_483_647) {
+    throw new Error("RSS deadline must be a positive integer at most 2147483647ms");
+  }
+  return parsed;
+}
+
 const monotonicNs = (): string => process.hrtime.bigint().toString();
 
 async function main(argv: readonly string[]): Promise<number> {
-  const [rootPidText, rootTicks, destination] = argv;
+  const [rootPidText, rootTicks, destination, deadlineText] = argv;
   if (rootPidText === undefined || rootTicks === undefined || destination === undefined) {
-    throw new Error("usage: sample-rss.ts ROOT_PID ROOT_START_TICKS DESTINATION");
+    throw new Error("usage: sample-rss.ts ROOT_PID ROOT_START_TICKS DESTINATION [DEADLINE_MS]");
   }
+  const deadlineMs = parseDeadlineMs(deadlineText);
   const rootPid = Number.parseInt(rootPidText, 10);
   const pageSize = Number.parseInt(execFileSync("getconf", ["PAGESIZE"], { encoding: "utf8" }), 10);
   const readProcess = (pid: number): ProcessRow =>
@@ -132,6 +142,7 @@ async function main(argv: readonly string[]): Promise<number> {
     pid: rootPid,
     startTicks: rootTicks,
     intervalMs,
+    deadlineMs,
     clock: "CLOCK_MONOTONIC",
     ns: monotonicNs(),
   });
@@ -213,6 +224,7 @@ async function main(argv: readonly string[]): Promise<number> {
     kind: "finish",
     ns: monotonicNs(),
     stopped,
+    deadlineMs,
     failure,
     survivorsBeforeForcedCleanup: survivors,
     limits: "50ms sampled RSS sum; missed short-lived processes, not true peak or PSS",

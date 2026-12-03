@@ -23,7 +23,7 @@ Case {
     errors: 0,
 }
 Observation {
-    module: "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { defineComponent as _defineComponent } from \"vue\"\n\n        const Spread = _defineComponent({\nname: \"Spread\",\nsetup({ label, ...rest }) {\n\n          const extra = rest;\n          return (() => {\nreturn ((_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"div\", null, _toDisplayString(label) + _toDisplayString(extra), 1 /* TEXT */))\n})\n})()\n}\n});\n        ",
+    module: "import { createElementVNode as _createElementVNode } from \"vue\"\n\nimport { defineComponent as _defineComponent } from \"vue\"\n\n        const Spread = _defineComponent({\nname: \"Spread\",\nsetup({ label, ...rest }) {\n\n          const extra = rest;\n          return (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"div\", null, [\n    label,\n    extra\n  ]))\n})\n})()\n}\n});\n        ",
     module_map: None,
     components: [
         Component {
@@ -47,8 +47,8 @@ Observation {
                     render_end: 122,
                 },
             ),
-            preamble: "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n",
-            code: "export function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", null, _toDisplayString(label) + _toDisplayString(extra), 1 /* TEXT */))\n}",
+            preamble: "import { createElementVNode as _createElementVNode } from \"vue\"\n",
+            code: "export function render(_ctx, _cache) {\n  return (_createElementVNode(\"div\", null, [\n    label,\n    extra\n  ]))\n}",
             map: None,
         },
     ],
