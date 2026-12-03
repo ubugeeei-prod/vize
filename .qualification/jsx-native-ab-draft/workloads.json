@@ -1,0 +1,160 @@
+{
+  "schema": "vize.jsx-public-napi-ab-workloads-draft",
+  "version": 1,
+  "execution": "HOLD",
+  "originalObserver": "17af4279aaf194226325c7268def05e67a5f2d545bb5dfde9b160113a641b8c7",
+  "rowOrder": "original case then original target order",
+  "rows": [
+    {
+      "case": "plain",
+      "target": "native-vdom",
+      "source": "export const App = () => { return <section id={state.id}><h1>{state.title}</h1><p>{state.value}</p></section>; };",
+      "sourceSha256": "b43387acf0e133ffd0ad91b7ca4e4e7b1cdb47bff720885d6837465c9e60a638",
+      "historicalCodeSha256": {
+        "base": "b6b10aa656adb0325b881b59dd0f6afca591996d1cd5bfa7c89c49d23a9ec1cc",
+        "head": "b6b10aa656adb0325b881b59dd0f6afca591996d1cd5bfa7c89c49d23a9ec1cc"
+      }
+    },
+    {
+      "case": "plain",
+      "target": "babel-vdom",
+      "source": "export const App = () => { return <section id={state.id}><h1>{state.title}</h1><p>{state.value}</p></section>; };",
+      "sourceSha256": "b43387acf0e133ffd0ad91b7ca4e4e7b1cdb47bff720885d6837465c9e60a638",
+      "historicalCodeSha256": {
+        "base": "b6b10aa656adb0325b881b59dd0f6afca591996d1cd5bfa7c89c49d23a9ec1cc",
+        "head": "b6b10aa656adb0325b881b59dd0f6afca591996d1cd5bfa7c89c49d23a9ec1cc"
+      }
+    },
+    {
+      "case": "plain",
+      "target": "vapor",
+      "source": "export const App = () => { return <section id={state.id}><h1>{state.title}</h1><p>{state.value}</p></section>; };",
+      "sourceSha256": "b43387acf0e133ffd0ad91b7ca4e4e7b1cdb47bff720885d6837465c9e60a638",
+      "historicalCodeSha256": {
+        "base": "763f9bad73807876feb013f44144f5e88bbfbee1cc11879208eef99a129f04a1",
+        "head": "763f9bad73807876feb013f44144f5e88bbfbee1cc11879208eef99a129f04a1"
+      }
+    },
+    {
+      "case": "plain",
+      "target": "vdom-ssr",
+      "source": "export const App = () => { return <section id={state.id}><h1>{state.title}</h1><p>{state.value}</p></section>; };",
+      "sourceSha256": "b43387acf0e133ffd0ad91b7ca4e4e7b1cdb47bff720885d6837465c9e60a638",
+      "historicalCodeSha256": {
+        "base": "099243ab04e9f324454d77227bd628f2b056278bdf7e73a729973a4f3a368552",
+        "head": "099243ab04e9f324454d77227bd628f2b056278bdf7e73a729973a4f3a368552"
+      }
+    },
+    {
+      "case": "plain",
+      "target": "vapor-ssr",
+      "source": "export const App = () => { return <section id={state.id}><h1>{state.title}</h1><p>{state.value}</p></section>; };",
+      "sourceSha256": "b43387acf0e133ffd0ad91b7ca4e4e7b1cdb47bff720885d6837465c9e60a638",
+      "historicalCodeSha256": {
+        "base": "8caae5efe211fbde59749fc985e6cbcdb6057754d29df64a928dc1f7400dcf3f",
+        "head": "8caae5efe211fbde59749fc985e6cbcdb6057754d29df64a928dc1f7400dcf3f"
+      }
+    },
+    {
+      "case": "mixed",
+      "target": "native-vdom",
+      "source": "export const App = () => { return <section id={state.id}><h1>Title: {state.title}!</h1><p>Value: {state.value}.</p></section>; };",
+      "sourceSha256": "67d9995549f1a3178d706c6a882170febaa48735521b443fc1647fe3b10bf705",
+      "historicalCodeSha256": {
+        "base": "4712a61fd555c287a9627a2518894065795eb5b2d42f4010cc52c9df48098fb7",
+        "head": "745c44b1b9fa67090f25919bf17a176665439cf7e0ab846f4ec172ce65580133"
+      }
+    },
+    {
+      "case": "mixed",
+      "target": "babel-vdom",
+      "source": "export const App = () => { return <section id={state.id}><h1>Title: {state.title}!</h1><p>Value: {state.value}.</p></section>; };",
+      "sourceSha256": "67d9995549f1a3178d706c6a882170febaa48735521b443fc1647fe3b10bf705",
+      "historicalCodeSha256": {
+        "base": "4712a61fd555c287a9627a2518894065795eb5b2d42f4010cc52c9df48098fb7",
+        "head": "745c44b1b9fa67090f25919bf17a176665439cf7e0ab846f4ec172ce65580133"
+      }
+    },
+    {
+      "case": "mixed",
+      "target": "vapor",
+      "source": "export const App = () => { return <section id={state.id}><h1>Title: {state.title}!</h1><p>Value: {state.value}.</p></section>; };",
+      "sourceSha256": "67d9995549f1a3178d706c6a882170febaa48735521b443fc1647fe3b10bf705",
+      "historicalCodeSha256": {
+        "base": "10070636982d5cd67ce8408e4e6e3eb64deca1d6a641056fb5f8e3556976a4ce",
+        "head": "10070636982d5cd67ce8408e4e6e3eb64deca1d6a641056fb5f8e3556976a4ce"
+      }
+    },
+    {
+      "case": "mixed",
+      "target": "vdom-ssr",
+      "source": "export const App = () => { return <section id={state.id}><h1>Title: {state.title}!</h1><p>Value: {state.value}.</p></section>; };",
+      "sourceSha256": "67d9995549f1a3178d706c6a882170febaa48735521b443fc1647fe3b10bf705",
+      "historicalCodeSha256": {
+        "base": "c1895882dc7c78f3bd34f638d8ce6e1df282a6eb98dad2ad20eb4d7829d34924",
+        "head": "c1895882dc7c78f3bd34f638d8ce6e1df282a6eb98dad2ad20eb4d7829d34924"
+      }
+    },
+    {
+      "case": "mixed",
+      "target": "vapor-ssr",
+      "source": "export const App = () => { return <section id={state.id}><h1>Title: {state.title}!</h1><p>Value: {state.value}.</p></section>; };",
+      "sourceSha256": "67d9995549f1a3178d706c6a882170febaa48735521b443fc1647fe3b10bf705",
+      "historicalCodeSha256": {
+        "base": "4ad160e742c067c6806092a5b4f2817e2986ed4810a103fc01d277bd65a60b9f",
+        "head": "4ad160e742c067c6806092a5b4f2817e2986ed4810a103fc01d277bd65a60b9f"
+      }
+    },
+    {
+      "case": "slots",
+      "target": "native-vdom",
+      "source": "export const App = () => { return <FixtureCard title=\"t\">{{ default: () => state.value, header: () => state.title }}</FixtureCard>; };",
+      "sourceSha256": "0fa5a891276814938736f5b832557ce12e76689c8c7ba5ae6ec4ac87a04c9e75",
+      "historicalCodeSha256": {
+        "base": "118e6a75d1478cfcc5d3c557b32e7311c35b424c3bf86069cfa806b19201a9c8",
+        "head": "c675774791f62aefc8820e93a576d65cfc9ad23c133b4107ae90f4e73f5b23c8"
+      }
+    },
+    {
+      "case": "slots",
+      "target": "babel-vdom",
+      "source": "export const App = () => { return <FixtureCard title=\"t\">{{ default: () => state.value, header: () => state.title }}</FixtureCard>; };",
+      "sourceSha256": "0fa5a891276814938736f5b832557ce12e76689c8c7ba5ae6ec4ac87a04c9e75",
+      "historicalCodeSha256": {
+        "base": "118e6a75d1478cfcc5d3c557b32e7311c35b424c3bf86069cfa806b19201a9c8",
+        "head": "c675774791f62aefc8820e93a576d65cfc9ad23c133b4107ae90f4e73f5b23c8"
+      }
+    },
+    {
+      "case": "slots",
+      "target": "vapor",
+      "source": "export const App = () => { return <FixtureCard title=\"t\">{{ default: () => state.value, header: () => state.title }}</FixtureCard>; };",
+      "sourceSha256": "0fa5a891276814938736f5b832557ce12e76689c8c7ba5ae6ec4ac87a04c9e75",
+      "historicalCodeSha256": {
+        "base": "6039be7d3d712e016b7014df6a6e03aa8c4623e65fafef9970888a02a08fb3a9",
+        "head": "6039be7d3d712e016b7014df6a6e03aa8c4623e65fafef9970888a02a08fb3a9"
+      }
+    },
+    {
+      "case": "slots",
+      "target": "vdom-ssr",
+      "source": "export const App = () => { return <FixtureCard title=\"t\">{{ default: () => state.value, header: () => state.title }}</FixtureCard>; };",
+      "sourceSha256": "0fa5a891276814938736f5b832557ce12e76689c8c7ba5ae6ec4ac87a04c9e75",
+      "historicalCodeSha256": {
+        "base": "34110f6f1e4efa1937a028efbf15cb10181499c7164a24b2b958609a963d40eb",
+        "head": "34110f6f1e4efa1937a028efbf15cb10181499c7164a24b2b958609a963d40eb"
+      }
+    },
+    {
+      "case": "slots",
+      "target": "vapor-ssr",
+      "source": "export const App = () => { return <FixtureCard title=\"t\">{{ default: () => state.value, header: () => state.title }}</FixtureCard>; };",
+      "sourceSha256": "0fa5a891276814938736f5b832557ce12e76689c8c7ba5ae6ec4ac87a04c9e75",
+      "historicalCodeSha256": {
+        "base": "9db6e252f162de0a3c979c040def54c10a06c79c77a2a8bd3e53817df6ade416",
+        "head": "9db6e252f162de0a3c979c040def54c10a06c79c77a2a8bd3e53817df6ade416"
+      }
+    }
+  ],
+  "normalNapiFullPackets": null
+}

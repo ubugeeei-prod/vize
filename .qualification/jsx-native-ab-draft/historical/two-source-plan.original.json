@@ -1,0 +1,172 @@
+{
+  "baselineCommit": "7b86a16a69e9e6c0e8c7e6b783c2963c2e91f674",
+  "candidateCommit": "d918ae420ca52261c7cbe72dcc82bb182c91909f",
+  "observerSourceSha256": "17af4279aaf194226325c7268def05e67a5f2d545bb5dfde9b160113a641b8c7",
+  "comparisonOrderSeed": 12477,
+  "controlOrderSeed": 12479,
+  "controlPositionSeed": 12480,
+  "plannedPairs": [
+    {
+      "block": 0,
+      "kind": "aa",
+      "index": 0,
+      "order": [
+        "base",
+        "head"
+      ]
+    },
+    {
+      "block": 0,
+      "kind": "ab",
+      "index": 0,
+      "order": [
+        "head",
+        "base"
+      ]
+    },
+    {
+      "block": 0,
+      "kind": "ab",
+      "index": 1,
+      "order": [
+        "base",
+        "head"
+      ]
+    },
+    {
+      "block": 1,
+      "kind": "ab",
+      "index": 2,
+      "order": [
+        "head",
+        "base"
+      ]
+    },
+    {
+      "block": 1,
+      "kind": "ab",
+      "index": 3,
+      "order": [
+        "head",
+        "base"
+      ]
+    },
+    {
+      "block": 1,
+      "kind": "aa",
+      "index": 1,
+      "order": [
+        "base",
+        "head"
+      ]
+    },
+    {
+      "block": 2,
+      "kind": "aa",
+      "index": 2,
+      "order": [
+        "base",
+        "head"
+      ]
+    },
+    {
+      "block": 2,
+      "kind": "ab",
+      "index": 4,
+      "order": [
+        "base",
+        "head"
+      ]
+    },
+    {
+      "block": 2,
+      "kind": "ab",
+      "index": 5,
+      "order": [
+        "head",
+        "base"
+      ]
+    },
+    {
+      "block": 3,
+      "kind": "ab",
+      "index": 6,
+      "order": [
+        "base",
+        "head"
+      ]
+    },
+    {
+      "block": 3,
+      "kind": "ab",
+      "index": 7,
+      "order": [
+        "base",
+        "head"
+      ]
+    },
+    {
+      "block": 3,
+      "kind": "aa",
+      "index": 3,
+      "order": [
+        "head",
+        "base"
+      ]
+    },
+    {
+      "block": 4,
+      "kind": "ab",
+      "index": 8,
+      "order": [
+        "base",
+        "head"
+      ]
+    },
+    {
+      "block": 4,
+      "kind": "aa",
+      "index": 4,
+      "order": [
+        "head",
+        "base"
+      ]
+    },
+    {
+      "block": 4,
+      "kind": "ab",
+      "index": 9,
+      "order": [
+        "head",
+        "base"
+      ]
+    },
+    {
+      "block": 5,
+      "kind": "ab",
+      "index": 10,
+      "order": [
+        "head",
+        "base"
+      ]
+    },
+    {
+      "block": 5,
+      "kind": "aa",
+      "index": 5,
+      "order": [
+        "head",
+        "base"
+      ]
+    },
+    {
+      "block": 5,
+      "kind": "ab",
+      "index": 11,
+      "order": [
+        "base",
+        "head"
+      ]
+    }
+  ]
+}

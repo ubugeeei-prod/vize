@@ -1,0 +1,250 @@
+{
+  "sourceCommit": "d8440544139f004a86b546d6c86c96e1b2a6e188",
+  "scope": "20 untimed normal-public calls per actual image, separately registered from all 15-row timed processes",
+  "files": [
+    {
+      "path": "tests/_fixtures/differential/jsx/original-admission-baseline-20261203/packets.json",
+      "bytes": 42967,
+      "sha256": "057e880d3fdca6d8026cd0032f0d1699c088611a5afea13424ccae8056ac120a"
+    },
+    {
+      "path": "tests/_fixtures/differential/jsx/original-admission-baseline-20261203/receipt.json",
+      "bytes": 8676,
+      "sha256": "df9fa3f34325bdf49caf21c1f295437da6b43be533e8520b27d6b478320f2900"
+    },
+    {
+      "path": "tests/tooling/support/jsx-original-admission-baseline.ts",
+      "bytes": 11226,
+      "sha256": "b7e5b3834d00976b5c8a99f6f70fc0e2843154d2b66100b50c99598785b2b22e"
+    }
+  ],
+  "physicalOriginal": "640a99f5625fd56886aaf2234baeb5db380372ce",
+  "originalSource": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+  "basePolicy": "all20 complete actual public objects, own key order and syntax outcome must exactly match original",
+  "headPolicy": "existing validateOriginalAdmissionPackets:14exact,4nativefatal-suppressed,2nativepromoted only",
+  "sourceInput": [
+    {
+      "id": "original-v-once-three-parameter-call",
+      "source": "const App = () => <ul>{items.map((item, index, all) => <li v-once>{all.length}</li>)}</ul>;",
+      "sourceSha256": "c9b310532784b5643958b5698bb3a5de938d3a918fa6aa5342b3f60c49e703ff",
+      "options": {
+        "lang": "jsx",
+        "jsxMode": "vdom",
+        "jsxCompat": "native",
+        "sourceMap": false
+      }
+    },
+    {
+      "id": "original-v-once-three-parameter-call",
+      "source": "const App = () => <ul>{items.map((item, index, all) => <li v-once>{all.length}</li>)}</ul>;",
+      "sourceSha256": "c9b310532784b5643958b5698bb3a5de938d3a918fa6aa5342b3f60c49e703ff",
+      "options": {
+        "lang": "jsx",
+        "jsxMode": "vdom",
+        "jsxCompat": "native",
+        "sourceMap": true
+      }
+    },
+    {
+      "id": "original-v-once-three-parameter-call",
+      "source": "const App = () => <ul>{items.map((item, index, all) => <li v-once>{all.length}</li>)}</ul>;",
+      "sourceSha256": "c9b310532784b5643958b5698bb3a5de938d3a918fa6aa5342b3f60c49e703ff",
+      "options": {
+        "lang": "jsx",
+        "jsxMode": "vdom",
+        "jsxCompat": "babel",
+        "sourceMap": false
+      }
+    },
+    {
+      "id": "original-v-once-three-parameter-call",
+      "source": "const App = () => <ul>{items.map((item, index, all) => <li v-once>{all.length}</li>)}</ul>;",
+      "sourceSha256": "c9b310532784b5643958b5698bb3a5de938d3a918fa6aa5342b3f60c49e703ff",
+      "options": {
+        "lang": "jsx",
+        "jsxMode": "vdom",
+        "jsxCompat": "babel",
+        "sourceMap": true
+      }
+    },
+    {
+      "id": "already-supported-scalar",
+      "source": "const App = () => <p>{value}</p>;",
+      "sourceSha256": "a548e3c5f9e1d7f13d70f0931a3301856c740666915ca202f5cb653d13598ca9",
+      "options": {
+        "lang": "jsx",
+        "jsxMode": "vdom",
+        "jsxCompat": "native",
+        "sourceMap": false
+      }
+    },
+    {
+      "id": "already-supported-scalar",
+      "source": "const App = () => <p>{value}</p>;",
+      "sourceSha256": "a548e3c5f9e1d7f13d70f0931a3301856c740666915ca202f5cb653d13598ca9",
+      "options": {
+        "lang": "jsx",
+        "jsxMode": "vdom",
+        "jsxCompat": "native",
+        "sourceMap": true
+      }
+    },
+    {
+      "id": "already-supported-scalar",
+      "source": "const App = () => <p>{value}</p>;",
+      "sourceSha256": "a548e3c5f9e1d7f13d70f0931a3301856c740666915ca202f5cb653d13598ca9",
+      "options": {
+        "lang": "jsx",
+        "jsxMode": "vdom",
+        "jsxCompat": "babel",
+        "sourceMap": false
+      }
+    },
+    {
+      "id": "already-supported-scalar",
+      "source": "const App = () => <p>{value}</p>;",
+      "sourceSha256": "a548e3c5f9e1d7f13d70f0931a3301856c740666915ca202f5cb653d13598ca9",
+      "options": {
+        "lang": "jsx",
+        "jsxMode": "vdom",
+        "jsxCompat": "babel",
+        "sourceMap": true
+      }
+    },
+    {
+      "id": "single-parameter-v-once",
+      "source": "const App = () => <ul>{items.map(item => <li v-once>{item.name}</li>)}</ul>;",
+      "sourceSha256": "3efa64f958dd9cbfac27bf62dd7e2807507a19ea83bbebdfd8ef7526ae30cff6",
+      "options": {
+        "lang": "jsx",
+        "jsxMode": "vdom",
+        "jsxCompat": "native",
+        "sourceMap": false
+      }
+    },
+    {
+      "id": "single-parameter-v-once",
+      "source": "const App = () => <ul>{items.map(item => <li v-once>{item.name}</li>)}</ul>;",
+      "sourceSha256": "3efa64f958dd9cbfac27bf62dd7e2807507a19ea83bbebdfd8ef7526ae30cff6",
+      "options": {
+        "lang": "jsx",
+        "jsxMode": "vdom",
+        "jsxCompat": "native",
+        "sourceMap": true
+      }
+    },
+    {
+      "id": "single-parameter-v-once",
+      "source": "const App = () => <ul>{items.map(item => <li v-once>{item.name}</li>)}</ul>;",
+      "sourceSha256": "3efa64f958dd9cbfac27bf62dd7e2807507a19ea83bbebdfd8ef7526ae30cff6",
+      "options": {
+        "lang": "jsx",
+        "jsxMode": "vdom",
+        "jsxCompat": "babel",
+        "sourceMap": false
+      }
+    },
+    {
+      "id": "single-parameter-v-once",
+      "source": "const App = () => <ul>{items.map(item => <li v-once>{item.name}</li>)}</ul>;",
+      "sourceSha256": "3efa64f958dd9cbfac27bf62dd7e2807507a19ea83bbebdfd8ef7526ae30cff6",
+      "options": {
+        "lang": "jsx",
+        "jsxMode": "vdom",
+        "jsxCompat": "babel",
+        "sourceMap": true
+      }
+    },
+    {
+      "id": "original-call-without-v-once",
+      "source": "const App = () => <ul>{items.map((item, index, all) => <li>{all.length}</li>)}</ul>;",
+      "sourceSha256": "7139052125a7b09c690d7e6ac9358cfd5b45a5f873e68e934bf20c10378e310a",
+      "options": {
+        "lang": "jsx",
+        "jsxMode": "vdom",
+        "jsxCompat": "native",
+        "sourceMap": false
+      }
+    },
+    {
+      "id": "original-call-without-v-once",
+      "source": "const App = () => <ul>{items.map((item, index, all) => <li>{all.length}</li>)}</ul>;",
+      "sourceSha256": "7139052125a7b09c690d7e6ac9358cfd5b45a5f873e68e934bf20c10378e310a",
+      "options": {
+        "lang": "jsx",
+        "jsxMode": "vdom",
+        "jsxCompat": "native",
+        "sourceMap": true
+      }
+    },
+    {
+      "id": "original-call-without-v-once",
+      "source": "const App = () => <ul>{items.map((item, index, all) => <li>{all.length}</li>)}</ul>;",
+      "sourceSha256": "7139052125a7b09c690d7e6ac9358cfd5b45a5f873e68e934bf20c10378e310a",
+      "options": {
+        "lang": "jsx",
+        "jsxMode": "vdom",
+        "jsxCompat": "babel",
+        "sourceMap": false
+      }
+    },
+    {
+      "id": "original-call-without-v-once",
+      "source": "const App = () => <ul>{items.map((item, index, all) => <li>{all.length}</li>)}</ul>;",
+      "sourceSha256": "7139052125a7b09c690d7e6ac9358cfd5b45a5f873e68e934bf20c10378e310a",
+      "options": {
+        "lang": "jsx",
+        "jsxMode": "vdom",
+        "jsxCompat": "babel",
+        "sourceMap": true
+      }
+    },
+    {
+      "id": "disjoint-supported-and-error-roots",
+      "source": "const Good = () => <p>{value}</p>; const Bad = () => <ul>{items.map((item, index, all) => <li v-once>{all.length}</li>)}</ul>;",
+      "sourceSha256": "a06fb8dc4144fb4c1a8c1a27d56b8aed5b0483fad249683a23b86cdff1a86215",
+      "options": {
+        "lang": "jsx",
+        "jsxMode": "vdom",
+        "jsxCompat": "native",
+        "sourceMap": false
+      }
+    },
+    {
+      "id": "disjoint-supported-and-error-roots",
+      "source": "const Good = () => <p>{value}</p>; const Bad = () => <ul>{items.map((item, index, all) => <li v-once>{all.length}</li>)}</ul>;",
+      "sourceSha256": "a06fb8dc4144fb4c1a8c1a27d56b8aed5b0483fad249683a23b86cdff1a86215",
+      "options": {
+        "lang": "jsx",
+        "jsxMode": "vdom",
+        "jsxCompat": "native",
+        "sourceMap": true
+      }
+    },
+    {
+      "id": "disjoint-supported-and-error-roots",
+      "source": "const Good = () => <p>{value}</p>; const Bad = () => <ul>{items.map((item, index, all) => <li v-once>{all.length}</li>)}</ul>;",
+      "sourceSha256": "a06fb8dc4144fb4c1a8c1a27d56b8aed5b0483fad249683a23b86cdff1a86215",
+      "options": {
+        "lang": "jsx",
+        "jsxMode": "vdom",
+        "jsxCompat": "babel",
+        "sourceMap": false
+      }
+    },
+    {
+      "id": "disjoint-supported-and-error-roots",
+      "source": "const Good = () => <p>{value}</p>; const Bad = () => <ul>{items.map((item, index, all) => <li v-once>{all.length}</li>)}</ul>;",
+      "sourceSha256": "a06fb8dc4144fb4c1a8c1a27d56b8aed5b0483fad249683a23b86cdff1a86215",
+      "options": {
+        "lang": "jsx",
+        "jsxMode": "vdom",
+        "jsxCompat": "babel",
+        "sourceMap": true
+      }
+    }
+  ],
+  "streams": "raw Node syntax stdout/stderr and direct status/error retained separately before any validation; no stdout projection or normalization",
+  "newUpstreamDifference": "refuse/review, never rebless",
+  "finalSourcePins": null
+}

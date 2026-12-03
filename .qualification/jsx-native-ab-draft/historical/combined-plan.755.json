@@ -1,0 +1,473 @@
+{
+  "schema": "vize.jsx-three-source-profile.plan.v1",
+  "version": 1,
+  "observerSourceSha256": "17af4279aaf194226325c7268def05e67a5f2d545bb5dfde9b160113a641b8c7",
+  "acceptedReferenceSha256": "bce6813137fd397511a9d4b925b06a69b872b805a00ab32736b0aa6b3a874886",
+  "historicalCancelledTwoSourcePlanSha256": "0e26bed80ae86410ea98a1478609e9fb9444d72532956c5c450207f976b27e57",
+  "sources": {
+    "parent": {
+      "commit": "4a5515f110d01f8a7638e657203c3e0c924112a3",
+      "tree": "5f9c28db4d92cd9599db0b761fd0c184c7350b28",
+      "rustInputsSha256": "c33b057d016642e35b8783b7daf25c883089b230c981154d6938550cd4a66df0",
+      "outputRole": "base",
+      "observerInjection": true
+    },
+    "child": {
+      "commit": "d3a1106c1cc932c676da5f7e6c655fa108779213",
+      "tree": "7e236a4bc6ce012708b99ebcf2ef57ebcd66f8f5",
+      "rustInputsSha256": "9ae491d80e5f1c83fbf4726a715bbfd0d2943ba607a0ed83a83b3759696fe1be",
+      "outputRole": "head",
+      "observerInjection": false
+    },
+    "render": {
+      "commit": "cdc62f7a0485de4caa1c0d5ee3d85c006d3850dd",
+      "tree": "a17df2fca3abf26a94741f4d78bfe7ac78b9cd74",
+      "rustInputsSha256": "420cecb1f48e938fea0d24feed4ea405380646b4f1e289096199a04eae3e0b1e",
+      "outputRole": "head",
+      "observerInjection": false
+    }
+  },
+  "childRustInputsAlias": {
+    "commit": "7b86a16a69e9e6c0e8c7e6b783c2963c2e91f674",
+    "rustInputsSha256": "9ae491d80e5f1c83fbf4726a715bbfd0d2943ba607a0ed83a83b3759696fe1be"
+  },
+  "comparisons": {
+    "child-values": {
+      "base": "parent",
+      "head": "child",
+      "comparisonOrderSeed": 12477,
+      "controlOrderSeed": 12479,
+      "controlPositionSeed": 12480
+    },
+    "render-expression": {
+      "base": "child",
+      "head": "render",
+      "comparisonOrderSeed": 12485,
+      "controlOrderSeed": 12487,
+      "controlPositionSeed": 12488
+    }
+  },
+  "blockMergeSeeds": [
+    12493,
+    12494,
+    12495,
+    12496,
+    12497,
+    12498
+  ],
+  "bootstrapSeedPerComparison": 12478,
+  "plannedPairs": [
+    {
+      "block": 0,
+      "comparison": "child-values",
+      "kind": "aa",
+      "index": 0,
+      "order": [
+        "base",
+        "head"
+      ],
+      "ordinal": 0
+    },
+    {
+      "block": 0,
+      "comparison": "render-expression",
+      "kind": "aa",
+      "index": 0,
+      "order": [
+        "base",
+        "head"
+      ],
+      "ordinal": 1
+    },
+    {
+      "block": 0,
+      "comparison": "child-values",
+      "kind": "ab",
+      "index": 0,
+      "order": [
+        "head",
+        "base"
+      ],
+      "ordinal": 2
+    },
+    {
+      "block": 0,
+      "comparison": "child-values",
+      "kind": "ab",
+      "index": 1,
+      "order": [
+        "base",
+        "head"
+      ],
+      "ordinal": 3
+    },
+    {
+      "block": 0,
+      "comparison": "render-expression",
+      "kind": "ab",
+      "index": 0,
+      "order": [
+        "head",
+        "base"
+      ],
+      "ordinal": 4
+    },
+    {
+      "block": 0,
+      "comparison": "render-expression",
+      "kind": "ab",
+      "index": 1,
+      "order": [
+        "base",
+        "head"
+      ],
+      "ordinal": 5
+    },
+    {
+      "block": 1,
+      "comparison": "child-values",
+      "kind": "ab",
+      "index": 2,
+      "order": [
+        "head",
+        "base"
+      ],
+      "ordinal": 6
+    },
+    {
+      "block": 1,
+      "comparison": "render-expression",
+      "kind": "ab",
+      "index": 2,
+      "order": [
+        "base",
+        "head"
+      ],
+      "ordinal": 7
+    },
+    {
+      "block": 1,
+      "comparison": "child-values",
+      "kind": "ab",
+      "index": 3,
+      "order": [
+        "head",
+        "base"
+      ],
+      "ordinal": 8
+    },
+    {
+      "block": 1,
+      "comparison": "child-values",
+      "kind": "aa",
+      "index": 1,
+      "order": [
+        "base",
+        "head"
+      ],
+      "ordinal": 9
+    },
+    {
+      "block": 1,
+      "comparison": "render-expression",
+      "kind": "ab",
+      "index": 3,
+      "order": [
+        "head",
+        "base"
+      ],
+      "ordinal": 10
+    },
+    {
+      "block": 1,
+      "comparison": "render-expression",
+      "kind": "aa",
+      "index": 1,
+      "order": [
+        "head",
+        "base"
+      ],
+      "ordinal": 11
+    },
+    {
+      "block": 2,
+      "comparison": "child-values",
+      "kind": "aa",
+      "index": 2,
+      "order": [
+        "base",
+        "head"
+      ],
+      "ordinal": 12
+    },
+    {
+      "block": 2,
+      "comparison": "child-values",
+      "kind": "ab",
+      "index": 4,
+      "order": [
+        "base",
+        "head"
+      ],
+      "ordinal": 13
+    },
+    {
+      "block": 2,
+      "comparison": "child-values",
+      "kind": "ab",
+      "index": 5,
+      "order": [
+        "head",
+        "base"
+      ],
+      "ordinal": 14
+    },
+    {
+      "block": 2,
+      "comparison": "render-expression",
+      "kind": "ab",
+      "index": 4,
+      "order": [
+        "base",
+        "head"
+      ],
+      "ordinal": 15
+    },
+    {
+      "block": 2,
+      "comparison": "render-expression",
+      "kind": "ab",
+      "index": 5,
+      "order": [
+        "base",
+        "head"
+      ],
+      "ordinal": 16
+    },
+    {
+      "block": 2,
+      "comparison": "render-expression",
+      "kind": "aa",
+      "index": 2,
+      "order": [
+        "head",
+        "base"
+      ],
+      "ordinal": 17
+    },
+    {
+      "block": 3,
+      "comparison": "render-expression",
+      "kind": "ab",
+      "index": 6,
+      "order": [
+        "base",
+        "head"
+      ],
+      "ordinal": 18
+    },
+    {
+      "block": 3,
+      "comparison": "render-expression",
+      "kind": "aa",
+      "index": 3,
+      "order": [
+        "base",
+        "head"
+      ],
+      "ordinal": 19
+    },
+    {
+      "block": 3,
+      "comparison": "render-expression",
+      "kind": "ab",
+      "index": 7,
+      "order": [
+        "head",
+        "base"
+      ],
+      "ordinal": 20
+    },
+    {
+      "block": 3,
+      "comparison": "child-values",
+      "kind": "ab",
+      "index": 6,
+      "order": [
+        "base",
+        "head"
+      ],
+      "ordinal": 21
+    },
+    {
+      "block": 3,
+      "comparison": "child-values",
+      "kind": "ab",
+      "index": 7,
+      "order": [
+        "base",
+        "head"
+      ],
+      "ordinal": 22
+    },
+    {
+      "block": 3,
+      "comparison": "child-values",
+      "kind": "aa",
+      "index": 3,
+      "order": [
+        "head",
+        "base"
+      ],
+      "ordinal": 23
+    },
+    {
+      "block": 4,
+      "comparison": "render-expression",
+      "kind": "aa",
+      "index": 4,
+      "order": [
+        "base",
+        "head"
+      ],
+      "ordinal": 24
+    },
+    {
+      "block": 4,
+      "comparison": "child-values",
+      "kind": "ab",
+      "index": 8,
+      "order": [
+        "base",
+        "head"
+      ],
+      "ordinal": 25
+    },
+    {
+      "block": 4,
+      "comparison": "child-values",
+      "kind": "aa",
+      "index": 4,
+      "order": [
+        "head",
+        "base"
+      ],
+      "ordinal": 26
+    },
+    {
+      "block": 4,
+      "comparison": "render-expression",
+      "kind": "ab",
+      "index": 8,
+      "order": [
+        "base",
+        "head"
+      ],
+      "ordinal": 27
+    },
+    {
+      "block": 4,
+      "comparison": "render-expression",
+      "kind": "ab",
+      "index": 9,
+      "order": [
+        "head",
+        "base"
+      ],
+      "ordinal": 28
+    },
+    {
+      "block": 4,
+      "comparison": "child-values",
+      "kind": "ab",
+      "index": 9,
+      "order": [
+        "head",
+        "base"
+      ],
+      "ordinal": 29
+    },
+    {
+      "block": 5,
+      "comparison": "child-values",
+      "kind": "ab",
+      "index": 10,
+      "order": [
+        "head",
+        "base"
+      ],
+      "ordinal": 30
+    },
+    {
+      "block": 5,
+      "comparison": "render-expression",
+      "kind": "ab",
+      "index": 10,
+      "order": [
+        "head",
+        "base"
+      ],
+      "ordinal": 31
+    },
+    {
+      "block": 5,
+      "comparison": "child-values",
+      "kind": "aa",
+      "index": 5,
+      "order": [
+        "head",
+        "base"
+      ],
+      "ordinal": 32
+    },
+    {
+      "block": 5,
+      "comparison": "render-expression",
+      "kind": "aa",
+      "index": 5,
+      "order": [
+        "head",
+        "base"
+      ],
+      "ordinal": 33
+    },
+    {
+      "block": 5,
+      "comparison": "render-expression",
+      "kind": "ab",
+      "index": 11,
+      "order": [
+        "head",
+        "base"
+      ],
+      "ordinal": 34
+    },
+    {
+      "block": 5,
+      "comparison": "child-values",
+      "kind": "ab",
+      "index": 11,
+      "order": [
+        "base",
+        "head"
+      ],
+      "ordinal": 35
+    }
+  ],
+  "renderProductionAlias": {
+    "commit": "d918ae420ca52261c7cbe72dcc82bb182c91909f",
+    "testOnlyRustInputDeltas": [
+      {
+        "path": "crates/vize_atelier_jsx/tests/compiler_corpus.rs",
+        "beforeBlob": "9a635263ff3e5e38856d7a6cbf6cd09c540bbd13",
+        "afterBlob": "bb7482da83e424bfb4f01979791e445ced2e69e8"
+      },
+      {
+        "path": "davinci/vize_l4/tests/render_expression_cases/child_shape.rs",
+        "beforeBlob": "ba3d8c9edc3b14aa9122ef8bb47e40cf12a6b736",
+        "afterBlob": "eb05707520c32dc01bf9b48e122a95db98cc954b"
+      }
+    ],
+    "reason": "only failure-packet logging and test helper path changed; production Rust and immutable observer unchanged"
+  }
+}
