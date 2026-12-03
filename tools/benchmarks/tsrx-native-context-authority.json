@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "scope": "Finite source and retained-fixture authority only; no fresh native, latency or product qualification",
+  "borrowed": {
+    "source": "b9099baa472696ad83bdd06e0aef4ef31c54f53c",
+    "tree": "75296ea85a6c6b97f74052bd443c6feb03da261b",
+    "files": [
+      {
+        "path": ".qualification/functional-props/protocol.ts",
+        "sha256": "1418953bf091ed243bf5a43c93be181d719d0f07a987057c5022f0a144fc6370"
+      },
+      {
+        "path": ".qualification/functional-props/native-semantic-state.ts",
+        "sha256": "270e715ec11b4b4b02631418f7bf5221e79a0cb5bae9a0f2cbb1a557184a78f1"
+      },
+      {
+        "path": ".qualification/functional-props/native-source-evidence.ts",
+        "sha256": "fe60b11e9b47cb2aa1082299be262f43d0b0315da52f609d2e77fc5426e0d026"
+      },
+      {
+        "path": ".qualification/functional-props/cache-evidence.ts",
+        "sha256": "b8e29caa040451323f0cd3ddc3aca5df8a655fd5390f0356bd6d4e34f0b71782"
+      }
+    ]
+  },
+  "minimalContext": {
+    "unchangedPublicOptionOwner": "609a688ae09c01a52a3c2ffa22c2acef742691d1:crates/vize/src/commands/check/runner/output/json.rs:97-104 -> compiler_options_snapshot.rs:23-30",
+    "generatedOwner": "609a688ae09c01a52a3c2ffa22c2acef742691d1:crates/vize_canon/src/batch/virtual_project/tsconfig_gen.rs:170-210 and native_options.rs:4-16",
+    "nativeWriter": "https://github.com/microsoft/typescript-go/blob/2bd066d87f5bafd315be9f40889d0a60b9e58e0b/internal/execute/incremental/snapshottobuildinfo.go#L262-L283",
+    "nativeOptionDeclarations": {
+      "url": "https://github.com/microsoft/typescript-go/blob/2bd066d87f5bafd315be9f40889d0a60b9e58e0b/internal/tsoptions/declscompiler.go",
+      "sha256": "33e0ce02235da400c3ce7c4947ab17b21c9a8326ec13cfe54da0421764f8b4ed",
+      "gitBlob": "cde4e2556bc47b8b24d7474757963a91806888da",
+      "esModuleInterop": {
+        "lines": [
+          798,
+          806
+        ],
+        "affectsBuildInfo": true,
+        "expected": true
+      },
+      "lib": {
+        "lines": [
+          350,
+          362
+        ],
+        "affectsBuildInfo": false
+      },
+      "isolatedModules": {
+        "lines": [
+          486,
+          492
+        ],
+        "affectsBuildInfo": false
+      }
+    },
+    "policy": "Only four legacy minimal invalid/repair projects receive checked-clean context; existing strict timed700/sharded corpus schema is unchanged. No generic schema extension or absent-array-only success.",
+    "nativeVersions": "Opaque actual retained fileInfo versions; never reconstructed",
+    "fixtures": "Exact b909 ten-member authority manifest is unchanged. Actual clean/error metadata replay is distinct from synthetic minimal-option/config/source projection controls; neither grants new native qualification."
+  }
+}

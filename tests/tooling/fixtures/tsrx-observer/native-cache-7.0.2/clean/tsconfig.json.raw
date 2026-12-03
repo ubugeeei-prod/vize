@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "jsx": "preserve",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "noEmit": true,
+    "noUncheckedSideEffectImports": false,
+    "skipLibCheck": true,
+    "strict": true,
+    "target": "ESNext",
+    "types": []
+  },
+  "files": [
+    "__vize_helpers.d.ts",
+    "__vize_vue_modules.d.ts",
+    "src/App.vue.ts",
+    "src/libs.ts"
+  ]
+}
