@@ -174,10 +174,14 @@ fn report_executions(
     } else {
         (Vec::new(), Vec::new())
     };
-    let diagnostics = render_diagnostics(
-        if digested { &listed } else { &reported_raw },
-        args.format != "json",
-    );
+    let diagnostics = if args.format == "json" || !args.quiet {
+        render_diagnostics(
+            if digested { &listed } else { &reported_raw },
+            args.format != "json",
+        )
+    } else {
+        RenderedDiagnostics::new()
+    };
     let digest_text = vize_l0::profile!(
         "cli.check.report.digest",
         digest::render(
