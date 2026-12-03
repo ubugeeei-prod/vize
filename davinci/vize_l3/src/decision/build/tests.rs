@@ -18,6 +18,8 @@ fn builder(
         frames: Default::default(),
         nodes: SideTable::new(),
         controls: SideTable::new(),
+        #[cfg(feature = "static-hoist-decisions")]
+        static_owners: SideTable::new(),
         dom: None,
         ssr: None,
         vapor: None,
