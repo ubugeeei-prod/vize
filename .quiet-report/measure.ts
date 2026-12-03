@@ -11,10 +11,7 @@ import {
   sha256,
   writeJson,
 } from "../tools/benchmarks/scripts/pr-performance-observation-evidence.ts";
-import {
-  assertFileCoverage,
-  checkPacket,
-} from "../tools/benchmarks/scripts/pr-performance-observation-check.ts";
+import { validateCleanPacket } from "./clean-packet.ts";
 
 const required = (name: string): string => {
   const value = process.env[name];
@@ -40,6 +37,8 @@ assert(!existsSync(output));
 mkdirSync(output);
 copyFileSync(".quiet-report/plan.json", join(output, "plan.json"));
 copyFileSync(".quiet-report/measure.ts", join(output, "measure.ts"));
+copyFileSync(".quiet-report/clean-packet.ts", join(output, "clean-packet.ts"));
+copyFileSync(".quiet-report/clean-packet.test.ts", join(output, "clean-packet.test.ts"));
 const clean = join(temporary, "quiet-report-clean-inputs");
 assert(!existsSync(clean));
 generateCorpus({ fileCount: 1000, benchDir: clean });
@@ -90,18 +89,7 @@ for (const side of ["base", "head"] as const) {
   assert.equal(invocation.receipt.signal, null);
   assert.equal(invocation.receipt.error, null);
   assert.equal(invocation.stderr, "");
-  const packet = checkPacket(invocation.stdout);
-  assert.equal(packet.fileCount, 1001);
-  assert.equal(packet.errorCount, 0);
-  assert.equal(packet.warningCount, 0);
-  assertFileCoverage(
-    packet,
-    Array.from({ length: 1000 }, (_, index) => `Component${String(index).padStart(4, "0")}.vue`),
-  );
-  const complete = JSON.parse(invocation.stdout);
-  assert.equal(complete.programs.length, 1);
-  assert.equal(complete.programs[0].files.length, 1001);
-  cleanPackets.push(complete);
+  cleanPackets.push(validateCleanPacket(invocation.stdout));
 }
 assert.deepEqual(cleanPackets[0], cleanPackets[1]);
 const duration = "[0-9]+(?:\\.[0-9]+)?(?:ns|µs|ms|s)";
@@ -200,6 +188,7 @@ for (const [name, input] of [
 writeJson(join(output, "complete.json"), {
   planSha256: sha256(".quiet-report/plan.json"),
   driverSha256: sha256(".quiet-report/measure.ts"),
+  cleanGuardSha256: sha256(".quiet-report/clean-packet.ts"),
   primaryCalls: 112,
   results,
   interpretation:

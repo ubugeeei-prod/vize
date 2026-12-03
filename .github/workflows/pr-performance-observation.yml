@@ -85,7 +85,7 @@ jobs:
         run: vp install --frozen-lockfile --prefer-offline
       - name: Validate measurement and source custody controls
         working-directory: driver
-        run: node --test tests/tooling/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-build.test.ts
+        run: node --test tests/tooling/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-build.test.ts .quiet-report/clean-packet.test.ts
       - name: Require the prospective exact source and fixed workload registration
         working-directory: driver
         run: node .quiet-report/measure.ts --verify-only
