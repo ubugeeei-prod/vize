@@ -5,11 +5,13 @@ import { basename, join } from "node:path";
 import { requiredEnv, sha256, writeJson } from "./patina-profile-support.ts";
 import { assertFreshTarget, retainedCommand } from "./patina-command.ts";
 import type { CommandEvidence } from "./patina-command.ts";
-import { constructorAdmission } from "./patina-directive-admission.ts";
+import { COMPACT_UNITS, constructorAdmission } from "./patina-directive-admission.ts";
 
-const BASE = "eed648def60ae44e76d9b08eda1ddb0d6e005248";
-const HEAD = "789c474d8677d855ecb3ffc7fb912cdd9f5552f3";
+const BASE = "5f4b7aa078c90d67894e89230e1e76d32e932817";
+const HEAD = "2320cefadd3c61a8a48efc8f55f63fe10bc89aff";
 const PRODUCT_PATH = "crates/vize_patina/src/markup/batch.rs";
+const COMPACT_PATH = "crates/vize_patina/src/markup/batch/directive_indices.rs";
+const COMPACT_TEST_PATH = "crates/vize_patina/src/markup/batch/directive_indices/tests.rs";
 
 const root = requiredEnv("GITHUB_WORKSPACE");
 const out = join(root, "patina-directive-performance");
@@ -50,13 +52,27 @@ receipt.sourceDateEpoch = checked(["git", "show", "-s", "--format=%ct", "HEAD"],
 function git(args: string[]): string { return checked(["git", ...args], { cwd: join(root, "head") }); }
 assert.equal(git(["rev-parse", "HEAD"]).trim(), HEAD);
 assert.equal(checked(["git", "rev-parse", "HEAD"], { cwd: join(root, "base") }).trim(), BASE);
+assert.equal(git(["rev-parse", `${BASE}^{tree}`]).trim(), "b49c29308788dc9408799d7fb5bca8a82a94cf2c");
+assert.equal(git(["rev-parse", `${HEAD}^{tree}`]).trim(), "a153ed478d77c3200e7ea0f364921a4686a84b6d");
 git(["merge-base", "--is-ancestor", BASE, HEAD]);
 const changed = git(["diff", "--no-renames", "--name-only", BASE, HEAD]).trim().split("\n");
-assert.deepEqual(changed, [PRODUCT_PATH]);
+assert.deepEqual(changed, [PRODUCT_PATH, COMPACT_PATH, COMPACT_TEST_PATH]);
 const baselineSource = git(["show", `${BASE}:${PRODUCT_PATH}`]);
 const candidateSource = git(["show", `${HEAD}:${PRODUCT_PATH}`]);
 assert.equal(sha256(baselineSource), "e2f09dd9ea2e42b58fcd522d8ee125e15792cfc09bdca73fedb48c46cbcdd2be");
-assert.equal(sha256(candidateSource), "6131c04820a0cd4642d4b68135f69c4e0a3116c6ccabd778e3a793815e999cc9");
+assert.equal(sha256(candidateSource), "7127f594abd34b28152358dbc834df4e6c7034de710d8d4a09409526067dbc02");
+const compactPins = [
+  { path: COMPACT_PATH, sha256: "fd82f23fd0d7bce51c3795293956965b0f478e8f41ff1b4e7309c2b63de725f5" },
+  { path: COMPACT_TEST_PATH, sha256: "5fe62925eaea18e2ba27834a3e44adc47e38d1aed0db116c648b0d0c7b06961f" },
+];
+for (const pin of compactPins) {
+  const absent = command(`${phase}-absent-${basename(pin.path)}`, ["git", "cat-file", "-e", `${BASE}:${pin.path}`], join(root, "head"));
+  assert.equal(absent.status, 128);
+  assert.equal(sha256(git(["show", `${HEAD}:${pin.path}`])), pin.sha256);
+}
+const compactTests = git(["show", `${HEAD}:${COMPACT_TEST_PATH}`]);
+const compactNames = [...compactTests.matchAll(/^#\[test\]\nfn ([a-z_]+)\(/gmu)].map((match) => `markup::batch::directive_indices::tests::${match[1]}`);
+assert.deepEqual(compactNames, COMPACT_UNITS); assert.equal(compactNames.length, 5); assert.doesNotMatch(compactTests, /#\[ignore/u);
 const entries = (revision: string): { path: string; blob: string }[] => git(["ls-tree", "-r", "-z", revision]).split("\0").filter(Boolean).map((entry) => {
   const split = entry.indexOf("\t"); assert(split > 0);
   const blob = entry.slice(0, split).split(" ")[2]; assert(blob);
@@ -65,7 +81,7 @@ const entries = (revision: string): { path: string; blob: string }[] => git(["ls
 const isLock = (path: string): boolean => /^(Cargo\.lock|pnpm-lock\.yaml|package-lock\.json|yarn\.lock|bun\.lockb?|npm-shrinkwrap\.json)$/.test(basename(path));
 const a = entries(BASE), b = entries(HEAD);
 const locks = b.filter((entry) => isLock(entry.path)), manifests = b.filter((entry) => basename(entry.path) === "Cargo.toml");
-assert.equal(locks.length, 48); assert.equal(manifests.length, 77);
+assert.equal(locks.length, 49); assert.equal(manifests.length, 77);
 assert.deepEqual(a.filter((entry) => isLock(entry.path)), locks);
 assert.deepEqual(a.filter((entry) => basename(entry.path) === "Cargo.toml"), manifests);
 const commonPaths = ["Cargo.toml", "Cargo.lock", ".cargo/config.toml", "crates/vize_patina/benches/davinci_markup.rs", "tools/benchmarks/crates/davinci_harness/src/stage.rs", "tools/benchmarks/crates/davinci_harness/src/lib.rs", "tools/benchmarks/crates/davinci_harness/src/instruction.rs", "tools/benchmarks/crates/davinci_harness/src/alloc.rs", "tools/benchmarks/crates/davinci_harness/src/report.rs", "docs/davinci/plan/budgets.toml", "tools/commands/davinci/bench-compare.rs", "tools/benchmarks/scripts/instruction-counts-lib.mjs"];
@@ -132,10 +148,10 @@ assert.match(manifest, /\[profile\.release\][\s\S]*?lto = "fat"\ncodegen-units =
 assert.doesNotMatch(manifest, /\[profile\.bench\]/);
 assert.deepEqual(Object.keys(process.env).filter((key) => /^CARGO_PROFILE_(RELEASE|BENCH)_/.test(key)), [], "environment profile overrides would escape the shipping profile");
 assert.match(git(["show", `${HEAD}:tools/benchmarks/crates/davinci_harness/src/lib.rs`]), /SAMPLE_SIZE: usize = 60/);
-receipt.source = { baseTree: git(["rev-parse", `${BASE}^{tree}`]).trim(), headTree: git(["rev-parse", `${HEAD}^{tree}`]).trim(), changed, common, controlPins, originalBatchTestsSha256: sha256(baseTests), locks, manifests };
+receipt.source = { baseTree: git(["rev-parse", `${BASE}^{tree}`]).trim(), headTree: git(["rev-parse", `${HEAD}^{tree}`]).trim(), changed, common, controlPins, compactPins, compactControls: compactNames, originalBatchTestsSha256: sha256(baseTests), locks, manifests };
 const productPatch = join(out, "product.patch");
 writeFileSync(productPatch, git(["diff", "--binary", "--full-index", "--no-renames", "--no-ext-diff", "--no-textconv", "--diff-algorithm=myers", BASE, HEAD]));
-assert.equal(sha256(readFileSync(productPatch)), "00196810ff4cf523505b5cdc3532c07bc4b728393662032eba6ff98efc966845");
+assert.equal(sha256(readFileSync(productPatch)), "c89be383f3a66a7b55f842e691ea17579252eeaaea01d2d0e365f8a007ef67d3");
 const inverse = join(out, `${phase}-inverse.index`), inverseEnv = { ...process.env, GIT_INDEX_FILE: inverse };
 assertFreshTarget(inverse);
 assert.equal(command(`${phase}-inverse-read`, ["git", "read-tree", HEAD], join(root, "head"), inverseEnv).status, 0);

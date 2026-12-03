@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { validateAllocations, validateExactTest, validateLayout } from "./patina-directive-admission.ts";
 const layout = { pointer: 8, batch: 904, batchAlign: 8, ranked: 48, rankedAlign: 8 };
-test("normal layout source expectation is exact for base and candidate", () => { validateLayout(JSON.stringify(layout), false); validateLayout(JSON.stringify({ ...layout, batch: 968 }), true); for (const bad of [{ ...layout, pointer: 4 }, { ...layout, batch: 968 }, { ...layout, other: 0 }]) assert.throws(() => validateLayout(JSON.stringify(bad), false)); });
+test("normal layout source expectation is exact for base and candidate", () => { validateLayout(JSON.stringify(layout), false); validateLayout(JSON.stringify({ ...layout, batch: 912 }), true); for (const bad of [{ ...layout, pointer: 4 }, { ...layout, batch: 912 }, { ...layout, other: 0 }]) assert.throws(() => validateLayout(JSON.stringify(bad), false)); });
 const reports = [
   { bench_id: "patina_jsx_markup_one_root", fixture: "synthetic:jsx-one-root-gallery", allocs: 1, alloc_bytes_peak: 128, rss_peak_bytes: 0, harness_version: "fixture" },
   { bench_id: "patina_s2_markup_one_root", fixture: "synthetic:l2-one-root-gallery", allocs: 8, alloc_bytes_peak: 12576, rss_peak_bytes: 0, harness_version: "fixture" },

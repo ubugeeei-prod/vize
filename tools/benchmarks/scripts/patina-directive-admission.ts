@@ -9,11 +9,19 @@ import { directiveArtifacts } from "./patina-directive-artifacts.ts";
 import { array, object, parseJson, requiredEnv, sha256, string, writeJson } from "./patina-profile-support.ts";
 import type { JsonObject } from "./patina-profile-support.ts";
 
+export const COMPACT_UNITS = [
+  "promotion_preserves_all_positions_including_duplicates_and_empty_storage",
+  "checked_narrow_limit_preserves_the_triggering_wide_position_once",
+  "original_slice_positions_preserve_ranks_and_repeated_rule_objects_without_getter_reads",
+  "invalid_internal_position_is_an_operational_error_instead_of_a_skipped_callback",
+  "an_existing_internal_conversion_failure_stays_visible_after_later_pushes",
+].map((name) => `markup::batch::directive_indices::tests::${name}`);
 const UNITS = [
   ...["document_phase_is_cached_after_existing_metadata_without_rereading_traversal", "non_document_metadata_never_requests_a_jsx_template_phase", "listener_requirements_append_one_getter_read_and_are_cached_for_both_traversals", "an_explicit_requirement_packet_cannot_enable_the_template_phase_for_full_traversal"].map((name) => `markup::batch::tests::${name}`),
   ...["callback_order_preserves_real_phases_configured_rank_and_nested_exit", "callback_order_retains_all_unsuppressed_complete_diagnostics", "callback_order_preserves_comment_producers_between_real_visits"].map((name) => `linter::engine::sfc::facade::tests::callback_order::${name}`),
   ...["packet_only_requirements_refuse_unqualified_l2_identically_on_direct_and_ranked_routes", "packet_only_requirements_keep_genuine_template_callbacks_on_both_routes"].map((name) => `markup::rule::tests::${name}`),
   "linter::engine::sfc::facade::tests::text_order::text_and_attribute_rules_preserve_both_registry_orders",
+  ...COMPACT_UNITS,
 ];
 const INTEGRATION = ["deprecation_report_spans::deprecation_targets_keep_complete_native_packets_and_pinned_reference_spans", "attribute_order_spreads::whole_originals_and_controls_match_complete_service_vectors", "attribute_order_spreads::configured_error_and_disabled_rule_preserve_complete_payloads"];
 const IDS = ["patina_jsx_markup_one_root", "patina_s2_markup_one_root"];
@@ -22,7 +30,7 @@ const rows = (stdout: string): JsonObject[] => stdout.split(/\r?\n/u).filter(Boo
 export function validateLayout(stdout: string, head: boolean): JsonObject {
   const row = object(parseJson(stdout));
   assert.deepEqual(Object.keys(row).sort(), ["batch", "batchAlign", "pointer", "ranked", "rankedAlign"]);
-  assert.deepEqual(row, { pointer: 8, batch: head ? 968 : 904, batchAlign: 8, ranked: 48, rankedAlign: 8 });
+  assert.deepEqual(row, { pointer: 8, batch: head ? 912 : 904, batchAlign: 8, ranked: 48, rankedAlign: 8 });
   return row;
 }
 export function validateAllocations(raw: string, id: string, head: boolean): JsonObject {
@@ -38,7 +46,7 @@ export function validateExactTest(stdout: string, name: string): void {
 
 export async function constructorAdmission(root: string, out: string, base: string, head: string, deadlineAtMs: number, epoch: string): Promise<void> {
   const commands: CommandEvidence[] = [], builds: Record<string, unknown> = {}, allocations: Record<string, JsonObject[]> = {}, controls: string[] = [];
-  const receipt: Record<string, unknown> = { source: head, base, driver: requiredEnv("GITHUB_SHA"), outcome: "running", commands, builds, allocations, controls, scope: "NORMAL constructor layout/caller-ASM artifacts + unchanged original allocation caps + 13 existing public/callback controls only. No wall/Ir/RSS/no-copy/native/whole-Clippy/merge claim.", toolchain: "1.100.0 repository pin; not historical floating stable1.100.1 full allocation execution", sourceDateEpoch: epoch };
+  const receipt: Record<string, unknown> = { source: head, base, driver: requiredEnv("GITHUB_SHA"), outcome: "running", commands, builds, allocations, controls, scope: "NORMAL constructor layout/caller-ASM artifacts + unchanged original allocation caps + 13 existing public/callback and 5 compact-index controls only. No wall/Ir/RSS/no-copy/native/whole-Clippy/merge claim.", layoutPrediction: { base: 904, head: 912, scope: "Static x64 prediction only until the actual normal rlib probe runs; layout is never performance acceptance" }, toolchain: "1.100.0 repository pin; not historical floating stable1.100.1 full allocation execution", sourceDateEpoch: epoch };
   const save = (): void => writeJson(join(out, "admission-receipt.json"), receipt, true);
   const command = (label: string, argv: readonly string[], cwd: string, env = process.env, capture?: (record: CommandEvidence) => void) => retainedCommand(out, label, argv, { cwd, env, deadlineAtMs }, (record) => { commands.push(record); save(); }, capture);
   const checked = (label: string, argv: readonly string[], cwd: string, env = process.env): string => { const child = command(label, argv, cwd, env); assert.equal(child.status, 0, `${label}: ${child.stderr.slice(-6000)}`); return child.stdout; };
@@ -67,7 +75,9 @@ export async function constructorAdmission(root: string, out: string, base: stri
       const retainedLib = join(out, `${role}-normal-patina.rlib`); copyFileSync(lib, retainedLib, constants.COPYFILE_EXCL); assert.equal(sha256(readFileSync(retainedLib)), sha256(readFileSync(lib))); normalSeals.push({ path: retainedLib, sha256: sha256(readFileSync(retainedLib)) });
       const layoutSource = join(root, "tools/benchmarks/scripts/patina-directive-layout-normal.rs"), layoutBinary = join(out, `${role}-normal-layout`);
       checked(`${role}-layout-link`, ["rustc", "--edition=2024", "-C", "opt-level=3", "-C", "lto=fat", "-C", "codegen-units=1", "-C", "debug-assertions=off", "--error-format=json", "--extern", `vize_patina=${lib}`, ...search.flatMap((path) => ["-L", `dependency=${path}`]), ...native.flatMap((path) => ["-L", path]), layoutSource, "-o", layoutBinary], source, env);
-      const layout = validateLayout(checked(`${role}-layout-run`, [layoutBinary], source, env), role === "head");
+      const layoutRaw = checked(`${role}-layout-run`, [layoutBinary], source, env);
+      receipt[`${role}LayoutProbe`] = { raw: layoutRaw, rawSha256: sha256(layoutRaw), normalRlibSha256: sha256(readFileSync(retainedLib)), scope: "Actual normal-library Self probe retained before expected-layout assertions; no performance acceptance" }; save();
+      const layout = validateLayout(layoutRaw, role === "head");
       const symbols = checked(`${role}-symbols`, ["nm", "-S", "-C", binary], source), assembly = checked(`${role}-assembly`, ["objdump", "-d", "-C", "--no-show-raw-insn", "--section=.text", binary], source);
       const functions = assembly.split(/(?=^[0-9a-f]+ <[^\n]+>:$)/mu), selected = functions.filter((body) => /MarkupRules(?:::|>::)(?:new|populate)|davinci_markup::davinci_markup|davinci_markup::davinci_l2_markup/u.test(body));
       assert(selected.some((body) => /davinci_markup::davinci_markup/u.test(body))); assert(selected.some((body) => /davinci_markup::davinci_l2_markup/u.test(body)));
@@ -97,7 +107,7 @@ export async function constructorAdmission(root: string, out: string, base: stri
       const binary = string(row.executable), list = checked(`${kind}-controls-list`, [binary, "--list"], source, env); receipt[`${kind}Controls`] = { artifact: row, executableSha256: sha256(readFileSync(binary)) }; save();
       for (const [index, name] of names.entries()) { assert(list.split("\n").includes(name + ": test"), name); validateExactTest(checked(`${kind}-control-${index}`, [binary, "--exact", name, "--show-output", "--test-threads=1"], source, env), name); controls.push(name); save(); }
     }
-    assert.equal(controls.length, 13); assert.equal(new Set(controls).size, 13);
+    assert.equal(controls.length, 18); assert.equal(new Set(controls).size, 18);
     for (const dependency of normalSeals) assert.equal(sha256(readFileSync(dependency.path)), dependency.sha256);
     receipt.outcome = "admission-artifacts-complete";
   } catch (error: unknown) { receipt.outcome = "failed"; receipt.failure = error instanceof Error ? { message: error.message, stack: error.stack ?? null } : String(error); throw error; }

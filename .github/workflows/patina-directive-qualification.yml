@@ -32,7 +32,7 @@ jobs:
         run: node --input-type=module < tools/benchmarks/scripts/patina-scoped-budget.ts
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         timeout-minutes: ${{ fromJSON(steps.base-budget.outputs.minutes) }}
-        with: { ref: 'eed648def60ae44e76d9b08eda1ddb0d6e005248', path: base, fetch-depth: 0 }
+        with: { ref: '5f4b7aa078c90d67894e89230e1e76d32e932817', path: base, fetch-depth: 0 }
       - name: Bound head source checkout by remaining work clock
         id: head-budget
         timeout-minutes: 1
@@ -42,7 +42,7 @@ jobs:
         run: node --input-type=module < tools/benchmarks/scripts/patina-scoped-budget.ts
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         timeout-minutes: ${{ fromJSON(steps.head-budget.outputs.minutes) }}
-        with: { ref: '789c474d8677d855ecb3ffc7fb912cdd9f5552f3', path: head, fetch-depth: 0 }
+        with: { ref: '2320cefadd3c61a8a48efc8f55f63fe10bc89aff', path: head, fetch-depth: 0 }
       - name: Bound observer setup and controls by remaining work clock
         id: observer-budget
         timeout-minutes: 1
@@ -89,7 +89,7 @@ jobs:
           VIZE_QUALIFICATION_STEP_CEILING_MINUTES: '31'
           VIZE_QUALIFICATION_BUDGET_RECEIPT: patina-directive-performance/work-budget.json
         run: node --input-type=module < tools/benchmarks/scripts/patina-scoped-budget.ts
-      - name: Retain actual normal ASM and layouts, original allocation windows and 13 semantic controls
+      - name: Retain actual normal ASM and layouts, original windows and 13 existing plus 5 compact controls
         timeout-minutes: ${{ fromJSON(steps.work-budget.outputs.controller-minutes) }}
         run: node tools/benchmarks/scripts/patina-directive-profile.ts --admission-only
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
