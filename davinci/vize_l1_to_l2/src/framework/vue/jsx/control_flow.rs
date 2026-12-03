@@ -46,7 +46,21 @@ pub(super) fn control_flow<'a>(
         Expression::CallExpression(call) if call.optional => {
             super::render_expr::lower(cx, expression, at).map(Some)
         }
-        Expression::CallExpression(call) => map_call(cx, call, at).map(Some),
+        Expression::CallExpression(call) => {
+            if cx.retain_callback_owner
+                && super::callback_scope::requires_owner(call, cx.file.scoping)
+                && !vize_l2::op::render_expr::contains_typescript(expression)
+            {
+                return super::render_expr::lower_as(
+                    cx,
+                    expression,
+                    at,
+                    super::render_expr::HostUse::Child,
+                )
+                .map(Some);
+            }
+            map_call(cx, call, at).map(Some)
+        }
         _ => Err(JsxRefusal::Child),
     }
 }

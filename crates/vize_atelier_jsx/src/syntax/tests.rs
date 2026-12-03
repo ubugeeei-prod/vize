@@ -4,6 +4,8 @@ use crate::{JsxLang, LowerOutput, LoweringOptions};
 use vize_l0::{Allocator, Span};
 use vize_l2::op::{ComponentOp, ElementOp, Op};
 
+mod callback_ownership;
+
 fn options(native: bool) -> LoweringOptions<'static> {
     LoweringOptions {
         babel: BabelLoweringOptions {

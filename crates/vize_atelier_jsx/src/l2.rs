@@ -68,7 +68,9 @@ pub(crate) fn lower_root<'a>(
     oxc_root: vize_l1_to_l2::framework::vue::jsx::JsxRoot<'_, '_>,
     root: &RootNode<'a>,
 ) -> Result<JsxL2Root<'a>, L2Refusal> {
-    use vize_l1_to_l2::framework::vue::jsx::{JsxDialect, JsxL2Ir, lower_component};
+    use vize_l1_to_l2::framework::vue::jsx::{
+        JsxDialect, JsxL2Ir, native_client_vdom::lower_component,
+    };
     let allocator = lowerer.bump();
     let source = lowerer.mapper().source();
     if lowerer.admits_level_l2()

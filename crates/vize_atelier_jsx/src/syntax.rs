@@ -214,7 +214,7 @@ impl<'a> RootProjection<'a> for SyntaxRoots {
         root: &RootNode<'a>,
     ) -> (Result<JsxL2Root<'a>, L2Refusal>, RootSyntax<'a>) {
         use vize_l1_to_l2::framework::vue::jsx::{
-            JsxDialect, JsxL2Ir, lower_component_with_syntax,
+            JsxDialect, JsxL2Ir, native_client_vdom::lower_component_with_syntax,
         };
         let allocator = lowerer.bump();
         let source = lowerer.mapper().source();

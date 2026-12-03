@@ -9,6 +9,9 @@
 
 mod attributes;
 mod boolean;
+mod callback_scope;
+#[cfg(test)]
+mod callback_scope_tests;
 mod callee;
 #[cfg(test)]
 mod callee_tests;
@@ -20,6 +23,7 @@ mod model;
 mod module;
 #[cfg(test)]
 mod module_tests;
+pub mod native_client_vdom;
 #[cfg(test)]
 mod policy_tests;
 mod render_expr;
@@ -174,6 +178,7 @@ struct Cx<'a, 's, S: syntax::SyntaxSink = syntax::NoSyntax> {
     scopes: SideTable<ScopeAnalysis>,
     features: LoweringFeatures,
     in_render_expr: bool,
+    retain_callback_owner: bool,
     syntax: S,
 }
 
@@ -261,6 +266,18 @@ fn lower_component_with_sink<'a, S: syntax::SyntaxSink>(
     root: JsxRoot<'_, '_>,
     syntax: S,
 ) -> Result<ComponentDef<'a>, JsxRefusal> {
+    lower_component_with_policy(allocator, file, dialect, component, root, syntax, false)
+}
+
+fn lower_component_with_policy<'a, S: syntax::SyntaxSink>(
+    allocator: &'a Allocator,
+    file: &JsxL2Ir<'a, '_>,
+    dialect: &JsxDialect,
+    component: JsxComponent<'a>,
+    root: JsxRoot<'_, '_>,
+    syntax: S,
+    retain_callback_owner: bool,
+) -> Result<ComponentDef<'a>, JsxRefusal> {
     if *dialect != VIZE || component.exec != Exec::ReRender {
         return Err(JsxRefusal::Dialect);
     }
@@ -273,6 +290,7 @@ fn lower_component_with_sink<'a, S: syntax::SyntaxSink>(
         scopes: SideTable::new(),
         features: LoweringFeatures::EMPTY,
         in_render_expr: false,
+        retain_callback_owner,
         syntax,
     };
     let (ops, root_span) = match root {
