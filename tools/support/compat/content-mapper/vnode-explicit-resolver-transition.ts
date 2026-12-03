@@ -3,6 +3,10 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { asArray, asNumber, asRecord, asString, parseJson } from "../../json-value.ts";
+import {
+  beforeVNodeExplicitOwner,
+  beforeVNodeExplicitOwnerIn,
+} from "./vnode-explicit-owner-transition.ts";
 
 type Identity = { bytes: number; sha256: string };
 type Entry = {
@@ -90,10 +94,12 @@ function restore(current: string, entry: Entry): string {
   return current;
 }
 export function beforeVNodeExplicitResolver(path: string, current: string): string {
+  current = beforeVNodeExplicitOwner(path, current);
   const entry = files.find((row) => row.path === path);
   return entry ? restore(current, entry) : current;
 }
 /** Pure source-composed constants; this transport grants no compiled credit. */
 export function beforeVNodeExplicitResolverIn(current: string): string {
+  current = beforeVNodeExplicitOwnerIn(current);
   return preambles.reduce((value, entry) => restore(value, entry), current);
 }

@@ -14,6 +14,7 @@ import {
 } from "../../tools/support/compat/content-mapper/vnode-function-props-context-transition.ts";
 import { beforeVNodeFunctionPropsIn } from "../../tools/support/compat/content-mapper/vnode-function-props-transition.ts";
 import { beforeComponentListenerKeysIn } from "../../tools/support/compat/content-mapper/component-listener-keys-transition.ts";
+import { beforeVNodeExplicitOwner } from "../../tools/support/compat/content-mapper/vnode-explicit-owner-transition.ts";
 
 const read = (file: string) => readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
 const identity = (text: string) => ({
@@ -45,7 +46,7 @@ test("all nine source and test-owner images have complete forward and inverse cu
   assert.equal(files.length, 9);
   for (const row of files) {
     const file = asString(row.path),
-      current = read(file),
+      current = beforeVNodeExplicitOwner(file, read(file)),
       previous = read(asString(row.beforeImage));
     assert.deepEqual(identity(current), row.after, file);
     assert.deepEqual(identity(previous), row.before, file);
@@ -70,7 +71,7 @@ test("all nine source and test-owner images have complete forward and inverse cu
 test("unknown bytes missing or duplicate hunks and foreign paths cannot enter the inverse", () => {
   for (const row of files) {
     const file = asString(row.path),
-      current = read(file),
+      current = beforeVNodeExplicitOwner(file, read(file)),
       hunk = asString(asRecord(asArray(row.hunks)[0]).after);
     for (const unknown of [
       current + "\n// unknown image\n",
@@ -89,7 +90,8 @@ test("both pure owning concat images restore explicit context original and liste
     fragments = asArray(composition.fragments).map((value) => asString(value));
   for (const value of asArray(composition.closure)) {
     const row = asRecord(value);
-    assert.deepEqual(identity(read(asString(row.path))), row.after);
+    const file = asString(row.path);
+    assert.deepEqual(identity(beforeVNodeExplicitOwner(file, read(file))), row.after);
     if (!asString(row.path).endsWith("/component-checks.d.ts.txt"))
       assert.deepEqual(row.before, row.after, "all other owning concat inputs unchanged");
   }
@@ -108,7 +110,10 @@ test("both pure owning concat images restore explicit context original and liste
             ? index === 1
               ? ""
               : read(`${root}/declarations/props-fallback.d.ts.txt`)
-            : read(path.posix.normalize(`${root}/${fragment}`)),
+            : (() => {
+                const file = path.posix.normalize(`${root}/${fragment}`);
+                return beforeVNodeExplicitOwner(file, read(file));
+              })(),
       )
       .join("");
     const previous = read(asString(row.beforeImage));
@@ -136,7 +141,7 @@ test("only the selector metadata gate changes while existing factory and ownersh
   const row = files.find((row) => asString(row.path).endsWith("/component-checks.d.ts.txt"));
   assert.ok(row);
   const before = read(asString(row.beforeImage)),
-    after = read(asString(row.path));
+    after = beforeVNodeExplicitOwner(asString(row.path), read(asString(row.path)));
   const declaration = (text: string, name: string) => {
     const rows = text
       .split("\n")
