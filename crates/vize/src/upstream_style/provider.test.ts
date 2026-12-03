@@ -1,6 +1,96 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { closeSync, mkdirSync, mkdtempSync, openSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import { diagnostic, diagnosticValue } from "./provider.ts";
+
+test("actual Node entry identity keeps eval and file imports pure while both direct entries read the request", () => {
+  const directory =
+    process.env.VIZE_UPSTREAM_ENTRY_CONTROLS ?? mkdtempSync(join(tmpdir(), "vize-entry-controls-"));
+  mkdirSync(directory, { recursive: true });
+  const provider = fileURLToPath(new URL("./provider.ts", import.meta.url));
+  const providerUrl = new URL("./provider.ts", import.meta.url).href;
+  const importer = join(directory, "importer.mts");
+  writeFileSync(
+    importer,
+    `await import(${JSON.stringify(providerUrl)}); process.stdout.write("pure-import");`,
+  );
+  const input = join(directory, "invalid-request.bin");
+  writeFileSync(input, "invalid-json-before-any-provider-load");
+  const cases: readonly { name: string; args: readonly string[]; status: number; pure: boolean }[] =
+    [
+      {
+        name: "eval-entry",
+        args: ["--input-type=module-typescript", "--eval", readFileSync(provider, "utf8")],
+        status: 1,
+        pure: false,
+      },
+      { name: "file-entry", args: [provider], status: 1, pure: false },
+      { name: "file-import", args: [importer], status: 0, pure: true },
+      {
+        name: "eval-import",
+        args: [
+          "--input-type=module-typescript",
+          "--eval",
+          `await import(${JSON.stringify(providerUrl)}); process.stdout.write("pure-import");`,
+        ],
+        status: 0,
+        pure: true,
+      },
+    ];
+  for (const selected of cases) {
+    const stdout = join(directory, selected.name + ".stdout.bin");
+    const stderr = join(directory, selected.name + ".stderr.bin");
+    const fds = [openSync(input, "r"), openSync(stdout, "w"), openSync(stderr, "w")];
+    const before = Date.now();
+    writeFileSync(
+      join(directory, selected.name + ".started.json"),
+      JSON.stringify({
+        command: process.execPath,
+        args: selected.args,
+        before,
+        timeoutMs: 3000,
+        inputPath: input,
+        providerPackageCallPermitted: false,
+      }),
+    );
+    let result: ReturnType<typeof spawnSync>;
+    try {
+      result = spawnSync(process.execPath, selected.args, { stdio: fds, timeout: 3000 });
+    } finally {
+      for (const fd of fds) closeSync(fd);
+    }
+    const out = readFileSync(stdout);
+    const err = readFileSync(stderr);
+    // Preserve raw bytes and actual status before decoding or asserting them.
+    const status = {
+      status: result.status,
+      signal: result.signal,
+      error: result.error?.message ?? null,
+      after: Date.now(),
+      stdoutSha256: createHash("sha256").update(out).digest("hex"),
+      stderrSha256: createHash("sha256").update(err).digest("hex"),
+    };
+    writeFileSync(join(directory, selected.name + ".status.json"), JSON.stringify(status));
+    assert.equal(result.error, undefined);
+    assert.equal(result.signal, null);
+    assert.equal(result.status, selected.status);
+    if (selected.pure) {
+      assert.equal(new TextDecoder("utf-8", { fatal: true }).decode(out), "pure-import");
+      assert.equal(err.length, 0);
+    } else {
+      assert.equal(out.length, 0);
+      const message = new TextDecoder("utf-8", { fatal: true }).decode(err);
+      assert(message.includes("SyntaxError"));
+      assert(message.includes("JSON.parse"));
+      assert(message.includes("main"));
+    }
+  }
+});
 
 test("native diagnostic tags distinguish undefined NaN both infinities strings and null in every slot", () => {
   const raw = [
@@ -59,7 +149,7 @@ test("Less boundary extract slots and optional call fields retain absence text o
   assert.deepEqual(emitted, ["full native text\nsecond line\n", "first frame\nsecond frame\n"]);
 });
 
-test("raw native text and complete stack precede structured refusal without changing non-diagnostic JSON", () => {
+test("raw native text and complete stack precede structured refusal while ordinary diagnostic JSON stays ordinary", () => {
   const emitted: string[] = [];
   const native = {
     message: "native",

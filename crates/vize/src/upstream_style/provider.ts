@@ -309,6 +309,6 @@ async function main(): Promise<void> {
     JSON.stringify({ schema: "vize-original-upstream-style-v1", request, outcome }),
   );
 }
-// The embedded entry uses --eval and has no script argument. File imports are
-// pure so finite diagnostic controls can exercise the serializer independently.
-if (process.argv[1] === undefined) await main();
+// Node 24.14 identifies both file/eval entries and excludes imports from either.
+// The Rust --eval entry stays active; importing these helpers never reads stdin.
+if (import.meta.main) await main();
