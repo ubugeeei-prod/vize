@@ -51,10 +51,10 @@ export function verifyNativeRelations(
     server = serverValue.map(object);
   for (const packet of [...client, ...server]) assert.equal(packet.jsonrpc, "2.0");
   const unmatched: Array<{ direction: number; request: Packet }> = [];
-  for (const [direction, [requests, replies]] of [
+  for (const [direction, [requests, replies]] of ([
     [client, server],
     [server, client],
-  ].entries()) {
+  ] as const).entries()) {
     const calls = requests.filter((row) => "id" in row && "method" in row);
     const answers = replies.filter((row) => "id" in row && !("method" in row));
     const ids = calls.map((row) => id(row.id)),
