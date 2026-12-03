@@ -14,11 +14,12 @@ await test("actual Node entry identity keeps eval and file imports pure while bo
   mkdirSync(directory, { recursive: true });
   const provider = fileURLToPath(new URL("./provider.ts", import.meta.url));
   const providerUrl = new URL("./provider.ts", import.meta.url).href;
-  const importer = join(directory, "importer.mts");
-  writeFileSync(
-    importer,
-    `await import(${JSON.stringify(providerUrl)}); process.stdout.write("pure-import");`,
+  const importerSource = readFileSync(
+    new URL("./fixtures/provider-import.ts", import.meta.url),
+    "utf8",
   );
+  const importer = join(directory, "importer.mts");
+  writeFileSync(importer, importerSource);
   const input = join(directory, "invalid-request.bin");
   writeFileSync(input, "invalid-json-before-any-provider-load");
   const cases: readonly { name: string; args: readonly string[]; status: number; pure: boolean }[] =
@@ -33,11 +34,7 @@ await test("actual Node entry identity keeps eval and file imports pure while bo
       { name: "file-import", args: [importer], status: 0, pure: true },
       {
         name: "eval-import",
-        args: [
-          "--input-type=module-typescript",
-          "--eval",
-          `await import(${JSON.stringify(providerUrl)}); process.stdout.write("pure-import");`,
-        ],
+        args: ["--input-type=module-typescript", "--eval", importerSource],
         status: 0,
         pure: true,
       },
@@ -55,12 +52,18 @@ await test("actual Node entry identity keeps eval and file imports pure while bo
         before,
         timeoutMs: 3000,
         inputPath: input,
+        providerUrl,
+        importerSha256: createHash("sha256").update(importerSource).digest("hex"),
         providerPackageCallPermitted: false,
       }),
     );
     let result: ReturnType<typeof spawnSync>;
     try {
-      result = spawnSync(process.execPath, selected.args, { stdio: fds, timeout: 3000 });
+      result = spawnSync(process.execPath, selected.args, {
+        stdio: fds,
+        timeout: 3000,
+        env: { ...process.env, VIZE_UPSTREAM_ENTRY_PROVIDER_URL: providerUrl },
+      });
     } finally {
       for (const fd of fds) closeSync(fd);
     }
