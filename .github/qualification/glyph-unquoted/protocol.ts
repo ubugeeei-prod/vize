@@ -158,3 +158,6 @@ export const originalFixtureHashes = [
     "4db8b7957e2c8e6f4405eeb8705e4bc140cb88e0f6c5f11e002dae662df70f41",
   ],
 ] as const;
+
+// Prospective raw-custody resource bound only; not a performance/size acceptance budget.
+export const retainedBenchMaximumBytes = 256 * 1024 * 1024;

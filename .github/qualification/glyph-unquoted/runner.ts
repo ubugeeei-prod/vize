@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
   chmodSync,
+  constants,
   closeSync,
   copyFileSync,
   existsSync,
@@ -16,7 +17,7 @@ import {
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { validateSupervision } from "./budget.ts";
 import {
@@ -51,6 +52,7 @@ import {
   fixturePaths,
   overlays,
   originalFixtureHashes,
+  retainedBenchMaximumBytes,
   type Role,
 } from "./protocol.ts";
 
@@ -201,10 +203,39 @@ function command(
   });
   return { directory, stdout, stderr };
 }
-function inspectCargo(
+function declaredExecutable(row: Record<string, unknown>, target: string): string {
+  const executable = string(row.executable, "actual Cargo executable");
+  assert.ok(isAbsolute(executable));
+  assert.deepEqual(array(row.filenames, "actual Cargo filenames"), [executable]);
+  const targetStat = lstatSync(target);
+  assert.ok(targetStat.isDirectory() && !targetStat.isSymbolicLink());
+  const inside = (directory: string, file: string) => {
+    const path = relative(directory, file);
+    return path !== "" && path !== ".." && !path.startsWith(".." + sep) && !isAbsolute(path);
+  };
+  assert.ok(
+    inside(resolve(target), resolve(executable)),
+    "Cargo output must belong to the fresh target lexically",
+  );
+  assert.ok(
+    inside(realpathSync(target), realpathSync(executable)),
+    "Cargo output must remain physically inside the fresh target",
+  );
+  const file = lstatSync(executable);
+  assert.ok(
+    file.isFile() &&
+      !file.isSymbolicLink() &&
+      file.size > 0 &&
+      file.size <= retainedBenchMaximumBytes,
+  );
+  return executable;
+}
+export function inspectCargo(
   raw: Buffer,
   target: string,
   root: string,
+  retained: string,
+  expectedPackageId: string,
 ): { executable: string; artifacts: unknown[] } {
   let executable: string | null = null,
     finished = 0;
@@ -234,12 +265,43 @@ function inspectCargo(
       }
       if (name === example && kinds.length === 1 && kinds[0] === "bench") {
         assert.equal(executable, null, "one actual observer target");
-        executable = string(row.executable, "actual observer executable");
-        assert.ok(executable.startsWith(join(target, "release", "deps", example + "-")));
+        assert.equal(packageId, expectedPackageId);
         assert.equal(item.src_path, join(root, "crates/vize_glyph/benches", `${example}.rs`));
+        assert.deepEqual(array(item.crate_types, "bench crate types"), ["bin"]);
+        assert.equal(item.test, false);
+        assert.deepEqual(selected, []);
+        const generatedSources = overlays.map(([from, to]) => {
+          const owned = join(root, to),
+            expected = ownerFiles.find(([name]) => name === from);
+          assert.ok(expected);
+          assert.ok(lstatSync(owned).isFile() && !lstatSync(owned).isSymbolicLink());
+          const physical = relative(realpathSync(root), realpathSync(owned));
+          assert.ok(physical !== ".." && !physical.startsWith(".." + sep) && !isAbsolute(physical));
+          const bytes = readFileSync(owned);
+          assert.equal(sha(bytes), expected[1]);
+          return { path: owned, bytes: bytes.length, sha256: sha(bytes) };
+        });
+        assert.equal(row.manifest_path, join(root, "crates/vize_glyph/Cargo.toml"));
+        executable = declaredExecutable(row, target);
+        // Retain the actual Cargo artifact before later profile/whole-build
+        // validation can refuse it. This copy is evidence, never acceptance.
+        const bytes = readFileSync(executable);
+        copyFileSync(executable, retained, constants.COPYFILE_EXCL);
+        chmodSync(retained, 0o755);
+        assert.equal(sha(readFileSync(retained)), sha(bytes));
+        writeJson(retained + ".cargo-retention.json", {
+          beforeFullValidation: true,
+          executable,
+          retained,
+          bytes: bytes.length,
+          sha256: sha(bytes),
+          cargoArtifact: row,
+          generatedSources,
+        });
         assert.equal(row.fresh, false);
         assert.equal(profile.debug_assertions, false);
         assert.equal(profile.opt_level, "3");
+        assert.equal(profile.test, true);
       }
       artifacts.push(row);
     } else if (reason === "build-finished") {
@@ -462,12 +524,19 @@ async function main(): Promise<void> {
       );
     assert.equal(existsSync(target), false, "independent fresh target has never built");
     const build = run(`build-${role}`, cargo, buildArgs, root, env);
-    const receipt = inspectCargo(build.stdout, target, root),
-      binary = join(output, "bins", role);
+    const binary = join(output, "bins", role);
+    const metadataGlyph = packages.filter(
+      (p) =>
+        record(p, "metadata package").manifest_path === join(root, "crates/vize_glyph/Cargo.toml"),
+    );
+    assert.equal(metadataGlyph.length, 1);
+    const expectedPackageId = string(
+      record(metadataGlyph[0], "owning metadata package").id,
+      "owning package ID",
+    );
+    const receipt = inspectCargo(build.stdout, target, root, binary, expectedPackageId);
     const bytes = readFileSync(receipt.executable);
     assert.equal(bytes.subarray(0, 4).toString("hex"), "7f454c46");
-    copyFileSync(receipt.executable, binary);
-    chmodSync(binary, 0o755);
     assert.equal(sha(readFileSync(binary)), sha(bytes));
     binaries[role] = { path: binary, sha256: sha(bytes) };
     writeJson(join(output, `build-${role}-receipt.json`), {

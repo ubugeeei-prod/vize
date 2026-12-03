@@ -104,7 +104,7 @@ test("real Git authenticates the exact tracked bench and declared fixture/provid
   const { tmpdir } = await import("node:os");
   const { join, dirname } = await import("node:path");
   const { execFileSync } = await import("node:child_process");
-  const { expectedOverlayStatus } = await import("./runner.ts");
+  const { expectedOverlayStatus, inspectCargo } = await import("./runner.ts");
   const { overlays } = await import("./protocol.ts");
   const root = mkdtempSync(join(tmpdir(), "glyph-overlay-control-"));
   const git = (...args: string[]) =>
@@ -135,6 +135,74 @@ test("real Git authenticates the exact tracked bench and declared fixture/provid
     assert.notEqual(
       git("status", "--porcelain=v1", "--untracked-files=all"),
       expectedOverlayStatus(),
+    );
+    const target = join(root, "target"),
+      actual = join(target, "release/build/vize_glyph/012345/out/formatter_instructions-012345");
+    mkdirSync(dirname(actual), { recursive: true });
+    writeFileSync(actual, Buffer.from([0x7f, 69, 76, 70, 7]));
+    // The generated source provenance is the frozen five-file overlay.
+    for (const [from, to] of overlays)
+      writeFileSync(join(root, to), readFileSync(new URL("./" + from, import.meta.url)));
+    const profile = { opt_level: "3", debug_assertions: false, test: false };
+    const records = [
+      {
+        reason: "compiler-artifact",
+        package_id: "path+file://" + root + "/crates/vize_glyph#0.474.0",
+        target: { name: "vize_glyph", kind: ["lib"] },
+        profile,
+        features: [],
+        fresh: false,
+      },
+      {
+        reason: "compiler-artifact",
+        package_id: "path+file://" + root + "/tools/benchmarks/crates/davinci_harness#0.474.0",
+        target: { name: "davinci_harness", kind: ["lib"] },
+        profile,
+        features: ["instruction-counts"],
+        fresh: false,
+      },
+      {
+        reason: "compiler-artifact",
+        package_id: "path+file://" + root + "/crates/vize_glyph#0.474.0",
+        manifest_path: join(root, "crates/vize_glyph/Cargo.toml"),
+        target: {
+          name: "formatter_instructions",
+          kind: ["bench"],
+          crate_types: ["bin"],
+          test: false,
+          src_path: join(root, "crates/vize_glyph/benches/formatter_instructions.rs"),
+        },
+        profile: { ...profile, test: true },
+        features: [],
+        fresh: false,
+        filenames: [actual],
+        executable: actual,
+      },
+      { reason: "build-finished", success: true },
+    ];
+    const packageId = "path+file://" + root + "/crates/vize_glyph#0.474.0";
+    const good = join(root, "retained-good");
+    assert.equal(inspectCargo(raw(records), target, root, good, packageId).executable, actual);
+    assert.deepEqual(readFileSync(good), readFileSync(actual));
+    const bad = structuredClone(records);
+    bad[2]!.profile = { ...profile, opt_level: "2", test: true };
+    const failed = join(root, "retained-before-refusal");
+    assert.throws(() => inspectCargo(raw(bad), target, root, failed, packageId));
+    assert.deepEqual(readFileSync(failed), readFileSync(actual));
+    const wrong = structuredClone(records);
+    wrong[2]!.filenames = [join(root, "wrong")];
+    assert.throws(() =>
+      inspectCargo(raw(wrong), target, root, join(root, "must-not-retain"), packageId),
+    );
+    const outside = join(root, "outside");
+    mkdirSync(outside);
+    writeFileSync(join(outside, "binary"), "outside");
+    symlinkSync(outside, join(target, "escape"), "dir");
+    const escape = structuredClone(records);
+    escape[2]!.executable = join(target, "escape/binary");
+    escape[2]!.filenames = [join(target, "escape/binary")];
+    assert.throws(() =>
+      inspectCargo(raw(escape), target, root, join(root, "must-not-escape"), packageId),
     );
   } finally {
     rmSync(root, { recursive: true, force: true });
