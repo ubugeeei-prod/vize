@@ -18,6 +18,8 @@ name = "vize"
 path = "src/lib.rs"
 
 [features]
+# Explicit project-owned style evaluation; the build command keeps its current path.
+original-upstream-styles = []
 plugin-template-facts = ["vize_patina/plugin-template-facts"]
 inspector-template-products = ["vize_curator/inspector-template-products"]
 plugin-project-facts = ["plugin-template-facts", "vize_croquis_cf/observed-template-complexity"]

@@ -1,0 +1,289 @@
+//! File-backed, finite transport. Forced cleanup always refuses qualification.
+use super::{EvaluationOptions, ProcessEvidence, TransportFailure, TransportIssue};
+use std::ffi::OsStr;
+#[cfg(unix)]
+use std::{
+    fs::File,
+    io::{Read, Seek, SeekFrom, Write},
+    process::{Command, Stdio},
+    thread,
+    time::{Duration, Instant},
+};
+
+pub(super) fn empty() -> ProcessEvidence {
+    ProcessEvidence {
+        status: None,
+        stdout: Vec::new(),
+        stderr: Vec::new(),
+        timed_out: false,
+        group_drained: false,
+        forced_cleanup: false,
+        raw_complete: false,
+        stdout_bytes: 0,
+        stderr_bytes: 0,
+    }
+}
+fn issue(kind: TransportIssue, message: impl ToString) -> TransportFailure {
+    TransportFailure {
+        issue: kind,
+        message: message.to_string(),
+    }
+}
+#[cfg(unix)]
+fn capture(file: &mut File, limit: u64) -> std::io::Result<(Vec<u8>, u64)> {
+    let total = file.metadata()?.len();
+    file.seek(SeekFrom::Start(0))?;
+    let mut bytes = Vec::new();
+    // A failed/unknown group may still write. Read only this finite snapshot.
+    file.take(total.min(limit)).read_to_end(&mut bytes)?;
+    Ok((bytes, total))
+}
+
+#[cfg(unix)]
+fn group_exists(pid: i32) -> std::io::Result<bool> {
+    // SAFETY: kill takes integer IDs only; pid is the positive ID of our child.
+    // Signal zero observes the explicitly created child group without changing it.
+    let result = unsafe { libc::kill(-pid, 0) };
+    if result == 0 {
+        return Ok(true);
+    }
+    let error = std::io::Error::last_os_error();
+    if error.raw_os_error() == Some(libc::ESRCH) {
+        Ok(false)
+    } else {
+        Err(error)
+    }
+}
+
+#[cfg(unix)]
+pub(super) fn run(
+    node: &OsStr,
+    input: &[u8],
+    options: &EvaluationOptions,
+) -> (ProcessEvidence, Option<TransportFailure>) {
+    run_source(node, input, options, include_str!("provider.ts"))
+}
+
+#[cfg(unix)]
+fn run_source(
+    node: &OsStr,
+    input: &[u8],
+    options: &EvaluationOptions,
+    source: &str,
+) -> (ProcessEvidence, Option<TransportFailure>) {
+    use std::os::unix::process::CommandExt;
+    if options.work_timeout.is_zero() || options.max_evidence_bytes_per_stream == 0 {
+        return (
+            empty(),
+            Some(issue(
+                TransportIssue::Options,
+                "finite nonzero work/capture bounds required",
+            )),
+        );
+    }
+    let Some(deadline) = Instant::now().checked_add(options.work_timeout) else {
+        return (
+            empty(),
+            Some(issue(
+                TransportIssue::Options,
+                "work deadline is not representable",
+            )),
+        );
+    };
+    let files = (|| {
+        let mut stdin = tempfile::tempfile()?;
+        stdin.write_all(input)?;
+        stdin.seek(SeekFrom::Start(0))?;
+        let stdout = tempfile::tempfile()?;
+        let stderr = tempfile::tempfile()?;
+        let output = stdout.try_clone()?;
+        let error = stderr.try_clone()?;
+        Ok::<_, std::io::Error>((stdin, stdout, stderr, output, error))
+    })();
+    let (stdin, mut stdout, mut stderr, output, error) = match files {
+        Ok(files) => files,
+        Err(error) => return (empty(), Some(issue(TransportIssue::Capture, error))),
+    };
+    if Instant::now() >= deadline {
+        return (
+            empty(),
+            Some(issue(
+                TransportIssue::Deadline,
+                "work deadline expired before starting Node",
+            )),
+        );
+    }
+    let mut child = match Command::new(node)
+        .args(["--input-type=module-typescript", "--eval", source])
+        .process_group(0)
+        .stdin(Stdio::from(stdin))
+        .stdout(Stdio::from(output))
+        .stderr(Stdio::from(error))
+        .spawn()
+    {
+        Ok(child) => child,
+        Err(error) => return (empty(), Some(issue(TransportIssue::Start, error))),
+    };
+    let Ok(pid) = i32::try_from(child.id()) else {
+        let _ = child.kill();
+        let mut evidence = empty();
+        evidence.forced_cleanup = true;
+        evidence.status = child.try_wait().ok().flatten();
+        if let Ok((bytes, total)) = capture(&mut stdout, options.max_evidence_bytes_per_stream) {
+            evidence.stdout = bytes;
+            evidence.stdout_bytes = total;
+        }
+        if let Ok((bytes, total)) = capture(&mut stderr, options.max_evidence_bytes_per_stream) {
+            evidence.stderr = bytes;
+            evidence.stderr_bytes = total;
+        }
+        return (
+            evidence,
+            Some(issue(
+                TransportIssue::ProcessGroup,
+                "child PID is not representable",
+            )),
+        );
+    };
+    let mut evidence = empty();
+    let mut failure = None;
+    loop {
+        if Instant::now() >= deadline {
+            evidence.timed_out = true;
+            failure = Some(issue(
+                TransportIssue::Deadline,
+                "upstream work deadline expired",
+            ));
+            break;
+        }
+        match child.try_wait() {
+            Ok(Some(status)) => {
+                evidence.status = Some(status);
+                break;
+            }
+            Ok(None) => {}
+            Err(error) => {
+                failure = Some(issue(TransportIssue::Wait, error));
+                break;
+            }
+        }
+        thread::sleep(Duration::from_millis(5));
+    }
+    let drain_deadline = Instant::now() + Duration::from_millis(250);
+    while evidence.status.is_some() && failure.is_none() {
+        match group_exists(pid) {
+            Ok(false) => {
+                evidence.group_drained = true;
+                break;
+            }
+            Ok(true) => {}
+            Err(error) => {
+                failure = Some(issue(TransportIssue::ProcessGroup, error));
+                break;
+            }
+        }
+        if Instant::now() >= drain_deadline {
+            failure = Some(issue(
+                TransportIssue::ProcessGroup,
+                "live group after direct child completion",
+            ));
+            break;
+        }
+        thread::sleep(Duration::from_millis(5));
+    }
+    if !evidence.group_drained {
+        evidence.forced_cleanup = true;
+        // Forced cleanup is failure even if the selected group subsequently drains.
+        // SAFETY: kill takes integer IDs only; this is our explicit child group.
+        let killed = unsafe { libc::kill(-pid, libc::SIGKILL) };
+        if killed != 0
+            && std::io::Error::last_os_error().raw_os_error() != Some(libc::ESRCH)
+            && failure.is_none()
+        {
+            failure = Some(issue(
+                TransportIssue::ProcessGroup,
+                std::io::Error::last_os_error(),
+            ));
+        }
+        let cleanup_deadline = Instant::now() + Duration::from_secs(1);
+        while Instant::now() < cleanup_deadline {
+            if evidence.status.is_none() {
+                match child.try_wait() {
+                    Ok(Some(status)) => evidence.status = Some(status),
+                    Ok(None) => {}
+                    Err(error) => {
+                        if failure.is_none() {
+                            failure = Some(issue(TransportIssue::Wait, error));
+                        }
+                    }
+                }
+            }
+            if evidence.status.is_some() && matches!(group_exists(pid), Ok(false)) {
+                evidence.group_drained = true;
+                break;
+            }
+            thread::sleep(Duration::from_millis(5));
+        }
+        if failure.is_none() {
+            failure = Some(issue(
+                TransportIssue::ProcessGroup,
+                "forced cleanup cannot qualify an upstream outcome",
+            ));
+        }
+    }
+    match (
+        capture(&mut stdout, options.max_evidence_bytes_per_stream),
+        capture(&mut stderr, options.max_evidence_bytes_per_stream),
+    ) {
+        (Ok((out, out_total)), Ok((err, err_total))) => {
+            evidence.stdout = out;
+            evidence.stderr = err;
+            evidence.stdout_bytes = out_total;
+            evidence.stderr_bytes = err_total;
+            let complete = out_total <= options.max_evidence_bytes_per_stream
+                && err_total <= options.max_evidence_bytes_per_stream;
+            evidence.raw_complete = complete && evidence.group_drained && !evidence.forced_cleanup;
+            if !complete && failure.is_none() {
+                failure = Some(issue(
+                    TransportIssue::OutputLimit,
+                    "raw output exceeded the caller's capture bound; retained prefixes are incomplete",
+                ));
+            }
+        }
+        (out, err) => {
+            if let Ok((bytes, total)) = out {
+                evidence.stdout = bytes;
+                evidence.stdout_bytes = total;
+            }
+            if let Ok((bytes, total)) = err {
+                evidence.stderr = bytes;
+                evidence.stderr_bytes = total;
+            }
+            if failure.is_none() {
+                failure = Some(issue(
+                    TransportIssue::Capture,
+                    "could not read complete file-backed process output",
+                ));
+            }
+        }
+    }
+    (evidence, failure)
+}
+
+#[cfg(all(test, unix))]
+mod tests;
+
+#[cfg(not(unix))]
+pub(super) fn run(
+    _node: &OsStr,
+    _input: &[u8],
+    _options: &EvaluationOptions,
+) -> (ProcessEvidence, Option<TransportFailure>) {
+    (
+        empty(),
+        Some(issue(
+            TransportIssue::ProcessGroup,
+            "this opt-in producer requires a POSIX process group",
+        )),
+    )
+}
