@@ -69,15 +69,26 @@ export function reconcileShippingCounts(): void {
       executableAuthority: "direct byte-exact producer normal ELF",
     });
   }
-  const proxyFiles = receipts("evidence/full-cli/qualification");
-  assert.equal(proxyFiles.length, 40);
+  const semanticFiles = receipts("evidence/full-cli/qualification");
+  assert.equal(semanticFiles.length, 40);
   const nativeControls = receipts("evidence/full-cli/native-control");
   assert.equal(nativeControls.length, 4);
   const gateFiles = receipts("evidence/native-gates");
   assert.equal(gateFiles.length, 4);
-  for (const file of [...proxyFiles, ...nativeControls, ...gateFiles]) {
+  for (const file of [...semanticFiles, ...nativeControls]) {
     const receipt: unknown = JSON.parse(readFileSync(file, "utf8"));
-    assert(object(receipt) && object(receipt.cache));
+    assert(
+      object(receipt) && object(receipt.command) && typeof receipt.command.executable === "string",
+    );
+    assert(
+      directBinaries.has(receipt.command.executable),
+      "all44 untimed semantic/control calls are direct authenticated normal ELFs",
+    );
+  }
+  for (const file of [...semanticFiles, ...nativeControls, ...gateFiles]) {
+    const receipt: unknown = JSON.parse(readFileSync(file, "utf8"));
+    assert(object(receipt) && object(receipt.cache) && object(receipt.command));
+    assert(typeof receipt.command.executable === "string");
     assert.equal(receipt.cache.emptyBefore, true);
     assert(typeof receipt.cache.root === "string");
     assert.equal(roots.has(receipt.cache.root), false);
@@ -99,7 +110,8 @@ export function reconcileShippingCounts(): void {
         nonNativeGlibcInspectionCalls: 2,
         freshUniqueCleanedCacheOwners: roots.size,
         diagnosticProbeCalls: 0,
-        measuredExecutables: "all2106 direct authenticated normal ELF; no proxy measurements",
+        measuredExecutables:
+          "all2106 direct authenticated normal ELF;40semantic+4controls also direct, no executed proxy",
         census,
       },
       null,

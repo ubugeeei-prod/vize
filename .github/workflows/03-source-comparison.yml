@@ -1,4 +1,4 @@
-name: Targeted shared project discovery retained normal CLI observations
+name: Transactional retained normal CLI observations
 run-name: "Retained f29 normal CLI A/A/B @ 96a067b03dae28c6ffdd7aec7d90b604a9a16219"
 on:
   workflow_dispatch: {}
@@ -13,6 +13,52 @@ jobs:
       GOMAXPROCS: "8"
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
     steps:
+      - name: Anchor the actual job deadline before checkout and tool setup
+        env:
+          SHIPPING_JOB_TOKEN: ${{ github.token }}
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import { createHash } from 'node:crypto';
+          const directory = process.env.RUNNER_TEMP;
+          assert.ok(directory && process.env.SHIPPING_JOB_TOKEN);
+          const validObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+          let selected;
+          for (let attempt = 0; attempt < 10; attempt++) {
+            const response = await fetch(`${process.env.GITHUB_API_URL}/repos/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}/jobs?filter=latest&per_page=100`, {
+              headers: { Authorization: `Bearer ${process.env.SHIPPING_JOB_TOKEN}`, Accept: 'application/vnd.github+json' },
+              signal: AbortSignal.timeout(10000),
+            });
+            const bytes = Buffer.from(await response.arrayBuffer());
+            fs.writeFileSync(path.join(directory, `shipping-observer-budget-api-${attempt}.json`), bytes);
+            assert.equal(response.status, 200);
+            const payload = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+            assert.ok(validObject(payload) && Array.isArray(payload.jobs));
+            const matching = payload.jobs.filter(job => validObject(job) && job.name === process.env.GITHUB_JOB && job.head_sha === process.env.GITHUB_SHA && job.run_attempt === Number(process.env.GITHUB_RUN_ATTEMPT));
+            if (matching.length === 1 && matching[0].status === 'in_progress' && matching[0].runner_id > 0) { selected = matching[0]; break; }
+            await new Promise(resolve => setTimeout(resolve, 500));
+          }
+          assert.ok(validObject(selected) && typeof selected.started_at === 'string' && Number.isSafeInteger(selected.id));
+          const jobStartedMs = Date.parse(selected.started_at);
+          const initialWallMs = Date.now();
+          assert.ok(Number.isSafeInteger(jobStartedMs) && jobStartedMs <= initialWallMs);
+          const hardDeadlineMs = jobStartedMs + 90 * 60000;
+          const workDeadlineMs = hardDeadlineMs - 10 * 60000;
+          assert.ok(initialWallMs < workDeadlineMs);
+          const anchor = { schema: 'vize.shipping.observer.job-budget', version: 1, mode: 'github-job',
+            runId: process.env.GITHUB_RUN_ID, runAttempt: process.env.GITHUB_RUN_ATTEMPT, driverRevision: process.env.GITHUB_SHA, jobName: process.env.GITHUB_JOB, jobId: selected.id,
+            jobStartedAt: selected.started_at, jobStartedMs, initialWallMs,
+            initialUptimeMs: Math.floor(Number(fs.readFileSync('/proc/uptime','utf8').split(' ')[0]) * 1000),
+            bootId: fs.readFileSync('/proc/sys/kernel/random/boot_id','utf8').trim(), hardDeadlineMs, workDeadlineMs, reserveMs: 10 * 60000 };
+          const file = path.join(directory, 'shipping-observer-budget.json');
+          const anchorBytes = Buffer.from(JSON.stringify(anchor, null, 2) + '\n');
+          fs.writeFileSync(file, anchorBytes, { flag: 'wx', mode: 0o400 });
+          assert.ok(!file.includes('\n'));
+          fs.appendFileSync(process.env.GITHUB_ENV, `VIZE_SHIPPING_BUDGET_PATH=${file}\n`);
+          fs.appendFileSync(process.env.GITHUB_ENV, `VIZE_SHIPPING_BUDGET_SHA256=${createHash('sha256').update(anchorBytes).digest('hex')}\n`);
+          JS
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with: { persist-credentials: false }
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
@@ -39,6 +85,11 @@ jobs:
           node .qualification/host-controls.ts
           node .qualification/scoped-status-controls.ts
           node .qualification/reuse-controls.ts
+          node .qualification/semantic-oracle-controls.ts
+          node .qualification/direct-capture-controls.ts
+          node .qualification/transactional-cache-controls.ts
+          node .qualification/transactional-invoke-controls.ts
+          node .qualification/package-preserved-controls.ts
       - name: Download and authenticate the complete original failed producer archive
         env:
           GH_TOKEN: ${{ github.token }}
@@ -51,10 +102,16 @@ jobs:
         run: |
           set -o pipefail
           node .qualification/shipping-reuse-driver.ts | tee evidence/shipping-summary.log
+      - name: Retain every available registered failed or pending actual cache owner
+        if: always()
+        run: node .qualification/package-preserved.ts evidence/discovery-cli-raw evidence/full-cli evidence/native-gates
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
           name: shared-project-discovery-retained-cli-96a067b03dae28c6ffdd7aec7d90b604a9a16219
-          path: evidence/
+          path: |
+            evidence/
+            ${{ runner.temp }}/shipping-observer-budget*.json
+          include-hidden-files: true
           if-no-files-found: error
           retention-days: 90

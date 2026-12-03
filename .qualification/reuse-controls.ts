@@ -152,8 +152,11 @@ try {
   proxyRefusals++;
   const fullSource = readFileSync(".qualification/full-cli.ts", "utf8");
   assert(
-    fullSource.includes("binary: proxy,") && fullSource.includes("binary: records[side].cli.path,"),
+    fullSource.includes("binary: records[side].cli.path,") &&
+      fullSource.includes("executable: records[side].cli.path,"),
   );
+  assert.equal(fullSource.includes("binary: proxy,"), false);
+  assert.equal(fullSource.includes("createQualificationProxy("), false);
   const shippingSource = readFileSync(".qualification/shipping-reuse-driver.ts", "utf8");
   assert.equal(shippingSource.includes(".probe.path"), false);
   assert.equal(shippingSource.includes("kernel("), false);

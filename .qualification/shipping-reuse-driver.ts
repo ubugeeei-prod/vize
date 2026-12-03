@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { cpus, platform, release, arch, tmpdir } from "node:os";
 import path from "node:path";
 import { readJson, isSchedule } from "./schema.ts";
-import { invoke, type NativeSample } from "./invoke.ts";
+import { invoke, type NativeSample } from "./transactional-invoke.ts";
 import { observationEnvironment } from "../tools/benchmarks/scripts/pr-performance-observation-evidence.ts";
 import { runFullCli } from "./full-cli.ts";
 import { summary, type Label, type Triplet } from "./metrics.ts";
@@ -72,7 +72,7 @@ try {
       base: negativeScope(fixture, name, normal.base),
       head: negativeScope(fixture, name, normal.head),
     };
-    function cli(side: Side, index: string): NativeSample {
+    async function cli(side: Side, index: string): Promise<NativeSample> {
       const env = observationEnvironment(1);
       env.GOMAXPROCS = "8";
       smallNativeCalls++;
@@ -85,8 +85,8 @@ try {
         negativeOutcome: scopes[side],
       });
     }
-    const baseline = cli("base", "initial"),
-      candidate = cli("head", "initial");
+    const baseline = await cli("base", "initial"),
+      candidate = await cli("head", "initial");
     assert.deepEqual(baseline.packet, candidate.packet, name);
     const packet = baseline.packet;
     const schedule = plan.discoveryCli[name];
@@ -96,9 +96,9 @@ try {
       const values = new Map<Label, Batch>();
       for (const label of order) {
         const side = label === "B" ? "head" : "base";
-        const samples = Array.from({ length: 8 }, (_, repeat) =>
-          cli(side, `${index}-${label}-${repeat}`),
-        );
+        const samples: NativeSample[] = [];
+        for (let repeat = 0; repeat < 8; repeat++)
+          samples.push(await cli(side, `${index}-${label}-${repeat}`));
         for (const sample of samples)
           assert.deepEqual(sample.packet, packet, `${name}/${index}/${label}`);
         values.set(label, {
@@ -188,7 +188,7 @@ try {
     newZigBuilds: 0,
     normalElfByteChanges: 0,
     comparison:
-      "all complete actual CLI packets checked; existing build-duration/fmt-row normalizations only; same-binary controls never establish equivalence",
+      "all complete actual CLI packets checked; prospective raw-FD/foreground-timeout observer, all original2176nativecounts; build-duration/fmt-row normalizations only; original759/f29 observer timings not pooled; same-binary controls never establish equivalence",
     performanceVerdict:
       "descriptive observations only; no percentage waiver or median subtraction; slowing or uncertainty holds for root review",
     ready: false,

@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { observationEnvironment } from "../tools/benchmarks/scripts/pr-performance-observation-evidence.ts";
-import { invoke } from "./invoke.ts";
+import { invoke } from "./transactional-invoke.ts";
 import { object } from "./schema.ts";
 import { PRODUCER, readReusedRecords } from "./reuse-producer.ts";
 import { sides, sha } from "./types.ts";
@@ -53,7 +53,7 @@ export function readNativeGates(): void {
     }
   }
 }
-export function runNativeGates(): void {
+export async function runNativeGates(): Promise<void> {
   assert.equal(process.platform, "linux");
   assert.equal(process.arch, "x64");
   assert.equal(existsSync(root), false, "new native-gate owner");
@@ -71,20 +71,26 @@ export function runNativeGates(): void {
     assert.equal(sha(readFileSync(checker)), sha(checkerGit));
     const env = observationEnvironment(1);
     env.GOMAXPROCS = "8";
-    const glibc = invoke({
+    const glibc = await invoke({
       binary: process.execPath,
       args: [checker, records[side].cli.path],
       cwd: path.resolve(side),
       env,
       owner: path.join(root, side, "glibc"),
+      validate(sample) {
+        assert.equal(sample.packet.status, 0);
+      },
     });
     assert.equal(glibc.packet.status, 0);
-    const version = invoke({
+    const version = await invoke({
       binary: records[side].cli.path,
       args: ["--version"],
       cwd: path.resolve(side),
       env,
       owner: path.join(root, side, "version"),
+      validate(sample) {
+        assert.deepEqual(sample.packet, { status: 0, stdout: versionStdout, stderr: "" });
+      },
     });
     assert.deepEqual(version.packet, { status: 0, stdout: versionStdout, stderr: "" });
     rows[side] = {
@@ -114,4 +120,4 @@ export function runNativeGates(): void {
   readNativeGates();
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url))
-  runNativeGates();
+  await runNativeGates();

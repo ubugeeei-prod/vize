@@ -3,7 +3,6 @@ import {
   isTsconfig,
   isCorpusReference,
   isSchedule,
-  isControlWitness,
   isCacheReceipt,
   object,
   strings,
@@ -24,23 +23,22 @@ import {
   observationEnvironment,
   corpusInventory,
   sha256,
-  runObservation,
-  invocationSucceeded,
   writeJson,
 } from "../tools/benchmarks/scripts/pr-performance-observation-evidence.ts";
 import { makeTasks } from "../tools/benchmarks/scripts/compare-pr-lanes.ts";
 
 import { packet as fullPacket } from "./cache-campaign-packet.ts";
 import { encoded, sha as digest } from "./cache-campaign-schema.ts";
-import { invoke, type Packet, type NativeSample } from "./invoke.ts";
+import { invoke, type Packet, type NativeSample } from "./transactional-invoke.ts";
 import { summary, type Label, type Triplet } from "./metrics.ts";
 import { median, sides, sha, type Side } from "./types.ts";
 import { readReusedRecords } from "./reuse-producer.ts";
-import { createQualificationProxy, verifyQualificationProxy } from "./qualify-proxy.ts";
+import { runObservation, invocationSucceeded } from "./observer-host.ts";
+import { releaseVerifiedTransactionalOwners } from "./transactional-cache.ts";
 
 export async function runFullCli() {
   const checkModule: unknown = await import(
-    pathToFileURL(resolve("tools/benchmarks/scripts/pr-performance-observation-check.ts")).href
+    pathToFileURL(resolve(".qualification/semantic-check.ts")).href
   );
   assert(
     checkModule &&
@@ -164,10 +162,9 @@ export async function runFullCli() {
     if (isCheck)
       for (const side of sides) {
         const qualificationOut = join(out, "qualification", task.id, side);
-        const proxyOwner = join(out, "qualification-native", task.id, side);
-        const proxy = createQualificationProxy(side, records[side], proxyOwner);
-        const q: unknown = qualifyCheck({
-          binary: proxy,
+        const q: unknown = await qualifyCheck({
+          binary: records[side].cli.path,
+          expectedCliSha256: records[side].cli.sha256,
           backend,
           vueDir: vue,
           inputDir: input,
@@ -186,18 +183,18 @@ export async function runFullCli() {
             (q.reason === null || typeof q.reason === "string"),
         );
         assert(q.qualified, `${task.id} ${side}: ${q.reason}`);
-        verifyQualificationProxy(proxyOwner, qualificationOut, proxy, records[side]);
         const owner = join(out, "native-control", task.id, side);
         mkdirSync(owner, { recursive: true });
-        const witness = join(owner, "native-cache");
-        const control = runObservation({
-          executable: process.execPath,
-          args: [
-            resolve(".qualification/execute-native.ts"),
-            records[side].cli.path,
-            witness,
-            ...args,
-          ],
+        const control = await runObservation({
+          executable: records[side].cli.path,
+          args,
+          checkWitness: true,
+          expectedCliSha256: records[side].cli.sha256,
+          validate(sample) {
+            assert.equal(sample.packet.status, 1);
+            assert.equal(sample.packet.stderr, "");
+            assert.deepEqual(fullPacket(Buffer.from(sample.packet.stdout)), expected);
+          },
           cwd: input,
           env,
           rawDir: join(owner, "raw"),
@@ -205,16 +202,10 @@ export async function runFullCli() {
         });
         assert(invocationSucceeded(control, true));
         assert.equal(control.receipt.status, 1);
-        const controlBytes = readFileSync(join(witness, "stdout.bin"));
+        const controlBytes = readFileSync(join(owner, "raw/stdout.bin"));
         new TextDecoder("utf-8", { fatal: true }).decode(controlBytes);
-        assert.equal(readFileSync(join(witness, "stderr.bin")).length, 0);
+        assert.equal(readFileSync(join(owner, "raw/stderr.bin")).length, 0);
         assert.deepEqual(fullPacket(controlBytes), expected);
-        const w = readJson(join(witness, "cache-witness.json"), isControlWitness);
-        assert.equal(w.cliBefore, records[side].cli.sha256);
-        assert.equal(w.cliAfter, w.cliBefore);
-        assert.deepEqual(w.child, { status: 1, signal: null, error: null });
-        assert(w.files.some((file) => file.key !== null));
-        assert(w.files.some((file) => file.key === null));
       }
     function normalize(p: Packet): Packet {
       if (task.id === "compile") {
@@ -282,25 +273,31 @@ export async function runFullCli() {
       }
       return p;
     }
-    const run = (side: Side, id: string) => {
-      const result = invoke({
+    let expectedNormalized: Packet | undefined;
+    const run = async (side: Side, id: string) => {
+      const result = await invoke({
         binary: records[side].cli.path,
         args,
         cwd: input,
         env,
         owner: join(out, "timing", task.id, id),
         checkWitness: isCheck,
+        validate(sample) {
+          sample.packet = normalize(sample.packet);
+          if (expectedNormalized)
+            assert.deepEqual(sample.packet, expectedNormalized, `${task.id}/${id}`);
+        },
       });
       const receipt = readJson(result.receipt, isCacheReceipt);
       assert.equal(receipt.cache.emptyBefore, true);
       assert.equal(existsSync(receipt.cache.root), false);
       assert.equal(nativeRoots.has(receipt.cache.root), false);
       nativeRoots.add(receipt.cache.root);
-      result.packet = normalize(result.packet);
       return result;
     };
-    const baseline = run("base", "initial-base"),
-      candidate = run("head", "initial-head");
+    const baseline = await run("base", "initial-base");
+    expectedNormalized = baseline.packet;
+    const candidate = await run("head", "initial-head");
     assert.deepEqual(candidate.packet, baseline.packet, task.id);
     const schedule = scheduled.find((item) => item.id === task.id);
     assert(schedule);
@@ -308,7 +305,7 @@ export async function runFullCli() {
     for (const [index, order] of schedule.orders.entries()) {
       const values = {} as Record<Label, NativeSample>;
       for (const label of order) {
-        values[label] = run(label === "B" ? "head" : "base", `${index}-${label}`);
+        values[label] = await run(label === "B" ? "head" : "base", `${index}-${label}`);
         assert.deepEqual(values[label].packet, baseline.packet, `${task.id} ${index} ${label}`);
       }
       rows.push({ index, order, ...values });
@@ -336,8 +333,9 @@ export async function runFullCli() {
   // Full artifact semantics outside the stats-only timing lane, with one shared output spelling.
   const outputs = join(out, "build-output");
   const inventory: ReturnType<typeof corpusInventory>[] = [];
+  const buildCacheRoots: string[] = [];
   for (const side of sides) {
-    const result = invoke({
+    const result = await invoke({
       binary: records[side].cli.path,
       args: [
         "build",
@@ -355,8 +353,11 @@ export async function runFullCli() {
       cwd: input,
       env: observationEnvironment(1),
       owner: join(out, "build-artifacts", side),
+      preserveSuccess: true,
     });
     assert.equal(result.packet.status, 0);
+    const buildReceipt = readJson(result.receipt, isCacheReceipt);
+    buildCacheRoots.push(buildReceipt.cache.root);
     const current = corpusInventory(outputs);
     assert.equal(current.files.length, 1000);
     assert(current.files.every((file) => file.path.endsWith(".json")));
@@ -372,6 +373,8 @@ export async function runFullCli() {
   assert.equal(corpusInventory(input).sha256, corpus.sha256);
   for (const side of sides) assert.equal(sha256(records[side].cli.path), records[side].cli.sha256);
   assert.equal(sha256(backend), "4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4");
+  assert.equal(buildCacheRoots.length, 2);
+  await releaseVerifiedTransactionalOwners(buildCacheRoots);
   writeJson(join(out, "qualification.json"), {
     qualified: true,
     performanceQualified: false,
