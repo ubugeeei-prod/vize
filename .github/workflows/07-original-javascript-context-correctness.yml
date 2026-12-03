@@ -41,7 +41,7 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         timeout-minutes: 3
         with:
-          ref: e873bbc8004392018d10dc516070e30bbc780ada
+          ref: 6dc3813cb5555d05734e9f2548983d6aaae03d12
           path: source
           fetch-depth: 0
           persist-credentials: false

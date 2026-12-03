@@ -66,7 +66,7 @@ export function positiveLinkRecipe(expectedDigest: unknown): string[] {
     [row.schema, row.source, row.host, row.crateType, row.emit, row.profile, row.metadataFallback],
     [
       "vize.original-js-linked-positive-recipe.v1",
-      "e873bbc8004392018d10dc516070e30bbc780ada",
+      "6dc3813cb5555d05734e9f2548983d6aaae03d12",
       "x86_64-unknown-linux-gnu",
       "bin",
       "link",

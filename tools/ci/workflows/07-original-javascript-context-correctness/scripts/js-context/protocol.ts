@@ -45,8 +45,8 @@ export function plan(value?: unknown) {
   equal(
     source,
     {
-      head: "e873bbc8004392018d10dc516070e30bbc780ada",
-      tree: "7e90ca4befa47f6ed857078fe727a6b51bcfe29f",
+      head: "6dc3813cb5555d05734e9f2548983d6aaae03d12",
+      tree: "eea42d159366b24c3565acf7b97e64a898712c8a",
     },
     "Frozen source identity",
   );
@@ -95,7 +95,10 @@ export function plan(value?: unknown) {
       "vize.l1-directive-prefix-source-review.v1",
       record(successor.source, "alias source").head,
       record(successor.source, "alias source").tree,
-      source,
+      {
+        head: "e873bbc8004392018d10dc516070e30bbc780ada",
+        tree: "7e90ca4befa47f6ed857078fe727a6b51bcfe29f",
+      },
     ],
     "Exact safe-prefix child of unchanged alias source",
   );
@@ -114,14 +117,59 @@ export function plan(value?: unknown) {
     [false, false, false, false],
     "Safe-prefix receipt grants no compiled or campaign credit",
   );
+  const conventions = record(
+    readJson(join(here, "source-form-feed-successor.json.txt")),
+    "form-feed conventions source",
+  );
+  invariant(
+    sha(readFileSync(join(here, "source-form-feed-successor.json.txt"))) ===
+      row.sourceFormFeedSuccessorSha256,
+    "Separate form-feed source authority hash",
+  );
+  equal(
+    [conventions.schema, conventions.base, conventions.baseTree, conventions.source],
+    [
+      "vize.form-feed-test-conventions-source-review.v1",
+      record(suffix.source, "prefix source").head,
+      record(suffix.source, "prefix source").tree,
+      source,
+    ],
+    "Exact form-feed conventions child of unchanged prefix source",
+  );
+  equal(
+    [conventions.file, conventions.primaryClippyFixes, conventions.helperPolicy],
+    [
+      "davinci/vize_l1/tests/sfc_form_feed.rs",
+      { stdStringTypes: 4, resultUnwraps: 2, stdFormatMacros: 3 },
+      {
+        returnType: "Result<Vec<Block>, &'static str>",
+        splitErrorCodePreserved: true,
+        utf8ErrorPreservedAsExplicitStaticError: true,
+        noHelperPanicExpectOrUnwrap: true,
+        allUnexpectedErrorsReachTestBoundary: true,
+      },
+    ],
+    "Only owning strings and honest fallible fixture helper",
+  );
+  equal(
+    [
+      conventions.localRustCompilation,
+      conventions.localCargo,
+      conventions.actions,
+      conventions.pushed,
+    ],
+    [false, false, false, false],
+    "Form-feed receipt grants no compiled or campaign credit",
+  );
   equal(
     row.sourcePaths,
     [
       ...array(original.paths, "historical source paths"),
       { file: successor.file, sha256: successor.afterSha256, lines: 500 },
       { file: suffix.file, sha256: suffix.afterSha256, lines: 343 },
+      { file: conventions.file, sha256: conventions.afterSha256, lines: 130 },
     ],
-    "Historical leaves plus both current baseline fixtures",
+    "Historical leaves plus all three current baseline fixtures",
   );
   equal(
     suffix.sourcePaths14Unchanged,
@@ -129,6 +177,22 @@ export function plan(value?: unknown) {
     "All original source leaves and alias fixture remain byte-identical",
   );
   equal(suffix.locks, row.locks, "All four locks remain byte-identical through safe prefix child");
+  equal(
+    conventions.originalSourcePaths15Unchanged,
+    array(row.sourcePaths, "source paths").slice(0, 15),
+    "All original source leaves and previous two fixtures remain byte-identical",
+  );
+  equal(
+    array(conventions.locks, "form-feed locks").map((value) => {
+      const lock = record(value, "lock");
+      return { file: lock.file, sha256: lock.sha256 };
+    }),
+    array(row.locks, "protocol locks").map((value) => {
+      const lock = record(value, "lock");
+      return { file: lock.file, sha256: lock.sha256 };
+    }),
+    "All four exact lock byte identities remain unchanged",
+  );
   equal(
     [successor.file, successor.before, successor.after],
     [
@@ -140,7 +204,7 @@ export function plan(value?: unknown) {
     "Only the local five-field alias transports the same four rows",
   );
   const inverse = record(row.inverse, "current inverse"),
-    fullInverse = record(suffix.fullInverse, "safe-prefix inverse");
+    fullInverse = record(conventions.fullInverse, "form-feed inverse");
   equal(
     [inverse.target, inverse.tree, inverse.argv, inverse.sha256],
     [fullInverse.target, fullInverse.tree, fullInverse.argv, fullInverse.sha256],

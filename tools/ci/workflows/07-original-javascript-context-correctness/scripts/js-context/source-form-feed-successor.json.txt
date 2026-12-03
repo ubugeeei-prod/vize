@@ -1,0 +1,267 @@
+{
+  "schema": "vize.form-feed-test-conventions-source-review.v1",
+  "base": "e873bbc8004392018d10dc516070e30bbc780ada",
+  "baseTree": "7e90ca4befa47f6ed857078fe727a6b51bcfe29f",
+  "worktree": "/tmp/vize-checkjs-admitted-context-20261203",
+  "file": "davinci/vize_l1/tests/sfc_form_feed.rs",
+  "beforeSha256": "13a50b86e6acb8e57349ff56b132440d9c52587f8601582c781406c9e7b6a785",
+  "afterSha256": "3ae214ec32860fddfe6a76e31a1345c5a121bb4ccf3cdd266b6c52f3a54c6679",
+  "lines": 130,
+  "diffSha256": "615afd048184ffabaf9ef262fa71e2309bd5231a6322abc0971134c7fdabc82e",
+  "primaryClippyFixes": {
+    "stdStringTypes": 4,
+    "resultUnwraps": 2,
+    "stdFormatMacros": 3
+  },
+  "helperPolicy": {
+    "returnType": "Result<Vec<Block>, &'static str>",
+    "splitErrorCodePreserved": true,
+    "utf8ErrorPreservedAsExplicitStaticError": true,
+    "noHelperPanicExpectOrUnwrap": true,
+    "allUnexpectedErrorsReachTestBoundary": true
+  },
+  "literalFixtureTokens": [
+    "\"\\u{c}<template\\u{c}lang\\u{c}=\\u{c}\\\"html\\\"\\u{c}>\\n<p />\\n</template>\\u{c}<script\\u{c}setup\\u{c}lang=ts\\u{c}>const n = 1;</script>\\u{c}<style\\u{c}scoped\\u{c}lang=css\\u{c}>.x{}</style>\"",
+    "'\\u{c}'",
+    "\" \"",
+    "\"template\"",
+    "\"lang\"",
+    "\"html\"",
+    "\"\\n<p />\\n\"",
+    "\"script\"",
+    "\"lang\"",
+    "\"ts\"",
+    "\"setup\"",
+    "\"\"",
+    "\"const n = 1;\"",
+    "\"style\"",
+    "\"lang\"",
+    "\"css\"",
+    "\"scoped\"",
+    "\"\"",
+    "\".x{}\"",
+    "\"<docs title=\\\"a\\u{c}b\\\"\\u{c}other=next\\u{c}>body</docs>\"",
+    "\"other\"",
+    "\"next\"",
+    "\"title\"",
+    "\"a\\u{c}b\"",
+    "\"body\"",
+    "\"<template\\u{c}><p /></template><i />\"",
+    "\"<script\\u{c}>const text = '</template>';</script><i />\"",
+    "\"<style\\u{c}>.x::before { content: '</template>' }</style><i />\"",
+    "\"<textarea\\u{c}></template></textarea><i />\"",
+    "\"<title\\u{c}></template></title><i />\"",
+    "\"<template /\\u{c}><i />\"",
+    "\"<template>{content}</template><script>after()</script>\"",
+    "\"template\"",
+    "\"script\"",
+    "\"after()\"",
+    "\"{source}\"",
+    "\"script\"",
+    "\"template\"",
+    "\"style\"",
+    "\"docs\"",
+    "\"<{tag}>body</{tag}\\u{c}>\"",
+    "\"MALFORMED_BLOCK\"",
+    "\"Malformed <{tag}> block: the closing tag is missing.\""
+  ],
+  "assertionMacros": [
+    "assert_eq!",
+    "assert_eq!",
+    "assert_eq!",
+    "assert_eq!",
+    "assert_eq!",
+    "assert_eq!",
+    "assert_eq!",
+    "assert_eq!",
+    "assert_eq!",
+    "assert_eq!"
+  ],
+  "testNames": [
+    "form_feed_separates_sfc_attributes_without_changing_locations",
+    "form_feed_in_quoted_values_is_preserved",
+    "form_feed_marks_nested_template_and_raw_text_boundaries",
+    "form_feed_closing_tags_preserve_compatibility_parser_errors"
+  ],
+  "testTokensEqualAfterExplicitConventions": true,
+  "normalization": {
+    "onlyFourSpecificExpectWrappersRemoved": [
+      "form-feed-separated SFC fixture must split",
+      "space-separated SFC fixture must split",
+      "quoted form-feed SFC fixture must split",
+      "nested and raw-text form-feed SFC fixture must split"
+    ],
+    "onlyThreeCstrNamesReverted": true,
+    "onlyFourOwnedLiteralConstructorsReverted": true
+  },
+  "originalTokensSha256": "ad4aff4333985ba9e30944dbd7f1d439e3824493869c289309f8aa57729f8882",
+  "normalizedCurrentTokensSha256": "ad4aff4333985ba9e30944dbd7f1d439e3824493869c289309f8aa57729f8882",
+  "cfgAndLintAttributesUnchanged": true,
+  "originalSourcePaths15Unchanged": [
+    {
+      "file": "davinci/vize_l1/src/embed/authored_program/declarations.rs",
+      "sha256": "21d9b18a1a3f4f75421619ea5ccd12babe4e2abe0183a773a8b156e676b73937",
+      "lines": 222
+    },
+    {
+      "file": "davinci/vize_l1/src/embed/authored_program/declarations/admitted.rs",
+      "sha256": "71acfd1506afa84afb8d2f3d0da4c96057969db50bfd54718d28b617058554ae",
+      "lines": 136
+    },
+    {
+      "file": "davinci/vize_l1/src/embed/authored_program/declarations/admitted/tests.rs",
+      "sha256": "5dcd5b56ffd5a277f7be2d4f2a653b42f5e67d9ea1fff5cbb47baa03fd4853cf",
+      "lines": 175
+    },
+    {
+      "file": "davinci/vize_l1_to_l2/Cargo.toml",
+      "sha256": "fcabf7f258d9faddbd9e2a87aafbc89646a3382efde42ba4c182e02f5bf7fc68",
+      "lines": 188
+    },
+    {
+      "file": "davinci/vize_l1_to_l2/src/lib.rs",
+      "sha256": "de0d4e34389c406021755d0dbb0f7f1b1384857c8adc53a7bc122d025eab69cc",
+      "lines": 87
+    },
+    {
+      "file": "davinci/vize_l1_to_l2/src/original_script_context.rs",
+      "sha256": "6427b252f24e668741fa19d30ffafd73682d9493475d0d020d7eb335cc929891",
+      "lines": 110
+    },
+    {
+      "file": "davinci/vize_l1_to_l2/src/original_script_context/admitted.rs",
+      "sha256": "d10f9b955af16a7b128a5f6e0712e2b3b83b8dd61a014bca294bff1867c55bb3",
+      "lines": 163
+    },
+    {
+      "file": "davinci/vize_l1_to_l2/src/original_script_context/admitted/tests.rs",
+      "sha256": "0a6141d833a6e96d4125a5c2c1e671b9e63ecc636807768b02d7e34bafd7d102",
+      "lines": 150
+    },
+    {
+      "file": "davinci/vize_l1_to_l2/src/original_script_context/source.rs",
+      "sha256": "1bc2ddcfb63335dcefe4e4bff36b053adbd22c2a2ae572611d2b9a73f7e32cd7",
+      "lines": 163
+    },
+    {
+      "file": "davinci/vize_l1_to_l2/src/original_script_context/source/tests.rs",
+      "sha256": "de5b1b8e0bf59c7af1259986643398609da8bff8e44a439993a4fa1252d29ec4",
+      "lines": 119
+    },
+    {
+      "file": "davinci/vize_l1_to_l2/src/original_script_context/tests.rs",
+      "sha256": "2766be133e4f23c12d9624117abb1998c53dd1df23c8ff4c11bbc49fcd3692db",
+      "lines": 156
+    },
+    {
+      "file": "davinci/vize_l2/src/analysis.rs",
+      "sha256": "4a37a9318edd0ecd288bee35689b34a9556496deb801695b2315ea98b18472a0",
+      "lines": 20
+    },
+    {
+      "file": "davinci/vize_l2/src/analysis/script_context.rs",
+      "sha256": "bdfd433f7744f7bf5313c29a38c27a99ea48e92579b551abe48fcf8bbb33aacb",
+      "lines": 25
+    },
+    {
+      "file": "davinci/vize_l1/tests/surface_fidelity.rs",
+      "sha256": "fa5dc605c2614883c40018c2426f57652c93452437a8ea314e1c0d626dab629b",
+      "lines": 500
+    },
+    {
+      "file": "davinci/vize_l1/tests/vue_directive_syntax.rs",
+      "sha256": "e6f85f32b54de878c692ebf84fa90bd52935fb6a36b6eff94923df5dd51e3c0e",
+      "lines": 343
+    }
+  ],
+  "locks": [
+    {
+      "file": "Cargo.lock",
+      "blob": "228e54915eba3228858542a1a0ba7a5f0ae62864",
+      "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941"
+    },
+    {
+      "file": "crates/vize_incremental/providers/graph/Cargo.lock",
+      "blob": "8d38a3b16eaa75c592fd61b4134c0936602332ea",
+      "sha256": "bdb491981cca8de76aec50b5d5226e8168bff0800ee3af9e596b971bedb487ff"
+    },
+    {
+      "file": "editors/zed/Cargo.lock",
+      "blob": "6de91c7321e7fe899907eca0fd25131e437cd14c",
+      "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726"
+    },
+    {
+      "file": "tests/formal/creusot/Cargo.lock",
+      "blob": "a99732ebd84f25c9003379330a8ce402bf22e560",
+      "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
+    }
+  ],
+  "owningTypeAndMacroSources": [
+    {
+      "file": "davinci/vize_l0/src/lib.rs",
+      "sha256": "7f1c26b73c1bed1fffb53ff9c6b00fe038ae23b2e9e7677b99fa60f6334f5d82"
+    },
+    {
+      "file": "davinci/vize_l0/src/string_builder.rs",
+      "sha256": "dcd718f32d0a43a284ad3a2d48da8a83d06567c636f1fe92764cc9dc08a59fb2"
+    },
+    {
+      "file": "davinci/vize_l1/src/container/vue/boundary/split.rs",
+      "sha256": "7f89c3ff5c85a953a508f733e0640820a450cf9607b17ba79853fa2fb93376af"
+    }
+  ],
+  "priorFailedRun": {
+    "run": 47016727648,
+    "artifact": 15678385392,
+    "parentVerifiedZipSha256": "d6cbd0e573dd6006c571b8ed215bb2dec4b1afd59489701a03cb4954674637ae",
+    "onlyExactStderrStreamed": true,
+    "stderrSha256": "902f124b7b6e487f983ae05ac51bb8f2045f12b02db28b5877721482b4cbfa67",
+    "remainsFailed": true
+  },
+  "rustfmt": true,
+  "diffcheck": true,
+  "localRustCompilation": false,
+  "localCargo": false,
+  "actions": false,
+  "pushed": false,
+  "source": {
+    "head": "6dc3813cb5555d05734e9f2548983d6aaae03d12",
+    "tree": "eea42d159366b24c3565acf7b97e64a898712c8a"
+  },
+  "parent": "e873bbc8004392018d10dc516070e30bbc780ada",
+  "reviewReceiptSha256": "a4e1e47fe49c9d5c7498878a176f5ea5466291b8d1f763773c5c6eb6fe6a06c7",
+  "clean": true,
+  "committed": true,
+  "subject": "test(l1): use owning strings in form-feed fixtures",
+  "inverse": {
+    "argv": [
+      "diff",
+      "--binary",
+      "--full-index",
+      "--no-ext-diff",
+      "--no-textconv",
+      "--diff-algorithm=myers",
+      "6dc3813cb5555d05734e9f2548983d6aaae03d12",
+      "e873bbc8004392018d10dc516070e30bbc780ada"
+    ],
+    "target": "e873bbc8004392018d10dc516070e30bbc780ada",
+    "tree": "7e90ca4befa47f6ed857078fe727a6b51bcfe29f",
+    "sha256": "2059a2d9f5266a7d7a72b7da451260836856979cff091e6fecb1189451281833"
+  },
+  "fullInverse": {
+    "argv": [
+      "diff",
+      "--binary",
+      "--full-index",
+      "--no-ext-diff",
+      "--no-textconv",
+      "--diff-algorithm=myers",
+      "6dc3813cb5555d05734e9f2548983d6aaae03d12",
+      "de46a57b25f796c1b494ec12f0011c130f19c954"
+    ],
+    "target": "de46a57b25f796c1b494ec12f0011c130f19c954",
+    "tree": "690f5adef2ca50a1a10f1eeb1be70fc913b0d94b",
+    "sha256": "9025e6bf1a5d716428bb60b2ef9d97e5c4433930d654af2f43f6c6d6e79bfcc4"
+  },
+  "published": false
+}

@@ -1,10 +1,10 @@
 {
   "schema": "vize.original-javascript-context-qualification.v1",
-  "reviewed": true,
+  "reviewed": false,
   "scope": "bounded original source ownership only",
   "source": {
-    "head": "e873bbc8004392018d10dc516070e30bbc780ada",
-    "tree": "7e90ca4befa47f6ed857078fe727a6b51bcfe29f"
+    "head": "6dc3813cb5555d05734e9f2548983d6aaae03d12",
+    "tree": "eea42d159366b24c3565acf7b97e64a898712c8a"
   },
   "sourceReceiptSha256": "a98622275c885d590d60ec0316b04ed1b3784d19f6940e70e624cd5896dff928",
   "sourcePaths": [
@@ -82,6 +82,11 @@
       "file": "davinci/vize_l1/tests/vue_directive_syntax.rs",
       "sha256": "e6f85f32b54de878c692ebf84fa90bd52935fb6a36b6eff94923df5dd51e3c0e",
       "lines": 343
+    },
+    {
+      "file": "davinci/vize_l1/tests/sfc_form_feed.rs",
+      "sha256": "3ae214ec32860fddfe6a76e31a1345c5a121bb4ccf3cdd266b6c52f3a54c6679",
+      "lines": 130
     }
   ],
   "locks": [
@@ -452,12 +457,12 @@
       "--no-ext-diff",
       "--no-textconv",
       "--diff-algorithm=myers",
-      "e873bbc8004392018d10dc516070e30bbc780ada",
+      "6dc3813cb5555d05734e9f2548983d6aaae03d12",
       "de46a57b25f796c1b494ec12f0011c130f19c954"
     ],
-    "sha256": "17cf412be5bd96c61dd6d2692d4c592d87215786f34dae7f2e82faa9d891daa2",
     "target": "de46a57b25f796c1b494ec12f0011c130f19c954",
-    "tree": "690f5adef2ca50a1a10f1eeb1be70fc913b0d94b"
+    "tree": "690f5adef2ca50a1a10f1eeb1be70fc913b0d94b",
+    "sha256": "9025e6bf1a5d716428bb60b2ef9d97e5c4433930d654af2f43f6c6d6e79bfcc4"
   },
   "tooling": {
     "package.json": "d4284537414cbef36663d12bd322e3d10871960d06426ab144115c9d52578043",
@@ -485,7 +490,8 @@
     "artifactZipSha256": "9b9cc177d6c8054de8c435285ca2c3368e03bfc3840ac68ad55da29a985a4d0e",
     "limit": "Original L3 owner template provenance only; no compiled credit for these seven new JavaScript cases."
   },
-  "positiveLinkRecipeSha256": "a301d14ea1774cfce48a1d2a48e19ecc1a7579a3a176edd852052f3faf92e093",
+  "positiveLinkRecipeSha256": "1574a990bafe079c2026b9612c392ce54733640ade37cf7b78245cb3aa344e96",
   "sourceSuccessorSha256": "883dbd9396fffb3b90d1552f1ede559970ee7f6bd918c540b2f68402a128eb8e",
-  "sourceSuffixSuccessorSha256": "4168736bc752e23020fa1d1aff1046031be6a7d26c0ddb229b78f4677d30bbe8"
+  "sourceSuffixSuccessorSha256": "4168736bc752e23020fa1d1aff1046031be6a7d26c0ddb229b78f4677d30bbe8",
+  "sourceFormFeedSuccessorSha256": "94fed06948203b53dece6c234a594240a9169347652b0bf67a3da2fafa8d2320"
 }

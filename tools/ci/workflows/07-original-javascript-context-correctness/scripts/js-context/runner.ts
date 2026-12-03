@@ -246,7 +246,7 @@ async function execute(
     run(
       context,
       "cargo",
-      ["clippy", ...profile, "--lib", "--tests", "--", "-Dwarnings"],
+      ["clippy", ...profile, "--keep-going", "--lib", "--tests", "--", "-Dwarnings"],
       source,
       join(artifacts, "strict-clippy"),
     );

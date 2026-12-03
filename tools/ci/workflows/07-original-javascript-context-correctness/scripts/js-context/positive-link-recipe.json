@@ -1,6 +1,6 @@
 {
   "schema": "vize.original-js-linked-positive-recipe.v1",
-  "source": "e873bbc8004392018d10dc516070e30bbc780ada",
+  "source": "6dc3813cb5555d05734e9f2548983d6aaae03d12",
   "host": "x86_64-unknown-linux-gnu",
   "crateType": "bin",
   "emit": "link",

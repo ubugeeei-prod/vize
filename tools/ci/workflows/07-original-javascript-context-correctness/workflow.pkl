@@ -39,7 +39,7 @@ jobs {
       new Dynamic {
         uses = ci.checkout
         `timeout-minutes` = 3
-        with { ref = "e873bbc8004392018d10dc516070e30bbc780ada"; path = "source"; `fetch-depth` = 0; `persist-credentials` = false }
+        with { ref = "6dc3813cb5555d05734e9f2548983d6aaae03d12"; path = "source"; `fetch-depth` = 0; `persist-credentials` = false }
       }
       new Dynamic {
         uses = ci.checkout
