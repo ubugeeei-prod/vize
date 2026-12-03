@@ -31,6 +31,13 @@ export declare const ShapeResult: (props: { value: string }) => {
   type: "div"; props: null; key: null; children: null; component: null; el: null;
 };
 export declare const AnyComponent: any;
+
+type TypeValueProps<T> = { type: T; render: (item: T) => string };
+export declare const TypeValue: <T>(props: TypeValueProps<T>) => VNode;
+export declare const LibraryTypeValue: <T>(props: TypeValueProps<T>) => VNode & { __ctx?: { props: TypeValueProps<T> } };
+type TypeCallbackProps<T> = { value: T; type: (item: T) => string };
+export declare const TypeCallback: <T>(props: TypeCallbackProps<T>) => VNode;
+export declare const LibraryTypeCallback: <T>(props: TypeCallbackProps<T>) => VNode & { __ctx?: { props: TypeCallbackProps<T> } };
 "#;
 
 const OPTIONS: &str = r#"{
@@ -189,4 +196,62 @@ import { AnyComponent, AnyResult, ArrayResult, Checked, Hybrid, Marked, Primitiv
 "#,
     );
     assert_eq!(actual, Vec::new(), "existing data attrs must remain valid");
+}
+
+#[test]
+fn vnode_return_fields_do_not_capture_authored_type_props() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let actual = check(
+        "vnode-functions-type-props-valid",
+        r#"<script setup lang="ts">
+import { LibraryTypeCallback, LibraryTypeValue, TypeCallback, TypeValue } from "./libs";
+</script>
+<template>
+  <TypeValue :type="{ name: 'Alpha' }" :render="item => item.name" />
+  <LibraryTypeValue :type="{ name: 'Alpha' }" :render="item => item.name" />
+  <TypeCallback :value="{ name: 'Alpha' }" :type="item => item.name" />
+  <LibraryTypeCallback :value="{ name: 'Alpha' }" :type="item => item.name" />
+</template>
+"#,
+    );
+    assert_eq!(
+        actual,
+        Vec::new(),
+        "VNode.type is not the authored prop type"
+    );
+}
+
+#[test]
+fn authored_type_props_keep_their_inferred_callback_errors() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let actual = check(
+        "vnode-functions-type-props-invalid",
+        r#"<script setup lang="ts">
+import { LibraryTypeCallback, LibraryTypeValue, TypeCallback, TypeValue } from "./libs";
+</script>
+<template>
+  <TypeValue :type="{ name: 'Alpha' }" :render="item => item.missing" />
+  <LibraryTypeValue :type="{ name: 'Alpha' }" :render="item => item.missing" />
+  <TypeCallback :value="{ name: 'Alpha' }" :type="item => item.missing" />
+  <LibraryTypeCallback :value="{ name: 'Alpha' }" :type="item => item.missing" />
+</template>
+"#,
+    );
+    let expected: Diagnostics = [(5, 62), (6, 69), (7, 64), (8, 71)]
+        .map(|(line, column)| {
+            (
+                "src/App.vue".into(),
+                Some(2339),
+                cstr!("{line}:{column}:error Property 'missing' does not exist on type '{{ name: string; }}'."),
+            )
+        })
+        .into();
+    assert_eq!(
+        actual, expected,
+        "the four authored callback rows stay exact"
+    );
 }
