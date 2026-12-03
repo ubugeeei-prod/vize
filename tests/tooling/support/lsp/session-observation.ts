@@ -13,7 +13,9 @@ export interface ObservableLspProcess {
 }
 export interface LspSessionObservation {
   readonly beforeSpawn: (ns: bigint) => void;
-  readonly spawned: (identity: Readonly<{ pid: number | null; ns: bigint }>) => void;
+  readonly spawned: (
+    identity: Readonly<{ pid: number | null; ns: bigint; spawnIntentNs: bigint }>,
+  ) => void;
   readonly client: (bytes: Buffer, ns: bigint) => void;
   readonly server: (bytes: Buffer, ns: bigint) => void;
   readonly stderr: (bytes: Buffer, ns: bigint) => void;
@@ -89,6 +91,7 @@ export function beforeObservedLspSpawn(observation?: LspSessionObservation): voi
 export function attachLspObservation(
   child: ObservableLspProcess,
   observation?: LspSessionObservation,
+  spawnIntentNs?: bigint,
 ): void {
   if (!observation) return;
   if (observations.has(child) || owners.has(observation)) {
@@ -102,16 +105,18 @@ export function attachLspObservation(
   observations.set(child, observation);
   owners.set(observation, child);
   const ns = process.hrtime.bigint();
-  observe(observation, "spawned", () =>
-    observation.spawned(Object.freeze({ pid: child.pid ?? null, ns })),
-  );
+  observe(observation, "spawned", () => {
+    if (typeof spawnIntentNs !== "bigint" || spawnIntentNs <= 0n || spawnIntentNs > ns)
+      throw new Error("actual pre-spawn intent clock required");
+    return observation.spawned(Object.freeze({ pid: child.pid ?? null, ns, spawnIntentNs }));
+  });
   for (const stream of ["server", "stderr"] as const) {
     const readable = stream === "server" ? child.stdout : child.stderr;
     readable.on("data", (chunk: Buffer) => {
       const ns = process.hrtime.bigint();
       observe(observation, stream, () => {
         if (!Buffer.isBuffer(chunk)) throw new Error("original raw LSP chunks must remain Buffers");
-        return observation[stream](Buffer.from(chunk), ns);
+        return observation[stream](privateBytes(chunk), ns);
       });
     });
   }
@@ -133,5 +138,14 @@ export function observeLspClientFrame(child: ObservableLspProcess, frame: string
   const observation = observations.get(child);
   if (!observation) return;
   const ns = process.hrtime.bigint();
-  observe(observation, "client", () => observation.client(Buffer.from(frame, "utf8"), ns));
+  observe(observation, "client", () =>
+    observation.client(privateBytes(Buffer.from(frame, "utf8")), ns),
+  );
+}
+
+/** An exposed .buffer must own only these bytes, never Node's pooled backing store. */
+function privateBytes(bytes: Uint8Array): Buffer {
+  const result = Buffer.from(new ArrayBuffer(bytes.byteLength));
+  result.set(bytes);
+  return result;
 }

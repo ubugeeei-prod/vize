@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
-import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
+import {
+  spawn,
+  type ChildProcessWithoutNullStreams,
+  type SpawnOptionsWithoutStdio,
+} from "node:child_process";
 import path from "node:path";
 import { resolveVizeLaunchCommand, type VerifiedLspLaunch } from "./launch.ts";
 import { root } from "./paths.ts";
@@ -90,13 +94,15 @@ export function spawnLspSessionProcess(
     ? undefined
     : newBaselineObserver(repoRoot, verified as VerifiedLspLaunch | undefined, resolveLaunchMs);
   baseline?.beforeSpawn();
-  beforeObservedLspSpawn(observation);
-  const child = spawn(command, args, {
+  const options: SpawnOptionsWithoutStdio = {
     cwd: repoRoot,
     env: published ? process.env : sourceLspRuntimeEnvironment(repoRoot),
     stdio: ["pipe", "pipe", "pipe"],
-  });
-  attachLspObservation(child, observation);
+  };
+  beforeObservedLspSpawn(observation);
+  const spawnIntentNs = observation ? process.hrtime.bigint() : undefined;
+  const child = spawn(command, args, options);
+  attachLspObservation(child, observation, spawnIntentNs);
   if (baseline) {
     baselines.set(child, baseline);
     baseline.attach(child);

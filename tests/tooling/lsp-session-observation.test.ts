@@ -1,11 +1,15 @@
 /** Simulated streams/events only; these controls never spawn a product/native/OS child. */
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
-import type { ChildProcessWithoutNullStreams } from "node:child_process";
+import {
+  spawn,
+  type ChildProcessWithoutNullStreams,
+  type SpawnOptionsWithoutStdio,
+} from "node:child_process";
 import { PassThrough } from "node:stream";
 import { test } from "node:test";
 import {
-  attachLspObservation,
+  attachLspObservation as attachSourceObservation,
   beforeObservedLspSpawn,
   observeLspClientFrame,
   sessionObservationFaults,
@@ -17,6 +21,9 @@ class SimulatedProcess extends EventEmitter implements ObservableLspProcess {
   readonly pid = 12345;
   readonly stdout = new PassThrough();
   readonly stderr = new PassThrough();
+}
+function attachLspObservation(child: ObservableLspProcess, observer?: LspSessionObservation): void {
+  attachSourceObservation(child, observer, process.hrtime.bigint());
 }
 function observation(changes: Partial<LspSessionObservation> = {}): LspSessionObservation {
   return {
@@ -33,7 +40,15 @@ function observation(changes: Partial<LspSessionObservation> = {}): LspSessionOb
 
 test("actual ChildProcess types fit the readonly observer input without a cast or child launch", () => {
   const typed: (child: ChildProcessWithoutNullStreams, observer?: LspSessionObservation) => void =
-    attachLspObservation;
+    attachSourceObservation;
+  assert.equal(typeof typed, "function");
+});
+test("evaluated all-pipe spawn options retain the original non-null stream return type without execution", () => {
+  const typed: (
+    command: string,
+    args: string[],
+    options: SpawnOptionsWithoutStdio,
+  ) => ChildProcessWithoutNullStreams = spawn;
   assert.equal(typeof typed, "function");
 });
 
@@ -86,10 +101,14 @@ test("private server/stderr buffer copies protect every byte seen by original li
   const child = new SimulatedProcess(),
     observer = observation({
       server: (bytes) => {
-        bytes.fill(0);
+        assert.equal(bytes.byteOffset, 0);
+        assert.equal(bytes.buffer.byteLength, bytes.byteLength);
+        new Uint8Array(bytes.buffer).fill(0);
       },
       stderr: (bytes) => {
-        bytes.fill(0);
+        assert.equal(bytes.byteOffset, 0);
+        assert.equal(bytes.buffer.byteLength, bytes.byteLength);
+        new Uint8Array(bytes.buffer).fill(0);
       },
     });
   attachLspObservation(child, observer);
@@ -104,23 +123,89 @@ test("private server/stderr buffer copies protect every byte seen by original li
   assert.deepEqual(actualServer, [server]);
   assert.deepEqual(actualStderr, [stderr]);
   assert.equal(server[1], 255);
+  assert.deepEqual(sessionObservationFaults(observer), []);
 });
 test("client observation receives exact UTF8 bytes without mutation of the original string write", () => {
   const child = new SimulatedProcess(),
     rows: Buffer[] = [],
-    original = "Content-Length: 8\r\n\r\n雪\ud800";
-  attachLspObservation(
-    child,
-    observation({
+    original = "Content-Length: 8\r\n\r\n雪\ud800",
+    observer = observation({
       client: (bytes) => {
         rows.push(Buffer.from(bytes));
-        bytes.fill(0);
+        assert.equal(bytes.byteOffset, 0);
+        assert.equal(bytes.buffer.byteLength, bytes.byteLength);
+        new Uint8Array(bytes.buffer).fill(0);
       },
-    }),
-  );
+    });
+  attachLspObservation(child, observer);
   observeLspClientFrame(child, original);
   assert.deepEqual(rows, [Buffer.from(original, "utf8")]);
   assert(original.endsWith("雪\ud800"));
+  assert.deepEqual(sessionObservationFaults(observer), []);
+});
+test("spawn intent is supplied after pre-spawn callback work and retained separately from delivery", () => {
+  const child = new SimulatedProcess();
+  let callbackFinished = 0n,
+    recorded = 0n,
+    delivered = 0n;
+  const observer = observation({
+    beforeSpawn: () => {
+      callbackFinished = process.hrtime.bigint();
+    },
+    spawned: (value) => {
+      recorded = value.spawnIntentNs;
+      delivered = value.ns;
+    },
+  });
+  beforeObservedLspSpawn(observer);
+  const intent = process.hrtime.bigint();
+  attachSourceObservation(child, observer, intent);
+  assert.equal(recorded, intent);
+  assert(recorded >= callbackFinished);
+  assert(delivered >= intent);
+  assert.deepEqual(sessionObservationFaults(observer), []);
+});
+test("missing and future intent clocks fail observation without fabricating a timestamp", () => {
+  for (const intent of [undefined, process.hrtime.bigint() + 1000000000000n]) {
+    const child = new SimulatedProcess();
+    let delivered = false,
+      core = false;
+    const observer = observation({
+      spawned: () => {
+        delivered = true;
+      },
+    });
+    attachSourceObservation(child, observer, intent);
+    child.stdout.on("data", () => {
+      core = true;
+    });
+    child.stdout.emit("data", Buffer.from("original"));
+    assert.equal(delivered, false);
+    assert.equal(core, true);
+    assert.equal(sessionObservationFaults(observer)[0]!.stage, "spawned");
+  }
+});
+test("each exposed byte buffer has a distinct exact-size backing store", () => {
+  const stores: ArrayBufferLike[] = [],
+    child = new SimulatedProcess(),
+    observer = observation({
+      client: (bytes) => {
+        stores.push(bytes.buffer);
+      },
+      server: (bytes) => {
+        stores.push(bytes.buffer);
+      },
+      stderr: (bytes) => {
+        stores.push(bytes.buffer);
+      },
+    });
+  attachLspObservation(child, observer);
+  observeLspClientFrame(child, "one");
+  observeLspClientFrame(child, "two");
+  child.stdout.emit("data", Buffer.from("srv"));
+  child.stderr.emit("data", Buffer.from("err"));
+  assert.equal(new Set(stores).size, 4);
+  assert(stores.every((store) => store.byteLength === 3));
 });
 test("all synchronous observer failures retain identity while original events keep running", () => {
   const error = new Error("observer failure"),
