@@ -11,6 +11,9 @@ type Fixture = {
       "vize_canon::fix_history_diagnostics": {
         testcases: Record<string, unknown>;
       };
+      "vize_maestro::davinci_ts40_projection": {
+        testcases: Record<string, unknown>;
+      };
     };
   };
 };
@@ -35,6 +38,16 @@ function changeClaim(fixture: Fixture, change: (coverage: Record<string, unknown
 
 export const dialectReadiness = {
   preRunChanges: [
+    (fixture: Fixture) => {
+      const cases = fixture.raw["rust-suites"]["vize_maestro::davinci_ts40_projection"].testcases;
+      const current =
+        "davinci_ts40_projection_support::evidence::mixed_vue2::public_instance_mixed_vue2_packets_remain_authenticated";
+      const stale =
+        "davinci_ts40_projection_support::evidence::public_instance_mixed_vue2_packets_remain_authenticated";
+      assert(Object.hasOwn(cases, current));
+      cases[stale] = cases[current];
+      delete cases[current];
+    },
     (fixture: Fixture) => {
       const cases = fixture.raw["rust-suites"]["vize_canon::fix_history_diagnostics"].testcases;
       const name = TYPECHECKER_TESTS["content-mapper-nuxt-emit-10195"];
