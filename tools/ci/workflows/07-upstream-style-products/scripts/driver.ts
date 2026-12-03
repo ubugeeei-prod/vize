@@ -99,7 +99,7 @@ async function execute(source: string, artifacts: string): Promise<Json> {
       { childTimeoutMs: 30000 },
     ),
   );
-  for (const line of ["# tests 4", "# pass 4", "# fail 0", "# skipped 0"])
+  for (const line of ["# tests 5", "# pass 5", "# fail 0", "# skipped 0"])
     assert(guards.split("\n").includes(line));
   const standard = verifyCreusot(source, artifacts);
   const env = {
@@ -297,7 +297,7 @@ async function execute(source: string, artifacts: string): Promise<Json> {
     docs,
     comparison,
     pureProviderNodeControls: 4,
-    controllerControls: 4,
+    controllerControls: 5,
     planned: json(planned),
     finalSourceStateFile: "final-source-state.json",
     firstB13Unchanged: true,

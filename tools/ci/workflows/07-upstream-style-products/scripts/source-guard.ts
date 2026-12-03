@@ -6,7 +6,6 @@ import {
   decode,
   json,
   keys,
-  object,
   readJson,
   run,
   sha,
@@ -15,6 +14,25 @@ import {
 } from "./literal-style-io.ts";
 import { coreSource, coreTree, dataPrefix, locks } from "./protocol.ts";
 const prefix = "tools/ci/workflows/07-upstream-style-products/";
+export function assertRegistryExtension(base: Buffer, current: Buffer, files: unknown): void {
+  const lines = decode(base).split("\n");
+  assert.equal(lines.pop(), "");
+  const headers = lines.splice(0, 5);
+  assert.equal(headers.at(4), "path\tdigests\tclass\towners");
+  const added = array(files, "all seven qualified helpers").map((value) => {
+    const row = keys(value, ["name", "sha256"], "registered helper identity");
+    const name = string(row.name, "helper name");
+    const digest = string(row.sha256, "helper digest");
+    assert(/^[a-z-]+\.ts$/.test(name) && /^[a-f0-9]{64}$/.test(digest));
+    const path = prefix + "scripts/" + name;
+    assert(!lines.some((line) => line.startsWith(path + "\t")));
+    return `${path}\tsha256:${digest}\tenforced\t${prefix}scripts/helper-origin.json`;
+  });
+  assert.equal(added.length, 7);
+  assert.equal(new Set(added).size, 7);
+  const expected = [...headers, ...[...lines, ...added].sort(), ""].join("\n");
+  assert.deepEqual(current, Buffer.from(expected), "only seven new enforced registrations");
+}
 export function verifyLocks(source: string): void {
   for (const [path, expected] of Object.entries(locks))
     assert.equal(sha(readFileSync(join(source, path))), expected, path);
@@ -82,6 +100,7 @@ export function sourceGuard(source: string, artifacts: string): Json {
         data.has(path) ||
         path === ".github/workflows/07-upstream-style-products.yml" ||
         path === ".github/workflows/README.md" ||
+        path === "tools/config/byte-custody.tsv" ||
         path === "docs/davinci/decisions/2026-12-04-upstream-style-products.md",
       `owning source changed ${path}`,
     );
@@ -105,6 +124,23 @@ export function sourceGuard(source: string, artifacts: string): Json {
   assert.equal(
     decode(run("git", ["write-tree"], source, artifacts, "inverse-tree", env)).trim(),
     coreTree,
+  );
+  const baselineRegistry = run(
+    "git",
+    ["show", `${coreSource}:tools/config/byte-custody.tsv`],
+    source,
+    artifacts,
+    "core-byte-custody",
+  );
+  const helperOrigin = keys(
+    readJson(join(source, prefix, "scripts/helper-origin.json")),
+    ["schema", "source", "sourceRun", "sourceArtifactSha256", "files", "byteIdentical"],
+    "qualified helper origin",
+  );
+  assertRegistryExtension(
+    baselineRegistry,
+    readFileSync(join(source, "tools/config/byte-custody.tsv")),
+    helperOrigin.files,
   );
   verifyLocks(source);
   return json({

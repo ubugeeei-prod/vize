@@ -16,6 +16,7 @@ import {
   runtimeTests,
 } from "./protocol.ts";
 import { docSummary, selectedSummary } from "./runtime-summary.ts";
+import { assertRegistryExtension } from "./source-guard.ts";
 const source =
   process.env.VIZE_UPSTREAM_PROTOCOL_SOURCE ??
   resolve(fileURLToPath(new URL("../../../../..", import.meta.url)));
@@ -208,4 +209,31 @@ test("native AST distinguishes lossless optional values and foreign sources or c
   const compiled = input.at(0);
   assert(compiled !== undefined);
   assert.throws(() => expectedAssociation({ sources: ["foreign.vue"] }, compiled));
+});
+test("helper custody admits only seven enforced additions and preserves every existing row", () => {
+  const header = ["# one", "# two", "# three", "# four", "path\tdigests\tclass\towners"];
+  const legacy = "old/source.ts\tsha256:" + "1".repeat(64) + "\tenforced\told/pin.json";
+  const base = Buffer.from([...header, legacy, ""].join("\n"));
+  const files = Array.from({ length: 7 }, (_, index) => ({
+    name: "helper-" + String.fromCharCode(97 + index) + ".ts",
+    sha256: "2".repeat(64),
+  }));
+  const additions = files.map(
+    (row) =>
+      "tools/ci/workflows/07-upstream-style-products/scripts/" +
+      row.name +
+      "\tsha256:" +
+      row.sha256 +
+      "\tenforced\ttools/ci/workflows/07-upstream-style-products/scripts/helper-origin.json",
+  );
+  const valid = Buffer.from([...header, ...[legacy, ...additions].sort(), ""].join("\n"));
+  assertRegistryExtension(base, valid, files);
+  for (const changed of [
+    Buffer.from(valid.toString("utf8").replace("old/source.ts", "changed/source.ts")),
+    Buffer.from(valid.toString("utf8").replaceAll("\tenforced\t", "\trecord-only\t")),
+    Buffer.from(valid.toString("utf8").replace(legacy + "\n", "")),
+    Buffer.from(valid.toString("utf8") + "extra/source.ts\n"),
+  ])
+    assert.throws(() => assertRegistryExtension(base, changed, files));
+  assert.throws(() => assertRegistryExtension(base, valid, files.slice(1)));
 });
