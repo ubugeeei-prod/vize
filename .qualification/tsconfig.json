@@ -1,5 +1,10 @@
 {
   "extends": "./functional-props/tsconfig.json",
   "compilerOptions": { "typeRoots": ["./functional-props/node_modules/@types"] },
-  "include": ["driver-tools.ts", "functional-props/*.ts"]
+  "include": [
+    "driver-tools.ts",
+    "functional-props/*.ts",
+    "../.github/actions/qualify-normal-observer/*.ts",
+    "../.github/actions/qualify-normal-observer/*.mts"
+  ]
 }

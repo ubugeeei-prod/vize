@@ -8,6 +8,7 @@ import { parseArgs } from "node:util";
 import { measureInvocation } from "./invocation.ts";
 import { verifyHostedProvider } from "./provider.ts";
 import { validateProfileReceipt } from "./build-receipt.ts";
+import { verifyBuildObserver } from "./build-observer-evidence.ts";
 import { readSourceBindings } from "./source-bindings.ts";
 import { readSdkSnapshot } from "./sdk-provider.ts";
 import { loadTs6 } from "./sdk-resolution.ts";
@@ -15,6 +16,10 @@ import { assertIsolatedEvidenceRoot } from "./sdk-isolation.ts";
 import type { SdkSnapshot } from "./sdk-provider.ts";
 import type { TypeScript } from "./sdk-resolution.ts";
 import type { NativeCheckContext } from "./native-source-evidence.ts";
+import { runtimeProbes } from "./runtime-probes.ts";
+import type { RuntimeProbes } from "./runtime-probes.ts";
+import { markCreated } from "../../.github/actions/qualify-normal-observer/budget.ts";
+import { OBSERVER_ACTION_SOURCE, observerBudget } from "./observer.ts";
 import {
   ROOT,
   binaryIdentity,
@@ -118,7 +123,7 @@ export class Campaign {
   readonly rows: Row[] = [];
   readonly preflightPackets = new Map<string, Packet>();
   readonly nativeContexts = new Map<string, NativeCheckContext>();
-  constructor(options: Options) {
+  constructor(options: Options, probes: RuntimeProbes) {
     assert.equal(process.platform, "linux", "hosted Linux protocol required");
     this.options = options;
     this.planText = fs.readFileSync(path.join(ROOT, "plan.json"), "utf8");
@@ -134,11 +139,15 @@ export class Campaign {
       ...(process.env.GITHUB_WORKSPACE ? [process.env.GITHUB_WORKSPACE] : []),
     ]);
     this.out = path.resolve(options.output);
+    assert.equal(
+      this.out,
+      observerBudget().roots.preflight,
+      "fixed authenticated preflight evidence root",
+    );
     assert.ok(!fs.existsSync(this.out), "refuse to overwrite evidence");
     fs.mkdirSync(this.out, { recursive: true });
-    const affinityText = execFileSync("/usr/bin/taskset", ["-pc", String(process.pid)], {
-      encoding: "utf8",
-    }).trim();
+    markCreated(OBSERVER_ACTION_SOURCE, "preflight");
+    const affinityText = probes.affinityText;
     const match = /:\s*([0-9,-]+)$/u.exec(affinityText);
     assert.ok(match);
     this.affinity = match[1]!.split(",").flatMap((part) => {
@@ -161,6 +170,7 @@ export class Campaign {
       this.plan.runtime.vueVersion,
     );
     const build = object(readJson(options.builds));
+    verifyBuildObserver(build, options.profile);
     assert.equal(build.profile, options.profile);
     assert.equal(build.draftProtocol, this.plan.id);
     assert.equal(build.buildDriverSha256, sha(fs.readFileSync(path.join(ROOT, "build.ts"))));
@@ -169,6 +179,7 @@ export class Campaign {
       this.plan.provider,
       this.plan.runtime.corsaSha256,
       this.plan.runtime.corsaVersion,
+      probes.providerVersion,
     );
     assert.equal(
       build.buildEnvironmentDriverSha256,
@@ -324,7 +335,7 @@ export class Campaign {
     phase: Phase,
     index: number,
     memory = false,
-  ): Row {
+  ): Promise<Row> {
     return measureInvocation(this, lane, mode, comparison, id, label, phase, index, memory);
   }
   finishIdentities(): void {
@@ -334,8 +345,13 @@ export class Campaign {
     );
     assert.equal(env("HOME"), this.home);
   }
-  preflight(): void {
-    schedulePreflight(this.plan, this.invoke.bind(this));
+  async preflight(): Promise<void> {
+    const queued: Parameters<Observer>[] = [];
+    schedulePreflight(this.plan, (...args) => queued.push(args));
+    assert.equal(queued.length, 144, "complete frozen preflight schedule");
+    save(path.join(this.out, "scheduled-invocations.json"), queued);
+    for (const args of queued) await this.invoke(...args);
+    assert.equal(this.rows.length, queued.length);
     this.finishIdentities();
     save(path.join(this.out, "preflight-status.json"), {
       qualification: false,
@@ -345,10 +361,12 @@ export class Campaign {
         "source-bound full packets and cache witnesses only; independent review required; no lock created",
     });
   }
-  run(): void {
+  async run(): Promise<void> {
     assert.ok(this.lock);
     const workloads = Object.keys(this.plan.workloads);
-    schedule(this.plan, this.invoke.bind(this));
+    const queued: Parameters<Observer>[] = [];
+    schedule(this.plan, (...args) => queued.push(args));
+    for (const args of queued) await this.invoke(...args);
     const results: unknown[] = [];
     for (const lane of this.plan.lanes)
       for (const mode of this.plan.modes)
@@ -408,7 +426,12 @@ export class Campaign {
     });
   }
 }
-export function main(): void {
+export async function executeCampaign(options: Options): Promise<void> {
+  const campaign = new Campaign(options, await runtimeProbes(options));
+  if (options.mode === "preflight") await campaign.preflight();
+  else await campaign.run();
+}
+export async function main(): Promise<void> {
   const parsed = parseArgs({
     allowPositionals: true,
     options: {
@@ -433,8 +456,7 @@ export function main(): void {
     output: string(parsed.values.output),
   };
   if (parsed.values["oracle-lock"]) options.oracleLock = parsed.values["oracle-lock"];
-  const campaign = new Campaign(options);
-  if (mode === "preflight") campaign.preflight();
-  else campaign.run();
+  await executeCampaign(options);
 }
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url))
+  await main();

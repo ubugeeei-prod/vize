@@ -6,7 +6,8 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { prepareBuildEnvironment } from "./build-environment.ts";
-import { captureBuild, mainCompilerInvocation } from "./build-capture.ts";
+import { admitCargoOutput, guardedCapture, mainCompilerInvocation } from "./build-capture.ts";
+import { OBSERVER_ACTION_SOURCE, observerBudget } from "./observer.ts";
 import { readSourceBindings } from "./source-bindings.ts";
 import { readSdkSnapshot } from "./sdk-provider.ts";
 import {
@@ -30,7 +31,7 @@ export function matchingCliVersion(pair: string): string {
   assert.match(version, /^[0-9]+\.[0-9]+\.[0-9]+(?:[-+].*)?$/u);
   return version;
 }
-export function main(): void {
+export async function main(): Promise<void> {
   const pair = path.resolve(env("SOURCE_PAIR_ROOT")),
     profile = env("BENCH_PROFILE");
   assert.ok(profile === "ci-opt" || profile === "release");
@@ -46,6 +47,27 @@ export function main(): void {
   const run = (executable: string, args: string[], cwd = pair): string =>
     execFileSync(executable, args, { cwd, encoding: "utf8", maxBuffer: 1 << 28 }).trim();
   const digest = (file: string): string => sha(fs.readFileSync(file));
+  const budget = observerBudget();
+  assert.equal(path.resolve(env("EVIDENCE_ROOT")), budget.roots.build);
+  assert.equal(budget.profile, profile);
+  const contextFile = path.join(out, "build-observer-context.json");
+  save(contextFile, {
+    actionSource: OBSERVER_ACTION_SOURCE,
+    budget,
+    budgetFile: path.join(budget.roots.budget, "budget.json"),
+    budgetSha256: digest(path.join(budget.roots.budget, "budget.json")),
+    moduleSha256: Object.fromEntries(
+      [
+        "observer.ts",
+        "protocol.ts",
+        "../../.github/actions/qualify-normal-observer/budget.ts",
+        "../../.github/actions/qualify-normal-observer/command.ts",
+        "../../.github/actions/qualify-normal-observer/owned-process-group.ts",
+      ].map((file) => [file, digest(path.join(ROOT, file))]),
+    ),
+    performanceEvidence: false,
+  });
+  const observerContext = { path: contextFile, sha256: digest(contextFile) };
   const version = matchingCliVersion(pair);
   const receipts: Record<string, unknown> = {};
   for (const role of roles) {
@@ -110,12 +132,34 @@ export function main(): void {
       CARGO_TARGET_DIR: target,
       VIZE_RELEASE_VERSION: version,
     };
-    const records = captureBuild(
+    const build = await guardedCapture(
       ["cargo", ...args],
       source,
       childEnv,
       path.join(out, `build-${role}`),
+      budget,
+      1800000,
     );
+    const records = admitCargoOutput(build.stdout, build.stderr);
+    const guardedCommands: Record<string, unknown> = {
+      build: { processReceipt: build.processReceipt, outcome: build.outcome },
+    };
+    const metadata = async (label: string, executable: string, argv: string[]): Promise<string> => {
+      assert.equal(guardedCommands[label], undefined, "one guarded metadata outcome per label");
+      const captured = await guardedCapture(
+        [executable, ...argv],
+        source,
+        childEnv,
+        path.join(out, `metadata-${role}-${label}`),
+        budget,
+        60000,
+      );
+      guardedCommands[label] = {
+        processReceipt: captured.processReceipt,
+        outcome: captured.outcome,
+      };
+      return fatalUtf8(captured.stdout).trim();
+    };
     const compilerInvocation = mainCompilerInvocation(
       fatalUtf8(fs.readFileSync(path.join(out, `build-${role}.stderr`))),
       profile,
@@ -147,7 +191,7 @@ export function main(): void {
         ? {
             command: ["node", ...glibcCommand],
             status: 0,
-            stdout: run("node", glibcCommand, source),
+            stdout: await metadata("glibc", "node", glibcCommand),
             verifierSha256: digest(path.join(source, glibcCommand[0]!)),
           }
         : null;
@@ -174,10 +218,13 @@ export function main(): void {
       command: ["cargo", ...args],
       cargoArtifact: artifact,
       mainCompilerInvocation: compilerInvocation,
-      rustc: run("rustc", ["-Vv"]),
-      cargo: run("cargo", ["--version"]),
-      zig: profile === "release" ? run("zig", ["version"]) : null,
-      cargoZigbuild: profile === "release" ? run("cargo-zigbuild", ["--version"]) : null,
+      rustc: await metadata("rustc", "rustc", ["-Vv"]),
+      cargo: await metadata("cargo", "cargo", ["--version"]),
+      zig: profile === "release" ? await metadata("zig", "zig", ["version"]) : null,
+      cargoZigbuild:
+        profile === "release"
+          ? await metadata("cargo-zigbuild", "cargo-zigbuild", ["--version"])
+          : null,
       glibcVerification: glibc,
       manifests: Object.fromEntries(
         ["Cargo.toml", "Cargo.lock", ".cargo/config.toml", ".cargo/config"].map((file) => [
@@ -189,6 +236,8 @@ export function main(): void {
       userCargoConfigSha256: fs.existsSync(cargoConfig) ? digest(cargoConfig) : null,
       sourceMainSha256: digest(path.join(source, "crates/vize/src/main.rs")),
       effectiveBuildEnvironment: prepared.receipt,
+      observerContext,
+      guardedCommands,
       compilerEnvironment: Object.fromEntries(
         [
           "RUSTC",
@@ -205,6 +254,14 @@ export function main(): void {
         ].map((key) => [key, childEnv[key] ?? null]),
       ),
     };
+    assert.deepEqual(
+      Object.keys(guardedCommands).sort(),
+      (profile === "release"
+        ? ["build", "glibc", "rustc", "cargo", "zig", "cargo-zigbuild"]
+        : ["build", "rustc", "cargo"]
+      ).sort(),
+      "all actual build and metadata calls require admitted guarded outcomes",
+    );
     save(path.join(out, `build-${role}.json`), receipts[role]);
   }
   assert.equal(env("HOME"), home);
@@ -217,7 +274,9 @@ export function main(): void {
     buildDriverSha256: digest(path.join(ROOT, "build.ts")),
     buildCaptureDriverSha256: digest(path.join(ROOT, "build-capture.ts")),
     buildEnvironmentDriverSha256: digest(path.join(ROOT, "build-environment.ts")),
+    observerContext,
     roles: receipts,
   });
 }
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url))
+  await main();

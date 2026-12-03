@@ -1,6 +1,5 @@
 /** One complete normal-CLI invocation and its cache/packet witnesses. */
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import type { SpawnSyncReturns } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -13,6 +12,10 @@ import { observeSdkDependencies, observeNoSdkDependencies } from "./sdk-dependen
 import { inspectSdkIsolation } from "./sdk-isolation.ts";
 import { verifySdkDiagnosticLaw } from "./sdk-oracle.ts";
 import { retainNativeCache, validateNativeCache } from "./cache-evidence.ts";
+import { retainInvocationFiles } from "./invocation-retention.ts";
+import { captureNativeCommand, observerBudget } from "./observer.ts";
+import { requireTransport } from "../../.github/actions/qualify-normal-observer/command.ts";
+import type { CommandCapture } from "../../.github/actions/qualify-normal-observer/command.ts";
 type ProcessResult = Pick<
   SpawnSyncReturns<Buffer>,
   "status" | "signal" | "error" | "stdout" | "stderr"
@@ -63,7 +66,7 @@ function prepareContext(
     );
   return { project, root };
 }
-export function measureInvocation(
+export async function measureInvocation(
   state: Campaign,
   lane: Lane,
   mode: Mode,
@@ -73,7 +76,7 @@ export function measureInvocation(
   phase: Phase,
   index: number,
   memory = false,
-): Row {
+): Promise<Row> {
   const role = state.plan.comparisons[comparison][label],
     context = prepareContext(state, lane, mode, comparison, id, label),
     project = context.project;
@@ -144,6 +147,7 @@ export function measureInvocation(
   const cpus = lane === "check-1" ? [state.affinity[0]!] : state.affinity;
   let supervisor = [
     "/usr/bin/timeout",
+    "--foreground",
     "--signal=TERM",
     "--kill-after=2s",
     `${state.plan.timeoutSeconds}s`,
@@ -181,15 +185,25 @@ export function measureInvocation(
       : null;
   if (memory)
     supervisor = ["/usr/bin/time", "-v", "-o", path.join(raw, "gnu-time.txt"), ...supervisor];
-  const started = process.hrtime.bigint();
-  const result = spawnSync(supervisor[0]!, supervisor.slice(1), {
-    cwd: project,
-    env: childEnv,
-    timeout: (state.plan.timeoutSeconds + 10) * 1000,
-    maxBuffer: 1 << 26,
-  });
-  const elapsedNs = Number(process.hrtime.bigint() - started);
-  const retained = retainInvocationResult(
+  let guarded: CommandCapture | null = null,
+    observerError: unknown;
+  try {
+    guarded = await captureNativeCommand({
+      command: supervisor as [string, ...string[]],
+      cwd: project,
+      env: childEnv,
+      rawDirectory: path.join(raw, "guardian"),
+      stdoutFile: path.join(raw, "stdout.json"),
+      stderrFile: path.join(raw, "stderr.txt"),
+      budget: observerBudget(),
+      phase: "work",
+      maximumPayloadMs: state.plan.timeoutSeconds * 1000,
+    });
+  } catch (error: unknown) {
+    observerError = error;
+  }
+  const elapsedNs = guarded?.direct?.elapsedNs ?? 0;
+  const retained = retainInvocationFiles(
     raw,
     root,
     {
@@ -210,8 +224,18 @@ export function measureInvocation(
       project,
       cacheRoot: root,
     },
-    result,
+    guarded,
+    observerError,
   );
+  assert.equal(observerError, undefined);
+  assert.deepEqual(retained.issues, []);
+  assert.ok(guarded, "actual guardian outcome required after native capture");
+  requireTransport(guarded);
+  const result = {
+    status: guarded.direct.status,
+    signal: guarded.direct.signal,
+    error: guarded.direct.nativeError === null ? undefined : new Error(guarded.direct.nativeError),
+  };
   const { stdout, stderr } = retained;
   const spawnError = result.error?.message ?? null;
   assert.equal(result.error, undefined);

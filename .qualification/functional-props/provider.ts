@@ -3,14 +3,14 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { object, parseJson, sha } from "./protocol.ts";
+import { fatalUtf8, object, parseJson, sha } from "./protocol.ts";
 export function verifyProviderBytes(
   binary: Buffer,
   manifestBytes: Buffer,
   pin: Record<string, unknown>,
   corsaSha256: string,
 ): unknown {
-  const manifest = object(parseJson(manifestBytes.toString("utf8")));
+  const manifest = object(parseJson(fatalUtf8(manifestBytes)));
   assert.equal(pin.packageName, "@typescript/typescript-linux-x64");
   assert.equal(pin.packageVersion, "7.0.2");
   assert.deepEqual(pin.os, ["linux"]);
@@ -43,6 +43,7 @@ export function verifyHostedProvider(
   pin: Record<string, unknown>,
   corsaSha256: string,
   expectedVersion: string,
+  retainedVersion?: string,
 ): unknown {
   assert.equal(process.platform, "linux");
   assert.equal(process.arch, "x64");
@@ -52,7 +53,8 @@ export function verifyHostedProvider(
     pin,
     corsaSha256,
   );
-  const version = execFileSync(binary, ["--version"], { encoding: "utf8" }).trim();
+  const version =
+    retainedVersion ?? execFileSync(binary, ["--version"], { encoding: "utf8" }).trim();
   assert.equal(version, expectedVersion);
   return { identity, version, versionCommand: [binary, "--version"] };
 }

@@ -181,51 +181,68 @@ jobs:
       SOURCE_BINDINGS: ${{ github.workspace }}/.qualification/functional-props/source-bindings.candidate.json
       SOURCE_BINDINGS_SHA256: ${{ inputs.source_bindings_sha256 }}
       SDK_INSPECTION_REPO: ${{ github.workspace }}
+      NORMAL_QUALIFICATION_DRIVER_SHA: ${{ github.workflow_sha }}
+      NODE_OPTIONS: ""
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
     steps:
+      - name: Establish the absolute work and final custody deadline before checkout
+        uses: ubugeeei-prod/vize/.github/actions/qualify-normal-observer@a6457b67c08f458efe5c03cdeba19139266223d7
+        timeout-minutes: 2
+        with: { phase: initialize }
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        timeout-minutes: 3
         with: { fetch-depth: 0, persist-credentials: false }
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        timeout-minutes: 3
         with: { ref: "609a688ae09c01a52a3c2ffa22c2acef742691d1", path: pair/base, persist-credentials: false }
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        timeout-minutes: 3
         with: { ref: "${{ inputs.canon_sha }}", path: pair/head, persist-credentials: false }
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        timeout-minutes: 5
         with: { toolchain: "1.100.0", targets: x86_64-unknown-linux-gnu }
       - uses: goto-bus-stop/setup-zig@abea47f85e598557f500fa1fd2ab7464fcb39406
         if: matrix.profile == 'release'
+        timeout-minutes: 3
         with: { version: "0.15.1" }
       - uses: ./.github/actions/setup-cargo-zigbuild
         if: matrix.profile == 'release'
+        timeout-minutes: 3
       - uses: voidzero-dev/setup-vp@68f39c78aaf39be468cabd2afb09c162574c84af
+        timeout-minutes: 3
         with: { version: 1.8.0, node-version-file: package.json, run-install: false }
-      - name: Set isolated evidence paths from the actual runner environment
-        run: |
-          printf '%s\n' "EVIDENCE_ROOT=${RUNNER_TEMP}/safe-functional-build-evidence" "EVIDENCE=${RUNNER_TEMP}/safe-functional-build-evidence" "BUILD_CONFIG_POLICY=${RUNNER_TEMP}/safe-functional-build-config-policy.json" >> "${GITHUB_ENV}"
-      - name: Install exact Node tools and provider
-        run: |
-          vp install --frozen-lockfile --prefer-offline
-          node .qualification/driver-tools.ts tooling
-      - name: Strictly typecheck and require all41 protocol countercases
-        run: |
-          set -euo pipefail
-          node "${TS6_PACKAGE_JSON%/package.json}/lib/tsc.js" -p .qualification/tsconfig.json
-          node --test --test-reporter=tap .qualification/functional-props/test_campaign.ts .qualification/functional-props/test-sdk-provider.ts .qualification/functional-props/test-sdk-evidence.ts .qualification/functional-props/test-cache-evidence.ts .qualification/functional-props/test-build-capture.ts .qualification/functional-props/test-native-semantic-state.ts 2>&1 | tee "${EVIDENCE}/protocol-controls.tap"
-          grep -Fx '# tests 41' "${EVIDENCE}/protocol-controls.tap"
-          grep -Fx '# pass 41' "${EVIDENCE}/protocol-controls.tap"
-          grep -Fx '# fail 0' "${EVIDENCE}/protocol-controls.tap"
-          grep -Fx '# skipped 0' "${EVIDENCE}/protocol-controls.tap"
+      - name: Install the unchanged exact Node dependencies
+        timeout-minutes: 9
+        run: node .qualification/functional-props/observer-step.ts install
+      - name: Provision the unchanged pinned tools and provider
+        timeout-minutes: 6
+        run: node .qualification/functional-props/observer-step.ts tooling
+      - name: Require strict TypeScript and the exact original41 plus separate17 observer controls
+        timeout-minutes: 4
+        run: node .qualification/functional-props/observer-step.ts controls
       - name: Admit only exact reviewed source Cargo configuration
-        run: node .qualification/driver-tools.ts config
+        timeout-minutes: 2
+        run: node .qualification/functional-props/observer-step.ts config
       - name: Build independent normal allocator binaries from reviewed sources
-        run: node .qualification/functional-props/build.ts
+        timeout-minutes: 48
+        run: node .qualification/functional-props/observer-step.ts build
       - name: Require complete native packets, SDK dependencies and cache witnesses
-        run: |
-          node .qualification/functional-props/campaign.ts preflight --profile "${BENCH_PROFILE}" --builds "${EVIDENCE_ROOT}/${BENCH_PROFILE}/builds.json" --corsa "$(realpath node_modules/@typescript/typescript-linux-x64/lib/tsc)" --vue "${VUE_PACKAGE_ROOT}" --output "${RUNNER_TEMP}/safe-functional-preflight-${BENCH_PROFILE}"
-          PREFLIGHT_OUTPUT="${RUNNER_TEMP}/safe-functional-preflight-${BENCH_PROFILE}" node .qualification/driver-tools.ts preflight-result
-      - name: Package exact preflight evidence, without Cargo targets
+        timeout-minutes: 48
+        run: node .qualification/functional-props/observer-step.ts preflight
+      - name: Require all144 untimed observations with original SDK and packet laws
+        timeout-minutes: 2
+        run: node .qualification/functional-props/observer-step.ts result
+      - name: Retain both final source identities and every raw lock even after a refusal
         if: always()
-        run: |
-          mkdir -p uploaded-evidence
-          tar -czf "uploaded-evidence/normal-cli-${BENCH_PROFILE}.tgz" -C "${RUNNER_TEMP}" --ignore-failed-read safe-functional-build-evidence "safe-functional-preflight-${BENCH_PROFILE}"
+        timeout-minutes: 2
+        run: '"${NORMAL_QUALIFICATION_NODE_EXECUTABLE}" .qualification/functional-props/source-poststate.ts'
+      - name: Confirm owned groups and retain strict archive or explicit readable failure evidence
+        id: archive
+        if: always()
+        uses: ubugeeei-prod/vize/.github/actions/qualify-normal-observer@a6457b67c08f458efe5c03cdeba19139266223d7
+        timeout-minutes: 3
+        with: { phase: finalize }
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        if: always()
-        with: { name: "safe-normal-cli-${{ matrix.profile }}-${{ inputs.canon_sha }}", path: uploaded-evidence/, if-no-files-found: error, retention-days: 30 }
+        if: always() && steps.archive.outputs.capture_ready == 'true'
+        timeout-minutes: 5
+        with: { name: "safe-normal-cli-${{ matrix.profile }}-${{ inputs.canon_sha }}", path: "${{ runner.temp }}/safe-functional-upload/", include-hidden-files: true, if-no-files-found: error, retention-days: 30 }

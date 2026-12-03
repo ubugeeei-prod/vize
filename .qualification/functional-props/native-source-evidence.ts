@@ -15,6 +15,8 @@ import {
 } from "./protocol.ts";
 import type { Packet, Workload } from "./protocol.ts";
 import type { NativeBuildInfo, RetainedCacheFile } from "./cache-evidence.ts";
+import { captureCacheFile, captureDirectory } from "./cache-capture.ts";
+import type { CaptureJournal } from "./cache-capture.ts";
 
 export interface NativeCheckContext {
   project: string;
@@ -26,41 +28,30 @@ export function retainNativeInputs(
   root: string,
   evidence: string,
   programs: RetainedCacheFile[],
+  journal: CaptureJournal,
 ): RetainedCacheFile[] {
   const result: RetainedCacheFile[] = [];
+  // An unreadable first native member must not prevent capture of its known source root.
+  const candidates = [
+    ...programs.map((entry) => entry.original),
+    ...journal.attempts.filter((entry) => entry.kind === "native").map((entry) => entry.path),
+  ];
   const roots = new Set(
-    programs
-      .filter(
-        (entry) =>
-          !entry.path.endsWith(".receipt.tsbuildinfo") &&
-          path.basename(path.dirname(entry.original)) === ".vize-buildinfo",
-      )
-      .map((entry) => path.dirname(path.dirname(entry.original))),
+    candidates
+      .filter((file) => path.basename(path.dirname(file)) === ".vize-buildinfo")
+      .map((file) => path.dirname(path.dirname(file))),
   );
+  for (const entry of journal.attempts)
+    if (entry.kind === "directory" && path.basename(entry.path) === ".vize-buildinfo")
+      roots.add(path.dirname(entry.path));
   const visit = (directory: string): void => {
-    for (const entry of fs
-      .readdirSync(directory, { withFileTypes: true })
-      .sort((a, b) => a.name.localeCompare(b.name))) {
+    for (const entry of captureDirectory(directory, journal)) {
       const original = path.join(directory, entry.name);
       if (entry.isDirectory() && !["node_modules", ".vize-buildinfo"].includes(entry.name))
         visit(original);
-      else if (
-        entry.isFile() &&
-        (entry.name === "tsconfig.json" || /\.(?:[cm]?ts|tsx)$/u.test(entry.name))
-      ) {
-        const relative = path.relative(root, original),
-          data = fs.readFileSync(original);
-        const retained = path.join(evidence, "raw-native-inputs", relative);
-        fs.mkdirSync(path.dirname(retained), { recursive: true });
-        fs.writeFileSync(retained, data, { flag: "wx" });
-        result.push({
-          path: relative,
-          original,
-          retained,
-          data,
-          bytes: data.length,
-          sha256: sha(data),
-        });
+      else if (entry.name === "tsconfig.json" || /\.(?:[cm]?ts|tsx)$/u.test(entry.name)) {
+        const captured = captureCacheFile(root, original, evidence, "generated-input", journal);
+        if (captured) result.push(captured);
       }
     }
   };

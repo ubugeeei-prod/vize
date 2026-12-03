@@ -8,6 +8,8 @@ import type { NativeSemanticState } from "./native-semantic-state.ts";
 import type { Witness } from "./protocol.ts";
 import { retainNativeInputs, verifyNativeSourceContext } from "./native-source-evidence.ts";
 import type { NativeCheckContext } from "./native-source-evidence.ts";
+import { captureCacheFile, captureDirectory, refuseCapture } from "./cache-capture.ts";
+import type { CaptureAttempt, CaptureJournal } from "./cache-capture.ts";
 export interface RetainedCacheFile {
   path: string;
   original: string;
@@ -21,6 +23,8 @@ export interface RetainedCache {
   evidence: string;
   files: RetainedCacheFile[];
   inputs: RetainedCacheFile[];
+  attempts: CaptureAttempt[];
+  issues: string[];
 }
 export interface NativeBuildInfo {
   raw: Record<string, unknown>;
@@ -36,39 +40,37 @@ export interface ValidatedCache {
 /** No UTF-8 decoding, JSON parsing, hash expectation, or schema checks in this pass. */
 export function retainNativeCache(root: string, evidence: string): RetainedCache {
   const files: RetainedCacheFile[] = [];
+  const journal: CaptureJournal = { attempts: [], issues: [] };
   const walk = (directory: string): void => {
-    for (const entry of fs
-      .readdirSync(directory, { withFileTypes: true })
-      .sort((a, b) => a.name.localeCompare(b.name))) {
+    for (const entry of captureDirectory(directory, journal)) {
       const original = path.join(directory, entry.name);
       if (entry.isDirectory()) walk(original);
-      else if (entry.isFile() && entry.name.endsWith(".tsbuildinfo")) {
-        const data = fs.readFileSync(original),
-          relative = path.relative(root, original);
-        const retained = path.join(evidence, "raw-build-info", relative);
-        fs.mkdirSync(path.dirname(retained), { recursive: true });
-        fs.writeFileSync(retained, data, { flag: "wx" });
-        files.push({
-          path: relative,
-          original,
-          retained,
-          bytes: data.length,
-          sha256: sha(data),
-          data,
-        });
+      else if (entry.name.endsWith(".tsbuildinfo")) {
+        const captured = captureCacheFile(root, original, evidence, "native", journal);
+        if (captured) files.push(captured);
       }
     }
   };
-  if (fs.existsSync(root)) walk(root);
-  const inputs = retainNativeInputs(root, evidence, files);
+  try {
+    const stat = fs.lstatSync(root);
+    if (!stat.isDirectory() || stat.isSymbolicLink())
+      throw new Error("physical cache root required");
+    walk(root);
+  } catch (error: unknown) {
+    if (!(error instanceof Error && "code" in error && error.code === "ENOENT"))
+      refuseCapture(journal, { path: root, kind: "directory" }, error);
+  }
+  const inputs = retainNativeInputs(root, evidence, files, journal);
   // This index is also present when the first JSON/schema validation fails.
   save(path.join(evidence, "retained-cache.json"), {
     root,
     files: files.map(({ data: _data, ...entry }) => entry),
     inputs: inputs.map(({ data: _data, ...entry }) => entry),
     validationStarted: false,
+    attempts: journal.attempts,
+    issues: journal.issues,
   });
-  return { root, evidence, files, inputs };
+  return { root, evidence, files, inputs, ...journal };
 }
 /** Call after the complete cache collection has been retained. */
 export function nativeBuildInfo(data: Uint8Array): NativeBuildInfo {
@@ -94,6 +96,11 @@ export function validateNativeCache(
   allowEmpty = false,
   context?: NativeCheckContext,
 ): ValidatedCache {
+  assert.deepEqual(
+    retained.issues,
+    [],
+    "complete eligible cache collection required; originals preserved",
+  );
   const result: ValidatedCache = {
     witness: { receipts: [], buildInfo: [] },
     programs: [],

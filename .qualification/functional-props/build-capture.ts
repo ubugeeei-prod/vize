@@ -2,7 +2,11 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
+import { requireTransport } from "../../.github/actions/qualify-normal-observer/command.ts";
+import type { CommandCapture } from "../../.github/actions/qualify-normal-observer/command.ts";
+import type { ObserverBudget } from "../../.github/actions/qualify-normal-observer/budget.ts";
 import { assertNoCompilerInstrumentation } from "./build-environment.ts";
+import { captureNativeCommand } from "./observer.ts";
 import { fatalUtf8, object, parseJson, save, sha } from "./protocol.ts";
 
 /** Decode Cargo's quoted display words without invoking a shell. */
@@ -108,6 +112,107 @@ export function mainCompilerInvocation(stderr: string, profile: "ci-opt" | "rele
   return command;
 }
 
+/** Every Cargo line is admitted identically by the legacy fixture and owned production paths. */
+export function admitCargoOutput(stdout: Buffer, stderr: Buffer): Record<string, unknown>[] {
+  assertNoCompilerInstrumentation(fatalUtf8(stderr));
+  // Refuse every non-JSON line, including -vv build-script output. Never filter it.
+  return fatalUtf8(stdout)
+    .trim()
+    .split("\n")
+    .map((line) => object(parseJson(line)));
+}
+
+/** Leave room for observer persistence and the owned group's finalization. */
+export function guardedPayloadMs(
+  budget: ObserverBudget,
+  maximumMs: 60000 | 1800000,
+  now = Date.now(),
+): number {
+  const available = budget.workDeadlineMs - now - 15000;
+  assert.ok(Number.isSafeInteger(available) && available > 0, "shared build work window exhausted");
+  return Math.min(maximumMs, available);
+}
+
+export interface GuardedBuildCapture {
+  stdout: Buffer;
+  stderr: Buffer;
+  outcome: CommandCapture;
+  processReceipt: { path: string; sha256: string };
+}
+
+/** Both raw streams and the exact terminal/group outcome precede every refusal. */
+export function admitGuardedCapture(
+  outcome: CommandCapture,
+  cwd: string,
+  prefix: string,
+): GuardedBuildCapture {
+  const read = (file: string): { bytes: Buffer | null; identity: unknown } => {
+    try {
+      const stat = fs.lstatSync(file);
+      assert.ok(stat.isFile() && !stat.isSymbolicLink(), "physical guarded build stream required");
+      const bytes = fs.readFileSync(file);
+      return { bytes, identity: { path: file, bytes: bytes.length, sha256: sha(bytes) } };
+    } catch (error: unknown) {
+      return { bytes: null, identity: { path: file, error: String(error) } };
+    }
+  };
+  const stdout = read(outcome.stdoutFile),
+    stderr = read(outcome.stderrFile),
+    receipt = prefix + ".process.json";
+  save(receipt, {
+    command: outcome.command,
+    cwd,
+    status: outcome.direct?.status ?? null,
+    signal: outcome.direct?.signal ?? null,
+    error: outcome.direct?.error ?? null,
+    stdout: stdout.identity,
+    stderr: stderr.identity,
+    guardian: outcome,
+  });
+  requireTransport(outcome);
+  assert.equal(outcome.direct.status, 0, `build/metadata failed; preserve ${receipt}`);
+  assert.equal(outcome.direct.signal, null);
+  assert.equal(outcome.direct.error, null);
+  assert.equal(outcome.direct.nativeError, null);
+  assert.equal(outcome.direct.directClosed, true);
+  assert.equal(outcome.group.status, 0);
+  assert.equal(outcome.group.signal, null);
+  assert.ok(
+    stdout.bytes !== null && stderr.bytes !== null,
+    "both actual raw build streams required",
+  );
+  return {
+    stdout: stdout.bytes,
+    stderr: stderr.bytes,
+    outcome,
+    processReceipt: { path: receipt, sha256: sha(fs.readFileSync(receipt)) },
+  };
+}
+
+/** Production never uses buffered spawnSync for Cargo or native build metadata. */
+export async function guardedCapture(
+  command: [string, ...string[]],
+  cwd: string,
+  environment: NodeJS.ProcessEnv,
+  prefix: string,
+  budget: ObserverBudget,
+  maximumMs: 60000 | 1800000,
+): Promise<GuardedBuildCapture> {
+  const outcome = await captureNativeCommand({
+    command,
+    cwd,
+    env: environment,
+    rawDirectory: prefix + ".guardian",
+    stdoutFile: prefix + ".jsonl",
+    stderrFile: prefix + ".stderr",
+    budget,
+    phase: "work",
+    maximumPayloadMs: guardedPayloadMs(budget, maximumMs),
+  });
+  return admitGuardedCapture(outcome, cwd, prefix);
+}
+
+/** Legacy lightweight fixture API; production uses guardedCapture. */
 export function captureBuild(
   command: [string, ...string[]],
   cwd: string,
@@ -155,10 +260,5 @@ export function captureBuild(
   assert.equal(result.error, undefined);
   assert.equal(result.signal, null);
   assert.equal(result.status, 0, `build failed; preserve ${stderrPath}`);
-  assertNoCompilerInstrumentation(fatalUtf8(rawErr));
-  // Refuse every non-JSON line, including -vv build-script output. Never filter it.
-  return fatalUtf8(rawOut)
-    .trim()
-    .split("\n")
-    .map((line) => object(parseJson(line)));
+  return admitCargoOutput(rawOut, rawErr);
 }
