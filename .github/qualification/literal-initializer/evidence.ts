@@ -67,6 +67,18 @@ export function noAllocationRegression(base: readonly Packet[], head: readonly P
     }
   }
 }
+export function noInstructionRegression(base: readonly (readonly number[])[], head: readonly (readonly number[])[]): void {
+  assert.equal(base.length, 3, "all three original baseline repeats required");
+  assert.equal(head.length, 3, "all three original candidate repeats required");
+  for (const repeat of [...base, ...head]) {
+    assert.equal(repeat.length, 20, "all twenty original instruction windows required");
+    for (let index = 0; index < 20; index++) integer(repeat[index], "actual positive Ir", true);
+  }
+  for (let index = 0; index < 20; index++) for (const baseline of base) for (const candidate of head) {
+    const a = baseline[index], b = candidate[index];
+    if (a === undefined || b === undefined || b > a) throw new Error(`${ids[index]}: cross-repeat actual Ir regression ${a}/${b}`);
+  }
+}
 export function callable(module: unknown, name: string): (argument: string) => unknown {
   const fn = record(module, "actual owning parser exports")[name];
   if (typeof fn !== "function") throw new Error(`missing actual parser ${name}`);

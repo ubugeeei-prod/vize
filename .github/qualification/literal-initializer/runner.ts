@@ -4,7 +4,7 @@ import { chmodSync, closeSync, copyFileSync, existsSync, lstatSync, mkdirSync, o
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { validateSupervision } from "./budget.ts";
-import { array, callable, decode, fields, identities, integer, json, noAllocationRegression, packets, record, samePackets, sha, string, type Packet } from "./evidence.ts";
+import { array, callable, decode, fields, identities, integer, json, noAllocationRegression, noInstructionRegression, packets, record, samePackets, sha, string, type Packet } from "./evidence.ts";
 import { buildArgs, example, features, guest, ids, locks, orders, ownerFiles, parserSha256, patchSha256, protocol, sources, type Role } from "./protocol.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -108,7 +108,7 @@ async function main(): Promise<void> {
   const tests = (result: Command, count: number) => { const text = decode(result.stdout); for (const [label, expected] of [["tests", count], ["pass", count], ["fail", 0], ["cancelled", 0], ["skipped", 0], ["todo", 0]] as const) assert.match(text, new RegExp(`^# ${label} ${expected}$`, "m")); };
   tests(run("linux-controls", process.execPath, ["--test", "--test-reporter=tap", join(here, "budget.test.ts")], driver, { ...inherited, NATIVE_SCRIPT_BUDGET_CONTROLS_DIRECTORY: controls }), 3);
   tests(run("whole-controller-control", process.execPath, ["--test", "--test-reporter=tap", join(here, "controller.test.ts")], driver, { ...inherited, LITERAL_CONTROLLER_CONTROL_DIRECTORY: join(output, "actual-whole-controller-control") }), 1);
-  tests(run("pure-controls", process.execPath, ["--test", "--test-reporter=tap", join(here, "evidence.test.ts")]), 12);
+  tests(run("pure-controls", process.execPath, ["--test", "--test-reporter=tap", join(here, "evidence.test.ts")]), 14);
   const rustc = decode(run("rustc-path", "rustup", ["which", "--toolchain", "1.100.0", "rustc"]).stdout).trim();
   const cargo = decode(run("cargo-path", "rustup", ["which", "--toolchain", "1.100.0", "cargo"]).stdout).trim();
   assert.ok(rustc.startsWith("/") && cargo.startsWith("/"));
@@ -196,21 +196,21 @@ async function main(): Promise<void> {
     writeJson(join(output, `observed-${round}-${role}.json`), { role, source: sources[role], round, binarySha256: binary.sha256, actualGuestExecutableSha256: sha(readFileSync(executable)), cpu, nativePackets, instructions, dumpFiles: dumps, zeroTerminationDumps: zero });
   }
   writeJson(join(output, "full-comparison-inputs.json"), observed);
+  for (const role of ["base", "head"] as const) { assert.equal(git(`final-${role}`, ["status", "--porcelain=v1", "--untracked-files=all"], roots[role]), `?? crates/vize_maestro/examples/${example}.rs\n?? node_modules`); writeJson(join(output, `provider-${role}-final.json`), providerLink(roots[role], join(driver, "node_modules"))); for (const [path, expected] of locks) assert.equal(sha(readFileSync(join(roots[role], path))), expected); }
+  assert.deepEqual({ rustc: sha(readFileSync(rustc)), cargo: sha(readFileSync(cargo)), libc: sha(readFileSync("/lib/x86_64-linux-gnu/libc.so.6")) }, toolHashes);
+  assert.equal(git("final-driver-clean", ["status", "--porcelain=v1"], driver), "");
+  writeJson(join(output, "poststate-complete.json"), { complete: true, sourceProviderAndLocksChecked: true, actualToolsUnchanged: true, driverClean: true });
   for (const role of ["base", "head"] as const) {
     assert.equal(observed[role].allocations.length, 3); assert.equal(observed[role].instructions.length, 3);
     const first = observed[role].allocations[0]; if (first === undefined) throw new Error("missing first complete native packet set");
     for (const repeat of observed[role].allocations) samePackets(first, repeat);
-    for (const repeat of observed[role].instructions) assert.deepEqual(repeat, observed[role].instructions[0], "all three actual instruction repeats must agree; no selected minimum");
   }
   for (let round = 0; round < 3; round++) {
-    const base = observed.base.allocations[round], head = observed.head.allocations[round], baseIr = observed.base.instructions[round], headIr = observed.head.instructions[round];
-    if (base === undefined || head === undefined || baseIr === undefined || headIr === undefined) throw new Error("missing fixed paired repetition");
+    const base = observed.base.allocations[round], head = observed.head.allocations[round];
+    if (base === undefined || head === undefined) throw new Error("missing fixed paired repetition");
     noAllocationRegression(base, head);
-    for (let index = 0; index < 20; index++) { const a = baseIr[index], b = headIr[index]; if (a === undefined || b === undefined || b > a) throw new Error(`${ids[index]}: actual Ir regression ${a}/${b}`); }
   }
-  for (const role of ["base", "head"] as const) { assert.equal(git(`final-${role}`, ["status", "--porcelain=v1", "--untracked-files=all"], roots[role]), `?? crates/vize_maestro/examples/${example}.rs\n?? node_modules`); writeJson(join(output, `provider-${role}-final.json`), providerLink(roots[role], join(driver, "node_modules"))); for (const [path, expected] of locks) assert.equal(sha(readFileSync(join(roots[role], path))), expected); }
-  assert.deepEqual({ rustc: sha(readFileSync(rustc)), cargo: sha(readFileSync(cargo)), libc: sha(readFileSync("/lib/x86_64-linux-gnu/libc.so.6")) }, toolHashes);
-  assert.equal(git("final-driver-clean", ["status", "--porcelain=v1"], driver), "");
+  noInstructionRegression(observed.base.instructions, observed.head.instructions);
   writeJson(join(output, "comparison.json"), { pass: true, protocol, observed, caveat: "bounded original literal syntax and actual opt-in editor products; no default CLI, arbitrary script, release or complete native migration credit" });
 }
 const entry = process.argv[1];

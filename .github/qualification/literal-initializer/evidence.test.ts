@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { noAllocationRegression, packets, samePackets } from "./evidence.ts";
+import { noAllocationRegression, noInstructionRegression, packets, samePackets } from "./evidence.ts";
 import { ids } from "./protocol.ts";
 function fixture() {
   return ids.map(id => ({ id, source: "<script>original</script>", packet: id.startsWith("direct-") ? "Direct { rows: [], complete: true }" : "Editor(Ok(LiteralEditorProducts { version: 31 }))", allocationCalls: id === "direct-supported-0" ? 0 : 1, peakBytes: id === "direct-supported-0" ? 0 : 8, retainedBytes: id === "direct-supported-0" ? 0 : 8 }));
@@ -44,3 +44,16 @@ test("live and peak regressions cannot qualify", () => {
   }
 });
 test("instruction output cannot borrow native allocation fields", () => assert.throws(() => packets(encode(fixture()), "instructions")));
+test("all three complete repeats participate in every instruction comparison", () => {
+  const repeat = (value: number) => ids.map(() => value);
+  noInstructionRegression([repeat(100), repeat(102), repeat(102)], [repeat(99), repeat(100), repeat(100)]);
+  assert.throws(() => noInstructionRegression([repeat(100), repeat(102)], [repeat(99), repeat(100), repeat(100)]));
+  assert.throws(() => noInstructionRegression([repeat(100), repeat(102), repeat(102)], [repeat(99), repeat(100)]));
+  assert.throws(() => noInstructionRegression([repeat(100), repeat(102), repeat(102)], [repeat(99), repeat(100), repeat(100).slice(1)]));
+  assert.throws(() => noInstructionRegression([repeat(100), repeat(102), repeat(102)], [repeat(99), repeat(0), repeat(100)]));
+});
+test("paired success and stable one-instruction increases cannot hide cross-repeat regressions", () => {
+  const repeat = (value: number) => ids.map(() => value);
+  assert.throws(() => noInstructionRegression([repeat(100), repeat(102), repeat(102)], [repeat(100), repeat(101), repeat(102)]));
+  assert.throws(() => noInstructionRegression([repeat(100), repeat(100), repeat(100)], [repeat(101), repeat(101), repeat(101)]));
+});

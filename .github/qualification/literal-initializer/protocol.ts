@@ -1,9 +1,9 @@
 export const sources = {
   base: { sha: "2217833dea32907f4b4fe933bd62c6dd01ea0648", tree: "95377e43842f2df79ebc414cb9effa43c123b7ab" },
-  head: { sha: "aac91e6930c7aada2e8d8e085d62f6bc919bea52", tree: "b189a4b386668b1925c1f5a04229247cb59265ff" },
+  head: { sha: "bb7a9dbbe513f4d4b9eb45ab5580b67e7681ce87", tree: "4d1b339a203e762247c8a71f55c8640606aa10a6" },
 } as const;
 export type Role = keyof typeof sources;
-export const patchSha256 = "6d4fa39157d1d74045eadbcf1ca9b01e741a9c753e930a1ad90b3b022744d8cf";
+export const patchSha256 = "8c5c4f14f389d06bdbd18f91a903f87e5374a39625564b3f35da18e5de03d924";
 export const locks = [
   ["Cargo.lock", "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941"],
   ["crates/vize_incremental/providers/graph/Cargo.lock", "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282"],
@@ -33,10 +33,10 @@ export const buildArgs = ["build", "--locked", "--release", "-p", "vize_maestro"
 export const libcDispatch = "glibc.cpu.hwcaps=-AVX,-AVX2,-AVX512F,-AVX512VL,-AVX512BW,-AVX_Fast_Unaligned_Load,-ERMS,-FSRM,-Prefer_ERMS,-Prefer_FSRM,-SSSE3,-SSE4_1,-SSE4_2";
 export const guest = { PATH: "/usr/bin:/bin", LANG: "C", LC_ALL: "C", MIMALLOC_RESERVE_OS_MEMORY: "128MiB", MIMALLOC_PURGE_DELAY: "-1", MIMALLOC_VERBOSE: "1", GLIBC_TUNABLES: libcDispatch } as const;
 export const protocol = {
-  schema: "vize.literalInitializerSourceObservation.v1", sources, patchSha256, locks, ownerFiles, parserSha256,
+  schema: "vize.literalInitializerSourceObservation.v2", sources, patchSha256, locks, ownerFiles, parserSha256,
   sourceOverlay: "exactly one identical untracked Maestro example plus one node_modules symlink to the identical physical driver provider; symlink kind, exact target and real target checked before/after/final; no tracked source or manifest changes",
   profile: "release", features, buildArgs, allocator: "actual counting mimalloc",
-  prospectiveHost: "blacksmith-16vcpu-ubuntu-2404; jobs8; selected before any runner assignment, source build or measurement in the held32vCPU comparison",
+  prospectiveHost: "blacksmith-16vcpu-ubuntu-2404; jobs8; unchanged from failed47210773362 and fixed before this prospective source/protocol comparison",
   allocatorProtocol: "counting-mimalloc-reserve128m-preinit64m-purgeoff-v1",
   observerKinds: { direct: "original Program retained outside window; constructor, prove, independent check and owned rows inside", editor: "actual document open, snapshot capture, Vue descriptor, prepare and publish; full owned editor packet" },
   primitiveCoverage: "direct cycles all9 annotation/literal pairs; editors cycle number←boolean/string←number/boolean←string mismatches",
@@ -44,10 +44,12 @@ export const protocol = {
   commandCount: 12, namedInstructionWindows: 120, nativeAllocationPackets: 120,
   zeroTerminationDumps: 6, packetCount: 240,
   perProcessProducts: { directRows: 238, directJudgments: 204, directOutsideSlots: 34, editorTypeErrors: 148, editorLintDiagnostics: 148, editorHovers: 6 },
-  decision: "all complete packets equal; every candidate allocation/live/peak and Ir no greater than its paired baseline; all three Ir repeats exact per source; no tolerance, discarded sample, retry, minimum or average",
+  decision: "all complete packets equal; every candidate allocation/live/peak no greater than its paired baseline; EACH of three candidate Ir repeats no greater than EACH of three baseline Ir repeats per case (all 180 comparisons); no tolerance, discarded sample, retry, selected draw, minimum or average",
+  causalProtocolChange: "47210773362 remains FAILED under its original exact-repeat protocol and stable empty-case regression; independent raw attribution isolated within-source two-Ir variation to an unchanged 176-byte Mutation copy in actual DocumentStore.open; this prospective protocol keeps that entire copy/window/env/parser and compares all nine source-repeat pairs rather than requiring identical within-source repeats; no historical data can qualify this source",
+  poststate: "all final source/provider/lock/tool/driver receipts captured before aggregate performance acceptance or refusal",
   guest, buildSourceDateEpoch: "1795532544", rust: "1.100.0", node: "24.14.0",
   budgetReuse: "8a15781296b725703de6f5c0931f89635aa9f62e; actual three Linux controls required anew before Cargo",
-  actualLinuxControls: 3, actualWholeControllerControls: 1, pureEvidenceControls: 12,
+  actualLinuxControls: 3, actualWholeControllerControls: 1, pureEvidenceControls: 14,
   wholeController: "same first-step absolute thirty-minute deadline wraps all Node processing; raw FD streams and owned-group finalization retained before five-minute archive",
   defaultActivation: false, wholeNativeScriptCompletion: false,
 } as const;
