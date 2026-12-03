@@ -5,6 +5,7 @@ permissions: { contents: read }
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   RUSTUP_TOOLCHAIN: "1.100.0"
+  VIZE_NATIVE_WALK_SOURCE_SHA: "__NATIVE_WALK_SOURCE_SHA__"
 jobs:
   diagnostic:
     runs-on: ubuntu-24.04
@@ -17,26 +18,34 @@ jobs:
           fs.appendFileSync(process.env.GITHUB_ENV, `VIZE_NATIVE_WALK_STARTED_MS=${Date.now()}\nVIZE_NATIVE_WALK_STARTED_UPTIME=${os.uptime()}\nVIZE_NATIVE_WALK_BOOT_ID=${fs.readFileSync('/proc/sys/kernel/random/boot_id','utf8').trim()}\n`);
           JS
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with: { ref: "${{ github.sha }}", fetch-depth: 0, persist-credentials: false }
+        with: { ref: "${{ env.VIZE_NATIVE_WALK_SOURCE_SHA }}", fetch-depth: 0, persist-credentials: false }
       - name: Initialize durable setup evidence
         run: |
           mkdir -p target/differential/canonical-native-walk-diagnostic target/differential/canonical-native-walk-failures
-          printf '%s\n' "$GITHUB_SHA" > target/differential/canonical-native-walk-diagnostic/driver-revision.txt
+          printf '%s\n' "$GITHUB_SHA" > target/differential/canonical-native-walk-diagnostic/dispatch-driver-revision.txt
+          printf '%s\n' "$VIZE_NATIVE_WALK_SOURCE_SHA" > target/differential/canonical-native-walk-diagnostic/source-revision.txt
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with: { node-version: "24.14.0" }
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
         with: { toolchain: "1.100.0" }
       - name: Install syscall observer without changing product inputs
         run: sudo apt-get update && sudo apt-get install --no-install-recommends -y strace
+      - name: Require strict TypeScript and the real retirement ratchet without waivers
+        env:
+          BASE_SHA: "2fe98bc3ca14a337e94cf6afb12a21e17e688f31"
+        run: |
+          npm install --prefix "$RUNNER_TEMP/native-walk-types" --ignore-scripts --no-package-lock --no-save typescript@6.0.3 @types/node@25.9.2
+          node "$RUNNER_TEMP/native-walk-types/node_modules/typescript/lib/tsc.js" -p .qualification/native-walk/tsconfig.json --typeRoots "$RUNNER_TEMP/native-walk-types/node_modules/@types"
+          node --test --test-reporter=tap tests/tooling/retired-tooling-languages.test.ts
       - name: Run all eight fixed fresh-fixture untraced and traced diagnostic cases
-        run: node tests/tooling/support/canonical-native-walk-diagnostic.mjs
+        run: node tests/tooling/support/canonical-native-walk-diagnostic.ts
       - name: Archive partial raw files without following fixture symlinks
         if: always()
         run: tar -czf "$RUNNER_TEMP/canonical-native-walk-diagnostic.tgz" target/differential/canonical-native-walk-failures target/differential/canonical-native-walk-diagnostic
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
-          name: canonical-native-walk-diagnostic-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: canonical-native-walk-diagnostic-${{ env.VIZE_NATIVE_WALK_SOURCE_SHA }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/canonical-native-walk-diagnostic.tgz
           if-no-files-found: error
           include-hidden-files: true

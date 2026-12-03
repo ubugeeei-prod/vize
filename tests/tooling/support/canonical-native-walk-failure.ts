@@ -1,30 +1,46 @@
 /** Failure custody only. This observer never authorizes a traversal. */
 import { createHash } from "node:crypto";
+import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
+import type { SpawnSyncReturns } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
+export interface NativeWalkEvidence {
+  label: string;
+  temporary: string;
+  root: string;
+  vectors?: readonly { name: string; bytes: Uint8Array }[];
+  commands?: readonly { executable: string; args: readonly string[] }[];
+  nodes?: ReadonlyMap<string, unknown>;
+  children?: ReadonlyMap<string, ReadonlySet<string>>;
+  raw?: unknown;
+}
+interface Member { path: string; kind: "symlink" | "file"; bytes: number; sha256: string }
+const sha = (bytes: string | Uint8Array): string => createHash("sha256").update(bytes).digest("hex");
+function field(value: unknown, name: string): unknown {
+  return value !== null && typeof value === "object" ? Reflect.get(value, name) : undefined;
+}
 /** Keep direct command streams in the owned fixture even if its parent is killed. */
-export function nativeWalkCommand(executable, args, prefix) {
+export function nativeWalkCommand(executable: string, args: readonly string[], prefix: string): Buffer {
   const stdout = fs.openSync(prefix + ".stdout.bin", "wx");
-  let stderr;
+  let stderr: number;
   try { stderr = fs.openSync(prefix + ".stderr.bin", "wx"); }
   catch (error) { fs.closeSync(stdout); throw error; }
-  let failure;
+  let failure: unknown;
   try {
     fs.writeFileSync(prefix + ".started.json", JSON.stringify({ executable, args, observerPid: process.pid, startedAt: Date.now(), state: "running" }, null, 2) + "\n", { flag: "wx" });
     execFileSync(executable, args, { stdio: ["ignore", stdout, stderr] });
   }
   catch (error) { failure = error; }
   finally { fs.closeSync(stdout); fs.closeSync(stderr); }
-  let bytes;
+  let bytes: Buffer;
   try {
     bytes = fs.readFileSync(prefix + ".stdout.bin");
     const errors = fs.readFileSync(prefix + ".stderr.bin");
     fs.writeFileSync(prefix + ".process.json", JSON.stringify({ executable, args,
-      status: failure ? failure.status ?? null : 0, signal: failure ? failure.signal ?? null : null,
+      status: failure ? field(failure, "status") ?? null : 0, signal: failure ? field(failure, "signal") ?? null : null,
       error: failure ? errorRecord(failure) : null,
       stdout: { bytes: bytes.length, sha256: sha(bytes) }, stderr: { bytes: errors.length, sha256: sha(errors) },
     }, null, 2) + "\n", { flag: "wx" });
@@ -35,13 +51,13 @@ export function nativeWalkCommand(executable, args, prefix) {
   if (failure) throw failure;
   return bytes;
 }
-function errorRecord(error, seen = new Set()) {
+function errorRecord(error: unknown, seen = new Set<object>()): unknown {
   if (error === null || typeof error !== "object") return error;
   if (seen.has(error)) return { circular: true };
   seen.add(error);
-  const result = {};
+  const result: Record<string, unknown> = {};
   for (const name of Object.getOwnPropertyNames(error)) {
-    const value = error[name];
+    const value: unknown = Reflect.get(error, name);
     result[name] = Buffer.isBuffer(value)
       ? { bytes: value.length, sha256: sha(value), base64: value.toString("base64") }
       : value instanceof Error
@@ -53,18 +69,18 @@ function errorRecord(error, seen = new Set()) {
   return result;
 }
 
-export function retainNativeWalkFailure(state, originalError) {
-  const failures = [];
+export function retainNativeWalkFailure(state: NativeWalkEvidence, originalError: unknown): string {
+  const failures: { label: string; error: unknown }[] = [];
   const artifactRoot = "target/differential/canonical-native-walk-failures";
   fs.mkdirSync(artifactRoot, { recursive: true });
   const directory = fs.mkdtempSync(
     path.join(artifactRoot, `${state.label}-${process.pid}-`),
   );
-  const save = (name, value) =>
+  const save = (name: string, value: unknown): void =>
     fs.writeFileSync(path.join(directory, name), JSON.stringify(value, null, 2) + "\n", {
       flag: "wx",
     });
-  const attempt = (label, action) => {
+  const attempt = (label: string, action: () => void): void => {
     try {
       action();
     } catch (error) {
@@ -73,11 +89,13 @@ export function retainNativeWalkFailure(state, originalError) {
   };
   // The exact first error precedes tool probes, copying or further validation.
   save("first-error.json", errorRecord(originalError));
-  for (const name of ["stdout", "stderr"])
-    if (Buffer.isBuffer(originalError?.[name]))
+  for (const name of ["stdout", "stderr"]) {
+    const bytes = field(originalError, name);
+    if (Buffer.isBuffer(bytes))
       attempt(`failed-command-${name}`, () =>
-        fs.writeFileSync(path.join(directory, `failed-command.${name}.bin`), originalError[name], { flag: "wx" }),
+        fs.writeFileSync(path.join(directory, `failed-command.${name}.bin`), bytes, { flag: "wx" }),
       );
+  }
   attempt("observation", () => save("observation.json", state.raw ?? null));
   attempt("graph", () =>
     save("committed-graph.json", {
@@ -100,7 +118,7 @@ export function retainNativeWalkFailure(state, originalError) {
   );
   const files = [
     "tests/tooling/davinci-canonical-corpus-native-walk.test.mjs",
-    "tests/tooling/support/canonical-native-walk-failure.mjs",
+    "tests/tooling/support/canonical-native-walk-failure.ts",
     "tests/tooling/fixtures/canonical_corpus_collector_original.rs",
     "tests/davinci_test_support/src/corpus.rs",
     "tools/support/compat/github/canonical-corpus-native-walk.ts",
@@ -123,11 +141,11 @@ export function retainNativeWalkFailure(state, originalError) {
     ["rustc-version", "rustc", ["-vV"]],
     ["source-head", "git", ["rev-parse", "HEAD", "HEAD^{tree}"]],
     ["source-status", "git", ["status", "--porcelain=v1", "--untracked-files=all"]],
-  ])
+  ] as const)
     attempt(label, () => {
       const stdout = fs.openSync(path.join(directory, label + ".stdout.bin"), "wx");
       const stderr = fs.openSync(path.join(directory, label + ".stderr.bin"), "wx");
-      let result;
+      let result: SpawnSyncReturns<Buffer> | undefined;
       try {
         result = spawnSync(executable, args, {
           stdio: ["ignore", stdout, stderr],
@@ -138,6 +156,7 @@ export function retainNativeWalkFailure(state, originalError) {
         fs.closeSync(stdout);
         fs.closeSync(stderr);
       }
+      assert(result);
       save(label + ".process.json", {
         executable,
         args,
@@ -155,14 +174,14 @@ export function retainNativeWalkFailure(state, originalError) {
       commands: state.commands ?? [],
       node: { path: process.execPath, version: process.version, sha256: sha(fs.readFileSync(process.execPath)) },
       host: { platform: process.platform, arch: process.arch, release: os.release(), version: os.version() },
-      environment: Object.fromEntries(["RUSTUP_TOOLCHAIN", "PATH", "GITHUB_SHA", "GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT"].map((key) => [key, process.env[key] ?? null])),
+      environment: Object.fromEntries(["RUSTUP_TOOLCHAIN", "PATH", "GITHUB_SHA", "VIZE_NATIVE_WALK_SOURCE_SHA", "GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT"].map((key) => [key, process.env[key] ?? null])),
       qualification: false,
       observation: originalError === null ? "actual successful diagnostic observation before fixture cleanup" : "first failure retained before original fixture cleanup; no retry or rewritten data",
     }),
   );
   save("capture-errors.json", failures);
-  const members = [];
-  const inventory = (current) => {
+  const members: Member[] = [];
+  const inventory = (current: string): void => {
     for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
       const file = path.join(current, entry.name);
       if (entry.isDirectory()) inventory(file);

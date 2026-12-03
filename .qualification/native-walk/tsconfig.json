@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": { "strict": true, "allowJs": false, "noEmit": true, "noUncheckedIndexedAccess": true },
+  "include": [
+    "../../tests/tooling/support/canonical-native-walk-failure.ts",
+    "../../tests/tooling/support/canonical-native-walk-diagnostic.ts",
+    "../../tests/tooling/canonical-native-walk-failure-custody.test.ts"
+  ],
+  "references": []
+}

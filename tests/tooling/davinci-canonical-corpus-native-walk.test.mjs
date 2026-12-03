@@ -6,7 +6,7 @@ import { join, posix } from "node:path";
 import { test } from "node:test";
 import fs from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
-import { nativeWalkCommand, retainNativeWalkFailure } from "./support/canonical-native-walk-failure.mjs";
+import { nativeWalkCommand, retainNativeWalkFailure } from "./support/canonical-native-walk-failure.ts";
 import { gitObjectId } from "../../tools/support/compat/github/canonical-corpus-inventory.mjs";
 import {
   cycleOwner,

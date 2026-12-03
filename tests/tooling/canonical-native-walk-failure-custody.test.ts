@@ -5,7 +5,9 @@ import { syncBuiltinESMExports } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { nativeWalkCommand, retainNativeWalkFailure } from "./support/canonical-native-walk-failure.mjs";
+import { nativeWalkCommand, retainNativeWalkFailure } from "./support/canonical-native-walk-failure.ts";
+
+function record(value: unknown): asserts value is Record<string, unknown> { assert(value !== null && typeof value === "object" && !Array.isArray(value)); }
 
 const artifactRoot = "target/differential/canonical-native-walk-failures";
 for (const copyFailure of [false, true]) {
@@ -21,9 +23,12 @@ for (const copyFailure of [false, true]) {
     const before = new Set(fs.readdirSync(artifactRoot));
     try {
       // No compiler/native product runs: these host controls explicitly stub identity probes.
-      context.mock.method(childProcess, "spawnSync", (_command, _args, options) => {
-        fs.writeSync(options.stdio[1], "authored identity stub; no product execution\n");
-        return { status: 0, signal: null, error: undefined };
+      context.mock.method(childProcess, "spawnSync", (...args: unknown[]) => {
+        const options = args[2]; record(options);
+        const stdio = options.stdio; assert(Array.isArray(stdio));
+        const fd: unknown = stdio[1]; assert.equal(typeof fd, "number"); assert(typeof fd === "number");
+        fs.writeSync(fd, "authored identity stub; no product execution\n");
+        return { pid: 0, output: [null, null, null], stdout: Buffer.alloc(0), stderr: Buffer.alloc(0), status: 0, signal: null, error: undefined };
       });
       if (copyFailure) context.mock.method(fs, "cpSync", () => { throw new Error("authored copy failure"); });
       syncBuiltinESMExports();
@@ -32,8 +37,9 @@ for (const copyFailure of [false, true]) {
       else retainNativeWalkFailure(state, original);
       const added = fs.readdirSync(artifactRoot).filter((entry) => !before.has(entry));
       assert.equal(added.length, 1);
-      const directory = path.join(artifactRoot, added[0]);
-      const first = JSON.parse(fs.readFileSync(path.join(directory, "first-error.json"), "utf8"));
+      const name = added[0]; assert(name);
+      const directory = path.join(artifactRoot, name);
+      const first: unknown = JSON.parse(fs.readFileSync(path.join(directory, "first-error.json"), "utf8")); record(first);
       assert.equal(first.message, original.message); assert.equal(first.stack, original.stack);
       assert.equal(first.code, "ELOOP"); assert.deepEqual(first.actual, original.actual);
       assert.deepEqual(fs.readFileSync(path.join(directory, "original-native-vector.nul")), vector);
@@ -59,10 +65,10 @@ await test("synchronous command raw descriptors preserve binary streams and orig
       const prefix = path.join(temporary, String(status));
       const execute = () => nativeWalkCommand(process.execPath, ["-e", `process.stdout.write(Buffer.from([255,0]));process.stderr.write(Buffer.from([254]));process.exitCode=${status}`], prefix);
       if (status === 0) assert.deepEqual(execute(), Buffer.from([255, 0]));
-      else assert.throws(execute, (error) => error.status === 17 && error.signal === null);
+      else assert.throws(execute, (error: unknown) => error instanceof Error && "status" in error && error.status === 17 && "signal" in error && error.signal === null);
       assert.deepEqual(fs.readFileSync(prefix + ".stdout.bin"), Buffer.from([255, 0]));
       assert.deepEqual(fs.readFileSync(prefix + ".stderr.bin"), Buffer.from([254]));
-      const receipt = JSON.parse(fs.readFileSync(prefix + ".process.json", "utf8"));
+      const receipt: unknown = JSON.parse(fs.readFileSync(prefix + ".process.json", "utf8")); record(receipt);
       assert.equal(receipt.status, status); assert.equal(receipt.signal, null);
     }
   } finally { fs.rmSync(temporary, { recursive: true, force: true }); }
