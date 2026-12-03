@@ -66,6 +66,8 @@ export interface ObserverBudget {
   node: { version: string; executable: string; sha256: string };
   roots: ReturnType<typeof fixedRoots>;
 }
+export const componentEvidenceRoot = (budget: ObserverBudget): string =>
+  path.join(budget.roots.build, "workflow-steps", "controls", "physical-controls");
 function ownerFiles(): Record<string, string> {
   return Object.fromEntries(
     fs

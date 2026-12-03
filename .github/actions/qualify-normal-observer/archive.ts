@@ -3,9 +3,16 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { captureCommand, requireTransport } from "./command.ts";
-import { digest, durableJson, fixedRoots, object, plain, readBudget } from "./budget.ts";
+import {
+  componentEvidenceRoot,
+  digest,
+  durableJson,
+  fixedRoots,
+  object,
+  plain,
+  readBudget,
+} from "./budget.ts";
 import type { ObserverBudget } from "./budget.ts";
-import { killAndConfirmProcessGroup } from "./owned-process-group.ts";
 import { retainReadableFallback } from "./readable-fallback.ts";
 interface Member {
   path: string;
@@ -41,10 +48,25 @@ function snapshot(roots: string[], base: string, issues: string[], deadline: num
   for (const root of roots) visit(root);
   return members.sort((a, b) => a.path.localeCompare(b.path));
 }
-function settleRecordedGroups(roots: string[], issues: string[], deadline: number): unknown[] {
+function inspectRecordedGroups(
+  roots: string[],
+  issues: string[],
+  deadline: number,
+  componentRoot: string,
+): unknown[] {
   const results: unknown[] = [];
   let exhausted = false;
   const visit = (directory: string): void => {
+    if (directory === componentRoot) {
+      results.push({
+        directory,
+        componentEvidenceOnly: true,
+        groupAuthority: false,
+        reason:
+          "exact source-owned component inputs; all bytes archived without production group authority",
+      });
+      return;
+    }
     if (Date.now() >= deadline) {
       if (!exhausted)
         issues.push("owned-group capture deadline exhausted; unknown completions remain refused");
@@ -85,15 +107,16 @@ function settleRecordedGroups(roots: string[], issues: string[], deadline: numbe
           const spawned = object(
             JSON.parse(plain(path.join(directory, "spawn.json")).toString("utf8")) as unknown,
           );
-          assert.ok(
-            typeof spawned.pid === "number" && Number.isSafeInteger(spawned.pid) && spawned.pid > 1,
-          );
-          const remaining = deadline - Date.now();
-          assert.ok(remaining >= 20, "group rescue must fit remaining capture allocation");
-          const rescue = killAndConfirmProcessGroup(spawned.pid, Math.min(2000, remaining));
-          results.push({ directory, terminalConfirmed: false, rescue });
-          if (!rescue.confirmed || rescue.error !== null)
-            issues.push(`${directory}: owned group rescue unconfirmed`);
+          // An old PID cannot establish current ownership. Only the live kernel
+          // may signal its genuine child group; late collection never signals.
+          results.push({
+            directory,
+            terminalConfirmed: false,
+            spawned,
+            lateSignalAttempted: false,
+            completion: "unknown; raw intent/spawn/direct/group bytes retained",
+          });
+          issues.push(`${directory}: missing/corrupt terminal ownership; late signaling refused`);
         } catch (error: unknown) {
           issues.push(`${directory}: unknown owned launch completion: ${String(error)}`);
         }
@@ -151,7 +174,12 @@ export async function finalizeArchive(expectedRef: string): Promise<void> {
           issues.push(`${label}: unexpected/missing created path; not omitted`);
       }
     }
-    const groups = settleRecordedGroups(eligible, issues, budget.captureDeadlineMs);
+    const groups = inspectRecordedGroups(
+      eligible,
+      issues,
+      budget.captureDeadlineMs,
+      componentEvidenceRoot(budget),
+    );
     const before = snapshot(eligible, base, issues, budget.captureDeadlineMs);
     durableJson(path.join(roots.upload, "archive-inputs.json"), {
       eligible,
