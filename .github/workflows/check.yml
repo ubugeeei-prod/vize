@@ -471,6 +471,11 @@ jobs:
           sparse-checkout: |
             /package.json
             /tools/support/compat/github/require-needs-success.ts
+            /tools/support/compat/github/composed-check-report.ts
+            /tools/support/compat/github/composed-check-packet.ts
+            /tools/support/compat/github/require-rust-tier.ts
+            /tools/support/compat/github/canonical-corpus-selection.mjs
+            /tools/support/compat/github/plan-source-checks.ts
             /tools/support/compat/github/comment-test-report.ts
             /tools/support/compat/github/test-cases.ts
             /tools/support/compat/github/test-report-markdown.ts
@@ -481,7 +486,7 @@ jobs:
       - name: Require every needed job to succeed
         id: gate
         env: { NEEDS_JSON: "${{ toJSON(needs) }}" }
-        run: node tools/support/compat/github/require-needs-success.ts --check-report
+        run: node tools/support/compat/github/composed-check-report.ts
       # Only the gate decides this check; the steps after it never change it.
       - name: Download test case reports
         id: cases

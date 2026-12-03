@@ -74,27 +74,106 @@ function supportedQueue(error: Diagnostic) {
   return true;
 }
 
-function check(files: string[], packet: string): Diagnostic[] {
+function runChecker(files: string[], input?: string) {
   const result = spawnSync(
     binary,
     ["-shellcheck=", "-pyflakes=", "-format", "{{json .}}", ...files],
-    { cwd: root, encoding: "utf8", timeout: 30_000, maxBuffer: 16 * 1024 * 1024 },
+    { cwd: root, encoding: "utf8", input, timeout: 30_000, maxBuffer: 16 * 1024 * 1024 },
   );
   assert.ok(!result.error && !result.signal, "workflow checker did not finish normally");
   assert.ok(result.status === 0 || result.status === 1, "workflow checker failed to execute");
   const errors: Diagnostic[] = JSON.parse(result.stdout || "[]");
   assert.ok(Array.isArray(errors), "whole workflow diagnostics are required");
-  const compatible = errors.filter(supportedQueue);
+  assert.equal(Boolean(errors.length), result.status === 1, "checker status/diagnostics mismatch");
+  return { status: result.status, stderr: result.stderr, errors };
+}
+
+// 1.7.12 constructs jobs.<id> with outputs alone in checkWorkflowCallOutputs.
+// GitHub documents result too. Authenticate the complete literal and then use
+// the same pinned parser to prove its workflow-output AST context and real job.
+function literalJobResult(error: Diagnostic) {
+  if (
+    error.kind !== "expression" ||
+    !/^property "result" is not defined in object type \{outputs: (?:object|\{.*\})\}$/.test(
+      error.message,
+    ) ||
+    path.isAbsolute(error.filepath) ||
+    error.filepath.split("/").includes("..")
+  )
+    return undefined;
+  const source = readFileSync(error.filepath, "utf8");
+  const lines = source.split("\n");
+  const line = lines[error.line - 1];
+  if (line === undefined) return undefined;
+  const match =
+    /^( {8}value: )\$\{\{ (jobs\.([a-zA-Z_][a-zA-Z0-9_-]*)\.result) \}\}([ ]*(?:#.*)?)$/.exec(line);
+  if (!match || error.column !== line.indexOf(match[2]) + 1) return undefined;
+  return {
+    error,
+    source,
+    lines,
+    replacement: `${match[1]}\${{ toJSON(jobs.${match[3]}.outputs) }}${match[4]}`,
+  };
+}
+
+function supportedJobResults(errors: Diagnostic[], packet: string): Diagnostic[] {
+  const groups = new Map<string, NonNullable<ReturnType<typeof literalJobResult>>[]>();
+  for (const error of errors) {
+    const candidate = literalJobResult(error);
+    if (!candidate) continue;
+    const group = groups.get(error.filepath) ?? [];
+    group.push(candidate);
+    groups.set(error.filepath, group);
+  }
+  const compatible: Diagnostic[] = [];
+  let index = 0;
+  for (const [file, candidates] of groups) {
+    const original = candidates[0].source;
+    assert(candidates.every((candidate) => candidate.source === original));
+    const lines = [...candidates[0].lines];
+    const replaced = new Set<number>();
+    for (const candidate of candidates) {
+      assert(!replaced.has(candidate.error.line), "one complete result literal per source line");
+      replaced.add(candidate.error.line);
+      lines[candidate.error.line - 1] = candidate.replacement;
+    }
+    const probe = lines.join("\n");
+    // Only memory changes. The actual AST oracle must clear all diagnostics
+    // except independently authenticated concurrency.queue compatibility errors.
+    // Wrong-context, unknown-job and unrelated errors still refuse this file.
+    const result = runChecker(["-stdin-filename", file, "-"], probe);
+    assert.equal(readFileSync(file, "utf8"), original, "workflow source changed during AST proof");
+    const sha256 = (source: string) => createHash("sha256").update(source).digest("hex");
+    writeFileSync(
+      path.join(output, `${packet}-job-result-${++index}.json`),
+      JSON.stringify(
+        {
+          file,
+          originalSha256: sha256(original),
+          probeSha256: sha256(probe),
+          replacedLines: [...replaced],
+          diagnostics: candidates.map((candidate) => candidate.error),
+          ...result,
+        },
+        null,
+        2,
+      ) + "\n",
+    );
+    if (result.errors.every(supportedQueue))
+      compatible.push(...candidates.map((candidate) => candidate.error));
+  }
+  return compatible;
+}
+
+function check(files: string[], packet: string): Diagnostic[] {
+  const result = runChecker(files);
+  const { errors } = result;
+  const compatible = [...errors.filter(supportedQueue), ...supportedJobResults(errors, packet)];
   const refused = errors.filter((error) => !compatible.includes(error));
   writeFileSync(
     path.join(output, `${packet}.json`),
-    JSON.stringify(
-      { status: result.status, stderr: result.stderr, errors, compatible, refused },
-      null,
-      2,
-    ) + "\n",
+    JSON.stringify({ ...result, compatible, refused }, null, 2) + "\n",
   );
-  assert.equal(Boolean(errors.length), result.status === 1, "checker status/diagnostics mismatch");
   return refused;
 }
 
@@ -162,6 +241,93 @@ const controls: Array<[string, string, boolean]> = [
     true,
   ],
 ];
+const reusable = `name: Reusable result context control
+on:
+  workflow_call:
+    outputs:
+      aggregate:
+        value: \${{ jobs.context.result }}
+jobs:
+  context:
+    runs-on: ubuntu-latest
+    steps:
+      - run: "true"
+`;
+controls.push(
+  ["valid-workflow-call-job-result", reusable, false],
+  [
+    "valid-job-result-and-queue",
+    reusable.replace(
+      "jobs:\n",
+      "concurrency:\n  group: syntax-control\n  queue: max\n  cancel-in-progress: false\njobs:\n",
+    ),
+    false,
+  ],
+  [
+    "invalid-job-result-and-queue-cancellation",
+    reusable.replace(
+      "jobs:\n",
+      "concurrency:\n  group: syntax-control\n  queue: max\n  cancel-in-progress: true\njobs:\n",
+    ),
+    true,
+  ],
+  [
+    "invalid-job-result-and-queue-value",
+    reusable.replace("jobs:\n", "concurrency:\n  group: syntax-control\n  queue: unknown\njobs:\n"),
+    true,
+  ],
+  [
+    "valid-job-result-and-queue-retains-other-refusal",
+    reusable
+      .replace("jobs:\n", "concurrency:\n  group: syntax-control\n  queue: max\njobs:\n")
+      .replace("    steps:", "    env:\n      TEMP: ${{ runner.temp }}\n    steps:"),
+    true,
+  ],
+  [
+    "valid-workflow-call-matrix-result",
+    reusable.replace(
+      "    steps:",
+      "    strategy:\n      matrix:\n        lane: [a, b]\n    steps:",
+    ),
+    false,
+  ],
+  [
+    "invalid-workflow-call-result-job",
+    reusable.replace("jobs.context.result", "jobs.missing.result"),
+    true,
+  ],
+  [
+    "invalid-known-job-result-context",
+    reusable.replace(
+      '      - run: "true"',
+      '      - env:\n          value: ${{ jobs.context.result }}\n        run: "true"',
+    ),
+    true,
+  ],
+  [
+    "invalid-job-result-extra-expression",
+    reusable.replace("jobs.context.result }}", "jobs.context.result || 'success' }}"),
+    true,
+  ],
+  [
+    "invalid-workflow-call-result-member",
+    reusable.replace("jobs.context.result", "jobs.context.resulx"),
+    true,
+  ],
+  [
+    "valid-job-result-retains-other-refusal",
+    reusable.replace("    steps:", "    env:\n      TEMP: ${{ runner.temp }}\n    steps:"),
+    true,
+  ],
+  [
+    "invalid-job-result-output-description",
+    reusable
+      .replace("        value:", "        description:")
+      .replace("jobs:\n", '        value: "literal"\njobs:\n'),
+    true,
+  ],
+);
+
 const controlDirectory = path.join(output, "controls");
 mkdirSync(controlDirectory, { recursive: true });
 const activeControls = process.env.WORKFLOW_VALIDATOR_CONTROLS === "true" ? controls : [];

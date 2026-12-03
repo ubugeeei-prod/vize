@@ -1,3 +1,4 @@
+import { requireSourceJobResult, requireComposedGate } from "./support/composed-report-contract.ts";
 import { readAutomationPrograms } from "./support/automation-source.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -82,11 +83,8 @@ void test("scheduled tooling owns the CLI producer without delaying independent 
   ]) {
     assert.equal(source.jobs[name].needs, "pr-source-plan", name);
   }
-  assert.deepEqual(source.jobs["source-report"].needs, sourceNeeds);
-  assert.equal(
-    source.jobs["source-report"].if,
-    "${{ always() && !contains(needs.*.result, 'cancelled') }}",
-  );
+  for (const job of sourceNeeds) requireSourceJobResult(source, job);
+  requireComposedGate(full);
   const required = full.jobs["test-report"].needs;
   assert.ok(Array.isArray(required) && required.includes("pr-source-checks"));
   for (const name of fullNeeds) assert.ok(!required.includes(name), name);

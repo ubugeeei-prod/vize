@@ -1,5 +1,6 @@
 import { actionNodeProgramPath, readAutomationPrograms } from "./support/automation-source.ts";
 import assert from "node:assert/strict";
+import { requireSourceJobResult } from "./support/composed-report-contract.ts";
 import { spawnSync, type SpawnSyncReturns } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -164,9 +165,7 @@ test("the current PR native runtime lane remains connected to required source an
   const outerNeeds = full.jobs["test-report"].needs;
   assert.ok(Array.isArray(outerNeeds));
   assert.ok(outerNeeds.includes("pr-source-checks"));
-  const sourceNeeds = pr.jobs["source-report"].needs;
-  assert.ok(Array.isArray(sourceNeeds));
-  assert.ok(sourceNeeds.includes("pr-native-runtime"));
+  requireSourceJobResult(pr, "pr-native-runtime");
   const runtime = pr.jobs["pr-native-runtime"];
   assert.ok(runtime);
   assert.equal(runtime.needs, "pr-source-plan");

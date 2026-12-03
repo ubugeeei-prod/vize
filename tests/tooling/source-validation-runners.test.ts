@@ -54,13 +54,37 @@ void test("history restoration refuses missing or duplicate jobs and unknown run
   for (const row of sourceRunnerChanges) {
     const raw = read(row.workflow);
     for (const changed of [
-      raw.replace(`  ${row.job}:\n`, `  missing-${row.job}:\n`),
+      raw.replace(new RegExp(`^  ${row.job}:\\n`, "m"), `  missing-${row.job}:\n`),
       raw + `\n  ${row.job}:\n    runs-on: ${row.after}\n`,
       raw.replace(row.after, "unreviewed-runner"),
     ])
       assert.throws(() => sourceRunnersBefore(row.workflow, changed));
     assert.equal(sourceRunnersBefore("unowned.yml", raw), raw);
   }
+});
+
+void test("result outputs with job names are preserved without being mistaken for job headers", () => {
+  const file = ".github/workflows/pr-rust-checks.yml";
+  const raw = read(file);
+  assert(raw.includes("      pr-rust-build:\n"), "actual reusable result output");
+  const restored = sourceRunnersBefore(file, raw);
+  const before = parse(raw) as Workflow & { on: unknown };
+  const after = parse(restored) as Workflow & { on: unknown };
+  assert.deepEqual(
+    after.on,
+    before.on,
+    "every actual output expression retains its bytes and value",
+  );
+  assert.equal(after.jobs["pr-rust-build"]?.["runs-on"], "blacksmith-32vcpu-ubuntu-2404");
+  assert.throws(() =>
+    sourceRunnersBefore(file, raw.replace(/^  pr-rust-build:\n/m, "  missing-job:\n")),
+  );
+  assert.throws(() =>
+    sourceRunnersBefore(
+      file,
+      raw + "\n  pr-rust-build:\n    runs-on: blacksmith-16vcpu-ubuntu-2404\n",
+    ),
+  );
 });
 
 void test("planner-chosen runners restore the recorded runner and use only reviewed classes", () => {

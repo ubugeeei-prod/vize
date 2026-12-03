@@ -1,3 +1,4 @@
+import { requireResultOutputs } from "./support/composed-report-contract.ts";
 import { readToolingProgram } from "./support/program-path.ts";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync, type SpawnSyncReturns } from "node:child_process";
@@ -91,12 +92,8 @@ await test("affected differential lanes share the full recipe and remain require
   assert.equal(sibling.uses, "./.github/workflows/pr-rust-differential.yml");
   assert.equal(sibling.with?.["rust-plan"], "${{ inputs.rust-plan }}");
   assert.equal(sibling.with?.["run-rust"], "${{ inputs.run-rust }}");
-  const reports: [Job, string[]][] = [
-    [rust.jobs["rust-source-report"], ["merge-rust-differential", "pr-rust-build"]],
-    [products.jobs["rust-product-report"], ["pr-rust-shard"]],
-  ];
-  for (const [report, requiredJobs] of reports)
-    for (const required of requiredJobs) assert(report.needs?.includes(required), required);
+  requireResultOutputs(rust, "rust-source");
+  requireResultOutputs(products, "rust-products");
   assert.equal(job.if, sibling.if);
   assert.equal(job.needs, undefined);
   assert.equal(job["continue-on-error"], undefined);

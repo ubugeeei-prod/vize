@@ -13,11 +13,7 @@ import { localImportInputs } from "../../tools/support/compat/github/plan-toolin
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 type Step = { uses?: string; run?: string; with?: Record<string, unknown> };
-const reports = [
-  [".github/workflows/pr-rust-products.yml", "rust-product-report"],
-  [".github/workflows/pr-rust-checks.yml", "rust-source-report"],
-  [".github/workflows/pr-source-checks.yml", "source-report"],
-] as const;
+const reports = [[".github/workflows/check.yml", "test-report"]] as const;
 
 for (const [file, id] of reports) {
   await test(`${id} checks out exactly its gate's runtime closure`, (t) => {
@@ -29,13 +25,26 @@ for (const [file, id] of reports) {
     const scripts = steps.flatMap((step) =>
       [...(step.run ?? "").matchAll(/\bnode (tools\/\S+\.(?:ts|mjs))/g)].map((match) => match[1]),
     );
-    assert.equal(scripts.length, 1, "one gate script");
-    const closure = localImportInputs(scripts[0], root, new Set(), true) as {
-      complete: boolean;
-      files: string[];
-    };
-    assert.equal(closure.complete, true, "literal import closure");
-    const files = [...new Set(closure.files)].filter((path) => existsSync(join(root, path)));
+    assert.deepEqual(
+      scripts,
+      [
+        "tools/support/compat/github/composed-check-report.ts",
+        "tools/support/compat/github/comment-test-report.ts",
+      ],
+      "one authoritative composed gate plus the existing advisory reporter",
+    );
+    const files = [
+      ...new Set(
+        scripts.flatMap((script) => {
+          const closure = localImportInputs(script, root, new Set(), true) as {
+            complete: boolean;
+            files: string[];
+          };
+          assert.equal(closure.complete, true, "literal import closure: " + script);
+          return closure.files;
+        }),
+      ),
+    ].filter((path) => existsSync(join(root, path)));
     const actions = steps
       .filter((step) => step.uses?.startsWith("./"))
       .map((step) => `/${step.uses!.slice(2)}/`);
@@ -52,10 +61,12 @@ for (const [file, id] of reports) {
       mkdirSync(dirname(join(scratch, path)), { recursive: true });
       cpSync(join(root, path), join(scratch, path), { recursive: true });
     }
-    const entry = pathToFileURL(join(scratch, scripts[0])).href;
-    execFileSync(process.execPath, [toolingProgram("process/import-selected-module.js"), entry], {
-      cwd: scratch,
-      stdio: "pipe",
-    });
+    for (const script of scripts) {
+      const entry = pathToFileURL(join(scratch, script)).href;
+      execFileSync(process.execPath, [toolingProgram("process/import-selected-module.js"), entry], {
+        cwd: scratch,
+        stdio: "pipe",
+      });
+    }
   });
 }

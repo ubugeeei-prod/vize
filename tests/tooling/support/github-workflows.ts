@@ -1,3 +1,4 @@
+import { requireResultOutputs } from "./composed-report-contract.ts";
 import { readAutomationPrograms } from "./automation-source.ts";
 import { withoutGeneratedHeader } from "../../../tools/support/ci/generated-header.ts";
 import assert from "node:assert/strict";
@@ -269,6 +270,7 @@ export type DailyRustSourceWorkflow = {
   jobs: Record<string, DailySourceJob>;
   on: {
     workflow_call: {
+      outputs?: Record<string, { value: string }>;
       inputs: Record<string, { type: string; required: boolean; default?: boolean }>;
     };
   };
@@ -365,11 +367,7 @@ export function requireDailySourceContracts(
       assert.equal(steps[setup]["continue-on-error"], undefined);
     }
   }
-  const report = rustWorkflow.jobs["rust-source-report"];
-  assert.ok(report.needs?.includes("pr-rust-build"));
-  const gate = report.steps?.find((step) => step.name === "Require the complete Rust tier");
-  assert.equal(gate?.run, "node tools/support/compat/github/require-rust-tier.ts --source");
-  assert.equal(gate?.["continue-on-error"], undefined);
+  requireResultOutputs(rustWorkflow, "rust-source");
   assert.ok(
     (plan.steps ?? []).every(
       (step) =>

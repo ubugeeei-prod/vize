@@ -1,3 +1,9 @@
+import {
+  requireSourceJobResult,
+  requireResultOutputs,
+  requireComposedGate,
+  archivedReport,
+} from "./support/composed-report-contract.ts";
 import { readAutomationPrograms, workflowProgram } from "./support/automation-source.ts";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -70,13 +76,9 @@ void test("required source reports include selected product gates and mandatory 
       needs(source.jobs[name]).includes("pr-source-plan"),
       `${name} consumes the source plan`,
     );
-    assert.ok(
-      needs(source.jobs["source-report"]).includes(name),
-      `${name} is a required product gate`,
-    );
+    requireSourceJobResult(source, name);
   }
-  for (const name of ["pr-source-plan", "canonical-corpus"])
-    assert.ok(needs(source.jobs["source-report"]).includes(name), name);
+  for (const name of ["pr-source-plan", "canonical-corpus"]) requireSourceJobResult(source, name);
   assert.equal(source.jobs["pr-rust-source"].uses, "./.github/workflows/pr-rust-checks.yml");
   assert.equal(source.jobs["pr-rust-source"].with?.["run-rust"], true);
   assert.equal(
@@ -90,11 +92,7 @@ void test("required source reports include selected product gates and mandatory 
     "${{ needs.pr-source-plan.outputs.rust-plan }}",
   );
   assert.equal(source.jobs["pr-js-packages"].uses, "./.github/workflows/pr-js-checks.yml");
-  assert.equal(
-    source.jobs["source-report"].if,
-    "${{ always() && !contains(needs.*.result, 'cancelled') }}",
-  );
-  assert.match(commands(source.jobs["source-report"]), /canonical-corpus-selection\.mjs --check/);
+  requireComposedGate(check);
   for (const [name, job] of [
     ...Object.entries(js.jobs),
     ["pr-native-runtime", source.jobs["pr-native-runtime"]],
@@ -145,13 +143,9 @@ void test("Clippy and doctests start beside affected cohort execution and stay r
   );
   assert.doesNotMatch(validation, /nextest archive/);
   assert.equal(Object.hasOwn(products.jobs, "merge-rust-source"), false);
-  for (const [report, names] of [
-    [rust.jobs["rust-source-report"], ["merge-rust-differential", "pr-rust-build"]],
-    [products.jobs["rust-product-report"], ["pr-rust-shard"]],
-  ] as const)
-    for (const name of names) assert.ok(needs(report).includes(name), `${name} is required`);
-  assert.match(commands(rust.jobs["rust-source-report"]), /require-rust-tier\.ts --source/);
-  assert.match(commands(products.jobs["rust-product-report"]), /require-rust-tier\.ts --products/);
+  requireResultOutputs(rust, "rust-source");
+  requireResultOutputs(products, "rust-products");
+  requireComposedGate(check);
 });
 
 void test("PR and queue cohorts build in place from the warm disk and run filtered", () => {
@@ -248,8 +242,10 @@ function requireSplitRustRecipes(
   );
   const source = sourceWorkflow.jobs;
   const products = productWorkflow.jobs;
-  assert.deepEqual(Object.keys(source), [...sourceJobs, "rust-source-report"]);
-  assert.deepEqual(Object.keys(products), [...productJobs, "rust-product-report"]);
+  assert.deepEqual(Object.keys(source), sourceJobs);
+  assert.deepEqual(Object.keys(products), productJobs);
+  requireResultOutputs(sourceWorkflow, "rust-source");
+  requireResultOutputs(productWorkflow, "rust-products");
   const legacySteps = source["pr-rust-build"].steps;
   const legacyName = "Test shared legacy transform capabilities";
   assert.equal(legacySteps.filter((step) => step.name === legacyName).length, 1);
@@ -327,7 +323,11 @@ function requireSplitRustRecipes(
     }
     assert.equal(digest(job), expected, id);
   }
-  for (const report of [source["rust-source-report"], products["rust-product-report"]]) {
+  // These immutable archived report recipes retain the historical custody witness;
+  // the live workflow mappings above and actual composed gate own current acceptance.
+  const sourceReport = archivedReport<RustJob>("rust-source");
+  const productReport = archivedReport<RustJob>("rust-products");
+  for (const report of [sourceReport, productReport]) {
     assert.equal(report.if, "${{ always() && !contains(needs.*.result, 'cancelled') }}");
     const prefix = structuredClone(report.steps.slice(0, 2)); // + sparse checkout
     assert.equal(prefix[0].with?.["sparse-checkout-cone-mode"], false, "closure test pins paths");
@@ -353,14 +353,13 @@ function requireSplitRustRecipes(
       "649b94e358e52ae35218f47ec18138006bbc76d571f9f8bbb0aa58af7156acc7",
     );
   }
-  assert.deepEqual(source["rust-source-report"].needs, sourceJobs);
-  assert.deepEqual(products["rust-product-report"].needs, productJobs);
-  assert.equal(source["rust-source-report"].steps.length, 3);
+  assert.deepEqual(sourceReport.needs, sourceJobs);
+  assert.deepEqual(productReport.needs, productJobs);
+  assert.equal(sourceReport.steps.length, 3);
   assert.equal(
-    source["rust-source-report"].steps[2].run,
+    sourceReport.steps[2].run,
     "node tools/support/compat/github/require-rust-tier.ts --source",
   );
-  const productReport = products["rust-product-report"];
   assert.deepEqual(Reflect.get(productReport, "permissions"), {
     contents: "read",
     actions: "read",

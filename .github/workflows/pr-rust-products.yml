@@ -3,6 +3,15 @@
 name: Rust product checks
 on:
   workflow_call:
+    outputs:
+      run-rust:
+        value: ${{ inputs.run-rust }}
+      pr-rust-shard:
+        value: ${{ jobs.pr-rust-shard.result }}
+      rust-feature-tests:
+        value: ${{ jobs.rust-feature-tests.result }}
+      features-required:
+        value: ${{ fromJSON(inputs.rust-plan).featureTests }}
     inputs:
       run-rust:
         type: boolean
@@ -220,32 +229,3 @@ jobs:
         run: vp install --frozen-lockfile --prefer-offline
       - name: Run the feature rows
         run: node tools/ci/commands/rust-feature-tests.ts run "$ROWS"
-
-  rust-product-report:
-    name: Rust product report
-    permissions: { contents: read, actions: read, pull-requests: read }
-    # A superseded run reports nothing: its required check fails in test-report.
-    if: ${{ always() && !contains(needs.*.result, 'cancelled') }}
-    needs: [pr-rust-shard, rust-feature-tests]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with:
-          fetch-depth: 1
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /package.json
-            /tools/support/compat/github/require-rust-tier.ts
-            /tools/support/compat/github/require-needs-success.ts
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
-        with:
-          node-version-file: package.json
-          package-manager-cache: false
-      - name: Require the complete Rust tier
-        env:
-          RUN_RUST: ${{ inputs.run-rust }}
-          FEATURE_TESTS: ${{ fromJSON(inputs.rust-plan).featureTests }}
-          NEEDS_JSON: ${{ toJSON(needs) }}
-          GH_TOKEN: ${{ github.token }}
-        run: node tools/support/compat/github/require-rust-tier.ts --products

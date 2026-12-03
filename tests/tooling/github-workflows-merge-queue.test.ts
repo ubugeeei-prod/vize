@@ -1,3 +1,9 @@
+import {
+  requireSourceJobResult,
+  requireResultOutputs,
+  requireComposedGate,
+  archivedReport,
+} from "./support/composed-report-contract.ts";
 import { readAutomationPrograms } from "./support/automation-source.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -88,7 +94,7 @@ test("queue scope reaches the planner and every selected source lane remains req
     source.jobs["pr-source-plan"].steps?.find((step) => step.name === "Plan source checks")?.run,
     'node tools/support/compat/github/plan-pr-checks.ts "$BASE_SHA" "$GITHUB_SHA" "$GITHUB_EVENT_NAME"',
   );
-  assert.deepEqual(source.jobs["source-report"].needs, [
+  for (const job of [
     ...lanes.slice(0, 2),
     "pr-rust-products",
     ...lanes.slice(2),
@@ -97,12 +103,11 @@ test("queue scope reaches the planner and every selected source lane remains req
     "ci-selection-tests",
     "wasm-release-check",
     "affected-tooling-report",
-  ]);
-  assert.equal(
-    source.jobs["source-report"].if,
-    "${{ always() && !contains(needs.*.result, 'cancelled') }}",
-  );
-  assert.match(commands(source.jobs["source-report"]), /canonical-corpus-selection\.mjs/);
+  ])
+    requireSourceJobResult(source, job);
+  requireResultOutputs(rust, "rust-source");
+  requireResultOutputs(products, "rust-products");
+  requireComposedGate(check);
   assert.ok(check.jobs["test-report"].needs?.includes("pr-source-checks"));
   for (const required of [
     "iteration-plan",
@@ -189,7 +194,7 @@ test("queue Rust keeps affected doctests beside archive builds and the different
       runtime < buildSteps.findIndex((step) => step.name === "Clippy affected crates"),
   );
   assert.match(buildSteps[runtime].run ?? "", /merge_group\) printf 'VIZE_TEST_REQUIRE_TSGO=1/);
-  assert.ok(rust.jobs["rust-source-report"].needs?.includes("pr-rust-build"));
+  requireResultOutputs(rust, "rust-source");
   const differentialJob = differential.jobs["differential"];
   const sibling = differentialJob.steps ?? [];
   const selected = sibling.find(
@@ -250,7 +255,10 @@ test("queue Rust keeps affected doctests beside archive builds and the different
   }
 });
 test("both queue reports reject failed, cancelled, skipped and missing actual dependencies", () => {
-  for (const job of [source.jobs["source-report"], check.jobs["test-report"]]) {
+  requireResultOutputs(source, "source");
+  requireComposedGate(check);
+  // The unchanged providers still own both historical scopes inside the composer.
+  for (const job of [archivedReport<Job>("source"), check.jobs["test-report"]]) {
     const dependencies = job.needs;
     assert.ok(Array.isArray(dependencies) && dependencies.length > 0);
     const needs = () =>
@@ -275,12 +283,12 @@ void test("a failed or disabled Rust tier cannot reach a green required Check re
     for (const [mode, report, sourceJob, ordinary, queue] of [
       [
         "source",
-        rust.jobs["rust-source-report"],
+        archivedReport<Job>("rust-source"),
         "pr-rust-source",
         "pr-rust-build",
         "merge-rust-differential",
       ],
-      ["products", products.jobs["rust-product-report"], "pr-rust-products", "pr-rust-shard", null],
+      ["products", archivedReport<Job>("rust-products"), "pr-rust-products", "pr-rust-shard", null],
     ] as const) {
       const rustNeeds = success(report);
       const propagate = (runRust: string, results: unknown) => {
@@ -290,7 +298,7 @@ void test("a failed or disabled Rust tier cannot reach a green required Check re
         } catch {
           // A thrown CLI refusal fails its report step in Actions.
         }
-        const sourceNeeds = success(source.jobs["source-report"]);
+        const sourceNeeds = success(archivedReport<Job>("source"));
         sourceNeeds["pr-source-plan"].outputs = { "canonical-corpus": "false" };
         sourceNeeds["canonical-corpus"].result = "skipped";
         sourceNeeds["nuxt-module-qualification"].result =

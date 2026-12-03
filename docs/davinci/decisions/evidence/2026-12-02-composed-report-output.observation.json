@@ -1,0 +1,110 @@
+{
+  "schema": "vize.composed-report-output-observation",
+  "nestedResultRun": 46894068518,
+  "nestedResults": {
+    "schema": "vize.workflow-results-output-experiment",
+    "source": "436b0d2477ca36591178bc3699b744ff64b0f0cf",
+    "node": "v24.14.0",
+    "workflowSha256": {
+      ".github/workflows/report-result-output-inner.yml": "a315aa740f5412fa889ac4da0943f87582fee5e3939121b3e7780aa010ebd96f",
+      ".github/workflows/report-result-output-envelope.yml": "f6761e6e8cf4efd4cb83f2b2df4b138819977d2bc51451288eff3231b2a9a08e",
+      ".github/workflows/report-result-output-probe.yml": "b1ab74117030234e9756ab52801897e3dd91ad50d9728d351c13a63361a4193b"
+    },
+    "needs": {
+      "happy": {
+        "result": "success",
+        "outputs": {
+          "build-result": "success",
+          "inner-result": "success",
+          "misleading-outcome": "success",
+          "optional-result": "skipped",
+          "raw-results": "{\n  \"inner\": {\n    \"result\": \"success\",\n    \"outputs\": {\n      \"build-result\": \"success\",\n      \"misleading-outcome\": \"success\",\n      \"optional-result\": \"skipped\",\n      \"raw-results\": \"{\\n  \\\"build\\\": {\\n    \\\"result\\\": \\\"success\\\",\\n    \\\"outputs\\\": {\\n      \\\"outcome\\\": \\\"success\\\"\\n    }\\n  },\\n  \\\"optional\\\": {\\n    \\\"result\\\": \\\"skipped\\\",\\n    \\\"outputs\\\": {}\\n  }\\n}\"\n    }\n  }\n}"
+        }
+      },
+      "one-failure": {
+        "result": "failure",
+        "outputs": {
+          "build-result": "failure",
+          "inner-result": "failure",
+          "misleading-outcome": "success",
+          "optional-result": "skipped",
+          "raw-results": "{\n  \"inner\": {\n    \"result\": \"failure\",\n    \"outputs\": {\n      \"build-result\": \"failure\",\n      \"misleading-outcome\": \"success\",\n      \"optional-result\": \"skipped\",\n      \"raw-results\": \"{\\n  \\\"build\\\": {\\n    \\\"result\\\": \\\"failure\\\",\\n    \\\"outputs\\\": {\\n      \\\"outcome\\\": \\\"success\\\"\\n    }\\n  },\\n  \\\"optional\\\": {\\n    \\\"result\\\": \\\"skipped\\\",\\n    \\\"outputs\\\": {}\\n  }\\n}\"\n    }\n  }\n}"
+        }
+      },
+      "all-skipped": {
+        "result": "skipped",
+        "outputs": {
+          "build-result": "skipped",
+          "inner-result": "skipped",
+          "misleading-outcome": "",
+          "optional-result": "skipped",
+          "raw-results": "{\n  \"inner\": {\n    \"result\": \"skipped\",\n    \"outputs\": {\n      \"build-result\": \"skipped\",\n      \"misleading-outcome\": \"\",\n      \"optional-result\": \"skipped\",\n      \"raw-results\": \"{\\n  \\\"build\\\": {\\n    \\\"result\\\": \\\"skipped\\\",\\n    \\\"outputs\\\": {}\\n  },\\n  \\\"optional\\\": {\\n    \\\"result\\\": \\\"skipped\\\",\\n    \\\"outputs\\\": {}\\n  }\\n}\"\n    }\n  }\n}"
+        }
+      },
+      "cancel-peer": {
+        "result": "failure",
+        "outputs": {
+          "build-result": "failure",
+          "inner-result": "failure",
+          "misleading-outcome": "",
+          "optional-result": "skipped",
+          "raw-results": "{\n  \"inner\": {\n    \"result\": \"failure\",\n    \"outputs\": {\n      \"build-result\": \"failure\",\n      \"misleading-outcome\": \"\",\n      \"optional-result\": \"skipped\",\n      \"raw-results\": \"{\\n  \\\"build\\\": {\\n    \\\"result\\\": \\\"failure\\\",\\n    \\\"outputs\\\": {}\\n  },\\n  \\\"optional\\\": {\\n    \\\"result\\\": \\\"skipped\\\",\\n    \\\"outputs\\\": {}\\n  }\\n}\"\n    }\n  }\n}"
+        }
+      },
+      "skipped-call": {
+        "result": "skipped",
+        "outputs": {}
+      }
+    },
+    "decisions": {
+      "all-skipped": false,
+      "cancel-peer": false,
+      "happy": true,
+      "one-failure": false,
+      "skipped-call": false
+    },
+    "rejectedMutations": 26
+  },
+  "realDocsAndTypedOutputRun": 46904451714,
+  "docsProof": {
+    "source": "1186440435be636300d7fc1c87272cd8afffade0",
+    "node": "v24.14.0",
+    "realDocsRun": 46887775172,
+    "fixtureSha256": "bd8200eab7041d93de2f2027df32de680575cff990801a8e6e79004090ea90fe",
+    "providerSha256": {
+      "require-rust-tier.ts": "596f847f199e394e0874e112ccfc8382fcda46cbf82a4afafcd4e326d4b2594b",
+      "require-needs-success.ts": "d544208c90a0e8110ca33d8a31f82abc428b95df3d3e2e06c2c424459a1381fe",
+      "canonical-corpus-selection.mjs": "ff4153924873700ab97d37d4299ad57d3e39063077430dceb695bf8462cb6d5d",
+      "composed-check-report.ts": "0deca8e70af58b07ca948821a8230552e0f68d510e1028099c34ab695a4f4894",
+      "composed-check-packet.ts": "fe57a5274659626d117a00cb7c163937aee740b0c55c17d98f861fc866f5b8fb"
+    },
+    "tests": 2,
+    "skipped": 0
+  },
+  "typedBooleanOutputs": {
+    "typed-true": {
+      "result": "skipped",
+      "outputs": {
+        "features-required": "true",
+        "run-rust": "true"
+      }
+    },
+    "disabled-source": {
+      "result": "skipped",
+      "outputs": {
+        "merge-rust-differential": "skipped",
+        "pr-rust-build": "skipped",
+        "run-rust": "false"
+      }
+    },
+    "disabled-products": {
+      "result": "skipped",
+      "outputs": {
+        "features-required": "false",
+        "pr-rust-shard": "skipped",
+        "run-rust": "false",
+        "rust-feature-tests": "skipped"
+      }
+    }
+  }
+}

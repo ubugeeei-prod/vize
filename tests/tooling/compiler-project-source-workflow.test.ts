@@ -1,3 +1,4 @@
+import { requireSourceJobResult } from "./support/composed-report-contract.ts";
 import { readToolingProgram } from "./support/program-path.ts";
 import { readAutomationPrograms } from "./support/automation-source.ts";
 import assert from "node:assert/strict";
@@ -70,7 +71,7 @@ test("failed or cancelled source project execution retains raw receipts in the e
   const source = parse(
     readAutomationPrograms(path.join(root, ".github/workflows/pr-source-checks.yml"), "utf8"),
   ) as Workflow;
-  assert.ok(source.jobs["source-report"]!.needs?.includes("pr-js-packages"));
+  requireSourceJobResult(source, "pr-js-packages");
 });
 
 test("the strict driver selects source-native UI conformance through the package dependency graph", () => {
