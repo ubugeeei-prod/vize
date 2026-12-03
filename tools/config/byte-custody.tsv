@@ -782,6 +782,7 @@ tools/ci/workflows/10-app-e2e/scripts/verify-readiness-merge-sha.sh	sha256:f98ee
 tools/ci/workflows/10-app-e2e/scripts/write-full-plan-evidence.sh	sha256:0303f6e9676b5188b6ae29a7c1032536368bf0567b04ad40da84b61b0ecdb186	enforced	tests/tooling/support/rust-cache-docs-wasm-consumers.mjs
 tools/ci/workflows/10-app-e2e/scripts/write-readiness-plan-evidence.sh	sha256:e6a2ae6264bec09454583e87a6d0af41167d44c1b73f8f9361d19977860dcf93	enforced	tests/tooling/support/rust-cache-docs-wasm-consumers.mjs
 tools/data/css/named-colors.json	sha256:af6ce64a9eab7e00dbd09a104ee3e4d79477e3a05f5db88e75ac1e2dc74389e0	enforced	tests/tooling/lsp-css-catalog.test.ts tools/commands/fixtures/generate-css-catalog.ts tools/data/css/source.json
+tools/nix/creusot/flake.nix	sha256:45eecce9d71b3d3fa41c4e618f97654aa4dfe38df11dbfe4b6bf61aad2023a76	enforced	tools/ci/commands/creusot-toolchain-custody.ts
 tools/package.json	sha256:1271754ca9c16c7b46d9b611de103d858874115a82774c2e3a042de5c1b98ea0,blob:627d301bbea4339ff9fd34b9570b73cf3a22874c	enforced	tests/_fixtures/differential/typechecker/empty-vue-star-exports/malformed-membership/provider-root-dependency-ownership-update-12123.json
 tools/support/ci/cargo-metadata-observer.ts	sha256:2a896b6b707c403e931ee55f93d9fe6698ee72671845f1d8cdcc5fcc868f8969	enforced	tests/_fixtures/tooling/typescript-plugin-metadata-observer-11260.json
 tools/support/command-runtime.ts	sha256:d92427dbdd6a892734532745828d90c8f378a143a9fc0e85ef1693fc76466921	enforced	tests/tooling/support/rust-cache-docs-wasm-consumers.mjs
