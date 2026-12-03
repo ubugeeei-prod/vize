@@ -23,7 +23,7 @@ export const locks = [
   ],
 ] as const;
 export const ownerFiles = [
-  ["formatter_instructions.rs", "4d1adde892df6c4afe38b631b187042cbdde1f065ebf3c83ce6f1bdfcfb8c95d"],
+  ["formatter_instructions.rs", "a35a16fb5506e967769457ab32af75db2f2c9f823ec32587f41ab027912300dc"],
   ["budget.ts", "cf4219cd0e3a7dc0c616561733ad75e95407466ec27214ad7dfd66c42617566c"],
   ["budget-fixture.ts", "70bf03ed54189caef9537a33db20bcc7aecb55cbe151d8a445d9dbdc6a069d6e"],
   ["budget.test.ts", "307a8ad5629372366535a3a8422dab716d301d3f4800eb504618b0f04586796f"],
@@ -122,6 +122,8 @@ export const protocol = {
   orders,
   features,
   buildArgs,
+  completeReturn:
+    "Actual SFC FormatResult code and changed flag; string-only APIs report changed:null. All inspection/serialization/drop stays after the full public return window.",
   caseCount: 6,
   repeats: 3,
   namedInstructionWindows: 36,

@@ -26,6 +26,7 @@ function rows() {
             ),
             "utf8",
           ),
+    changed: id.startsWith("formatter_sfc_") ? true : null,
     allocationCalls: 10,
     peakBytes: 500,
     retainedBytes: 200,
@@ -63,6 +64,9 @@ test("whole output bytes and duplicate content are compared without normalizatio
   const b = structuredClone(a);
   b[0]!.packet += " ";
   assert.throws(() => samePackets(a, b));
+  const changed = structuredClone(a);
+  changed[0]!.changed = !changed[0]!.changed;
+  assert.throws(() => samePackets(a, changed));
 });
 test("each separately frozen new output and exact original input must match", () => {
   for (const key of ["source", "output"] as const) {
@@ -90,6 +94,7 @@ test("unexpected fields, null and missing/zero counts cannot qualify", () => {
   a[0]!.allocationCalls = 0;
   assert.throws(() => packets(raw(a), "allocations"));
   const b = rows();
+  assert.throws(() => packets(raw([{ ...b[0], changed: null }, ...b.slice(1)]), "allocations"));
   assert.throws(() => packets(raw([{ ...b[0], hidden: true }, ...b.slice(1)]), "allocations"));
   assert.throws(() => packets(raw([null, ...b.slice(1)]), "allocations"));
 });

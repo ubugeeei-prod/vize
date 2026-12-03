@@ -38,6 +38,7 @@ export type Packet = {
   id: string;
   source: string;
   packet: string;
+  changed: boolean | null;
   allocationCalls: number | null;
   peakBytes: number | null;
   retainedBytes: number | null;
@@ -54,13 +55,17 @@ export function packets(raw: Buffer, mode: "allocations" | "instructions"): Pack
     fields(
       row,
       mode === "allocations"
-        ? ["id", "source", "output", "allocationCalls", "peakBytes", "retainedBytes"]
-        : ["id", "source", "output"],
+        ? ["id", "source", "output", "changed", "allocationCalls", "peakBytes", "retainedBytes"]
+        : ["id", "source", "output", "changed"],
       "output",
     );
     assert.equal(row.id, ids[index], "exact complete original case order");
     const id = string(row.id, "id"),
       packet = string(row.output, "output");
+    const changed = row.changed;
+    if (id.startsWith("formatter_sfc_")) {
+      if (typeof changed !== "boolean") throw new Error("actual SFC changed flag required");
+    } else if (changed !== null) throw new Error("string-only return has no changed flag");
     if (typeof row.source !== "string") throw new Error("original source string required");
     const relative =
       index < 4
@@ -91,7 +96,7 @@ export function packets(raw: Buffer, mode: "allocations" | "instructions"): Pack
     const retainedBytes =
       mode === "allocations" ? integer(row.retainedBytes, "retainedBytes", true) : null;
 
-    return { id, source: row.source, packet, allocationCalls, peakBytes, retainedBytes };
+    return { id, source: row.source, packet, changed, allocationCalls, peakBytes, retainedBytes };
   });
 }
 export function samePackets(left: readonly Packet[], right: readonly Packet[]): void {
@@ -102,8 +107,8 @@ export function samePackets(left: readonly Packet[], right: readonly Packet[]): 
       b = right[index];
     if (a === undefined || b === undefined) throw new Error("missing complete packet");
     assert.deepEqual(
-      [a.id, a.source, a.packet],
-      [b.id, b.source, b.packet],
+      [a.id, a.source, a.packet, a.changed],
+      [b.id, b.source, b.packet, b.changed],
       "whole ordered source+public result equality",
     );
   }

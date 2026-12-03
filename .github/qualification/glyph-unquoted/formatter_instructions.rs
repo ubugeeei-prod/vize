@@ -17,7 +17,8 @@ use criterion::{Criterion, criterion_group};
 use davinci_harness::{alloc, instruction, stage::bench_stage_with_metrics};
 use serde_json::json;
 use vize_glyph::{
-    Allocator, FormatOptions, format_script, format_sfc, format_sfc_with_allocator, format_template,
+    Allocator, FormatOptions, FormatResult, format_script, format_sfc, format_sfc_with_allocator,
+    format_template,
 };
 
 #[repr(C, align(64))]
@@ -44,9 +45,33 @@ static QUOTED: AlignedFixture<249> =
 const UNQUOTED_EXPECTED: &str = include_str!("fixtures/formatter/unquoted-eight.expected.txt");
 const QUOTED_EXPECTED: &str = include_str!("fixtures/formatter/quoted-eight.expected.txt");
 
-fn packet(id: &str, source: &str, output: &str) {
+// Inspect the actual public return value only after the measurement ends.
+trait ObservedOutput {
+    fn code(&self) -> &str;
+    fn changed(&self) -> Option<bool>;
+}
+impl ObservedOutput for FormatResult {
+    fn code(&self) -> &str {
+        self.code.as_str()
+    }
+    fn changed(&self) -> Option<bool> {
+        Some(self.changed)
+    }
+}
+impl ObservedOutput for vize_l0::String {
+    fn code(&self) -> &str {
+        self.as_str()
+    }
+    fn changed(&self) -> Option<bool> {
+        None
+    }
+}
+fn packet<T: ObservedOutput>(id: &str, source: &str, output: &T) {
     if instruction::requested() {
-        println!("{}", json!({"id":id,"source":source,"output":output}));
+        println!(
+            "{}",
+            json!({"id":id,"source":source,"output":output.code(),"changed":output.changed()})
+        );
     }
 }
 
@@ -126,9 +151,14 @@ fn old_valid(c: &mut Criterion, id: &str, fixture: &str, source: &'static str, e
     bench_stage_with_metrics(c, id, fixture, |window| {
         let output = window.measure(|| format_sfc(black_box(source), black_box(&options)).unwrap());
         assert_eq!(
-            output.as_str(),
+            output.code.as_str(),
             expected,
             "separately frozen complete baseline output"
+        );
+        assert_eq!(
+            output.changed,
+            expected != source,
+            "actual complete SFC return flag"
         );
         packet(id, source, &output);
         output
@@ -155,7 +185,7 @@ fn quoted(c: &mut Criterion) {
 
 // Allocation-only companion of the same full public return windows. It never
 // constructs Criterion or records wall samples; output/drop are outside counts.
-fn allocation<T: AsRef<str>>(
+fn allocation<T: ObservedOutput>(
     id: &str,
     source: &str,
     expected: Option<&str>,
@@ -172,14 +202,19 @@ fn allocation<T: AsRef<str>>(
     assert!(measured.calls > 0 && measured.peak_bytes_over_start > 0 && retained > 0);
     if let Some(expected) = expected {
         assert_eq!(
-            output.as_ref(),
+            output.code(),
             expected,
             "separately frozen complete baseline output"
+        );
+        assert_eq!(
+            output.changed(),
+            Some(expected != source),
+            "actual complete SFC return flag"
         );
     }
     println!(
         "{}",
-        json!({"id":id,"source":source,"output":output.as_ref(),"allocationCalls":measured.calls,"peakBytes":measured.peak_bytes_over_start,"retainedBytes":retained})
+        json!({"id":id,"source":source,"output":output.code(),"changed":output.changed(),"allocationCalls":measured.calls,"peakBytes":measured.peak_bytes_over_start,"retainedBytes":retained})
     );
 }
 fn allocation_probes() {
