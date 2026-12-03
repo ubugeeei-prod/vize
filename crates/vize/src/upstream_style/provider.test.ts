@@ -8,7 +8,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { diagnostic, diagnosticValue } from "./provider.ts";
 
-test("actual Node entry identity keeps eval and file imports pure while both direct entries read the request", () => {
+await test("actual Node entry identity keeps eval and file imports pure while both direct entries read the request", () => {
   const directory =
     process.env.VIZE_UPSTREAM_ENTRY_CONTROLS ?? mkdtempSync(join(tmpdir(), "vize-entry-controls-"));
   mkdirSync(directory, { recursive: true });
@@ -92,7 +92,7 @@ test("actual Node entry identity keeps eval and file imports pure while both dir
   }
 });
 
-test("native diagnostic tags distinguish undefined NaN both infinities strings and null in every slot", () => {
+await test("native diagnostic tags distinguish undefined NaN both infinities strings and null in every slot", () => {
   const raw = [
     undefined,
     NaN,
@@ -119,7 +119,7 @@ test("native diagnostic tags distinguish undefined NaN both infinities strings a
   ]);
 });
 
-test("Less boundary extract slots and optional call fields retain absence text ordering and unmodified stacks", () => {
+await test("Less boundary extract slots and optional call fields retain absence text ordering and unmodified stacks", () => {
   const emitted: string[] = [];
   const native = {
     message: "native error",
@@ -149,7 +149,7 @@ test("Less boundary extract slots and optional call fields retain absence text o
   assert.deepEqual(emitted, ["full native text\nsecond line\n", "first frame\nsecond frame\n"]);
 });
 
-test("raw native text and complete stack precede structured refusal while ordinary diagnostic JSON stays ordinary", () => {
+await test("raw native text and complete stack precede structured refusal while ordinary diagnostic JSON stays ordinary", () => {
   const emitted: string[] = [];
   const native = {
     message: "native",
