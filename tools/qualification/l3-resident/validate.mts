@@ -142,7 +142,7 @@ export async function validateDirectory(directory: string): Promise<unknown> {
   validateTests(query, L3, [], "L3 query-only");
   validateTests(combined, L3, [], "L3 combined");
   validateTests(resident, RESIDENT, [CORPUS], "resident");
-  return { schema: "vize.resident-correctness-validation.v1", scope: "correctness-only", source: "c572f884b0880a4dc9895a51d6f8c317647c5779", l3_query_passed: 6, l3_combined_passed: 6, resident_passed: 4, resident_ignored: 1, corpus: validateCorpus(corpus, manifest), adapter_ids: validateAdapter(adapter), measurement_windows: 0 };
+  return { schema: "vize.resident-correctness-validation.v1", scope: "correctness-only", source: "79bdb7b4816a0ff7b65fd5f2d7bdf403056a733e", l3_query_passed: 6, l3_combined_passed: 6, resident_passed: 4, resident_ignored: 1, corpus: validateCorpus(corpus, manifest), adapter_ids: validateAdapter(adapter), measurement_windows: 0 };
 }
 if (import.meta.url === pathToFileURL(realpathSync(resolve(process.argv[1] ?? ""))).href) {
   const args = process.argv.slice(2);
