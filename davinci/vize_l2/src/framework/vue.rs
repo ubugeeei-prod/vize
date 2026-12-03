@@ -182,7 +182,7 @@ pub fn artifact_macro_names() -> impl Iterator<Item = &'static str> {
 mod contract;
 pub use contract::{
     CallContract, ComponentContract, ContractSource, Emit, EmitsContract, ModelContract, ModelName,
-    Prop, PropsContract, SlotsContract,
+    Prop, PropDefinition, PropsContract, SlotsContract,
 };
 
 mod ordinary;

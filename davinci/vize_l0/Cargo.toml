@@ -33,6 +33,9 @@ stacker = { workspace = true }
 xxhash-rust = { workspace = true }
 
 [features]
+# Borrowed semantic JavaScript text, including exact unpaired UTF-16 units.
+# Opt-in only; existing compiler and linter products keep their default code.
+js-string-values = []
 # Locate the nearest LSP line boundaries in borrowed source segments.
 lsp-line-break-search = []
 # Project diagnostics and their complete evidence into the current source frame.

@@ -23,6 +23,7 @@ import {
   sourceSessionUnsupportedLegacy,
 } from "../differential/lsp-source-sessions.ts";
 import { NATIVE_CAPACITY_ID } from "../differential/lsp-native-capacity-contract.ts";
+import { FIRST_FILE_WORKSPACE_ID } from "../differential/lsp-first-file-workspace.ts";
 const pack = new URL("../_fixtures/differential/lsp/", import.meta.url);
 const loaded = loadLspManifest(fileURLToPath(new URL("manifest.json", pack)));
 const id = "lsp/regression/versioned-template-lint-edits-6876";
@@ -185,6 +186,7 @@ void test("source-built stdio preserves unadvertised originals and explicit vers
   const plannedIds = loaded.manifest.cases.map((row) => row.id);
   const unsupportedIds = new Set([
     MODEL_BINDING_UNIT_ID,
+    FIRST_FILE_WORKSPACE_ID,
     LOCAL_RESOLVE_SESSION_ID,
     NATIVE_CAPACITY_ID,
   ]);
@@ -200,7 +202,7 @@ void test("source-built stdio preserves unadvertised originals and explicit vers
   );
   assert.deepEqual(
     earlier.filter((row) => row.legacy.state === "unsupported").map((row) => row.id),
-    [LOCAL_RESOLVE_SESSION_ID, NATIVE_CAPACITY_ID],
+    [FIRST_FILE_WORKSPACE_ID, LOCAL_RESOLVE_SESSION_ID, NATIVE_CAPACITY_ID],
   );
   assert.deepEqual(
     earlier.filter((row) => row.legacy.verdict === "matched-reference").map((row) => row.id),

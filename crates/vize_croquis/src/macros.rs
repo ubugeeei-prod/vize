@@ -6,6 +6,7 @@ mod tracker;
 
 pub use expose::{ExposeBinding, ExposeDefinition};
 pub use slots::SlotsDefinition;
+pub use vize_l2::framework::vue::PropDefinition;
 
 use vize_carton::{CompactString, FxHashMap};
 pub const DEFINE_PROPS: &str = "defineProps";
@@ -272,15 +273,6 @@ impl PropsDestructuredBindings {
     pub fn get(&self, key: &str) -> Option<&PropsDestructureBinding> {
         self.bindings.get(key)
     }
-}
-
-/// Prop definition from defineProps
-#[derive(Debug, Clone)]
-pub struct PropDefinition {
-    pub name: CompactString,
-    pub prop_type: Option<CompactString>,
-    pub required: bool,
-    pub default_value: Option<CompactString>,
 }
 
 /// Emit definition from defineEmits

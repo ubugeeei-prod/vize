@@ -74,8 +74,8 @@ impl SourceSnapshot {
         }
     }
 
-    /// A full native File producer is still required; host identity cannot mint it.
-    /// There is no success value until the genuine provider bridge is integrated.
+    /// A bare host snapshot cannot return a detached native File. SFC workers
+    /// instead borrow the genuine producer through `with_sfc_observation`.
     pub fn native_file(&self, documents: &DocumentStore) -> Result<Infallible, SnapshotRefusal> {
         self.check_current(documents)?;
         Err(SnapshotRefusal::NativeFileUnavailable)
@@ -168,3 +168,6 @@ impl SourceSnapshot {
         &self.source
     }
 }
+
+#[cfg(feature = "experimental-source-navigation")]
+mod sfc;
