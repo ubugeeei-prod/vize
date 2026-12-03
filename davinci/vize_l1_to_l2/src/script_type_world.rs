@@ -6,7 +6,10 @@
 //! lexical head facts; this is not a zero-allocation or shared-walk claim.
 //! Its compatibility module projection duplicates raw declaration bodies and
 //! names in maps. Arc publication shares those rows until a caller uses COW.
+#[cfg(test)]
+mod admitted_tests;
 mod expression;
+mod input;
 #[cfg(test)]
 mod module_tests;
 mod query;
@@ -16,16 +19,21 @@ mod query_tests;
 mod tests;
 
 use alloc::{sync::Arc, vec::Vec};
+use input::DeclarationInput;
 use oxc_ast::ast::{
     Declaration, ExportDefaultDeclarationKind, Statement, TSInterfaceDeclaration,
     TSModuleDeclarationName, TSTypeAliasDeclaration, TSTypeParameterDeclaration,
 };
 use oxc_span::SourceType;
-use vize_l0::{CompactString, FxHashSet, Span};
+use vize_l0::{CompactString, FxHashSet, SourceBlock, Span};
 use vize_l1::embed::authored_program::{
     AuthoredProgram,
-    declarations::{DeclarationSyntaxError, ScriptDeclarationKind, ScriptDeclarations},
+    declarations::{
+        AdmittedDeclarationError, AdmittedScriptDeclarations, DeclarationSyntaxError,
+        ScriptDeclarationKind, ScriptDeclarations,
+    },
 };
+use vize_l1::embed::syntax::EmbedSyntax;
 use vize_l2::analysis::type_contracts::{
     TypeBinders, TypeDeclarationExport, TypeDeclarationSyntax, TypeDeclarationSyntaxKind,
     TypeExpression, TypeExpressionKind, TypeScopeBinding, TypeScopeBindingKind,
@@ -38,6 +46,7 @@ pub struct OriginalTypeDeclarations {
     source: CompactString,
     block_span: Span,
     requested_profile: SourceType,
+    resolved_profile: SourceType,
     declarations: Vec<TypeDeclarationSyntax>,
     scope_bindings: Vec<TypeScopeBinding>,
     scope_issues: Vec<Span>,
@@ -65,15 +74,29 @@ impl OriginalTypeDeclarations {
         // Refuse recovery before publishing even an earlier valid declaration.
         // The caller retains the whole original AST and its full diagnostics.
         let heads = ScriptDeclarations::new(original)?;
+        Ok(Self::observe_input(DeclarationInput::Authored(heads)))
+    }
+
+    /// Consume the actual admitted syntax loan and its original source frame.
+    /// This does not grant semantic File, unit, emitter or snapshot authority.
+    pub fn observe_admitted<'p, 'a>(
+        original: &'p EmbedSyntax<'a>,
+        block: SourceBlock<'a>,
+    ) -> Result<Self, AdmittedDeclarationError> {
+        let heads = AdmittedScriptDeclarations::new(original, block)?;
+        Ok(Self::observe_input(DeclarationInput::Admitted(heads)))
+    }
+
+    fn observe_input(input: DeclarationInput<'_, '_>) -> Self {
         let mut observed = DeclarationObservation {
             declarations: Vec::new(),
             scope_issues: Vec::new(),
         };
-        let start = original.block().span().start;
+        let start = input.block().span().start;
         let mut module =
-            crate::script_type_module::ModuleObservation::new(original.block().source(), true);
+            crate::script_type_module::ModuleObservation::new(input.block().source(), true);
         let mut scope_bindings = Vec::new();
-        heads.visit_with_statements(
+        input.visit_with_statements(
             |declaration| {
                 let kind = match declaration.kind {
                     ScriptDeclarationKind::Import { type_only } => {
@@ -145,16 +168,17 @@ impl OriginalTypeDeclarations {
             },
         );
         let (rows, needed_imports) = module.finish();
-        Ok(Self {
-            source: CompactString::new(original.block().source()),
-            block_span: original.block().span(),
-            requested_profile: original.source_type(),
+        Self {
+            source: CompactString::new(input.block().source()),
+            block_span: input.block().span(),
+            requested_profile: input.requested_profile(),
+            resolved_profile: input.resolved_profile(),
             declarations: observed.declarations,
             scope_bindings,
             scope_issues: observed.scope_issues,
             rows: Arc::new(rows),
             needed_imports,
-        })
+        }
     }
 
     pub fn declarations(&self) -> &[TypeDeclarationSyntax] {
@@ -183,6 +207,9 @@ impl OriginalTypeDeclarations {
 
     pub const fn requested_profile(&self) -> SourceType {
         self.requested_profile
+    }
+    pub const fn resolved_profile(&self) -> SourceType {
+        self.resolved_profile
     }
 
     /// Read exact authored text in file coordinates, without normalizing it.
