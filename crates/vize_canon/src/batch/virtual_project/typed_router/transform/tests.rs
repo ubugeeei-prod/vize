@@ -146,7 +146,7 @@ fn bound_locals_aliases_other_modules_and_type_only_imports_are_unchanged() {
 #[test]
 fn nuxt_route_imports_preserve_shadow_and_call_boundaries() {
     let reported = include_str!(
-        "../../../../../../../../tests/_fixtures/differential/typechecker/nuxt-route-reexports/users-id.vue.txt"
+        "../../../../../../../tests/_fixtures/differential/typechecker/nuxt-route-reexports/users-id.vue.txt"
     );
     let setup = reported
         .split_once('>')
