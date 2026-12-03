@@ -1,7 +1,7 @@
 name: L3 resident correctness 20261204
 on:
   push:
-    branches: [test/l3-resident-correctness-20261204]
+    branches: [test/l3-resident-correctness-cfg-20261204]
 permissions:
   contents: read
 jobs:
@@ -12,9 +12,7 @@ jobs:
       CARGO_BUILD_JOBS: "2"
       CARGO_INCREMENTAL: "0"
       CARGO_NET_GIT_FETCH_WITH_CLI: "true"
-      GIT_CONFIG_NOSYSTEM: "1"
-      GIT_CONFIG_GLOBAL: /dev/null
-      C_SOURCE: c572f884b0880a4dc9895a51d6f8c317647c5779
+      C_SOURCE: 79bdb7b4816a0ff7b65fd5f2d7bdf403056a733e
     defaults:
       run:
         shell: bash
@@ -32,8 +30,8 @@ jobs:
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         timeout-minutes: 3
         with:
-          ref: c572f884b0880a4dc9895a51d6f8c317647c5779
-          fetch-depth: 2
+          ref: 79bdb7b4816a0ff7b65fd5f2d7bdf403056a733e
+          fetch-depth: 3
           path: source
           persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
@@ -44,11 +42,12 @@ jobs:
         timeout-minutes: 8
         run: |
           set -euo pipefail
+          export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
           mkdir evidence
           test "$(git rev-parse HEAD)" = "$C_SOURCE"
           test -z "$(git status --porcelain --untracked-files=no)"
           git rev-parse HEAD HEAD^{tree} > evidence/source.txt
-          test "$(git rev-parse HEAD^)" = ec062b5343ba8ce917b3c621124f6516ae05a0cb
+          test "$(git rev-parse HEAD^)" = c572f884b0880a4dc9895a51d6f8c317647c5779
           git diff ec062b5343ba8ce917b3c621124f6516ae05a0cb..HEAD --stat > evidence/source-diff.txt
           sha256sum Cargo.lock crates/vize_incremental/providers/graph/Cargo.lock rust-toolchain.toml crates/vize_incremental/examples/resident_static_ab.rs ../tools-checkout/tools/qualification/l3-resident/validate.mts > evidence/inputs.sha256
           uname -a > evidence/host.txt
@@ -67,30 +66,35 @@ jobs:
         timeout-minutes: 25
         run: |
           set -euo pipefail
+          export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
           cargo clippy --locked --profile ci -p vize_l3 --features template-queries --lib --no-deps -- -D warnings 2>&1 | tee evidence/l3-query-clippy.log
           cargo test --locked --profile ci -p vize_l3 --features template-queries --lib decision::template_queries:: -- --nocapture --test-threads=1 2>&1 | tee evidence/l3-query.log
       - name: Check and test the combined L3 features
         timeout-minutes: 12
         run: |
           set -euo pipefail
+          export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
           cargo clippy --locked --profile ci -p vize_l3 --features template-queries,static-hoist-decisions,client-server-decisions --lib --no-deps -- -D warnings 2>&1 | tee evidence/l3-combined-clippy.log
           cargo test --locked --profile ci -p vize_l3 --features template-queries,static-hoist-decisions,client-server-decisions --lib decision::template_queries:: -- --nocapture --test-threads=1 2>&1 | tee evidence/l3-combined.log
       - name: Check and test the actual resident consumer
         timeout-minutes: 15
         run: |
           set -euo pipefail
+          export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
           cargo clippy --locked --profile ci -p vize_incremental --features resident-template-passes --lib --example resident_static_ab --no-deps -- -D warnings 2>&1 | tee evidence/resident-clippy.log
           cargo test --locked --profile ci -p vize_incremental --features resident-template-passes --lib template::tests:: -- --nocapture --test-threads=1 2>&1 | tee evidence/resident.log
       - name: Compare every tracked Vue frame to the independent original producer
         timeout-minutes: 5
         run: |
           set -euo pipefail
+          export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
           export VIZE_TEMPLATE_PASS_INPUTS="$PWD/evidence/corpus.paths0"
           cargo test --locked --profile ci -p vize_incremental --features resident-template-passes --lib template::tests::original_files_match_clean_semantic_rows_and_complete_diagnostics -- --ignored --exact --show-output --test-threads=1 2>&1 | tee evidence/corpus.log
       - name: Validate the public request adapter without measurement windows
         timeout-minutes: 5
         run: |
           set -euo pipefail
+          export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
           cargo run --locked --profile ci -p vize_incremental --features resident-template-passes --example resident_static_ab -- validate > evidence/adapter.jsonl 2> evidence/adapter.stderr
           node ../tools-checkout/tools/qualification/l3-resident/validate.mts evidence | tee evidence/validation.json
           git diff --exit-code
