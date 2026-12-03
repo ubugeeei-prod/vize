@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "target": "ES2023", "module": "NodeNext", "moduleResolution": "NodeNext",
+    "strict": true, "noUncheckedIndexedAccess": true, "exactOptionalPropertyTypes": true,
+    "noUnusedLocals": true, "noUnusedParameters": true, "noImplicitReturns": true,
+    "allowImportingTsExtensions": true, "noEmit": true, "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true, "types": ["node"]
+  },
+  "files": ["js-string-legacy-performance.ts", "js-string-legacy-performance.test.ts", "patina-command.ts", "patina-command-worker.ts", "patina-command-child.ts", "patina-profile-support.ts"]
+}
