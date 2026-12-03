@@ -12,38 +12,98 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Start fixed work clock before checkout and setup
+        id: checkout-budget
+        timeout-minutes: 1
         run: |
-          node <<'JS'
-          const fs = require('node:fs'), os = require('node:os');
-          fs.appendFileSync(process.env.GITHUB_ENV, `VIZE_NATIVE_WALK_STARTED_MS=${Date.now()}\nVIZE_NATIVE_WALK_STARTED_UPTIME=${os.uptime()}\nVIZE_NATIVE_WALK_BOOT_ID=${fs.readFileSync('/proc/sys/kernel/random/boot_id','utf8').trim()}\n`);
+          timeout --signal=TERM --kill-after=2s 5s node <<'JS'
+          const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+          const started = Date.now(), uptime = os.uptime(), boot = fs.readFileSync('/proc/sys/kernel/random/boot_id','utf8').trim();
+          const directory = path.join(process.env.RUNNER_TEMP, 'native-walk-bootstrap');
+          fs.mkdirSync(directory);
+          fs.writeFileSync(path.join(directory,'clock.json'), JSON.stringify({started,uptime,boot,deadline:started+12*60000,source:process.env.VIZE_NATIVE_WALK_SOURCE_SHA,driver:process.env.GITHUB_SHA}));
+          fs.appendFileSync(process.env.GITHUB_ENV, `VIZE_NATIVE_WALK_STARTED_MS=${started}\nVIZE_NATIVE_WALK_STARTED_UPTIME=${uptime}\nVIZE_NATIVE_WALK_BOOT_ID=${boot}\n`);
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, 'minutes=4\n');
           JS
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        timeout-minutes: ${{ fromJSON(steps.checkout-budget.outputs.minutes) }}
         with: { ref: "${{ env.VIZE_NATIVE_WALK_SOURCE_SHA }}", fetch-depth: 0, persist-credentials: false }
       - name: Initialize durable setup evidence
+        timeout-minutes: 1
         run: |
           mkdir -p target/differential/canonical-native-walk-diagnostic target/differential/canonical-native-walk-failures
           printf '%s\n' "$GITHUB_SHA" > target/differential/canonical-native-walk-diagnostic/dispatch-driver-revision.txt
           printf '%s\n' "$VIZE_NATIVE_WALK_SOURCE_SHA" > target/differential/canonical-native-walk-diagnostic/source-revision.txt
+      - name: Bound Node setup by the remaining first-step deadline
+        id: node-budget
+        timeout-minutes: 1
+        run: |
+          timeout --signal=TERM --kill-after=2s 5s node <<'JS'
+          const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+          const start=Number(process.env.VIZE_NATIVE_WALK_STARTED_MS), uptime=Number(process.env.VIZE_NATIVE_WALK_STARTED_UPTIME);
+          const now=Math.max(Date.now(),start+(os.uptime()-uptime)*1000), minutes=Math.min(2,Math.floor((start+12*60000-now-5000)/60000));
+          if(!Number.isSafeInteger(minutes)||minutes<1)throw Error('work deadline exhausted before Node setup');
+          fs.writeFileSync(path.join(process.env.RUNNER_TEMP,'native-walk-bootstrap','node-budget.json'),JSON.stringify({now,minutes,deadline:start+12*60000}));
+          fs.appendFileSync(process.env.GITHUB_OUTPUT,`minutes=${minutes}\n`);
+          JS
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        timeout-minutes: ${{ fromJSON(steps.node-budget.outputs.minutes) }}
         with: { node-version: "24.14.0" }
+      - name: Bound Rust setup by the remaining first-step deadline
+        id: rust-budget
+        timeout-minutes: 1
+        run: |
+          timeout --signal=TERM --kill-after=2s 5s node <<'JS'
+          const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+          const start=Number(process.env.VIZE_NATIVE_WALK_STARTED_MS), uptime=Number(process.env.VIZE_NATIVE_WALK_STARTED_UPTIME);
+          const now=Math.max(Date.now(),start+(os.uptime()-uptime)*1000), minutes=Math.min(3,Math.floor((start+12*60000-now-5000)/60000));
+          if(!Number.isSafeInteger(minutes)||minutes<1)throw Error('work deadline exhausted before Rust setup');
+          fs.writeFileSync(path.join(process.env.RUNNER_TEMP,'native-walk-bootstrap','rust-budget.json'),JSON.stringify({now,minutes,deadline:start+12*60000}));
+          fs.appendFileSync(process.env.GITHUB_OUTPUT,`minutes=${minutes}\n`);
+          JS
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        timeout-minutes: ${{ fromJSON(steps.rust-budget.outputs.minutes) }}
         with: { toolchain: "1.100.0" }
       - name: Install syscall observer without changing product inputs
-        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y strace
+        timeout-minutes: 3
+        run: |
+          cap=$(timeout --signal=TERM --kill-after=2s 5s node -e 'const os=require("node:os"),s=Number(process.env.VIZE_NATIVE_WALK_STARTED_MS),u=Number(process.env.VIZE_NATIVE_WALK_STARTED_UPTIME);const n=Math.max(Date.now(),s+(os.uptime()-u)*1000),r=Math.min(120,Math.floor((s+12*60000-n-5000)/1000));if(!Number.isSafeInteger(r)||r<1)throw Error("work deadline exhausted before apt");process.stdout.write(String(r));')
+          printf '%s\n' "$cap" > target/differential/canonical-native-walk-diagnostic/apt-budget-seconds.txt
+          set +e
+          timeout --signal=TERM --kill-after=2s "${cap}s" bash -euo pipefail > target/differential/canonical-native-walk-diagnostic/apt.stdout.bin 2> target/differential/canonical-native-walk-diagnostic/apt.stderr.bin <<'SH'
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y strace
+          SH
+          status=$?
+          printf '%s\n' "$status" > target/differential/canonical-native-walk-diagnostic/apt.status.txt
+          exit "$status"
       - name: Require strict TypeScript and the real retirement ratchet without waivers
+        timeout-minutes: 4
         env:
           BASE_SHA: "2fe98bc3ca14a337e94cf6afb12a21e17e688f31"
         run: |
+          cap=$(timeout --signal=TERM --kill-after=2s 5s node -e 'const os=require("node:os"),s=Number(process.env.VIZE_NATIVE_WALK_STARTED_MS),u=Number(process.env.VIZE_NATIVE_WALK_STARTED_UPTIME);const n=Math.max(Date.now(),s+(os.uptime()-u)*1000),r=Math.min(180,Math.floor((s+12*60000-n-5000)/1000));if(!Number.isSafeInteger(r)||r<1)throw Error("work deadline exhausted before npm/strict");process.stdout.write(String(r));')
+          printf '%s\n' "$cap" > target/differential/canonical-native-walk-diagnostic/npm-strict-budget-seconds.txt
+          set +e
+          timeout --signal=TERM --kill-after=2s "${cap}s" bash -euo pipefail > target/differential/canonical-native-walk-diagnostic/npm-strict.stdout.bin 2> target/differential/canonical-native-walk-diagnostic/npm-strict.stderr.bin <<'SH'
           npm install --prefix "$RUNNER_TEMP/native-walk-types" --ignore-scripts --no-package-lock --no-save typescript@6.0.3 @types/node@25.9.2
           node "$RUNNER_TEMP/native-walk-types/node_modules/typescript/lib/tsc.js" -p .qualification/native-walk/tsconfig.json --typeRoots "$RUNNER_TEMP/native-walk-types/node_modules/@types"
           node --test --test-reporter=tap tests/tooling/retired-tooling-languages.test.ts
+          SH
+          status=$?
+          printf '%s\n' "$status" > target/differential/canonical-native-walk-diagnostic/npm-strict.status.txt
+          exit "$status"
       - name: Run all eight fixed fresh-fixture untraced and traced diagnostic cases
         run: node tests/tooling/support/canonical-native-walk-diagnostic.ts
       - name: Archive partial raw files without following fixture symlinks
         if: always()
-        run: tar -czf "$RUNNER_TEMP/canonical-native-walk-diagnostic.tgz" target/differential/canonical-native-walk-failures target/differential/canonical-native-walk-diagnostic
+        timeout-minutes: 3
+        run: |
+          mkdir -p "$RUNNER_TEMP/native-walk-bootstrap"
+          mkdir -p target/differential/canonical-native-walk-failures target/differential/canonical-native-walk-diagnostic
+          tar -czf "$RUNNER_TEMP/canonical-native-walk-diagnostic.tgz" -C "$RUNNER_TEMP" native-walk-bootstrap -C "$GITHUB_WORKSPACE" target/differential/canonical-native-walk-failures target/differential/canonical-native-walk-diagnostic
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
+        timeout-minutes: 4
         with:
           name: canonical-native-walk-diagnostic-${{ env.VIZE_NATIVE_WALK_SOURCE_SHA }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/canonical-native-walk-diagnostic.tgz
