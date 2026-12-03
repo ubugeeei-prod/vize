@@ -40,8 +40,8 @@ function predecessorBody(source: string, raw = false): { text: string; insertion
 test("native public prop snapshots preserve every predecessor body and exact successor byte", () => {
   assert.equal(manifest.schema, "vize.publicInstancePropsOutput.v1");
   assert.equal(sha(read(manifest.source.path)), manifest.source.sha256);
-  assert.equal(manifest.files.length, 73);
-  assert.equal(new Set(manifest.files.map((file) => file.path)).size, 73);
+  assert.equal(manifest.files.length, 74);
+  assert.equal(new Set(manifest.files.map((file) => file.path)).size, 74);
   const predecessors: Record<string, string> = {};
   for (const entry of [manifest.predecessors, ...(manifest.additionalPredecessors ?? [])]) {
     const archive = read(entry.path);
@@ -49,7 +49,7 @@ test("native public prop snapshots preserve every predecessor body and exact suc
     assert.equal(sha(archive), entry.sha256);
     Object.assign(predecessors, JSON.parse(gunzipSync(archive).toString("utf8")));
   }
-  assert.equal(Object.keys(predecessors).length, 73);
+  assert.equal(Object.keys(predecessors).length, 74);
   for (const file of manifest.files) {
     const before = Buffer.from(predecessors[file.frozen]!);
     const after = read(file.path);

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import ts from "../../npm/cli/node_modules/typescript/lib/typescript.js";
+import ts from "typescript";
 
 type Edit = { start: number; end: number };
 const sourcePath = "crates/vize_canon/src/virtual_ts/generator/component_constructors.rs";

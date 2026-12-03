@@ -24,10 +24,10 @@ const unpack = (name: string): Files => {
 };
 
 function readonlyRanges(text: string) {
-  const ranges = [...text.matchAll(/(?<=[}&,] )Readonly<Props> & /gu)].map((match) => [
-    match.index!,
-    match.index! + match[0].length,
-  ]);
+  const ranges = [...text.matchAll(/(?<=[}&,] )Readonly<Props> & /gu)].map((match) => {
+    const start = Buffer.byteLength(text.slice(0, match.index!));
+    return [start, start + Buffer.byteLength(match[0])];
+  });
   assert.equal(ranges.length, 2, "both exact public instance projections are present");
   return ranges;
 }
@@ -114,6 +114,10 @@ test("readonly props preserve all complete default and legacy producer packets",
   assert.deepEqual(Object.keys(before), Object.keys(after));
   assert.equal(Object.keys(before).length, 399);
   assert.equal(manifest.files.length, 399);
+  assert.deepEqual(
+    manifest.files.map((entry: { path: string }) => entry.path).sort(),
+    Object.keys(before).sort(),
+  );
   let changed = 0;
   for (const entry of manifest.files) {
     const path: string = entry.path;
@@ -163,6 +167,10 @@ test("all twelve projection predecessors remain frozen beside exact successor sn
   const previous = JSON.parse(gunzipSync(archive).toString()) as Files;
   assert.equal(Object.keys(previous).length, 12);
   assert.equal(manifest.snapshots.length, 12);
+  assert.deepEqual(
+    manifest.snapshots.map((entry: { path: string }) => entry.path).sort(),
+    Object.keys(previous).sort(),
+  );
   for (const snapshot of manifest.snapshots) {
     const current = read(snapshot.path);
     assert.equal(current.length, snapshot.after.bytes);
@@ -174,7 +182,18 @@ test("all twelve projection predecessors remain frozen beside exact successor sn
 
 test("strict diagnostic vectors change only the nine recorded type displays and one value position", () => {
   const directory = "tests/_fixtures/tooling/public-instance-props-diagnostics/";
-  const record = JSON.parse(read(directory + "manifest.json").toString());
+  const recordBytes = read(directory + "manifest.json");
+  assert.equal(
+    sha(recordBytes),
+    "232186df613c1f75bc90ed716932911af485ba2593aa16047e9cf5220f436058",
+  );
+  const record = JSON.parse(recordBytes.toString());
+  const diagnostics = (source: string) =>
+    [...source.matchAll(/"([^"\n]*)",\s*Some\((\d+)\),\s*("(?:\\.|[^"\\])*"),/gu)].map((match) => ({
+      file: match[1],
+      code: Number(match[2]),
+      message: JSON.parse(match[3]!) as string,
+    }));
   const previous = JSON.parse(
     gunzipSync(read(directory + "unit-predecessors.json.gz")).toString(),
   ) as Files;
@@ -190,6 +209,28 @@ test("strict diagnostic vectors change only the nine recorded type displays and 
     const current = read(file.path);
     assert.equal(current.length, file.after.bytes);
     assert.equal(sha(current), file.after.sha256);
+    const beforeDiagnostics = diagnostics(previous[file.path]!);
+    const afterDiagnostics = diagnostics(current.toString());
+    // The h() source also contains two unchanged capture-free instance controls.
+    const completeCount =
+      file.diagnosticCount + (file.path.endsWith("/component_render_h_props.rs") ? 2 : 0);
+    assert.equal(beforeDiagnostics.length, completeCount);
+    assert.equal(afterDiagnostics.length, completeCount);
+    for (let index = 0; index < beforeDiagnostics.length; index++) {
+      const before = beforeDiagnostics[index]!;
+      const after = afterDiagnostics[index]!;
+      assert.equal(after.file, before.file);
+      assert.equal(after.code, before.code);
+      if (after.message === before.message) continue;
+      const hunk = file.hunks.find(
+        (entry: { before: string }) => JSON.parse(entry.before) === before.message,
+      );
+      assert.ok(hunk, "every diagnostic change has an exact reviewed display successor");
+      assert.equal(after.message, JSON.parse(hunk.after));
+      assert.equal(after.code, hunk.code);
+      assert.equal(before.message.match(/^\d+:\d+/u)?.[0], hunk.beforePosition);
+      assert.equal(after.message.match(/^\d+:\d+/u)?.[0], hunk.afterPosition);
+    }
     let restored = current.toString();
     for (const hunk of file.hunks.toReversed()) {
       assert.equal(restored.split(hunk.after).length - 1, 1);
@@ -226,4 +267,17 @@ test("generated output inverse preserves authored Readonly types and every compl
     compared++;
   }
   assert.equal(compared, 77);
+});
+
+test("mapping successors keep UTF-8 byte positions after non-ASCII generated prefixes", () => {
+  const before = "// 魚🐟\ntype A = { own: true } & Base;\ntype B = { own: true } & Base;\n";
+  const after = before.replaceAll("} & Base", "} & Readonly<Props> & Base");
+  const mapping = (text: string) =>
+    JSON.stringify([
+      Buffer.byteLength(text.slice(0, text.lastIndexOf("Base"))),
+      4,
+      2,
+      4,
+    ]).replaceAll(",", ", ");
+  assert.equal(restoreMappings(mapping(after), after), mapping(before));
 });

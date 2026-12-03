@@ -979,6 +979,22 @@
         "job": 143977273493,
         "body": "Exact current native assertion output; existing snapshot header preserved"
       }
+    },
+    {
+      "path": "crates/vize/tests/snapshots/integration__build_declaration_emit_cli__build_dts_emits_declarations_alongside_compiled_js_slot_reexport.snap",
+      "frozen": "crates/vize/tests/snapshots/integration__build_declaration_emit_cli__build_dts_emits_declarations_alongside_compiled_js_slot_reexport.snap",
+      "before": {
+        "bytes": 18044,
+        "sha256": "83e6515dcb70de30b604881b2e72d7165468a194eb4bba6b010e973910872d13"
+      },
+      "after": {
+        "bytes": 18080,
+        "sha256": "e7e5647dfa60ace5d79500b58535cb271d5959df1bbbbfc547eec5574f5066b9"
+      },
+      "insertions": 2,
+      "observedRun": 47042989483,
+      "observedHead": "a332701029224e3a7a2a89eedd8a59ee95aa4837",
+      "observation": "Complete changed declaration captured in the authenticated CLI job diff; entire predecessor retained, exact inverse removes only the two readonly prop intersections."
     }
   ],
   "predecessors": {
@@ -991,6 +1007,11 @@
       "path": "tests/_fixtures/tooling/public-instance-props-output/additional-predecessors.json.gz",
       "bytes": 31325,
       "sha256": "e629164ad31e2b32a60f8aadf3528f30e6f1688da654760a00afe404d30cb46d"
+    },
+    {
+      "path": "tests/_fixtures/tooling/public-instance-props-output/queue-predecessors.json.gz",
+      "bytes": 4543,
+      "sha256": "4511b854ff1487e12969b267391e7a05a830e12e948cfabc644906d2c8fddeae"
     }
   ]
 }
