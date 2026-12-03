@@ -52,6 +52,12 @@ export declare const RequiredCtx: (props: { value: string }, ctx: { attrs: unkno
 export declare const OptionalCtx: (props: { value: string }, ctx?: { attrs: unknown }) => VNode;
 export declare const OptionalProps: (props?: { value: string }) => VNode;
 export declare const RestOnly: (...args: unknown[]) => VNode;
+
+type ExplicitResolverProps<T> = { value: T; render: (item: T) => string };
+export declare const ExplicitResolver: (<T>(props: ExplicitResolverProps<T>) => VNode) & {
+  __vizeResolveProps: <const T>(props: ExplicitResolverProps<T>) => { __ctx: { props: ExplicitResolverProps<T> } };
+};
+export declare function onlyAlpha(value: "Alpha"): string;
 "#;
 
 const OPTIONS: &str = r#"{

@@ -119,3 +119,55 @@ import { OptionalCtx, OptionalProps, RequiredCtx } from "./libs";
         "all declared value contracts remain checked"
     );
 }
+
+#[test]
+fn explicit_callback_resolvers_keep_their_existing_inference_priority() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    // Canon's explicit resolver owns this const-generic parameter. Vue-tsc
+    // does not consume this metadata; its ordinary call is not this oracle.
+    let actual = check(
+        "vnode-functions-explicit-resolver-valid",
+        r#"<script setup lang="ts">
+import { ExplicitResolver, onlyAlpha } from './libs';
+</script>
+<template>
+  <ExplicitResolver :value="{ name: 'Alpha' }" :render="item => onlyAlpha(item.name)" />
+</template>
+"#,
+    );
+    assert_eq!(
+        actual,
+        Vec::new(),
+        "the explicit owner preserves literal inference"
+    );
+}
+
+#[test]
+fn explicit_callback_resolvers_keep_the_complete_member_error() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let actual = check(
+        "vnode-functions-explicit-resolver-invalid",
+        r#"<script setup lang="ts">
+import { ExplicitResolver, onlyAlpha } from './libs';
+</script>
+<template>
+  <ExplicitResolver :value="{ name: 'Alpha' }" :render="item => item.missing" />
+</template>
+"#,
+    );
+    let expected: Diagnostics = vec![(
+        "src/App.vue".into(),
+        Some(2339),
+        cstr!(
+            "5:70:error Property 'missing' does not exist on type '{{ readonly name: \"Alpha\"; }}'."
+        ),
+    )];
+    assert_eq!(
+        actual, expected,
+        "the explicit owner retains the entire diagnostic vector"
+    );
+}
