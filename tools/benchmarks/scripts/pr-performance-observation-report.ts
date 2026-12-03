@@ -6,6 +6,7 @@ import { sha256, writeJson } from "./pr-performance-observation-evidence.ts";
 import type { binaryEvidence, corpusInventory } from "./pr-performance-observation-evidence.ts";
 import type { BenchmarkResult } from "./compare-pr-results.ts";
 import type { Lane, Options } from "./pr-performance-observation.ts";
+import { OBSERVATION_CACHE_POLICY } from "./pr-performance-invocation-cache.ts";
 
 export function writeObservationReport(context: {
   options: Options;
@@ -20,7 +21,7 @@ export function writeObservationReport(context: {
   const { options, corpus, after, unchanged, binaries, backend, vue, results } = context;
   const { out } = options;
   const report = {
-    schemaVersion: 1,
+    schemaVersion: 2,
     advisory: true,
     failOnRegression: false,
     source: { base: options.baseSource, head: options.headSource },
@@ -49,7 +50,9 @@ export function writeObservationReport(context: {
       processFresh: true,
       coldQualified: false,
       osPageCache: "warmed by warmups; never flushed",
-      persistentCaches: "may exist; not independently excluded",
+      cachePolicy: OBSERVATION_CACHE_POLICY,
+      persistentCaches:
+        "supported Canon/XDG/TMP roots start empty per invocation; other caches are not excluded",
       latencyIncludes:
         "spawn and bounded timeout supervisor when available; no concurrent base/head samples",
       rss: "separate one-sample GNU time max RSS in bytes; process/waited-descendant maximum, not simultaneous process-tree RSS or sum",
@@ -85,7 +88,7 @@ export function writeObservationReport(context: {
     "",
     `Base: [${options.baseSource.slice(0, 12)}](https://github.com/ubugeeei-prod/vize/commit/${options.baseSource}) · Head: [${options.headSource.slice(0, 12)}](https://github.com/ubugeeei-prod/vize/commit/${options.headSource})`,
     "",
-    "Advisory only. Fresh processes with warmups; persistent caches may exist. This is not the cold 500 ms qualification.",
+    "Advisory only. Fresh processes and empty supported Canon/XDG/TMP roots per invocation; HOME is preserved. Other caches are not excluded. This is not the cold 500 ms qualification.",
     `${results.filter((row) => row.comparison.availability === "observed").length} observed lanes; ${results.filter((row) => row.comparison.availability === "unavailable").length} unavailable lanes.`,
     "",
     "| Lane | Base ms | Head ms | Paired ratio | Max RSS base/head | Observation |",

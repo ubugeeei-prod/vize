@@ -17,6 +17,11 @@ import {
 import { join, relative, resolve } from "node:path";
 import { performance } from "node:perf_hooks";
 import { laneEnvironment } from "./compare-pr-lanes.ts";
+import {
+  OBSERVATION_CACHE_POLICY,
+  withObservationCache,
+} from "./pr-performance-invocation-cache.ts";
+import type { ObservationCache } from "./pr-performance-invocation-cache.ts";
 
 export function sha256(file: string): string {
   const hash = createHash("sha256"),
@@ -88,6 +93,30 @@ export function parseGnuTime(text: string): number | null {
 }
 
 export function runObservation(options: Invocation) {
+  return withObservationCache(options.cwd, (cache) =>
+    runObservationIn(
+      { ...options, env: { ...options.env, ...cache.env } },
+      {
+        policy: OBSERVATION_CACHE_POLICY.id,
+        root: cache.root,
+        cwdPhysical: cache.cwdPhysical,
+        roots: cache.env,
+        emptyBefore: true,
+      },
+    ),
+  );
+}
+
+function runObservationIn(
+  options: Invocation,
+  cache: {
+    policy: string;
+    root: string;
+    cwdPhysical: string;
+    roots: ObservationCache["env"];
+    emptyBefore: boolean;
+  },
+) {
   mkdirSync(options.rawDir, { recursive: true });
   const timedOutByWrapper = process.platform === "linux" && existsSync("/usr/bin/timeout");
   let executable = options.executable,
@@ -112,6 +141,7 @@ export function runObservation(options: Invocation) {
           error: "GNU time unavailable",
           wallMs: null,
           maxRssBytes: null,
+          cache,
         },
         stdout: "",
         stderr: "",
@@ -154,6 +184,7 @@ export function runObservation(options: Invocation) {
     maxRssBytes:
       options.memory && existsSync(timeFile) ? parseGnuTime(readFileSync(timeFile, "utf8")) : null,
     rawDir: resolve(options.rawDir),
+    cache,
   };
   writeJson(join(options.rawDir, "invocation.json"), receipt);
   return { receipt, stdout: result.stdout ?? "", stderr: result.stderr ?? "" };
