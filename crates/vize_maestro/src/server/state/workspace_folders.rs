@@ -1,7 +1,7 @@
 //! Per-workspace-folder configuration contexts for multi-root sessions.
 //!
 //! `initialize` may carry several `workspaceFolders` (#3240). The primary
-//! root (rootUri, or the first folder) initializes the primary owner. Native
+//! root (rootUri, or the first file folder) initializes the primary owner. Native
 //! document requests use isolated lazy project owners, while capabilities
 //! cover the session's composite roots. Each folder gets its own linter context:
 //! a folder that ships its own `vite.config.*` uses that config, and a
@@ -140,18 +140,18 @@ impl ServerState {
     }
 
     /// Resolve the primary workspace root from `initialize`: `rootUri` when
-    /// present, otherwise the first workspace folder.
+    /// usable, otherwise the first workspace folder with a filesystem path.
     pub(crate) fn primary_workspace_path(&self, params: &InitializeParams) -> Option<PathBuf> {
         params
             .root_uri
             .as_ref()
             .and_then(|u| u.to_file_path().ok())
             .or_else(|| {
-                params
-                    .workspace_folders
-                    .as_ref()
-                    .and_then(|f| f.first())
-                    .and_then(|f| f.uri.to_file_path().ok())
+                params.workspace_folders.as_ref().and_then(|folders| {
+                    folders
+                        .iter()
+                        .find_map(|folder| folder.uri.to_file_path().ok())
+                })
             })
     }
 
