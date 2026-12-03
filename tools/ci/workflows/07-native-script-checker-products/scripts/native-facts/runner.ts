@@ -9,6 +9,7 @@ import {
   mkdirSync,
   openSync,
   readFileSync,
+  readdirSync,
   realpathSync,
   writeFileSync,
 } from "node:fs";
@@ -16,14 +17,25 @@ import { basename, dirname, isAbsolute, join, relative, resolve } from "node:pat
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { availableParallelism, cpus, release, totalmem } from "node:os";
 import { fixtures } from "./fixtures.ts";
+import { sourceWorldFixtureBytes } from "./source-world-fixtures.ts";
+import {
+  expectedNativeSourceCounts,
+  expectedSourceWorldCounts,
+  validateSourceCheckpoints,
+  validateSourceCustody,
+  validateSourceWorlds,
+} from "./source-world-evidence.ts";
 import { budget, budgetControlTests, validateSupervision } from "./budget.ts";
 import {
   array,
   buildArtifact,
+  buildArgv,
+  buildFeatures,
   commands,
   creusotPin,
   diffArgv,
   equal,
+  featureMetadataArgv,
   invariant,
   json,
   locks,
@@ -46,6 +58,12 @@ import type { Lane, MetadataCounts } from "./evidence.ts";
 const here = dirname(fileURLToPath(import.meta.url));
 const example = "native_script_facts_observer";
 const overlayRelative = `crates/vize_atelier_sfc/examples/${example}.rs`;
+const overlayModuleDirectory = `crates/vize_atelier_sfc/examples/${example}`;
+const overlays = [overlayRelative, `${overlayModuleDirectory}/source_world_adapter.rs`, `${overlayModuleDirectory}/source_world_common.rs`];
+const driverFiles = [
+  "runner.ts","evidence.ts","evidence.test.ts","fixtures.ts","observer.rs","protocol.json","budget.ts","budget.test.ts","budget-fixture.ts",
+  "source-world-fixtures.ts","source-world-evidence.ts","source-world-tests.ts","source-world-common.rs","source-world-baseline.rs","source-world-candidate.rs",
+];
 const fixtureBytes = Buffer.from(JSON.stringify(fixtures));
 function writeJson(path: string, value: unknown): void {
   writeFileSync(path, JSON.stringify(value, null, 2) + "\n", { flag: "wx" });
@@ -169,19 +187,8 @@ function gitText(cwd: string, argv: readonly string[], directory: string): strin
 }
 function driverCopy(directory: string): void {
   mkdirSync(directory);
-  const files = [
-    "runner.ts",
-    "evidence.ts",
-    "evidence.test.ts",
-    "fixtures.ts",
-    "observer.rs",
-    "protocol.json",
-    "budget.ts",
-    "budget.test.ts",
-    "budget-fixture.ts",
-  ];
   const records: { name: string; sha256: string }[] = [];
-  for (const name of files) {
+  for (const name of driverFiles) {
     const bytes = plain(join(here, name));
     writeFileSync(join(directory, name), bytes, { flag: "wx" });
     records.push({ name, sha256: sha(bytes) });
@@ -262,7 +269,7 @@ export function verifyPlan(): Record<string, unknown> {
     protocol.witnesses,
     {
       baselineTests: 59,
-      candidateTests: 71,
+      candidateTests: 116,
       observationCasesPerLane: 48,
       cacheGroupsPerLane: 8,
       cacheFullSnapshotsPerLane: 23,
@@ -272,12 +279,16 @@ export function verifyPlan(): Record<string, unknown> {
       publicTypeImportLookupsPerLane: 32,
       publicTypePropertyResultsPerLane: 64,
       publicTypeEventResultsPerLane: 24,
+      originalSourceWorldsPerLane: 8,
+      originalSourceWorldCheckpointsPerLane: 168,
+      originalSourceWorldCounts: expectedSourceWorldCounts,
+      candidateActualOriginalOwners: expectedNativeSourceCounts,
     },
     "frozen positive counts changed",
   );
   invariant(
     protocol.typeWorldScope ===
-      "opt-in original fact custody and neutral lookup; compatibility string properties/events retained",
+      "opt-in retained original module snapshots and native structural queries; mutable public string APIs remain compatibility",
     "native type-world scope changed",
   );
   equal(
@@ -287,21 +298,21 @@ export function verifyPlan(): Record<string, unknown> {
   );
   equal(
     protocol.buildArgv,
-    [
-      "build",
-      "--locked",
-      "--profile",
-      "ci",
-      "-p",
-      "vize_atelier_sfc",
-      "--features",
-      "script-binding-products",
-      "--example",
-      example,
-      "--message-format=json-render-diagnostics",
-    ],
+    {baseline:buildArgv("baseline"),candidate:buildArgv("candidate")},
     "frozen native build command changed",
   );
+  equal(protocol.featureMetadataArgv,{baseline:featureMetadataArgv("baseline"),candidate:featureMetadataArgv("candidate")},"full owning selected feature graphs changed");
+  equal(protocol.sourceWorld,{
+    fixtureSha256:sha(sourceWorldFixtureBytes),
+    schema:"vize.original-type-source-custody.v1",
+    root:"/tmp/native-type-snapshot-reference",
+    comparison:"all eight entire ordered module/lookup/property/event packets; separate actual ownership and cache custody",
+    commonSha256:sha(plain(join(here,"source-world-common.rs"))),
+    adapters:{baseline:sha(plain(join(here,"source-world-baseline.rs"))),candidate:sha(plain(join(here,"source-world-candidate.rs")))},
+    buildFeatures:{baseline:buildFeatures("baseline"),candidate:buildFeatures("candidate")},
+    nativeFileUnitCheckerAuthorityGranted:false,
+    oldStringApiIndependentGrammar:true,
+  },"frozen original-source comparison/witness/adapter contract changed");
   return protocol;
 }
 function outside(parent: string, leaf: string): string {
@@ -335,7 +346,7 @@ function verifySource(
   )
     .split("\0")
     .filter((name) => name.length > 0);
-  equal(untracked, overlayAllowed ? [overlayRelative] : [], "unexpected untracked source overlay");
+  equal(untracked, overlayAllowed ? [...overlays].sort() : [], "unexpected untracked source overlay");
   for (const [path, hash] of Object.entries(locks[lane])) {
     const bytes = plain(join(root, path));
     const retained = join(artifact, "owning-locks", suffix, path);

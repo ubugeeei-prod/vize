@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { cacheNames, fixtures } from "./fixtures.ts";
+import {additionalOriginalTypeTests,nativeGraphTests,admittedDeclarationTests} from "./source-world-tests.ts";
 export type Lane = "baseline" | "candidate";
 export const source = {
   baseline: {
@@ -7,11 +8,11 @@ export const source = {
     tree: "f3acb5eab85933160eafb049f044261ac3e4e519",
   },
   candidate: {
-    head: "9e1eeef944c1f6d918819597cf3f886419b1dd88",
-    tree: "0e754c7af3bc757f018d4b14ec00745d35338657",
+    head: "800927d4baeb51c7fbc337afb59e14398ef8d5b2",
+    tree: "c324ebf432a64fd277c85252371872a5b045275e",
   },
 } as const;
-export const patchSha256 = "5dd57ffd96670ac99ecf529eff4d880c7ea422ae66e683cf147e4e078961e621";
+export const patchSha256 = "4a811a711f0c361612e8529501fc7678f9e2857774a82ff4c0cd7f0158923d7f";
 export const diffArgv = [
   "-c",
   "core.quotePath=true",
@@ -44,8 +45,9 @@ export const locks: Readonly<Record<Lane, Readonly<Record<string, string>>>> = {
   baseline: baselineLocks,
   candidate: {
     ...baselineLocks,
+    "Cargo.lock": "9267ca6e86f728b225846ed624fedc00bbf7c212dbd1854431448c9cd4847a05",
     "crates/vize_incremental/providers/graph/Cargo.lock":
-      "bdb491981cca8de76aec50b5d5226e8168bff0800ee3af9e596b971bedb487ff",
+      "362ea01ad7948be25ff8abd1fe0af15e9ead6aeccf11612b4b82f1c2f396b5ab",
   },
 };
 export const creusotPin = {
@@ -59,6 +61,42 @@ export const metadataContexts = [
   { id: "zed", manifest: "editors/zed/Cargo.toml", packages: 86 },
   { id: "creusot", manifest: "tests/formal/creusot/Cargo.toml", packages: 44 },
 ] as const;
+export function buildFeatures(lane:Lane):string[]{return ["script-binding-products",...(lane==="candidate"?["original-type-snapshot"]:[])];}
+export function buildArgv(lane:Lane):string[]{return ["build","--locked","--profile","ci","-p","vize_atelier_sfc","--features",buildFeatures(lane).join(","),"--example","native_script_facts_observer","--message-format=json-render-diagnostics"];}
+export function featureMetadataArgv(lane:Lane):string[]{return ["metadata","--locked","--format-version","1","--features",buildFeatures(lane).map(feature=>"vize_atelier_sfc/"+feature).join(",")];}
+export const selectedFeatureGraphs={
+ baseline:{
+  vize_atelier_sfc:["default","native","script-binding-products","ssr-production-comparison"],
+  vize_l1_to_l2:["ir-views"],
+  vize_l1:["authored-script-queries","diagnostic-edit-selection","ir-views","program-snapshot"],
+  vize_l2:["composed-template-analysis","ir-views","script-declaration-queries"],
+  vize_croquis:["observed-script-effects"],
+ },
+ candidate:{
+  vize_atelier_sfc:["default","native","original-type-snapshot","script-binding-products","ssr-production-comparison"],
+  vize_l1_to_l2:["ir-views","original-type-contracts","script-effect-queries"],
+  vize_l1:["authored-script-queries","diagnostic-edit-selection","ir-views","program-snapshot"],
+  vize_l2:["composed-template-analysis","ir-views","script-declaration-queries","script-effect-queries"],
+  vize_croquis:[],
+ },
+} as const;
+export function validateFeatureMetadata(value:unknown,lane:Lane){
+ const counts=validateMetadata(value,497),metadata=record(value,"complete owning feature metadata");
+ const packages=array(metadata.packages,"all packages").map(value=>record(value,"package")),nodes=array(record(metadata.resolve,"full resolver").nodes,"all resolver nodes").map(value=>record(value,"node"));
+ for(const [name,features]of Object.entries(selectedFeatureGraphs[lane])){
+  const matches=packages.filter(row=>row.name===name);equal(matches.length,1,"one actual owning package "+name);const pkg=matches[0];invariant(pkg!==undefined,"owning package absent");equal(pkg.version,"0.474.0","actual owning version");
+  const matchesNode=nodes.filter(row=>row.id===pkg.id);equal(matchesNode.length,1,"one owning feature node "+name);const node=matchesNode[0];invariant(node!==undefined,"owning node absent");equal(node.features,features,"full actual enabled owning features "+name);
+  const edges=record(pkg.features,"actual declared feature edges");
+  if(name==="vize_atelier_sfc"){
+   equal(edges["script-binding-products"],lane==="baseline"?["vize_croquis/observed-script-effects","vize_l2/script-declaration-queries"]:["vize_l1_to_l2/script-effect-queries"],"actual selected compiler producer edge");
+   if(lane==="candidate")equal(edges["original-type-snapshot"],["vize_l1_to_l2/original-type-contracts"],"actual native snapshot producer edge");
+  }
+  if(lane==="candidate"&&name==="vize_l1_to_l2"){
+   equal(edges["original-type-contracts"],["vize_l1/authored-script-queries"],"actual original AST declaration owner feature");equal(edges["script-effect-queries"],["vize_l2/script-effect-queries"],"actual neutral effect feature edge");
+  }
+ }
+ return{...counts,ownerFeatures:selectedFeatureGraphs[lane]};
+}
 export function metadataCommands(): { id: string; argv: string[]; packages: number }[] {
   return metadataContexts.map((context) => ({
     id: context.id,
@@ -789,7 +827,7 @@ export function commands(lane: Lane): TestCommand[] {
       command(
         "original-type-contracts",
         "vize_l1_to_l2",
-        "script_type_world::tests::",
+        "script_type_world::",
         [
           "original_declarations_keep_ordered_raw_ranges_profiles_and_generic_binders",
           "original_member_facts_preserve_distinct_property_and_event_key_policies",
@@ -798,13 +836,15 @@ export function commands(lane: Lane): TestCommand[] {
           "opaque_queries_reject_a_different_owner_even_for_the_same_original_program",
           "original_import_arguments_and_attributes_remain_observable_without_completeness_authority",
           "ordinary_and_setup_contracts_keep_their_actual_selected_blocks_and_query_owners",
-        ].map((name) => "script_type_world::tests::" + name),
+        ].map((name) => "script_type_world::tests::" + name).concat([...additionalOriginalTypeTests]),
         ["original-type-contracts"],
       ),
+      command("owning-admitted-declarations","vize_l1","embed::authored_program::declarations::admitted::tests::",[...admittedDeclarationTests],["authored-script-queries"]),
+      command("native-original-type-snapshot","vize_atelier_sfc","script::context::native_type_world::tests::",[...nativeGraphTests],["original-type-snapshot"]),
     );
   invariant(
-    result.length === (lane === "baseline" ? 9 : 11) &&
-      result.flatMap((command) => command.tests).length === (lane === "baseline" ? 59 : 71),
+    result.length === (lane === "baseline" ? 9 : 13) &&
+      result.flatMap((command) => command.tests).length === (lane === "baseline" ? 59 : 116),
     "frozen test command/name counts changed",
   );
   return result;
@@ -856,6 +896,7 @@ export function buildArtifact(
   bytes: Uint8Array,
   overlay: string,
   expectedExecutable: string,
+  lane?: Lane,
 ): void {
   const artifacts: Record<string, unknown>[] = [];
   let finished = 0;
@@ -887,6 +928,7 @@ export function buildArtifact(
             row.fresh === false,
           "observer artifact/source/fresh-build custody failed",
         );
+        if(lane!==undefined){equal(names(row.features,"actual build features"),["default","native",...buildFeatures(lane)].sort(),"actual normal package feature identity");equal(row.profile,{opt_level:"0",debuginfo:0,debug_assertions:true,overflow_checks:true,test:false},"actual normal CI build profile");equal([target.crate_types,target.edition,target.doc,target.doctest,target.test],[["bin"],"2024",false,false,false],"actual normal example target identity");invariant(string(row.package_id,"actual owning package").endsWith("/crates/vize_atelier_sfc#0.474.0"),"actual owning package/version identity");}
         artifacts.push(row);
       }
     }

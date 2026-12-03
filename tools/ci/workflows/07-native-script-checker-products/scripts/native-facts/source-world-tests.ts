@@ -1,0 +1,52 @@
+/** Exact positive Rust identities from frozen800 source; no runtime discovery. */
+export const additionalOriginalTypeTests: readonly string[] = Object.freeze([
+  "script_type_world::query_tests::original_local_property_queries_match_the_independent_compatibility_module_parser",
+  "script_type_world::query_tests::original_local_event_queries_match_whole_compatibility_results_in_source_order",
+  "script_type_world::query_tests::local_contracts_never_capture_generic_binders_or_claim_unresolved_imports",
+  "script_type_world::query_tests::mutable_public_worlds_and_equal_source_bytes_cannot_forge_an_original_query",
+  "script_type_world::query_tests::separate_original_blocks_keep_distinct_property_types_and_foreign_query_refusals",
+  "script_type_world::query_tests::imported_utilities_refuse_while_genuine_unshadowed_and_value_only_utilities_stay_supported",
+  "script_type_world::query_tests::unsupported_type_bindings_and_global_augmentations_expose_the_legacy_false_complete_result",
+  "script_type_world::query_tests::unsupported_ambient_module_ranges_refuse_utility_authority_without_a_nested_walk",
+  "script_type_world::query_tests::original_scope_binding_names_spans_kinds_and_global_refusal_ranges_are_retained",
+  "script_type_world::module_tests::original_module_rows_keep_import_exports_generics_heritage_and_dependency_names",
+  "script_type_world::module_tests::compatibility_arc_rows_share_identity_then_cow_mutation_does_not_create_or_change_native_queries",
+  "script_type_world::module_tests::recovered_compatibility_rows_stay_partial_and_cannot_publish_an_original_carrier",
+  "script_type_world::module_tests::compatibility_module_observation_keeps_the_real_ts_and_tsx_parse_profiles",
+  "script_type_world::admitted_tests::admitted_original_type_facts_keep_the_actual_program_profiles_frame_and_whole_rows",
+  "script_type_world::admitted_tests::equal_bytes_from_a_different_original_root_cannot_supply_an_admitted_type_frame",
+  "script_type_world::admitted_tests::a_real_expression_owner_cannot_be_replaced_with_an_authored_program_type_wrapper",
+  "script_type_world::admitted_tests::original_type_observation_does_not_promote_a_refused_semantic_file",
+  "script_type_world::sfc::tests::selected_original_roles_feed_one_module_in_ordinary_then_setup_order",
+  "script_type_world::sfc::tests::original_type_module_does_not_admit_a_semantically_refused_call_body",
+  "script_type_world::sfc::tests::shared_compatibility_rows_cannot_replace_original_role_facts_after_cow",
+  "script_type_world::sfc::tests::external_selected_script_cannot_be_replaced_with_an_empty_type_module",
+  "script_type_world::sfc::retained::tests::retained_sfc_type_rows_keep_the_same_original_owner_after_external_rc_drop",
+  "script_type_world::sfc::retained::tests::retained_sfc_public_cow_rows_cannot_mutate_the_original_neutral_facts"
+]);
+export const nativeGraphTests: readonly string[] = Object.freeze([
+  "script::context::native_type_world::tests::retained_snapshot_queries_match_complete_old_world_rows_properties_and_events",
+  "script::context::native_type_world::tests::foreign_equal_bytes_or_foreign_snapshot_cannot_bind_a_root_version",
+  "script::context::native_type_world::tests::native_query_owner_and_public_cow_mutation_are_separate",
+  "script::context::native_type_world::tests::private_dependency_cache_keeps_actual_programs_and_new_snapshot_does_not_reuse_them",
+  "script::context::native_type_world::tests::missing_ambiguous_and_cyclic_exports_remain_explicit_native_lookup_results",
+  "script::context::native_type_world::tests::imported_sfc_keeps_two_actual_original_frames_and_whole_module_rows",
+  "script::context::native_type_world::tests::recovered_dependency_keeps_real_diagnostics_and_cannot_publish_complete_props",
+  "script::context::native_type_world::tests::lexical_type_shadows_and_observed_ambient_scopes_do_not_become_builtin_utilities",
+  "script::context::native_type_world::tests::unshadowed_utilities_and_value_only_names_keep_the_old_complete_ordered_result",
+  "script::context::native_type_world::tests::generics_keep_old_raw_catalog_policy_and_import_options_remain_explicitly_unqualified",
+  "script::context::native_type_world::tests::module_cap_uses_the_same_follow_order_and_retains_a_typed_incomplete_boundary",
+  "script::context::native_type_world::tests::lexical::importing_scope_collisions_refuse_before_the_complete_target_declaration",
+  "script::context::native_type_world::tests::lexical::namespace_head_collision_cannot_be_hidden_by_a_valid_qualified_target",
+  "script::context::native_type_world::tests::lexical::local_forwarding_intermediate_checks_its_own_original_lexical_bindings",
+  "script::context::native_type_world::tests::lexical::valid_imports_with_value_only_names_keep_the_complete_old_ordered_result"
+]);
+export const admittedDeclarationTests: readonly string[] = Object.freeze([
+  "embed::authored_program::declarations::admitted::tests::actual_program_comments_names_and_statement_order_keep_the_same_owner",
+  "embed::authored_program::declarations::admitted::tests::declaration_transport_preserves_each_actual_compiler_profile",
+  "embed::authored_program::declarations::admitted::tests::equal_text_from_a_foreign_root_cannot_mint_original_admission",
+  "embed::authored_program::declarations::admitted::tests::decoded_attribute_programs_cannot_stand_in_for_verbatim_script_bytes",
+  "embed::authored_program::declarations::admitted::tests::an_expression_wrapper_cannot_supply_a_whole_script_program",
+  "embed::authored_program::declarations::admitted::tests::recovered_native_observations_remain_visible_without_declaration_admission",
+  "embed::authored_program::declarations::admitted::tests::original_flow_refusal_cannot_be_promoted_to_plain_javascript"
+]);

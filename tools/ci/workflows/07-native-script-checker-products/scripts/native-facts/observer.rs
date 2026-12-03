@@ -12,6 +12,10 @@ use vize_carton::{Allocator, CompactString, SourceRoot, cstr};
 use vize_croquis::script_parser::{ScriptParses, with_shared_parse};
 use vize_l1::embed::authored_program::AuthoredProgram;
 use vize_l2::query::script::ScriptDeclarations;
+#[path = "native_script_facts_observer/source_world_adapter.rs"]
+mod source_world_adapter;
+#[path = "native_script_facts_observer/source_world_common.rs"]
+mod source_world_common;
 #[derive(Debug)]
 struct FrameFailure(vize_l0::SourceFrameError);
 impl core::fmt::Display for FrameFailure {
@@ -96,6 +100,7 @@ struct Report {
     observations: Vec<Observation>,
     cache: Vec<CacheObservation>,
     type_world: Vec<Value>,
+    source_world: Vec<Value>,
 }
 
 fn grammar(lang: Option<&str>) -> SourceType {
@@ -534,6 +539,11 @@ fn type_world() -> Vec<Value> {
     output
 }
 fn main() -> Result<(), Box<dyn Error>> {
+    if env::args_os().len() != 4 {
+        return Err(
+            "exact old fixtures, source-world fixtures and custody output paths required".into(),
+        );
+    }
     let input = env::args_os()
         .nth(1)
         .ok_or("fixture manifest argument required")?;
@@ -546,11 +556,26 @@ fn main() -> Result<(), Box<dyn Error>> {
         .into_iter()
         .map(observe)
         .collect::<Result<Vec<_>, _>>()?;
+    let source_input = env::args_os()
+        .nth(2)
+        .ok_or("source-world input argument required")?;
+    let custody_output = env::args_os()
+        .nth(3)
+        .ok_or("source-world custody output argument required")?;
+    let cache = cache();
+    let type_world = type_world();
+    source_world_common::write_json(
+        &Path::new(&custody_output).with_extension("legacy.json"),
+        &serde_json::json!({"schema":"vize.native-script-facts-observation.v1","observations":&observations,"cache":&cache,"typeWorld":&type_world}),
+    )?;
+    let source_world =
+        source_world_adapter::observe(Path::new(&source_input), Path::new(&custody_output))?;
     let report = Report {
         schema: "vize.native-script-facts-observation.v1",
         observations,
-        cache: cache(),
-        type_world: type_world(),
+        cache,
+        type_world,
+        source_world,
     };
     serde_json::to_writer(io::stdout().lock(), &report)?;
     Ok(())
