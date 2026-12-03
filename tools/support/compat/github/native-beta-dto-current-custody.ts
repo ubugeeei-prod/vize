@@ -93,8 +93,8 @@ export const watcherSuccessor = {
   rootWarningSha256: "4082dae412fd9211f2a94f3716c4b4b4976a0b496d9b77d25634db581d37db47",
   rootWarningRuntimeSha256: "7b0fe115ad5867dff5641fb509658b44ffac62c311e8efca5247ca76d03cf477",
   dispositionPath: "tests/tooling/support/native-beta-dto/role-disposition.ts",
-  dispositionSha256: "e452c9d551d70e2a4db2cd35ea78f3367b57ad2579b38c251b2b662963f3b8be",
-  dispositionRuntimeSha256: "e2a3940a91129b16b57012da37610cac689defbe2719f1b63a769bf1e281e731",
+  dispositionSha256: "f044af8f7f0d5a9cbfd0bc95a6508c3ae4a9dba0277c36a4c10411d76475c3a2",
+  dispositionRuntimeSha256: "960cb7079dc6e5bf165fd3a65fb87acb13d9d3abc108fe525c96f6f61e8e0375",
   membershipId: "source-owned-config-membership-route-41214579457",
   membershipPath: "tests/tooling/support/native-beta-dto/configuration-membership.ts",
   membershipSha256: "bf8807fdcd364dd4965184e4548bb9ceb113941aa53093ed7a31a82ac3d6842f",
@@ -122,8 +122,13 @@ export const postAckDependencies = [
   ],
   [
     "tests/tooling/support/native-beta-dto/historical-acknowledged-root-warning.ts",
-    "a494626920b734bc4cb2b479a52eb31ac893719d09c0f34f9a9d2d37bb56f7e4",
-    "7f821c6be05ad543a51cf02b326b89390f1e795b5fd5d0245048001c861d7338",
+    "99f116f7d53ae6f524fa08028f8f9bd7360ee3fffd13459a36743b4361143683",
+    "63bb08baff56e3b4f49197903ccf9036ae96491ad6e29f1d775305e48b7c523e",
+  ],
+  [
+    "tests/tooling/support/native-beta-dto/historical-completed-root-warning.ts",
+    "dd8853c416d79c030fa34a3810b5338644f828d82240ba4f7b82e690648f60fb",
+    "ba5d7bced0931347585e26aa3794bbb6754132b9a5254dc33410b429f3858778",
   ],
   [
     "tests/tooling/support/native-beta-dto/historical-registered-unavailable-root-warning.ts",

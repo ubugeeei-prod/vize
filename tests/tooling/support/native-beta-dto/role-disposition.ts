@@ -13,7 +13,14 @@ interface DispositionInput {
   watcher: readonly { boundary: string }[];
   split: readonly RegistrationObservation[];
   terminal: readonly RegistrationObservation[];
-  rootWarnings: readonly { observation: { kind: string; stderrOutputComplete: boolean } }[];
+  rootWarnings: readonly {
+    observation: {
+      kind: string;
+      stderrOutputComplete: boolean;
+      observedRootRegistrationAcknowledged?: boolean;
+      rawIOComplete?: boolean;
+    };
+  }[];
 }
 
 /** Format already-verified observations without treating a baseline transcript as credit. */
@@ -96,12 +103,17 @@ export function buildRoleDisposition(input: DispositionInput) {
     ...(rootWatchWarningCount
       ? {
           nativeQualification: false,
-          observedRootRegistrationAcknowledged: true,
+          observedRootRegistrationAcknowledged: input.rootWarnings.every(
+            (row) => row.observation.observedRootRegistrationAcknowledged !== false,
+          ),
           rootWatchWarningKinds: input.rootWarnings.map((row) => row.observation.kind),
         }
       : {}),
     ...(terminalStderrCount || rootWarningUnknown
       ? { stderrOutputComplete: false, rawIOComplete: false, nativeQualification: false }
+      : {}),
+    ...(input.rootWarnings.some((row) => row.observation.rawIOComplete === false)
+      ? { rawIOComplete: false }
       : {}),
   };
 }
