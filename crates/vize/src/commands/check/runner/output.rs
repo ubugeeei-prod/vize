@@ -156,23 +156,13 @@ fn report_executions(
     let profile_artifact_time = profile_artifact_start.elapsed();
 
     let diagnostics_render_start = Instant::now();
-    let needs_rendered_diagnostics = args.format == "json" || !args.quiet;
     let mut reported_raw = Vec::new();
-    let mut total_errors = 0;
-    let mut total_warnings = 0;
     for execution in executions {
         for diagnostic in &execution.result.diagnostics {
             if is_reported(&execution.reported_files, &diagnostic.file, canonical_paths)
                 && !is_suppressed_false_positive(diagnostic)
             {
-                match diagnostic.severity {
-                    1 => total_errors += 1,
-                    2 => total_warnings += 1,
-                    _ => {}
-                }
-                if needs_rendered_diagnostics {
-                    reported_raw.push(diagnostic.clone());
-                }
+                reported_raw.push(diagnostic.clone());
             }
         }
     }
@@ -184,14 +174,10 @@ fn report_executions(
     } else {
         (Vec::new(), Vec::new())
     };
-    let diagnostics = if needs_rendered_diagnostics {
-        render_diagnostics(
-            if digested { &listed } else { &reported_raw },
-            args.format != "json",
-        )
-    } else {
-        RenderedDiagnostics::new()
-    };
+    let diagnostics = render_diagnostics(
+        if digested { &listed } else { &reported_raw },
+        args.format != "json",
+    );
     let digest_text = vize_l0::profile!(
         "cli.check.report.digest",
         digest::render(
@@ -201,6 +187,14 @@ fn report_executions(
         )
     );
     let diagnostics_render_time = diagnostics_render_start.elapsed();
+    let total_errors = reported_raw
+        .iter()
+        .filter(|diagnostic| diagnostic.severity == 1)
+        .count();
+    let total_warnings = reported_raw
+        .iter()
+        .filter(|diagnostic| diagnostic.severity == 2)
+        .count();
     let emitted = emit_declarations(args, executions, total_errors)?;
     let total_time = start.elapsed();
     let import_time = executions
