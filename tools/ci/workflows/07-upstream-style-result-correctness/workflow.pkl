@@ -1,0 +1,95 @@
+import "../../lib/Actions.pkl" as ci
+
+name = "Upstream style result correctness (NONMERGE)"
+on { push { branches = new Listing { "ci/upstream-style-result-correctness-20261203-01" } } }
+permissions { contents = "read" }
+concurrency {
+  group = "upstream-style-result-correctness-${{ github.ref }}"
+  `cancel-in-progress` = false
+}
+jobs {
+  correctness {
+    name = "Original upstream output maps diagnostics and version custody"
+    `runs-on` = "ubuntu-24.04"
+    `timeout-minutes` = 60
+    env {
+      CARGO_BUILD_JOBS = "2"
+      CARGO_INCREMENTAL = "0"
+      RUST_MIN_STACK = "16777216"
+      RUSTUP_TOOLCHAIN = "1.100.0"
+      VIZE_UPSTREAM_RESULT_SOURCE_SHA = "ab26c26adf6dc4f7d92ca53cb039d7332c43f3b0"
+      VIZE_UPSTREAM_RESULT_SOURCE_TREE = "7701fa4bf9ef289881b21207bf6c1b4da2ff2580"
+      VIZE_UPSTREAM_RESULT_DRIVER_SHA = "${{ github.sha }}"
+      VIZE_LITERAL_CREUSOT_SOURCE = "${{ github.workspace }}/creusot-context"
+    }
+    steps = new Listing {
+      new Dynamic {
+        name = "Check out the workflow's scripts"
+        uses = ci.checkout
+        `timeout-minutes` = 2
+        with {
+          ref = "${{ github.workflow_sha }}"
+          path = ".vize-workflow-tools"
+          `persist-credentials` = false
+          `sparse-checkout-cone-mode` = false
+          `sparse-checkout` = "/.github/actions/stage-workflow-scripts/\n/tools/ci/lib/scripts/\n/tools/ci/workflows/07-upstream-style-result-correctness/scripts/"
+        }
+      }
+      new Dynamic {
+        name = "Stage scripts outside the source checkout"
+        uses = "./.vize-workflow-tools/.github/actions/stage-workflow-scripts"
+        `timeout-minutes` = 2
+      }
+      new Dynamic {
+        uses = ci.setupNode
+        `timeout-minutes` = 2
+        with {
+          `node-version` = "24.14.0"
+          `package-manager-cache` = false
+        }
+      }
+      ci.command("Reserve artifact packaging time", #"node "$VIZE_CI_FILES/literal-style-deadline.ts" "$RUNNER_TEMP/upstream-style-result-correctness""#)
+      new Dynamic {
+        uses = ci.checkout
+        `timeout-minutes` = 3
+        with {
+          ref = "ab26c26adf6dc4f7d92ca53cb039d7332c43f3b0"
+          path = "source"
+          `persist-credentials` = false
+        }
+      }
+      new Dynamic {
+        uses = ci.checkout
+        `timeout-minutes` = 3
+        with {
+          repository = "creusot-rs/creusot"
+          ref = "65349025c67e69fcd7479f1f420fa5904f69bc27"
+          path = "creusot-context"
+          `persist-credentials` = false
+        }
+      }
+      new Dynamic {
+        uses = ci.setupRust
+        `timeout-minutes` = 5
+        with { toolchain = "1.100.0" }
+      }
+      new Dynamic {
+        uses = "./source/.github/actions/setup-wild-http-recovery"
+        `timeout-minutes` = 3
+        with { `wild-version` = "0.9.0" }
+      }
+      ci.command("Verify complete original upstream result contracts", #"node "$VIZE_CI_FILES/driver.ts" "$GITHUB_WORKSPACE/source" "$RUNNER_TEMP/upstream-style-result-correctness""#)
+      new Dynamic {
+        name = "Retain complete result process capture and post-state evidence"
+        `if` = "always()"
+        uses = ci.uploadArtifact
+        with {
+          name = "upstream-style-result-correctness-${{ github.run_id }}"
+          path = "${{ runner.temp }}/upstream-style-result-correctness/*.json\n${{ runner.temp }}/upstream-style-result-correctness/*.bin\n${{ runner.temp }}/upstream-style-result-correctness/archives/**\n${{ runner.temp }}/upstream-style-result-correctness/entry-controls/**\n${{ runner.temp }}/upstream-style-result-correctness/references/*.json"
+          `if-no-files-found` = "error"
+          `retention-days` = 14
+        }
+      }
+    }
+  }
+}
