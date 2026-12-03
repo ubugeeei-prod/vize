@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "source": "1eeb313a6b27731e9b87a6e3958808070370bb8a",
-  "tree": "6468224e027447bdad47f9434381b78331230308",
+  "source": "e10124ee5af29de36b86b65583bb0dc1aa3edb1b",
+  "tree": "3fd55f857e34edd640e2498f67878149c36cbd5a",
   "rust": "1.100.0",
   "profile": "ci",
   "runtime": {
@@ -12,15 +12,8 @@
     {
       "package": "vize_maestro",
       "target": "vize_maestro",
-      "selector": [
-        "--lib"
-      ],
-      "requiredFeatures": [
-        "default",
-        "native",
-        "glyph",
-        "retained-program"
-      ],
+      "selector": ["--lib"],
+      "requiredFeatures": ["default", "native", "glyph", "retained-program"],
       "laws": [
         {
           "name": "ide::native_code_actions::authority_tests::native_byte_spans_keep_complete_lf_cr_crlf_and_supplementary_unicode_packets",
@@ -147,18 +140,39 @@
           "name": "ide::native_code_actions::ordered::tests::compacted_insertions_keep_text_order_boundary_refusals_and_later_ranges",
           "source": "crates/vize_maestro/src/ide/native_code_actions/ordered/tests.rs",
           "ignored": false
+        },
+        {
+          "name": "ide::code_action::ref_value::versioned_tests::ref_value_fixes_preserve_complete_legacy_and_versioned_utf16_packets",
+          "source": "crates/vize_maestro/src/ide/code_action/ref_value/versioned_tests.rs",
+          "ignored": false
+        },
+        {
+          "name": "ide::code_action::ref_value::versioned_tests::changed_closed_and_reopened_ref_value_snapshots_refuse_old_stamps_and_publish_fresh_packets",
+          "source": "crates/vize_maestro/src/ide/code_action/ref_value/versioned_tests.rs",
+          "ignored": false
+        },
+        {
+          "name": "ide::code_action::ref_value::versioned_tests::ref_value_fixes_refuse_copied_sources_foreign_documents_and_forged_versions",
+          "source": "crates/vize_maestro/src/ide/code_action/ref_value/versioned_tests.rs",
+          "ignored": false
+        },
+        {
+          "name": "ide::code_action::ref_value::versioned_tests::invalid_ref_value_byte_spans_refuse_without_partial_actions",
+          "source": "crates/vize_maestro/src/ide/code_action/ref_value/versioned_tests.rs",
+          "ignored": false
+        },
+        {
+          "name": "server::code_actions::versioned_ref_value_tests::ref_value_dispatch_binds_changed_and_reopened_actions_only_for_advertised_clients",
+          "source": "crates/vize_maestro/src/server/code_actions/versioned_ref_value_tests.rs",
+          "ignored": false
         }
       ]
     },
     {
       "package": "vize_l0",
       "target": "vize_l0",
-      "selector": [
-        "--lib"
-      ],
-      "requiredFeatures": [
-        "default"
-      ],
+      "selector": ["--lib"],
+      "requiredFeatures": ["default"],
       "laws": [
         {
           "name": "diag::fix::tests::owned_fix_constructors_preserve_the_complete_public_json_bytes",
@@ -180,10 +194,7 @@
     {
       "package": "vize_patina",
       "target": "integration",
-      "selector": [
-        "--test",
-        "integration"
-      ],
+      "selector": ["--test", "integration"],
       "requiredFeatures": [],
       "laws": [
         {
@@ -194,7 +205,7 @@
       ]
     }
   ],
-  "total": 29,
+  "total": 34,
   "files": [
     {
       "path": ".cargo/config.toml",
@@ -234,7 +245,19 @@
     },
     {
       "path": "crates/vize_maestro/src/ide/code_action.rs",
-      "sha256": "a562a0a2b943c1d30e693923b0d29e57ffaf666f68a256af46b6414271822245"
+      "sha256": "d26a67e4c3f16fa796c8c97e187c6dbcddc0f27a37aaaa24af15d4ecc8b2a525"
+    },
+    {
+      "path": "crates/vize_maestro/src/ide/code_action/ref_value.rs",
+      "sha256": "263a6c770b2fbcb47694048594a87db371d4c7429a680e82062056434407cea7"
+    },
+    {
+      "path": "crates/vize_maestro/src/ide/code_action/ref_value/versioned_tests.rs",
+      "sha256": "9c878d6cd73e253bb5607593b5bb37dc0b01ed9923f74bd525770cb9d11c847e"
+    },
+    {
+      "path": "crates/vize_maestro/src/ide/code_action/ref_value_tests.rs",
+      "sha256": "ed0386b275e80685bd737da112f2e7e85aecf33322281de5d62677586c23b52a"
     },
     {
       "path": "crates/vize_maestro/src/ide/code_action/script_lint.rs",
@@ -247,6 +270,10 @@
     {
       "path": "crates/vize_maestro/src/ide/code_action/script_lint_tests.rs",
       "sha256": "5b73778cd42ec53fbeb76f1119801e7dd374a5de5e8fd5fb421564ce796018c9"
+    },
+    {
+      "path": "crates/vize_maestro/src/ide/code_action/script_products.rs",
+      "sha256": "64c8959030b17b973d80ff2df169281d340d13f8a7bd3cb422f3ad588664e9ef"
     },
     {
       "path": "crates/vize_maestro/src/ide/code_action/versioned_lint_edits.rs",
@@ -322,11 +349,15 @@
     },
     {
       "path": "crates/vize_maestro/src/server/code_actions.rs",
-      "sha256": "3f03dad4dd160ef73ed1da132778ff9918e4956d87b6165dd6151b9baf9d744a"
+      "sha256": "122f285323c4375f28b7c85a1be2c09ee8e360920c6855239491c5588659b908"
     },
     {
       "path": "crates/vize_maestro/src/server/code_actions/versioned_jsx_tests.rs",
       "sha256": "27a37eec3640fce1435249c5de645c3e56600ef57a146ca7f91dd227815c2e05"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/code_actions/versioned_ref_value_tests.rs",
+      "sha256": "23465abc476c01e9f263076645f519cc23f4db0cf2bd26e0e540cecbafd74f8b"
     },
     {
       "path": "crates/vize_maestro/src/test_support.rs",
@@ -402,7 +433,7 @@
     },
     {
       "path": "docs/davinci/decisions/2026-11-19-6876-one-fix-type.md",
-      "sha256": "3e60733fdc8b3d529209e1b45dd5c1ef8147bd98e0727b40ea4316299e27e5ef"
+      "sha256": "8b33652c1369a0ff27d9e5370eff7b81a38382aa5103274781156e8e6770e091"
     },
     {
       "path": "docs/davinci/plan/storage-inventory.tsv",

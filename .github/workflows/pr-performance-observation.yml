@@ -1,6 +1,6 @@
 # Prospective diagnostic/correctness controller. No dispatch before independent review.
 name: Davinci product edit diagnostics
-run-name: Product edits ${{ inputs.mode }} 1eeb / a52
+run-name: Product edits ${{ inputs.mode }} e101 / a52
 on:
   workflow_dispatch:
     inputs:
@@ -30,7 +30,7 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: 1eeb313a6b27731e9b87a6e3958808070370bb8a
+          ref: e10124ee5af29de36b86b65583bb0dc1aa3edb1b
           path: source
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
@@ -59,7 +59,7 @@ jobs:
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
-          name: product-fx4-correctness-1eeb
+          name: product-fx4-correctness-e101
           path: product-diagnostic.tgz
           if-no-files-found: error
           retention-days: 90

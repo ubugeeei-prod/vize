@@ -113,7 +113,7 @@ for (const [index, target] of manifest.targets.entries()) {
 }
 assert.equal(
   result.reduce((count, target) => count + target.laws.length, 0),
-  29,
+  34,
 );
 sourceProof(source, manifest, out, false);
 assert.equal(image(backend).sha256, manifest.runtime.sha256);
@@ -126,5 +126,5 @@ save(join(out, "receipt.json"), {
   manifestSha256: sha(manifestBytes),
   runtime,
   targets: result,
-  lawCount: 29,
+  lawCount: 34,
 });

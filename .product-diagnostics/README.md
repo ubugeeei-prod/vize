@@ -14,11 +14,11 @@ packaging. Individual builds have an18-minute cap clipped to remaining time.
 These lanes separate existing build recipes; they perform no timed operation
 and have no performance verdict. No retry or data-dependent extension exists.
 
-The FX4 source is exact1eeb313a6b27731e9b87a6e3958808070370bb8a, tree
-6468224e027447bdad47f9434381b78331230308. Its60 declared source images include
+The FX4 source is exacte10124ee5af29de36b86b65583bb0dc1aa3edb1b, tree
+3fd55f857e34edd640e2498f67878149c36cbd5a. Its65 declared source images include
 all cumulative changes, all four locks, test/fixture owners and registrations.
 Three actual library/integration ELFs are selected from strict Cargo JSON and
-retained before execution. Their29 exact named laws are25Maestro,3L0,1Patina.
+retained before execution. Their34 exact named laws are30Maestro,3L0,1Patina.
 The Patina law is in the explicit registered integration target because that
 package has autotests=false. Every exact invocation requires one actual named
 pass and zero ignored/failed tests. The one ignored native packet law is
@@ -27,7 +27,7 @@ explicitly selected with --ignored, so ordinary ignored status never counts.
 The Go backend is the actual source-installed Linux TypeScript7.0.2 ELF, pinned
 by SHA256 and positive version output, with both resolver paths explicitly
 bound and require=1. Missing/different/disabled backends refuse. All whole
-packet/metadata/range/source assertions remain in owning Rust tests. The new
+packet/metadata/range/source assertions remain in owning Rust tests. The retained
 real law must print all nine distinct LF/CR/CRLF×7/8/1 positive packet markers
 and pass its final (9positive,18negative) assertion. The18 negative arrays are
 each asserted empty by that exact source-bound law; the observer does not
@@ -113,7 +113,29 @@ identical and extracts one private endpoint-policy kernel, retaining old LSP
 conversion timing and authored u32 ordering without new admission authority.
 Its three extra laws independently compare4096 triples per representation plus
 compaction/boundary cases to the frozen98ac old allocating policy. All old26
-function rows and complete action/JSON/native oracles remain unchanged. This
-29-law prospective controller is separate from the stream-only acd0 parent;
-source/tree/60file images and count/title change only. No Rust/native execution,
-source-cost, performance/size pass or new dispatch is claimed for1eeb.
+function rows and complete action/JSON/native oracles remain unchanged. The frozen32d controller executed these29 exact laws successfully in hosted
+run46995825354 against1eeb. Its remote archive remains intact; independent local
+full-ZIP/ELF authentication stayed incomplete after the fixed60s stream and
+separately authorized180s transport. Missing local records never count as
+independently replayed. That focused result does not qualify the new e101 child.
+
+This separate source-pin controller retains all original29 law rows verbatim and
+adds four ref-value provider laws plus one actual server dispatch law. They
+demand complete legacy/versioned actions, LF/CRLF/supplementary Unicode and the
+existing LF-only bare-CR convention, changed/closed/reopened snapshots, physical
+buffer/URI/version refusals, malformed byte spans, three capability states and
+exact applied sources. Its five extra source images bind the producer, provider
+and dispatch tests, old ref-value histories and experimental setup entry points.
+Those old histories/setup branches are source-bound but are not additional
+executed law rows in this fixed34 inventory. Default Cargo features/selectors,
+actual backend, all process/work/job limits and the shared capture/stream/kernel
+remain unchanged. No Rust/backend/Actions execution or performance, allocation
+or release-size clearance is claimed. The existing checked-span/output vectors
+still need actual latency/allocation qualification; no overhead-free claim is
+made. No push or dispatch is authorized by this prepared source.
+
+The separate diagnostic run46995875014 retained both ordinary sources in all
+three lanes, then refused the first auxiliary's unequal text virtual address in
+each lane. No auxiliary symbol names were admitted. The current controller
+leaves all codegen sources/recipes and that fail-closed equivalence unchanged;
+this34-law proposal does not authorize repeating those diagnostic jobs.
