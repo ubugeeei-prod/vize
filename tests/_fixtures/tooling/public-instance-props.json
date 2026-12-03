@@ -1,0 +1,19 @@
+{
+  "schema": "vize.publicInstancePropsSource.v1",
+  "source": "crates/vize_canon/src/virtual_ts/generator/component_constructors.rs",
+  "frozen": "tests/_fixtures/byte-custody/public-instance-props/component_constructors.rs.txt",
+  "before": {
+    "bytes": 12962,
+    "sha256": "f9c47594188ccf5ecd8c18e4f7c2e925ee02bc16bd4e92b2a7f6a61fcd043a4b"
+  },
+  "after": {
+    "bytes": 13351,
+    "sha256": "12b632fb19ef40ef48780b47ebd2b302dcb1989feb5a523e9fb767c86720c9bb"
+  },
+  "hunks": [
+    {
+      "before": "",
+      "after": "    if !legacy_component {\n        let props_ref = aliases\n            .generic_params\n            .map(|_| setup_props_plan.generic_fallback_component_props_type_ref())\n            .unwrap_or_else(|| setup_props_plan.component_props_type_ref().into());\n        let readonly = crate::virtual_ts::generated_names::lib(\"Readonly\");\n        append!(base, \"{readonly}<{props_ref}> & \");\n    }\n"
+    }
+  ]
+}

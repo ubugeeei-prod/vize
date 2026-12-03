@@ -1,0 +1,7 @@
+<script setup lang="ts">
+import Dialog from './Dialog.vue';
+</script>
+
+<template>
+  <Dialog :open="false" title="hello" />
+</template>

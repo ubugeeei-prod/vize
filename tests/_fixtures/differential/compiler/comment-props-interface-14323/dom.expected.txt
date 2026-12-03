@@ -1,0 +1,22 @@
+import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+
+function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
+  return (_openBlock(), _createElementBlock("div"))
+}
+
+export default {
+  __name: 'App',
+  props: {
+    item: { type: Object, required: true },
+    label: { type: String, required: false }
+  },
+  render: _sfc_render,
+  setup(__props, { expose: __expose }) {
+  __expose();
+
+
+return {}
+}
+
+}

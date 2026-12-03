@@ -88,7 +88,7 @@ fn test_options_api_template_bindings_use_default_instance_type() {
         output
             .code
             .matches(
-                "Omit<$AuthoredInstance, '$props' | '$emit' | '$slots'> & $ComponentPublicBase"
+                "Omit<$AuthoredInstance, '$props' | '$emit' | '$slots'> & Readonly<Props> & $ComponentPublicBase"
             )
             .count(),
         1,

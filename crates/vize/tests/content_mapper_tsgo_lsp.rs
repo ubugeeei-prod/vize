@@ -18,6 +18,7 @@ use content_mapper_lsp_support::{
 };
 
 const TSGO_ENV: &str = "VIZE_TEST_CONTENT_MAPPER_TSGO";
+mod component_tags;
 
 #[test]
 fn standard_tsgo_lsp_accepts_authored_vue_content_mapper_contribution() {
@@ -35,6 +36,7 @@ fn standard_tsgo_lsp_accepts_authored_vue_content_mapper_contribution() {
         .unwrap();
     copy_fixture(&fixture, project.path());
     install_packages(project.path());
+    component_tags::write_fixture(project.path());
 
     let child_path = project.path().join("src/Child.vue");
     let source = std::fs::read_to_string(&child_path).unwrap();
@@ -126,6 +128,7 @@ fn standard_tsgo_lsp_accepts_authored_vue_content_mapper_contribution() {
 
             let clean = pull_diagnostics(&client, &child_uri).await;
             assert_eq!(clean["items"], json!([]), "{clean:#}");
+            component_tags::assert_navigation(&client, project.path()).await;
             assert_script_hover_during_template_recovery(&client, project.path()).await;
             stop.store(true, Ordering::Relaxed);
             client.graceful_close().await.unwrap();

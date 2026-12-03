@@ -20,6 +20,7 @@ mod art_native_display;
 mod capture;
 mod component_reserved_keys;
 mod package_routes;
+mod public_instance_props;
 mod required_listener_events;
 pub(crate) use capture::WorkspaceCapturePolicy;
 use package_routes::install_package_routes;
@@ -456,6 +457,11 @@ pub(crate) fn check_pack_with_capture_policy(
             (
                 actual.clone(),
                 component_reserved_keys::expected(&fixtures, &fixture_pack, &case),
+            )
+        } else if name == "component-render-h-props-9855" {
+            (
+                actual.clone(),
+                public_instance_props::expected(&fixtures, &fixture_pack, &case),
             )
         } else {
             (actual.clone(), case.diagnostics.clone())
