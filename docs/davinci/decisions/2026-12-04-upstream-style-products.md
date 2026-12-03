@@ -8,6 +8,12 @@ The PR check uses Node 24.14.0, Rust 1.100.0 and two Cargo jobs on Ubuntu 24.04.
 
 The source guard deliberately pins a reviewed product-source commit and records its complete inverse. A producer change needs a genuine source child and a protocol rebind to that child and tree before this gate can qualify it. The companion-only path check remains strict, including both paths of renames. Historical source, input and oracle snapshots are retained; rebinding does not credit a previous run to changed source.
 
+To qualify a later producer change:
+
+1. Commit the product change on the actual integrated main history, then record `git rev-parse HEAD HEAD^{tree}` for that source commit.
+2. In a follow-up commit, set `coreSource` and `coreTree` in `scripts/protocol.ts` to those values. Set `registryBaseSource` to the protected main parent whose full table the seven helper rows extend. Keep historical source and frozen reference files intact.
+3. Run the PR workflow on the new head. Require its complete source inverse, all four locked graphs, current positive and negative controls, full provider comparisons and raw post-state audit, along with the other current PR checks.
+
 The independent frozen 36-case reference retains full outputs for variables, mixins, interpolation, nesting, aliases, imports, empty output, Unicode/CRLF filenames and domain errors. It records 32 compiled outputs, four errors, 31 raw maps and 32 source entries from pinned Sass 1.108.1, Less 4.2.0 and Stylus 0.64.0. The same locked installation includes PostCSS 8.5.6 and optional source-map 0.6.1; registry integrity is checked before comparison. The worker never imports the producer or its serializer. Only declared installation/source-path slots are portable; every stack frame and native diagnostic value remains, including undefined and nonfinite optional values.
 
 Successful process decoding requires a natural selected POSIX group drain within the work deadline. The private wire response has its own file; provider stdout and stderr remain unchanged, including plugin and debug logs. All three outputs have finite retained-byte bounds and live growth checks through drain. Polling can overshoot, so this is not a filesystem quota. Forced cleanup or an unknown terminal outcome never qualifies. The work deadline leaves time for artifact packaging and mandatory final source/status/diff plus all four raw lock files. This is an opt-in POSIX API, with a typed refusal on other platforms.
