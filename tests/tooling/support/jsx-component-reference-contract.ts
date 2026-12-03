@@ -100,7 +100,12 @@ const linker = ({ types: t }: { types: BabelFactory }) => ({
 });
 
 type VueRuntime = typeof Vue;
-async function trace(code: string, Vue: VueRuntime, observeChildren = false) {
+async function trace(
+  code: string,
+  Vue: VueRuntime,
+  observeChildren = false,
+  onPhase?: (phase: unknown) => void,
+) {
   const events: string[] = [];
   const observations: unknown[] = [];
   const warnings: string[] = [];
@@ -248,6 +253,7 @@ async function trace(code: string, Vue: VueRuntime, observeChildren = false) {
       observations: observations.slice(),
       warnings: warnings.slice(),
     });
+    onPhase?.(phases.at(-1));
   };
   await Vue.nextTick();
   snapshot("initial");
@@ -398,4 +404,19 @@ export async function observeComponentValueCandidate(code: string) {
     production: await trace(linked, Vue, false),
     development: await trace(linked, development, false),
   };
+}
+
+/** Additive actual-candidate route; old paired observers remain unchanged. */
+export async function observeComponentValueCandidateMode(
+  code: string,
+  mode: "production" | "development",
+  onPhase?: (phase: unknown) => void,
+) {
+  const runtime = mode === "production" ? Vue : (await loadDevelopment()).runtime;
+  const linked = transformSync(code, {
+    configFile: false,
+    babelrc: false,
+    plugins: [linker],
+  }).code as string;
+  return trace(linked, runtime, false, onPhase);
 }
