@@ -45,8 +45,8 @@ export function plan(value?: unknown) {
   equal(
     source,
     {
-      head: "10b0dfa004174f10822d20a431b3a14586d77d6d",
-      tree: "ea85b065748f2d8a88056a819b4ee2f644f73ec9",
+      head: "e873bbc8004392018d10dc516070e30bbc780ada",
+      tree: "7e90ca4befa47f6ed857078fe727a6b51bcfe29f",
     },
     "Frozen source identity",
   );
@@ -62,7 +62,15 @@ export function plan(value?: unknown) {
   );
   equal(
     [successor.schema, successor.base, successor.baseTree, successor.source],
-    ["vize.l1-surface-case-alias-source-review.v1", original.source, original.tree, source],
+    [
+      "vize.l1-surface-case-alias-source-review.v1",
+      original.source,
+      original.tree,
+      {
+        head: "10b0dfa004174f10822d20a431b3a14586d77d6d",
+        tree: "ea85b065748f2d8a88056a819b4ee2f644f73ec9",
+      },
+    ],
     "Exact source-only successor of the preserved historical review",
   );
   equal(successor.sourcePaths13Unchanged, original.paths, "All thirteen source leaves preserved");
@@ -72,14 +80,55 @@ export function plan(value?: unknown) {
     [false, false, false, false],
     "Successor source receipt grants no compiled or campaign credit",
   );
+  const suffix = record(
+    readJson(join(here, "source-suffix-successor.json.txt")),
+    "safe prefix successor",
+  );
+  invariant(
+    sha(readFileSync(join(here, "source-suffix-successor.json.txt"))) ===
+      row.sourceSuffixSuccessorSha256,
+    "Separate safe-prefix successor authority hash",
+  );
+  equal(
+    [suffix.schema, suffix.base, suffix.baseTree, suffix.source],
+    [
+      "vize.l1-directive-prefix-source-review.v1",
+      record(successor.source, "alias source").head,
+      record(successor.source, "alias source").tree,
+      source,
+    ],
+    "Exact safe-prefix child of unchanged alias source",
+  );
+  equal(
+    [suffix.file, suffix.before, suffix.after],
+    [
+      "davinci/vize_l1/tests/vue_directive_syntax.rs",
+      "    assert_eq!(shape.name.slice(&raw), &raw[2..]);\n",
+      '    assert_eq!(\n        shape.name.slice(&raw),\n        raw.strip_prefix("v-")\n' +
+        '            .expect("fixture has the full directive prefix")\n    );\n',
+    ],
+    "Only a checked exact fixture prefix replaces the unsafe UTF8 suffix",
+  );
+  equal(
+    [suffix.localCompile, suffix.localCargo, suffix.actions, suffix.pushed],
+    [false, false, false, false],
+    "Safe-prefix receipt grants no compiled or campaign credit",
+  );
   equal(
     row.sourcePaths,
     [
       ...array(original.paths, "historical source paths"),
       { file: successor.file, sha256: successor.afterSha256, lines: 500 },
+      { file: suffix.file, sha256: suffix.afterSha256, lines: 343 },
     ],
-    "Historical leaves plus the one current baseline fixture",
+    "Historical leaves plus both current baseline fixtures",
   );
+  equal(
+    suffix.sourcePaths14Unchanged,
+    array(row.sourcePaths, "source paths").slice(0, 14),
+    "All original source leaves and alias fixture remain byte-identical",
+  );
+  equal(suffix.locks, row.locks, "All four locks remain byte-identical through safe prefix child");
   equal(
     [successor.file, successor.before, successor.after],
     [
@@ -91,7 +140,7 @@ export function plan(value?: unknown) {
     "Only the local five-field alias transports the same four rows",
   );
   const inverse = record(row.inverse, "current inverse"),
-    fullInverse = record(successor.fullInverse, "successor inverse");
+    fullInverse = record(suffix.fullInverse, "safe-prefix inverse");
   equal(
     [inverse.target, inverse.tree, inverse.argv, inverse.sha256],
     [fullInverse.target, fullInverse.tree, fullInverse.argv, fullInverse.sha256],

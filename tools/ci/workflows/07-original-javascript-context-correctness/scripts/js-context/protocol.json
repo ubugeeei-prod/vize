@@ -1,10 +1,10 @@
 {
   "schema": "vize.original-javascript-context-qualification.v1",
-  "reviewed": true,
+  "reviewed": false,
   "scope": "bounded original source ownership only",
   "source": {
-    "head": "10b0dfa004174f10822d20a431b3a14586d77d6d",
-    "tree": "ea85b065748f2d8a88056a819b4ee2f644f73ec9"
+    "head": "e873bbc8004392018d10dc516070e30bbc780ada",
+    "tree": "7e90ca4befa47f6ed857078fe727a6b51bcfe29f"
   },
   "sourceReceiptSha256": "a98622275c885d590d60ec0316b04ed1b3784d19f6940e70e624cd5896dff928",
   "sourcePaths": [
@@ -77,6 +77,11 @@
       "file": "davinci/vize_l1/tests/surface_fidelity.rs",
       "sha256": "fa5dc605c2614883c40018c2426f57652c93452437a8ea314e1c0d626dab629b",
       "lines": 500
+    },
+    {
+      "file": "davinci/vize_l1/tests/vue_directive_syntax.rs",
+      "sha256": "e6f85f32b54de878c692ebf84fa90bd52935fb6a36b6eff94923df5dd51e3c0e",
+      "lines": 343
     }
   ],
   "locks": [
@@ -440,8 +445,6 @@
   "localRustExecuted": false,
   "actionsDispatched": false,
   "inverse": {
-    "target": "de46a57b25f796c1b494ec12f0011c130f19c954",
-    "tree": "690f5adef2ca50a1a10f1eeb1be70fc913b0d94b",
     "argv": [
       "diff",
       "--binary",
@@ -449,10 +452,12 @@
       "--no-ext-diff",
       "--no-textconv",
       "--diff-algorithm=myers",
-      "10b0dfa004174f10822d20a431b3a14586d77d6d",
+      "e873bbc8004392018d10dc516070e30bbc780ada",
       "de46a57b25f796c1b494ec12f0011c130f19c954"
     ],
-    "sha256": "c8770efa32b4151adc73449f6b44f6f07c176b764f915bc12266d7e309003872"
+    "sha256": "17cf412be5bd96c61dd6d2692d4c592d87215786f34dae7f2e82faa9d891daa2",
+    "target": "de46a57b25f796c1b494ec12f0011c130f19c954",
+    "tree": "690f5adef2ca50a1a10f1eeb1be70fc913b0d94b"
   },
   "tooling": {
     "package.json": "d4284537414cbef36663d12bd322e3d10871960d06426ab144115c9d52578043",
@@ -480,6 +485,7 @@
     "artifactZipSha256": "9b9cc177d6c8054de8c435285ca2c3368e03bfc3840ac68ad55da29a985a4d0e",
     "limit": "Original L3 owner template provenance only; no compiled credit for these seven new JavaScript cases."
   },
-  "positiveLinkRecipeSha256": "1528c7c2695cf5f5c03bb4dc2422405498f511a042e02053c2bf36024d685354",
-  "sourceSuccessorSha256": "883dbd9396fffb3b90d1552f1ede559970ee7f6bd918c540b2f68402a128eb8e"
+  "positiveLinkRecipeSha256": "a301d14ea1774cfce48a1d2a48e19ecc1a7579a3a176edd852052f3faf92e093",
+  "sourceSuccessorSha256": "883dbd9396fffb3b90d1552f1ede559970ee7f6bd918c540b2f68402a128eb8e",
+  "sourceSuffixSuccessorSha256": "4168736bc752e23020fa1d1aff1046031be6a7d26c0ddb229b78f4677d30bbe8"
 }
