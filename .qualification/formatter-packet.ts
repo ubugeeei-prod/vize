@@ -18,10 +18,12 @@ export function formatterPacket(options: {
   assert.equal(options.error, null);
   assert.equal(options.stdout.length, 0, "normal formatter stdout must remain empty");
   assert(files.length > 0 && changed.length > 0, "no-op/empty corpus cannot qualify");
-  assert.equal(new Set(files).size, files.length);
-  assert.equal(new Set(changed).size, changed.length, "duplicate changed file");
+  const fileSet = new Set(files);
+  assert.equal(fileSet.size, files.length);
+  const changedSet = new Set(changed);
+  assert.equal(changedSet.size, changed.length, "duplicate changed file");
   assert(
-    changed.every((file) => files.includes(file)),
+    changed.every((file) => fileSet.has(file)),
     "changed file outside frozen corpus",
   );
   for (const file of files)
@@ -48,7 +50,7 @@ export function formatterPacket(options: {
   const paths = records.map((record) => {
     assert(record.startsWith(marker), "unknown/multiline/error record is unavailable");
     const path = record.slice(marker.length);
-    assert(changed.includes(path), "per-file record outside expected changed files");
+    assert(changedSet.has(path), "per-file record outside expected changed files");
     return path;
   });
   assert.deepEqual(
