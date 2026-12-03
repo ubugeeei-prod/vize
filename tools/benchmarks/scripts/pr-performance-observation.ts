@@ -10,6 +10,7 @@ import { summarizeBenchmarkRuns } from "./compare-pr-results.ts";
 import { writeObservationReport } from "./pr-performance-observation-report.ts";
 import { verifyObservationBindings } from "./pr-performance-observation-binding.ts";
 import { qualifyCheck } from "./pr-performance-observation-check.ts";
+import { imageClosure } from "./pr-performance-image-closure.ts";
 import {
   binaryEvidence,
   corpusInventory,
@@ -279,6 +280,17 @@ export function main(argv = process.argv.slice(2)) {
     return value as string;
   };
   const optionalPath = (name: string) => (values[name] ? resolve(values[name] as string) : null);
+  if (process.env.VIZE_PR_IMAGE_CLOSURE_ONLY === "1") {
+    imageClosure({
+      baseSource: required("base-source"),
+      headSource: required("head-source"),
+      baseBin: required("base-bin"),
+      headBin: required("head-bin"),
+      buildReceipts: required("build-receipts"),
+      out: required("out"),
+    });
+    return;
+  }
   const report = collectObservation({
     baseBin: resolve(required("base-bin")),
     headBin: resolve(required("head-bin")),

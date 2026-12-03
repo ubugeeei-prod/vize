@@ -5,8 +5,10 @@ import { createHash } from "node:crypto";
 import {
   chmodSync,
   copyFileSync,
+  constants,
   existsSync,
   mkdirSync,
+  lstatSync,
   readFileSync,
   statSync,
   writeFileSync,
@@ -92,7 +94,37 @@ export function buildPrPerformanceBinary(options: {
   });
   writeFileSync(receiptPath + ".stdout.jsonl", result.stdout ?? "");
   writeFileSync(receiptPath + ".stderr.txt", result.stderr ?? "");
+  writeFileSync(
+    receiptPath + ".process-outcome.json",
+    JSON.stringify({
+      status: result.status,
+      signal: result.signal,
+      error: result.error ? { name: result.error.name, message: result.error.message } : null,
+    }) + "\n",
+    { flag: "wx" },
+  );
   process.stderr.write(result.stderr ?? "");
+  // Retain the actual normal executable before parsing Cargo output. A failed
+  // build/parse never turns these pending raw bytes into qualified evidence.
+  assert.match(options.role, /^[a-z][a-z0-9-]*$/u);
+  const builtPath = join(targetDir, "ci-opt", process.platform === "win32" ? "vize.exe" : "vize");
+  let retainedBinary: { path: string; bytes: number; sha256: string } | null = null;
+  if (existsSync(builtPath)) {
+    const physical = lstatSync(builtPath);
+    assert.ok(physical.isFile() && !physical.isSymbolicLink());
+    const retained = join(receiptPath + ".binary", "vize");
+    mkdirSync(dirname(retained), { recursive: true });
+    copyFileSync(builtPath, retained, constants.COPYFILE_EXCL);
+    chmodSync(retained, physical.mode & 0o777);
+    retainedBinary = { path: retained, bytes: statSync(retained).size, sha256: hash(retained) };
+    assert.equal(retainedBinary.bytes, physical.size);
+    assert.equal(retainedBinary.sha256, hash(builtPath));
+    writeFileSync(
+      receiptPath + ".retained-binary.json",
+      JSON.stringify(retainedBinary, null, 2) + "\n",
+      { flag: "wx" },
+    );
+  }
   assert.equal(result.status, 0, `build failed; see ${receiptPath}.stderr.txt and .stdout.jsonl`);
   const artifacts = (result.stdout ?? "")
     .split("\n")
@@ -128,6 +160,8 @@ export function buildPrPerformanceBinary(options: {
     built,
     join(targetDir, "ci-opt", process.platform === "win32" ? "vize.exe" : "vize"),
   );
+  assert.ok(retainedBinary, "the actual normal executable must have durable raw custody");
+  assert.equal(retainedBinary.sha256, hash(built));
   assert.equal(
     output("git", ["rev-parse", "HEAD"], sourceRoot),
     sourceSha,
@@ -156,6 +190,7 @@ export function buildPrPerformanceBinary(options: {
     binary,
     binarySha256: hash(binary),
     binaryBytes: statSync(binary).size,
+    retainedBinary,
     cargoArtifact: {
       executable: built,
       fresh: artifacts[0].fresh ?? null,

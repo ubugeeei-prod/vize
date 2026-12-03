@@ -1,3 +1,4 @@
+import "./pr-performance-image-elf.test.ts";
 import { readToolingProgram } from "../../../tests/tooling/support/program-path.ts";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -79,6 +80,24 @@ void test("fresh normal builds support Cargo's own output path and legitimate id
     });
     assert.throws(() => verifyPrPerformanceBuildReceipt(join(root, "head.json"), { role: "base" }));
     assert.throws(() => build("base", true), /fresh, unshared/u);
+    writeFileSync(compiler, fake(false) + '\nprocess.stdout.write("invalid-json\\n");\n', {
+      mode: 0o755,
+    });
+    assert.throws(() => build("invalid-json"), SyntaxError);
+    assert.equal(
+      readFileSync(join(root, "invalid-json.json.binary", "vize"), "utf8"),
+      "same optimized bytes",
+    );
+    writeFileSync(compiler, fake(false) + "\nprocess.exitCode = 7;\n", { mode: 0o755 });
+    assert.throws(() => build("exit-seven"), /build failed/u);
+    assert.equal(
+      readFileSync(join(root, "exit-seven.json.binary", "vize"), "utf8"),
+      "same optimized bytes",
+    );
+    assert.equal(
+      readFileSync(join(root, "exit-seven.json.process-outcome.json"), "utf8"),
+      JSON.stringify({ status: 7, signal: null, error: null }) + "\n",
+    );
     writeFileSync(compiler, fake(true), { mode: 0o755 });
     assert.throws(() => build("stale"), /fresh target/u);
     writeFileSync(compiler, fake(false, true), { mode: 0o755 });
