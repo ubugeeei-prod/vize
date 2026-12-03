@@ -13,30 +13,82 @@ jobs:
     timeout-minutes: 40
     steps:
       - name: Start qualification work deadline before checkout and setup
+        timeout-minutes: 1
         run: date -u '+VIZE_QUALIFICATION_STARTED_SECONDS=%s' >> "$GITHUB_ENV"
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        timeout-minutes: 5
       - name: Initialize evidence before tool setup
+        timeout-minutes: 2
         run: |
           mkdir -p patina-scoped-correctness
           printf '%s\n' "$VIZE_QUALIFICATION_STARTED_SECONDS" > patina-scoped-correctness/job-started-seconds.txt
           git rev-parse HEAD > patina-scoped-correctness/driver-revision.txt
-          sha256sum tools/benchmarks/scripts/patina-scoped-correctness.ts tools/benchmarks/scripts/patina-scoped-correctness-contracts.json tools/benchmarks/scripts/patina-scoped-correctness-tsconfig.json tools/benchmarks/scripts/l2-text-custody.ts tools/benchmarks/scripts/l2-text-custody-contracts.json tools/benchmarks/scripts/l2-text-custody-tsconfig.json tools/benchmarks/scripts/fixtures/l2-closed-header-private-0ac-rust-1.100.jsonl tools/benchmarks/scripts/patina-command.ts tools/benchmarks/scripts/patina-command-worker.ts tools/benchmarks/scripts/patina-command-child.ts tools/benchmarks/scripts/patina-profile-support.ts .github/workflows/patina-entity-correctness.yml .github/actions/qualify-patina-observers/action.yml > patina-scoped-correctness/driver-files.sha256
+          sha256sum tools/benchmarks/scripts/patina-scoped-correctness.ts tools/benchmarks/scripts/patina-scoped-correctness-contracts.json tools/benchmarks/scripts/patina-scoped-correctness-tsconfig.json tools/benchmarks/scripts/patina-scoped-budget.ts tools/benchmarks/scripts/patina-scoped-budget.test.ts tools/benchmarks/scripts/l2-text-custody.ts tools/benchmarks/scripts/l2-text-custody-contracts.json tools/benchmarks/scripts/l2-text-custody-tsconfig.json tools/benchmarks/scripts/fixtures/l2-closed-header-private-0ac-rust-1.100.jsonl tools/benchmarks/scripts/patina-command.ts tools/benchmarks/scripts/patina-command-worker.ts tools/benchmarks/scripts/patina-command-child.ts tools/benchmarks/scripts/patina-profile-support.ts .github/workflows/patina-entity-correctness.yml .github/actions/qualify-patina-observers/action.yml > patina-scoped-correctness/driver-files.sha256
+      - name: Bound source checkout by the remaining work clock
+        id: source-budget
+        timeout-minutes: 1
+        env:
+          VIZE_QUALIFICATION_STEP_CEILING_MINUTES: '5'
+          VIZE_QUALIFICATION_BUDGET_RECEIPT: patina-scoped-correctness/source-checkout-budget.json
+        run: node --input-type=module < tools/benchmarks/scripts/patina-scoped-budget.ts
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        timeout-minutes: ${{ fromJSON(steps.source-budget.outputs.minutes) }}
         with:
           ref: 072242bd3667a14222fa29b2bc9e3fe5187cd073
           path: head
           fetch-depth: 0
+      - name: Bound Node setup, dependency installation, TSC and controls by the remaining work clock
+        id: observer-budget
+        timeout-minutes: 1
+        env:
+          VIZE_QUALIFICATION_STEP_CEILING_MINUTES: '8'
+          VIZE_QUALIFICATION_BUDGET_RECEIPT: patina-scoped-correctness/observer-setup-budget.json
+        run: node --input-type=module < tools/benchmarks/scripts/patina-scoped-budget.ts
       - uses: ./.github/actions/qualify-patina-observers
+        timeout-minutes: ${{ fromJSON(steps.observer-budget.outputs.minutes) }}
+      - name: Bound source preflight by the remaining work clock
+        id: preflight-budget
+        timeout-minutes: 1
+        env:
+          VIZE_QUALIFICATION_STEP_CEILING_MINUTES: '2'
+          VIZE_QUALIFICATION_BUDGET_RECEIPT: patina-scoped-correctness/preflight-budget.json
+        run: node --input-type=module < tools/benchmarks/scripts/patina-scoped-budget.ts
       - name: Record exact source, dependency blobs and protocol controls before Rust
+        timeout-minutes: ${{ fromJSON(steps.preflight-budget.outputs.minutes) }}
         run: node tools/benchmarks/scripts/patina-scoped-correctness.ts --preflight-only
+      - name: Bound Rust toolchain installation by the remaining work clock
+        id: toolchain-budget
+        timeout-minutes: 1
+        env:
+          VIZE_QUALIFICATION_STEP_CEILING_MINUTES: '5'
+          VIZE_QUALIFICATION_BUDGET_RECEIPT: patina-scoped-correctness/toolchain-budget.json
+        run: node --input-type=module < tools/benchmarks/scripts/patina-scoped-budget.ts
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        timeout-minutes: ${{ fromJSON(steps.toolchain-budget.outputs.minutes) }}
         with: { toolchain: '1.100.0', components: clippy }
+      - name: Bound Wild setup by the remaining work clock
+        id: wild-budget
+        timeout-minutes: 1
+        env:
+          VIZE_QUALIFICATION_STEP_CEILING_MINUTES: '3'
+          VIZE_QUALIFICATION_BUDGET_RECEIPT: patina-scoped-correctness/wild-budget.json
+        run: node --input-type=module < tools/benchmarks/scripts/patina-scoped-budget.ts
       - uses: ./head/.github/actions/setup-wild-http-recovery
+        timeout-minutes: ${{ fromJSON(steps.wild-budget.outputs.minutes) }}
         with: { wild-version: '0.9.0' }
+      - name: Bound correctness work and cleanup by the remaining work clock
+        id: correctness-budget
+        timeout-minutes: 1
+        env:
+          VIZE_QUALIFICATION_STEP_CEILING_MINUTES: '31'
+          VIZE_QUALIFICATION_BUDGET_RECEIPT: patina-scoped-correctness/correctness-budget.json
+        run: node --input-type=module < tools/benchmarks/scripts/patina-scoped-budget.ts
       - name: Run default and retained TSRX builds, exact units and linked borrow controls
+        timeout-minutes: ${{ fromJSON(steps.correctness-budget.outputs.controller-minutes) }}
         run: node tools/benchmarks/scripts/patina-scoped-correctness.ts
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
+        timeout-minutes: 7
         with:
           name: patina-scoped-correctness-${{ github.run_id }}
           path: patina-scoped-correctness/

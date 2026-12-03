@@ -2,6 +2,8 @@
   "extends": "./l2-text-custody-tsconfig.json",
   "files": [
     "patina-scoped-correctness.ts",
+    "patina-scoped-budget.ts",
+    "patina-scoped-budget.test.ts",
     "l2-text-custody.ts",
     "patina-command.ts",
     "patina-command-worker.ts",
