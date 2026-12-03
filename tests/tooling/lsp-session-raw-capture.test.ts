@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
 import { EventEmitter } from "node:events";
 import fs from "node:fs";
 import os from "node:os";
@@ -252,7 +253,8 @@ test("hash deadline exhaustion retains raw/status and fails without an unbounded
   close(value);
   const result = value.seal(true, [], Date.now() - 1);
   assert(!result.rawCustodyComplete);
-  assert.equal(result.faults.filter((fault) => fault.stage.startsWith("verify-")).length, 4);
+  for (const label of ["client", "server", "stderr", "chunks"])
+    assert(result.faults.some((fault) => fault.stage === `verify-${label}`));
   assert.deepEqual(read(value, "server.bin"), Buffer.from([0xff]));
   assert(fs.existsSync(path.join(value.directory, "direct-status.json")));
 });
@@ -335,4 +337,236 @@ test("fresh physical directory is mandatory and original files are never overwri
   const link = path.join(parent, "link");
   fs.symlinkSync(parent, link);
   assert.throws(() => new RawWireCapture(path.join(link, "raw")), /physical parent/);
+});
+
+for (const file of ["server.bin", "direct-status.json"]) {
+  test(`FIFO substitution of ${file} refuses before a blocking content open`, (t) => {
+    const value = capture(t);
+    start(value);
+    value.observation.server(Buffer.from("original"), 4n);
+    close(value);
+    const target = path.join(value.directory, file);
+    fs.renameSync(target, target + ".original");
+    execFileSync("/usr/bin/mkfifo", [target], { timeout: 1000 });
+    assert(fs.lstatSync(target).isFIFO());
+    const result = seal(value);
+    assert(!result.rawCustodyComplete);
+    assert(fs.lstatSync(target).isFIFO());
+    assert(
+      result.faults.some(
+        (fault) =>
+          fault.stage === (file === "server.bin" ? "verify-server" : "verify-direct-status.json"),
+      ),
+    );
+  });
+  test(`FIFO raced in after ${file} pre-lstat is nonblocking and refused by post-open fstat`, (t) => {
+    const value = capture(t);
+    start(value);
+    value.observation.server(Buffer.from("original"), 4n);
+    close(value);
+    const target = path.join(value.directory, file),
+      actual = fs.openSync;
+    let substituted = false;
+    t.mock.method(fs, "openSync", (name: fs.PathLike, flags: fs.OpenMode, mode?: fs.Mode) => {
+      if (name === target && typeof flags === "number" && !substituted) {
+        substituted = true;
+        fs.renameSync(target, target + ".original");
+        execFileSync("/usr/bin/mkfifo", [target], { timeout: 1000 });
+        assert(
+          (flags & fs.constants.O_NONBLOCK) !== 0,
+          "raced FIFO open must not block the control itself",
+        );
+      }
+      return actual(name, flags, mode);
+    });
+    const result = seal(value);
+    assert(substituted);
+    assert(!result.rawCustodyComplete);
+    assert(fs.lstatSync(target).isFIFO());
+    assert(
+      result.faults.some(
+        (fault) =>
+          fault.stage === (file === "server.bin" ? "verify-server" : "verify-direct-status.json"),
+      ),
+    );
+  });
+}
+
+test("replaced ancestor refuses every content open and custody write through that namespace", (t) => {
+  const parent = root(t),
+    holder = path.join(parent, "holder");
+  fs.mkdirSync(holder);
+  const value = new RawWireCapture(path.join(holder, "raw"));
+  start(value);
+  close(value);
+  fs.renameSync(holder, holder + ".original");
+  fs.mkdirSync(holder + ".external");
+  fs.mkdirSync(path.join(holder + ".external", "raw"));
+  fs.symlinkSync(holder + ".external", holder);
+  let opens = 0;
+  const intercepted = t.mock.method(fs, "openSync", () => {
+    opens += 1;
+    throw new Error("forbidden refused-namespace content open");
+  });
+  const result = seal(value);
+  intercepted.mock.restore();
+  assert(!result.rawCustodyComplete);
+  assert(!result.custodyFilePersisted);
+  assert.equal(opens, 0);
+  assert.deepEqual(fs.readdirSync(path.join(holder + ".external", "raw")), []);
+  assert(fs.existsSync(path.join(holder + ".original", "raw", "direct-status.json")));
+});
+
+for (const stage of ["spawn", "error", "close"]) {
+  test(`callback ${stage} metadata refuses a replaced raw directory before creating external files`, (t) => {
+    const value = capture(t);
+    if (stage === "spawn") value.observation.beforeSpawn(1n);
+    else start(value);
+    const moved = value.directory + ".original",
+      outside = value.directory + ".external";
+    fs.renameSync(value.directory, moved);
+    fs.mkdirSync(outside);
+    fs.symlinkSync(outside, value.directory);
+    if (stage === "spawn")
+      assert.throws(
+        () => value.observation.spawned({ pid: 123, ns: 3n, spawnIntentNs: 2n }),
+        /physical directory identity/,
+      );
+    if (stage === "error")
+      assert.throws(
+        () => value.observation.processError({ name: "Error", message: "original" }, 4n),
+        /physical directory identity/,
+      );
+    assert.throws(() => close(value), /physical directory identity/);
+    value.observation.client(Buffer.from("original finally bytes"), 21n);
+    const result = seal(value);
+    assert(!result.rawCustodyComplete);
+    assert(!result.custodyFilePersisted);
+    assert.deepEqual(fs.readdirSync(outside), []);
+    assert.equal(fs.readFileSync(path.join(moved, "client.bin"), "utf8"), "original finally bytes");
+  });
+}
+
+test("callback refuses a symlinked ancestor even when the final directory inode is unchanged", (t) => {
+  const parent = root(t),
+    holder = path.join(parent, "holder");
+  fs.mkdirSync(holder);
+  const value = new RawWireCapture(path.join(holder, "raw"));
+  start(value);
+  fs.renameSync(holder, holder + ".moved");
+  fs.symlinkSync(holder + ".moved", holder);
+  assert.throws(() => close(value), /physical directory identity/);
+  assert(!seal(value).rawCustodyComplete);
+  assert(!fs.existsSync(path.join(holder + ".moved", "raw", "direct-status.json")));
+});
+
+/** A real read is performed first, then the deterministic clock advances at the selected IO boundary. */
+function afterRead(
+  t: TestContext,
+  effect: (fd: number, result: number, requested: number) => void,
+): void {
+  const actual = fs.readSync;
+  function intercepted(
+    fd: number,
+    buffer: NodeJS.ArrayBufferView,
+    offset: number,
+    length: number,
+    position: fs.ReadPosition | null,
+  ): number;
+  function intercepted(
+    fd: number,
+    buffer: NodeJS.ArrayBufferView,
+    options?: fs.ReadOptions,
+  ): number;
+  function intercepted(
+    fd: number,
+    buffer: NodeJS.ArrayBufferView,
+    offsetOrOptions?: number | fs.ReadOptions,
+    length?: number,
+    position?: fs.ReadPosition | null,
+  ): number {
+    const result =
+      typeof offsetOrOptions === "number"
+        ? actual(
+            fd,
+            buffer,
+            offsetOrOptions,
+            length ?? buffer.byteLength - offsetOrOptions,
+            position ?? null,
+          )
+        : actual(fd, buffer, offsetOrOptions);
+    effect(fd, result, length ?? buffer.byteLength);
+    return result;
+  }
+  t.mock.method(fs, "readSync", intercepted);
+}
+
+for (const target of ["direct-status.json", "chunks.jsonl"]) {
+  test(`deadline advancing at ${target} final EOF cannot return complete custody`, (t) => {
+    let now = 100;
+    const value = new RawWireCapture(path.join(root(t), "raw"), undefined, () => now);
+    start(value);
+    value.observation.server(Buffer.from("raw"), 4n);
+    close(value);
+    const inode = fs.statSync(path.join(value.directory, target), { bigint: true }).ino;
+    afterRead(t, (fd, result) => {
+      if (result === 0 && fs.fstatSync(fd, { bigint: true }).ino === inode) now = 200;
+    });
+    const result = value.seal(true, [], 200);
+    assert(!result.rawCustodyComplete);
+    assert(
+      result.faults.some(
+        (fault) =>
+          fault.stage ===
+          (target === "chunks.jsonl" ? "verify-chunks" : "verify-direct-status.json"),
+      ),
+    );
+    assert.equal(result.sealReturnedAtMs, 200);
+  });
+}
+
+test("deadline crossing during receipt persistence cannot leave a positive disk snapshot or returned admission", (t) => {
+  const directory = path.join(root(t), "raw");
+  const value = new RawWireCapture(directory, undefined, () =>
+    fs.existsSync(path.join(directory, "custody.json")) ? 200 : 100,
+  );
+  start(value);
+  close(value);
+  const result = value.seal(true, [], 200);
+  assert(!result.rawCustodyComplete);
+  assert(result.custodyFilePersisted);
+  assert(result.faults.some((fault) => fault.stage === "final-deadline"));
+  const disk: unknown = JSON.parse(read(value, "custody.json").toString("utf8"));
+  assert.equal((disk as { rawCustodyComplete: unknown }).rawCustodyComplete, false);
+});
+
+test("successful raw custody requires post-persistence return; disk snapshot remains nonadmitting", (t) => {
+  const value = capture(t);
+  start(value);
+  close(value);
+  const result = seal(value);
+  assert(result.rawCustodyComplete && result.custodyFilePersisted);
+  assert(
+    result.sealReturnedAtMs !== null && result.sealReturnedAtMs < result.verificationDeadlineMs,
+  );
+  const disk: unknown = JSON.parse(read(value, "custody.json").toString("utf8"));
+  assert.equal((disk as { rawCustodyComplete: unknown }).rawCustodyComplete, false);
+});
+
+test("metadata verification requests at most expected length plus one byte", (t) => {
+  const value = capture(t);
+  start(value);
+  close(value);
+  const file = path.join(value.directory, "direct-status.json"),
+    size = fs.statSync(file).size;
+  const inode = fs.statSync(file, { bigint: true }).ino;
+  let witnessed = false;
+  afterRead(t, (fd, _result, requested) => {
+    if (fs.fstatSync(fd, { bigint: true }).ino === inode) {
+      witnessed = true;
+      assert(requested <= size + 1);
+    }
+  });
+  assert(seal(value).rawCustodyComplete);
+  assert(witnessed);
 });

@@ -46,6 +46,28 @@ interface Identity {
   ino: bigint;
   mode: bigint;
 }
+interface DirectoryIdentity {
+  path: string;
+  identity: Identity;
+}
+function physicalDirectories(directory: string): DirectoryIdentity[] {
+  const names: string[] = [];
+  for (let current = directory; ; current = path.dirname(current)) {
+    names.unshift(current);
+    if (current === path.dirname(current)) break;
+  }
+  // Walk from the physical root: refuse each symlink before considering any descendant.
+  return names.map((name) => {
+    const identity = fs.lstatSync(name, { bigint: true });
+    assert(identity.isDirectory(), "physical directory ancestors required");
+    return { path: name, identity };
+  });
+}
+function sameIdentity(actual: Identity, expected: Identity): boolean {
+  return (
+    actual.dev === expected.dev && actual.ino === expected.ino && actual.mode === expected.mode
+  );
+}
 type Close = Parameters<LspSessionObservation["closed"]>[0];
 
 export class RawWireCapture {
@@ -56,7 +78,8 @@ export class RawWireCapture {
   private readonly identities = new Map<Label, Identity>();
   private readonly counts = new Map<Label, Count>();
   private readonly faults = new Map<string, Fault>();
-  private readonly directoryIdentity: Identity;
+  private readonly directories: readonly DirectoryIdentity[];
+  private readonly now: () => number;
   private direct: Close | null = null;
   private directBytes: Buffer | null = null;
   private startBytes: Buffer | null = null;
@@ -68,9 +91,10 @@ export class RawWireCapture {
   private sequence = 0;
   private sealed = false;
 
-  /** Explicit writer injection is only for fault controls; the actual consumer must use the default. */
-  constructor(directory: string, writer: Writer = systemWrite) {
+  /** Writer/clock injection is only for controls; the actual consumer must use both defaults. */
+  constructor(directory: string, writer: Writer = systemWrite, now: () => number = Date.now) {
     this.writer = writer;
+    this.now = now;
     this.directory = path.resolve(directory);
     assert.equal(this.directory, directory);
     assert.equal(
@@ -78,9 +102,13 @@ export class RawWireCapture {
       path.dirname(directory),
       "physical parent required",
     );
+    const ancestors = physicalDirectories(path.dirname(directory));
     assert(!fs.existsSync(directory), "fresh owned raw directory required");
     fs.mkdirSync(directory, { mode: 0o700 });
-    this.directoryIdentity = fs.lstatSync(directory, { bigint: true });
+    this.directories = [
+      ...ancestors,
+      { path: directory, identity: fs.lstatSync(directory, { bigint: true }) },
+    ];
     this.intentBytes = json({
       schema: "vize.lsp.raw-fd-intent.v1",
       createdAtMs: Date.now(),
@@ -96,7 +124,7 @@ export class RawWireCapture {
         this.identities.set(label, fs.fstatSync(fd, { bigint: true }));
         this.counts.set(label, { observed: 0, hash: createHash("sha256") });
       }
-      durable(path.join(directory, "intent.json"), this.intentBytes);
+      this.saveMetadata("intent.json", this.intentBytes);
     } catch (error) {
       for (const fd of this.fds.values()) {
         try {
@@ -130,7 +158,7 @@ export class RawWireCapture {
             callbackNs: value.ns.toString(),
             prehookNs: this.prehook.toString(),
           });
-          durable(path.join(directory, "process-start.json"), this.startBytes);
+          this.saveMetadata("process-start.json", this.startBytes);
         }),
       client: (bytes, ns) => this.guard("client", () => this.append("client", bytes, ns)),
       server: (bytes, ns) => this.guard("server", () => this.append("server", bytes, ns)),
@@ -139,7 +167,7 @@ export class RawWireCapture {
         this.guard("process-error", () => {
           this.clock(ns);
           this.errorBytes = json({ ...value, ns: ns.toString() });
-          durable(path.join(directory, "process-error.json"), this.errorBytes);
+          this.saveMetadata("process-error.json", this.errorBytes);
         }),
       closed: (value) =>
         this.guard("close", () => {
@@ -157,13 +185,57 @@ export class RawWireCapture {
             ),
           });
           // Original capture/parser close listeners run only after this synchronous FD write.
-          durable(path.join(directory, "direct-status.json"), this.directBytes);
+          this.saveMetadata("direct-status.json", this.directBytes);
         }),
     };
   }
 
   private file(label: Label): string {
     return path.join(this.directory, label === "chunks" ? "chunks.jsonl" : `${label}.bin`);
+  }
+  private assertOwnedDirectory(): void {
+    for (const entry of this.directories) {
+      const actual = fs.lstatSync(entry.path, { bigint: true });
+      assert(
+        actual.isDirectory() && sameIdentity(actual, entry.identity),
+        "owned physical directory identity required",
+      );
+    }
+  }
+  private saveMetadata(name: string, bytes: Buffer): void {
+    this.assertOwnedDirectory();
+    durable(path.join(this.directory, name), bytes);
+  }
+  private assertDeadline(deadlineMs: number): void {
+    const now = this.now();
+    assert(
+      Number.isSafeInteger(now) && now < deadlineMs,
+      "post-packet verification deadline exhausted",
+    );
+  }
+  private openRegular(file: string, expected?: Identity): number {
+    this.assertOwnedDirectory();
+    const before = fs.lstatSync(file, { bigint: true });
+    assert(
+      before.isFile() && (expected === undefined || sameIdentity(before, expected)),
+      "original regular file required",
+    );
+    // O_NONBLOCK prevents blocking on a FIFO raced in before the subsequent fstat refusal.
+    const fd = fs.openSync(
+      file,
+      fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK,
+    );
+    try {
+      const actual = fs.fstatSync(fd, { bigint: true });
+      assert(
+        actual.isFile() && sameIdentity(actual, before),
+        "unchanged regular file descriptor required",
+      );
+      return fd;
+    } catch (error) {
+      fs.closeSync(fd);
+      throw error;
+    }
   }
   private note(stage: string, error: unknown): void {
     const prior = this.faults.get(stage);
@@ -206,17 +278,26 @@ export class RawWireCapture {
     );
   }
 
-  private retainedMetadata(name: string, expected: Buffer | null): boolean {
+  private retainedMetadata(name: string, expected: Buffer | null, deadlineMs: number): boolean {
     try {
+      this.assertDeadline(deadlineMs);
       assert(expected, `observed ${name} required`);
-      const fd = fs.openSync(
-        path.join(this.directory, name),
-        fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW,
-      );
+      const fd = this.openRegular(path.join(this.directory, name));
       try {
         const stat = fs.fstatSync(fd);
         assert(stat.isFile() && stat.size === expected.length);
-        assert.deepEqual(fs.readFileSync(fd), expected);
+        const bytes = Buffer.alloc(expected.length + 1);
+        let offset = 0;
+        while (offset < bytes.length) {
+          this.assertDeadline(deadlineMs);
+          const length = fs.readSync(fd, bytes, offset, bytes.length - offset, null);
+          this.assertDeadline(deadlineMs);
+          if (length === 0) break;
+          offset += length;
+        }
+        assert.equal(offset, expected.length);
+        assert.deepEqual(bytes.subarray(0, offset), expected);
+        this.assertDeadline(deadlineMs);
       } finally {
         fs.closeSync(fd);
       }
@@ -249,22 +330,25 @@ export class RawWireCapture {
         this.note(`close-${label}`, error);
       }
     }
+    let directoryAdmitted = false;
     try {
-      const actual = fs.lstatSync(this.directory, { bigint: true });
-      assert(
-        actual.isDirectory() &&
-          actual.dev === this.directoryIdentity.dev &&
-          actual.ino === this.directoryIdentity.ino &&
-          actual.mode === this.directoryIdentity.mode,
-      );
+      this.assertOwnedDirectory();
+      directoryAdmitted = true;
     } catch (error) {
       this.note("directory-identity", error);
     }
-    const intentRetained = this.retainedMetadata("intent.json", this.intentBytes);
-    const startRetained = this.retainedMetadata("process-start.json", this.startBytes);
-    const statusRetained = this.retainedMetadata("direct-status.json", this.directBytes);
+    // Refusal is terminal for every content open/write through this namespace.
+    const intentRetained =
+      directoryAdmitted && this.retainedMetadata("intent.json", this.intentBytes, deadlineMs);
+    const startRetained =
+      directoryAdmitted && this.retainedMetadata("process-start.json", this.startBytes, deadlineMs);
+    const statusRetained =
+      directoryAdmitted &&
+      this.retainedMetadata("direct-status.json", this.directBytes, deadlineMs);
     const errorRetained =
-      this.errorBytes === null || this.retainedMetadata("process-error.json", this.errorBytes);
+      directoryAdmitted &&
+      (this.errorBytes === null ||
+        this.retainedMetadata("process-error.json", this.errorBytes, deadlineMs));
     const rows: Record<string, unknown> = {};
     for (const label of labels) {
       const count = this.counts.get(label),
@@ -272,22 +356,27 @@ export class RawWireCapture {
       assert(count && identity);
       const expected = count.hash.digest("hex"),
         file = this.file(label);
+      if (!directoryAdmitted) {
+        rows[label] = {
+          file,
+          observedBytes: count.observed,
+          observedSha256: expected,
+          complete: false,
+          namespaceRefused: true,
+        };
+        continue;
+      }
       try {
-        const fd = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW),
+        this.assertDeadline(deadlineMs);
+        const fd = this.openRegular(file, identity),
           hash = createHash("sha256");
         let actualBytes = 0;
         try {
-          const actual = fs.fstatSync(fd, { bigint: true });
-          assert(
-            actual.isFile() &&
-              actual.dev === identity.dev &&
-              actual.ino === identity.ino &&
-              actual.mode === identity.mode,
-          );
           const buffer = Buffer.alloc(64 * 1024);
           for (;;) {
-            assert(Date.now() < deadlineMs, "post-packet hashing deadline exhausted");
+            this.assertDeadline(deadlineMs);
             const length = fs.readSync(fd, buffer, 0, buffer.length, null);
+            this.assertDeadline(deadlineMs);
             if (length === 0) break;
             hash.update(buffer.subarray(0, length));
             actualBytes += length;
@@ -296,6 +385,7 @@ export class RawWireCapture {
           fs.closeSync(fd);
         }
         const actualSha = hash.digest("hex");
+        this.assertDeadline(deadlineMs);
         rows[label] = {
           file,
           dev: identity.dev.toString(),
@@ -318,16 +408,17 @@ export class RawWireCapture {
         };
       }
     }
-    const faults = [...this.faults.values()].map((fault) => ({
-      stage: fault.stage,
-      count: fault.count,
-      error:
-        fault.error instanceof Error
-          ? { name: fault.error.name, message: fault.error.message }
-          : { thrownType: typeof fault.error },
-    }));
+    const faultRows = () =>
+      [...this.faults.values()].map((fault) => ({
+        stage: fault.stage,
+        count: fault.count,
+        error:
+          fault.error instanceof Error
+            ? { name: fault.error.name, message: fault.error.message }
+            : { thrownType: typeof fault.error },
+      }));
     const value = {
-      schema: "vize.lsp.raw-fd-custody.v1",
+      schema: "vize.lsp.raw-fd-custody.v2",
       originalSettled,
       intentPersisted: intentRetained,
       processStartPersisted: startRetained,
@@ -342,22 +433,45 @@ export class RawWireCapture {
       },
       files: rows,
       chunkRows: this.sequence,
-      faults,
+      faults: faultRows(),
       hookFaults: hookFaults.map((fault) => ({
         stage: fault.stage,
         occurrences: fault.occurrences,
       })),
-      rawCustodyComplete:
-        intentRetained &&
-        startRetained &&
-        statusRetained &&
-        errorRetained &&
-        faults.length === 0 &&
-        hookFaults.length === 0,
+      // The disk snapshot never grants admission before its own persistence finishes.
+      rawCustodyComplete: false,
+      custodyFilePersisted: false,
+      sealReturnedAtMs: null as number | null,
+      verificationDeadlineMs: deadlineMs,
       productOutcomeAdmitted: false,
       qualification: false,
     };
-    durable(path.join(this.directory, "custody.json"), json(value));
+    if (directoryAdmitted) {
+      try {
+        try {
+          this.assertDeadline(deadlineMs);
+        } catch (error) {
+          this.note("final-deadline", error);
+        }
+        this.saveMetadata("custody.json", json(value));
+        value.custodyFilePersisted = true;
+      } catch (error) {
+        this.note("custody-persistence", error);
+      }
+    }
+    const returnedAtMs = this.now();
+    value.sealReturnedAtMs = returnedAtMs;
+    if (!Number.isSafeInteger(returnedAtMs) || returnedAtMs >= deadlineMs)
+      this.note("final-deadline", new Error("post-packet verification deadline exhausted"));
+    value.faults = faultRows();
+    value.rawCustodyComplete =
+      value.custodyFilePersisted &&
+      intentRetained &&
+      startRetained &&
+      statusRetained &&
+      errorRetained &&
+      value.faults.length === 0 &&
+      hookFaults.length === 0;
     return value;
   }
 }
