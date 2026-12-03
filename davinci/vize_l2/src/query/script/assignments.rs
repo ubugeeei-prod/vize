@@ -41,6 +41,7 @@ pub struct LiteralAssignments<'p, 'a> {
 }
 
 impl<'p, 'a> LiteralAssignments<'p, 'a> {
+    #[inline]
     pub fn new(original: &'p AuthoredProgram<'a>) -> Result<Self, ScriptRefusal> {
         LiteralInitializers::new(original).map(|syntax| Self { syntax })
     }
