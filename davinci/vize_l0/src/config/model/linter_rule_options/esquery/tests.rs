@@ -41,7 +41,7 @@ fn parses_the_supported_subset() {
 fn builds_relations_left_to_right() {
     let parsed = parse("A[b='c'] > D.e");
     let Some([Selector::Relation(left, Combinator::Child, right)]) = parsed.as_deref() else {
-        unreachable!("one child relation: {parsed:?}");
+        panic!("one child relation: {parsed:?}");
     };
     assert!(
         matches!(left.as_ref(), Selector::Compound(parts) if matches!(parts.as_slice(),
@@ -55,17 +55,17 @@ fn builds_relations_left_to_right() {
 fn anchors_relative_has_arguments_at_the_subject() {
     let parsed = parse("A:has(> B ~ C D, E > F)");
     let Some([Selector::Compound(parts)]) = parsed.as_deref() else {
-        unreachable!("one compound: {parsed:?}");
+        panic!("one compound: {parsed:?}");
     };
     let [Simple::Type(_), Simple::Has(arguments)] = parts.as_slice() else {
-        unreachable!("a type and :has(): {parts:?}");
+        panic!("a type and :has(): {parts:?}");
     };
     let [
         HasArgument::Relative(steps),
         HasArgument::Descendant(descendant),
     ] = arguments.as_slice()
     else {
-        unreachable!("a relative and a descendant argument: {arguments:?}");
+        panic!("a relative and a descendant argument: {arguments:?}");
     };
     let combinators = steps
         .iter()
