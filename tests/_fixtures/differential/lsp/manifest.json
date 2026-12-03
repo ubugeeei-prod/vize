@@ -6257,6 +6257,60 @@
       }
     },
     {
+      "id": "lsp/source-session/admitted-linked-editing-14357",
+      "state": "active",
+      "targets": [
+        "stdio"
+      ],
+      "inputs": {
+        "root": "admitted-linked-editing-14357",
+        "files": [
+          {
+            "path": "App.vue.txt",
+            "sha256": "a6b9b98ede93ce6a05925dab002db48152949441499a8e362befe2078de3b135"
+          },
+          {
+            "path": "malformed.vue.txt",
+            "sha256": "af49360812ad357c3e144f1dd40cd1c2ff1ae4c5793305b903b2059d8a95d0ca"
+          },
+          {
+            "path": "repaired.vue.txt",
+            "sha256": "407019b0997729509f2c6251f1b4262edd18b5fbb7aa64210f6dcca0502eef20"
+          },
+          {
+            "path": "initialize.json",
+            "sha256": "336cd0d905dc03fa7ab962c6acf41071a77df912fb92c5c070cc9543ab4afc7a"
+          }
+        ]
+      },
+      "case": {
+        "path": "admitted-linked-editing-14357/case.json",
+        "sha256": "76763c9463fbe9eba63fed185899d39e662422c7e76894fb6f0c737f6ba52690"
+      },
+      "requestCount": 0,
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": false,
+        "ecosystem": false
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "LSP manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "lsp/source-session/first-file-workspace-14345",
       "state": "active",
       "targets": [
