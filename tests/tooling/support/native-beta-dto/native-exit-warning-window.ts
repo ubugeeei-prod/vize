@@ -5,6 +5,7 @@ import {
   requireOriginalNativeExitWindowRow,
 } from "./native-io.ts";
 import { requireObservedEntryBefore } from "./native-completion-order.ts";
+import { requireExitTeardownUnfinished } from "./exit-teardown.ts";
 
 type Owner = ReturnType<typeof nativeOwnerTerminalState>;
 
@@ -15,6 +16,9 @@ export function observeOwnedSiblingWarningWindow(
   request: NativeExitGroup,
 ) {
   requireOriginalNativeExitWindowOwner(owner);
+  assert.equal(owner.failedWrites.length, 0);
+  assert.equal(owner.zeroCapacityReads.length, 0);
+  requireExitTeardownUnfinished(owner);
   assert.equal(owner.exitGroups.length, 1);
   assert.equal(owner.exitGroups[0], request);
   assert.equal(owner.unknownWrites.length, 1);

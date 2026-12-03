@@ -26,6 +26,7 @@ export async function siblingWarningArgs(
   beforeOwner?: (
     trace: Awaited<ReturnType<typeof readNativeTrace>>,
   ) => Awaited<ReturnType<typeof readNativeTrace>>,
+  terminalInput?: "failed-write" | "zero-capacity-read" | "teardown",
 ): Promise<Parameters<typeof observeRegisteredUnavailableRootWarning>> {
   const fixture = inflightFixture();
   fixture.server.push({
@@ -60,6 +61,9 @@ export async function siblingWarningArgs(
   }
   add(44, 15, 'write(2, "\\x0a", 1 <unfinished ...>');
   add(44, 16, "<... write resumed>) = 1");
+  if (terminalInput === "failed-write")
+    add(44, 17, 'write(2, "\\x62\\x6c\\x6f\\x63\\x6b\\x65\\x64\\x0a", 8) = -1 EPIPE (Broken pipe)');
+  if (terminalInput === "zero-capacity-read") add(44, 17, 'read(0, "", 0) = 0');
   const warning = Buffer.from("1 paths ineligible for watching\n");
   const start = (time: number) => add(44, time, `write(2, "${hex(warning)}", 32 <unfinished ...>`);
   if (relation === "before-request") start(17);
@@ -67,6 +71,7 @@ export async function siblingWarningArgs(
   if (relation === "sibling-teardown" || relation === "before-request") {
     if (relation === "sibling-teardown") start(19);
     add(44, 20, "<... write resumed>) = ?");
+    if (terminalInput === "teardown") add(41, 20, "???( <unfinished ...>");
     add(44, 21, "+++ exited with 0 +++");
     add(42, 22, "<... exit_group resumed>) = ?");
     add(42, 23, "+++ exited with 0 +++");

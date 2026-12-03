@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { createInterface } from "node:readline";
@@ -570,6 +571,13 @@ const exitWindowOwners = new WeakMap<
     groupValues: readonly NativeExitGroup[];
     unknownWrites: UnknownNativeWrite[];
     warningValues: readonly UnknownNativeWrite[];
+    failedWrites: FailedNativeWrite[];
+    failedValues: readonly FailedNativeWrite[];
+    zeroCapacityReads: ParsedNativeTrace["zeroCapacityReads"];
+    zeroValues: Readonly<ParsedNativeTrace["zeroCapacityReads"]>;
+    unfinishedOperations: NativeUnfinishedOperation[];
+    unfinishedValues: readonly NativeUnfinishedOperation[];
+    rejectionContents: string;
   }
 >();
 type ParsedNativeTrace = Awaited<ReturnType<typeof readNativeTrace>>;
@@ -587,8 +595,39 @@ const exitWindowTraces = new WeakMap<
     groupValues: readonly NativeExitGroup[];
     unknownWrites: ParsedNativeTrace["unknownWrites"];
     warningValues: readonly UnknownNativeWrite[];
+    failedWrites: ParsedNativeTrace["failedWrites"];
+    failedValues: Readonly<ParsedNativeTrace["failedWrites"]>;
+    zeroCapacityReads: ParsedNativeTrace["zeroCapacityReads"];
+    zeroValues: Readonly<ParsedNativeTrace["zeroCapacityReads"]>;
+    unfinishedOperations: ParsedNativeTrace["unfinishedOperations"];
+    unfinishedValues: Readonly<ParsedNativeTrace["unfinishedOperations"]>;
   }
 >();
+type RejectionInputs = Pick<
+  ParsedNativeTrace,
+  "failedWrites" | "zeroCapacityReads" | "unfinishedOperations"
+>;
+function terminalRejectionContents(input: RejectionInputs): string {
+  const bytes = (data: Buffer | null) =>
+    data === null
+      ? null
+      : { bytes: data.length, sha256: createHash("sha256").update(data).digest("hex") };
+  const io = (row: FailedNativeWrite | ParsedNativeTrace["zeroCapacityReads"][number]) => ({
+    ...row,
+    data: bytes(row.data),
+    iovecs:
+      row.iovecs?.map((part) => ({
+        data: bytes(part.data),
+        requestedBytes: part.requestedBytes,
+      })) ?? null,
+    completedData: "completedData" in row ? bytes(row.completedData) : undefined,
+  });
+  return JSON.stringify({
+    failedWrites: input.failedWrites.map(io),
+    zeroCapacityReads: input.zeroCapacityReads.map(io),
+    unfinishedOperations: input.unfinishedOperations,
+  });
+}
 function exitWindowTraceProvenance(trace: ParsedNativeTrace): string {
   return JSON.stringify({
     files: trace.files,
@@ -596,6 +635,7 @@ function exitWindowTraceProvenance(trace: ParsedNativeTrace): string {
     exits: [...trace.exits],
     leaders: trace.leaders,
     mergedTrace: trace.mergedTrace,
+    terminalRejections: terminalRejectionContents(trace),
   });
 }
 function rememberOriginalExitWindowTrace(trace: ParsedNativeTrace): void {
@@ -611,6 +651,12 @@ function rememberOriginalExitWindowTrace(trace: ParsedNativeTrace): void {
     groupValues: [...trace.exitGroups],
     unknownWrites: trace.unknownWrites,
     warningValues: [...trace.unknownWrites],
+    failedWrites: trace.failedWrites,
+    failedValues: [...trace.failedWrites],
+    zeroCapacityReads: trace.zeroCapacityReads,
+    zeroValues: [...trace.zeroCapacityReads],
+    unfinishedOperations: trace.unfinishedOperations,
+    unfinishedValues: [...trace.unfinishedOperations],
   });
 }
 function isOriginalExitWindowTrace(trace: ParsedNativeTrace): boolean {
@@ -644,6 +690,14 @@ function isOriginalExitWindowTrace(trace: ParsedNativeTrace): boolean {
         return false;
     }
   }
+  for (const [rows, reference, values] of [
+    [trace.failedWrites, original.failedWrites, original.failedValues],
+    [trace.zeroCapacityReads, original.zeroCapacityReads, original.zeroValues],
+    [trace.unfinishedOperations, original.unfinishedOperations, original.unfinishedValues],
+  ] as const) {
+    if (rows !== reference || rows.length !== values.length) return false;
+    for (const [index, row] of rows.entries()) if (row !== values[index]) return false;
+  }
   return true;
 }
 /** A mutable/serialized forest cannot mint the new historical teardown authority. */
@@ -659,11 +713,20 @@ export function requireOriginalNativeExitWindowOwner(
     [owner.threadExits, original.threadExits, original.exitValues],
     [owner.exitGroups, original.exitGroups, original.groupValues],
     [owner.unknownWrites, original.unknownWrites, original.warningValues],
+    [owner.failedWrites, original.failedWrites, original.failedValues],
+    [owner.zeroCapacityReads, original.zeroCapacityReads, original.zeroValues],
+    [owner.unfinishedOperations, original.unfinishedOperations, original.unfinishedValues],
   ] as const) {
-    assert.equal(rows, reference);
-    assert.equal(rows.length, values.length);
-    for (const [index, row] of rows.entries()) assert.equal(row, values[index]);
+    assert.equal(rows, reference, "original terminal-state array required");
+    assert.equal(rows.length, values.length, "original terminal-state length required");
+    for (const [index, row] of rows.entries())
+      assert.equal(row, values[index], "original terminal-state row required");
   }
+  assert.equal(
+    terminalRejectionContents(owner),
+    original.rejectionContents,
+    "original terminal rejection contents required",
+  );
 }
 export function nativeOwnerTerminalState(
   trace: Awaited<ReturnType<typeof readNativeTrace>>,
@@ -697,6 +760,13 @@ export function nativeOwnerTerminalState(
       groupValues: [...owner.exitGroups],
       unknownWrites: owner.unknownWrites,
       warningValues: [...owner.unknownWrites],
+      failedWrites: owner.failedWrites,
+      failedValues: [...owner.failedWrites],
+      zeroCapacityReads: owner.zeroCapacityReads,
+      zeroValues: [...owner.zeroCapacityReads],
+      unfinishedOperations: owner.unfinishedOperations,
+      unfinishedValues: [...owner.unfinishedOperations],
+      rejectionContents: terminalRejectionContents(owner),
     });
   return owner;
 }
