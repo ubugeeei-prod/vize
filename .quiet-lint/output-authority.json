@@ -1,0 +1,300 @@
+{
+  "scope": "Read-only prior authenticated output evidence, no new build or product execution",
+  "run": 47191138921,
+  "artifact": 15768549105,
+  "officialZipSha256": "6c27522ff36e89a203b1615185e80d0259997f4a638e18f2cda28ea1a0c02f2c",
+  "completeTarAndZip": true,
+  "memberCount": 25905,
+  "normalization": "Exactly one final whole Linted 1004 files in <Rust Duration> line; replace duration only. All other bytes including ANSI preserved.",
+  "normalizedSha256": "6eb92acf1f36a3b081751d396d06fb4ddc7d909f07787318862df96f3de3eff2",
+  "expectedErrors": 100,
+  "expectedFiles": 1004,
+  "rows": [
+    {
+      "member": "performance-observation/measurements/raw/lint/warmup-0-head/stdout.txt",
+      "bytes": 303158,
+      "sha256": "4e8c22af1c9307bf353cdfe5b5dc3a61a1b7a7516f7daf6e6e507435223cd4fe",
+      "normalizedBytes": 303158,
+      "normalizedSha256": "6eb92acf1f36a3b081751d396d06fb4ddc7d909f07787318862df96f3de3eff2"
+    },
+    {
+      "member": "performance-observation/measurements/raw/lint/timing-0-base/stdout.txt",
+      "bytes": 303158,
+      "sha256": "c691aa6fe1854331719f8a70a0ed0454c72ad9765b461549e51d4ac94694f662",
+      "normalizedBytes": 303158,
+      "normalizedSha256": "6eb92acf1f36a3b081751d396d06fb4ddc7d909f07787318862df96f3de3eff2"
+    },
+    {
+      "member": "performance-observation/measurements/raw/lint/timing-3-base/stdout.txt",
+      "bytes": 303158,
+      "sha256": "783a6b1b95e8527c67c6a12bdee7158afb61761f7839242a34e61f8e1f218584",
+      "normalizedBytes": 303158,
+      "normalizedSha256": "6eb92acf1f36a3b081751d396d06fb4ddc7d909f07787318862df96f3de3eff2"
+    },
+    {
+      "member": "performance-observation/measurements/raw/lint/timing-3-head/stdout.txt",
+      "bytes": 303158,
+      "sha256": "9edbbb10d816a965d6ec59fee3524c3ec3600ebed84beeb80195fa655174a800",
+      "normalizedBytes": 303158,
+      "normalizedSha256": "6eb92acf1f36a3b081751d396d06fb4ddc7d909f07787318862df96f3de3eff2"
+    },
+    {
+      "member": "performance-observation/measurements/raw/lint/timing-0-head/stdout.txt",
+      "bytes": 303158,
+      "sha256": "6391cbc1e0fa517a483d1dd2c3391eac0b5c59e213e3f3b469562e00dd541387",
+      "normalizedBytes": 303158,
+      "normalizedSha256": "6eb92acf1f36a3b081751d396d06fb4ddc7d909f07787318862df96f3de3eff2"
+    },
+    {
+      "member": "performance-observation/measurements/raw/lint/timing-2-base/stdout.txt",
+      "bytes": 303158,
+      "sha256": "190131e179f6b058c987873a5d4bde20de90be48a8e4f78f12f9fde9c5a612d4",
+      "normalizedBytes": 303158,
+      "normalizedSha256": "6eb92acf1f36a3b081751d396d06fb4ddc7d909f07787318862df96f3de3eff2"
+    },
+    {
+      "member": "performance-observation/measurements/raw/lint/rss-0-head/stdout.txt",
+      "bytes": 303158,
+      "sha256": "4145b95e43eebb02f8d558a6adc56e42821458d4bef9edc38c7a8c5fefcd8318",
+      "normalizedBytes": 303158,
+      "normalizedSha256": "6eb92acf1f36a3b081751d396d06fb4ddc7d909f07787318862df96f3de3eff2"
+    },
+    {
+      "member": "performance-observation/measurements/raw/lint/warmup-0-base/stdout.txt",
+      "bytes": 303158,
+      "sha256": "2063812401e6391d859a558e9f9f46f89f66d716e192e17a91d9247c32c9273e",
+      "normalizedBytes": 303158,
+      "normalizedSha256": "6eb92acf1f36a3b081751d396d06fb4ddc7d909f07787318862df96f3de3eff2"
+    },
+    {
+      "member": "performance-observation/measurements/raw/lint/timing-4-base/stdout.txt",
+      "bytes": 303158,
+      "sha256": "180905053e0be8112fa79c4ab44cdc73014a735a6d2707d9d9b509eb6fce0cb8",
+      "normalizedBytes": 303158,
+      "normalizedSha256": "6eb92acf1f36a3b081751d396d06fb4ddc7d909f07787318862df96f3de3eff2"
+    },
+    {
+      "member": "performance-observation/measurements/raw/lint/timing-2-head/stdout.txt",
+      "bytes": 303158,
+      "sha256": "53da473c80ddda043a99e081b4eadd4209ea32719f6d5af6069c249cd01799f1",
+      "normalizedBytes": 303158,
+      "normalizedSha256": "6eb92acf1f36a3b081751d396d06fb4ddc7d909f07787318862df96f3de3eff2"
+    },
+    {
+      "member": "performance-observation/measurements/raw/lint/timing-4-head/stdout.txt",
+      "bytes": 303158,
+      "sha256": "ffc4424f138ef5ea9a0bdd940840b22068c77e25fa940f38e942038c815cdd66",
+      "normalizedBytes": 303158,
+      "normalizedSha256": "6eb92acf1f36a3b081751d396d06fb4ddc7d909f07787318862df96f3de3eff2"
+    },
+    {
+      "member": "performance-observation/measurements/raw/lint/timing-1-head/stdout.txt",
+      "bytes": 303158,
+      "sha256": "621707de97532c47a6667e7e8582ef2ee2f501e1119baffe4d946bd096fc7a0a",
+      "normalizedBytes": 303158,
+      "normalizedSha256": "6eb92acf1f36a3b081751d396d06fb4ddc7d909f07787318862df96f3de3eff2"
+    },
+    {
+      "member": "performance-observation/measurements/raw/lint/rss-0-base/stdout.txt",
+      "bytes": 303158,
+      "sha256": "e2cdd73916860fd841a7c0f37d307270133c48823ae280f21d4db33dc6818dc1",
+      "normalizedBytes": 303158,
+      "normalizedSha256": "6eb92acf1f36a3b081751d396d06fb4ddc7d909f07787318862df96f3de3eff2"
+    },
+    {
+      "member": "performance-observation/measurements/raw/lint/timing-1-base/stdout.txt",
+      "bytes": 303158,
+      "sha256": "60760863a408e8e3fab3dd00c647895a097c715f799976bd2026269deb3d2da0",
+      "normalizedBytes": 303158,
+      "normalizedSha256": "6eb92acf1f36a3b081751d396d06fb4ddc7d909f07787318862df96f3de3eff2"
+    }
+  ],
+  "stderrEvidence": [
+    {
+      "name": "performance-observation/measurements/raw/lint/warmup-0-head/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "performance-observation/measurements/raw/lint/timing-0-base/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "performance-observation/measurements/raw/lint/timing-3-base/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "performance-observation/measurements/raw/lint/timing-3-head/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "performance-observation/measurements/raw/lint/timing-0-head/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "performance-observation/measurements/raw/lint/timing-2-base/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "performance-observation/measurements/raw/lint/rss-0-head/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "performance-observation/measurements/raw/lint/warmup-0-base/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "performance-observation/measurements/raw/lint/timing-4-base/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "performance-observation/measurements/raw/lint/timing-2-head/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "performance-observation/measurements/raw/lint/timing-4-head/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "performance-observation/measurements/raw/lint/timing-1-head/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "performance-observation/measurements/raw/lint/rss-0-base/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "performance-observation/measurements/raw/lint/timing-1-base/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "statuses": [
+    {
+      "side": "base",
+      "phase": "warmup",
+      "index": 0,
+      "status": 1,
+      "signal": null,
+      "error": null
+    },
+    {
+      "side": "head",
+      "phase": "warmup",
+      "index": 0,
+      "status": 1,
+      "signal": null,
+      "error": null
+    },
+    {
+      "side": "base",
+      "phase": "timing",
+      "index": 0,
+      "status": 1,
+      "signal": null,
+      "error": null
+    },
+    {
+      "side": "head",
+      "phase": "timing",
+      "index": 0,
+      "status": 1,
+      "signal": null,
+      "error": null
+    },
+    {
+      "side": "head",
+      "phase": "timing",
+      "index": 1,
+      "status": 1,
+      "signal": null,
+      "error": null
+    },
+    {
+      "side": "base",
+      "phase": "timing",
+      "index": 1,
+      "status": 1,
+      "signal": null,
+      "error": null
+    },
+    {
+      "side": "base",
+      "phase": "timing",
+      "index": 2,
+      "status": 1,
+      "signal": null,
+      "error": null
+    },
+    {
+      "side": "head",
+      "phase": "timing",
+      "index": 2,
+      "status": 1,
+      "signal": null,
+      "error": null
+    },
+    {
+      "side": "head",
+      "phase": "timing",
+      "index": 3,
+      "status": 1,
+      "signal": null,
+      "error": null
+    },
+    {
+      "side": "base",
+      "phase": "timing",
+      "index": 3,
+      "status": 1,
+      "signal": null,
+      "error": null
+    },
+    {
+      "side": "base",
+      "phase": "timing",
+      "index": 4,
+      "status": 1,
+      "signal": null,
+      "error": null
+    },
+    {
+      "side": "head",
+      "phase": "timing",
+      "index": 4,
+      "status": 1,
+      "signal": null,
+      "error": null
+    },
+    {
+      "side": "base",
+      "phase": "rss",
+      "index": 0,
+      "status": 1,
+      "signal": null,
+      "error": null
+    },
+    {
+      "side": "head",
+      "phase": "rss",
+      "index": 0,
+      "status": 1,
+      "signal": null,
+      "error": null
+    }
+  ],
+  "fullCorpusSha256": "36ea34653dfe8c5d80ffb029b3b9d3af3a903d8c17eb30090676a2f31cad24cc",
+  "fullCorpusFiles": 1005
+}

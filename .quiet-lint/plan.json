@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "purpose": "Prospective controlled lint1T qualification; no historical replacement or all-three image equality claim",
+  "base": "2217833dea32907f4b4fe933bd62c6dd01ea0648",
+  "head": "1a25b2f99ddc82c441a246e5af05a9f20a9ce8a7",
+  "baseTree": "95377e43842f2df79ebc414cb9effa43c123b7ab",
+  "headTree": "8dbd97fd16d6af6c001fd5b2fbc6a60fcdf32b74",
+  "epoch": "1796325857",
+  "date": "Dec  3 2026",
+  "time": "19:24:17",
+  "roles": {
+    "base": "A1",
+    "control": "A2",
+    "head": "B"
+  },
+  "warmups": [
+    ["base", "control", "head"],
+    ["head", "control", "base"]
+  ],
+  "blocks": [
+    ["base", "control", "head"],
+    ["control", "head", "base"],
+    ["head", "base", "control"],
+    ["base", "head", "control"],
+    ["head", "control", "base"],
+    ["control", "base", "head"],
+    ["base", "control", "head"],
+    ["control", "head", "base"],
+    ["head", "base", "control"],
+    ["base", "head", "control"],
+    ["head", "control", "base"],
+    ["control", "base", "head"],
+    ["base", "control", "head"],
+    ["control", "head", "base"],
+    ["head", "base", "control"],
+    ["base", "head", "control"],
+    ["head", "control", "base"],
+    ["control", "base", "head"],
+    ["base", "control", "head"],
+    ["control", "head", "base"],
+    ["head", "base", "control"],
+    ["base", "head", "control"],
+    ["head", "control", "base"],
+    ["control", "base", "head"],
+    ["base", "control", "head"],
+    ["control", "head", "base"],
+    ["head", "base", "control"],
+    ["base", "head", "control"],
+    ["head", "control", "base"],
+    ["control", "base", "head"],
+    ["base", "control", "head"]
+  ],
+  "rss": [
+    ["base", "control", "head"],
+    ["control", "head", "base"],
+    ["head", "base", "control"],
+    ["base", "head", "control"],
+    ["head", "control", "base"]
+  ],
+  "calls": {
+    "warmup": 6,
+    "wall": 93,
+    "rss": 15,
+    "total": 114
+  },
+  "args": ["lint", ".", "--quiet"],
+  "threads": 1,
+  "timeoutMs": 120000,
+  "workMinutes": 45,
+  "jobMinutes": 50,
+  "archiveMinutes": 5,
+  "normalization": "Replace only the Duration token on exactly one final Linted 1004 files in line. All other output bytes including ANSI remain exact.",
+  "normalizedStdoutSha256": "6eb92acf1f36a3b081751d396d06fb4ddc7d909f07787318862df96f3de3eff2",
+  "stderrBytes": 0,
+  "status": 1,
+  "decision": {
+    "AA_lower": [98, 100],
+    "AA_upper": [102, 100],
+    "AB_upper": [105, 100],
+    "RSS_median_B_over_A1": [105, 100],
+    "AB_no_supported_slowdown_lower_max": [1, 1]
+  },
+  "interval": {
+    "ranks": [10, 22],
+    "medianRank": 16,
+    "coverageNumerator": "2084241600",
+    "coverageDenominator": "2147483648",
+    "interpretation": "Conservative >=95% marginal median interval (97.0550626516%) under independent paired observations; balance does not establish independence; no joint-coverage claim"
+  },
+  "oldEvidence": {
+    "automaticRun": 47190173307,
+    "automaticLintPairedRate": 1.1399056694976433,
+    "fixedRun": 47191138921,
+    "allPreserved": true,
+    "pooled": false
+  },
+  "limits": [
+    "Same actual source and target paths during three fresh normal builds; retained executable paths remain distinct and are recorded by unchanged observer.",
+    "New fixed SOURCE_DATE_EPOCH and controlled build paths are prospective inputs, not recovered original proof.",
+    "A1 is shared within each block for both ratios. No AA subtraction, offset, retries, pooling, confirmation or extension.",
+    "One-host lint1T result only. RSS uses five paired descriptive observations; no RSS confidence-interval claim.",
+    "Existing observer UTF8 buffering/process/cache behavior retained; no new raw-byte/owned-group guarantees.",
+    "AB upper<=1.05 is the existing gross-regression hint ceiling, not permission for a supported slowdown. Full AB interval above1.0 forces regression HOLD."
+  ],
+  "corpusSha256": "36ea34653dfe8c5d80ffb029b3b9d3af3a903d8c17eb30090676a2f31cad24cc",
+  "corpusFiles": 1005
+}
