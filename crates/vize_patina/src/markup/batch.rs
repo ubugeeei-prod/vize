@@ -80,7 +80,7 @@ pub struct MarkupRules<'r> {
     attributes_and_lists: SmallVec<[&'r RankedMarkupRule<'r>; 8]>,
     text_and_exits: SmallVec<[&'r RankedMarkupRule<'r>; 8]>,
     interpolations: SmallVec<[&'r RankedMarkupRule<'r>; 8]>,
-    directives: SmallVec<[&'r RankedMarkupRule<'r>; 8]>,
+    directives: SmallVec<[&'r RankedMarkupRule<'r>; 16]>,
     conditionals: SmallVec<[&'r RankedMarkupRule<'r>; 8]>,
     has_bindings: bool,
     requires_original_element_syntax: bool,
@@ -89,6 +89,7 @@ pub struct MarkupRules<'r> {
 
 impl<'r> MarkupRules<'r> {
     /// Rules in rank order; hooks forward in slice order.
+    #[inline(always)]
     pub fn new(rules: &'r [RankedMarkupRule<'r>]) -> Self {
         let mut batch = Self {
             rules,
@@ -102,6 +103,14 @@ impl<'r> MarkupRules<'r> {
             requires_original_element_syntax: false,
             requires_original_listener_syntax: false,
         };
+        batch.populate();
+        batch
+    }
+
+    #[inline(never)]
+    fn populate(&mut self) {
+        let rules = self.rules;
+        let batch = self;
         for entry in rules {
             let traversal = entry.traversal;
             if traversal.enters_elements() || traversal.enters_bindings() {
@@ -126,7 +135,6 @@ impl<'r> MarkupRules<'r> {
             batch.requires_original_element_syntax |= entry.requires_original_element_syntax;
             batch.requires_original_listener_syntax |= entry.requires_original_listener_syntax;
         }
-        batch
     }
 
     /// Whether no rule is selected.
