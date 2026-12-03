@@ -143,26 +143,29 @@ export async function withFinalSource<T>(
   artifacts: string,
   context: SourceContext,
 ): Promise<T> {
-  let workSucceeded = false;
+  let outcome: { ok: true; value: T } | { ok: false; error: unknown };
   try {
-    const result = await work();
-    workSucceeded = true;
-    return result;
-  } finally {
+    outcome = { ok: true, value: await work() };
+  } catch (error: unknown) {
+    outcome = { ok: false, error };
+  }
+  let retention: { ok: true } | { ok: false; error: unknown };
+  try {
+    const state = retainFinalSource(source, artifacts, context);
+    if (outcome.ok) assertFinalSource(state);
+    retention = { ok: true };
+  } catch (error: unknown) {
+    retention = { ok: false, error };
     try {
-      const state = retainFinalSource(source, artifacts, context);
-      if (workSucceeded) assertFinalSource(state);
-    } catch (error: unknown) {
-      try {
-        writeJson(join(artifacts, "final-source-retention.error.json"), {
-          error: error instanceof Error ? error.message : String(error),
-          originalWorkFailurePreserved: !workSucceeded,
-        });
-      } catch {
-        if (workSucceeded) throw error;
-        process.stderr.write("Final source retention failed; original work failure preserved\n");
-      }
-      if (workSucceeded) throw error;
+      writeJson(join(artifacts, "final-source-retention.error.json"), {
+        error: error instanceof Error ? error.message : String(error),
+        originalWorkFailurePreserved: !outcome.ok,
+      });
+    } catch {
+      // Reporting failure cannot replace the original work or retention error.
     }
   }
+  if (!outcome.ok) throw outcome.error;
+  if (!retention.ok) throw retention.error;
+  return outcome.value;
 }

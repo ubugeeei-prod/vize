@@ -1,9 +1,20 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { array, json, object, parse, type Json } from "./literal-style-io.ts";
+import {
+  array,
+  decode,
+  json,
+  object,
+  parse,
+  run,
+  sha,
+  string,
+  type Json,
+} from "./literal-style-io.ts";
 import { cases } from "./inputs.ts";
 import { compareNative, expectedInput } from "./native-comparison.ts";
 import { diagnosticFromAst, expectedAssociation, hostedReference } from "./reference-contract.ts";
@@ -17,6 +28,7 @@ import {
 } from "./protocol.ts";
 import { docSummary, selectedSummary } from "./runtime-summary.ts";
 import { assertRegistryExtension } from "./source-guard.ts";
+import { withFinalSource } from "./literal-style-final-source.ts";
 const source =
   process.env.VIZE_UPSTREAM_PROTOCOL_SOURCE ??
   resolve(fileURLToPath(new URL("../../../../..", import.meta.url)));
@@ -81,10 +93,9 @@ function syntheticCapture(): Json {
       });
       outcome = { kind: "error", provider, error };
       wire = { kind: "failed", provider, error };
-      stderr =
-        String(native.text) +
-        "\n" +
-        (native.stack === null || native.stack === native.text ? "" : String(native.stack) + "\n");
+      const text = string(native.text, "whole synthetic native text");
+      const stack = native.stack === null ? null : string(native.stack, "whole synthetic stack");
+      stderr = text + "\n" + (stack === null || stack === text ? "" : stack + "\n");
     }
     const stdout = Buffer.from(
       JSON.stringify({
@@ -122,7 +133,7 @@ function syntheticCapture(): Json {
     error: null,
   };
 }
-test("the full 36-row source contract covers maps errors aliases imports empty output and original provenance", () => {
+await test("the full 36-row source contract covers maps errors aliases imports empty output and original provenance", () => {
   const result = object(
     compareNative(syntheticCapture(), input, references, providers),
     "synthetic source control only",
@@ -134,7 +145,7 @@ test("the full 36-row source contract covers maps errors aliases imports empty o
   assert.equal(result.classCompletenessGranted, false);
   assert.equal(result.mapCompositionGranted, false);
 });
-test("changed code raw map diagnostic tags source version order and forced cleanup are refused", () => {
+await test("changed code raw map diagnostic tags source version order and forced cleanup are refused", () => {
   for (const change of [
     "code",
     "map",
@@ -165,7 +176,7 @@ test("changed code raw map diagnostic tags source version order and forced clean
     assert.throws(() => compareNative(packet, input, references, providers), change);
   }
 });
-test("exact nine runtime names and both two-member Rustdoc groups cannot be skipped or substituted", () => {
+await test("exact nine runtime names and both two-member Rustdoc groups cannot be skipped or substituted", () => {
   const requests =
     requestTests.map((name) => `test ${name} ... ok`).join("\n") +
     "\ntest result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 100 filtered out;\n";
@@ -190,7 +201,7 @@ test("exact nine runtime names and both two-member Rustdoc groups cannot be skip
   assert.throws(() => docSummary(Buffer.from(docs.replace("2 passed", "0 passed")), docNames));
   assert.throws(() => docSummary(Buffer.from(docs.replace(" - compile fail", "")), docNames));
 });
-test("native AST distinguishes lossless optional values and foreign sources or caller frames never disappear", () => {
+await test("native AST distinguishes lossless optional values and foreign sources or caller frames never disappear", () => {
   assert.deepEqual(diagnosticFromAst({ kind: "nan" }), { $native: "non-finite", value: "NaN" });
   assert.deepEqual(diagnosticFromAst({ kind: "undefined" }), { $native: "undefined" });
   assert.equal(diagnosticFromAst({ kind: "string", text: "NaN" }), "NaN");
@@ -210,7 +221,7 @@ test("native AST distinguishes lossless optional values and foreign sources or c
   assert(compiled !== undefined);
   assert.throws(() => expectedAssociation({ sources: ["foreign.vue"] }, compiled));
 });
-test("helper custody admits only seven enforced additions and preserves every existing row", () => {
+await test("helper custody admits only seven enforced additions and preserves every existing row", () => {
   const header = ["# one", "# two", "# three", "# four", "path\tdigests\tclass\towners"];
   const legacy = "old/source.ts\tsha256:" + "1".repeat(64) + "\tenforced\told/pin.json";
   const base = Buffer.from([...header, legacy, ""].join("\n"));
@@ -236,4 +247,75 @@ test("helper custody admits only seven enforced additions and preserves every ex
   ])
     assert.throws(() => assertRegistryExtension(base, changed, files));
   assert.throws(() => assertRegistryExtension(base, valid, files.slice(1)));
+});
+await test("final retention preserves values and original errors and refuses dirty or unwritable post-state", async () => {
+  const folder = process.env.VIZE_UPSTREAM_FINAL_CONTROLS ?? join(tmpdir(), "vize-final-controls");
+  mkdirSync(folder, { recursive: true });
+  const root = mkdtempSync(join(folder, "case-"));
+  const source = join(root, "source");
+  const setup = join(root, "setup");
+  mkdirSync(source);
+  const lock = Buffer.from("actual finite lock witness\n");
+  writeFileSync(join(source, "Cargo.lock"), lock);
+  run("git", ["init", "--initial-branch=main"], source, setup, "init");
+  run("git", ["add", "Cargo.lock"], source, setup, "add");
+  run(
+    "git",
+    [
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-c",
+      "user.name=Source control",
+      "-c",
+      "user.email=source-control@example.invalid",
+      "commit",
+      "-m",
+      "retain lock witness",
+    ],
+    source,
+    setup,
+    "commit",
+  );
+  const pair = decode(run("git", ["rev-parse", "HEAD", "HEAD^{tree}"], source, setup, "head"))
+    .trim()
+    .split("\n");
+  const [sourceSha, sourceTree] = pair;
+  assert(pair.length === 2 && sourceSha !== undefined && sourceTree !== undefined);
+  assert(/^[a-f0-9]{40}$/.test(sourceSha) && /^[a-f0-9]{40}$/.test(sourceTree));
+  const context = { sourceSha, sourceTree, expectedLocks: { "Cargo.lock": sha(lock) } };
+  const value = { original: "value" };
+  assert.equal(
+    await withFinalSource(async () => value, source, join(root, "success"), context),
+    value,
+  );
+  const state = (name: string) =>
+    object(
+      parse(readFileSync(join(root, name, "final-source-state.json"))),
+      "actual retained state",
+    );
+  assert.equal(state("success").matchesExpected, true);
+  const original = new Error("original work failure");
+  const failedWork = async (): Promise<never> => {
+    throw original;
+  };
+  await assert.rejects(
+    withFinalSource(failedWork, source, join(root, "work-failure"), context),
+    (error) => error === original,
+  );
+  assert.equal(state("work-failure").matchesExpected, true);
+  writeFileSync(join(source, "Cargo.lock"), "changed bytes\n");
+  await assert.rejects(withFinalSource(async () => value, source, join(root, "dirty"), context));
+  assert.equal(state("dirty").matchesExpected, false);
+  await assert.rejects(
+    withFinalSource(failedWork, source, join(root, "dirty-failure"), context),
+    (error) => error === original,
+  );
+  assert.equal(state("dirty-failure").matchesExpected, false);
+  const blocked = join(root, "not-a-directory");
+  writeFileSync(blocked, "retention and error receipt cannot be written here");
+  await assert.rejects(
+    withFinalSource(failedWork, source, blocked, context),
+    (error) => error === original,
+  );
+  await assert.rejects(withFinalSource(async () => value, source, blocked, context));
 });

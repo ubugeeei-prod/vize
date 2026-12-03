@@ -1,5 +1,5 @@
 {
-  "schema": "vize-upstream-result-helper-origin-v1",
+  "schema": "vize-upstream-result-helper-origin-v2",
   "source": "992bc2d4ae28e14e80386ef10376901d6ec4ce93",
   "sourceRun": 46988630859,
   "sourceArtifactSha256": "c5a40db0979d97cab121de8c8461a25e35b2f7ca4d56725698871bc7bd4a49dc",
@@ -14,7 +14,9 @@
     },
     {
       "name": "literal-style-final-source.ts",
-      "sha256": "5c87f908aad02d25086b0ec89afa8710ae1ee46b800838e404cdef28f214ea32"
+      "sha256": "49285e80ff8a46411aa492420a2eb84e6efe675f1e5152b656323e881030c107",
+      "historicalSha256": "5c87f908aad02d25086b0ec89afa8710ae1ee46b800838e404cdef28f214ea32",
+      "historicalPath": "tests/_fixtures/byte-custody/tools/ci/workflows/07-upstream-style-products/scripts/literal-style-final-source.ts"
     },
     {
       "name": "literal-style-creusot.ts",
@@ -33,5 +35,5 @@
       "sha256": "13dd7fee9e26dfea4fdb4c2b6d13e206664b8f4b74f81e1e91fe2c4be0caf6ae"
     }
   ],
-  "byteIdentical": true
+  "byteIdentical": false
 }

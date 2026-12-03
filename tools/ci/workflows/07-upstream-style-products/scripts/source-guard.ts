@@ -6,21 +6,34 @@ import {
   decode,
   json,
   keys,
+  object,
   readJson,
   run,
   sha,
   string,
   type Json,
 } from "./literal-style-io.ts";
-import { coreSource, coreTree, dataPrefix, locks } from "./protocol.ts";
+import { coreSource, coreTree, dataPrefix, locks, registryBaseSource } from "./protocol.ts";
 const prefix = "tools/ci/workflows/07-upstream-style-products/";
+const finalizer = "literal-style-final-source.ts";
+const historicalFinalizer = "tests/_fixtures/byte-custody/" + prefix + "scripts/" + finalizer;
+function helper(value: unknown): Record<string, unknown> {
+  const name = string(object(value, "helper identity").name, "helper name");
+  return keys(
+    value,
+    name === finalizer
+      ? ["name", "sha256", "historicalSha256", "historicalPath"]
+      : ["name", "sha256"],
+    "helper pin",
+  );
+}
 export function assertRegistryExtension(base: Buffer, current: Buffer, files: unknown): void {
   const lines = decode(base).split("\n");
   assert.equal(lines.pop(), "");
   const headers = lines.splice(0, 5);
   assert.equal(headers.at(4), "path\tdigests\tclass\towners");
   const added = array(files, "all seven qualified helpers").map((value) => {
-    const row = keys(value, ["name", "sha256"], "registered helper identity");
+    const row = helper(value);
     const name = string(row.name, "helper name");
     const digest = string(row.sha256, "helper digest");
     assert(/^[a-z-]+\.ts$/.test(name) && /^[a-f0-9]{64}$/.test(digest));
@@ -101,6 +114,7 @@ export function sourceGuard(source: string, artifacts: string): Json {
         path === ".github/workflows/07-upstream-style-products.yml" ||
         path === ".github/workflows/README.md" ||
         path === "tools/config/byte-custody.tsv" ||
+        path === historicalFinalizer ||
         path === "docs/davinci/decisions/2026-12-04-upstream-style-products.md",
       `owning source changed ${path}`,
     );
@@ -125,9 +139,16 @@ export function sourceGuard(source: string, artifacts: string): Json {
     decode(run("git", ["write-tree"], source, artifacts, "inverse-tree", env)).trim(),
     coreTree,
   );
+  run(
+    "git",
+    ["fetch", "--no-tags", "--depth=1", "origin", registryBaseSource],
+    source,
+    artifacts,
+    "registry-base-fetch",
+  );
   const baselineRegistry = run(
     "git",
-    ["show", `${coreSource}:tools/config/byte-custody.tsv`],
+    ["show", `${registryBaseSource}:tools/config/byte-custody.tsv`],
     source,
     artifacts,
     "core-byte-custody",
@@ -160,14 +181,14 @@ export function helperGuard(source: string, artifacts: string): Json {
     ["schema", "source", "sourceRun", "sourceArtifactSha256", "files", "byteIdentical"],
     "qualified helper provenance",
   );
-  assert.equal(origin.schema, "vize-upstream-result-helper-origin-v1");
+  assert.equal(origin.schema, "vize-upstream-result-helper-origin-v2");
   assert.equal(origin.source, "992bc2d4ae28e14e80386ef10376901d6ec4ce93");
   assert.equal(origin.sourceRun, 46988630859);
   assert.equal(
     origin.sourceArtifactSha256,
     "c5a40db0979d97cab121de8c8461a25e35b2f7ca4d56725698871bc7bd4a49dc",
   );
-  assert.equal(origin.byteIdentical, true);
+  assert.equal(origin.byteIdentical, false);
   run(
     "git",
     ["fetch", "--no-tags", "--depth=1", "origin", string(origin.source, "qualified revision")],
@@ -177,7 +198,7 @@ export function helperGuard(source: string, artifacts: string): Json {
   );
   const names: string[] = [];
   for (const value of array(origin.files, "all seven qualified helpers")) {
-    const row = keys(value, ["name", "sha256"], "helper digest");
+    const row = helper(value);
     const name = string(row.name, "helper name");
     assert(/^[a-z-]+\.ts$/.test(name));
     assert.equal(sha(readFileSync(join(directory, name))), row.sha256);
@@ -191,10 +212,30 @@ export function helperGuard(source: string, artifacts: string): Json {
       artifacts,
       "qualified-" + name.replaceAll(".", "-"),
     );
-    assert.equal(sha(actual), row.sha256);
+    if (name === finalizer) {
+      assert.equal(row.historicalPath, historicalFinalizer);
+      assert.equal(sha(actual), row.historicalSha256);
+      assert.deepEqual(actual, readFileSync(join(source, historicalFinalizer)));
+      const current = readFileSync(join(directory, name));
+      const marker = Buffer.from("export async function withFinalSource");
+      const before = actual.indexOf(marker);
+      const after = current.indexOf(marker);
+      assert(before > 0 && before === after);
+      assert.deepEqual(
+        current.subarray(0, after),
+        actual.subarray(0, before),
+        "qualified raw final-source retainer unchanged; only wrapper refactored",
+      );
+    } else assert.equal(sha(actual), row.sha256);
     names.push(name);
   }
   assert.equal(names.length, 7);
   assert.equal(new Set(names).size, 7);
-  return json(origin);
+  assert(names.includes(finalizer));
+  return json({
+    ...origin,
+    unchangedRuntimeCopies: 6,
+    finalizerWrapperRequiresCurrentControls: true,
+    historicalFinalizerPreserved: true,
+  });
 }

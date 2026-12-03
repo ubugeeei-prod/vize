@@ -95,11 +95,15 @@ async function execute(source: string, artifacts: string): Promise<Json> {
       source,
       artifacts,
       "controller-controls",
-      { ...process.env, VIZE_UPSTREAM_PROTOCOL_SOURCE: source },
+      {
+        ...process.env,
+        VIZE_UPSTREAM_PROTOCOL_SOURCE: source,
+        VIZE_UPSTREAM_FINAL_CONTROLS: join(artifacts, "final-controls"),
+      },
       { childTimeoutMs: 30000 },
     ),
   );
-  for (const line of ["# tests 5", "# pass 5", "# fail 0", "# skipped 0"])
+  for (const line of ["# tests 6", "# pass 6", "# fail 0", "# skipped 0"])
     assert(guards.split("\n").includes(line));
   const standard = verifyCreusot(source, artifacts);
   const env = {
@@ -297,7 +301,7 @@ async function execute(source: string, artifacts: string): Promise<Json> {
     docs,
     comparison,
     pureProviderNodeControls: 4,
-    controllerControls: 5,
+    controllerControls: 6,
     planned: json(planned),
     finalSourceStateFile: "final-source-state.json",
     firstB13Unchanged: true,

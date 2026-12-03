@@ -1,5 +1,6 @@
-export const coreSource = "1ca2cdf4aab97a1a455f0a5f5ccc8b4e69abbc4f";
-export const coreTree = "374d6cee844285c523dcb8c43e07b78157c2dbea";
+export const coreSource = "adbb59013437c0f8d85303576237eeb83e75ae30";
+export const coreTree = "9a0fa7e1d0f12051194c104b64dc7d61f51d44e0";
+export const registryBaseSource = "ec062b5343ba8ce917b3c621124f6516ae05a0cb";
 export const nodeVersion = "v24.14.0";
 export const dataPrefix = "crates/vize/tests/fixtures/upstream_style";
 export const bundleSha256 = "ea36385c4fef39ceb6eba892f0c136c999583f38181e7ccb1ff18bf91ee71ae0";
@@ -100,7 +101,7 @@ export const planned = {
   namedCompileFailExamples: 2,
   ignored: 0,
   pureProviderNodeControls: 4,
-  pureControllerNodeControls: 5,
+  pureControllerNodeControls: 6,
   originalRequestTests: 5,
   independentProviderRows: 36,
   defaultFeaturesRetained: ["glyph", "maestro"],
