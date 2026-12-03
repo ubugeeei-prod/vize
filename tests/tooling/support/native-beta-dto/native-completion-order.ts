@@ -60,6 +60,33 @@ export function registerExplicitIoSpan(row: NativeTimedObservation) {
   );
 }
 
+/** Require the parser's original explicitly resumed timed endpoint, not a borrowed capability. */
+export function requireOriginalExplicitIoSpan(row: NativeTimedObservation) {
+  const entry = row.mergedEntry;
+  const completion = row.completion?.merged;
+  assert.ok(entry && verifiedMergedPoints.has(entry), "raw-derived original entry required");
+  assert.ok(
+    completion && verifiedMergedCompletions.has(completion),
+    "raw-derived original completion required",
+  );
+  const original = explicitIoSpans.get(completion);
+  assert.ok(original, "original parser endpoint identity required");
+  assert.equal(row.mergedEntry, original.mergedEntry);
+  assert.equal(row.completion, original.sourceCompletion);
+  for (const key of ["tid", "at", "line", "startedLine"] as const)
+    assert.equal(row[key], original[key], `original endpoint ${key} required`);
+  assert.equal(row.completion?.merged, original.completion.merged);
+  assert.equal(row.completion?.returnedAt, original.completion.returnedAt);
+  assert.deepEqual(row.completion?.returnedBy, original.completion.returnedBy);
+  assert.equal(completion.entryLine, entry.line);
+  assert.ok(row.completion && row.completion.returnedAt !== null);
+  const returned = row.completion.returnedBy;
+  assert.ok(returned && returned.basis === "explicit-resume");
+  assert.equal(returned.at, row.completion.returnedAt);
+  assert.equal(returned.line, row.line);
+  assert.ok(typeof row.startedLine === "number" && row.startedLine < row.line);
+}
+
 /** An observed syscall overlap, never an inferred kernel return or lifecycle pass. */
 export function observeExplicitIoOverlap(
   first: NativeTimedObservation,
@@ -80,24 +107,7 @@ export function observeExplicitIoOverlap(
     [...entries, ...completions].every((row) => row!.captureSha256 === capture),
     "one original overlap capture required",
   );
-  for (const [index, row] of [first, second].entries()) {
-    const original = explicitIoSpans.get(completions[index]!);
-    assert.ok(original, "original parser endpoint identity required");
-    assert.equal(row.mergedEntry, original.mergedEntry);
-    assert.equal(row.completion, original.sourceCompletion);
-    for (const key of ["tid", "at", "line", "startedLine"] as const)
-      assert.equal(row[key], original[key], `original endpoint ${key} required`);
-    assert.equal(row.completion?.merged, original.completion.merged);
-    assert.equal(row.completion?.returnedAt, original.completion.returnedAt);
-    assert.deepEqual(row.completion?.returnedBy, original.completion.returnedBy);
-    assert.equal(completions[index]!.entryLine, entries[index]!.line);
-    assert.ok(row.completion && row.completion.returnedAt !== null);
-    const returned = row.completion.returnedBy;
-    assert.ok(returned && returned.basis === "explicit-resume");
-    assert.equal(returned.at, row.completion.returnedAt);
-    assert.equal(returned.line, row.line);
-    assert.ok(typeof row.startedLine === "number" && row.startedLine < row.line);
-  }
+  for (const row of [first, second]) requireOriginalExplicitIoSpan(row);
   assert.ok(entries[0]!.line < entries[1]!.line);
   assert.ok(entries[1]!.line < completions[0]!.completionLine);
   assert.ok(completions[0]!.completionLine < completions[1]!.completionLine);
