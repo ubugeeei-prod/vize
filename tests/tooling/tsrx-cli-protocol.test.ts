@@ -77,8 +77,7 @@ test("malformed native JSON UTF-8 refuses after every raw member and original ow
           );
           nativeCache(cache, dir);
         }),
-      (error: unknown) =>
-        error instanceof AggregateError && error.errors.some((error) => error instanceof TypeError),
+      TypeError,
     );
     assert(existsSync(owned));
     assert.deepEqual(
