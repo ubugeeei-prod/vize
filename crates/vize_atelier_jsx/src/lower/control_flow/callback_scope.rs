@@ -17,6 +17,9 @@ use oxc_syntax::{
 };
 use vize_l0::ensure_sufficient_stack;
 
+#[cfg(test)]
+mod tests;
+
 pub(super) fn requires_owner(call: &CallExpression<'_>, scoping: Option<&Scoping>) -> bool {
     let [argument] = call.arguments.as_slice() else {
         return false;
@@ -297,6 +300,9 @@ impl<'a> Visit<'a> for Owner<'_> {
     }
 
     fn visit_identifier_reference(&mut self, reference: &IdentifierReference<'a>) {
+        if self.self_symbol.is_none() && (!self.lexical_owner || reference.name != "arguments") {
+            return;
+        }
         if self.self_symbol.is_some() && reference.reference_id.get().is_none() {
             // Partially annotated low-level ASTs do not prove independence.
             self.required = true;
