@@ -239,7 +239,11 @@ fn bracket_without_colon_is_full_name_syntax_not_a_dynamic_argument() {
     }
     let raw = cstr!("v-pre[{}{}]", "([".repeat(33), "])".repeat(33));
     let shape = VueDirectives.decompose(&raw, 0).unwrap().unwrap();
-    assert_eq!(shape.name.slice(&raw), &raw[2..]);
+    assert_eq!(
+        shape.name.slice(&raw),
+        raw.strip_prefix("v-")
+            .expect("fixture has the full directive prefix")
+    );
     assert_eq!(shape.arg, None);
 }
 
