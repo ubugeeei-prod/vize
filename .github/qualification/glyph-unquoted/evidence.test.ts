@@ -148,6 +148,8 @@ test("every window and both exact-zero process endings must have authenticated c
   assert.throws(() => check(files, stderr.replace("Collected : 0", "Collected : 1")));
   assert.throws(() => check(files, stderr.replace("==500== Collected : 0\n", "")));
   assert.throws(() => check(files, stderr + "==500== Collected : 0\n"));
+  assert.throws(() => check(files, stderr + "==500== Collected : 1\n"));
+  assert.throws(() => check(files, stderr + "==500== I   refs:      1\n"));
   assert.throws(() =>
     check(files, stderr.replace("==500== Collected : 0\n", "") + "==500== Collected : 0\n"),
   );

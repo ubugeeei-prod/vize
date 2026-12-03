@@ -173,12 +173,14 @@ export function instructionDumpInventory(
   assert.equal(header(probeEnd, "desc: Trigger"), "Program termination");
   assert.equal(header(probeEnd, "desc: Timerange"), "Basic block 0 - 0");
   assert.equal(header(probeEnd, "totals"), "0", "probe collected no instructions");
-  const zero = [...stderr.matchAll(new RegExp(`^==${probe}== Collected : 0$`, "gm"))];
-  const refs = [...stderr.matchAll(new RegExp(`^==${probe}== I   refs:      0$`, "gm"))];
+  const zero = [...stderr.matchAll(new RegExp(`^==${probe}== Collected\\s*:(.*)$`, "gm"))];
+  const refs = [...stderr.matchAll(new RegExp(`^==${probe}== I\\s+refs:(.*)$`, "gm"))];
   const backend = stderr.indexOf("Gnuplot not found or not usable, using plotters backend\n");
   const firstWindow = stderr.indexOf("VIZE_INSTRUCTION_BENCH ");
   assert.equal(zero.length, 1, "one actual zero probe collection receipt");
   assert.equal(refs.length, 1, "one actual zero probe instruction receipt");
+  assert.equal(zero[0]?.[1]?.trim(), "0", "actual probe collection count is exactly zero");
+  assert.equal(refs[0]?.[1]?.trim(), "0", "actual probe instruction count is exactly zero");
   assert.ok(zero[0]?.index !== undefined && refs[0]?.index !== undefined);
   assert.ok(zero[0].index < refs[0].index && refs[0].index < backend);
   assert.ok(backend < firstWindow && firstWindow >= 0, "probe completed before every window");
