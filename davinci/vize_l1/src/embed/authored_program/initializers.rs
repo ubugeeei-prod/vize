@@ -31,11 +31,14 @@ impl PrimitiveSyntax {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum InitializerSyntaxError {
+pub enum ScriptRefusal {
     Grammar,
     Parse(DeclarationSyntaxError),
     DiagnosticDirective,
 }
+
+/// The initializer view and its public query consumer share syntax refusals.
+pub use ScriptRefusal as InitializerSyntaxError;
 
 /// Byte ranges and grammar tags from one original simple binding.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

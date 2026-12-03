@@ -1,14 +1,13 @@
 //! Per-initializer judgments for explicit primitive annotations. Every skipped
 //! statement or declarator has an original span. No judgment for a missing
 //! initializer, a type alias, a recovered parse or an unmodeled expression.
-use super::DeclarationSyntaxError;
 use alloc::vec::Vec;
 use oxc_ast::ast::{BindingPattern, Expression, TSType, VariableDeclarationKind};
 use oxc_span::GetSpan;
 use vize_l0::{SourceBlock, Span};
 use vize_l1::embed::authored_program::{
     AuthoredProgram,
-    initializers::{InitializerSlot, InitializerSyntaxError, LiteralInitializers, PrimitiveSyntax},
+    initializers::{InitializerSlot, LiteralInitializers, PrimitiveSyntax},
 };
 
 mod relation;
@@ -16,12 +15,7 @@ pub use relation::{Primitive, Verdict};
 mod verify;
 pub use verify::{AssignmentError, CheckedAssignments};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ScriptRefusal {
-    Grammar,
-    Parse(DeclarationSyntaxError),
-    DiagnosticDirective,
-}
+pub use vize_l1::embed::authored_program::initializers::ScriptRefusal;
 
 /// The concrete initializer and declared type of one original binding.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -48,13 +42,7 @@ pub struct LiteralAssignments<'p, 'a> {
 
 impl<'p, 'a> LiteralAssignments<'p, 'a> {
     pub fn new(original: &'p AuthoredProgram<'a>) -> Result<Self, ScriptRefusal> {
-        LiteralInitializers::new(original)
-            .map(|syntax| Self { syntax })
-            .map_err(|error| match error {
-                InitializerSyntaxError::Grammar => ScriptRefusal::Grammar,
-                InitializerSyntaxError::Parse(error) => ScriptRefusal::Parse(error),
-                InitializerSyntaxError::DiagnosticDirective => ScriptRefusal::DiagnosticDirective,
-            })
+        LiteralInitializers::new(original).map(|syntax| Self { syntax })
     }
 
     pub fn original(&self) -> &'p AuthoredProgram<'a> {
