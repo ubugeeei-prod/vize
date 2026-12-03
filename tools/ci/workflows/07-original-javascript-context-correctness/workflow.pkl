@@ -55,7 +55,7 @@ jobs {
       new Dynamic {
         uses = ci.setupRust
         `timeout-minutes` = 5
-        with { toolchain = "1.100.0" }
+        with { toolchain = "1.100.0"; components = "clippy" }
       }
       ci.command("Require raw process custody and exact source ownership witnesses", #"node "$JS_CONTEXT_DRIVER" --run"#)
       new Dynamic {

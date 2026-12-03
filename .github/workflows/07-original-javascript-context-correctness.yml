@@ -57,6 +57,7 @@ jobs:
         timeout-minutes: 5
         with:
           toolchain: 1.100.0
+          components: clippy
       - name: Require raw process custody and exact source ownership witnesses
         run: node "$JS_CONTEXT_DRIVER" --run
       - name: Retain all raw outcomes, actual source-built libraries and poststate
