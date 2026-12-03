@@ -1,0 +1,9 @@
+name: Establish and retain bounded normal observer custody
+description: Fixed source qualification deadlines and strict final archive, before repository tooling is available
+inputs:
+  phase:
+    description: initialize or finalize
+    required: true
+runs:
+  using: node24
+  main: main.mts
