@@ -138,6 +138,13 @@ fn region_references_scope(scope: &PrefixScope<'_>, region: &Region<'_>) -> bool
                 bindings_reference_scope(scope, &component.bindings)
                     || region_references_scope(scope, &component.children)
             }
+            Op::RenderExpr(host) => {
+                expression_references_scope(scope, host.expression)
+                    || host
+                        .regions
+                        .iter()
+                        .any(|part| region_references_scope(scope, &part.region))
+            }
             Op::Interpolation(interpolation) | Op::ChildValue(interpolation) => {
                 expression_references_scope(scope, interpolation.expression)
             }
@@ -366,6 +373,11 @@ fn walk_admit(region: &Region<'_>) -> Result<(), EmitError> {
                     walk_admit(region)?;
                 }
             }
+            Op::RenderExpr(host) => {
+                for part in &host.regions {
+                    walk_admit(&part.region)?;
+                }
+            }
             Op::OriginalFor(for_op) => walk_admit(&for_op.region)?,
             Op::Slot(slot) => walk_admit(&slot.fallback)?,
         }
@@ -408,6 +420,9 @@ pub(super) fn emit_slots<L: DomLinks>(
             return Err(EmitError::unsupported_at(Reason::SlotNameUnderscore, *span));
         }
         return Err(EmitError::unsupported(Reason::SlotNameUnderscore));
+    }
+    if cx.lazy_render_children {
+        return super::render_expr::slots::emit(cx, children, facts, spread);
     }
     cx.buf.use_with_ctx();
     cx.buf.indent();

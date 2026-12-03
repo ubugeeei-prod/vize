@@ -91,6 +91,14 @@ fn shift_op(op: &mut DumpOp, shift: &mut Shift<'_>) {
             shift_expr(&mut and.left, shift);
             shift_ops(&mut and.ops, shift);
         }
+        DumpOp::RenderExpr(host) => {
+            shift(&mut host.span);
+            shift_expr(&mut host.expression, shift);
+            for region in &mut host.regions {
+                shift(&mut region.span);
+                shift_ops(&mut region.ops, shift);
+            }
+        }
         DumpOp::OriginalFor(for_op) => {
             shift(&mut for_op.span);
             shift_ops(&mut for_op.ops, shift);
@@ -273,5 +281,42 @@ mod tests {
         let original = original_region(10);
         assert_eq!(shifted(&original, 10, u32::MAX - 2), None);
         assert_eq!(shifted(&original, 11, 0), None);
+    }
+
+    #[test]
+    fn host_replacement_and_descendant_spans_move_together_without_rewriting_source() {
+        use vize_l2::dump::{RenderExpr, RenderExprRegion, Text};
+        let original = RegionLowering {
+            ops: vec![Op::RenderExpr(RenderExpr {
+                expression: Expr::Js {
+                    source: "f(<A/>)".into(),
+                    span: Span::new(10, 17),
+                },
+                regions: vec![RenderExprRegion {
+                    span: Span::new(12, 16),
+                    ops: vec![Op::Text(Text {
+                        content: "lazy".into(),
+                        span: Span::new(12, 16),
+                    })],
+                }],
+                span: Span::new(9, 18),
+            })],
+            surface: Vec::new(),
+            semantic: Vec::new(),
+        };
+        let moved = shifted(&original, 10, 30).unwrap();
+        let Op::RenderExpr(host) = &moved.ops[0] else {
+            panic!("host")
+        };
+        assert_eq!(host.span, Span::new(29, 38));
+        assert!(
+            matches!(&host.expression, Expr::Js { source, span } if source == "f(<A/>)" && *span == Span::new(30, 37))
+        );
+        assert_eq!(host.regions[0].span, Span::new(32, 36));
+        assert!(
+            matches!(&host.regions[0].ops[0], Op::Text(text) if text.span == Span::new(32, 36))
+        );
+        assert_eq!(shifted(&moved, 30, 10), Some(original.clone()));
+        assert_eq!(shifted(&original, 10, u32::MAX), None);
     }
 }

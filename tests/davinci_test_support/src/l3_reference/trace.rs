@@ -67,6 +67,7 @@ fn vdom(kind: OpKind) -> &'static str {
         OpKind::ChildRef => "child-ref",
         OpKind::NextRef => "next-ref",
         OpKind::SetChildValue => "normalize-child-value",
+        OpKind::RenderExpr => "evaluate-render-expression",
     }
 }
 
@@ -89,6 +90,7 @@ fn vapor(kind: OpKind) -> &'static str {
         OpKind::ChildRef => "child-ref",
         OpKind::NextRef => "next-ref",
         OpKind::SetChildValue => "child-value-effect",
+        OpKind::RenderExpr => "render-expression-effect",
     }
 }
 

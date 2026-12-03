@@ -4,6 +4,9 @@
 //! Split out of `emit.rs` so the module root stays the capability index
 //! and the type declarations; nothing here is new behaviour.
 
+mod recorded;
+pub use recorded::emit_dom_recorded_with_options;
+
 use alloc::vec::Vec as StdVec;
 use vize_l0::diag::{Severity, Stage};
 use vize_l2::op::Namespace;
@@ -229,6 +232,7 @@ pub(super) fn emit_dom_observed_into<'f, P, L: EmitBody>(
         parent_ns: Namespace::Html,
         prefix_identifiers: options.prefix_identifiers,
         untracked_children: lowered.artifact.features.has_child_values(),
+        lazy_render_children: false,
         runtime_class: lowered.artifact.features.has_runtime_class_bindings(),
         escape_names: false,
         hoist_static: options.hoist_static,

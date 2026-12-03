@@ -248,6 +248,9 @@ impl<'a, 'x, P: RootProjection<'a>> ModuleVisitor<'x> for RootLowerer<'_, 'a, '_
             JsxRoot::Fragment(fragment) => self.lowerer.lower_fragment_root(fragment),
         };
         let (l2, syntax) = self.lower_l2(mode, context.name, oxc_root, &root);
+        if let Ok(ref admitted) = l2 {
+            self.lowerer.accept_render_expression_syntax(admitted);
+        }
         let (scoped_css, scoped_style_exprs) =
             Self::scoped_style(self.lowerer.take_scoped_styles());
         self.roots.push(P::seal(

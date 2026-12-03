@@ -67,6 +67,10 @@ fn structural_children_cross_boundary(
         Op::OriginalFor(for_op) => {
             ensure_sufficient_stack(|| children_cross_boundary(ns, &for_op.region))
         }
+        Op::RenderExpr(host) => host
+            .regions
+            .iter()
+            .any(|part| children_cross_boundary(ns, &part.region)),
         Op::Component(_)
         | Op::Slot(_)
         | Op::Text(_)
@@ -106,6 +110,10 @@ fn child_crosses(ns: Namespace, child: &Op<'_>) -> bool {
         Op::OriginalFor(for_op) => {
             ensure_sufficient_stack(|| children_cross_boundary(ns, &for_op.region))
         }
+        Op::RenderExpr(host) => host
+            .regions
+            .iter()
+            .any(|part| children_cross_boundary(ns, &part.region)),
         Op::Component(_)
         | Op::Slot(_)
         | Op::Text(_)

@@ -299,6 +299,9 @@ fn walk(
                 *next += 1;
                 walk(&and.ops, tables, state, next, out);
             }
+            DumpOp::RenderExpr(_) => {
+                panic!("ui.render-expr requires a dynamic-host projection schema");
+            }
             DumpOp::For(for_op) => {
                 *next += 1;
                 out.fors.push(L2For {

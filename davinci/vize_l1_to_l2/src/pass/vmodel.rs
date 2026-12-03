@@ -202,6 +202,11 @@ fn visit<'a>(
             });
         }
         Op::Text(_) | Op::Interpolation(_) | Op::ChildValue(_) | Op::Comment(_) => {}
+        Op::RenderExpr(host) => {
+            for part in &host.regions {
+                region(walk, channels, env, &part.region.ops);
+            }
+        }
         Op::If(if_op) => {
             for branch in if_op.branches.iter() {
                 region(walk, channels, env, &branch.region.ops);

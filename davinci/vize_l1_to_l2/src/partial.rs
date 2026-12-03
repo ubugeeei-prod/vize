@@ -70,6 +70,8 @@ pub enum FragmentKind {
     Slot,
     /// An attached binding op (`ui.bind`, `ui.slot-content`, …).
     Binding,
+    /// An original dynamic host expression with lazy render regions.
+    RenderExpression,
 }
 
 /// Where a scope name sits in its introducing fragment.

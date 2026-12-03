@@ -152,6 +152,10 @@ impl<'a> Scorer<'_, 'a> {
 }
 
 impl<'a> Visit<'a> for Scorer<'_, 'a> {
+    // A render-expression's JSX roots have their own L2 expression positions.
+    fn visit_jsx_element(&mut self, _: &oxc_ast::ast::JSXElement<'a>) {}
+    fn visit_jsx_fragment(&mut self, _: &oxc_ast::ast::JSXFragment<'a>) {}
+
     fn visit_expression(&mut self, it: &Expression<'a>) {
         if !terminal(it) {
             walk::walk_expression(self, it);

@@ -64,6 +64,7 @@ pub(in crate::targets::dom::artifact) fn emit_array_child<L: DomLinks>(
                 super::super::children::emit_comment_vnode(cx, comment);
                 Ok(())
             }
+            Op::RenderExpr(host) => super::super::render_expr::emit(cx, host),
             Op::ChildValue(child) => super::super::children::emit_child_value(cx, child),
             Op::Text(_) | Op::Interpolation(_) => {
                 Err(EmitError::unsupported_op(Reason::ArrayChildTextRun, op))

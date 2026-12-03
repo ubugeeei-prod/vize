@@ -420,6 +420,7 @@ impl<'a> L2ElementOp<'a> {
             | Op::Comment(_)
             | Op::If(_)
             | Op::And(_)
+            | Op::RenderExpr(_)
             | Op::For(_)
             | Op::OriginalFor(_) => None,
         }

@@ -149,6 +149,12 @@ fn op_has_legacy_hoist(
             skip_region(walk, &slot.fallback.ops);
             false
         }
+        Op::RenderExpr(host) => {
+            for part in &host.regions {
+                skip_region(walk, &part.region.ops);
+            }
+            false
+        }
         Op::Text(_) | Op::Interpolation(_) | Op::ChildValue(_) | Op::Comment(_) => false,
     }
 }

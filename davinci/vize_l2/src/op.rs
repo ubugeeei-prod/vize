@@ -43,6 +43,7 @@ pub mod control;
 pub mod element;
 pub mod handler;
 pub mod model;
+pub mod render_expr;
 pub mod slot;
 pub mod text;
 pub mod vue;
@@ -54,6 +55,7 @@ pub use element::{Attribute, ComponentOp, ElementOp, Namespace};
 pub use handler::{HandlerId, OnHandlerRef};
 pub use model::{BindingContract, ModelOp};
 pub use original_for::{OriginalForId, OriginalForOp};
+pub use render_expr::{RenderExprError, RenderExprOp, RenderExprRegion};
 pub use slot::{DynamicName, SlotContentOp, SlotOp, SlotsObjectOp};
 pub use text::{CommentOp, InterpolationOp, TextOp};
 pub use vue::{
@@ -95,9 +97,11 @@ pub enum Op<'a> {
     /// `ui.slot` - a slot outlet owning its fallback region.
     Slot(Box<'a, SlotOp<'a>>),
     /// `ui.and` - `left && <region>` as a child: `left` is evaluated once and
-    /// renders as a child value when falsy. Last, so the other variants keep
-    /// their discriminants.
+    /// renders as a child value when falsy. Appended after the original family
+    /// so the earlier variants keep their discriminants.
     And(Box<'a, AndOp<'a>>),
+    /// `ui.render-expr` - complete host control flow with lazy render regions.
+    RenderExpr(Box<'a, RenderExprOp<'a>>),
 }
 
 impl Op<'_> {
@@ -114,6 +118,7 @@ impl Op<'_> {
             Self::Comment(_) => "ui.comment",
             Self::If(_) => "ui.if",
             Self::And(_) => "ui.and",
+            Self::RenderExpr(_) => "ui.render-expr",
             Self::For(_) => "ui.for",
             Self::OriginalFor(_) => "ui.for",
             Self::Slot(_) => "ui.slot",

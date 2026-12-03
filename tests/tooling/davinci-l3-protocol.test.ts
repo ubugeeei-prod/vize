@@ -5,8 +5,8 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-// Existing tags are immutable. The explicit child-value operation appends tag
-// 16 rather than reusing display-text semantics or renumbering an older op.
+// Existing tags are immutable. New semantic operations append tags rather
+// than reusing display text or renumbering an older operation.
 const opcodeContract = [
   ["SetProp", 0, "l3.set-prop"],
   ["SetDynamicProps", 1, "l3.set-dynamic-props"],
@@ -25,6 +25,7 @@ const opcodeContract = [
   ["ChildRef", 14, "l3.child-ref"],
   ["NextRef", 15, "l3.next-ref"],
   ["SetChildValue", 16, "l3.set-child-value"],
+  ["RenderExpr", 17, "l3.render-expr"],
 ] as const;
 const mnemonics = opcodeContract.map(([, , mnemonic]) => mnemonic);
 
@@ -42,7 +43,7 @@ test("the Rust producer and the independent reference reader bind the new explic
   assert.ok(!reader.includes("s3-folio"));
 });
 
-test("the canonical printer and parser preserve all sixteen old tags and append only child-value tag sixteen", () => {
+test("the canonical printer and parser preserve old tags and append explicit child-value and render-expression operations", () => {
   const rust = fs.readFileSync(path.join(repoRoot, "davinci/vize_l3/src/op/kind.rs"), "utf8");
   const printed = [...rust.matchAll(/Self::([A-Za-z]+) => "(l3\.[^"]+)"/gu)].map((match) => [
     match[1],

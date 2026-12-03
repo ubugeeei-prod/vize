@@ -9,6 +9,7 @@ use crate::{PartitionAnalysis, PartitionInfo, PartitionKind};
 mod binding_operands;
 mod classify;
 mod operands;
+mod render_expr;
 use classify::{binding_kind, binding_partition, binding_span, region_span};
 
 /// Result of one L2→L3 lowering.
@@ -150,6 +151,7 @@ impl<'a> Cx<'a> {
                 self.capture_child_value(id, child.expression);
                 id
             }
+            l2::Op::RenderExpr(expression) => self.lower_render_expr(expression, target_region),
             l2::Op::Comment(comment) => {
                 let id = self.push_op(OpKind::InsertNode, target_region, comment.span, inherited);
                 self.capture_text(id, comment.content, comment.span, true);

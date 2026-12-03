@@ -332,7 +332,7 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
 }
 
 /// `items.map(cb)` with JSX in a callback that is not a list body.
-const MAP_CALLBACK_SHAPE: &str = "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback";
+pub(super) const MAP_CALLBACK_SHAPE: &str = "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback";
 
 /// `renderList` runs only the returned JSX per item and passes `(item, index)`,
 /// so a callback lowers to `v-for` only when that is all it does.

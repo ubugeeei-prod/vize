@@ -6,6 +6,7 @@
 mod benchmark;
 mod markup;
 mod native;
+mod render_expr;
 mod retained;
 mod templates;
 mod text;
@@ -68,6 +69,10 @@ impl LegacyReason {
 #[derive(Debug)]
 pub(super) enum AdmissionFailure {
     Unsupported(LegacyReason),
+    /// No Vapor realization exists for this complete lazy host expression.
+    UnsupportedRenderExpression {
+        span: vize_l0::Span,
+    },
     Invalid(&'static str),
 }
 
@@ -267,6 +272,9 @@ pub(crate) fn lower_source_for_vapor_captured<'a, C: CaptureSink>(
         ) {
             return match failure {
                 AdmissionFailure::Unsupported(reason) => VaporL3BridgeStatus::Legacy(reason),
+                AdmissionFailure::UnsupportedRenderExpression { span } => {
+                    render_expr::refused(span)
+                }
                 AdmissionFailure::Invalid(message) => {
                     VaporL3BridgeStatus::Rejected(std::vec![cstr!(
                         "Davinci L3 verifier rejected Vapor artifact: {message}"
@@ -327,6 +335,7 @@ fn admit_with<'a>(
     ) {
         Ok(artifact) => VaporL3BridgeStatus::Accepted(VaporL3Artifact(artifact, recoveries)),
         Err(AdmissionFailure::Unsupported(reason)) => VaporL3BridgeStatus::Legacy(reason),
+        Err(AdmissionFailure::UnsupportedRenderExpression { span }) => render_expr::refused(span),
         Err(AdmissionFailure::Invalid(message)) => VaporL3BridgeStatus::Rejected(std::vec![cstr!(
             "Davinci L3 verifier rejected Vapor artifact: {message}"
         )]),

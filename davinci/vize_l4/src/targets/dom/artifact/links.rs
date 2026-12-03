@@ -154,6 +154,10 @@ fn first_tag_span_in(region: &Region<'_>, tag: &str) -> Option<Span> {
         Op::For(for_op) => for_op
             .regions()
             .find_map(|region| first_tag_span(region, tag)),
+        Op::RenderExpr(host) => host
+            .regions
+            .iter()
+            .find_map(|part| first_tag_span(&part.region, tag)),
         Op::OriginalFor(for_op) => first_tag_span(&for_op.region, tag),
         Op::Slot(slot) => first_tag_span(&slot.fallback, tag),
         Op::And(and) => first_tag_span(&and.region, tag),

@@ -85,6 +85,11 @@ fn rewrite_ops<'a>(
             Op::ChildValue(child) => {
                 rewrite_expr(allocator, &mut child.expression, &mut facts.names);
             }
+            Op::RenderExpr(host) => {
+                for part in &mut host.regions {
+                    rewrite_ops(allocator, source, walk, &mut part.region.ops, texts, facts);
+                }
+            }
             Op::Interpolation(interp) => {
                 rewrite_expr(allocator, &mut interp.expression, &mut facts.names);
                 compound::rewrite(allocator, source, id, interp, texts, &mut facts.names);

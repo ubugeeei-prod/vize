@@ -90,6 +90,10 @@ pub(super) fn emit_root<L: DomLinks>(
 
 fn emit_unique<L: DomLinks>(cx: &mut EmitCx<'_, L>, op: &Op<'_>) -> Result<(), EmitError> {
     match op {
+        Op::RenderExpr(host) => {
+            let _id = cx.walk.mint();
+            super::render_expr::emit(cx, host)
+        }
         Op::ChildValue(child) => {
             let _id = cx.walk.mint();
             super::children::emit_child_value(cx, child)
@@ -245,6 +249,11 @@ fn emit_units<L: DomLinks>(
             emit_create_text_vnode(cx, core::slice::from_ref(op))
         }
         Op::Interpolation(interp) => emit_interp(cx, interp, first),
+        Op::RenderExpr(host) => {
+            start_item(cx, first);
+            let _id = cx.walk.mint();
+            super::render_expr::emit(cx, host)
+        }
         Op::ChildValue(child) => {
             start_item(cx, first);
             let _id = cx.walk.mint();

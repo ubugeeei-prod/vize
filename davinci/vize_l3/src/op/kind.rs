@@ -20,6 +20,8 @@ pub enum OpKind {
     NextRef = 15,
     /// Normalize and render an opaque child value; never display-text conversion.
     SetChildValue = 16,
+    /// Evaluate a host expression; its owned render regions execute lazily.
+    RenderExpr = 17,
 }
 
 impl OpKind {
@@ -44,6 +46,7 @@ impl OpKind {
             Self::ChildRef => "l3.child-ref",
             Self::NextRef => "l3.next-ref",
             Self::SetChildValue => "l3.set-child-value",
+            Self::RenderExpr => "l3.render-expr",
         }
     }
 
@@ -68,6 +71,7 @@ impl OpKind {
             b"l3.child-ref" => Some(Self::ChildRef),
             b"l3.next-ref" => Some(Self::NextRef),
             b"l3.set-child-value" => Some(Self::SetChildValue),
+            b"l3.render-expr" => Some(Self::RenderExpr),
             _ => None,
         }
     }

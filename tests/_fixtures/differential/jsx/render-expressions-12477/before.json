@@ -1,0 +1,4420 @@
+{
+  "installed": {
+    "packageVersion": "3.2.26",
+    "vueVersion": "3.6.0-rc.10"
+  },
+  "cases": [
+    {
+      "item": {
+        "code": "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"ul\", null, [\n    state.items.map((item) => { state.record('before:' + item.id); const label = item.name.toUpperCase(); return <li key={item.id}>{label}</li>; })\n  ]))\n})(undefined, [])\n})();",
+        "diagnostics": [
+          {
+            "end": 166,
+            "error": true,
+            "message": "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback",
+            "start": 23
+          }
+        ],
+        "id": "statements-before-return",
+        "map": null,
+        "mapped": false,
+        "source": "const App = () => <ul>{state.items.map((item) => { state.record('before:' + item.id); const label = item.name.toUpperCase(); return <li key={item.id}>{label}</li>; })}</ul>;"
+      },
+      "reference": "import { createVNode as _createVNode } from \"vue\";\nconst App = () => _createVNode(\"ul\", null, [state.items.map(item => {\n  state.record('before:' + item.id);\n  const label = item.name.toUpperCase();\n  return _createVNode(\"li\", {\n    \"key\": item.id\n  }, [label]);\n})]);",
+      "expected": {
+        "phases": [
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "ALPHA"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "BETA"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "ALPHABETA",
+            "elements": [
+              0,
+              1,
+              2
+            ],
+            "warnings": [],
+            "events": [
+              "before:1",
+              "before:2"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "BETA2"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "ALPHA2"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "BETA2ALPHA2",
+            "elements": [
+              0,
+              2,
+              1
+            ],
+            "warnings": [],
+            "events": [
+              "before:1",
+              "before:2",
+              "before:2",
+              "before:1"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": []
+              }
+            ],
+            "text": "",
+            "elements": [
+              0
+            ],
+            "warnings": [],
+            "events": [
+              "before:1",
+              "before:2",
+              "before:2",
+              "before:1"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "SPARSE"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "SPARSE",
+            "elements": [
+              0,
+              3
+            ],
+            "warnings": [],
+            "events": [
+              "before:1",
+              "before:2",
+              "before:2",
+              "before:1",
+              "before:4"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "ALPHA"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "BETA"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "ALPHABETA",
+            "elements": [
+              0,
+              4,
+              5
+            ],
+            "warnings": [],
+            "events": [
+              "before:1",
+              "before:2",
+              "before:2",
+              "before:1",
+              "before:4",
+              "before:1",
+              "before:2"
+            ]
+          }
+        ],
+        "completeUnmount": true
+      },
+      "actual": null,
+      "error": "AssertionError [ERR_ASSERTION]: statements-before-return: executable native contract\n+ actual - expected\n\n+ [\n+   {\n+     end: 166,\n+     error: true,\n+     message: 'a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback',\n+     start: 23\n+   }\n+ ]\n- []\n"
+    },
+    {
+      "item": {
+        "code": "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"ul\", null, [\n    state.items.map((item) => { state.record('before:' + item.id); const label = item.name.toUpperCase(); return <li key={item.id}>{label}</li>; })\n  ]))\n})(undefined, [])\n})();",
+        "diagnostics": [
+          {
+            "end": 166,
+            "error": true,
+            "message": "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback",
+            "start": 23
+          }
+        ],
+        "id": "statements-before-return",
+        "map": "{\"file\":\"module.jsx\",\"mappings\":\";;AAAA,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;;SAAC,sBAAC;IAAI;;;IAAqJ\",\"names\":[],\"sources\":[\"module.jsx\"],\"sourcesContent\":[\"const App = () => <ul>{state.items.map((item) => { state.record('before:' + item.id); const label = item.name.toUpperCase(); return <li key={item.id}>{label}</li>; })}</ul>;\"],\"version\":3}",
+        "mapped": true,
+        "source": "const App = () => <ul>{state.items.map((item) => { state.record('before:' + item.id); const label = item.name.toUpperCase(); return <li key={item.id}>{label}</li>; })}</ul>;"
+      },
+      "reference": "import { createVNode as _createVNode } from \"vue\";\nconst App = () => _createVNode(\"ul\", null, [state.items.map(item => {\n  state.record('before:' + item.id);\n  const label = item.name.toUpperCase();\n  return _createVNode(\"li\", {\n    \"key\": item.id\n  }, [label]);\n})]);",
+      "expected": {
+        "phases": [
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "ALPHA"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "BETA"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "ALPHABETA",
+            "elements": [
+              0,
+              1,
+              2
+            ],
+            "warnings": [],
+            "events": [
+              "before:1",
+              "before:2"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "BETA2"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "ALPHA2"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "BETA2ALPHA2",
+            "elements": [
+              0,
+              2,
+              1
+            ],
+            "warnings": [],
+            "events": [
+              "before:1",
+              "before:2",
+              "before:2",
+              "before:1"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": []
+              }
+            ],
+            "text": "",
+            "elements": [
+              0
+            ],
+            "warnings": [],
+            "events": [
+              "before:1",
+              "before:2",
+              "before:2",
+              "before:1"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "SPARSE"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "SPARSE",
+            "elements": [
+              0,
+              3
+            ],
+            "warnings": [],
+            "events": [
+              "before:1",
+              "before:2",
+              "before:2",
+              "before:1",
+              "before:4"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "ALPHA"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "BETA"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "ALPHABETA",
+            "elements": [
+              0,
+              4,
+              5
+            ],
+            "warnings": [],
+            "events": [
+              "before:1",
+              "before:2",
+              "before:2",
+              "before:1",
+              "before:4",
+              "before:1",
+              "before:2"
+            ]
+          }
+        ],
+        "completeUnmount": true
+      },
+      "actual": null,
+      "error": "AssertionError [ERR_ASSERTION]: statements-before-return: executable native contract\n+ actual - expected\n\n+ [\n+   {\n+     end: 166,\n+     error: true,\n+     message: 'a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback',\n+     start: 23\n+   }\n+ ]\n- []\n"
+    },
+    {
+      "item": {
+        "code": "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"ul\", null, [\n    state.items.map((item, index, all) => <li key={item.id}>{index}:{all.length}:{item.name}</li>)\n  ]))\n})(undefined, [])\n})();",
+        "diagnostics": [
+          {
+            "end": 117,
+            "error": true,
+            "message": "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback",
+            "start": 23
+          }
+        ],
+        "id": "third-array-parameter",
+        "map": null,
+        "mapped": false,
+        "source": "const App = () => <ul>{state.items.map((item, index, all) => <li key={item.id}>{index}:{all.length}:{item.name}</li>)}</ul>;"
+      },
+      "reference": "import { createTextVNode as _createTextVNode, createVNode as _createVNode } from \"vue\";\nconst App = () => _createVNode(\"ul\", null, [state.items.map((item, index, all) => _createVNode(\"li\", {\n  \"key\": item.id\n}, [index, _createTextVNode(\":\"), all.length, _createTextVNode(\":\"), item.name]))]);",
+      "expected": {
+        "phases": [
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "0:2:alpha"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "1:2:beta"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "0:2:alpha1:2:beta",
+            "elements": [
+              0,
+              1,
+              2
+            ],
+            "warnings": [],
+            "events": []
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "0:2:beta2"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "1:2:alpha2"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "0:2:beta21:2:alpha2",
+            "elements": [
+              0,
+              2,
+              1
+            ],
+            "warnings": [],
+            "events": []
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": []
+              }
+            ],
+            "text": "",
+            "elements": [
+              0
+            ],
+            "warnings": [],
+            "events": []
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "1:3:sparse"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "1:3:sparse",
+            "elements": [
+              0,
+              3
+            ],
+            "warnings": [],
+            "events": []
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "0:2:alpha"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "1:2:beta"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "0:2:alpha1:2:beta",
+            "elements": [
+              0,
+              4,
+              5
+            ],
+            "warnings": [],
+            "events": []
+          }
+        ],
+        "completeUnmount": true
+      },
+      "actual": null,
+      "error": "AssertionError [ERR_ASSERTION]: third-array-parameter: executable native contract\n+ actual - expected\n\n+ [\n+   {\n+     end: 117,\n+     error: true,\n+     message: 'a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback',\n+     start: 23\n+   }\n+ ]\n- []\n"
+    },
+    {
+      "item": {
+        "code": "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"ul\", null, [\n    state.items.map((item, index, all) => <li key={item.id}>{index}:{all.length}:{item.name}</li>)\n  ]))\n})(undefined, [])\n})();",
+        "diagnostics": [
+          {
+            "end": 117,
+            "error": true,
+            "message": "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback",
+            "start": 23
+          }
+        ],
+        "id": "third-array-parameter",
+        "map": "{\"file\":\"module.jsx\",\"mappings\":\";;AAAA,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;;SAAC,sBAAC;IAAI;;;IAAoG\",\"names\":[],\"sources\":[\"module.jsx\"],\"sourcesContent\":[\"const App = () => <ul>{state.items.map((item, index, all) => <li key={item.id}>{index}:{all.length}:{item.name}</li>)}</ul>;\"],\"version\":3}",
+        "mapped": true,
+        "source": "const App = () => <ul>{state.items.map((item, index, all) => <li key={item.id}>{index}:{all.length}:{item.name}</li>)}</ul>;"
+      },
+      "reference": "import { createTextVNode as _createTextVNode, createVNode as _createVNode } from \"vue\";\nconst App = () => _createVNode(\"ul\", null, [state.items.map((item, index, all) => _createVNode(\"li\", {\n  \"key\": item.id\n}, [index, _createTextVNode(\":\"), all.length, _createTextVNode(\":\"), item.name]))]);",
+      "expected": {
+        "phases": [
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "0:2:alpha"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "1:2:beta"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "0:2:alpha1:2:beta",
+            "elements": [
+              0,
+              1,
+              2
+            ],
+            "warnings": [],
+            "events": []
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "0:2:beta2"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "1:2:alpha2"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "0:2:beta21:2:alpha2",
+            "elements": [
+              0,
+              2,
+              1
+            ],
+            "warnings": [],
+            "events": []
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": []
+              }
+            ],
+            "text": "",
+            "elements": [
+              0
+            ],
+            "warnings": [],
+            "events": []
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "1:3:sparse"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "1:3:sparse",
+            "elements": [
+              0,
+              3
+            ],
+            "warnings": [],
+            "events": []
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "0:2:alpha"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "1:2:beta"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "0:2:alpha1:2:beta",
+            "elements": [
+              0,
+              4,
+              5
+            ],
+            "warnings": [],
+            "events": []
+          }
+        ],
+        "completeUnmount": true
+      },
+      "actual": null,
+      "error": "AssertionError [ERR_ASSERTION]: third-array-parameter: executable native contract\n+ actual - expected\n\n+ [\n+   {\n+     end: 117,\n+     error: true,\n+     message: 'a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback',\n+     start: 23\n+   }\n+ ]\n- []\n"
+    },
+    {
+      "item": {
+        "code": "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"ul\", null, [\n    state.items.map((...args) => <li key={args[0].id}>{args[0].name}:{args[1]}:{args[2].length}</li>)\n  ]))\n})(undefined, [])\n})();",
+        "diagnostics": [
+          {
+            "end": 120,
+            "error": true,
+            "message": "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback",
+            "start": 23
+          }
+        ],
+        "id": "rest-parameters",
+        "map": null,
+        "mapped": false,
+        "source": "const App = () => <ul>{state.items.map((...args) => <li key={args[0].id}>{args[0].name}:{args[1]}:{args[2].length}</li>)}</ul>;"
+      },
+      "reference": "import { createTextVNode as _createTextVNode, createVNode as _createVNode } from \"vue\";\nconst App = () => _createVNode(\"ul\", null, [state.items.map((...args) => _createVNode(\"li\", {\n  \"key\": args[0].id\n}, [args[0].name, _createTextVNode(\":\"), args[1], _createTextVNode(\":\"), args[2].length]))]);",
+      "expected": {
+        "phases": [
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha:0:2"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "beta:1:2"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "alpha:0:2beta:1:2",
+            "elements": [
+              0,
+              1,
+              2
+            ],
+            "warnings": [],
+            "events": []
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "beta2:0:2"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha2:1:2"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "beta2:0:2alpha2:1:2",
+            "elements": [
+              0,
+              2,
+              1
+            ],
+            "warnings": [],
+            "events": []
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": []
+              }
+            ],
+            "text": "",
+            "elements": [
+              0
+            ],
+            "warnings": [],
+            "events": []
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "sparse:1:3"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "sparse:1:3",
+            "elements": [
+              0,
+              3
+            ],
+            "warnings": [],
+            "events": []
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha:0:2"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "beta:1:2"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "alpha:0:2beta:1:2",
+            "elements": [
+              0,
+              4,
+              5
+            ],
+            "warnings": [],
+            "events": []
+          }
+        ],
+        "completeUnmount": true
+      },
+      "actual": null,
+      "error": "AssertionError [ERR_ASSERTION]: rest-parameters: executable native contract\n+ actual - expected\n\n+ [\n+   {\n+     end: 120,\n+     error: true,\n+     message: 'a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback',\n+     start: 23\n+   }\n+ ]\n- []\n"
+    },
+    {
+      "item": {
+        "code": "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"ul\", null, [\n    state.items.map((...args) => <li key={args[0].id}>{args[0].name}:{args[1]}:{args[2].length}</li>)\n  ]))\n})(undefined, [])\n})();",
+        "diagnostics": [
+          {
+            "end": 120,
+            "error": true,
+            "message": "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback",
+            "start": 23
+          }
+        ],
+        "id": "rest-parameters",
+        "map": "{\"file\":\"module.jsx\",\"mappings\":\";;AAAA,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;;SAAC,sBAAC;IAAI;;;IAAuG\",\"names\":[],\"sources\":[\"module.jsx\"],\"sourcesContent\":[\"const App = () => <ul>{state.items.map((...args) => <li key={args[0].id}>{args[0].name}:{args[1]}:{args[2].length}</li>)}</ul>;\"],\"version\":3}",
+        "mapped": true,
+        "source": "const App = () => <ul>{state.items.map((...args) => <li key={args[0].id}>{args[0].name}:{args[1]}:{args[2].length}</li>)}</ul>;"
+      },
+      "reference": "import { createTextVNode as _createTextVNode, createVNode as _createVNode } from \"vue\";\nconst App = () => _createVNode(\"ul\", null, [state.items.map((...args) => _createVNode(\"li\", {\n  \"key\": args[0].id\n}, [args[0].name, _createTextVNode(\":\"), args[1], _createTextVNode(\":\"), args[2].length]))]);",
+      "expected": {
+        "phases": [
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha:0:2"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "beta:1:2"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "alpha:0:2beta:1:2",
+            "elements": [
+              0,
+              1,
+              2
+            ],
+            "warnings": [],
+            "events": []
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "beta2:0:2"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha2:1:2"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "beta2:0:2alpha2:1:2",
+            "elements": [
+              0,
+              2,
+              1
+            ],
+            "warnings": [],
+            "events": []
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": []
+              }
+            ],
+            "text": "",
+            "elements": [
+              0
+            ],
+            "warnings": [],
+            "events": []
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "sparse:1:3"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "sparse:1:3",
+            "elements": [
+              0,
+              3
+            ],
+            "warnings": [],
+            "events": []
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha:0:2"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "beta:1:2"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "alpha:0:2beta:1:2",
+            "elements": [
+              0,
+              4,
+              5
+            ],
+            "warnings": [],
+            "events": []
+          }
+        ],
+        "completeUnmount": true
+      },
+      "actual": null,
+      "error": "AssertionError [ERR_ASSERTION]: rest-parameters: executable native contract\n+ actual - expected\n\n+ [\n+   {\n+     end: 120,\n+     error: true,\n+     message: 'a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback',\n+     start: 23\n+   }\n+ ]\n- []\n"
+    },
+    {
+      "item": {
+        "code": "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"ul\", null, [\n    state.items.map(function (item, index, all) { state.record(this.prefix + ':' + item.id); return <li key={item.id}>{this.prefix}:{item.name}:{index}:{all.length}</li>; }, state.receiver)\n  ]))\n})(undefined, [])\n})();",
+        "diagnostics": [],
+        "id": "function-this-argument",
+        "map": null,
+        "mapped": false,
+        "source": "const App = () => <ul>{state.items.map(function (item, index, all) { state.record(this.prefix + ':' + item.id); return <li key={item.id}>{this.prefix}:{item.name}:{index}:{all.length}</li>; }, state.receiver)}</ul>;"
+      },
+      "reference": "import { createTextVNode as _createTextVNode, createVNode as _createVNode } from \"vue\";\nconst App = () => _createVNode(\"ul\", null, [state.items.map(function (item, index, all) {\n  state.record(this.prefix + ':' + item.id);\n  return _createVNode(\"li\", {\n    \"key\": item.id\n  }, [this.prefix, _createTextVNode(\":\"), item.name, _createTextVNode(\":\"), index, _createTextVNode(\":\"), all.length]);\n}, state.receiver)]);",
+      "expected": {
+        "phases": [
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "receiver:alpha:0:2"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "receiver:beta:1:2"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "receiver:alpha:0:2receiver:beta:1:2",
+            "elements": [
+              0,
+              1,
+              2
+            ],
+            "warnings": [],
+            "events": [
+              "receiver:1",
+              "receiver:2"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "receiver:beta2:0:2"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "receiver:alpha2:1:2"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "receiver:beta2:0:2receiver:alpha2:1:2",
+            "elements": [
+              0,
+              2,
+              1
+            ],
+            "warnings": [],
+            "events": [
+              "receiver:1",
+              "receiver:2",
+              "receiver:2",
+              "receiver:1"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": []
+              }
+            ],
+            "text": "",
+            "elements": [
+              0
+            ],
+            "warnings": [],
+            "events": [
+              "receiver:1",
+              "receiver:2",
+              "receiver:2",
+              "receiver:1"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "receiver:sparse:1:3"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "receiver:sparse:1:3",
+            "elements": [
+              0,
+              3
+            ],
+            "warnings": [],
+            "events": [
+              "receiver:1",
+              "receiver:2",
+              "receiver:2",
+              "receiver:1",
+              "receiver:4"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "receiver:alpha:0:2"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "receiver:beta:1:2"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "receiver:alpha:0:2receiver:beta:1:2",
+            "elements": [
+              0,
+              4,
+              5
+            ],
+            "warnings": [],
+            "events": [
+              "receiver:1",
+              "receiver:2",
+              "receiver:2",
+              "receiver:1",
+              "receiver:4",
+              "receiver:1",
+              "receiver:2"
+            ]
+          }
+        ],
+        "completeUnmount": true
+      },
+      "actual": null,
+      "error": "SyntaxError: unknown: Support for the experimental syntax 'jsx' isn't currently enabled (6:101):\n\n  4 | return ((_ctx, _cache) => {\n  5 |   return (_createElementVNode(\"ul\", null, [\n> 6 |     state.items.map(function (item, index, all) { state.record(this.prefix + ':' + item.id); return <li key={item.id}>{this.prefix}:{item.name}:{index}:{all.length}</li>; }, state.receiver)\n    |                                                                                                     ^\n  7 |   ]))\n  8 | })(undefined, [])\n  9 | })();\n\nAdd @babel/preset-react (https://github.com/babel/babel/tree/main/packages/babel-preset-react) to the 'presets' section of your Babel config to enable transformation.\nIf you want to leave it as-is, add @babel/plugin-syntax-jsx (https://github.com/babel/babel/tree/main/packages/babel-plugin-syntax-jsx) to the 'plugins' section to enable parsing.\n\nIf you already added the plugin for this syntax to your config, it's possible that your config isn't being loaded.\nYou can re-run Babel with the BABEL_SHOW_CONFIG_FOR environment variable to show the loaded configuration:\n\tnpx cross-env BABEL_SHOW_CONFIG_FOR=<name of the input file> <your build command>\nSee https://babeljs.io/docs/configuration#print-effective-configs for more info.\n"
+    },
+    {
+      "item": {
+        "code": "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"ul\", null, [\n    state.items.map(function (item, index, all) { state.record(this.prefix + ':' + item.id); return <li key={item.id}>{this.prefix}:{item.name}:{index}:{all.length}</li>; }, state.receiver)\n  ]))\n})(undefined, [])\n})();",
+        "diagnostics": [],
+        "id": "function-this-argument",
+        "map": "{\"file\":\"module.jsx\",\"mappings\":\";;AAAA,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;;SAAC,sBAAC;IAAI;;;IAA+L\",\"names\":[],\"sources\":[\"module.jsx\"],\"sourcesContent\":[\"const App = () => <ul>{state.items.map(function (item, index, all) { state.record(this.prefix + ':' + item.id); return <li key={item.id}>{this.prefix}:{item.name}:{index}:{all.length}</li>; }, state.receiver)}</ul>;\"],\"version\":3}",
+        "mapped": true,
+        "source": "const App = () => <ul>{state.items.map(function (item, index, all) { state.record(this.prefix + ':' + item.id); return <li key={item.id}>{this.prefix}:{item.name}:{index}:{all.length}</li>; }, state.receiver)}</ul>;"
+      },
+      "reference": "import { createTextVNode as _createTextVNode, createVNode as _createVNode } from \"vue\";\nconst App = () => _createVNode(\"ul\", null, [state.items.map(function (item, index, all) {\n  state.record(this.prefix + ':' + item.id);\n  return _createVNode(\"li\", {\n    \"key\": item.id\n  }, [this.prefix, _createTextVNode(\":\"), item.name, _createTextVNode(\":\"), index, _createTextVNode(\":\"), all.length]);\n}, state.receiver)]);",
+      "expected": {
+        "phases": [
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "receiver:alpha:0:2"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "receiver:beta:1:2"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "receiver:alpha:0:2receiver:beta:1:2",
+            "elements": [
+              0,
+              1,
+              2
+            ],
+            "warnings": [],
+            "events": [
+              "receiver:1",
+              "receiver:2"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "receiver:beta2:0:2"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "receiver:alpha2:1:2"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "receiver:beta2:0:2receiver:alpha2:1:2",
+            "elements": [
+              0,
+              2,
+              1
+            ],
+            "warnings": [],
+            "events": [
+              "receiver:1",
+              "receiver:2",
+              "receiver:2",
+              "receiver:1"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": []
+              }
+            ],
+            "text": "",
+            "elements": [
+              0
+            ],
+            "warnings": [],
+            "events": [
+              "receiver:1",
+              "receiver:2",
+              "receiver:2",
+              "receiver:1"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "receiver:sparse:1:3"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "receiver:sparse:1:3",
+            "elements": [
+              0,
+              3
+            ],
+            "warnings": [],
+            "events": [
+              "receiver:1",
+              "receiver:2",
+              "receiver:2",
+              "receiver:1",
+              "receiver:4"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "receiver:alpha:0:2"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "receiver:beta:1:2"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "receiver:alpha:0:2receiver:beta:1:2",
+            "elements": [
+              0,
+              4,
+              5
+            ],
+            "warnings": [],
+            "events": [
+              "receiver:1",
+              "receiver:2",
+              "receiver:2",
+              "receiver:1",
+              "receiver:4",
+              "receiver:1",
+              "receiver:2"
+            ]
+          }
+        ],
+        "completeUnmount": true
+      },
+      "actual": null,
+      "error": "SyntaxError: unknown: Support for the experimental syntax 'jsx' isn't currently enabled (6:101):\n\n  4 | return ((_ctx, _cache) => {\n  5 |   return (_createElementVNode(\"ul\", null, [\n> 6 |     state.items.map(function (item, index, all) { state.record(this.prefix + ':' + item.id); return <li key={item.id}>{this.prefix}:{item.name}:{index}:{all.length}</li>; }, state.receiver)\n    |                                                                                                     ^\n  7 |   ]))\n  8 | })(undefined, [])\n  9 | })();\n\nAdd @babel/preset-react (https://github.com/babel/babel/tree/main/packages/babel-preset-react) to the 'presets' section of your Babel config to enable transformation.\nIf you want to leave it as-is, add @babel/plugin-syntax-jsx (https://github.com/babel/babel/tree/main/packages/babel-plugin-syntax-jsx) to the 'plugins' section to enable parsing.\n\nIf you already added the plugin for this syntax to your config, it's possible that your config isn't being loaded.\nYou can re-run Babel with the BABEL_SHOW_CONFIG_FOR environment variable to show the loaded configuration:\n\tnpx cross-env BABEL_SHOW_CONFIG_FOR=<name of the input file> <your build command>\nSee https://babeljs.io/docs/configuration#print-effective-configs for more info.\n"
+    },
+    {
+      "item": {
+        "code": "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"ul\", null, [\n    state.items.map((item) => { state.record('before:' + item.id); if (item.hidden) { state.record('skip:' + item.id); return null; } const label = item.name.toUpperCase(); state.record('return:' + item.id); return <li key={item.id}>{label}</li>; })\n  ]))\n})(undefined, [])\n})();",
+        "diagnostics": [
+          {
+            "end": 268,
+            "error": true,
+            "message": "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback",
+            "start": 23
+          }
+        ],
+        "id": "early-return-and-order",
+        "map": null,
+        "mapped": false,
+        "source": "const App = () => <ul>{state.items.map((item) => { state.record('before:' + item.id); if (item.hidden) { state.record('skip:' + item.id); return null; } const label = item.name.toUpperCase(); state.record('return:' + item.id); return <li key={item.id}>{label}</li>; })}</ul>;"
+      },
+      "reference": "import { createVNode as _createVNode } from \"vue\";\nconst App = () => _createVNode(\"ul\", null, [state.items.map(item => {\n  state.record('before:' + item.id);\n  if (item.hidden) {\n    state.record('skip:' + item.id);\n    return null;\n  }\n  const label = item.name.toUpperCase();\n  state.record('return:' + item.id);\n  return _createVNode(\"li\", {\n    \"key\": item.id\n  }, [label]);\n})]);",
+      "expected": {
+        "phases": [
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "ALPHA"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "BETA"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "ALPHABETA",
+            "elements": [
+              0,
+              1,
+              2
+            ],
+            "warnings": [],
+            "events": [
+              "before:1",
+              "return:1",
+              "before:2",
+              "return:2"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "BETA2"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "BETA2",
+            "elements": [
+              0,
+              2
+            ],
+            "warnings": [],
+            "events": [
+              "before:1",
+              "return:1",
+              "before:2",
+              "return:2",
+              "before:2",
+              "return:2",
+              "before:1",
+              "skip:1"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": []
+              }
+            ],
+            "text": "",
+            "elements": [
+              0
+            ],
+            "warnings": [],
+            "events": [
+              "before:1",
+              "return:1",
+              "before:2",
+              "return:2",
+              "before:2",
+              "return:2",
+              "before:1",
+              "skip:1"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "SPARSE"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "SPARSE",
+            "elements": [
+              0,
+              3
+            ],
+            "warnings": [],
+            "events": [
+              "before:1",
+              "return:1",
+              "before:2",
+              "return:2",
+              "before:2",
+              "return:2",
+              "before:1",
+              "skip:1",
+              "before:4",
+              "return:4"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "ALPHA"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "BETA"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "ALPHABETA",
+            "elements": [
+              0,
+              4,
+              5
+            ],
+            "warnings": [],
+            "events": [
+              "before:1",
+              "return:1",
+              "before:2",
+              "return:2",
+              "before:2",
+              "return:2",
+              "before:1",
+              "skip:1",
+              "before:4",
+              "return:4",
+              "before:1",
+              "return:1",
+              "before:2",
+              "return:2"
+            ]
+          }
+        ],
+        "completeUnmount": true
+      },
+      "actual": null,
+      "error": "AssertionError [ERR_ASSERTION]: early-return-and-order: executable native contract\n+ actual - expected\n\n+ [\n+   {\n+     end: 268,\n+     error: true,\n+     message: 'a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback',\n+     start: 23\n+   }\n+ ]\n- []\n"
+    },
+    {
+      "item": {
+        "code": "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"ul\", null, [\n    state.items.map((item) => { state.record('before:' + item.id); if (item.hidden) { state.record('skip:' + item.id); return null; } const label = item.name.toUpperCase(); state.record('return:' + item.id); return <li key={item.id}>{label}</li>; })\n  ]))\n})(undefined, [])\n})();",
+        "diagnostics": [
+          {
+            "end": 268,
+            "error": true,
+            "message": "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback",
+            "start": 23
+          }
+        ],
+        "id": "early-return-and-order",
+        "map": "{\"file\":\"module.jsx\",\"mappings\":\";;AAAA,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;;SAAC,sBAAC;IAAI;;;IAA2P\",\"names\":[],\"sources\":[\"module.jsx\"],\"sourcesContent\":[\"const App = () => <ul>{state.items.map((item) => { state.record('before:' + item.id); if (item.hidden) { state.record('skip:' + item.id); return null; } const label = item.name.toUpperCase(); state.record('return:' + item.id); return <li key={item.id}>{label}</li>; })}</ul>;\"],\"version\":3}",
+        "mapped": true,
+        "source": "const App = () => <ul>{state.items.map((item) => { state.record('before:' + item.id); if (item.hidden) { state.record('skip:' + item.id); return null; } const label = item.name.toUpperCase(); state.record('return:' + item.id); return <li key={item.id}>{label}</li>; })}</ul>;"
+      },
+      "reference": "import { createVNode as _createVNode } from \"vue\";\nconst App = () => _createVNode(\"ul\", null, [state.items.map(item => {\n  state.record('before:' + item.id);\n  if (item.hidden) {\n    state.record('skip:' + item.id);\n    return null;\n  }\n  const label = item.name.toUpperCase();\n  state.record('return:' + item.id);\n  return _createVNode(\"li\", {\n    \"key\": item.id\n  }, [label]);\n})]);",
+      "expected": {
+        "phases": [
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "ALPHA"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "BETA"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "ALPHABETA",
+            "elements": [
+              0,
+              1,
+              2
+            ],
+            "warnings": [],
+            "events": [
+              "before:1",
+              "return:1",
+              "before:2",
+              "return:2"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "BETA2"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "BETA2",
+            "elements": [
+              0,
+              2
+            ],
+            "warnings": [],
+            "events": [
+              "before:1",
+              "return:1",
+              "before:2",
+              "return:2",
+              "before:2",
+              "return:2",
+              "before:1",
+              "skip:1"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": []
+              }
+            ],
+            "text": "",
+            "elements": [
+              0
+            ],
+            "warnings": [],
+            "events": [
+              "before:1",
+              "return:1",
+              "before:2",
+              "return:2",
+              "before:2",
+              "return:2",
+              "before:1",
+              "skip:1"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "SPARSE"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "SPARSE",
+            "elements": [
+              0,
+              3
+            ],
+            "warnings": [],
+            "events": [
+              "before:1",
+              "return:1",
+              "before:2",
+              "return:2",
+              "before:2",
+              "return:2",
+              "before:1",
+              "skip:1",
+              "before:4",
+              "return:4"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "ALPHA"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "BETA"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "ALPHABETA",
+            "elements": [
+              0,
+              4,
+              5
+            ],
+            "warnings": [],
+            "events": [
+              "before:1",
+              "return:1",
+              "before:2",
+              "return:2",
+              "before:2",
+              "return:2",
+              "before:1",
+              "skip:1",
+              "before:4",
+              "return:4",
+              "before:1",
+              "return:1",
+              "before:2",
+              "return:2"
+            ]
+          }
+        ],
+        "completeUnmount": true
+      },
+      "actual": null,
+      "error": "AssertionError [ERR_ASSERTION]: early-return-and-order: executable native contract\n+ actual - expected\n\n+ [\n+   {\n+     end: 268,\n+     error: true,\n+     message: 'a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback',\n+     start: 23\n+   }\n+ ]\n- []\n"
+    },
+    {
+      "item": {
+        "code": "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst identity = (node) => { state.record('identity'); return node; }; const App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"ul\", null, [\n    state.items.map((item) => { const label = item.name; state.record('item:' + item.id); return identity(<li key={item.id}>{label}</li>); })\n  ]))\n})(undefined, [])\n})();",
+        "diagnostics": [
+          {
+            "end": 231,
+            "error": true,
+            "message": "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback",
+            "start": 94
+          }
+        ],
+        "id": "nested-render-call",
+        "map": null,
+        "mapped": false,
+        "source": "const identity = (node) => { state.record('identity'); return node; }; const App = () => <ul>{state.items.map((item) => { const label = item.name; state.record('item:' + item.id); return identity(<li key={item.id}>{label}</li>); })}</ul>;"
+      },
+      "reference": "import { createVNode as _createVNode } from \"vue\";\nconst identity = node => {\n  state.record('identity');\n  return node;\n};\nconst App = () => _createVNode(\"ul\", null, [state.items.map(item => {\n  const label = item.name;\n  state.record('item:' + item.id);\n  return identity(_createVNode(\"li\", {\n    \"key\": item.id\n  }, [label]));\n})]);",
+      "expected": {
+        "phases": [
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "beta"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "alphabeta",
+            "elements": [
+              0,
+              1,
+              2
+            ],
+            "warnings": [],
+            "events": [
+              "item:1",
+              "identity",
+              "item:2",
+              "identity"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "beta2"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha2"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "beta2alpha2",
+            "elements": [
+              0,
+              2,
+              1
+            ],
+            "warnings": [],
+            "events": [
+              "item:1",
+              "identity",
+              "item:2",
+              "identity",
+              "item:2",
+              "identity",
+              "item:1",
+              "identity"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": []
+              }
+            ],
+            "text": "",
+            "elements": [
+              0
+            ],
+            "warnings": [],
+            "events": [
+              "item:1",
+              "identity",
+              "item:2",
+              "identity",
+              "item:2",
+              "identity",
+              "item:1",
+              "identity"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "sparse"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "sparse",
+            "elements": [
+              0,
+              3
+            ],
+            "warnings": [],
+            "events": [
+              "item:1",
+              "identity",
+              "item:2",
+              "identity",
+              "item:2",
+              "identity",
+              "item:1",
+              "identity",
+              "item:4",
+              "identity"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "beta"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "alphabeta",
+            "elements": [
+              0,
+              4,
+              5
+            ],
+            "warnings": [],
+            "events": [
+              "item:1",
+              "identity",
+              "item:2",
+              "identity",
+              "item:2",
+              "identity",
+              "item:1",
+              "identity",
+              "item:4",
+              "identity",
+              "item:1",
+              "identity",
+              "item:2",
+              "identity"
+            ]
+          }
+        ],
+        "completeUnmount": true
+      },
+      "actual": null,
+      "error": "AssertionError [ERR_ASSERTION]: nested-render-call: executable native contract\n+ actual - expected\n\n+ [\n+   {\n+     end: 231,\n+     error: true,\n+     message: 'a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback',\n+     start: 94\n+   }\n+ ]\n- []\n"
+    },
+    {
+      "item": {
+        "code": "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst identity = (node) => { state.record('identity'); return node; }; const App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"ul\", null, [\n    state.items.map((item) => { const label = item.name; state.record('item:' + item.id); return identity(<li key={item.id}>{label}</li>); })\n  ]))\n})(undefined, [])\n})();",
+        "diagnostics": [
+          {
+            "end": 231,
+            "error": true,
+            "message": "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback",
+            "start": 94
+          }
+        ],
+        "id": "nested-render-call",
+        "map": "{\"file\":\"module.jsx\",\"mappings\":\";;AAAA,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;;SAAC,sBAAC;IAAI;;;IAA+I\",\"names\":[],\"sources\":[\"module.jsx\"],\"sourcesContent\":[\"const identity = (node) => { state.record('identity'); return node; }; const App = () => <ul>{state.items.map((item) => { const label = item.name; state.record('item:' + item.id); return identity(<li key={item.id}>{label}</li>); })}</ul>;\"],\"version\":3}",
+        "mapped": true,
+        "source": "const identity = (node) => { state.record('identity'); return node; }; const App = () => <ul>{state.items.map((item) => { const label = item.name; state.record('item:' + item.id); return identity(<li key={item.id}>{label}</li>); })}</ul>;"
+      },
+      "reference": "import { createVNode as _createVNode } from \"vue\";\nconst identity = node => {\n  state.record('identity');\n  return node;\n};\nconst App = () => _createVNode(\"ul\", null, [state.items.map(item => {\n  const label = item.name;\n  state.record('item:' + item.id);\n  return identity(_createVNode(\"li\", {\n    \"key\": item.id\n  }, [label]));\n})]);",
+      "expected": {
+        "phases": [
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "beta"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "alphabeta",
+            "elements": [
+              0,
+              1,
+              2
+            ],
+            "warnings": [],
+            "events": [
+              "item:1",
+              "identity",
+              "item:2",
+              "identity"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "beta2"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha2"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "beta2alpha2",
+            "elements": [
+              0,
+              2,
+              1
+            ],
+            "warnings": [],
+            "events": [
+              "item:1",
+              "identity",
+              "item:2",
+              "identity",
+              "item:2",
+              "identity",
+              "item:1",
+              "identity"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": []
+              }
+            ],
+            "text": "",
+            "elements": [
+              0
+            ],
+            "warnings": [],
+            "events": [
+              "item:1",
+              "identity",
+              "item:2",
+              "identity",
+              "item:2",
+              "identity",
+              "item:1",
+              "identity"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "sparse"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "sparse",
+            "elements": [
+              0,
+              3
+            ],
+            "warnings": [],
+            "events": [
+              "item:1",
+              "identity",
+              "item:2",
+              "identity",
+              "item:2",
+              "identity",
+              "item:1",
+              "identity",
+              "item:4",
+              "identity"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "beta"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "alphabeta",
+            "elements": [
+              0,
+              4,
+              5
+            ],
+            "warnings": [],
+            "events": [
+              "item:1",
+              "identity",
+              "item:2",
+              "identity",
+              "item:2",
+              "identity",
+              "item:1",
+              "identity",
+              "item:4",
+              "identity",
+              "item:1",
+              "identity",
+              "item:2",
+              "identity"
+            ]
+          }
+        ],
+        "completeUnmount": true
+      },
+      "actual": null,
+      "error": "AssertionError [ERR_ASSERTION]: nested-render-call: executable native contract\n+ actual - expected\n\n+ [\n+   {\n+     end: 231,\n+     error: true,\n+     message: 'a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback',\n+     start: 94\n+   }\n+ ]\n- []\n"
+    },
+    {
+      "item": {
+        "code": "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"ul\", null, [\n    state.items.map((item) => { const label = item.name; const render = (suffix) => <li key={item.id}>{label}:{suffix}</li>; state.record('render:' + item.id); return render('tail'); })\n  ]))\n})(undefined, [])\n})();",
+        "diagnostics": [
+          {
+            "end": 204,
+            "error": true,
+            "message": "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback",
+            "start": 23
+          }
+        ],
+        "id": "nested-arrow-scope",
+        "map": null,
+        "mapped": false,
+        "source": "const App = () => <ul>{state.items.map((item) => { const label = item.name; const render = (suffix) => <li key={item.id}>{label}:{suffix}</li>; state.record('render:' + item.id); return render('tail'); })}</ul>;"
+      },
+      "reference": "import { createTextVNode as _createTextVNode, createVNode as _createVNode } from \"vue\";\nconst App = () => _createVNode(\"ul\", null, [state.items.map(item => {\n  const label = item.name;\n  const render = suffix => _createVNode(\"li\", {\n    \"key\": item.id\n  }, [label, _createTextVNode(\":\"), suffix]);\n  state.record('render:' + item.id);\n  return render('tail');\n})]);",
+      "expected": {
+        "phases": [
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha:tail"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "beta:tail"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "alpha:tailbeta:tail",
+            "elements": [
+              0,
+              1,
+              2
+            ],
+            "warnings": [],
+            "events": [
+              "render:1",
+              "render:2"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "beta2:tail"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha2:tail"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "beta2:tailalpha2:tail",
+            "elements": [
+              0,
+              2,
+              1
+            ],
+            "warnings": [],
+            "events": [
+              "render:1",
+              "render:2",
+              "render:2",
+              "render:1"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": []
+              }
+            ],
+            "text": "",
+            "elements": [
+              0
+            ],
+            "warnings": [],
+            "events": [
+              "render:1",
+              "render:2",
+              "render:2",
+              "render:1"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "sparse:tail"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "sparse:tail",
+            "elements": [
+              0,
+              3
+            ],
+            "warnings": [],
+            "events": [
+              "render:1",
+              "render:2",
+              "render:2",
+              "render:1",
+              "render:4"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha:tail"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "beta:tail"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "alpha:tailbeta:tail",
+            "elements": [
+              0,
+              4,
+              5
+            ],
+            "warnings": [],
+            "events": [
+              "render:1",
+              "render:2",
+              "render:2",
+              "render:1",
+              "render:4",
+              "render:1",
+              "render:2"
+            ]
+          }
+        ],
+        "completeUnmount": true
+      },
+      "actual": null,
+      "error": "AssertionError [ERR_ASSERTION]: nested-arrow-scope: executable native contract\n+ actual - expected\n\n+ [\n+   {\n+     end: 204,\n+     error: true,\n+     message: 'a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback',\n+     start: 23\n+   }\n+ ]\n- []\n"
+    },
+    {
+      "item": {
+        "code": "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"ul\", null, [\n    state.items.map((item) => { const label = item.name; const render = (suffix) => <li key={item.id}>{label}:{suffix}</li>; state.record('render:' + item.id); return render('tail'); })\n  ]))\n})(undefined, [])\n})();",
+        "diagnostics": [
+          {
+            "end": 204,
+            "error": true,
+            "message": "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback",
+            "start": 23
+          }
+        ],
+        "id": "nested-arrow-scope",
+        "map": "{\"file\":\"module.jsx\",\"mappings\":\";;AAAA,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;;SAAC,sBAAC;IAAI;;;IAA2L\",\"names\":[],\"sources\":[\"module.jsx\"],\"sourcesContent\":[\"const App = () => <ul>{state.items.map((item) => { const label = item.name; const render = (suffix) => <li key={item.id}>{label}:{suffix}</li>; state.record('render:' + item.id); return render('tail'); })}</ul>;\"],\"version\":3}",
+        "mapped": true,
+        "source": "const App = () => <ul>{state.items.map((item) => { const label = item.name; const render = (suffix) => <li key={item.id}>{label}:{suffix}</li>; state.record('render:' + item.id); return render('tail'); })}</ul>;"
+      },
+      "reference": "import { createTextVNode as _createTextVNode, createVNode as _createVNode } from \"vue\";\nconst App = () => _createVNode(\"ul\", null, [state.items.map(item => {\n  const label = item.name;\n  const render = suffix => _createVNode(\"li\", {\n    \"key\": item.id\n  }, [label, _createTextVNode(\":\"), suffix]);\n  state.record('render:' + item.id);\n  return render('tail');\n})]);",
+      "expected": {
+        "phases": [
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha:tail"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "beta:tail"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "alpha:tailbeta:tail",
+            "elements": [
+              0,
+              1,
+              2
+            ],
+            "warnings": [],
+            "events": [
+              "render:1",
+              "render:2"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "beta2:tail"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha2:tail"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "beta2:tailalpha2:tail",
+            "elements": [
+              0,
+              2,
+              1
+            ],
+            "warnings": [],
+            "events": [
+              "render:1",
+              "render:2",
+              "render:2",
+              "render:1"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": []
+              }
+            ],
+            "text": "",
+            "elements": [
+              0
+            ],
+            "warnings": [],
+            "events": [
+              "render:1",
+              "render:2",
+              "render:2",
+              "render:1"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "sparse:tail"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "sparse:tail",
+            "elements": [
+              0,
+              3
+            ],
+            "warnings": [],
+            "events": [
+              "render:1",
+              "render:2",
+              "render:2",
+              "render:1",
+              "render:4"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha:tail"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "beta:tail"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "alpha:tailbeta:tail",
+            "elements": [
+              0,
+              4,
+              5
+            ],
+            "warnings": [],
+            "events": [
+              "render:1",
+              "render:2",
+              "render:2",
+              "render:1",
+              "render:4",
+              "render:1",
+              "render:2"
+            ]
+          }
+        ],
+        "completeUnmount": true
+      },
+      "actual": null,
+      "error": "AssertionError [ERR_ASSERTION]: nested-arrow-scope: executable native contract\n+ actual - expected\n\n+ [\n+   {\n+     end: 204,\n+     error: true,\n+     message: 'a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback',\n+     start: 23\n+   }\n+ ]\n- []\n"
+    },
+    {
+      "item": {
+        "code": "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"ul\", null, [\n    state.items.map?.((item) => { const label = item.name; state.record('optional:' + item.id); return <li key={item.id}>{label}</li>; })\n  ]))\n})(undefined, [])\n})();",
+        "diagnostics": [],
+        "id": "optional-call",
+        "map": null,
+        "mapped": false,
+        "source": "const App = () => <ul>{state.items.map?.((item) => { const label = item.name; state.record('optional:' + item.id); return <li key={item.id}>{label}</li>; })}</ul>;"
+      },
+      "reference": "import { createVNode as _createVNode } from \"vue\";\nconst App = () => _createVNode(\"ul\", null, [state.items.map?.(item => {\n  const label = item.name;\n  state.record('optional:' + item.id);\n  return _createVNode(\"li\", {\n    \"key\": item.id\n  }, [label]);\n})]);",
+      "expected": {
+        "phases": [
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "beta"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "alphabeta",
+            "elements": [
+              0,
+              1,
+              2
+            ],
+            "warnings": [],
+            "events": [
+              "optional:1",
+              "optional:2"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "beta2"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha2"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "beta2alpha2",
+            "elements": [
+              0,
+              2,
+              1
+            ],
+            "warnings": [],
+            "events": [
+              "optional:1",
+              "optional:2",
+              "optional:2",
+              "optional:1"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": []
+              }
+            ],
+            "text": "",
+            "elements": [
+              0
+            ],
+            "warnings": [],
+            "events": [
+              "optional:1",
+              "optional:2",
+              "optional:2",
+              "optional:1"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "sparse"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "sparse",
+            "elements": [
+              0,
+              3
+            ],
+            "warnings": [],
+            "events": [
+              "optional:1",
+              "optional:2",
+              "optional:2",
+              "optional:1",
+              "optional:4"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "beta"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "alphabeta",
+            "elements": [
+              0,
+              4,
+              5
+            ],
+            "warnings": [],
+            "events": [
+              "optional:1",
+              "optional:2",
+              "optional:2",
+              "optional:1",
+              "optional:4",
+              "optional:1",
+              "optional:2"
+            ]
+          }
+        ],
+        "completeUnmount": true
+      },
+      "actual": null,
+      "error": "SyntaxError: unknown: Support for the experimental syntax 'jsx' isn't currently enabled (6:104):\n\n  4 | return ((_ctx, _cache) => {\n  5 |   return (_createElementVNode(\"ul\", null, [\n> 6 |     state.items.map?.((item) => { const label = item.name; state.record('optional:' + item.id); return <li key={item.id}>{label}</li>; })\n    |                                                                                                        ^\n  7 |   ]))\n  8 | })(undefined, [])\n  9 | })();\n\nAdd @babel/preset-react (https://github.com/babel/babel/tree/main/packages/babel-preset-react) to the 'presets' section of your Babel config to enable transformation.\nIf you want to leave it as-is, add @babel/plugin-syntax-jsx (https://github.com/babel/babel/tree/main/packages/babel-plugin-syntax-jsx) to the 'plugins' section to enable parsing.\n\nIf you already added the plugin for this syntax to your config, it's possible that your config isn't being loaded.\nYou can re-run Babel with the BABEL_SHOW_CONFIG_FOR environment variable to show the loaded configuration:\n\tnpx cross-env BABEL_SHOW_CONFIG_FOR=<name of the input file> <your build command>\nSee https://babeljs.io/docs/configuration#print-effective-configs for more info.\n"
+    },
+    {
+      "item": {
+        "code": "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"ul\", null, [\n    state.items.map?.((item) => { const label = item.name; state.record('optional:' + item.id); return <li key={item.id}>{label}</li>; })\n  ]))\n})(undefined, [])\n})();",
+        "diagnostics": [],
+        "id": "optional-call",
+        "map": "{\"file\":\"module.jsx\",\"mappings\":\";;AAAA,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;;SAAC,sBAAC;IAAI;;;IAA2I\",\"names\":[],\"sources\":[\"module.jsx\"],\"sourcesContent\":[\"const App = () => <ul>{state.items.map?.((item) => { const label = item.name; state.record('optional:' + item.id); return <li key={item.id}>{label}</li>; })}</ul>;\"],\"version\":3}",
+        "mapped": true,
+        "source": "const App = () => <ul>{state.items.map?.((item) => { const label = item.name; state.record('optional:' + item.id); return <li key={item.id}>{label}</li>; })}</ul>;"
+      },
+      "reference": "import { createVNode as _createVNode } from \"vue\";\nconst App = () => _createVNode(\"ul\", null, [state.items.map?.(item => {\n  const label = item.name;\n  state.record('optional:' + item.id);\n  return _createVNode(\"li\", {\n    \"key\": item.id\n  }, [label]);\n})]);",
+      "expected": {
+        "phases": [
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "beta"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "alphabeta",
+            "elements": [
+              0,
+              1,
+              2
+            ],
+            "warnings": [],
+            "events": [
+              "optional:1",
+              "optional:2"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "beta2"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha2"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "beta2alpha2",
+            "elements": [
+              0,
+              2,
+              1
+            ],
+            "warnings": [],
+            "events": [
+              "optional:1",
+              "optional:2",
+              "optional:2",
+              "optional:1"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": []
+              }
+            ],
+            "text": "",
+            "elements": [
+              0
+            ],
+            "warnings": [],
+            "events": [
+              "optional:1",
+              "optional:2",
+              "optional:2",
+              "optional:1"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "sparse"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "sparse",
+            "elements": [
+              0,
+              3
+            ],
+            "warnings": [],
+            "events": [
+              "optional:1",
+              "optional:2",
+              "optional:2",
+              "optional:1",
+              "optional:4"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "beta"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "alphabeta",
+            "elements": [
+              0,
+              4,
+              5
+            ],
+            "warnings": [],
+            "events": [
+              "optional:1",
+              "optional:2",
+              "optional:2",
+              "optional:1",
+              "optional:4",
+              "optional:1",
+              "optional:2"
+            ]
+          }
+        ],
+        "completeUnmount": true
+      },
+      "actual": null,
+      "error": "SyntaxError: unknown: Support for the experimental syntax 'jsx' isn't currently enabled (6:104):\n\n  4 | return ((_ctx, _cache) => {\n  5 |   return (_createElementVNode(\"ul\", null, [\n> 6 |     state.items.map?.((item) => { const label = item.name; state.record('optional:' + item.id); return <li key={item.id}>{label}</li>; })\n    |                                                                                                        ^\n  7 |   ]))\n  8 | })(undefined, [])\n  9 | })();\n\nAdd @babel/preset-react (https://github.com/babel/babel/tree/main/packages/babel-preset-react) to the 'presets' section of your Babel config to enable transformation.\nIf you want to leave it as-is, add @babel/plugin-syntax-jsx (https://github.com/babel/babel/tree/main/packages/babel-plugin-syntax-jsx) to the 'plugins' section to enable parsing.\n\nIf you already added the plugin for this syntax to your config, it's possible that your config isn't being loaded.\nYou can re-run Babel with the BABEL_SHOW_CONFIG_FOR environment variable to show the loaded configuration:\n\tnpx cross-env BABEL_SHOW_CONFIG_FOR=<name of the input file> <your build command>\nSee https://babeljs.io/docs/configuration#print-effective-configs for more info.\n"
+    },
+    {
+      "item": {
+        "code": "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst items = { get map() { state.record('get-map'); return function (callback) { state.record(this === items ? 'receiver' : 'lost-receiver'); return state.items.map(callback); }; } }; const App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"ul\", null, [\n    items.map((item) => { const label = item.name; state.record('item:' + item.id); return <li key={item.id}>{label}</li>; })\n  ]))\n})(undefined, [])\n})();",
+        "diagnostics": [
+          {
+            "end": 329,
+            "error": true,
+            "message": "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback",
+            "start": 208
+          }
+        ],
+        "id": "custom-map-receiver",
+        "map": null,
+        "mapped": false,
+        "source": "const items = { get map() { state.record('get-map'); return function (callback) { state.record(this === items ? 'receiver' : 'lost-receiver'); return state.items.map(callback); }; } }; const App = () => <ul>{items.map((item) => { const label = item.name; state.record('item:' + item.id); return <li key={item.id}>{label}</li>; })}</ul>;"
+      },
+      "reference": "import { createVNode as _createVNode } from \"vue\";\nconst items = {\n  get map() {\n    state.record('get-map');\n    return function (callback) {\n      state.record(this === items ? 'receiver' : 'lost-receiver');\n      return state.items.map(callback);\n    };\n  }\n};\nconst App = () => _createVNode(\"ul\", null, [items.map(item => {\n  const label = item.name;\n  state.record('item:' + item.id);\n  return _createVNode(\"li\", {\n    \"key\": item.id\n  }, [label]);\n})]);",
+      "expected": {
+        "phases": [
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "beta"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "alphabeta",
+            "elements": [
+              0,
+              1,
+              2
+            ],
+            "warnings": [],
+            "events": [
+              "get-map",
+              "receiver",
+              "item:1",
+              "item:2"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "beta2"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha2"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "beta2alpha2",
+            "elements": [
+              0,
+              2,
+              1
+            ],
+            "warnings": [],
+            "events": [
+              "get-map",
+              "receiver",
+              "item:1",
+              "item:2",
+              "get-map",
+              "receiver",
+              "item:2",
+              "item:1"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": []
+              }
+            ],
+            "text": "",
+            "elements": [
+              0
+            ],
+            "warnings": [],
+            "events": [
+              "get-map",
+              "receiver",
+              "item:1",
+              "item:2",
+              "get-map",
+              "receiver",
+              "item:2",
+              "item:1",
+              "get-map",
+              "receiver"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "sparse"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "sparse",
+            "elements": [
+              0,
+              3
+            ],
+            "warnings": [],
+            "events": [
+              "get-map",
+              "receiver",
+              "item:1",
+              "item:2",
+              "get-map",
+              "receiver",
+              "item:2",
+              "item:1",
+              "get-map",
+              "receiver",
+              "get-map",
+              "receiver",
+              "item:4"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "beta"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "alphabeta",
+            "elements": [
+              0,
+              4,
+              5
+            ],
+            "warnings": [],
+            "events": [
+              "get-map",
+              "receiver",
+              "item:1",
+              "item:2",
+              "get-map",
+              "receiver",
+              "item:2",
+              "item:1",
+              "get-map",
+              "receiver",
+              "get-map",
+              "receiver",
+              "item:4",
+              "get-map",
+              "receiver",
+              "item:1",
+              "item:2"
+            ]
+          }
+        ],
+        "completeUnmount": true
+      },
+      "actual": null,
+      "error": "AssertionError [ERR_ASSERTION]: custom-map-receiver: executable native contract\n+ actual - expected\n\n+ [\n+   {\n+     end: 329,\n+     error: true,\n+     message: 'a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback',\n+     start: 208\n+   }\n+ ]\n- []\n"
+    },
+    {
+      "item": {
+        "code": "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst items = { get map() { state.record('get-map'); return function (callback) { state.record(this === items ? 'receiver' : 'lost-receiver'); return state.items.map(callback); }; } }; const App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"ul\", null, [\n    items.map((item) => { const label = item.name; state.record('item:' + item.id); return <li key={item.id}>{label}</li>; })\n  ]))\n})(undefined, [])\n})();",
+        "diagnostics": [
+          {
+            "end": 329,
+            "error": true,
+            "message": "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback",
+            "start": 208
+          }
+        ],
+        "id": "custom-map-receiver",
+        "map": "{\"file\":\"module.jsx\",\"mappings\":\";;AAAA,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;;SAAC,sBAAC;IAAI;;;IAA+H\",\"names\":[],\"sources\":[\"module.jsx\"],\"sourcesContent\":[\"const items = { get map() { state.record('get-map'); return function (callback) { state.record(this === items ? 'receiver' : 'lost-receiver'); return state.items.map(callback); }; } }; const App = () => <ul>{items.map((item) => { const label = item.name; state.record('item:' + item.id); return <li key={item.id}>{label}</li>; })}</ul>;\"],\"version\":3}",
+        "mapped": true,
+        "source": "const items = { get map() { state.record('get-map'); return function (callback) { state.record(this === items ? 'receiver' : 'lost-receiver'); return state.items.map(callback); }; } }; const App = () => <ul>{items.map((item) => { const label = item.name; state.record('item:' + item.id); return <li key={item.id}>{label}</li>; })}</ul>;"
+      },
+      "reference": "import { createVNode as _createVNode } from \"vue\";\nconst items = {\n  get map() {\n    state.record('get-map');\n    return function (callback) {\n      state.record(this === items ? 'receiver' : 'lost-receiver');\n      return state.items.map(callback);\n    };\n  }\n};\nconst App = () => _createVNode(\"ul\", null, [items.map(item => {\n  const label = item.name;\n  state.record('item:' + item.id);\n  return _createVNode(\"li\", {\n    \"key\": item.id\n  }, [label]);\n})]);",
+      "expected": {
+        "phases": [
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "beta"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "alphabeta",
+            "elements": [
+              0,
+              1,
+              2
+            ],
+            "warnings": [],
+            "events": [
+              "get-map",
+              "receiver",
+              "item:1",
+              "item:2"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "beta2"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha2"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "beta2alpha2",
+            "elements": [
+              0,
+              2,
+              1
+            ],
+            "warnings": [],
+            "events": [
+              "get-map",
+              "receiver",
+              "item:1",
+              "item:2",
+              "get-map",
+              "receiver",
+              "item:2",
+              "item:1"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": []
+              }
+            ],
+            "text": "",
+            "elements": [
+              0
+            ],
+            "warnings": [],
+            "events": [
+              "get-map",
+              "receiver",
+              "item:1",
+              "item:2",
+              "get-map",
+              "receiver",
+              "item:2",
+              "item:1",
+              "get-map",
+              "receiver"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "sparse"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "sparse",
+            "elements": [
+              0,
+              3
+            ],
+            "warnings": [],
+            "events": [
+              "get-map",
+              "receiver",
+              "item:1",
+              "item:2",
+              "get-map",
+              "receiver",
+              "item:2",
+              "item:1",
+              "get-map",
+              "receiver",
+              "get-map",
+              "receiver",
+              "item:4"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "beta"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "alphabeta",
+            "elements": [
+              0,
+              4,
+              5
+            ],
+            "warnings": [],
+            "events": [
+              "get-map",
+              "receiver",
+              "item:1",
+              "item:2",
+              "get-map",
+              "receiver",
+              "item:2",
+              "item:1",
+              "get-map",
+              "receiver",
+              "get-map",
+              "receiver",
+              "item:4",
+              "get-map",
+              "receiver",
+              "item:1",
+              "item:2"
+            ]
+          }
+        ],
+        "completeUnmount": true
+      },
+      "actual": null,
+      "error": "AssertionError [ERR_ASSERTION]: custom-map-receiver: executable native contract\n+ actual - expected\n\n+ [\n+   {\n+     end: 329,\n+     error: true,\n+     message: 'a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback',\n+     start: 208\n+   }\n+ ]\n- []\n"
+    },
+    {
+      "item": {
+        "code": "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"ul\", null, [\n    state.items.map((item) => { state.record('item:' + item.id); if (item.hidden) return false; if (item.id === 2) return item.name; return <li key={item.id}>{item.name}</li>; })\n  ]))\n})(undefined, [])\n})();",
+        "diagnostics": [
+          {
+            "end": 197,
+            "error": true,
+            "message": "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback",
+            "start": 23
+          }
+        ],
+        "id": "non-jsx-return-values",
+        "map": null,
+        "mapped": false,
+        "source": "const App = () => <ul>{state.items.map((item) => { state.record('item:' + item.id); if (item.hidden) return false; if (item.id === 2) return item.name; return <li key={item.id}>{item.name}</li>; })}</ul>;"
+      },
+      "reference": "import { createVNode as _createVNode } from \"vue\";\nconst App = () => _createVNode(\"ul\", null, [state.items.map(item => {\n  state.record('item:' + item.id);\n  if (item.hidden) return false;\n  if (item.id === 2) return item.name;\n  return _createVNode(\"li\", {\n    \"key\": item.id\n  }, [item.name]);\n})]);",
+      "expected": {
+        "phases": [
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha"
+                    ]
+                  },
+                  "beta"
+                ]
+              }
+            ],
+            "text": "alphabeta",
+            "elements": [
+              0,
+              1
+            ],
+            "warnings": [],
+            "events": [
+              "item:1",
+              "item:2"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  "beta2"
+                ]
+              }
+            ],
+            "text": "beta2",
+            "elements": [
+              0
+            ],
+            "warnings": [],
+            "events": [
+              "item:1",
+              "item:2",
+              "item:2",
+              "item:1"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": []
+              }
+            ],
+            "text": "",
+            "elements": [
+              0
+            ],
+            "warnings": [],
+            "events": [
+              "item:1",
+              "item:2",
+              "item:2",
+              "item:1"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "sparse"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "sparse",
+            "elements": [
+              0,
+              2
+            ],
+            "warnings": [],
+            "events": [
+              "item:1",
+              "item:2",
+              "item:2",
+              "item:1",
+              "item:4"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha"
+                    ]
+                  },
+                  "beta"
+                ]
+              }
+            ],
+            "text": "alphabeta",
+            "elements": [
+              0,
+              3
+            ],
+            "warnings": [],
+            "events": [
+              "item:1",
+              "item:2",
+              "item:2",
+              "item:1",
+              "item:4",
+              "item:1",
+              "item:2"
+            ]
+          }
+        ],
+        "completeUnmount": true
+      },
+      "actual": null,
+      "error": "AssertionError [ERR_ASSERTION]: non-jsx-return-values: executable native contract\n+ actual - expected\n\n+ [\n+   {\n+     end: 197,\n+     error: true,\n+     message: 'a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback',\n+     start: 23\n+   }\n+ ]\n- []\n"
+    },
+    {
+      "item": {
+        "code": "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"ul\", null, [\n    state.items.map((item) => { state.record('item:' + item.id); if (item.hidden) return false; if (item.id === 2) return item.name; return <li key={item.id}>{item.name}</li>; })\n  ]))\n})(undefined, [])\n})();",
+        "diagnostics": [
+          {
+            "end": 197,
+            "error": true,
+            "message": "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback",
+            "start": 23
+          }
+        ],
+        "id": "non-jsx-return-values",
+        "map": "{\"file\":\"module.jsx\",\"mappings\":\";;AAAA,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;;SAAC,sBAAC;IAAI;;;IAAoL\",\"names\":[],\"sources\":[\"module.jsx\"],\"sourcesContent\":[\"const App = () => <ul>{state.items.map((item) => { state.record('item:' + item.id); if (item.hidden) return false; if (item.id === 2) return item.name; return <li key={item.id}>{item.name}</li>; })}</ul>;\"],\"version\":3}",
+        "mapped": true,
+        "source": "const App = () => <ul>{state.items.map((item) => { state.record('item:' + item.id); if (item.hidden) return false; if (item.id === 2) return item.name; return <li key={item.id}>{item.name}</li>; })}</ul>;"
+      },
+      "reference": "import { createVNode as _createVNode } from \"vue\";\nconst App = () => _createVNode(\"ul\", null, [state.items.map(item => {\n  state.record('item:' + item.id);\n  if (item.hidden) return false;\n  if (item.id === 2) return item.name;\n  return _createVNode(\"li\", {\n    \"key\": item.id\n  }, [item.name]);\n})]);",
+      "expected": {
+        "phases": [
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha"
+                    ]
+                  },
+                  "beta"
+                ]
+              }
+            ],
+            "text": "alphabeta",
+            "elements": [
+              0,
+              1
+            ],
+            "warnings": [],
+            "events": [
+              "item:1",
+              "item:2"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  "beta2"
+                ]
+              }
+            ],
+            "text": "beta2",
+            "elements": [
+              0
+            ],
+            "warnings": [],
+            "events": [
+              "item:1",
+              "item:2",
+              "item:2",
+              "item:1"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": []
+              }
+            ],
+            "text": "",
+            "elements": [
+              0
+            ],
+            "warnings": [],
+            "events": [
+              "item:1",
+              "item:2",
+              "item:2",
+              "item:1"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "sparse"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "sparse",
+            "elements": [
+              0,
+              2
+            ],
+            "warnings": [],
+            "events": [
+              "item:1",
+              "item:2",
+              "item:2",
+              "item:1",
+              "item:4"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha"
+                    ]
+                  },
+                  "beta"
+                ]
+              }
+            ],
+            "text": "alphabeta",
+            "elements": [
+              0,
+              3
+            ],
+            "warnings": [],
+            "events": [
+              "item:1",
+              "item:2",
+              "item:2",
+              "item:1",
+              "item:4",
+              "item:1",
+              "item:2"
+            ]
+          }
+        ],
+        "completeUnmount": true
+      },
+      "actual": null,
+      "error": "AssertionError [ERR_ASSERTION]: non-jsx-return-values: executable native contract\n+ actual - expected\n\n+ [\n+   {\n+     end: 197,\n+     error: true,\n+     message: 'a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback',\n+     start: 23\n+   }\n+ ]\n- []\n"
+    },
+    {
+      "item": {
+        "code": "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"ul\", null, [\n    state.items.flatMap((item) => { const label = item.name; state.record('flat:' + item.id); return [<li key={item.id}>{label}</li>]; })\n  ]))\n})(undefined, [])\n})();",
+        "diagnostics": [],
+        "id": "flat-map-call",
+        "map": null,
+        "mapped": false,
+        "source": "const App = () => <ul>{state.items.flatMap((item) => { const label = item.name; state.record('flat:' + item.id); return [<li key={item.id}>{label}</li>]; })}</ul>;"
+      },
+      "reference": "import { createVNode as _createVNode } from \"vue\";\nconst App = () => _createVNode(\"ul\", null, [state.items.flatMap(item => {\n  const label = item.name;\n  state.record('flat:' + item.id);\n  return [_createVNode(\"li\", {\n    \"key\": item.id\n  }, [label])];\n})]);",
+      "expected": {
+        "phases": [
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "beta"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "alphabeta",
+            "elements": [
+              0,
+              1,
+              2
+            ],
+            "warnings": [],
+            "events": [
+              "flat:1",
+              "flat:2"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "beta2"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha2"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "beta2alpha2",
+            "elements": [
+              0,
+              2,
+              1
+            ],
+            "warnings": [],
+            "events": [
+              "flat:1",
+              "flat:2",
+              "flat:2",
+              "flat:1"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": []
+              }
+            ],
+            "text": "",
+            "elements": [
+              0
+            ],
+            "warnings": [],
+            "events": [
+              "flat:1",
+              "flat:2",
+              "flat:2",
+              "flat:1"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "sparse"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "sparse",
+            "elements": [
+              0,
+              3
+            ],
+            "warnings": [],
+            "events": [
+              "flat:1",
+              "flat:2",
+              "flat:2",
+              "flat:1",
+              "flat:4"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "beta"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "alphabeta",
+            "elements": [
+              0,
+              4,
+              5
+            ],
+            "warnings": [],
+            "events": [
+              "flat:1",
+              "flat:2",
+              "flat:2",
+              "flat:1",
+              "flat:4",
+              "flat:1",
+              "flat:2"
+            ]
+          }
+        ],
+        "completeUnmount": true
+      },
+      "actual": null,
+      "error": "SyntaxError: unknown: Support for the experimental syntax 'jsx' isn't currently enabled (6:103):\n\n  4 | return ((_ctx, _cache) => {\n  5 |   return (_createElementVNode(\"ul\", null, [\n> 6 |     state.items.flatMap((item) => { const label = item.name; state.record('flat:' + item.id); return [<li key={item.id}>{label}</li>]; })\n    |                                                                                                       ^\n  7 |   ]))\n  8 | })(undefined, [])\n  9 | })();\n\nAdd @babel/preset-react (https://github.com/babel/babel/tree/main/packages/babel-preset-react) to the 'presets' section of your Babel config to enable transformation.\nIf you want to leave it as-is, add @babel/plugin-syntax-jsx (https://github.com/babel/babel/tree/main/packages/babel-plugin-syntax-jsx) to the 'plugins' section to enable parsing.\n\nIf you already added the plugin for this syntax to your config, it's possible that your config isn't being loaded.\nYou can re-run Babel with the BABEL_SHOW_CONFIG_FOR environment variable to show the loaded configuration:\n\tnpx cross-env BABEL_SHOW_CONFIG_FOR=<name of the input file> <your build command>\nSee https://babeljs.io/docs/configuration#print-effective-configs for more info.\n"
+    },
+    {
+      "item": {
+        "code": "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"ul\", null, [\n    state.items.flatMap((item) => { const label = item.name; state.record('flat:' + item.id); return [<li key={item.id}>{label}</li>]; })\n  ]))\n})(undefined, [])\n})();",
+        "diagnostics": [],
+        "id": "flat-map-call",
+        "map": "{\"file\":\"module.jsx\",\"mappings\":\";;AAAA,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;;SAAC,sBAAC;IAAI;;;IAA2I\",\"names\":[],\"sources\":[\"module.jsx\"],\"sourcesContent\":[\"const App = () => <ul>{state.items.flatMap((item) => { const label = item.name; state.record('flat:' + item.id); return [<li key={item.id}>{label}</li>]; })}</ul>;\"],\"version\":3}",
+        "mapped": true,
+        "source": "const App = () => <ul>{state.items.flatMap((item) => { const label = item.name; state.record('flat:' + item.id); return [<li key={item.id}>{label}</li>]; })}</ul>;"
+      },
+      "reference": "import { createVNode as _createVNode } from \"vue\";\nconst App = () => _createVNode(\"ul\", null, [state.items.flatMap(item => {\n  const label = item.name;\n  state.record('flat:' + item.id);\n  return [_createVNode(\"li\", {\n    \"key\": item.id\n  }, [label])];\n})]);",
+      "expected": {
+        "phases": [
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "beta"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "alphabeta",
+            "elements": [
+              0,
+              1,
+              2
+            ],
+            "warnings": [],
+            "events": [
+              "flat:1",
+              "flat:2"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "beta2"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha2"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "beta2alpha2",
+            "elements": [
+              0,
+              2,
+              1
+            ],
+            "warnings": [],
+            "events": [
+              "flat:1",
+              "flat:2",
+              "flat:2",
+              "flat:1"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": []
+              }
+            ],
+            "text": "",
+            "elements": [
+              0
+            ],
+            "warnings": [],
+            "events": [
+              "flat:1",
+              "flat:2",
+              "flat:2",
+              "flat:1"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "sparse"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "sparse",
+            "elements": [
+              0,
+              3
+            ],
+            "warnings": [],
+            "events": [
+              "flat:1",
+              "flat:2",
+              "flat:2",
+              "flat:1",
+              "flat:4"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "beta"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "alphabeta",
+            "elements": [
+              0,
+              4,
+              5
+            ],
+            "warnings": [],
+            "events": [
+              "flat:1",
+              "flat:2",
+              "flat:2",
+              "flat:1",
+              "flat:4",
+              "flat:1",
+              "flat:2"
+            ]
+          }
+        ],
+        "completeUnmount": true
+      },
+      "actual": null,
+      "error": "SyntaxError: unknown: Support for the experimental syntax 'jsx' isn't currently enabled (6:103):\n\n  4 | return ((_ctx, _cache) => {\n  5 |   return (_createElementVNode(\"ul\", null, [\n> 6 |     state.items.flatMap((item) => { const label = item.name; state.record('flat:' + item.id); return [<li key={item.id}>{label}</li>]; })\n    |                                                                                                       ^\n  7 |   ]))\n  8 | })(undefined, [])\n  9 | })();\n\nAdd @babel/preset-react (https://github.com/babel/babel/tree/main/packages/babel-preset-react) to the 'presets' section of your Babel config to enable transformation.\nIf you want to leave it as-is, add @babel/plugin-syntax-jsx (https://github.com/babel/babel/tree/main/packages/babel-plugin-syntax-jsx) to the 'plugins' section to enable parsing.\n\nIf you already added the plugin for this syntax to your config, it's possible that your config isn't being loaded.\nYou can re-run Babel with the BABEL_SHOW_CONFIG_FOR environment variable to show the loaded configuration:\n\tnpx cross-env BABEL_SHOW_CONFIG_FOR=<name of the input file> <your build command>\nSee https://babeljs.io/docs/configuration#print-effective-configs for more info.\n"
+    },
+    {
+      "item": {
+        "code": "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"ul\", null, [\n    state.items.map((item) => { const label = item.name; state.record('pair:' + item.id); return item.hidden ? <li key={item.id}>hidden</li> : <li key={item.id}>{label}</li>; })\n  ]))\n})(undefined, [])\n})();",
+        "diagnostics": [
+          {
+            "end": 196,
+            "error": true,
+            "message": "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback",
+            "start": 23
+          }
+        ],
+        "id": "multiple-roots-in-expression",
+        "map": null,
+        "mapped": false,
+        "source": "const App = () => <ul>{state.items.map((item) => { const label = item.name; state.record('pair:' + item.id); return item.hidden ? <li key={item.id}>hidden</li> : <li key={item.id}>{label}</li>; })}</ul>;"
+      },
+      "reference": "import { createTextVNode as _createTextVNode, createVNode as _createVNode } from \"vue\";\nconst App = () => _createVNode(\"ul\", null, [state.items.map(item => {\n  const label = item.name;\n  state.record('pair:' + item.id);\n  return item.hidden ? _createVNode(\"li\", {\n    \"key\": item.id\n  }, [_createTextVNode(\"hidden\")]) : _createVNode(\"li\", {\n    \"key\": item.id\n  }, [label]);\n})]);",
+      "expected": {
+        "phases": [
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "beta"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "alphabeta",
+            "elements": [
+              0,
+              1,
+              2
+            ],
+            "warnings": [],
+            "events": [
+              "pair:1",
+              "pair:2"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "beta2"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "hidden"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "beta2hidden",
+            "elements": [
+              0,
+              2,
+              1
+            ],
+            "warnings": [],
+            "events": [
+              "pair:1",
+              "pair:2",
+              "pair:2",
+              "pair:1"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": []
+              }
+            ],
+            "text": "",
+            "elements": [
+              0
+            ],
+            "warnings": [],
+            "events": [
+              "pair:1",
+              "pair:2",
+              "pair:2",
+              "pair:1"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "sparse"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "sparse",
+            "elements": [
+              0,
+              3
+            ],
+            "warnings": [],
+            "events": [
+              "pair:1",
+              "pair:2",
+              "pair:2",
+              "pair:1",
+              "pair:4"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "beta"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "alphabeta",
+            "elements": [
+              0,
+              4,
+              5
+            ],
+            "warnings": [],
+            "events": [
+              "pair:1",
+              "pair:2",
+              "pair:2",
+              "pair:1",
+              "pair:4",
+              "pair:1",
+              "pair:2"
+            ]
+          }
+        ],
+        "completeUnmount": true
+      },
+      "actual": null,
+      "error": "AssertionError [ERR_ASSERTION]: multiple-roots-in-expression: executable native contract\n+ actual - expected\n\n+ [\n+   {\n+     end: 196,\n+     error: true,\n+     message: 'a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback',\n+     start: 23\n+   }\n+ ]\n- []\n"
+    },
+    {
+      "item": {
+        "code": "import { createElementVNode as _createElementVNode } from \"vue\"\n\nconst App = () => (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"ul\", null, [\n    state.items.map((item) => { const label = item.name; state.record('pair:' + item.id); return item.hidden ? <li key={item.id}>hidden</li> : <li key={item.id}>{label}</li>; })\n  ]))\n})(undefined, [])\n})();",
+        "diagnostics": [
+          {
+            "end": 196,
+            "error": true,
+            "message": "a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback",
+            "start": 23
+          }
+        ],
+        "id": "multiple-roots-in-expression",
+        "map": "{\"file\":\"module.jsx\",\"mappings\":\";;AAAA,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC,CAAC;;SAAC,sBAAC;IAAI;;;IAAmL\",\"names\":[],\"sources\":[\"module.jsx\"],\"sourcesContent\":[\"const App = () => <ul>{state.items.map((item) => { const label = item.name; state.record('pair:' + item.id); return item.hidden ? <li key={item.id}>hidden</li> : <li key={item.id}>{label}</li>; })}</ul>;\"],\"version\":3}",
+        "mapped": true,
+        "source": "const App = () => <ul>{state.items.map((item) => { const label = item.name; state.record('pair:' + item.id); return item.hidden ? <li key={item.id}>hidden</li> : <li key={item.id}>{label}</li>; })}</ul>;"
+      },
+      "reference": "import { createTextVNode as _createTextVNode, createVNode as _createVNode } from \"vue\";\nconst App = () => _createVNode(\"ul\", null, [state.items.map(item => {\n  const label = item.name;\n  state.record('pair:' + item.id);\n  return item.hidden ? _createVNode(\"li\", {\n    \"key\": item.id\n  }, [_createTextVNode(\"hidden\")]) : _createVNode(\"li\", {\n    \"key\": item.id\n  }, [label]);\n})]);",
+      "expected": {
+        "phases": [
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "beta"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "alphabeta",
+            "elements": [
+              0,
+              1,
+              2
+            ],
+            "warnings": [],
+            "events": [
+              "pair:1",
+              "pair:2"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "beta2"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "hidden"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "beta2hidden",
+            "elements": [
+              0,
+              2,
+              1
+            ],
+            "warnings": [],
+            "events": [
+              "pair:1",
+              "pair:2",
+              "pair:2",
+              "pair:1"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": []
+              }
+            ],
+            "text": "",
+            "elements": [
+              0
+            ],
+            "warnings": [],
+            "events": [
+              "pair:1",
+              "pair:2",
+              "pair:2",
+              "pair:1"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "sparse"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "sparse",
+            "elements": [
+              0,
+              3
+            ],
+            "warnings": [],
+            "events": [
+              "pair:1",
+              "pair:2",
+              "pair:2",
+              "pair:1",
+              "pair:4"
+            ]
+          },
+          {
+            "dom": [
+              {
+                "tag": "ul",
+                "attributes": {},
+                "children": [
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "alpha"
+                    ]
+                  },
+                  {
+                    "tag": "li",
+                    "attributes": {},
+                    "children": [
+                      "beta"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "text": "alphabeta",
+            "elements": [
+              0,
+              4,
+              5
+            ],
+            "warnings": [],
+            "events": [
+              "pair:1",
+              "pair:2",
+              "pair:2",
+              "pair:1",
+              "pair:4",
+              "pair:1",
+              "pair:2"
+            ]
+          }
+        ],
+        "completeUnmount": true
+      },
+      "actual": null,
+      "error": "AssertionError [ERR_ASSERTION]: multiple-roots-in-expression: executable native contract\n+ actual - expected\n\n+ [\n+   {\n+     end: 196,\n+     error: true,\n+     message: 'a `.map()` callback that renders JSX must be an expression body or a single `return`, with at most `(item, index)` parameters; move other statements out of the callback',\n+     start: 23\n+   }\n+ ]\n- []\n"
+    }
+  ]
+}

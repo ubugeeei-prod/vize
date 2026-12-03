@@ -176,6 +176,7 @@ fn has_nested_component_key(region: &Region<'_>) -> bool {
         Op::For(for_op) => for_op.regions().any(has_nested_component_key),
         Op::OriginalFor(for_op) => has_nested_component_key(&for_op.region),
         Op::Slot(slot) => has_nested_component_key(&slot.fallback),
+        Op::RenderExpr(_) => false,
         Op::Text(_) | Op::Interpolation(_) | Op::ChildValue(_) | Op::Comment(_) => false,
     })
 }

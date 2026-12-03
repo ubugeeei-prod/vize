@@ -52,10 +52,11 @@ pub enum OpKind {
     ChildRef,
     NextRef,
     SetChildValue,
+    RenderExpr,
 }
 
 impl OpKind {
-    pub const ALL: [Self; 17] = [
+    pub const ALL: [Self; 18] = [
         Self::SetProp,
         Self::SetDynamicProps,
         Self::SetText,
@@ -73,6 +74,7 @@ impl OpKind {
         Self::ChildRef,
         Self::NextRef,
         Self::SetChildValue,
+        Self::RenderExpr,
     ];
 
     #[cfg(not(creusot))]
@@ -96,6 +98,7 @@ impl OpKind {
             "l3.child-ref" => Self::ChildRef,
             "l3.next-ref" => Self::NextRef,
             "l3.set-child-value" => Self::SetChildValue,
+            "l3.render-expr" => Self::RenderExpr,
             _ => return None,
         })
     }
