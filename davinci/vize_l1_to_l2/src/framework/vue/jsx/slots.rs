@@ -27,7 +27,7 @@ use vize_l2::op::{
 use vize_l2::scope::{ScopeAnalysis, ScopeBinding, ScopeOrigin};
 
 use super::attributes::Owner;
-use super::children::{contains_jsx, element, push_children};
+use super::children::{contains_jsx, element, push_children, text_op, value_child};
 use super::control_flow::control_flow;
 use super::{Cx, JsxRefusal, span};
 
@@ -145,7 +145,18 @@ fn template<'a>(
         Expression::JSXElement(nested) => ops.push(element(cx, nested)?),
         // A slot body is a child list, so a fragment splices into it.
         Expression::JSXFragment(fragment) => push_children(cx, &fragment.children, &mut ops)?,
-        inner => ops.push(control_flow(cx, inner, inner.span())?.ok_or(JsxRefusal::Child)?),
+        Expression::StringLiteral(string) => {
+            cx.mint();
+            ops.push(text_op(
+                cx,
+                cx.allocator.alloc_str(string.value.as_str()),
+                string.span,
+            ));
+        }
+        inner => ops.push(match control_flow(cx, inner, inner.span())? {
+            Some(op) => op,
+            None => value_child(cx, inner, inner.span())?,
+        }),
     }
     let template = Box::new_in(
         ElementOp {

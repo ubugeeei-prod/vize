@@ -23,7 +23,7 @@ Case {
     errors: 0,
 }
 Observation {
-    module: "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nimport { defineComponent as _defineComponent } from \"vue\"\n\n        const Counter = _defineComponent({\nname: \"Counter\",\nprops: [\"label\", \"step\"],\nsetup({ label = \"TSX\", step }) {\n\n          const next = step;\n          return (() => {\nreturn ((_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"button\", null, _toDisplayString(label) + _toDisplayString(next), 1 /* TEXT */))\n})\n})()\n}\n});\n        ",
+    module: "import { createElementVNode as _createElementVNode } from \"vue\"\n\nimport { defineComponent as _defineComponent } from \"vue\"\n\n        const Counter = _defineComponent({\nname: \"Counter\",\nprops: [\"label\", \"step\"],\nsetup({ label = \"TSX\", step }) {\n\n          const next = step;\n          return (() => {\nreturn ((_ctx, _cache) => {\n  return (_createElementVNode(\"button\", null, [\n    label,\n    next\n  ]))\n})\n})()\n}\n});\n        ",
     module_map: None,
     components: [
         Component {
@@ -50,8 +50,8 @@ Observation {
                     render_end: 132,
                 },
             ),
-            preamble: "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n",
-            code: "export function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"button\", null, _toDisplayString(label) + _toDisplayString(next), 1 /* TEXT */))\n}",
+            preamble: "import { createElementVNode as _createElementVNode } from \"vue\"\n",
+            code: "export function render(_ctx, _cache) {\n  return (_createElementVNode(\"button\", null, [\n    label,\n    next\n  ]))\n}",
             map: None,
         },
     ],

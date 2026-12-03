@@ -20,7 +20,7 @@ use oxc_ast::ast::{
 use oxc_span::{GetSpan, Span};
 use vize_l0::{Box, Vec};
 use vize_relief::ElementType;
-use vize_relief::{DirectiveNode, ElementNode, PropNode, TemplateChildNode, TextNode};
+use vize_relief::{DirectiveNode, ElementNode, PropNode, TemplateChildNode};
 
 use super::Lowerer;
 use super::babel_slot::sole_expression_container;
@@ -251,24 +251,6 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
             }
         }
         out
-    }
-
-    /// Render a plain-expression slot body the way the same expression renders
-    /// as an ordinary child: a string literal becomes text, anything else an
-    /// interpolation.
-    fn slot_body_value(&mut self, expr: &Expression<'_>) -> TemplateChildNode<'a> {
-        if let Expression::StringLiteral(string) = expr {
-            return TemplateChildNode::Text(Box::new_in(
-                TextNode::new(
-                    self.bump().alloc_str(string.value.as_str()),
-                    self.mapper().location(string.span),
-                ),
-                &self.bump(),
-            ));
-        }
-        self.retain_nested_typecheck_roots(expr);
-        let content = self.dyn_expr(expr.span());
-        self.interpolation(content, expr.span())
     }
 }
 

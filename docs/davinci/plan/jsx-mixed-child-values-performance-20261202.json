@@ -1,0 +1,343 @@
+{
+  "baseline": "4a5515f110d01f8a7638e657203c3e0c924112a3",
+  "head": "7b86a16a69e9e6c0e8c7e6b783c2963c2e91f674",
+  "profile": "release: opt-level=3, fat LTO, one codegen unit",
+  "loadAtStart": [5.36181640625, 6.02490234375, 6.44970703125],
+  "abPairs": 12,
+  "aaPairs": 6,
+  "samplesPerPairSide": 3,
+  "iterationsPerSample": 500,
+  "orders": [
+    {
+      "kind": "ab",
+      "index": 0,
+      "order": ["head", "base"]
+    },
+    {
+      "kind": "ab",
+      "index": 1,
+      "order": ["head", "base"]
+    },
+    {
+      "kind": "ab",
+      "index": 2,
+      "order": ["head", "base"]
+    },
+    {
+      "kind": "ab",
+      "index": 3,
+      "order": ["base", "head"]
+    },
+    {
+      "kind": "ab",
+      "index": 4,
+      "order": ["base", "head"]
+    },
+    {
+      "kind": "ab",
+      "index": 5,
+      "order": ["head", "base"]
+    },
+    {
+      "kind": "ab",
+      "index": 6,
+      "order": ["head", "base"]
+    },
+    {
+      "kind": "ab",
+      "index": 7,
+      "order": ["base", "head"]
+    },
+    {
+      "kind": "ab",
+      "index": 8,
+      "order": ["head", "base"]
+    },
+    {
+      "kind": "ab",
+      "index": 9,
+      "order": ["base", "head"]
+    },
+    {
+      "kind": "ab",
+      "index": 10,
+      "order": ["head", "base"]
+    },
+    {
+      "kind": "ab",
+      "index": 11,
+      "order": ["head", "base"]
+    },
+    {
+      "kind": "aa",
+      "index": 0,
+      "order": ["base", "head"]
+    },
+    {
+      "kind": "aa",
+      "index": 1,
+      "order": ["head", "base"]
+    },
+    {
+      "kind": "aa",
+      "index": 2,
+      "order": ["head", "base"]
+    },
+    {
+      "kind": "aa",
+      "index": 3,
+      "order": ["head", "base"]
+    },
+    {
+      "kind": "aa",
+      "index": 4,
+      "order": ["head", "base"]
+    },
+    {
+      "kind": "aa",
+      "index": 5,
+      "order": ["head", "base"]
+    }
+  ],
+  "binaries": {
+    "base": "5c8a8f1765ad76d777e25c14683f45628349c11233677e85db48e414e9647797",
+    "head": "71363770d245f0a4564d2c665338e7ac2dbd90f9725f04725922d2fde9090d0e"
+  },
+  "rows": [
+    {
+      "case": "plain",
+      "target": "native-vdom",
+      "baseMedianNs": 14073.542,
+      "headMedianNs": 14146.792,
+      "pairedMedianRatio": 1.0027526400923452,
+      "pairedRatio95CI": [0.9813011800045075, 1.0296256589086399],
+      "aaMedianRatio": 0.9944351011263928,
+      "aaRatioRange": [0.49331665586173157, 1.6544423760104243],
+      "source": "export const App = () => { return <section id={state.id}><h1>{state.title}</h1><p>{state.value}</p></section>; };",
+      "outputs": {
+        "base": "b6b10aa656adb0325b881b59dd0f6afca591996d1cd5bfa7c89c49d23a9ec1cc",
+        "head": "b6b10aa656adb0325b881b59dd0f6afca591996d1cd5bfa7c89c49d23a9ec1cc"
+      }
+    },
+    {
+      "case": "plain",
+      "target": "babel-vdom",
+      "baseMedianNs": 13816.25,
+      "headMedianNs": 13878.457999999999,
+      "pairedMedianRatio": 1.004016869479266,
+      "pairedRatio95CI": [0.9835297207348137, 1.0230078829660667],
+      "aaMedianRatio": 0.9943228384125277,
+      "aaRatioRange": [0.6629481162436288, 1.5706343020865738],
+      "source": "export const App = () => { return <section id={state.id}><h1>{state.title}</h1><p>{state.value}</p></section>; };",
+      "outputs": {
+        "base": "b6b10aa656adb0325b881b59dd0f6afca591996d1cd5bfa7c89c49d23a9ec1cc",
+        "head": "b6b10aa656adb0325b881b59dd0f6afca591996d1cd5bfa7c89c49d23a9ec1cc"
+      }
+    },
+    {
+      "case": "plain",
+      "target": "vapor",
+      "baseMedianNs": 39947.501000000004,
+      "headMedianNs": 40161.291,
+      "pairedMedianRatio": 1.0025096594265237,
+      "pairedRatio95CI": [0.9986350534395365, 1.0176969136067102],
+      "aaMedianRatio": 1.0069743208127584,
+      "aaRatioRange": [0.9842325783005981, 1.0294564226646956],
+      "source": "export const App = () => { return <section id={state.id}><h1>{state.title}</h1><p>{state.value}</p></section>; };",
+      "outputs": {
+        "base": "763f9bad73807876feb013f44144f5e88bbfbee1cc11879208eef99a129f04a1",
+        "head": "763f9bad73807876feb013f44144f5e88bbfbee1cc11879208eef99a129f04a1"
+      }
+    },
+    {
+      "case": "plain",
+      "target": "vdom-ssr",
+      "baseMedianNs": 16299,
+      "headMedianNs": 16173.791000000001,
+      "pairedMedianRatio": 0.9984756718922525,
+      "pairedRatio95CI": [0.982098534394803, 1.0040542269195964],
+      "aaMedianRatio": 1.013845054724974,
+      "aaRatioRange": [0.9898909463904256, 1.19346833815546],
+      "source": "export const App = () => { return <section id={state.id}><h1>{state.title}</h1><p>{state.value}</p></section>; };",
+      "outputs": {
+        "base": "099243ab04e9f324454d77227bd628f2b056278bdf7e73a729973a4f3a368552",
+        "head": "099243ab04e9f324454d77227bd628f2b056278bdf7e73a729973a4f3a368552"
+      }
+    },
+    {
+      "case": "plain",
+      "target": "vapor-ssr",
+      "baseMedianNs": 16330.957999999999,
+      "headMedianNs": 16133.125,
+      "pairedMedianRatio": 0.9891692895511276,
+      "pairedRatio95CI": [0.9705923716362779, 1.0014877131319275],
+      "aaMedianRatio": 0.9855939006901857,
+      "aaRatioRange": [0.9683024355429253, 1.257563088159424],
+      "source": "export const App = () => { return <section id={state.id}><h1>{state.title}</h1><p>{state.value}</p></section>; };",
+      "outputs": {
+        "base": "8caae5efe211fbde59749fc985e6cbcdb6057754d29df64a928dc1f7400dcf3f",
+        "head": "8caae5efe211fbde59749fc985e6cbcdb6057754d29df64a928dc1f7400dcf3f"
+      }
+    },
+    {
+      "case": "mixed",
+      "target": "native-vdom",
+      "baseMedianNs": 16804.541,
+      "headMedianNs": 16066.208999999999,
+      "pairedMedianRatio": 0.9630137043189012,
+      "pairedRatio95CI": [0.9549408366963897, 0.9723595295679367],
+      "aaMedianRatio": 1.010588508231986,
+      "aaRatioRange": [0.9797992624492815, 1.1100835538435616],
+      "source": "export const App = () => { return <section id={state.id}><h1>Title: {state.title}!</h1><p>Value: {state.value}.</p></section>; };",
+      "outputs": {
+        "base": "4712a61fd555c287a9627a2518894065795eb5b2d42f4010cc52c9df48098fb7",
+        "head": "745c44b1b9fa67090f25919bf17a176665439cf7e0ab846f4ec172ce65580133"
+      }
+    },
+    {
+      "case": "mixed",
+      "target": "babel-vdom",
+      "baseMedianNs": 16343.749,
+      "headMedianNs": 15536.083999999999,
+      "pairedMedianRatio": 0.9527561319187015,
+      "pairedRatio95CI": [0.9347894876490583, 0.9582744849621285],
+      "aaMedianRatio": 0.9970301919876423,
+      "aaRatioRange": [0.9914671248436341, 1.0192806557770926],
+      "source": "export const App = () => { return <section id={state.id}><h1>Title: {state.title}!</h1><p>Value: {state.value}.</p></section>; };",
+      "outputs": {
+        "base": "4712a61fd555c287a9627a2518894065795eb5b2d42f4010cc52c9df48098fb7",
+        "head": "745c44b1b9fa67090f25919bf17a176665439cf7e0ab846f4ec172ce65580133"
+      }
+    },
+    {
+      "case": "mixed",
+      "target": "vapor",
+      "baseMedianNs": 41319.625,
+      "headMedianNs": 41178.125,
+      "pairedMedianRatio": 0.9958746228264941,
+      "pairedRatio95CI": [0.9803674693099798, 1.015579086322726],
+      "aaMedianRatio": 1.0022388039361259,
+      "aaRatioRange": [0.993347411304842, 1.0198406813199763],
+      "source": "export const App = () => { return <section id={state.id}><h1>Title: {state.title}!</h1><p>Value: {state.value}.</p></section>; };",
+      "outputs": {
+        "base": "10070636982d5cd67ce8408e4e6e3eb64deca1d6a641056fb5f8e3556976a4ce",
+        "head": "10070636982d5cd67ce8408e4e6e3eb64deca1d6a641056fb5f8e3556976a4ce"
+      }
+    },
+    {
+      "case": "mixed",
+      "target": "vdom-ssr",
+      "baseMedianNs": 17320.334000000003,
+      "headMedianNs": 17246.167,
+      "pairedMedianRatio": 0.9956043391000942,
+      "pairedRatio95CI": [0.9759802523081493, 1.0127175138895117],
+      "aaMedianRatio": 0.9925101339744307,
+      "aaRatioRange": [0.9780549699405485, 1.0276659534171717],
+      "source": "export const App = () => { return <section id={state.id}><h1>Title: {state.title}!</h1><p>Value: {state.value}.</p></section>; };",
+      "outputs": {
+        "base": "c1895882dc7c78f3bd34f638d8ce6e1df282a6eb98dad2ad20eb4d7829d34924",
+        "head": "c1895882dc7c78f3bd34f638d8ce6e1df282a6eb98dad2ad20eb4d7829d34924"
+      }
+    },
+    {
+      "case": "mixed",
+      "target": "vapor-ssr",
+      "baseMedianNs": 17395.042,
+      "headMedianNs": 17210.333,
+      "pairedMedianRatio": 0.9863382690538892,
+      "pairedRatio95CI": [0.9774299878076208, 0.9948033614286615],
+      "aaMedianRatio": 1.0023155923205416,
+      "aaRatioRange": [0.9827326956235346, 1.0112988297760153],
+      "source": "export const App = () => { return <section id={state.id}><h1>Title: {state.title}!</h1><p>Value: {state.value}.</p></section>; };",
+      "outputs": {
+        "base": "4ad160e742c067c6806092a5b4f2817e2986ed4810a103fc01d277bd65a60b9f",
+        "head": "4ad160e742c067c6806092a5b4f2817e2986ed4810a103fc01d277bd65a60b9f"
+      }
+    },
+    {
+      "case": "slots",
+      "target": "native-vdom",
+      "baseMedianNs": 19023.376,
+      "headMedianNs": 17052.792,
+      "pairedMedianRatio": 0.8900486493642079,
+      "pairedRatio95CI": [0.8826884628717446, 0.9169901194689687],
+      "aaMedianRatio": 0.994725445325844,
+      "aaRatioRange": [0.9884182269244012, 1.0181895698525032],
+      "source": "export const App = () => { return <FixtureCard title=\"t\">{{ default: () => state.value, header: () => state.title }}</FixtureCard>; };",
+      "outputs": {
+        "base": "118e6a75d1478cfcc5d3c557b32e7311c35b424c3bf86069cfa806b19201a9c8",
+        "head": "c675774791f62aefc8820e93a576d65cfc9ad23c133b4107ae90f4e73f5b23c8"
+      }
+    },
+    {
+      "case": "slots",
+      "target": "babel-vdom",
+      "baseMedianNs": 17432.833,
+      "headMedianNs": 15251.375,
+      "pairedMedianRatio": 0.8748788110890786,
+      "pairedRatio95CI": [0.8679263670017193, 0.8822577849151202],
+      "aaMedianRatio": 1.0213879024844168,
+      "aaRatioRange": [0.9911294995107811, 1.037136977014799],
+      "source": "export const App = () => { return <FixtureCard title=\"t\">{{ default: () => state.value, header: () => state.title }}</FixtureCard>; };",
+      "outputs": {
+        "base": "118e6a75d1478cfcc5d3c557b32e7311c35b424c3bf86069cfa806b19201a9c8",
+        "head": "c675774791f62aefc8820e93a576d65cfc9ad23c133b4107ae90f4e73f5b23c8"
+      }
+    },
+    {
+      "case": "slots",
+      "target": "vapor",
+      "baseMedianNs": 21803.917,
+      "headMedianNs": 21375.040999999997,
+      "pairedMedianRatio": 0.9795261246221841,
+      "pairedRatio95CI": [0.9772334891208097, 0.9911284547577489],
+      "aaMedianRatio": 1.0222290075506588,
+      "aaRatioRange": [0.9846189298181051, 1.0469712734869625],
+      "source": "export const App = () => { return <FixtureCard title=\"t\">{{ default: () => state.value, header: () => state.title }}</FixtureCard>; };",
+      "outputs": {
+        "base": "6039be7d3d712e016b7014df6a6e03aa8c4623e65fafef9970888a02a08fb3a9",
+        "head": "6039be7d3d712e016b7014df6a6e03aa8c4623e65fafef9970888a02a08fb3a9"
+      }
+    },
+    {
+      "case": "slots",
+      "target": "vdom-ssr",
+      "baseMedianNs": 22556.958,
+      "headMedianNs": 22294.167,
+      "pairedMedianRatio": 0.9863230283186312,
+      "pairedRatio95CI": [0.9790232973792269, 1.008887741215653],
+      "aaMedianRatio": 1.0169661323710053,
+      "aaRatioRange": [0.7572272977264818, 1.0282222820910758],
+      "source": "export const App = () => { return <FixtureCard title=\"t\">{{ default: () => state.value, header: () => state.title }}</FixtureCard>; };",
+      "outputs": {
+        "base": "34110f6f1e4efa1937a028efbf15cb10181499c7164a24b2b958609a963d40eb",
+        "head": "34110f6f1e4efa1937a028efbf15cb10181499c7164a24b2b958609a963d40eb"
+      }
+    },
+    {
+      "case": "slots",
+      "target": "vapor-ssr",
+      "baseMedianNs": 22413.917,
+      "headMedianNs": 22365.25,
+      "pairedMedianRatio": 0.9984514517908527,
+      "pairedRatio95CI": [0.9876613275797275, 1.0092014472924613],
+      "aaMedianRatio": 0.9980895223608062,
+      "aaRatioRange": [0.6045130839388788, 1.0238205342477176],
+      "source": "export const App = () => { return <FixtureCard title=\"t\">{{ default: () => state.value, header: () => state.title }}</FixtureCard>; };",
+      "outputs": {
+        "base": "9db6e252f162de0a3c979c040def54c10a06c79c77a2a8bd3e53817df6ade416",
+        "head": "9db6e252f162de0a3c979c040def54c10a06c79c77a2a8bd3e53817df6ade416"
+      }
+    }
+  ],
+  "observerSourceSha256": "17af4279aaf194226325c7268def05e67a5f2d545bb5dfde9b160113a641b8c7",
+  "host": {
+    "system": "macOS-26.6.2-arm64-arm-64bit",
+    "cpu": "Apple M2 Max",
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)"
+  },
+  "rawEvidence": {
+    "path": "tests/_fixtures/performance/jsx-mixed-child-values-20261202.raw.json",
+    "sha256": "bce6813137fd397511a9d4b925b06a69b872b805a00ab32736b0aa6b3a874886"
+  }
+}

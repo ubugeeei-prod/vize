@@ -14,7 +14,7 @@ const input = JSON.parse(fs.readFileSync(inputPath, "utf8")) as {
     steps: { patch: { value: { $jsxValue: string } } }[];
     expectedText: string[];
   };
-  cases: { source: string; code: string; functionName: string; tail: string }[];
+  cases: { source: string; code: string; functionName: string; prefix?: string; tail: string }[];
 };
 const baseline = process.env.VIZE_JSX_VDOM_EXPECT_OLD === "1";
 assert.deepEqual(installed, { packageVersion: "3.2.26", vueVersion: "3.6.0-rc.10" });
@@ -197,7 +197,7 @@ for (const item of input.cases) {
     });
   }
   expected.phases.forEach((phase, i) =>
-    assert.equal(phase.text, input.original.expectedText[i]! + item.tail),
+    assert.equal(phase.text, (item.prefix ?? "") + input.original.expectedText[i]! + item.tail),
   );
   assert.equal(block.parentOwnsBefore, true, "child producer must not close its parent's block");
   assert.equal(block.parentOwnsAfter, true, "child producer must not replace its parent's block");
