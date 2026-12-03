@@ -1,0 +1,211 @@
+{
+  "schema": "vize.jsx-callback.historical-payloads/v1",
+  "controllerRef": "92aa5ece954b30ae1160ccdcc041fee22149e3a9",
+  "sourceRef": "d8440544139f004a86b546d6c86c96e1b2a6e188",
+  "sourceTree": "7bd030b5712162655166485dcbb89e22a286d0a3",
+  "planSha256": "9c808a5b36a5ba7bcd20923a36392b8fc795753081cb8f1089584b87e75d6960",
+  "ids": [
+    "locked-dependencies",
+    "source-controls",
+    "source-types",
+    "byte-custody",
+    "native-capture-request",
+    "native-full-build",
+    "fresh-normal-wrapper",
+    "l1-lib-list",
+    "l1-lib",
+    "l1-to-l2-lib-list",
+    "l1-to-l2-lib",
+    "l2-lib-list",
+    "l2-lib",
+    "l2-to-l3-lib-list",
+    "l2-to-l3-lib",
+    "l3-lib-list",
+    "l3-lib",
+    "l4-lib-list",
+    "l4-lib",
+    "l2-render-list",
+    "l2-render",
+    "l2-op-family-list",
+    "l2-op-family",
+    "cfg-oracle-list",
+    "cfg-oracle",
+    "metamorphic-list",
+    "metamorphic",
+    "l4-render-list",
+    "l4-render",
+    "frontend-render-list",
+    "frontend-render",
+    "historical-oracle-list",
+    "historical-oracle",
+    "compiler-corpus-list",
+    "compiler-corpus"
+  ],
+  "rustCases": [
+    {
+      "id": "l1-lib",
+      "package": "vize_l1",
+      "selector": [
+        "--lib"
+      ]
+    },
+    {
+      "id": "l1-to-l2-lib",
+      "package": "vize_l1_to_l2",
+      "selector": [
+        "--lib"
+      ]
+    },
+    {
+      "id": "l2-lib",
+      "package": "vize_l2",
+      "selector": [
+        "--lib"
+      ],
+      "features": "composed-template-analysis"
+    },
+    {
+      "id": "l2-to-l3-lib",
+      "package": "vize_l2_to_l3",
+      "selector": [
+        "--lib"
+      ]
+    },
+    {
+      "id": "l3-lib",
+      "package": "vize_l3",
+      "selector": [
+        "--lib"
+      ]
+    },
+    {
+      "id": "l4-lib",
+      "package": "vize_l4",
+      "selector": [
+        "--lib"
+      ],
+      "features": "typescript"
+    },
+    {
+      "id": "l2-render",
+      "package": "vize_l2",
+      "selector": [
+        "--test",
+        "render_expr"
+      ],
+      "features": "composed-template-analysis",
+      "exact": 10
+    },
+    {
+      "id": "l2-op-family",
+      "package": "vize_l2",
+      "selector": [
+        "--test",
+        "op_family"
+      ],
+      "exact": 3
+    },
+    {
+      "id": "cfg-oracle",
+      "package": "vize_l1_to_l2",
+      "selector": [
+        "--test",
+        "cfg_complexity_oracle"
+      ]
+    },
+    {
+      "id": "metamorphic",
+      "package": "vize_l1_to_l2",
+      "selector": [
+        "--test",
+        "metamorphic"
+      ]
+    },
+    {
+      "id": "l4-render",
+      "package": "vize_l4",
+      "selector": [
+        "--test",
+        "render_expressions"
+      ],
+      "features": "typescript"
+    },
+    {
+      "id": "frontend-render",
+      "package": "vize_atelier_jsx",
+      "selector": [
+        "--test",
+        "render_expressions"
+      ],
+      "exact": 2,
+      "required": [
+        "host_render_expressions_preserve_callbacks_and_complete_mounted_traces",
+        "unrepresented_render_expression_options_and_scopes_refuse_explicitly"
+      ]
+    },
+    {
+      "id": "historical-oracle",
+      "package": "vize_atelier_jsx",
+      "selector": [
+        "--test",
+        "vue_jsx_vapor_compat_oracle"
+      ],
+      "exact": 1,
+      "required": [
+        "real_vue_jsx_vapor_mount_and_updates_match_inventory"
+      ]
+    },
+    {
+      "id": "compiler-corpus",
+      "package": "vize_atelier_jsx",
+      "selector": [
+        "--test",
+        "compiler_corpus"
+      ],
+      "exact": 1,
+      "required": [
+        "jsx_entry_cases_match_their_pinned_modules"
+      ]
+    }
+  ],
+  "sourceControls": [
+    "tests/tooling/jsx-render-expression-evidence.test.ts",
+    "tests/tooling/render-expression-consumer-custody.test.ts",
+    "tests/tooling/jsx-child-golden-custody.test.ts",
+    "tests/tooling/jsx-else-if-golden-custody.test.ts",
+    "tests/tooling/davinci-level-input-placement.test.ts",
+    "tests/tooling/davinci-storage-policy.test.ts",
+    "tests/tooling/davinci-impeto-ops-doc.test.ts",
+    "tests/tooling/jsx-compiler-corpus-successors.test.ts",
+    "tests/tooling/jsx-original-admission-baseline.test.ts"
+  ],
+  "sourceTypeFiles": [
+    "tests/tooling/jsx-vapor-oracle/render-expressions.ts",
+    "tests/tooling/support/jsx-render-expression-vnode-metadata.ts",
+    "tests/tooling/support/jsx-render-expression-raw-slots.ts",
+    "tests/tooling/jsx-compiler-corpus-successors.test.ts",
+    "tests/tooling/support/jsx-compiler-corpus-successors.ts",
+    "tests/tooling/jsx-original-admission-baseline.test.ts",
+    "tests/tooling/support/jsx-original-admission-baseline.ts"
+  ],
+  "expected": {
+    "sourceTests": 38,
+    "custodyPinned": 844,
+    "custodyEnforced": 487,
+    "sourceModules": 22,
+    "renderRoutes": 44,
+    "phasesPerRoute": 5,
+    "historicalRoutes": 167,
+    "compilerEntries": 9,
+    "compilerModules": 36,
+    "nativeRenderRoutes": 44,
+    "nativeCompilerModules": 36,
+    "nativeOriginalAdmissionRoutes": 20,
+    "originalAdmissionExact": 14,
+    "originalAdmissionFatalSuppressed": 4,
+    "originalAdmissionPromoted": 2,
+    "rustPositiveTests": 1560,
+    "historicalUnexecuted": 6
+  },
+  "scope": "All35 historical payload IDs/selectors retained; additional callback payloads must be separately enumerated; old raw/goldens remain immutable."
+}
