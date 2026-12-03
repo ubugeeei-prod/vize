@@ -140,12 +140,11 @@ runs {
     }
     new Dynamic {
       name = "Retain complete named oracle observations"
-      `if` = "${{ always() && hashFiles('target/differential/template-ref-global-admission/*/*', 'target/differential/*/template-ref-admission-global-*/*', 'target/differential/*/css-module-absence/*', 'target/differential/lsp-virtual-workspace-folders/complete-observations.json') != '' }}"
+      `if` = "${{ always() && hashFiles('target/differential/template-ref-global-admission/*/*', 'target/differential/*/template-ref-admission-global-*/*', 'target/differential/*/css-module-absence/*') != '' }}"
       uses = ci.uploadArtifact
       with {
         name = "oracle-packets-${{ inputs.shard }}-${{ github.run_id }}-${{ github.run_attempt }}"
         path = """
-        target/differential/lsp-virtual-workspace-folders/complete-observations.json
         target/differential/template-ref-global-admission/*/*.json
         target/differential/fallthrough-listener-inputs/template-ref-admission-global-*/stdout.json
         target/differential/fallthrough-listener-inputs/template-ref-admission-global-*/stderr.txt
@@ -167,6 +166,23 @@ runs {
         target/ci/vize.source-build.json
         target/ci/vize.source-use.json
         npm/native/.artifacts/native/build-token-receipt.json
+
+        """
+        `if-no-files-found` = "error"
+        `retention-days` = 7
+      }
+    }
+    new Dynamic {
+      name = "Retain complete workspace initialization observations"
+      `if` = "${{ always() && hashFiles('target/differential/lsp-virtual-workspace-folders/complete-observations.json') != '' }}"
+      uses = ci.uploadArtifact
+      with {
+        name = "lsp-workspace-initialization-${{ inputs.shard }}-${{ github.run_id }}-${{ github.run_attempt }}"
+        path = """
+        target/differential/lsp-virtual-workspace-folders/complete-observations.json
+        target/ci/vize.differential-build.json
+        target/ci/vize.source-build.json
+        target/ci/vize.source-use.json
 
         """
         `if-no-files-found` = "error"
