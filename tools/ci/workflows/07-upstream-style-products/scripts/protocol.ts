@@ -101,7 +101,7 @@ export const planned = {
   namedCompileFailExamples: 2,
   ignored: 0,
   pureProviderNodeControls: 4,
-  pureControllerNodeControls: 7,
+  pureControllerNodeControls: 8,
   originalRequestTests: 5,
   independentProviderRows: 36,
   defaultFeaturesRetained: ["glyph", "maestro"],

@@ -158,6 +158,17 @@ export function expectedAssociation(value: unknown, row: Case): Json {
     assert(identity !== undefined, "undeclared map source has no original authority");
     return { raw, ...identity };
   });
+  if (map.sourcesContent !== undefined) {
+    const contents = array(map.sourcesContent, "all pinned reference source contents");
+    assert.equal(contents.length, sources.length);
+    const entryContents = sources.flatMap((source, index) =>
+      source.entrypoint && contents[index] !== null
+        ? [string(contents[index], "reference entrypoint content")]
+        : [],
+    );
+    if (entryContents.some((content) => content !== row.body))
+      return { kind: "refused", issue: "EntrypointContentMismatch" };
+  }
   return { kind: "body", sources };
 }
 export function diagnosticFromAst(value: unknown): Json {

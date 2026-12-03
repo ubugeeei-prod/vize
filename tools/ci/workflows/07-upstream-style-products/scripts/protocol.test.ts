@@ -341,3 +341,25 @@ await test("original valueless attribute spans keep the owning scanner's separat
   span[1] = end - 1;
   assert.throws(() => compareNative(packet, input, references, providers));
 });
+await test("Less normalized source content retains its typed refusal and the full raw map", () => {
+  const fixture = input.find((row) => row.id === "unicode-less");
+  assert(fixture !== undefined && fixture.body.includes("\r\n"));
+  const reference = object(references[input.indexOf(fixture)], "fixed independent Less reference");
+  const map = object(reference.parsedMap, "complete unchanged Less source map");
+  const content = array(map.sourcesContent, "full reference source contents").at(0);
+  assert.equal(content, fixture.body.replace(/\r\n/g, "\n"));
+  assert.notEqual(content, fixture.body);
+  assert.deepEqual(expectedAssociation(map, fixture), {
+    kind: "refused",
+    issue: "EntrypointContentMismatch",
+  });
+  assert.equal(reference.rawMap, JSON.stringify(map));
+  const packet = object(syntheticCapture(), "full source-only contract");
+  const actual = array(packet.rows, "all rows").find(
+    (value) => object(value, "row").id === fixture.id,
+  );
+  const outcome = object(object(actual, "Less row").outcome, "complete Less result");
+  assert.equal(outcome.rawMap, reference.rawMap);
+  outcome.association = { kind: "body", sources: [] };
+  assert.throws(() => compareNative(packet, input, references, providers));
+});
