@@ -18,9 +18,9 @@ export type NativeTimedObservation = {
   at: string;
   tid: number;
   line: number;
-  startedLine?: number | undefined;
-  completion?: NativeCompletion | undefined;
-  mergedEntry?: MergedTracePoint | undefined;
+  startedLine?: number;
+  completion?: NativeCompletion;
+  mergedEntry?: MergedTracePoint;
 };
 
 const verifiedMergedPoints = new WeakSet<object>();

@@ -12,7 +12,6 @@ import { micros, timedPackets } from "./stable-watcher-timing.ts";
 import { requireExitTeardownUnfinished } from "./exit-teardown.ts";
 import { verifyNativeRelations } from "./stable-watcher-boundary.ts";
 import { observeExplicitIoOverlap } from "./native-completion-order.ts";
-import { observeOwnedSiblingWarningWindow } from "./native-exit-warning-window.ts";
 
 const one = <T>(rows: readonly T[]): T => {
   assert.equal(rows.length, 1);
@@ -172,14 +171,7 @@ function registeredUnavailableRootWarning(args: Args, sdkBoundary: boolean) {
     assert.equal(stderr.tid, attempt.tid);
     requireCompletedBefore(stderr, attempt);
   }
-  const siblingExitWindow =
-    !sdkBoundary &&
-    group.mergedEntry &&
-    attempt.mergedEntry &&
-    group.mergedEntry.line < attempt.mergedEntry.line
-      ? observeOwnedSiblingWarningWindow(owner, attempt, group)
-      : null;
-  if (!siblingExitWindow) requireObservedEntryBefore(attempt, { ...group, line: group.line });
+  requireObservedEntryBefore(attempt, { ...group, line: group.line });
   assert.ok(micros(group.at) < micros(exits.get(attempt.tid)!.at));
 
   const completed = stderr ? Buffer.from(stderr.data) : Buffer.alloc(0);
@@ -187,9 +179,7 @@ function registeredUnavailableRootWarning(args: Args, sdkBoundary: boolean) {
     schema: "vize.nativeStableWatcher.registeredUnavailableRootWarning.v1",
     kind: sdkBoundary
       ? ("registered-unavailable-sdk-shutdown-overlap" as const)
-      : siblingExitWindow
-        ? ("registered-unavailable-root-warning-sibling-exit-window" as const)
-        : ("registered-unavailable-root-warning" as const),
+      : ("registered-unavailable-root-warning" as const),
     context,
     nativeQualification: false,
     candidateFunctionalPass: false,
@@ -227,11 +217,8 @@ function registeredUnavailableRootWarning(args: Args, sdkBoundary: boolean) {
       ? { postShutdownSdkObservation: proof.postShutdownSdkObservation }
       : {}),
     ...(shutdownEofOverlap ? { shutdownEofOverlap, shutdownAckWrite } : {}),
-    ...(siblingExitWindow ? { siblingExitWindow } : {}),
     scope: sdkBoundary
       ? "Immutable baseline refusal only: observed ACK-write/EOF-read entry overlap with explicit returns, zero completed stderr, one unknown 32-byte warning and the exact unanswered SDK watcher. No newline, EOF return, delivery or cancellation is inferred."
-      : siblingExitWindow
-        ? "Immutable baseline refusal only: the owned sibling warning enters after the exit-group request and before both threads' actual exits. The 32-byte write result, return time and delivery remain unknown; request entry is not process-terminal closure."
-        : "Immutable baseline refusal only: the RPC watch log is complete, but the 32-byte stderr write result and delivery remain unknown. Merged order proves only completed newline before warning entry before exit-request entry.",
+      : "Immutable baseline refusal only: the RPC watch log is complete, but the 32-byte stderr write result and delivery remain unknown. Merged order proves only completed newline before warning entry before exit-request entry.",
   };
 }
