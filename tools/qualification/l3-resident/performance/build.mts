@@ -3,7 +3,7 @@ import { copyFileSync, existsSync, mkdirSync, realpathSync, rmSync } from "node:
 import { dirname, join, resolve } from "node:path";
 import { PerformanceBudget, fileIdentity, realExecutable, requireSuccessfulOutcome, runBounded, saveDurable } from "./runtime.mts";
 import { array, equal, integer, parse, record, requireThat, string } from "./guards.mts";
-import { controllerIdentity, finishWithinBudget, freshOutput } from "./custody.mts";
+import { controllerIdentity, finishWithinBudget, freshOutput, observeInstrumentation } from "./custody.mts";
 
 export const BASE = "9b4af6523004ea4a5389fd1c1d91ee7dcd4005cb";
 export const CANDIDATE = "19934ed0d078ac0c420d5f6b0a50cafde0ba6408";
@@ -53,7 +53,8 @@ requireThat(/^rustc 1\.100\.0 /mu.test(rustVersion) && /host: x86_64-unknown-lin
 requireThat(/^cargo 1\.100\.0 /mu.test(cargoVersion), "actual pinned Cargo required");
 const identities = { node: realExecutable(realpathSync(process.execPath)), cargo: realExecutable(cargo), rustc: realExecutable(rustc) };
 const locks = ["Cargo.lock", "crates/vize_incremental/providers/graph/Cargo.lock"].map(file => ({ path: file, ...fileIdentity(join(source, file)) }));
-saveDurable(join(output, "source.json"), JSON.stringify({ schema: "vize.resident-build-source.v1", side, head, tree: (await command(["/usr/bin/git", "rev-parse", "HEAD^{tree}"])).trim(), status, adapters: ADAPTERS, locks, identities, rustVersion, cargoVersion, env, github, controller_manifest: controller.identity }));
+const instrumentation = await observeInstrumentation(command);
+saveDurable(join(output, "source.json"), JSON.stringify({ schema: "vize.resident-build-source.v1", side, head, tree: (await command(["/usr/bin/git", "rev-parse", "HEAD^{tree}"])).trim(), status, adapters: ADAPTERS, locks, identities, instrumentation, rustVersion, cargoVersion, env, github, controller_manifest: controller.identity }));
 const images = [];
 for (const flavor of ["normal", "instruction"]) {
   const features = "resident-template-passes" + (flavor === "instruction" ? ",davinci_harness/instruction-counts" : "");
@@ -95,6 +96,7 @@ for (const flavor of ["normal", "instruction"]) {
   requireThat(target.startsWith(output + "/disposable-") && realpathSync(target) === target, "owned disposable target only"); rmSync(target, { recursive: true });
   saveDurable(join(output, `${flavor}.cleanup.json`), JSON.stringify({ target, retained: retainedIdentity, removed: !existsSync(target) }));
 }
+equal(await observeInstrumentation(command), instrumentation, "build headers/package/tool unchanged after both recipes");
 equal(await command(["/usr/bin/git", "status", "--porcelain", "--untracked-files=all"]), status, "final source unchanged");
 for (const image of images) equal(realExecutable(image.retained.path), image.retained, "final retained image unchanged");
 saveDurable(join(output, "complete.json"), JSON.stringify({ schema: "vize.resident-build-complete.v1", side, head, images, commands: integer(serial, "command count", 1), performance_measurements: 0, github }));

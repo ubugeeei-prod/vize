@@ -3,12 +3,14 @@ import { chmodSync, copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync
 import { join, resolve } from "node:path";
 import { PerformanceBudget, fileIdentity, parseCpuList, realExecutable, requireSuccessfulOutcome, runBounded, saveDurable } from "./runtime.mts";
 import { array, equal, fields, hash, integer, parse, record, requireThat, string } from "./guards.mts";
-import { evaluate, parseCallgrind, parseResponse, schedule, selfTest, type Observation } from "./schema.mts";
-import { controllerIdentity, finishWithinBudget, freshOutput } from "./custody.mts";
+import { evaluate, instructionDiagnostic, measurementSchedule, parseCallgrind, parseResponse, selfTest, type Observation } from "./schema.mts";
+import { controllerIdentity, finishWithinBudget, freshOutput, observeInstrumentation } from "./custody.mts";
 const BASE = "9b4af6523004ea4a5389fd1c1d91ee7dcd4005cb";
 const CANDIDATE = "19934ed0d078ac0c420d5f6b0a50cafde0ba6408";
-const [baseArg, candidateArg, toolsArg, outputArg] = process.argv.slice(2);
-requireThat(process.argv.length === 6 && process.platform === "linux" && process.arch === "x64" && process.version === "v24.14.0", "usage on Linux x64 Node24.14.0: measure.mts <B-artifact> <C-artifact> <tools> <fresh-output>");
+const option = process.argv[2]?.startsWith("--") ? process.argv[2] : "full";
+const tasks = measurementSchedule(option), instructionsOnly = option === "--instructions-only";
+const [baseArg, candidateArg, toolsArg, outputArg] = process.argv.slice(instructionsOnly ? 3 : 2);
+requireThat(process.argv.length === (instructionsOnly ? 7 : 6) && process.platform === "linux" && process.arch === "x64" && process.version === "v24.14.0", "usage on Linux x64 Node24.14.0: measure.mts [--instructions-only] <B-artifact> <C-artifact> <tools> <fresh-output>");
 const base = realpathSync(string(baseArg)), candidate = realpathSync(string(candidateArg)), tools = realpathSync(string(toolsArg)), output = freshOutput(resolve(string(outputArg)), [base, candidate, tools]);
 const controller = controllerIdentity(tools);
 equal(controller.manifest.base, BASE, "frozen measured baseline"); equal(controller.manifest.candidate, CANDIDATE, "frozen measured candidate");
@@ -38,6 +40,8 @@ const threads = readdirSync("/proc/self/task").map(tid => {
 const sourceBySide = { B: base, C: candidate }, images = new Map<string, { path: string; sha256: string; bytes: number }>();
 const toolIdentities: Record<string, unknown>[] = [];
 const github = { run_id: string(process.env.GITHUB_RUN_ID), run_attempt: string(process.env.GITHUB_RUN_ATTEMPT), workflow_sha: string(process.env.GITHUB_SHA) };
+const instrumentation = await observeInstrumentation(async argv => (await command(argv, "instrumentation-owner")).stdout);
+saveDurable(join(output, "instrumentation.json"), JSON.stringify(instrumentation));
 for (const side of ["B", "C"]) {
   requireThat(side === "B" || side === "C", "closed side");
   const folder = sourceBySide[side], complete = record(parse(readFileSync(join(folder, "complete.json"), "utf8")));
@@ -54,6 +58,7 @@ for (const side of ["B", "C"]) {
   const source = record(parse(readFileSync(join(folder, "source.json"), "utf8")));
   equal(source.head, complete.head, "source receipt binding"); equal(source.github, github, "source transport identity"); equal(source.adapters, controller.manifest.adapters, "identical complete adapter sources");
   equal(source.controller_manifest, controller.identity, "current physical controller matches both build owners");
+  equal(source.instrumentation, instrumentation, "same actual build/measurement headers, package and Valgrind owner");
   const tools = record(source.identities); toolIdentities.push(tools);
   const builtImages = array(complete.images); equal(builtImages.length, 2, "both normal and instruction image receipts");
   for (const flavor of ["normal", "instruction"]) {
@@ -84,13 +89,15 @@ const host = {
   build_tool_identities: toolIdentities, github,
 };
 requireThat(/^valgrind-\d+\.\d+\.\d+\n$/u.test(host.valgrind_version), "actual Valgrind version required");
+equal(host.valgrind, instrumentation.executable, "host Valgrind binary is the build-time instrumentation owner");
+equal(host.valgrind_version, instrumentation.version, "host Valgrind version is the build-time instrumentation version");
 const packageFiles = (await command(["/usr/bin/dpkg-query", "-L", "valgrind"], "valgrind-package-files")).stdout.split("\n");
 const workers = packageFiles.filter(file => file.endsWith("/callgrind-amd64-linux")); equal(workers.length, 1, "one actual Callgrind worker");
 const worker = realExecutable(realpathSync(string(workers[0]))); requireThat(worker.header_hex.startsWith("7f454c46020101"), "real Callgrind worker ELF");
 saveDurable(join(output, "host.json"), JSON.stringify({ ...host, callgrind_worker: worker, commonEnv, images: Object.fromEntries(images) }));
-saveDurable(join(output, "schedule.json"), JSON.stringify(schedule()));
+saveDurable(join(output, "schedule.json"), JSON.stringify(tasks));
 const observations: Observation[] = [];
-for (const task of schedule()) {
+for (const task of tasks) {
   const image = images.get(`${task.side}-${task.mode === "instruction" ? "instruction" : "normal"}`); requireThat(image !== undefined, "exact scheduled image");
   copyFileSync(image.path, executable); chmodSync(executable, 0o755);
   equal(fileIdentity(executable), { bytes: image.bytes, sha256: image.sha256 }, "same fixed-path guest actual image before request");
@@ -117,6 +124,14 @@ for (const task of schedule()) {
   observations.push(observation);
   saveDurable(prefix + ".binding.json", JSON.stringify({ task, image, guest: realExecutable(executable), host: fileIdentity(join(output, "host.json")), dumps: dumped.map(file => ({ path: file, ...fileIdentity(join(output, file)) })) }));
 }
+equal(await observeInstrumentation(async argv => (await command(argv, "instrumentation-owner-after")).stdout), instrumentation, "instrumentation owner unchanged after requests");
+if (instructionsOnly) {
+  const result = instructionDiagnostic(observations);
+  saveDurable(join(output, "instruction-diagnostic.json"), JSON.stringify(result));
+  equal(controllerIdentity(tools).identity, controller.identity, "controller unchanged after diagnostic retention");
+  console.log(JSON.stringify({ status: result.status, acceptance: result.acceptance, wall_processes: result.wall_processes, allocation_processes: result.allocation_processes, instruction_processes: result.instruction_processes, rows: result.rows.map(row => ({ id: row.id, Ir_B: row.Ir_B, Ir_C: row.Ir_C, repeated_B_equal: row.repeated_B_equal, repeated_C_equal: row.repeated_C_equal })) }));
+  finishWithinBudget(budget, output);
+} else {
 equal(observations.length, 136, "complete fixed schedule");
 const result = evaluate(observations);
 saveDurable(join(output, "result.json"), JSON.stringify(result));
@@ -124,3 +139,4 @@ equal(controllerIdentity(tools).identity, controller.identity, "controller uncha
 console.log(JSON.stringify({ status: result.status, holds: result.holds, rows: result.rows.map(row => ({ id: row.id, wall_upper_order25: row.wall_upper_order25, aa_lower_order6: row.aa_lower_order6, aa_upper_order26: row.aa_upper_order26, allocation_B: row.allocation_B, allocation_C: row.allocation_C, Ir_B: row.Ir_B, Ir_C: row.Ir_C })), statistics: result.statistics }));
 finishWithinBudget(budget, output);
 requireThat(result.status === "pass", "resident performance acceptance HELD; all raw measurements retained, no automatic retry");
+}

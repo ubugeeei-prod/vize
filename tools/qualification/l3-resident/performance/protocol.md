@@ -1,3 +1,23 @@
+This successor is an instruction-only diagnostic after failed run 47222501072.
+That run's Ir-1-B exited 101: valgrind-requests 1.2.0 was compiled without usable
+client requests because build headers were unavailable. Its raw failure and zero
+termination-only dump remain retained. No product or acceptance credit is taken.
+
+The unique diagnostic workflow installs Valgrind before BOTH fresh builds. Each
+build captures both canonical headers, full SHA256/size and dpkg package owner,
+package version/architecture, executable bytes and actual --version before Cargo;
+it verifies them again afterward. Measurement requires exact equality with both
+build hosts and verifies the owner again after the six diagnostic processes.
+
+The workflow invokes only `--instructions-only`: precisely the existing six Ir
+tasks, in original order, three repeats per side, all fourteen full packets/work
+and actual positive named Callgrind windows. No normal guest, wall-clock or
+allocation request runs. `instruction-diagnostic.json` has diagnostic-only scope
+and acceptance:false; repeated counts are reported without granting acceptance.
+The original full 136-process schedule and evaluate() rules remain available
+unchanged but are not invoked by this diagnostic workflow. No old time/alloc
+samples are redrawn, combined into acceptance or excused by this diagnostic.
+
 This source prepares a comparison of the existing resident-template-passes public
 request route. It grants no default backend, native-emission or broad issue credit.
 The frozen baseline is `9b4af6523004ea4a5389fd1c1d91ee7dcd4005cb`; the integrated

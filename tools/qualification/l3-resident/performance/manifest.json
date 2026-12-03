@@ -15,13 +15,13 @@
   "files": [
     {
       "path": "tools/qualification/l3-resident/performance/build.mts",
-      "bytes": 10237,
-      "sha256": "92534534ecd3ac6e8ad542f38b9a2599fcb4777ba3a57fc192777af5558ce712"
+      "bytes": 10463,
+      "sha256": "80503d5dea1efda5e1d6ff30f0de6c11e3859ae0355e138068a1382341875be8"
     },
     {
       "path": "tools/qualification/l3-resident/performance/measure.mts",
-      "bytes": 12120,
-      "sha256": "52407c4c097baec952de8db49402e69344a2649ba410ea73ea667e8aba0d64b8"
+      "bytes": 13872,
+      "sha256": "b80d11c5bb968b35df3470c08420d862bef268cd6c262e82b41b6246cf940ed6"
     },
     {
       "path": "tools/qualification/l3-resident/performance/runtime.mts",
@@ -30,8 +30,8 @@
     },
     {
       "path": "tools/qualification/l3-resident/performance/schema.mts",
-      "bytes": 20754,
-      "sha256": "aef6636663235869569ef81bc2aed62f876edda308fa9f5548ec406adcf83ee1"
+      "bytes": 24721,
+      "sha256": "77b893f2aea3454f30289c0a4a55a2ffa3a0fb6b91ec65a7136a4f5cc7da3387"
     },
     {
       "path": "tools/qualification/l3-resident/performance/guards.mts",
@@ -40,13 +40,13 @@
     },
     {
       "path": "tools/qualification/l3-resident/performance/custody.mts",
-      "bytes": 3265,
-      "sha256": "1550ce79a496159e9c3506c1debb3d9aa30890dc5fe84e5091aba5c1ee2a1f55"
+      "bytes": 4949,
+      "sha256": "e52a2e59ed9abe64e11843d828fb3cbbdf968ffc356de16975e6aa619db2f2bc"
     },
     {
       "path": "tools/qualification/l3-resident/performance/runtime.test.mts",
-      "bytes": 4074,
-      "sha256": "791a549a96a3b385eb5e93b616f4bea27c8d44ed39b0a7fa94050fd3d4728178"
+      "bytes": 4764,
+      "sha256": "5e9e1a368007be794735d90c4e3b03cce751b9099e37855095416fa74ae37be8"
     }
   ],
   "schedule": {

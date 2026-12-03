@@ -78,6 +78,37 @@ export function schedule(): Task[] {
   }
   return result;
 }
+export function measurementSchedule(option: unknown): Task[] {
+  if (option === "full") return schedule();
+  if (option === "--instructions-only") return schedule().filter((task) => task.kind === "Ir");
+  fail("only the full schedule or explicit --instructions-only diagnostic is admitted");
+}
+/** Complete Ir observations only; this never grants performance acceptance. */
+export function instructionDiagnostic(observations: readonly Observation[]) {
+  const tasks = measurementSchedule("--instructions-only");
+  if (tasks.length !== 6 || observations.length !== tasks.length) fail("expected exactly six diagnostic Ir processes");
+  const actual = tasks.map((task, index) => {
+    const observation = observations[index]; if (!observation) fail("missing diagnostic process");
+    same(observation.task_id, task.id, "exact diagnostic process order");
+    return { task, response: parseResponse(observation.stdout, "instruction"), ir: counts(observation.ir) };
+  });
+  const first = actual[0]; if (!first) fail("missing diagnostic reference");
+  const rows = DESCRIPTORS.map((descriptor, index) => {
+    const reference = first.response.cells[index]; if (!reference) fail("missing diagnostic reference cell");
+    for (const observation of actual) {
+      const row = observation.response.cells[index]; if (!row) fail("missing diagnostic cell");
+      same(row.fingerprint_hex, reference.fingerprint_hex, "complete diagnostic wire must match");
+      same(row.work, reference.work, "complete diagnostic work must match");
+    }
+    const values = (side: Side) => actual.filter((row) => row.task.side === side).map((row) => {
+      const value = row.ir[descriptor.instruction_id]; if (value === undefined) fail("missing diagnostic Ir count"); return value;
+    });
+    const Ir_B = values("B"), Ir_C = values("C");
+    if (Ir_B.length !== 3 || Ir_C.length !== 3) fail("three actual Ir repeats per side required");
+    return { id: descriptor.id, fingerprint_hex: reference.fingerprint_hex, work: reference.work, Ir_B, Ir_C, repeated_B_equal: new Set(Ir_B).size === 1, repeated_C_equal: new Set(Ir_C).size === 1 };
+  });
+  return { schema: "vize.resident-instruction-diagnostic.v1", scope: "six-Ir-processes-fourteen-public-resident-cells", status: "diagnostic-only", acceptance: false, wall_processes: 0, allocation_processes: 0, instruction_processes: 6, rows };
+}
 function counts(value: unknown): Record<string, number> {
   const row = object(value, DESCRIPTORS.map((descriptor) => descriptor.instruction_id), "Ir counts"), result: Record<string, number> = {};
   for (const descriptor of DESCRIPTORS) { const value = integer(row[descriptor.instruction_id], "Ir"); if (value === 0) fail("Ir must be positive"); result[descriptor.instruction_id] = value; }
@@ -179,6 +210,21 @@ export function selfTest(): void {
   test(() => assert.throws(() => parseCallgrind(dumps.map((s, i) => i === 0 ? s + "fn=__memcpy_avx_unaligned\n" : s), stderr)));
   test(() => assert.throws(() => parseCallgrind([...dumps.slice(0, -1), dumps[0] ?? ""], stderr)));
   test(() => assert.throws(() => evaluate(observations.slice(1))));
+  const diagnostic = observations.filter((row) => row.task_id.startsWith("Ir-"));
+  test(() => {
+    const result = instructionDiagnostic(diagnostic);
+    same(result.acceptance, false, "diagnostic cannot grant acceptance"); same(result.rows.length, 14, "all diagnostic cells");
+    same(measurementSchedule("--instructions-only").map((row) => row.id), ["Ir-1-B", "Ir-1-C", "Ir-2-B", "Ir-2-C", "Ir-3-B", "Ir-3-C"], "exact six diagnostic tasks");
+    same(measurementSchedule("full"), schedule(), "full schedule is unchanged");
+  });
+  test(() => assert.throws(() => instructionDiagnostic(diagnostic.slice(1))));
+  test(() => assert.throws(() => instructionDiagnostic([...diagnostic].reverse())));
+  test(() => assert.throws(() => instructionDiagnostic([...diagnostic, ...diagnostic.slice(0, 1)])));
+  test(() => assert.throws(() => measurementSchedule("--time-only")));
+  test(() => assert.throws(() => instructionDiagnostic(diagnostic.map((row, index) => index === 1 ? { ...row, stdout: row.stdout.replace("73796e746865746963", "73796e746865746964") } : row))));
+  test(() => assert.throws(() => instructionDiagnostic(diagnostic.map((row, index) => index === 1 ? { ...row, ir: Object.fromEntries(DESCRIPTORS.map((d) => [d.instruction_id, 0])) } : row))));
+  test(() => assert.throws(() => instructionDiagnostic(diagnostic.map((row, index) => index === 1 ? { ...row, stdout: synthetic("time", "C") } : row))));
+  test(() => assert.throws(() => instructionDiagnostic(diagnostic.map((row, index) => index === 1 ? { ...row, stdout: row.stdout.replace('"group_entries":1', '"group_entries":2') } : row))));
   console.log(`resident performance schema: ${controls} pure controls passed; no product observations`);
 }
 if (import.meta.url === pathToFileURL(realpathSync(resolve(process.argv[1] ?? ""))).href) {

@@ -4,7 +4,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync,
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PerformanceBudget, completionDeadlineRefusal, decodeStreams, parseCpuList, parseProcStat, descendantIdentities } from "./runtime.mts";
-import { controllerIdentity, freshOutput, finishWithinBudget } from "./custody.mts";
+import { controllerIdentity, freshOutput, finishWithinBudget, parseValgrindPackage } from "./custody.mts";
 
 test("aggregate and per-child budgets only narrow; completion remains authoritative", () => {
   let now = 0n; const budget = new PerformanceBudget(() => now, 10, 5);
@@ -55,4 +55,11 @@ test("physical controller closure authenticates every helper before accepting a 
     writeFileSync(join(prefix, "guards.mts"), "unreviewed helper");
     assert.throws(() => controllerIdentity(root));
   } finally { rmSync(root, { recursive: true }); }
+});
+test("instrumentation package identity retains the actual version and exact amd64 owner", () => {
+  assert.deepEqual(parseValgrindPackage("valgrind\t1:3.22.0-0ubuntu3.26.04.1\tamd64\n"), { name: "valgrind", version: "1:3.22.0-0ubuntu3.26.04.1", architecture: "amd64" });
+  assert.equal(parseValgrindPackage("valgrind:amd64\t3.22.0-0ubuntu3\tamd64\n").name, "valgrind:amd64");
+});
+test("missing, foreign and extra package-owner rows cannot authenticate build headers", () => {
+  for (const row of ["", "valgrind\t3.22.0\tarm64\n", "other\t3.22.0\tamd64\n", "valgrind\t\tamd64\n", "valgrind\t3.22.0\tamd64\nextra\n"]) assert.throws(() => parseValgrindPackage(row));
 });
