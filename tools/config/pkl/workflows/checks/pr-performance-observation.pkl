@@ -34,7 +34,7 @@ env {
 jobs {
   observe {
     name = "Frozen original literal product comparison"
-    `runs-on` = ci.linux
+    `runs-on` = ci.linuxValidation
     `timeout-minutes` = 35
     steps = new Listing {
       new Dynamic {

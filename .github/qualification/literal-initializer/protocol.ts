@@ -36,6 +36,7 @@ export const protocol = {
   schema: "vize.literalInitializerSourceObservation.v1", sources, patchSha256, locks, ownerFiles, parserSha256,
   sourceOverlay: "exactly one identical untracked Maestro example plus one node_modules symlink to the identical physical driver provider; symlink kind, exact target and real target checked before/after/final; no tracked source or manifest changes",
   profile: "release", features, buildArgs, allocator: "actual counting mimalloc",
+  prospectiveHost: "blacksmith-16vcpu-ubuntu-2404; jobs8; selected before any runner assignment, source build or measurement in the held32vCPU comparison",
   allocatorProtocol: "counting-mimalloc-reserve128m-preinit64m-purgeoff-v1",
   observerKinds: { direct: "original Program retained outside window; constructor, prove, independent check and owned rows inside", editor: "actual document open, snapshot capture, Vue descriptor, prepare and publish; full owned editor packet" },
   primitiveCoverage: "direct cycles all9 annotation/literal pairs; editors cycle number←boolean/string←number/boolean←string mismatches",
