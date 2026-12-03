@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # DO NOT EDIT. Generated from tools/config/pkl/scripts/.github/actions/test-native-navigation/scripts/test-retained-native-navigation-owners-and-responses.sh.pkl.
 # Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+cargo test --locked -p vize_maestro --lib source_project::navigation::linked_tests:: -- --nocapture
 cargo test --locked -p vize_maestro --lib server::linked_editing:: -- --nocapture
 cargo test --locked -p vize_maestro --lib server::state::native_names:: -- --nocapture
 cargo test --locked -p vize_maestro --no-default-features --features retained-program --lib server::linked_editing:: -- --nocapture
