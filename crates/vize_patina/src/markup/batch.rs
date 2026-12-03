@@ -8,6 +8,9 @@ use crate::context::CallbackSite;
 use crate::ir::ByteRange;
 use vize_l0::SmallVec;
 
+mod directive_indices;
+use directive_indices::{DirectiveIndexError, DirectiveIndices};
+
 /// A markup rule at its registry rank.
 #[derive(Clone, Copy)]
 pub struct RankedMarkupRule<'r> {
@@ -80,7 +83,7 @@ pub struct MarkupRules<'r> {
     attributes_and_lists: SmallVec<[&'r RankedMarkupRule<'r>; 8]>,
     text_and_exits: SmallVec<[&'r RankedMarkupRule<'r>; 8]>,
     interpolations: SmallVec<[&'r RankedMarkupRule<'r>; 8]>,
-    directives: SmallVec<[&'r RankedMarkupRule<'r>; 8]>,
+    directives: DirectiveIndices,
     conditionals: SmallVec<[&'r RankedMarkupRule<'r>; 8]>,
     has_bindings: bool,
     requires_original_element_syntax: bool,
@@ -96,13 +99,13 @@ impl<'r> MarkupRules<'r> {
             attributes_and_lists: SmallVec::new(),
             text_and_exits: SmallVec::new(),
             interpolations: SmallVec::new(),
-            directives: SmallVec::new(),
+            directives: DirectiveIndices::new(),
             conditionals: SmallVec::new(),
             has_bindings: false,
             requires_original_element_syntax: false,
             requires_original_listener_syntax: false,
         };
-        for entry in rules {
+        for (position, entry) in rules.iter().enumerate() {
             let traversal = entry.traversal;
             if traversal.enters_elements() || traversal.enters_bindings() {
                 batch.elements_and_bindings.push(entry);
@@ -117,7 +120,7 @@ impl<'r> MarkupRules<'r> {
                 batch.interpolations.push(entry);
             }
             if traversal.enters_directives() {
-                batch.directives.push(entry);
+                batch.directives.push(position);
             }
             if traversal.enters_conditionals() {
                 batch.conditionals.push(entry);
@@ -144,6 +147,37 @@ impl<'r> MarkupRules<'r> {
         mut hook: impl FnMut(&RankedMarkupRule<'r>, &mut MarkupContext<'_, 'a>),
     ) {
         for &entry in entries {
+            ctx.lint().set_callback_rule(entry.rank);
+            ctx.lint().current_rule = entry.name;
+            hook(entry, ctx);
+        }
+    }
+
+    fn each_directive<'a>(
+        &self,
+        ctx: &mut MarkupContext<'_, 'a>,
+        range: ByteRange,
+        mut hook: impl FnMut(&RankedMarkupRule<'r>, &mut MarkupContext<'_, 'a>),
+    ) {
+        for position in self.directives.positions() {
+            let resolved = position.and_then(|position| {
+                self.rules
+                    .get(position)
+                    .ok_or(DirectiveIndexError::Missing(position))
+            });
+            let entry = match resolved {
+                Ok(entry) => entry,
+                Err(error) => {
+                    ctx.lint()
+                        .report_operational(crate::diagnostic::LintDiagnostic::error(
+                            "internal/markup-rule-index",
+                            vize_l0::cstr!("An internal markup rule position is invalid: {error}"),
+                            range.start,
+                            range.end,
+                        ));
+                    return;
+                }
+            };
             ctx.lint().set_callback_rule(entry.rank);
             ctx.lint().current_rule = entry.name;
             hook(entry, ctx);
@@ -286,11 +320,11 @@ impl MarkupRule for MarkupRules<'_> {
         element: &MarkupElement<'a>,
         directive: &MarkupDirective<'a>,
     ) {
-        ctx.lint().replay_callback_site(CallbackSite::Directive(
-            element.range().start,
-            directive.range().start,
-        ));
-        self.each(ctx, &self.directives, |entry, ctx| {
+        let element_start = element.range().start;
+        let range = directive.range();
+        ctx.lint()
+            .replay_callback_site(CallbackSite::Directive(element_start, range.start));
+        self.each_directive(ctx, range, |entry, ctx| {
             entry.rule.enter_directive(ctx, element, directive);
         });
     }
