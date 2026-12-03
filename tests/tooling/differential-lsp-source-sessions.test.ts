@@ -23,6 +23,7 @@ import {
   MODEL_BINDING_UNIT_ID,
   MODEL_BINDING_UNIT_SESSION,
 } from "../differential/lsp-model-binding-source-unit.ts";
+import { FIRST_FILE_WORKSPACE_ID } from "../differential/lsp-first-file-workspace.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const fixture = readLocalResolveSourceSession(root);
@@ -128,7 +129,20 @@ test("unsupported transitions get no synthetic wire, reference match or native c
   const row = report.rows.find(({ id }) => id === LOCAL_RESOLVE_SESSION_ID)!;
   assert.deepEqual(row.legacy, sourceSessionUnsupportedLegacy());
   const summary = validateLspReport(loaded, report, build);
-  const unsupportedIds = [MODEL_BINDING_UNIT_ID, LOCAL_RESOLVE_SESSION_ID, NATIVE_CAPACITY_ID];
+  const unsupportedIds = [
+    MODEL_BINDING_UNIT_ID,
+    FIRST_FILE_WORKSPACE_ID,
+    LOCAL_RESOLVE_SESSION_ID,
+    NATIVE_CAPACITY_ID,
+  ];
+  const firstFileWorkspace = loaded.cases.find(({ id }) => id === FIRST_FILE_WORKSPACE_ID);
+  assert.ok(firstFileWorkspace);
+  assert.deepEqual(firstFileWorkspace.requests, []);
+  assert.throws(() => referenceObservation(firstFileWorkspace), /cannot use synthetic/);
+  assert.deepEqual(
+    report.rows.find(({ id }) => id === firstFileWorkspace.id)?.legacy,
+    sourceSessionUnsupportedLegacy(firstFileWorkspace.data.sourceSession),
+  );
   const sourceUnit = loaded.cases.find(({ id }) => id === MODEL_BINDING_UNIT_ID);
   assert.ok(sourceUnit);
   assert.deepEqual(sourceUnit.requests, []);

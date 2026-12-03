@@ -10,7 +10,7 @@ use std::borrow::Cow;
 use vize_atelier_sfc::SfcDescriptor;
 use vize_carton::{CompactString, FxHashSet, SmallVec, SourceBlock, SourceRoot, Span};
 use vize_l1::embed::authored_program::AuthoredProgram;
-use vize_l2::query::script::{
+use vize_l1::embed::authored_program::declarations::{
     DeclarationExport, DeclarationSyntaxError, ScriptDeclarationKind, ScriptDeclarations,
 };
 

@@ -7,6 +7,7 @@ import { loadModuleResolutionLinks } from "./lsp-module-links-manifest.ts";
 import { BINDING_SESSION, loadBindingOccurrences } from "./lsp-binding-occurrences-manifest.ts";
 import { sourceInspectedDialectCoverage } from "./source-dialect-coverage.ts";
 import { validateLocalResolveSourceSession } from "./lsp-source-sessions.ts";
+import { validateFirstFileWorkspaceSession } from "./lsp-first-file-workspace.ts";
 import { validateNativeCapacitySourceSession } from "./lsp-native-capacity-session.ts";
 import {
   modelBindingSourceUnitDialectInputs,
@@ -134,11 +135,13 @@ export function loadLspManifest(manifestPath: string): LoadedLspManifest {
     let requests: LspFixture["requests"];
     if (data.sourceSession) {
       const validate =
-        data.sourceSession.kind === "reported-model-binding-source-unit-v1"
-          ? validateModelBindingSourceUnit
-          : data.sourceSession.kind === "native-diagnostic-capacity-v1"
-            ? validateNativeCapacitySourceSession
-            : validateLocalResolveSourceSession;
+        data.sourceSession.kind === "first-file-workspace-v1"
+          ? validateFirstFileWorkspaceSession
+          : data.sourceSession.kind === "reported-model-binding-source-unit-v1"
+            ? validateModelBindingSourceUnit
+            : data.sourceSession.kind === "native-diagnostic-capacity-v1"
+              ? validateNativeCapacitySourceSession
+              : validateLocalResolveSourceSession;
       validate(data, new Map(files.map((file) => [file.runtimePath, file.bytes])), expected);
       requests = [];
     } else if (data.id === VERSIONED_TEMPLATE_SUPPRESSION_ID) {
