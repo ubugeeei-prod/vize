@@ -143,6 +143,21 @@ pub struct EvaluatedStyle<'a> {
 
 impl EvaluatedStyle<'_> {
     /// Applying an outcome requires the same original source and selected style.
+    /// Public consumers can borrow CSS only after that check:
+    /// ```
+    /// use vize::upstream_style::{EvaluatedStyle, ProviderOutcome};
+    /// use vize_l1_to_l2::style::preprocess_inputs::OriginalPreprocessorInput;
+    /// fn borrowed_css<'r>(
+    ///     result: &'r EvaluatedStyle<'_>,
+    ///     current: &OriginalPreprocessorInput<'_, '_>,
+    /// ) -> Option<&'r str> {
+    ///     match result.for_input(current).ok()?.outcome().ok()? {
+    ///         ProviderOutcome::Compiled { output, .. } => Some(output.css()),
+    ///         _ => None,
+    ///     }
+    /// }
+    /// let _reader = borrowed_css;
+    /// ```
     pub fn for_input(
         &self,
         input: &OriginalPreprocessorInput<'_, '_>,
@@ -166,6 +181,32 @@ impl EvaluatedStyle<'_> {
 /// A selected POSIX process group must close naturally before response decoding;
 /// forced cleanup never qualifies an outcome. Other platforms currently return
 /// a typed refusal before execution. This additive API is not a default switch.
+/// A bounded refusal still belongs to the exact original request and needs no
+/// installed provider. A zero budget refuses before starting a process:
+/// ```
+/// use std::{ffi::OsStr, path::Path, time::Duration};
+/// use vize::{carton::{Allocator, config::{VueDialect, VueVersion}},
+///     upstream_style::{EvaluationOptions, evaluate}};
+/// use vize_l1::{container::vue::{DescriptorOptions, Vue}, markup::SurfaceParseOptions};
+/// use vize_l1_to_l2::style::preprocess_inputs::OriginalPreprocessorInput;
+/// let source = "<template><div /></template><style lang='scss'>$gap: 2px;</style>";
+/// let arena = Allocator::default();
+/// let owner = Vue.observe_descriptor(&arena, source, DescriptorOptions {
+///     version: VueVersion::V3, dialect: VueDialect::Vue,
+///     template: SurfaceParseOptions::default(),
+/// });
+/// let input = OriginalPreprocessorInput::from_style(
+///     owner.admitted().unwrap().styles().next().unwrap(),
+/// ).unwrap().unwrap();
+/// assert_eq!(input.source(), "$gap: 2px;");
+/// let result = evaluate(OsStr::new("node"), Path::new("example.vue"), &input,
+///     &EvaluationOptions { work_timeout: Duration::ZERO, max_evidence_bytes_per_stream: 1024 });
+/// let response = result.for_input(&input).unwrap();
+/// assert!(response.outcome().is_err());
+/// assert!(response.process().status().is_none());
+/// assert!(response.process().stdout().is_empty());
+/// assert!(response.process().stderr().is_empty());
+/// ```
 pub fn evaluate<'a>(
     node: &OsStr,
     file: &Path,
