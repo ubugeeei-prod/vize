@@ -129,7 +129,11 @@ export const protocol = {
   namedInstructionWindows: 36,
   nativeAllocationPackets: 36,
   packetCount: 72,
-  zeroTerminationDumps: 6,
+  zeroTerminationDumps: 12,
+  ownerZeroTerminationDumps: 6,
+  preWindowProbeZeroTerminationDumps: 6,
+  dumpAccounting:
+    "47223948636 remains FAILED and base-only partial. Criterion0.8.2's unchanged default constructor probes gnuplot before windows, producing one additional distinct PID's exact-zero termination dump. Authenticate all eight raw files: six named owner parts1..6, owner zero part7, and one distinct zero child part1/range0-0 with actual stderr zero receipts before the backend warning and first window. The frozen parser, harness, windows, environment and all metric gates remain unchanged.",
   buildSourceDateEpoch: "1796331678",
   guest,
   rust: "1.100.0",

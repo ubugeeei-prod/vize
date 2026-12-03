@@ -2,7 +2,14 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { ids, fixturePaths, originalFixtureHashes } from "./protocol.ts";
-import { packets, samePackets, noAllocationRegression, json, sha } from "./evidence.ts";
+import {
+  packets,
+  samePackets,
+  noAllocationRegression,
+  instructionDumpInventory,
+  json,
+  sha,
+} from "./evidence.ts";
 function rows() {
   return ids.map((id, index) => ({
     id,
@@ -97,6 +104,53 @@ test("unexpected fields, null and missing/zero counts cannot qualify", () => {
   assert.throws(() => packets(raw([{ ...b[0], changed: null }, ...b.slice(1)]), "allocations"));
   assert.throws(() => packets(raw([{ ...b[0], hidden: true }, ...b.slice(1)]), "allocations"));
   assert.throws(() => packets(raw([null, ...b.slice(1)]), "allocations"));
+});
+
+test("every window and both exact-zero process endings must have authenticated custody", () => {
+  const prefix = "callgrind-0-base";
+  const dump = (pid: number, part: number, trigger: string, total: number, range = "0 - 10") =>
+    `pid: ${pid}\ncmd:  ./observer\npart: ${part}\ndesc: Timerange: Basic block ${range}\ndesc: Trigger: ${trigger}\ntotals: ${total}\n`;
+  const files = [
+    ...ids.map((id, index) => ({
+      name: `${prefix}.100.${index + 1}`,
+      text: dump(100, index + 1, `Client Request: ${id}`, 100),
+    })),
+    { name: `${prefix}.100`, text: dump(100, 7, "Program termination", 0) },
+    { name: `${prefix}.500`, text: dump(500, 1, "Program termination", 0, "0 - 0") },
+  ];
+  const stderr =
+    "==100== Command: ./observer\n==500== Collected : 0\n==500== I   refs:      0\n" +
+    "Gnuplot not found or not usable, using plotters backend\n" +
+    "`gnuplot --version` failed with error message:\n\nVIZE_INSTRUCTION_BENCH {}\n";
+  const check = (entries = files, errors = stderr) =>
+    instructionDumpInventory(entries, prefix, errors);
+  check();
+  assert.throws(() => check(files.slice(0, -1)));
+  assert.throws(() => check([...files, { ...files[7]!, name: `${prefix}.501` }]));
+  assert.throws(() => check([...files.slice(0, -1), files[6]!]));
+  for (const [index, before, after] of [
+    [0, "pid: 100", "pid: 101"],
+    [0, "part: 1", "part: 2"],
+    [0, "cmd:  ./observer", "cmd:  ./foreign"],
+    [0, `Client Request: ${ids[0]}`, `Client Request: ${ids[1]}`],
+    [6, "totals: 0", "totals: 1"],
+    [7, "totals: 0", "totals: 1"],
+    [7, "part: 1", "part: 7"],
+    [7, "Basic block 0 - 0", "Basic block 0 - 1"],
+  ] as const) {
+    const broken = structuredClone(files);
+    broken[index]!.text = broken[index]!.text.replace(before, after);
+    assert.throws(() => check(broken));
+  }
+  const renamed = structuredClone(files);
+  renamed[7]!.name += ".1";
+  assert.throws(() => check(renamed));
+  assert.throws(() => check(files, stderr.replace("Collected : 0", "Collected : 1")));
+  assert.throws(() => check(files, stderr.replace("==500== Collected : 0\n", "")));
+  assert.throws(() => check(files, stderr + "==500== Collected : 0\n"));
+  assert.throws(() =>
+    check(files, stderr.replace("==500== Collected : 0\n", "") + "==500== Collected : 0\n"),
+  );
 });
 
 test("real Git authenticates the exact tracked bench and declared fixture/provider overlay order", async () => {

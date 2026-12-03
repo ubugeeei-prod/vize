@@ -27,6 +27,7 @@ import {
   fields,
   identities,
   integer,
+  instructionDumpInventory,
   json,
   noAllocationRegression,
   packets,
@@ -429,7 +430,7 @@ async function main(): Promise<void> {
       "--test-reporter=tap",
       join(here, "evidence.test.ts"),
     ]),
-    9,
+    10,
   );
   const rustc = decode(
     run("rustc-path", "rustup", ["which", "--toolchain", "1.100.0", "rustc"]).stdout,
@@ -647,7 +648,11 @@ async function main(): Promise<void> {
       const dumps = readdirSync(output).filter((name) =>
         name.startsWith(`callgrind-${round}-${role}.`),
       );
-      assert.equal(dumps.length, 7);
+      instructionDumpInventory(
+        dumps.map((name) => ({ name, text: decode(readFileSync(join(output, name))) })),
+        `callgrind-${round}-${role}`,
+        decode(measured.stderr),
+      );
       const values = new Map<string, number>();
       let zero = 0;
       for (const name of dumps) {
@@ -664,7 +669,7 @@ async function main(): Promise<void> {
         assert.equal(values.has(id), false);
         values.set(id, integer(row.instructions, "actual positive Ir", true));
       }
-      assert.equal(zero, 1);
+      assert.equal(zero, 2);
       assert.equal(values.size, 6);
       const instructions = ids.map((id) => {
         const value = values.get(id);

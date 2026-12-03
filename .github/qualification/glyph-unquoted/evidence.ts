@@ -127,6 +127,63 @@ export function noAllocationRegression(base: readonly Packet[], head: readonly P
     }
   }
 }
+// Criterion's unchanged default constructor probes gnuplot before any window.
+// The child inherits Callgrind but collects no instructions. Account for that
+// one process explicitly; an arbitrary extra zero dump must still refuse.
+export function instructionDumpInventory(
+  dumps: readonly { name: string; text: string }[],
+  prefix: string,
+  stderr: string,
+): void {
+  const command = [...stderr.matchAll(/^==([1-9]\d*)== Command: \.\/observer$/gm)];
+  assert.equal(command.length, 1, "one actual Callgrind owner command");
+  const owner = string(command[0]?.[1], "owner PID");
+  const header = (text: string, key: string): string => {
+    const lines = text.split("\n").filter((line) => line.startsWith(key + ":"));
+    assert.equal(lines.length, 1, `one ${key} header`);
+    return string(lines[0]?.slice(key.length + 1).trim(), key);
+  };
+  assert.equal(dumps.length, 8, "six windows and exactly two zero termination processes");
+  const files = new Map(dumps.map((dump) => [dump.name, dump.text]));
+  assert.equal(files.size, 8, "no duplicate raw dump files");
+  const owned = (name: string, pid: string, part: number): string => {
+    const text = string(files.get(name), "required raw dump");
+    assert.equal(header(text, "pid"), pid, "filename and actual PID agree");
+    assert.equal(header(text, "part"), String(part), "actual process part order");
+    assert.equal(header(text, "cmd"), "./observer", "same actual normal bench command");
+    files.delete(name);
+    return text;
+  };
+  for (const [index, id] of ids.entries()) {
+    const text = owned(`${prefix}.${owner}.${index + 1}`, owner, index + 1);
+    assert.equal(header(text, "desc: Trigger"), `Client Request: ${id}`);
+  }
+  const ownerEnd = owned(`${prefix}.${owner}`, owner, 7);
+  assert.equal(header(ownerEnd, "desc: Trigger"), "Program termination");
+  assert.equal(header(ownerEnd, "totals"), "0", "no owner work outside windows");
+  assert.equal(files.size, 1, "exactly one pre-window probe process remains");
+  const remaining = [...files.entries()][0];
+  if (remaining === undefined) throw new Error("missing probe process");
+  const [name, text] = remaining;
+  const probe = header(text, "pid");
+  assert.match(probe, /^[1-9]\d*$/u);
+  assert.notEqual(probe, owner, "probe is a distinct process; no adjacent-PID assumption");
+  const probeEnd = owned(`${prefix}.${probe}`, probe, 1);
+  assert.equal(name, `${prefix}.${probe}`, "no unaccounted dump name");
+  assert.equal(header(probeEnd, "desc: Trigger"), "Program termination");
+  assert.equal(header(probeEnd, "desc: Timerange"), "Basic block 0 - 0");
+  assert.equal(header(probeEnd, "totals"), "0", "probe collected no instructions");
+  const zero = [...stderr.matchAll(new RegExp(`^==${probe}== Collected : 0$`, "gm"))];
+  const refs = [...stderr.matchAll(new RegExp(`^==${probe}== I   refs:      0$`, "gm"))];
+  const backend = stderr.indexOf("Gnuplot not found or not usable, using plotters backend\n");
+  const firstWindow = stderr.indexOf("VIZE_INSTRUCTION_BENCH ");
+  assert.equal(zero.length, 1, "one actual zero probe collection receipt");
+  assert.equal(refs.length, 1, "one actual zero probe instruction receipt");
+  assert.ok(zero[0]?.index !== undefined && refs[0]?.index !== undefined);
+  assert.ok(zero[0].index < refs[0].index && refs[0].index < backend);
+  assert.ok(backend < firstWindow && firstWindow >= 0, "probe completed before every window");
+  assert.equal(files.size, 0, "every raw dump accounted for");
+}
 export function callable(module: unknown, name: string): (argument: string) => unknown {
   const fn = record(module, "actual owning parser exports")[name];
   if (typeof fn !== "function") throw new Error(`missing actual parser ${name}`);
