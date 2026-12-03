@@ -296,3 +296,105 @@ export async function stageElf(
     if (fd !== null) closeSync(fd);
   }
 }
+
+export interface ArchiveTextWindow {
+  offset: number;
+  bytes: number;
+  sha256: string;
+}
+/** Compare ordinary bytes from the authenticated archive against ONE staged
+ * auxiliary ELF. No ordinary ELF or complete .text section is materialized. */
+export async function compareArchivedText(options: {
+  zip: string;
+  entry: ZipEntry;
+  ordinary: Member;
+  text: ArchiveTextWindow;
+  auxiliary: { path: string; offset: number; bytes: number };
+}): Promise<{
+  equal: boolean;
+  ordinaryElfSha256: string;
+  textSha256: string;
+  textBytes: number;
+  comparedBytes: number;
+  maximumChunkBytes: number;
+}> {
+  const { ordinary, text, auxiliary } = options;
+  assert(ordinary.elf && ordinary.kind === "file");
+  for (const value of [text.offset, text.bytes, auxiliary.offset, auxiliary.bytes])
+    assert(Number.isSafeInteger(value) && value >= 0);
+  assert(text.bytes > 0 && text.offset + text.bytes <= ordinary.bytes);
+  assert(auxiliary.offset + auxiliary.bytes <= lstatSync(auxiliary.path).size);
+  const fd = openSync(auxiliary.path, "r"),
+    wholeHash = createHash("sha256"),
+    textHash = createHash("sha256");
+  let bytes = 0,
+    textBytes = 0,
+    comparedBytes = 0,
+    ended = 0,
+    equal = text.bytes === auxiliary.bytes;
+  try {
+    for await (const _member of evidenceTarStream(
+      workStream(Readable.from(zipEntryChunks(options.zip, options.entry))),
+      () => false,
+      0,
+      {
+        completeEnd: true,
+        onChunk(header, chunk) {
+          remaining();
+          if (safe(header.name) !== ordinary.name) return;
+          assert.equal(header.kind, "file");
+          assert.equal(header.size, BigInt(ordinary.bytes));
+          assert.equal(ended, 0, "ordinary archive member repeated");
+          wholeHash.update(chunk);
+          const begin = Math.max(bytes, text.offset),
+            end = Math.min(bytes + chunk.length, text.offset + text.bytes);
+          for (let at = begin; at < end;) {
+            const length = Math.min(64 * 1024, end - at),
+              source = chunk.subarray(at - bytes, at - bytes + length),
+              relative = at - text.offset;
+            textHash.update(source);
+            textBytes += length;
+            const count = Math.max(0, Math.min(length, auxiliary.bytes - relative));
+            if (count !== length) equal = false;
+            if (count > 0) {
+              const target = Buffer.alloc(count);
+              assert.equal(readSync(fd, target, 0, count, auxiliary.offset + relative), count);
+              if (!target.equals(source.subarray(0, count))) equal = false;
+              comparedBytes += count;
+            }
+            at += length;
+          }
+          bytes += chunk.length;
+          assert(bytes <= ordinary.bytes);
+        },
+        onEnd(header) {
+          if (safe(header.name) !== ordinary.name) return;
+          remaining();
+          assert.equal(header.kind, "file");
+          assert.equal(bytes, ordinary.bytes);
+          ended++;
+        },
+      },
+    )) {
+    }
+    remaining();
+    assert.equal(ended, 1);
+    assert.equal(bytes, ordinary.bytes);
+    assert.equal(textBytes, text.bytes);
+    const ordinaryElfSha256 = wholeHash.digest("hex"),
+      textSha256 = textHash.digest("hex");
+    assert.equal(ordinaryElfSha256, ordinary.sha256);
+    assert.equal(textSha256, text.sha256);
+    assert.equal(comparedBytes, Math.min(text.bytes, auxiliary.bytes));
+    return {
+      equal,
+      ordinaryElfSha256,
+      textSha256,
+      textBytes,
+      comparedBytes,
+      maximumChunkBytes: 64 * 1024,
+    };
+  } finally {
+    closeSync(fd);
+  }
+}

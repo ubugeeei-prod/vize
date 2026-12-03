@@ -42,14 +42,22 @@ export async function request(
   fetcher: Fetch = fetch,
 ): Promise<Buffer> {
   assert(/^[A-Za-z0-9_/-]+$/u.test(path));
+  const started = Date.now(),
+    attemptDeadlineMs = Math.min(started + 10_000, deadline() - 5_000);
+  function admit() {
+    remaining();
+    assert(Date.now() < attemptDeadlineMs, "absolute metadata attempt deadline");
+  }
+  admit();
   const controller = new AbortController(),
-    timer = setTimeout(() => controller.abort(), Math.min(10_000, remaining() - 5_000));
+    timer = setTimeout(() => controller.abort(), Math.max(0, attemptDeadlineMs - Date.now()));
   const chunks: Buffer[] = [];
   let count = 0,
     status: number | null = null,
     error: string | null = null,
     complete = false;
   try {
+    admit();
     let response = await fetcher(api + path, {
       headers: authentication(),
       redirect: "manual",
@@ -64,6 +72,7 @@ export async function request(
     if (response.status === 302) {
       const location = response.headers.get("location");
       assert(location && new URL(location).protocol === "https:");
+      admit();
       response = await fetcher(location, { redirect: "error", signal: controller.signal });
       status = response.status;
       save(
@@ -74,12 +83,13 @@ export async function request(
     }
     assert(response.body);
     for await (const raw of response.body) {
-      remaining();
+      admit();
       const chunk = Buffer.from(raw);
       chunks.push(chunk);
       count += chunk.length;
       assert(count <= 4 * 1024 * 1024, "small HTTP body cap");
     }
+    admit();
     complete = true;
   } catch (caught: unknown) {
     error = failure(caught);
@@ -89,11 +99,20 @@ export async function request(
     store(join(out, `${label}.raw`), bytes, budget);
     save(
       join(out, `${label}-transport.json`),
-      { status, error, complete, bytes: bytes.length, sha256: hash(bytes) },
+      {
+        status,
+        error,
+        complete,
+        bytes: bytes.length,
+        sha256: hash(bytes),
+        startedAtMs: started,
+        attemptDeadlineMs,
+        timeoutMs: attemptDeadlineMs - started,
+      },
       budget,
     );
   }
-  remaining();
+  admit();
   assert.equal(error, null);
   assert.equal(status, 200);
   assert(complete);
@@ -116,19 +135,30 @@ export async function download(
   budget: Budget,
   fetcher: Fetch = fetch,
 ): Promise<{ bytes: number; sha256: string }> {
+  const started = Date.now(),
+    attemptDeadlineMs = Math.min(started + 180_000, deadline() - 5_000),
+    timeoutMs = attemptDeadlineMs - started;
+  function admit() {
+    remaining();
+    assert(Date.now() < attemptDeadlineMs, "absolute ZIP attempt deadline");
+  }
   assert(policy.bytes <= limits.zip);
-  const timeoutMs = Math.min(180_000, remaining() - 5_000);
-  mkdirSync(dirname(path), { recursive: true });
-  const fd = openSync(path, "wx", 0o600);
-  const controller = new AbortController(),
-    started = Date.now(),
-    timer = setTimeout(() => controller.abort(), timeoutMs);
+  const controller = new AbortController();
+  let fd: number | null = null,
+    timer: ReturnType<typeof setTimeout> | undefined;
   const digest = createHash("sha256");
   let count = 0,
     status: number | null = null,
     error: string | null = null,
     complete = false;
   try {
+    admit();
+    mkdirSync(dirname(path), { recursive: true });
+    admit();
+    fd = openSync(path, "wx", 0o600);
+    admit();
+    timer = setTimeout(() => controller.abort(), Math.max(0, attemptDeadlineMs - Date.now()));
+    admit();
     const redirect = await fetcher(api + `actions/artifacts/${policy.artifact}/zip`, {
       headers: authentication(),
       redirect: "manual",
@@ -142,13 +172,14 @@ export async function download(
     assert.equal(redirect.status, 302);
     const location = redirect.headers.get("location");
     assert(location && new URL(location).protocol === "https:");
+    admit();
     const response = await fetcher(location, { redirect: "error", signal: controller.signal });
     status = response.status;
     save(join(out, "zip-body-http.json"), { status, headers: headers(response) }, budget);
     assert.equal(status, 200);
     assert(response.body);
     for await (const raw of response.body) {
-      remaining();
+      admit();
       const chunk = Buffer.from(raw);
       assert(count + chunk.length <= policy.bytes, "ZIP exceeds exact declared bytes");
       budget.charge("zip", chunk.length);
@@ -157,13 +188,14 @@ export async function download(
       digest.update(chunk);
     }
     fsyncSync(fd);
+    admit();
     complete = true;
   } catch (caught: unknown) {
     error = failure(caught);
   } finally {
-    clearTimeout(timer);
-    const actualFileBytes = fstatSync(fd).size;
-    closeSync(fd);
+    if (timer !== undefined) clearTimeout(timer);
+    const actualFileBytes = fd === null ? 0 : fstatSync(fd).size;
+    if (fd !== null) closeSync(fd);
     save(
       join(out, "zip-transport.json"),
       {
@@ -172,6 +204,8 @@ export async function download(
         error,
         complete,
         timeoutMs,
+        startedAtMs: started,
+        attemptDeadlineMs,
         absoluteWorkDeadlineMs: deadline(),
         elapsedMs: Date.now() - started,
         completeChunkBytes: count,
@@ -184,7 +218,7 @@ export async function download(
       budget,
     );
   }
-  remaining();
+  admit();
   assert.equal(error, null);
   assert(complete);
   assert.equal(count, policy.bytes);

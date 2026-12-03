@@ -50,6 +50,25 @@ export function elfFixture(code = 144): Buffer {
     b.writeBigUInt64LE(size, at + 32);
   }
 }
+/** Inert >32MiB section with valid relocated metadata; never executable here. */
+export function wideElfFixture(textBytes: number): Buffer {
+  if (!Number.isSafeInteger(textBytes) || textBytes < 3 || textBytes > 128 * 1024 * 1024)
+    throw new Error("bounded inert section fixture");
+  const small = elfFixture(),
+    names = 128 + textBytes,
+    sections = Math.ceil((names + 17) / 64) * 64,
+    body = Buffer.alloc(sections + 192);
+  small.copy(body, 0, 0, 128);
+  body.fill(0xa5, 128, 128 + textBytes);
+  small.copy(body, names, 160, 177);
+  small.copy(body, sections, 512, 704);
+  body.writeBigUInt64LE(BigInt(sections), 40);
+  body.writeBigUInt64LE(BigInt(body.length), 96);
+  body.writeBigUInt64LE(BigInt(body.length), 104);
+  body.writeBigUInt64LE(BigInt(names), sections + 64 + 24);
+  body.writeBigUInt64LE(BigInt(textBytes), sections + 128 + 32);
+  return body;
+}
 export function tarMember(name: string, body: Buffer, type = "0"): Buffer {
   const b = Buffer.alloc(512);
   b.write(name);

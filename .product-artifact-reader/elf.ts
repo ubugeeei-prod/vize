@@ -4,7 +4,6 @@ import { createHash } from "node:crypto";
 import {
   closeSync,
   existsSync,
-  fsyncSync,
   lstatSync,
   mkdirSync,
   openSync,
@@ -16,19 +15,8 @@ import { join } from "node:path";
 import { captureProcess } from "../.product-diagnostics/capture-process.ts";
 import { scanFile, requireUtf8 } from "../.product-diagnostics/stream-output.ts";
 import type { ZipEntry } from "../tools/support/compat/github/artifact-payload-zip.ts";
-import { stageElf, type Member } from "./archive.ts";
-import {
-  Budget,
-  deadline,
-  decode,
-  fileImage,
-  limits,
-  MiB,
-  remaining,
-  remove,
-  save,
-  writeFd,
-} from "./state.ts";
+import { compareArchivedText, stageElf, type Member } from "./archive.ts";
+import { Budget, deadline, decode, fileImage, MiB, remaining, remove, save } from "./state.ts";
 import type { ArtifactPolicy } from "./policy.ts";
 
 export interface TextSection {
@@ -140,45 +128,25 @@ interface TextImage extends TextSection {
   sha256: string;
   comparisonEqual: boolean | null;
 }
-export function inspectText(
-  path: string,
-  layout: TextSection,
-  budget: Budget,
-  retain?: string,
-  compare?: string,
-): TextImage {
-  if (retain || compare) assert(layout.bytes <= limits.text, "bounded comparison text");
+export function inspectText(path: string, layout: TextSection): TextImage {
   const fd = openSync(path, "r"),
-    copy = retain ? openSync(retain, "wx", 0o400) : null,
-    previous = compare ? openSync(compare, "r") : null,
     digest = createHash("sha256");
-  let equal = previous === null ? null : lstatSync(compare!).size === layout.bytes;
   try {
     for (let offset = 0; offset < layout.bytes;) {
       remaining();
       const bytes = Buffer.alloc(Math.min(64 * 1024, layout.bytes - offset));
       assert.equal(readSync(fd, bytes, 0, bytes.length, layout.offset + offset), bytes.length);
       digest.update(bytes);
-      if (copy !== null) {
-        budget.charge("text", bytes.length);
-        writeFd(copy, bytes);
-      }
-      if (previous !== null) {
-        const old = Buffer.alloc(bytes.length),
-          count = readSync(previous, old, 0, old.length, offset);
-        if (count !== old.length || !old.equals(bytes)) equal = false;
-      }
       offset += bytes.length;
     }
-    if (copy !== null) fsyncSync(copy);
-    return { ...layout, sha256: digest.digest("hex"), comparisonEqual: equal };
+    remaining();
+    return { ...layout, sha256: digest.digest("hex"), comparisonEqual: null };
   } finally {
     closeSync(fd);
-    if (copy !== null) closeSync(copy);
-    if (previous !== null) closeSync(previous);
   }
 }
 async function readelf(args: string[], label: string, out: string, budget: Budget) {
+  const callDeadlineMs = Math.min(Date.now() + 30_000, deadline() - 5_000);
   remaining();
   const tool = realpathSync("/usr/bin/readelf"),
     prlimit = realpathSync("/usr/bin/prlimit"),
@@ -194,9 +162,14 @@ async function readelf(args: string[], label: string, out: string, budget: Budge
       env: { PATH: process.env.PATH ?? "/usr/bin:/bin", LANG: "C", LC_ALL: "C" },
       stdout,
       stderr,
-      timeout: Math.min(30_000, remaining() - 5_000),
+      timeout: 30_000,
+      absoluteDeadlineMs: callDeadlineMs,
     });
-    save(prefix + ".exit.json", { tool, prlimit, args, ...result }, budget);
+    save(
+      prefix + ".exit.json",
+      { tool, prlimit, args, callDeadlineMs, workDeadlineMs: deadline(), ...result },
+      budget,
+    );
     const images = {
       stdout: await scanFile(stdout, deadline() - 5_000),
       stderr: await scanFile(stderr, deadline() - 5_000),
@@ -237,9 +210,8 @@ export async function inspectElfs(
   assert(version.stdout.bytes < MiB);
   const toolVersion = decode(readFileSync(join(out, "readelf-version.stdout")));
   assert(toolVersion.startsWith("GNU readelf "));
-  const comparison = join(out, "ordinary-comparison.text"),
-    records = [];
-  let ordinary: TextImage | undefined;
+  const records = [];
+  let ordinary: { member: Member; text: TextImage } | undefined;
   for (const [index, member] of members.entries()) {
     const staged = join(out, "one-elf"),
       label = `elf-${index}`;
@@ -253,27 +225,35 @@ export async function inspectElfs(
     );
     const keep = policy.outcome === "failure" && index === 0,
       isAux = policy.outcome === "failure" && index === 2;
-    const text = inspectText(
-      staged,
-      layout,
-      budget,
-      keep ? comparison : undefined,
-      isAux ? comparison : undefined,
-    );
+    const text = inspectText(staged, layout);
+    let streamedComparison: Awaited<ReturnType<typeof compareArchivedText>> | null = null;
     if (keep) {
-      ordinary = text;
+      ordinary = { member, text };
       assert.equal(text.address, policy.ordinaryVA);
     }
     if (isAux) {
       assert(ordinary);
       assert.equal(text.address, policy.auxiliaryVA);
-      assert.notEqual(text.address, ordinary.address, "historical address refusal must remain");
+      assert.notEqual(
+        text.address,
+        ordinary.text.address,
+        "historical address refusal must remain",
+      );
+      streamedComparison = await compareArchivedText({
+        zip,
+        entry,
+        ordinary: ordinary.member,
+        text: ordinary.text,
+        auxiliary: { path: staged, offset: text.offset, bytes: text.bytes },
+      });
+      text.comparisonEqual = streamedComparison.equal;
     }
     assert.deepEqual(await fileImage(staged), { bytes: member.bytes, sha256: member.sha256 });
     const record = {
       member: member.name,
       elf: { bytes: member.bytes, sha256: member.sha256 },
       text,
+      streamedComparison,
       annotationAdmitted: false,
     };
     save(join(out, label + ".inspection.json"), record, budget);

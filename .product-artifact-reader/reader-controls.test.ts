@@ -1,18 +1,23 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import fs, { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import test from "node:test";
 import { ZipWriter } from "../tools/support/compat/github/artifact-payload-zip.ts";
-import { Budget, hash, json, limits, remaining } from "./state.ts";
-import { checkedZip, inspectArchive, stageElf } from "./archive.ts";
+import { Budget, hash, json, limits, MiB, remaining, writeFd } from "./state.ts";
+import { checkedZip, compareArchivedText, inspectArchive, stageElf } from "./archive.ts";
 import { inspectText, textLayout } from "./elf.ts";
 import { correctness, checkCorrectnessCustody } from "./correctness.ts";
 import { fatalContext, normalArgs } from "./codegen.ts";
 import { download, requestJSON } from "./transport.ts";
 import { metadata, policies, repository, repositoryId, workflowId } from "./policy.ts";
-import { custodyFixture, elfFixture, tarFixture } from "./fixtures.ts";
+import { custodyFixture, elfFixture, tarFixture, wideElfFixture } from "./fixtures.ts";
 import { controlNames, requireControls } from "./verify-controls.ts";
+import {
+  ABSOLUTE_CONTROL_NAMES,
+  verifyAbsoluteControls,
+} from "../.qualification/formatter-audit/verify-absolute-controls.ts";
 process.env.PRODUCT_ARTIFACT_READER_DEADLINE_MS = String(Date.now() + 10 * 60_000);
 async function temp<T>(run: (root: string) => Promise<T> | T): Promise<T> {
   const root = mkdtempSync(join(tmpdir(), "product-artifact-control-"));
@@ -138,6 +143,29 @@ test("reader resource ceilings and expired work refuse without consuming failure
     tap.replace(controlNames[0], "substitute"),
   ])
     assert.throws(() => requireControls(Buffer.from(broken)));
+  const absoluteTap = [
+    ...ABSOLUTE_CONTROL_NAMES.map((name, index) => `ok ${index + 1} - ${name}`),
+    "1..5",
+    "# tests 5",
+    "# pass 5",
+    "# fail 0",
+    "# cancelled 0",
+    "# skipped 0",
+    "# todo 0",
+  ].join("\n");
+  verifyAbsoluteControls(absoluteTap);
+  assert.throws(() => verifyAbsoluteControls(absoluteTap.replace("# skipped 0", "# skipped 1")));
+  const originalWrite = fs.writeSync;
+  try {
+    for (const count of [0, -1, 0.5, 2]) {
+      fs.writeSync = (() => count) as typeof fs.writeSync;
+      syncBuiltinESMExports();
+      assert.throws(() => writeFd(123, Buffer.from("x")), /no valid progress/u);
+    }
+  } finally {
+    fs.writeSync = originalWrite;
+    syncBuiltinESMExports();
+  }
 });
 
 test("HTTP raw statuses precede fatal decode and one exact ZIP transfer never retries or leaks a signed URL", async () =>
@@ -183,6 +211,77 @@ test("HTTP raw statuses precede fatal decode and one exact ZIP transfer never re
       );
       assert.equal(json(join(root, "error-transport.json")).error, "Error");
       assert(!readFileSync(join(root, "error-transport.json"), "utf8").includes("DO-NOT-LOG"));
+      const realNow = Date.now;
+      let metadataClock = realNow();
+      Date.now = () => metadataClock;
+      try {
+        await assert.rejects(
+          requestJSON("actions/runs/3", "late-metadata", root, new Budget(), async () => {
+            metadataClock += 10_001;
+            return new Response("{}", { status: 200 });
+          }),
+        );
+        assert.equal(json(join(root, "late-metadata-http.json")).status, 200);
+        assert.equal(json(join(root, "late-metadata-transport.json")).error, "AssertionError");
+      } finally {
+        Date.now = realNow;
+      }
+      for (const phase of ["descriptor", "signed", "body", "fsync"] as const) {
+        const now = Date.now,
+          open = fs.openSync,
+          fsync = fs.fsyncSync;
+        let clock = now(),
+          descriptor = -1,
+          delayed = false,
+          attempts = 0;
+        const destination = join(root, `${phase}.zip`),
+          evidence = join(root, phase);
+        mkdirSync(evidence);
+        Date.now = () => clock;
+        fs.openSync = ((...args: Parameters<typeof fs.openSync>) => {
+          const fd = open(...args);
+          if (String(args[0]) === destination) {
+            descriptor = fd;
+            if (phase === "descriptor") clock += 180_001;
+          }
+          return fd;
+        }) as typeof fs.openSync;
+        fs.fsyncSync = (fd) => {
+          fsync(fd);
+          if (phase === "fsync" && fd === descriptor && !delayed) {
+            delayed = true;
+            clock += 180_001;
+          }
+        };
+        syncBuiltinESMExports();
+        const timed: typeof fetch = async () => {
+          attempts++;
+          if (attempts === 1) {
+            if (phase === "signed") clock += 180_001;
+            return new Response(null, {
+              status: 302,
+              headers: { location: "https://signed.invalid/secret" },
+            });
+          }
+          if (phase === "body") clock += 180_001;
+          return new Response(payload, { status: 200 });
+        };
+        try {
+          await assert.rejects(
+            download({ ...p, sha256: hash(payload) }, destination, evidence, new Budget(), timed),
+          );
+          assert.equal(attempts, phase === "descriptor" ? 0 : phase === "signed" ? 1 : 2);
+          const receipt = json(join(evidence, "zip-transport.json"));
+          assert.equal(receipt.timeoutMs, 180_000);
+          assert.equal(Number(receipt.attemptDeadlineMs) - Number(receipt.startedAtMs), 180_000);
+          assert.equal(receipt.error, "AssertionError");
+        } finally {
+          Date.now = now;
+          fs.openSync = open;
+          fs.fsyncSync = fsync;
+          syncBuiltinESMExports();
+        }
+      }
     } finally {
       if (saved === undefined) delete process.env.GH_TOKEN;
       else process.env.GH_TOKEN = saved;
@@ -258,14 +357,14 @@ test("five immutable producer policies refuse expired wrong-run and cross-source
 });
 
 test("actual ELF file layout text bytes and all three historical address refusals stay exact", async () =>
-  temp((root) => {
+  temp(async (root) => {
     const path = join(root, "fixture.elf"),
       body = elfFixture();
     writeFileSync(path, body);
     const layout = textLayout(path);
     assert.equal(layout.address, 4224);
     assert.equal(layout.bytes, 3);
-    assert.equal(inspectText(path, layout, new Budget()).sha256, hash(body.subarray(128, 131)));
+    assert.equal(inspectText(path, layout).sha256, hash(body.subarray(128, 131)));
     const malformed = Buffer.from(body);
     malformed.writeBigUInt64LE(9999n, 640 + 16);
     writeFileSync(path, malformed);
@@ -281,6 +380,45 @@ test("actual ELF file layout text bytes and all three historical address refusal
     assert(normalArgs("release").includes("-vv"));
     assert(normalArgs("kernel").includes("--no-run"));
     assert(normalArgs("ci-opt").includes('profile.ci-opt.lto="thin"'));
+    rmSync(path);
+    const wide = wideElfFixture(33 * MiB),
+      archive = join(root, "wide.zip"),
+      auxiliary = join(root, "one-auxiliary.elf"),
+      budget = new Budget();
+    await zip(archive, tarFixture([{ name: "evidence/elf/ordinary", body: wide }]));
+    const entry = checkedZip(archive),
+      members = await inspectArchive(archive, entry, join(root, "wide"), budget),
+      ordinary = members.get("evidence/elf/ordinary")!;
+    budget.charge("elf", wide.length);
+    writeFileSync(auxiliary, wide);
+    const text = inspectText(auxiliary, textLayout(auxiliary));
+    assert(text.bytes > limits.text);
+    const options = {
+      zip: archive,
+      entry,
+      ordinary,
+      text,
+      auxiliary: { path: auxiliary, offset: text.offset, bytes: text.bytes },
+    };
+    const equal = await compareArchivedText(options);
+    assert.equal(equal.equal, true);
+    assert.equal(equal.textBytes, 33 * MiB);
+    assert.equal(equal.maximumChunkBytes, 64 * 1024);
+    assert.equal(budget.totals.text, 0);
+    const fd = fs.openSync(auxiliary, "r+");
+    try {
+      fs.writeSync(fd, Buffer.from([0]), 0, 1, text.offset + text.bytes - 1);
+    } finally {
+      fs.closeSync(fd);
+    }
+    assert.equal((await compareArchivedText(options)).equal, false);
+    await assert.rejects(
+      compareArchivedText({ ...options, ordinary: { ...ordinary, sha256: "0".repeat(64) } }),
+    );
+    await assert.rejects(
+      compareArchivedText({ ...options, entry: { ...entry, crc: entry.crc ^ 1 } }),
+      /CRC/u,
+    );
   }));
 
 test("pure wire custody refuses zero tests changed copies and source images while production rejects fixture authority", async () =>

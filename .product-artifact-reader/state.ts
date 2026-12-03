@@ -93,7 +93,14 @@ export class Budget {
   }
 }
 export function writeFd(fd: number, bytes: Buffer): void {
-  for (let at = 0; at < bytes.length;) at += writeSync(fd, bytes, at, bytes.length - at);
+  for (let at = 0; at < bytes.length;) {
+    const written = writeSync(fd, bytes, at, bytes.length - at);
+    assert(
+      Number.isSafeInteger(written) && written > 0 && written <= bytes.length - at,
+      "raw FD write made no valid progress",
+    );
+    at += written;
+  }
 }
 export function store(
   path: string,

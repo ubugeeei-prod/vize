@@ -30,6 +30,7 @@ jobs:
             /.product-artifact-reader/
             /.product-diagnostics/
             /.qualification/release-cargo-output.ts
+            /.qualification/formatter-audit/verify-absolute-controls.ts
             /.github/workflows/pr-performance-observation.yml
             /tools/benchmarks/scripts/cold-evidence-tar.ts
             /tools/support/compat/github/artifact-payload-zip.ts
@@ -38,18 +39,20 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         timeout-minutes: 5
         with: { node-version: "24.14.0" }
-      - name: Run the complete unchanged raw FD and process group kernel controls
+      - name: Require the original fifteen and new five actual Linux process controls
         timeout-minutes: 2
         run: |
           set -euo pipefail
           mkdir reader-controls
           PRODUCT_CONTROL_EVIDENCE="$GITHUB_WORKSPACE/reader-controls/kernel-processes" node --test --test-reporter=tap .product-diagnostics/controls.test.ts | tee reader-controls/kernel15.tap
           node .product-diagnostics/verify-controls.ts reader-controls/kernel15.tap
+          PRODUCT_CONTROL_EVIDENCE="$GITHUB_WORKSPACE/reader-controls/kernel-processes" node --test --test-reporter=tap .product-artifact-reader/absolute-deadline.test.ts | tee reader-controls/absolute5.tap
+          node .qualification/formatter-audit/verify-absolute-controls.ts reader-controls/absolute5.tap
       - name: Require complete archive inspection refusal controls
         timeout-minutes: 2
         run: |
           set -euo pipefail
-          node --test --test-reporter=tap .product-artifact-reader/*.test.ts | tee reader-controls/reader.tap
+          node --test --test-reporter=tap .product-artifact-reader/reader-controls.test.ts .product-artifact-reader/tar-stream.test.ts | tee reader-controls/reader.tap
           node .product-artifact-reader/verify-controls.ts reader-controls/reader.tap
       - name: Authenticate and inspect one exact historical archive as data
         timeout-minutes: 10
