@@ -11,6 +11,9 @@ export interface CaptureResult {
   timeoutMs: number;
   executionTimeoutMs: number;
   cleanupReserveMs: number;
+  absoluteDeadlineMs?: number;
+  timerOriginMs?: number;
+  effectiveDeadlineMs?: number;
   cleanup: {
     residualAtClose: boolean | null;
     killAttempted: boolean;
@@ -21,21 +24,48 @@ export interface CaptureResult {
 export async function captureProcess(
   executable: string,
   args: string[],
-  options: { cwd: string; env: NodeJS.ProcessEnv; timeout: number; stdout: string; stderr: string },
+  options: {
+    cwd: string;
+    env: NodeJS.ProcessEnv;
+    timeout: number;
+    stdout: string;
+    stderr: string;
+    absoluteDeadlineMs?: number;
+  },
 ): Promise<CaptureResult> {
+  const absoluteDeadlineMs = options.absoluteDeadlineMs;
+  function admit(): void {
+    if (absoluteDeadlineMs !== undefined)
+      assert(
+        Number.isSafeInteger(absoluteDeadlineMs) && absoluteDeadlineMs - Date.now() >= 20,
+        "absolute capture deadline reached before process admission",
+      );
+  }
+  admit();
   assert(Number.isFinite(options.timeout) && options.timeout >= 20);
   const stdout = openSync(options.stdout, "wx");
   let stderr: number | undefined;
   try {
+    admit();
     stderr = openSync(options.stderr, "wx");
-    const cleanupReserveMs = Math.min(2_000, Math.floor(options.timeout / 4));
-    const executionTimeoutMs = options.timeout - cleanupReserveMs;
+    admit();
     const child = spawn(executable, args, {
       cwd: options.cwd,
       env: options.env,
       stdio: ["ignore", stdout, stderr],
       detached: true,
     });
+    const timerOriginMs = Date.now();
+    const effectiveDeadlineMs =
+      absoluteDeadlineMs === undefined
+        ? timerOriginMs + options.timeout
+        : Math.min(timerOriginMs + options.timeout, absoluteDeadlineMs);
+    const timeoutMs =
+      absoluteDeadlineMs === undefined
+        ? options.timeout
+        : Math.max(0, effectiveDeadlineMs - timerOriginMs);
+    const cleanupReserveMs = Math.min(2_000, Math.floor(timeoutMs / 4));
+    const executionTimeoutMs = timeoutMs - cleanupReserveMs;
     return await new Promise<CaptureResult>((complete) => {
       let settled = false,
         closed = false,
@@ -78,15 +108,20 @@ export async function captureProcess(
         if (poll !== undefined) clearTimeout(poll);
         if (!closed || !cleanup.confirmed || cleanup.error)
           error ??= "owned process group did not reach confirmed completion";
+        if (absoluteDeadlineMs !== undefined && Date.now() >= effectiveDeadlineMs)
+          error ??= "absolute capture work and cleanup deadline reached";
         complete({
           status,
           signal,
           error,
           directClosed: closed,
           processGroupId: child.pid ?? null,
-          timeoutMs: options.timeout,
+          timeoutMs,
           executionTimeoutMs,
           cleanupReserveMs,
+          ...(absoluteDeadlineMs === undefined
+            ? {}
+            : { absoluteDeadlineMs, timerOriginMs, effectiveDeadlineMs }),
           cleanup: { ...cleanup },
         });
       }
@@ -99,20 +134,30 @@ export async function captureProcess(
         }
         poll = setTimeout(drain, 10);
       }
-      const executionTimer = setTimeout(() => {
-        error ??= "process exceeded its bounded execution deadline";
-        killGroup();
-      }, executionTimeoutMs);
+      const executionTimer = setTimeout(
+        () => {
+          error ??= "process exceeded its bounded execution deadline";
+          killGroup();
+        },
+        absoluteDeadlineMs === undefined
+          ? executionTimeoutMs
+          : Math.max(0, effectiveDeadlineMs - cleanupReserveMs - Date.now()),
+      );
       // The cleanup reserve is INSIDE the caller's existing timeout. Unknown
       // direct status or surviving groups refuse; this never extends that cap.
-      const totalTimer = setTimeout(() => {
-        error ??= "process exceeded its bounded work and cleanup deadline";
-        killGroup();
-        status = closed ? status : child.exitCode;
-        signal = closed ? signal : child.signalCode;
-        cleanup.confirmed = !groupExists();
-        finish();
-      }, options.timeout);
+      const totalTimer = setTimeout(
+        () => {
+          error ??= "process exceeded its bounded work and cleanup deadline";
+          killGroup();
+          status = closed ? status : child.exitCode;
+          signal = closed ? signal : child.signalCode;
+          cleanup.confirmed = !groupExists();
+          finish();
+        },
+        absoluteDeadlineMs === undefined
+          ? options.timeout
+          : Math.max(0, effectiveDeadlineMs - Date.now()),
+      );
       child.once("error", (caught) => {
         error = caught.message;
       });

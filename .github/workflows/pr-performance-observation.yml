@@ -21,11 +21,25 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Freeze first-step25minute work clock and5minute archive reserve
+        id: clock
+        timeout-minutes: 1
         shell: bash
-        run: printf 'AUDIT_JOB_START_SECONDS=%s\n' "$(date +%s)" >> "$GITHUB_ENV"
+        run: |
+          formatter_audit_start=$(date +%s)
+          printf 'AUDIT_JOB_START_SECONDS=%s\n' "$formatter_audit_start" >> "$GITHUB_ENV"
+          test "$(( $(date +%s) + 120 ))" -le "$(( formatter_audit_start + 1500 ))"
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        id: checkout-driver
+        timeout-minutes: 2
         with: { ref: "${{ github.workflow_sha }}", path: driver, persist-credentials: false }
+      - name: Admit the campaign checkout within the original clock
+        id: guard-campaign
+        timeout-minutes: 1
+        shell: bash
+        run: test "$(( $(date +%s) + 180 ))" -le "$(( AUDIT_JOB_START_SECONDS + 1500 ))"
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        id: checkout-campaign
+        timeout-minutes: 2
         with:
           ref: 85ee3033428e1b1e46d7708f28fe2ce9712ffdc0
           path: campaign
@@ -37,19 +51,37 @@ jobs:
             /tools/benchmarks/scripts/pr-performance-observation-evidence.ts
             /tools/benchmarks/scripts/pr-performance-invocation-cache.ts
             /.github/workflows/pr-performance-observation.yml
+      - name: Admit the runtime setup within the original clock
+        id: guard-runtime
+        timeout-minutes: 1
+        shell: bash
+        run: test "$(( $(date +%s) + 180 ))" -le "$(( AUDIT_JOB_START_SECONDS + 1500 ))"
       - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
+        id: runtime
+        timeout-minutes: 2
         with: { version: 1.8.0, node-version-file: driver/package.json, run-install: false }
       - name: Validate complete reviewed request before dependencies or network evidence
+        id: validate
+        timeout-minutes: 1
         working-directory: driver
-        run: node --input-type=module -e "import {auditRequest} from './.qualification/formatter-audit/worker.ts'; auditRequest();"
+        run: |
+          node .qualification/formatter-audit/prework.ts validate
+          node --input-type=module -e "import {auditRequest} from './.qualification/formatter-audit/worker.ts'; auditRequest();"
       - name: Install frozen strict tooling without lifecycle builds
+        id: install
+        timeout-minutes: 4
         working-directory: driver
-        run: vp install --frozen-lockfile --prefer-offline --filter vize-workspace --filter '@vize/tests' --ignore-scripts
+        run: |
+          node .qualification/formatter-audit/prework.ts install
+          vp install --frozen-lockfile --prefer-offline --filter vize-workspace --filter '@vize/tests' --ignore-scripts
       - name: Strict source and complete archive/statistic/transport controls
+        id: strict-controls
+        timeout-minutes: 3
         working-directory: driver
         shell: bash
         run: |
           set -euo pipefail
+          node .qualification/formatter-audit/prework.ts strict-controls
           mkdir -p "$GITHUB_WORKSPACE/formatter-audit-controls"
           node_modules/@typescript/typescript-linux-x64/lib/tsc -p .qualification/tsconfig.json
           node_modules/@typescript/typescript-linux-x64/lib/tsc -p .product-diagnostics/tsconfig.json
@@ -57,22 +89,30 @@ jobs:
           node --test --test-reporter=tap .qualification/formatter-audit/*.test.ts .product-artifact-reader/tar-stream.test.ts > "$GITHUB_WORKSPACE/formatter-audit-controls/reader-controls.tap"
           cat "$GITHUB_WORKSPACE/formatter-audit-controls/reader-controls.tap"
       - name: Complete unchanged15Linux rawFD and owned-group controls before real artifacts
+        id: kernel-controls
+        timeout-minutes: 2
         working-directory: driver
         shell: bash
         env:
           PRODUCT_CONTROL_EVIDENCE: ${{ github.workspace }}/formatter-audit-controls/kernel
         run: |
           set -euo pipefail
+          node .qualification/formatter-audit/prework.ts kernel-controls
           node --test --test-reporter=tap .product-diagnostics/controls.test.ts > "$GITHUB_WORKSPACE/formatter-audit-controls/kernel15.tap"
           cat "$GITHUB_WORKSPACE/formatter-audit-controls/kernel15.tap"
           node .product-diagnostics/verify-controls.ts "$GITHUB_WORKSPACE/formatter-audit-controls/kernel15.tap"
+          node --test --test-reporter=tap .product-artifact-reader/absolute-deadline.test.ts > "$GITHUB_WORKSPACE/formatter-audit-controls/absolute5.tap"
+          cat "$GITHUB_WORKSPACE/formatter-audit-controls/absolute5.tap"
+          node .qualification/formatter-audit/verify-absolute-controls.ts "$GITHUB_WORKSPACE/formatter-audit-controls/absolute5.tap"
       - name: One source-bound retained archive pass under original first-step deadline
+        timeout-minutes: 25
         working-directory: driver
         env:
           GH_TOKEN: ${{ github.token }}
         run: node .qualification/formatter-audit/launch.ts
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
+        timeout-minutes: 5
         with:
           name: formatter-retained-raw-audit
           path: |

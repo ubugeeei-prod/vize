@@ -150,6 +150,10 @@ export function auditInvocation(
   const args = value.command.args;
   const write = args[5] === "--write",
     memory = name.endsWith("/rss/invocation.json");
+  const registeredWrite =
+    (name.includes("/calibration/") && name.endsWith("/write-raw/invocation.json")) ||
+    name.includes("/collection/write-witnesses/");
+  assert.equal(write, registeredWrite, "receipt mode differs from its registered raw packet path");
   assert(
     args.length === 6 &&
       args[0] === "--cpu-list" &&

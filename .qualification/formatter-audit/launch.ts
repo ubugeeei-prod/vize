@@ -24,7 +24,8 @@ writeFileSync(
       contractSha256: request.approved,
       command: { executable: process.execPath, args: ["--max-old-space-size=2048", worker] },
       workDeadlineMs: request.deadlineMs,
-      remainingMs: remaining,
+      remainingAtIntentMs: remaining,
+      kernelVariant: "12d captureProcess with optional first-step absoluteDeadlineMs",
       timeoutIncludesCleanupReserve: true,
       productInvocation: false,
     },
@@ -36,7 +37,8 @@ writeFileSync(
 const result = await captureProcess(process.execPath, ["--max-old-space-size=2048", worker], {
   cwd: physical,
   env: { ...process.env, AUDIT_OUTPUT: out },
-  timeout: remaining,
+  timeout: request.contract.limits.workMinutes * 60_000,
+  absoluteDeadlineMs: request.deadlineMs,
   stdout: join(out, "reader.stdout"),
   stderr: join(out, "reader.stderr"),
 });

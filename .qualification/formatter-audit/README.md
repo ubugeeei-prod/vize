@@ -11,9 +11,12 @@ placeholder contract is executable. Root review and a separate explicit audit
 dispatch authorization are required before the one read-only run.
 
 The hosted job freezes its clock in its first step:25minutes for work, including
-process cleanup, within30minutes total and a5minute report reservation. The
-unchanged12d rawFD process-group kernel owns the Node reader. Its full15 Linux
-controls run before artifacts. Each transport performs one official request and
+process cleanup, within30minutes total and a5minute report reservation. Fixed
+prework action/control caps sum to19minutes and each phase requires enough
+remaining time before it starts. A causal optional absoluteDeadlineMs successor
+of the12d rawFD process-group kernel owns the Node reader; its default15 Linux
+controls are unchanged. Separate actual Linux controls cover the absolute
+deadline path. All controls run before artifacts. Each transport performs one official request and
 at most one signed request, with no retries, token forwarding, or renewed clock.
 
 Only one authenticated original ZIP exists in managed storage at a time. The
@@ -41,6 +44,8 @@ cosine-integral t23/HMAC/MC/Holm16/dominance/carryover recomputation. Partial or
 failed archives remain HOLD with no subset inference.
 
 Small source/control/transport/custody/statistical reports are uploaded for90days.
+Every official metadata response has its raw body and safe status/header journal
+persisted before fatal UTF8 decoding, JSON parsing or authority validation.
 Original whole raw artifacts remain the authoritative90day source; no large Mac
 download is part of this controller. Verified hosted ZIP copies are removed only
 between phases. A failed transfer preserves its partial hosted file and safe

@@ -28,6 +28,7 @@ import {
 } from "./contract.ts";
 import { AuditTransportError, downloadArtifactOnce, fetchAuditMetadata } from "./transport.ts";
 import { authenticateRunAndArtifacts } from "./contract.ts";
+import { createDurableMetadataSink } from "./metadata-sink.ts";
 import {
   originalJson,
   readBundle,
@@ -126,28 +127,44 @@ export async function runRetainedAudit() {
     console.log(label);
   };
   const token = required("GH_TOKEN");
+  const metadataOwner = join(out, "official-metadata");
+  mkdirSync(metadataOwner);
+  const metadataSink = createDurableMetadataSink(metadataOwner, deadlineMs);
   let metadata: Awaited<ReturnType<typeof fetchAuditMetadata>>;
   try {
-    metadata = await fetchAuditMetadata(contract, token, deadlineMs);
+    metadata = await fetchAuditMetadata(contract, token, deadlineMs, fetch, metadataSink);
   } catch (error: unknown) {
     if (error instanceof AuditTransportError) {
       write("metadata-transport-failure.json", {
         receipt: error.receipt,
         earlierReceipts: error.metadata?.receipts ?? [],
+        durableBodies: metadataSink.states(),
       });
-      for (const [name, bytes] of Object.entries(error.metadata?.raw ?? {}))
-        if (bytes)
-          writeFileSync(join(out, `official-${name}-partial.json`), bytes, {
-            flag: "wx",
-            mode: 0o600,
-          });
     }
     throw error;
   }
-  const evidence = authenticateRunAndArtifacts(metadata.fetched, contract);
-  for (const [name, bytes] of Object.entries(metadata.raw))
-    writeFileSync(join(out, `official-${name}.json`), bytes, { flag: "wx", mode: 0o600 });
+  const durable = metadataSink.states();
+  assert.equal(durable.length, 3);
+  for (const body of durable) {
+    assert(
+      body.complete &&
+        body.actualFileVerified &&
+        body.rawEOF &&
+        body.rawClosed &&
+        body.rawFsynced &&
+        body.finalReceiptWritten &&
+        !body.rawWriteFailed &&
+        !body.rawCloseFailed &&
+        !body.journalFailed,
+      "official metadata must already be durable before authority validation",
+    );
+    const original = metadata.raw[body.label];
+    assert.equal(body.bytes, original.length);
+    assert.equal(body.sha256, digest(original));
+  }
+  write("metadata-durable-state.json", durable);
   write("metadata-transport.json", metadata.receipts);
+  const evidence = authenticateRunAndArtifacts(metadata.fetched, contract);
   write("audit-source-and-storage.json", {
     source: request.source,
     contractSha256: request.approved,

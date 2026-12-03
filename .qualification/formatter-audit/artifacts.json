@@ -1,0 +1,147 @@
+{
+  "schema": "vize.formatter-retained-raw-audit",
+  "version": 1,
+  "repository": "ubugeeei-prod/vize",
+  "run": {
+    "id": 47007638253,
+    "attempt": 1,
+    "workflowId": 398335757,
+    "headSha": "85ee3033428e1b1e46d7708f28fe2ce9712ffdc0",
+    "status": "completed",
+    "conclusion": "failure"
+  },
+  "sources": {
+    "base": {
+      "sha": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+      "tree": "f3acb5eab85933160eafb049f044261ac3e4e519"
+    },
+    "F4": {
+      "sha": "71d4356244d8d5e1f09df790bc06c3e684c3ac5e",
+      "tree": "7c33d26f100746905a45d98ae62b3e9ca023a85d"
+    },
+    "F5": {
+      "sha": "6b8c3c1f4b563abe6933e292deb413e222fdea80",
+      "tree": "e63bc0e8e84584ace21e88bf216d8737ba01e79b"
+    }
+  },
+  "artifacts": [
+    {
+      "id": 15678307412,
+      "name": "formatter-raw-F4",
+      "bytes": 707308532,
+      "sha256": "9d2ec0e1c3d27bb2dc06969fbfa2ae9bde36390650f6995b6ddef76e97986bb3",
+      "expired": false,
+      "runId": 47007638253,
+      "runAttempt": 1,
+      "headSha": "85ee3033428e1b1e46d7708f28fe2ce9712ffdc0"
+    },
+    {
+      "id": 15677809391,
+      "name": "formatter-raw-F5",
+      "bytes": 712800298,
+      "sha256": "59767dfc29fd16ad7a1d01db05b7760346991158bc1a5de48dbf9eeb5f2faecc",
+      "expired": false,
+      "runId": 47007638253,
+      "runAttempt": 1,
+      "headSha": "85ee3033428e1b1e46d7708f28fe2ce9712ffdc0"
+    },
+    {
+      "id": 15677577697,
+      "name": "formatter-family16-assessment",
+      "bytes": 600,
+      "sha256": "c5fe88daa0aeaa4c6d2b43e2d1d56d5ddb7d007ffef055fa9fb455cc3474fca6",
+      "expired": false,
+      "runId": 47007638253,
+      "runAttempt": 1,
+      "headSha": "85ee3033428e1b1e46d7708f28fe2ce9712ffdc0"
+    },
+    {
+      "id": 15673716880,
+      "name": "formatter-normal-F5",
+      "bytes": 32695504,
+      "sha256": "dd23aeadcc39e9ef61dba8bc7f8722267876df7a4e241efe6ce6d36dbfd10561",
+      "expired": false,
+      "runId": 47007638253,
+      "runAttempt": 1,
+      "headSha": "85ee3033428e1b1e46d7708f28fe2ce9712ffdc0"
+    },
+    {
+      "id": 15673672210,
+      "name": "formatter-global-registration",
+      "bytes": 6998,
+      "sha256": "d7df62eb540b9a69f2f20039c6c8e05bd922ee70e71bca197528d49893490a68",
+      "expired": false,
+      "runId": 47007638253,
+      "runAttempt": 1,
+      "headSha": "85ee3033428e1b1e46d7708f28fe2ce9712ffdc0"
+    },
+    {
+      "id": 15673468826,
+      "name": "formatter-preB-plan-F4",
+      "bytes": 423103,
+      "sha256": "4980c942c876d47f0fe3932f1fb0314dddbcefbb26faf99147c0f46ded588d58",
+      "expired": false,
+      "runId": 47007638253,
+      "runAttempt": 1,
+      "headSha": "85ee3033428e1b1e46d7708f28fe2ce9712ffdc0"
+    },
+    {
+      "id": 15673452077,
+      "name": "formatter-normal-F4",
+      "bytes": 32692134,
+      "sha256": "16eb961d382bd03f169ed8876f976e99ea8722ca2540a8918a5e5cf66f445626",
+      "expired": false,
+      "runId": 47007638253,
+      "runAttempt": 1,
+      "headSha": "85ee3033428e1b1e46d7708f28fe2ce9712ffdc0"
+    },
+    {
+      "id": 15672732563,
+      "name": "formatter-normal-base",
+      "bytes": 32694334,
+      "sha256": "36e97c09cd68dddc291cae66f2368e80af882d0ecdbd4cedbb167cb2e376a436",
+      "expired": false,
+      "runId": 47007638253,
+      "runAttempt": 1,
+      "headSha": "85ee3033428e1b1e46d7708f28fe2ce9712ffdc0"
+    },
+    {
+      "id": 15671663393,
+      "name": "formatter-linux-synthetic-controls",
+      "bytes": 9517,
+      "sha256": "687e14e4808c205a2e3cad5065caa8d0b1aa7b1e52e8d27d3a4e48ce9c1884cc",
+      "expired": false,
+      "runId": 47007638253,
+      "runAttempt": 1,
+      "headSha": "85ee3033428e1b1e46d7708f28fe2ce9712ffdc0"
+    },
+    {
+      "id": 15671623870,
+      "name": "formatter-preB-plan-F5",
+      "bytes": 423155,
+      "sha256": "0be9e9dcf0f8f558d44c2932ca9333b78f0773e117772a1443cdb293adda67bd",
+      "expired": false,
+      "runId": 47007638253,
+      "runAttempt": 1,
+      "headSha": "85ee3033428e1b1e46d7708f28fe2ce9712ffdc0"
+    },
+    {
+      "id": 15671618360,
+      "name": "formatter-inputs",
+      "bytes": 3355741,
+      "sha256": "382022e503d67e0418998b915db9fe15100848cf5e6a7bf0b56a1df39dd7e98d",
+      "expired": false,
+      "runId": 47007638253,
+      "runAttempt": 1,
+      "headSha": "85ee3033428e1b1e46d7708f28fe2ce9712ffdc0"
+    }
+  ],
+  "limits": {
+    "workMinutes": 25,
+    "jobMinutes": 30,
+    "archiveReserveMinutes": 5,
+    "maximumZipBytes": 712800298,
+    "oneNativeElfBytes": 82360472,
+    "protocolAllowanceBytes": 67108864
+  }
+}

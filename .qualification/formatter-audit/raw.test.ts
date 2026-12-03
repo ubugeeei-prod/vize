@@ -170,3 +170,26 @@ test("raw receipt resource/semantic faults cannot become a product result", () =
     assert.throws(() => auditInvocation(value, name, owner, context, new Map(), []));
   }
 });
+
+test("a normal stratum warmup cannot forge a consistent write argv/status/cwd receipt", () => {
+  const { receipt, context } = fixture();
+  const warmup = `${owner}/collection/stratum-warmup/c2/1t/0/invocation.json`;
+  const value: unknown = structuredClone(receipt);
+  object(value, "synthetic changed warmup");
+  object(value.command, "command");
+  object(value.supervisor, "supervisor");
+  object(value.cache, "cache");
+  assert(Array.isArray(value.command.args) && Array.isArray(value.supervisor.args));
+  value.command.args[value.command.args.length - 1] = "--write";
+  value.supervisor.args[value.supervisor.args.length - 1] = "--write";
+  value.status = 0;
+  value.rawDir = `/home/runner/_work/vize/vize/${warmup.slice(0, -"/invocation.json".length)}`;
+  assert(typeof value.rawDir === "string");
+  value.command.cwd = `${value.rawDir.slice(0, -"/raw".length)}/input`;
+  value.cache.cwdPhysical = value.command.cwd;
+  value.supervisor.noNewInvocationAfterMonotonicMs = 4_200_000;
+  assert.throws(
+    () => auditInvocation(value, warmup, owner, context, new Map(), []),
+    /receipt mode differs from its registered raw packet path/u,
+  );
+});

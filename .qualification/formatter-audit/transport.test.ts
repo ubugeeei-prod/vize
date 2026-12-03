@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import {
+  closeSync,
   existsSync,
   mkdtempSync,
   readFileSync,
@@ -10,6 +11,7 @@ import {
   rmSync,
   statSync,
   writeFileSync,
+  writeSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -32,6 +34,7 @@ import {
   fetchAuditMetadata,
   type AuditFetch,
 } from "./transport.ts";
+import { createDurableMetadataSink } from "./metadata-sink.ts";
 const hash = (body: Uint8Array | string) => createHash("sha256").update(body).digest("hex");
 const TOKEN = "ghp_SYNTHETIC_DO_NOT_LOG",
   SIGNED =
@@ -398,4 +401,223 @@ test("metadata failure under original deadline preserves earlier authority witho
   assert.equal(error.metadata.raw.run?.toString(), '{"retained":true}');
   assert.equal(error.metadata.receipts.length, 2);
   assert.equal(existsSync("/synthetic-unwritten-metadata"), false);
+});
+
+test("durable metadata intent precedes network and actual closed raw bytes precede fatal UTF8/JSON failure", async () => {
+  for (const body of [Buffer.from([0xff, 0xfe]), Buffer.from("{")]) {
+    await temporary(async (owner) => {
+      const end = deadline(),
+        sink = createDurableMetadataSink(owner, end);
+      let calls = 0;
+      const fake: AuditFetch = async (url) => {
+        calls++;
+        const intent = readFileSync(join(owner, "run.metadata.jsonl"), "utf8");
+        assert(
+          intent.includes('"event":"intent"') &&
+            intent.includes('"httpStatus":null') &&
+            intent.includes('"complete":false'),
+        );
+        assert.equal(statSync(join(owner, "run.raw")).size, 0, "real FD exists before HTTP starts");
+        return response(url, chunks([body]), 200, {
+          "content-type": "application/json",
+          "content-length": String(body.length),
+          location: SIGNED,
+          authorization: TOKEN,
+        });
+      };
+      const error = await failed(fetchAuditMetadata(contract(), TOKEN, end, fake, sink));
+      assert.equal(calls, 1);
+      assert.equal(error.receipt.phase, "parse-metadata");
+      assert.deepEqual(readFileSync(join(owner, "run.raw")), body);
+      const state = sink.state("run");
+      assert(
+        state.rawEOF &&
+          state.rawFsynced &&
+          state.rawClosed &&
+          state.actualFileVerified &&
+          state.finalReceiptWritten,
+      );
+      assert.equal(state.complete, false);
+      assert.equal(state.bytes, body.length);
+      assert.equal(state.sha256, hash(body));
+      const journal = readFileSync(state.journalPath, "utf8");
+      assert(journal.indexOf('"event":"response"') < journal.indexOf('"event":"body-closed"'));
+      assert(journal.indexOf('"event":"body-closed"') < journal.indexOf('"event":"final"'));
+      assert(
+        journal.includes('"httpStatus":200') &&
+          journal.includes('"content-type":"application/json"'),
+      );
+      assert(
+        !journal.includes(TOKEN) &&
+          !journal.includes("SIGNED_DO_NOT_LOG") &&
+          !journal.includes("location"),
+      );
+      assert.deepEqual(error.receipt.durableMetadata, state);
+    });
+  }
+});
+test("HTTP status/truncation/read failures durably retain bounded complete body or actual prefix before stopping", async () => {
+  for (const fault of ["status", "truncation", "read"]) {
+    await temporary(async (owner) => {
+      const end = deadline(),
+        sink = createDurableMetadataSink(owner, end);
+      let calls = 0,
+        reads = 0;
+      const body = fault === "read" ? Buffer.from("abc") : Buffer.from("{}");
+      const fake: AuditFetch = async (url) => {
+        calls++;
+        const stream =
+          fault === "read"
+            ? new ReadableStream<Uint8Array>(
+                {
+                  pull(controller) {
+                    if (reads++ === 0) controller.enqueue(body);
+                    else controller.error(new Error(`${TOKEN} ${SIGNED}`));
+                  },
+                },
+                { highWaterMark: 0 },
+              )
+            : chunks([body]);
+        return response(url, stream, fault === "status" ? 503 : 200, {
+          "content-type": "application/json",
+          "content-length": fault === "truncation" ? "9" : String(body.length),
+        });
+      };
+      const error = await failed(fetchAuditMetadata(contract(), TOKEN, end, fake, sink)),
+        state = sink.state("run");
+      assert.equal(calls, 1);
+      assert.deepEqual(readFileSync(state.rawPath), body);
+      assert.equal(state.bytes, body.length);
+      assert.equal(state.sha256, hash(body));
+      assert(
+        state.rawClosed &&
+          state.rawFsynced &&
+          state.actualFileVerified &&
+          state.finalReceiptWritten,
+      );
+      assert.equal(state.complete, false);
+      assert.equal(state.rawEOF, fault !== "read");
+      assert.equal(state.httpStatus, fault === "status" ? 503 : 200);
+      assert.equal(error.receipt.bytes, body.length);
+      assert.equal(error.receipt.sha256, hash(body));
+      assert(!error.message.includes(TOKEN) && !error.message.includes("SIGNED_DO_NOT_LOG"));
+    });
+  }
+});
+test("actual sink write/close/content faults cannot credit received RAM bytes or continue to next metadata endpoint", async () => {
+  for (const fault of ["write", "close", "content"]) {
+    await temporary(async (owner) => {
+      let triggered = false,
+        calls = 0;
+      const end = deadline(),
+        body = Buffer.from('{"x":1}');
+      const sink = createDurableMetadataSink(owner, end, {
+        write(fd, bytes, offset, length, kind) {
+          if (kind === "raw" && !triggered && fault === "write") {
+            triggered = true;
+            writeSync(fd, bytes, offset, 3);
+            throw new Error("actual partial raw FD fault");
+          }
+          if (kind === "raw" && fault === "content") {
+            triggered = true;
+            return writeSync(fd, Buffer.alloc(length, 0x78), 0, length);
+          }
+          return writeSync(fd, bytes, offset, length);
+        },
+        close(fd, kind) {
+          closeSync(fd);
+          if (kind === "raw" && !triggered && fault === "close") {
+            triggered = true;
+            throw new Error("actual raw close fault");
+          }
+        },
+      });
+      const fake: AuditFetch = async (url) => {
+        calls++;
+        return response(url, chunks([body]), 200, {
+          "content-type": "application/json",
+          "content-length": String(body.length),
+        });
+      };
+      const error = await failed(fetchAuditMetadata(contract(), TOKEN, end, fake, sink)),
+        state = sink.state("run"),
+        actual = readFileSync(state.rawPath);
+      assert(triggered);
+      assert.equal(calls, 1);
+      assert.equal(state.complete, false);
+      assert.equal(state.bytes, actual.length);
+      assert.equal(state.sha256, hash(actual));
+      assert.equal(error.receipt.bytes, actual.length);
+      assert.equal(error.receipt.sha256, hash(actual));
+      if (fault === "write") {
+        assert.equal(actual.length, 3);
+        assert.equal(
+          error.metadata?.raw.run?.length,
+          0,
+          "RAM capture is not the actual partial FD authority",
+        );
+        assert(state.rawWriteFailed);
+      }
+      if (fault === "close") {
+        assert.equal(error.receipt.phase, "metadata-close");
+        assert(state.rawCloseFailed);
+      }
+      if (fault === "content") {
+        assert.notDeepEqual(actual, body);
+        assert.equal(error.receipt.phase, "metadata-close");
+      }
+    });
+  }
+});
+test("full successful metadata bodies are durable before later endpoint and remain authentication-pending", async () => {
+  await temporary(async (owner) => {
+    const end = deadline(),
+      sink = createDurableMetadataSink(owner, end);
+    let calls = 0;
+    const fake: AuditFetch = async (url) => {
+      if (calls > 0) {
+        const previous = calls === 1 ? "run" : "artifacts";
+        assert(sink.state(previous).rawClosed && sink.state(previous).finalReceiptWritten);
+      }
+      calls++;
+      return response(url, "{}", 200, {
+        "content-type": "application/json",
+        "content-length": "2",
+      });
+    };
+    const result = await fetchAuditMetadata(contract(), TOKEN, end, fake, sink);
+    assert.equal(calls, 3);
+    assert.equal(result.receipts.length, 3);
+    for (const label of ["run", "artifacts", "jobs"] as const) {
+      const state = sink.state(label);
+      assert(
+        state.complete &&
+          state.rawClosed &&
+          state.rawFsynced &&
+          state.actualFileVerified &&
+          state.finalReceiptWritten,
+      );
+      assert.equal(state.authentication, "pending");
+      assert.equal(state.hardKillOutcome, "unknown");
+      assert.deepEqual(result.raw[label], readFileSync(state.rawPath));
+    }
+  });
+});
+test("invalid contract and pre-effect deadline leave mandatory sink owner empty", async () => {
+  await temporary(async (owner) => {
+    const end = deadline(),
+      sink = createDurableMetadataSink(owner, end);
+    let calls = 0;
+    const fake: AuditFetch = async () => {
+      calls++;
+      throw new Error("unreachable");
+    };
+    const invalid = contract();
+    Reflect.set(invalid.run, "headSha", "f".repeat(40));
+    await assert.rejects(fetchAuditMetadata(invalid, TOKEN, end, fake, sink));
+    await assert.rejects(fetchAuditMetadata(contract(), TOKEN, Date.now() - 1, fake, sink));
+    assert.equal(calls, 0);
+    assert.deepEqual(sink.states(), []);
+    assert.deepEqual(readdirSync(owner), []);
+  });
 });

@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { closeSync, constants, lstatSync, openSync, realpathSync, writeSync } from "node:fs";
 import { dirname, isAbsolute, resolve } from "node:path";
+import type { DurableMetadataSink, DurableMetadataState } from "./metadata-sink.ts";
 import {
   assertAuditArtifactBinding,
   officialArtifactListUrl,
@@ -22,7 +23,7 @@ export type AuditFetch = (url: string, init: RequestInit) => Promise<Response>;
 const CHUNK_BYTES = 64 * 1024;
 const METADATA_BYTES = 2 * 1024 * 1024;
 const WORK_MS = 25 * 60 * 1000;
-interface SafeReceipt {
+export interface SafeReceipt {
   operation: "artifact" | "metadata";
   authorityUrl: string;
   deadlineMs: number;
@@ -39,6 +40,7 @@ interface SafeReceipt {
   localOutputCreated: boolean;
   localCloseFailed: boolean;
   failureKind: string | null;
+  durableMetadata?: DurableMetadataState;
 }
 export interface ArtifactDownloadReceipt extends SafeReceipt {
   operation: "artifact";
@@ -189,6 +191,7 @@ export async function fetchAuditMetadata(
   token: string,
   deadlineMs: number,
   fetchImpl: AuditFetch = fetch,
+  sink?: DurableMetadataSink,
 ): Promise<{
   fetched: { run: unknown; artifacts: unknown; jobs: unknown };
   raw: { run: Buffer; artifacts: Buffer; jobs: Buffer };
@@ -197,6 +200,7 @@ export async function fetchAuditMetadata(
   parseAuditContract(contract);
   const headers = tokenHeaders(token);
   time(deadlineMs);
+  sink?.assertDeadline(deadlineMs);
   const timer = clock(deadlineMs),
     receipts: SafeReceipt[] = [],
     rawMetadata: { run?: Buffer; artifacts?: Buffer; jobs?: Buffer } = {};
@@ -210,12 +214,72 @@ export async function fetchAuditMetadata(
     receipts.push(result);
     try {
       timer.check();
+      result.phase = "metadata-intent";
+      sink?.begin(label);
+      timer.check();
       result.phase = "official-metadata";
       result.officialRequests++;
       const response = await timer.wait(() =>
         fetchImpl(url, { headers, redirect: "manual", signal: timer.signal }),
       );
       result.officialStatus = response.status;
+      result.phase = "metadata-response";
+      sink?.recordResponse(label, response.status, response.headers);
+      if (response.body !== null) {
+        const reader = response.body.getReader();
+        try {
+          result.phase = "metadata-body";
+          for (;;) {
+            timer.check();
+            const part = await timer.wait(() => reader.read());
+            if (part.done) break;
+            assert(part.value instanceof Uint8Array, "binary metadata chunk required");
+            assert(
+              result.bytes + part.value.byteLength <= METADATA_BYTES,
+              "official metadata exceeds fixed protocol cap",
+            );
+            for (let offset = 0; offset < part.value.byteLength; offset += CHUNK_BYTES) {
+              timer.check();
+              const chunk = part.value.subarray(
+                offset,
+                Math.min(offset + CHUNK_BYTES, part.value.byteLength),
+              );
+              // Real FD write+fsync MUST finish before transport retains this part.
+              sink?.append(label, chunk);
+              const retained = Buffer.from(chunk);
+              parts.push(retained);
+              hash.update(retained);
+              result.bytes += retained.length;
+            }
+          }
+        } finally {
+          void reader.cancel().catch(() => {});
+        }
+      }
+      timer.check();
+      result.phase = "metadata-close";
+      sink?.endBody(label);
+      if (sink) {
+        result.phase = "verify-durable-metadata";
+        const durable = sink.state(label);
+        assert(
+          durable.rawEOF && durable.rawFsynced && durable.rawClosed && durable.actualFileVerified,
+          "raw FD must be durable and closed before decode",
+        );
+        assert.equal(
+          durable.bytes,
+          result.bytes,
+          "durable raw FD length differs from parser bytes",
+        );
+        assert.equal(
+          durable.sha256,
+          hash.copy().digest("hex"),
+          "durable raw FD SHA differs from parser bytes",
+        );
+      }
+      // Full bounded HTTP body and safe status/headers now precede every
+      // semantic failure, including non200, Content-Length and fatal decode.
+      result.phase = "validate-metadata-http";
       assert.equal(response.status, 200, "official metadata must be HTTP200 without redirects");
       responseIdentity(response, url);
       assert(
@@ -226,27 +290,6 @@ export async function fetchAuditMetadata(
       );
       const expected = length(response.headers.get("content-length"), METADATA_BYTES, false);
       assert(response.body, "official JSON body required");
-      const reader = response.body.getReader();
-      try {
-        result.phase = "metadata-body";
-        for (;;) {
-          timer.check();
-          const part = await timer.wait(() => reader.read());
-          if (part.done) break;
-          assert(part.value instanceof Uint8Array, "binary metadata chunk required");
-          assert(
-            result.bytes + part.value.byteLength <= METADATA_BYTES,
-            "official metadata exceeds fixed protocol cap",
-          );
-          const chunk = Buffer.from(part.value);
-          parts.push(chunk);
-          hash.update(chunk);
-          result.bytes += chunk.length;
-        }
-      } finally {
-        void reader.cancel().catch(() => {});
-      }
-      timer.check();
       if (expected !== null) assert.equal(result.bytes, expected, "truncated official metadata");
       result.sha256 = hash.copy().digest("hex");
       result.phase = "parse-metadata";
@@ -255,10 +298,37 @@ export async function fetchAuditMetadata(
       rawMetadata[label] = raw;
       result.phase = "complete";
       result.complete = true;
+      if (sink) {
+        sink.finish(label, result);
+        result.durableMetadata = sink.state(label);
+        result.localOutputCreated = result.durableMetadata.rawCreated;
+        result.localCloseFailed = result.durableMetadata.rawCloseFailed;
+        assert(
+          result.durableMetadata.complete && result.durableMetadata.finalReceiptWritten,
+          "durable metadata final receipt unavailable",
+        );
+        assert.equal(result.durableMetadata.bytes, result.bytes);
+        assert.equal(result.durableMetadata.sha256, result.sha256);
+      }
       return { parsed, raw };
     } catch (error) {
       rawMetadata[label] = Buffer.concat(parts);
       result.sha256 = hash.copy().digest("hex");
+      result.complete = false;
+      result.failureKind =
+        error instanceof Error && /^[A-Za-z_]{1,64}$/u.test(error.name) ? error.name : "Error";
+      if (sink && sink.states().some((state) => state.label === label)) {
+        try {
+          sink.finish(label, result);
+        } catch {
+          /* already durable prefix/flags remain authoritative */
+        }
+        result.durableMetadata = sink.state(label);
+        result.localOutputCreated = result.durableMetadata.rawCreated;
+        result.localCloseFailed = result.durableMetadata.rawCloseFailed;
+        if (result.durableMetadata.bytes !== null) result.bytes = result.durableMetadata.bytes;
+        if (result.durableMetadata.sha256 !== null) result.sha256 = result.durableMetadata.sha256;
+      }
       throw fail(result, error);
     }
   }
