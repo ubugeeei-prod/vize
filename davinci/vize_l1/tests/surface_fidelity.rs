@@ -160,7 +160,8 @@ fn a_vue_template_keeps_its_authored_structure() {
     let adoption =
         "Misnested formatting end tag was repaired using the adoption agency recovery path.";
     let invalid = "Invalid end tag.";
-    let cases: [(&str, &str, &[&str], &str, &[&str]); 4] = [
+    type StructureCase<'a> = (&'a str, &'a str, &'a [&'a str], &'a str, &'a [&'a str]);
+    let cases: [StructureCase<'_>; 4] = [
         (
             "<p><ul><li>x</li></ul></p>",
             "p(ul(li))",
