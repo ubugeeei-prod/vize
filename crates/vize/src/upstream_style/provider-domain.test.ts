@@ -75,7 +75,7 @@ function produced(folder: string, file: string, lang: string, source: string, en
     signal: status.signal,
     error: status.error?.message ?? null,
   };
-  writeJson(join(folder, "status.json"), terminal);
+  writeJson(join(folder, "terminal.json"), terminal);
   const out = readFileSync(stdout);
   const err = readFileSync(stderr);
   let capture: { ok: true; raw: Buffer } | { ok: false; error: unknown };
@@ -119,6 +119,11 @@ await test("failed domain entry retains actual status and both streams before mi
     parse(readFileSync(join(root, "status.json"))),
     "actual failed child receipt",
   );
+  assert.deepEqual(parse(readFileSync(join(root, "terminal.json"))), {
+    status: 23,
+    signal: null,
+    error: null,
+  });
   assert.equal(status.status, 23);
   assert.equal(status.signal, null);
   assert.equal(status.error, null);
