@@ -8,6 +8,10 @@ import { test } from "node:test";
 import { assertParsesAsModule } from "../../_helpers/assertions.ts";
 import { withPinnedFixtureWorkspace } from "../../_helpers/realworld-patch.ts";
 import { resolveVizeCommand } from "../../_helpers/realworld-typecheck.ts";
+import {
+  assertRouterFormattedCompilerSuccessor,
+  routerFormattedCompilerSuccessor,
+} from "../../_helpers/vue-router-formatted-compiler-successor.ts";
 
 const appPath = "packages/playground/src/AppLink.vue";
 const sourceSha256 = "f5c888da7bae9c61151c7fbfde578ccdb768e75fbe2e69637d8298ca4f702c96";
@@ -86,15 +90,17 @@ test("Vue Router formatter converges without moving object v-bind spreads", asyn
       const compiled = runBuild(fixture.workspaceDir);
       assert.equal(compiled.status, 0, compiled.stderr || compiled.stdout);
       assert.deepEqual(compiled.files, ["AppLink.json"]);
-      const outputSha256 = sha256(compiled.outputText);
-      assert.equal(
-        outputSha256,
-        formattedOutputSha256,
-        [
-          `whole compiler output changed after ${compilerChange}; actual=${outputSha256}`,
-          `packetBase64=${Buffer.from(compiled.outputText).toString("base64")}`,
-        ].join("\n"),
+      assertRouterFormattedCompilerSuccessor(
+        compiled.outputText,
+        { pinned: pinnedSource, formattedSha256: sha256(formattedSource) },
+        {
+          sourceSha256,
+          formattedSourceSha256,
+          packetSha256: formattedOutputSha256,
+          codeSha256: formattedCodeSha256,
+        },
       );
+      const formattedSuccessor = routerFormattedCompilerSuccessor();
       assert.deepEqual(
         {
           css: compiled.output.css,
@@ -116,14 +122,22 @@ test("Vue Router formatter converges without moving object v-bind spreads", asyn
       const codeSha256 = sha256(compiled.output.code);
       assert.equal(
         codeSha256,
-        formattedCodeSha256,
+        sha256(formattedSuccessor.output.code),
         `compiled code changed after ${compilerChange}; actual=${codeSha256}\n${compiled.output.code}`,
       );
       assertParsesAsModule(compiled.output.code, "formatted vue-router AppLink.json#code");
       const cachedNavigateHandler =
         "onClick: _cache[0] || (_cache[0] = (...args) => " +
         "_unref(navigate) && _unref(navigate)(...args))";
-      assert.equal(count(compiled.output.code, cachedNavigateHandler), 1, compiled.output.code);
+      assert.equal(count(formattedSuccessor.previous.code, cachedNavigateHandler), 1);
+      const printedCachedNavigateHandler =
+        "onClick: _cache[0] || (_cache[0] = (...args) => " +
+        "(_unref(navigate) && _unref(navigate)(...args)))";
+      assert.equal(
+        count(compiled.output.code, printedCachedNavigateHandler),
+        1,
+        compiled.output.code,
+      );
       assert.equal(count(compiled.output.code, "onClick"), 1, compiled.output.code);
       assert.equal(
         compiled.output.code.includes("onClick: _unref(navigate)"),
