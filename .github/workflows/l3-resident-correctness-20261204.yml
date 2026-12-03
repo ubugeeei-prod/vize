@@ -12,7 +12,7 @@ jobs:
       CARGO_BUILD_JOBS: "2"
       CARGO_INCREMENTAL: "0"
       CARGO_NET_GIT_FETCH_WITH_CLI: "true"
-      C_SOURCE: 79bdb7b4816a0ff7b65fd5f2d7bdf403056a733e
+      C_SOURCE: e0acd9d80dbdc818f1a4e6c0bb9acb5d7dabab77
     defaults:
       run:
         shell: bash
@@ -30,8 +30,8 @@ jobs:
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         timeout-minutes: 3
         with:
-          ref: 79bdb7b4816a0ff7b65fd5f2d7bdf403056a733e
-          fetch-depth: 3
+          ref: e0acd9d80dbdc818f1a4e6c0bb9acb5d7dabab77
+          fetch-depth: 4
           path: source
           persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
@@ -47,7 +47,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$C_SOURCE"
           test -z "$(git status --porcelain --untracked-files=no)"
           git rev-parse HEAD HEAD^{tree} > evidence/source.txt
-          test "$(git rev-parse HEAD^)" = c572f884b0880a4dc9895a51d6f8c317647c5779
+          test "$(git rev-parse HEAD^)" = 79bdb7b4816a0ff7b65fd5f2d7bdf403056a733e
           git diff ec062b5343ba8ce917b3c621124f6516ae05a0cb..HEAD --stat > evidence/source-diff.txt
           sha256sum Cargo.lock crates/vize_incremental/providers/graph/Cargo.lock rust-toolchain.toml crates/vize_incremental/examples/resident_static_ab.rs ../tools-checkout/tools/qualification/l3-resident/validate.mts > evidence/inputs.sha256
           uname -a > evidence/host.txt
