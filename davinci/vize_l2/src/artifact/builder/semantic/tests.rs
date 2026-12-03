@@ -1,6 +1,6 @@
 extern crate std;
 
-use super::{CompleteTextTemplate, SemanticBuilder, StagedText, TextBuildError};
+use super::{CompleteTextTemplate, SemanticBuilder, StagedText, TextBuildError, TextField};
 use crate::artifact::{L2Template, L2TemplateError};
 use crate::attribute_text::{AttributeTextValue, ForeignAttribute};
 use crate::op::{Attribute, Namespace, Op};
@@ -198,6 +198,7 @@ fn a_missing_staged_slot_permanently_poisoned_close_cannot_publish_identity() {
     // vector or slot insertion API with which to manufacture this state.
     attrs.changed.push(StagedText {
         slot: usize::MAX,
+        field: TextField::Value,
         value: JsStringValue::Utf8("bad"),
     });
     assert!(matches!(
@@ -218,6 +219,196 @@ fn a_missing_staged_slot_permanently_poisoned_close_cannot_publish_identity() {
         }
     ));
     assert_eq!(rejected.parts.root.ops.len(), 1);
+}
+
+#[test]
+fn semantic_identity_names_need_the_actual_slot_without_changed_rows() {
+    let arena = Allocator::new();
+    let owner = identity(&arena);
+    let other = identity(&arena);
+    assert!(owner.changed.is_empty());
+    let op = owner.view().region().ops().next().unwrap();
+    let mut slots = op.header().unwrap().attributes();
+    let actual = slots.next().unwrap();
+    assert_eq!(actual.name(), JsStringValue::Utf8("data-value"));
+    assert_eq!(actual.name_for(actual.attribute()), Ok(actual.name()));
+    assert_eq!(slots.next().unwrap().name(), JsStringValue::Utf8("hidden"));
+    let foreign = other
+        .view()
+        .region()
+        .ops()
+        .next()
+        .unwrap()
+        .header()
+        .unwrap()
+        .attributes()
+        .next()
+        .unwrap();
+    let copy = Attribute {
+        name: actual.attribute().name,
+        value: actual.attribute().value,
+        span: actual.attribute().span,
+    };
+    assert_eq!(actual.name_for(foreign.attribute()), Err(ForeignAttribute));
+    assert_eq!(actual.name_for(&copy), Err(ForeignAttribute));
+
+    let mut builder = SemanticBuilder::new(&arena, SOURCE).unwrap();
+    let mut attrs = builder.attributes();
+    let hidden = [104, 105, 100, 100, 101, 110];
+    attrs.boolean_named("hidden", JsStringValue::Utf16(&hidden), SPAN);
+    builder
+        .region()
+        .element("section", Namespace::Html, attrs, SPAN, |_, _| {})
+        .unwrap();
+    let equivalent = builder.finish().unwrap();
+    assert!(equivalent.changed.is_empty());
+    let slot = equivalent
+        .view()
+        .region()
+        .ops()
+        .next()
+        .unwrap()
+        .header()
+        .unwrap()
+        .attributes()
+        .next()
+        .unwrap();
+    assert_eq!(slot.name(), JsStringValue::Utf16(&hidden));
+    assert_eq!(slot.value(), AttributeTextValue::Boolean);
+}
+
+#[test]
+fn semantic_name_and_value_roles_share_a_slot_without_aliasing_other_fields() {
+    let arena = Allocator::new();
+    let mut builder = SemanticBuilder::new(&arena, SOURCE).unwrap();
+    let mut attrs = builder.attributes();
+    let lone = arena.as_oxc().alloc_slice_copy(&[0xd800, 114, 101, 102]);
+    attrs.text_named(
+        "class",
+        JsStringValue::Utf8("key"),
+        "&amp;",
+        JsStringValue::Utf8("&"),
+        SPAN,
+    );
+    attrs.boolean_named("ref", JsStringValue::Utf16(lone), SPAN);
+    attrs.text("class", "&amp;", JsStringValue::Utf8("&amp;"), SPAN);
+    builder
+        .region()
+        .element("section", Namespace::Html, attrs, SPAN, |_, _| {})
+        .unwrap();
+    let owner = builder.finish().unwrap();
+    assert_eq!(owner.changed.len(), 3);
+    let op = owner.view().region().ops().next().unwrap();
+    let mut slots = op.header().unwrap().attributes();
+    let key = slots.next().unwrap();
+    assert_eq!(key.name(), JsStringValue::Utf8("key"));
+    assert_eq!(key.attribute().name, "class");
+    assert_eq!(
+        key.value(),
+        AttributeTextValue::Text(JsStringValue::Utf8("&"))
+    );
+    assert_eq!(key.attribute().value, Some("&amp;"));
+    let reference = slots.next().unwrap();
+    assert_eq!(reference.name(), JsStringValue::Utf16(lone));
+    assert_ne!(reference.name(), JsStringValue::Utf8("ref"));
+    assert_eq!(reference.value(), AttributeTextValue::Boolean);
+    let identity = slots.next().unwrap();
+    assert_eq!(identity.name(), JsStringValue::Utf8("class"));
+    assert_eq!(
+        identity.value(),
+        AttributeTextValue::Text(JsStringValue::Utf8("&amp;"))
+    );
+    assert_eq!(key.name_for(identity.attribute()), Err(ForeignAttribute));
+    assert_eq!(reference.value_for(key.attribute()), Err(ForeignAttribute));
+    assert!(op.projected_text().is_none());
+}
+
+#[test]
+fn semantic_name_rows_bind_after_vector_growth_and_survive_nested_owner_moves() {
+    let arena = Allocator::new();
+    let mut builder = SemanticBuilder::new(&arena, SOURCE).unwrap();
+    let mut attrs = builder.attributes();
+    let lone = arena.as_oxc().alloc_slice_copy(&[107, 101, 121, 0xdfff]);
+    attrs.text_named(
+        "raw-key",
+        JsStringValue::Utf16(lone),
+        "&amp;",
+        JsStringValue::Utf8("&"),
+        SPAN,
+    );
+    for _ in 0..128 {
+        attrs.boolean("padding", SPAN);
+    }
+    builder
+        .region()
+        .element("section", Namespace::Html, attrs, SPAN, |region, _| {
+            let mut child_attrs = region.attributes();
+            child_attrs.boolean_named("raw-child", JsStringValue::Utf8("key"), SPAN);
+            region
+                .component("Child", child_attrs, SPAN, |_, _| {})
+                .unwrap();
+        })
+        .unwrap();
+    let moved = alloc::boxed::Box::new(builder.finish().unwrap());
+    let root = moved.view().region().ops().next().unwrap();
+    let slot = root.header().unwrap().attributes().next().unwrap();
+    assert_eq!(slot.name(), JsStringValue::Utf16(lone));
+    assert_eq!(
+        slot.value(),
+        AttributeTextValue::Text(JsStringValue::Utf8("&"))
+    );
+    assert_eq!(root.header().unwrap().attributes().count(), 129);
+    let child = root.children().unwrap().ops().next().unwrap();
+    let child_slot = child.header().unwrap().attributes().next().unwrap();
+    assert_eq!(child_slot.name(), JsStringValue::Utf8("key"));
+    assert_eq!(slot.name_for(child_slot.attribute()), Err(ForeignAttribute));
+    assert_eq!(child_slot.name_for(slot.attribute()), Err(ForeignAttribute));
+}
+
+#[test]
+fn raw_conversion_drops_changed_name_and_value_rows_without_rewriting_raw_storage() {
+    let arena = Allocator::new();
+    let mut builder = SemanticBuilder::new(&arena, SOURCE).unwrap();
+    let mut attrs = builder.attributes();
+    attrs.text_named(
+        "raw-class",
+        JsStringValue::Utf8("class"),
+        "&amp;",
+        JsStringValue::Utf8("&"),
+        SPAN,
+    );
+    builder
+        .region()
+        .element("section", Namespace::Html, attrs, SPAN, |_, _| {})
+        .unwrap();
+    let complete = builder.finish().unwrap();
+    {
+        let op = complete.view().region().ops().next().unwrap();
+        let slot = op.header().unwrap().attributes().next().unwrap();
+        assert_eq!(slot.name(), JsStringValue::Utf8("class"));
+        assert_eq!(
+            slot.value(),
+            AttributeTextValue::Text(JsStringValue::Utf8("&"))
+        );
+    }
+    let mut parts = complete.into_parts();
+    let Some(Op::Element(element)) = parts.root.ops.first_mut() else {
+        panic!("header")
+    };
+    assert_eq!(element.attributes.first().unwrap().name, "raw-class");
+    assert_eq!(element.attributes.first().unwrap().value, Some("&amp;"));
+    element.attributes.clear();
+    element.attributes.push(Attribute {
+        name: "raw-class",
+        value: Some("&amp;"),
+        span: SPAN,
+    });
+    let ordinary = L2Template::try_new(parts).unwrap();
+    let Some(Op::Element(element)) = ordinary.root().ops.first() else {
+        panic!("header")
+    };
+    assert_eq!(element.attributes.first().unwrap().name, "raw-class");
+    assert_eq!(element.attributes.first().unwrap().value, Some("&amp;"));
 }
 
 #[test]

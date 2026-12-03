@@ -25,13 +25,21 @@ pub struct RejectedTextTemplate<'a> {
     pub parts: Box<L2TemplateParts<'a>>,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum TextField {
+    Name,
+    Value,
+}
+
 struct ChangedText<'a> {
     attribute: NonNull<Attribute<'a>>,
+    field: TextField,
     value: JsStringValue<'a>,
 }
 
 struct StagedText<'a> {
     slot: usize,
+    field: TextField,
     value: JsStringValue<'a>,
 }
 
@@ -52,8 +60,9 @@ impl TextLedger<'_> {
 
 /// Unbound producer assertions. No raw attribute/vector insertion is exposed.
 ///
-/// Each text slot explicitly supplies its cooked code units, even when they
-/// equal the raw value. This alone does not confer original-source authority.
+/// Each slot explicitly supplies semantic name/value code units, even when
+/// they equal raw storage. The convenience pushes assert an identity name.
+/// This alone does not confer original-source authority.
 /// There is no raw-header bypass:
 ///
 /// ```compile_fail
@@ -72,8 +81,14 @@ pub struct PreparedTextAttributes<'a> {
 impl<'a> PreparedTextAttributes<'a> {
     /// An actual bare boolean attribute, with no text value.
     pub fn boolean(&mut self, name: &'a str, span: Span) {
+        self.boolean_named(name, JsStringValue::Utf8(name), span);
+    }
+
+    /// Preserve the raw name and explicitly supply its semantic code units.
+    pub fn boolean_named(&mut self, raw_name: &'a str, name: JsStringValue<'a>, span: Span) {
+        self.stage_name(raw_name, name);
         self.raw.push(Attribute {
-            name,
+            name: raw_name,
             value: None,
             span,
         });
@@ -81,17 +96,41 @@ impl<'a> PreparedTextAttributes<'a> {
 
     /// Preserve raw storage and separately assert the semantic text value.
     pub fn text(&mut self, name: &'a str, raw: &'a str, cooked: JsStringValue<'a>, span: Span) {
+        self.text_named(name, JsStringValue::Utf8(name), raw, cooked, span);
+    }
+
+    /// Each name/value role is asserted before its actual header is closed.
+    pub fn text_named(
+        &mut self,
+        raw_name: &'a str,
+        name: JsStringValue<'a>,
+        raw: &'a str,
+        cooked: JsStringValue<'a>,
+        span: Span,
+    ) {
+        self.stage_name(raw_name, name);
         if cooked != JsStringValue::Utf8(raw) {
             self.changed.push(StagedText {
                 slot: self.raw.len(),
+                field: TextField::Value,
                 value: cooked,
             });
         }
         self.raw.push(Attribute {
-            name,
+            name: raw_name,
             value: Some(raw),
             span,
         });
+    }
+
+    fn stage_name(&mut self, raw: &'a str, name: JsStringValue<'a>) {
+        if name != JsStringValue::Utf8(raw) {
+            self.changed.push(StagedText {
+                slot: self.raw.len(),
+                field: TextField::Name,
+                value: name,
+            });
+        }
     }
 }
 
@@ -176,9 +215,21 @@ impl<'a> CompleteTextTemplate<'a> {
 
     // Presence only: identity is exposed solely by an authenticated TextSlot.
     pub(crate) fn changed_value(&self, attribute: &Attribute<'a>) -> Option<JsStringValue<'a>> {
-        let key = NonNull::from(attribute);
+        self.changed_field(attribute, TextField::Value)
+    }
+
+    pub(crate) fn changed_name(&self, attribute: &Attribute<'a>) -> Option<JsStringValue<'a>> {
+        self.changed_field(attribute, TextField::Name)
+    }
+
+    fn changed_field(
+        &self,
+        attribute: &Attribute<'a>,
+        field: TextField,
+    ) -> Option<JsStringValue<'a>> {
+        let key = (NonNull::from(attribute), field);
         self.changed
-            .binary_search_by_key(&key, |row| row.attribute)
+            .binary_search_by_key(&key, |row| (row.attribute, row.field))
             .ok()
             .and_then(|index| self.changed.get(index))
             .map(|row| row.value)
@@ -234,7 +285,8 @@ impl<'a> SemanticBuilder<'a> {
                         parts: Box::new(template.into_parts()),
                     });
                 }
-                text.changed.sort_unstable_by_key(|row| row.attribute);
+                text.changed
+                    .sort_unstable_by_key(|row| (row.attribute, row.field));
                 Ok(CompleteTextTemplate {
                     template,
                     changed: text.changed,
@@ -474,6 +526,7 @@ impl<'a> SemanticRegion<'_, 'a> {
             ))?;
             self.text.changed.push(ChangedText {
                 attribute: NonNull::from(attribute),
+                field: staged.field,
                 value: staged.value,
             });
         }

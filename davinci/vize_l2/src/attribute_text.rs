@@ -1,7 +1,8 @@
 //! Neutral rooted text views from a privately complete semantic owner.
 //!
 //! Raw Parts, equal headers, cloned attributes and arbitrary lookup indices
-//! cannot construct these capabilities. Projected text remains unavailable.
+//! cannot construct these name/value capabilities. Projected text remains
+//! unavailable. Grammar and original-source custody remain producer contracts.
 
 use crate::op::{Attribute, Op, Region};
 use vize_l0::js_string::JsStringValue;
@@ -129,6 +130,21 @@ impl<'o, 'a> TextHeader<'o, 'a> {
 impl<'o, 'a> TextSlot<'o, 'a> {
     pub fn attribute(self) -> &'o Attribute<'a> {
         self.actual
+    }
+
+    /// Semantic name from this exact rooted slot, including UTF16 code units.
+    pub fn name(self) -> JsStringValue<'a> {
+        self.root
+            .owner
+            .changed_name(self.actual)
+            .unwrap_or(JsStringValue::Utf8(self.actual.name))
+    }
+
+    pub fn name_for(self, actual: &Attribute<'a>) -> Result<JsStringValue<'a>, ForeignAttribute> {
+        if !core::ptr::eq(self.actual, actual) {
+            return Err(ForeignAttribute);
+        }
+        Ok(self.name())
     }
 
     pub fn value(self) -> AttributeTextValue<'a> {
