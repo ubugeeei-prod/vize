@@ -215,6 +215,7 @@ impl EvaluatedStyle<'_> {
 /// assert!(response.process().status().is_none());
 /// assert!(response.process().stdout().is_empty());
 /// assert!(response.process().stderr().is_empty());
+/// assert!(response.process().response().is_empty());
 /// ```
 pub fn evaluate<'a>(
     node: &OsStr,
