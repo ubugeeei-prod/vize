@@ -4,6 +4,7 @@ use super::{Diagnostics, resolve_test_tsgo_binary, snapshot_project_diagnostics}
 use vize_carton::cstr;
 
 mod contexts;
+mod metadata_owners;
 
 const LIBS: &str = r#"import type { VNode } from "vue";
 
