@@ -133,7 +133,7 @@ fn allocator_and_instruction_controls() {
     instruction::initialize();
     require_actual_allocator_hooks();
     if count_instructions {
-        let id = "versioned-lint-workspace-edit/instruction-positive";
+        let id = "versioned-lint-workspace-edit.instruction-positive";
         instruction::record(
             id,
             "crates/vize_maestro/src/ide/code_action/versioned_lint_edits/checked_plan_probe.rs",
@@ -245,7 +245,7 @@ fn whole_workspace_edit_cost() {
                 black_box(&edits),
             )
         };
-        let id = ["versioned-lint-workspace-edit/", label].concat();
+        let id = ["versioned-lint-workspace-edit.", label].concat();
         let (actual, metrics) = if count_instructions {
             instruction::record(
                 &id,
