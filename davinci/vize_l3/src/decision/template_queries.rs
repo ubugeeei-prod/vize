@@ -2,7 +2,10 @@
 //! The existing ordinary L2 result container keeps resident query APIs unchanged.
 //! Its arena-independent values grant no native-output or source authority.
 
-use super::static_owner::{Blockers, Contribution, State, StaticOwner, Summary, remarks};
+use super::static_owner::{
+    Blockers, ComponentState, Contribution, ElementState, SlotState, StaticOwner, Summary,
+    children_namespace, remarks,
+};
 use vize_l0::pass::{PassFailure, PassObserver, Pipeline, RemarkSink, run_grouped_pipeline};
 use vize_l0::{Span, ensure_sufficient_stack, id::NodeId};
 use vize_l2::analysis::static_facts::{
@@ -108,6 +111,7 @@ struct Children {
     blockers: Blockers,
 }
 impl Children {
+    #[inline]
     fn empty() -> Self {
         Self {
             facts: Summary::empty(),
@@ -152,7 +156,6 @@ impl<P: ProvenanceSink, R: RemarkSink> Walk<'_, P, R> {
 
     fn op(&mut self, op: &Op<'_>, ns: Namespace, depth: u32) -> Contribution {
         let id = self.ids.mint();
-        let mut state = State::enter(op, ns);
         match op {
             Op::Element(element) => {
                 let inner = complexity::owner_bindings(
@@ -161,16 +164,17 @@ impl<P: ProvenanceSink, R: RemarkSink> Walk<'_, P, R> {
                     depth,
                     &mut self.complexity,
                 );
-                let children = self.region(&element.children.ops, state.children_namespace, inner);
-                state.children(children.facts);
-                let (fact, contribution) = state.finish();
-                if let Some(fact) = fact {
-                    self.publish(id, "ui.element", element.span, fact);
-                    if R::ENABLED {
-                        remarks::element(self.remarks, element, fact, &children.blockers);
-                    }
+                let children = self.region(
+                    &element.children.ops,
+                    children_namespace(element.namespace, element.tag),
+                    inner,
+                );
+                let (fact, contribution) = ElementState::new(element).finish(children.facts);
+                self.publish(id, "ui.element", element.span, fact);
+                if R::ENABLED {
+                    remarks::element(self.remarks, element, fact, &children.blockers);
                 }
-                return contribution;
+                contribution
             }
             Op::Component(component) => {
                 let inner = complexity::owner_bindings(
@@ -179,27 +183,31 @@ impl<P: ProvenanceSink, R: RemarkSink> Walk<'_, P, R> {
                     depth,
                     &mut self.complexity,
                 );
-                let children =
-                    self.region(&component.children.ops, state.children_namespace, inner);
-                state.children(children.facts);
-                let (fact, contribution) = state.finish();
-                if let Some(fact) = fact {
-                    self.publish(id, "ui.component", component.span, fact);
-                    if R::ENABLED {
-                        remarks::component(self.remarks, component, fact);
-                    }
+                let children = self.region(&component.children.ops, ns, inner);
+                let (fact, contribution) =
+                    ComponentState::new(component, ns).finish(children.facts);
+                self.publish(id, "ui.component", component.span, fact);
+                if R::ENABLED {
+                    remarks::component(self.remarks, component, fact);
                 }
-                return contribution;
+                contribution
             }
-            Op::Text(_) | Op::Comment(_) => {}
-            Op::Interpolation(value) | Op::ChildValue(value) => {
-                complexity::score(value.expression, id, depth, &mut self.complexity)
+            Op::Text(_) => Contribution::text(),
+            Op::Comment(_) => Contribution::comment(),
+            Op::Interpolation(value) => {
+                complexity::score(value.expression, id, depth, &mut self.complexity);
+                Contribution::interpolation()
+            }
+            Op::ChildValue(value) => {
+                complexity::score(value.expression, id, depth, &mut self.complexity);
+                Contribution::dynamic()
             }
             Op::If(test) => {
                 for (index, branch) in test.branches.iter().enumerate() {
                     complexity::score_branch(branch, index, id, depth, &mut self.complexity);
                     self.region(&branch.region.ops, ns, depth + 1);
                 }
+                Contribution::dynamic()
             }
             Op::And(and) => {
                 complexity::score_structure(
@@ -211,6 +219,7 @@ impl<P: ProvenanceSink, R: RemarkSink> Walk<'_, P, R> {
                 );
                 complexity::score(and.left, id, depth, &mut self.complexity);
                 self.region(&and.region.ops, ns, depth + 1);
+                Contribution::dynamic()
             }
             Op::For(iteration) => {
                 let source = iteration.binding.source;
@@ -226,6 +235,7 @@ impl<P: ProvenanceSink, R: RemarkSink> Walk<'_, P, R> {
                 if let Some(empty) = iteration.empty_region() {
                     self.region(&empty.ops, ns, depth);
                 }
+                Contribution::dynamic()
             }
             Op::OriginalFor(iteration) => {
                 complexity::score_structure(
@@ -236,6 +246,7 @@ impl<P: ProvenanceSink, R: RemarkSink> Walk<'_, P, R> {
                     &mut self.complexity,
                 );
                 self.region(&iteration.region.ops, ns, depth + 1);
+                Contribution::dynamic()
             }
             Op::Slot(slot) => {
                 if let DynamicName::Dynamic(name) = slot.name {
@@ -248,8 +259,8 @@ impl<P: ProvenanceSink, R: RemarkSink> Walk<'_, P, R> {
                     &mut self.complexity,
                 );
                 self.region(&slot.fallback.ops, ns, depth);
+                SlotState::new(slot).finish()
             }
         }
-        state.finish().1
     }
 }

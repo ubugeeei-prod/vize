@@ -4,11 +4,14 @@
 //! namespace and slot-carrier rules. It neither invokes that producer nor
 //! reparses expressions; the common retained-expression classifier stays L2.
 
-use vize_l2::op::{BindingOp, Namespace, Op};
+#[cfg(feature = "static-hoist-decisions")]
+use vize_l2::op::{Namespace, Op};
 
 use super::StaticLevel;
 
 mod props;
+mod surface;
+pub(super) use surface::{ComponentState, ElementState, SlotState, children_namespace};
 #[cfg(feature = "template-queries")]
 pub(super) mod remarks;
 
@@ -32,6 +35,7 @@ impl HoistEligibility {
     }
 
     #[must_use]
+    #[inline]
     pub const fn props(self) -> bool {
         matches!(self, Self::Props | Self::SubtreeAndProps)
     }
@@ -51,29 +55,20 @@ pub struct StaticOwner {
 const _: () = assert!(core::mem::size_of::<StaticOwner>() == 5);
 
 #[derive(Clone, Copy)]
+#[cfg(feature = "static-hoist-decisions")]
 enum Kind {
-    Element {
-        props_static: bool,
-        has_props: bool,
-        blocked: bool,
-        slot_carrier: bool,
-    },
-    Component {
-        props_static: bool,
-        has_props: bool,
-    },
+    Element(ElementState),
+    Component(ComponentState),
     Text,
     Interpolation,
     Comment,
-    Slot {
-        props_static: bool,
-    },
+    Slot(SlotState),
     Dynamic,
 }
 
+#[cfg(feature = "static-hoist-decisions")]
 pub(super) struct State {
     kind: Kind,
-    namespace: Namespace,
     pub(super) children_namespace: Namespace,
     children: Summary,
 }
@@ -91,62 +86,36 @@ pub(super) struct Summary {
     nonempty: bool,
 }
 
+#[cfg(feature = "static-hoist-decisions")]
 impl State {
+    #[inline]
     pub(super) fn enter(op: &Op<'_>, inherited: Namespace) -> Self {
-        let (kind, namespace, children_namespace) = match op {
+        let (kind, children_namespace) = match op {
             Op::Element(element) => (
-                Kind::Element {
-                    props_static: props::all(&element.attributes, &element.bindings),
-                    has_props: !element.attributes.is_empty() || !element.bindings.is_empty(),
-                    blocked: element.tag == "svg" && !element.bindings.is_empty(),
-                    slot_carrier: element
-                        .bindings
-                        .iter()
-                        .any(|binding| matches!(binding, BindingOp::SlotContent(_))),
-                },
-                element.namespace,
-                match (element.namespace, element.tag) {
-                    (Namespace::Svg, "foreignObject" | "desc" | "title")
-                    | (Namespace::MathMl, "mi" | "mo" | "mn" | "ms" | "mtext") => Namespace::Html,
-                    (namespace, _) => namespace,
-                },
+                Kind::Element(ElementState::new(element)),
+                children_namespace(element.namespace, element.tag),
             ),
             Op::Component(component) => (
-                Kind::Component {
-                    props_static: props::all(&component.attributes, &component.bindings),
-                    has_props: !component.attributes.is_empty() || !component.bindings.is_empty(),
-                },
-                inherited,
+                Kind::Component(ComponentState::new(component, inherited)),
                 inherited,
             ),
-            Op::Slot(slot) => (
-                Kind::Slot {
-                    props_static: props::slot(slot),
-                },
-                inherited,
-                inherited,
-            ),
-            Op::Text(_) => (Kind::Text, inherited, inherited),
-            Op::Interpolation(_) => (Kind::Interpolation, inherited, inherited),
-            Op::Comment(_) => (Kind::Comment, inherited, inherited),
+            Op::Slot(slot) => (Kind::Slot(SlotState::new(slot)), inherited),
+            Op::Text(_) => (Kind::Text, inherited),
+            Op::Interpolation(_) => (Kind::Interpolation, inherited),
+            Op::Comment(_) => (Kind::Comment, inherited),
             Op::ChildValue(_) | Op::If(_) | Op::And(_) | Op::For(_) | Op::OriginalFor(_) => {
-                (Kind::Dynamic, inherited, inherited)
+                (Kind::Dynamic, inherited)
             }
         };
         Self {
             kind,
-            namespace,
             children_namespace,
-            children: Summary {
-                level: StaticLevel::Static,
-                nested: true,
-                native: true,
-                nonempty: false,
-            },
+            children: Summary::empty(),
         }
     }
 
     #[cfg(feature = "static-hoist-decisions")]
+    #[inline]
     pub(super) fn absorb(&mut self, child: Contribution) {
         self.children.level = match (self.children.level, child.level) {
             (StaticLevel::Dynamic, _) | (_, StaticLevel::Dynamic) => StaticLevel::Dynamic,
@@ -160,76 +129,63 @@ impl State {
         self.children.nonempty = true;
     }
 
-    #[cfg(feature = "template-queries")]
-    pub(super) fn children(&mut self, children: Summary) {
-        self.children = children;
-    }
-
+    #[inline]
     pub(super) fn finish(self) -> (Option<StaticOwner>, Contribution) {
-        let nested_static = self.children.nonempty && self.children.nested;
-        let owner = |static_level, props| StaticOwner {
-            static_level,
-            hoist: match (static_level == StaticLevel::Static, props) {
-                (false, false) => HoistEligibility::None,
-                (false, true) => HoistEligibility::Props,
-                (true, false) => HoistEligibility::Subtree,
-                (true, true) => HoistEligibility::SubtreeAndProps,
-            },
-            nested_static,
-            native_descendants: self.children.native,
-            foreign: self.namespace != Namespace::Html,
-        };
-        let contribution = |level, nested, native| Contribution {
-            level,
-            nested,
-            native,
-        };
         match self.kind {
-            Kind::Element {
-                props_static,
-                has_props,
-                blocked,
-                slot_carrier,
-            } => {
-                let level = if blocked || !props_static {
-                    StaticLevel::Dynamic
-                } else {
-                    self.children.level
-                };
-                (
-                    Some(owner(level, props_static && has_props)),
-                    contribution(
-                        if level == StaticLevel::Static {
-                            StaticLevel::Static
-                        } else {
-                            StaticLevel::Dynamic
-                        },
-                        !slot_carrier && props_static && (!self.children.nonempty || nested_static),
-                        !slot_carrier && self.children.native,
-                    ),
-                )
+            Kind::Element(state) => {
+                let (owner, contribution) = state.finish(self.children);
+                (Some(owner), contribution)
             }
-            Kind::Component {
-                props_static,
-                has_props,
-            } => (
-                Some(owner(StaticLevel::Dynamic, props_static && has_props)),
-                contribution(StaticLevel::Dynamic, false, false),
-            ),
-            Kind::Text => (None, contribution(StaticLevel::Static, true, true)),
-            Kind::Interpolation => (None, contribution(StaticLevel::DynamicText, true, true)),
-            Kind::Comment => (None, contribution(StaticLevel::Dynamic, false, true)),
-            Kind::Slot { props_static } => (
-                None,
-                contribution(StaticLevel::Dynamic, props_static, false),
-            ),
-            Kind::Dynamic => (None, contribution(StaticLevel::Dynamic, false, false)),
+            Kind::Component(state) => {
+                let (owner, contribution) = state.finish(self.children);
+                (Some(owner), contribution)
+            }
+            Kind::Text => (None, Contribution::text()),
+            Kind::Interpolation => (None, Contribution::interpolation()),
+            Kind::Comment => (None, Contribution::comment()),
+            Kind::Slot(state) => (None, state.finish()),
+            Kind::Dynamic => (None, Contribution::dynamic()),
         }
     }
 }
 
-#[cfg(feature = "template-queries")]
+impl Contribution {
+    #[inline]
+    pub(super) const fn text() -> Self {
+        Self {
+            level: StaticLevel::Static,
+            nested: true,
+            native: true,
+        }
+    }
+    #[inline]
+    pub(super) const fn interpolation() -> Self {
+        Self {
+            level: StaticLevel::DynamicText,
+            nested: true,
+            native: true,
+        }
+    }
+    #[inline]
+    pub(super) const fn comment() -> Self {
+        Self {
+            level: StaticLevel::Dynamic,
+            nested: false,
+            native: true,
+        }
+    }
+    #[inline]
+    pub(super) const fn dynamic() -> Self {
+        Self {
+            level: StaticLevel::Dynamic,
+            nested: false,
+            native: false,
+        }
+    }
+}
+
 impl Summary {
+    #[inline]
     pub(super) fn empty() -> Self {
         Self {
             level: StaticLevel::Static,
@@ -239,6 +195,8 @@ impl Summary {
         }
     }
 
+    #[cfg(feature = "template-queries")]
+    #[inline]
     pub(super) fn absorb(&mut self, child: Contribution) {
         self.level = match (self.level, child.level) {
             (StaticLevel::Dynamic, _) | (_, StaticLevel::Dynamic) => StaticLevel::Dynamic,

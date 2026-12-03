@@ -89,6 +89,7 @@ pub struct OwnerAnalysis {
 impl OwnerAnalysis {
     /// Record or replace an ordinary query observation at its stage-local id.
     /// Native consumers still require their own immutable owner-bound analysis.
+    #[inline]
     pub fn insert(&mut self, id: NodeId, fact: StaticAnalysis) {
         let index = id.index_usize();
         let code = Code::of(fact);
