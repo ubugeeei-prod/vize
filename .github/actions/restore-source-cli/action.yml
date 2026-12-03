@@ -17,6 +17,9 @@ runs:
         name: source-cli-${{ github.run_id }}-${{ steps.producer.outputs.producer-attempt }}
         path: ${{ runner.temp }}/source-cli
         digest-mismatch: error
+    - name: Install the checkout-selected Rust toolchain before identity verification
+      shell: bash
+      run: rustup toolchain install --no-self-update
     - name: Validate and install original producer binaries and receipt
       shell: bash
       env:
