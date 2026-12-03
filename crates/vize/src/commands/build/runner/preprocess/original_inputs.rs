@@ -2,8 +2,18 @@
 use super::{Job, pending_blocks};
 use serde_json::{Value, json};
 use vize_l0::Allocator;
+use vize_l0::config::{VueDialect, VueVersion};
 use vize_l1::container::vue::{DescriptorIssueCode, DescriptorOptions, Vue};
+use vize_l1::markup::SurfaceParseOptions;
 use vize_l1_to_l2::style::preprocess_inputs::{OriginalPreprocessorInput, PreprocessorInputIssue};
+
+fn options() -> DescriptorOptions {
+    DescriptorOptions {
+        version: VueVersion::V3,
+        dialect: VueDialect::Vue,
+        template: SurfaceParseOptions::default(),
+    }
+}
 
 fn record(id: &str, value: Value) {
     let Some(root) = std::env::var_os("VIZE_UPSTREAM_INPUT_RECORDS") else {
@@ -66,7 +76,7 @@ fn compare_complete_jobs(id: &str, source: &str) {
     let source = vize_carton::source_io::read_to_string(&path).unwrap();
     let absolute = std::path::absolute(&path).unwrap();
     let arena = Allocator::default();
-    let owner = Vue.observe_descriptor(&arena, &source, DescriptorOptions::default());
+    let owner = Vue.observe_descriptor(&arena, &source, options());
     let inputs = owner
         .admitted()
         .unwrap()
@@ -221,7 +231,7 @@ fn observer_records_opaque_and_external_policy_without_activating_a_replacement(
         let pending = pending_blocks(&path);
         assert_eq!(pending.len(), expected_jobs);
         let arena = Allocator::default();
-        let owner = Vue.observe_descriptor(&arena, source, DescriptorOptions::default());
+        let owner = Vue.observe_descriptor(&arena, source, options());
         assert!(
             owner
                 .admitted()
@@ -247,7 +257,7 @@ fn observer_records_opaque_and_external_policy_without_activating_a_replacement(
     let pending = pending_blocks(&path);
     assert_eq!(pending.len(), 1);
     let arena = Allocator::default();
-    let owner = Vue.observe_descriptor(&arena, opaque, DescriptorOptions::default());
+    let owner = Vue.observe_descriptor(&arena, opaque, options());
     let mut styles = owner.admitted().unwrap().styles();
     let opaque_style = styles.next().unwrap();
     assert!(matches!(
