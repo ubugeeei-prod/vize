@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "lsp/regression/instance-hover-lazy-return-14325",
+  "provenance": {
+    "fixCommit": "1fd6aa6a7cd4b2f3d09b3f0dd189ec698aa59e9b",
+    "issue": 14325,
+    "inputOrigin": "Exact Parent.vue and Child.vue from the existing native instance_hovers_name_the_public_instance regression; no input bytes changed",
+    "contractOrigin": "Unchanged complete hover.vize-lsp.json packets for the Vue template ref and InstanceType alias, verified by the actual native CLI test; its component-tag packet remains unchanged in the original native golden"
+  },
+  "files": [
+    {
+      "source": "Parent.vue.txt",
+      "runtimePath": "Parent.vue",
+      "sha256": "ee4de5274c39307518a3012dab9e16aaddd947d357efd3ddddacba4c40841661"
+    },
+    {
+      "source": "Child.vue.txt",
+      "runtimePath": "Child.vue",
+      "sha256": "742636fbcda3dc1705e810b0104e8ac2ad817e78f35e86c9b9d288df7886758d"
+    }
+  ],
+  "entry": "Parent.vue",
+  "expected": {
+    "source": "responses.expected.json",
+    "sha256": "8d9ad5f6c9fe04927f02ca470be3017d31743c7d609f91271733e44b79c093d4"
+  },
+  "method": "textDocument/hover",
+  "documentVersion": 1,
+  "initializationOptions": {
+    "lint": false,
+    "typecheck": true,
+    "hover": true,
+    "crossFile": false
+  },
+  "scope": "Two complete native instance-type hover packets retained while making recursive public-instance properties lazy; the existing native test additionally retains its original component-tag packet. Source-inspected registration grants no standalone whole-product execution credit"
+}

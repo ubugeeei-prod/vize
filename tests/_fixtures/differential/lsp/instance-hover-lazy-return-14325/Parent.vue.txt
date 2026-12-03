@@ -1,0 +1,12 @@
+<script setup lang="ts">
+import { useTemplateRef } from 'vue'
+import Child from './Child.vue'
+const child = useTemplateRef<InstanceType<typeof Child>>('child')
+type ChildInstance = InstanceType<typeof Child>
+declare const instance: ChildInstance
+console.log(child.value?.$props.title, instance.$props.title)
+</script>
+
+<template>
+  <Child ref="child" title="t" />
+</template>

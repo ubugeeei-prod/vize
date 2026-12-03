@@ -1,0 +1,46 @@
+[
+  {
+    "position": {
+      "line": 3,
+      "character": 6
+    },
+    "result": {
+      "contents": {
+        "kind": "markdown",
+        "value": "```typescript\nconst child: Readonly<ShallowRef<$ComponentInstance | null>>\n```"
+      },
+      "range": {
+        "end": {
+          "character": 11,
+          "line": 3
+        },
+        "start": {
+          "character": 6,
+          "line": 3
+        }
+      }
+    }
+  },
+  {
+    "position": {
+      "line": 5,
+      "character": 14
+    },
+    "result": {
+      "contents": {
+        "kind": "markdown",
+        "value": "```typescript\nconst instance: $ComponentInstance\n```"
+      },
+      "range": {
+        "end": {
+          "character": 22,
+          "line": 5
+        },
+        "start": {
+          "character": 14,
+          "line": 5
+        }
+      }
+    }
+  }
+]
