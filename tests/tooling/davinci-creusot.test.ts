@@ -77,7 +77,14 @@ function assertFullReplay(workflow: Workflow): void {
       assert.equal(step.if, "${{ always() }}");
       assert.equal(step.uses, "actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a");
     } else assert.equal(step.if, undefined);
-    assert.ok(step["continue-on-error"] === undefined || step["continue-on-error"] === false);
+    if (step.name === "Cache the Creusot toolchain") {
+      assert.equal(
+        step.uses,
+        "nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569",
+      );
+      assert.equal(step["continue-on-error"], true);
+    } else
+      assert.ok(step["continue-on-error"] === undefined || step["continue-on-error"] === false);
   }
 }
 
@@ -126,8 +133,11 @@ void test("the Creusot workflow replays every proof whenever a proved kernel cha
     "tools/ci/commands/editor-projection-mutants.ts",
     "tools/ci/commands/creusot-toolchain-custody.ts",
     "tools/ci/commands/creusot-metadata-capture.ts",
+    "tools/ci/commands/creusot-toolchain-transport.ts",
     "tools/ci/workflows/07-proofs-creusot/workflow.pkl",
     "tests/tooling/creusot-toolchain-custody.test.ts",
+    "tests/tooling/creusot-toolchain-transport.test.ts",
+    "tests/tooling/creusot-metadata-capture.test.ts",
     "tests/tooling/creusot-toolchain-workflow.test.ts",
     "tests/_fixtures/tooling/creusot/workflow-before-toolchain.json",
     "tests/formal/creusot/**",
@@ -149,7 +159,8 @@ void test("the Creusot workflow replays every proof whenever a proved kernel cha
   assertFullReplay(workflow);
   assert.ok(job["continue-on-error"] === undefined || job["continue-on-error"] === false);
   const runs = job.steps.flatMap((step) => {
-    assert.ok(step["continue-on-error"] === undefined || step["continue-on-error"] === false);
+    if (step.name !== "Cache the Creusot toolchain")
+      assert.ok(step["continue-on-error"] === undefined || step["continue-on-error"] === false);
     return step.run ? [[step["working-directory"] ?? ".", step.run.trim()]] : [];
   });
   assert.deepEqual(runs.at(-1), [

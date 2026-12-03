@@ -16,7 +16,10 @@ on:
       - tools/ci/commands/editor-projection-mutants.ts
       - tools/ci/commands/creusot-toolchain-custody.ts
       - tools/ci/commands/creusot-metadata-capture.ts
+      - tools/ci/commands/creusot-toolchain-transport.ts
       - tests/tooling/creusot-toolchain-custody.test.ts
+      - tests/tooling/creusot-toolchain-transport.test.ts
+      - tests/tooling/creusot-metadata-capture.test.ts
       - tests/tooling/creusot-toolchain-workflow.test.ts
       - tests/_fixtures/tooling/creusot/workflow-before-toolchain.json
       - tools/ci/workflows/07-proofs-creusot/workflow.pkl
@@ -75,7 +78,10 @@ on:
       - tools/ci/commands/editor-projection-mutants.ts
       - tools/ci/commands/creusot-toolchain-custody.ts
       - tools/ci/commands/creusot-metadata-capture.ts
+      - tools/ci/commands/creusot-toolchain-transport.ts
       - tests/tooling/creusot-toolchain-custody.test.ts
+      - tests/tooling/creusot-toolchain-transport.test.ts
+      - tests/tooling/creusot-metadata-capture.test.ts
       - tests/tooling/creusot-toolchain-workflow.test.ts
       - tests/_fixtures/tooling/creusot/workflow-before-toolchain.json
       - tools/ci/workflows/07-proofs-creusot/workflow.pkl
@@ -167,6 +173,7 @@ jobs:
             keep-derivations = true
             keep-outputs = true
       - name: Cache the Creusot toolchain
+        continue-on-error: true
         uses: nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569
         with:
           primary-key: creusot-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/nix/creusot/flake.nix', 'tools/nix/creusot/flake.lock') }}
@@ -189,6 +196,7 @@ jobs:
         with:
           name: creusot-toolchain-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/creusot-toolchain-custody
+          compression-level: 0
           if-no-files-found: error
           retention-days: 7
   prove:
@@ -218,6 +226,7 @@ jobs:
             keep-derivations = true
             keep-outputs = true
       - name: Cache the Creusot toolchain
+        continue-on-error: true
         uses: nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569 # v7
         with:
           primary-key: creusot-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/nix/creusot/flake.nix', 'tools/nix/creusot/flake.lock') }}
@@ -246,7 +255,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: creusot-proof-shell-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/creusot-toolchain-custody
+          path: "${{ runner.temp }}/creusot-toolchain-custody/toolchain.json\n${{ runner.temp }}/creusot-toolchain-custody/metadata-*/**"
           if-no-files-found: error
           retention-days: 7
   editor-projection-discovery:

@@ -6,7 +6,6 @@ import {
   mkdtempSync,
   mkdirSync,
   readFileSync,
-  readdirSync,
   realpathSync,
   rmSync,
   symlinkSync,
@@ -16,7 +15,8 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { captureMetadata } from "../../tools/ci/commands/creusot-metadata-capture.ts";
+import { gzipSync } from "node:zlib";
+import { ARCHIVE_NAME } from "../../tools/ci/commands/creusot-toolchain-transport.ts";
 import {
   closureDigest,
   digest,
@@ -74,9 +74,11 @@ const proofShell = {
   drvPath: `/nix/store/${"2".repeat(32)}-nix-shell.drv`,
   nativeBuildInputs: [{ drvPath: ROOT_DRV, outputPath: ROOT_OUT }],
 };
+const rawNar = Buffer.from("inert control bytes, not an actual store export");
+const compressedNar = gzipSync(rawNar);
 const manifest: Manifest = {
   schema: "vize.creusot.toolchain-prerequisite",
-  version: 4,
+  version: 5,
   role: "build-only",
   proofReplayed: false,
   context,
@@ -86,6 +88,14 @@ const manifest: Manifest = {
   closureSha256: closureDigest(closure),
   closure,
   proofShell,
+  transport: {
+    format: "nix-store-export-gzip",
+    file: ARCHIVE_NAME,
+    archiveSha256: digest(compressedNar),
+    archiveBytes: compressedNar.length,
+    narSha256: digest(rawNar),
+    narBytes: rawNar.length,
+  },
 };
 
 function record(value: unknown): Record<string, unknown> {
@@ -104,6 +114,13 @@ function rows(row: Record<string, unknown>): unknown[] {
 }
 type Mutation = [string, (row: Record<string, unknown>) => void];
 const mutations: Mutation[] = [
+  [
+    "old cache-only manifest",
+    (row) => {
+      row.version = 4;
+      delete row.transport;
+    },
+  ],
   [
     "role",
     (row) => {
@@ -217,12 +234,13 @@ execFileSync("git", ["sparse-checkout", "set", "tools/nix/creusot"], { cwd: sour
 execFileSync("git", ["checkout", "--quiet", "--detach", SOURCE], { cwd: source });
 const artifact = join(temp, "creusot-toolchain-custody");
 mkdirSync(artifact);
+writeFileSync(join(artifact, ARCHIVE_NAME), compressedNar);
 const bin = join(temp, "bin");
 mkdirSync(bin);
 const marker = join(temp, "unexpected-nix");
 for (const tool of ["nix", "nix-store", "nix-hash"]) {
   const path = join(bin, tool);
-  writeFileSync(path, `#!/bin/sh\n: > '${marker}'\nexit 77\n`);
+  writeFileSync(path, `#!/bin/sh\nprintf '%s\\n' '${tool} '"$*" > '${marker}'\nexit 77\n`);
   chmodSync(path, 0o755);
 }
 function runController(expectedSha: string, job = "prove") {
@@ -252,7 +270,11 @@ void test("valid CLI metadata reaches only an inert Nix trap, never a build", ()
   writeFileSync(join(artifact, "toolchain.json"), body);
   const result = runController(digest(body));
   assert.notEqual(result.status, 0);
-  assert.equal(existsSync(marker), true);
+  assert.equal(
+    readFileSync(marker, "utf8").trim(),
+    "nix-store --import",
+    "import must precede evaluation and physical replay validation",
+  );
   assert.match(result.stderr, /metadata command failed/);
   rmSync(marker);
 });
@@ -430,29 +452,6 @@ void test("shell validation uses the original nix-develop target before any proo
     }),
   );
 });
-void test("actual command raw bytes and status precede failed decoding or assertions", () => {
-  const directory = join(temp, "raw-control");
-  mkdirSync(directory);
-  assert.throws(() =>
-    captureMetadata(
-      [
-        process.execPath,
-        "-e",
-        "process.stdout.write(Buffer.from([255]));process.stderr.write('raw-error');process.exit(7)",
-      ],
-      directory,
-    ),
-  );
-  const file = readdirSync(directory).find((name) => name.endsWith(".status.json"));
-  assert(file);
-  const status: unknown = JSON.parse(readFileSync(join(directory, file), "utf8"));
-  const row = record(status);
-  assert.equal(row.exitCode, 7);
-  assert.equal(row.signal, null);
-  assert(typeof row.stdout === "string" && typeof row.stderr === "string");
-  assert.deepEqual(readFileSync(row.stdout), Buffer.from([255]));
-  assert.equal(readFileSync(row.stderr, "utf8"), "raw-error");
-});
 
 void test("serializer controls require the exact two known Nix output shapes", () => {
   let calls = 0;
@@ -479,21 +478,3 @@ for (const failure of ["process", "invalid-json", "unexpected-success"])
     );
     assert.equal(calls, 2);
   });
-void test("successful malformed JSON still retains raw bytes before parsing", () => {
-  const directory = join(temp, "json-control");
-  mkdirSync(directory);
-  const bytes = captureMetadata(
-    [process.execPath, "-e", "process.stdout.write('{');process.stderr.write('warning')"],
-    directory,
-  );
-  assert.throws(() => JSON.parse(bytes.toString("utf8")));
-  const file = readdirSync(directory).find((name) => name.endsWith(".status.json"));
-  assert(file);
-  const row = record(JSON.parse(readFileSync(join(directory, file), "utf8")));
-  assert.equal(row.exitCode, 0);
-  assert.equal(row.signal, null);
-  assert.equal(row.error, null);
-  assert(typeof row.stdout === "string" && typeof row.stderr === "string");
-  assert.equal(readFileSync(row.stdout, "utf8"), "{");
-  assert.equal(readFileSync(row.stderr, "utf8"), "warning");
-});

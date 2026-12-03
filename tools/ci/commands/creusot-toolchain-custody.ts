@@ -12,6 +12,12 @@ import {
 import { isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { captureMetadata } from "./creusot-metadata-capture.ts";
+import {
+  exportTransport,
+  importTransport,
+  parseTransport,
+  type Transport,
+} from "./creusot-toolchain-transport.ts";
 
 export const ROOT_DRV = "/nix/store/xihrr3vf0np1fnfvnk4h5r7w5a4m8w6k-creusot-wrapped.drv";
 export const ROOT_OUT = "/nix/store/jpjvdwmixgx4zcqfc4sdjql5f6v7fqzv-creusot-wrapped";
@@ -39,7 +45,7 @@ export interface ClosureRecord {
 }
 export interface Manifest {
   schema: "vize.creusot.toolchain-prerequisite";
-  version: 4;
+  version: 5;
   role: "build-only";
   proofReplayed: false;
   context: Context;
@@ -49,6 +55,7 @@ export interface Manifest {
   closureSha256: string;
   closure: ClosureRecord[];
   proofShell: ProofShell;
+  transport: Transport;
 }
 export type Command = (args: readonly string[], options?: { cwd: string }) => string;
 let captureDirectory: string | undefined;
@@ -224,9 +231,10 @@ export function parseManifest(
     "closureSha256",
     "closure",
     "proofShell",
+    "transport",
   ]);
   assert.equal(row.schema, "vize.creusot.toolchain-prerequisite");
-  assert.equal(row.version, 4);
+  assert.equal(row.version, 5);
   assert.equal(row.role, "build-only");
   assert.equal(row.proofReplayed, false);
   const parsedContext = parseContext(row.context);
@@ -236,13 +244,14 @@ export function parseManifest(
   assert.equal(text(row.sourceRecipeSha256, HEX64), recipeSha);
   const closure = parseClosure(row.closure);
   const proofShell = parseProofShell(row.proofShell);
+  const transport = parseTransport(row.transport);
   const closureSha256 = text(row.closureSha256, HEX64);
   assert.equal(closureSha256, closureDigest(closure));
   if (actual)
     assert.deepEqual(closure, parseClosure(actual), "restored closure differs from prerequisite");
   return {
     schema: "vize.creusot.toolchain-prerequisite",
-    version: 4,
+    version: 5,
     role: "build-only",
     proofReplayed: false,
     context: parsedContext,
@@ -252,6 +261,7 @@ export function parseManifest(
     closureSha256,
     closure,
     proofShell,
+    transport,
   };
 }
 export function storeClosure(run: Command = command): ClosureRecord[] {
@@ -284,7 +294,10 @@ export function requirePrerequisite(result: unknown, sha256: unknown): void {
   assert.equal(result, "success", "the actual toolchain prerequisite did not succeed");
   text(sha256, HEX64);
 }
-export function main(env: NodeJS.ProcessEnv = process.env, run: Command = command): void {
+export async function main(
+  env: NodeJS.ProcessEnv = process.env,
+  run: Command = command,
+): Promise<void> {
   const operation = env.TOOLCHAIN_OPERATION;
   assert(
     operation === "require" ||
@@ -344,20 +357,31 @@ export function main(env: NodeJS.ProcessEnv = process.env, run: Command = comman
       "protected prerequisite manifest digest changed",
     );
     manifest = parseManifest(saved.value, context, recipeSha);
+    await importTransport(
+      manifest.transport,
+      manifest.closure.map(({ path }) => path),
+      directory,
+      mkdtempSync(join(directory, "metadata-transport-verify-")),
+    );
   }
   const proofShell = evaluateProofShell(run);
   const attr = "path:./tools/nix/creusot#packages.x86_64-linux.default";
   assert.equal(run(["nix", "eval", "--raw", `${attr}.drvPath`]), ROOT_DRV);
   assert.equal(run(["nix", "eval", "--raw", `${attr}.outPath`]), ROOT_OUT);
   if (operation === "create") assert.equal(realpathSync(join(temp, "creusot")), ROOT_OUT);
-  // Hash physical NAR bytes; missing/evicted stores never fall back to cold replay.
+  // Imported transport bytes must match every sealed physical runtime NAR.
   const actual = storeClosure(run);
   if (operation === "create") {
     validateProofShell(run);
+    const transport = await exportTransport(
+      actual.map(({ path }) => path),
+      directory,
+      mkdtempSync(join(directory, "metadata-transport-create-")),
+    );
     manifest = parseManifest(
       {
         schema: "vize.creusot.toolchain-prerequisite",
-        version: 4,
+        version: 5,
         role: "build-only",
         proofReplayed: false,
         context,
@@ -367,6 +391,7 @@ export function main(env: NodeJS.ProcessEnv = process.env, run: Command = comman
         closureSha256: closureDigest(actual),
         closure: actual,
         proofShell,
+        transport,
       },
       context,
       recipeSha,
@@ -388,9 +413,10 @@ export function main(env: NodeJS.ProcessEnv = process.env, run: Command = comman
       toolchainRoot: ROOT_OUT,
       closureSha256: manifest.closureSha256,
       paths: actual.length,
+      transport: manifest.transport,
       proofReplayed: false,
     }),
   );
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

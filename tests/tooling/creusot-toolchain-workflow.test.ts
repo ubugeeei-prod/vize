@@ -40,6 +40,13 @@ function step(job: Record<string, unknown>, name: string): Record<string, unknow
   assert.equal(matches.length, 1, name);
   return matches[0]!;
 }
+function withoutOptionalCache(entry: Record<string, unknown>): Record<string, unknown> {
+  if (entry.name !== "Cache the Creusot toolchain") return entry;
+  assert.equal(entry["continue-on-error"], true);
+  const normalized = { ...entry };
+  delete normalized["continue-on-error"];
+  return normalized;
+}
 function validateWorkflow(value: Record<string, unknown>): void {
   assert.deepEqual(value.permissions, originalWorkflow.permissions);
   assert.deepEqual(value.env, originalWorkflow.env);
@@ -69,7 +76,9 @@ function validateWorkflow(value: Record<string, unknown>): void {
     "Retain the same-run toolchain custody metadata",
   ]);
   assert.deepEqual(
-    steps(producer).filter((entry) => !setupNames.has(String(entry.name))),
+    steps(producer)
+      .filter((entry) => !setupNames.has(String(entry.name)))
+      .map(withoutOptionalCache),
     steps(oldProof).filter((entry) => entry.name !== "Replay the proofs"),
   );
   assert.deepEqual(producer.outputs, { sha256: "${{ steps.toolchain.outputs.sha256 }}" });
@@ -83,7 +92,9 @@ function validateWorkflow(value: Record<string, unknown>): void {
   const restored = { ...proof };
   delete restored.needs;
   delete restored.if;
-  restored.steps = steps(proof).filter((entry) => !added.has(String(entry.name)));
+  restored.steps = steps(proof)
+    .filter((entry) => !added.has(String(entry.name)))
+    .map(withoutOptionalCache);
   assert.deepEqual(restored, oldProof, "original30m full proof recipe changed");
   const guard = step(proof, "Require the actual successful toolchain prerequisite");
   assert.equal(record(guard.env).TOOLCHAIN_RESULT, "${{ needs.prepare-toolchain.result }}");
@@ -94,8 +105,12 @@ function validateWorkflow(value: Record<string, unknown>): void {
   );
   assert.equal(guard.run, "node tools/ci/commands/creusot-toolchain-custody.ts");
   for (const job of [proof, producer]) {
+    for (const entry of steps(job)) {
+      if (entry.name !== "Cache the Creusot toolchain")
+        assert.equal(entry["continue-on-error"], undefined, "only the cache may be best effort");
+    }
     assert.deepEqual(
-      step(job, "Cache the Creusot toolchain"),
+      withoutOptionalCache(step(job, "Cache the Creusot toolchain")),
       step(oldProof, "Cache the Creusot toolchain"),
     );
     assert.deepEqual(
@@ -131,21 +146,50 @@ function validateWorkflow(value: Record<string, unknown>): void {
   assert.equal(diagnostics.uses, upload.uses);
   assert.deepEqual(record(diagnostics.with), {
     name: "creusot-proof-shell-${{ github.run_id }}-${{ github.run_attempt }}",
-    path: "${{ runner.temp }}/creusot-toolchain-custody",
+    path: "${{ runner.temp }}/creusot-toolchain-custody/toolchain.json\n${{ runner.temp }}/creusot-toolchain-custody/metadata-*/**",
     "if-no-files-found": "error",
     "retention-days": 7,
   });
   assert.deepEqual(record(upload.with), {
     name,
     path: "${{ runner.temp }}/creusot-toolchain-custody",
+    "compression-level": 0,
     "if-no-files-found": "error",
     "retention-days": 7,
   });
-  assert.equal(
-    record(step(proof, "Verify the restored physical toolchain closure").env)
-      .EXPECTED_TOOLCHAIN_MANIFEST_SHA256,
-    "${{ needs.prepare-toolchain.outputs.sha256 }}",
+  const verify = step(proof, "Verify the restored physical toolchain closure");
+  assert.deepEqual(verify, {
+    name: "Verify the restored physical toolchain closure",
+    env: {
+      TOOLCHAIN_OPERATION: "verify",
+      EXPECTED_TOOLCHAIN_MANIFEST_SHA256: "${{ needs.prepare-toolchain.outputs.sha256 }}",
+    },
+    run: "node tools/ci/commands/creusot-toolchain-custody.ts",
+  });
+  const proofNames = steps(proof).map((entry) => entry.name);
+  assert(proofNames.indexOf(guard.name) < proofNames.indexOf(download.name));
+  assert(proofNames.indexOf(download.name) < proofNames.indexOf(verify.name));
+  assert(proofNames.indexOf(verify.name) < proofNames.indexOf("Build the pinned toolchain"));
+  assert(
+    proofNames.indexOf("Build the pinned toolchain") < proofNames.indexOf("Replay the proofs"),
   );
+  const seal = step(producer, "Seal the actual build-only toolchain closure");
+  assert.deepEqual(seal, {
+    name: "Seal the actual build-only toolchain closure",
+    id: "toolchain",
+    env: { TOOLCHAIN_OPERATION: "create" },
+    run: "node tools/ci/commands/creusot-toolchain-custody.ts",
+  });
+  const plan = step(producer, "Validate the actual proof shell before building");
+  assert.deepEqual(plan, {
+    name: "Validate the actual proof shell before building",
+    env: { TOOLCHAIN_OPERATION: "plan-shell" },
+    run: "node tools/ci/commands/creusot-toolchain-custody.ts",
+  });
+  const producerNames = steps(producer).map((entry) => entry.name);
+  assert(producerNames.indexOf(plan.name) < producerNames.indexOf("Build the pinned toolchain"));
+  assert(producerNames.indexOf("Build the pinned toolchain") < producerNames.indexOf(seal.name));
+  assert(producerNames.indexOf(seal.name) < producerNames.indexOf(upload.name));
   for (const event of ["pull_request", "push"]) {
     const expected = record(record(originalWorkflow.on)[event]);
     const actual = record(record(value.on)[event]);
@@ -153,7 +197,10 @@ function validateWorkflow(value: Record<string, unknown>): void {
     const additions = [
       "tools/ci/commands/creusot-toolchain-custody.ts",
       "tools/ci/commands/creusot-metadata-capture.ts",
+      "tools/ci/commands/creusot-toolchain-transport.ts",
       "tests/tooling/creusot-toolchain-custody.test.ts",
+      "tests/tooling/creusot-toolchain-transport.test.ts",
+      "tests/tooling/creusot-metadata-capture.test.ts",
       "tests/tooling/creusot-toolchain-workflow.test.ts",
       "tests/_fixtures/tooling/creusot/workflow-before-toolchain.json",
       "tools/ci/workflows/07-proofs-creusot/workflow.pkl",
@@ -206,3 +253,93 @@ for (const [name, mutate] of [
     changed.jobs = jobs;
     assert.throws(() => validateWorkflow(changed));
   });
+
+for (const [name, mutate] of [
+  [
+    "disabled verify command",
+    (verify: Record<string, unknown>) => {
+      verify.run = "true";
+    },
+  ],
+  [
+    "wrong verify mode",
+    (verify: Record<string, unknown>) => {
+      verify.env = { ...record(verify.env), TOOLCHAIN_OPERATION: "create" };
+    },
+  ],
+  [
+    "best-effort verify",
+    (verify: Record<string, unknown>) => {
+      verify["continue-on-error"] = true;
+    },
+  ],
+  [
+    "conditional verify",
+    (verify: Record<string, unknown>) => {
+      verify.if = "${{ success() }}";
+    },
+  ],
+] as const)
+  void test(`owning workflow rejects ${name}`, () => {
+    const changed = record(structuredClone(actualWorkflow)),
+      jobs = record(changed.jobs),
+      proof = record(jobs.prove);
+    const verify = step(proof, "Verify the restored physical toolchain closure");
+    mutate(verify);
+    proof.steps = steps(proof).map((entry) => (entry.name === verify.name ? verify : entry));
+    jobs.prove = proof;
+    changed.jobs = jobs;
+    assert.throws(() => validateWorkflow(changed));
+  });
+for (const mode of ["missing", "after replay", "after build"])
+  void test(`owning workflow rejects verify ${mode}`, () => {
+    const changed = record(structuredClone(actualWorkflow)),
+      jobs = record(changed.jobs),
+      proof = record(jobs.prove);
+    const verify = step(proof, "Verify the restored physical toolchain closure"),
+      remaining = steps(proof).filter((entry) => entry.name !== verify.name);
+    if (mode !== "missing")
+      remaining.splice(
+        remaining.findIndex(
+          (entry) =>
+            entry.name ===
+            (mode === "after replay" ? "Replay the proofs" : "Build the pinned toolchain"),
+        ) + 1,
+        0,
+        verify,
+      );
+    proof.steps = remaining;
+    jobs.prove = proof;
+    changed.jobs = jobs;
+    assert.throws(() => validateWorkflow(changed));
+  });
+
+void test("owning workflow rejects a best-effort mandatory closure upload", () => {
+  const changed = record(structuredClone(actualWorkflow)),
+    jobs = record(changed.jobs),
+    producer = record(jobs["prepare-toolchain"]);
+  producer.steps = steps(producer).map((entry) =>
+    entry.name === "Retain the same-run toolchain custody metadata"
+      ? { ...entry, "continue-on-error": true }
+      : entry,
+  );
+  jobs["prepare-toolchain"] = producer;
+  changed.jobs = jobs;
+  assert.throws(() => validateWorkflow(changed));
+});
+void test("owning workflow rejects sealing before the actual toolchain build", () => {
+  const changed = record(structuredClone(actualWorkflow)),
+    jobs = record(changed.jobs),
+    producer = record(jobs["prepare-toolchain"]);
+  const seal = step(producer, "Seal the actual build-only toolchain closure"),
+    remaining = steps(producer).filter((entry) => entry.name !== seal.name);
+  remaining.splice(
+    remaining.findIndex((entry) => entry.name === "Build the pinned toolchain"),
+    0,
+    seal,
+  );
+  producer.steps = remaining;
+  jobs["prepare-toolchain"] = producer;
+  changed.jobs = jobs;
+  assert.throws(() => validateWorkflow(changed));
+});
