@@ -1,1 +1,1 @@
-import("yaml");
+await import("yaml");
