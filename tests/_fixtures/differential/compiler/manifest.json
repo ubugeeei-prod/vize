@@ -3143,7 +3143,7 @@
         "sha256": "953b1cc2871d125a7274ff2babd1a787c6b97e4df2d19574a9cf1f38d49ac45b",
         "cssPath": "scoped-css-string-ends/style.expected.css",
         "cssSha256": "b50e3f4fafe34258c4b3a3436a810d6389dd5888ed3cbee68279be510c7b7107",
-        "source": "compiler-cli-ssr-v1 on Layout.vue at the fix. Before it, `.title` stayed unscoped after the escaped backslash in `\"\\\\\"` (plain scoped style), and every CSS-module rule after `\"Ģ\"` stayed unscoped because U+0122's low byte is `\"`. crates/vize_atelier_sfc/src/css/tests/string_bodies.rs pins both scanners on the same strings."
+        "source": "compiler-cli-ssr-v1 on Layout.vue at the fix. Before it, `.title` stayed unscoped after the escaped backslash in `\"\\\\\"` (plain scoped style), and every CSS-module rule after `\"\u0122\"` stayed unscoped because U+0122's low byte is `\"`. crates/vize_atelier_sfc/src/css/tests/string_bodies.rs pins both scanners on the same strings."
       },
       "adapters": {
         "legacy": "compiler-cli-ssr-v1",

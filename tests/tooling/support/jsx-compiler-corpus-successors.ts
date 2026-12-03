@@ -45,6 +45,68 @@ export interface CorpusModule {
   scopedStyles: unknown[];
 }
 export const sha256 = (bytes: string | Buffer) => createHash("sha256").update(bytes).digest("hex");
+/** Compose the retained JSX section while preserving every other main byte. */
+export function authenticateCorpusManifest(actual: Buffer) {
+  const recipeBytes = fs.readFileSync(new URL("manifest-composition-847.json", corpusRuntimeRoot));
+  assert.equal(
+    sha256(recipeBytes),
+    "e512e268c85e7265e1974181d4a8bfce39ee965efd1f004e7130a2e4fe16d92e",
+  );
+  const recipe = JSON.parse(recipeBytes.toString("utf8")) as {
+    original: { ref: string; path: string; sha256: string; jsxEntries: number };
+    base: { ref: string; path: string; sha256: string; jsxEntries: number };
+    composition: { candidateSha256: string };
+  };
+  assert.equal(recipe.original.ref, "d8440544139f004a86b546d6c86c96e1b2a6e188");
+  assert.equal(recipe.base.ref, "84748875ab04d3cf114faa33335ebf8f6f8e4150");
+  const original = fs.readFileSync(new URL(recipe.original.path, corpusRuntimeRoot));
+  const base = fs.readFileSync(new URL(recipe.base.path, corpusRuntimeRoot));
+  assert.equal(sha256(original), recipe.original.sha256);
+  assert.equal(sha256(base), recipe.base.sha256);
+  const review = JSON.parse(fs.readFileSync(new URL("review.json", corpusRuntimeRoot), "utf8")) as {
+    manifestSha256: string;
+  };
+  assert.equal(recipe.original.sha256, review.manifestSha256, "original review pin is unchanged");
+  const array = (bytes: Buffer) => {
+    const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    const value = JSON.parse(text) as { jsxEntryCases: unknown[] };
+    const marker = '"jsxEntryCases": [';
+    const at = text.indexOf(marker);
+    assert.ok(at >= 0 && text.indexOf(marker, at + 1) === -1);
+    const start = at + marker.length - 1;
+    let depth = 0,
+      quoted = false,
+      escaped = false;
+    for (let index = start; index < text.length; index++) {
+      const ch = text[index];
+      if (quoted) {
+        if (escaped) escaped = false;
+        else if (ch === "\\") escaped = true;
+        else if (ch === '"') quoted = false;
+      } else if (ch === '"') quoted = true;
+      else if (ch === "[") depth++;
+      else if (ch === "]" && --depth === 0) return { text, start, end: index + 1, value };
+    }
+    throw new Error("unclosed JSX manifest array");
+  };
+  const old = array(original),
+    main = array(base);
+  assert.equal(old.value.jsxEntryCases.length, 9);
+  assert.equal(main.value.jsxEntryCases.length, 8);
+  const expected = Buffer.from(
+    main.text.slice(0, main.start) + old.text.slice(old.start, old.end) + main.text.slice(main.end),
+  );
+  assert.equal(sha256(expected), recipe.composition.candidateSha256);
+  assert.ok(
+    actual.equals(expected),
+    "only the authenticated complete JSX array may replace main bytes",
+  );
+  return {
+    originalSha256: recipe.original.sha256,
+    baseSha256: recipe.base.sha256,
+    candidateSha256: sha256(expected),
+  };
+}
 const read = (path: string) => fs.readFileSync(new URL(path, fixtureRoot));
 export function readCorpusPair(row: CorpusSuccessorCase) {
   const source = read(`${row.root}/App.jsx.txt`);

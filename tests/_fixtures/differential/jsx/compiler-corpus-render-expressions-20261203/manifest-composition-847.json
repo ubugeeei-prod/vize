@@ -1,0 +1,29 @@
+{
+  "schema": "vize.jsx-corpus.manifest-composition/v1",
+  "original": {
+    "ref": "d8440544139f004a86b546d6c86c96e1b2a6e188",
+    "path": "manifest.d844.original.json",
+    "sha256": "4829187194d7ff96c45c52bde280196007ffd36ecd098461b70aac7543f52ffa",
+    "jsxEntries": 9
+  },
+  "base": {
+    "ref": "84748875ab04d3cf114faa33335ebf8f6f8e4150",
+    "tree": "add7217ffd1c8beb386602e032ce8339d9984269",
+    "path": "manifest.main-847.original.json",
+    "sha256": "8367a6375a2395b98a87411ea967b1ed0a9afdada321bd5b33baecbbf80293f1",
+    "jsxEntries": 8
+  },
+  "composition": {
+    "replaceOnly": "jsxEntryCases",
+    "allOtherBytes": "exact base image",
+    "method": "single complete JSON array byte splice; quoted brackets and escapes observed",
+    "candidateSha256": "69b7b6b1ebf177429b767e585bff770ab3bae069781ddc866d1345014b65010b",
+    "candidateJsxEntries": 9
+  },
+  "byteOnlyCurrentMainPreservation": {
+    "intermediateRef": "fd29a88498517cefe157a89f1116f5fe675fb084",
+    "intermediateManifestSha256": "a9a18b802c15cb5f4743f13a9c51dab30462657cffe8b09be0b4db2fcf1ba19f",
+    "reason": "F4 historical delta normalized an unrelated SFCdescription U+0122 escape to a literal. Keep actualmain nonJSX bytes exactly instead; JSONvalues unchanged."
+  },
+  "scope": "Preserve9qualifiedoriginalJSXgoldenpackets and2additiveVDOMsuccessors; preserveallunrelatedcurrentmainSFCcases; no rebless oforiginalreview or modules."
+}

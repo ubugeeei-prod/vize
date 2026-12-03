@@ -3,6 +3,7 @@ import fs from "node:fs";
 import { test } from "node:test";
 import {
   authenticateCorpusPair,
+  authenticateCorpusManifest,
   captureCorpusReference,
   corpusRuntimeRoot,
   corpusSuccessorCases,
@@ -25,7 +26,10 @@ const review = JSON.parse(fs.readFileSync(new URL("review.json", corpusRuntimeRo
 };
 
 test("both original corpus sources and four-target golden packets remain immutable", () => {
-  assert.equal(sha256(read("manifest.json")), review.manifestSha256);
+  assert.equal(
+    authenticateCorpusManifest(read("manifest.json")).originalSha256,
+    review.manifestSha256,
+  );
   assert.deepEqual(
     review.cases,
     corpusSuccessorCases.map(({ id, sourceSha256, originalSha256, successorSha256 }) => ({
@@ -100,6 +104,20 @@ test("original packets are active negative controls for raw JSX and fragment ide
 });
 
 test("unreviewed source, original bytes and every successor facet fail authentication", () => {
+  const manifest = read("manifest.json").toString("utf8");
+  for (const [before, after] of [
+    ["compiler/jsx/map-callback-list-body-12477", "compiler/jsx/unreviewed-case"],
+    ["compiler/sfc/comment-props-interface-14323", "compiler/sfc/unreviewed-case"],
+  ] as const) {
+    assert.equal(manifest.split(before).length, 2);
+    assert.throws(() => authenticateCorpusManifest(Buffer.from(manifest.replace(before, after))));
+  }
+  assert.throws(() => authenticateCorpusManifest(Buffer.from(manifest + "\n")));
+  assert.throws(() =>
+    authenticateCorpusManifest(
+      fs.readFileSync(new URL("manifest.d844.original.json", corpusRuntimeRoot)),
+    ),
+  );
   for (const row of corpusSuccessorCases) {
     const source = read(`${row.root}/App.jsx.txt`);
     const original = read(`${row.root}/modules.expected.json`);
