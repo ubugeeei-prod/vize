@@ -23,6 +23,8 @@ const args = [
   "tests/tooling/tsrx-control-outcome.test.ts",
   "tests/tooling/tsrx-cache-lifecycle.test.ts",
   "tests/tooling/tsrx-owned-process.test.ts",
+  "tests/tooling/tsrx-owned-deadline.test.ts",
+  "tests/tooling/tsrx-capture-fallback.test.ts",
   "tests/tooling/tsrx-retained-capture.test.ts",
   "tests/tooling/tsrx-observer-budget.test.ts",
   "tests/tooling/tsrx-archive-rescue.test.ts",
@@ -53,8 +55,8 @@ assert.equal(child.error, null);
 assert.equal(child.signal, null);
 assert.equal(child.status, 0);
 const stdout = fatalUtf8(child.stdout);
-assert.match(stdout, /^# tests 105$/mu);
-assert.match(stdout, /^# pass 105$/mu);
+assert.match(stdout, /^# tests 111$/mu);
+assert.match(stdout, /^# pass 111$/mu);
 for (const field of ["fail", "cancelled", "skipped"])
   assert.match(stdout, new RegExp(`^# ${field} 0$`, "mu"));
 process.stdout.write(stdout);

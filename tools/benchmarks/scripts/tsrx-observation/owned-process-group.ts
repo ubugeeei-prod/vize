@@ -96,6 +96,8 @@ export async function runOwnedProcess(
     }
     function finish(): void {
       if (settled) return;
+      if (process.hrtime.bigint() - start >= BigInt(options.timeoutMs) * 1_000_000n)
+        error ??= "ETIMEDOUT: monotonic elapsed reached owned process total deadline";
       settled = true;
       clearTimeout(executionTimer);
       clearTimeout(totalTimer);
@@ -161,6 +163,8 @@ export async function runOwnedProcess(
       elapsedNs = Number(end - start);
       status = code;
       signal = caughtSignal;
+      if (end - start >= BigInt(executionTimeoutMs) * 1_000_000n)
+        error ??= "ETIMEDOUT: monotonic elapsed reached payload execution deadline";
       clearTimeout(executionTimer);
       // Read-only signal-zero probe captures initial membership; it is not a /proc census.
       const initial = probe();
@@ -185,6 +189,11 @@ export async function runOwnedProcess(
         hookErrors.onDirectClose = message(caught);
         error ??= `direct-close persistence hook failed: ${hookErrors.onDirectClose}`;
       }
+      if (initial === "absent") {
+        finalization.confirmed = true;
+        finish();
+        return;
+      }
       // Finalization never borrows the payload's unused execution time.
       finalizationTimer = setTimeout(() => {
         error ??= "ETIMEDOUT: owned process group exceeded cleanup reserve";
@@ -192,7 +201,7 @@ export async function runOwnedProcess(
         finalization.confirmed = probe() === "absent";
         finish();
       }, cleanupReserveMs);
-      if (initial !== "absent" || error || hookErrors.onDirectClose) kill();
+      kill();
       drain();
     });
     if (child.pid)
@@ -204,47 +213,4 @@ export async function runOwnedProcess(
         kill();
       }
   });
-}
-
-export function killAndConfirmProcessGroup(
-  pid: number,
-  boundMs = 2000,
-): {
-  pid: number;
-  killAttempted: boolean;
-  confirmed: boolean;
-  error: string | null;
-  boundMs: number;
-} {
-  assert(Number.isSafeInteger(pid) && pid > 1);
-  assert(Number.isSafeInteger(boundMs) && boundMs >= 0);
-  const result = {
-    pid,
-    killAttempted: true,
-    confirmed: false,
-    error: null as string | null,
-    boundMs,
-  };
-  try {
-    process.kill(-pid, "SIGKILL");
-  } catch (caught: unknown) {
-    if (!(caught instanceof Error && "code" in caught && caught.code === "ESRCH"))
-      result.error = message(caught);
-  }
-  const end = process.hrtime.bigint() + BigInt(boundMs) * 1000000n;
-  const wait = new Int32Array(new SharedArrayBuffer(4));
-  do {
-    try {
-      process.kill(-pid, 0);
-    } catch (caught: unknown) {
-      if (caught instanceof Error && "code" in caught && caught.code === "ESRCH") {
-        result.confirmed = true;
-        return result;
-      }
-      result.error ??= message(caught);
-      return result;
-    }
-    if (process.hrtime.bigint() >= end) return result;
-    Atomics.wait(wait, 0, 0, 10);
-  } while (true);
 }
