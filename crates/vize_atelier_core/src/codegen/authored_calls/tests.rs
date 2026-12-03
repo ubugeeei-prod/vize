@@ -22,6 +22,10 @@ fn body<'a>(allocator: &'a Allocator) -> Box<'a, ElementNode<'a>> {
     )
 }
 
+#[expect(
+    clippy::expect_used,
+    reason = "fixture helper requires an actual attached body"
+)]
 fn attach(body: &ElementNode<'_>) -> AuthoredElementCalls<'static> {
     let mut calls = AuthoredElementCalls::new(SOURCE);
     calls
