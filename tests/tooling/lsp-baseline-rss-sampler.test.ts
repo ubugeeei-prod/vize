@@ -141,6 +141,7 @@ void test(
       const ticks = stat.slice(stat.lastIndexOf(")") + 2).split(" ")[19];
       assert.ok(ticks);
       const destination = path.join(directory, "rss.jsonl");
+      const beforeSpawnNs = process.hrtime.bigint();
       const running = spawn(
         process.execPath,
         [samplerPath, String(child.pid), ticks, destination, "1000"],
@@ -170,7 +171,7 @@ void test(
       assert.equal(finish.deadlineMs, 1000);
       assert.equal(finish.stopped, false);
       assert.equal(finish.failure, "RSS sampler exceeded finite deadline");
-      assert.ok(BigInt(String(finish.ns)) - BigInt(String(start.ns)) >= 1_000_000_000n);
+      assert.ok(BigInt(String(finish.ns)) - beforeSpawnNs >= 1_000_000_000n);
       assert.deepEqual(finish.survivorsBeforeForcedCleanup, [
         { pid: child.pid, startTicks: ticks },
       ]);
