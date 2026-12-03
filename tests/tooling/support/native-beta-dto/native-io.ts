@@ -97,6 +97,81 @@ export interface NativeUnfinishedOperation {
   raw: string;
 }
 
+type ExitWindowRow = NativeExitGroup | NativeThreadExit | UnknownNativeWrite;
+type ExitWindowKind = "exit-group" | "thread-exit" | "unknown-write";
+function exitWindowIdentity(kind: ExitWindowKind, row: ExitWindowRow) {
+  return {
+    kind,
+    tid: row.tid,
+    at: row.at,
+    line: row.line,
+    startedLine: "startedLine" in row ? row.startedLine : undefined,
+    mergedEntry: row.mergedEntry,
+    code: "code" in row ? row.code : undefined,
+    rawResult: "rawResult" in row ? row.rawResult : undefined,
+    file: "file" in row ? row.file : undefined,
+    payloadHex: "data" in row ? row.data.toString("hex") : undefined,
+    fd: "fd" in row ? row.fd : undefined,
+    op: "op" in row ? row.op : undefined,
+    syscall: "syscall" in row ? row.syscall : undefined,
+    requestedBytes: "requestedBytes" in row ? row.requestedBytes : undefined,
+    returnedBytes: "returnedBytes" in row ? row.returnedBytes : undefined,
+    argumentsComplete: "argumentsComplete" in row ? row.argumentsComplete : undefined,
+    rawArguments: "rawArguments" in row ? row.rawArguments : undefined,
+    outcome: "outcome" in row ? row.outcome : undefined,
+    completion: "completion" in row ? row.completion : undefined,
+    iovCount: "iovCount" in row ? row.iovCount : undefined,
+    iovecValues:
+      "iovecs" in row
+        ? JSON.stringify(
+            row.iovecs?.map((part) => ({
+              payloadHex: part.data.toString("hex"),
+              requestedBytes: part.requestedBytes,
+            })) ?? null,
+          )
+        : undefined,
+  };
+}
+const exitWindowRows = new WeakMap<object, Readonly<ReturnType<typeof exitWindowIdentity>>>();
+function registerNativeExitWindowRow<T extends ExitWindowRow>(kind: ExitWindowKind, row: T): T {
+  assert.equal(exitWindowRows.has(row), false, "one original exit-window row binding");
+  exitWindowRows.set(row, Object.freeze(exitWindowIdentity(kind, row)));
+  return row;
+}
+/** Read-only authentication; only this module's actual parser can bind an original row. */
+export function requireOriginalNativeExitWindowRow(kind: ExitWindowKind, row: ExitWindowRow) {
+  const original = exitWindowRows.get(row);
+  assert.ok(original, "original parsed exit-window row required");
+  const current = exitWindowIdentity(kind, row);
+  for (const key of [
+    "kind",
+    "tid",
+    "at",
+    "line",
+    "startedLine",
+    "mergedEntry",
+    "code",
+    "rawResult",
+    "file",
+    "payloadHex",
+    "fd",
+    "op",
+    "syscall",
+    "requestedBytes",
+    "returnedBytes",
+    "argumentsComplete",
+    "rawArguments",
+    "outcome",
+    "completion",
+    "iovCount",
+    "iovecValues",
+  ] as const)
+    assert.equal(current[key], original[key], `original exit-window ${key} required`);
+  assert.ok(row.mergedEntry, "original merged exit-window provenance required");
+  assert.ok(typeof row.line === "number" && Number.isSafeInteger(row.line));
+  return { ...row, line: row.line };
+}
+
 const unhex = (value: string) => Buffer.from(value.replaceAll("\\x", ""), "hex");
 /** Returned bytes and unobserved attempts are deliberately separate. */
 export function parseNativeIo(line: string): ParsedNativeIo | null {
@@ -311,24 +386,28 @@ export async function readNativeTrace(
       const exit = /^([0-9]+\.[0-9]+) \+\+\+ exited with ([0-9]+) \+\+\+/u.exec(line);
       if (exit) {
         exits.set(tid, Number(exit[2]));
-        threadExits.push({
-          tid,
-          at: exit[1]!,
-          code: Number(exit[2]),
-          line: lineNumber,
-          ...(mergedEntry && { mergedEntry }),
-        });
+        threadExits.push(
+          registerNativeExitWindowRow("thread-exit", {
+            tid,
+            at: exit[1]!,
+            code: Number(exit[2]),
+            line: lineNumber,
+            ...(mergedEntry && { mergedEntry }),
+          }),
+        );
       }
       const group = /^([0-9]+\.[0-9]+) exit_group\(([0-9]+)\s*\)/u.exec(line);
       if (group)
-        exitGroups.push({
-          tid,
-          at: group[1]!,
-          code: Number(group[2]),
-          line: startedLine,
-          rawResult: /\)\s+=\s+(.+)$/u.exec(line)?.[1] ?? null,
-          ...(mergedEntry && { mergedEntry }),
-        });
+        exitGroups.push(
+          registerNativeExitWindowRow("exit-group", {
+            tid,
+            at: group[1]!,
+            code: Number(group[2]),
+            line: startedLine,
+            rawResult: /\)\s+=\s+(.+)$/u.exec(line)?.[1] ?? null,
+            ...(mergedEntry && { mergedEntry }),
+          }),
+        );
       if (line.includes("execve(") && line.endsWith("= 0")) {
         const decoded = line.replace(/(?:\\x[0-9a-f]{2})+/gu, (value) =>
           unhex(value).toString("utf8"),
@@ -360,14 +439,16 @@ export async function readNativeTrace(
       if (call.outcome !== "completed") {
         if (call.op === "write") {
           if (call.outcome === "unknown")
-            unknownWrites.push({
-              ...call,
-              ...provenance,
-              tid,
-              file,
-              line: lineNumber,
-              startedLine,
-            });
+            unknownWrites.push(
+              registerNativeExitWindowRow("unknown-write", {
+                ...call,
+                ...provenance,
+                tid,
+                file,
+                line: lineNumber,
+                startedLine,
+              }),
+            );
           else {
             failedWrites.push({
               ...call,
@@ -475,12 +556,45 @@ export function nativeThreadOwner(threads: ReadonlyMap<number, number>, tid: num
   }
   return tid;
 }
+const exitWindowOwners = new WeakMap<
+  object,
+  {
+    nativeOwner: number;
+    members: Array<{ tid: number; parent: number | null }>;
+    memberValues: ReadonlyArray<Readonly<{ tid: number; parent: number | null }>>;
+    threadExits: NativeThreadExit[];
+    exitValues: readonly NativeThreadExit[];
+    exitGroups: NativeExitGroup[];
+    groupValues: readonly NativeExitGroup[];
+    unknownWrites: UnknownNativeWrite[];
+    warningValues: readonly UnknownNativeWrite[];
+  }
+>();
+/** A mutable/serialized forest cannot mint the new historical teardown authority. */
+export function requireOriginalNativeExitWindowOwner(
+  owner: ReturnType<typeof nativeOwnerTerminalState>,
+) {
+  const original = exitWindowOwners.get(owner);
+  assert.ok(original, "original parsed terminal owner required");
+  assert.equal(owner.nativeOwner, original.nativeOwner);
+  assert.equal(owner.members, original.members);
+  assert.deepEqual(owner.members, original.memberValues);
+  for (const [rows, reference, values] of [
+    [owner.threadExits, original.threadExits, original.exitValues],
+    [owner.exitGroups, original.exitGroups, original.groupValues],
+    [owner.unknownWrites, original.unknownWrites, original.warningValues],
+  ] as const) {
+    assert.equal(rows, reference);
+    assert.equal(rows.length, values.length);
+    for (const [index, row] of rows.entries()) assert.equal(row, values[index]);
+  }
+}
 export function nativeOwnerTerminalState(
   trace: Awaited<ReturnType<typeof readNativeTrace>>,
   nativeOwner: number,
 ) {
   const owned = (tid: number) => nativeThreadOwner(trace.threads, tid) === nativeOwner;
-  return {
+  const owner = {
     nativeOwner,
     members: [
       { tid: nativeOwner, parent: null as number | null },
@@ -493,4 +607,16 @@ export function nativeOwnerTerminalState(
     zeroCapacityReads: trace.zeroCapacityReads.filter((row) => owned(row.tid)),
     unfinishedOperations: trace.unfinishedOperations.filter((row) => owned(row.tid)),
   };
+  exitWindowOwners.set(owner, {
+    nativeOwner,
+    members: owner.members,
+    memberValues: owner.members.map((row) => Object.freeze({ ...row })),
+    threadExits: owner.threadExits,
+    exitValues: [...owner.threadExits],
+    exitGroups: owner.exitGroups,
+    groupValues: [...owner.exitGroups],
+    unknownWrites: owner.unknownWrites,
+    warningValues: [...owner.unknownWrites],
+  });
+  return owner;
 }
