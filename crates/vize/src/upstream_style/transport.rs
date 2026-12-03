@@ -58,8 +58,8 @@ pub(super) fn evaluate(
         Ok(bytes) => bytes,
         Err(error) => return no_process(TransportIssue::Request, error),
     };
-    let (process, failure) = process::run(node, &bytes, options);
-    if let Some(failure) = failure {
+    let (process, process_failure) = process::run(node, &bytes, options);
+    if let Some(failure) = process_failure {
         return Evaluation {
             process,
             outcome: Err(failure),
