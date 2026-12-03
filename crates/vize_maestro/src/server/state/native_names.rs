@@ -59,6 +59,7 @@ impl ServerState {
     }
 
     /// One coherent value observation for existing profile-only consumers.
+    #[cfg(any(test, feature = "experimental-source-navigation"))]
     pub(crate) fn native_names_settings(&self) -> NativeNamesSettings {
         self.with_native_names_settings(|settings| settings)
     }

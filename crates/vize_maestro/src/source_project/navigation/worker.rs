@@ -19,7 +19,6 @@ mod refusals;
 pub(super) use refusals::refused;
 pub(super) mod highlights;
 pub(super) mod intrinsic;
-#[cfg(feature = "experimental-source-navigation")]
 pub(super) mod linked;
 #[cfg(feature = "experimental-source-navigation")]
 pub(super) mod module_links;
@@ -38,7 +37,6 @@ pub(super) enum Command {
     Highlights(highlights::Request),
     #[cfg(feature = "experimental-navigation-products")]
     Products(products::Request),
-    #[cfg(feature = "experimental-source-navigation")]
     LinkedEditing(linked::Request),
     #[cfg(feature = "experimental-source-navigation")]
     TemplateDefinition(
@@ -106,7 +104,6 @@ pub(super) struct Control {
     #[cfg(test)]
     pub(super) intrinsic_entries: AtomicUsize,
     #[cfg(test)]
-    #[cfg(feature = "experimental-source-navigation")]
     pub(super) sfc_productions: AtomicUsize,
     #[cfg(test)]
     pub(super) queries: AtomicUsize,
@@ -180,7 +177,6 @@ impl NavigationWorker {
             #[cfg(test)]
             intrinsic_entries: AtomicUsize::new(0),
             #[cfg(test)]
-            #[cfg(feature = "experimental-source-navigation")]
             sfc_productions: AtomicUsize::new(0),
             #[cfg(test)]
             queries: AtomicUsize::new(0),
@@ -209,7 +205,6 @@ impl NavigationWorker {
                     Profile::SelectedVue(configuration) => {
                         retained::selected::run(owner, configuration, receiver, stop);
                     }
-                    #[cfg(feature = "experimental-source-navigation")]
                     Profile::TemplateNamesVue(configuration) => {
                         retained::linked::run(owner, configuration, receiver, stop);
                     }
@@ -330,8 +325,7 @@ impl NavigationWorker {
         )
     }
 
-    #[cfg(test)]
-    #[cfg(feature = "experimental-source-navigation")]
+    #[cfg(all(test, feature = "experimental-source-navigation"))]
     pub(super) fn sfc_productions(&self) -> usize {
         self.control.sfc_productions.load(Ordering::Acquire)
     }

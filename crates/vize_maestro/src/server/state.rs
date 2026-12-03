@@ -15,7 +15,7 @@ mod features;
 mod lint_hover;
 #[cfg(feature = "experimental-source-navigation")]
 mod module_links;
-#[cfg(feature = "experimental-source-navigation")]
+#[cfg(feature = "retained-program")]
 mod native_names;
 mod plugin_lint;
 #[cfg(test)]
@@ -94,7 +94,7 @@ pub(crate) use module_links::physical::{ModuleTargetGateError, ModuleTargetStamp
 pub(crate) use module_links::{
     ModuleLinkContext, ModuleLinkContextError, ModuleLinkRetirement, ModuleLinkTerminationLease,
 };
-#[cfg(feature = "experimental-source-navigation")]
+#[cfg(feature = "retained-program")]
 pub(crate) use native_names::{
     NativeLinkedNamesRoute, NativeLinkedNamesTicket, NativeNamesConfigurationError,
     NativeNamesParserTicket, NativeNamesSettings,
@@ -113,9 +113,9 @@ pub struct ServerState {
     pub documents: DocumentStore,
     #[cfg(feature = "native")]
     project_contexts: project_contexts::ProjectContexts,
-    #[cfg(feature = "experimental-source-navigation")]
+    #[cfg(feature = "retained-program")]
     native_linked_editing: AtomicBool,
-    #[cfg(feature = "experimental-source-navigation")]
+    #[cfg(feature = "retained-program")]
     native_names: RwLock<native_names::Generations>,
     #[cfg(feature = "experimental-source-navigation")]
     module_links: RwLock<module_links::Session>,

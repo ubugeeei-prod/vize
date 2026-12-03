@@ -109,11 +109,11 @@ impl ServerState {
     fn update_names_configuration<T>(&self, apply: impl FnOnce() -> T) -> T {
         #[cfg(feature = "native")]
         let _change = self.corsa_environment_change();
-        #[cfg(feature = "experimental-source-navigation")]
+        #[cfg(feature = "retained-program")]
         {
             self.update_native_names_configuration(apply)
         }
-        #[cfg(not(feature = "experimental-source-navigation"))]
+        #[cfg(not(feature = "retained-program"))]
         {
             apply()
         }
@@ -221,7 +221,7 @@ impl ServerState {
     fn apply_lsp_config_locked(&self, config: LspConfigSection) -> super::LspFeatureConfig {
         #[cfg(feature = "native")]
         self.set_closed_context_release(config.release_closed_project_contexts);
-        #[cfg(feature = "experimental-source-navigation")]
+        #[cfg(feature = "retained-program")]
         if let Some(enabled) = config.native_linked_editing {
             self.native_linked_editing.store(enabled, Ordering::SeqCst);
         }

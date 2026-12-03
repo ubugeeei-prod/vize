@@ -1,5 +1,5 @@
 //! Only the actual shared server host authenticates configuration tickets.
-#![cfg(feature = "experimental-source-navigation")]
+#![cfg(feature = "retained-program")]
 use super::DocumentHost;
 use crate::server::NativeNamesSettings;
 use crate::source_project::{

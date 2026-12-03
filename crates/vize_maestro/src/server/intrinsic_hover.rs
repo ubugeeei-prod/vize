@@ -7,7 +7,7 @@ use tower_lsp::lsp_types::Url;
 impl MaestroServer {
     #[cfg(not(feature = "experimental-source-navigation"))]
     pub(super) fn notify_retained_navigation(&self, uri: &Url) {
-        if !crate::utils::is_jsx_path(uri.path()) {
+        if !crate::utils::is_jsx_path(uri.path()) && !uri.path().ends_with(".vue") {
             return;
         }
         if let Some(project) = &self.navigation {

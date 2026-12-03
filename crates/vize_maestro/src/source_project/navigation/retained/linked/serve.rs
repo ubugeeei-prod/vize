@@ -13,6 +13,7 @@ pub(super) fn run(query: &TemplateNames<'_, '_>, receiver: Receiver<Command>, co
         }
         match command {
             Command::IntrinsicTag(request) => request.refuse(NavigationRefusal::Language),
+            #[cfg(feature = "experimental-source-navigation")]
             Command::ModuleLinks(request) => request.refuse(NavigationRefusal::Language),
             Command::LinkedEditing(Request::Ranges(position, reply)) => {
                 if !reply.is_canceled() {
@@ -36,14 +37,18 @@ pub(super) fn run(query: &TemplateNames<'_, '_>, receiver: Receiver<Command>, co
             Command::Highlights(request) => {
                 let _ = request.reply.send(Err(NavigationRefusal::Language));
             }
-            Command::TemplateDefinition(_, reply) | Command::References(_, _, reply) => {
+            #[cfg(feature = "experimental-source-navigation")]
+            Command::TemplateDefinition(_, reply) => {
+                let _ = reply.send(Err(NavigationRefusal::Language));
+            }
+            Command::References(_, _, reply) => {
                 let _ = reply.send(Err(NavigationRefusal::Language));
             }
             Command::Definition(_, reply) => {
                 let _ = reply.send(Err(NavigationRefusal::Language));
             }
             Command::Stop => break,
-            #[cfg(test)]
+            #[cfg(all(test, feature = "experimental-source-navigation"))]
             Command::SelectedInspect(_, reply) => {
                 let _ = reply.send(Err(NavigationRefusal::Language));
             }
@@ -56,7 +61,7 @@ pub(super) fn run(query: &TemplateNames<'_, '_>, receiver: Receiver<Command>, co
                 let _ = entered.send(());
                 let _ = resumed.recv();
             }
-            #[cfg(test)]
+            #[cfg(all(test, feature = "experimental-source-navigation"))]
             Command::Panic => panic!("actual native names worker unwind"),
         }
     }

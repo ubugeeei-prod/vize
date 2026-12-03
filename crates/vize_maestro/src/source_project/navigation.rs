@@ -12,11 +12,11 @@ mod highlights;
 mod intrinsic;
 #[cfg(test)]
 mod intrinsic_tests;
-#[cfg(feature = "experimental-source-navigation")]
 mod linked;
+#[cfg(test)]
+mod linked_tests;
 #[cfg(feature = "experimental-source-navigation")]
 mod module_links;
-#[cfg(feature = "experimental-source-navigation")]
 pub(in crate::source_project) mod names;
 pub(in crate::source_project) mod profile;
 mod retained;

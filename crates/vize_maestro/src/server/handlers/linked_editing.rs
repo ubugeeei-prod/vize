@@ -8,12 +8,12 @@ pub(super) async fn linked_editing_range(
     server: &MaestroServer,
     params: LinkedEditingRangeParams,
 ) -> Result<Option<LinkedEditingRanges>> {
-    #[cfg(not(feature = "experimental-source-navigation"))]
+    #[cfg(not(feature = "retained-program"))]
     if !server.state.lsp_features().rename {
         return Ok(None);
     }
 
-    #[cfg(feature = "experimental-source-navigation")]
+    #[cfg(feature = "retained-program")]
     match server.state.capture_native_linked_route() {
         crate::server::NativeLinkedNamesRoute::Disabled => return Ok(None),
         crate::server::NativeLinkedNamesRoute::Legacy => {}
