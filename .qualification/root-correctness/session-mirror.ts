@@ -14,6 +14,7 @@ export function sessionMirror(
   owner: Lifetime,
   // Observer-only injection lets host controls exercise real short writes.
   write: (fd: number, bytes: Buffer) => number = (fd, bytes) => fs.writeSync(fd, bytes),
+  observeStdout?: (chunk: Buffer) => void,
 ) {
   record(client);
   const child: unknown = Reflect.get(client, "process");
@@ -60,7 +61,15 @@ export function sessionMirror(
       void owner.terminate("native session mirror limit");
     }
   };
-  const out = (chunk: Buffer) => receive("stdout", chunk);
+  const out = (chunk: Buffer) => {
+    receive("stdout", chunk);
+    try {
+      observeStdout?.(chunk);
+    } catch (error) {
+      errors.push(`passive causal observer: ${String(error)}`);
+      void owner.terminate("native causal observer failure");
+    }
+  };
   const err = (chunk: Buffer) => receive("stderr", chunk);
   stdout.prependListener("data", out);
   stderr.prependListener("data", err);

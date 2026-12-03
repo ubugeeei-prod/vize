@@ -1,0 +1,28 @@
+{
+  "run": 47005224731,
+  "driver": "8f752ca6840d091a40177429ff58112dff0b7892",
+  "source": "96a067b03dae28c6ffdd7aec7d90b604a9a16219",
+  "candidateBRun": false,
+  "assessmentSha256": "6e536760bd2798a39897dd57bfe917cdef769a7a710cf29d9d7c64e297ae6bbc",
+  "retrospectiveCausalCredit": false,
+  "authority": "complete retained A/A word fixture only; no merged event journal; frozen global-order failure remains failure",
+  "duplicateIdentity": "notification stream ordinal; two identical version4 packets have no unique SHA provenance",
+  "files": {
+    "client.bin": {
+      "bytes": 10145,
+      "sha256": "eb66e8df984667ead973073d7cd1f908874496cd2f42cc5fb6a6405f5575de8b"
+    },
+    "A1-server.bin": {
+      "bytes": 21162,
+      "sha256": "31deb4c7abef67a64d26c75cd1179068166f075174e26262984cd3de6c6b5950"
+    },
+    "A2-server.bin": {
+      "bytes": 21162,
+      "sha256": "a1c275b0ae7b392c60cfe31b3098d2c633217d52456e99998bb5f739b0d32ac0"
+    },
+    "full-phases.json": {
+      "bytes": 30936,
+      "sha256": "97e6e30c6af7b125c26311e75092b63525302a336add2d379a2d7da3ef8d7555"
+    }
+  }
+}

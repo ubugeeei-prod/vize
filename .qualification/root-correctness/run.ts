@@ -41,8 +41,17 @@ import {
 import { ownedCache } from "./cache.ts";
 import { lifetime } from "./deadline.ts";
 import { sessionMirror } from "./session-mirror.ts";
+import { CausalJournal, type Evidence } from "./causal-journal.ts";
+import { compareCausal } from "./causal-order.ts";
 
-type Result = { client: Buffer; server: Message[]; phases: Json[] };
+type Result = {
+  client: Buffer;
+  server: Message[];
+  serverBytes: Buffer;
+  phases: Json[];
+  causal: Evidence;
+  plan: { documents: string[]; target: string };
+};
 const fixtureRoot = path.join(process.env.RUNNER_TEMP ?? ROOT, "project-root-correctness-fixtures");
 const uncaughtErrors: Error[] = [];
 // The unchanged client may throw asynchronously on corrupt transport. Flush its
@@ -56,8 +65,20 @@ process.on("uncaughtException", (error) => {
   void lifetime().terminate(`uncaught controller error: ${error.message}`);
 });
 const versions = new Map<string, number>();
-async function barrier(client: Session, uri: string): Promise<unknown> {
-  return client.request("textDocument/documentSymbol", { textDocument: { uri } });
+async function barrier(
+  client: Session,
+  uri: string,
+  causal: CausalJournal,
+  phase: string,
+  role: string,
+): Promise<unknown> {
+  return causal.request(
+    client,
+    "textDocument/documentSymbol",
+    { textDocument: { uri } },
+    phase,
+    role,
+  );
 }
 async function collect(
   client: Session,
@@ -65,22 +86,31 @@ async function collect(
   layout: Layout,
   lane: string,
   phase: PhaseName,
+  causal: CausalJournal,
   mutate?: () => void,
 ): Promise<Json> {
   const target = layout.target;
-  const before = await barrier(client, target.uri);
+  const before = await barrier(client, target.uri, causal, phase, "before");
   // This cursor is from the passive observer after an actual completed request.
   // The client's notification backlog never participates in the oracle.
   const cursor = journal.cursor();
+  causal.begin(phase, target.uri, (versions.get(target.uri) ?? 1) + 1, cursor);
   mutate?.();
   const version = (versions.get(target.uri) ?? 1) + 1;
   versions.set(target.uri, version);
-  client.notify("textDocument/didChange", {
-    textDocument: { uri: target.uri, version },
-    contentChanges: [{ text: SOURCE }],
-  });
-  const following = await barrier(client, target.uri);
+  causal.notify(
+    client,
+    "textDocument/didChange",
+    {
+      textDocument: { uri: target.uri, version },
+      contentChanges: [{ text: SOURCE }],
+    },
+    phase,
+    "change",
+  );
+  const following = await barrier(client, target.uri, causal, phase, "following");
   const published = await journal.publication(cursor, target.uri, version);
+  causal.selected(phase, journal.notifications.indexOf(published));
   const phasePath = path.join(EVIDENCE, "packets", `${lane}-${layout.name}-${phase}.json`);
   save(phasePath, {
     phase,
@@ -92,11 +122,17 @@ async function collect(
   });
   const original = diagnostic(published, target.uri, version);
   assert.deepEqual(original.range, RANGE);
-  const response = await client.request("textDocument/codeAction", {
-    textDocument: { uri: target.uri },
-    range: RANGE,
-    context: { diagnostics: [original] },
-  });
+  const response = await causal.request(
+    client,
+    "textDocument/codeAction",
+    {
+      textDocument: { uri: target.uri },
+      range: RANGE,
+      context: { diagnostics: [original] },
+    },
+    phase,
+    "action",
+  );
   save(phasePath, {
     phase,
     cursor,
@@ -130,11 +166,17 @@ async function collect(
     });
     assert.ok(initial);
     const originalSiblingDiagnostic = diagnostic(initial, sibling.uri, 1);
-    const siblingResponse = await client.request("textDocument/codeAction", {
-      textDocument: { uri: sibling.uri },
-      range: RANGE,
-      context: { diagnostics: [originalSiblingDiagnostic] },
-    });
+    const siblingResponse = await causal.request(
+      client,
+      "textDocument/codeAction",
+      {
+        textDocument: { uri: sibling.uri },
+        range: RANGE,
+        context: { diagnostics: [originalSiblingDiagnostic] },
+      },
+      phase,
+      "sibling",
+    );
     if (sibling.actions) assert.deepEqual(siblingResponse, expectedAction(sibling.uri));
     else assert.equal(siblingResponse, null);
     for (const notification of journal.notifications.slice(cursor)) {
@@ -177,6 +219,7 @@ async function collect(
     siblings,
   };
   json(packet);
+  causal.end(phase);
   return packet;
 }
 async function runLayout(
@@ -200,9 +243,12 @@ async function runLayout(
     workDeadlineMs: owner.budget.workDeadlineMs,
   });
   const client = await openSession(source);
+  let causalObservation: CausalJournal | undefined;
   let mirror: ReturnType<typeof sessionMirror>;
   try {
-    mirror = sessionMirror(client, ownerPath, owner);
+    const created = new CausalJournal(path.join(ownerPath, "causal"));
+    causalObservation = created;
+    mirror = sessionMirror(client, ownerPath, owner, undefined, (chunk) => created.receive(chunk));
   } catch (error) {
     const failures: unknown[] = [error];
     try {
@@ -221,8 +267,19 @@ async function runLayout(
       } catch (capture) {
         failures.push(capture);
       }
+    try {
+      causalObservation?.finish(
+        fs.existsSync(path.join(ownerPath, "stdout.bin"))
+          ? fs.readFileSync(path.join(ownerPath, "stdout.bin"))
+          : Buffer.alloc(0),
+      );
+    } catch (cleanup) {
+      failures.push(cleanup);
+    }
     throw new AggregateError(failures, "native observer setup failed", { cause: error });
   }
+  const causal = causalObservation;
+  assert.ok(causal);
   let forcedReason: string | null = null;
   const unregister = owner.register(
     `native-lsp-${lane}-${name}`,
@@ -267,6 +324,7 @@ async function runLayout(
   let result:
     | { client: Buffer; server: Message[]; serverBytes: Buffer; stderrBytes: Buffer }
     | undefined;
+  let causalEvidence: Evidence | undefined;
   try {
     // Deliberately omit editor/codeActions: retained initialization options are
     // applied after per-owner Vite configuration. The original anchor below is
@@ -276,11 +334,20 @@ async function runLayout(
     save(path.join(EVIDENCE, "packets", `${lane}-${name}-initialize.json`), initialized);
     for (const document of layout.documents) {
       const cursor = journal.cursor();
+      const openingPhase = `open-${phases.length}`;
+      causal.begin(openingPhase, document.uri, 1, cursor);
       versions.set(document.uri, 1);
-      client.notify("textDocument/didOpen", {
-        textDocument: { uri: document.uri, languageId: "vue", version: 1, text: SOURCE },
-      });
+      causal.notify(
+        client,
+        "textDocument/didOpen",
+        {
+          textDocument: { uri: document.uri, languageId: "vue", version: 1, text: SOURCE },
+        },
+        openingPhase,
+        "open",
+      );
       const published = await journal.publication(cursor, document.uri, 1);
+      causal.selected(openingPhase, journal.notifications.indexOf(published));
       const openedPath = path.join(
         EVIDENCE,
         "packets",
@@ -289,11 +356,17 @@ async function runLayout(
       save(openedPath, { uri: document.uri, published });
       const original = diagnostic(published, document.uri, 1);
       assert.deepEqual(original.range, RANGE);
-      const response = await client.request("textDocument/codeAction", {
-        textDocument: { uri: document.uri },
-        range: RANGE,
-        context: { diagnostics: [original] },
-      });
+      const response = await causal.request(
+        client,
+        "textDocument/codeAction",
+        {
+          textDocument: { uri: document.uri },
+          range: RANGE,
+          context: { diagnostics: [original] },
+        },
+        openingPhase,
+        "action",
+      );
       save(openedPath, { uri: document.uri, published, response });
       if (document.actions)
         assert.deepEqual(
@@ -305,13 +378,14 @@ async function runLayout(
       const packet: unknown = { phase: "didOpen", uri: document.uri, published, response };
       json(packet);
       phases.push(packet);
+      causal.end(openingPhase);
     }
     for (const phase of PHASES) {
       let mutate: (() => void) | undefined;
       if (phase === "marker-changed" || phase === "marker-repaired")
         mutate = () => {
           const changes = layout.mutateMarker(phase === "marker-repaired");
-          client.notify("workspace/didChangeWatchedFiles", { changes });
+          causal.notify(client, "workspace/didChangeWatchedFiles", { changes }, phase, "watch");
         };
       if (phase === "policy-flipped" || phase === "policy-repaired")
         mutate = () => {
@@ -319,11 +393,17 @@ async function runLayout(
             layout.ownerConfig,
             phase === "policy-repaired" ? layout.target.actions : !layout.target.actions,
           );
-          client.notify("workspace/didChangeWatchedFiles", {
-            changes: [{ uri: pathToFileURL(layout.ownerConfig).href, type: 2 }],
-          });
+          causal.notify(
+            client,
+            "workspace/didChangeWatchedFiles",
+            {
+              changes: [{ uri: pathToFileURL(layout.ownerConfig).href, type: 2 }],
+            },
+            phase,
+            "watch",
+          );
         };
-      phases.push(await collect(client, journal, layout, lane, phase, mutate));
+      phases.push(await collect(client, journal, layout, lane, phase, causal, mutate));
       // Complete phase packets are durable before a later phase can fail.
       save(path.join(EVIDENCE, "packets", `${lane}-${name}.json`), phases);
     }
@@ -360,6 +440,11 @@ async function runLayout(
     } catch (error) {
       retentionErrors.push(error);
     } finally {
+      try {
+        causalEvidence = causal.finish(fs.readFileSync(path.join(ownerPath, "stdout.bin")));
+      } catch (error) {
+        retentionErrors.push(error);
+      }
       unregister();
     }
     save(path.join(ownerPath, "controller-terminal.json"), {
@@ -374,7 +459,13 @@ async function runLayout(
       });
   }
   assert.ok(result);
-  return { ...result, phases };
+  assert.ok(causalEvidence);
+  return {
+    ...result,
+    phases,
+    causal: causalEvidence,
+    plan: { documents: layout.documents.map((doc) => doc.uri), target: layout.target.uri },
+  };
 }
 
 const originals = [
@@ -492,11 +583,8 @@ for (const [lane, role] of [
         expected.client,
         `${lane}/${name} complete original client wire`,
       );
-      assert.deepEqual(
-        actual.server,
-        expected.server,
-        `${lane}/${name} complete ordered original server packets`,
-      );
+      assert.deepEqual(actual.plan, expected.plan);
+      compareCausal(actual, expected, expected.plan);
       assert.deepEqual(
         actual.phases,
         expected.phases,

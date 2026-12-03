@@ -25,8 +25,8 @@
   "files": [
     {
       "path": ".github/workflows/03-source-comparison.yml",
-      "bytes": 6537,
-      "sha256": "a80b48db098776d4e1137499e17b5fbce6f9a573854963086d2c0457b7286e98"
+      "bytes": 6640,
+      "sha256": "b2fa530f0be60ab172fcc966d8b90f1d002d0014bc7553ed361dcd160c37f735"
     },
     {
       "path": ".qualification/root-correctness/build-custody-controls.ts",
@@ -47,6 +47,51 @@
       "path": ".qualification/root-correctness/cache.ts",
       "bytes": 7832,
       "sha256": "a5132419c687800e8649ee048494ab86ee8987548c2ecc984924bea1ad7d50d6"
+    },
+    {
+      "path": ".qualification/root-correctness/causal-controls.ts",
+      "bytes": 17541,
+      "sha256": "f807304fc11e5fb4c16b0b8f75e94d91874e6e1d964149e327651077b8ab3924"
+    },
+    {
+      "path": ".qualification/root-correctness/causal-fixture/.gitattributes",
+      "bytes": 60,
+      "sha256": "267631eb059c09655fcd723be2d827cf9623fc250c6813049fbd02b56cfd2b9b"
+    },
+    {
+      "path": ".qualification/root-correctness/causal-fixture/A1-server.bin",
+      "bytes": 21162,
+      "sha256": "31deb4c7abef67a64d26c75cd1179068166f075174e26262984cd3de6c6b5950"
+    },
+    {
+      "path": ".qualification/root-correctness/causal-fixture/A2-server.bin",
+      "bytes": 21162,
+      "sha256": "a1c275b0ae7b392c60cfe31b3098d2c633217d52456e99998bb5f739b0d32ac0"
+    },
+    {
+      "path": ".qualification/root-correctness/causal-fixture/client.bin",
+      "bytes": 10145,
+      "sha256": "eb66e8df984667ead973073d7cd1f908874496cd2f42cc5fb6a6405f5575de8b"
+    },
+    {
+      "path": ".qualification/root-correctness/causal-fixture/full-phases.json",
+      "bytes": 30936,
+      "sha256": "97e6e30c6af7b125c26311e75092b63525302a336add2d379a2d7da3ef8d7555"
+    },
+    {
+      "path": ".qualification/root-correctness/causal-fixture/provenance.json",
+      "bytes": 1092,
+      "sha256": "30fbae060241cd5205e48655b75d843f0a1061692661c3397ec97dec290125e3"
+    },
+    {
+      "path": ".qualification/root-correctness/causal-journal.ts",
+      "bytes": 7383,
+      "sha256": "538470bf5dc62ee7ccd4cd15e373956d9ee1a2446cb2cc37ad591afca986828f"
+    },
+    {
+      "path": ".qualification/root-correctness/causal-order.ts",
+      "bytes": 11624,
+      "sha256": "f5ed05c162b2f9e1b80e52392e98175848e2e8c69ead593dda48d4ea9d5e0296"
     },
     {
       "path": ".qualification/root-correctness/common.ts",
@@ -106,22 +151,22 @@
     {
       "path": ".qualification/root-correctness/prepare.ts",
       "bytes": 6345,
-      "sha256": "636a0cff8f7a4f58fd538f84fdc6f9b13b2984280afbad540d1070d4cb25604c"
+      "sha256": "905f5f0bbd04efa727fcc261cb8ae838a7d9502c3dcbfb2b5f4330f2cd408f57"
     },
     {
       "path": ".qualification/root-correctness/protocol.md",
-      "bytes": 16704,
-      "sha256": "d665e3d39c1eb9a1a9d5cbbc24c465bb8fc0ecf6407726daf808f96c884a95fd"
+      "bytes": 23421,
+      "sha256": "37833e62b9e9f7a31f0fe69ae7ef4f00ff2f67e53ede30988223f330ad460ad6"
     },
     {
       "path": ".qualification/root-correctness/run.ts",
-      "bytes": 17086,
-      "sha256": "a64312698fe4189ceed85ae9e95435cd6265b2b10000d0ec053c06f399c71454"
+      "bytes": 19231,
+      "sha256": "a3935c7b469334fb2792f54dd361eb7b2dbbb2a1b65774aee25f702effbcae43"
     },
     {
       "path": ".qualification/root-correctness/session-mirror.ts",
-      "bytes": 4966,
-      "sha256": "1562275a7e28ad9d361aa0c6eb302a7a947e6fab418a1b438f152c47f252c031"
+      "bytes": 5214,
+      "sha256": "15c1e31896e22d29680f6725d12d3178035347b945ec8b8175e81d438b70bbb9"
     },
     {
       "path": ".qualification/root-correctness/source-custody.json",
@@ -139,7 +184,7 @@
       "sha256": "c5408774e4609cf2498decc7c72a1c8fd309b5fcde376cdf954a7c002f2d2b08"
     }
   ],
-  "priorObserver": "2099a2f2c00f42730be5819adbac492f85866250",
+  "priorObserver": "8f752ca6840d091a40177429ff58112dff0b7892",
   "observerControls": {
     "negativeCases": 55,
     "fixtureStates": 35,
@@ -154,7 +199,10 @@
     "transactional complete cache capture preserving failure roots and original causes",
     "join cleanup registered during pending settlement",
     "retry actual short writes and reconcile final file lengths",
-    "independently empty per-role Cargo targets and actual fresh=false CLI/source/default-feature/copy custody before role tests"
+    "independently empty per-role Cargo targets and actual fresh=false CLI/source/default-feature/copy custody before role tests",
+    "closed five-phase following-symbol/publication partial order with complete unchanged channels and strict other pair order",
+    "durable combined authored-call and whole-server-frame journal with fresh occurrence bounds",
+    "retain hidden actual cache members during upload; no old archive reconstruction"
   ],
   "buildCustodyControls": {
     "positiveNormalArtifacts": 2,
@@ -163,5 +211,25 @@
     "rustBuilds": 0,
     "rustMetadataCalls": 0,
     "positiveTestLauncherWitness": 1
+  },
+  "causalObserverControls": {
+    "negativeCases": 23,
+    "syntheticMutationPhases": 5,
+    "actualPassiveNodeFrames": 2,
+    "wholeHistoricalAAServerMessages": [
+      29,
+      29
+    ],
+    "wholeHistoricalClientRequests": 18,
+    "historicalCausalCredit": false,
+    "retainsAllControlInputsAndOutcomes": true,
+    "rustBuilds": 0,
+    "productExecutions": 0
+  },
+  "originalFailedAttempt": {
+    "run": 47005224731,
+    "assessmentSha256": "6e536760bd2798a39897dd57bfe917cdef769a7a710cf29d9d7c64e297ae6bbc",
+    "candidateBRun": false,
+    "preserved": true
   }
 }
