@@ -5,6 +5,7 @@ use std::{collections::BTreeMap, fs, io, sync::OnceLock};
 
 mod audit_dependencies;
 mod docs_source_contracts;
+mod dompurify_security;
 pub(crate) use audit_dependencies::{
     before_audit_dependencies, historical_lock_before_audit_dependencies,
 };

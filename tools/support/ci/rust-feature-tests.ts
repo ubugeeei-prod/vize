@@ -346,7 +346,7 @@ export const rustFeatureRows: readonly RustFeatureRow[] = [
     env: largeStack,
     commands: [
       "clippy -p vize_l1 --features authored-script-queries --lib --no-deps",
-      "test -p vize_l1 --features authored-script-queries --lib embed::authored_program::tests",
+      "test -p vize_l1 --features authored-script-queries --lib embed::authored_program::",
       "clippy -p vize_glyph --features observed-template --lib --no-deps",
       "test -p vize_glyph --features observed-template --lib formatter::",
       "clippy -p vize_patina --features authored-script-rules --lib --no-deps",

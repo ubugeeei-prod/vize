@@ -1,0 +1,1 @@
+export default { vue: { formatter: { tabWidth: 4 }, languageServer: { hover: false, formatting: true } } };
