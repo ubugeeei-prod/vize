@@ -1,5 +1,6 @@
 ---
 source: crates/vize_canon/src/tests.rs
+assertion_line: 316
 expression: virtual_ts
 ---
 /// <reference lib="es2022" />
@@ -225,13 +226,13 @@ type $ComponentInstance = {
   readonly __vizeRawProps?: Props;
   $emit: $PublicEmit<Emits>;
   $slots: $PublicSlots<$Slots>;
-} & $ComponentPublicBase;
+} & Readonly<Props> & $ComponentPublicBase;
 type $ComponentConstructor = new <$AuthoredProps = unknown, $JsxProps = unknown, $JsxSource = unknown>(props?: $AuthoredProps & $ComponentInput<Props, __EmitProps<Emits>, $AuthoredProps>, ...args: any[]) => ($IsAny<$AuthoredProps> extends true ? true : $IsUnknown<$AuthoredProps> extends true ? $UsePublicInstance<$JsxProps> : false) extends true ? $ComponentInstance : NoInfer<$ComponentInstanceFor<$ComponentInstance, {
   $props: Props & __EmitProps<Emits>;
   readonly __vizeRawProps?: Props;
   $emit: $PublicEmit<Emits>;
   $slots: $PublicSlots<$Slots>;
-}, $ComponentPublicBase, Props, __EmitProps<Emits>, $AuthoredProps, $JsxProps, $JsxSource>>;
+}, Readonly<Props> & $ComponentPublicBase, Props, __EmitProps<Emits>, $AuthoredProps, $JsxProps, $JsxSource>>;
 type $VueComponentOptions = {
   [key: string]: any;
   name?: string;

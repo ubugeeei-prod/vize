@@ -47,22 +47,22 @@ fn component_function_refs_accept_the_vnode_ref_contract() {
             (
                 "src/Invalid.vue",
                 Some(2322),
-                "12:11:error Type '(el: number) => void' is not assignable to type '__Emits_0_prop_ref'.\nTypes of parameters 'el' and 'ref' are incompatible.\nType '({ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \"placed\", id: number) => void; $slots: $Slots; } & ComponentCustomProperties & Pick<...> & $ShallowUnwrapRef<...> & $ComponentRefEmit) | null' is not assignable to type 'number'.\nType 'null' is not assignable to type 'number'.",
+                "12:11:error Type '(el: number) => void' is not assignable to type '__Emits_0_prop_ref'.\nTypes of parameters 'el' and 'ref' are incompatible.\nType '({ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \"placed\", id: number) => void; $slots: $Slots; } & ... 4 more ... & $ComponentRefEmit) | null' is not assignable to type 'number'.\nType 'null' is not assignable to type 'number'.",
             ),
             (
                 "src/Invalid.vue",
                 Some(2322),
-                "13:11:error Type '(el: HTMLElement | null) => void' is not assignable to type '__Emits_0_prop_ref'.\nTypes of parameters 'el' and 'ref' are incompatible.\nType '({ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \"placed\", id: number) => void; $slots: $Slots; } & ComponentCustomProperties & Pick<...> & $ShallowUnwrapRef<...> & $ComponentRefEmit) | null' is not assignable to type 'HTMLElement | null'.\nType '{ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \"placed\", id: number) => void; $slots: $Slots; } & ComponentCustomProperties & Pick<...> & $ShallowUnwrapRef<...> & $ComponentRefEmit' is not assignable to type 'HTMLElement | null'.\nType '{ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \"placed\", id: number) => void; $slots: $Slots; } & ComponentCustomProperties & Pick<...> & $ShallowUnwrapRef<...> & $ComponentRefEmit' is missing the following properties from type 'HTMLElement': accessKey, accessKeyLabel, autocapitalize, autocorrect, and 317 more.",
+                "13:11:error Type '(el: HTMLElement | null) => void' is not assignable to type '__Emits_0_prop_ref'.\nTypes of parameters 'el' and 'ref' are incompatible.\nType '({ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \"placed\", id: number) => void; $slots: $Slots; } & ... 4 more ... & $ComponentRefEmit) | null' is not assignable to type 'HTMLElement | null'.\nType '{ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \"placed\", id: number) => void; $slots: $Slots; } & ... 4 more ... & $ComponentRefEmit' is not assignable to type 'HTMLElement | null'.\nType '{ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \"placed\", id: number) => void; $slots: $Slots; } & ... 4 more ... & $ComponentRefEmit' is missing the following properties from type 'HTMLElement': accessKey, accessKeyLabel, autocapitalize, autocorrect, and 317 more.",
             ),
             (
                 "src/Invalid.vue",
                 Some(2322),
-                "14:11:error Type '(el: Element | ComponentPublicInstance) => void' is not assignable to type '__Emits_0_prop_ref'.\nTypes of parameters 'el' and 'ref' are incompatible.\nType '({ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \"placed\", id: number) => void; $slots: $Slots; } & ComponentCustomProperties & Pick<...> & $ShallowUnwrapRef<...> & $ComponentRefEmit) | null' is not assignable to type 'Element | ComponentPublicInstance'.\nType 'null' is not assignable to type 'Element | ComponentPublicInstance'.",
+                "14:11:error Type '(el: Element | ComponentPublicInstance) => void' is not assignable to type '__Emits_0_prop_ref'.\nTypes of parameters 'el' and 'ref' are incompatible.\nType '({ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \"placed\", id: number) => void; $slots: $Slots; } & ... 4 more ... & $ComponentRefEmit) | null' is not assignable to type 'Element | ComponentPublicInstance'.\nType 'null' is not assignable to type 'Element | ComponentPublicInstance'.",
             ),
             (
                 "src/Invalid.vue",
                 Some(2322),
-                "15:11:error Type '(el: ({ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \"placed\", id: number) => void; $slots: $Slots; } & ComponentCustomProperties & Pick<...> & $ShallowUnwrapRef<...> & $ComponentRefEmit) | null, refs: number) => void' is not assignable to type '__Emits_0_prop_ref'.\nTypes of parameters 'refs' and 'refs' are incompatible.\nType 'Record<string, any>' is not assignable to type 'number'.",
+                "15:11:error Type '(el: ({ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \"placed\", id: number) => void; $slots: $Slots; } & ... 4 more ... & $ComponentRefEmit) | null, refs: number) => void' is not assignable to type '__Emits_0_prop_ref'.\nTypes of parameters 'refs' and 'refs' are incompatible.\nType 'Record<string, any>' is not assignable to type 'number'.",
             ),
             (
                 "src/Invalid.vue",
@@ -72,7 +72,7 @@ fn component_function_refs_accept_the_vnode_ref_contract() {
             (
                 "src/Invalid.vue",
                 Some(2339),
-                "17:30:error Property 'missing' does not exist on type '{ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \"placed\", id: number) => void; $slots: $Slots; } & ComponentCustomProperties & Pick<...> & $ShallowUnwrapRef<...> & $ComponentRefEmit'.",
+                "17:30:error Property 'missing' does not exist on type '{ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \"placed\", id: number) => void; $slots: $Slots; } & ... 4 more ... & $ComponentRefEmit'.",
             ),
             (
                 "src/Invalid.vue",
@@ -87,7 +87,7 @@ fn component_function_refs_accept_the_vnode_ref_contract() {
             (
                 "src/Invalid.vue",
                 Some(2345),
-                "16:34:error Argument of type '({ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \"placed\", id: number) => void; $slots: $Slots; } & ComponentCustomProperties & Pick<...> & $ShallowUnwrapRef<...> & $ComponentRefEmit) | null' is not assignable to parameter of type 'number'.\nType 'null' is not assignable to type 'number'.",
+                "16:34:error Argument of type '({ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \"placed\", id: number) => void; $slots: $Slots; } & ... 4 more ... & $ComponentRefEmit) | null' is not assignable to parameter of type 'number'.\nType 'null' is not assignable to type 'number'.",
             ),
             (
                 "src/Invalid.vue",

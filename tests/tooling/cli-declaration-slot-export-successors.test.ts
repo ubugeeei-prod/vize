@@ -17,21 +17,12 @@ import {
   canonLeftoversOutputTransition,
 } from "./support/canon-leftovers-output-transition.ts";
 import { beforeProjectionTextBuffer } from "../../tools/support/compat/content-mapper/projection-text-buffer-transition.ts";
-import { constructorSourceTransition } from "./support/declaration-slot-constructor-source-transition.ts";
+import {
+  declarationSlotOriginals as originals,
+  constructorSourceTransition,
+} from "./support/declaration-slot-constructor-source-transition.ts";
 import { noinferOutputTransition } from "./support/declaration-noinfer-output-transition.ts";
-
-const originals = [
-  [
-    "integration__build_declaration_emit_cli__build_dts_emits_declarations_alongside_compiled_js",
-    "b3700c0bf6219fdfa83fd4c84daed401d150f0116975cd77b41b8d0e0ca55290",
-    "284aee47116f72565448c0b2dd06153349e439e476ba8917626b302c1c21ed05",
-  ],
-  [
-    "integration__check_cli__check_can_emit_declarations",
-    "5705ceab9598e11053117bbd6c06b2f7d332ba8e1e5b3617ff03983fb0ff0d20",
-    "f1c1d227a6106d762a91c62c28c8aabdef4db265b7841d752f22a6c96765de07",
-  ],
-] as const;
+import { readPublicPropsPredecessor } from "./support/public-instance-props-snapshot.ts";
 
 // #11699's owned-field constructor landed after the slot-export successor.
 // Its whole packet is another successor; every earlier digest stays frozen.
@@ -228,7 +219,7 @@ test("the declaration constructor successor authenticates the whole source and b
   );
   const previousSource = constructorSourceTransition(sourceBytes, "inverse", source);
   assert.deepEqual(constructorSourceTransition(previousSource, "forward", source), sourceBytes);
-  const current = fs.readFileSync(path.join(repoRoot, output.path));
+  const current = readPublicPropsPredecessor(output.path);
   // #12523 is the newest layer: invert it first.
   const canonEnvelope = canonLeftoversOutputTransition(
     noinferOutputTransition(current, "inverse"),
@@ -296,7 +287,7 @@ test("the build declaration constructor adds a reversible receipt without changi
   );
   const previousSource = constructorSourceTransition(sourceBytes, "inverse", source);
   assert.deepEqual(constructorSourceTransition(previousSource, "forward", source), sourceBytes);
-  const current = fs.readFileSync(path.join(repoRoot, output.path));
+  const current = readPublicPropsPredecessor(output.path);
   const canonEnvelope = canonLeftoversBuildOutputTransition(
     noinferOutputTransition(current, "inverse"),
     "inverse",
@@ -434,7 +425,9 @@ for (const [name, digest, successorDigest] of originals) {
     const snapshotRoot = path.join(repoRoot, "crates/vize/tests/snapshots");
     const current = fs.readFileSync(path.join(snapshotRoot, `${name}.snap`));
     const original = historicalSnapshot(current, digest);
-    const currentSlot = fs.readFileSync(path.join(snapshotRoot, `${name}_slot_reexport.snap`));
+    const currentSlot = readPublicPropsPredecessor(
+      `crates/vize/tests/snapshots/${name}_slot_reexport.snap`,
+    );
     const constructor = constructorSuccessors.find(
       (successor) => `${name}_slot_reexport.snap` === path.basename(successor.output.path),
     );
