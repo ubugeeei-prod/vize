@@ -1,0 +1,29 @@
+{
+  "schema": "vize.auditDependencyTransition.v1",
+  "nativeAcceptanceCredit": false,
+  "scope": "DOMPurify 3.4.17 to 3.4.18 for GHSA-qm7q-q8h9-jg8q; exact byte reconstruction only",
+  "files": [
+    {
+      "path": "pnpm-lock.yaml",
+      "before": {
+        "bytes": 1129394,
+        "sha256": "8e9f959f88ed2282b9fbb22a38798dfad949f8e948a55d65a75ecec75fbdcb4d"
+      },
+      "after": {
+        "bytes": 1129394,
+        "sha256": "24665ef7e98026fee362254627a6ed617aa70a32a5edd59d40767ba45fdb70ae"
+      }
+    },
+    {
+      "path": "pnpm-workspace.yaml",
+      "before": {
+        "bytes": 9639,
+        "sha256": "d9d31b85408085867decc7b173214859795c3bcaee4eba6869aa161da771f803"
+      },
+      "after": {
+        "bytes": 9639,
+        "sha256": "6193e863563f8a6130726efcd4eed6eacea5574bdf67b6bf8cd88cc02a143d2a"
+      }
+    }
+  ]
+}
