@@ -6,13 +6,14 @@ import path from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { LspWire } from "../differential/lsp-wire.ts";
+import { readFirstFileWorkspaceSession } from "../differential/lsp-first-file-workspace.ts";
 import { resolveVizeLaunchCommand } from "./support/lsp/launch.ts";
 import { root } from "./support/lsp/paths.ts";
 
-const source = "<template><section><p>hello</p></section></template>\n";
-const formatted = "<template>\n    <section>\n        <p>hello</p>\n    </section>\n</template>\n";
-
 test("virtual workspace folders do not hide a later file workspace's configuration", async () => {
+  const fixture = readFirstFileWorkspaceSession(root);
+  const source = fixture.files.get("App.vue")!.toString("utf8");
+  const config = fixture.files.get("vite.config.mjs")!.toString("utf8");
   const [binary] = resolveVizeLaunchCommand(undefined, path.join(root, "target/ci/vize"), {
     required: true,
     repoRoot: root,
@@ -23,36 +24,27 @@ test("virtual workspace folders do not hide a later file workspace's configurati
   const evidenceDirectory = path.join(root, "target/differential/lsp-virtual-workspace-folders");
   const uri = pathToFileURL(path.join(directory, "App.vue")).href;
   const fileFolder = { uri: pathToFileURL(directory).href, name: "real" };
-  const virtualFolder = { uri: "memfs:///virtual", name: "virtual" };
-  const config =
-    "export default { vue: { formatter: { tabWidth: 4 }, languageServer: { hover: false, formatting: true } } };\n";
+  const virtualFolder = { uri: fixture.initialize.virtualUri, name: "virtual" };
   const observations: unknown[] = [];
   const results: unknown[] = [];
   fs.mkdirSync(evidenceDirectory, { recursive: true });
   fs.writeFileSync(path.join(directory, "vite.config.mjs"), config);
   fs.writeFileSync(path.join(directory, "App.vue"), source);
   try {
-    for (const scenario of [
-      { name: "file-only", rootUri: null, folders: [fileFolder] },
-      { name: "virtual-first", rootUri: null, folders: [virtualFolder, fileFolder] },
-      { name: "file-first", rootUri: null, folders: [fileFolder, virtualFolder] },
-      {
-        name: "virtual-root-and-first-folder",
-        rootUri: virtualFolder.uri,
-        folders: [virtualFolder, fileFolder],
-      },
-    ]) {
+    for (const scenario of fixture.initialize.scenarios) {
       const wire = new LspWire(binary, ["lsp", "--stdio"], root);
       const replies: unknown[] = [];
       let finished = false;
       try {
         const initialized = await wire.request("initialize", {
           processId: null,
-          rootUri: scenario.rootUri,
-          workspaceFolders: scenario.folders,
+          rootUri: scenario.rootUri === "virtual" ? virtualFolder.uri : null,
+          workspaceFolders: scenario.folderOrder.map((kind) =>
+            kind === "file" ? fileFolder : virtualFolder,
+          ),
           capabilities: {},
           // Leave editor/hover/formatting unoverridden so the real file config is decisive.
-          initializationOptions: { lint: false, typecheck: false, ecosystem: false },
+          initializationOptions: fixture.initialize.initializationOptions,
         });
         replies.push(initialized);
         assert.equal(initialized.error, undefined);
@@ -65,7 +57,10 @@ test("virtual workspace folders do not hide a later file workspace's configurati
         assert(capabilities !== null && typeof capabilities === "object");
         assert.equal("hoverProvider" in capabilities, false);
         assert("documentFormattingProvider" in capabilities);
-        assert.equal(capabilities.documentFormattingProvider, true);
+        assert.equal(
+          capabilities.documentFormattingProvider,
+          fixture.expected.documentFormattingProvider,
+        );
         wire.notify("initialized", {});
         wire.notify("textDocument/didOpen", {
           textDocument: { uri, languageId: "vue", version: 1, text: source },
@@ -87,7 +82,7 @@ test("virtual workspace folders do not hide a later file workspace's configurati
           position: { line: 0, character: 12 },
         });
         replies.push(hover);
-        assert.deepEqual(hover, { jsonrpc: "2.0", id: 2, result: null });
+        assert.deepEqual(hover, { jsonrpc: "2.0", id: 2, result: fixture.expected.hover });
         const formatting = await wire.request("textDocument/formatting", {
           textDocument: { uri },
           options: { tabSize: 2, insertSpaces: true },
@@ -96,12 +91,7 @@ test("virtual workspace folders do not hide a later file workspace's configurati
         assert.deepEqual(formatting, {
           jsonrpc: "2.0",
           id: 3,
-          result: [
-            {
-              range: { start: { line: 0, character: 0 }, end: { line: 1, character: 0 } },
-              newText: formatted,
-            },
-          ],
+          result: fixture.expected.formatting,
         });
         await wire.finish();
         finished = true;
@@ -132,6 +122,7 @@ test("virtual workspace folders do not hide a later file workspace's configurati
           binary,
           binarySha256: createHash("sha256").update(fs.readFileSync(binary)).digest("hex"),
           buildReceipt: JSON.parse(fs.readFileSync(binary + ".differential-build.json", "utf8")),
+          caseSha256: fixture.caseSha256,
           source,
           config,
           observations,
