@@ -5,7 +5,8 @@ import { pathToFileURL } from "node:url";
 import { array, canonical, equal, fields, hash, integer, parse, record, relativePath, requireThat, sha256, string, unique } from "./guards.mts";
 import { BASELINE, BASELINE_TREE, CANDIDATE, CANDIDATE_TREE } from "./plan.mts";
 import { parseManifest } from "./manifest.mts";
-import { BUILD_ROOT, PACKAGE_ALIAS, SOURCE_ALIAS, buildArgs, buildEnvironment, cargoArtifacts, completion, metadataGraph, validateToolchain } from "./cargo.mts";
+import { BUILD_ROOT, PACKAGE_ALIAS, SOURCE_ALIAS, buildArgs, cargoArtifacts, completion, metadataGraph, validateToolchain } from "./cargo.mts";
+import { buildPreflightEnvironment, captureInheritedHome, observeGitAcquisition, validateGitAcquisition, validateGitBinaryAfter, verifyGitAcquisitionUnchanged } from "./git-acquisition.mts";
 import { AGGREGATE_BUDGET_MS, BUFFER_CAP, COMMAND_BUDGET_MS, TEXT_CAP, Budget, INSPECTION_ENV, alias, elf, inside, noAmbientCargo, removeCompletedTarget, retainBinary, run, save, sourceInventory, stage, verifyFiles, verifyStage } from "./build-preflight-runtime.mts";
 import { VALIDATION_CWD, VALIDATION_ENV, VALIDATION_PROBE, validateCombinedReceipts, validateLane, validateOutput, validationArgv } from "./build-preflight-evidence.mts";
 import type { BuildIdentity } from "./build-preflight-evidence.mts";
@@ -28,7 +29,7 @@ export function executeBuildPreflight(config: BuildPreflightConfig) {
   requireThat(config.packet === "D" || config.packet === "S" || config.packet === "Q", "closed packet required"); requireThat(config.side === "B" || config.side === "C", "closed side required");
   equal([process.platform, process.arch], ["linux", "x64"], "actual Linux x86_64 build host");
   requireThat(process.version === "v24.14.0", "owning Node24.14.0 required for actual preflight");
-  const budget = new Budget(), checked = verified(config), { manifest, paths } = checked;
+  const budget = new Budget(), inheritedHome = captureInheritedHome(process.env), checked = verified(config), { manifest, paths } = checked;
   const rustc = physical(config.rustc), cargo = physical(config.cargo), cargoHome = physical(config.cargo_home), output = resolve(string(config.output));
   requireThat(isAbsolute(config.output) && !existsSync(output) && !existsSync(BUILD_ROOT) && !existsSync(VALIDATION_CWD), "fresh output,build and correctness guest paths required; no cleanup or reroute");
   requireThat(![paths.B, paths.C, paths.driver].some((root) => output === root || output.startsWith(`${root}/`)), "output must not mutate a frozen source owner");
@@ -39,6 +40,8 @@ export function executeBuildPreflight(config: BuildPreflightConfig) {
   const compiler = run([rustc, "-vV"], INSPECTION_ENV, VALIDATION_CWD, raw("rustc"), budget), cargoVersion = run([cargo, "-V"], INSPECTION_ENV, VALIDATION_CWD, raw("cargo"), budget); validateToolchain(manifest, compiler.stdout, cargoVersion.stdout);
   const kernel = run(["/usr/bin/uname", "-srvmo"], INSPECTION_ENV, VALIDATION_CWD, raw("kernel"), budget), libc = run(["/usr/bin/getconf", "GNU_LIBC_VERSION"], INSPECTION_ENV, VALIDATION_CWD, raw("libc"), budget);
   save(join(output, "host.json"), JSON.stringify({ node: process.version, node_sha256: sha256(readFileSync(process.execPath)), rustc: compiler.stdout, cargo: cargoVersion.stdout, kernel: kernel.stdout, libc: libc.stdout, cpuinfo: readFileSync("/proc/cpuinfo", "utf8"), os_release: readFileSync("/etc/os-release", "utf8") }));
+  const acquisition = observeGitAcquisition(inheritedHome, VALIDATION_CWD, raw("git-version"), budget);
+  save(join(output, "git-acquisition.json"), JSON.stringify(acquisition));
   const before = { B: sourceInventory(paths.B, BASELINE, BASELINE_TREE, raw("B-before"), budget), C: sourceInventory(paths.C, CANDIDATE, CANDIDATE_TREE, raw("C-before"), budget) };
   save(join(output, "source-before.json"), JSON.stringify(before));
   const binaries: BuildIdentity[] = [], processes: unknown[] = [], receiptPins: { build_id: string; path: string; sha256: string; bytes: number }[] = [];
@@ -46,7 +49,8 @@ export function executeBuildPreflight(config: BuildPreflightConfig) {
   for (const build of selected) {
     const ordinal = manifest.builds.findIndex((entry) => entry.id === build.id);
     alias(SOURCE_ALIAS, build.side === "B" ? paths.B : paths.C); const staged = stage(paths, manifest, build);
-    const env = { ...buildEnvironment(cargoHome, rustc), CARGO_BUILD_JOBS: "2" };
+    const env = buildPreflightEnvironment(cargoHome, rustc, inheritedHome);
+    equal(env.PATH, acquisition.path_env, "build fetch uses the observed first Git PATH");
     const metadata = run([cargo, ...buildArgs(build, true)], env, PACKAGE_ALIAS, raw(`${build.id}-metadata`), budget);
     metadataGraph(metadata.stdout, metadata.status, build, { source: realpathSync(SOURCE_ALIAS), package: PACKAGE_ALIAS, cargo_home: cargoHome, metadata_target: `${PACKAGE_ALIAS}/target` });
     const compile = run([cargo, ...buildArgs(build)], env, PACKAGE_ALIAS, raw(`${build.id}-build`), budget), artifact = cargoArtifacts(compile.stdout, compile.status, build); verifyStage(staged);
@@ -69,10 +73,11 @@ export function executeBuildPreflight(config: BuildPreflightConfig) {
   }
   const after = { B: sourceInventory(paths.B, BASELINE, BASELINE_TREE, raw("B-after"), budget), C: sourceInventory(paths.C, CANDIDATE, CANDIDATE_TREE, raw("C-after"), budget) };
   save(join(output, "source-after.json"), JSON.stringify(after)); equal(after, before, "source/index/Gitlink trees immutable before/after lane's2 builds"); equal(verifyFiles(paths, manifest), checked.verification, "all pinned files/locks/tools immutable");
+  save(join(output, "git-acquisition-after.json"), JSON.stringify(verifyGitAcquisitionUnchanged(acquisition)));
   for (const binary of binaries) equal(elf(readFileSync(join(output, "binaries", binary.id))), { bytes: binary.bytes, sha256: binary.sha256 }, "lane's2 retained binaries immutable");
   const result = validateLane(config.packet, config.side, processes, manifest, binaries); save(join(output, "validation.json"), JSON.stringify(result));
   const pin = (path: string) => { const bytes = readFileSync(join(output, path)); return { path, bytes: bytes.length, sha256: sha256(bytes) }; };
-  save(join(output, "lane-evidence.json"), JSON.stringify({ schema: "vize.l3-owner-build-preflight-lane.v1", packet: config.packet, side: config.side, partial_only: true, manifest_sha256: checked.manifest_sha256, tools_sha256: checked.verification.tools_sha256, binaries, validation_receipts: receiptPins, source_before: pin("source-before.json"), source_after: pin("source-after.json") }));
+  save(join(output, "lane-evidence.json"), JSON.stringify({ schema: "vize.l3-owner-build-preflight-lane.v2", packet: config.packet, side: config.side, partial_only: true, manifest_sha256: checked.manifest_sha256, tools_sha256: checked.verification.tools_sha256, binaries, validation_receipts: receiptPins, source_before: pin("source-before.json"), source_after: pin("source-after.json"), git_acquisition: pin("git-acquisition.json"), git_acquisition_after: pin("git-acquisition-after.json") }));
   requireThat(budget.remaining() >= 0, "aggregate budget exceeded; raw outcome retained"); return { output, manifest_sha256: checked.manifest_sha256, ...result };
 }
 function referenced(root: string, value: unknown): unknown {
@@ -102,10 +107,13 @@ export function combineBuildPreflight(config: { manifest: string; lanes: readonl
   requireThat(config.lanes.length === 6, "exact6 packet-side lane artifacts required"); const lanes = new Map<string, { root: string; header: Record<string, unknown> }>(), binaries: BuildIdentity[] = []; let toolsHash: string | null = null;
   for (const path of config.lanes) {
     const root = physical(path), header = record(parse(readFileSync(inside(root, "lane-evidence.json"), "utf8")));
-    fields(header, ["schema", "packet", "side", "partial_only", "manifest_sha256", "tools_sha256", "binaries", "validation_receipts", "source_before", "source_after"], "lane evidence");
-    equal([header.schema, header.partial_only, header.manifest_sha256], ["vize.l3-owner-build-preflight-lane.v1", true, manifestHash], "exact lane manifest binding"); equal(sha256(readFileSync(inside(root, "manifest.json"))), manifestHash, "lane's actual manifest");
+    fields(header, ["schema", "packet", "side", "partial_only", "manifest_sha256", "tools_sha256", "binaries", "validation_receipts", "source_before", "source_after", "git_acquisition", "git_acquisition_after"], "lane evidence");
+    equal([header.schema, header.partial_only, header.manifest_sha256], ["vize.l3-owner-build-preflight-lane.v2", true, manifestHash], "exact lane manifest binding"); equal(sha256(readFileSync(inside(root, "manifest.json"))), manifestHash, "lane's actual manifest");
     const packet = string(header.packet), side = string(header.side); requireThat(["D", "S", "Q"].includes(packet) && ["B", "C"].includes(side), "closed packet-side lane"); const key = `${packet}/${side}`; requireThat(!lanes.has(key), "duplicate packet-side artifact"); lanes.set(key, { root, header });
     const laneTools = hash(header.tools_sha256); equal(laneTools, expectedTools, "actual manifest-pinned full tool closure"); requireThat(toolsHash === null || toolsHash === laneTools, "cross-lane frozen tool identity mismatch"); toolsHash = laneTools;
+    equal(record(header.git_acquisition).path, "git-acquisition.json", "exact acquisition receipt owner"); equal(record(header.git_acquisition_after).path, "git-acquisition-after.json", "exact acquisition after owner");
+    const acquisition = validateGitAcquisition(referenced(root, header.git_acquisition), commandReceipt(root, "raw/git-version"), VALIDATION_CWD);
+    validateGitBinaryAfter(referenced(root, header.git_acquisition_after), acquisition);
     const before = referenced(root, header.source_before), after = referenced(root, header.source_after); equal(after, before, "source/Gitlink/lock immutability across actual lane");
     const owners = record(before); for (const [name, commit, tree] of [["B", BASELINE, BASELINE_TREE], ["C", CANDIDATE, CANDIDATE_TREE]]) {
       requireThat(name !== undefined, "owner absent"); const source = record(owners[name]); equal([source.source, source.tree], [commit, tree], "lane actual source/root identity"); equal(source.sha256, sha256(canonical(source.files)), "whole tracked source/Gitlink inventory");
@@ -117,7 +125,8 @@ export function combineBuildPreflight(config: { manifest: string; lanes: readonl
       const image = record(imageValue); fields(image, ["id", "source", "bytes", "sha256"], "retained actual ELF"); const build = manifest.builds.find((item) => item.id === image.id); requireThat(build !== undefined && build.packet === packet && build.side === side, "foreign retained binary recipe");
       const identity = elf(readFileSync(inside(root, `binaries/${build.id}`))); equal([identity.bytes, identity.sha256, image.source], [image.bytes, image.sha256, build.expected_source], "actual copied ELF bytes/source"); binaries.push({ id: build.id, source: build.expected_source, ...identity });
       const meta = commandReceipt(root, `raw/${build.id}-metadata`), compile = commandReceipt(root, `raw/${build.id}-build`), env = record(meta.env), cargo = string(array(meta.argv)[0]);
-      equal([meta.argv, compile.argv, meta.env, compile.env, meta.cwd, compile.cwd], [[cargo, ...buildArgs(build, true)], [cargo, ...buildArgs(build)], { ...buildEnvironment(string(env.CARGO_HOME), string(env.RUSTC)), CARGO_BUILD_JOBS: "2" }, meta.env, PACKAGE_ALIAS, PACKAGE_ALIAS], "actual frozen recipe/flags/jobs");
+      equal(env.PATH, acquisition.path_env, "actual fetch PATH uses the observed Git owner");
+      equal([meta.argv, compile.argv, meta.env, compile.env, meta.cwd, compile.cwd], [[cargo, ...buildArgs(build, true)], [cargo, ...buildArgs(build)], buildPreflightEnvironment(string(env.CARGO_HOME), string(env.RUSTC), acquisition.inherited_home), meta.env, PACKAGE_ALIAS, PACKAGE_ALIAS], "actual frozen recipe/flags/jobs/static transport/inherited HOME");
       const proof = record(parse(readFileSync(inside(root, `${build.id}.build.json`), "utf8"))); equal(proof.recipe, build, "actual build recipe receipt"); equal(proof.identity, identity, "actual build binary identity");
       const manifestPin = manifest.files.find((pin) => pin.scope === "driver" && pin.path === build.manifest_path), lockPin = manifest.files.find((pin) => pin.scope === "driver" && pin.path === build.lock_path); requireThat(manifestPin !== undefined && lockPin !== undefined, "frozen variant/lock pin missing");
       equal(proof.staged, [...manifest.files.filter((pin) => pin.scope === "driver" && pin.role === "source" && pin.path.startsWith("src/")).map((pin) => ({ path: pin.path, sha256: pin.sha256 })), { path: "Cargo.toml", sha256: manifestPin.sha256 }, { path: "Cargo.lock", sha256: lockPin.sha256 }], "actual compiled full Rust/variant/lock source closure");
