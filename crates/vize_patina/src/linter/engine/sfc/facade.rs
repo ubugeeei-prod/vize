@@ -196,7 +196,9 @@ pub(in crate::linter::engine) fn dispatch_template_rules<'a>(
     }
     profile!("patina.sfc.facade.visit", {
         let mut markup_ctx = MarkupContext::new(ctx, &document);
-        document.visit_with(&MarkupRules::new(&selected), &mut markup_ctx);
+        MarkupRules::with_rules(&selected, |rules| {
+            document.visit_with(rules, &mut markup_ctx);
+        });
     });
 }
 

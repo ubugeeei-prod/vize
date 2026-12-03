@@ -379,8 +379,7 @@ impl Linter {
                     if rules.is_empty() {
                         continue;
                     }
-                    let rules = MarkupRules::new(rules);
-                    let markup_result = match &markup {
+                    let markup_result = MarkupRules::with_rules(rules, |rules| match &markup {
                         Some(markup) => self
                             .lint_markup_l2(&allocator, source, filename, markup, analysis, rules),
                         // The P2-16 projection refused this root (an unsupported
@@ -394,7 +393,7 @@ impl Linter {
                             analysis,
                             rules,
                         ),
-                    };
+                    });
                     result = Self::merge_pending_results(result, markup_result);
                 }
                 if any_legacy {

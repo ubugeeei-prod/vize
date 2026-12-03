@@ -103,31 +103,65 @@ impl<'r> MarkupRules<'r> {
             requires_original_element_syntax: false,
             requires_original_listener_syntax: false,
         };
-        for entry in rules {
+        batch.populate();
+        batch
+    }
+
+    /// Construct the plan in this scope and lend it to exactly one consumer.
+    /// The populated inline buffers never cross this boundary by value.
+    ///
+    /// The scoped plan cannot escape through the callback's return value:
+    ///
+    /// ```compile_fail
+    /// use vize_patina::markup::{MarkupRules, RankedMarkupRule};
+    /// let ranked: [RankedMarkupRule<'_>; 0] = [];
+    /// let retained = MarkupRules::with_rules(&ranked, |batch| batch);
+    /// retained.is_empty();
+    /// ```
+    pub fn with_rules<T>(rules: &'r [RankedMarkupRule<'r>], visit: impl FnOnce(&Self) -> T) -> T {
+        // Initialize locally rather than calling a Self-returning helper: that
+        // would reintroduce the whole-buffer return boundary this path removes.
+        let mut batch = Self {
+            rules,
+            elements_and_bindings: SmallVec::new(),
+            attributes_and_lists: SmallVec::new(),
+            text_and_exits: SmallVec::new(),
+            interpolations: SmallVec::new(),
+            directives: SmallVec::new(),
+            conditionals: SmallVec::new(),
+            has_bindings: false,
+            requires_original_element_syntax: false,
+            requires_original_listener_syntax: false,
+        };
+        batch.populate();
+        visit(&batch)
+    }
+
+    fn populate(&mut self) {
+        for entry in self.rules {
             let traversal = entry.traversal;
             if traversal.enters_elements() || traversal.enters_bindings() {
-                batch.elements_and_bindings.push(entry);
+                self.elements_and_bindings.push(entry);
             }
             if traversal.keeps_attributes_and_lists() {
-                batch.attributes_and_lists.push(entry);
+                self.attributes_and_lists.push(entry);
             }
             if traversal.keeps_text_and_exits() {
-                batch.text_and_exits.push(entry);
+                self.text_and_exits.push(entry);
             }
             if traversal.enters_interpolations() {
-                batch.interpolations.push(entry);
+                self.interpolations.push(entry);
             }
             if traversal.enters_directives() {
-                batch.directives.push(entry);
+                self.directives.push(entry);
             }
             if traversal.enters_conditionals() {
-                batch.conditionals.push(entry);
+                self.conditionals.push(entry);
             }
-            batch.has_bindings |= traversal.enters_bindings();
-            batch.requires_original_element_syntax |= entry.requires_original_element_syntax;
-            batch.requires_original_listener_syntax |= entry.requires_original_listener_syntax;
+            self.has_bindings |= traversal.enters_bindings();
+            self.requires_original_element_syntax |= entry.requires_original_element_syntax;
+            self.requires_original_listener_syntax |= entry.requires_original_listener_syntax;
         }
-        batch
     }
 
     /// Whether no rule is selected.
@@ -332,6 +366,9 @@ impl MarkupRule for MarkupRules<'_> {
         });
     }
 }
+
+#[cfg(test)]
+mod scoped_tests;
 
 #[cfg(test)]
 mod tests {

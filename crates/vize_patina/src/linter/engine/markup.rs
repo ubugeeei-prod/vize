@@ -17,14 +17,9 @@ impl Linter {
         let capacity = (source.len() * 4).max(self.initial_capacity);
         let allocator = Allocator::with_capacity(capacity);
         let rules = self.markup_rules(usize::MAX, |_, _| true);
-        let result = self.lint_markup_l2(
-            &allocator,
-            source,
-            filename,
-            markup,
-            None,
-            MarkupRules::new(&rules),
-        );
+        let result = MarkupRules::with_rules(&rules, |rules| {
+            self.lint_markup_l2(&allocator, source, filename, markup, None, rules)
+        });
         self.apply_diagnostic_policy(result.into_public())
     }
 
@@ -36,7 +31,7 @@ impl Linter {
         filename: &'a str,
         markup: &'a L2Markup<'a>,
         analysis: Option<&'a Croquis>,
-        rules: MarkupRules<'_>,
+        rules: &MarkupRules<'_>,
     ) -> PendingLintResult {
         let document = MarkupDocument::from_l2(markup, TemplateSyntax::Vue);
         self.lint_markup_document(allocator, source, filename, document, analysis, rules)
@@ -51,7 +46,7 @@ impl Linter {
         filename: &'a str,
         root: &'a RootNode<'a>,
         analysis: Option<&'a Croquis>,
-        rules: MarkupRules<'_>,
+        rules: &MarkupRules<'_>,
     ) -> PendingLintResult {
         let document = MarkupDocument::new(root, TemplateSyntax::Vue);
         self.lint_markup_document(allocator, source, filename, document, analysis, rules)
@@ -64,7 +59,7 @@ impl Linter {
         filename: &'a str,
         mut document: MarkupDocument<'a>,
         analysis: Option<&'a Croquis>,
-        rules: MarkupRules<'_>,
+        rules: &MarkupRules<'_>,
     ) -> PendingLintResult {
         let mut ctx = self.markup_context(allocator, source, filename);
         if let Some(analysis) = analysis {
@@ -73,7 +68,7 @@ impl Linter {
         }
         profile!("patina.markup.dispatch", {
             let mut markup_ctx = MarkupContext::new(&mut ctx, &document);
-            document.visit_with(&rules, &mut markup_ctx);
+            document.visit_with(rules, &mut markup_ctx);
         });
         finish_markup(filename, ctx)
     }

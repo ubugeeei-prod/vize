@@ -43,14 +43,9 @@ impl Linter {
                     let rules = self.markup_rules(usize::MAX, |_, _| true);
                     for region in artifacts.regions() {
                         let markup = L2Markup::from_tsrx_artifact(region.artifact());
-                        let result = self.lint_markup_l2(
-                            &allocator,
-                            source,
-                            filename,
-                            &markup,
-                            None,
-                            MarkupRules::new(&rules),
-                        );
+                        let result = MarkupRules::with_rules(&rules, |rules| {
+                            self.lint_markup_l2(&allocator, source, filename, &markup, None, rules)
+                        });
                         diagnostics.append(result.diagnostics);
                     }
                 }
