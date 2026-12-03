@@ -1,4 +1,5 @@
 mod lifecycle;
+mod source_owner;
 
 use super::{
     Arc, NativeNavigationProject, NavigationRefusal, Position, SourceQueryProject, block_on,
