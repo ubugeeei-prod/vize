@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { join } from "node:path";
 import {
   array,
-  decode,
   integer,
   json,
   keys,
@@ -22,6 +21,9 @@ function bytes(value: unknown): Buffer {
       return byte;
     }),
   );
+}
+export function assertStderrBytes(actual: Buffer, expected: string): void {
+  assert.deepEqual(actual, Buffer.from(expected, "utf8"), "complete stderr byte parity");
 }
 export function expectedInput(row: Case): Json {
   const source = Buffer.from(row.source);
@@ -110,8 +112,10 @@ export function compareNative(
         "status",
         "stdout",
         "stderr",
+        "response",
         "stdoutBytes",
         "stderrBytes",
+        "responseBytes",
         "timedOut",
         "groupDrained",
         "forcedCleanup",
@@ -126,9 +130,16 @@ export function compareNative(
     assert.equal(process.rawComplete, true);
     const out = bytes(process.stdout);
     const err = bytes(process.stderr);
+    const response = bytes(process.response);
     assert.equal(process.stdoutBytes, out.length);
     assert.equal(process.stderrBytes, err.length);
-    const wire = keys(parse(out), ["schema", "request", "outcome"], "entire raw provider response");
+    assert.equal(process.responseBytes, response.length);
+    assert.equal(out.length, 0, "all frozen provider attempts have empty stdout");
+    const wire = keys(
+      parse(response),
+      ["schema", "request", "outcome"],
+      "entire raw provider response",
+    );
     assert.equal(wire.schema, "vize-original-upstream-style-v1");
     assert.deepEqual(wire.request, { file, lang: expected.language, source: expected.body });
     const result = object(actual.outcome, "whole projected native result");
@@ -175,10 +186,7 @@ export function compareNative(
       const text = string(diagnostic.text, "whole text");
       const stack =
         diagnostic.stack === null ? null : string(diagnostic.stack, "whole unchanged stack");
-      assert.equal(
-        decode(err),
-        text + "\n" + (stack === null || stack === text ? "" : stack + "\n"),
-      );
+      assertStderrBytes(err, text + "\n" + (stack === null || stack === text ? "" : stack + "\n"));
     }
   }
   assert.deepEqual(

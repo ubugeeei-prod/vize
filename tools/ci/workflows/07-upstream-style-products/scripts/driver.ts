@@ -11,6 +11,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { metadataCounts, validateMetadata, verifyCreusot } from "./literal-style-creusot.ts";
 import { withFinalSource } from "./literal-style-final-source.ts";
+import { runWithRetainedCapture } from "./capture-retention.ts";
 import {
   array,
   decode,
@@ -43,7 +44,7 @@ import { cases } from "./inputs.ts";
 import { helperGuard, sourceGuard, verifyLocks } from "./source-guard.ts";
 import { registryContext } from "./registry-context.ts";
 import { hostedReference } from "./reference-contract.ts";
-import { compareNative } from "./native-comparison.ts";
+import { assertStderrBytes, compareNative } from "./native-comparison.ts";
 import { docSummary, selectedSummary } from "./runtime-summary.ts";
 
 async function execute(source: string, artifacts: string): Promise<Json> {
@@ -91,7 +92,12 @@ async function execute(source: string, artifacts: string): Promise<Json> {
   const guards = decode(
     run(
       process.execPath,
-      ["--test", "--test-reporter=tap", join(folder, "protocol.test.ts")],
+      [
+        "--test",
+        "--test-reporter=tap",
+        join(folder, "protocol.test.ts"),
+        join(folder, "controller-retention.test.ts"),
+      ],
       source,
       artifacts,
       "controller-controls",
@@ -103,8 +109,21 @@ async function execute(source: string, artifacts: string): Promise<Json> {
       { childTimeoutMs: 30000 },
     ),
   );
-  for (const line of ["# tests 8", "# pass 8", "# fail 0", "# skipped 0"])
+  for (const line of ["# tests 12", "# pass 12", "# fail 0", "# skipped 0"])
     assert(guards.split("\n").includes(line));
+  const ownerControls = decode(
+    run(
+      process.execPath,
+      ["--test", "--test-reporter=tap", join(folder, "process-owner.test.ts")],
+      source,
+      artifacts,
+      "process-owner-controls",
+      { ...process.env, VIZE_UPSTREAM_OWNER_CONTROLS: join(artifacts, "owner-controls") },
+      { childTimeoutMs: 30000 },
+    ),
+  );
+  for (const line of ["# tests 2", "# pass 2", "# fail 0", "# skipped 0"])
+    assert(ownerControls.split("\n").includes(line));
   const standard = verifyCreusot(source, artifacts);
   const env = {
     ...process.env,
@@ -135,6 +154,27 @@ async function execute(source: string, artifacts: string): Promise<Json> {
   }
   verifyLocks(source);
   const installation = await registryContext(source, artifacts, bundle);
+  const domainControls = decode(
+    run(
+      process.execPath,
+      [
+        "--test",
+        "--test-reporter=tap",
+        join(source, "crates/vize/src/upstream_style/provider-domain.test.ts"),
+      ],
+      source,
+      artifacts,
+      "provider-domain-controls",
+      {
+        ...process.env,
+        VIZE_UPSTREAM_DOMAIN_INSTALLATION: installation,
+        VIZE_UPSTREAM_DOMAIN_CONTROLS: join(artifacts, "domain-controls"),
+      },
+      { childTimeoutMs: 30000 },
+    ),
+  );
+  for (const line of ["# tests 3", "# pass 3", "# fail 0", "# skipped 0"])
+    assert(domainControls.split("\n").includes(line));
   assert(
     !existsSync(project),
     "one fresh controlled project; no cleanup or overwrite of old evidence",
@@ -192,8 +232,8 @@ async function execute(source: string, artifacts: string): Promise<Json> {
     if (expectedRow.kind === "compiled") assert.equal(stderr.length, 0);
     else {
       const error = object(expectedRow.error, "full independent domain diagnostic");
-      assert.equal(
-        decode(stderr),
+      assertStderrBytes(
+        stderr,
         string(error.text, "native error") +
           "\n" +
           (error.stack === null ? "" : string(error.stack, "whole stack") + "\n") +
@@ -247,47 +287,28 @@ async function execute(source: string, artifacts: string): Promise<Json> {
     docNames,
   );
   const capture = join(artifacts, "native-capture.json");
-  let producerError: unknown = null;
-  let nativeRaw: Buffer | undefined;
-  try {
-    run(
-      "cargo",
-      [
-        ...captureArgs,
-        "--",
-        join(source, dataPrefix, "inputs.json"),
-        project,
-        capture,
-        process.execPath,
-      ],
-      source,
-      artifacts,
-      "native-capture",
-      env,
-      { childTimeoutMs: 600000 },
-    );
-  } catch (error: unknown) {
-    producerError = error;
-  } finally {
-    try {
-      nativeRaw = readFileSync(capture);
-      writeFileSync(join(artifacts, "native-capture.raw.json"), nativeRaw);
-      writeJson(join(artifacts, "native-capture.file.json"), {
-        bytes: nativeRaw.length,
-        sha256: sha(nativeRaw),
-        producerStatusFile: "native-capture.status.json",
-        producerErrorPreserved: producerError !== null,
-      });
-    } catch (error: unknown) {
-      writeJson(join(artifacts, "native-capture.file.json"), {
-        absentOrUnreadable: true,
-        error: error instanceof Error ? error.message : String(error),
-        producerErrorPreserved: producerError !== null,
-      });
-    }
-  }
-  if (producerError !== null) throw producerError;
-  assert(nativeRaw !== undefined, "successful producer must provide a complete retained capture");
+  const nativeRaw = runWithRetainedCapture(
+    () => {
+      run(
+        "cargo",
+        [
+          ...captureArgs,
+          "--",
+          join(source, dataPrefix, "inputs.json"),
+          project,
+          capture,
+          process.execPath,
+        ],
+        source,
+        artifacts,
+        "native-capture",
+        env,
+        { childTimeoutMs: 600000 },
+      );
+    },
+    capture,
+    artifacts,
+  );
   const comparison = compareNative(parse(nativeRaw), input, references, providers);
   return {
     schema: "vize-upstream-style-result-correctness-v1",
@@ -301,7 +322,9 @@ async function execute(source: string, artifacts: string): Promise<Json> {
     docs,
     comparison,
     pureProviderNodeControls: 4,
-    controllerControls: 8,
+    controllerControls: 12,
+    processOwnerControls: 2,
+    providerDomainControls: 3,
     planned: json(planned),
     finalSourceStateFile: "final-source-state.json",
     firstB13Unchanged: true,

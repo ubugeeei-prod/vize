@@ -162,7 +162,11 @@ export async function withFinalSource<T>(
         originalWorkFailurePreserved: !outcome.ok,
       });
     } catch {
-      // Reporting failure cannot replace the original work or retention error.
+      try {
+        process.stderr.write("Final source verification failed; retention receipt unavailable\n");
+      } catch {
+        // Reporting failure cannot replace the original work or retention error.
+      }
     }
   }
   if (!outcome.ok) throw outcome.error;

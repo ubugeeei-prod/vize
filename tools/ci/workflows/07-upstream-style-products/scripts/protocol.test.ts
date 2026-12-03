@@ -16,7 +16,7 @@ import {
   type Json,
 } from "./literal-style-io.ts";
 import { cases } from "./inputs.ts";
-import { compareNative, expectedInput } from "./native-comparison.ts";
+import { assertStderrBytes, compareNative, expectedInput } from "./native-comparison.ts";
 import { diagnosticFromAst, expectedAssociation, hostedReference } from "./reference-contract.ts";
 import {
   dataPrefix,
@@ -97,7 +97,7 @@ function syntheticCapture(): Json {
       const stack = native.stack === null ? null : string(native.stack, "whole synthetic stack");
       stderr = text + "\n" + (stack === null || stack === text ? "" : stack + "\n");
     }
-    const stdout = Buffer.from(
+    const response = Buffer.from(
       JSON.stringify({
         schema: "vize-original-upstream-style-v1",
         request: { file: reference.file, lang: row.language, source: row.body },
@@ -113,10 +113,12 @@ function syntheticCapture(): Json {
       input: expectedInput(row),
       process: {
         status: { code: 0, success: true, display: "exit status: 0" },
-        stdout: [...stdout],
+        stdout: [],
         stderr: [...err],
-        stdoutBytes: stdout.length,
+        response: [...response],
+        stdoutBytes: 0,
         stderrBytes: err.length,
+        responseBytes: response.length,
         timedOut: false,
         groupDrained: true,
         forcedCleanup: false,
@@ -155,6 +157,8 @@ await test("changed code raw map diagnostic tags source version order and forced
     "cleanup",
     "partial",
     "utf8",
+    "stdout",
+    "stderr-bom",
   ]) {
     const packet = object(syntheticCapture(), "synthetic packet");
     const rows = array(packet.rows, "synthetic rows");
@@ -165,18 +169,68 @@ await test("changed code raw map diagnostic tags source version order and forced
     if (change === "order") rows.reverse();
     if (change === "cleanup") object(first.process, "process").forcedCleanup = true;
     if (change === "partial") packet.complete = false;
-    if (change === "utf8") object(first.process, "process").stdout = [255];
+    if (change === "utf8") {
+      const process = object(first.process, "process");
+      const response = Buffer.from(
+        array(process.response, "response").map((value) => {
+          assert(typeof value === "number");
+          return value;
+        }),
+      );
+      const at = response.indexOf(Buffer.from("vize-original"));
+      assert(at > 0);
+      response[at] = 255;
+      process.response = [...response];
+      assert.equal(process.responseBytes, response.length);
+      assert.throws(() => compareNative(packet, input, references, providers), {
+        code: "ERR_ENCODING_INVALID_ENCODED_DATA",
+      });
+      continue;
+    }
+    if (change === "stdout") {
+      const process = object(first.process, "process");
+      process.stdout = [239, 187, 191];
+      process.stdoutBytes = 3;
+    }
+    if (change === "stderr-bom") {
+      const row = rows.find((value) => object(value, "row").id === "error-less");
+      const process = object(object(row, "row").process, "process");
+      process.stderr = [239, 187, 191, ...array(process.stderr, "stderr")];
+      process.stderrBytes = array(process.stderr, "stderr").length;
+      assert.throws(
+        () => compareNative(packet, input, references, providers),
+        /stderr byte parity/,
+      );
+      continue;
+    }
     if (change === "diagnostic") {
       const row = rows.find((value) => object(value, "row").id === "error-less");
       assert(row !== undefined);
-      object(object(object(row, "row").outcome, "error outcome").error, "diagnostic").fields = {
-        callLine: "NaN",
-      };
+      const actual = object(row, "row");
+      const error = object(object(actual.outcome, "error outcome").error, "diagnostic");
+      object(error.fields, "all original fields").callLine = "NaN";
+      const process = object(actual.process, "process");
+      const wire = object(
+        parse(
+          Buffer.from(
+            array(process.response, "response").map((value) => {
+              assert(typeof value === "number");
+              return value;
+            }),
+          ),
+        ),
+        "whole wire",
+      );
+      const wireError = object(object(wire.outcome, "wire outcome").error, "wire error");
+      object(wireError.fields, "all wire fields").callLine = "NaN";
+      const response = Buffer.from(JSON.stringify(wire));
+      process.response = [...response];
+      process.responseBytes = response.length;
     }
     assert.throws(() => compareNative(packet, input, references, providers), change);
   }
 });
-await test("exact nine runtime names and both two-member Rustdoc groups cannot be skipped or substituted", () => {
+await test("exact runtime names and both two-member Rustdoc groups cannot be skipped or substituted", () => {
   const requests =
     requestTests.map((name) => `test ${name} ... ok`).join("\n") +
     "\ntest result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 100 filtered out;\n";
@@ -186,7 +240,9 @@ await test("exact nine runtime names and both two-member Rustdoc groups cannot b
   );
   const runtime =
     runtimeTests.map((name) => `test ${name} ... ok`).join("\n") +
-    "\ntest result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 100 filtered out;\n";
+    "\ntest result: ok. " +
+    runtimeTests.length +
+    " passed; 0 failed; 0 ignored; 0 measured; 100 filtered out;\n";
   selectedSummary(Buffer.from(runtime), runtimeTests);
   assert.throws(() =>
     selectedSummary(
@@ -205,17 +261,37 @@ await test("native AST distinguishes lossless optional values and foreign source
   assert.deepEqual(diagnosticFromAst({ kind: "nan" }), { $native: "non-finite", value: "NaN" });
   assert.deepEqual(diagnosticFromAst({ kind: "undefined" }), { $native: "undefined" });
   assert.equal(diagnosticFromAst({ kind: "string", text: "NaN" }), "NaN");
+  const diagnostic = "complete diagnostic\n";
+  assertStderrBytes(Buffer.from(diagnostic), diagnostic);
+  assert.throws(
+    () =>
+      assertStderrBytes(
+        Buffer.concat([Buffer.from([239, 187, 191]), Buffer.from(diagnostic)]),
+        diagnostic,
+      ),
+    /stderr byte parity/,
+  );
   const row = input.find((row) => row.id === "error-scss");
   assert(row !== undefined);
   const raw = array(bundle.rows, "rows").find((value) => object(value, "row").caseId === row.id);
   assert(raw !== undefined);
   const changed = object(json(raw), "copied row");
-  object(changed.error, "error").stack = "Error\n    at unknown (/foreign/caller.js:1:1)";
-  assert.throws(() =>
-    hostedReference(changed, row, {
-      installation: referenceInstall,
-      physicalProject: referencePhysicalProject,
-    }),
+  const error = object(changed.error, "error");
+  const frames = string(error.stack, "original full stack").split("\n");
+  const indices = frames.flatMap((line, index) => (line.startsWith("    at ") ? [index] : []));
+  assert.equal(indices.length, 10);
+  const first = indices.at(0);
+  assert(first !== undefined);
+  frames[first] = "    at unknown (/foreign/caller.js:1:1)";
+  assert.equal(frames.filter((line) => line.startsWith("    at ")).length, 10);
+  error.stack = frames.join("\n");
+  assert.throws(
+    () =>
+      hostedReference(changed, row, {
+        installation: referenceInstall,
+        physicalProject: referencePhysicalProject,
+      }),
+    /unknown\/caller stack frame is refused/,
   );
   const compiled = input.at(0);
   assert(compiled !== undefined);
@@ -248,7 +324,7 @@ await test("helper custody admits only seven enforced additions and preserves ev
     assert.throws(() => assertRegistryExtension(base, changed, files));
   assert.throws(() => assertRegistryExtension(base, valid, files.slice(1)));
 });
-await test("final retention preserves values and original errors and refuses dirty or unwritable post-state", async () => {
+await test("final retention preserves values and original errors and refuses dirty or unwritable post-state", async (testContext) => {
   const folder = process.env.VIZE_UPSTREAM_FINAL_CONTROLS ?? join(tmpdir(), "vize-final-controls");
   mkdirSync(folder, { recursive: true });
   const root = mkdtempSync(join(folder, "case-"));
@@ -313,11 +389,32 @@ await test("final retention preserves values and original errors and refuses dir
   assert.equal(state("dirty-failure").matchesExpected, false);
   const blocked = join(root, "not-a-directory");
   writeFileSync(blocked, "retention and error receipt cannot be written here");
+  const messages: string[] = [];
+  const stderr = testContext.mock.method(process.stderr, "write", (message: unknown) => {
+    assert(typeof message === "string");
+    messages.push(message);
+    return true;
+  });
   await assert.rejects(
     withFinalSource(failedWork, source, blocked, context),
     (error) => error === original,
   );
   await assert.rejects(withFinalSource(async () => value, source, blocked, context));
+  assert.equal(messages.length, 2);
+  assert(messages.every((message) => message.includes("Final source verification failed")));
+  stderr.mock.restore();
+  const loggingError = new Error("stderr logging also failed");
+  testContext.mock.method(process.stderr, "write", () => {
+    throw loggingError;
+  });
+  await assert.rejects(
+    withFinalSource(failedWork, source, blocked, context),
+    (error) => error === original,
+  );
+  await assert.rejects(
+    withFinalSource(async () => value, source, blocked, context),
+    (error) => error !== loggingError,
+  );
 });
 await test("original valueless attribute spans keep the owning scanner's separator bytes", () => {
   for (const fixture of input) {
