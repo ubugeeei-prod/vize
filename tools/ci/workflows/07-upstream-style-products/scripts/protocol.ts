@@ -28,6 +28,9 @@ export const runtimeTests = [
   "upstream_style::process::tests::live_capture_growth_refuses_before_deadline_and_retains_incomplete_prefixes",
   "upstream_style::process::tests::completed_exit_zero_oversized_snapshot_refuses_without_forced_cleanup",
   "upstream_style::process::tests::zero_work_budget_refuses_before_start",
+  "upstream_style::process::tests::private_response_keeps_provider_stdout_and_stderr_independent",
+  "upstream_style::process::tests::live_writer_during_drain_obeys_capture_bound",
+  "upstream_style::process::tests::selected_group_drain_cannot_extend_the_work_deadline",
 ] as const;
 export const runtimeArgs = [
   "test",
@@ -73,10 +76,10 @@ export const docArgs = [
   "upstream_style::",
 ] as const;
 export const docNames = [
-  "crates/vize/src/upstream_style.rs - upstream_style::evaluate (line 170)",
-  "crates/vize/src/upstream_style.rs - upstream_style::evaluate (line 186)",
-  "crates/vize/src/upstream_style.rs - upstream_style::EvaluatedStyle (line 131) - compile fail",
-  "crates/vize/src/upstream_style.rs - upstream_style::EvaluatedStyle (line 136) - compile fail",
+  "crates/vize/src/upstream_style.rs - upstream_style::evaluate (line 180)",
+  "crates/vize/src/upstream_style.rs - upstream_style::evaluate (line 196)",
+  "crates/vize/src/upstream_style.rs - upstream_style::EvaluatedStyle (line 141) - compile fail",
+  "crates/vize/src/upstream_style.rs - upstream_style::EvaluatedStyle (line 146) - compile fail",
 ] as const;
 export const captureArgs = [
   "run",
@@ -96,11 +99,14 @@ export const planned = {
   domainErrors: 4,
   maps: 31,
   mapSources: 32,
-  runtimeTests: 9,
+  runtimeTests: 12,
   publicPositiveDocs: 2,
   namedCompileFailExamples: 2,
   ignored: 0,
   pureProviderNodeControls: 4,
+  ownedProcessNodeControls: 2,
+  independentProviderDomainControls: 3,
+  independentProviderDomainCases: 5,
   pureControllerNodeControls: 8,
   originalRequestTests: 5,
   independentProviderRows: 36,

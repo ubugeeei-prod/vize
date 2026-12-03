@@ -113,7 +113,7 @@ jobs {
         uses = ci.uploadArtifact
         with {
           name = "upstream-style-products-${{ github.run_id }}-${{ github.run_attempt }}"
-          path = "${{ runner.temp }}/upstream-style-products/*.json\n${{ runner.temp }}/upstream-style-products/*.bin\n${{ runner.temp }}/upstream-style-products/archives/**\n${{ runner.temp }}/upstream-style-products/entry-controls/**\n${{ runner.temp }}/upstream-style-products/final-controls/**\n${{ runner.temp }}/upstream-style-products/references/*.json"
+          path = "${{ runner.temp }}/upstream-style-products/*.json\n${{ runner.temp }}/upstream-style-products/*.bin\n${{ runner.temp }}/upstream-style-products/archives/**\n${{ runner.temp }}/upstream-style-products/entry-controls/**\n${{ runner.temp }}/upstream-style-products/final-controls/**\n${{ runner.temp }}/upstream-style-products/owner-controls/**\n${{ runner.temp }}/upstream-style-products/domain-controls/**\n${{ runner.temp }}/upstream-style-products/references/*.json"
           `if-no-files-found` = "error"
           `retention-days` = 14
         }
