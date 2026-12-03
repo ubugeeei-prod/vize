@@ -61,8 +61,8 @@ export const watcherSuccessor = {
   ioSha256: "339bde47a35561a514f86357c0e40079f9005a7819c8da24d6be2ca439f6d805",
   ioRuntimeSha256: "11d517b755cde3265d093485e4906812866a56e2383618f01db73b97f8ca5a1a",
   completionOrderPath: "tests/tooling/support/native-beta-dto/native-completion-order.ts",
-  completionOrderSha256: "73c595dc1e0d4360dc4838cc9a2a722c9f2d9747afbb12fbecda80666c295320",
-  completionOrderRuntimeSha256: "be66e2b90d7c202b41b4d0bf77e11db82969bc38e27c3a32a472a8f2521e9137",
+  completionOrderSha256: "aeb6c454a09ac217d6dd112b150f28fda05021778135e2d51b4af37ddeb66034",
+  completionOrderRuntimeSha256: "40da9b4d835ad63385ae6fb12dd7a19bc40204029b295432a95c29c380a99470",
   nativeFramesPath: "tests/tooling/support/native-beta-dto/native-frames.ts",
   nativeFramesSha256: "c87cef00444b0d25dd3fdde0f0a15031914dcda05eb8e9dc4b8d910fdf4a7d9a",
   nativeFramesRuntimeSha256: "9b885b5dccd2e54d28aa9754b281440066726bc634d78cf848a5e658c27fe220",
@@ -82,7 +82,7 @@ export const watcherSuccessor = {
   terminalPath: "tests/tooling/support/native-beta-dto/terminal-stderr.ts",
   terminalSha256: "ee767719a928e26973880b793a8c7eda1567a349eb1d4f1361a686197a96ed8c",
   terminalRuntimeSha256: "6dc6110e2ef28d7afa099ca641e6cca912198d31fe19b8e6e58037a3d59c5f3f",
-  auditRuntimeSha256: "e2329f7fb223d6bb8d51214f01c7c291c7dd1685ca7662cbb98933d6ee00e1df",
+  auditRuntimeSha256: "79aaf6bcf85f1c04b9790f5253c031c9c95882e4c362d85f4ee1e5ba2b7a7713",
   typesPath: "tests/tooling/support/native-beta-dto/audit-wire-types.ts",
   typesSha256: "3904cfaf07e59b501c2361b65410877f22780bfdc365cedf74300bb6fb88d127",
   helperPath: "tests/tooling/support/native-beta-dto/stable-watcher-boundary.ts",
@@ -122,8 +122,8 @@ export const postAckDependencies = [
   ],
   [
     "tests/tooling/support/native-beta-dto/historical-acknowledged-root-warning.ts",
-    "99f116f7d53ae6f524fa08028f8f9bd7360ee3fffd13459a36743b4361143683",
-    "63bb08baff56e3b4f49197903ccf9036ae96491ad6e29f1d775305e48b7c523e",
+    "e5e0b350b4ee534f7fa45ee1c94c1c8542fa70ec821c1296a5744e2024d450c6",
+    "3090e498cdca2ced53601fb231e4f2cc1b4d251f05ac16a025722d0d5195ab98",
   ],
   [
     "tests/tooling/support/native-beta-dto/historical-completed-root-warning.ts",
@@ -139,5 +139,10 @@ export const postAckDependencies = [
     "tests/tooling/support/native-beta-dto/exit-teardown.ts",
     "a66d9ac25c1a38f79073b70308c438de093bb4be8e26c082440a4993d7a7e7d7",
     "a57f1dd3f1a457213d7899b84197ebc731245bb95f99ebe772766c90e1e2441c",
+  ],
+  [
+    "tests/tooling/support/native-beta-dto/historical-completed-newline-root-warning.ts",
+    "ad24982d892df916b5deb51db0ccd1aed848fdcdc9b7df3df420a2400dc1497b",
+    "1bba0d8b35db7c27754283547d83377a6666bd09ded3b8477b68ec5159db2efa",
   ],
 ] as const;
