@@ -4,7 +4,7 @@ use crate::ir::TemplateSyntax;
 use crate::markup::{LintL2Template, MarkupContext, MarkupDocument, MarkupRuleRequirements};
 use crate::rule::RuleRegistry;
 use std::cell::{Cell, RefCell};
-use vize_l0::{Allocator, CompactString};
+use vize_l0::Allocator;
 
 struct Probe {
     index: usize,
@@ -155,7 +155,7 @@ fn packet(
     source: &str,
     entries: &[RankedMarkupRule<'_>],
     scoped: bool,
-) -> (usize, usize, CompactString) {
+) -> (usize, usize, serde_json::Value) {
     let arena = Allocator::new();
     let lowered = LintL2Template::lower(&arena, source);
     let markup = lowered.markup();
@@ -174,15 +174,17 @@ fn packet(
     }
     let errors = lint.error_count();
     let warnings = lint.warning_count();
-    (
-        errors,
-        warnings,
-        vize_l0::cstr!("{:?}", lint.into_entries()),
-    )
+    let public = serde_json::json!({
+        "filename": "scoped.vue",
+        "diagnostics": lint.into_diagnostics(),
+        "error_count": errors,
+        "warning_count": warnings,
+    });
+    (errors, warnings, public)
 }
 
 #[test]
-fn scoped_document_walk_keeps_complete_owned_packets_and_diagnostic_counts() {
+fn scoped_document_walk_keeps_full_public_diagnostic_packets_and_counts() {
     let registry = RuleRegistry::default();
     let entries: Vec<_> = registry
         .rules()
