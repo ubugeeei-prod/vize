@@ -6,11 +6,15 @@
   "files": [
     {
       "name": "literal-style-io.ts",
-      "sha256": "a4fe439057991090a15b3ea602ee83fde6c736b7abbac27dec840d75158d7136"
+      "sha256": "18dce7ef2fc687235d16df00fffa609436145ebaf9f706a9735e906c07bc19e2",
+      "historicalSha256": "a4fe439057991090a15b3ea602ee83fde6c736b7abbac27dec840d75158d7136",
+      "historicalPath": "tests/_fixtures/byte-custody/tools/ci/workflows/07-upstream-style-products/scripts/literal-style-io.ts"
     },
     {
       "name": "literal-style-process-owner.ts",
-      "sha256": "127adb36e78faa4627ad5cec777adf75104801c5e41eb54bc9ba89d5639022ee"
+      "sha256": "029093d67c36570dd50bbd3ae2f09db4a3ec98eae58cd6c0c542794b87b009bf",
+      "historicalSha256": "127adb36e78faa4627ad5cec777adf75104801c5e41eb54bc9ba89d5639022ee",
+      "historicalPath": "tests/_fixtures/byte-custody/tools/ci/workflows/07-upstream-style-products/scripts/literal-style-process-owner.ts"
     },
     {
       "name": "literal-style-final-source.ts",

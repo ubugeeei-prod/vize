@@ -173,7 +173,7 @@ async function execute(source: string, artifacts: string): Promise<Json> {
       { childTimeoutMs: 30000 },
     ),
   );
-  for (const line of ["# tests 3", "# pass 3", "# fail 0", "# skipped 0"])
+  for (const line of ["# tests 4", "# pass 4", "# fail 0", "# skipped 0"])
     assert(domainControls.split("\n").includes(line));
   assert(
     !existsSync(project),
@@ -324,7 +324,7 @@ async function execute(source: string, artifacts: string): Promise<Json> {
     pureProviderNodeControls: 4,
     controllerControls: 12,
     processOwnerControls: 2,
-    providerDomainControls: 3,
+    providerDomainControls: 4,
     planned: json(planned),
     finalSourceStateFile: "final-source-state.json",
     firstB13Unchanged: true,
