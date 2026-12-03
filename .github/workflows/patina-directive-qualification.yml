@@ -1,0 +1,103 @@
+name: Patina constructor normal admission
+on:
+  workflow_dispatch:
+permissions: { contents: read }
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  CARGO_INCREMENTAL: '0'
+  CARGO_BUILD_JOBS: '8'
+  RUSTUP_TOOLCHAIN: '1.100.0'
+jobs:
+  admission:
+    runs-on: blacksmith-16vcpu-ubuntu-2404
+    timeout-minutes: 40
+    steps:
+      - name: Start absolute work clock before checkout and setup
+        timeout-minutes: 1
+        run: date -u '+VIZE_QUALIFICATION_STARTED_SECONDS=%s' >> "$GITHUB_ENV"
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        timeout-minutes: 5
+      - name: Retain driver identity before setup
+        timeout-minutes: 2
+        run: |
+          mkdir -p patina-directive-performance
+          git rev-parse HEAD > patina-directive-performance/driver-revision.txt
+          git ls-files -z tools/benchmarks/scripts/patina-\* .github/workflows/patina-directive-qualification.yml .github/actions/qualify-patina-observers/action.yml | xargs -0 sha256sum > patina-directive-performance/driver-files.sha256
+      - name: Bound base source checkout by remaining work clock
+        id: base-budget
+        timeout-minutes: 1
+        env:
+          VIZE_QUALIFICATION_STEP_CEILING_MINUTES: '5'
+          VIZE_QUALIFICATION_BUDGET_RECEIPT: patina-directive-performance/base-budget.json
+        run: node --input-type=module < tools/benchmarks/scripts/patina-scoped-budget.ts
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        timeout-minutes: ${{ fromJSON(steps.base-budget.outputs.minutes) }}
+        with: { ref: 'eed648def60ae44e76d9b08eda1ddb0d6e005248', path: base, fetch-depth: 0 }
+      - name: Bound head source checkout by remaining work clock
+        id: head-budget
+        timeout-minutes: 1
+        env:
+          VIZE_QUALIFICATION_STEP_CEILING_MINUTES: '5'
+          VIZE_QUALIFICATION_BUDGET_RECEIPT: patina-directive-performance/head-budget.json
+        run: node --input-type=module < tools/benchmarks/scripts/patina-scoped-budget.ts
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        timeout-minutes: ${{ fromJSON(steps.head-budget.outputs.minutes) }}
+        with: { ref: '789c474d8677d855ecb3ffc7fb912cdd9f5552f3', path: head, fetch-depth: 0 }
+      - name: Bound observer setup and controls by remaining work clock
+        id: observer-budget
+        timeout-minutes: 1
+        env:
+          VIZE_QUALIFICATION_STEP_CEILING_MINUTES: '8'
+          VIZE_QUALIFICATION_BUDGET_RECEIPT: patina-directive-performance/observer-budget.json
+        run: node --input-type=module < tools/benchmarks/scripts/patina-scoped-budget.ts
+      - uses: ./.github/actions/qualify-patina-observers
+        timeout-minutes: ${{ fromJSON(steps.observer-budget.outputs.minutes) }}
+      - name: Bound source preflight by remaining work clock
+        id: preflight-budget
+        timeout-minutes: 1
+        env:
+          VIZE_QUALIFICATION_STEP_CEILING_MINUTES: '2'
+          VIZE_QUALIFICATION_BUDGET_RECEIPT: patina-directive-performance/preflight-budget.json
+        run: node --input-type=module < tools/benchmarks/scripts/patina-scoped-budget.ts
+      - name: Verify source and original harness invariants before Rust
+        timeout-minutes: ${{ fromJSON(steps.preflight-budget.outputs.minutes) }}
+        run: node tools/benchmarks/scripts/patina-directive-profile.ts --admission-only --preflight-only
+      - name: Bound Rust toolchain setup by remaining work clock
+        id: toolchain-budget
+        timeout-minutes: 1
+        env:
+          VIZE_QUALIFICATION_STEP_CEILING_MINUTES: '5'
+          VIZE_QUALIFICATION_BUDGET_RECEIPT: patina-directive-performance/toolchain-budget.json
+        run: node --input-type=module < tools/benchmarks/scripts/patina-scoped-budget.ts
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        timeout-minutes: ${{ fromJSON(steps.toolchain-budget.outputs.minutes) }}
+        with: { toolchain: '1.100.0' }
+      - name: Bound linker setup by remaining work clock
+        id: wild-budget
+        timeout-minutes: 1
+        env:
+          VIZE_QUALIFICATION_STEP_CEILING_MINUTES: '3'
+          VIZE_QUALIFICATION_BUDGET_RECEIPT: patina-directive-performance/wild-budget.json
+        run: node --input-type=module < tools/benchmarks/scripts/patina-scoped-budget.ts
+      - uses: ./head/.github/actions/setup-wild-http-recovery
+        timeout-minutes: ${{ fromJSON(steps.wild-budget.outputs.minutes) }}
+        with: { wild-version: '0.9.0' }
+      - name: Bound normal builds and artifact admission by remaining work clock
+        id: work-budget
+        timeout-minutes: 1
+        env:
+          VIZE_QUALIFICATION_STEP_CEILING_MINUTES: '31'
+          VIZE_QUALIFICATION_BUDGET_RECEIPT: patina-directive-performance/work-budget.json
+        run: node --input-type=module < tools/benchmarks/scripts/patina-scoped-budget.ts
+      - name: Retain actual normal ASM and layouts, original allocation windows and 13 semantic controls
+        timeout-minutes: ${{ fromJSON(steps.work-budget.outputs.controller-minutes) }}
+        run: node tools/benchmarks/scripts/patina-directive-profile.ts --admission-only
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        timeout-minutes: 7
+        with:
+          name: patina-constructor-admission-${{ github.run_id }}
+          path: patina-directive-performance/
+          retention-days: 30
+          if-no-files-found: error
+          include-hidden-files: true
