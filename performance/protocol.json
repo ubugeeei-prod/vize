@@ -1,0 +1,347 @@
+{
+  "schema": "vize.l3-owner-prospective-performance.v1",
+  "runtime_authorization": null,
+  "a8": {
+    "run": 47009615903,
+    "attempt": 1,
+    "workflow_head": "a8f8ea236958f9c89a6b8023c4805e803dc3eeb6",
+    "payload_commit": "226f86faacadfc5c071100e8293f89080cf23f21",
+    "payload_tree": "161660e3d1a8047c7449add00d739c2ed398e00b",
+    "audit_sha256": "d9f33be00063cdf72b3cd9a69ca9c6da6172e1aabb9ee3e295b6577044319819"
+  },
+  "manifest_sha256": "af0e44139557093d981dee28de77e6817e7f889ba45e9f40595f3403fd5374fc",
+  "tools_sha256": "37ad107a79acfcf0663b48ca877ed49d19960b7806bf7fd3730bcafcc7c6b3f5",
+  "sources": {
+    "B": {
+      "commit": "629c8e3d20d6f05a47d3c4cb882a39546f8ba95f",
+      "tree": "07618fc07ad707e8e5c8e0ed99affc337f124861"
+    },
+    "C": {
+      "commit": "5452bc76eb980a1c5ac56c2b1bd1979f071b3a1e",
+      "tree": "edc1530bc8cbaff54d98896c76e961eb98984725"
+    }
+  },
+  "prerequisite": {
+    "jobs": 7,
+    "actual_builds": 12,
+    "validation_responses": 328,
+    "full_wires": 82,
+    "source_work_witnesses": 164,
+    "measurement_windows": 0
+  },
+  "artifacts": [
+    {
+      "id": 15673978419,
+      "name": "l3-owner-preflight-47009615903-1-D-B",
+      "bytes": 65690006,
+      "sha256": "a20a193535e645685dcdb044e6b8834f60a07243f9d5e3774c7a873d0d7ca29f",
+      "run": 47009615903,
+      "workflow_head": "a8f8ea236958f9c89a6b8023c4805e803dc3eeb6"
+    },
+    {
+      "id": 15674036382,
+      "name": "l3-owner-preflight-47009615903-1-D-C",
+      "bytes": 65693934,
+      "sha256": "135899e65d782d6c6d5f3e41329f7556af3dcb4164b1dce45ed374f544269c61",
+      "run": 47009615903,
+      "workflow_head": "a8f8ea236958f9c89a6b8023c4805e803dc3eeb6"
+    },
+    {
+      "id": 15674512498,
+      "name": "l3-owner-preflight-47009615903-1-Q-B",
+      "bytes": 83067242,
+      "sha256": "dbf35a9ea59b347badd6c8ac94fa7e7c4890395a6c4c562732069f419f590670",
+      "run": 47009615903,
+      "workflow_head": "a8f8ea236958f9c89a6b8023c4805e803dc3eeb6"
+    },
+    {
+      "id": 15675106545,
+      "name": "l3-owner-preflight-47009615903-1-S-C",
+      "bytes": 77938306,
+      "sha256": "d6d2e4b6f213df782117e6c4e82b41ce5f86cdcf8bc88b749db76db8055006a7",
+      "run": 47009615903,
+      "workflow_head": "a8f8ea236958f9c89a6b8023c4805e803dc3eeb6"
+    },
+    {
+      "id": 15675511991,
+      "name": "l3-owner-preflight-47009615903-1-Q-C",
+      "bytes": 83083629,
+      "sha256": "1bce4000b63124f5eda87f6fbbe00bff12c0e4c6a9f477d8e8493e0bac6b2b26",
+      "run": 47009615903,
+      "workflow_head": "a8f8ea236958f9c89a6b8023c4805e803dc3eeb6"
+    },
+    {
+      "id": 15675747845,
+      "name": "l3-owner-preflight-47009615903-1-S-B",
+      "bytes": 77933478,
+      "sha256": "6071d3aee08cabee374e12041045c2057abfdcce466a144c17d713235a24732b",
+      "run": 47009615903,
+      "workflow_head": "a8f8ea236958f9c89a6b8023c4805e803dc3eeb6"
+    }
+  ],
+  "images": [
+    {
+      "id": "D-B-native",
+      "source": "629c8e3d20d6f05a47d3c4cb882a39546f8ba95f",
+      "relative_path": "binaries/D-B-native",
+      "bytes": 5484632,
+      "sha256": "a5c84f554a7eef419e83aceab9de01f1270a1293aa1bd66f0bea9850cdde019b",
+      "header64_hex": "7f454c4602010100000000000000000003003e000100000030d40d0000000000400000000000000098a753000000000000000000400038000c00400023002100",
+      "artifact_id": 15673978419,
+      "member_path": "build/binaries/D-B-native"
+    },
+    {
+      "id": "D-B-instruction",
+      "source": "629c8e3d20d6f05a47d3c4cb882a39546f8ba95f",
+      "relative_path": "binaries/D-B-instruction",
+      "bytes": 5504192,
+      "sha256": "e332244a97f5d55e7ea3776b2ef254873a87551cc6e95d91a7c18f0bf19b7129",
+      "header64_hex": "7f454c4602010100000000000000000003003e000100000000da0d0000000000400000000000000000f453000000000000000000400038000c00400023002100",
+      "artifact_id": 15673978419,
+      "member_path": "build/binaries/D-B-instruction"
+    },
+    {
+      "id": "D-C-native",
+      "source": "5452bc76eb980a1c5ac56c2b1bd1979f071b3a1e",
+      "relative_path": "binaries/D-C-native",
+      "bytes": 5489328,
+      "sha256": "c8fedf38aeb2198505c907ac32dcbc879a077a5050f60f61944d2463ee9345ed",
+      "header64_hex": "7f454c4602010100000000000000000003003e0001000000d0d80d00000000004000000000000000f0b953000000000000000000400038000c00400023002100",
+      "artifact_id": 15674036382,
+      "member_path": "build/binaries/D-C-native"
+    },
+    {
+      "id": "D-C-instruction",
+      "source": "5452bc76eb980a1c5ac56c2b1bd1979f071b3a1e",
+      "relative_path": "binaries/D-C-instruction",
+      "bytes": 5509800,
+      "sha256": "6b8e76b59e47038f20e6e403744c3ed33b1468da46b611ed357f93517376f603",
+      "header64_hex": "7f454c4602010100000000000000000003003e000100000020de0d00000000004000000000000000e80954000000000000000000400038000c00400023002100",
+      "artifact_id": 15674036382,
+      "member_path": "build/binaries/D-C-instruction"
+    },
+    {
+      "id": "S-B-native",
+      "source": "629c8e3d20d6f05a47d3c4cb882a39546f8ba95f",
+      "relative_path": "binaries/S-B-native",
+      "bytes": 20551208,
+      "sha256": "ffd3f96bdbfbf287efe59e2eeb9f1537f1518f26607d1957e8ed3b633d6a706b",
+      "header64_hex": "7f454c4602010100000000000000000003003e000100000090c52a00000000004000000000000000688d39010000000000000000400038000c00400023002100",
+      "artifact_id": 15675747845,
+      "member_path": "build/binaries/S-B-native"
+    },
+    {
+      "id": "S-B-instruction",
+      "source": "629c8e3d20d6f05a47d3c4cb882a39546f8ba95f",
+      "relative_path": "binaries/S-B-instruction",
+      "bytes": 20574584,
+      "sha256": "e60f9a3bf2859fb8d956a235dc4539a87db798edf2e6a93fb759f45beef31605",
+      "header64_hex": "7f454c4602010100000000000000000003003e000100000060cc2a00000000004000000000000000b8e839010000000000000000400038000c00400023002100",
+      "artifact_id": 15675747845,
+      "member_path": "build/binaries/S-B-instruction"
+    },
+    {
+      "id": "S-C-native",
+      "source": "5452bc76eb980a1c5ac56c2b1bd1979f071b3a1e",
+      "relative_path": "binaries/S-C-native",
+      "bytes": 20557080,
+      "sha256": "203fb4ff2b0c8feffb405254eac2132f34546b486b595f31485f4417fb1eaeac",
+      "header64_hex": "7f454c4602010100000000000000000003003e0001000000b0c82a0000000000400000000000000058a439010000000000000000400038000c00400023002100",
+      "artifact_id": 15675106545,
+      "member_path": "build/binaries/S-C-native"
+    },
+    {
+      "id": "S-C-instruction",
+      "source": "5452bc76eb980a1c5ac56c2b1bd1979f071b3a1e",
+      "relative_path": "binaries/S-C-instruction",
+      "bytes": 20580000,
+      "sha256": "fa14328d5d2d47cde69ce07f832f50e4be6a2e0ab0a2fc17a9edc8f3c5e19485",
+      "header64_hex": "7f454c4602010100000000000000000003003e0001000000b0d12a00000000004000000000000000e0fd39010000000000000000400038000c00400023002100",
+      "artifact_id": 15675106545,
+      "member_path": "build/binaries/S-C-instruction"
+    },
+    {
+      "id": "Q-B-native",
+      "source": "629c8e3d20d6f05a47d3c4cb882a39546f8ba95f",
+      "relative_path": "binaries/Q-B-native",
+      "bytes": 25698512,
+      "sha256": "3201aa60988ba0c8081daa01755bdd7e90ca8ab365e041cec514d0d0591e459e",
+      "header64_hex": "7f454c4602010100000000000000000003003e000100000040b53700000000004000000000000000101888010000000000000000400038000c00400023002100",
+      "artifact_id": 15674512498,
+      "member_path": "build/binaries/Q-B-native"
+    },
+    {
+      "id": "Q-B-instruction",
+      "source": "629c8e3d20d6f05a47d3c4cb882a39546f8ba95f",
+      "relative_path": "binaries/Q-B-instruction",
+      "bytes": 25717624,
+      "sha256": "4e3e02d5001f82cf50e22d0a36e27be9e615f72325d0d211af0c5cf33ec2bead",
+      "header64_hex": "7f454c4602010100000000000000000003003e000100000030bb3700000000004000000000000000b86288010000000000000000400038000c00400023002100",
+      "artifact_id": 15674512498,
+      "member_path": "build/binaries/Q-B-instruction"
+    },
+    {
+      "id": "Q-C-native",
+      "source": "5452bc76eb980a1c5ac56c2b1bd1979f071b3a1e",
+      "relative_path": "binaries/Q-C-native",
+      "bytes": 25714920,
+      "sha256": "5f32187ab986acce6b6319d00af5d7e29d9b8e80f1a3cec98afb13c55d14b4fc",
+      "header64_hex": "7f454c4602010100000000000000000003003e0001000000a0bd3700000000004000000000000000285888010000000000000000400038000c00400023002100",
+      "artifact_id": 15675511991,
+      "member_path": "build/binaries/Q-C-native"
+    },
+    {
+      "id": "Q-C-instruction",
+      "source": "5452bc76eb980a1c5ac56c2b1bd1979f071b3a1e",
+      "relative_path": "binaries/Q-C-instruction",
+      "bytes": 25734352,
+      "sha256": "47da65d408c61d2d8d8773a4c0e2c8653cdd8649decdd0f6c321005ff6724447",
+      "header64_hex": "7f454c4602010100000000000000000003003e000100000050c3370000000000400000000000000010a488010000000000000000400038000c00400023002100",
+      "artifact_id": 15675511991,
+      "member_path": "build/binaries/Q-C-instruction"
+    }
+  ],
+  "schedule": {
+    "seed": "a5ea3a18329128197a34b0193afde872a8d94f44ae1da497a5ce6a31fb0cb48a",
+    "sha256": "b443aa78cca5e96013005ebe2ec98d544cf9940821e60fcee26a360b99754967",
+    "packets": [
+      "D",
+      "S",
+      "Q"
+    ],
+    "cells": 82,
+    "processes": 408,
+    "per_packet": {
+      "BC_pairs": 31,
+      "AA_pairs": 31,
+      "allocation_repeats_per_side": 3,
+      "instruction_repeats_per_side": 3
+    }
+  },
+  "deadlines": {
+    "controller_ms": 9000000,
+    "command_ms": 900000,
+    "cleanup_grace_ms": 2000,
+    "workflow_ms": 10800000
+  },
+  "capture": {
+    "raw_stream_bytes": 67108864,
+    "decode_stream_bytes": 16777216,
+    "single_dump_bytes": 16777216,
+    "kill_signal": "SIGKILL",
+    "launch": "detached-process-group",
+    "cleanup_scope": "observed-group-and-descendants-no-daemonization"
+  },
+  "host": {
+    "platform": "linux",
+    "arch": "x64",
+    "node": "24.14.0",
+    "runner": "ubuntu-24.04",
+    "cpu": "one-actual-allowed-logical-cpu-held-for-all408",
+    "selection": "lowest-allowed-cpu-before-first-request",
+    "kernel_libc_cpu_affinity_tools": "actual-before-and-after-receipts",
+    "valgrind": "/usr/bin/valgrind",
+    "taskset": "/usr/bin/taskset",
+    "rust_or_cargo_builds": 0,
+    "tool_preparation": "before-all-measurements-no-runtime-install-or-retry"
+  },
+  "statistics": {
+    "estimand": "median paired batch ratio under independent stable-pair assumptions",
+    "BC_upper_rank": 25,
+    "BC_joint_cells": 82,
+    "BC_tail": "942649/2147483648",
+    "regression_sign_tail_max": "1/1640",
+    "AA_lower_rank": 6,
+    "AA_upper_rank": 26,
+    "AA_two_sided_error": "412736/2147483648",
+    "outliers": "retain-all",
+    "offsets": "none",
+    "AA": "hold-only-no-adjustment",
+    "uncertainty": "inconclusive-is-not-acceptance",
+    "independence": "assumption-not-established-by-AA"
+  },
+  "windows": {
+    "time": "declared-request+black_box+drop+release;fullwire-from-separate-untimed-return",
+    "allocation": "actual-CountingAllocator<System>-start-through-return-before-wire-drop-release",
+    "instructions": "actual-Callgrind-start-through-return-before-wire-drop-release",
+    "lookup": "prepared-100000-get-batch+tuple-consumption-only;owner-construction-excluded",
+    "work": "untimed-authentic-replay-retains-actual-route-and-identity-witnesses"
+  },
+  "host_scope_holds": [
+    {
+      "id": "q.host.small.fresh-document",
+      "reason": "SourceSnapshot public entry hardcodes NoObserver; genuine host reports/Arc/current/version and exclusive owning source path are recorded, but actual internal pass counts remain unavailable; no host migration acceptance credit."
+    },
+    {
+      "id": "q.host.small.same-Arc",
+      "reason": "SourceSnapshot public entry hardcodes NoObserver; genuine host reports/Arc/current/version and exclusive owning source path are recorded, but actual internal pass counts remain unavailable; no host migration acceptance credit."
+    },
+    {
+      "id": "q.host.small.prefix-only",
+      "reason": "SourceSnapshot public entry hardcodes NoObserver; genuine host reports/Arc/current/version and exclusive owning source path are recorded, but actual internal pass counts remain unavailable; no host migration acceptance credit."
+    },
+    {
+      "id": "q.host.small.body-edit",
+      "reason": "SourceSnapshot public entry hardcodes NoObserver; genuine host reports/Arc/current/version and exclusive owning source path are recorded, but actual internal pass counts remain unavailable; no host migration acceptance credit."
+    },
+    {
+      "id": "q.host.small.lifecycle",
+      "reason": "SourceSnapshot public entry hardcodes NoObserver; genuine host reports/Arc/current/version and exclusive owning source path are recorded, but actual internal pass counts remain unavailable; no host migration acceptance credit."
+    },
+    {
+      "id": "q.host.width64.fresh-document",
+      "reason": "SourceSnapshot public entry hardcodes NoObserver; genuine host reports/Arc/current/version and exclusive owning source path are recorded, but actual internal pass counts remain unavailable; no host migration acceptance credit."
+    },
+    {
+      "id": "q.host.width64.same-Arc",
+      "reason": "SourceSnapshot public entry hardcodes NoObserver; genuine host reports/Arc/current/version and exclusive owning source path are recorded, but actual internal pass counts remain unavailable; no host migration acceptance credit."
+    },
+    {
+      "id": "q.host.width64.prefix-only",
+      "reason": "SourceSnapshot public entry hardcodes NoObserver; genuine host reports/Arc/current/version and exclusive owning source path are recorded, but actual internal pass counts remain unavailable; no host migration acceptance credit."
+    },
+    {
+      "id": "q.host.width64.body-edit",
+      "reason": "SourceSnapshot public entry hardcodes NoObserver; genuine host reports/Arc/current/version and exclusive owning source path are recorded, but actual internal pass counts remain unavailable; no host migration acceptance credit."
+    },
+    {
+      "id": "q.host.width64.lifecycle",
+      "reason": "SourceSnapshot public entry hardcodes NoObserver; genuine host reports/Arc/current/version and exclusive owning source path are recorded, but actual internal pass counts remain unavailable; no host migration acceptance credit."
+    }
+  ],
+  "gates": {
+    "complete_response_wire": true,
+    "stable_work_within_source": true,
+    "all_three_counter_repeats_exact": true,
+    "candidate_allocation_calls_peak_live_no_increase_every_cell": true,
+    "candidate_Ir_no_increase_every_cell": true,
+    "BC_joint_upper_no_increase_every_cell": true,
+    "AA_excludes_one_holds_support": true,
+    "timing_acceptance_is_scope_limited": true,
+    "native_completion_credit": false,
+    "host_migration_credit": false,
+    "issue_closure_credit": false
+  },
+  "parser_closure": [
+    {
+      "path": "tools/benchmarks/scripts/instruction-counts-lib.mjs",
+      "bytes": 13868,
+      "sha256": "d706aad90a1ab3c26974c7001c8a1bd006258968a858be918f352fde126ab5e3"
+    },
+    {
+      "path": "tools/benchmarks/scripts/instruction-methodology-transition.mjs",
+      "bytes": 6359,
+      "sha256": "93e870bddc19f48806c9631dd4789c0ba67f63ba5e761c9982174a2c3a85fb58"
+    },
+    {
+      "path": "tools/support/compat/davinci/toml-lite.ts",
+      "bytes": 10231,
+      "sha256": "312ebfba658b54cd2e89243c8f647891a6fc0023de19c241ceb4f205f4e11dfe"
+    },
+    {
+      "path": "tools/benchmarks/scripts/measurement-toolchain.ts",
+      "bytes": 720,
+      "sha256": "fe3006e7b23f49b5cc7313259903a44eb195538e7cea1bf2d2fc21c90827d555"
+    }
+  ]
+}

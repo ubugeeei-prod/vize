@@ -1,0 +1,36 @@
+✔ fixed schedule is frozen, balanced and has exactly408 receipts over82 cells (1.008541ms)
+✔ complete synthetic packet permits true zero allocations and signed retained-release deltas (569.126083ms)
+✔ rank25/joint82 and sign1/1640 are exact rather than old12-cell rules (0.501375ms)
+✔ A/A [6,26] never excuses B/C regression (567.264584ms)
+✔ A/A instability holds support without adjusting any B/C batch (532.661792ms)
+✔ status-first refuses failed/signal receipts before malformed partial JSON (121.047791ms)
+✔ raw conversion refuses oversize/invalidUTF8 without publishing replacement text (243.732542ms)
+✔ missing receipt, changed order, source and A/A binary cannot pass (494.203791ms)
+✔ fixed guest argv/env order and nonoverlapping process windows are mandatory (357.428417ms)
+✔ complete alternating cells, input/options and exact timing windows cannot be bypassed (368.626458ms)
+✔ lossless wire fields and genuine native replay cannot be replaced by matching partial hashes (243.881208ms)
+✔ observed signed live/peak/calls must repeat and cannot offset regressions (949.2065ms)
+✔ raw Ir requires exactrepeat, every client identity and one zero termination (519.799375ms)
+✔ corrupt dump hashes, nonzero termination and unregistered fields fail (466.304125ms)
+✔ closed recursive wire schema retains optional and authored tuple fields (0.192042ms)
+✔ canonical JSON matches Rust UTF8 key order, including astral keys, and refuses lone surrogates (0.205583ms)
+✔ raw global identities vary only through validated exact relations (0.658834ms)
+✔ actual Cargo artifact JSON binds source, feature and release profile and status first (0.512459ms)
+✔ metadata full source-specific graph and unknown causes are not accepted (0.140958ms)
+✔ typed manifest freezes exactly82 cells, closed field shapes and isolated shipping features (11.958875ms)
+✔ real82 authored descriptors pass the full parser until the exact unavailable Linux tool hash (657.861042ms)
+✔ actual Ir instability and increases fail without selecting a minimum (1022.645083ms)
+✔ indexed raw dumps load one at a time with exact hashes/bytes and refuse before oversized decode (699.670584ms)
+✔ default launcher is verify-only and null root approval prevents every runtime branch (0.362667ms)
+✔ lazy raw receipt validation enforces exact inventory without an aggregate JSON string (1226.719ms)
+✔ closed recursive named schemas retain every node and reject unknown enums/cycles (0.360375ms)
+✔ typed Cargo path projection preserves all versions/features/edges and authored path-looking metadata (0.619542ms)
+✔ policy merger cannot learn fields from outputs or freeze missing native/Ir graphs (5.520125ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9197.070084

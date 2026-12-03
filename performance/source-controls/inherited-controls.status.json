@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "/Users/ubugeeei/.vite-plus/bin/node",
+    "--test",
+    "tools/controls.test.mts"
+  ],
+  "cwd": "/tmp/vize-l3-owner-build-preflight-20261203",
+  "parser_source_root": "/tmp/vize-l3-parser-closure-source-20261203",
+  "exit_code": 0,
+  "stdout_bytes": 2832,
+  "stdout_sha256": "e0711501260e7a9f18632ffaf73038df62c6f9428b3d310c50622a41a12aa32d",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "same_all_tool_bytes_as_prospective_owner": true,
+  "scope": "synthetic source controls; no product/performance evidence"
+}

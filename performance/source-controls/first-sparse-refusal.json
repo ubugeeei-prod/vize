@@ -1,0 +1,13 @@
+{
+  "scope": "source-only inherited pure Node controls, no product requests",
+  "tool_chunk": "312055",
+  "exit_code": 1,
+  "tests": 28,
+  "passed": 27,
+  "failed": 1,
+  "failure": "ENOENT opening sparse-absent historical source-preparation/manifest-preparation.json",
+  "fixture_git_blob": "9d82cc4a172f2f64d97164d2c69ad6b31c47aafc",
+  "fixture_bytes": 19571469,
+  "original_console": "retained in execution transcript chunk 312055, not relabeled as a product failure",
+  "source_changes": false
+}

@@ -1,0 +1,41 @@
+{
+  "schema": "vize.l3-owner-original-parser-import-closure.v1",
+  "source": "629c8e3d20d6f05a47d3c4cb882a39546f8ba95f",
+  "files": [
+    {
+      "path": "tools/benchmarks/scripts/instruction-counts-lib.mjs",
+      "bytes": 13868,
+      "sha256": "d706aad90a1ab3c26974c7001c8a1bd006258968a858be918f352fde126ab5e3",
+      "git_blob": "5e46e77de88c47af80ccca34457d690e2663dc83",
+      "relative_imports": [
+        "tools/benchmarks/scripts/instruction-methodology-transition.mjs",
+        "tools/support/compat/davinci/toml-lite.ts"
+      ]
+    },
+    {
+      "path": "tools/benchmarks/scripts/instruction-methodology-transition.mjs",
+      "bytes": 6359,
+      "sha256": "93e870bddc19f48806c9631dd4789c0ba67f63ba5e761c9982174a2c3a85fb58",
+      "git_blob": "35ad9ae9a324f57184c78fa8e1ca736b3d770b36",
+      "relative_imports": [
+        "tools/benchmarks/scripts/measurement-toolchain.ts"
+      ]
+    },
+    {
+      "path": "tools/support/compat/davinci/toml-lite.ts",
+      "bytes": 10231,
+      "sha256": "312ebfba658b54cd2e89243c8f647891a6fc0023de19c241ceb4f205f4e11dfe",
+      "git_blob": "4d7fc515d6284903847115bb5115e34efc67b2e9",
+      "relative_imports": []
+    },
+    {
+      "path": "tools/benchmarks/scripts/measurement-toolchain.ts",
+      "bytes": 720,
+      "sha256": "fe3006e7b23f49b5cc7313259903a44eb195538e7cea1bf2d2fc21c90827d555",
+      "git_blob": "d802853d12e8849328c874d23aca9af6d82b17f1",
+      "relative_imports": [
+        "tools/support/compat/davinci/toml-lite.ts"
+      ]
+    }
+  ]
+}
