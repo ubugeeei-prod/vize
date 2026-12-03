@@ -90,7 +90,10 @@ test("Vue Router formatter converges without moving object v-bind spreads", asyn
       assert.equal(
         outputSha256,
         formattedOutputSha256,
-        `whole compiler output changed after ${compilerChange}; actual=${outputSha256}`,
+        [
+          `whole compiler output changed after ${compilerChange}; actual=${outputSha256}`,
+          `packetBase64=${Buffer.from(compiled.outputText).toString("base64")}`,
+        ].join("\n"),
       );
       assert.deepEqual(
         {
