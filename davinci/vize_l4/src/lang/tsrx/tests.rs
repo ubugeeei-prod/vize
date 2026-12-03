@@ -59,12 +59,15 @@ fn dom_host_loops_outside_the_emitted_shapes_are_refused() {
 
 #[test]
 fn dom_host_empty_region_accepts_multiple_nodes_as_a_keyed_fragment() {
-    let source = "export function List({ items }: { items: string[] }) @{\n\t@for (const item of items; key item) {\n\t\t<li>{item}</li>\n\t} @empty {\n\t\t<><li>none</li><li>yet</li></>\n\t}\n}\n";
-    let code = compile(source, &OPTIONS).unwrap().code;
-    assert!(code.contains("64 /* STABLE_FRAGMENT */"));
-    assert!(code.contains("\"none\""));
-    assert!(code.contains("\"yet\""));
-    assert!(code.contains("_renderList(__props.items"));
+    let source = include_str!("../../../../../tests/_fixtures/tsrx/mount/empty-fragments.tsrx");
+    let expected = include_str!("../../../../../tests/_fixtures/tsrx/mount/empty-fragments.dom.ts");
+    let options = CompileOptions {
+        filename: "empty-fragments",
+        target: Target::Dom,
+        source_map: false,
+        erase_types: false,
+    };
+    assert_eq!(compile(source, &options).unwrap().code.as_str(), expected);
 }
 
 #[test]
