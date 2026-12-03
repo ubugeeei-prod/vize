@@ -1,0 +1,278 @@
+{
+  "32d77e55197a01dfe0fd935ddaec6a4e4ef9919e": [
+    {
+      "path": ".product-diagnostics/README.md",
+      "bytes": 8348,
+      "sha256": "fc386a048332672352e92e94d97e30b7c18ba5886e4298db0c003838f383625e"
+    },
+    {
+      "path": ".product-diagnostics/capture-process.ts",
+      "bytes": 4752,
+      "sha256": "65a5fef536bb65a271f2b4e20b5207bd3a7e8cd3982e0a30a76a6fb56f632df5"
+    },
+    {
+      "path": ".product-diagnostics/codegen.json",
+      "bytes": 7785,
+      "sha256": "d98cf0202433bae9b1ea93b1b7adbcd8b2cd155eb244eddf223aee4e8541d1e7"
+    },
+    {
+      "path": ".product-diagnostics/common.ts",
+      "bytes": 6306,
+      "sha256": "05725f838c5a5defd993077ddd06f8d556d0a357ff6e599a34bad34f87cec481"
+    },
+    {
+      "path": ".product-diagnostics/contract.ts",
+      "bytes": 8405,
+      "sha256": "1db9a86fe27f09aa71a1a65dabb1c81d1e4f4ae8c720375c4aeef6da07bbc069"
+    },
+    {
+      "path": ".product-diagnostics/controls.test.ts",
+      "bytes": 15215,
+      "sha256": "6b2c8b19465bcec55478e9ac90e1dae07f4431096222cbcb418f0803fc19c37c"
+    },
+    {
+      "path": ".product-diagnostics/fx4.json",
+      "bytes": 18545,
+      "sha256": "6a5537980e77bb5d233f2d3a1fb4717e588f3c87ad262ccbeae314d7449f0a9f"
+    },
+    {
+      "path": ".product-diagnostics/package.ts",
+      "bytes": 442,
+      "sha256": "5c61cd760f788c8a3c66c0fc1fb874a59d734c4708931409f402b3602ec74947"
+    },
+    {
+      "path": ".product-diagnostics/process-fixture.ts",
+      "bytes": 1609,
+      "sha256": "d17131d363ff45b0389d3517c3baa14be08cc0634973aae15763204c47bed848"
+    },
+    {
+      "path": ".product-diagnostics/run-codegen.ts",
+      "bytes": 7916,
+      "sha256": "27896d7c49ffdf6388896f3537bda104ae1b0618536021a5eea7ee8e93e62b57"
+    },
+    {
+      "path": ".product-diagnostics/run-fx4.ts",
+      "bytes": 4068,
+      "sha256": "b92e99e7b44afa7d69bfd56ff9ace1d038d02fd48b6774aa8e47d7e5da05d861"
+    },
+    {
+      "path": ".product-diagnostics/stream-output.ts",
+      "bytes": 2897,
+      "sha256": "c3c2a7123b12cf4054cf1e12925ef4d1fab89892432074d4ee408e2b7170e929"
+    },
+    {
+      "path": ".product-diagnostics/tsconfig.json",
+      "bytes": 156,
+      "sha256": "0df5648ade2ee3847d5a63c280653e21f54e352aa70931f7db15c201f44117c5"
+    },
+    {
+      "path": ".product-diagnostics/verify-controls.ts",
+      "bytes": 1937,
+      "sha256": "ac9794a58a1150b093f9743c510e99587c2c0eef6e27a67e21b1d6768c7314cf"
+    },
+    {
+      "path": ".qualification/release-cargo-output.ts",
+      "bytes": 6061,
+      "sha256": "648d5ef3f0229d26ba17306726c2865b97c1358350822cddf2db0abca7a65e03"
+    },
+    {
+      "path": ".github/workflows/pr-performance-observation.yml",
+      "bytes": 6750,
+      "sha256": "b6904d749a986ae0e9227be2d7816577feb5db358828af52a893b1ec02c4efdd"
+    },
+    {
+      "path": "tsconfig.json",
+      "bytes": 883,
+      "sha256": "9cbbf32ce2786daf423097964e1b301b57fc1a291d448e7cb3ee373a792e14ad"
+    },
+    {
+      "path": "package.json",
+      "bytes": 1053,
+      "sha256": "52985c3134183a70ebcf42236092cb2fd2dd815cb301b2a23ec74c4cc391de04"
+    }
+  ],
+  "acd0d7e50c2c66fca00cf41f6a9e302321b08a16": [
+    {
+      "path": ".product-diagnostics/README.md",
+      "bytes": 7262,
+      "sha256": "0d039bc44a99a7ea2b4b36093f304fb015bb9c862816d8c963d4f2dbf5b633a5"
+    },
+    {
+      "path": ".product-diagnostics/capture-process.ts",
+      "bytes": 4752,
+      "sha256": "65a5fef536bb65a271f2b4e20b5207bd3a7e8cd3982e0a30a76a6fb56f632df5"
+    },
+    {
+      "path": ".product-diagnostics/codegen.json",
+      "bytes": 7785,
+      "sha256": "d98cf0202433bae9b1ea93b1b7adbcd8b2cd155eb244eddf223aee4e8541d1e7"
+    },
+    {
+      "path": ".product-diagnostics/common.ts",
+      "bytes": 6306,
+      "sha256": "05725f838c5a5defd993077ddd06f8d556d0a357ff6e599a34bad34f87cec481"
+    },
+    {
+      "path": ".product-diagnostics/contract.ts",
+      "bytes": 8405,
+      "sha256": "335d762ded5320b7539417c37f4010f3bd3a313616bfd4cf38f226eb6e5ab435"
+    },
+    {
+      "path": ".product-diagnostics/controls.test.ts",
+      "bytes": 15215,
+      "sha256": "6b2c8b19465bcec55478e9ac90e1dae07f4431096222cbcb418f0803fc19c37c"
+    },
+    {
+      "path": ".product-diagnostics/fx4.json",
+      "bytes": 17279,
+      "sha256": "c09a5d1fb74d550bf30ffa4119809000962e23dbc49cdd845d3f1d494998c939"
+    },
+    {
+      "path": ".product-diagnostics/package.ts",
+      "bytes": 442,
+      "sha256": "5c61cd760f788c8a3c66c0fc1fb874a59d734c4708931409f402b3602ec74947"
+    },
+    {
+      "path": ".product-diagnostics/process-fixture.ts",
+      "bytes": 1609,
+      "sha256": "d17131d363ff45b0389d3517c3baa14be08cc0634973aae15763204c47bed848"
+    },
+    {
+      "path": ".product-diagnostics/run-codegen.ts",
+      "bytes": 7916,
+      "sha256": "27896d7c49ffdf6388896f3537bda104ae1b0618536021a5eea7ee8e93e62b57"
+    },
+    {
+      "path": ".product-diagnostics/run-fx4.ts",
+      "bytes": 4068,
+      "sha256": "bbfd00e6b315fadd7e1d4abba8c1f29679e19f2851c082da7902c93589cd9fd7"
+    },
+    {
+      "path": ".product-diagnostics/stream-output.ts",
+      "bytes": 2897,
+      "sha256": "c3c2a7123b12cf4054cf1e12925ef4d1fab89892432074d4ee408e2b7170e929"
+    },
+    {
+      "path": ".product-diagnostics/tsconfig.json",
+      "bytes": 156,
+      "sha256": "0df5648ade2ee3847d5a63c280653e21f54e352aa70931f7db15c201f44117c5"
+    },
+    {
+      "path": ".product-diagnostics/verify-controls.ts",
+      "bytes": 1937,
+      "sha256": "ac9794a58a1150b093f9743c510e99587c2c0eef6e27a67e21b1d6768c7314cf"
+    },
+    {
+      "path": ".qualification/release-cargo-output.ts",
+      "bytes": 6061,
+      "sha256": "648d5ef3f0229d26ba17306726c2865b97c1358350822cddf2db0abca7a65e03"
+    },
+    {
+      "path": ".github/workflows/pr-performance-observation.yml",
+      "bytes": 6752,
+      "sha256": "adc0407c0bb50964c45b7fd7744a4d93d7f89928b25eba2ca081e2884d879f3e"
+    },
+    {
+      "path": "tsconfig.json",
+      "bytes": 883,
+      "sha256": "9cbbf32ce2786daf423097964e1b301b57fc1a291d448e7cb3ee373a792e14ad"
+    },
+    {
+      "path": "package.json",
+      "bytes": 1053,
+      "sha256": "52985c3134183a70ebcf42236092cb2fd2dd815cb301b2a23ec74c4cc391de04"
+    }
+  ],
+  "12d1bbc3166e314522775e3af721cc6906a65125": [
+    {
+      "path": ".product-diagnostics/README.md",
+      "bytes": 9987,
+      "sha256": "46a8e9db2302ccc4886099be2865dc77eddb99f9734686472ac5e464378e8dc0"
+    },
+    {
+      "path": ".product-diagnostics/capture-process.ts",
+      "bytes": 4752,
+      "sha256": "65a5fef536bb65a271f2b4e20b5207bd3a7e8cd3982e0a30a76a6fb56f632df5"
+    },
+    {
+      "path": ".product-diagnostics/codegen.json",
+      "bytes": 7785,
+      "sha256": "d98cf0202433bae9b1ea93b1b7adbcd8b2cd155eb244eddf223aee4e8541d1e7"
+    },
+    {
+      "path": ".product-diagnostics/common.ts",
+      "bytes": 6306,
+      "sha256": "05725f838c5a5defd993077ddd06f8d556d0a357ff6e599a34bad34f87cec481"
+    },
+    {
+      "path": ".product-diagnostics/contract.ts",
+      "bytes": 8405,
+      "sha256": "30a1b42a9a2fbe26c927817200b295e0d069603812bd3b1195235fb558234dbe"
+    },
+    {
+      "path": ".product-diagnostics/controls.test.ts",
+      "bytes": 15215,
+      "sha256": "6b2c8b19465bcec55478e9ac90e1dae07f4431096222cbcb418f0803fc19c37c"
+    },
+    {
+      "path": ".product-diagnostics/fx4.json",
+      "bytes": 20732,
+      "sha256": "85de19999097be01e0004bd40b230eb5ea03d7051c21b47ede1078405db6e710"
+    },
+    {
+      "path": ".product-diagnostics/package.ts",
+      "bytes": 442,
+      "sha256": "5c61cd760f788c8a3c66c0fc1fb874a59d734c4708931409f402b3602ec74947"
+    },
+    {
+      "path": ".product-diagnostics/process-fixture.ts",
+      "bytes": 1609,
+      "sha256": "d17131d363ff45b0389d3517c3baa14be08cc0634973aae15763204c47bed848"
+    },
+    {
+      "path": ".product-diagnostics/run-codegen.ts",
+      "bytes": 7916,
+      "sha256": "27896d7c49ffdf6388896f3537bda104ae1b0618536021a5eea7ee8e93e62b57"
+    },
+    {
+      "path": ".product-diagnostics/run-fx4.ts",
+      "bytes": 4068,
+      "sha256": "86d3f533b48da644cf2e7bfbf6f96347f9fc6301740b9f48cad65b668c9ba42c"
+    },
+    {
+      "path": ".product-diagnostics/stream-output.ts",
+      "bytes": 2897,
+      "sha256": "c3c2a7123b12cf4054cf1e12925ef4d1fab89892432074d4ee408e2b7170e929"
+    },
+    {
+      "path": ".product-diagnostics/tsconfig.json",
+      "bytes": 156,
+      "sha256": "0df5648ade2ee3847d5a63c280653e21f54e352aa70931f7db15c201f44117c5"
+    },
+    {
+      "path": ".product-diagnostics/verify-controls.ts",
+      "bytes": 1937,
+      "sha256": "ac9794a58a1150b093f9743c510e99587c2c0eef6e27a67e21b1d6768c7314cf"
+    },
+    {
+      "path": ".qualification/release-cargo-output.ts",
+      "bytes": 6061,
+      "sha256": "648d5ef3f0229d26ba17306726c2865b97c1358350822cddf2db0abca7a65e03"
+    },
+    {
+      "path": ".github/workflows/pr-performance-observation.yml",
+      "bytes": 6750,
+      "sha256": "107a1a3570356000ec74afc645f35c7337f096091308e2d1729bf8418b9f7f28"
+    },
+    {
+      "path": "tsconfig.json",
+      "bytes": 883,
+      "sha256": "9cbbf32ce2786daf423097964e1b301b57fc1a291d448e7cb3ee373a792e14ad"
+    },
+    {
+      "path": "package.json",
+      "bytes": 1053,
+      "sha256": "52985c3134183a70ebcf42236092cb2fd2dd815cb301b2a23ec74c4cc391de04"
+    }
+  ]
+}

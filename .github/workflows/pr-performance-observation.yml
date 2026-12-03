@@ -1,131 +1,68 @@
-# Prospective diagnostic/correctness controller. No dispatch before independent review.
-name: Davinci product edit diagnostics
-run-name: Product edits ${{ inputs.mode }} e101 / a52
+# Artifact-only validation ref. No product build, compiler, backend or benchmark command.
+name: Inspect retained Davinci artifacts
+run-name: Retained product artifact inspection
 on:
   workflow_dispatch:
-    inputs:
-      mode:
-        description: Separate correctness from fresh codegen diagnostics; neither qualifies performance
-        required: true
-        type: choice
-        options: [fx4, codegen]
-permissions: { contents: read }
+permissions: { contents: read, actions: read }
 concurrency:
-  group: product-edit-diagnostic-${{ github.ref }}-${{ inputs.mode }}
+  group: product-artifact-reader-${{ github.ref }}
   cancel-in-progress: false
 env:
-  CARGO_TERM_COLOR: never
-  RUSTUP_TOOLCHAIN: "1.100.0"
-  CARGO_INCREMENTAL: "0"
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 jobs:
-  fx4:
-    if: inputs.mode == 'fx4'
+  inspect:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    steps:
-      - name: Reserve packaging time within the unchanged job limit
-        run: node -e 'require("node:fs").appendFileSync(process.env.GITHUB_ENV, `PRODUCT_DIAGNOSTIC_DEADLINE_MS=${Date.now()+25*60_000}\n`)'
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with: { persist-credentials: false }
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with:
-          ref: e10124ee5af29de36b86b65583bb0dc1aa3edb1b
-          path: source
-          persist-credentials: false
-      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
-        with: { toolchain: "1.100.0" }
-      - uses: ./.github/actions/setup-wild-http-recovery
-        with: { wild-version: "0.9.0" }
-      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
-        with: { version: "1.8.0", node-version-file: source/package.json, run-install: false }
-      - name: Install frozen source-owned backend and strict TypeScript
-        working-directory: source
-        run: vp install --frozen-lockfile --prefer-offline
-      - name: Strict-check and require fifteen named positive refusal controls
-        run: |
-          set -euo pipefail
-          mkdir control-evidence
-          node source/tests/node_modules/typescript/bin/tsc --project .product-diagnostics/tsconfig.json --typeRoots "$GITHUB_WORKSPACE/source/tests/node_modules/@types"
-          PRODUCT_CONTROL_EVIDENCE="$GITHUB_WORKSPACE/control-evidence/process-controls" node --test --test-reporter=tap .product-diagnostics/controls.test.ts | tee control-evidence/controls.tap
-          node .product-diagnostics/verify-controls.ts control-evidence/controls.tap
-          git rev-parse HEAD > control-evidence/controller-source.txt
-          tar -czf control-evidence/controller.tgz .product-diagnostics .qualification/release-cargo-output.ts .github/workflows/pr-performance-observation.yml tsconfig.json package.json
-      - name: Execute exact native and public edit API correctness laws
-        run: node .product-diagnostics/run-fx4.ts "$GITHUB_WORKSPACE/source" "$GITHUB_WORKSPACE/evidence"
-      - name: Package all partial source native executable and process bytes
-        if: always()
-        run: node .product-diagnostics/package.ts
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        if: always()
-        with:
-          name: product-fx4-correctness-e101
-          path: product-diagnostic.tgz
-          if-no-files-found: error
-          retention-days: 90
-  codegen:
-    if: inputs.mode == 'codegen'
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - lane: kernel
-            runner: blacksmith-32vcpu-ubuntu-2404
-          - lane: ci-opt
-            runner: blacksmith-16vcpu-ubuntu-2404
-          - lane: release
-            runner: blacksmith-32vcpu-ubuntu-2404
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 30
+        case: [fx4-1eeb, kernel-a52, ci-opt-a52, release-a52, ref-value-e101]
     steps:
-      - name: Reserve packaging time within the unchanged job limit
-        run: node -e 'require("node:fs").appendFileSync(process.env.GITHUB_ENV, `PRODUCT_DIAGNOSTIC_DEADLINE_MS=${Date.now()+25*60_000}\n`)'
+      - name: Fix the whole work deadline before checkout and reserve five minutes for evidence
+        timeout-minutes: 1
+        run: node -e 'require("node:fs").appendFileSync(process.env.GITHUB_ENV, `PRODUCT_ARTIFACT_READER_DEADLINE_MS=${Date.now()+25*60_000}\n`)'
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with: { persist-credentials: false }
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        timeout-minutes: 5
         with:
-          { ref: 609a688ae09c01a52a3c2ffa22c2acef742691d1, path: base, persist-credentials: false }
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with:
-          {
-            ref: 6bdd22205c97beefb67f222be5b75b6b481151d6,
-            path: previous,
-            persist-credentials: false,
-          }
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with:
-          {
-            ref: a52e92e8e80b8758015532a0de7ee2037ae6ebba,
-            path: candidate,
-            persist-credentials: false,
-          }
-      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
-        with: { toolchain: "1.100.0" }
-      - uses: ./.github/actions/setup-wild-http-recovery
-        with: { wild-version: "0.9.0" }
-      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
-        with: { version: "1.8.0", node-version-file: candidate/package.json, run-install: false }
-      - name: Install frozen TypeScript for controller checks only
-        working-directory: candidate
-        run: vp install --frozen-lockfile --prefer-offline
-      - name: Strict-check and require fifteen named positive refusal controls
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.product-artifact-reader/
+            /.product-diagnostics/
+            /.qualification/release-cargo-output.ts
+            /.github/workflows/pr-performance-observation.yml
+            /tools/benchmarks/scripts/cold-evidence-tar.ts
+            /tools/support/compat/github/artifact-payload-zip.ts
+            /tsconfig.json
+            /package.json
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        timeout-minutes: 5
+        with: { node-version: "24.14.0" }
+      - name: Run the complete unchanged raw FD and process group kernel controls
+        timeout-minutes: 2
         run: |
           set -euo pipefail
-          mkdir control-evidence
-          node candidate/tests/node_modules/typescript/bin/tsc --project .product-diagnostics/tsconfig.json --typeRoots "$GITHUB_WORKSPACE/candidate/tests/node_modules/@types"
-          PRODUCT_CONTROL_EVIDENCE="$GITHUB_WORKSPACE/control-evidence/process-controls" node --test --test-reporter=tap .product-diagnostics/controls.test.ts | tee control-evidence/controls.tap
-          node .product-diagnostics/verify-controls.ts control-evidence/controls.tap
-          git rev-parse HEAD > control-evidence/controller-source.txt
-          tar -czf control-evidence/controller.tgz .product-diagnostics .qualification/release-cargo-output.ts .github/workflows/pr-performance-observation.yml tsconfig.json package.json
-      - name: Retain fresh ordinary and text-equivalent symbolized ELF plus assembly
-        run: node .product-diagnostics/run-codegen.ts "${{ matrix.lane }}" "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE/evidence"
-      - name: Package all partial source executable and process bytes
-        if: always()
-        run: node .product-diagnostics/package.ts
+          mkdir reader-controls
+          PRODUCT_CONTROL_EVIDENCE="$GITHUB_WORKSPACE/reader-controls/kernel-processes" node --test --test-reporter=tap .product-diagnostics/controls.test.ts | tee reader-controls/kernel15.tap
+          node .product-diagnostics/verify-controls.ts reader-controls/kernel15.tap
+      - name: Require complete archive inspection refusal controls
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          node --test --test-reporter=tap .product-artifact-reader/*.test.ts | tee reader-controls/reader.tap
+          node .product-artifact-reader/verify-controls.ts reader-controls/reader.tap
+      - name: Authenticate and inspect one exact historical archive as data
+        timeout-minutes: 10
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node .product-artifact-reader/run.ts '${{ matrix.case }}'
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
-          name: product-codegen-${{ matrix.lane }}-a52
-          path: product-diagnostic.tgz
+          name: product-artifact-inspection-${{ matrix.case }}
+          path: |
+            reader-controls/
+            artifact-reader-work/inspection/
+            !artifact-reader-work/inspection/elf/one-elf
           if-no-files-found: error
           retention-days: 90
