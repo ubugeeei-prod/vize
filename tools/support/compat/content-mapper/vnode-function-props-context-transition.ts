@@ -3,6 +3,10 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { asArray, asNumber, asRecord, asString, parseJson } from "../../json-value.ts";
+import {
+  beforeVNodeExplicitResolver,
+  beforeVNodeExplicitResolverIn,
+} from "./vnode-explicit-resolver-transition.ts";
 
 type Identity = { bytes: number; sha256: string };
 type Entry = {
@@ -99,11 +103,13 @@ function restore(current: string, entry: Entry): string {
 }
 
 export function beforeVNodeFunctionPropsContext(path: string, current: string): string {
+  current = beforeVNodeExplicitResolver(path, current);
   const entry = files.find((row) => row.path === path);
   return entry ? restore(current, entry) : current;
 }
 
 /** Pure complete source-composed images; actual compiled/native verification is separate. */
 export function beforeVNodeFunctionPropsContextIn(current: string): string {
+  current = beforeVNodeExplicitResolverIn(current);
   return preambles.reduce((value, entry) => restore(value, entry), current);
 }

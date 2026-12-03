@@ -13,6 +13,7 @@ import {
   beforeVNodeFunctionPropsIn,
 } from "../../tools/support/compat/content-mapper/vnode-function-props-transition.ts";
 import { beforeComponentListenerKeysIn } from "../../tools/support/compat/content-mapper/component-listener-keys-transition.ts";
+import { beforeVNodeExplicitResolver } from "../../tools/support/compat/content-mapper/vnode-explicit-resolver-transition.ts";
 
 const read = (file: string) => readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
 const identity = (text: string) => ({
@@ -57,7 +58,7 @@ test("all ten physical sources restore the complete exact initial callable prede
   assert.equal(files.length, 10);
   for (const row of files) {
     const file = asString(row.path),
-      current = read(file),
+      current = beforeVNodeExplicitResolver(file, read(file)),
       previous = read(asString(row.beforeImage));
     assert.deepEqual(identity(current), row.after, file);
     assert.deepEqual(identity(previous), row.before, file);
@@ -70,7 +71,7 @@ test("all ten physical sources restore the complete exact initial callable prede
 test("unknown bytes missing and duplicate hunks and foreign source paths remain unrecognized", () => {
   for (const row of files) {
     const file = asString(row.path),
-      current = read(file),
+      current = beforeVNodeExplicitResolver(file, read(file)),
       first = asRecord(asArray(row.hunks)[0]),
       hunk = asString(first.after);
     assert.equal(current.split(hunk).length, 2);
@@ -129,7 +130,10 @@ test("owning concat source and every included fragment authenticate the pure ima
     fragments = asArray(composition.fragments).map((value) => asString(value)),
     closure = asArray(composition.closure).map((value) => asRecord(value));
   assert.equal(closure.length, 22);
-  for (const row of closure) assert.deepEqual(identity(read(asString(row.path))), row.after);
+  for (const row of closure) {
+    const file = asString(row.path);
+    assert.deepEqual(identity(beforeVNodeExplicitResolver(file, read(file))), row.after);
+  }
   const owner = closure.find((row) => row.path === composition.owner);
   assert.ok(owner);
   assert.deepEqual(owner.before, owner.after, "owning macro source is unchanged");
@@ -142,7 +146,10 @@ test("owning concat source and every included fragment authenticate the pure ima
             ? index === 1
               ? ""
               : read(`${root}/declarations/props-fallback.d.ts.txt`)
-            : read(path.posix.normalize(`${root}/${fragment}`)),
+            : (() => {
+                const file = path.posix.normalize(`${root}/${fragment}`);
+                return beforeVNodeExplicitResolver(file, read(file));
+              })(),
       )
       .join("");
     assert.deepEqual(identity(current), entry.after, "complete source concat only");
