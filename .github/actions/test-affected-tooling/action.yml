@@ -129,6 +129,18 @@ runs:
           npm/native/.artifacts/native/build-token-receipt.json
         if-no-files-found: error
         retention-days: 7
+    - name: Retain complete workspace initialization observations
+      if: ${{ always() && hashFiles('target/differential/lsp-virtual-workspace-folders/complete-observations.json') != '' }}
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      with:
+        name: lsp-workspace-initialization-${{ inputs.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
+        path: |
+          target/differential/lsp-virtual-workspace-folders/complete-observations.json
+          target/ci/vize.differential-build.json
+          target/ci/vize.source-build.json
+          target/ci/vize.source-use.json
+        if-no-files-found: error
+        retention-days: 7
     - name: Retain complete ecosystem producer qualification
       if: ${{ always() && hashFiles('target/differential/ecosystem-producer-qualification/receipt.json') != '' }}
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
