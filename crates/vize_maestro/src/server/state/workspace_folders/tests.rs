@@ -1,7 +1,114 @@
-use tower_lsp::lsp_types::{Url, WorkspaceFolder, WorkspaceFoldersChangeEvent};
+use tower_lsp::lsp_types::{InitializeParams, Url, WorkspaceFolder, WorkspaceFoldersChangeEvent};
 use vize_l0::{config::LintRuleSeverity, cstr};
 
 use crate::server::ServerState;
+
+#[test]
+fn primary_workspace_skips_virtual_folders_and_keeps_the_first_file_folder() {
+    let parent = crate::test_support::tempdir().unwrap();
+    let first = parent.path().join("first");
+    let second = parent.path().join("second");
+    let first_uri = Url::from_file_path(&first).unwrap();
+    let second_uri = Url::from_file_path(&second).unwrap();
+    let state = ServerState::new();
+    for (folders, expected) in [
+        (vec![first_uri.clone(), second_uri.clone()], &first),
+        (
+            vec![
+                Url::parse("memfs:///virtual").unwrap(),
+                first_uri.clone(),
+                second_uri.clone(),
+            ],
+            &first,
+        ),
+        (
+            vec![
+                Url::parse("untitled:workspace").unwrap(),
+                second_uri,
+                first_uri,
+            ],
+            &second,
+        ),
+    ] {
+        let params = InitializeParams {
+            workspace_folders: Some(
+                folders
+                    .into_iter()
+                    .map(|uri| WorkspaceFolder {
+                        uri,
+                        name: "workspace".into(),
+                    })
+                    .collect(),
+            ),
+            ..Default::default()
+        };
+        assert_eq!(
+            state.primary_workspace_path(&params).as_ref(),
+            Some(expected)
+        );
+    }
+}
+
+#[test]
+fn primary_workspace_keeps_file_root_uri_precedence_and_falls_back_from_virtual_root_uri() {
+    let parent = crate::test_support::tempdir().unwrap();
+    let explicit = parent.path().join("explicit");
+    let folder = parent.path().join("folder");
+    let state = ServerState::new();
+    for (root_uri, expected) in [
+        (Url::from_file_path(&explicit).unwrap(), &explicit),
+        (Url::parse("memfs:///virtual-root").unwrap(), &folder),
+    ] {
+        let params: InitializeParams = serde_json::from_value(serde_json::json!({
+            "rootUri": root_uri,
+            "capabilities": {},
+            "workspaceFolders": [
+                {"uri": "memfs:///virtual", "name": "virtual"},
+                {"uri": Url::from_file_path(&folder).unwrap(), "name": "folder"}
+            ]
+        }))
+        .unwrap();
+        assert_eq!(
+            state.primary_workspace_path(&params).as_ref(),
+            Some(expected)
+        );
+    }
+}
+
+#[test]
+fn primary_workspace_without_file_uris_remains_unselected() {
+    let state = ServerState::new();
+    for folders in [
+        None,
+        Some(Vec::new()),
+        Some(vec![WorkspaceFolder {
+            uri: Url::parse("memfs:///virtual").unwrap(),
+            name: "virtual".into(),
+        }]),
+    ] {
+        let params = InitializeParams {
+            workspace_folders: folders,
+            ..Default::default()
+        };
+        assert_eq!(state.primary_workspace_path(&params), None);
+    }
+}
+
+#[test]
+fn virtual_workspace_uris_do_not_register_local_folder_paths() {
+    let parent = crate::test_support::tempdir().unwrap();
+    let real = parent.path().join("real");
+    let folders = [
+        Url::parse("memfs:///virtual").unwrap(),
+        Url::from_file_path(&real).unwrap(),
+        Url::parse("untitled:workspace").unwrap(),
+    ]
+    .map(|uri| WorkspaceFolder {
+        uri,
+        name: "workspace".into(),
+    });
+    assert_eq!(super::folder_roots(&folders), vec![real]);
+}
 
 #[test]
 fn scoped_rules_and_global_ignores_match_document_paths() {

@@ -173,6 +173,23 @@ runs {
       }
     }
     new Dynamic {
+      name = "Retain complete workspace initialization observations"
+      `if` = "${{ always() && hashFiles('target/differential/lsp-virtual-workspace-folders/complete-observations.json') != '' }}"
+      uses = ci.uploadArtifact
+      with {
+        name = "lsp-workspace-initialization-${{ inputs.shard }}-${{ github.run_id }}-${{ github.run_attempt }}"
+        path = """
+        target/differential/lsp-virtual-workspace-folders/complete-observations.json
+        target/ci/vize.differential-build.json
+        target/ci/vize.source-build.json
+        target/ci/vize.source-use.json
+
+        """
+        `if-no-files-found` = "error"
+        `retention-days` = 7
+      }
+    }
+    new Dynamic {
       name = "Retain complete ecosystem producer qualification"
       `if` = "${{ always() && hashFiles('target/differential/ecosystem-producer-qualification/receipt.json') != '' }}"
       uses = ci.uploadArtifact
