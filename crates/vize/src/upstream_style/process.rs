@@ -254,9 +254,20 @@ fn run_source(
             ));
         }
     }
+    finish_capture(evidence, failure, &mut stdout, &mut stderr, options)
+}
+
+#[cfg(unix)]
+fn finish_capture(
+    mut evidence: ProcessEvidence,
+    mut failure: Option<TransportFailure>,
+    stdout: &mut File,
+    stderr: &mut File,
+    options: &EvaluationOptions,
+) -> (ProcessEvidence, Option<TransportFailure>) {
     match (
-        capture(&mut stdout, options.max_evidence_bytes_per_stream),
-        capture(&mut stderr, options.max_evidence_bytes_per_stream),
+        capture(stdout, options.max_evidence_bytes_per_stream),
+        capture(stderr, options.max_evidence_bytes_per_stream),
     ) {
         (Ok((out, out_total)), Ok((err, err_total))) => {
             evidence.stdout = out;

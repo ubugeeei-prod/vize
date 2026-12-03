@@ -1,4 +1,5 @@
 use super::{EvaluationOptions, TransportIssue, run_source};
+use std::os::unix::process::{CommandExt, ExitStatusExt};
 use std::{ffi::OsString, time::Duration};
 
 fn node() -> OsString {
@@ -59,13 +60,66 @@ fn live_capture_growth_refuses_before_deadline_and_retains_incomplete_prefixes()
         "process.stdout.write('0123456789'); setInterval(() => {}, 1000);",
     );
     assert_eq!(failure.unwrap().issue(), TransportIssue::OutputLimit);
-    use std::os::unix::process::ExitStatusExt;
     assert_eq!(evidence.status().unwrap().signal(), Some(libc::SIGKILL));
     assert_eq!(evidence.stdout(), b"01234");
     assert_eq!(evidence.stdout_bytes(), 10);
     assert!(!evidence.raw_complete());
     assert!(evidence.forced_cleanup());
     assert!(!evidence.timed_out());
+}
+
+#[test]
+fn completed_exit_zero_oversized_snapshot_refuses_without_forced_cleanup() {
+    use std::{
+        process::{Command, Stdio},
+        thread,
+        time::Instant,
+    };
+    let mut stdout = tempfile::tempfile().unwrap();
+    let mut stderr = tempfile::tempfile().unwrap();
+    let mut child = Command::new(node())
+        .args([
+            "--input-type=module-typescript",
+            "--eval",
+            "process.stdout.write('0123456789');",
+        ])
+        .process_group(0)
+        .stdin(Stdio::null())
+        .stdout(Stdio::from(stdout.try_clone().unwrap()))
+        .stderr(Stdio::from(stderr.try_clone().unwrap()))
+        .spawn()
+        .unwrap();
+    let pid = i32::try_from(child.id()).unwrap();
+    let deadline = Instant::now() + options().work_timeout;
+    let status = loop {
+        if let Some(status) = child.try_wait().unwrap() {
+            break status;
+        }
+        if Instant::now() >= deadline {
+            let _ = child.kill();
+            panic!("completed-output control did not finish within its work bound");
+        }
+        thread::sleep(Duration::from_millis(5));
+    };
+    assert_eq!(status.code(), Some(0));
+    assert!(!super::group_exists(pid).unwrap());
+    let mut evidence = super::empty();
+    evidence.status = Some(status);
+    evidence.group_drained = true;
+    let mut selected = options();
+    selected.max_evidence_bytes_per_stream = 5;
+    // Drive the production post-snapshot adjudication with actual, already
+    // completed file-backed output. The separate live test drives the poller.
+    let (evidence, failure) =
+        super::finish_capture(evidence, None, &mut stdout, &mut stderr, &selected);
+    assert_eq!(failure.unwrap().issue(), TransportIssue::OutputLimit);
+    assert_eq!(evidence.status().unwrap().code(), Some(0));
+    assert_eq!(evidence.stdout(), b"01234");
+    assert_eq!(evidence.stdout_bytes(), 10);
+    assert!(evidence.group_drained());
+    assert!(!evidence.forced_cleanup());
+    assert!(!evidence.timed_out());
+    assert!(!evidence.raw_complete());
 }
 
 #[test]
