@@ -1,7 +1,17 @@
 use super::{OriginalPreprocessorInput, PreprocessorInputIssue, PreprocessorResultIssue};
 use alloc::{format, string::String, vec::Vec};
 use vize_l0::Allocator;
+use vize_l0::config::{VueDialect, VueVersion};
 use vize_l1::container::vue::{DescriptorIssueCode, DescriptorOptions, Vue};
+use vize_l1::markup::SurfaceParseOptions;
+
+fn options() -> DescriptorOptions {
+    DescriptorOptions {
+        version: VueVersion::V3,
+        dialect: VueDialect::Vue,
+        template: SurfaceParseOptions::default(),
+    }
+}
 
 #[test]
 fn all_four_upstream_inputs_keep_variables_mixins_interpolation_and_nesting_verbatim() {
@@ -49,7 +59,7 @@ fn all_four_upstream_inputs_keep_variables_mixins_interpolation_and_nesting_verb
                 "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='{lang}'>{body}</style>"
             );
             let arena = Allocator::default();
-            let owner = Vue.observe_descriptor(&arena, &source, DescriptorOptions::default());
+            let owner = Vue.observe_descriptor(&arena, &source, options());
             let style = owner.admitted().unwrap().styles().next().unwrap();
             let input = OriginalPreprocessorInput::from_style(style)
                 .unwrap()
@@ -69,7 +79,7 @@ fn all_four_upstream_inputs_keep_variables_mixins_interpolation_and_nesting_verb
 fn original_attributes_aliases_order_and_malformed_styles_are_request_facts() {
     let source = "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style>.css {}</style>\r\n<script>export default {}</script>\r\n<style module='雪😀' lang='STYL' scoped>.brace { width: PI; }</style>\r\n<style lang='Sass'>=broken\n  color: (\n</style>";
     let arena = Allocator::default();
-    let owner = Vue.observe_descriptor(&arena, source, DescriptorOptions::default());
+    let owner = Vue.observe_descriptor(&arena, source, options());
     let mut styles = owner.admitted().unwrap().styles();
     assert!(
         OriginalPreprocessorInput::from_style(styles.next().unwrap())
@@ -118,7 +128,7 @@ fn upstream_responses_reject_siblings_foreign_identical_and_stale_source_version
     let foreign = source.clone();
     let stale = source.replace("$gap", "$pad");
     let arena = Allocator::default();
-    let owner = Vue.observe_descriptor(&arena, &source, DescriptorOptions::default());
+    let owner = Vue.observe_descriptor(&arena, &source, options());
     let mut styles = owner.admitted().unwrap().styles();
     let first = OriginalPreprocessorInput::from_style(styles.next().unwrap())
         .unwrap()
@@ -134,8 +144,7 @@ fn upstream_responses_reject_siblings_foreign_identical_and_stale_source_version
     );
     for source in [&foreign, &stale] {
         let other_arena = Allocator::default();
-        let other_owner =
-            Vue.observe_descriptor(&other_arena, source, DescriptorOptions::default());
+        let other_owner = Vue.observe_descriptor(&other_arena, source, options());
         let other = OriginalPreprocessorInput::from_style(
             other_owner.admitted().unwrap().styles().next().unwrap(),
         )
@@ -157,7 +166,7 @@ fn upstream_responses_reject_siblings_foreign_identical_and_stale_source_version
 fn opaque_external_and_duplicate_language_policies_remain_explicit() {
     let arena = Allocator::default();
     let opaque = "<template><div /></template><style lang='opaque'>raw @input</style>";
-    let owner = Vue.observe_descriptor(&arena, opaque, DescriptorOptions::default());
+    let owner = Vue.observe_descriptor(&arena, opaque, options());
     let style = owner.admitted().unwrap().styles().next().unwrap();
     assert!(matches!(
         OriginalPreprocessorInput::from_style(style),
@@ -175,7 +184,7 @@ fn opaque_external_and_duplicate_language_policies_remain_explicit() {
     ] {
         let source = format!("<template><div /></template><style {attrs}>$gap: 2px;</style>");
         let arena = Allocator::default();
-        let owner = Vue.observe_descriptor(&arena, &source, DescriptorOptions::default());
+        let owner = Vue.observe_descriptor(&arena, &source, options());
         let refusal = owner.admitted().unwrap_err();
         assert!(refusal.issues().iter().any(|found| found.code == issue));
     }
@@ -186,7 +195,7 @@ fn opaque_external_and_duplicate_language_policies_remain_explicit() {
 fn binding_queries_keep_existing_original_file_spans_and_prefix_recovery() {
     let source = "<!-- 雪😀 -->\r\n<template><div /></template><style lang='less'>@gap: 2px; .a { width: v-bind( 'size.w' ); content: 'v-bind(hidden)'; height: v-bind(open; }</style>";
     let arena = Allocator::default();
-    let owner = Vue.observe_descriptor(&arena, source, DescriptorOptions::default());
+    let owner = Vue.observe_descriptor(&arena, source, options());
     let style = owner.admitted().unwrap().styles().next().unwrap();
     let input = OriginalPreprocessorInput::from_style(style)
         .unwrap()

@@ -1,8 +1,18 @@
 //! Source-only observer for the existing CLI's complete upstream job boundary.
 use super::{Job, pending_blocks};
 use vize_l0::Allocator;
+use vize_l0::config::{VueDialect, VueVersion};
 use vize_l1::container::vue::{DescriptorIssueCode, DescriptorOptions, Vue};
+use vize_l1::markup::SurfaceParseOptions;
 use vize_l1_to_l2::style::preprocess_inputs::{OriginalPreprocessorInput, PreprocessorInputIssue};
+
+fn options() -> DescriptorOptions {
+    DescriptorOptions {
+        version: VueVersion::V3,
+        dialect: VueDialect::Vue,
+        template: SurfaceParseOptions::default(),
+    }
+}
 
 fn compare_complete_jobs(source: &str) {
     let directory = tempfile::tempdir().unwrap();
@@ -12,7 +22,7 @@ fn compare_complete_jobs(source: &str) {
     let source = vize_carton::source_io::read_to_string(&path).unwrap();
     let absolute = std::path::absolute(&path).unwrap();
     let arena = Allocator::default();
-    let owner = Vue.observe_descriptor(&arena, &source, DescriptorOptions::default());
+    let owner = Vue.observe_descriptor(&arena, &source, options());
     let inputs = owner
         .admitted()
         .unwrap()
@@ -150,7 +160,7 @@ fn observer_records_opaque_and_external_policy_without_activating_a_replacement(
         std::fs::write(&path, source).unwrap();
         assert_eq!(pending_blocks(&path).len(), expected_jobs);
         let arena = Allocator::default();
-        let owner = Vue.observe_descriptor(&arena, source, DescriptorOptions::default());
+        let owner = Vue.observe_descriptor(&arena, source, options());
         assert!(
             owner
                 .admitted()
@@ -165,7 +175,7 @@ fn observer_records_opaque_and_external_policy_without_activating_a_replacement(
     std::fs::write(&path, opaque).unwrap();
     assert_eq!(pending_blocks(&path).len(), 1);
     let arena = Allocator::default();
-    let owner = Vue.observe_descriptor(&arena, opaque, DescriptorOptions::default());
+    let owner = Vue.observe_descriptor(&arena, opaque, options());
     let mut styles = owner.admitted().unwrap().styles();
     assert!(matches!(
         OriginalPreprocessorInput::from_style(styles.next().unwrap()),
