@@ -1,4 +1,7 @@
 //! Borrowed semantic JavaScript text and exact code-unit literal emission.
+//!
+//! Available only with the opt-in `js-string-values` feature. Existing compiler
+//! and linter products do not enable this feature.
 
 use super::{push_control_escape, push_js_string_literal};
 use crate::String;

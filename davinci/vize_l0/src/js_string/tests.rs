@@ -23,6 +23,7 @@ fn ascii_between_original_segments() {
     }
 }
 
+#[cfg(feature = "js-string-values")]
 #[test]
 fn semantic_utf8_values_preserve_existing_literal_bytes() {
     for text in [
@@ -45,6 +46,7 @@ fn semantic_utf8_values_preserve_existing_literal_bytes() {
     }
 }
 
+#[cfg(feature = "js-string-values")]
 #[test]
 fn semantic_utf16_keeps_lone_units_pairs_and_replacement_characters_distinct() {
     let units = [
@@ -63,6 +65,7 @@ fn semantic_utf16_keeps_lone_units_pairs_and_replacement_characters_distinct() {
     assert_ne!(JsStringValue::Utf8("�"), JsStringValue::Utf16(&[0xd800]));
 }
 
+#[cfg(feature = "js-string-values")]
 #[test]
 fn semantic_literals_publish_exact_code_units_for_runtime_oracle() {
     let all_units = helpers::all_code_units();
@@ -84,6 +87,7 @@ fn semantic_literals_publish_exact_code_units_for_runtime_oracle() {
     }
 }
 
+#[cfg(feature = "js-string-values")]
 #[cfg(test)]
 mod helpers {
     pub fn all_code_units() -> std::vec::Vec<u16> {
