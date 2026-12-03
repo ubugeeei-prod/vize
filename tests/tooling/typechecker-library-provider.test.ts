@@ -12,6 +12,7 @@ import {
 } from "../differential/typechecker-library-provider.ts";
 import { loadTypecheckerManifest } from "../differential/typechecker.ts";
 import { sha256 } from "../differential/harness.mjs";
+import { syntheticLibraryProvider } from "./support/typechecker-library-provider-fixture.ts";
 
 const root = fileURLToPath(new URL("../_fixtures/differential/typechecker/", import.meta.url));
 const caseIds = [
@@ -60,7 +61,7 @@ test("the unchanged historical four cases bind the complete source-defined facad
   );
   for (const row of rows) {
     assert.deepEqual(row.providerContext, expected);
-    validateLibraryProviderObservation(row, { providerContext: structuredClone(expected) });
+    validateLibraryProviderObservation(row, syntheticLibraryProvider(row));
   }
   assert(
     loaded.cases
@@ -167,7 +168,8 @@ test("native provider observations require every actual byte witness and reject 
       proof.reference.sha256 = "0".repeat(64);
     },
   ]) {
-    const proof = structuredClone(planned.providerContext);
+    const proof = syntheticLibraryProvider(planned).providerContext;
+    assert(proof);
     mutate(proof);
     assert.throws(() => validateLibraryProviderObservation(planned, { providerContext: proof }));
   }
@@ -177,6 +179,40 @@ test("native provider observations require every actual byte witness and reject 
       { providerContext: planned.providerContext },
     ),
   );
+});
+
+test("effective native mirror proof refuses missing paths, altered bytes and relative roots", () => {
+  const planned = bindLibraryProvider(root, fixture());
+  validateLibraryProviderObservation(planned, syntheticLibraryProvider(planned));
+  assert.throws(() =>
+    validateLibraryProviderObservation(planned, { providerContext: planned.providerContext }),
+  );
+  for (const change of [
+    (proof: Record<string, unknown>) => {
+      delete proof.mirrorFiles;
+    },
+    (proof: Record<string, unknown>) => {
+      delete proof.mirrorRoot;
+    },
+    (proof: Record<string, unknown>) => {
+      proof.mirrorRoot = "relative/mirror";
+    },
+    (proof: Record<string, unknown>) => {
+      proof.mirrorFiles = [];
+    },
+  ]) {
+    const proof: Record<string, unknown> = structuredClone(
+      syntheticLibraryProvider(planned).providerContext!,
+    );
+    change(proof);
+    assert.throws(() => validateLibraryProviderObservation(planned, { providerContext: proof }));
+  }
+  for (const field of ["sha256", "file", "bytes"] as const) {
+    const proof = syntheticLibraryProvider(planned).providerContext!;
+    if (field === "bytes") proof.mirrorFiles[0].bytes++;
+    else proof.mirrorFiles[0][field] = field === "sha256" ? "0".repeat(64) : "node_modules/other";
+    assert.throws(() => validateLibraryProviderObservation(planned, { providerContext: proof }));
+  }
 });
 
 test("the additive real-Vue successor preserves old inputs and independently retained reference packets", () => {

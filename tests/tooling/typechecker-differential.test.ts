@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { syntheticLibraryProvider } from "./support/typechecker-library-provider-fixture.ts";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -46,7 +47,7 @@ function capture(pack: keyof typeof TYPECHECKER_TESTS): Capture {
     cases: fixtures.map((fixture) => ({
       id: fixture.case,
       projectRoot: "/synthetic/project",
-      ...(fixture.providerContext ? { providerContext: fixture.providerContext } : {}),
+      ...syntheticLibraryProvider(fixture),
       inputs: fixture.inputs.map((input) => ({ file: input.file, sha256: input.sha256 })),
       diagnostics: structuredClone(fixture.diagnostics),
       publicResult: {

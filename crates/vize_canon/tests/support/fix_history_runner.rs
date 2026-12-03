@@ -426,7 +426,7 @@ pub(crate) fn check_pack_with_capture_policy(
             .expect("the production checker must finish");
         let provider_context = provider
             .as_ref()
-            .map(|context| context.verify(&project_root, &case.id));
+            .map(|context| context.verify(&project_root, checker.virtual_root(), &case.id));
         let actual: Vec<Diagnostic> = result
             .diagnostics
             .iter()

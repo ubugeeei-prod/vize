@@ -8,7 +8,9 @@ that the facade is real Vue.
 The Rust materializer selects only the exact old pack, test, ordered case IDs
 and pack hash. It copies the closed eight-file inventory before the normal
 real-Vue symlink branch and rehashes all actual files after native checking.
-The TypeScript consumer requires the same proof in each captured old case.
+It also hashes the same eight paths under the actual checker's virtual root;
+normal mirror symlinks are allowed, but every effective byte must still match.
+The TypeScript consumer requires both inventories in each captured old case.
 Every other pack, including `library-generic-props-real-vue-13021`, retains
 the ordinary provider path and refuses this context proof.
 

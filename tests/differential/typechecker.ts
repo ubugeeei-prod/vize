@@ -5,6 +5,7 @@ import {
   bindLibraryProvider,
   validateLibraryProviderObservation,
   type LibraryProviderContext,
+  type LibraryProviderObservation,
 } from "./typechecker-library-provider.ts";
 import {
   loadProductManifest,
@@ -93,7 +94,7 @@ export type Capture = {
   cases: Array<{
     id: string;
     projectRoot: string;
-    providerContext?: LibraryProviderContext;
+    providerContext?: LibraryProviderObservation;
     inputs: Array<{ file: string; sha256: string }>;
     diagnostics: Diagnostic[];
     publicResult: {

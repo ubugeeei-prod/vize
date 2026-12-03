@@ -57,6 +57,10 @@ export type LibraryProviderContext = {
   reference: Artifact;
   files: { file: string; bytes: number; sha256: string }[];
 };
+export type LibraryProviderObservation = LibraryProviderContext & {
+  mirrorRoot: string;
+  mirrorFiles: LibraryProviderContext["files"];
+};
 type Fixture = Pick<TypecheckerCase, "pack" | "test" | "case" | "packReference">;
 
 export function bindLibraryProvider<T extends Fixture>(
@@ -134,10 +138,29 @@ export function validateLibraryProviderObservation(
 ): void {
   if (planned.pack === libraryProviderPack) {
     assert(planned.providerContext, "historical cases require pinned provider context");
+    const proof = observed.providerContext;
+    assert(proof && typeof proof === "object");
+    assert.deepEqual(Object.keys(proof).sort(), [
+      "files",
+      "kind",
+      "mirrorFiles",
+      "mirrorRoot",
+      "reference",
+    ]);
+    assert("mirrorRoot" in proof && typeof proof.mirrorRoot === "string");
+    const paths = /^[A-Za-z]:[\\/]|^\\\\/.test(proof.mirrorRoot) ? path.win32 : path;
+    assert(paths.isAbsolute(proof.mirrorRoot), "the actual native mirror root must be absolute");
+    assert("mirrorFiles" in proof);
+    const { mirrorRoot: _root, mirrorFiles, ...project } = proof;
     assert.deepEqual(
-      observed.providerContext,
+      project,
       planned.providerContext,
       "capture must hash all actual provider files after native checking",
+    );
+    assert.deepEqual(
+      mirrorFiles,
+      planned.providerContext.files,
+      "capture must separately hash all eight effective native mirror paths",
     );
   } else {
     assert(!Object.hasOwn(observed, "providerContext"), "other packs cannot inherit the facade");

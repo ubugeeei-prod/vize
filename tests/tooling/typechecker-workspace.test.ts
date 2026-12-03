@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { syntheticLibraryProvider } from "./support/typechecker-library-provider-fixture.ts";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -209,7 +210,7 @@ function controlled(t: { after: (callback: () => void) => void }) {
         cases: fixtures.map((fixture) => ({
           id: fixture.case,
           projectRoot: "/controlled/project",
-          ...(fixture.providerContext ? { providerContext: fixture.providerContext } : {}),
+          ...syntheticLibraryProvider(fixture),
           inputs: fixture.inputs.map((input) => ({ file: input.file, sha256: input.sha256 })),
           diagnostics: structuredClone(fixture.diagnostics),
           publicResult: {

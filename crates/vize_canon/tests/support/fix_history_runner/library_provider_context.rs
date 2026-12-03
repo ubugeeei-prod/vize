@@ -122,10 +122,13 @@ struct Reference {
 }
 
 #[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
 pub(crate) struct ProviderObservation {
     kind: &'static str,
     reference: Reference,
     files: Vec<ProviderFile>,
+    mirror_root: PathBuf,
+    mirror_files: Vec<ProviderFile>,
 }
 
 pub(crate) struct HistoricalProvider {
@@ -204,12 +207,35 @@ impl HistoricalProvider {
             .expect("closed provider directories must be created");
             std::fs::write(destination, bytes).expect("exact provider bytes must be materialized");
         }
-        self.verify(project, CASES[0]);
+        self.verify_project(project);
     }
 
     /// Hash actual materialized bytes after native checking, before recording success.
-    pub(crate) fn verify(&self, project: &Path, case: &str) -> ProviderObservation {
+    pub(crate) fn verify(&self, project: &Path, mirror: &Path, case: &str) -> ProviderObservation {
         assert!(CASES.contains(&case));
+        let files = self.verify_project(project);
+        let mirror_root =
+            std::fs::canonicalize(mirror).expect("the actual checker mirror must exist");
+        assert_ne!(
+            mirror_root,
+            std::fs::canonicalize(project).expect("the project must exist")
+        );
+        // The mirror may contain normal package symlinks and unrelated packages.
+        // Only the closed eight Vue provider paths confer this context proof.
+        let mirror_files = self.hash_files(&mirror_root);
+        ProviderObservation {
+            kind: "source-defined fixture facade",
+            reference: Reference {
+                path: format!("{PACK}/historical-provider/context.json"),
+                sha256: CONTEXT_SHA,
+            },
+            files,
+            mirror_root,
+            mirror_files,
+        }
+    }
+
+    fn verify_project(&self, project: &Path) -> Vec<ProviderFile> {
         let directory = project.join("node_modules");
         let mut actual_files = Vec::new();
         collect_files(&directory, &directory, &mut actual_files);
@@ -223,12 +249,21 @@ impl HistoricalProvider {
             actual_files, expected_files,
             "the facade has exactly eight regular files"
         );
-        let files = FILES
+        self.hash_files(project)
+    }
+
+    fn hash_files(&self, root: &Path) -> Vec<ProviderFile> {
+        FILES
             .iter()
             .zip(&self.images)
             .map(|(&(file, size, sha), expected)| {
-                let bytes =
-                    std::fs::read(directory.join(file)).expect("actual provider bytes must remain");
+                let file_path = root.join("node_modules").join(file);
+                assert!(
+                    std::fs::metadata(&file_path)
+                        .expect("provider path must resolve")
+                        .is_file()
+                );
+                let bytes = std::fs::read(file_path).expect("actual provider bytes must remain");
                 assert_eq!(
                     &bytes, expected,
                     "actual provider bytes must match the copied image"
@@ -241,15 +276,7 @@ impl HistoricalProvider {
                     sha256: digest(&bytes),
                 }
             })
-            .collect();
-        ProviderObservation {
-            kind: "source-defined fixture facade",
-            reference: Reference {
-                path: format!("{PACK}/historical-provider/context.json"),
-                sha256: CONTEXT_SHA,
-            },
-            files,
-        }
+            .collect()
     }
 }
 
