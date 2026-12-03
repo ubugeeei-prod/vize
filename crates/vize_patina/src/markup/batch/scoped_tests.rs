@@ -41,10 +41,11 @@ impl MarkupRule for Probe {
     fn markup_requirements(&self, traversal: MarkupTraversal) -> MarkupRuleRequirements {
         self.reads.borrow_mut().push("requirements");
         assert_eq!(traversal, self.initial);
-        let mut requirements = MarkupRuleRequirements::default();
-        requirements.original_element_syntax = self.index.is_multiple_of(2);
-        requirements.original_listener_syntax = self.index.is_multiple_of(3);
-        requirements
+        MarkupRuleRequirements {
+            original_element_syntax: self.index.is_multiple_of(2),
+            original_listener_syntax: self.index.is_multiple_of(3),
+            ..MarkupRuleRequirements::default()
+        }
     }
 }
 
