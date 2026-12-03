@@ -9,6 +9,9 @@ import ts from "typescript";
 const library = "$IsLibraryGenericExport";
 const callable = "$UsesCallableProps";
 const checker = "$PropChecker";
+const factory = "$CallablePropsResolver";
+const resolver = "$PropsResolverFor";
+const ownedAliases = [callable, factory, resolver];
 const printer = ts.createPrinter({ removeComments: true });
 
 function aliases(text: string, label: string) {
@@ -18,7 +21,10 @@ function aliases(text: string, label: string) {
   assert.deepEqual(source.parseDiagnostics, [], `${label} syntax`);
   const declarations = new Map<string, ts.TypeAliasDeclaration>();
   function visit(node: ts.Node) {
-    if (ts.isTypeAliasDeclaration(node) && [library, callable, checker].includes(node.name.text)) {
+    if (
+      ts.isTypeAliasDeclaration(node) &&
+      [library, checker, ...ownedAliases].includes(node.name.text)
+    ) {
       assert.ok(!declarations.has(node.name.text), `${label} unique ${node.name.text}`);
       declarations.set(node.name.text, node);
     }
@@ -68,6 +74,19 @@ export async function vnodeFunctionPropsExports(
     "complete original SDK image",
   );
   const before = aliases(original, "frozen SDK before callable props");
+  const predecessorText = readFileSync(
+    path.join(
+      root,
+      "tests/_fixtures/tooling/vnode-function-props-context/before/virtual-ts.d.ts.txt",
+    ),
+    "utf8",
+  );
+  assert.equal(
+    createHash("sha256").update(predecessorText).digest("hex"),
+    "cf9b1a99472eaf9b88fabc92f0814fa35685430b621d1a3e08121a66d3efd9d2",
+    "complete initial callable SDK image",
+  );
+  const predecessor = aliases(predecessorText, "frozen SDK before owned callback context");
   const canonical = aliases(
     read("crates/vize_canon/src/virtual_ts/helpers/declarations/component-checks.d.ts.txt"),
     "canonical component checks",
@@ -81,12 +100,16 @@ export async function vnodeFunctionPropsExports(
   const oldReference = `${library}<C>`;
   assert.equal(oldChecker.split(oldReference).length, 2, "one original props predicate");
   const newChecker = oldChecker.replace(oldReference, `${callable}<C>`);
-  const added = await format(
-    "virtual-ts.d.ts",
-    canonical.required(callable).getText(canonical.source) + "\n",
-    { printWidth: 100 },
-  );
-  assert.deepEqual(added.errors, []);
+  const added = new Map<string, string>();
+  for (const name of ownedAliases) {
+    const formatted = await format(
+      "virtual-ts.d.ts",
+      canonical.required(name).getText(canonical.source) + "\n",
+      { printWidth: 100 },
+    );
+    assert.deepEqual(formatted.errors, []);
+    added.set(name, formatted.code.trimEnd());
+  }
   const outputs = new Map<string, string>();
   for (const extension of ["ts", "mts", "cts"]) {
     const file = `npm/cli/virtual-ts.d.${extension}`;
@@ -106,16 +129,28 @@ export async function vnodeFunctionPropsExports(
     const edits = [
       { start: currentChecker.getStart(current.source), end: currentChecker.end, text: newChecker },
     ];
-    const existing = current.declarations.get(callable);
-    if (existing) {
-      assert.equal(
-        existing.getText(current.source),
-        added.code.trimEnd(),
-        `${file} callable props`,
+    const missing: string[] = [];
+    for (const name of ownedAliases) {
+      const next = added.get(name)!;
+      const existing = current.declarations.get(name);
+      if (existing) {
+        const text = existing.getText(current.source);
+        const old = predecessor.declarations.get(name)?.getText(predecessor.source);
+        assert.ok(
+          text === next || (name === callable && text === old),
+          `${file} unknown ${name} callable props`,
+        );
+        edits.push({ start: existing.getStart(current.source), end: existing.end, text: next });
+      } else {
+        missing.push(next);
+      }
+    }
+    if (missing.length) {
+      const end = Math.max(
+        current.required(library).end,
+        ...ownedAliases.map((name) => current.declarations.get(name)?.end ?? 0),
       );
-    } else {
-      const end = current.required(library).end;
-      edits.push({ start: end, end, text: "\n" + added.code.trimEnd() });
+      edits.push({ start: end, end, text: "\n" + missing.join("\n") });
     }
     let result = text;
     for (const edit of edits.sort((left, right) => right.start - left.start))

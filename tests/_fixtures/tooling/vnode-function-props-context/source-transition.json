@@ -1,0 +1,597 @@
+{
+  "schema": "vize.vnodeFunctionPropsContextSource.v1",
+  "sourceRevision": "7fb0c2b7ef1b17e04e5afc2e0ee9f4ccef3a9ab8",
+  "sourceRecord": {
+    "path": "tests/_fixtures/tooling/vnode-function-props/source-transition.json",
+    "sha256": "303c1cf28eca7d551adcf888db8d30734924d1ef4bca3272de9e0bad191aa952"
+  },
+  "credit": {
+    "compiled": false,
+    "native": false,
+    "performance": false
+  },
+  "scope": "Exact callable arity and source-owned callback-context factory correction; whole-image inverse before original callable-props custody. Global library/context and listener predicates remain unchanged.",
+  "compiledPreambleOrigin": "Pure source concatenation follows exact preamble.rs owning macro closure. Predecessor identities are615d8f/0c1409; no Rust/compiled/native/performance execution credit. Final actual constants still require hosted verification.",
+  "files": [
+    {
+      "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/component-checks.d.ts.txt",
+      "beforeImage": "tests/_fixtures/tooling/vnode-function-props-context/before/component-checks.d.ts.txt",
+      "before": {
+        "bytes": 13043,
+        "sha256": "4b737a94f18d0f6c8fbc58bcef207cfed400748d08a518b0041421cecc58af09"
+      },
+      "after": {
+        "bytes": 13455,
+        "sha256": "b528274935ac0215c333a1af1b416808affdc59e6824a94d5175254b7ee3c8fa"
+      },
+      "hunks": [
+        {
+          "before": "export type $ComponentEvents<C> = C extends { __vizeRawEmits?: infer __R; __vizeEventMap?: infer __E } ? [keyof NonNullable<__R>] extends [never] ? NonNullable<__E> : NonNullable<__R> & $KebabEventAliases<NonNullable<__R>> : { [K in keyof (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {}) & string as $EventName<K>]: (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {})[K] };\nexport type $ComponentListenerKeys<C> = keyof $ComponentEvents<C> extends infer __K ? { [K in __K & string as `on${Capitalize<$ComponentAttrCamel<K>>}`]?: unknown } : never;\nexport type $IsLibraryGenericExport<C> = C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : '__ctx' extends keyof __R ? true : false : false;\nexport type $UsesCallableProps<C> = $IsLibraryGenericExport<C> extends true ? true : C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends abstract new (...args: any[]) => any ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : __R extends { type: unknown; props: unknown; key: unknown; children: unknown; component: unknown; el: unknown; shapeFlag: number; patchFlag: number } ? true : false : false;\n// Per-usage aliases over `typeof Component`; `NoInfer<C>` and `keyof (C & {})` keep them non-distributive.\nexport type $UsageProps<C> = NoInfer<C> extends { __vizeCheck: infer __F } ? ($IsAny<__F> extends true ? $ComponentRawProps<C> : Record<string, unknown>) : $ComponentRawProps<C>;\ntype $UsageInstanceRawProps<C, I> = NoInfer<C> extends { readonly __vizeComponentMarker: true } ? $ComponentRawProps<C> : 0 extends (1 & I) ? $ComponentRawProps<C> : NoInfer<I> extends { $props: infer __P } ? unknown extends __P ? Record<string, unknown> : __P : $ComponentRawProps<C>;\n",
+          "after": "export type $ComponentEvents<C> = C extends { __vizeRawEmits?: infer __R; __vizeEventMap?: infer __E } ? [keyof NonNullable<__R>] extends [never] ? NonNullable<__E> : NonNullable<__R> & $KebabEventAliases<NonNullable<__R>> : { [K in keyof (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {}) & string as $EventName<K>]: (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {})[K] };\nexport type $ComponentListenerKeys<C> = keyof $ComponentEvents<C> extends infer __K ? { [K in __K & string as `on${Capitalize<$ComponentAttrCamel<K>>}`]?: unknown } : never;\nexport type $IsLibraryGenericExport<C> = C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : '__ctx' extends keyof __R ? true : false : false;\nexport type $UsesCallableProps<C> = $IsLibraryGenericExport<C> extends true ? true : C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends abstract new (...args: any[]) => any ? false : C extends (...args: infer __A) => infer __R ? '0' extends keyof __A ? __A extends [any, any, ...any[]] ? false : 0 extends (1 & __R) ? false : __R extends { type: unknown; props: unknown; key: unknown; children: unknown; component: unknown; el: unknown; shapeFlag: number; patchFlag: number } ? true : false : false : false;\n// Per-usage aliases over `typeof Component`; `NoInfer<C>` and `keyof (C & {})` keep them non-distributive.\nexport type $UsageProps<C> = NoInfer<C> extends { __vizeCheck: infer __F } ? ($IsAny<__F> extends true ? $ComponentRawProps<C> : Record<string, unknown>) : $ComponentRawProps<C>;\ntype $UsageInstanceRawProps<C, I> = NoInfer<C> extends { readonly __vizeComponentMarker: true } ? $ComponentRawProps<C> : 0 extends (1 & I) ? $ComponentRawProps<C> : NoInfer<I> extends { $props: infer __P } ? unknown extends __P ? Record<string, unknown> : __P : $ComponentRawProps<C>;\n"
+        },
+        {
+          "before": "export type $FallthroughSpreadChecker<C, P> = <A>(props: A & $FallthroughSpreadGuard<C, P, NoInfer<A>>) => A;\nexport type $CallableProp<T> = $IsAny<T> extends true ? T : unknown extends T ? (...args: any[]) => any : T;\nexport type $PropsResolver<C> = C extends { __vizeResolveProps?: infer __F } ? (__F extends (...args: any[]) => any ? __F : (props: any) => {}) : $IsLibraryGenericExport<C> extends true ? C : (props: any) => {};\nexport type $ResolvedContextProps = <R>(resolved: R) => R extends { __ctx?: infer __X } ? NonNullable<__X> extends { props: infer __P } ? __P : R : R;\nexport type $PropsSelector<R> = <A extends Partial<R> & Record<string, unknown>>(props: A) => A;\ntype $MissingProp = { readonly __vizeMissingProp: unique symbol };\n",
+          "after": "export type $FallthroughSpreadChecker<C, P> = <A>(props: A & $FallthroughSpreadGuard<C, P, NoInfer<A>>) => A;\nexport type $CallableProp<T> = $IsAny<T> extends true ? T : unknown extends T ? (...args: any[]) => any : T;\nexport type $PropsResolver<C> = C extends { __vizeResolveProps?: infer __F } ? (__F extends (...args: any[]) => any ? __F : (props: any) => {}) : $IsLibraryGenericExport<C> extends true ? C : (props: any) => {};\nexport type $CallablePropsResolver = { <P>(component: (props: P, ...args: any[]) => any): (props: P) => { __ctx: { props: P } }; (component: unknown): (props: any) => {} };\nexport type $PropsResolverFor<C, F> = $IsLibraryGenericExport<C> extends true ? $PropsResolver<C> : $UsesCallableProps<C> extends true ? F : $PropsResolver<C>;\nexport type $ResolvedContextProps = <R>(resolved: R) => R extends { __ctx?: infer __X } ? NonNullable<__X> extends { props: infer __P } ? __P : R : R;\nexport type $PropsSelector<R> = <A extends Partial<R> & Record<string, unknown>>(props: A) => A;\ntype $MissingProp = { readonly __vizeMissingProp: unique symbol };\n"
+        }
+      ]
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/helpers/shared_types.rs",
+      "beforeImage": "tests/_fixtures/tooling/vnode-function-props-context/before/shared_types.rs.txt",
+      "before": {
+        "bytes": 5180,
+        "sha256": "30db52352bfb69d50f93ec687fa79c58fb582207820f5ad67570b9455650a536"
+      },
+      "after": {
+        "bytes": 5275,
+        "sha256": "6182a33926641cb973fdc7a7e4b10b90567207438fd82ea8e2650a22044bdc81"
+      },
+      "hunks": [
+        {
+          "before": "    PROP_VALUE_OR => (\"$PropValueOr\", \"$PropValueOr\"),\n    FALLTHROUGH_SPREAD_CHECKER => (\"$FallthroughSpreadChecker\", \"$FallthroughSpreadChecker\"),\n    CALLABLE_PROP => (\"$CallableProp\", \"$CallableProp\"),\n    PROPS_RESOLVER => (\"$PropsResolver\", \"$PropsResolver\"),\n    RESOLVED_CONTEXT_PROPS => (\"$ResolvedContextProps\", \"$ResolvedContextProps\"),\n    PROPS_SELECTOR => (\"$PropsSelector\", \"$PropsSelector\"),\n    RESOLVED_PROP => (\"$ResolvedProp\", \"$ResolvedProp\"),\n",
+          "after": "    PROP_VALUE_OR => (\"$PropValueOr\", \"$PropValueOr\"),\n    FALLTHROUGH_SPREAD_CHECKER => (\"$FallthroughSpreadChecker\", \"$FallthroughSpreadChecker\"),\n    CALLABLE_PROP => (\"$CallableProp\", \"$CallableProp\"),\n    CALLABLE_PROPS_RESOLVER => (\"$CallablePropsResolver\", \"$CallablePropsResolver\"),\n    PROPS_RESOLVER_FOR => (\"$PropsResolverFor\", \"$PropsResolverFor\"),\n    RESOLVED_CONTEXT_PROPS => (\"$ResolvedContextProps\", \"$ResolvedContextProps\"),\n    PROPS_SELECTOR => (\"$PropsSelector\", \"$PropsSelector\"),\n    RESOLVED_PROP => (\"$ResolvedProp\", \"$ResolvedProp\"),\n"
+        }
+      ]
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/scope/component_prop_checker/check_helpers.rs",
+      "beforeImage": "tests/_fixtures/tooling/vnode-function-props-context/before/check_helpers.rs.txt",
+      "before": {
+        "bytes": 27757,
+        "sha256": "0d6af28ecfcf7c235920c674b9e0833d913a6d02efe161e281941ade52d1b78e"
+      },
+      "after": {
+        "bytes": 28781,
+        "sha256": "536c61d9198acf73933065c1386e11db73ed8a14aa2d8c60b3415d2974a588d9"
+      },
+      "hunks": [
+        {
+          "before": "    //\n    // Preserve the old `__ctx` path before excluding hybrid constructors,\n    // whose instance `$props` owns the contract. The plain-function branch\n    // requires stable public VNode fields, including its numeric flags. A\n    // minimal dependency facade with only `__v_isVNode` is not that surface;\n    // nor is an `any`, unknown, primitive or array return. Use public fields\n    // rather than one workspace-relative Vue import, so a package keeps its\n",
+          "after": "    //\n    // Preserve the old `__ctx` path before excluding hybrid constructors,\n    // whose instance `$props` owns the contract. The plain-function branch\n    // requires stable public VNode fields, including its numeric flags, and\n    // a real first argument with no second required argument. Zero-argument,\n    // required-context and rest-only functions keep their existing props\n    // owner instead of acquiring an invalid one-argument call. A\n    // minimal dependency facade with only `__v_isVNode` is not that surface;\n    // nor is an `any`, unknown, primitive or array return. Use public fields\n    // rather than one workspace-relative Vue import, so a package keeps its\n"
+        },
+        {
+          "before": "    // unchanged, and intersects the parameters into `Props<X> & T`, the type a\n    // declaration with the term already has. Strict files call `C` itself.\n    ts.push_str(\n        \"  type $UsesCallableProps<C> = $IsLibraryGenericExport<C> extends true ? true : C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends abstract new (...args: any[]) => any ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : __R extends { type: unknown; props: unknown; key: unknown; children: unknown; component: unknown; el: unknown; shapeFlag: number; patchFlag: number } ? true : false : false;\\n\",\n    );\n    ts.push_str(\n        \"  type $PropChecker<C, P, T = $ComponentCheckTail<C>> = $IsAny<C> extends true ? (props: { readonly [K in keyof P]: P[K] } & Record<string, unknown>) => void : C extends { __vizeCheck: infer __F } ? $IsAny<__F> extends true ? (props: $ComponentCheckProps<P, T>) => void : unknown extends __F ? (props: $ComponentCheckProps<P, T>) => void : __F extends (...args: any[]) => any ? __F : (props: $ComponentCheckProps<P, T>) => void : $UsesCallableProps<C> extends true ? [keyof { [K in keyof T as string extends K ? never : K]: 0 }] extends [never] ? C | ((props: T) => void) : C : (props: $ComponentCheckProps<P, T>) => void;\\n\",\n",
+          "after": "    // unchanged, and intersects the parameters into `Props<X> & T`, the type a\n    // declaration with the term already has. Strict files call `C` itself.\n    ts.push_str(\n        \"  type $UsesCallableProps<C> = $IsLibraryGenericExport<C> extends true ? true : C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends abstract new (...args: any[]) => any ? false : C extends (...args: infer __A) => infer __R ? '0' extends keyof __A ? __A extends [any, any, ...any[]] ? false : 0 extends (1 & __R) ? false : __R extends { type: unknown; props: unknown; key: unknown; children: unknown; component: unknown; el: unknown; shapeFlag: number; patchFlag: number } ? true : false : false : false;\\n\",\n    );\n    ts.push_str(\n        \"  type $PropChecker<C, P, T = $ComponentCheckTail<C>> = $IsAny<C> extends true ? (props: { readonly [K in keyof P]: P[K] } & Record<string, unknown>) => void : C extends { __vizeCheck: infer __F } ? $IsAny<__F> extends true ? (props: $ComponentCheckProps<P, T>) => void : unknown extends __F ? (props: $ComponentCheckProps<P, T>) => void : __F extends (...args: any[]) => any ? __F : (props: $ComponentCheckProps<P, T>) => void : $UsesCallableProps<C> extends true ? [keyof { [K in keyof T as string extends K ? never : K]: 0 }] extends [never] ? C | ((props: T) => void) : C : (props: $ComponentCheckProps<P, T>) => void;\\n\",\n"
+        },
+        {
+          "before": "        ts.push_str(\n            \"  type $PropsResolver<C> = C extends { __vizeResolveProps?: infer __F } ? (__F extends (...args: any[]) => any ? __F : (props: any) => {}) : $IsLibraryGenericExport<C> extends true ? C : (props: any) => {};\\n\",\n        );\n        // A vue-tsc library export returns its instantiated context; its props\n        // are what the callback is resolved against.\n        ts.push_str(\n",
+          "after": "        ts.push_str(\n            \"  type $PropsResolver<C> = C extends { __vizeResolveProps?: infer __F } ? (__F extends (...args: any[]) => any ? __F : (props: any) => {}) : $IsLibraryGenericExport<C> extends true ? C : (props: any) => {};\\n\",\n        );\n        // Higher-order inference preserves the original generic parameter in\n        // the captured props signature. The factory owns its wrapper; it is\n        // not the function's VNode return. The existing context projector\n        // unwraps exactly once, so an authored `__ctx` remains inside P.\n        ts.push_str(\n            \"  type $CallablePropsResolver = { <P>(component: (props: P, ...args: any[]) => any): (props: P) => { __ctx: { props: P } }; (component: unknown): (props: any) => {} };\\n\",\n        );\n        ts.push_str(\n            \"  type $PropsResolverFor<C, F> = $IsLibraryGenericExport<C> extends true ? $PropsResolver<C> : $UsesCallableProps<C> extends true ? F : $PropsResolver<C>;\\n\",\n        );\n        // A vue-tsc library export returns its instantiated context; its props\n        // are what the callback is resolved against.\n        ts.push_str(\n"
+        }
+      ]
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/expressions/callback_prop_resolution.rs",
+      "beforeImage": "tests/_fixtures/tooling/vnode-function-props-context/before/callback_prop_resolution.rs.txt",
+      "before": {
+        "bytes": 9685,
+        "sha256": "31dc73e043e1b7555586c4b7f82a583798631fb0c8e4e69d1aeb20b27a5d9fcc"
+      },
+      "after": {
+        "bytes": 10384,
+        "sha256": "fee6aa38de130ad5c04ea50a349fcd87b772f420c52726a439413ccedbdf073f"
+      },
+      "hunks": [
+        {
+          "before": "    let component_type_name = to_safe_identifier_fragment(usage.name.as_str());\n    let resolved_props = cstr!(\"__vize_resolved_{component_type_name}_props_{idx}\");\n    let selected_props = cstr!(\"__vize_selected_{component_type_name}_props_{idx}\");\n    let expr_indent = String::from(indent);\n    let bound = super::bound_props::applies(usage, component_ref, source_context.scopes);\n    if bound {\n        super::bound_props::append_gate(ts, indent, component_ref, idx);\n    }\n    if hoist_shared_preamble {\n        let resolved_context_props =\n            crate::virtual_ts::helpers::shared_types::RESOLVED_CONTEXT_PROPS.select(true);\n        let props_resolver = crate::virtual_ts::helpers::shared_types::PROPS_RESOLVER.select(true);\n        vize_l0::emit_ts!(\n            ts,\n            \"{expr_indent}const {resolved_props} = (undefined as unknown as {resolved_context_props})((undefined as unknown as {props_resolver}<typeof {component_ref}>)({{\\n\"\n        );\n    } else {\n        vize_l0::emit_ts!(\n            ts,\n            \"{expr_indent}const {resolved_props} = (undefined as unknown as $ResolvedContextProps)((undefined as unknown as $PropsResolver<typeof {component_ref}>)({{\\n\"\n        );\n    }\n\n",
+          "after": "    let component_type_name = to_safe_identifier_fragment(usage.name.as_str());\n    let resolved_props = cstr!(\"__vize_resolved_{component_type_name}_props_{idx}\");\n    let selected_props = cstr!(\"__vize_selected_{component_type_name}_props_{idx}\");\n    let callable_props = cstr!(\"__vize_callable_{component_type_name}_props_{idx}\");\n    let expr_indent = String::from(indent);\n    let bound = super::bound_props::applies(usage, component_ref, source_context.scopes);\n    if bound {\n        super::bound_props::append_gate(ts, indent, component_ref, idx);\n    }\n    if hoist_shared_preamble {\n        let callable_props_resolver =\n            crate::virtual_ts::helpers::shared_types::CALLABLE_PROPS_RESOLVER.select(true);\n        vize_l0::emit_ts!(\n            ts,\n            \"{expr_indent}const {callable_props} = (undefined as unknown as {callable_props_resolver})(undefined as unknown as typeof {component_ref});\\n\"\n        );\n        let resolved_context_props =\n            crate::virtual_ts::helpers::shared_types::RESOLVED_CONTEXT_PROPS.select(true);\n        let props_resolver =\n            crate::virtual_ts::helpers::shared_types::PROPS_RESOLVER_FOR.select(true);\n        vize_l0::emit_ts!(\n            ts,\n            \"{expr_indent}const {resolved_props} = (undefined as unknown as {resolved_context_props})((undefined as unknown as {props_resolver}<typeof {component_ref}, typeof {callable_props}>)({{\\n\"\n        );\n    } else {\n        vize_l0::emit_ts!(\n            ts,\n            \"{expr_indent}const {callable_props} = (undefined as unknown as $CallablePropsResolver)(undefined as unknown as typeof {component_ref});\\n\"\n        );\n        vize_l0::emit_ts!(\n            ts,\n            \"{expr_indent}const {resolved_props} = (undefined as unknown as $ResolvedContextProps)((undefined as unknown as $PropsResolverFor<typeof {component_ref}, typeof {callable_props}>)({{\\n\"\n        );\n    }\n\n"
+        }
+      ]
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/expressions/callback_prop_resolution_tests.rs",
+      "beforeImage": "tests/_fixtures/tooling/vnode-function-props-context/before/callback_prop_resolution_tests.rs.txt",
+      "before": {
+        "bytes": 5428,
+        "sha256": "90c860397af3c22265d9a678ad37886996be88c1857979dc9f0c5c65ef7826f2"
+      },
+      "after": {
+        "bytes": 5469,
+        "sha256": "ca956f16cc2789596b2832afba350bec479f78b506977f6fc0ab1f1ace5833f3"
+      },
+      "hunks": [
+        {
+          "before": "    assert_eq!(\n        output\n            .code\n            .matches(\"const __vize_resolved_Child_props_0 = (undefined as unknown as $ResolvedContextProps)((undefined as unknown as $PropsResolver<typeof Child>)({\")\n            .count(),\n        1,\n        \"inference resolver must keep the authored callback:\\n{}\",\n",
+          "after": "    assert_eq!(\n        output\n            .code\n            .matches(\"const __vize_resolved_Child_props_0 = (undefined as unknown as $ResolvedContextProps)((undefined as unknown as $PropsResolverFor<typeof Child, typeof __vize_callable_Child_props_0>)({\")\n            .count(),\n        1,\n        \"inference resolver must keep the authored callback:\\n{}\",\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts.d.ts",
+      "beforeImage": "tests/_fixtures/tooling/vnode-function-props-context/before/virtual-ts.d.ts.txt",
+      "before": {
+        "bytes": 19274,
+        "sha256": "cf9b1a99472eaf9b88fabc92f0814fa35685430b621d1a3e08121a66d3efd9d2"
+      },
+      "after": {
+        "bytes": 19817,
+        "sha256": "fe818ab72d787f3735cf9da198876d14dbad4c2d2032c728e7389aac20430df9"
+      },
+      "hunks": [
+        {
+          "before": "      ? false\n      : C extends abstract new (...args: any[]) => any\n        ? false\n        : C extends (...args: any[]) => infer __R\n          ? 0 extends 1 & __R\n            ? false\n            : __R extends {\n                  type: unknown;\n                  props: unknown;\n                  key: unknown;\n                  children: unknown;\n                  component: unknown;\n                  el: unknown;\n                  shapeFlag: number;\n                  patchFlag: number;\n                }\n              ? true\n              : false\n          : false;\n// Per-usage aliases over `typeof Component`; `NoInfer<C>` and `keyof (C & {})` keep them non-distributive.\nexport type $UsageProps<C> =\n  NoInfer<C> extends { __vizeCheck: infer __F }\n",
+          "after": "      ? false\n      : C extends abstract new (...args: any[]) => any\n        ? false\n        : C extends (...args: infer __A) => infer __R\n          ? \"0\" extends keyof __A\n            ? __A extends [any, any, ...any[]]\n              ? false\n              : 0 extends 1 & __R\n                ? false\n                : __R extends {\n                      type: unknown;\n                      props: unknown;\n                      key: unknown;\n                      children: unknown;\n                      component: unknown;\n                      el: unknown;\n                      shapeFlag: number;\n                      patchFlag: number;\n                    }\n                  ? true\n                  : false\n            : false\n          : false;\nexport type $CallablePropsResolver = {\n  <P>(component: (props: P, ...args: any[]) => any): (props: P) => { __ctx: { props: P } };\n  (component: unknown): (props: any) => {};\n};\nexport type $PropsResolverFor<C, F> =\n  $IsLibraryGenericExport<C> extends true\n    ? $PropsResolver<C>\n    : $UsesCallableProps<C> extends true\n      ? F\n      : $PropsResolver<C>;\n// Per-usage aliases over `typeof Component`; `NoInfer<C>` and `keyof (C & {})` keep them non-distributive.\nexport type $UsageProps<C> =\n  NoInfer<C> extends { __vizeCheck: infer __F }\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts.d.mts",
+      "beforeImage": "tests/_fixtures/tooling/vnode-function-props-context/before/virtual-ts.d.ts.txt",
+      "before": {
+        "bytes": 19274,
+        "sha256": "cf9b1a99472eaf9b88fabc92f0814fa35685430b621d1a3e08121a66d3efd9d2"
+      },
+      "after": {
+        "bytes": 19817,
+        "sha256": "fe818ab72d787f3735cf9da198876d14dbad4c2d2032c728e7389aac20430df9"
+      },
+      "hunks": [
+        {
+          "before": "      ? false\n      : C extends abstract new (...args: any[]) => any\n        ? false\n        : C extends (...args: any[]) => infer __R\n          ? 0 extends 1 & __R\n            ? false\n            : __R extends {\n                  type: unknown;\n                  props: unknown;\n                  key: unknown;\n                  children: unknown;\n                  component: unknown;\n                  el: unknown;\n                  shapeFlag: number;\n                  patchFlag: number;\n                }\n              ? true\n              : false\n          : false;\n// Per-usage aliases over `typeof Component`; `NoInfer<C>` and `keyof (C & {})` keep them non-distributive.\nexport type $UsageProps<C> =\n  NoInfer<C> extends { __vizeCheck: infer __F }\n",
+          "after": "      ? false\n      : C extends abstract new (...args: any[]) => any\n        ? false\n        : C extends (...args: infer __A) => infer __R\n          ? \"0\" extends keyof __A\n            ? __A extends [any, any, ...any[]]\n              ? false\n              : 0 extends 1 & __R\n                ? false\n                : __R extends {\n                      type: unknown;\n                      props: unknown;\n                      key: unknown;\n                      children: unknown;\n                      component: unknown;\n                      el: unknown;\n                      shapeFlag: number;\n                      patchFlag: number;\n                    }\n                  ? true\n                  : false\n            : false\n          : false;\nexport type $CallablePropsResolver = {\n  <P>(component: (props: P, ...args: any[]) => any): (props: P) => { __ctx: { props: P } };\n  (component: unknown): (props: any) => {};\n};\nexport type $PropsResolverFor<C, F> =\n  $IsLibraryGenericExport<C> extends true\n    ? $PropsResolver<C>\n    : $UsesCallableProps<C> extends true\n      ? F\n      : $PropsResolver<C>;\n// Per-usage aliases over `typeof Component`; `NoInfer<C>` and `keyof (C & {})` keep them non-distributive.\nexport type $UsageProps<C> =\n  NoInfer<C> extends { __vizeCheck: infer __F }\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts.d.cts",
+      "beforeImage": "tests/_fixtures/tooling/vnode-function-props-context/before/virtual-ts.d.ts.txt",
+      "before": {
+        "bytes": 19274,
+        "sha256": "cf9b1a99472eaf9b88fabc92f0814fa35685430b621d1a3e08121a66d3efd9d2"
+      },
+      "after": {
+        "bytes": 19817,
+        "sha256": "fe818ab72d787f3735cf9da198876d14dbad4c2d2032c728e7389aac20430df9"
+      },
+      "hunks": [
+        {
+          "before": "      ? false\n      : C extends abstract new (...args: any[]) => any\n        ? false\n        : C extends (...args: any[]) => infer __R\n          ? 0 extends 1 & __R\n            ? false\n            : __R extends {\n                  type: unknown;\n                  props: unknown;\n                  key: unknown;\n                  children: unknown;\n                  component: unknown;\n                  el: unknown;\n                  shapeFlag: number;\n                  patchFlag: number;\n                }\n              ? true\n              : false\n          : false;\n// Per-usage aliases over `typeof Component`; `NoInfer<C>` and `keyof (C & {})` keep them non-distributive.\nexport type $UsageProps<C> =\n  NoInfer<C> extends { __vizeCheck: infer __F }\n",
+          "after": "      ? false\n      : C extends abstract new (...args: any[]) => any\n        ? false\n        : C extends (...args: infer __A) => infer __R\n          ? \"0\" extends keyof __A\n            ? __A extends [any, any, ...any[]]\n              ? false\n              : 0 extends 1 & __R\n                ? false\n                : __R extends {\n                      type: unknown;\n                      props: unknown;\n                      key: unknown;\n                      children: unknown;\n                      component: unknown;\n                      el: unknown;\n                      shapeFlag: number;\n                      patchFlag: number;\n                    }\n                  ? true\n                  : false\n            : false\n          : false;\nexport type $CallablePropsResolver = {\n  <P>(component: (props: P, ...args: any[]) => any): (props: P) => { __ctx: { props: P } };\n  (component: unknown): (props: any) => {};\n};\nexport type $PropsResolverFor<C, F> =\n  $IsLibraryGenericExport<C> extends true\n    ? $PropsResolver<C>\n    : $UsesCallableProps<C> extends true\n      ? F\n      : $PropsResolver<C>;\n// Per-usage aliases over `typeof Component`; `NoInfer<C>` and `keyof (C & {})` keep them non-distributive.\nexport type $UsageProps<C> =\n  NoInfer<C> extends { __vizeCheck: infer __F }\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/scripts/vnode-function-props-exports.ts",
+      "beforeImage": "tests/_fixtures/tooling/vnode-function-props-context/before/vnode-function-props-exports.ts.txt",
+      "before": {
+        "bytes": 4898,
+        "sha256": "d1e51310091f9774d2acbedb0fcbcc81ebb615d561dbbf54caea97763a2e6569"
+      },
+      "after": {
+        "bytes": 6208,
+        "sha256": "7572d843d166cf18935babd495f4a87bb1a372f4a87467de634fbf1cff875694"
+      },
+      "hunks": [
+        {
+          "before": "const library = \"$IsLibraryGenericExport\";\nconst callable = \"$UsesCallableProps\";\nconst checker = \"$PropChecker\";\nconst printer = ts.createPrinter({ removeComments: true });\n\nfunction aliases(text: string, label: string) {\n",
+          "after": "const library = \"$IsLibraryGenericExport\";\nconst callable = \"$UsesCallableProps\";\nconst checker = \"$PropChecker\";\nconst factory = \"$CallablePropsResolver\";\nconst resolver = \"$PropsResolverFor\";\nconst ownedAliases = [callable, factory, resolver];\nconst printer = ts.createPrinter({ removeComments: true });\n\nfunction aliases(text: string, label: string) {\n"
+        },
+        {
+          "before": "  assert.deepEqual(source.parseDiagnostics, [], `${label} syntax`);\n  const declarations = new Map<string, ts.TypeAliasDeclaration>();\n  function visit(node: ts.Node) {\n    if (ts.isTypeAliasDeclaration(node) && [library, callable, checker].includes(node.name.text)) {\n      assert.ok(!declarations.has(node.name.text), `${label} unique ${node.name.text}`);\n      declarations.set(node.name.text, node);\n    }\n",
+          "after": "  assert.deepEqual(source.parseDiagnostics, [], `${label} syntax`);\n  const declarations = new Map<string, ts.TypeAliasDeclaration>();\n  function visit(node: ts.Node) {\n    if (\n      ts.isTypeAliasDeclaration(node) &&\n      [library, checker, ...ownedAliases].includes(node.name.text)\n    ) {\n      assert.ok(!declarations.has(node.name.text), `${label} unique ${node.name.text}`);\n      declarations.set(node.name.text, node);\n    }\n"
+        },
+        {
+          "before": "    \"complete original SDK image\",\n  );\n  const before = aliases(original, \"frozen SDK before callable props\");\n  const canonical = aliases(\n    read(\"crates/vize_canon/src/virtual_ts/helpers/declarations/component-checks.d.ts.txt\"),\n    \"canonical component checks\",\n",
+          "after": "    \"complete original SDK image\",\n  );\n  const before = aliases(original, \"frozen SDK before callable props\");\n  const predecessorText = readFileSync(\n    path.join(\n      root,\n      \"tests/_fixtures/tooling/vnode-function-props-context/before/virtual-ts.d.ts.txt\",\n    ),\n    \"utf8\",\n  );\n  assert.equal(\n    createHash(\"sha256\").update(predecessorText).digest(\"hex\"),\n    \"cf9b1a99472eaf9b88fabc92f0814fa35685430b621d1a3e08121a66d3efd9d2\",\n    \"complete initial callable SDK image\",\n  );\n  const predecessor = aliases(predecessorText, \"frozen SDK before owned callback context\");\n  const canonical = aliases(\n    read(\"crates/vize_canon/src/virtual_ts/helpers/declarations/component-checks.d.ts.txt\"),\n    \"canonical component checks\",\n"
+        },
+        {
+          "before": "  const oldReference = `${library}<C>`;\n  assert.equal(oldChecker.split(oldReference).length, 2, \"one original props predicate\");\n  const newChecker = oldChecker.replace(oldReference, `${callable}<C>`);\n  const added = await format(\n    \"virtual-ts.d.ts\",\n    canonical.required(callable).getText(canonical.source) + \"\\n\",\n    { printWidth: 100 },\n  );\n  assert.deepEqual(added.errors, []);\n  const outputs = new Map<string, string>();\n  for (const extension of [\"ts\", \"mts\", \"cts\"]) {\n    const file = `npm/cli/virtual-ts.d.${extension}`;\n",
+          "after": "  const oldReference = `${library}<C>`;\n  assert.equal(oldChecker.split(oldReference).length, 2, \"one original props predicate\");\n  const newChecker = oldChecker.replace(oldReference, `${callable}<C>`);\n  const added = new Map<string, string>();\n  for (const name of ownedAliases) {\n    const formatted = await format(\n      \"virtual-ts.d.ts\",\n      canonical.required(name).getText(canonical.source) + \"\\n\",\n      { printWidth: 100 },\n    );\n    assert.deepEqual(formatted.errors, []);\n    added.set(name, formatted.code.trimEnd());\n  }\n  const outputs = new Map<string, string>();\n  for (const extension of [\"ts\", \"mts\", \"cts\"]) {\n    const file = `npm/cli/virtual-ts.d.${extension}`;\n"
+        },
+        {
+          "before": "    const edits = [\n      { start: currentChecker.getStart(current.source), end: currentChecker.end, text: newChecker },\n    ];\n    const existing = current.declarations.get(callable);\n    if (existing) {\n      assert.equal(\n        existing.getText(current.source),\n        added.code.trimEnd(),\n        `${file} callable props`,\n      );\n    } else {\n      const end = current.required(library).end;\n      edits.push({ start: end, end, text: \"\\n\" + added.code.trimEnd() });\n    }\n    let result = text;\n    for (const edit of edits.sort((left, right) => right.start - left.start))\n",
+          "after": "    const edits = [\n      { start: currentChecker.getStart(current.source), end: currentChecker.end, text: newChecker },\n    ];\n    const missing: string[] = [];\n    for (const name of ownedAliases) {\n      const next = added.get(name)!;\n      const existing = current.declarations.get(name);\n      if (existing) {\n        const text = existing.getText(current.source);\n        const old = predecessor.declarations.get(name)?.getText(predecessor.source);\n        assert.ok(\n          text === next || (name === callable && text === old),\n          `${file} unknown ${name} callable props`,\n        );\n        edits.push({ start: existing.getStart(current.source), end: existing.end, text: next });\n      } else {\n        missing.push(next);\n      }\n    }\n    if (missing.length) {\n      const end = Math.max(\n        current.required(library).end,\n        ...ownedAliases.map((name) => current.declarations.get(name)?.end ?? 0),\n      );\n      edits.push({ start: end, end, text: \"\\n\" + missing.join(\"\\n\") });\n    }\n    let result = text;\n    for (const edit of edits.sort((left, right) => right.start - left.start))\n"
+        }
+      ]
+    },
+    {
+      "path": "crates/vize/src/commands/content_mapper/helper-abi.json",
+      "beforeImage": "tests/_fixtures/tooling/vnode-function-props-context/before/helper-abi.json.txt",
+      "before": {
+        "bytes": 8865,
+        "sha256": "8afc41048a8280bc5d3e6b6586bd5601686384726e542a949f4fdc40fc8bc359"
+      },
+      "after": {
+        "bytes": 8898,
+        "sha256": "254d4bd496929be2885fb2bc8a3a0e54fc2cf09bbf0e352bf16e8ab7a12a71b8"
+      },
+      "hunks": [
+        {
+          "before": "  \"schema\": 1,\n  \"consumers\": [\n    \"$CallableProp\",\n    \"$ClosedEmit\",\n    \"$ClosedEmitFactory\",\n    \"$ComponentEvents\",\n",
+          "after": "  \"schema\": 1,\n  \"consumers\": [\n    \"$CallableProp\",\n    \"$CallablePropsResolver\",\n    \"$ClosedEmit\",\n    \"$ClosedEmitFactory\",\n    \"$ComponentEvents\",\n"
+        },
+        {
+          "before": "    \"$PropChecker\",\n    \"$PropValue\",\n    \"$PropValueOr\",\n    \"$PropsResolver\",\n    \"$PropsSelector\",\n    \"$ProvidedSlotChildren\",\n    \"$RefInstanceFactory\",\n",
+          "after": "    \"$PropChecker\",\n    \"$PropValue\",\n    \"$PropValueOr\",\n    \"$PropsResolverFor\",\n    \"$PropsSelector\",\n    \"$ProvidedSlotChildren\",\n    \"$RefInstanceFactory\",\n"
+        },
+        {
+          "before": "        },\n        {\n          \"path\": \"virtual-ts.d.cts\",\n          \"sha256\": \"cf9b1a99472eaf9b88fabc92f0814fa35685430b621d1a3e08121a66d3efd9d2\"\n        },\n        {\n          \"path\": \"virtual-ts.d.mts\",\n          \"sha256\": \"cf9b1a99472eaf9b88fabc92f0814fa35685430b621d1a3e08121a66d3efd9d2\"\n        },\n        {\n          \"path\": \"virtual-ts.d.ts\",\n          \"sha256\": \"cf9b1a99472eaf9b88fabc92f0814fa35685430b621d1a3e08121a66d3efd9d2\"\n        }\n      ]\n    },\n",
+          "after": "        },\n        {\n          \"path\": \"virtual-ts.d.cts\",\n          \"sha256\": \"fe818ab72d787f3735cf9da198876d14dbad4c2d2032c728e7389aac20430df9\"\n        },\n        {\n          \"path\": \"virtual-ts.d.mts\",\n          \"sha256\": \"fe818ab72d787f3735cf9da198876d14dbad4c2d2032c728e7389aac20430df9\"\n        },\n        {\n          \"path\": \"virtual-ts.d.ts\",\n          \"sha256\": \"fe818ab72d787f3735cf9da198876d14dbad4c2d2032c728e7389aac20430df9\"\n        }\n      ]\n    },\n"
+        },
+        {
+          "before": "        },\n        {\n          \"path\": \"virtual-ts.d.ts\",\n          \"sha256\": \"cf9b1a99472eaf9b88fabc92f0814fa35685430b621d1a3e08121a66d3efd9d2\"\n        }\n      ]\n    },\n",
+          "after": "        },\n        {\n          \"path\": \"virtual-ts.d.ts\",\n          \"sha256\": \"fe818ab72d787f3735cf9da198876d14dbad4c2d2032c728e7389aac20430df9\"\n        }\n      ]\n    },\n"
+        },
+        {
+          "before": "        },\n        {\n          \"path\": \"virtual-ts.d.ts\",\n          \"sha256\": \"cf9b1a99472eaf9b88fabc92f0814fa35685430b621d1a3e08121a66d3efd9d2\"\n        }\n      ]\n    }\n",
+          "after": "        },\n        {\n          \"path\": \"virtual-ts.d.ts\",\n          \"sha256\": \"fe818ab72d787f3735cf9da198876d14dbad4c2d2032c728e7389aac20430df9\"\n        }\n      ]\n    }\n"
+        }
+      ]
+    }
+  ],
+  "compiledPreambles": [
+    {
+      "path": "vize_canon::virtual_ts::SHARED_PREAMBLE_DTS",
+      "beforeImage": "tests/_fixtures/tooling/vnode-function-props-context/before/SHARED_PREAMBLE_DTS.d.ts.txt",
+      "before": {
+        "bytes": 62761,
+        "sha256": "615d8f7055c31ec789e48b2b1d74f95bbce34a3b182013298dc559bb92d3997d"
+      },
+      "after": {
+        "bytes": 63173,
+        "sha256": "0d45d0c99385248a9e64dca1722c62d1a2cdd1dfc02392346a3fbaffec124849"
+      },
+      "hunks": [
+        {
+          "before": "export type $ComponentEvents<C> = C extends { __vizeRawEmits?: infer __R; __vizeEventMap?: infer __E } ? [keyof NonNullable<__R>] extends [never] ? NonNullable<__E> : NonNullable<__R> & $KebabEventAliases<NonNullable<__R>> : { [K in keyof (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {}) & string as $EventName<K>]: (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {})[K] };\nexport type $ComponentListenerKeys<C> = keyof $ComponentEvents<C> extends infer __K ? { [K in __K & string as `on${Capitalize<$ComponentAttrCamel<K>>}`]?: unknown } : never;\nexport type $IsLibraryGenericExport<C> = C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : '__ctx' extends keyof __R ? true : false : false;\nexport type $UsesCallableProps<C> = $IsLibraryGenericExport<C> extends true ? true : C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends abstract new (...args: any[]) => any ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : __R extends { type: unknown; props: unknown; key: unknown; children: unknown; component: unknown; el: unknown; shapeFlag: number; patchFlag: number } ? true : false : false;\n// Per-usage aliases over `typeof Component`; `NoInfer<C>` and `keyof (C & {})` keep them non-distributive.\nexport type $UsageProps<C> = NoInfer<C> extends { __vizeCheck: infer __F } ? ($IsAny<__F> extends true ? $ComponentRawProps<C> : Record<string, unknown>) : $ComponentRawProps<C>;\ntype $UsageInstanceRawProps<C, I> = NoInfer<C> extends { readonly __vizeComponentMarker: true } ? $ComponentRawProps<C> : 0 extends (1 & I) ? $ComponentRawProps<C> : NoInfer<I> extends { $props: infer __P } ? unknown extends __P ? Record<string, unknown> : __P : $ComponentRawProps<C>;\n",
+          "after": "export type $ComponentEvents<C> = C extends { __vizeRawEmits?: infer __R; __vizeEventMap?: infer __E } ? [keyof NonNullable<__R>] extends [never] ? NonNullable<__E> : NonNullable<__R> & $KebabEventAliases<NonNullable<__R>> : { [K in keyof (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {}) & string as $EventName<K>]: (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {})[K] };\nexport type $ComponentListenerKeys<C> = keyof $ComponentEvents<C> extends infer __K ? { [K in __K & string as `on${Capitalize<$ComponentAttrCamel<K>>}`]?: unknown } : never;\nexport type $IsLibraryGenericExport<C> = C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : '__ctx' extends keyof __R ? true : false : false;\nexport type $UsesCallableProps<C> = $IsLibraryGenericExport<C> extends true ? true : C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends abstract new (...args: any[]) => any ? false : C extends (...args: infer __A) => infer __R ? '0' extends keyof __A ? __A extends [any, any, ...any[]] ? false : 0 extends (1 & __R) ? false : __R extends { type: unknown; props: unknown; key: unknown; children: unknown; component: unknown; el: unknown; shapeFlag: number; patchFlag: number } ? true : false : false : false;\n// Per-usage aliases over `typeof Component`; `NoInfer<C>` and `keyof (C & {})` keep them non-distributive.\nexport type $UsageProps<C> = NoInfer<C> extends { __vizeCheck: infer __F } ? ($IsAny<__F> extends true ? $ComponentRawProps<C> : Record<string, unknown>) : $ComponentRawProps<C>;\ntype $UsageInstanceRawProps<C, I> = NoInfer<C> extends { readonly __vizeComponentMarker: true } ? $ComponentRawProps<C> : 0 extends (1 & I) ? $ComponentRawProps<C> : NoInfer<I> extends { $props: infer __P } ? unknown extends __P ? Record<string, unknown> : __P : $ComponentRawProps<C>;\n"
+        },
+        {
+          "before": "export type $FallthroughSpreadChecker<C, P> = <A>(props: A & $FallthroughSpreadGuard<C, P, NoInfer<A>>) => A;\nexport type $CallableProp<T> = $IsAny<T> extends true ? T : unknown extends T ? (...args: any[]) => any : T;\nexport type $PropsResolver<C> = C extends { __vizeResolveProps?: infer __F } ? (__F extends (...args: any[]) => any ? __F : (props: any) => {}) : $IsLibraryGenericExport<C> extends true ? C : (props: any) => {};\nexport type $ResolvedContextProps = <R>(resolved: R) => R extends { __ctx?: infer __X } ? NonNullable<__X> extends { props: infer __P } ? __P : R : R;\nexport type $PropsSelector<R> = <A extends Partial<R> & Record<string, unknown>>(props: A) => A;\ntype $MissingProp = { readonly __vizeMissingProp: unique symbol };\n",
+          "after": "export type $FallthroughSpreadChecker<C, P> = <A>(props: A & $FallthroughSpreadGuard<C, P, NoInfer<A>>) => A;\nexport type $CallableProp<T> = $IsAny<T> extends true ? T : unknown extends T ? (...args: any[]) => any : T;\nexport type $PropsResolver<C> = C extends { __vizeResolveProps?: infer __F } ? (__F extends (...args: any[]) => any ? __F : (props: any) => {}) : $IsLibraryGenericExport<C> extends true ? C : (props: any) => {};\nexport type $CallablePropsResolver = { <P>(component: (props: P, ...args: any[]) => any): (props: P) => { __ctx: { props: P } }; (component: unknown): (props: any) => {} };\nexport type $PropsResolverFor<C, F> = $IsLibraryGenericExport<C> extends true ? $PropsResolver<C> : $UsesCallableProps<C> extends true ? F : $PropsResolver<C>;\nexport type $ResolvedContextProps = <R>(resolved: R) => R extends { __ctx?: infer __X } ? NonNullable<__X> extends { props: infer __P } ? __P : R : R;\nexport type $PropsSelector<R> = <A extends Partial<R> & Record<string, unknown>>(props: A) => A;\ntype $MissingProp = { readonly __vizeMissingProp: unique symbol };\n"
+        }
+      ]
+    },
+    {
+      "path": "vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS",
+      "beforeImage": "tests/_fixtures/tooling/vnode-function-props-context/before/SHARED_PREAMBLE_STRICT_DTS.d.ts.txt",
+      "before": {
+        "bytes": 62552,
+        "sha256": "0c14099615f39edd576008da7e544057ea4192360065658a0b6d0772c11f08a4"
+      },
+      "after": {
+        "bytes": 62964,
+        "sha256": "ee0551e6e2b401f589cb2c12799dedf9c2e85ad6d19709afd977a9ace2f345de"
+      },
+      "hunks": [
+        {
+          "before": "export type $ComponentEvents<C> = C extends { __vizeRawEmits?: infer __R; __vizeEventMap?: infer __E } ? [keyof NonNullable<__R>] extends [never] ? NonNullable<__E> : NonNullable<__R> & $KebabEventAliases<NonNullable<__R>> : { [K in keyof (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {}) & string as $EventName<K>]: (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {})[K] };\nexport type $ComponentListenerKeys<C> = keyof $ComponentEvents<C> extends infer __K ? { [K in __K & string as `on${Capitalize<$ComponentAttrCamel<K>>}`]?: unknown } : never;\nexport type $IsLibraryGenericExport<C> = C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : '__ctx' extends keyof __R ? true : false : false;\nexport type $UsesCallableProps<C> = $IsLibraryGenericExport<C> extends true ? true : C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends abstract new (...args: any[]) => any ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : __R extends { type: unknown; props: unknown; key: unknown; children: unknown; component: unknown; el: unknown; shapeFlag: number; patchFlag: number } ? true : false : false;\n// Per-usage aliases over `typeof Component`; `NoInfer<C>` and `keyof (C & {})` keep them non-distributive.\nexport type $UsageProps<C> = NoInfer<C> extends { __vizeCheck: infer __F } ? ($IsAny<__F> extends true ? $ComponentRawProps<C> : Record<string, unknown>) : $ComponentRawProps<C>;\ntype $UsageInstanceRawProps<C, I> = NoInfer<C> extends { readonly __vizeComponentMarker: true } ? $ComponentRawProps<C> : 0 extends (1 & I) ? $ComponentRawProps<C> : NoInfer<I> extends { $props: infer __P } ? unknown extends __P ? Record<string, unknown> : __P : $ComponentRawProps<C>;\n",
+          "after": "export type $ComponentEvents<C> = C extends { __vizeRawEmits?: infer __R; __vizeEventMap?: infer __E } ? [keyof NonNullable<__R>] extends [never] ? NonNullable<__E> : NonNullable<__R> & $KebabEventAliases<NonNullable<__R>> : { [K in keyof (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {}) & string as $EventName<K>]: (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {})[K] };\nexport type $ComponentListenerKeys<C> = keyof $ComponentEvents<C> extends infer __K ? { [K in __K & string as `on${Capitalize<$ComponentAttrCamel<K>>}`]?: unknown } : never;\nexport type $IsLibraryGenericExport<C> = C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : '__ctx' extends keyof __R ? true : false : false;\nexport type $UsesCallableProps<C> = $IsLibraryGenericExport<C> extends true ? true : C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends abstract new (...args: any[]) => any ? false : C extends (...args: infer __A) => infer __R ? '0' extends keyof __A ? __A extends [any, any, ...any[]] ? false : 0 extends (1 & __R) ? false : __R extends { type: unknown; props: unknown; key: unknown; children: unknown; component: unknown; el: unknown; shapeFlag: number; patchFlag: number } ? true : false : false : false;\n// Per-usage aliases over `typeof Component`; `NoInfer<C>` and `keyof (C & {})` keep them non-distributive.\nexport type $UsageProps<C> = NoInfer<C> extends { __vizeCheck: infer __F } ? ($IsAny<__F> extends true ? $ComponentRawProps<C> : Record<string, unknown>) : $ComponentRawProps<C>;\ntype $UsageInstanceRawProps<C, I> = NoInfer<C> extends { readonly __vizeComponentMarker: true } ? $ComponentRawProps<C> : 0 extends (1 & I) ? $ComponentRawProps<C> : NoInfer<I> extends { $props: infer __P } ? unknown extends __P ? Record<string, unknown> : __P : $ComponentRawProps<C>;\n"
+        },
+        {
+          "before": "export type $FallthroughSpreadChecker<C, P> = <A>(props: A & $FallthroughSpreadGuard<C, P, NoInfer<A>>) => A;\nexport type $CallableProp<T> = $IsAny<T> extends true ? T : unknown extends T ? (...args: any[]) => any : T;\nexport type $PropsResolver<C> = C extends { __vizeResolveProps?: infer __F } ? (__F extends (...args: any[]) => any ? __F : (props: any) => {}) : $IsLibraryGenericExport<C> extends true ? C : (props: any) => {};\nexport type $ResolvedContextProps = <R>(resolved: R) => R extends { __ctx?: infer __X } ? NonNullable<__X> extends { props: infer __P } ? __P : R : R;\nexport type $PropsSelector<R> = <A extends Partial<R> & Record<string, unknown>>(props: A) => A;\ntype $MissingProp = { readonly __vizeMissingProp: unique symbol };\n",
+          "after": "export type $FallthroughSpreadChecker<C, P> = <A>(props: A & $FallthroughSpreadGuard<C, P, NoInfer<A>>) => A;\nexport type $CallableProp<T> = $IsAny<T> extends true ? T : unknown extends T ? (...args: any[]) => any : T;\nexport type $PropsResolver<C> = C extends { __vizeResolveProps?: infer __F } ? (__F extends (...args: any[]) => any ? __F : (props: any) => {}) : $IsLibraryGenericExport<C> extends true ? C : (props: any) => {};\nexport type $CallablePropsResolver = { <P>(component: (props: P, ...args: any[]) => any): (props: P) => { __ctx: { props: P } }; (component: unknown): (props: any) => {} };\nexport type $PropsResolverFor<C, F> = $IsLibraryGenericExport<C> extends true ? $PropsResolver<C> : $UsesCallableProps<C> extends true ? F : $PropsResolver<C>;\nexport type $ResolvedContextProps = <R>(resolved: R) => R extends { __ctx?: infer __X } ? NonNullable<__X> extends { props: infer __P } ? __P : R : R;\nexport type $PropsSelector<R> = <A extends Partial<R> & Record<string, unknown>>(props: A) => A;\ntype $MissingProp = { readonly __vizeMissingProp: unique symbol };\n"
+        }
+      ]
+    }
+  ],
+  "preambleComposition": {
+    "owner": "crates/vize_canon/src/virtual_ts/helpers/preamble.rs",
+    "root": "crates/vize_canon/src/virtual_ts/helpers",
+    "fragments": [
+      "declarations/shared-header.d.ts.txt",
+      "<props-fallback>",
+      "declarations/shared-helpers-banner.d.ts.txt",
+      "declarations/core-types.d.ts.txt",
+      "declarations/vue3-types.d.ts.txt",
+      "declarations/shared-prop-keys.d.ts.txt",
+      "<newline>",
+      "../component_prop_helpers.txt",
+      "declarations/native-elements.d.ts.txt",
+      "declarations/component-global-attributes.d.ts.txt",
+      "declarations/for-list.d.ts.txt",
+      "declarations/directives.d.ts.txt",
+      "declarations/shared-template-refs.d.ts.txt",
+      "declarations/shared-slot-resolver.d.ts.txt",
+      "declarations/shared-slot-payload.d.ts.txt",
+      "declarations/emit-overloads.d.ts.txt",
+      "declarations/shared-emit-props.d.ts.txt",
+      "declarations/shared-emit-inference.d.ts.txt",
+      "declarations/shared-listener-args.d.ts.txt",
+      "declarations/component-checks.d.ts.txt",
+      "declarations/shared-macros.d.ts.txt",
+      "pattern_matching.d.ts"
+    ],
+    "closure": [
+      {
+        "path": "crates/vize_canon/src/virtual_ts/helpers/preamble.rs",
+        "before": {
+          "bytes": 6289,
+          "sha256": "868ae482e7e0cc587025c02b3b7c7c690ecc69022924db86fc2ffe6bf35e2575"
+        },
+        "after": {
+          "bytes": 6289,
+          "sha256": "868ae482e7e0cc587025c02b3b7c7c690ecc69022924db86fc2ffe6bf35e2575"
+        }
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/shared-header.d.ts.txt",
+        "before": {
+          "bytes": 700,
+          "sha256": "f08b5f2e153ff1de311598a9549b9b8a2b541067148a97f0b2f3211cf65413cf"
+        },
+        "after": {
+          "bytes": 700,
+          "sha256": "f08b5f2e153ff1de311598a9549b9b8a2b541067148a97f0b2f3211cf65413cf"
+        }
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/shared-helpers-banner.d.ts.txt",
+        "before": {
+          "bytes": 58,
+          "sha256": "49d714b77c3e4c1565513f3fc0d5f3b1f465f564e7cf23fbd5e3be4fae08c01e"
+        },
+        "after": {
+          "bytes": 58,
+          "sha256": "49d714b77c3e4c1565513f3fc0d5f3b1f465f564e7cf23fbd5e3be4fae08c01e"
+        }
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/core-types.d.ts.txt",
+        "before": {
+          "bytes": 2004,
+          "sha256": "3767bffe638c34126238eb7122ed70be0c5d1cbc8a79349aa10bdbc08f0820b5"
+        },
+        "after": {
+          "bytes": 2004,
+          "sha256": "3767bffe638c34126238eb7122ed70be0c5d1cbc8a79349aa10bdbc08f0820b5"
+        }
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/vue3-types.d.ts.txt",
+        "before": {
+          "bytes": 1358,
+          "sha256": "431557bf79c0234f72decc6c284ff98ee15592547bc37a50da13ca7745b4c149"
+        },
+        "after": {
+          "bytes": 1358,
+          "sha256": "431557bf79c0234f72decc6c284ff98ee15592547bc37a50da13ca7745b4c149"
+        }
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/shared-prop-keys.d.ts.txt",
+        "before": {
+          "bytes": 344,
+          "sha256": "0e4ab409049bc91bc91910979195a323be30736e920cb3600926e6e791c3f3cd"
+        },
+        "after": {
+          "bytes": 344,
+          "sha256": "0e4ab409049bc91bc91910979195a323be30736e920cb3600926e6e791c3f3cd"
+        }
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/component_prop_helpers.txt",
+        "before": {
+          "bytes": 6467,
+          "sha256": "35b6d4e445b9ca8ec573cfc3497e2d861b7ad038826e8c50ab00e2538a121ffd"
+        },
+        "after": {
+          "bytes": 6467,
+          "sha256": "35b6d4e445b9ca8ec573cfc3497e2d861b7ad038826e8c50ab00e2538a121ffd"
+        }
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/native-elements.d.ts.txt",
+        "before": {
+          "bytes": 868,
+          "sha256": "be84a75a3b2fd3f2cad7754568dab87f13dc33f8d40ca32d7c770a5c2e4d096a"
+        },
+        "after": {
+          "bytes": 868,
+          "sha256": "be84a75a3b2fd3f2cad7754568dab87f13dc33f8d40ca32d7c770a5c2e4d096a"
+        }
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/component-global-attributes.d.ts.txt",
+        "before": {
+          "bytes": 1017,
+          "sha256": "30203319f7c1344bcac0700e2b1fa1bc7eaa6d54130729931616de5ff27578e9"
+        },
+        "after": {
+          "bytes": 1017,
+          "sha256": "30203319f7c1344bcac0700e2b1fa1bc7eaa6d54130729931616de5ff27578e9"
+        }
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/for-list.d.ts.txt",
+        "before": {
+          "bytes": 451,
+          "sha256": "cf703f371cf755bbda3898eefe233bf90e28eac828de34492aceabdc6236f8ea"
+        },
+        "after": {
+          "bytes": 451,
+          "sha256": "cf703f371cf755bbda3898eefe233bf90e28eac828de34492aceabdc6236f8ea"
+        }
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/directives.d.ts.txt",
+        "before": {
+          "bytes": 1917,
+          "sha256": "e8ae9834b9cba1ac9f6aafbee1c6aabc4b3cc9216d025f01f7e1ce332b4ea79d"
+        },
+        "after": {
+          "bytes": 1917,
+          "sha256": "e8ae9834b9cba1ac9f6aafbee1c6aabc4b3cc9216d025f01f7e1ce332b4ea79d"
+        }
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/shared-template-refs.d.ts.txt",
+        "before": {
+          "bytes": 2764,
+          "sha256": "0661bb42d29c073776b740335f9f99d7d41c9362880b2da9da47017d0077bdc0"
+        },
+        "after": {
+          "bytes": 2764,
+          "sha256": "0661bb42d29c073776b740335f9f99d7d41c9362880b2da9da47017d0077bdc0"
+        }
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/shared-slot-resolver.d.ts.txt",
+        "before": {
+          "bytes": 3941,
+          "sha256": "006e5e87753459fd60490c8ab7d15f21822d450aef12da24ca55d9a0c70e98cf"
+        },
+        "after": {
+          "bytes": 3941,
+          "sha256": "006e5e87753459fd60490c8ab7d15f21822d450aef12da24ca55d9a0c70e98cf"
+        }
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/shared-slot-payload.d.ts.txt",
+        "before": {
+          "bytes": 998,
+          "sha256": "fbe47e35690fe4091301543ffe046f7ce70acc43ea90291e207f43ca8da5aaa0"
+        },
+        "after": {
+          "bytes": 998,
+          "sha256": "fbe47e35690fe4091301543ffe046f7ce70acc43ea90291e207f43ca8da5aaa0"
+        }
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/emit-overloads.d.ts.txt",
+        "before": {
+          "bytes": 3488,
+          "sha256": "e49c7a2b6603230adcfa42ae7a27cd81265c25b5b62b678f374e5c3642e0bbc4"
+        },
+        "after": {
+          "bytes": 3488,
+          "sha256": "e49c7a2b6603230adcfa42ae7a27cd81265c25b5b62b678f374e5c3642e0bbc4"
+        }
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/shared-emit-props.d.ts.txt",
+        "before": {
+          "bytes": 91,
+          "sha256": "c83105a95b0388668a8dfc7cddf628732a2ca610105b6862c0fc6d6667fd6c33"
+        },
+        "after": {
+          "bytes": 91,
+          "sha256": "c83105a95b0388668a8dfc7cddf628732a2ca610105b6862c0fc6d6667fd6c33"
+        }
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/shared-emit-inference.d.ts.txt",
+        "before": {
+          "bytes": 3431,
+          "sha256": "c301cc804cb973e5d2ed5c606ea2138fde0d34d8dee335a4006376340763411f"
+        },
+        "after": {
+          "bytes": 3431,
+          "sha256": "c301cc804cb973e5d2ed5c606ea2138fde0d34d8dee335a4006376340763411f"
+        }
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/shared-listener-args.d.ts.txt",
+        "before": {
+          "bytes": 6449,
+          "sha256": "0f2810ab12c4476e7ca6b77d329a15009e221961ab3eaee4b8785bbb46dee7ae"
+        },
+        "after": {
+          "bytes": 6449,
+          "sha256": "0f2810ab12c4476e7ca6b77d329a15009e221961ab3eaee4b8785bbb46dee7ae"
+        }
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/component-checks.d.ts.txt",
+        "before": {
+          "bytes": 13043,
+          "sha256": "4b737a94f18d0f6c8fbc58bcef207cfed400748d08a518b0041421cecc58af09"
+        },
+        "after": {
+          "bytes": 13455,
+          "sha256": "b528274935ac0215c333a1af1b416808affdc59e6824a94d5175254b7ee3c8fa"
+        }
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/shared-macros.d.ts.txt",
+        "before": {
+          "bytes": 1266,
+          "sha256": "1171318f948e0d14c77a0524abbad9eeab77c905cbdf58fb97c48afefb1cefcd"
+        },
+        "after": {
+          "bytes": 1266,
+          "sha256": "1171318f948e0d14c77a0524abbad9eeab77c905cbdf58fb97c48afefb1cefcd"
+        }
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/helpers/pattern_matching.d.ts",
+        "before": {
+          "bytes": 11896,
+          "sha256": "1113c30d009520b7bd8e5528c1e3a2627f7d0e64c10287808290950a72e71cd1"
+        },
+        "after": {
+          "bytes": 11896,
+          "sha256": "1113c30d009520b7bd8e5528c1e3a2627f7d0e64c10287808290950a72e71cd1"
+        }
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/props-fallback.d.ts.txt",
+        "before": {
+          "bytes": 209,
+          "sha256": "5a1e0712fffb1fe675251ebfa31cc29d99e0d095def23f6c3f4bf7cd8fb02a06"
+        },
+        "after": {
+          "bytes": 209,
+          "sha256": "5a1e0712fffb1fe675251ebfa31cc29d99e0d095def23f6c3f4bf7cd8fb02a06"
+        }
+      }
+    ]
+  },
+  "historicalBeforeImages": [
+    {
+      "path": "tests/_fixtures/tooling/vnode-function-props/before/component-checks.d.ts.txt",
+      "bytes": 12576,
+      "sha256": "639ebfda2bfb1ca4446a56776e98577df90da555f66aad395e78eb86f739d7eb"
+    },
+    {
+      "path": "tests/_fixtures/tooling/vnode-function-props/before/shared_types.rs.txt",
+      "bytes": 5196,
+      "sha256": "e0a0fd5873942828bdf62b673bc1ffc442b592efcd98c5b77ff546b9f4a1bdd5"
+    },
+    {
+      "path": "tests/_fixtures/tooling/vnode-function-props/before/virtual-ts.d.ts.txt",
+      "bytes": 18538,
+      "sha256": "bf2d5946fe5c9a1e16f3b25be77e9fe967759ebeb8c9c5f186193b723776e53c"
+    },
+    {
+      "path": "tests/_fixtures/tooling/vnode-function-props/before/generate-content-mapper-types.ts.txt",
+      "bytes": 20028,
+      "sha256": "6897c48333f816fe8e58b613c39b13a84d168a08a95a8c7fd9f4854e02d0f3f0"
+    },
+    {
+      "path": "tests/_fixtures/tooling/vnode-function-props/before/SHARED_PREAMBLE_DTS.d.ts.txt",
+      "bytes": 62294,
+      "sha256": "2c0ae45a685c603319b324b5057b278ee216d12e5a5f366ff92c72b6e95409ca"
+    },
+    {
+      "path": "tests/_fixtures/tooling/vnode-function-props/before/SHARED_PREAMBLE_STRICT_DTS.d.ts.txt",
+      "bytes": 62085,
+      "sha256": "6c804c7138b215ce94d69140e71df06deef233b81ac080aaa9fc92a333dce5d0"
+    },
+    {
+      "path": "tests/_fixtures/tooling/vnode-function-props/before/helper-abi.json.txt",
+      "bytes": 8870,
+      "sha256": "29a922b8f3dbe61b4ab0f5e68f5b593d6da72c2d24c87df099446e85fae694ae"
+    }
+  ],
+  "predecessorSourceRevision": "6ff43f08eaf31d63273e5160ba70c12e64d1e7af"
+}

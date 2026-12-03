@@ -75,23 +75,35 @@ pub(super) fn generate_callback_props_resolution(
     let component_type_name = to_safe_identifier_fragment(usage.name.as_str());
     let resolved_props = cstr!("__vize_resolved_{component_type_name}_props_{idx}");
     let selected_props = cstr!("__vize_selected_{component_type_name}_props_{idx}");
+    let callable_props = cstr!("__vize_callable_{component_type_name}_props_{idx}");
     let expr_indent = String::from(indent);
     let bound = super::bound_props::applies(usage, component_ref, source_context.scopes);
     if bound {
         super::bound_props::append_gate(ts, indent, component_ref, idx);
     }
     if hoist_shared_preamble {
-        let resolved_context_props =
-            crate::virtual_ts::helpers::shared_types::RESOLVED_CONTEXT_PROPS.select(true);
-        let props_resolver = crate::virtual_ts::helpers::shared_types::PROPS_RESOLVER.select(true);
+        let callable_props_resolver =
+            crate::virtual_ts::helpers::shared_types::CALLABLE_PROPS_RESOLVER.select(true);
         vize_l0::emit_ts!(
             ts,
-            "{expr_indent}const {resolved_props} = (undefined as unknown as {resolved_context_props})((undefined as unknown as {props_resolver}<typeof {component_ref}>)({{\n"
+            "{expr_indent}const {callable_props} = (undefined as unknown as {callable_props_resolver})(undefined as unknown as typeof {component_ref});\n"
+        );
+        let resolved_context_props =
+            crate::virtual_ts::helpers::shared_types::RESOLVED_CONTEXT_PROPS.select(true);
+        let props_resolver =
+            crate::virtual_ts::helpers::shared_types::PROPS_RESOLVER_FOR.select(true);
+        vize_l0::emit_ts!(
+            ts,
+            "{expr_indent}const {resolved_props} = (undefined as unknown as {resolved_context_props})((undefined as unknown as {props_resolver}<typeof {component_ref}, typeof {callable_props}>)({{\n"
         );
     } else {
         vize_l0::emit_ts!(
             ts,
-            "{expr_indent}const {resolved_props} = (undefined as unknown as $ResolvedContextProps)((undefined as unknown as $PropsResolver<typeof {component_ref}>)({{\n"
+            "{expr_indent}const {callable_props} = (undefined as unknown as $CallablePropsResolver)(undefined as unknown as typeof {component_ref});\n"
+        );
+        vize_l0::emit_ts!(
+            ts,
+            "{expr_indent}const {resolved_props} = (undefined as unknown as $ResolvedContextProps)((undefined as unknown as $PropsResolverFor<typeof {component_ref}, typeof {callable_props}>)({{\n"
         );
     }
 

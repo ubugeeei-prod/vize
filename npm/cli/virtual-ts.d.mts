@@ -272,22 +272,36 @@ export type $UsesCallableProps<C> =
       ? false
       : C extends abstract new (...args: any[]) => any
         ? false
-        : C extends (...args: any[]) => infer __R
-          ? 0 extends 1 & __R
-            ? false
-            : __R extends {
-                  type: unknown;
-                  props: unknown;
-                  key: unknown;
-                  children: unknown;
-                  component: unknown;
-                  el: unknown;
-                  shapeFlag: number;
-                  patchFlag: number;
-                }
-              ? true
-              : false
+        : C extends (...args: infer __A) => infer __R
+          ? "0" extends keyof __A
+            ? __A extends [any, any, ...any[]]
+              ? false
+              : 0 extends 1 & __R
+                ? false
+                : __R extends {
+                      type: unknown;
+                      props: unknown;
+                      key: unknown;
+                      children: unknown;
+                      component: unknown;
+                      el: unknown;
+                      shapeFlag: number;
+                      patchFlag: number;
+                    }
+                  ? true
+                  : false
+            : false
           : false;
+export type $CallablePropsResolver = {
+  <P>(component: (props: P, ...args: any[]) => any): (props: P) => { __ctx: { props: P } };
+  (component: unknown): (props: any) => {};
+};
+export type $PropsResolverFor<C, F> =
+  $IsLibraryGenericExport<C> extends true
+    ? $PropsResolver<C>
+    : $UsesCallableProps<C> extends true
+      ? F
+      : $PropsResolver<C>;
 // Per-usage aliases over `typeof Component`; `NoInfer<C>` and `keyof (C & {})` keep them non-distributive.
 export type $UsageProps<C> =
   NoInfer<C> extends { __vizeCheck: infer __F }

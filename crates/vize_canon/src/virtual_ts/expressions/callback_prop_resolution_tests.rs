@@ -20,7 +20,7 @@ fn callback_resolution_keeps_inference_and_branch_selection_separate() {
     assert_eq!(
         output
             .code
-            .matches("const __vize_resolved_Child_props_0 = (undefined as unknown as $ResolvedContextProps)((undefined as unknown as $PropsResolver<typeof Child>)({")
+            .matches("const __vize_resolved_Child_props_0 = (undefined as unknown as $ResolvedContextProps)((undefined as unknown as $PropsResolverFor<typeof Child, typeof __vize_callable_Child_props_0>)({")
             .count(),
         1,
         "inference resolver must keep the authored callback:\n{}",

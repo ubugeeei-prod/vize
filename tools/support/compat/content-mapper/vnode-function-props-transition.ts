@@ -3,6 +3,10 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { asArray, asNumber, asRecord, asString, parseJson } from "../../json-value.ts";
+import {
+  beforeVNodeFunctionPropsContext,
+  beforeVNodeFunctionPropsContextIn,
+} from "./vnode-function-props-context-transition.ts";
 
 type Identity = { bytes: number; sha256: string };
 type Entry = {
@@ -89,11 +93,13 @@ function restore(current: string, entry: Entry): string {
 }
 
 export function beforeVNodeFunctionProps(path: string, current: string): string {
+  current = beforeVNodeFunctionPropsContext(path, current);
   const entry = files.find((row) => row.path === path);
   return entry ? restore(current, entry) : current;
 }
 
 /** Only exact recorded complete preambles enter the historical comparison. */
 export function beforeVNodeFunctionPropsIn(current: string): string {
+  current = beforeVNodeFunctionPropsContextIn(current);
   return compiledPreambles.reduce((value, entry) => restore(value, entry), current);
 }
