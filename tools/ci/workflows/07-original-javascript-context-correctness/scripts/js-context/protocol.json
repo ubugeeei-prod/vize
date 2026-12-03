@@ -1,6 +1,6 @@
 {
   "schema": "vize.original-javascript-context-qualification.v1",
-  "reviewed": false,
+  "reviewed": true,
   "scope": "bounded original source ownership only",
   "source": {
     "head": "3b551e342945928d30eefa600089b880e593c1d1",
