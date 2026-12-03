@@ -10,6 +10,8 @@
 mod admitted_tests;
 mod expression;
 mod input;
+mod sfc;
+pub use sfc::{OriginalSfcTypeBlock, OriginalSfcTypeModule, SfcTypeModuleError};
 #[cfg(test)]
 mod module_tests;
 mod query;
@@ -58,6 +60,18 @@ struct DeclarationObservation {
     scope_issues: Vec<Span>,
 }
 
+/// One source frame before publication of module-wide rows. Ordinary/setup
+/// Programs contribute these parts through the same original head callback.
+struct ObservationParts {
+    source: CompactString,
+    block_span: Span,
+    requested_profile: SourceType,
+    resolved_profile: SourceType,
+    declarations: Vec<TypeDeclarationSyntax>,
+    scope_bindings: Vec<TypeScopeBinding>,
+    scope_issues: Vec<Span>,
+}
+
 /// A query borrows its actual carrier; its constructor and row index are private.
 pub struct DeclarationTypeQuery<'a> {
     owner: &'a OriginalTypeDeclarations,
@@ -88,13 +102,33 @@ impl OriginalTypeDeclarations {
     }
 
     fn observe_input(input: DeclarationInput<'_, '_>) -> Self {
+        let mut module =
+            crate::script_type_module::ModuleObservation::new(input.block().source(), true);
+        let observed = Self::observe_parts(input, &mut module);
+        let (rows, needed_imports) = module.finish();
+        Self {
+            source: observed.source,
+            block_span: observed.block_span,
+            requested_profile: observed.requested_profile,
+            resolved_profile: observed.resolved_profile,
+            declarations: observed.declarations,
+            scope_bindings: observed.scope_bindings,
+            scope_issues: observed.scope_issues,
+            rows: Arc::new(rows),
+            needed_imports,
+        }
+    }
+
+    fn observe_parts<'p, 'a>(
+        input: DeclarationInput<'p, 'a>,
+        module: &mut crate::script_type_module::ModuleObservation<'a>,
+    ) -> ObservationParts {
         let mut observed = DeclarationObservation {
             declarations: Vec::new(),
             scope_issues: Vec::new(),
         };
         let start = input.block().span().start;
-        let mut module =
-            crate::script_type_module::ModuleObservation::new(input.block().source(), true);
+        module.select_source(input.block().source());
         let mut scope_bindings = Vec::new();
         input.visit_with_statements(
             |declaration| {
@@ -167,8 +201,7 @@ impl OriginalTypeDeclarations {
                 }
             },
         );
-        let (rows, needed_imports) = module.finish();
-        Self {
+        ObservationParts {
             source: CompactString::new(input.block().source()),
             block_span: input.block().span(),
             requested_profile: input.requested_profile(),
@@ -176,8 +209,6 @@ impl OriginalTypeDeclarations {
             declarations: observed.declarations,
             scope_bindings,
             scope_issues: observed.scope_issues,
-            rows: Arc::new(rows),
-            needed_imports,
         }
     }
 

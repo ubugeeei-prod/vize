@@ -52,6 +52,11 @@ impl<'a> ModuleObservation<'a> {
             refs: TypeRefs::default(),
         }
     }
+    /// Switch only the raw source slice used by the next original role's
+    /// statements. Module insertion and TypeRefs remain one ordered collector.
+    pub(crate) fn select_source(&mut self, source: &'a str) {
+        self.source = source;
+    }
     pub(crate) fn statement(&mut self, statement: &Statement<'_>) {
         // Program directives and hashbangs contain no TypeRefs. Visiting each
         // original statement preserves the old subtree traversal order while
