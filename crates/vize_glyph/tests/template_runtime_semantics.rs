@@ -35,10 +35,7 @@ fn unquoted_attribute_values_keep_url_regex_and_division_slashes() {
             "<a href=/資料/案内>hello</a>",
             r#"<a href="/資料/案内">hello</a>"#,
         ),
-        (
-            "<img src=/icons/add.svg>",
-            r#"<img src="/icons/add.svg" />"#,
-        ),
+        ("<img src=/icons/add.svg>", r#"<img src="/icons/add.svg">"#),
         (
             "<Comp :pattern=/a/.test(value) />",
             r#"<Comp :pattern="/a/.test(value)" />"#,
@@ -60,6 +57,10 @@ fn unquoted_trailing_slash_and_separated_self_close_keep_distinct_boundaries() {
     for source in ["<Comp path=/docs />", r#"<Comp path="/docs"/>"#] {
         assert_fixed_point(source, r#"<Comp path="/docs" />"#);
     }
+    assert_fixed_point(
+        "<img src=/icons/add.svg />",
+        r#"<img src="/icons/add.svg" />"#,
+    );
 }
 
 fn snapshot_bytes(name: &str, output: &str) {

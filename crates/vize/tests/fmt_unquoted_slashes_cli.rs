@@ -14,7 +14,7 @@ const CASES: [(&str, &str); 5] = [
     ),
     (
         "<template><img src=/icons/add.svg></template>",
-        "<template>\n  <img src=\"/icons/add.svg\" />\n</template>\n",
+        "<template>\n  <img src=\"/icons/add.svg\">\n</template>\n",
     ),
     (
         "<template><Comp :pattern=/a/.test(value) /></template>",
