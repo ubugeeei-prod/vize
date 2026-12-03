@@ -19,27 +19,14 @@ fn emit(target: NativePropTarget) -> (TextBuf, Vec<VizeMapping>) {
         vif_guard: None,
     };
     let access = TemplateBindingAccess::from_props(["default".into()].into_iter().collect());
-    let target = binding.dynamic_key_target();
-    let rewritten = target.and_then(|(name, _)| {
-        crate::virtual_ts::expressions::rewrite_reserved_template_binding(name, &access)
-    });
     let mut text = TextBuf::default();
     let mut mappings = Vec::new();
     generate_native_prop_statement(
         &mut text,
         &mut mappings,
         &expression,
-        &binding,
-        (
-            "key",
-            0,
-            3,
-            false,
-            false,
-            false,
-            None,
-            target.map(|(name, vnode)| (rewritten.as_deref().unwrap_or(name), vnode)),
-        ),
+        (&binding, &access),
+        ("key", 0, 3, false, false, false, None),
         100,
         "",
     );

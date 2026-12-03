@@ -39,6 +39,7 @@
 //! push vize's Vue-version floor onto every consumer of the emitted `.d.ts`.
 
 use super::super::types::{VizeMapping, VizeSubSpan};
+use crate::virtual_ts::template_binding_access::TemplateBindingAccess;
 use vize_carton::{CompactString, FxHashMap, append};
 use vize_croquis::TemplateExpression;
 use vize_relief::{DirectiveNode, Namespace};
@@ -154,7 +155,7 @@ pub(super) fn generate_native_prop_statement(
     ts: &mut crate::virtual_ts::TextBuf,
     mappings: &mut Vec<VizeMapping>,
     expr: &TemplateExpression,
-    native_prop: &NativePropBinding,
+    (native_prop, template_binding_access): (&NativePropBinding, &TemplateBindingAccess<'_>),
     (
         generated_expression,
         mapped_start,
@@ -163,17 +164,7 @@ pub(super) fn generate_native_prop_statement(
         compact_read,
         share_dom_type,
         literal_target,
-        dynamic_key_target,
-    ): (
-        &str,
-        usize,
-        usize,
-        bool,
-        bool,
-        bool,
-        Option<u32>,
-        Option<DynamicKeyTarget<'_>>,
-    ),
+    ): (&str, usize, usize, bool, bool, bool, Option<u32>),
     template_offset: u32,
     indent: &str,
 ) {
@@ -215,7 +206,18 @@ pub(super) fn generate_native_prop_statement(
             } => {
                 dom_types::generate(ts, tag.as_str(), *namespace, name.as_str(), share_dom_type);
             }
-            NativePropTarget::ComponentKey { .. } => {
+            NativePropTarget::ComponentKey { dynamic_target } => {
+                // Only a component-key statement consumes this projection.
+                // Ordinary props/spreads and reused checks need no target work.
+                let rewritten_target = dynamic_target.as_ref().and_then(|(target, _)| {
+                    super::rewrite_reserved_template_binding(target, template_binding_access)
+                });
+                let dynamic_key_target = dynamic_target.as_ref().map(|(target, vnode)| {
+                    (
+                        rewritten_target.as_deref().unwrap_or(target.as_str()),
+                        vnode.as_str(),
+                    )
+                });
                 key_anchors = Some(component_keys::open(ts, dynamic_key_target));
             }
             NativePropTarget::Spread {
