@@ -11,7 +11,7 @@ import {
   preserveActiveTransactionalOwners,
 } from "./transactional-cache.ts";
 import { object } from "./schema.ts";
-const root = path.resolve("evidence/integration-controls");
+const root = path.resolve(process.argv[2] ?? "evidence/integration-controls");
 fs.mkdirSync(root, { recursive: true });
 const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "vize-invocation-control-"));
 const env = observationEnvironment(1);

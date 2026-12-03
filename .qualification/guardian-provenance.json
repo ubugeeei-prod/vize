@@ -1,0 +1,177 @@
+{
+  "schema": "vize.shipping.guardian.source-provenance",
+  "version": 1,
+  "parent": "e3852fa44af96f0f6e0705e15564def591345e55",
+  "reference": "3feac3de4fd045eb1d2427fccdd0b8aa730547fa",
+  "referenceFiles": [
+    {
+      "file": ".qualification/retained-process-capture.ts",
+      "bytes": 12078,
+      "sha256": "a41372f13e6c99933b095872d061d892954c48d6fde48a7daa680423ac587cd6",
+      "gitBlob": "8b59ae85d2c73f5357cd46284a3d6555135ac917"
+    },
+    {
+      "file": ".qualification/retained-process-guardian.ts",
+      "bytes": 5332,
+      "sha256": "05b696f062520906d0934088fe4f88b82c30c4ef107f179748c155fcf30eb53b",
+      "gitBlob": "25a9204ff65e5e973ef6ce4d50c34505561423c2"
+    },
+    {
+      "file": ".qualification/owned-process-group.ts",
+      "bytes": 8380,
+      "sha256": "91c654d1bc3a5c2f6113f9a46c6158cb21760dfc8b3def36680db15ba46a8123",
+      "gitBlob": "53c5cef9ff717257a41b62a285a5d98cf9d30adc"
+    },
+    {
+      "file": ".qualification/verify-guardian-custody.ts",
+      "bytes": 9926,
+      "sha256": "f09fe56a8b73f2e5eb3b6947d011428997c62da3e5a037b5e617842eafc0c49a",
+      "gitBlob": "d04efaf1f10f8e3ad1425c7392d2e0e2b42aad1a"
+    },
+    {
+      "file": ".qualification/owned-process-group.test.ts",
+      "bytes": 10042,
+      "sha256": "c5b95c925baf09e1ba3fcd1f5443eaff62c49213fc4d135c5c9809915386b722",
+      "gitBlob": "3a093360cdef192a483283a49e906b6a06c97a96"
+    },
+    {
+      "file": ".qualification/retained-process-capture.test.ts",
+      "bytes": 9412,
+      "sha256": "09bebb077eb5e02000fd127a22573f28a640918eab266e83211b65034dc3fe67",
+      "gitBlob": "124faddc5ab379f849b78319e89a7a5214b249a2"
+    }
+  ],
+  "unchangedAuthority": [
+    {
+      "file": ".qualification/host-controls.ts",
+      "bytes": 7634,
+      "sha256": "86367a065da681126a225eb2dbba288ada9e6f9c2d836345918e98c7f4ca54a9",
+      "gitBlob": "442388d103d4fe93d0e2a0efca075ef216dd7db7",
+      "currentWitness": "actual-worktree-bytes"
+    },
+    {
+      "file": ".qualification/shipping-budget.ts",
+      "bytes": 9071,
+      "sha256": "ad163256d842cff43b19f9c14772b929322f125dbf0017334da47dc0e5324d24",
+      "gitBlob": "18ff4c2951f5ab7b1e96684820d980bc462d1651",
+      "currentWitness": "actual-worktree-bytes"
+    },
+    {
+      "file": ".qualification/invoke.ts",
+      "bytes": 9016,
+      "sha256": "cb3ef0c1013502fe7442809143f067938b53ec5665f7ef0ec2a77b5d512ae2c1",
+      "gitBlob": "ae23a0d1213e011bdb7cb7083e75c8565a8d31ad",
+      "currentWitness": "actual-worktree-bytes"
+    },
+    {
+      "file": ".qualification/transactional-invoke.ts",
+      "bytes": 6968,
+      "sha256": "52fb4785ef99ebb00c39fc722313822554ba9173124cc915d921f1c46ba8316e",
+      "gitBlob": "642f98790c1c0b4dbb84b21e050497e574279f0c",
+      "currentWitness": "actual-worktree-bytes"
+    },
+    {
+      "file": ".qualification/reuse-counts.ts",
+      "bytes": 4650,
+      "sha256": "f3b6981403ba6352c65fe1a922f5e0a5b6cd62efcf061e5dbd13546135ae28d4",
+      "gitBlob": "29f9fd5b8a0e3829fdd84dbf9b18b117263380f6",
+      "currentWitness": "actual-worktree-bytes"
+    },
+    {
+      "file": ".qualification/shipping-reuse-driver.ts",
+      "bytes": 8653,
+      "sha256": "657181e78d543ffbccb0283bed22ef14f4f9632f6d9e547eadbb838e9fc09b3f",
+      "gitBlob": "69839dbe4cd038c4de30db1ccf25079919b30154",
+      "currentWitness": "actual-worktree-bytes"
+    },
+    {
+      "file": ".qualification/semantic-check.ts",
+      "bytes": 9051,
+      "sha256": "9d167ac756001ea74c8ea3173c5f464846750c0a995731396102162bb09c6fcb",
+      "gitBlob": "ec9447649368c981934525491646a19124e3210b",
+      "currentWitness": "actual-worktree-bytes"
+    },
+    {
+      "file": "tools/benchmarks/scripts/check-gate-plants.mjs",
+      "bytes": 11546,
+      "sha256": "f06cd2381973567c97fa1cd5ef09c8a8be78d1ff01a070d2c42e29761bc9fd3b",
+      "gitBlob": "8d12343f7f71a50ee75b46b6f5a5d8e46afaddef",
+      "currentWitness": "actual-worktree-bytes"
+    },
+    {
+      "file": "tools/benchmarks/scripts/pr-performance-observation-check.ts",
+      "bytes": 7399,
+      "sha256": "47ebd81909aa3b92ff5024f2108e5523b4599bcdcbb72483bba5d7e7e418bc95",
+      "gitBlob": "4ab057aa087df771cc0a320508d2d13d3a3067ee",
+      "currentWitness": "actual-worktree-bytes"
+    },
+    {
+      "file": "tools/benchmarks/scripts/pr-performance-invocation-cache.ts",
+      "bytes": 1987,
+      "sha256": "6b3e9fb300ca007ce2cfdea501882f067129f1e7c495db8e06fe4d3fe9a3a3c9",
+      "gitBlob": "30b02974fe8d26f42c7ce6c423a054f33556c13b",
+      "currentWitness": "actual-worktree-bytes"
+    },
+    {
+      "file": "tools/benchmarks/scripts/pr-performance-observation-evidence.ts",
+      "bytes": 6932,
+      "sha256": "6425b85ef4d79af2b30d6798ca74ff2aea7f5bf835924b95dd297e876833e0cb",
+      "gitBlob": "7aeea1214090a84f7ae26e21bc50b400a3f51da3",
+      "currentWitness": "actual-worktree-bytes"
+    },
+    {
+      "file": "Cargo.lock",
+      "bytes": 133130,
+      "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
+      "gitBlob": "228e54915eba3228858542a1a0ba7a5f0ae62864",
+      "currentWitness": "sparse-excluded HEAD Git bytes; source-only"
+    },
+    {
+      "file": "crates/vize_incremental/providers/graph/Cargo.lock",
+      "bytes": 47549,
+      "sha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282",
+      "gitBlob": "1ce456d357b27e463b392bbe0ff22357faad5c5b",
+      "currentWitness": "sparse-excluded HEAD Git bytes; source-only"
+    },
+    {
+      "file": "editors/zed/Cargo.lock",
+      "bytes": 20547,
+      "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
+      "gitBlob": "6de91c7321e7fe899907eca0fd25131e437cd14c",
+      "currentWitness": "sparse-excluded HEAD Git bytes; source-only"
+    },
+    {
+      "file": "pnpm-lock.yaml",
+      "bytes": 1129394,
+      "sha256": "8e9f959f88ed2282b9fbb22a38798dfad949f8e948a55d65a75ecec75fbdcb4d",
+      "gitBlob": "7ea1151810f5a66626193dcc65b9d68b9e99c6e0",
+      "currentWitness": "actual-worktree-bytes"
+    },
+    {
+      "file": "tests/external-consumers/armature-tokenizer/baseline/Cargo.lock",
+      "bytes": 28774,
+      "sha256": "b08b8629d9f0c7cac572624e431cd3a5b2d4f7c861320fbff00191da6f90248f",
+      "gitBlob": "f415a8eef3e5bc9c43ea854b3fe1366e1f089946",
+      "currentWitness": "sparse-excluded HEAD Git bytes; source-only"
+    },
+    {
+      "file": "tests/formal/creusot/Cargo.lock",
+      "bytes": 7508,
+      "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274",
+      "gitBlob": "a99732ebd84f25c9003379330a8ce402bf22e560",
+      "currentWitness": "sparse-excluded HEAD Git bytes; source-only"
+    }
+  ],
+  "locks": [
+    "Cargo.lock",
+    "crates/vize_incremental/providers/graph/Cargo.lock",
+    "editors/zed/Cargo.lock",
+    "pnpm-lock.yaml",
+    "tests/external-consumers/armature-tokenizer/baseline/Cargo.lock",
+    "tests/formal/creusot/Cargo.lock"
+  ],
+  "adaptation": "READY/GO plus safe-environment-only receipts, fixed original native caps, independent prework-master registry/raw seals; source-only, no inherited hosted clearance",
+  "productInvocations": 0,
+  "rustBuilds": 0,
+  "ready": false
+}

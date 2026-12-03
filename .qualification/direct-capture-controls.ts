@@ -7,7 +7,7 @@ import { pathToFileURL } from "node:url";
 import { observationEnvironment } from "../tools/benchmarks/scripts/pr-performance-observation-evidence.ts";
 import { captureDirect, assertCaptureComplete } from "./direct-capture.ts";
 import { Budget, Lifetime } from "./shipping-budget.ts";
-const root = path.resolve("evidence/direct-capture-controls");
+const root = path.resolve(process.argv[2] ?? "evidence/direct-capture-controls");
 fs.mkdirSync(root, { recursive: true });
 const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "vize-shipping-control-"));
 const bytes = Buffer.from([0xff, 0, 0xfe, 10]);
@@ -52,10 +52,10 @@ try {
   assert.deepEqual(expired.stderr, Buffer.from([253]));
   controls++;
   const heartbeat = path.join(cwd, "heartbeat.txt");
-  const descendant = `require('node:fs').appendFileSync(${JSON.stringify(heartbeat)},'start');setInterval(()=>require('node:fs').appendFileSync(${JSON.stringify(heartbeat)},'x'),20)`;
+  const descendant = `require('node:fs').appendFileSync(${JSON.stringify(heartbeat)},'start');process.send('ready');setInterval(()=>require('node:fs').appendFileSync(${JSON.stringify(heartbeat)},'x'),20)`;
   const residual = await actor(
     "residual-group",
-    `import{spawn}from'node:child_process';const c=spawn(process.execPath,['-e',${JSON.stringify(descendant)}],{stdio:'ignore'});c.unref()`,
+    `import{spawn}from'node:child_process';const c=spawn(process.execPath,['-e',${JSON.stringify(descendant)}],{stdio:['ignore','ignore','ignore','ipc']});c.once('message',()=>{c.disconnect();c.unref()})`,
   );
   assert.throws(() => assertCaptureComplete(residual));
   assert.equal(residual.child.status, 0);

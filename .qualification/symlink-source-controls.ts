@@ -16,6 +16,7 @@ import {
 } from "./transactional-cache.ts";
 import { packagePreservedOwners } from "./package-preserved.ts";
 import { assertNativeWitnesses } from "./invoke.ts";
+import { object } from "./schema.ts";
 
 const sha = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 const sourcePins = {
@@ -67,6 +68,56 @@ function vueInventory(root: string): {
   };
   walk(root);
   return { files, sha256: sha(Buffer.from(JSON.stringify(files))) };
+}
+function publishedPayload(inventory: ReturnType<typeof vueInventory>) {
+  const manifestBytes = fs.readFileSync(new URL("./vue-published-payload.json", import.meta.url));
+  const manifest: unknown = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(manifestBytes));
+  assert(object(manifest));
+  assert.equal(manifest.schema, "vize.observer.immutable-vue-payload");
+  assert.equal(manifest.version, 1);
+  assert(object(manifest.source));
+  assert.equal(manifest.source.integrity, "sha512-Bkc/Qd6FuPh6YbXkxDNtxqVQ3r6O3+hzSZfR9OtL5R74x3pIpjB/Qovqf6ysq0Fs6AIMFpClUOo8JfhhiVW2ow==");
+  assert.equal(manifest.source.archiveSha256, "d47222c7dfbed08acc194f2c593cef57d7890484fc00628bf378a9685d932caf");
+  assert.equal(manifest.source.archiveBytes, 861978);
+  assert(Array.isArray(manifest.files));
+  const published = manifest.files.map((row: unknown) => {
+    assert(object(row));
+    assert(typeof row.path === "string" && row.path !== "" && !path.isAbsolute(row.path));
+    assert(row.path.split("/").every((part) => part !== ".." && part !== "." && part !== ""));
+    assert(typeof row.bytes === "number" && Number.isSafeInteger(row.bytes) && row.bytes >= 0);
+    assert(typeof row.sha256 === "string" && /^[a-f0-9]{64}$/u.test(row.sha256));
+    return { path: row.path, bytes: row.bytes, sha256: row.sha256 };
+  });
+  assert.equal(published.length, 39, "published archive membership, independent of installer shims");
+  assert.equal(new Set(published.map((row) => row.path)).size, published.length);
+  for (const row of published)
+    assert.deepEqual(inventory.files.find((actual) => actual.path === row.path), row);
+  const generatedPaths = ["node_modules/.bin/tsc", "node_modules/.bin/tsserver"];
+  assert.deepEqual(manifest.generatedInstallationPaths, generatedPaths);
+  const generated = inventory.files.filter((row) => !published.some((item) => item.path === row.path));
+  for (const row of generated) {
+    assert(generatedPaths.includes(row.path), "unexpected installed member is not published payload");
+    assert(row.bytes > 0, "actual installer wrapper bytes are retained without platform pins");
+  }
+  return {
+    manifestSha256: sha(manifestBytes),
+    source: manifest.source,
+    published,
+    generatedInstallationFiles: generated,
+    generatedBytesAuthority: "actual installation only; no published payload or native credit",
+  };
+}
+function retainProvider(root: string, inventory: ReturnType<typeof vueInventory>, destination: string) {
+  for (const row of inventory.files) {
+    const source = path.join(root, row.path), info = fs.lstatSync(source);
+    assert(info.isFile() && !info.isSymbolicLink());
+    const bytes = fs.readFileSync(source);
+    assert.equal(bytes.length, row.bytes);
+    assert.equal(sha(bytes), row.sha256);
+    write(path.join(destination, row.path), bytes);
+    assert.deepEqual(fs.readFileSync(path.join(destination, row.path)), bytes);
+  }
+  write(path.join(destination, "../inventory.json"), JSON.stringify(inventory, null, 2) + "\n");
 }
 function adjacent(packageSource: string, name: string): string {
   const direct = path.join(path.dirname(packageSource), name);
@@ -122,11 +173,40 @@ export async function runSymlinkSourceControls(options: {
     namespace = path.join(path.dirname(vue), "@vue");
   assert.equal(sha(fs.readFileSync(metadata)), providerPins.vue);
   const providerBefore = vueInventory(vue);
-  assert.equal(providerBefore.files.length, 41);
-  assert.equal(
-    providerBefore.sha256,
-    "5b8a0885d0938839528e7294bb3eab46b249a7b6cf8e97e23b8017d7953060b8",
-  );
+  const payloadProof = publishedPayload(providerBefore);
+  retainProvider(vue, providerBefore, path.join(out, "provider-before", "actual-files"));
+  const changedPublished = structuredClone(providerBefore);
+  const published = changedPublished.files.find((row) => row.path === "package.json");
+  assert(published);
+  published.sha256 = "0".repeat(64);
+  changedPublished.sha256 = sha(Buffer.from(JSON.stringify(changedPublished.files)));
+  assert.throws(() => publishedPayload(changedPublished), "changed published payload is refused");
+  const changedGenerated = structuredClone(providerBefore);
+  const generatedRows = changedGenerated.files.filter((entry) => entry.path.startsWith("node_modules/.bin/"));
+  if (generatedRows.length === 0) {
+    const synthetic = { path: "node_modules/.bin/tsc", bytes: 1, sha256: sha(Buffer.from("initial synthetic wrapper")) };
+    changedGenerated.files.push(synthetic);
+    generatedRows.push(synthetic);
+  }
+  assert(generatedRows.length > 0, "platform-wrapper contrast cannot be vacuous on a payload-only install");
+  const differentWrapper = Buffer.from("different platform generated wrapper");
+  for (const row of generatedRows) {
+    row.sha256 = sha(differentWrapper);
+    row.bytes = differentWrapper.length;
+  }
+  changedGenerated.sha256 = sha(Buffer.from(JSON.stringify(changedGenerated.files)));
+  assert.doesNotThrow(() => publishedPayload(changedGenerated));
+  const unknownGenerated = structuredClone(providerBefore);
+  unknownGenerated.files.push({ path: "unexpected-generated-file", bytes: 1, sha256: "0".repeat(64) });
+  unknownGenerated.sha256 = sha(Buffer.from(JSON.stringify(unknownGenerated.files)));
+  assert.throws(() => publishedPayload(unknownGenerated));
+  write(path.join(out, "installation-authority-contrasts.json"), JSON.stringify({
+    actualInstallationUnmodified: true,
+    syntheticClassificationInputsOnly: true,
+    changedPublished: { input: changedPublished, rejected: true },
+    changedGenerated: { input: changedGenerated, syntheticRawBase64: differentWrapper.toString("base64"), acceptedAsPublishedPayload: false, acceptedAsGeneratedInstallationOnly: true, changedRows: generatedRows.length },
+    unknownGenerated: { input: unknownGenerated, rejected: true },
+  }, null, 2) + "\n");
   const dom = path.join(namespace, "runtime-dom"),
     core = adjacent(dom, "runtime-core"),
     reactivity = adjacent(core, "reactivity");
@@ -243,7 +323,9 @@ export async function runSymlinkSourceControls(options: {
     assert(fs.existsSync(root));
     await releaseVerifiedTransactionalOwners([root]);
     assert(!fs.existsSync(root));
-    assert.deepEqual(vueInventory(vue), providerBefore);
+    const providerAfter = vueInventory(vue);
+    retainProvider(vue, providerAfter, path.join(out, "provider-after", "actual-files"));
+    assert.deepEqual(providerAfter, providerBefore);
     results.push({
       name: "genuine-pinned-Vue-source-derived-topology",
       ordinaryLinks: links.length,
@@ -385,6 +467,12 @@ export async function runSymlinkSourceControls(options: {
           sourceProof,
           providerProof,
           providerInventory: providerBefore,
+          publishedPayload: payloadProof,
+          installationAuthorityControls: {
+            changedPublishedRefused: true,
+            changedPlatformWrapperAllowedWithFullRawCustody: true,
+            unexpectedInstalledMemberRefused: true,
+          },
           cases: results.length,
           results,
           retainedRoots,

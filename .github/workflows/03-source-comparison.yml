@@ -134,6 +134,7 @@ jobs:
           node .qualification/prework.ts reuse-controls 120 node .qualification/reuse-controls.ts
           node .qualification/prework.ts semantic-oracle-controls 120 node .qualification/semantic-oracle-controls.ts
           node .qualification/prework.ts direct-capture-controls 120 node .qualification/direct-capture-controls.ts
+          node .qualification/prework.ts guardian-controls 120 node .qualification/guardian-controls.ts
           node .qualification/prework.ts transactional-cache-controls 120 node .qualification/transactional-cache-controls.ts
           node .qualification/prework.ts transactional-invoke-controls 120 node .qualification/transactional-invoke-controls.ts
           node .qualification/prework.ts package-preserved-controls 120 node .qualification/package-preserved-controls.ts

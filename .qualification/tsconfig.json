@@ -42,7 +42,16 @@
     "semantic-oracle-controls.ts",
     "prework.ts",
     "prework-controls.ts",
-    "symlink-source-controls.ts"
+    "symlink-source-controls.ts",
+    "guardian-schema.ts",
+    "guardian-registry.ts",
+    "guardian-result.ts",
+    "guardian-payload.ts",
+    "owned-process-group.ts",
+    "retained-process-capture.ts",
+    "retained-process-guardian.ts",
+    "verify-guardian-custody.ts",
+    "guardian-controls.ts"
   ],
   "include": [],
   "exclude": [],
