@@ -166,7 +166,10 @@ struct Metrics {
     live: Option<i64>,
 }
 fn nullable(value: Option<impl std::fmt::Display>) -> String {
-    value.map_or_else(|| "null".to_owned(), |value| value.to_string())
+    value.map_or_else(
+        || "null".to_owned(),
+        |value| formatted(format_args!("{value}")),
+    )
 }
 fn cell(fixture: &Fixture, scene: Scene, mode: Mode) {
     let id = formatted(format_args!("{}/{}", fixture.name, scene.name()));
