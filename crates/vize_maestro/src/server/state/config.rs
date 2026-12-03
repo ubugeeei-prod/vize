@@ -208,7 +208,7 @@ impl ServerState {
         tracing::info!("Loaded linter config from {}", source);
     }
 
-    #[cfg(test)]
+    #[cfg(all(test, feature = "native"))]
     pub(crate) fn set_linter_config_for_test(&self, config: LinterConfig) {
         self.apply_linter_config(config, "test");
     }

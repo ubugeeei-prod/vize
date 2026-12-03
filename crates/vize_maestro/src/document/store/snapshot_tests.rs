@@ -2,6 +2,7 @@ use std::sync::Arc;
 
 use super::DocumentStore;
 
+#[cfg(feature = "native")]
 impl DocumentStore {
     pub(crate) fn source_mutation_for_test(&self) -> impl Drop + '_ {
         self.source_set_mutation()

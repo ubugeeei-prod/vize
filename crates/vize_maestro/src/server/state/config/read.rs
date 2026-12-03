@@ -75,7 +75,7 @@ impl ServerState {
 
     /// Select the effective Vue 2 checker path without invoking an external
     /// configuration evaluator in focused unit and integration tests.
-    #[cfg(test)]
+    #[cfg(all(test, feature = "native"))]
     pub(crate) fn set_legacy_vue2_for_test(&self, enabled: bool) {
         *self.type_checker_legacy_vue2.write() = enabled;
     }

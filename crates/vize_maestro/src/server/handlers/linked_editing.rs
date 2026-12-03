@@ -4,6 +4,37 @@ use super::{
     LinkedEditingRangeParams, LinkedEditingRanges, MaestroServer, Result, position_to_offset,
 };
 
+pub(super) async fn request(
+    server: &MaestroServer,
+    params: LinkedEditingRangeParams,
+) -> Result<Option<LinkedEditingRanges>> {
+    // Positions belong to this actual URI and host, before configuration
+    // admission can suspend. No document guard survives an await.
+    #[cfg(feature = "retained-program")]
+    let revision = || {
+        server
+            .state
+            .documents
+            .get(&params.text_document_position_params.text_document.uri)
+            .map(|document| document.revision())
+    };
+    #[cfg(feature = "retained-program")]
+    let authored_revision = revision();
+    let admitted = server.for_pos(&params.text_document_position_params).await;
+    #[cfg(feature = "retained-program")]
+    if revision() != authored_revision {
+        return Err(tower_lsp::jsonrpc::Error::content_modified());
+    }
+    let result = linked_editing_range(&admitted, &params).await;
+    // Preserve existing cancellation/refusal envelopes. Other documents
+    // cannot revoke successful work for this unchanged authored document.
+    #[cfg(feature = "retained-program")]
+    if result.is_ok() && revision() != authored_revision {
+        return Err(tower_lsp::jsonrpc::Error::content_modified());
+    }
+    result
+}
+
 pub(super) async fn linked_editing_range(
     server: &MaestroServer,
     params: &LinkedEditingRangeParams,

@@ -157,7 +157,7 @@ pub(super) fn indexed_dependency_paths(state: &ServerState, dependency: &Path) -
 }
 
 impl ServerState {
-    #[cfg(any(test, feature = "native"))]
+    #[cfg(feature = "native")]
     pub(crate) fn open_importers(&self, dependency: &Url) -> Vec<Url> {
         open_importers(self, dependency)
     }

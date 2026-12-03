@@ -173,7 +173,7 @@ pub struct ServerState {
     /// Fast path for checking whether type-aware features are enabled.
     lsp_typecheck_enabled: AtomicBool,
     /// Test-only proof that project-independent handlers never enter Corsa routing.
-    #[cfg(test)]
+    #[cfg(all(test, feature = "native"))]
     canonical_bridge_requests: std::sync::atomic::AtomicUsize,
     /// Soft diagnostic progress threshold; native work continues after it.
     native_diagnostic_timeout_ms: std::sync::atomic::AtomicU64,

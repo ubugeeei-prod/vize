@@ -103,6 +103,10 @@ impl<'host> NativeNavigationProject<'host> {
         }
     }
 
+    #[cfg(any(
+        feature = "native",
+        all(test, feature = "experimental-source-navigation")
+    ))]
     pub(crate) fn mark_retired(&self) {
         self.source.mark_retired();
     }
