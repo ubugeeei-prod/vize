@@ -1,0 +1,16 @@
+name: Qualify JavaScript string observers
+description: Strict TypeScript and process/oracle controls before Rust work
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+      with:
+        node-version: '24.14.0'
+        package-manager-cache: false
+    - shell: bash
+      run: npm install --prefix "$RUNNER_TEMP/js-string-types" --ignore-scripts --no-audit --no-fund --save-exact typescript@6.0.3 @types/node@25.9.2
+    - shell: bash
+      run: |
+        node "$RUNNER_TEMP/js-string-types/node_modules/typescript/bin/tsc" --project tools/benchmarks/scripts/js-string-correctness-tsconfig.json --typeRoots "$RUNNER_TEMP/js-string-types/node_modules/@types"
+        node "$RUNNER_TEMP/js-string-types/node_modules/typescript/bin/tsc" --project tools/benchmarks/scripts/js-string-legacy-performance-tsconfig.json --typeRoots "$RUNNER_TEMP/js-string-types/node_modules/@types"
+        node --test tools/benchmarks/scripts/js-string-legacy-performance.test.ts tools/benchmarks/scripts/js-string-correctness.test.ts tools/benchmarks/scripts/patina-command.test.ts tools/benchmarks/scripts/patina-profile-support.test.ts tools/benchmarks/scripts/patina-scoped-budget.test.ts

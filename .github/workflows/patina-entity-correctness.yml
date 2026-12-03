@@ -1,0 +1,199 @@
+name: JavaScript string primitive qualification
+on:
+  workflow_dispatch:
+permissions: { contents: read }
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  CARGO_INCREMENTAL: '0'
+  CARGO_BUILD_JOBS: '2'
+  RUSTUP_TOOLCHAIN: '1.100.0'
+jobs:
+  correctness:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Start absolute work clock before checkout and setup
+        timeout-minutes: 1
+        run: date -u '+VIZE_QUALIFICATION_STARTED_SECONDS=%s' >> "$GITHUB_ENV"
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        timeout-minutes: 5
+      - name: Initialize source and driver evidence
+        timeout-minutes: 2
+        run: |
+          mkdir -p js-string-correctness
+          git rev-parse HEAD > js-string-correctness/driver-revision.txt
+          git ls-files -z tools/benchmarks/scripts/js-string-\* tools/benchmarks/scripts/patina-command\* tools/benchmarks/scripts/patina-profile-support\* tools/benchmarks/scripts/patina-scoped-budget\* .github/workflows/patina-entity-correctness.yml .github/actions/qualify-js-string/action.yml | xargs -0 sha256sum > js-string-correctness/driver-files.sha256
+      - name: Bound source checkout by the remaining work clock
+        id: source-budget
+        timeout-minutes: 1
+        env:
+          VIZE_QUALIFICATION_STEP_CEILING_MINUTES: '5'
+          VIZE_QUALIFICATION_BUDGET_RECEIPT: js-string-correctness/source-budget.json
+        run: node --input-type=module < tools/benchmarks/scripts/patina-scoped-budget.ts
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        timeout-minutes: ${{ fromJSON(steps.source-budget.outputs.minutes) }}
+        with:
+          ref: 3b72d96cf408d3b51a66b244b8c32aa59a20b56d
+          path: head
+          fetch-depth: 0
+      - name: Bound observer setup and controls by the remaining work clock
+        id: observer-budget
+        timeout-minutes: 1
+        env:
+          VIZE_QUALIFICATION_STEP_CEILING_MINUTES: '8'
+          VIZE_QUALIFICATION_BUDGET_RECEIPT: js-string-correctness/observer-budget.json
+        run: node --input-type=module < tools/benchmarks/scripts/patina-scoped-budget.ts
+      - uses: ./.github/actions/qualify-js-string
+        timeout-minutes: ${{ fromJSON(steps.observer-budget.outputs.minutes) }}
+      - name: Bound source preflight by the remaining work clock
+        id: preflight-budget
+        timeout-minutes: 1
+        env:
+          VIZE_QUALIFICATION_STEP_CEILING_MINUTES: '2'
+          VIZE_QUALIFICATION_BUDGET_RECEIPT: js-string-correctness/preflight-budget.json
+        run: node --input-type=module < tools/benchmarks/scripts/patina-scoped-budget.ts
+      - name: Verify exact source, inverse patch, unchanged locks and manifests
+        timeout-minutes: ${{ fromJSON(steps.preflight-budget.outputs.minutes) }}
+        run: node tools/benchmarks/scripts/js-string-correctness.ts --preflight-only
+      - name: Bound Rust toolchain by the remaining work clock
+        id: toolchain-budget
+        timeout-minutes: 1
+        env:
+          VIZE_QUALIFICATION_STEP_CEILING_MINUTES: '5'
+          VIZE_QUALIFICATION_BUDGET_RECEIPT: js-string-correctness/toolchain-budget.json
+        run: node --input-type=module < tools/benchmarks/scripts/patina-scoped-budget.ts
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        timeout-minutes: ${{ fromJSON(steps.toolchain-budget.outputs.minutes) }}
+        with: { toolchain: '1.100.0', components: clippy }
+      - name: Bound linker setup by the remaining work clock
+        id: wild-budget
+        timeout-minutes: 1
+        env:
+          VIZE_QUALIFICATION_STEP_CEILING_MINUTES: '3'
+          VIZE_QUALIFICATION_BUDGET_RECEIPT: js-string-correctness/wild-budget.json
+        run: node --input-type=module < tools/benchmarks/scripts/patina-scoped-budget.ts
+      - uses: ./head/.github/actions/setup-wild-http-recovery
+        timeout-minutes: ${{ fromJSON(steps.wild-budget.outputs.minutes) }}
+        with: { wild-version: '0.9.0' }
+      - name: Bound Rust work and cleanup by the remaining work clock
+        id: work-budget
+        timeout-minutes: 1
+        env:
+          VIZE_QUALIFICATION_STEP_CEILING_MINUTES: '31'
+          VIZE_QUALIFICATION_BUDGET_RECEIPT: js-string-correctness/work-budget.json
+        run: node --input-type=module < tools/benchmarks/scripts/patina-scoped-budget.ts
+      - name: Link and execute public API, full L0 units, affected binaries and strict Clippy
+        timeout-minutes: ${{ fromJSON(steps.work-budget.outputs.controller-minutes) }}
+        run: node tools/benchmarks/scripts/js-string-correctness.ts
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        timeout-minutes: 7
+        with:
+          name: js-string-correctness-${{ github.run_id }}
+          path: |
+            js-string-correctness/
+            js-string-correctness/
+          retention-days: 30
+          if-no-files-found: error
+          include-hidden-files: true
+  legacy-performance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Start absolute work clock before checkout and setup
+        timeout-minutes: 1
+        run: date -u '+VIZE_QUALIFICATION_STARTED_SECONDS=%s' >> "$GITHUB_ENV"
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        timeout-minutes: 5
+      - name: Initialize source and driver evidence
+        timeout-minutes: 2
+        run: |
+          mkdir -p js-string-legacy-performance
+          git rev-parse HEAD > js-string-legacy-performance/driver-revision.txt
+          git ls-files -z tools/benchmarks/scripts/js-string-\* tools/benchmarks/scripts/patina-command\* tools/benchmarks/scripts/patina-profile-support\* tools/benchmarks/scripts/patina-scoped-budget\* .github/workflows/patina-entity-correctness.yml .github/actions/qualify-js-string/action.yml | xargs -0 sha256sum > js-string-legacy-performance/driver-files.sha256
+      - name: Bound source checkout by the remaining work clock
+        id: source-budget
+        timeout-minutes: 1
+        env:
+          VIZE_QUALIFICATION_STEP_CEILING_MINUTES: '5'
+          VIZE_QUALIFICATION_BUDGET_RECEIPT: js-string-legacy-performance/source-budget.json
+        run: node --input-type=module < tools/benchmarks/scripts/patina-scoped-budget.ts
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        timeout-minutes: ${{ fromJSON(steps.source-budget.outputs.minutes) }}
+        with:
+          ref: 3b72d96cf408d3b51a66b244b8c32aa59a20b56d
+          path: head
+          fetch-depth: 0
+      - name: Bound baseline checkout by the remaining work clock
+        id: baseline-budget
+        timeout-minutes: 1
+        env:
+          VIZE_QUALIFICATION_STEP_CEILING_MINUTES: '5'
+          VIZE_QUALIFICATION_BUDGET_RECEIPT: js-string-legacy-performance/baseline-budget.json
+        run: node --input-type=module < tools/benchmarks/scripts/patina-scoped-budget.ts
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        timeout-minutes: ${{ fromJSON(steps.baseline-budget.outputs.minutes) }}
+        with:
+          ref: ec062b5343ba8ce917b3c621124f6516ae05a0cb
+          path: base
+          fetch-depth: 0
+      - name: Bound observer setup and controls by the remaining work clock
+        id: observer-budget
+        timeout-minutes: 1
+        env:
+          VIZE_QUALIFICATION_STEP_CEILING_MINUTES: '8'
+          VIZE_QUALIFICATION_BUDGET_RECEIPT: js-string-legacy-performance/observer-budget.json
+        run: node --input-type=module < tools/benchmarks/scripts/patina-scoped-budget.ts
+      - uses: ./.github/actions/qualify-js-string
+        timeout-minutes: ${{ fromJSON(steps.observer-budget.outputs.minutes) }}
+      - name: Bound source preflight by the remaining work clock
+        id: preflight-budget
+        timeout-minutes: 1
+        env:
+          VIZE_QUALIFICATION_STEP_CEILING_MINUTES: '2'
+          VIZE_QUALIFICATION_BUDGET_RECEIPT: js-string-legacy-performance/preflight-budget.json
+        run: node --input-type=module < tools/benchmarks/scripts/patina-scoped-budget.ts
+      - name: Verify exact source, inverse patch, unchanged locks and manifests
+        timeout-minutes: ${{ fromJSON(steps.preflight-budget.outputs.minutes) }}
+        run: node tools/benchmarks/scripts/js-string-correctness.ts --preflight-only
+      - name: Bound Rust toolchain by the remaining work clock
+        id: toolchain-budget
+        timeout-minutes: 1
+        env:
+          VIZE_QUALIFICATION_STEP_CEILING_MINUTES: '5'
+          VIZE_QUALIFICATION_BUDGET_RECEIPT: js-string-legacy-performance/toolchain-budget.json
+        run: node --input-type=module < tools/benchmarks/scripts/patina-scoped-budget.ts
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        timeout-minutes: ${{ fromJSON(steps.toolchain-budget.outputs.minutes) }}
+        with: { toolchain: '1.100.0', components: clippy }
+      - name: Bound linker setup by the remaining work clock
+        id: wild-budget
+        timeout-minutes: 1
+        env:
+          VIZE_QUALIFICATION_STEP_CEILING_MINUTES: '3'
+          VIZE_QUALIFICATION_BUDGET_RECEIPT: js-string-legacy-performance/wild-budget.json
+        run: node --input-type=module < tools/benchmarks/scripts/patina-scoped-budget.ts
+      - uses: ./head/.github/actions/setup-wild-http-recovery
+        timeout-minutes: ${{ fromJSON(steps.wild-budget.outputs.minutes) }}
+        with: { wild-version: '0.9.0' }
+      - name: Bound Rust work and cleanup by the remaining work clock
+        id: work-budget
+        timeout-minutes: 1
+        env:
+          VIZE_QUALIFICATION_STEP_CEILING_MINUTES: '31'
+          VIZE_QUALIFICATION_BUDGET_RECEIPT: js-string-legacy-performance/work-budget.json
+        run: node --input-type=module < tools/benchmarks/scripts/patina-scoped-budget.ts
+      - name: Compare identical legacy-only release observers
+        timeout-minutes: ${{ fromJSON(steps.work-budget.outputs.controller-minutes) }}
+        run: node tools/benchmarks/scripts/js-string-legacy-performance.ts
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        timeout-minutes: 7
+        with:
+          name: js-string-legacy-performance-${{ github.run_id }}
+          path: |
+            js-string-legacy-performance/
+            js-string-correctness/
+          retention-days: 30
+          if-no-files-found: error
+          include-hidden-files: true

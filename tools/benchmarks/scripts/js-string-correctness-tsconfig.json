@@ -1,0 +1,34 @@
+{
+  "compilerOptions": {
+    "target": "ES2024",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "erasableSyntaxOnly": true,
+    "types": [
+      "node"
+    ],
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true
+  },
+  "files": [
+    "js-string-correctness.ts",
+    "js-string-correctness.test.ts",
+    "patina-command.ts",
+    "patina-command-worker.ts",
+    "patina-command-child.ts",
+    "patina-command.test.ts",
+    "patina-profile-support.ts",
+    "patina-profile-support.test.ts",
+    "patina-scoped-budget.ts",
+    "patina-scoped-budget.test.ts"
+  ]
+}

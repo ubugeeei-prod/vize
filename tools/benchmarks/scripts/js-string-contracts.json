@@ -1,0 +1,496 @@
+{
+  "source": "3b72d96cf408d3b51a66b244b8c32aa59a20b56d",
+  "sourceTree": "97e14ee6bf6b57f30f1759d716c11145d816cf87",
+  "base": "ec062b5343ba8ce917b3c621124f6516ae05a0cb",
+  "baseTree": "a7e0b7a399d5a09a0af354ac6f5a958b99b2f391",
+  "rows": [
+    {
+      "path": "davinci/vize_l0/src/config/document/tests.rs",
+      "beforeSha256": "cf91eb5c8da4265a6a2a940677e0428e0581b9f8876196c940afca66fa9957d5",
+      "sha256": "539a26401b3e0fb3373bb552fee91fb4ea37ea326aa9bdca98cd5e23140d2702",
+      "oldTests": [
+        {
+          "name": "formatter_entry_ignores_exclude_override_filters_from_discovery",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "entry_override_presence_preserves_invalid_null_rejection",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "formatter_exclusions_are_ordered_and_do_not_change_global_ignores",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "document_retains_only_host_observed_dependency_paths",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "document_projects_only_documented_compiler_whitespace_modes",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "document_projects_compiler_ssr",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "document_ignores_non_string_whitespace_without_losing_other_compiler_fields",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "document_projects_aliases_and_editor_flags_without_host_state",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "document_retains_declaration_order_and_entry_base_paths",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "document_projects_compiler_entries_in_declaration_order",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "formatter_preset_assigns_options_that_the_config_does_not_write",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "formatter_profile_falls_back_to_the_legacy_alias_and_refuses_unknown_presets",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "compact_formatter_preset_is_typed_and_authored_options_win",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "documentation_formatter_preset_is_typed_and_authored_options_win",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        }
+      ],
+      "newTests": []
+    },
+    {
+      "path": "davinci/vize_l0/src/config/model/linter_rule_options/define_macros_order/tests.rs",
+      "beforeSha256": "74e9749e36004adff316ff7872df9a712e98391a04a76b1e2d560f7769705a64",
+      "sha256": "3968dc706db4098038c5d44e7467c4b5e56749bb2a44448e77c9b37feabb4af0",
+      "oldTests": [
+        {
+          "name": "expose_last_defaults_and_old_serialization_are_preserved",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "supported_boolean_does_not_admit_unknown_keys_bad_types_or_conflicting_order",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "define_macros_order_options_validate_and_merge",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        }
+      ],
+      "newTests": []
+    },
+    {
+      "path": "davinci/vize_l0/src/config/model/linter_rule_options/esquery/tests.rs",
+      "beforeSha256": "4f8fb342b61ffeba754adfef60ad2af2240d309c1c8f6bd263eee1c68f4908c3",
+      "sha256": "a6f7699486621ebfdb73d5e62a99ff125d338ce3c5f59c2bf637030f28e9c13a",
+      "oldTests": [
+        {
+          "name": "parses_the_supported_subset",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "builds_relations_left_to_right",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "anchors_relative_has_arguments_at_the_subject",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        }
+      ],
+      "newTests": []
+    },
+    {
+      "path": "davinci/vize_l0/src/config/model/linter_rule_options/v_bind_style.rs",
+      "beforeSha256": "1df43a60cd67d99c5c7cfc31e923945446192ad02c19c675861d1edb69cf1ade",
+      "sha256": "79f6f7e1a9cc7d2d1ce1e7e8aa0b4d07164a8a930ca7cabded9a8bcb545ee624",
+      "oldTests": [
+        {
+          "name": "the_style_and_the_upstream_tuple_are_read",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "a_tagged_style_object_requires_exactly_one_key",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "invalid_style_strings_keep_the_original_enum_error_position",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "every_accepted_shape_serializes_back_to_itself",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "a_refused_style_is_located_at_its_authored_value",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "a_later_layer_replaces_the_whole_option",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "shapes_outside_the_string_and_the_tuple_are_refused",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        }
+      ],
+      "newTests": []
+    },
+    {
+      "path": "davinci/vize_l0/src/js_string.rs",
+      "beforeSha256": "3865cce2121c552e2975dfe16dc9a693297cc7f3befa82ca6d21c6c20be5dd07",
+      "sha256": "fb061b5547a7ead18cde52d85b693ae2b261eb7b618236379e10aed0e4007b71",
+      "oldTests": [],
+      "newTests": []
+    },
+    {
+      "path": "davinci/vize_l0/src/js_string/tests.rs",
+      "beforeSha256": "ca24a12e7f2efb33f678424d4bd994391b0cad22b61aaf7b9106c327c79e8b05",
+      "sha256": "30c2c30fb3d463bda4e53e6a825a1ae24b892fb2b6919c0722ca7735ac862fb3",
+      "oldTests": [
+        {
+          "name": "escapes_js_string_literal_controls",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "ascii_between_original_segments",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        }
+      ],
+      "newTests": [
+        {
+          "name": "semantic_utf8_values_preserve_existing_literal_bytes",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "semantic_utf16_keeps_lone_units_pairs_and_replacement_characters_distinct",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "semantic_literals_publish_exact_code_units_for_runtime_oracle",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        }
+      ]
+    },
+    {
+      "path": "davinci/vize_l0/src/ts_emit.rs",
+      "beforeSha256": "bed3a16e40066dbf4190c8922f2003b12ef55dc92ac7e0d99756f1db78007601",
+      "sha256": "07800d69a0e56d21dc26f7169afe332855e2939fb5e42000078dc77489d3c68e",
+      "oldTests": [
+        {
+          "name": "static_text_braces_and_dollars_stay_literal",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "integers_skip_the_formatter",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "ts_tokens_print_a_slot_alias",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "display_hole_is_the_slow_path",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "hole_lengths_match_the_written_bytes",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        }
+      ],
+      "newTests": []
+    },
+    {
+      "path": "davinci/vize_l0/tests/expression_guard_right_associative.rs",
+      "beforeSha256": "e89990d519782329d694045a49b65cd0b8f3ab9203b3db4808409fb0a0713da9",
+      "sha256": "f4812ff13a0a347118b9cac8243d86d9409007e2beead2257fcd27a039db779d",
+      "oldTests": [
+        {
+          "name": "each_right_associative_operator_has_the_same_budget",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "the_budget_is_shared_across_operators_and_brackets",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "operators_that_do_not_recurse_are_not_counted",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "a_run_of_new_is_a_prefix_run",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        }
+      ],
+      "newTests": []
+    },
+    {
+      "path": "davinci/vize_l0/tests/fact_demand/main.rs",
+      "beforeSha256": "1aad047641a13417d790c76e178bbd2cabcafc7bdb7cd563fb066e0e5d7d4796",
+      "sha256": "8c42148f3f1e42e49d52d810a5907b95bee0c184951f2f48dbe439332e2d9f05",
+      "oldTests": [
+        {
+          "name": "declared_consumers_make_zero_undeclared_accesses",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "an_undeclared_read_is_refused_exactly_even_when_computed",
+          "attributes": [
+            "#[cfg(debug_assertions)]",
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "a_producer_reading_outside_its_depends_is_refused_too",
+          "attributes": [
+            "#[cfg(debug_assertions)]",
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "release_builds_carry_no_detector",
+          "attributes": [
+            "#[cfg(not(debug_assertions))]",
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "the_fixture_graph_is_acyclic_by_strata",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "the_stratification_check_names_each_violation_exactly",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "every_fixture_consumer_declares_a_registered_closure",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        }
+      ],
+      "newTests": []
+    },
+    {
+      "path": "davinci/vize_l0/tests/hash_domains.rs",
+      "beforeSha256": "61a71ee9a980d3579074b3b833703e4b504e5d356e040616bdcf8e1527bf22ed",
+      "sha256": "459084cbc5844b72c70f0d62e8612b52463231550f76d37788ec8ae3335bf6e2",
+      "oldTests": [
+        {
+          "name": "exact_v2_digests_match_fixed_preimages_and_real_producers",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "observe_pending_hash_domain_vectors",
+          "attributes": [
+            "#[test]",
+            "#[ignore = \"explicit capture only; this is not an acceptance gate\"]"
+          ],
+          "ignored": true
+        }
+      ],
+      "newTests": []
+    },
+    {
+      "path": "davinci/vize_l0/tests/profile_allocation_thread_law.rs",
+      "beforeSha256": "395b1d0512f22eaf9d662e5710e5cca58793ddcbda19b75818b853035c9657b4",
+      "sha256": "ebc3433c3f820544ae039da67d2d826bd09f5cfe029340bf0fcda5730400ba0d",
+      "oldTests": [
+        {
+          "name": "overlapping_threads_keep_allocations_and_nested_self_costs_separate",
+          "attributes": [
+            "#[test]"
+          ],
+          "ignored": false
+        },
+        {
+          "name": "normal_guard_preserves_its_send_contract",
+          "attributes": [
+            "#[cfg(not(feature = \"micro-profiling\"))]",
+            "#[test]"
+          ],
+          "ignored": false
+        }
+      ],
+      "newTests": []
+    }
+  ],
+  "newTests": [
+    {
+      "name": "semantic_utf8_values_preserve_existing_literal_bytes",
+      "attributes": [
+        "#[test]"
+      ],
+      "ignored": false
+    },
+    {
+      "name": "semantic_utf16_keeps_lone_units_pairs_and_replacement_characters_distinct",
+      "attributes": [
+        "#[test]"
+      ],
+      "ignored": false
+    },
+    {
+      "name": "semantic_literals_publish_exact_code_units_for_runtime_oracle",
+      "attributes": [
+        "#[test]"
+      ],
+      "ignored": false
+    }
+  ],
+  "oldTests": 49,
+  "oldIgnored": 1,
+  "patchSha256": "7ba31c2373d2cf3655ab917cdd5d120eb51b85d2033827655d98affe68d6d3b3",
+  "legacyFunctionsByteIdentical": [
+    "push_js_string_literal",
+    "push_control_escape"
+  ],
+  "scope": "Additive L0 borrowed JS code-unit carrier and literal writer, plus L0 test-policy repairs only; no caller adoption/default/grammar/native claim"
+}
