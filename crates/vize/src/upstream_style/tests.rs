@@ -4,7 +4,7 @@ use super::{EvaluationOptions, evaluate};
 #[cfg(unix)]
 use std::ffi::OsStr;
 use vize_l0::{
-    Allocator,
+    Allocator, String,
     config::{VueDialect, VueVersion},
 };
 use vize_l1::{
@@ -92,7 +92,7 @@ fn actual_attempt_authority_rejects_identical_siblings_foreign_and_stale_version
         result.for_input(&sibling),
         Err(PreprocessorResultIssue::StyleSelection)
     ));
-    for source in [source.clone(), source.replace("2px", "3px")] {
+    for source in [source.clone(), source.replace("2px", "3px").into()] {
         let foreign_arena = Allocator::default();
         let foreign_owner = Vue.observe_descriptor(&foreign_arena, &source, options());
         let foreign = OriginalPreprocessorInput::from_style(

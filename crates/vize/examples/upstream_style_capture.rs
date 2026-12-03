@@ -11,7 +11,7 @@ use vize::upstream_style::{
     EvaluationOptions, MapAssociation, ProviderIdentity, ProviderOutcome, evaluate,
 };
 use vize_l0::{
-    Allocator,
+    Allocator, String, ToCompactString,
     config::{VueDialect, VueVersion},
 };
 use vize_l1::{
@@ -44,21 +44,21 @@ fn capture(case: &Case, project: &Path, node: &OsStr) -> Result<Value, String> {
             .bytes()
             .all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
     {
-        return Err("case id is not a controlled directory name".to_owned());
+        return Err("case id is not a controlled directory name".into());
     }
-    let leaf = Path::new(&case.file_name);
+    let leaf = Path::new(case.file_name.as_str());
     if leaf.is_absolute()
         || leaf.components().count() != 1
         || case.file_name == "."
         || case.file_name == ".."
     {
-        return Err("case filename is not a controlled leaf".to_owned());
+        return Err("case filename is not a controlled leaf".into());
     }
-    let directory = project.join(&case.id);
+    let directory = project.join(case.id.as_str());
     let file = directory.join(leaf);
-    let source = std::fs::read_to_string(&file).map_err(|error| error.to_string())?;
-    if source != case.source {
-        return Err("actual SFC bytes differ from the frozen request".to_owned());
+    let source = std::fs::read_to_string(&file).map_err(|error| error.to_compact_string())?;
+    if source.as_str() != case.source.as_str() {
+        return Err("actual SFC bytes differ from the frozen request".into());
     }
     for (name, expected) in &case.dependencies {
         if name.is_empty()
@@ -68,12 +68,12 @@ fn capture(case: &Case, project: &Path, node: &OsStr) -> Result<Value, String> {
             || name == "."
             || name == ".."
         {
-            return Err("dependency filename is not a controlled leaf".to_owned());
+            return Err("dependency filename is not a controlled leaf".into());
         }
-        let actual =
-            std::fs::read_to_string(directory.join(name)).map_err(|error| error.to_string())?;
-        if &actual != expected {
-            return Err("actual dependency bytes differ from the frozen request".to_owned());
+        let actual = std::fs::read_to_string(directory.join(name.as_str()))
+            .map_err(|error| error.to_compact_string())?;
+        if actual.as_str() != expected.as_str() {
+            return Err("actual dependency bytes differ from the frozen request".into());
         }
     }
     let arena = Allocator::default();
@@ -92,15 +92,15 @@ fn capture(case: &Case, project: &Path, node: &OsStr) -> Result<Value, String> {
     let mut styles = admitted.styles();
     let style = styles
         .next()
-        .ok_or_else(|| "original style is absent".to_owned())?;
+        .ok_or_else(|| String::from("original style is absent"))?;
     if styles.next().is_some() {
-        return Err("case has an unexpected additional style".to_owned());
+        return Err("case has an unexpected additional style".into());
     }
     let input = OriginalPreprocessorInput::from_style(style)
         .map_err(|error| format!("original input refused: {error:?}"))?
-        .ok_or_else(|| "case did not select an upstream input".to_owned())?;
-    if input.source() != case.body || input.upstream_language() != case.language {
-        return Err("original input body/language differ from the frozen request".to_owned());
+        .ok_or_else(|| String::from("case did not select an upstream input"))?;
+    if input.source() != case.body.as_str() || input.upstream_language() != case.language.as_str() {
+        return Err("original input body/language differ from the frozen request".into());
     }
     let raw_language = input
         .attrs()
@@ -108,7 +108,7 @@ fn capture(case: &Case, project: &Path, node: &OsStr) -> Result<Value, String> {
         .find(|attr| attr.name == "lang")
         .and_then(|attr| attr.value);
     if raw_language != Some(case.raw_language.as_str()) {
-        return Err("original alias was not retained".to_owned());
+        return Err("original alias was not retained".into());
     }
     let options = EvaluationOptions {
         work_timeout: Duration::from_secs(10),
@@ -120,7 +120,7 @@ fn capture(case: &Case, project: &Path, node: &OsStr) -> Result<Value, String> {
         .map_err(|error| format!("actual result lost original custody: {error:?}"))?;
     let evidence = evaluation.process();
     let process = json!({
-        "status":evidence.status().map(|status| json!({"code":status.code(),"success":status.success(),"display":status.to_string()})),
+        "status":evidence.status().map(|status| json!({"code":status.code(),"success":status.success(),"display":status.to_compact_string()})),
         "stdout":evidence.stdout(),"stderr":evidence.stderr(),
         "stdoutBytes":evidence.stdout_bytes(),"stderrBytes":evidence.stderr_bytes(),
         "timedOut":evidence.timed_out(),"groupDrained":evidence.group_drained(),
@@ -161,7 +161,7 @@ fn capture(case: &Case, project: &Path, node: &OsStr) -> Result<Value, String> {
     let span = input.block().span();
     let slice = source
         .get(span.start as usize..span.end as usize)
-        .ok_or_else(|| "original span is not a source slice".to_owned())?;
+        .ok_or_else(|| String::from("original span is not a source slice"))?;
     Ok(json!({
         "id":case.id,"expected":case.expected,"file":file,"source":source,
         "input":{"body":input.source(),"language":input.upstream_language(),"rawLanguage":raw_language,
@@ -181,8 +181,8 @@ fn write_capture(
     error: Option<&str>,
 ) -> Result<(), String> {
     let packet = json!({"schema":"vize-upstream-produced-capture-v1","expectedRows":expected,"complete":complete,"rows":rows,"error":error});
-    let bytes = serde_json::to_vec(&packet).map_err(|error| error.to_string())?;
-    std::fs::write(path, bytes).map_err(|error| error.to_string())
+    let bytes = serde_json::to_vec(&packet).map_err(|error| error.to_compact_string())?;
+    std::fs::write(path, bytes).map_err(|error| error.to_compact_string())
 }
 
 fn run() -> Result<(), String> {
@@ -190,13 +190,14 @@ fn run() -> Result<(), String> {
     let [inputs, project, capture_file, node] = args.as_slice() else {
         return Err(
             "expected frozen inputs, controlled project, capture path and actual Node executable"
-                .to_owned(),
+                .into(),
         );
     };
-    let bytes = std::fs::read(inputs).map_err(|error| error.to_string())?;
-    let cases: Vec<Case> = serde_json::from_slice(&bytes).map_err(|error| error.to_string())?;
+    let bytes = std::fs::read(inputs).map_err(|error| error.to_compact_string())?;
+    let cases: Vec<Case> =
+        serde_json::from_slice(&bytes).map_err(|error| error.to_compact_string())?;
     if cases.len() != 36 {
-        return Err("frozen capture requires exactly 36 cases".to_owned());
+        return Err("frozen capture requires exactly 36 cases".into());
     }
     let project = PathBuf::from(project);
     let capture_file = PathBuf::from(capture_file);
@@ -224,7 +225,7 @@ fn run() -> Result<(), String> {
     );
     write_capture(&capture_file, &rows, cases.len(), true, failure)?;
     if let Some(error) = failure {
-        return Err(error.to_owned());
+        return Err(error.into());
     }
     println!("captured {} original upstream attempts", rows.len());
     Ok(())

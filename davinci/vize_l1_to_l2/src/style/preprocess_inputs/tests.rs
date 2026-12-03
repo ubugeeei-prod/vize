@@ -1,7 +1,7 @@
 use super::{OriginalPreprocessorInput, PreprocessorInputIssue, PreprocessorResultIssue};
-use alloc::{format, string::String, vec::Vec};
-use vize_l0::Allocator;
+use alloc::{format, vec::Vec};
 use vize_l0::config::{VueDialect, VueVersion};
+use vize_l0::{Allocator, String};
 use vize_l1::container::vue::{DescriptorIssueCode, DescriptorOptions, Vue};
 use vize_l1::markup::SurfaceParseOptions;
 

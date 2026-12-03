@@ -9,6 +9,7 @@ use std::{
     thread,
     time::{Duration, Instant},
 };
+use vize_l0::ToCompactString;
 
 pub(super) fn empty() -> ProcessEvidence {
     ProcessEvidence {
@@ -23,10 +24,10 @@ pub(super) fn empty() -> ProcessEvidence {
         stderr_bytes: 0,
     }
 }
-fn issue(kind: TransportIssue, message: impl ToString) -> TransportFailure {
+fn issue(kind: TransportIssue, message: impl std::fmt::Display) -> TransportFailure {
     TransportFailure {
         issue: kind,
-        message: message.to_string(),
+        message: message.to_compact_string(),
     }
 }
 #[cfg(unix)]

@@ -1,5 +1,6 @@
 use serde::Deserialize;
 use serde_json::Value;
+use vize_l0::String;
 
 /// Identity reported from the module actually resolved in the request's project.
 /// This is not a registry-integrity or supported-version qualification.

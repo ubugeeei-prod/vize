@@ -4,6 +4,7 @@ use super::{
 };
 use serde::{Deserialize, Serialize};
 use std::{ffi::OsStr, path::Path};
+use vize_l0::{String, ToCompactString};
 use vize_l1_to_l2::style::preprocess_inputs::OriginalPreprocessorInput;
 
 #[derive(Serialize, Deserialize, PartialEq, Eq)]
@@ -22,17 +23,21 @@ struct Response {
     outcome: WireOutcome,
 }
 
-fn failure(issue: TransportIssue, message: impl ToString, process: ProcessEvidence) -> Evaluation {
+fn failure(
+    issue: TransportIssue,
+    message: impl std::fmt::Display,
+    process: ProcessEvidence,
+) -> Evaluation {
     Evaluation {
         process,
         outcome: Err(TransportFailure {
             issue,
-            message: message.to_string(),
+            message: message.to_compact_string(),
         }),
     }
 }
 
-fn no_process(issue: TransportIssue, message: impl ToString) -> Evaluation {
+fn no_process(issue: TransportIssue, message: impl std::fmt::Display) -> Evaluation {
     failure(issue, message, process::empty())
 }
 
@@ -50,9 +55,9 @@ pub(super) fn evaluate(
         return no_process(TransportIssue::File, "upstream file path is not UTF-8");
     };
     let request = Request {
-        file: file.to_owned(),
-        lang: input.upstream_language().to_owned(),
-        source: input.source().to_owned(),
+        file: file.into(),
+        lang: input.upstream_language().into(),
+        source: input.source().into(),
     };
     let bytes = match serde_json::to_vec(&request) {
         Ok(bytes) => bytes,

@@ -97,7 +97,7 @@ pub enum TransportIssue {
 /// Failure retains any raw process evidence collected before it occurred.
 pub struct TransportFailure {
     issue: TransportIssue,
-    message: std::string::String,
+    message: vize_l0::String,
 }
 
 impl TransportFailure {
