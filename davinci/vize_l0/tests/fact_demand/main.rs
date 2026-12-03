@@ -8,9 +8,11 @@
 
 mod words;
 
+#[cfg(debug_assertions)]
+use vize_l0::analysis::AnalysisError;
 use vize_l0::analysis::{
-    Analysis, AnalysisConsumer, AnalysisError, AnalysisManager, AnalysisTable, Demand, GroupDesc,
-    StrataError, check_strata, undeclared_accesses,
+    Analysis, AnalysisConsumer, AnalysisManager, AnalysisTable, Demand, GroupDesc, StrataError,
+    check_strata, undeclared_accesses,
 };
 use vize_l0::pass::AnalysisId;
 use words::{
