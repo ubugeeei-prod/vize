@@ -3,6 +3,8 @@
 use super::{Diagnostics, resolve_test_tsgo_binary, snapshot_project_diagnostics};
 use vize_carton::cstr;
 
+mod contexts;
+
 const LIBS: &str = r#"import type { VNode } from "vue";
 
 type GenericProps<T> = { items: T[]; render: (item: T) => string };
@@ -38,6 +40,18 @@ export declare const LibraryTypeValue: <T>(props: TypeValueProps<T>) => VNode & 
 type TypeCallbackProps<T> = { value: T; type: (item: T) => string };
 export declare const TypeCallback: <T>(props: TypeCallbackProps<T>) => VNode;
 export declare const LibraryTypeCallback: <T>(props: TypeCallbackProps<T>) => VNode & { __ctx?: { props: TypeCallbackProps<T> } };
+
+type ContextValueProps<T> = { value: T; __ctx: { props: { label: number } }; render: (item: T) => string };
+export declare const ContextValue: <T>(props: ContextValueProps<T>) => VNode;
+export declare const LibraryContextValue: <T>(props: ContextValueProps<T>) => VNode & { __ctx?: { props: ContextValueProps<T> } };
+type ContextCallbackProps<T> = { value: T; __ctx: (item: T) => string };
+export declare const ContextCallback: <T>(props: ContextCallbackProps<T>) => VNode;
+export declare const LibraryContextCallback: <T>(props: ContextCallbackProps<T>) => VNode & { __ctx?: { props: ContextCallbackProps<T> } };
+export declare const NoProps: () => VNode;
+export declare const RequiredCtx: (props: { value: string }, ctx: { attrs: unknown }) => VNode;
+export declare const OptionalCtx: (props: { value: string }, ctx?: { attrs: unknown }) => VNode;
+export declare const OptionalProps: (props?: { value: string }) => VNode;
+export declare const RestOnly: (...args: unknown[]) => VNode;
 "#;
 
 const OPTIONS: &str = r#"{
