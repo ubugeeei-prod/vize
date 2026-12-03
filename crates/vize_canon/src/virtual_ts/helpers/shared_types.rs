@@ -39,7 +39,7 @@ shared_type_refs! {
     COMPONENT_RAW_PROPS => ("$ComponentRawProps", "$ComponentRawProps"),
     COMPONENT_EVENTS => ("$ComponentEvents", "$ComponentEvents"),
     COMPONENT_LISTENER_KEYS => ("$ComponentListenerKeys", "$ComponentListenerKeys"),
-    IS_LIBRARY_GENERIC_EXPORT => ("$IsLibraryGenericExport", "$IsLibraryGenericExport"),
+    USES_CALLABLE_PROPS => ("$UsesCallableProps", "$UsesCallableProps"),
     USAGE_PROPS => ("$UsageProps", "$UsageProps"),
     USAGE_INSTANCE_PROPS => ("$UsageInstanceProps", "$UsageInstanceProps"),
     USAGE_REQUIRED_FALLTHROUGH => ("$UsageRequiredFallthrough", "$UsageRequiredFallthrough"),

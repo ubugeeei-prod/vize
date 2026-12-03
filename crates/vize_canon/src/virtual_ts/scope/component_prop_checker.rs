@@ -171,12 +171,12 @@ pub(super) fn append_prop_checker_alias(
             if record == "Record" {
                 vize_l0::emit_ts!(
                     ts,
-                    "  type __{component_type_name}_ValueProps_{idx} = $IsLibraryGenericExport<__{component_type_name}_Component_{idx}> extends true ? Record<string, any> : __{component_type_name}_Props_{idx} & $EmitListeners<__{component_type_name}_Component_{idx}> & $PublicComponentAttrs;\n",
+                    "  type __{component_type_name}_ValueProps_{idx} = $UsesCallableProps<__{component_type_name}_Component_{idx}> extends true ? Record<string, any> : __{component_type_name}_Props_{idx} & $EmitListeners<__{component_type_name}_Component_{idx}> & $PublicComponentAttrs;\n",
                 );
             } else {
                 vize_l0::emit_ts!(
                     ts,
-                    "  type __{component_type_name}_ValueProps_{idx} = $IsLibraryGenericExport<__{component_type_name}_Component_{idx}> extends true ? {record}<string, any> : __{component_type_name}_Props_{idx} & $EmitListeners<__{component_type_name}_Component_{idx}> & $PublicComponentAttrs;\n",
+                    "  type __{component_type_name}_ValueProps_{idx} = $UsesCallableProps<__{component_type_name}_Component_{idx}> extends true ? {record}<string, any> : __{component_type_name}_Props_{idx} & $EmitListeners<__{component_type_name}_Component_{idx}> & $PublicComponentAttrs;\n",
                 );
             }
         }
@@ -190,7 +190,7 @@ pub(super) fn append_prop_checker_alias(
     // That required-fallthrough selection depends only on the component type:
     // the shared helper is evaluated once per component type, not per usage.
     let required_fallthrough = shared_types::USAGE_REQUIRED_FALLTHROUGH.select(true);
-    let is_library_generic = shared_types::IS_LIBRARY_GENERIC_EXPORT.select(hoist_shared_preamble);
+    let uses_callable_props = shared_types::USES_CALLABLE_PROPS.select(hoist_shared_preamble);
     let prop_checker = shared_types::PROP_CHECKER.select(hoist_shared_preamble);
     vize_l0::emit_ts!(
         ts,
@@ -211,12 +211,12 @@ pub(super) fn append_prop_checker_alias(
         if record == "Record" {
             vize_l0::emit_ts!(
                 ts,
-                "  type __{component_type_name}_ValueProps_{idx} = {is_library_generic}<__{component_type_name}_Component_{idx}> extends true ? Record<string, any> : __{component_type_name}_Props_{idx} & {emit_listeners}<__{component_type_name}_Component_{idx}> & $PublicComponentAttrs;\n",
+                "  type __{component_type_name}_ValueProps_{idx} = {uses_callable_props}<__{component_type_name}_Component_{idx}> extends true ? Record<string, any> : __{component_type_name}_Props_{idx} & {emit_listeners}<__{component_type_name}_Component_{idx}> & $PublicComponentAttrs;\n",
             );
         } else {
             vize_l0::emit_ts!(
                 ts,
-                "  type __{component_type_name}_ValueProps_{idx} = {is_library_generic}<__{component_type_name}_Component_{idx}> extends true ? {record}<string, any> : __{component_type_name}_Props_{idx} & {emit_listeners}<__{component_type_name}_Component_{idx}> & $PublicComponentAttrs;\n",
+                "  type __{component_type_name}_ValueProps_{idx} = {uses_callable_props}<__{component_type_name}_Component_{idx}> extends true ? {record}<string, any> : __{component_type_name}_Props_{idx} & {emit_listeners}<__{component_type_name}_Component_{idx}> & $PublicComponentAttrs;\n",
             );
         }
     }
