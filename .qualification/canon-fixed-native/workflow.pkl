@@ -1,0 +1,123 @@
+import "../../tools/ci/lib/Actions.pkl" as ci
+
+local source = "68514e7f76ae081326bda8dbd9bb8c469236a8a9"
+name = "Canon fixed native consumers"
+on { workflow_dispatch = new Dynamic {} }
+permissions {
+  contents = "read"
+  actions = "read"
+}
+jobs {
+  consumers {
+    name = "Fixed twelve real-Corsa consumers"
+    `runs-on` = ci.linuxValidation
+    `timeout-minutes` = 20
+    env {
+      CARGO_BUILD_JOBS = "24"
+      RUST_TEST_THREADS = "4"
+      VIZE_NUXT_CONFIG_ITERATIONS = "100"
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = "true"
+    }
+    steps = new Listing {
+      new Dynamic {
+        name = "Start the work deadline before setup"
+        run = #"printf 'VIZE_FIXED_NATIVE_DEADLINE_MS=%s\n' "$(( $(date +%s) * 1000 + 17 * 60 * 1000 ))" >> "$GITHUB_ENV""#
+      }
+      new Dynamic {
+        uses = ci.checkout
+        with {
+          ref = "${{ github.workflow_sha }}"
+          `sparse-checkout` = ".qualification/canon-fixed-native"
+        }
+      }
+      new Dynamic {
+        name = "Stage the immutable driver outside the source checkout"
+        run = """
+        mkdir -p "$RUNNER_TEMP/canon-fixed-native" "$RUNNER_TEMP/canon-fixed-native-evidence"
+        for file in plan.json inventory.ts inventory.test.ts verify.ts run.ts capture.ts capture.test.ts; do
+          cp ".qualification/canon-fixed-native/$file" "$RUNNER_TEMP/canon-fixed-native/$file"
+        done
+        """
+      }
+      new Dynamic {
+        uses = ci.setupNode
+        with {
+          `node-version` = "24.14.0"
+          `package-manager-cache` = false
+        }
+      }
+      new Dynamic {
+        name = "Check fixed inventory refusals"
+        run = "node --test \"$RUNNER_TEMP/canon-fixed-native/inventory.test.ts\" \"$RUNNER_TEMP/canon-fixed-native/capture.test.ts\""
+      }
+      new Dynamic {
+        uses = ci.checkout
+        with { ref = source }
+      }
+      ci.command("Materialize the complete frozen source", "git sparse-checkout disable")
+      ci.rust("1.100.0")
+      new Dynamic {
+        uses = "./.github/actions/setup-wild-http-recovery"
+        with { `wild-version` = "0.9.0" }
+      }
+      new Dynamic {
+        uses = "./.github/actions/setup-rust-sticky-cache"
+        with {
+          key = "nextest-ci"
+          `cache-key-suffix` = "${{ runner.os }}-${{ runner.arch }}"
+          `frontend-jobs` = "8"
+        }
+      }
+      ci.use("./.github/actions/cache-vp-bootstrap")
+      new Dynamic {
+        uses = ci.setupVp121
+        with {
+          version = ci.vpVersion
+          `node-version-file` = "package.json"
+          cache = true
+          `cache-save` = false
+          `run-install` = true
+        }
+      }
+      new Dynamic {
+        uses = "taiki-e/install-action@184183c2401be73c3bf42c2e61268aa5855379c1"
+        with { tool = "cargo-nextest@0.9.146" }
+      }
+      ci.command("Install the normal Pkl CLI", "npm install --global @pkl-community/pkl@0.27.2")
+      new Dynamic {
+        uses = "./.github/actions/hydrate-pinned-fixture"
+        with { fixture = "tests/_fixtures/_git/element-plus" }
+      }
+      new Dynamic {
+        name = "Execute every fixed native consumer without force-pass"
+        run = "node \"$RUNNER_TEMP/canon-fixed-native/run.ts\""
+      }
+      new Dynamic {
+        name = "Retain the exact protocol and pending snapshots"
+        `if` = "${{ always() }}"
+        run = """
+        out="$RUNNER_TEMP/canon-fixed-native-evidence"
+        mkdir -p "$out/driver"
+        cp "$RUNNER_TEMP/canon-fixed-native/"* "$out/driver/"
+        if test -d crates/vize_canon; then
+          find crates/vize_canon -type f -name '*.snap.new' -print0 > "$out/pending-snapshots.paths0"
+          if test -s "$out/pending-snapshots.paths0"; then
+            tar --null -T "$out/pending-snapshots.paths0" -czf "$out/pending-snapshots.tgz"
+            exit 1
+          fi
+        fi
+        """
+      }
+      new Dynamic {
+        uses = ci.uploadArtifact
+        `if` = "${{ always() }}"
+        with {
+          name = "canon-fixed-twelve-${{ github.run_id }}-${{ github.run_attempt }}"
+          path = "${{ runner.temp }}/canon-fixed-native-evidence"
+          `if-no-files-found` = "error"
+          `retention-days` = 7
+        }
+      }
+    }
+  }
+}

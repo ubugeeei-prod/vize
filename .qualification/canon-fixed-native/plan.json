@@ -1,0 +1,22 @@
+{
+  "source": {
+    "sha": "68514e7f76ae081326bda8dbd9bb8c469236a8a9",
+    "tree": "5f1c71bf845bb819349a80c84b9cc59e4e72b534"
+  },
+  "lib": [
+    "batch::type_checker::tests::recent_issues::library_generic_props_fallback::vnode_functions::real_vnode_functions_preserve_generic_callback_inference",
+    "batch::type_checker::tests::recent_issues::library_generic_props_fallback::vnode_functions::real_vnode_functions_report_inferred_callback_member_errors",
+    "batch::type_checker::tests::recent_issues::library_generic_props_fallback::vnode_functions::vnode_function_detection_preserves_other_declared_prop_contracts",
+    "batch::type_checker::tests::recent_issues::library_generic_props_fallback::vnode_functions::non_vnode_prop_owners_keep_existing_data_attribute_fallthrough",
+    "batch::type_checker::tests::recent_issues::library_generic_props_fallback::vnode_functions::vnode_return_fields_do_not_capture_authored_type_props",
+    "batch::type_checker::tests::recent_issues::library_generic_props_fallback::vnode_functions::authored_type_props_keep_their_inferred_callback_errors",
+    "batch::type_checker::tests::recent_issues::library_generic_props_fallback::vnode_functions::contexts::authored_context_props_stay_owned_by_the_original_function_parameter",
+    "batch::type_checker::tests::recent_issues::library_generic_props_fallback::vnode_functions::contexts::authored_context_props_retain_all_inferred_callback_errors",
+    "batch::type_checker::tests::recent_issues::library_generic_props_fallback::vnode_functions::contexts::other_function_arities_keep_the_existing_attribute_policy",
+    "batch::type_checker::tests::recent_issues::library_generic_props_fallback::vnode_functions::contexts::arity_guards_do_not_widen_declared_prop_values"
+  ],
+  "fix_history_diagnostics": [
+    "library_generic_props_fallback::old_library_generic_props_follow_the_unknown_props_policy",
+    "library_generic_props_fallback::real_vue_library_generic_props_follow_the_unknown_props_policy"
+  ]
+}
