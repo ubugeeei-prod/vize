@@ -31,7 +31,7 @@ fn snapshot_original_owner_resolves_the_authored_binding_used_by_the_host() {
             let native = observed.admitted().unwrap();
             let binding = native.binding_at_offset(target).unwrap().unwrap();
             let actual = binding.declaration().unwrap();
-            (actual.name.to_string(), actual.span)
+            (actual.name.clone(), actual.span)
         },
     );
     assert_eq!(answer.0, "café");
