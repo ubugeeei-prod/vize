@@ -30,6 +30,7 @@ function replay(
   status: number = 1,
   mutate: (cwd: string, args: string[]) => void = () => {},
   inspectFailure: (root: string) => void = () => {},
+  onAdmit: () => void = () => {},
 ) {
   const root = mkdtempSync(join(tmpdir(), "vize-lint-publication-control-"));
   try {
@@ -61,6 +62,7 @@ function replay(
       mutate(cwd, args);
       if (cwd.endsWith("-fixed"))
         return {
+          admit: onAdmit,
           receipt: { status: 0 },
           stderr: "",
           stdout: JSON.stringify([
@@ -68,6 +70,7 @@ function replay(
           ]),
         };
       return {
+        admit: onAdmit,
         receipt: { status },
         stderr: "",
         stdout: JSON.stringify(change([structuredClone(expected)])),
@@ -82,7 +85,35 @@ function replay(
 }
 
 test("configured witness requires all eight positive/fixed complete reports", () => {
-  assert.equal(replay().observed.length, 8);
+  let admitted = 0;
+  assert.equal(
+    replay(undefined, undefined, undefined, undefined, () => {
+      admitted++;
+    }).observed.length,
+    8,
+  );
+  assert.equal(admitted, 8);
+});
+
+test("failure of the last witness cannot admit any earlier cache owner", () => {
+  let invocations = 0,
+    admitted = 0;
+  assert.throws(() =>
+    replay(
+      undefined,
+      undefined,
+      (cwd) => {
+        if (++invocations === 8)
+          writeFileSync(join(cwd, "src/VBindProp.vue"), "late source mutation");
+      },
+      undefined,
+      () => {
+        admitted++;
+      },
+    ),
+  );
+  assert.equal(invocations, 8);
+  assert.equal(admitted, 0);
 });
 test("zero diagnostic publication is refused", () => assert.throws(() => replay(() => [])));
 test("an extra diagnostic is refused", () =>

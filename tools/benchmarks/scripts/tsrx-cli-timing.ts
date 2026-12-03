@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import type { BenchmarkLane } from "./compare-pr-lanes.ts";
-import { withObservationCache, type ObservationCache } from "./pr-performance-invocation-cache.ts";
+import type { ObservationCache } from "./pr-performance-invocation-cache.ts";
+import { withRetainedObservationCache } from "./tsrx-observation/cache-lifecycle.ts";
 import { writeJson } from "./pr-performance-observation-evidence.ts";
 import { runCliInvocation } from "./tsrx-cli-invocation.ts";
 import { requireNativeCache, type nativeCache } from "./tsrx-cli-native-cache.ts";
@@ -43,6 +44,7 @@ export function measureCliLanes(
         const role = (label: string) =>
           control === "aa" ? "base" : control === "hh" ? "head" : label;
         const execute = (caches?: { base: ObservationCache; head: ObservationCache }) => {
+          const admissions: (() => void)[] = [];
           const expectedStatus: Record<string, number> = {};
           const call = (
             label: "base" | "head",
@@ -82,6 +84,7 @@ export function measureCliLanes(
                 );
               }
             }
+            admissions.push(run.admit);
             return run.receipt;
           };
           if (check)
@@ -128,32 +131,39 @@ export function measureCliLanes(
             memory,
           };
           writeJson(join(out, "partial-lanes.json"), lanes);
+          for (const admit of admissions) admit();
         };
         if (mode === "fresh") execute();
         else {
           const owned: string[] = [];
-          try {
-            withObservationCache(task.cwd, (base) =>
-              withObservationCache(task.cwd, (head) => {
-                owned.push(base.root, head.root);
-                assert.notEqual(base.root, head.root);
-                writeJson(join(out, `${id}-owners.json`), {
-                  mode: "independent arm roots; two quiet primes per arm",
-                  base,
-                  head,
-                  roles: [role("base"), role("head")],
-                  home: "preserved",
-                });
-                execute({ base, head });
-              }),
-            );
-          } finally {
-            assert(
-              owned.every((root) => !existsSync(root)),
-              "primed owner cleanup failed",
-            );
-            writeJson(join(out, `${id}-cleanup.json`), { roots: owned, removed: true });
-          }
+          withRetainedObservationCache(
+            task.cwd,
+            join(out, "cache-owners", id, "base"),
+            (base, admitBase) =>
+              withRetainedObservationCache(
+                task.cwd,
+                join(out, "cache-owners", id, "head"),
+                (head, admitHead) => {
+                  owned.push(base.root, head.root);
+                  assert.notEqual(base.root, head.root);
+                  writeJson(join(out, `${id}-owners.json`), {
+                    mode: "independent arm roots; two quiet primes per arm",
+                    base,
+                    head,
+                    roles: [role("base"), role("head")],
+                    home: "preserved",
+                  });
+                  execute({ base, head });
+                  admitHead();
+                  admitBase();
+                },
+              ),
+          );
+          assert(
+            owned.every((root) => !existsSync(root)),
+            "primed owner cleanup failed",
+          );
+          writeJson(join(out, `${id}-cleanup.json`), { roots: owned, removed: true });
         }
       }
   }

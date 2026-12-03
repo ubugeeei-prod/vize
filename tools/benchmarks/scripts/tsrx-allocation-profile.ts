@@ -1,7 +1,8 @@
+import { fatalUtf8 } from "./tsrx-cli-schema.ts";
 /** Distinct allocation-only binaries; the timed/Ir observer remains unchanged. */
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { spawnSync } from "node:child_process";
+import { captureProcessWithFiles } from "./tsrx-observation/retained-process-capture.ts";
 import { copyFileSync, readFileSync, writeFileSync } from "node:fs";
 import { captureBuild } from "./tsrx-build-capture.ts";
 import { join } from "node:path";
@@ -54,7 +55,8 @@ export function allocationProfiles(root: string, evidence: string, profile: stri
       binary: saved,
       timeoutMs: 10 * 60_000,
     });
-    const records = readFileSync(stdoutPath, "utf8").trim().split("\n").map(parse).map(object);
+    fatalUtf8(readFileSync(stderrPath));
+    const records = fatalUtf8(readFileSync(stdoutPath)).trim().split("\n").map(parse).map(object);
     const artifacts = records.filter(
       (row) =>
         row.reason === "compiler-artifact" && object(row.target).name === "tsrx_alloc_profile",
@@ -97,24 +99,33 @@ export function allocationProfiles(root: string, evidence: string, profile: stri
     const observations: Record<string, Record<string, unknown>[]> = { base: [], head: [] };
     for (let pair = 0; pair < 3; pair++) {
       for (const side of pair % 2 ? ["head", "base"] : ["base", "head"]) {
-        const child = spawnSync(
-          binaries[side]!.path,
-          [join(root, "base/tests/_fixtures/tsrx/mount"), lane],
-          { encoding: "buffer", timeout: 60_000, maxBuffer: 16 * 1024 * 1024 },
-        );
         const prefix = join(evidence, `allocation-${lane}-${pair}-${side}`);
-        writeFileSync(prefix + ".stdout.bin", child.stdout ?? Buffer.alloc(0));
-        writeFileSync(prefix + ".stderr.bin", child.stderr ?? Buffer.alloc(0));
-        writeFileSync(
-          prefix + ".status.json",
-          JSON.stringify({
-            status: child.status,
-            signal: child.signal,
-            error: child.error?.message ?? null,
-            binary: binaries[side],
-          }) + "\n",
+        const command = [binaries[side]!.path, join(root, "base/tests/_fixtures/tsrx/mount"), lane];
+        const env = Object.fromEntries(
+          Object.entries(process.env).filter(
+            ([key]) => !key.startsWith("TSRX_OBSERVER_") && !key.startsWith("VIZE_PREFLIGHT_"),
+          ),
         );
-        assert.equal(child.error, undefined);
+        const child = captureProcessWithFiles({
+          command,
+          supervisor: [
+            "/usr/bin/timeout",
+            "--foreground",
+            "--signal=TERM",
+            "--kill-after=2s",
+            "60s",
+            ...command,
+          ],
+          cwd: root,
+          env,
+          rawDir: prefix + ".transport",
+          stdoutFile: prefix + ".stdout.bin",
+          stderrFile: prefix + ".stderr.bin",
+          nativeOutcomeFile: prefix + ".status.json",
+          observerTimeoutMs: 80_000,
+          phase: "separate allocation observer",
+        });
+        assert.equal(child.error, null);
         assert.equal(child.signal, null);
         assert.equal(child.status, 0);
         const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });

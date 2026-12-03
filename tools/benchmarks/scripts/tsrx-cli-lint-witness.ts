@@ -9,7 +9,7 @@ type Invoke = (
   cwd: string,
   threads: number | "max",
   id: string,
-) => { stdout: string; stderr: string; receipt: { status: number | null } };
+) => { stdout: string; stderr: string; receipt: { status: number | null }; admit?: () => void };
 const hash = (bytes: Uint8Array): string => createHash("sha256").update(bytes).digest("hex");
 
 export function verifyLintPublication(root: string, work: string, out: string, invoke: Invoke) {
@@ -56,6 +56,7 @@ export function verifyLintPublication(root: string, work: string, out: string, i
     { name: "fixed", source: Buffer.from(fixed), status: 0, packet: clean },
   ];
   const observed: unknown[] = [];
+  const admissions: (() => void)[] = [];
   for (const row of cases) {
     const cwd = join(work, `lint-publication-${row.name}`);
     mkdirSync(join(cwd, "src"), { recursive: true });
@@ -113,6 +114,7 @@ export function verifyLintPublication(root: string, work: string, out: string, i
           sourceSha256: hash(before.source),
           configSha256: hash(before.config),
         });
+        if (run.admit) admissions.push(run.admit);
       }
   }
   assert.equal(observed.length, 8);
@@ -134,5 +136,6 @@ export function verifyLintPublication(root: string, work: string, out: string, i
     latencyOrNativeCacheProof: false,
   };
   writeFileSync(join(evidence, "report.json"), JSON.stringify(report, null, 2) + "\n");
+  for (const admit of admissions) admit();
   return report;
 }

@@ -1,6 +1,7 @@
+import { fatalUtf8 } from "./tsrx-cli-schema.ts";
 /** Fresh normal CLI builds, with no observer injection or profiling features. */
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { boundedCommand } from "./tsrx-observation/command.ts";
 import { captureBuild } from "./tsrx-build-capture.ts";
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -14,7 +15,7 @@ const out = join(root, "tsrx-cli-evidence");
 assert.ok(!existsSync(out));
 mkdirSync(out);
 const run = (command: string, args: string[], cwd = root): string =>
-  execFileSync(command, args, { cwd, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }).trim();
+  boundedCommand(command, args, cwd, out).trim();
 const digest = (path: string): string =>
   createHash("sha256").update(readFileSync(path)).digest("hex");
 const write = (name: string, value: unknown): void => {
@@ -97,7 +98,8 @@ for (const side of ["base", "head"] as const) {
     binary,
     timeoutMs: 40 * 60_000,
   });
-  const records = readFileSync(stdoutPath, "utf8").split("\n").filter(Boolean).map(json);
+  fatalUtf8(readFileSync(stderrPath));
+  const records = fatalUtf8(readFileSync(stdoutPath)).split("\n").filter(Boolean).map(json);
   const artifacts = records.flatMap((value) =>
     record(value) &&
     value.reason === "compiler-artifact" &&
@@ -180,7 +182,7 @@ for (const side of ["base", "head"] as const) {
   };
   write(`build-${side}.json`, receipts[side]);
 }
-execFileSync("sync");
+boundedCommand("sync", [], root, out, 60_000);
 write("builds.json", {
   driverSha: process.env.DRIVER_SHA,
   profile,

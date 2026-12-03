@@ -5,7 +5,8 @@ import { verifyLintPublication } from "./tsrx-cli-lint-witness.ts";
 import { runCliInvocation } from "./tsrx-cli-invocation.ts";
 import { fullCheckProbe, verifyRuntimeAuthority } from "./tsrx-cli-check-probe.ts";
 import type { ObservationCache } from "./pr-performance-invocation-cache.ts";
-import { execFileSync } from "node:child_process";
+import { boundedProcess } from "./tsrx-observation/command.ts";
+import { verifyObserverPlan } from "./tsrx-observation/plan.ts";
 import {
   cpSync,
   existsSync,
@@ -20,7 +21,7 @@ import {
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { makeTasks } from "./compare-pr-lanes.ts";
-import { qualifyCheck } from "./pr-performance-observation-check.ts";
+import { qualifyOwnedCheck } from "./tsrx-owned-check-controls.ts";
 import {
   corpusInventory,
   observationEnvironment,
@@ -30,6 +31,7 @@ import {
 
 const root = process.cwd(),
   out = join(root, "tsrx-cli-evidence");
+const observerPlan = verifyObserverPlan(root);
 const json = (text: string): unknown => JSON.parse(text);
 const record = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -59,7 +61,7 @@ const generatorEntry = join(
 );
 const generated = join(process.env.RUNNER_TEMP!, "pr-performance-inputs");
 assert.ok(!existsSync(generated));
-execFileSync(process.execPath, [generatorEntry], { cwd: root, env: process.env, stdio: "inherit" });
+boundedProcess(process.execPath, [generatorEntry], root, out, 60_000);
 renameSync(generated, sfc);
 const config = object(json(readFileSync(join(sfc, "tsconfig.json"), "utf8")));
 object(object(config.compilerOptions).paths).vue = [vue];
@@ -84,6 +86,7 @@ const inputs = {
 writeJson(join(out, "inputs.json"), inputs);
 verifyRuntimeAuthority(root, backend, vue, sfc, inputs.sfc);
 writeJson(join(out, "runtime.json"), {
+  observerPlan,
   backend: { path: backend, sha256: sha256(backend) },
   vue: { path: vue, packageJsonSha256: sha256(join(vue, "package.json")) },
   driver: sha256(new URL(import.meta.url).pathname),
@@ -127,6 +130,7 @@ function invoke(
     cache,
   );
 }
+const publicationAdmissions: (() => void)[] = [];
 function outputPacket(side: string, cwd: string, id: string, expected: number) {
   const written = join(work, "build-output");
   rmSync(written, { recursive: true, force: true });
@@ -162,6 +166,7 @@ function outputPacket(side: string, cwd: string, id: string, expected: number) {
     assert.equal(packet.output.errors.length, 0);
   }
   writeJson(join(out, `${id}.json`), packets);
+  publicationAdmissions.push(run.admit);
   return packets;
 }
 const parity: Record<string, unknown> = {};
@@ -189,6 +194,7 @@ for (const threads of [1, "max"] as const) {
     const packet = json(run.stdout);
     assert.ok(array(packet) && packet.length > 0, "lint packet must be nonempty");
     writeJson(join(out, `lint-${threads}-${side}.json`), packet);
+    publicationAdmissions.push(run.admit);
     return { status: run.receipt.status, packet };
   });
   assert.deepEqual(packets[1], packets[0], `lint ${threads} full diagnostics changed`);
@@ -211,12 +217,14 @@ for (const threads of [1, "max"] as const) {
       filter: (path) => !path.split("/").includes("node_modules"),
       verbatimSymlinks: true,
     });
+    publicationAdmissions.push(run.admit);
     return files;
   });
   assert.deepEqual(formatted[1], formatted[0], `format ${threads} emitted bytes changed`);
 }
 const lintPublication = verifyLintPublication(root, work, out, invoke);
 assert.equal(lintPublication.observed.length, 8);
+for (const admit of publicationAdmissions.splice(0)) admit();
 const tasks = makeTasks(sfc, "")
   .filter((task) => task.enabled !== false)
   .map((task) => ({ ...task, cwd: sfc }));
@@ -243,7 +251,7 @@ for (const task of tasks.filter((task) => task.id.startsWith("check"))) {
       (side) =>
         [
           side,
-          qualifyCheck({
+          qualifyOwnedCheck({
             binary: binaries[side],
             backend,
             vueDir: vue,
@@ -300,6 +308,7 @@ const report = {
     "normal whole CLI, preserved HOME/toolchain, fresh process; fresh application cache for all lanes plus independent per-side warm check roots; warm OS file cache; exact output and diagnostic packets; no threshold-based acceptance",
 };
 writeJson(join(out, "report.json"), report);
+for (const admit of publicationAdmissions.splice(0)) admit();
 console.log(
   JSON.stringify(
     Object.fromEntries(

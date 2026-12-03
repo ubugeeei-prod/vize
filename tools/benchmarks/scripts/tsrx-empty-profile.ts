@@ -1,6 +1,8 @@
+import { fatalUtf8 } from "./tsrx-cli-schema.ts";
 /** Independent exact-source public API qualification; no threshold-based acceptance. */
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { boundedCommand } from "./tsrx-observation/command.ts";
+import { verifyObserverPlan } from "./tsrx-observation/plan.ts";
 import { captureBuild } from "./tsrx-build-capture.ts";
 import { createHash } from "node:crypto";
 import {
@@ -20,6 +22,7 @@ const root = process.cwd(),
   evidence = join(root, "tsrx-empty-evidence");
 assert.ok(!existsSync(evidence));
 mkdirSync(evidence);
+const observerPlan = verifyObserverPlan(root);
 const baseSha = process.env.BASE_SHA!,
   headSha = process.env.HEAD_SHA!;
 const driver = join(root, "tools/benchmarks/scripts/tsrx-empty-profile.rs");
@@ -30,7 +33,7 @@ const description =
     ? "ci-opt (opt-level=3, thin LTO, 16 codegen units)"
     : "shipped release (opt-level=3, fat LTO, one codegen unit)";
 const run = (command: string, args: string[], cwd = root): string =>
-  execFileSync(command, args, { cwd, encoding: "utf8", maxBuffer: 128 * 1024 * 1024 }).trim();
+  boundedCommand(command, args, cwd, evidence).trim();
 const sha256 = (file: string): string =>
   createHash("sha256").update(readFileSync(file)).digest("hex");
 const write = (name: string, value: unknown): void =>
@@ -86,7 +89,8 @@ for (const label of roles) {
       timeoutMs: 15 * 60_000,
     },
   );
-  const records = readFileSync(stdoutPath, "utf8").split("\n").filter(Boolean).map(json);
+  fatalUtf8(readFileSync(stderrPath));
+  const records = fatalUtf8(readFileSync(stdoutPath)).split("\n").filter(Boolean).map(json);
   const executable = records.flatMap((value) =>
     record(value) &&
     value.reason === "compiler-artifact" &&
@@ -101,7 +105,7 @@ for (const label of roles) {
   binaries[label] = binary;
 }
 // Flush both copied images before resident/dirty memory samples.
-execFileSync("sync");
+boundedCommand("sync", [], root, evidence, 60_000);
 const corpus = join(root, "base/tests/_fixtures/tsrx/mount");
 const inputs = readdirSync(corpus)
   .filter((file) => file.endsWith(".tsrx"))
@@ -278,6 +282,7 @@ for (const [lane, iterations] of countedWorkloads) {
 }
 const allocations = allocationProfiles(root, evidence, profile);
 const report = {
+  observerPlan,
   base_sha: baseSha,
   head_sha: headSha,
   driver_sha: process.env.DRIVER_SHA,

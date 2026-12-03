@@ -1,6 +1,8 @@
 /** Exact source/lock custody and positive functional witnesses before performance. */
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
+import { boundedProcess } from "./tsrx-observation/command.ts";
+import { fatalUtf8 } from "./tsrx-cli-schema.ts";
+import { verifyObserverPlan, PROSPECTIVE_PLAN } from "./tsrx-observation/plan.ts";
 import { createHash } from "node:crypto";
 import {
   copyFileSync,
@@ -17,12 +19,15 @@ const root = process.cwd(),
   out = join(root, "tsrx-functional-evidence");
 assert.ok(!existsSync(out));
 mkdirSync(out);
+const observerPlan = verifyObserverPlan(root);
+writeFileSync(join(out, "observer-plan-binding.json"), JSON.stringify(observerPlan) + "\n");
+copyFileSync(join(root, PROSPECTIVE_PLAN), join(out, "frozen-prospective-observer-plan.json"));
 copyFileSync(
   join(root, "tools/benchmarks/tsrx-safe-qualification-plan.json"),
   join(out, "frozen-plan.json"),
 );
 const git = (cwd: string, args: string[]): string =>
-  execFileSync("git", args, { cwd, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }).trim();
+  fatalUtf8(boundedProcess("git", args, cwd, out, 60_000).stdout).trim();
 const hash = (bytes: Uint8Array): string => createHash("sha256").update(bytes).digest("hex");
 const write = (name: string, value: unknown): void =>
   writeFileSync(join(out, name), JSON.stringify(value, null, 2) + "\n");
@@ -65,9 +70,7 @@ for (const role of ["base", "head", "driver"]) {
     .filter((path) => lockName.test(path))
     .map((path) => ({
       path,
-      sha256: hash(
-        execFileSync("git", ["show", `HEAD:${path}`], { cwd, maxBuffer: 128 * 1024 * 1024 }),
-      ),
+      sha256: hash(boundedProcess("git", ["show", `HEAD:${path}`], cwd, out, 60_000).stdout),
     }));
   sources[role] = { sha, tree: git(cwd, ["rev-parse", "HEAD^{tree}"]), locks };
   write("source-preflight.json", { sources, complete: false });
@@ -81,7 +84,7 @@ assert.deepEqual(sources.head.locks, sources.base.locks);
 assert.deepEqual(sources.driver.locks, sources.base.locks);
 write("source-preflight.json", { sources, complete: true });
 const head = join(root, "head");
-execFileSync("git", ["merge-base", "--is-ancestor", sources.base.sha, "HEAD"], { cwd: head });
+boundedProcess("git", ["merge-base", "--is-ancestor", sources.base.sha, "HEAD"], head, out, 60_000);
 assert.equal(git(head, ["rev-parse", "HEAD^"]), "b6bd0f8c220acd8588100eaced70e4cc577d70c5");
 assert.equal(git(head, ["rev-parse", "HEAD^^"]), "9d1db133a8ad824e3f95d47a8d299ff65d2cbeb9");
 assert.equal(
@@ -140,11 +143,7 @@ if (process.argv.includes("--custody-only")) {
   process.exit(0);
 }
 function command(label: string, executable: string, args: string[]): string {
-  const result = spawnSync(executable, args, {
-    cwd: head,
-    encoding: "utf8",
-    maxBuffer: 128 * 1024 * 1024,
-  });
+  const result = boundedProcess(executable, args, head, out);
   writeFileSync(join(out, `${label}.stdout`), result.stdout ?? "");
   writeFileSync(join(out, `${label}.stderr`), result.stderr ?? "");
   write(`${label}.json`, {
@@ -152,12 +151,12 @@ function command(label: string, executable: string, args: string[]): string {
     args,
     status: result.status,
     signal: result.signal,
-    error: result.error?.message ?? null,
+    error: result.error,
   });
-  assert.equal(result.error, undefined);
+  assert.equal(result.error, null);
   assert.equal(result.signal, null);
-  assert.equal(result.status, 0, result.stderr);
-  return result.stdout;
+  assert.equal(result.status, 0, fatalUtf8(result.stderr));
+  return fatalUtf8(result.stdout);
 }
 command("rustfmt", "cargo", ["fmt", "--all", "--check"]);
 const rust = command("l4", "cargo", [
