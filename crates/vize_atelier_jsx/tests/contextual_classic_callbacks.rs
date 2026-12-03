@@ -1,9 +1,6 @@
 //! Actual compiler handoff retains parent-loop state and original call links.
 #![expect(
     clippy::expect_used,
-    clippy::disallowed_macros,
-    clippy::disallowed_methods,
-    clippy::disallowed_types,
     reason = "integration assertions inspect complete generated modules and decoded maps"
 )]
 
