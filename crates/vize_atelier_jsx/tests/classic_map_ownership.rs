@@ -64,3 +64,46 @@ fn classic_callback_owners_match_babel_through_mounted_updates() {
     assert_eq!(receipt["cases"], 6);
     assert_eq!(receipt["phases"], 24);
 }
+
+#[test]
+fn ordinary_sfc_callback_and_template_scopes_preserve_the_complete_ssr_module() {
+    use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode, options::CustomElementMatcher};
+    use vize_atelier_sfc::{
+        SfcCompileOptions, SfcParseOptions, SfcScriptOutputMode, compile_sfc_for_adapter, parse_sfc,
+    };
+    let source = include_str!(
+        "../../../tests/_fixtures/differential/compiler/jsx-classic-map-scope-control-12477/Layout.vue.txt"
+    );
+    let parse = SfcParseOptions {
+        filename: "Layout.vue".into(),
+        ..Default::default()
+    };
+    let descriptor = parse_sfc(source, parse.clone()).expect("authored SFC scope control");
+    let mut options = SfcCompileOptions {
+        parse,
+        ..Default::default()
+    };
+    options.script.id = Some("Layout.vue".into());
+    options.template.id = Some("Layout.vue".into());
+    options.template.ssr = true;
+    options.template.compiler_options = Some(Default::default());
+    options.style.id = "Layout.vue".into();
+    let result = compile_sfc_for_adapter(
+        &descriptor,
+        options,
+        TemplateSyntaxMode::Standard,
+        CustomElementMatcher::default(),
+        CodegenOptions::default(),
+        SfcScriptOutputMode::SeparateTemplate,
+    )
+    .expect("ordinary SFC compiler");
+    assert!(result.errors.is_empty(), "{:?}", result.errors);
+    assert!(result.warnings.is_empty(), "{:?}", result.warnings);
+    assert_eq!(
+        result.code.as_str(),
+        include_str!(
+            "../../../tests/_fixtures/differential/compiler/jsx-classic-map-scope-control-12477/module.expected.txt"
+        ),
+        "complete independently frozen ordinary script/template scope control"
+    );
+}

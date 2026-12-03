@@ -5,8 +5,6 @@
 //! comment conversion.
 
 mod comment_rewrite;
-#[cfg(test)]
-mod compound_element_tests;
 mod generate;
 pub(crate) mod helpers;
 mod prefix_bindings;
@@ -24,8 +22,8 @@ pub use comment_rewrite::convert_line_comments_to_block;
 pub use generate::generate_event_handler;
 pub(crate) use generate::is_member_handler;
 use scope_prefix::{contains_slot_param_scope_prefix, strip_scope_prefixes_for_slot_params};
-use vize_l0::String;
 use vize_l0::ToCompactString;
+use vize_l0::{Span, String, ensure_sufficient_stack};
 
 /// Generate expression node (simple or compound).
 pub fn generate_expression(ctx: &mut CodegenContext, expr: &ExpressionNode<'_>) {
@@ -60,7 +58,7 @@ pub fn generate_compound_expression(
                         .checked_add(u32::try_from(s.len()).ok()?)
                         .map(|end| (start, end))
                 }) {
-                    ctx.push_linked(s, vize_l0::Span::new(start, end));
+                    ctx.push_linked(s, Span::new(start, end));
                     source_cursor = Some(end);
                 } else {
                     source_cursor = None;
@@ -139,7 +137,7 @@ pub(crate) fn generate_compound_element(
     ctx: &mut CodegenContext,
     element: &crate::ElementNode<'_>,
 ) {
-    vize_l0::ensure_sufficient_stack(|| super::element::generate_element(ctx, element));
+    ensure_sufficient_stack(|| super::element::generate_element(ctx, element));
 }
 
 /// Generate simple expression with static string escaping, TypeScript stripping,
@@ -177,3 +175,6 @@ pub fn generate_simple_expression(ctx: &mut CodegenContext, exp: &SimpleExpressi
         ctx.push_expression(&content, exp.loc.span);
     }
 }
+
+#[cfg(test)]
+mod compound_element_tests;

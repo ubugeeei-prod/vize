@@ -1,5 +1,5 @@
 //! Ordinary JSX tool scopes; this does not select Native retained callbacks.
-#![cfg(feature = "native")]
+#![cfg(feature = "maestro")]
 #![expect(clippy::expect_used, reason = "fixture assertions fail by panicking")]
 #![expect(
     clippy::disallowed_types,
@@ -9,8 +9,10 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use lsp_types::Position;
 use serde::Deserialize;
-use tower_lsp::lsp_types::{Location, Position, Url};
+use serde_json::Value;
+use url::Url;
 use vize_canon::{CorsaBridge, CorsaBridgeConfig};
 use vize_maestro::ide::jsx::{JsxReferencesService, JsxService};
 use vize_maestro::ide::{IdeContext, position_to_offset};
@@ -49,14 +51,14 @@ struct Parameters {
 #[serde(deny_unknown_fields)]
 struct Reference {
     params: Parameters,
-    result: Vec<Location>,
+    result: Vec<Value>,
 }
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Definition {
     position: Position,
-    result: Location,
+    result: Value,
 }
 
 fn corsa(workspace: &Path) -> PathBuf {
@@ -126,7 +128,10 @@ fn classic_map_scope_control_preserves_complete_authored_navigation() {
                 Some(bridge.clone()),
             )
             .await;
-            assert_eq!(actual, Some(row.result), "complete authored locations");
+            assert_eq!(
+                serde_json::to_value(actual).expect("complete reference response"),
+                serde_json::to_value(row.result).expect("complete authored locations")
+            );
         }
         let definition: Definition =
             serde_json::from_str(&materialize(DEFINITION)).expect("complete definition response");

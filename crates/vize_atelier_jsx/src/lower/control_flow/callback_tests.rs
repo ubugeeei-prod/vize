@@ -61,6 +61,7 @@ fn owner_sensitive_callbacks_keep_the_original_receiver_function_and_exact_sourc
         "function(value) { return <i data-arrow={(() => [this, arguments[1], new.target])()}>{value}</i>; }",
         "function callback(value) { return <i data-self={(function nested() { return callback; })()}>{value}</i>; }",
         r#"function(value) { return <i title="<b/>">{arguments[1]}<b>{value}</b></i>; }"#,
+        r#"function(value) { return <i title={"&amp;"}>{arguments[1]}</i>; }"#,
     ] {
         let call = vize_l0::cstr!("(getRows()).map(/* 前置 */ {callback} /* 尾 */)");
         for (tag, before, after) in [("ul", "", ""), ("Local", "<b>before</b>", "<b>after</b>")] {
@@ -141,8 +142,17 @@ fn ordinary_classic_arrows_independent_owners_and_equal_spelling_shadows_keep_ol
             vize_l0::cstr!("{:?}", old.roots.first().unwrap().root)
         );
         assert!(matches!(children(&actual), [TemplateChildNode::For(_)]));
-        assert!(!actual.roots.first().unwrap().vdom_value_children);
-        assert!(actual.roots.first().unwrap().l2.is_ok());
+        let actual_root = actual.roots.first().unwrap();
+        let old_root = old.roots.first().unwrap();
+        assert_eq!(
+            actual_root.vdom_value_children,
+            old_root.vdom_value_children
+        );
+        assert_eq!(
+            vize_l0::cstr!("{:?}", actual_root.l2),
+            vize_l0::cstr!("{:?}", old_root.l2)
+        );
+        assert!(actual_root.l2.is_ok());
     }
 }
 
@@ -212,6 +222,10 @@ fn components_fragments_slots_custom_directives_and_styles_keep_the_old_route() 
         "<i>{arguments[1]}{wrap(<b/>)}</i>",
         "<i>{arguments[1]}{...[<b/>]}</i>",
         "<i>{arguments[1]}{...children}</i>",
+        "<i title=\"&amp;\">{arguments[1]}</i>",
+        "<i>{arguments[1]}&amp;</i>",
+        "<i>{arguments[1]}left\rright</i>",
+        "<i>{arguments[1]}left\r\nright</i>",
         "<i>{arguments[1]}<style scoped>{'b{}'}</style></i>",
     ] {
         let source = vize_l0::cstr!(
@@ -359,6 +373,13 @@ fn neutral_babel_and_vapor_private_callers_do_not_acquire_the_new_child() {
 fn retained_root_state_cannot_disable_the_next_ordinary_root() {
     let source = "const App = () => <ul>{rows.map(function(value) { return <i>{arguments[1]}</i>; })}</ul>; const Next = () => <p>{value}</p>;";
     let arena = Allocator::default();
+    let old = lower(
+        &arena,
+        source,
+        false,
+        JsxCompatMode::Native,
+        JsxOutputMode::Vdom,
+    );
     let output = lower(
         &arena,
         source,
@@ -367,10 +388,20 @@ fn retained_root_state_cannot_disable_the_next_ordinary_root() {
         JsxOutputMode::Vdom,
     );
     assert_eq!(output.roots.len(), 2);
+    assert_eq!(output.roots.len(), old.roots.len());
     let mut roots = output.roots.iter();
     let first = roots.next().unwrap();
     assert!(first.vdom_value_children && first.l2.is_err());
     let next = roots.next().unwrap();
-    assert!(next.l2.is_ok());
-    assert!(!next.vdom_value_children);
+    let old_next = old.roots.iter().nth(1).unwrap();
+    assert_eq!(next.vdom_value_children, old_next.vdom_value_children);
+    assert_eq!(
+        vize_l0::cstr!("{:?}", next.root),
+        vize_l0::cstr!("{:?}", old_next.root)
+    );
+    assert_eq!(
+        vize_l0::cstr!("{:?}", next.l2),
+        vize_l0::cstr!("{:?}", old_next.l2)
+    );
+    assert!(next.l2.as_ref().unwrap().native);
 }

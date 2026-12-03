@@ -2043,7 +2043,7 @@
               "vue3-sfc",
               "html-template"
             ],
-            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect; retained ordinary JS callback and distinct template loop scope"
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
           }
         ]
       }

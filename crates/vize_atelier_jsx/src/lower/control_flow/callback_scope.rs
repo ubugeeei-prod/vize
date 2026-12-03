@@ -146,7 +146,19 @@ impl<'a> Visit<'a> for SupportedMarkup {
         self.supported = false;
     }
     fn visit_jsx_attribute_value(&mut self, value: &oxc_ast::ast::JSXAttributeValue<'a>) {
+        // The prior L2 route and core emitter have different quoted entity
+        // policies. Keep that existing route until cooking is shared.
+        if let oxc_ast::ast::JSXAttributeValue::StringLiteral(string) = value
+            && string.value.as_str().contains('&')
+        {
+            self.supported = false;
+            return;
+        }
         self.opaque(|this| ensure_sufficient_stack(|| walk::walk_jsx_attribute_value(this, value)));
+    }
+    fn visit_jsx_text(&mut self, text: &oxc_ast::ast::JSXText<'a>) {
+        let value = text.value.as_str();
+        self.supported &= !value.contains('&') && !value.contains('\r');
     }
     fn visit_jsx_expression_container(
         &mut self,

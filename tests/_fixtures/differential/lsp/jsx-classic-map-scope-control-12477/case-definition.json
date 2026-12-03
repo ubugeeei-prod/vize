@@ -3,8 +3,8 @@
   "id": "lsp/regression/jsx-classic-map-scope-control-12477-definition",
   "provenance": {
     "fixCommit": "ec062b5343ba8ce917b3c621124f6516ae05a0cb",
-    "witnessPath": "crates/vize_maestro/tests/jsx_classic_map_scope_control.rs",
-    "witnessTest": "classic_map_scope_control_preserves_complete_authored_navigation",
+    "witnessPath": "crates/vize/tests/check_native_lsp_jsx_classic_map_scope.rs",
+    "witnessTest": "check_native_lsp_jsx_classic_map_scope::classic_map_scope_control_preserves_complete_authored_navigation",
     "inputOrigin": "New ordinary classic map lexical-scope control for #12477; original main source revision, not a captured native runtime result",
     "contractOrigin": "Independently authored physical UTF-16 declaration/use coordinates and complete Location response vectors; no generated metadata"
   },

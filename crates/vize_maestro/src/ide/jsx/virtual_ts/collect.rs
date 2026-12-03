@@ -144,7 +144,7 @@ fn collect_compound(compound: &CompoundExpressionNode<'_>, out: &mut Vec<JsxEmit
                 }
             }
             CompoundExpressionChild::Element(element) => {
-                vize_carton::ensure_sufficient_stack(|| collect_element(element, out));
+                vize_l0::ensure_sufficient_stack(|| collect_element(element, out));
             }
             CompoundExpressionChild::Compound(compound) => collect_compound(compound, out),
             CompoundExpressionChild::Interpolation(interpolation) => {

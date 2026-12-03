@@ -3554,7 +3554,7 @@
       },
       "case": {
         "path": "jsx-classic-map-scope-control-12477/case-definition.json",
-        "sha256": "dd306a5aa29176b41acc7cb830675d0e0399719ca2b42652213fa5b546ee7ab5"
+        "sha256": "494a90719fb5b24a7a895f99c5cdc7be68a963777232d553573f9a000b82a96f"
       },
       "requestCount": 1,
       "initializationOptions": {
@@ -3602,7 +3602,7 @@
       },
       "case": {
         "path": "jsx-classic-map-scope-control-12477/case-references.json",
-        "sha256": "c03ff75e01f5ea98ad30c7d41de5e838aa7051036a4116069d6030538f589d71"
+        "sha256": "f1f103769b4fd6ad3744809fdb0b9d2d14c34c942eb2d66837562a437a782baf"
       },
       "requestCount": 8,
       "initializationOptions": {
