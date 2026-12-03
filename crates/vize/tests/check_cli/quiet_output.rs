@@ -81,6 +81,26 @@ fn expected(diagnostics: Value) -> Value {
     })
 }
 
+fn progress(root: &Path) -> String {
+    format!(
+        "Building Corsa virtual project for 1 files under {}...\nRunning Corsa diagnostics for 1 files...\n",
+        root.display()
+    )
+}
+
+fn expected_pattern_warning() -> Value {
+    json!({
+        "files":[{"file":"src/App.vue","diagnostics":[
+            "warning:2:55 [TS2322] Type 'boolean' is not assignable to type '{ \"Unreachable v-when\": never; }'. (source: <template v-match=\"state\"><p v-when=\"'a'\"/><p v-when=\"'a'\"/><p v-when=\"'b'\"/></template>)"
+        ]}],
+        "programs":[{"root":".","tsconfig":"tsconfig.json","compilerOptions":{
+            "strict":true,"target":"ES2022","module":"ESNext",
+            "moduleResolution":"bundler","noEmit":true
+        },"files":["src/App.vue"]}],
+        "errorCount":0,"warningCount":1,"fileCount":1
+    })
+}
+
 #[test]
 fn quiet_text_preserves_errors_repair_and_profile_while_quiet_json_keeps_full_messages() {
     let Some(runtime) = resolve_test_corsa_path() else {
@@ -124,7 +144,12 @@ fn quiet_text_preserves_errors_repair_and_profile_while_quiet_json_keeps_full_me
     ] {
         let output = run(&root, &runtime, label, &args);
         assert_eq!(output.status.code(), Some(1));
-        assert_eq!(output.stderr, b"");
+        let stderr = if label == "invalid-json" {
+            progress(&root)
+        } else {
+            String::new()
+        };
+        assert_eq!(std::str::from_utf8(&output.stderr).unwrap(), stderr);
         assert_eq!(
             serde_json::from_slice::<Value>(&output.stdout).unwrap(),
             expected(errors.clone())
@@ -169,21 +194,9 @@ fn quiet_text_preserves_real_pattern_warning_counts_and_max_warning_failure() {
     vite_config::write(&root, r#"{"experimentals":{"patternedTemplate":true}}"#);
     let plain = run(&root, &runtime, "warning-json", &["--format", "json"]);
     assert_eq!(plain.status.code(), Some(0));
-    assert_eq!(plain.stderr, b"");
+    assert_eq!(std::str::from_utf8(&plain.stderr).unwrap(), progress(&root));
     let packet: Value = serde_json::from_slice(&plain.stdout).unwrap();
-    assert_eq!(packet["errorCount"], 0);
-    assert_eq!(packet["warningCount"], 1);
-    assert_eq!(packet["fileCount"], 1);
-    assert_eq!(
-        packet["files"][0]["diagnostics"].as_array().unwrap().len(),
-        1
-    );
-    assert!(
-        packet["files"][0]["diagnostics"][0]
-            .as_str()
-            .unwrap()
-            .contains("v-when")
-    );
+    assert_eq!(packet, expected_pattern_warning());
     let quiet_json = run(
         &root,
         &runtime,
