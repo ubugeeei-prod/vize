@@ -265,6 +265,29 @@ export type $IsLibraryGenericExport<C> = C extends
         ? true
         : false
     : false;
+export type $UsesCallableProps<C> =
+  $IsLibraryGenericExport<C> extends true
+    ? true
+    : C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true }
+      ? false
+      : C extends abstract new (...args: any[]) => any
+        ? false
+        : C extends (...args: any[]) => infer __R
+          ? 0 extends 1 & __R
+            ? false
+            : __R extends {
+                  type: unknown;
+                  props: unknown;
+                  key: unknown;
+                  children: unknown;
+                  component: unknown;
+                  el: unknown;
+                  shapeFlag: number;
+                  patchFlag: number;
+                }
+              ? true
+              : false
+          : false;
 // Per-usage aliases over `typeof Component`; `NoInfer<C>` and `keyof (C & {})` keep them non-distributive.
 export type $UsageProps<C> =
   NoInfer<C> extends { __vizeCheck: infer __F }
@@ -307,7 +330,7 @@ export type $PropChecker<C, P, T> =
           : __F extends (...args: any[]) => any
             ? __F
             : (props: $ComponentCheckProps<P, T>) => void
-      : $IsLibraryGenericExport<C> extends true
+      : $UsesCallableProps<C> extends true
         ? [$LiteralKeys<T>] extends [never]
           ? C | ((props: T) => void)
           : C
