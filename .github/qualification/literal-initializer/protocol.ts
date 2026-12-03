@@ -1,9 +1,9 @@
 export const sources = {
   base: { sha: "2217833dea32907f4b4fe933bd62c6dd01ea0648", tree: "95377e43842f2df79ebc414cb9effa43c123b7ab" },
-  head: { sha: "bb7a9dbbe513f4d4b9eb45ab5580b67e7681ce87", tree: "4d1b339a203e762247c8a71f55c8640606aa10a6" },
+  head: { sha: "fd06a102c1bb541d5e8d1af6783bcab62fc5abbd", tree: "140f9791ddb718d32a62f579d98cba1b9227590b" },
 } as const;
 export type Role = keyof typeof sources;
-export const patchSha256 = "8c5c4f14f389d06bdbd18f91a903f87e5374a39625564b3f35da18e5de03d924";
+export const patchSha256 = "f68c090531991bcfd68ee8b28c9cf82797198b3c3d1bbbeb7fc7f118a8c10bda";
 export const locks = [
   ["Cargo.lock", "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941"],
   ["crates/vize_incremental/providers/graph/Cargo.lock", "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282"],
@@ -46,6 +46,7 @@ export const protocol = {
   perProcessProducts: { directRows: 238, directJudgments: 204, directOutsideSlots: 34, editorTypeErrors: 148, editorLintDiagnostics: 148, editorHovers: 6 },
   decision: "all complete packets equal; every candidate allocation/live/peak no greater than its paired baseline; EACH of three candidate Ir repeats no greater than EACH of three baseline Ir repeats per case (all 180 comparisons); no tolerance, discarded sample, retry, selected draw, minimum or average",
   causalProtocolChange: "47210773362 remains FAILED under its original exact-repeat protocol and stable empty-case regression; independent raw attribution isolated within-source two-Ir variation to an unchanged 176-byte Mutation copy in actual DocumentStore.open; this prospective protocol keeps that entire copy/window/env/parser and compares all nine source-repeat pairs rather than requiring identical within-source repeats; no historical data can qualify this source",
+  causalSourceChange: "47221698149 remains FAILED: canonical refusal sharing alone left the empty-case constructor codegen unchanged and did not fix its one-Ir increase; this source adds an ordinary inline hint to the general L2 forwarding constructor; its actual effect is unproven until fresh measurement under the unchanged v2 gates",
   poststate: "all final source/provider/lock/tool/driver receipts captured before aggregate performance acceptance or refusal",
   guest, buildSourceDateEpoch: "1795532544", rust: "1.100.0", node: "24.14.0",
   budgetReuse: "8a15781296b725703de6f5c0931f89635aa9f62e; actual three Linux controls required anew before Cargo",
