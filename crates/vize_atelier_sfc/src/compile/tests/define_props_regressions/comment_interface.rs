@@ -61,3 +61,42 @@ fn reported_interface_props_ignore_comment_delimiters() {
         }
     }
 }
+
+#[test]
+fn trailing_line_comments_preserve_runtime_props() {
+    let reported = include_str!(
+        "../../../../../../tests/_fixtures/differential/compiler/props-trailing-line-comment/App.vue.txt"
+    );
+    for declaration in ["interface Props", "type Props ="] {
+        for newline in ["\n", "\r\n", "\r", "\u{2028}", "\u{2029}"] {
+            let source = reported
+                .replace("interface Props", declaration)
+                .replace('\n', newline);
+            let control = source.replace(" // note", "");
+            for ssr in [false, true] {
+                let options = SfcCompileOptions {
+                    template: TemplateCompileOptions {
+                        ssr,
+                        ..Default::default()
+                    },
+                    ..Default::default()
+                };
+                let compile = |source: &str| {
+                    let descriptor = parse_sfc(source, SfcParseOptions::default()).unwrap();
+                    let result = crate::compile_sfc(&descriptor, options.clone()).unwrap();
+                    assert!(result.errors.is_empty(), "{:?}", result.errors);
+                    assert!(result.warnings.is_empty(), "{:?}", result.warnings);
+                    result.code
+                };
+                let expected = compile(&control);
+                assert!(expected.contains("a: { type: String, required: true }"));
+                assert!(expected.contains("b: { type: String, required: false }"));
+                assert_eq!(
+                    compile(&source),
+                    expected,
+                    "{declaration}, {newline:?}, ssr={ssr}"
+                );
+            }
+        }
+    }
+}

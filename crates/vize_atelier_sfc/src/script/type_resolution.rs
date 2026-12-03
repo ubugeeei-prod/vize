@@ -128,7 +128,8 @@ pub(crate) fn resolve_type_args(
     let mut result = String::with_capacity(trimmed.len() + 4);
     result.push_str("{ ");
     result.push_str(trimmed);
-    result.push_str(" }");
+    // A line comment must end before the generated closing brace.
+    result.push_str(if trimmed.contains("//") { "\n}" } else { " }" });
     result
 }
 
