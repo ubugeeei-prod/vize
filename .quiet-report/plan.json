@@ -1,14 +1,15 @@
 {
-  "version": 1,
+  "version": 2,
   "base": "ec062b5343ba8ce917b3c621124f6516ae05a0cb",
-  "head": "9e36a590ae0b843ecd26238bd8bb244f46176020",
+  "head": "84f03df9ad7b9658a1b8e0e0588f9ff3b9be4ce9",
   "sourceTestCheckpoint": "2efdc7dc23c8d052274170553158067796106478",
   "testOnlyControlCorrection": "9e36a590ae0b843ecd26238bd8bb244f46176020 pins legitimate nonquiet progress and strengthens the whole warning packet; runtime unchanged8cd. First8cd CI failures and automatic observation47176647127 remain retained, not pooled into this one prospective supplement.",
-  "scope": "Prospective current-main quiet nonJSON rendering change; all old66/c0 HOLD results remain unchanged.",
+  "scope": "Prospective new-source count-only quiet nonJSON change; all old66/c0 HOLD results remain unchanged.",
+  "priorProspectiveFailure": "Run47182544871 at9ea1/source9e36 remains FAIL/HOLD: its JS-only clean fixture yielded1000 main.ts TS2307 imports; affected diagnostic max lane pairedmedian+5.9626%, singleRSS+9.9148%. Its entire112calls/raw/ELFs/ZIP1b1f27fd remain separate and are not pooled/replaced. New source84f additionally removes accepted-diagnostic cloning/storage and two counting scans on quiet paths; no attribution of prior noise to those operations.",
   "observer": "Unmodified current-main collectObservation and its per-invocation supported-cache-root helper/build recipes.",
   "corpora": {
     "diagnostics": "Existing generateCorpus1000 output and normal complete1001-file program, with pinned Vue path; original errors must remain positive and every full base/head packet equal.",
-    "clean": "Same existing generateCorpus1000 membership/config/main, replacing each SFC with existing SFC_TEMPLATES[0] and a unique Hello World index; complete1001-file program must have0errors/0warnings."
+    "clean": "Same existing generateCorpus1000 membership/config/main, replacing each SFC with existing SFC_TEMPLATES[0], changing only its script setup tag to lang=ts and a unique Hello World index. This explicitly corrects the prior JS-only fixture's unresolved .vue imports. Complete1001-file program must have0errors/0warnings in TWO full-json side controls before any supplementary timing, and again in all collector baseline packets."
   },
   "tasks": ["check", "check-max"],
   "arguments": "Existing makeTasks quiet NONJSON args, --no-config and actual pinned --corsa-path; check has --servers1, max stays unpinned.",
@@ -19,7 +20,7 @@
     "rssSamplesPerSide": 1
   },
   "primaryCalls": { "wall": 96, "warmup": 8, "rss": 8, "total": 112 },
-  "independentControls": "Unchanged collector runs baseline-full plus four invalid/repair classes plus full-corpus plant for each side/lane/corpus. Supplement additionally compares entire raw baseline JSON including programs/options, authenticates every quiet summary/status, and requires exact fixed primary sample counts.",
+  "independentControls": "Two additional clean full-json preflight controls (base/head, servers1, same existing runObservation/fresh roots) must pass zero counts, full1001-file coverage, complete program and exact side parity before any supplementary timing; they are outside the112primarycalls. Unchanged collector then runs baseline-full plus four invalid/repair classes plus full-corpus plant for each side/lane/corpus. Supplement additionally compares entire raw baseline JSON including programs/options, authenticates every quiet summary/status, and requires exact fixed primary sample counts.",
   "environment": "Unchanged observationEnvironment; HOME preserved, GOMAXPROCS inherited8, RAYON1/max per original lane, NO_COLOR/VIZE_BENCH/locale unchanged. Every invocation starts with fresh independent Canon/XDG/TMP roots; no claimed OS-page-cache flush or cold500ms qualification.",
   "interpretation": "Existing paired-median estimator and unchanged5% advisory hint; this collector remains measurements-only. Report all4cells/complete vectors plus separate one-sample RSS honestly. No hidden confirmation run, AA correction, favorable repeat, sample extension, historic offset or pooled old data. Any diagnostic/status/input/custody mismatch fails; material regression candidates hold the product for investigation.",
   "retention": "All outputs, status/environment/cache receipts, complete public packets and normal build recipes are archived by the existing workflow; source delta/plan additionally copied. Existing observer limitations (buffered UTF8, advisory-only, one RSS sample, caches outside supported roots) are explicit and are not retroactively strengthened.",

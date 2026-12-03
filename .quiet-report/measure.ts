@@ -6,9 +6,15 @@ import { generateCorpus, SFC_TEMPLATES } from "../tools/benchmarks/scripts/gener
 import { collectObservation } from "../tools/benchmarks/scripts/pr-performance-observation.ts";
 import {
   corpusInventory,
+  observationEnvironment,
+  runObservation,
   sha256,
   writeJson,
 } from "../tools/benchmarks/scripts/pr-performance-observation-evidence.ts";
+import {
+  assertFileCoverage,
+  checkPacket,
+} from "../tools/benchmarks/scripts/pr-performance-observation-check.ts";
 
 const required = (name: string): string => {
   const value = process.env[name];
@@ -38,9 +44,11 @@ const clean = join(temporary, "quiet-report-clean-inputs");
 assert(!existsSync(clean));
 generateCorpus({ fileCount: 1000, benchDir: clean });
 assert(SFC_TEMPLATES[0]?.includes("Hello World"));
+assert(SFC_TEMPLATES[0].includes("<script setup>"));
+const cleanTemplate = SFC_TEMPLATES[0].replace("<script setup>", '<script setup lang="ts">');
 for (let index = 0; index < 1000; index++) {
   const name = `Component${String(index).padStart(4, "0")}.vue`;
-  writeFileSync(join(clean, name), SFC_TEMPLATES[0].replace("Hello World", `Hello World ${index}`));
+  writeFileSync(join(clean, name), cleanTemplate.replace("Hello World", `Hello World ${index}`));
 }
 const configPath = join(clean, "tsconfig.json"),
   config = JSON.parse(readFileSync(configPath, "utf8"));
@@ -53,6 +61,49 @@ const normal = (side: "base" | "head") =>
     "ci-opt",
     "vize",
   );
+// These two correctness controls finish before any supplementary timing.
+// Preserve every byte/status using the same unchanged fresh-cache observer.
+const cleanPackets: unknown[] = [];
+for (const side of ["base", "head"] as const) {
+  const invocation = runObservation({
+    executable: normal(side),
+    args: [
+      "check",
+      ".",
+      "--quiet",
+      "--servers",
+      "1",
+      "--tsconfig",
+      configPath,
+      "--no-config",
+      "--corsa-path",
+      required("OBSERVATION_CORSA"),
+      "--format",
+      "json",
+    ],
+    cwd: clean,
+    env: observationEnvironment(1),
+    rawDir: join(output, "clean-preflight", side),
+    timeoutMs: 120_000,
+  });
+  assert.equal(invocation.receipt.status, 0);
+  assert.equal(invocation.receipt.signal, null);
+  assert.equal(invocation.receipt.error, null);
+  assert.equal(invocation.stderr, "");
+  const packet = checkPacket(invocation.stdout);
+  assert.equal(packet.fileCount, 1001);
+  assert.equal(packet.errorCount, 0);
+  assert.equal(packet.warningCount, 0);
+  assertFileCoverage(
+    packet,
+    Array.from({ length: 1000 }, (_, index) => `Component${String(index).padStart(4, "0")}.vue`),
+  );
+  const complete = JSON.parse(invocation.stdout);
+  assert.equal(complete.programs.length, 1);
+  assert.equal(complete.programs[0].files.length, 1001);
+  cleanPackets.push(complete);
+}
+assert.deepEqual(cleanPackets[0], cleanPackets[1]);
 const duration = "[0-9]+(?:\\.[0-9]+)?(?:ns|µs|ms|s)";
 const summary = new RegExp(
   `^\\n([✗✓]) Type checked 1001 files in ${duration} \\(collect: ${duration}, imports: ${duration}, gen: ${duration}, corsa: ${duration}\\)\\n((?:  [^\\n]+\\n)+)$`,
