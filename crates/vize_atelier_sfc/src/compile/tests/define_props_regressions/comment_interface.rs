@@ -68,13 +68,23 @@ fn trailing_line_comments_preserve_runtime_props() {
         "../../../../../../tests/_fixtures/differential/compiler/props-trailing-line-comment/App.vue.txt"
     );
     for declaration in ["interface Props", "type Props ="] {
-        for newline in ["\n", "\r\n", "\r", "\u{2028}", "\u{2029}"] {
+        for (ending, newline) in [
+            ("lf", "\n"),
+            ("crlf", "\r\n"),
+            ("cr", "\r"),
+            ("line-separator", "\u{2028}"),
+            ("paragraph-separator", "\u{2029}"),
+        ] {
             let source = reported
                 .replace("interface Props", declaration)
                 .replace('\n', newline);
             let control = source.replace(" // note", "");
             for ssr in [false, true] {
                 let options = SfcCompileOptions {
+                    parse: SfcParseOptions {
+                        filename: "Layout.vue".into(),
+                        ..Default::default()
+                    },
                     template: TemplateCompileOptions {
                         ssr,
                         ..Default::default()
@@ -82,17 +92,22 @@ fn trailing_line_comments_preserve_runtime_props() {
                     ..Default::default()
                 };
                 let compile = |source: &str| {
-                    let descriptor = parse_sfc(source, SfcParseOptions::default()).unwrap();
+                    let descriptor = parse_sfc(source, options.parse.clone()).unwrap();
                     let result = crate::compile_sfc(&descriptor, options.clone()).unwrap();
                     assert!(result.errors.is_empty(), "{:?}", result.errors);
                     assert!(result.warnings.is_empty(), "{:?}", result.warnings);
                     result.code
                 };
-                let expected = compile(&control);
-                assert!(expected.contains("a: { type: String, required: true }"));
-                assert!(expected.contains("b: { type: String, required: false }"));
+                let target = if ssr { "ssr" } else { "dom" };
+                let expected = std::fs::read_to_string(
+                    std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                        .join("../../tests/_fixtures/differential/compiler/props-trailing-line-comment")
+                        .join(format!("{target}-{ending}.expected.txt")),
+                )
+                .unwrap();
+                assert_eq!(compile(&control).as_str(), expected);
                 assert_eq!(
-                    compile(&source),
+                    compile(&source).as_str(),
                     expected,
                     "{declaration}, {newline:?}, ssr={ssr}"
                 );
