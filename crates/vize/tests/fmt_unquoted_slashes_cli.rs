@@ -5,8 +5,12 @@ use std::{fs, path::Path, process::Command};
 
 const CASES: [(&str, &str); 5] = [
     (
-        "<template><a href=/docs>hello</a></template>",
-        "<template>\n  <a href=\"/docs\">hello</a>\n</template>\n",
+        include_str!(
+            "../../../tests/_fixtures/differential/formatter/sfc-unquoted-attribute-slashes/App.vue.txt"
+        ),
+        include_str!(
+            "../../../tests/_fixtures/differential/formatter/sfc-unquoted-attribute-slashes/reference.expected.txt"
+        ),
     ),
     (
         "<template><img src=/icons/add.svg></template>",

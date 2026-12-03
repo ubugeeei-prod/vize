@@ -5651,6 +5651,127 @@
       ]
     },
     {
+      "id": "formatter/sfc/unquoted-attribute-slashes",
+      "state": "active",
+      "targets": [
+        "fmt"
+      ],
+      "inputs": {
+        "root": "sfc-unquoted-attribute-slashes",
+        "files": [
+          {
+            "path": "App.vue.txt",
+            "sha256": "dbc40648956a8cc98f815ca642246bfdc70ea2f2b034a5f46315de372d82914b",
+            "role": "entry",
+            "kind": "vue",
+            "runtimeFileName": "App.vue"
+          }
+        ],
+        "config": []
+      },
+      "provenance": {
+        "commits": [
+          {
+            "sha": "ec062b5343ba8ce917b3c621124f6516ae05a0cb",
+            "role": "pre-fix-base",
+            "paths": [
+              "crates/vize_glyph/src/template/formatter/tags.rs"
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "kind": "repository-authored-regression",
+            "path": "crates/vize/tests/fmt_unquoted_slashes_cli.rs",
+            "symbol": "formatting_unquoted_slashes_preserves_complete_compiled_modules"
+          }
+        ]
+      },
+      "witnesses": [
+        {
+          "path": "crates/vize/tests/fmt_unquoted_slashes_cli.rs",
+          "symbol": "formatting_unquoted_slashes_preserves_complete_compiled_modules",
+          "executor": "rust-test",
+          "asserts": [
+            "full-output-bytes",
+            "idempotence",
+            "check-exit-and-streams",
+            "complete-compiled-module-byte-equality"
+          ],
+          "limitations": [
+            "Exact-source Actions execution remains required."
+          ]
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "unquoted-attribute-values"
+            ],
+            "selector": "default Vue version with --no-config"
+          }
+        ]
+      },
+      "adapters": {
+        "legacy": "formatter-cli-v1",
+        "native": null,
+        "reasons": {
+          "legacy": "Source-built CLI checks the complete authored output on three passes.",
+          "native": "No verified native formatter adapter at this base; unsupported is nonpass."
+        }
+      },
+      "expectations": {
+        "legacy": {
+          "state": "pending",
+          "artifacts": [
+            {
+              "path": "sfc-unquoted-attribute-slashes/reference.expected.txt",
+              "sha256": "37b80c2c197494612b91f99d8c337e1c3cf41aa2e967b0a14806ad6fb60e2628",
+              "role": "repository-authored-regression-reference",
+              "provenance": {
+                "path": "crates/vize/tests/fmt_unquoted_slashes_cli.rs",
+                "symbol": "formatting_unquoted_slashes_preserves_complete_compiled_modules",
+                "assertion": "Slash remains in the href value; the complete formatted SFC and compiled module are preserved."
+              },
+              "mediaType": "text/x-vue",
+              "runtimeFileName": "App.vue"
+            }
+          ],
+          "contract": "formatter-byte-output-v1",
+          "fields": [
+            "reference-full-output-bytes",
+            "candidate-cli-output-bytes",
+            "3-pass-idempotence"
+          ],
+          "missingFields": [
+            "structured-FormatResult.changed is not compared by the CLI adapter"
+          ],
+          "referenceState": "independently-authored-complete-output; exact-source Actions required"
+        }
+      },
+      "comparison": {
+        "contract": "formatter-byte-output-v1",
+        "requiredFacets": [
+          "full-output-bytes",
+          "idempotence"
+        ],
+        "transportMappings": []
+      },
+      "scenarios": [
+        {
+          "id": "initial",
+          "inputRef": "App.vue",
+          "operations": []
+        }
+      ]
+    },
+    {
       "id": "formatter/sfc/vue2-7-filter-chain",
       "state": "active",
       "targets": [
