@@ -4,6 +4,8 @@ name: Quiet check report observation
 # Measurements only. This workflow is deliberately independent of Check,
 # merge_group, release gates, and the existing historical benchmark budgets.
 on:
+  pull_request:
+    types: [opened, synchronize, reopened]
   workflow_dispatch:
     inputs:
       base_sha:
