@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         timeout-minutes: ${{ fromJSON(steps.source-budget.outputs.minutes) }}
         with:
-          ref: 1f2db64a0007b134e895b2e6af915c5159c5af81
+          ref: cd6196b54660c51276b1d744ea089e54e8ba70dd
           path: head
           fetch-depth: 0
       - name: Bound observer setup and controls by the remaining work clock
@@ -82,7 +82,7 @@ jobs:
           VIZE_QUALIFICATION_STEP_CEILING_MINUTES: '31'
           VIZE_QUALIFICATION_BUDGET_RECEIPT: js-string-correctness/work-budget.json
         run: node --input-type=module < tools/benchmarks/scripts/patina-scoped-budget.ts
-      - name: Link and execute public API, full L0 units, affected binaries and strict Clippy
+      - name: Execute opt-in public API and both default/feature suites with full Clippy
         timeout-minutes: ${{ fromJSON(steps.work-budget.outputs.controller-minutes) }}
         run: node tools/benchmarks/scripts/js-string-correctness.ts
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
@@ -121,7 +121,7 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         timeout-minutes: ${{ fromJSON(steps.source-budget.outputs.minutes) }}
         with:
-          ref: 1f2db64a0007b134e895b2e6af915c5159c5af81
+          ref: cd6196b54660c51276b1d744ea089e54e8ba70dd
           path: head
           fetch-depth: 0
       - name: Bound baseline checkout by the remaining work clock
