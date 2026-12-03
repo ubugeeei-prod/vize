@@ -2,6 +2,7 @@
   "schema": 1,
   "consumers": [
     "$CallableProp",
+    "$CallablePropsResolver",
     "$ClosedEmit",
     "$ClosedEmitFactory",
     "$ComponentEvents",
@@ -23,7 +24,7 @@
     "$PropChecker",
     "$PropValue",
     "$PropValueOr",
-    "$PropsResolver",
+    "$PropsResolverFor",
     "$PropsSelector",
     "$ProvidedSlotChildren",
     "$RefInstanceFactory",
@@ -142,15 +143,15 @@
         },
         {
           "path": "virtual-ts.d.cts",
-          "sha256": "cf9b1a99472eaf9b88fabc92f0814fa35685430b621d1a3e08121a66d3efd9d2"
+          "sha256": "fe818ab72d787f3735cf9da198876d14dbad4c2d2032c728e7389aac20430df9"
         },
         {
           "path": "virtual-ts.d.mts",
-          "sha256": "cf9b1a99472eaf9b88fabc92f0814fa35685430b621d1a3e08121a66d3efd9d2"
+          "sha256": "fe818ab72d787f3735cf9da198876d14dbad4c2d2032c728e7389aac20430df9"
         },
         {
           "path": "virtual-ts.d.ts",
-          "sha256": "cf9b1a99472eaf9b88fabc92f0814fa35685430b621d1a3e08121a66d3efd9d2"
+          "sha256": "fe818ab72d787f3735cf9da198876d14dbad4c2d2032c728e7389aac20430df9"
         }
       ]
     },
@@ -210,7 +211,7 @@
         },
         {
           "path": "virtual-ts.d.ts",
-          "sha256": "cf9b1a99472eaf9b88fabc92f0814fa35685430b621d1a3e08121a66d3efd9d2"
+          "sha256": "fe818ab72d787f3735cf9da198876d14dbad4c2d2032c728e7389aac20430df9"
         }
       ]
     },
@@ -266,7 +267,7 @@
         },
         {
           "path": "virtual-ts.d.ts",
-          "sha256": "cf9b1a99472eaf9b88fabc92f0814fa35685430b621d1a3e08121a66d3efd9d2"
+          "sha256": "fe818ab72d787f3735cf9da198876d14dbad4c2d2032c728e7389aac20430df9"
         }
       ]
     }
