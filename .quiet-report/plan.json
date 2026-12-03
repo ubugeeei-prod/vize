@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "base": "ec062b5343ba8ce917b3c621124f6516ae05a0cb",
+  "head": "8cd66154e5cff35af7ae4200b406ac95d0d8052e",
+  "sourceTestCheckpoint": "2efdc7dc23c8d052274170553158067796106478",
+  "scope": "Prospective current-main quiet nonJSON rendering change; all old66/c0 HOLD results remain unchanged.",
+  "observer": "Unmodified current-main collectObservation and its per-invocation supported-cache-root helper/build recipes.",
+  "corpora": {
+    "diagnostics": "Existing generateCorpus1000 output and normal complete1001-file program, with pinned Vue path; original errors must remain positive and every full base/head packet equal.",
+    "clean": "Same existing generateCorpus1000 membership/config/main, replacing each SFC with existing SFC_TEMPLATES[0] and a unique Hello World index; complete1001-file program must have0errors/0warnings."
+  },
+  "tasks": ["check", "check-max"],
+  "arguments": "Existing makeTasks quiet NONJSON args, --no-config and actual pinned --corsa-path; check has --servers1, max stays unpinned.",
+  "samplesPerCorpusAndLane": {
+    "warmupsPerSide": 1,
+    "timingPairs": 12,
+    "order": "AB for even pair indices, BA for odd; sequential, no overlapping base/head calls",
+    "rssSamplesPerSide": 1
+  },
+  "primaryCalls": { "wall": 96, "warmup": 8, "rss": 8, "total": 112 },
+  "independentControls": "Unchanged collector runs baseline-full plus four invalid/repair classes plus full-corpus plant for each side/lane/corpus. Supplement additionally compares entire raw baseline JSON including programs/options, authenticates every quiet summary/status, and requires exact fixed primary sample counts.",
+  "environment": "Unchanged observationEnvironment; HOME preserved, GOMAXPROCS inherited8, RAYON1/max per original lane, NO_COLOR/VIZE_BENCH/locale unchanged. Every invocation starts with fresh independent Canon/XDG/TMP roots; no claimed OS-page-cache flush or cold500ms qualification.",
+  "interpretation": "Existing paired-median estimator and unchanged5% advisory hint; this collector remains measurements-only. Report all4cells/complete vectors plus separate one-sample RSS honestly. No hidden confirmation run, AA correction, favorable repeat, sample extension, historic offset or pooled old data. Any diagnostic/status/input/custody mismatch fails; material regression candidates hold the product for investigation.",
+  "retention": "All outputs, status/environment/cache receipts, complete public packets and normal build recipes are archived by the existing workflow; source delta/plan additionally copied. Existing observer limitations (buffered UTF8, advisory-only, one RSS sample, caches outside supported roots) are explicit and are not retroactively strengthened.",
+  "workflow": "One prospective workflow_dispatch on a validation-only ref derived from the existing workflow, with fixed source inputs; original whole-CLI collector unchanged. Normal PR CI/observer still required independently. Validation-only files are not part of the product PR."
+}

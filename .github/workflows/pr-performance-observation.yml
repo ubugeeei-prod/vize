@@ -1,12 +1,9 @@
-# DO NOT EDIT. Generated from tools/config/pkl/workflows/checks/pr-performance-observation.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
-name: PR performance observation
+# Validation-only descendant of the current-main observer; never part of the product PR.
+name: Quiet check report observation
 
 # Measurements only. This workflow is deliberately independent of Check,
 # merge_group, release gates, and the existing historical benchmark budgets.
 on:
-  pull_request:
-    types: [opened, synchronize, reopened]
   workflow_dispatch:
     inputs:
       base_sha:
@@ -87,8 +84,14 @@ jobs:
       - name: Validate measurement and source custody controls
         working-directory: driver
         run: node --test tests/tooling/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-build.test.ts
+      - name: Require the prospective exact source and fixed workload registration
+        working-directory: driver
+        run: node .quiet-report/measure.ts --verify-only
       - name: Build normal source binaries in independent fresh targets
         run: . "${{ env.VIZE_CI_FILES }}/build-normal-source-binaries-in-independent-fresh-targets.sh"
+      - name: Retain actual normal source executables and native provider
+        working-directory: driver
+        run: node .quiet-report/retain.ts
       - name: Validate identical normal build recipes
         run: . "${{ env.VIZE_CI_FILES }}/validate-identical-normal-build-recipes.sh"
       - name: Generate identical public inputs and pin the native runtime
@@ -96,6 +99,9 @@ jobs:
         run: . "${{ env.VIZE_CI_FILES }}/generate-identical-public-inputs-and-pin-the-native-runtime.sh"
       - name: Observe alternating latency, separate memory, and binary sizes
         run: . "${{ env.VIZE_CI_FILES }}/observe-alternating-latency-separate-memory-and-binary-sizes.sh"
+      - name: Observe the fixed quiet diagnostic and clean workloads
+        working-directory: driver
+        run: node .quiet-report/measure.ts
       - name: Publish the observation summary
         if: always()
         run: . "${{ env.VIZE_CI_FILES }}/publish-the-observation-summary.sh"
@@ -105,7 +111,7 @@ jobs:
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
-          name: pr-performance-${{ github.event.pull_request.number || 'manual' }}-${{ env.HEAD_SHA }}-${{ github.run_attempt }}
+          name: quiet-report-${{ env.HEAD_SHA }}-${{ github.run_attempt }}
           path: |
             performance-observation.tgz
             performance-observation/measurements/summary.md
