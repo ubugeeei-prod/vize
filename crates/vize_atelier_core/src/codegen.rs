@@ -49,6 +49,7 @@ pub use expression::convert_line_comments_to_block;
 // lane's deliberately weaker const rule diverges (`consts_templates`),
 // so the oracle is this function itself rather than a drift-prone copy.
 pub use helpers::is_constant_simple_expression;
+pub use helpers::is_runtime_helper_alias;
 // Shared with the dialect-gated Vue 2 filter transform, which builds the same
 // `_filter_<name>` asset id the codegen preamble declares.
 pub use entry::{

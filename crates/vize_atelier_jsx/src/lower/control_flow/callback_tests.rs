@@ -1,0 +1,375 @@
+//! Source-owned classic callbacks; no emitter or runtime execution here.
+
+use crate::lower::BabelLoweringOptions;
+use crate::{JsxCompatMode, JsxLang, JsxOutputMode, LowerOutput, LoweringOptions};
+use vize_l0::Allocator;
+use vize_relief::{CompoundExpressionChild, CompoundExpressionNode, TemplateChildNode};
+
+fn lower<'a>(
+    arena: &'a Allocator,
+    source: &'a str,
+    retain: bool,
+    compat: JsxCompatMode,
+    mode: JsxOutputMode,
+) -> LowerOutput<'a> {
+    let parse = oxc_allocator::Allocator::default();
+    crate::lower_source_with_options(
+        arena,
+        &parse,
+        source,
+        JsxLang::Jsx,
+        LoweringOptions {
+            compat,
+            default_mode: mode,
+            babel: BabelLoweringOptions {
+                vdom_lane: true,
+                retain_classic_map_callbacks: retain,
+                ..Default::default()
+            },
+            ..Default::default()
+        },
+    )
+    .0
+    // The caller's OXC arena is dropped before inspecting produced nodes.
+}
+
+fn children<'o, 'a>(output: &'o LowerOutput<'a>) -> &'o [TemplateChildNode<'a>] {
+    let root = output.roots.first().unwrap();
+    let [TemplateChildNode::Element(element)] = root.root.children.as_slice() else {
+        panic!("one outer element");
+    };
+    &element.children
+}
+
+fn retained<'o, 'a>(output: &'o LowerOutput<'a>) -> &'o CompoundExpressionNode<'a> {
+    children(output)
+        .iter()
+        .find_map(|child| match child {
+            TemplateChildNode::CompoundExpression(compound) => Some(&**compound),
+            _ => None,
+        })
+        .unwrap()
+}
+
+#[test]
+fn owner_sensitive_callbacks_keep_the_original_receiver_function_and_exact_source_chunks() {
+    for callback in [
+        "function(value) { return <i data-index={arguments[1]}>{arguments[2].length}</i>; }",
+        "function(value) { 'use strict'; return (<i>{String(this)}</i>); }",
+        "function callback(value) { return <i>{callback.name}</i>; }",
+        "function(value) { return <i>{new.target}</i>; }",
+        "function(value) { return <i data-arrow={(() => [this, arguments[1], new.target])()}>{value}</i>; }",
+        "function callback(value) { return <i data-self={(function nested() { return callback; })()}>{value}</i>; }",
+        r#"function(value) { return <i title="<b/>">{arguments[1]}<b>{value}</b></i>; }"#,
+    ] {
+        let call = vize_l0::cstr!("(getRows()).map(/* 前置 */ {callback} /* 尾 */)");
+        for (tag, before, after) in [("ul", "", ""), ("Local", "<b>before</b>", "<b>after</b>")] {
+            let source = vize_l0::cstr!(
+                "const callback = 'outer'; const App = () => <{tag}>{before}{{{call}}}{after}</{tag}>;"
+            );
+            let arena = Allocator::default();
+            let old = lower(
+                &arena,
+                &source,
+                false,
+                JsxCompatMode::Native,
+                JsxOutputMode::Vdom,
+            );
+            assert!(
+                children(&old)
+                    .iter()
+                    .any(|child| matches!(child, TemplateChildNode::For(_)))
+            );
+            let actual = lower(
+                &arena,
+                &source,
+                true,
+                JsxCompatMode::Native,
+                JsxOutputMode::Vdom,
+            );
+            assert!(actual.diagnostics.is_empty(), "{:?}", actual.diagnostics);
+            let compound = retained(&actual);
+            assert!(compound.is_jsx_child_value);
+            let [
+                CompoundExpressionChild::String(prefix),
+                CompoundExpressionChild::Element(element),
+                CompoundExpressionChild::String(suffix),
+            ] = compound.children.as_slice()
+            else {
+                panic!("one lazy rendered element between exact authored chunks");
+            };
+            let authored = source
+                .get(element.loc.span.start as usize..element.loc.span.end as usize)
+                .unwrap();
+            assert_eq!(vize_l0::cstr!("{prefix}{authored}{suffix}"), call);
+            assert_eq!(element.tag, "i");
+            assert!(actual.roots.first().unwrap().vdom_value_children);
+            assert!(
+                actual.roots.first().unwrap().l2.is_err(),
+                "shared structural L2 cannot shadow this retained Relief expression"
+            );
+        }
+    }
+}
+
+#[test]
+fn ordinary_classic_arrows_independent_owners_and_equal_spelling_shadows_keep_old_ir() {
+    for callback in [
+        "function(value,index) { return <i data-index={index}>{value}</i>; }",
+        "function(value) { return <i data-own={(function inner() { return [this, arguments, new.target]; })()}>{value}</i>; }",
+        "function callback(value) { return <i data-shadow={(callback => callback.name)({name:'shadow'})}>{value}</i>; }",
+        "(value,index) => <i data-outer={arguments[0]}>{value}:{index}</i>",
+    ] {
+        let source = vize_l0::cstr!("const App = () => <ul>{{rows.map({callback})}}</ul>;");
+        let arena = Allocator::default();
+        let old = lower(
+            &arena,
+            &source,
+            false,
+            JsxCompatMode::Native,
+            JsxOutputMode::Vdom,
+        );
+        let actual = lower(
+            &arena,
+            &source,
+            true,
+            JsxCompatMode::Native,
+            JsxOutputMode::Vdom,
+        );
+        assert_eq!(
+            vize_l0::cstr!("{:?}", actual.roots.first().unwrap().root),
+            vize_l0::cstr!("{:?}", old.roots.first().unwrap().root)
+        );
+        assert!(matches!(children(&actual), [TemplateChildNode::For(_)]));
+        assert!(!actual.roots.first().unwrap().vdom_value_children);
+        assert!(actual.roots.first().unwrap().l2.is_ok());
+    }
+}
+
+#[test]
+fn root_structural_and_any_nested_cache_directive_remain_on_the_old_route() {
+    for returned in [
+        "<i v-if={ok}>{arguments[1]}</i>",
+        "<i v-else-if={ok}>{arguments[1]}</i>",
+        "<i v-else>{arguments[1]}</i>",
+        "<i v-for={rows}>{arguments[1]}</i>",
+        "<i v-once>{arguments[1]}</i>",
+        "<i v-memo={[value]}>{arguments[1]}</i>",
+        "<i>{arguments[1]}<b v-once/></i>",
+        "<i>{arguments[1]}<b v-memo={[value]}/></i>",
+    ] {
+        let source = vize_l0::cstr!(
+            "const App = () => <ul>{{rows.map(function(value) {{ return {returned}; }})}}</ul>;"
+        );
+        let arena = Allocator::default();
+        let old = lower(
+            &arena,
+            &source,
+            false,
+            JsxCompatMode::Native,
+            JsxOutputMode::Vdom,
+        );
+        let actual = lower(
+            &arena,
+            &source,
+            true,
+            JsxCompatMode::Native,
+            JsxOutputMode::Vdom,
+        );
+        assert_eq!(
+            vize_l0::cstr!("{:?}", actual.roots.first().unwrap().root),
+            vize_l0::cstr!("{:?}", old.roots.first().unwrap().root)
+        );
+        assert_eq!(actual.diagnostics, old.diagnostics);
+        assert!(
+            matches!(children(&actual), [TemplateChildNode::For(_)]),
+            "{source}"
+        );
+    }
+}
+
+#[test]
+fn components_fragments_slots_custom_directives_and_styles_keep_the_old_route() {
+    for returned in [
+        "<Local>{arguments[1]}</Local>",
+        "<types.Local>{arguments[1]}</types.Local>",
+        "<i>{arguments[1]}<Local/></i>",
+        "<i>{arguments[1]}<><b/></></i>",
+        "<i>{arguments[1]}<slot/></i>",
+        "<i v-custom={value}>{arguments[1]}</i>",
+        "<i>{arguments[1]}<b v-custom={value}/></i>",
+        "<i v-show={value}>{arguments[1]}</i>",
+        "<i v-text={value}>{arguments[1]}</i>",
+        "<i v-html={value}>{arguments[1]}</i>",
+        "<input v-model={value} data-index={arguments[1]}/>",
+        "<i v-bind={{title:value}}>{arguments[1]}</i>",
+        "<i vModel={value}>{arguments[1]}</i>",
+        "<i vModels={value}>{arguments[1]}</i>",
+        "<i vSlots={value}>{arguments[1]}</i>",
+        "<i title={<b/>}>{arguments[1]}</i>",
+        "<i title=<b/>>{arguments[1]}</i>",
+        "<i {...{title:<b/>}}>{arguments[1]}</i>",
+        "<i>{arguments[1]}{wrap(<b/>)}</i>",
+        "<i>{arguments[1]}{...[<b/>]}</i>",
+        "<i>{arguments[1]}<style scoped>{'b{}'}</style></i>",
+    ] {
+        let source = vize_l0::cstr!(
+            "const App = () => <ul>{{rows.map(function(value) {{ return {returned}; }})}}</ul>;"
+        );
+        let arena = Allocator::default();
+        let old = lower(
+            &arena,
+            &source,
+            false,
+            JsxCompatMode::Native,
+            JsxOutputMode::Vdom,
+        );
+        let actual = lower(
+            &arena,
+            &source,
+            true,
+            JsxCompatMode::Native,
+            JsxOutputMode::Vdom,
+        );
+        assert_eq!(
+            vize_l0::cstr!("{:?}", actual.roots.first().unwrap().root),
+            vize_l0::cstr!("{:?}", old.roots.first().unwrap().root)
+        );
+        assert_eq!(actual.diagnostics, old.diagnostics);
+        assert!(
+            matches!(children(&actual), [TemplateChildNode::For(_)]),
+            "{source}"
+        );
+    }
+    for callback in [
+        "function(value,index,all) { return <i>{arguments[1]}</i>; }",
+        "function(value,...rest) { return <i>{arguments[1]}</i>; }",
+    ] {
+        let source = vize_l0::cstr!("const App = () => <ul>{{rows.map({callback})}}</ul>;");
+        let arena = Allocator::default();
+        let old = lower(
+            &arena,
+            &source,
+            false,
+            JsxCompatMode::Native,
+            JsxOutputMode::Vdom,
+        );
+        let actual = lower(
+            &arena,
+            &source,
+            true,
+            JsxCompatMode::Native,
+            JsxOutputMode::Vdom,
+        );
+        assert!(
+            !old.diagnostics.is_empty(),
+            "historical parameter-shape rejection"
+        );
+        assert_eq!(actual.diagnostics, old.diagnostics);
+        assert_eq!(
+            vize_l0::cstr!("{:?}", actual.roots.first().unwrap().root),
+            vize_l0::cstr!("{:?}", old.roots.first().unwrap().root)
+        );
+    }
+    for call in [
+        "rows.map(function(value = <b/>) { return <i>{arguments[1]}</i>; })",
+        "(choose(<b/>)).map(function(value) { return <i>{arguments[1]}</i>; })",
+    ] {
+        let source = vize_l0::cstr!("const App = () => <ul>{{{call}}}</ul>;");
+        let arena = Allocator::default();
+        let old = lower(
+            &arena,
+            &source,
+            false,
+            JsxCompatMode::Native,
+            JsxOutputMode::Vdom,
+        );
+        let actual = lower(
+            &arena,
+            &source,
+            true,
+            JsxCompatMode::Native,
+            JsxOutputMode::Vdom,
+        );
+        assert_eq!(actual.diagnostics, old.diagnostics);
+        assert_eq!(
+            vize_l0::cstr!("{:?}", actual.roots.first().unwrap().root),
+            vize_l0::cstr!("{:?}", old.roots.first().unwrap().root)
+        );
+    }
+}
+
+#[test]
+fn original_private_parameter_and_nested_bindings_cannot_shadow_canonical_helpers() {
+    for callback in [
+        "function _createElementVNode(value) { return <i>{_createElementVNode.name}:{arguments[1]}</i>; }",
+        r"function \u005fcreateElementVNode(value) { return <i>{arguments[1]}</i>; }",
+        "function callback(_Fragment) { return <i>{callback.name}:{arguments[1]}</i>; }",
+        r"function callback(\u005fFragment) { return <i>{callback.name}:{arguments[1]}</i>; }",
+        "function callback(value) { return <i data-local={(() => { const _toDisplayString = 'local'; return _toDisplayString; })()}>{callback.name}</i>; }",
+    ] {
+        let source = vize_l0::cstr!("const App = () => <ul>{{rows.map({callback})}}</ul>;");
+        let arena = Allocator::default();
+        let old = lower(
+            &arena,
+            &source,
+            false,
+            JsxCompatMode::Native,
+            JsxOutputMode::Vdom,
+        );
+        let actual = lower(
+            &arena,
+            &source,
+            true,
+            JsxCompatMode::Native,
+            JsxOutputMode::Vdom,
+        );
+        assert_eq!(
+            vize_l0::cstr!("{:?}", actual.roots.first().unwrap().root),
+            vize_l0::cstr!("{:?}", old.roots.first().unwrap().root)
+        );
+        assert_eq!(actual.diagnostics, old.diagnostics);
+        assert!(matches!(children(&actual), [TemplateChildNode::For(_)]));
+    }
+}
+
+#[test]
+fn neutral_babel_and_vapor_private_callers_do_not_acquire_the_new_child() {
+    let source =
+        "const App = () => <ul>{rows.map(function(value) { return <i>{arguments[1]}</i>; })}</ul>;";
+    let arena = Allocator::default();
+    let neutral = crate::lower_source(&arena, arena.as_oxc(), source, JsxLang::Jsx);
+    assert!(matches!(children(&neutral), [TemplateChildNode::For(_)]));
+    for (compat, mode) in [
+        (JsxCompatMode::Babel, JsxOutputMode::Vdom),
+        (JsxCompatMode::Native, JsxOutputMode::Vapor),
+    ] {
+        let old = lower(&arena, source, false, compat, mode);
+        let actual = lower(&arena, source, true, compat, mode);
+        assert_eq!(
+            vize_l0::cstr!("{:?}", actual.roots.first().unwrap().root),
+            vize_l0::cstr!("{:?}", old.roots.first().unwrap().root)
+        );
+        assert_eq!(actual.diagnostics, old.diagnostics);
+    }
+}
+
+#[test]
+fn retained_root_state_cannot_disable_the_next_ordinary_root() {
+    let source = "const App = () => <ul>{rows.map(function(value) { return <i>{arguments[1]}</i>; })}</ul>; const Next = () => <p>{value}</p>;";
+    let arena = Allocator::default();
+    let output = lower(
+        &arena,
+        source,
+        true,
+        JsxCompatMode::Native,
+        JsxOutputMode::Vdom,
+    );
+    assert_eq!(output.roots.len(), 2);
+    let mut roots = output.roots.iter();
+    let first = roots.next().unwrap();
+    assert!(first.vdom_value_children && first.l2.is_err());
+    let next = roots.next().unwrap();
+    assert!(next.l2.is_ok());
+    assert!(!next.vdom_value_children);
+}

@@ -1,0 +1,290 @@
+//! Ownership needed by a structurally admissible classic map callback.
+//!
+//! Only the target-selected producer calls this allocation-free local visitor.
+//! Original semantic IDs distinguish a private function name from equal outer
+//! names and shadows. OXC has no implicit `arguments` symbol: its lexical
+//! function owner is tracked separately from explicit bindings.
+
+use oxc_ast::ast::{
+    AccessorProperty, BindingPattern, CallExpression, Expression, Function, IdentifierReference,
+    NewTarget, PropertyDefinition, Statement, StaticBlock, ThisExpression,
+};
+use oxc_ast_visit::{Visit, walk};
+use oxc_semantic::Scoping;
+use oxc_syntax::{
+    scope::{ScopeFlags, ScopeId},
+    symbol::SymbolId,
+};
+use vize_l0::ensure_sufficient_stack;
+
+pub(super) fn requires_owner(call: &CallExpression<'_>, scoping: Option<&Scoping>) -> bool {
+    let [argument] = call.arguments.as_slice() else {
+        return false;
+    };
+    let Some(Expression::FunctionExpression(callback)) = argument
+        .as_expression()
+        .map(Expression::get_inner_expression)
+    else {
+        return false;
+    };
+    let self_symbol = callback.id.as_ref().and_then(|name| name.symbol_id.get());
+    // The actual source factory always has original IDs. A low-level caller
+    // without them cannot establish that a named callback is independent.
+    if callback.id.is_some() && (scoping.is_none() || self_symbol.is_none()) {
+        return true;
+    }
+    let mut visitor = Owner {
+        scoping,
+        callback_scope: callback.scope_id.get(),
+        self_symbol,
+        lexical_owner: true,
+        required: false,
+    };
+    visitor.visit_formal_parameters(&callback.params);
+    if let Some(body) = &callback.body {
+        visitor.visit_function_body(body);
+    }
+    visitor.required
+}
+
+/// Original callback bindings can shadow the backend's fixed helper imports.
+/// Preserve the prior route when those bindings cannot be proved independent.
+pub(super) fn helper_binding_collision(function: &Function<'_>, scopes: &Scoping) -> bool {
+    let Some(owner) = function.scope_id.get() else {
+        return true;
+    };
+    let alias = vize_atelier_core::codegen::is_runtime_helper_alias;
+    if let Some(name) = &function.id {
+        let Some(symbol) = name.symbol_id.get() else {
+            return true;
+        };
+        if alias(scopes.symbol_name(symbol)) {
+            return true;
+        }
+    }
+    scopes.iter_bindings().any(|(scope, bindings)| {
+        (scope == owner || scopes.scope_is_descendant_of(scope, owner))
+            && bindings
+                .values()
+                .any(|symbol| alias(scopes.symbol_name(*symbol)))
+    })
+}
+
+/// The first retained slice owns ordinary intrinsic markup only. Components,
+/// directives, slots, fragments and cached values keep their old route.
+pub(super) fn supports_element(element: &oxc_ast::ast::JSXElement<'_>) -> bool {
+    if has_directive(element, &["v-if", "v-else", "v-else-if", "v-for"]) {
+        return false;
+    }
+    let mut supported = SupportedMarkup {
+        supported: true,
+        opaque_expression: false,
+    };
+    supported.visit_jsx_element(element);
+    supported.supported
+}
+
+/// The raw callee/parameter chunks cannot contain another render hole.
+/// Do not rescan the callback body: its one return element is checked separately.
+pub(super) fn single_render_hole(call: &CallExpression<'_>, function: &Function<'_>) -> bool {
+    let mut header = SupportedMarkup {
+        supported: true,
+        opaque_expression: true,
+    };
+    header.visit_expression(&call.callee);
+    header.visit_formal_parameters(&function.params);
+    header.supported
+}
+
+fn has_directive(element: &oxc_ast::ast::JSXElement<'_>, names: &[&str]) -> bool {
+    element.opening_element.attributes.iter().any(|item| {
+        let oxc_ast::ast::JSXAttributeItem::Attribute(attribute) = item else {
+            return false;
+        };
+        names.contains(&attribute_name(&attribute.name))
+    })
+}
+
+fn attribute_name<'a>(name: &'a oxc_ast::ast::JSXAttributeName<'_>) -> &'a str {
+    match name {
+        oxc_ast::ast::JSXAttributeName::Identifier(identifier) => identifier.name.as_str(),
+        oxc_ast::ast::JSXAttributeName::NamespacedName(named) => named.namespace.name.as_str(),
+    }
+}
+
+struct SupportedMarkup {
+    supported: bool,
+    opaque_expression: bool,
+}
+impl SupportedMarkup {
+    fn opaque(&mut self, visit: impl FnOnce(&mut Self)) {
+        let previous = self.opaque_expression;
+        self.opaque_expression = true;
+        if self.supported {
+            visit(self);
+        }
+        self.opaque_expression = previous;
+    }
+}
+impl<'a> Visit<'a> for SupportedMarkup {
+    fn visit_binding_pattern(&mut self, pattern: &BindingPattern<'a>) {
+        if self.supported {
+            ensure_sufficient_stack(|| walk::walk_binding_pattern(self, pattern));
+        }
+    }
+    fn visit_expression(&mut self, expression: &Expression<'a>) {
+        if self.supported {
+            ensure_sufficient_stack(|| walk::walk_expression(self, expression));
+        }
+    }
+    fn visit_statement(&mut self, statement: &Statement<'a>) {
+        if self.supported {
+            ensure_sufficient_stack(|| walk::walk_statement(self, statement));
+        }
+    }
+    fn visit_jsx_fragment(&mut self, _: &oxc_ast::ast::JSXFragment<'a>) {
+        self.supported = false;
+    }
+    fn visit_jsx_attribute_value(&mut self, value: &oxc_ast::ast::JSXAttributeValue<'a>) {
+        self.opaque(|this| ensure_sufficient_stack(|| walk::walk_jsx_attribute_value(this, value)));
+    }
+    fn visit_jsx_expression_container(
+        &mut self,
+        container: &oxc_ast::ast::JSXExpressionContainer<'a>,
+    ) {
+        self.opaque(|this| {
+            ensure_sufficient_stack(|| walk::walk_jsx_expression_container(this, container))
+        });
+    }
+    fn visit_jsx_spread_attribute(&mut self, spread: &oxc_ast::ast::JSXSpreadAttribute<'a>) {
+        self.opaque(|this| {
+            ensure_sufficient_stack(|| walk::walk_jsx_spread_attribute(this, spread))
+        });
+    }
+    fn visit_jsx_spread_child(&mut self, spread: &oxc_ast::ast::JSXSpreadChild<'a>) {
+        self.opaque(|this| ensure_sufficient_stack(|| walk::walk_jsx_spread_child(this, spread)));
+    }
+    fn visit_jsx_element(&mut self, element: &oxc_ast::ast::JSXElement<'a>) {
+        if self.opaque_expression {
+            self.supported = false;
+            return;
+        }
+        let name = match &element.opening_element.name {
+            oxc_ast::ast::JSXElementName::Identifier(name) => name.name.as_str(),
+            oxc_ast::ast::JSXElementName::IdentifierReference(name) => name.name.as_str(),
+            _ => {
+                self.supported = false;
+                return;
+            }
+        };
+        self.supported &= (vize_l0::is_html_tag(name) || vize_l0::is_svg_tag(name))
+            && !matches!(name, "slot" | "template" | "style");
+        self.supported &= !element.opening_element.attributes.iter().any(|item| {
+            let oxc_ast::ast::JSXAttributeItem::Attribute(attribute) = item else {
+                return false;
+            };
+            let name = attribute_name(&attribute.name);
+            name.starts_with("v-") || matches!(name, "vModel" | "vModels" | "vSlots")
+        });
+        if self.supported {
+            ensure_sufficient_stack(|| walk::walk_jsx_element(self, element));
+        }
+    }
+}
+
+struct Owner<'s> {
+    scoping: Option<&'s Scoping>,
+    callback_scope: Option<ScopeId>,
+    self_symbol: Option<SymbolId>,
+    lexical_owner: bool,
+    required: bool,
+}
+
+impl Owner<'_> {
+    fn without_lexical_owner(&mut self, visit: impl FnOnce(&mut Self)) {
+        let previous = self.lexical_owner;
+        self.lexical_owner = false;
+        visit(self);
+        self.lexical_owner = previous;
+    }
+}
+
+impl<'a> Visit<'a> for Owner<'_> {
+    fn visit_binding_pattern(&mut self, pattern: &BindingPattern<'a>) {
+        if !self.required {
+            ensure_sufficient_stack(|| walk::walk_binding_pattern(self, pattern));
+        }
+    }
+
+    fn visit_expression(&mut self, expression: &Expression<'a>) {
+        if !self.required {
+            ensure_sufficient_stack(|| walk::walk_expression(self, expression));
+        }
+    }
+
+    fn visit_statement(&mut self, statement: &Statement<'a>) {
+        if !self.required {
+            ensure_sufficient_stack(|| walk::walk_statement(self, statement));
+        }
+    }
+
+    fn visit_identifier_reference(&mut self, reference: &IdentifierReference<'a>) {
+        if self.self_symbol.is_some() && reference.reference_id.get().is_none() {
+            // Partially annotated low-level ASTs do not prove independence.
+            self.required = true;
+        }
+        let symbol = reference
+            .reference_id
+            .get()
+            .and_then(|reference| self.scoping?.get_reference(reference).symbol_id());
+        if self.self_symbol.is_some() && symbol == self.self_symbol {
+            self.required = true;
+        }
+        if self.lexical_owner && reference.name == "arguments" {
+            let explicit_inside_callback = symbol
+                .zip(self.callback_scope)
+                .zip(self.scoping)
+                .is_some_and(|((symbol, callback), scopes)| {
+                    let binding = scopes.symbol_scope_id(symbol);
+                    binding == callback || scopes.scope_is_descendant_of(binding, callback)
+                });
+            self.required |= !explicit_inside_callback;
+        }
+    }
+
+    fn visit_this_expression(&mut self, _: &ThisExpression) {
+        self.required |= self.lexical_owner;
+    }
+
+    fn visit_new_target(&mut self, _: &NewTarget) {
+        self.required |= self.lexical_owner;
+    }
+
+    fn visit_function(&mut self, function: &Function<'a>, flags: ScopeFlags) {
+        // Still inspect nested functions for references to the callback's
+        // private self symbol; their this/arguments/new.target are independent.
+        self.without_lexical_owner(|this| walk::walk_function(this, function, flags));
+    }
+
+    fn visit_property_definition(&mut self, property: &PropertyDefinition<'a>) {
+        // Computed class keys and decorators run in the surrounding owner;
+        // field initializers own their this/new.target instead.
+        self.visit_decorators(&property.decorators);
+        self.visit_property_key(&property.key);
+        if let Some(value) = &property.value {
+            self.without_lexical_owner(|this| this.visit_expression(value));
+        }
+    }
+
+    fn visit_accessor_property(&mut self, property: &AccessorProperty<'a>) {
+        self.visit_decorators(&property.decorators);
+        self.visit_property_key(&property.key);
+        if let Some(value) = &property.value {
+            self.without_lexical_owner(|this| this.visit_expression(value));
+        }
+    }
+
+    fn visit_static_block(&mut self, block: &StaticBlock<'a>) {
+        self.without_lexical_owner(|this| walk::walk_static_block(this, block));
+    }
+}

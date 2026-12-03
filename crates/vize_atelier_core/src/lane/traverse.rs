@@ -3,6 +3,7 @@
 mod removal;
 
 use crate::steps::v_slot::{get_slot_name, get_slot_prop_names, get_slot_props_string};
+use crate::{CompoundExpressionChild, CompoundExpressionNode};
 use crate::{ElementNode, ElementType, ExpressionNode, PropNode, RuntimeHelper, TemplateChildNode};
 use vize_l0::{Vec, ensure_sufficient_stack, profile};
 
@@ -120,6 +121,10 @@ fn traverse_node_guarded<'a>(
         }
         TemplateChildNode::Comment(_) => {
             ctx.helper(RuntimeHelper::CreateComment);
+            return;
+        }
+        TemplateChildNode::CompoundExpression(compound) => {
+            traverse_compound_elements(ctx, compound);
             return;
         }
         _ => {}
@@ -377,6 +382,48 @@ fn traverse_node_guarded<'a>(
     }
 }
 
+/// Expression-owned elements retain their place inside the expression. Root
+/// structural replacement belongs to a TemplateChildNode; this element payload
+/// receives the ordinary element/slot/descendant transforms without being
+/// promoted to an outer render root or loop scope.
+fn traverse_compound_elements<'a>(
+    ctx: &mut TransformContext<'a>,
+    compound: &mut CompoundExpressionNode<'a>,
+) {
+    ensure_sufficient_stack(|| {
+        for child in &mut compound.children {
+            match child {
+                CompoundExpressionChild::Element(element) => {
+                    crate::walk_probe::record_visit(crate::walk_probe::WalkStage::Transform);
+                    let exits = transform_element(ctx, element);
+                    let entered = enter_v_slot_scope_if_needed(ctx, element);
+                    traverse_children(ctx, &mut element.children);
+                    if entered {
+                        ctx.exit_scope();
+                    }
+                    if let Some(exits) = exits {
+                        for exit in exits.into_iter().rev() {
+                            exit(ctx);
+                        }
+                    }
+                }
+                CompoundExpressionChild::Compound(nested) => {
+                    traverse_compound_elements(ctx, nested)
+                }
+                CompoundExpressionChild::Interpolation(interpolation) => {
+                    if let ExpressionNode::Compound(nested) = &mut interpolation.content {
+                        traverse_compound_elements(ctx, nested);
+                    }
+                }
+                CompoundExpressionChild::Simple(_)
+                | CompoundExpressionChild::Text(_)
+                | CompoundExpressionChild::String(_)
+                | CompoundExpressionChild::Symbol(_) => {}
+            }
+        }
+    });
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -426,6 +473,48 @@ mod tests {
             }
             assert_eq!(expressions, [("item", "item"), ("_ctx.outer", "outer")]);
         }
+    }
+
+    #[test]
+    fn compound_element_descendants_run_the_real_transform_and_helper_walk() {
+        let allocator = Allocator::new();
+        let source = "<section><span>{{ item }}</span></section>";
+        let (mut root, errors) = parse(&allocator, source);
+        assert!(errors.is_empty());
+        let Some(TemplateChildNode::Element(element)) = root.children.pop() else {
+            panic!("element fixture");
+        };
+        let mut compound = CompoundExpressionNode::new(&allocator, crate::SourceLocation::STUB);
+        compound.children.push(CompoundExpressionChild::String(
+            "items.map(function (item) { return ",
+        ));
+        compound
+            .children
+            .push(CompoundExpressionChild::Element(element));
+        compound
+            .children
+            .push(CompoundExpressionChild::String("; })"));
+        root.children
+            .push(TemplateChildNode::CompoundExpression(vize_l0::Box::new_in(
+                compound,
+                &&allocator,
+            )));
+        let mut ctx = TransformContext::new(
+            &allocator,
+            source,
+            TransformOptions {
+                prefix_identifiers: false,
+                hoist_static: false,
+                cache_handlers: false,
+                ..Default::default()
+            },
+        );
+        traverse_children(&mut ctx, &mut root.children);
+        assert!(ctx.errors.is_empty());
+        assert_eq!(ctx.helpers.count(RuntimeHelper::CreateElementVNode), 2);
+        assert_eq!(ctx.helpers.count(RuntimeHelper::ToDisplayString), 1);
+        assert_eq!(ctx.hoists.len(), 0);
+        assert_eq!(ctx.cached.len(), 0);
     }
 }
 

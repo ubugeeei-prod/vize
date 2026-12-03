@@ -126,6 +126,9 @@ pub fn compile_to_vdom(
         JsxOutputMode::Vdom,
         crate::lower::BabelLoweringOptions {
             vdom_lane: true,
+            retain_classic_map_callbacks: !lang.is_typescript()
+                && !options.hoist_static
+                && !options.cache_handlers,
             ..Default::default()
         },
     );

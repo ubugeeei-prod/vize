@@ -9,7 +9,7 @@ use super::{
     RuntimeHelper,
     codegen::JsChildNode,
     core::{ConstantType, NodeType, SourceLocation},
-    elements::{InterpolationNode, TextNode},
+    elements::{ElementNode, InterpolationNode, TextNode},
 };
 
 /// Expression node types
@@ -257,4 +257,11 @@ pub enum CompoundExpressionChild<'a> {
     Text(Box<'a, TextNode<'a>>),
     String(&'a str),
     Symbol(RuntimeHelper),
+    /// A rendered VNode expression at this exact position in the surrounding
+    /// expression. Its element and descendants still require normal transforms;
+    /// the surrounding JavaScript chunks retain their authored lexical owners.
+    Element(Box<'a, ElementNode<'a>>),
 }
+
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(size_of::<CompoundExpressionChild<'_>>() == 24);

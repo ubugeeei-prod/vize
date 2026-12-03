@@ -65,6 +65,9 @@ pub(crate) struct BabelLoweringOptions<'m> {
     /// as it withholds the `transformOn` / `enableObjectSlots` /
     /// `isCustomElement` inputs there.
     pub vdom_lane: bool,
+    /// Preserve authored classic callbacks in the unoptimized native JSX lane.
+    /// Other producers keep their existing structural lowering contract.
+    pub retain_classic_map_callbacks: bool,
 }
 
 #[derive(Clone, Copy, Default)]
@@ -108,6 +111,8 @@ pub struct Lowerer<'a, 'm, 's: 'a> {
     pending_styles: std::vec::Vec<RawScopedStyle>,
     /// Published at the actual client-VDOM raw child mint, never by a later scan.
     pending_vdom_value_children: bool,
+    retain_classic_map_callbacks: bool,
+    pending_retained_map_callback: bool,
 }
 
 impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
@@ -152,6 +157,8 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
             diagnostics: std::vec::Vec::new(),
             pending_styles: std::vec::Vec::new(),
             pending_vdom_value_children: false,
+            retain_classic_map_callbacks: babel.retain_classic_map_callbacks,
+            pending_retained_map_callback: false,
         }
     }
 
@@ -167,7 +174,17 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
     }
 
     pub(crate) fn take_vdom_value_children(&mut self) -> bool {
+        self.pending_retained_map_callback = false;
         std::mem::take(&mut self.pending_vdom_value_children)
+    }
+
+    pub(crate) fn retains_native_map_callbacks(&self) -> bool {
+        self.retain_classic_map_callbacks && self.owns_native_vdom_child_values()
+    }
+
+    pub(crate) fn mark_retained_map_callback(&mut self) {
+        self.pending_retained_map_callback = true;
+        self.pending_vdom_value_children = true;
     }
 
     /// Drain the `<style scoped>` blocks accumulated while lowering the current
@@ -298,7 +315,11 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
     /// Whether the shared L1→L2 JSX lowering produces this root's L2: native
     /// client VDOM, where a sole expression child is a JSX child value.
     pub(crate) fn admits_level_l2(&self) -> bool {
-        self.owns_native_vdom_child_values() && !self.vapor_client_active
+        self.owns_native_vdom_child_values()
+            && !self.vapor_client_active
+            // The shared structural producer cannot retain the authored call.
+            // Keep this root on its already-lowered expression representation.
+            && !self.pending_retained_map_callback
     }
 
     pub(crate) fn scoping(&self) -> Option<&Scoping> {

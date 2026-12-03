@@ -171,6 +171,9 @@ fn compound_summary(compound: &vize_relief::CompoundExpressionNode<'_>) -> Strin
             CompoundExpressionChild::Symbol(symbol) => {
                 let _ = write!(out, "symbol:{symbol:?}");
             }
+            CompoundExpressionChild::Element(element) => {
+                let _ = write!(out, "element:{element:?}");
+            }
         }
     }
     out.push(']');

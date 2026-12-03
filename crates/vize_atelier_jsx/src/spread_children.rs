@@ -70,8 +70,31 @@ fn visit<'a>(
                 },
             ));
         }
+        TemplateChildNode::CompoundExpression(compound) => {
+            visit_embedded_elements(allocator, compound, diagnostics);
+        }
         _ => {}
     }
+}
+
+fn visit_embedded_elements<'a>(
+    allocator: &'a vize_l0::Allocator,
+    compound: &mut CompoundExpressionNode<'a>,
+    diagnostics: &mut Vec<JsxDiagnostic>,
+) {
+    vize_l0::ensure_sufficient_stack(|| {
+        for part in &mut compound.children {
+            match part {
+                CompoundExpressionChild::Element(element) => {
+                    visit_element(allocator, element, diagnostics)
+                }
+                CompoundExpressionChild::Compound(nested) => {
+                    visit_embedded_elements(allocator, nested, diagnostics)
+                }
+                _ => {}
+            }
+        }
+    });
 }
 
 fn visit_element<'a>(
@@ -143,7 +166,21 @@ fn contains_spread_block(child: &TemplateChildNode<'_>) -> bool {
             .iter()
             .any(|branch| branch.children.iter().any(contains_spread_block)),
         TemplateChildNode::For(for_node) => for_node.children.iter().any(contains_spread_block),
-        TemplateChildNode::CompoundExpression(compound) => is_spread_block(compound),
+        TemplateChildNode::CompoundExpression(compound) => {
+            is_spread_block(compound) || embedded_element_has_spread(compound)
+        }
         _ => false,
     }
+}
+
+fn embedded_element_has_spread(compound: &CompoundExpressionNode<'_>) -> bool {
+    vize_l0::ensure_sufficient_stack(|| {
+        compound.children.iter().any(|part| match part {
+            CompoundExpressionChild::Element(element) => {
+                element.children.iter().any(contains_spread_block)
+            }
+            CompoundExpressionChild::Compound(nested) => embedded_element_has_spread(nested),
+            _ => false,
+        })
+    })
 }

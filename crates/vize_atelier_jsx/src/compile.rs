@@ -166,6 +166,11 @@ pub(crate) fn compile_jsx_with_babel_customizations_inner(
                 .map(|helpers| helpers.is_slot.as_str()),
             is_custom_element,
             vdom_lane: !config.ssr,
+            retain_classic_map_callbacks: !lang.is_typescript()
+                && !config.compat.is_babel()
+                && !config.ssr
+                && !config.vdom.hoist_static
+                && !config.vdom.cache_handlers,
         },
     );
     let mut diagnostics = lowered.diagnostics;

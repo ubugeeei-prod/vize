@@ -25,14 +25,7 @@ pub(super) fn collect_style_expressions(style_exprs: &[StyleExprSpan], out: &mut
 
 pub(super) fn collect_child(child: &TemplateChildNode<'_>, out: &mut Vec<JsxEmit>) {
     match child {
-        TemplateChildNode::Element(element) => {
-            for prop in &element.props {
-                collect_prop(prop, out);
-            }
-            for child in &element.children {
-                collect_child(child, out);
-            }
-        }
+        TemplateChildNode::Element(element) => collect_element(element, out),
         TemplateChildNode::Interpolation(interpolation) => {
             collect_expression(&interpolation.content, out);
         }
@@ -133,6 +126,15 @@ fn collect_expression(expression: &ExpressionNode<'_>, out: &mut Vec<JsxEmit>) {
     }
 }
 
+fn collect_element(element: &vize_relief::ElementNode<'_>, out: &mut Vec<JsxEmit>) {
+    for prop in &element.props {
+        collect_prop(prop, out);
+    }
+    for child in &element.children {
+        collect_child(child, out);
+    }
+}
+
 fn collect_compound(compound: &CompoundExpressionNode<'_>, out: &mut Vec<JsxEmit>) {
     for child in &compound.children {
         match child {
@@ -140,6 +142,9 @@ fn collect_compound(compound: &CompoundExpressionNode<'_>, out: &mut Vec<JsxEmit
                 if !simple.is_static {
                     push_expr(simple.content, &simple.loc, out);
                 }
+            }
+            CompoundExpressionChild::Element(element) => {
+                vize_carton::ensure_sufficient_stack(|| collect_element(element, out));
             }
             CompoundExpressionChild::Compound(compound) => collect_compound(compound, out),
             CompoundExpressionChild::Interpolation(interpolation) => {

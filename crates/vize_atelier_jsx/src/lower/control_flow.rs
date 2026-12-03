@@ -19,10 +19,13 @@ use oxc_ast::ast::{
 };
 use oxc_span::{GetSpan, Span};
 use vize_relief::{
-    ExpressionNode, ForNode, ForParseResult, IfBranchNode, IfNode, TemplateChildNode,
+    CompoundExpressionChild, CompoundExpressionNode, ExpressionNode, ForNode, ForParseResult,
+    IfBranchNode, IfNode, TemplateChildNode,
 };
 
 use super::{Lowerer, boxed_in};
+
+mod callback_scope;
 
 impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
     /// Try to lower an expression child as JSX control flow (`&&`, `?:`, or
@@ -166,6 +169,12 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
             return None;
         }
         let argument = call.arguments.first()?.as_expression()?;
+        if self.retains_native_map_callbacks()
+            && let Expression::FunctionExpression(function) = unwrap_parens(argument)
+            && let Some(child) = self.retained_map_call(call, function)
+        {
+            return Some(child);
+        }
         if !map_callback_is_structural(unwrap_parens(argument)) {
             if super::child::contains_jsx(argument) {
                 self.reject(call.span, MAP_CALLBACK_SHAPE);
@@ -217,6 +226,57 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
             loc: self.mapper().location(container_span),
         };
         Some(TemplateChildNode::For(self.boxed(for_node)))
+    }
+
+    /// Preserve the actual callback boundary and call receiver. Raw authored
+    /// chunks are never interpreted as incomplete standalone JS expressions.
+    fn retained_map_call(
+        &mut self,
+        call: &CallExpression<'_>,
+        function: &Function<'_>,
+    ) -> Option<TemplateChildNode<'a>> {
+        if call.optional
+            || function.r#async
+            || function.generator
+            || function.params.items.len() > 2
+            || function.params.rest.is_some()
+        {
+            return None;
+        }
+        let [Statement::ReturnStatement(returned)] = function.body.as_ref()?.statements.as_slice()
+        else {
+            return None;
+        };
+        let Expression::JSXElement(element) = unwrap_parens(returned.argument.as_ref()?) else {
+            return None;
+        };
+        let scopes = self.scoping()?;
+        if !callback_scope::requires_owner(call, Some(scopes))
+            || !callback_scope::single_render_hole(call, function)
+            || callback_scope::helper_binding_collision(function, scopes)
+            || !callback_scope::supports_element(element)
+        {
+            return None;
+        }
+        let mut compound =
+            CompoundExpressionNode::new(self.bump(), self.mapper().location(call.span));
+        compound.is_jsx_child_value = true;
+        compound.children.push(CompoundExpressionChild::String(
+            self.mapper()
+                .slice(Span::new(call.span.start, element.span.start)),
+        ));
+        compound
+            .children
+            .push(CompoundExpressionChild::Element(boxed_in(
+                self.bump(),
+                self.lower_element_node(element),
+            )));
+        compound.children.push(CompoundExpressionChild::String(
+            self.mapper()
+                .slice(Span::new(element.span.end, call.span.end)),
+        ));
+        self.mark_retained_map_callback();
+        Some(TemplateChildNode::CompoundExpression(self.boxed(compound)))
     }
 
     /// Returned JSX of an expression-body arrow (`() => <li/>`) or a block-body
@@ -375,3 +435,6 @@ fn jsx_expression_as_expression<'e, 'a>(expr: &'e JSXExpression<'a>) -> Option<&
         other => other.as_expression(),
     }
 }
+
+#[cfg(test)]
+mod callback_tests;

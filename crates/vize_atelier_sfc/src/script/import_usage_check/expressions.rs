@@ -169,6 +169,13 @@ pub(super) fn extract_identifiers_from_compound(
             vize_atelier_core::CompoundExpressionChild::Interpolation(interp) => {
                 extract_identifiers_from_expression(&interp.content, ids);
             }
+            vize_atelier_core::CompoundExpressionChild::Element(element) => {
+                let mut analysis = super::TemplateIdentifierAnalysis::default();
+                vize_carton::ensure_sufficient_stack(|| {
+                    super::walk_element(element, &mut analysis, true)
+                });
+                ids.extend(analysis.read_ids);
+            }
             // Text and Symbol don't contain identifiers
             _ => {}
         }

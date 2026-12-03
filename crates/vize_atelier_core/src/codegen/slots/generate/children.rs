@@ -182,6 +182,9 @@ fn generate_slot_expression(ctx: &mut CodegenContext, expr: &ExpressionNode<'_>)
                     crate::CompoundExpressionChild::Symbol(helper) => {
                         ctx.push(ctx.helper(*helper));
                     }
+                    crate::CompoundExpressionChild::Element(element) => {
+                        crate::codegen::expression::generate_compound_element(ctx, element);
+                    }
                     _ => {}
                 }
             }

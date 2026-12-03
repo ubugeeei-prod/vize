@@ -173,81 +173,95 @@ pub fn to_valid_asset_identifier(kind: &str, name: &str) -> String {
     ident
 }
 
-/// Default helper alias function
-pub fn default_helper_alias(helper: RuntimeHelper) -> &'static str {
-    match helper {
-        // Core helpers
-        RuntimeHelper::Fragment => "_Fragment",
-        RuntimeHelper::Teleport => "_Teleport",
-        RuntimeHelper::Suspense => "_Suspense",
-        RuntimeHelper::KeepAlive => "_KeepAlive",
-        RuntimeHelper::BaseTransition => "_BaseTransition",
-        RuntimeHelper::Transition => "_Transition",
-        RuntimeHelper::TransitionGroup => "_TransitionGroup",
-        RuntimeHelper::OpenBlock => "_openBlock",
-        RuntimeHelper::CreateBlock => "_createBlock",
-        RuntimeHelper::CreateElementBlock => "_createElementBlock",
-        RuntimeHelper::CreateVNode => "_createVNode",
-        RuntimeHelper::CreateElementVNode => "_createElementVNode",
-        RuntimeHelper::CreateComment => "_createCommentVNode",
-        RuntimeHelper::CreateText => "_createTextVNode",
-        RuntimeHelper::CreateStatic => "_createStaticVNode",
-        RuntimeHelper::ResolveComponent => "_resolveComponent",
-        RuntimeHelper::ResolveDynamicComponent => "_resolveDynamicComponent",
-        RuntimeHelper::ResolveDirective => "_resolveDirective",
-        RuntimeHelper::ResolveFilter => "_resolveFilter",
-        RuntimeHelper::WithDirectives => "_withDirectives",
-        RuntimeHelper::VShow => "_vShow",
-        RuntimeHelper::VModelText => "_vModelText",
-        RuntimeHelper::VModelCheckbox => "_vModelCheckbox",
-        RuntimeHelper::VModelRadio => "_vModelRadio",
-        RuntimeHelper::VModelSelect => "_vModelSelect",
-        RuntimeHelper::VModelDynamic => "_vModelDynamic",
-        RuntimeHelper::RenderList => "_renderList",
-        RuntimeHelper::RenderSlot => "_renderSlot",
-        RuntimeHelper::CreateSlots => "_createSlots",
-        RuntimeHelper::ToDisplayString => "_toDisplayString",
-        RuntimeHelper::MergeProps => "_mergeProps",
-        RuntimeHelper::NormalizeClass => "_normalizeClass",
-        RuntimeHelper::NormalizeStyle => "_normalizeStyle",
-        RuntimeHelper::NormalizeProps => "_normalizeProps",
-        RuntimeHelper::GuardReactiveProps => "_guardReactiveProps",
-        RuntimeHelper::ToHandlers => "_toHandlers",
-        RuntimeHelper::Camelize => "_camelize",
-        RuntimeHelper::Capitalize => "_capitalize",
-        RuntimeHelper::ToHandlerKey => "_toHandlerKey",
-        RuntimeHelper::SetBlockTracking => "_setBlockTracking",
-        RuntimeHelper::PushScopeId => "_pushScopeId",
-        RuntimeHelper::PopScopeId => "_popScopeId",
-        RuntimeHelper::WithCtx => "_withCtx",
-        RuntimeHelper::Unref => "_unref",
-        RuntimeHelper::IsRef => "_isRef",
-        RuntimeHelper::WithMemo => "_withMemo",
-        RuntimeHelper::IsMemoSame => "_isMemoSame",
-        RuntimeHelper::WithModifiers => "_withModifiers",
-        RuntimeHelper::WithKeys => "_withKeys",
+// One typed registry drives both canonical emission and collision checks.
+// The generated match stays exhaustive when RuntimeHelper gains a variant.
+macro_rules! define_helper_aliases {
+    ($($helper:ident => $alias:literal,)*) => {
+        /// Default helper alias function.
+        pub fn default_helper_alias(helper: RuntimeHelper) -> &'static str {
+            match helper { $(RuntimeHelper::$helper => $alias,)* }
+        }
 
-        // SSR helpers
-        RuntimeHelper::SsrInterpolate => "_ssrInterpolate",
-        RuntimeHelper::SsrRenderVNode => "_ssrRenderVNode",
-        RuntimeHelper::SsrRenderComponent => "_ssrRenderComponent",
-        RuntimeHelper::SsrRenderSlot => "_ssrRenderSlot",
-        RuntimeHelper::SsrRenderSlotInner => "_ssrRenderSlotInner",
-        RuntimeHelper::SsrRenderAttrs => "_ssrRenderAttrs",
-        RuntimeHelper::SsrRenderAttr => "_ssrRenderAttr",
-        RuntimeHelper::SsrRenderDynamicAttr => "_ssrRenderDynamicAttr",
-        RuntimeHelper::SsrIncludeBooleanAttr => "_ssrIncludeBooleanAttr",
-        RuntimeHelper::SsrRenderClass => "_ssrRenderClass",
-        RuntimeHelper::SsrRenderStyle => "_ssrRenderStyle",
-        RuntimeHelper::SsrRenderDynamicModel => "_ssrRenderDynamicModel",
-        RuntimeHelper::SsrGetDynamicModelProps => "_ssrGetDynamicModelProps",
-        RuntimeHelper::SsrRenderList => "_ssrRenderList",
-        RuntimeHelper::SsrLooseEqual => "_ssrLooseEqual",
-        RuntimeHelper::SsrLooseContain => "_ssrLooseContain",
-        RuntimeHelper::SsrGetDirectiveProps => "_ssrGetDirectiveProps",
-        RuntimeHelper::SsrRenderTeleport => "_ssrRenderTeleport",
-        RuntimeHelper::SsrRenderSuspense => "_ssrRenderSuspense",
-    }
+        /// Whether a binding would shadow a canonical runtime helper alias.
+        /// This is a spelling predicate, not a source-ownership or hygiene proof.
+        pub fn is_runtime_helper_alias(name: &str) -> bool {
+            matches!(name, $($alias)|*)
+        }
+    };
+}
+
+define_helper_aliases! {
+    // Core helpers
+    Fragment => "_Fragment",
+    Teleport => "_Teleport",
+    Suspense => "_Suspense",
+    KeepAlive => "_KeepAlive",
+    BaseTransition => "_BaseTransition",
+    Transition => "_Transition",
+    TransitionGroup => "_TransitionGroup",
+    OpenBlock => "_openBlock",
+    CreateBlock => "_createBlock",
+    CreateElementBlock => "_createElementBlock",
+    CreateVNode => "_createVNode",
+    CreateElementVNode => "_createElementVNode",
+    CreateComment => "_createCommentVNode",
+    CreateText => "_createTextVNode",
+    CreateStatic => "_createStaticVNode",
+    ResolveComponent => "_resolveComponent",
+    ResolveDynamicComponent => "_resolveDynamicComponent",
+    ResolveDirective => "_resolveDirective",
+    ResolveFilter => "_resolveFilter",
+    WithDirectives => "_withDirectives",
+    VShow => "_vShow",
+    VModelText => "_vModelText",
+    VModelCheckbox => "_vModelCheckbox",
+    VModelRadio => "_vModelRadio",
+    VModelSelect => "_vModelSelect",
+    VModelDynamic => "_vModelDynamic",
+    RenderList => "_renderList",
+    RenderSlot => "_renderSlot",
+    CreateSlots => "_createSlots",
+    ToDisplayString => "_toDisplayString",
+    MergeProps => "_mergeProps",
+    NormalizeClass => "_normalizeClass",
+    NormalizeStyle => "_normalizeStyle",
+    NormalizeProps => "_normalizeProps",
+    GuardReactiveProps => "_guardReactiveProps",
+    ToHandlers => "_toHandlers",
+    Camelize => "_camelize",
+    Capitalize => "_capitalize",
+    ToHandlerKey => "_toHandlerKey",
+    SetBlockTracking => "_setBlockTracking",
+    PushScopeId => "_pushScopeId",
+    PopScopeId => "_popScopeId",
+    WithCtx => "_withCtx",
+    Unref => "_unref",
+    IsRef => "_isRef",
+    WithMemo => "_withMemo",
+    IsMemoSame => "_isMemoSame",
+    WithModifiers => "_withModifiers",
+    WithKeys => "_withKeys",
+
+    // SSR helpers
+    SsrInterpolate => "_ssrInterpolate",
+    SsrRenderVNode => "_ssrRenderVNode",
+    SsrRenderComponent => "_ssrRenderComponent",
+    SsrRenderSlot => "_ssrRenderSlot",
+    SsrRenderSlotInner => "_ssrRenderSlotInner",
+    SsrRenderAttrs => "_ssrRenderAttrs",
+    SsrRenderAttr => "_ssrRenderAttr",
+    SsrRenderDynamicAttr => "_ssrRenderDynamicAttr",
+    SsrIncludeBooleanAttr => "_ssrIncludeBooleanAttr",
+    SsrRenderClass => "_ssrRenderClass",
+    SsrRenderStyle => "_ssrRenderStyle",
+    SsrRenderDynamicModel => "_ssrRenderDynamicModel",
+    SsrGetDynamicModelProps => "_ssrGetDynamicModelProps",
+    SsrRenderList => "_ssrRenderList",
+    SsrLooseEqual => "_ssrLooseEqual",
+    SsrLooseContain => "_ssrLooseContain",
+    SsrGetDirectiveProps => "_ssrGetDirectiveProps",
+    SsrRenderTeleport => "_ssrRenderTeleport",
+    SsrRenderSuspense => "_ssrRenderSuspense",
 }
 
 // Re-export from L0 for convenience.
