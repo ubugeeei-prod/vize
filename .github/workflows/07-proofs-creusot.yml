@@ -68,7 +68,7 @@ on:
       - tests/davinci_test_support/src/l3_reference/trace.rs
       - tests/formal/creusot/unicode/creusot.rs
   push:
-    branches: [ main ]
+    branches: [main]
     paths:
       - ".github/workflows/07-proofs-creusot.yml"
       - "tools/nix/creusot/**"
