@@ -14,17 +14,18 @@ const manifest = JSON.parse(
   schema: string;
   source: { path: string; sha256: string };
   predecessors: { path: string; bytes: number; sha256: string };
+  additionalPredecessors?: { path: string; bytes: number; sha256: string }[];
   files: {
     path: string;
     frozen: string;
     before: { bytes: number; sha256: string };
     after: { bytes: number; sha256: string };
     insertions: number;
-    kind?: "listener-packets";
+    kind?: "listener-packets" | "raw";
   }[];
 };
 
-function predecessorBody(source: string): { text: string; insertions: number } {
+function predecessorBody(source: string, raw = false): { text: string; insertions: number } {
   let insertions = 0;
   const text = source.replace(
     /(?<=[}&,] )Readonly<(?:Props|\$ResolvedProps)(?:<[^<>\n]*>)?> & /gu,
@@ -33,19 +34,22 @@ function predecessorBody(source: string): { text: string; insertions: number } {
       return "";
     },
   );
-  return { text: text.split("---\n").slice(2).join("---\n"), insertions };
+  return { text: raw ? text : text.split("---\n").slice(2).join("---\n"), insertions };
 }
 
 test("native public prop snapshots preserve every predecessor body and exact successor byte", () => {
   assert.equal(manifest.schema, "vize.publicInstancePropsOutput.v1");
   assert.equal(sha(read(manifest.source.path)), manifest.source.sha256);
-  assert.equal(manifest.files.length, 69);
-  assert.equal(new Set(manifest.files.map((file) => file.path)).size, 69);
-  const archive = read(manifest.predecessors.path);
-  assert.equal(archive.length, manifest.predecessors.bytes);
-  assert.equal(sha(archive), manifest.predecessors.sha256);
-  const predecessors = JSON.parse(gunzipSync(archive).toString("utf8")) as Record<string, string>;
-  assert.equal(Object.keys(predecessors).length, 69);
+  assert.equal(manifest.files.length, 73);
+  assert.equal(new Set(manifest.files.map((file) => file.path)).size, 73);
+  const predecessors: Record<string, string> = {};
+  for (const entry of [manifest.predecessors, ...(manifest.additionalPredecessors ?? [])]) {
+    const archive = read(entry.path);
+    assert.equal(archive.length, entry.bytes);
+    assert.equal(sha(archive), entry.sha256);
+    Object.assign(predecessors, JSON.parse(gunzipSync(archive).toString("utf8")));
+  }
+  assert.equal(Object.keys(predecessors).length, 73);
   for (const file of manifest.files) {
     const before = Buffer.from(predecessors[file.frozen]!);
     const after = read(file.path);
@@ -57,11 +61,13 @@ test("native public prop snapshots preserve every predecessor body and exact suc
       assert.deepEqual(restorePackets(after), packetBody(before));
       continue;
     }
-    const restored = predecessorBody(after.toString("utf8"));
+    const restored = predecessorBody(after.toString("utf8"), file.kind === "raw");
     assert.equal(restored.insertions, file.insertions, file.path);
     assert.equal(
       restored.text,
-      before.toString("utf8").split("---\n").slice(2).join("---\n"),
+      file.kind === "raw"
+        ? before.toString("utf8")
+        : before.toString("utf8").split("---\n").slice(2).join("---\n"),
       file.path,
     );
   }

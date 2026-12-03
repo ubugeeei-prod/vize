@@ -11,6 +11,7 @@ const manifest = JSON.parse(
   read("tests/_fixtures/tooling/public-instance-props-output/manifest.json").toString("utf8"),
 ) as {
   predecessors: { path: string; bytes: number; sha256: string };
+  additionalPredecessors?: { path: string; bytes: number; sha256: string }[];
   files: {
     path: string;
     frozen: string;
@@ -18,10 +19,13 @@ const manifest = JSON.parse(
     after: { bytes: number; sha256: string };
   }[];
 };
-const archive = read(manifest.predecessors.path);
-assert.equal(archive.length, manifest.predecessors.bytes);
-assert.equal(sha(archive), manifest.predecessors.sha256);
-const predecessors = JSON.parse(gunzipSync(archive).toString("utf8")) as Record<string, string>;
+const predecessors: Record<string, string> = {};
+for (const entry of [manifest.predecessors, ...(manifest.additionalPredecessors ?? [])]) {
+  const archive = read(entry.path);
+  assert.equal(archive.length, entry.bytes);
+  assert.equal(sha(archive), entry.sha256);
+  Object.assign(predecessors, JSON.parse(gunzipSync(archive).toString("utf8")));
+}
 
 export function readPublicPropsPredecessor(path: string): Buffer {
   const current = read(path);

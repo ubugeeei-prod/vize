@@ -909,11 +909,88 @@
       },
       "kind": "listener-packets",
       "packets": 28
+    },
+    {
+      "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__loose_is_listener_tests__loose_is_listener_declared_emit_parent.snap",
+      "frozen": "additional/crates/vize_canon/snapshots/vize_canon__virtual_ts__loose_is_listener_tests__loose_is_listener_declared_emit_parent.snap",
+      "before": {
+        "bytes": 40711,
+        "sha256": "74e66a56c9b821f5c977099857a028b2bcc697677991c8d3d416804120154566"
+      },
+      "after": {
+        "bytes": 40766,
+        "sha256": "7e476174ff341cb596a0c0650d0346b2656a7507d790642c979745c0ae1a3271"
+      },
+      "insertions": 2,
+      "qualification": {
+        "run": 47025294438,
+        "artifact": 15680574064
+      }
+    },
+    {
+      "path": "crates/vize_canon/tests/snapshots/setup_ambient_declarations__guarded_capture_1.snap",
+      "frozen": "additional/crates/vize_canon/tests/snapshots/setup_ambient_declarations__guarded_capture_1.snap",
+      "before": {
+        "bytes": 3958,
+        "sha256": "6d54b59c0a75a201bb4d50ba4b05a6068b8d95391e0daca8ff8e6a8fa7f88c8c"
+      },
+      "after": {
+        "bytes": 4014,
+        "sha256": "3194d0e3f0f6ce73df0bfb64437b00a8e213f1235cd8b43cf311e90060d32784"
+      },
+      "insertions": 2,
+      "qualification": {
+        "run": 47025294438,
+        "artifact": 15680574064
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/loose_is_listener_tests/current_output/loose-targets-public-props.ts.txt",
+      "frozen": "additional/crates/vize_canon/src/virtual_ts/loose_is_listener_tests/current_output/loose-targets-wrapper-props.ts.txt",
+      "kind": "raw",
+      "before": {
+        "bytes": 71519,
+        "sha256": "8765ff7cae0ff746f786552cb86cc1dd05cab5164f684814979dbb210947af10"
+      },
+      "after": {
+        "bytes": 71555,
+        "sha256": "d66f44b9ee37c07d0c158a160f963a0f1adc26c968f795379615e8bc84681fac"
+      },
+      "insertions": 2,
+      "qualification": {
+        "run": 47025294438,
+        "job": 143977273493
+      }
+    },
+    {
+      "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__loose_is_listener_tests__loose_is_listener_untyped_targets.snap",
+      "frozen": "additional/crates/vize_canon/snapshots/vize_canon__virtual_ts__loose_is_listener_tests__loose_is_listener_untyped_targets.snap",
+      "before": {
+        "bytes": 71612,
+        "sha256": "2d1172d1ae2f6bfc92d5c0411df8be386772d13bd6dae32de509c7e23498e496"
+      },
+      "after": {
+        "bytes": 71648,
+        "sha256": "69b37066590b7806ae85ab68a46d844138eaf97a866fd0a5991ce6a9add1a660"
+      },
+      "insertions": 2,
+      "qualification": {
+        "run": 47025294438,
+        "job": 143977273493,
+        "body": "Exact current native assertion output; existing snapshot header preserved"
+      }
     }
   ],
   "predecessors": {
     "path": "tests/_fixtures/tooling/public-instance-props-output/predecessors.json.gz",
     "bytes": 427233,
     "sha256": "d9a4ea3b48b79274e3896c88b40415ba52d4876ff719036eb1ea07ef64108194"
-  }
+  },
+  "additionalPredecessors": [
+    {
+      "path": "tests/_fixtures/tooling/public-instance-props-output/additional-predecessors.json.gz",
+      "bytes": 31325,
+      "sha256": "e629164ad31e2b32a60f8aadf3528f30e6f1688da654760a00afe404d30cb46d"
+    }
+  ]
 }
