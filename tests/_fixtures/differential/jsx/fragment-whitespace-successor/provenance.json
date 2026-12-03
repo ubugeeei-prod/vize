@@ -1,0 +1,9 @@
+{
+  "originalRecord": "tests/_fixtures/differential/jsx/child-values-6890-vdom-snapshot-successors.json",
+  "historicalSource": "c04bf4f478ef088875102ce2d6bdb23c8bdf3cd0",
+  "historicalPath": "crates/vize_atelier_jsx/tests/snapshots/adversarial_snapshots__fragment_whitespace_text_vdom_vdom_child_values_6890.snap",
+  "historicalSha256": "ec85cadae470d69526f55882b8c586fca24d8a32b3dfb687c05e8121c973d6ad",
+  "activeSource": "37fe6958d0ffa7d3624e1cecea71d6ab56f14929",
+  "activeSha256": "56a7573b70bdf6cb3cecf9b1c10b3be46de86308a53e3a74f02aad040744d521",
+  "reason": "The released JSX mixed-child fix changed the live fragment-whitespace successor; retain its full hosted predecessor and authenticate both versions."
+}

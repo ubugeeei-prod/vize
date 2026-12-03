@@ -144,6 +144,46 @@ fn bound_locals_aliases_other_modules_and_type_only_imports_are_unchanged() {
 }
 
 #[test]
+fn nuxt_route_imports_preserve_shadow_and_call_boundaries() {
+    let reported = include_str!(
+        "../../../../../../../tests/_fixtures/differential/typechecker/nuxt-route-reexports/users-id.vue.txt"
+    );
+    let setup = reported
+        .split_once('>')
+        .unwrap()
+        .1
+        .split_once("</script>")
+        .unwrap()
+        .0;
+    for module in ["#imports", "#app"] {
+        let setup = setup.replace("'#imports'", &format!("'{module}'"));
+        let script = format!(
+            "{setup} function f(useRoute: () => number) {{ return useRoute(); }} useRoute('named'); useRoute<string>();"
+        );
+        let (result, imported) = transform(&script, false);
+        assert!(imported);
+        assert_eq!(
+            result.code,
+            script.replace(
+                "const route = useRoute()",
+                &format!("const route = useRoute{ROUTE}()")
+            )
+        );
+        let source = script.find("route.params.id").unwrap();
+        let generated = result.code.find("route.params.id").unwrap();
+        assert_eq!(result.mapping.to_generated(source), Some(generated));
+        assert_eq!(result.mapping.to_authored(generated), Some(source));
+        for unchanged_source in [
+            format!("import {{ other as useRoute }} from '{module}'; useRoute();"),
+            format!("import type {{ useRoute }} from '{module}'; type R = typeof useRoute;"),
+            format!("import {{ definePage }} from '{module}'; definePage({{}});"),
+        ] {
+            unchanged(&unchanged_source, false);
+        }
+    }
+}
+
+#[test]
 fn explicit_arguments_generics_property_and_optional_calls_are_unchanged() {
     unchanged(
         "useRoute('name'); useRoute<string>(); router.useRoute(); useRoute?.(); type R = typeof router.useRoute; type E = typeof useRoute<string>; definePage(); definePage({}, {}); definePage<string>({});",

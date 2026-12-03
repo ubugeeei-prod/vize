@@ -13,6 +13,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { captureCommand } from "../../tools/ci/commands/creusot-metadata-capture.ts";
 import {
@@ -46,8 +47,8 @@ function exporter(bytes = payload): BinaryCommand {
     return captureCommand(
       [
         process.execPath,
-        "-e",
-        `process.stdout.write(Buffer.from(${JSON.stringify(bytes.toString("base64"))}, 'base64'))`,
+        fileURLToPath(new URL("./programs/transport-export-bytes.cjs", import.meta.url)),
+        bytes.toString("base64"),
       ],
       directory,
       options,
@@ -63,8 +64,8 @@ function importer(calls: string[][], bytes = payload, imported = paths): BinaryC
     return captureCommand(
       [
         process.execPath,
-        "-e",
-        `process.stdout.write(${JSON.stringify(imported.join("\n") + "\n")})`,
+        fileURLToPath(new URL("./programs/transport-import-paths.cjs", import.meta.url)),
+        imported.join("\n") + "\n",
       ],
       directory,
       options,
@@ -184,8 +185,7 @@ void test("failed export/import keeps raw binary output and termination metadata
     captureCommand(
       [
         process.execPath,
-        "-e",
-        "process.stdout.write(Buffer.from([0,255]));process.stderr.write('binary-failure');process.exit(3)",
+        fileURLToPath(new URL("./programs/transport-failure-bytes.cjs", import.meta.url)),
       ],
       directory,
       options,

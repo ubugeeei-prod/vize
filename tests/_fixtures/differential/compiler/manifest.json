@@ -2740,6 +2740,65 @@
       }
     },
     {
+      "id": "compiler/sfc/props-trailing-line-comment",
+      "state": "active",
+      "targets": [
+        "ssr"
+      ],
+      "inputs": {
+        "root": "props-trailing-line-comment",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "109740455874aa75163506c0146175f8b29d401c0a958955141a691308f5b476",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "props-trailing-line-comment/module.expected.txt",
+        "sha256": "c3ae11c1d2b5dc2667cd6e3759212e79a5fae48b7b1218663c6c3482998b9ca7",
+        "source": "Independent published @vizejs/native 0.837.0 SSR control with only the final // note comment removed; adapter filename Layout.vue. The original reported source must match this complete module."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "Whole-product native compiler adapter is unavailable; retain the original reported input and complete SSR output without native parity credit."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "scriptLang": "ts",
+        "requiredFacets": [
+          "code",
+          "css",
+          "errors",
+          "warnings",
+          "macro_artifacts"
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      },
+      "provenance": {
+        "issue": "https://github.com/ubugeeei-prod/vize/issues/14338",
+        "reporter": "chan-mai"
+      }
+    },
+    {
       "id": "compiler/sfc/qualification-20261105",
       "state": "active",
       "targets": ["ssr"],
