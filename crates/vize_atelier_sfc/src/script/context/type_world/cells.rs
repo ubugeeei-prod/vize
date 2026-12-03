@@ -36,6 +36,10 @@ pub(super) struct Follow {
 }
 
 impl Follow {
+    #[cfg(feature = "original-type-snapshot")]
+    pub(super) fn into_path(self) -> PathBuf {
+        self.path
+    }
     pub(super) fn new(path: PathBuf) -> Self {
         Self {
             identity: path_key(&path),

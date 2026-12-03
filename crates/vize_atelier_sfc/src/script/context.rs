@@ -5,6 +5,13 @@ mod batch_epoch;
 mod external_types;
 mod file_stamp;
 mod helpers;
+#[cfg(feature = "original-type-snapshot")]
+mod native_type_world;
+#[cfg(feature = "original-type-snapshot")]
+pub use native_type_world::{
+    NativeTypeModuleFailure, NativeTypeQuery, NativeTypeQueryError, NativeTypeSnapshot,
+    NativeTypeSource, NativeTypeWorld, NativeTypeWorldError,
+};
 mod parse;
 mod props;
 mod source_snapshot;

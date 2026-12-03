@@ -31,6 +31,11 @@ pub use context::{
     TypeResolutionBatchGuard, TypeSourceSnapshot, begin_type_resolution_batch,
     join_type_resolution_batch, with_batch_dependency_names,
 };
+#[cfg(feature = "original-type-snapshot")]
+pub use context::{
+    NativeTypeModuleFailure, NativeTypeQuery, NativeTypeQueryError, NativeTypeSnapshot,
+    NativeTypeSource, NativeTypeWorld, NativeTypeWorldError,
+};
 pub use define_emits::{
     DefineEmitsResult, extract_runtime_emits, gen_runtime_emits, process_define_emits,
 };

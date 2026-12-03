@@ -36,7 +36,7 @@ use super::{ScriptCompileContext, TypeSourceSnapshot};
 use cells::Follow;
 pub(super) use cells::{ResolvedSlot, Wanted};
 
-const MAX_MODULES: usize = 512;
+pub(super) const MAX_MODULES: usize = 512;
 type ModuleSource = (Arc<str>, bool);
 type ParsedTypeModule = (TypeModule, FxHashSet<vize_carton::CompactString>);
 
@@ -307,6 +307,22 @@ fn resolve_module_targets(
         follow,
         offered: AtomicBool::new(false),
     }
+}
+
+/// Reuse the same canonical target and follow-order policy without entering
+/// the legacy shared-parse/cache path or minting facts from its public rows.
+#[cfg(feature = "original-type-snapshot")]
+pub(super) fn resolve_original_module_targets(
+    module: TypeModule,
+    needed_imports: &FxHashSet<vize_carton::CompactString>,
+    path: &Path,
+    sources: &TypeSourceSnapshot,
+) -> (Arc<TypeModule>, Vec<PathBuf>) {
+    let resolved = resolve_module_targets(module, needed_imports, path, sources);
+    (
+        resolved.module,
+        resolved.follow.into_iter().map(Follow::into_path).collect(),
+    )
 }
 
 fn resolve_dependency(

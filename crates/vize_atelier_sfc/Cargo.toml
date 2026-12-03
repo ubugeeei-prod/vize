@@ -9,6 +9,8 @@ description = "Atelier SFC - The Single File Component workshop for Vize"
 metadata.vize.stability = "alpha-supported"
 
 [features]
+# Opt-in retained original type snapshot/query entry; no compiler activation.
+original-type-snapshot = ["vize_l1_to_l2/original-type-contracts"]
 # Compare complete original SCSS products before admitting a source edit.
 verified-scss-edits = ["original-scss-products"]
 native-scoped-scss = [
