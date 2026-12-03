@@ -36,6 +36,13 @@ impl RenameService {
         if let Some(edit) = Self::component_rename(ctx, new_name) {
             return Some(edit);
         }
+        // A positively owned component transaction must not fall through to a
+        // provider that can return only some of its tags after refusal.
+        if Self::component_prepare(ctx).is_some()
+            || crate::ide::references::structural::component_namespace_refusal(ctx)
+        {
+            return None;
+        }
         if let Some(edit) = Self::private_setup_rename(ctx, new_name) {
             return Some(edit);
         }
@@ -97,6 +104,17 @@ impl RenameService {
 
     fn component_rename(ctx: &IdeContext<'_>, new_name: &str) -> Option<WorkspaceEdit> {
         if !Self::is_valid_identifier(new_name) || Self::is_keyword(new_name) {
+            return None;
+        }
+        let kebab = crate::ide::references::structural::component_hyphenate(new_name);
+        if [new_name, kebab.as_str()].iter().any(|name| {
+            vize_l0::is_platform_tag(name) || vize_croquis::builtins::is_builtin_component(name)
+        }) || (kebab != new_name
+            && crate::ide::kebab_to_pascal(&kebab) != new_name
+            && vize_l0::camelize(&kebab).as_str() != new_name)
+        {
+            // A generated tag spelling must still resolve to the renamed
+            // binding; Unicode lowercasing is not always reversible.
             return None;
         }
         let resident = Self::private_rename_resident(ctx)?;

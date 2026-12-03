@@ -318,6 +318,13 @@ pub(super) fn select_local(
     declaration: AuthoredSpan,
 ) -> Option<Vec<Occurrence>> {
     let tags = tags(ctx)?;
+    if tags.values().any(|tag| {
+        ctx.content
+            .get(tag.opening.0..tag.opening.1)
+            .is_some_and(|name| name.contains('.'))
+    }) {
+        return None;
+    }
     let mapped = mapped_tags(
         ctx,
         &entry.projection.code,
@@ -381,4 +388,25 @@ pub(super) fn select_local(
         return None;
     }
     Some(selected)
+}
+
+/// Dotted component roots currently have no complete closing-name mapping.
+/// A parser-owned spelling can refuse this unsafe transaction, never add edits.
+#[cfg(feature = "native")]
+pub(super) fn namespace_refusal(ctx: &IdeContext<'_>) -> bool {
+    let Some(declaration) = local_declaration(ctx) else {
+        return false;
+    };
+    let Some(name) = ctx.content.get(declaration.0..declaration.1) else {
+        return false;
+    };
+    let Some(tags) = tags(ctx) else {
+        return false;
+    };
+    tags.values().any(|tag| {
+        ctx.content
+            .get(tag.opening.0..tag.opening.1)
+            .and_then(|tag| tag.split_once('.'))
+            .is_some_and(|(root, _)| root == name)
+    })
 }

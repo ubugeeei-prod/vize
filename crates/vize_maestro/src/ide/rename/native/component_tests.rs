@@ -145,6 +145,7 @@ fn public_or_uncertain_components_keep_the_existing_native_route() {
         SOURCE.replace("<MyCard />", "<div v-pre><MyCard /></div>"),
         SOURCE.replace("<MyCard />", "<component :is=\"MyCard\" />"),
         SOURCE.replace("<MyCard />", "<div is=\"vue:MyCard\"></div>"),
+        SOURCE.replace("<MyCard />", "<MyCard.Item></MyCard.Item>"),
         SOURCE.replace("</script>", "const MyCard = 1;</script>"),
         SOURCE.replace("</script>", "defineExpose({ MyCard });</script>"),
         SOURCE.replace("</script>", "export { MyCard };</script>"),
@@ -216,7 +217,16 @@ fn component_kebab_rename_uses_vue_word_boundaries_and_unicode_lowercase() {
         ("ÉCard", "écard"),
         ("GreekΣ", "greekς"),
     ] {
-        let result = RenameService::component_rename(&ctx, new_name).unwrap();
+        assert_eq!(
+            crate::ide::references::structural::component_hyphenate(new_name),
+            kebab
+        );
+        let result = RenameService::component_rename(&ctx, new_name);
+        if new_name != "XMLHttp2Card" {
+            assert_eq!(result, None, "non-reversible tag alias {new_name}");
+            continue;
+        }
+        let result = result.unwrap();
         let changes = result.changes.as_ref().unwrap();
         let edits = changes.get(&uri).unwrap();
         assert_eq!(edits.len(), 6);
@@ -249,4 +259,76 @@ fn component_query_overlay_does_not_change_the_content_owned_cache() {
     let before = cell.hit_count();
     assert_eq!(ReferencesService::references(&ctx, true), Some(original));
     assert_eq!(cell.hit_count() - before, usize::from(cell.retained()));
+}
+
+#[test]
+fn owned_component_rename_refuses_reserved_names_and_collisions_atomically() {
+    crate::runtime::block_on(async {
+        let source = SOURCE.replace("</script>", "const NewName = 1;</script>");
+        let (_directory, state, uri) = opened(&source);
+        let mut queries: Vec<_> = source
+            .match_indices("MyCard")
+            .map(|(offset, _)| offset)
+            .filter(|&offset| !source.get(..offset).unwrap().ends_with("./"))
+            .collect();
+        queries.extend(source.match_indices("my-card").map(|(offset, _)| offset));
+        assert_eq!(queries.len(), 6);
+        for offset in queries {
+            let ctx = IdeContext::new(&state, &uri, offset + 1).unwrap();
+            assert!(RenameService::component_prepare(&ctx).is_some());
+            for name in [
+                "div",
+                "Div",
+                "svg",
+                "Svg",
+                "math",
+                "slot",
+                "Slot",
+                "template",
+                "Template",
+                "component",
+                "Component",
+                "KeepAlive",
+                "Transition",
+                "Teleport",
+                "NewName",
+                "class",
+                "new-name",
+                "MyİCard",
+                "ÉCard",
+                "GreekΣ",
+                "İ",
+                "ΟΣ",
+            ] {
+                for bridge in [None, Some(Arc::new(CorsaBridge::new()))] {
+                    assert_eq!(
+                        RenameService::rename_with_corsa(&ctx, name, bridge).await,
+                        None,
+                        "the entire owned transaction must refuse {name} at {offset}"
+                    );
+                }
+            }
+        }
+    });
+}
+
+#[test]
+fn component_namespace_root_refuses_partial_opening_only_rename() {
+    crate::runtime::block_on(async {
+        let source = SOURCE.replace("<MyCard />", "<MyCard /><MyCard.Item>x</MyCard.Item>");
+        let (_directory, state, uri) = opened(&source);
+        let queries = source
+            .match_indices("MyCard")
+            .filter(|(offset, _)| !source.get(..*offset).unwrap().ends_with("./"))
+            .map(|(offset, _)| offset)
+            .chain(source.match_indices("my-card").map(|(offset, _)| offset));
+        for offset in queries {
+            let ctx = IdeContext::new(&state, &uri, offset + 1).unwrap();
+            assert_eq!(
+                RenameService::rename_with_corsa(&ctx, "NewName", None).await,
+                None,
+                "dotted root at {offset} must not keep the old closing spelling"
+            );
+        }
+    });
 }

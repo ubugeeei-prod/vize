@@ -476,6 +476,16 @@ pub(in crate::ide) fn component_references(
 }
 
 #[cfg(feature = "native")]
+pub(in crate::ide) fn component_hyphenate(name: &str) -> std::string::String {
+    component::hyphenate(name)
+}
+
+#[cfg(feature = "native")]
+pub(in crate::ide) fn component_namespace_refusal(ctx: &IdeContext<'_>) -> bool {
+    component::namespace_refusal(ctx)
+}
+
+#[cfg(feature = "native")]
 pub(in crate::ide) fn component_rename(
     ctx: &IdeContext<'_>,
     new_name: &str,
