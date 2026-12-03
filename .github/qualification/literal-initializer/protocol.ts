@@ -1,0 +1,46 @@
+export const sources = {
+  base: { sha: "2217833dea32907f4b4fe933bd62c6dd01ea0648", tree: "95377e43842f2df79ebc414cb9effa43c123b7ab" },
+  head: { sha: "aac91e6930c7aada2e8d8e085d62f6bc919bea52", tree: "b189a4b386668b1925c1f5a04229247cb59265ff" },
+} as const;
+export type Role = keyof typeof sources;
+export const patchSha256 = "6d4fa39157d1d74045eadbcf1ca9b01e741a9c753e930a1ad90b3b022744d8cf";
+export const locks = [
+  ["Cargo.lock", "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941"],
+  ["crates/vize_incremental/providers/graph/Cargo.lock", "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282"],
+  ["editors/zed/Cargo.lock", "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726"],
+  ["tests/formal/creusot/Cargo.lock", "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"],
+] as const;
+export const ownerFiles = [
+  ["observer.rs", "ff29e646fdab283afa7fe0ac58ca325030f65c08735ae2859d45933141ab444e"],
+  ["budget.ts", "cf4219cd0e3a7dc0c616561733ad75e95407466ec27214ad7dfd66c42617566c"],
+  ["budget-fixture.ts", "70bf03ed54189caef9537a33db20bcc7aecb55cbe151d8a445d9dbdc6a069d6e"],
+  ["budget.test.ts", "307a8ad5629372366535a3a8422dab716d301d3f4800eb504618b0f04586796f"],
+] as const;
+export const parserSha256 = "d706aad90a1ab3c26974c7001c8a1bd006258968a858be918f352fde126ab5e3";
+export const counts = [0, 1, 4, 8, 9, 16, 64] as const;
+export const ids = [
+  ...counts.flatMap(count => [`direct-supported-${count}`, `direct-mixed-${count}`]),
+  ...[1, 9, 64].flatMap(count => [`editor-ordinary-${count}`, `editor-setup-${count}`]),
+];
+export const orders = [["base", "head"], ["head", "base"], ["base", "head"]] as const;
+export const features = "experimental-literal-products,micro-profiling,davinci_harness/instruction-counts";
+export const example = "literal_initializer_observer";
+export const buildArgs = ["build", "--locked", "--release", "-p", "vize_maestro", "--features", features, "--example", example, "--message-format=json-render-diagnostics"] as const;
+export const libcDispatch = "glibc.cpu.hwcaps=-AVX,-AVX2,-AVX512F,-AVX512VL,-AVX512BW,-AVX_Fast_Unaligned_Load,-ERMS,-FSRM,-Prefer_ERMS,-Prefer_FSRM,-SSSE3,-SSE4_1,-SSE4_2";
+export const guest = { PATH: "/usr/bin:/bin", LANG: "C", LC_ALL: "C", MIMALLOC_RESERVE_OS_MEMORY: "128MiB", MIMALLOC_PURGE_DELAY: "-1", MIMALLOC_VERBOSE: "1", GLIBC_TUNABLES: libcDispatch } as const;
+export const protocol = {
+  schema: "vize.literalInitializerSourceObservation.v1", sources, patchSha256, locks, ownerFiles, parserSha256,
+  sourceOverlay: "one identical untracked Maestro example; no tracked source or manifest changes",
+  profile: "release", features, buildArgs, allocator: "actual counting mimalloc",
+  allocatorProtocol: "counting-mimalloc-reserve128m-preinit64m-purgeoff-v1",
+  observerKinds: { direct: "original Program retained outside window; constructor, prove, independent check and owned rows inside", editor: "actual document open, snapshot capture, Vue descriptor, prepare and publish; full owned editor packet" },
+  cases: ids, caseCount: 20, orders, repeats: 3, modes: ["allocations", "instructions"],
+  commandCount: 12, namedInstructionWindows: 120, nativeAllocationPackets: 120,
+  zeroTerminationDumps: 6, packetCount: 240,
+  perProcessProducts: { directRows: 238, directJudgments: 204, directOutsideSlots: 34, editorTypeErrors: 148, editorLintDiagnostics: 148, editorHovers: 6 },
+  decision: "all complete packets equal; every candidate allocation/live/peak and Ir no greater than its paired baseline; all three Ir repeats exact per source; no tolerance, discarded sample, retry, minimum or average",
+  guest, buildSourceDateEpoch: "1795532544", rust: "1.100.0", node: "24.14.0",
+  budgetReuse: "8a15781296b725703de6f5c0931f89635aa9f62e; actual three Linux controls required anew before Cargo",
+  actualLinuxControls: 3, pureEvidenceControls: 12,
+  defaultActivation: false, wholeNativeScriptCompletion: false,
+} as const;
