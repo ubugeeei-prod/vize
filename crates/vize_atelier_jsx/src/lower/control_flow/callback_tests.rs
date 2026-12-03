@@ -322,6 +322,17 @@ fn original_private_parameter_and_nested_bindings_cannot_shadow_canonical_helper
         "function callback(_Fragment) { return <i>{callback.name}:{arguments[1]}</i>; }",
         r"function callback(\u005fFragment) { return <i>{callback.name}:{arguments[1]}</i>; }",
         "function callback(value) { return <i data-local={(() => { const _toDisplayString = 'local'; return _toDisplayString; })()}>{callback.name}</i>; }",
+        "function callback({_Fragment = 'local'}) { return <i>{callback.name}</i>; }",
+        r"function callback({value: \u005fFragment}) { return <i>{callback.name}</i>; }",
+        "function callback([_createElementVNode]) { return <i>{callback.name}</i>; }",
+        "function callback(value = ((_openBlock) => _openBlock)(1)) { return <i>{callback.name}</i>; }",
+        "function callback(value) { return <i data-local={(function nested(_createVNode) { return _createVNode; })(value)}>{callback.name}</i>; }",
+        "function callback(value) { return <i data-local={(() => { function _createVNode() {} return _createVNode; })()}>{callback.name}</i>; }",
+        "function callback(value) { return <i data-local={(class _createVNode {})}>{callback.name}</i>; }",
+        "function callback(value) { return <i data-local={(class Local { method(_Fragment) { return _Fragment; } })}>{callback.name}</i>; }",
+        "function callback(value) { return <i data-local={(class Local { field = ((_Fragment) => _Fragment)(value); })}>{callback.name}</i>; }",
+        "function callback(value) { return <i data-local={(class Local { static { let _createVNode = 1; void _createVNode; } })}>{callback.name}</i>; }",
+        "function callback(value) { return <i data-local={(() => { try { throw value; } catch ({_toDisplayString}) { return _toDisplayString; } })()}>{callback.name}</i>; }",
     ] {
         let source = vize_l0::cstr!("const App = () => <ul>{{rows.map({callback})}}</ul>;");
         let arena = Allocator::default();
@@ -345,6 +356,44 @@ fn original_private_parameter_and_nested_bindings_cannot_shadow_canonical_helper
         );
         assert_eq!(actual.diagnostics, old.diagnostics);
         assert!(matches!(children(&actual), [TemplateChildNode::For(_)]));
+    }
+    for prefix in [
+        "",
+        "function unrelated(_createVNode) { return _createVNode; } class Other { method(_Fragment) { return _Fragment; } }",
+    ] {
+        for value in [
+            "({ _createVNode: value, label: '_Fragment' })",
+            "(class Local { _createVNode() { return '_Fragment'; } })",
+        ] {
+            let source = vize_l0::cstr!(
+                "{prefix} const App = () => <ul>{{rows.map(function callback(value) {{ return <i data-local={{{value}}}>{{callback.name}}</i>; }})}}</ul>;"
+            );
+            let arena = Allocator::default();
+            let old = lower(
+                &arena,
+                &source,
+                false,
+                JsxCompatMode::Native,
+                JsxOutputMode::Vdom,
+            );
+            let actual = lower(
+                &arena,
+                &source,
+                true,
+                JsxCompatMode::Native,
+                JsxOutputMode::Vdom,
+            );
+            assert_eq!(actual.diagnostics, old.diagnostics);
+            assert!(matches!(children(&old), [TemplateChildNode::For(_)]));
+            assert!(matches!(
+                retained(&actual).children.as_slice(),
+                [
+                    CompoundExpressionChild::String(_),
+                    CompoundExpressionChild::Element(_),
+                    CompoundExpressionChild::String(_),
+                ]
+            ));
+        }
     }
 }
 

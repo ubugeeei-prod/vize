@@ -6,8 +6,8 @@
 //! function owner is tracked separately from explicit bindings.
 
 use oxc_ast::ast::{
-    AccessorProperty, BindingPattern, CallExpression, Expression, Function, IdentifierReference,
-    NewTarget, PropertyDefinition, Statement, StaticBlock, ThisExpression,
+    AccessorProperty, BindingIdentifier, BindingPattern, CallExpression, Expression, Function,
+    IdentifierReference, NewTarget, PropertyDefinition, Statement, StaticBlock, ThisExpression,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_semantic::Scoping;
@@ -50,24 +50,64 @@ pub(super) fn requires_owner(call: &CallExpression<'_>, scoping: Option<&Scoping
 /// Original callback bindings can shadow the backend's fixed helper imports.
 /// Preserve the prior route when those bindings cannot be proved independent.
 pub(super) fn helper_binding_collision(function: &Function<'_>, scopes: &Scoping) -> bool {
-    let Some(owner) = function.scope_id.get() else {
+    if function.scope_id.get().is_none() {
         return true;
+    }
+    // The original callback AST supplies exactly its private/parameter/body
+    // bindings. Scoping supplies their decoded semantic names; unrelated
+    // module scopes never enter this allocation-free walk.
+    let mut bindings = HelperBindings {
+        scopes,
+        collision: false,
     };
-    let alias = vize_atelier_core::codegen::is_runtime_helper_alias;
-    if let Some(name) = &function.id {
-        let Some(symbol) = name.symbol_id.get() else {
-            return true;
-        };
-        if alias(scopes.symbol_name(symbol)) {
-            return true;
+    bindings.visit_function(function, ScopeFlags::Function);
+    bindings.collision
+}
+
+struct HelperBindings<'s> {
+    scopes: &'s Scoping,
+    collision: bool,
+}
+
+impl<'a> Visit<'a> for HelperBindings<'_> {
+    fn visit_binding_identifier(&mut self, binding: &BindingIdentifier<'a>) {
+        self.collision |= binding.symbol_id.get().is_none_or(|symbol| {
+            vize_atelier_core::codegen::is_runtime_helper_alias(self.scopes.symbol_name(symbol))
+        });
+    }
+    fn visit_binding_pattern(&mut self, pattern: &BindingPattern<'a>) {
+        if !self.collision {
+            ensure_sufficient_stack(|| walk::walk_binding_pattern(self, pattern));
         }
     }
-    scopes.iter_bindings().any(|(scope, bindings)| {
-        (scope == owner || scopes.scope_is_descendant_of(scope, owner))
-            && bindings
-                .values()
-                .any(|symbol| alias(scopes.symbol_name(*symbol)))
-    })
+    fn visit_expression(&mut self, expression: &Expression<'a>) {
+        if !self.collision {
+            ensure_sufficient_stack(|| walk::walk_expression(self, expression));
+        }
+    }
+    fn visit_statement(&mut self, statement: &Statement<'a>) {
+        if !self.collision {
+            ensure_sufficient_stack(|| walk::walk_statement(self, statement));
+        }
+    }
+    fn visit_function(&mut self, function: &Function<'a>, flags: ScopeFlags) {
+        if !self.collision {
+            ensure_sufficient_stack(|| walk::walk_function(self, function, flags));
+        }
+    }
+    fn visit_jsx_element(&mut self, element: &oxc_ast::ast::JSXElement<'a>) {
+        if !self.collision {
+            ensure_sufficient_stack(|| walk::walk_jsx_element(self, element));
+        }
+    }
+    fn visit_jsx_fragment(&mut self, fragment: &oxc_ast::ast::JSXFragment<'a>) {
+        if !self.collision {
+            ensure_sufficient_stack(|| walk::walk_jsx_fragment(self, fragment));
+        }
+    }
+    fn visit_jsx_element_name(&mut self, _: &oxc_ast::ast::JSXElementName<'a>) {
+        // JSX tag names contain references and property names, never bindings.
+    }
 }
 
 /// The first retained slice owns ordinary intrinsic markup only. Components,
