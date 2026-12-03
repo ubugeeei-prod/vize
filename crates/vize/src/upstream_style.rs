@@ -143,21 +143,6 @@ pub struct EvaluatedStyle<'a> {
 
 impl EvaluatedStyle<'_> {
     /// Applying an outcome requires the same original source and selected style.
-    /// Public consumers can borrow CSS only after that check:
-    /// ```
-    /// use vize::upstream_style::{EvaluatedStyle, ProviderOutcome};
-    /// use vize_l1_to_l2::style::preprocess_inputs::OriginalPreprocessorInput;
-    /// fn borrowed_css<'r>(
-    ///     result: &'r EvaluatedStyle<'_>,
-    ///     current: &OriginalPreprocessorInput<'_, '_>,
-    /// ) -> Option<&'r str> {
-    ///     match result.for_input(current).ok()?.outcome().ok()? {
-    ///         ProviderOutcome::Compiled { output, .. } => Some(output.css()),
-    ///         _ => None,
-    ///     }
-    /// }
-    /// let _reader = borrowed_css;
-    /// ```
     pub fn for_input(
         &self,
         input: &OriginalPreprocessorInput<'_, '_>,
@@ -181,6 +166,21 @@ impl EvaluatedStyle<'_> {
 /// A selected POSIX process group must close naturally before response decoding;
 /// forced cleanup never qualifies an outcome. Other platforms currently return
 /// a typed refusal before execution. This additive API is not a default switch.
+/// Public consumers borrow CSS only after checking its original request:
+/// ```
+/// use vize::upstream_style::{EvaluatedStyle, ProviderOutcome};
+/// use vize_l1_to_l2::style::preprocess_inputs::OriginalPreprocessorInput;
+/// fn borrowed_css<'r>(
+///     result: &'r EvaluatedStyle<'_>,
+///     current: &OriginalPreprocessorInput<'_, '_>,
+/// ) -> Option<&'r str> {
+///     match result.for_input(current).ok()?.outcome().ok()? {
+///         ProviderOutcome::Compiled { output, .. } => Some(output.css()),
+///         _ => None,
+///     }
+/// }
+/// let _reader = borrowed_css;
+/// ```
 /// A bounded refusal still belongs to the exact original request and needs no
 /// installed provider. A zero budget refuses before starting a process:
 /// ```
