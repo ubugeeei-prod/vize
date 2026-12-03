@@ -130,6 +130,7 @@ export function initializeBudget(): ObserverBudget {
     env("GITHUB_ENV"),
     [
       `NORMAL_QUALIFICATION_BUDGET_FILE=${path.join(roots.budget, "budget.json")}`,
+      `NORMAL_QUALIFICATION_NODE_EXECUTABLE=${process.execPath}`,
       `EVIDENCE_ROOT=${roots.build}`,
       `EVIDENCE=${roots.build}`,
       `BUILD_CONFIG_POLICY=${roots.policy}`,
