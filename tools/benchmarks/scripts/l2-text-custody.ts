@@ -3,7 +3,7 @@ import { constants, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSy
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { cargoArtifacts, executableArtifact, object, array, string, number, sha256, writeJson } from "./patina-profile-support.ts";
-import type { JsonValue } from "./patina-profile-support.ts";
+import type { JsonObject, JsonValue } from "./patina-profile-support.ts";
 import { assertFreshTarget, retainedCommand } from "./patina-command.ts";
 import type { CommandEvidence } from "./patina-command.ts";
 
@@ -13,6 +13,8 @@ const HEAD = "0ac919354085e686c71c6c08a63b145704e8ad24";
 const HEAD_TREE = "00bfcef394ee2311ec503e40483968ca3f5c57d2";
 const CLOSED_PARENT = "6d794f6c5f7e9810e0b967341c04a9e968db8dae";
 const ORIGINAL_CONTRACT_IDENTITY = "2e4e47011e2b073743419403757b7691b6fbee584a1d14f7ba4206c991fa295e";
+const RUSTC_COMMIT = "0ef1bc386059596dada8fb65b50425aab2ea637a";
+const PRIVATE_OWNER_MESSAGE = "type `artifact::builder::semantic::ClosedTextOwner<'_, '_>` is private";
 const ALLOWED = [
   "davinci/vize_l0/src/js_string.rs", "davinci/vize_l0/src/js_string/tests.rs",
   "davinci/vize_l1_to_l2/src/framework/vue/jsx.rs", "davinci/vize_l1_to_l2/src/framework/vue/jsx/quoted.rs",
@@ -30,6 +32,7 @@ interface DiagnosticSpan {
   file: string; primary: boolean; byteStart: number; byteEnd: number;
   lineStart: number; lineEnd: number; columnStart: number; columnEnd: number;
   text: { text: string; highlightStart: number; highlightEnd: number }[];
+  raw?: JsonObject;
 }
 interface Diagnostic { level: string; message: string; code: string | null; spans: DiagnosticSpan[] }
 function parsePlan(raw: JsonValue): Plan {
@@ -58,15 +61,16 @@ function diagnostics(stderr: string): Diagnostic[] {
     const r = object(JSON.parse(line));
     const code = r.code === null ? null : string(object(r.code).code);
     return { level: string(r.level), message: string(r.message), code,
-      spans: array(r.spans).map((raw) => {
-        const s = object(raw); assert(typeof s.is_primary === "boolean");
-        return { file: string(s.file_name), primary: s.is_primary, byteStart: number(s.byte_start), byteEnd: number(s.byte_end),
-          lineStart: number(s.line_start), lineEnd: number(s.line_end), columnStart: number(s.column_start), columnEnd: number(s.column_end),
-          text: array(s.text).map((raw) => { const t = object(raw); return { text: string(t.text), highlightStart: number(t.highlight_start), highlightEnd: number(t.highlight_end) }; }),
-        };
-      }),
+      spans: array(r.spans).map((raw) => diagnosticSpan(object(raw))),
     };
   });
+}
+function diagnosticSpan(s: JsonObject): DiagnosticSpan {
+  assert(typeof s.is_primary === "boolean");
+  return { file: string(s.file_name), primary: s.is_primary, byteStart: number(s.byte_start), byteEnd: number(s.byte_end),
+    lineStart: number(s.line_start), lineEnd: number(s.line_end), columnStart: number(s.column_start), columnEnd: number(s.column_end),
+    text: array(s.text).map((raw) => { const t = object(raw); return { text: string(t.text), highlightStart: number(t.highlight_start), highlightEnd: number(t.highlight_end) }; }), raw: s,
+  };
 }
 function sourcePosition(bytes: Buffer, offset: number): { line: number; column: number } {
   assert(Number.isSafeInteger(offset) && offset >= 0 && offset <= bytes.length, "Rust byte coordinate is outside the generated source");
@@ -101,15 +105,41 @@ function validateSpan(span: DiagnosticSpan, source: string, sourceText: string):
     assert.equal(highlight.highlightEnd, index === span.text.length - 1 ? span.columnEnd : [...line].length + 1);
   }
 }
-export function validateNegative(rows: Diagnostic[], source: string, sourceText: string, intention: Pick<Negative, "codes" | "message" | "anchors">): void {
+function validatePrivateOwnerMacro(row: Diagnostic, source: string, sourceText: string): void {
+  assert.equal(row.message, PRIVATE_OWNER_MESSAGE);
+  assert.equal(row.code, null); assert.equal(row.spans.length, 1);
+  const span = row.spans[0]; assert(span?.raw);
+  const coordinates = (value: DiagnosticSpan) => ({ file: value.file, primary: value.primary, byteStart: value.byteStart, byteEnd: value.byteEnd, lineStart: value.lineStart, lineEnd: value.lineEnd, columnStart: value.columnStart, columnEnd: value.columnEnd, text: value.text });
+  const file = `/rustc/${RUSTC_COMMIT}/library/core/src/macros/mod.rs`;
+  assert.deepEqual(coordinates(span), { file, primary: true, byteStart: 30200, byteEnd: 30247, lineStart: 886, lineEnd: 886, columnStart: 9, columnEnd: 56, text: [] });
+  assert.equal(span.raw.label, "private type");
+  const expansion = object(span.raw.expansion); assert.equal(expansion.macro_decl_name, "todo!");
+  const call = diagnosticSpan(object(expansion.span));
+  assert.equal(call.primary, false); assert.equal(call.raw?.expansion, null); assert.equal(call.raw?.label, null);
+  validateSpan(call, source, sourceText);
+  const anchor = sourceAnchors(sourceText, [{ context: "ClosedTextHeader { actual: todo!() }", token: "todo!()" }])[0]; assert(anchor);
+  assert.equal(call.byteStart, anchor.byteStart); assert.equal(call.byteEnd, anchor.byteEnd);
+  const definition = diagnosticSpan(object(expansion.def_site_span));
+  assert.deepEqual(coordinates(definition), { file, primary: false, byteStart: 30160, byteEnd: 30177, lineStart: 884, lineEnd: 884, columnStart: 1, columnEnd: 18, text: [] });
+  assert.equal(definition.raw?.expansion, null); assert.equal(definition.raw?.label, null);
+}
+export function validateNegative(rows: Diagnostic[], source: string, sourceText: string, intention: Pick<Negative, "codes" | "message" | "anchors"> & { id?: string }): void {
   const errors = rows.filter((r) => r.level === "error" && r.code !== null);
   assert(errors.length > 0, "no coded Rust error");
   const uncoded = rows.filter((r) => r.level === "error" && r.code === null);
-  assert(uncoded.length <= 1, "unexpected uncoded Rust errors");
-  for (const row of uncoded) {
+  const closedHeader = intention.id === "closed-header-cannot-be-forged";
+  const privacy = closedHeader ? uncoded.filter((r) => r.message === PRIVATE_OWNER_MESSAGE) : [];
+  if (closedHeader) {
+    assert.equal(errors.length, 1, "the closed-header contract requires one coded field-privacy error");
+    assert.equal(errors[0]?.message, "field `actual` of struct `ClosedTextHeader` is private");
+    assert.equal(privacy.length, 1, "the additional private-owner macro diagnostic is mandatory");
+    assert.equal(uncoded.length, 2, "require only private-owner and terminal diagnostics");
+    const privateOwner = privacy[0]; assert(privateOwner); validatePrivateOwnerMacro(privateOwner, source, sourceText);
+  } else assert(uncoded.length <= 1, "unexpected uncoded Rust errors");
+  for (const row of uncoded.filter((r) => !privacy.includes(r))) {
     const summary = /^aborting due to ([1-9][0-9]*) previous errors?(?:; [1-9][0-9]* warnings? emitted)?$/.exec(row.message);
     assert(summary && row.spans.length === 0, "unrelated uncoded Rust error");
-    assert.equal(Number(summary[1]), errors.length, "terminal error count disagrees with coded diagnostics");
+    assert.equal(Number(summary[1]), errors.length + privacy.length, "terminal error count disagrees with required diagnostics");
   }
   assert.deepEqual([...new Set(errors.map((r) => r.code))].sort(), [...intention.codes].sort(), "unrelated or missing Rust error code");
   const anchors = sourceAnchors(sourceText, intention.anchors);
@@ -147,6 +177,42 @@ function protocolControls(): void {
   reject([{ ...first, spans: [{ ...span, text: [{ text: sourceText.trimEnd(), highlightStart: wrongStart + 1, highlightEnd: wrongEnd + 1 }] }] }]);
   reject([{ ...first, spans: [{ ...span, byteStart: tokenStart + 1 }] }]);
   reject([{ ...first, spans: [{ ...span, text: [{ text: "unrelated line", highlightStart: tokenStart + 1, highlightEnd: tokenEnd + 1 }] }] }]);
+  privateHeaderControls();
+}
+function privateHeaderControls(): void {
+  const raw = readFileSync(new URL("./fixtures/l2-closed-header-private-0ac-rust-1.100.jsonl", import.meta.url), "utf8");
+  assert.equal(sha256(raw), "eae834a0fbea3cec8fa30387784028f03f1e0e400cd45d232f5b9108e8f2854d");
+  const plan = parsePlan(JSON.parse(readFileSync(new URL("./l2-text-custody-contracts.json", import.meta.url), "utf8")));
+  const intention = plan.negative.find((row) => row.id === "closed-header-cannot-be-forged"); assert(intention);
+  const source = "/home/runner/work/vize/vize/l2-text-custody/compiler-contracts/closed-header-cannot-be-forged.rs";
+  const sourceText = `fn main() {\n${intention.snippet}}\n`;
+  validateNegative(diagnostics(raw), source, sourceText, intention);
+  const original = raw.split(/\r?\n/u).filter(Boolean).map((line) => object(JSON.parse(line)));
+  const coded = (rows: JsonObject[]): JsonObject => { const row = rows.find((r) => r.level === "error" && r.code !== null && object(r.code).code === "E0451"); assert(row); return row; };
+  const privateOwner = (rows: JsonObject[]): JsonObject => { const row = rows.find((r) => r.message === PRIVATE_OWNER_MESSAGE); assert(row); return row; };
+  const primary = (row: JsonObject): JsonObject => { const span = array(row.spans).map(object).find((s) => s.is_primary === true); assert(span); return span; };
+  const expansion = (rows: JsonObject[]): JsonObject => object(primary(privateOwner(rows)).expansion);
+  const changes: ((rows: JsonObject[]) => void)[] = [
+    (rows) => { rows.splice(rows.indexOf(privateOwner(rows)), 1); },
+    (rows) => { rows.splice(rows.indexOf(coded(rows)), 1); },
+    (rows) => { rows.push({ level: "error", code: null, message: "unrelated extra error", spans: [] }); },
+    (rows) => { object(coded(rows).code).code = "E0463"; },
+    (rows) => { const wrong = structuredClone(object(expansion(rows).span)); wrong.is_primary = true; coded(rows).spans = [wrong]; },
+    (rows) => { expansion(rows).macro_decl_name = "unreachable!"; },
+    (rows) => { primary(privateOwner(rows)).file_name = string(primary(privateOwner(rows)).file_name).replace(RUSTC_COMMIT, "0".repeat(40)); },
+    (rows) => { object(expansion(rows).def_site_span).byte_start = 30161; },
+    (rows) => { object(expansion(rows).span).file_name = "/tmp/foreign.rs"; },
+    (rows) => { const wrong = structuredClone(primary(coded(rows))); wrong.is_primary = false; expansion(rows).span = wrong; },
+    (rows) => { privateOwner(rows).message = "type `ForeignOwner` is private"; },
+    (rows) => { const summary = rows.find((r) => r.level === "error" && r.code === null && typeof r.message === "string" && r.message.startsWith("aborting")); assert(summary); summary.message = "aborting due to 1 previous error; 2 warnings emitted"; },
+    (rows) => { rows.push(structuredClone(coded(rows))); },
+    (rows) => { const index = rows.findIndex((r) => r.level === "error" && r.code === null && typeof r.message === "string" && r.message.startsWith("aborting")); assert(index >= 0); rows.splice(index, 1); },
+  ];
+  for (const change of changes) {
+    const rows = structuredClone(original); change(rows);
+    assert.throws(() => validateNegative(diagnostics(rows.map((row) => JSON.stringify(row)).join("\n")), source, sourceText, intention));
+  }
+  console.log(`closed-header privacy:1positive/${changes.length}negative controls passed`);
 }
 async function main(): Promise<void> {
   if (process.argv.includes("--protocol-controls")) { protocolControls(); console.log("diagnostic validator:2positive/11negative controls passed"); return; }
@@ -204,7 +270,7 @@ async function main(): Promise<void> {
     receipt.contracts = { planSha256: sha256(readFileSync(planPath)), units: 52, newSemanticUnits: 13, existingPrimitiveUnits: 39, negative: plan.negative, positiveSha256: plan.positiveSha256 };
     const driverRepo = fileURLToPath(new URL("../../../", import.meta.url));
     assert.equal(git("driver-head", ["-C", driverRepo, "rev-parse", "HEAD"]).trim(), receipt.driver);
-    receipt.driverFiles = ["tools/benchmarks/scripts/l2-text-custody.ts", "tools/benchmarks/scripts/l2-text-custody-contracts.json", "tools/benchmarks/scripts/l2-text-custody-tsconfig.json", "tools/benchmarks/scripts/patina-command.ts", "tools/benchmarks/scripts/patina-command-worker.ts", "tools/benchmarks/scripts/patina-command-child.ts", "tools/benchmarks/scripts/patina-command.test.ts", "tools/benchmarks/scripts/patina-profile-support.ts", ".github/workflows/patina-entity-correctness.yml", ".github/actions/qualify-patina-observers/action.yml"].map((path, i) => {
+    receipt.driverFiles = ["tools/benchmarks/scripts/l2-text-custody.ts", "tools/benchmarks/scripts/l2-text-custody-contracts.json", "tools/benchmarks/scripts/l2-text-custody-tsconfig.json", "tools/benchmarks/scripts/fixtures/l2-closed-header-private-0ac-rust-1.100.jsonl", "tools/benchmarks/scripts/patina-command.ts", "tools/benchmarks/scripts/patina-command-worker.ts", "tools/benchmarks/scripts/patina-command-child.ts", "tools/benchmarks/scripts/patina-command.test.ts", "tools/benchmarks/scripts/patina-profile-support.ts", ".github/workflows/patina-entity-correctness.yml", ".github/actions/qualify-patina-observers/action.yml"].map((path, i) => {
       const actual = readFileSync(join(root, path));
       const frozen = git(`driver-file-${i}`, ["-C", driverRepo, "show", `${String(receipt.driver)}:${path}`]);
       assert.equal(sha256(actual), sha256(frozen), `uncommitted driver file: ${path}`);
@@ -218,6 +284,7 @@ async function main(): Promise<void> {
     assert.deepEqual(Object.keys(env).filter((key) => /^CARGO_PROFILE_CI_OPT_/.test(key)), []);
     receipt.buildEnvironment = { target, fresh: true, jobs: 2, incremental: 0, featureRequest: [], rustflags: process.env.RUSTFLAGS ?? null, encodedRustflags: process.env.CARGO_ENCODED_RUSTFLAGS ?? null };
     receipt.rustc = checked("rustc-version", ["rustc", "-Vv"]); save();
+    assert(String(receipt.rustc).split("\n").includes(`commit-hash: ${RUSTC_COMMIT}`), "compiler macro diagnostic definition requires the pinned Rust commit");
     const normal = checked("normal-build", ["cargo", "build", "--locked", "--profile", "ci-opt", "-p", "vize_l2", "--lib", "--message-format=json-render-diagnostics"], env);
     const messages = normal.split(/\r?\n/).filter(Boolean).map((line) => object(JSON.parse(line)));
     const libraries = ["vize_l0", "vize_l2"].map((name) => {
