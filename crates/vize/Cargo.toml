@@ -17,6 +17,11 @@ path = "src/main.rs"
 name = "vize"
 path = "src/lib.rs"
 
+[[example]]
+name = "upstream_style_capture"
+path = "examples/upstream_style_capture.rs"
+required-features = ["original-upstream-styles"]
+
 [features]
 # Explicit project-owned style evaluation; the build command keeps its current path.
 original-upstream-styles = []
