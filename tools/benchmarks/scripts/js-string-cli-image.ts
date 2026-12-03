@@ -23,7 +23,7 @@ function main(): void {
   const commands: CommandEvidence[] = [];
   const receipt: Record<string, unknown> = { phase, driver: requiredEnv("GITHUB_SHA"), source: HEAD, base: BASE, inheritedKernel: KERNEL, epoch: EPOCH, outcome: "started", commands, newTimingDraws: 0, nativeProductInvocations: 0, builds: 3, scope: "Prospective normal ci-opt CLI A1=A2=B whole-image control at common source and target paths; original47204917065 HOLD retained; no release, wall, RSS or native acceptance", budget: { started, deadlineAtMs, workMinutes: 31, jobMinutes: 40, reserveMinutes: 9 } };
   const save = (): void => writeJson(join(out, `${phase}-controller.json`), receipt, true);
-  const env = { ...process.env, BASE_SHA: BASE, HEAD_SHA: HEAD, CARGO_BUILD_JOBS: "2", CARGO_INCREMENTAL: "0" };
+  const env = { ...process.env, BASE_SHA: BASE, HEAD_SHA: HEAD, CARGO_BUILD_JOBS: "8", CARGO_INCREMENTAL: "0" };
   const checked = (label: string, argv: string[]): string => {
     const result = retainedCommand(out, `${phase}-${label}`, argv, { cwd: root, env, deadlineAtMs }, (row) => { commands.push(row); save(); }, label === "build" ? () => {
       const target = join(requiredEnv("RUNNER_TEMP"), "pr-performance-controlled-target");

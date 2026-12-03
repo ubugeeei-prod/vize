@@ -5,11 +5,11 @@ permissions: { contents: read }
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   CARGO_INCREMENTAL: '0'
-  CARGO_BUILD_JOBS: '2'
+  CARGO_BUILD_JOBS: '8'
   RUSTUP_TOOLCHAIN: '1.100.0'
 jobs:
   controlled-cli-images:
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-16vcpu-ubuntu-2404
     timeout-minutes: 40
     steps:
       - name: Start absolute work clock before checkout and setup
