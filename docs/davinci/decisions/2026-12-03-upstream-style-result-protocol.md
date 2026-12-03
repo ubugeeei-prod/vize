@@ -9,7 +9,7 @@ The independent reference bundle is immutable `ea36385c4fef39ceb6eba892f0c136c99
 The hosted gates are distinct:
 
 - Nine exact existing Rust runtime names, with zero ignored/failed/measured selected tests; unrelated filtered tests are retained and uncredited.
-- Two public-positive examples on `upstream_style::evaluate` (lines 170 and 186), and two exact private-constructor compile-fails on `EvaluatedStyle` (lines 131 and 136). Two two-member Rustdoc groups and all four full names must match.
+- Two public-positive examples on `upstream_style::evaluate` (lines 170 and 186), and two named private-constructor compile-fail examples on `EvaluatedStyle` (lines 131 and 136). Two two-member Rustdoc groups and all four full names must match. These are bounded named Rustdoc outcome checks; the protocol does not collect Rust JSON diagnostic codes or primary ranges and grants no exact diagnostic qualification. The successful capture/run remains a separate required gate.
 - Four real Node provider-helper controls, including direct eval/file entries and both import forms without provider-package calls; four synthetic controller controls confer no native credit.
 - An explicitly gated `upstream_style_capture` example, not another ordinary-test pass, observes all 36 actual original StyleView requests. It emits original source bytes, attributes/order/spans/version facts, complete provider outcomes and raw per-request process streams. Progress/partial capture is retained even when the producer fails.
 
