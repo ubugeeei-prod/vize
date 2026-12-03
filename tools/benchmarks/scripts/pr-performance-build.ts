@@ -4,11 +4,13 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
   chmodSync,
+  closeSync,
   copyFileSync,
   constants,
   existsSync,
   mkdirSync,
   lstatSync,
+  openSync,
   readFileSync,
   statSync,
   writeFileSync,
@@ -89,15 +91,25 @@ export function buildPrPerformanceBinary(options: {
   const startedAt = new Date().toISOString();
   const timeout = options.cargoTimeoutMs ?? 30 * 60_000;
   assert.ok(Number.isSafeInteger(timeout) && timeout > 0 && timeout <= 30 * 60_000);
-  const result = spawnSync(cargo, args, {
-    cwd: sourceRoot,
-    env: { ...process.env, CARGO_TARGET_DIR: targetDir },
-    encoding: "utf8",
-    timeout,
-    maxBuffer: 128 * 1024 * 1024,
-  });
-  writeFileSync(receiptPath + ".stdout.jsonl", result.stdout ?? "");
-  writeFileSync(receiptPath + ".stderr.txt", result.stderr ?? "");
+  const stdoutPath = receiptPath + ".stdout.jsonl", stderrPath = receiptPath + ".stderr.txt";
+  const stdoutFd = openSync(stdoutPath, "wx");
+  let stderrFd: number;
+  try { stderrFd = openSync(stderrPath, "wx"); }
+  catch (error: unknown) { closeSync(stdoutFd); throw error; }
+  const result = (() => {
+    try {
+      writeFileSync(receiptPath + ".process-start.json", JSON.stringify({
+        state: "launching", startedAt, executable: cargo, args, cwd: sourceRoot,
+        targetDir, timeout, stdoutPath, stderrPath,
+      }, null, 2) + "\n", { flag: "wx" });
+      return spawnSync(cargo, args, {
+        cwd: sourceRoot,
+        env: { ...process.env, CARGO_TARGET_DIR: targetDir },
+        stdio: ["ignore", stdoutFd, stderrFd],
+        timeout,
+      });
+    } finally { closeSync(stdoutFd); closeSync(stderrFd); }
+  })();
   writeFileSync(
     receiptPath + ".process-outcome.json",
     JSON.stringify({
@@ -107,7 +119,6 @@ export function buildPrPerformanceBinary(options: {
     }) + "\n",
     { flag: "wx" },
   );
-  process.stderr.write(result.stderr ?? "");
   // Retain the actual normal executable before parsing Cargo output. A failed
   // build/parse never turns these pending raw bytes into qualified evidence.
   assert.match(options.role, /^[a-z][a-z0-9-]*$/u);
@@ -129,10 +140,14 @@ export function buildPrPerformanceBinary(options: {
       { flag: "wx" },
     );
   }
+  const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
+  const stdout = decoder.decode(readFileSync(stdoutPath));
+  const stderr = decoder.decode(readFileSync(stderrPath));
+  process.stderr.write(stderr);
   assert.equal(result.status, 0, `build failed; see ${receiptPath}.stderr.txt and .stdout.jsonl`);
   assert.equal(result.error, undefined, "Cargo must complete without timeout or spawn error");
   assert.equal(result.signal, null, "Cargo must complete without a terminating signal");
-  const artifacts = (result.stdout ?? "")
+  const artifacts = stdout
     .split("\n")
     .filter(Boolean)
     .map((line) => JSON.parse(line))
