@@ -1,114 +1,108 @@
 # DO NOT EDIT. Generated from tools/config/pkl/workflows/checks/pr-performance-observation.pkl.
 # Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
-name: PR performance observation
-
-# Measurements only. This workflow is deliberately independent of Check,
-# merge_group, release gates, and the existing historical benchmark budgets.
+name: Glyph old-valid formatter qualification
 on:
-  pull_request:
-    types: [opened, synchronize, reopened]
   workflow_dispatch:
     inputs:
       base_sha:
-        description: Exact base commit to compare
+        description: Frozen original source
         required: true
         type: string
       head_sha:
-        description: Exact authored head commit; independent of the measurement driver
+        description: Frozen reviewed candidate
         required: true
         type: string
-
-permissions: { contents: read }
+permissions:
+  contents: read
 concurrency:
-  group: pr-performance-observation-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  group: glyph-unquoted-source-${{ github.ref }}
+  cancel-in-progress: false
 env:
-  BASE_SHA: ${{ github.event.pull_request.base.sha || inputs.base_sha }}
-  HEAD_SHA: ${{ github.event.pull_request.head.sha || inputs.head_sha }}
-  DRIVER_SHA: ${{ github.workflow_sha }}
-  CARGO_INCREMENTAL: "0"
-  CARGO_BUILD_JOBS: "8"
-  GOMAXPROCS: "8"
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  RUSTUP_TOOLCHAIN: "1.100.0"
-
+  RUSTUP_TOOLCHAIN: 1.100.0
+  CARGO_BUILD_JOBS: "8"
+  CARGO_INCREMENTAL: "0"
+  SOURCE_DATE_EPOCH: "1796331678"
+  FORMATTER_DRIVER_SHA: ${{ github.workflow_sha }}
 jobs:
   observe:
-    name: Performance observations (optional)
+    name: Fixed existing formatter comparison
     runs-on: blacksmith-16vcpu-ubuntu-2404
-    timeout-minutes: 50
+    timeout-minutes: 35
     steps:
-      - name: Check out the workflow's scripts
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      - name: Start thirty-minute work budget and reserve five-minute archive
+        timeout-minutes: 1
+        run: |-
+          echo "NATIVE_SCRIPT_WORK_DEADLINE_EPOCH_SECONDS=$(( $(date +%s) + 1800 ))" >> "$GITHUB_ENV"
+          echo "FORMATTER_OUTPUT=$RUNNER_TEMP/glyph-unquoted-observation" >> "$GITHUB_ENV"
+          echo "FORMATTER_DRIVER_ROOT=$GITHUB_WORKSPACE/driver" >> "$GITHUB_ENV"
+          echo "FORMATTER_BASE_ROOT=$GITHUB_WORKSPACE/base" >> "$GITHUB_ENV"
+          echo "FORMATTER_HEAD_ROOT=$GITHUB_WORKSPACE/head" >> "$GITHUB_ENV"
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        timeout-minutes: 2
         with:
           ref: ${{ github.workflow_sha }}
-          path: .vize-workflow-tools
-          persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |-
-            /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /.github/scripts/workflows/pr-performance-observation/
-      - name: Stage scripts outside the source checkout
-        uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-        with:
           path: driver
-          ref: ${{ env.DRIVER_SHA }}
           persist-credentials: false
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        timeout-minutes: 2
         with:
-          path: head
-          ref: ${{ env.HEAD_SHA }}
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-        with:
+          ref: ${{ inputs.base_sha }}
           path: base
-          ref: ${{ env.BASE_SHA }}
           persist-credentials: false
-      - name: Record exact comparison sources
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          OBSERVATION_PR: ${{ github.event.pull_request.number }}
-        run: . "${{ env.VIZE_CI_FILES }}/record-exact-comparison-sources.sh"
-      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0 # stable
-        with: { toolchain: "1.100.0" }
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        timeout-minutes: 2
+        with:
+          ref: ${{ inputs.head_sha }}
+          path: head
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        timeout-minutes: 2
+        with:
+          node-version: 24.14.0
+          package-manager-cache: false
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        timeout-minutes: 4
+        with:
+          toolchain: 1.100.0
       - uses: ./driver/.github/actions/setup-wild-http-recovery
-        with: { wild-version: "0.9.0" }
-      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa # v1
+        timeout-minutes: 2
+        with:
+          wild-version: 0.9.0
+      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
+        timeout-minutes: 2
         with:
           version: 1.8.0
           node-version-file: driver/package.json
           run-install: false
-      - name: Install one pinned physical dependency provider
+      - name: Install one physical dependency provider
+        timeout-minutes: 4
         working-directory: driver
         run: vp install --frozen-lockfile --prefer-offline
-      - name: Validate measurement and source custody controls
-        working-directory: driver
-        run: node --test tests/tooling/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-build.test.ts
-      - name: Build normal source binaries in independent fresh targets
-        run: . "${{ env.VIZE_CI_FILES }}/build-normal-source-binaries-in-independent-fresh-targets.sh"
-      - name: Validate identical normal build recipes
-        run: . "${{ env.VIZE_CI_FILES }}/validate-identical-normal-build-recipes.sh"
-      - name: Generate identical public inputs and pin the native runtime
-        working-directory: driver
-        run: . "${{ env.VIZE_CI_FILES }}/generate-identical-public-inputs-and-pin-the-native-runtime.sh"
-      - name: Observe alternating latency, separate memory, and binary sizes
-        run: . "${{ env.VIZE_CI_FILES }}/observe-alternating-latency-separate-memory-and-binary-sizes.sh"
-      - name: Publish the observation summary
+      - name: Install existing matching Callgrind tooling
+        timeout-minutes: 2
+        run: . ./driver/.github/scripts/workflows/level-instruction-counts/install-callgrind-and-matching-client-request-headers.sh
+      - name: Run actual controls, fresh builds and all fixed observations
+        run: node driver/.github/qualification/glyph-unquoted/controller.ts
+      - name: Archive raw evidence and copied binaries without build targets
         if: always()
-        run: . "${{ env.VIZE_CI_FILES }}/publish-the-observation-summary.sh"
-      - name: Package evidence without traversing dependency symlinks
+        timeout-minutes: 4
+        run: |-
+          if [ ! -d "$FORMATTER_OUTPUT" ]; then
+            mkdir -p "$FORMATTER_OUTPUT"
+            echo 'setup did not reach the observer; no positive measurement evidence' > "$FORMATTER_OUTPUT/setup-incomplete.txt"
+          fi
+          formatter_archive_status=0
+          if [ -f driver/.github/qualification/glyph-unquoted/archive-hashes.ts ]; then
+            node driver/.github/qualification/glyph-unquoted/archive-hashes.ts || formatter_archive_status=$?
+          fi
+          tar --exclude='./targets' -czf "$RUNNER_TEMP/glyph-unquoted-evidence.tgz" -C "$FORMATTER_OUTPUT" .
+          exit "$formatter_archive_status"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
-        run: . "${{ env.VIZE_CI_FILES }}/package-evidence-without-traversing-dependency-symlinks.sh"
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        if: always()
+        timeout-minutes: 1
         with:
-          name: pr-performance-${{ github.event.pull_request.number || 'manual' }}-${{ env.HEAD_SHA }}-${{ github.run_attempt }}
-          path: |
-            performance-observation.tgz
-            performance-observation/measurements/summary.md
-            performance-observation/measurements/report.json
-          if-no-files-found: warn
+          name: glyph-unquoted-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/glyph-unquoted-evidence.tgz
+          if-no-files-found: error
           retention-days: 90
