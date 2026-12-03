@@ -19,11 +19,14 @@ const args = [
   "tests/tooling/tsrx-native-cache-retention.test.ts",
   "tests/tooling/tsrx-raw-cache-snapshot.test.ts",
   "tests/tooling/tsrx-native-context.test.ts",
+  "tests/tooling/tsrx-native-alias-context.test.ts",
+  "tests/tooling/tsrx-control-outcome.test.ts",
   "tests/tooling/tsrx-cache-lifecycle.test.ts",
   "tests/tooling/tsrx-owned-process.test.ts",
   "tests/tooling/tsrx-retained-capture.test.ts",
   "tests/tooling/tsrx-observer-budget.test.ts",
   "tests/tooling/tsrx-archive-rescue.test.ts",
+  "tests/tooling/tsrx-archive-read-failure.test.ts",
 ];
 const child = boundedProcess(
   process.execPath,
@@ -50,8 +53,8 @@ assert.equal(child.error, null);
 assert.equal(child.signal, null);
 assert.equal(child.status, 0);
 const stdout = fatalUtf8(child.stdout);
-assert.match(stdout, /^# tests 91$/mu);
-assert.match(stdout, /^# pass 91$/mu);
+assert.match(stdout, /^# tests 105$/mu);
+assert.match(stdout, /^# pass 105$/mu);
 for (const field of ["fail", "cancelled", "skipped"])
   assert.match(stdout, new RegExp(`^# ${field} 0$`, "mu"));
 process.stdout.write(stdout);

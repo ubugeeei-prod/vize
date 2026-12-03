@@ -8,6 +8,7 @@ import { beginRetainedObservationCache } from "./cache-lifecycle.ts";
 import { captureProcessWithFiles, type CapturedProcess } from "./retained-process-capture.ts";
 import { retainCacheSnapshot, type RawCacheSnapshot } from "./raw-cache-snapshot.ts";
 import { fatalUtf8 } from "./native-context-protocol.ts";
+import { controlInvocationSucceeded } from "./control-outcome.ts";
 
 export function runCheckControl(options: Invocation) {
   const lease = beginRetainedObservationCache(options.cwd, `${options.rawDir}.owner`);
@@ -79,6 +80,10 @@ export function runCheckControl(options: Invocation) {
     assert(processResult && snapshot?.complete);
     const stdout = fatalUtf8(processResult.stdout),
       stderr = fatalUtf8(processResult.stderr);
+    assert(
+      controlInvocationSucceeded({ receipt: processResult, stderr }, true),
+      "check command failed the original status/signal/error/stderr gate",
+    );
     assert(processResult.status === 0 || processResult.status === 1, stderr);
     assert.equal(processResult.signal, null);
     assert.equal(processResult.error, null);
