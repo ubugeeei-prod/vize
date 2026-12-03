@@ -25,6 +25,58 @@ const additions = [
 ];
 const sha = (source: string) => createHash("sha256").update(source).digest("hex");
 
+export function beforeLazyPublicReturn(path: string, current: string): string {
+  if (path !== constructorExportSource) return current;
+  const read = (name: string) =>
+    readFileSync(new URL(`../../../../${name}`, import.meta.url), "utf8");
+  const raw = read("tests/_fixtures/tooling/lazy-constructor-return-public-props.json");
+  assert.equal(sha(raw), "0566cacffe4965f3615f0fb92a1ca0581c3f52e4c7d24ee09e4f8737d7750d7d");
+  const record = JSON.parse(raw) as {
+    source: string;
+    frozen: string;
+    before: { bytes: number; sha256: string };
+    after: { bytes: number; sha256: string };
+    hunks: { before: string; after: string }[];
+  };
+  assert.equal(record.source, path);
+  if (sha(current) !== record.after.sha256) return current;
+  assert.equal(Buffer.byteLength(current), record.after.bytes);
+  for (const hunk of record.hunks) {
+    assert.equal(current.split(hunk.after).length, 2);
+    current = current.replace(hunk.after, () => hunk.before);
+  }
+  assert.equal(current, read(record.frozen));
+  assert.equal(Buffer.byteLength(current), record.before.bytes);
+  assert.equal(sha(current), record.before.sha256);
+  return current;
+}
+
+function beforeLazyReturn(path: string, current: string): string {
+  if (path !== constructorExportSource) return current;
+  const read = (name: string) =>
+    readFileSync(new URL(`../../../../${name}`, import.meta.url), "utf8");
+  const raw = read("tests/_fixtures/tooling/lazy-constructor-return.json");
+  assert.equal(sha(raw), "a0a6eb09cbb5baa763e7f46d8e2ae4fd7f5a71a31d5a1c14b94e0f3f6f6fbe29");
+  const record = JSON.parse(raw) as {
+    source: string;
+    frozen: string;
+    before: { bytes: number; sha256: string };
+    after: { bytes: number; sha256: string };
+    hunks: { before: string; after: string }[];
+  };
+  assert.equal(record.source, path);
+  if (sha(current) !== record.after.sha256) return current;
+  assert.equal(Buffer.byteLength(current), record.after.bytes);
+  for (const hunk of record.hunks) {
+    assert.equal(current.split(hunk.after).length, 2);
+    current = current.replace(hunk.after, () => hunk.before);
+  }
+  assert.equal(current, read(record.frozen));
+  assert.equal(Buffer.byteLength(current), record.before.bytes);
+  assert.equal(sha(current), record.before.sha256);
+  return current;
+}
+
 function beforePublicProps(path: string, current: string): string {
   if (path !== constructorExportSource) return current;
   const read = (name: string) =>
@@ -63,7 +115,9 @@ function predecessor(): string {
 
 /** New source must invert to every original byte; older layers keep their own pins. */
 export function beforeConstructorExport(path: string, current: string): string {
+  current = beforeLazyPublicReturn(path, current);
   current = beforePublicProps(path, current);
+  current = beforeLazyReturn(path, current);
   current = beforeNamedComponent(path, current);
   if (path !== constructorExportSource || sha(current) !== afterSha) return current;
   let previous = current;

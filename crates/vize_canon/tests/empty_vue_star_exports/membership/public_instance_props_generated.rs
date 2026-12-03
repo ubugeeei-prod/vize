@@ -58,6 +58,15 @@ pub(super) fn apply(manifest: &mut Value, members: &mut [Value]) {
     manifest["provenance"]["readonlyPublicProps14332"] = record;
 }
 
+pub(super) fn current_bodies() -> Vec<String> {
+    let record = record();
+    super::jsx_union_spread_generated::current_bodies()
+        .iter()
+        .zip(record["entries"].as_array().unwrap())
+        .map(|(before, entry)| successor(before, &record, entry))
+        .collect()
+}
+
 #[test]
 fn exact_readonly_successors_preserve_the_complete_predecessors() {
     let record = record();

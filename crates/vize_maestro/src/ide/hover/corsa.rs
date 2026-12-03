@@ -20,6 +20,7 @@ use crate::virtual_code::ArtVariantInfo;
 mod canonical;
 mod component_api;
 mod documentation;
+pub(super) mod instance_return;
 mod markdown;
 mod range;
 pub(super) use component_api::is_slot_name_query;

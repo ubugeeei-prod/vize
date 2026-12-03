@@ -183,6 +183,14 @@ pub(super) async fn hover(
         .await;
     }
     vize_l0::profile!("maestro.hover.canonical.present", {
+        super::instance_return::present(&mut hover, &ctx.content, || {
+            let code = match &document {
+                HoverDocument::Owned(document) => document.virtual_result.code.as_str(),
+                HoverDocument::Shared(document) => document.generated_code(),
+            };
+            super::instance_return::has_generated_return(code)
+                && super::instance_return::at_context(ctx)
+        });
         let mapped_range = hover
             .range
             .as_ref()

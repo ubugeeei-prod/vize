@@ -62,7 +62,7 @@ const take = (value: unknown) => value
     // the original artifact and producer receipt remain frozen beside it.
     assert_eq!(
         code.as_str(),
-        include_str!("loose_is_listener_tests/current_output/loose-targets-public-props.ts.txt"),
+        include_str!("loose_is_listener_tests/current_output/loose-targets-lazy-return.ts.txt"),
         "complete loose-targets projection from the current unit producer",
     );
 

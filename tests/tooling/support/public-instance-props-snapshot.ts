@@ -4,6 +4,8 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 
+import { readLazyConstructorPredecessor } from "./lazy-constructor-return-snapshot.ts";
+
 const root = new URL("../../../", import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, root));
 const sha = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
@@ -28,7 +30,7 @@ for (const entry of [manifest.predecessors, ...(manifest.additionalPredecessors 
 }
 
 export function readPublicPropsPredecessor(path: string): Buffer {
-  const current = read(path);
+  const current = readLazyConstructorPredecessor(path);
   const file = manifest.files.find((file) => file.path === path);
   if (!file) return current;
   assert.equal(current.length, file.after.bytes, path);

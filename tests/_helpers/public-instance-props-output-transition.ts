@@ -3,10 +3,15 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
+import { beforeLazyPublicReturn } from "../../tools/support/compat/content-mapper/component-constructor-export-transition.ts";
+import { beforeLazyConstructorReturn } from "./lazy-constructor-return-output-transition.ts";
 
 type Edit = { start: number; end: number };
 const sourcePath = "crates/vize_canon/src/virtual_ts/generator/component_constructors.rs";
-const producer = readFileSync(new URL(`../../${sourcePath}`, import.meta.url));
+const producer = beforeLazyPublicReturn(
+  sourcePath,
+  readFileSync(new URL(`../../${sourcePath}`, import.meta.url), "utf8"),
+);
 assert.equal(
   createHash("sha256").update(producer).digest("hex"),
   "12b632fb19ef40ef48780b47ebd2b302dcb1989feb5a523e9fb767c86720c9bb",
@@ -49,6 +54,7 @@ export function readonlyPublicPropEdits(source: string, expected = 2): Edit[] {
 }
 
 export function beforeReadonlyPublicProps(source: string): string {
+  source = beforeLazyConstructorReturn(source);
   const edits = readonlyPublicPropEdits(source);
   const ranges = edits.map((edit) => [
     Buffer.byteLength(source.slice(0, edit.start)),

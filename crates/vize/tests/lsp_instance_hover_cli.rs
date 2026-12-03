@@ -5,6 +5,7 @@
 
 use crate::support::lsp_vue_project::Fixture;
 use serde_json::{Map, Value, json};
+mod authored;
 
 const PARENT: &str = r#"<script setup lang="ts">
 import { useTemplateRef } from 'vue'

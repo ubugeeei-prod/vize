@@ -1,7 +1,6 @@
 /** Complete before/after producer packets; authored spans and diagnostics stay exact. */
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { gunzipSync } from "node:zlib";
 import {
@@ -9,8 +8,9 @@ import {
   addReadonlyPublicProps,
 } from "../_helpers/public-instance-props-output-transition.ts";
 
-const root = new URL("../../", import.meta.url);
-const read = (file: string) => readFileSync(new URL(file, root));
+import { readLazyConstructorPredecessor } from "./support/lazy-constructor-return-snapshot.ts";
+
+const read = (file: string) => readLazyConstructorPredecessor(file);
 const sha = (value: string | Buffer) => createHash("sha256").update(value).digest("hex");
 const directory = "tests/_fixtures/tooling/public-instance-props-projection/";
 const manifest = JSON.parse(read(directory + "manifest.json").toString());

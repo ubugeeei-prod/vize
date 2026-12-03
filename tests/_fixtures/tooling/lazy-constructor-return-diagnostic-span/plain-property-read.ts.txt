@@ -1,0 +1,6 @@
+import type { ComponentCustomProperties } from 'vue'
+
+export type Instance = ComponentCustomProperties
+
+declare const instance: Instance
+instance.editorTheme

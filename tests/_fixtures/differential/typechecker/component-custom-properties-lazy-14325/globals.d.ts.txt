@@ -1,0 +1,11 @@
+import type { UnwrapRef } from 'vue'
+
+// e.g. CodeMirror's `Extension` from @codemirror/state has this shape.
+type Extension = { extension: Extension } | readonly Extension[]
+
+declare module 'vue' {
+  interface ComponentCustomProperties {
+    // what unplugin-auto-import's `vueTemplate: true` generates for an auto-imported value
+    readonly editorTheme: UnwrapRef<Extension>
+  }
+}

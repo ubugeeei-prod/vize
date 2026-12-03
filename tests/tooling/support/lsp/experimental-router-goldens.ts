@@ -3,6 +3,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { root } from "./paths.ts";
+import { legacyRouterMetadataPredecessor } from "./experimental-router-legacy-metadata.ts";
+import { lazyConstructorReturnPredecessor } from "./experimental-router-lazy-constructor-return.ts";
 import { publicInstancePropsPredecessor } from "./experimental-router-public-instance-props.ts";
 import { assertCanonLeftoversGolden } from "./experimental-router-canon-leftovers.ts";
 import { constructorNoInferPredecessor } from "./experimental-router-constructor-noinfer.ts";
@@ -22,11 +24,13 @@ export function generatedGolden(
   const golden = expected.generated[kind];
   assert.match(
     golden.file,
-    /^(?:lf|crlf|explicit)\.(?:valid|invalid)(?:\.canon-leftovers|\.instance-input-keys|\.unowned-owned-keys|\.constructor-noinfer|\.shared-usage-gates|\.with-defaults-undefined|\.jsx-union-spread|\.jsx-required-keys|\.public-instance-props)?\.virtual\.ts\.txt$/u,
+    /^(?:lf|crlf|explicit)\.(?:valid|invalid)(?:\.canon-leftovers|\.instance-input-keys|\.unowned-owned-keys|\.constructor-noinfer|\.shared-usage-gates|\.with-defaults-undefined|\.jsx-union-spread|\.jsx-required-keys|\.public-instance-props|\.lazy-constructor-return)?\.virtual\.ts\.txt$/u,
   );
   const goldenBytes = fs.readFileSync(path.join(custody, golden.file));
   assert.equal(createHash("sha256").update(goldenBytes).digest("hex"), golden.sha256);
-  const publicProps = publicInstancePropsPredecessor(custody, golden, goldenBytes);
+  const lazyReturn = lazyConstructorReturnPredecessor(custody, golden, goldenBytes);
+  const metadata = legacyRouterMetadataPredecessor(custody, lazyReturn.entry, lazyReturn.bytes);
+  const publicProps = publicInstancePropsPredecessor(custody, metadata.entry, metadata.bytes);
   const gates = sharedUsageGatesPredecessor(custody, root, publicProps.entry, publicProps.bytes);
   const noinfer = constructorNoInferPredecessor(custody, root, gates.entry, gates.bytes);
   const ownedKeys = unownedOwnedKeysPredecessor(custody, root, noinfer.entry, noinfer.bytes);

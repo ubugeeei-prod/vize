@@ -1,12 +1,12 @@
 /** Authenticate native snapshot successors and their complete frozen predecessors. */
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { gunzipSync } from "node:zlib";
 
-const root = new URL("../../", import.meta.url);
-const read = (path: string) => readFileSync(new URL(path, root));
+import { readLazyConstructorPredecessor } from "./support/lazy-constructor-return-snapshot.ts";
+
+const read = (path: string) => readLazyConstructorPredecessor(path);
 const sha = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 const manifest = JSON.parse(
   read("tests/_fixtures/tooling/public-instance-props-output/manifest.json").toString("utf8"),
