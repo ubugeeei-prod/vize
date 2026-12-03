@@ -13,6 +13,7 @@ use vize::upstream_style::{
 use vize_l0::{
     Allocator, String, ToCompactString,
     config::{VueDialect, VueVersion},
+    cstr,
 };
 use vize_l1::{
     container::vue::{DescriptorOptions, Vue},
@@ -88,7 +89,7 @@ fn capture(case: &Case, project: &Path, node: &OsStr) -> Result<Value, String> {
     );
     let admitted = owner
         .admitted()
-        .map_err(|error| format!("original descriptor refused: {error:?}"))?;
+        .map_err(|error| cstr!("original descriptor refused: {error:?}"))?;
     let mut styles = admitted.styles();
     let style = styles
         .next()
@@ -97,7 +98,7 @@ fn capture(case: &Case, project: &Path, node: &OsStr) -> Result<Value, String> {
         return Err("case has an unexpected additional style".into());
     }
     let input = OriginalPreprocessorInput::from_style(style)
-        .map_err(|error| format!("original input refused: {error:?}"))?
+        .map_err(|error| cstr!("original input refused: {error:?}"))?
         .ok_or_else(|| String::from("case did not select an upstream input"))?;
     if input.source() != case.body.as_str() || input.upstream_language() != case.language.as_str() {
         return Err("original input body/language differ from the frozen request".into());
@@ -117,7 +118,7 @@ fn capture(case: &Case, project: &Path, node: &OsStr) -> Result<Value, String> {
     let evaluated = evaluate(node, &file, &input, &options);
     let evaluation = evaluated
         .for_input(&input)
-        .map_err(|error| format!("actual result lost original custody: {error:?}"))?;
+        .map_err(|error| cstr!("actual result lost original custody: {error:?}"))?;
     let evidence = evaluation.process();
     let process = json!({
         "status":evidence.status().map(|status| json!({"code":status.code(),"success":status.success(),"display":status.to_compact_string()})),
@@ -128,7 +129,7 @@ fn capture(case: &Case, project: &Path, node: &OsStr) -> Result<Value, String> {
     });
     let outcome = match evaluation.outcome() {
         Err(error) => {
-            json!({"kind":"transport-failure","issue":format!("{:?}",error.issue()),"message":error.message()})
+            json!({"kind":"transport-failure","issue":cstr!("{:?}",error.issue()),"message":error.message()})
         }
         Ok(ProviderOutcome::Unavailable { packages }) => {
             json!({"kind":"unavailable","packages":packages})
@@ -149,7 +150,7 @@ fn capture(case: &Case, project: &Path, node: &OsStr) -> Result<Value, String> {
             let association = match map.association() {
                 MapAssociation::Absent => json!({"kind":"absent"}),
                 MapAssociation::Refused { issue } => {
-                    json!({"kind":"refused","issue":format!("{issue:?}")})
+                    json!({"kind":"refused","issue":cstr!("{issue:?}")})
                 }
                 MapAssociation::Body { sources } => {
                     json!({"kind":"body","sources":sources.iter().map(|source| json!({"raw":source.raw(),"resolved":source.resolved(),"entrypoint":source.is_entrypoint()})).collect::<Vec<_>>()})

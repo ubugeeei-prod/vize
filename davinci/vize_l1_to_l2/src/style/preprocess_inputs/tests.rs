@@ -1,7 +1,7 @@
 use super::{OriginalPreprocessorInput, PreprocessorInputIssue, PreprocessorResultIssue};
-use alloc::{format, vec::Vec};
+use alloc::vec::Vec;
 use vize_l0::config::{VueDialect, VueVersion};
-use vize_l0::{Allocator, String};
+use vize_l0::{Allocator, String, cstr};
 use vize_l1::container::vue::{DescriptorIssueCode, DescriptorOptions, Vue};
 use vize_l1::markup::SurfaceParseOptions;
 
@@ -55,7 +55,7 @@ fn all_four_upstream_inputs_keep_variables_mixins_interpolation_and_nesting_verb
         ),
     ] {
         for body in bodies {
-            let source = format!(
+            let source = cstr!(
                 "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='{lang}'>{body}</style>"
             );
             let arena = Allocator::default();
@@ -122,11 +122,11 @@ fn original_attributes_aliases_order_and_malformed_styles_are_request_facts() {
 #[test]
 fn upstream_responses_reject_siblings_foreign_identical_and_stale_source_versions() {
     let body = ".card { width: $gap; }";
-    let source = format!(
+    let source = cstr!(
         "<template><div /></template><style lang='scss'>{body}</style><style lang='scss'>{body}</style>"
     );
     let foreign = source.clone();
-    let stale = source.replace("$gap", "$pad");
+    let stale: String = source.replace("$gap", "$pad").into();
     let arena = Allocator::default();
     let owner = Vue.observe_descriptor(&arena, &source, options());
     let mut styles = owner.admitted().unwrap().styles();
@@ -182,7 +182,7 @@ fn opaque_external_and_duplicate_language_policies_remain_explicit() {
             DescriptorIssueCode::DuplicateAttribute,
         ),
     ] {
-        let source = format!("<template><div /></template><style {attrs}>$gap: 2px;</style>");
+        let source = cstr!("<template><div /></template><style {attrs}>$gap: 2px;</style>");
         let arena = Allocator::default();
         let owner = Vue.observe_descriptor(&arena, &source, options());
         let refusal = owner.admitted().unwrap_err();
