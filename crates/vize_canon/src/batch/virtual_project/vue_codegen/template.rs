@@ -2,9 +2,7 @@
 
 use std::path::Path;
 
-use vize_atelier_core::{
-    CompilerError, ErrorCode, ParserOptions, parser::parse_with_options_and_template_syntax,
-};
+use vize_atelier_core::{CompilerError, ErrorCode, ParserOptions};
 use vize_carton::{Allocator, cstr, profile};
 use vize_relief::{RootNode, options::ParseMode};
 
@@ -19,10 +17,15 @@ pub(super) fn parse<'a>(
     source: &str,
     codegen_options: VueCodegenOptions<'_>,
     diagnostics: &mut Vec<Diagnostic>,
-) -> (Option<RootNode<'a>>, bool, bool) {
+) -> (
+    Option<RootNode<'a>>,
+    bool,
+    bool,
+    vize_l0::FxHashMap<u32, vize_l0::Span>,
+) {
     let mut template_hard_error = false;
-    let (template_ast, incomplete_tag) = profile!("canon.template.parse", {
-        let (root, errors) = parse_with_options_and_template_syntax(
+    let (template_ast, incomplete_tag, closing_tags) = profile!("canon.template.parse", {
+        let parser = vize_armature::parser::Parser::with_options_and_template_syntax(
             allocator,
             template_content,
             ParserOptions {
@@ -32,6 +35,12 @@ pub(super) fn parse<'a>(
             },
             codegen_options.template_syntax,
         );
+        let (root, errors, closing_tags) = if codegen_options.template_use_navigation {
+            parser.parse_with_component_closing_tags()
+        } else {
+            let (root, errors) = parser.parse();
+            (root, errors, Default::default())
+        };
         let incomplete_tag = is_incomplete_tag(&errors);
         for error in errors {
             if error.code.is_recovery() {
@@ -57,9 +66,18 @@ pub(super) fn parse<'a>(
         }
         // Drop the AST only when a hard error occurred; recovery-level
         // diagnostics leave a fully usable tree.
-        ((!template_hard_error).then_some(root), incomplete_tag)
+        (
+            (!template_hard_error).then_some(root),
+            incomplete_tag,
+            closing_tags,
+        )
     });
-    (template_ast, template_hard_error, incomplete_tag)
+    (
+        template_ast,
+        template_hard_error,
+        incomplete_tag,
+        closing_tags,
+    )
 }
 
 // Preserve scripts only when the parser identified an unfinished tag. A

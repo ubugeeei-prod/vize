@@ -25,61 +25,63 @@ const key = "title";
 "#;
 
 /// `(name, HTML template body, Pug template body)`.
+/// Pug lowers components to paired tags. Match that structure because editor
+/// projections now retain an additional reference for every closing tag.
 const TEMPLATES: [(&str, &str, &str); 17] = [
     (
         "issue",
-        "<Child :title=\"model.inComponent\" />\n<div :title=\"model.inElement\" />",
+        "<Child :title=\"model.inComponent\"></Child>\n<div :title=\"model.inElement\" />",
         "Child(:title=\"model.inComponent\")\ndiv(:title=\"model.inElement\")",
     ),
     (
         "v-bind",
-        "<Child v-bind:title=\"model.missing\" />",
+        "<Child v-bind:title=\"model.missing\"></Child>",
         "Child(v-bind:title=\"model.missing\")",
     ),
-    ("same-name", "<Child :title />", "Child(:title)"),
+    ("same-name", "<Child :title></Child>", "Child(:title)"),
     (
         "object",
-        "<Child v-bind=\"model.missing\" />",
+        "<Child v-bind=\"model.missing\"></Child>",
         "Child(v-bind=\"model.missing\")",
     ),
     (
         "kebab",
-        "<Child title=\"t\" :long-title=\"model.missing\" />",
+        "<Child title=\"t\" :long-title=\"model.missing\"></Child>",
         "Child(title=\"t\" :long-title=\"model.missing\")",
     ),
     (
         "dynamic",
-        "<Child title=\"t\" :[key]=\"model.missing\" />",
+        "<Child title=\"t\" :[key]=\"model.missing\"></Child>",
         "Child(title=\"t\" :[key]=\"model.missing\")",
     ),
     (
         "v-for",
-        "<Child v-for=\"item in items\" :key=\"item.id\" :title=\"item.missing\" />",
+        "<Child v-for=\"item in items\" :key=\"item.id\" :title=\"item.missing\"></Child>",
         "Child(v-for=\"item in items\" :key=\"item.id\" :title=\"item.missing\")",
     ),
     (
         "v-if",
-        "<div v-if=\"flag\" />\n<Child v-else :title=\"model.missing\" />",
+        "<div v-if=\"flag\" />\n<Child v-else :title=\"model.missing\"></Child>",
         "div(v-if=\"flag\")\nChild(v-else :title=\"model.missing\")",
     ),
     (
         "v-model",
-        "<Child title=\"t\" v-model:model=\"model.missing\" />",
+        "<Child title=\"t\" v-model:model=\"model.missing\"></Child>",
         "Child(title=\"t\" v-model:model=\"model.missing\")",
     ),
     (
         "listener",
-        "<Child title=\"t\" @pick=\"model.missing\" />",
+        "<Child title=\"t\" @pick=\"model.missing\"></Child>",
         "Child(title=\"t\" @pick=\"model.missing\")",
     ),
     (
         "several",
-        "<Child :title=\"model.x\" :other=\"model.y\" />",
+        "<Child :title=\"model.x\" :other=\"model.y\"></Child>",
         "Child(:title=\"model.x\" :other=\"model.y\")",
     ),
     (
         "slot-props",
-        "<Child title=\"t\" v-slot=\"{ item }\">\n  <Child :title=\"item.missing\" />\n</Child>",
+        "<Child title=\"t\" v-slot=\"{ item }\">\n  <Child :title=\"item.missing\"></Child>\n</Child>",
         "Child(title=\"t\" v-slot=\"{ item }\")\n  Child(:title=\"item.missing\")",
     ),
     (
@@ -89,22 +91,22 @@ const TEMPLATES: [(&str, &str, &str); 17] = [
     ),
     (
         "generic-child",
-        "<Gen :items=\"[{ id: 1 }]\" :selected=\"model.missing\" />",
+        "<Gen :items=\"[{ id: 1 }]\" :selected=\"model.missing\"></Gen>",
         "Gen(:items=\"[{ id: 1 }]\" :selected=\"model.missing\")",
     ),
     (
         "class-style",
-        "<Child title=\"t\" :class=\"model.missing\" :style=\"model.other\" />",
+        "<Child title=\"t\" :class=\"model.missing\" :style=\"model.other\"></Child>",
         "Child(title=\"t\" :class=\"model.missing\" :style=\"model.other\")",
     ),
     (
         "loose-library-keys",
-        "<Child :items=\"[1, 2]\" :buffer=\"200\" />",
+        "<Child :items=\"[1, 2]\" :buffer=\"200\"></Child>",
         "Child(:items=\"[1, 2]\" :buffer=\"200\")",
     ),
     (
         "nested-expression",
-        "<Child :title=\"flag ? String(model.missing) : 'x'\" />",
+        "<Child :title=\"flag ? String(model.missing) : 'x'\"></Child>",
         "Child(:title=\"flag ? String(model.missing) : 'x'\")",
     ),
 ];
@@ -187,34 +189,38 @@ fn pug_templates_get_the_html_echo_table() {
 #[test]
 fn the_reported_prop_assignment_is_an_echo_of_the_props_literal() {
     let (_, _, body) = TEMPLATES[0];
-    let result = transform(&pug(body), true);
-    let text = result.text.as_str();
-    let after = |anchor: &str| {
-        let anchor = text
-            .find(anchor)
-            .unwrap_or_else(|| panic!("missing {anchor}:\n{text}"));
-        anchor + text[anchor..].find("model.inComponent").unwrap()
-    };
-    let ignored = |at: usize| {
-        result
-            .diagnostic_directives
-            .iter()
-            .flat_map(|table| &table.directives)
-            .any(|directive| {
-                directive.0[4] == DIRECTIVE_POLICY_IGNORE
-                    && directive.0[2] <= at
-                    && at < directive.0[3]
-            })
-    };
-    assert!(ignored(after("const __vize_prop_check_0_title")), "{text}");
-    assert!(!ignored(after("\"title\": model.inComponent")), "{text}");
+    let original_html =
+        html("<Child :title=\"model.inComponent\" />\n<div :title=\"model.inElement\" />");
+    for source in [original_html, pug(body)] {
+        let result = transform(&source, true);
+        let text = result.text.as_str();
+        let after = |anchor: &str| {
+            let anchor = text
+                .find(anchor)
+                .unwrap_or_else(|| panic!("missing {anchor}:\n{text}"));
+            anchor + text[anchor..].find("model.inComponent").unwrap()
+        };
+        let ignored = |at: usize| {
+            result
+                .diagnostic_directives
+                .iter()
+                .flat_map(|table| &table.directives)
+                .any(|directive| {
+                    directive.0[4] == DIRECTIVE_POLICY_IGNORE
+                        && directive.0[2] <= at
+                        && at < directive.0[3]
+                })
+        };
+        assert!(ignored(after("const __vize_prop_check_0_title")), "{text}");
+        assert!(!ignored(after("\"title\": model.inComponent")), "{text}");
+    }
 }
 
 #[test]
 fn script_after_a_pug_template_keeps_authored_generic_owners() {
     let generic = "<script setup lang=\"ts\" generic=\"T extends string, U extends T = T\">\nimport Child from \"./Child.vue\";\ndefineProps<{ value: T; other: U }>();\n</script>\n";
     let html_source = vize_l0::cstr!(
-        "<template>\n<Child :title=\"value\" :other=\"other\" />\n</template>\n{generic}"
+        "<template>\n<Child :title=\"value\" :other=\"other\"></Child>\n</template>\n{generic}"
     );
     let pug_source = vize_l0::cstr!(
         "<template lang=\"pug\">\nChild(:title=\"value\" :other=\"other\")\n</template>\n{generic}"

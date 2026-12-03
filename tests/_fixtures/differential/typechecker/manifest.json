@@ -63802,6 +63802,44 @@
       }
     },
     {
+      "id": "typechecker/component-tag-navigation-14311",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "component-tag-navigation-14311/Parent.vue.txt",
+          "sha256": "5ff5ae49021a4028b002ddfae5c5b2b9ce718aaa93087aee1ce195b11b02c191",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "component-tag-navigation-14311/MyCard.vue.txt",
+          "sha256": "c4e75a2b5d0b350bf89669429d287dc39fd987d7405d4118895a8d69443898c4",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "Original #14311 SFC; mapper feature/range tests and exact-host LSP reference/rename regression. This input pin makes no batch-diagnostic or kebab-case rename completion claim."
+          }
+        ]
+      },
+      "provenance": {
+        "issue": "https://github.com/ubugeeei-prod/vize/issues/14311",
+        "reporter": "makarasty"
+      }
+    },
+    {
       "id": "typechecker/component-value-anchor-reuse",
       "state": "active",
       "targets": [

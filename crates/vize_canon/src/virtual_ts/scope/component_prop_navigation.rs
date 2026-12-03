@@ -68,6 +68,21 @@ pub(super) fn emit_usage_references(
     }
 
     if !ctx.omit_navigation_references {
+        if !inference_only
+            && let Some(src_range) = crate::virtual_ts::component_tag::closing_source_range(
+                ctx.template_source,
+                ctx.template_offset,
+                usage,
+            )
+        {
+            // Each authored tag needs its own generated use: protocol spans
+            // cannot give one generated reference multiple edit destinations.
+            ts.push_str("  void ");
+            let start = ts.len();
+            ts.push_str(&component_ref);
+            mappings.push(VizeMapping::new(start..ts.len(), src_range));
+            ts.push_str(";\n");
+        }
         emit_prop_references(
             ts,
             mappings,

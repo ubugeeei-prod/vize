@@ -1,0 +1,2 @@
+import App from './App.vue'
+;(globalThis as { component?: unknown }).component = App

@@ -3,6 +3,7 @@
     clippy::string_slice,
     reason = "tests assert by panicking; insta and fixtures use format!"
 )]
+mod comment_interface;
 mod comment_union;
 mod resolved_macro_prop_shapes;
 mod unresolved_prop_shapes;
