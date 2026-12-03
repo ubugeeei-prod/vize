@@ -26,6 +26,11 @@ const controlledMode = (candidate: ObservationWorkflow) =>
     step.run?.includes("export VIZE_PR_IMAGE_CONTROL_ONLY=1"),
   );
 
+const controlledLintMode = (candidate: ObservationWorkflow) =>
+  candidate.jobs.observe.steps.some(
+    (step) => step.run?.trim() === "node driver/.quiet-lint/run.ts measure",
+  );
+
 function requireIndependentObservation(candidate: ObservationWorkflow): void {
   assert.deepEqual(Object.keys(candidate.on).sort(), ["pull_request", "workflow_dispatch"]);
   assert.deepEqual(candidate.on.pull_request, { types: ["opened", "synchronize", "reopened"] });
@@ -93,7 +98,13 @@ test("source roles, isolated fresh builds, and separate measurement artifacts st
     (step) => step.name === "Build normal source binaries in independent fresh targets",
   );
   assert.ok(build);
-  if (controlledMode(workflow)) {
+  if (controlledLintMode(workflow)) {
+    assert.equal(build.run?.trim(), "node driver/.quiet-lint/run.ts build");
+    assert.equal(
+      steps.find((step) => step.name === "Validate identical normal build recipes")?.run?.trim(),
+      "node driver/.quiet-lint/run.ts validate",
+    );
+  } else if (controlledMode(workflow)) {
     assert.equal(
       build.run?.trim(),
       "node driver/tools/benchmarks/scripts/pr-performance-controlled-builds.ts build",
@@ -117,8 +128,12 @@ test("source roles, isolated fresh builds, and separate measurement artifacts st
   assert.deepEqual(linker?.with, { "wild-version": "0.9.0" });
   assert.ok(steps.indexOf(linker!) > steps.findIndex((step) => step.uses?.startsWith("dtolnay/")));
   const observe = steps.find((step) => step.name?.startsWith("Observe alternating latency"));
-  assert.match(observe?.run ?? "", /--base-source "\$BASE_SHA" --head-source "\$HEAD_SHA"/);
-  assert.match(observe?.run ?? "", /--runs 5 --warmups 1/);
+  if (controlledLintMode(workflow))
+    assert.equal(observe?.run?.trim(), "node driver/.quiet-lint/run.ts measure");
+  else {
+    assert.match(observe?.run ?? "", /--base-source "\$BASE_SHA" --head-source "\$HEAD_SHA"/);
+    assert.match(observe?.run ?? "", /--runs 5 --warmups 1/);
+  }
   const install = steps.findIndex(
     (step) => step.name === "Install one pinned physical dependency provider",
   );
@@ -149,14 +164,18 @@ function requireWorkflowDriver(candidate: ObservationWorkflow): void {
   );
   assert.match(
     build?.run ?? "",
-    controlledMode(candidate)
-      ? /node driver\/tools\/benchmarks\/scripts\/pr-performance-controlled-builds\.ts build/
-      : /node driver\/tools\/benchmarks\/scripts\/pr-performance-build\.ts/,
+    controlledLintMode(candidate)
+      ? /node driver\/\.quiet-lint\/run\.ts build/
+      : controlledMode(candidate)
+        ? /node driver\/tools\/benchmarks\/scripts\/pr-performance-controlled-builds\.ts build/
+        : /node driver\/tools\/benchmarks\/scripts\/pr-performance-build\.ts/,
   );
   const observe = steps.find((step) => step.name?.startsWith("Observe alternating latency"));
   assert.match(
     observe?.run ?? "",
-    /node driver\/tools\/benchmarks\/scripts\/pr-performance-observation\.ts/,
+    controlledLintMode(candidate)
+      ? /node driver\/\.quiet-lint\/run\.ts measure/
+      : /node driver\/tools\/benchmarks\/scripts\/pr-performance-observation\.ts/,
   );
 }
 
@@ -171,7 +190,7 @@ test("older authored heads do not need to contain the measurement driver", () =>
           ? "Build normal source binaries"
           : "Observe alternating latency";
       const step = changed.jobs.observe.steps.find((entry) => entry.name?.startsWith(prefix))!;
-      step.run = step.run!.replaceAll("node driver/tools/", "node head/tools/");
+      step.run = step.run!.replaceAll("node driver/", "node head/");
     }
     assert.throws(() => requireWorkflowDriver(changed), assert.AssertionError);
   }

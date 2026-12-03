@@ -69,6 +69,8 @@ export function buildPrPerformanceBinary(options: {
   cargoExecutable?: string;
   /** Test-only shorter timeout; Actions keeps its existing thirty-minute cap. */
   cargoTimeoutMs?: number;
+  /** Optional observer work endpoint; does not alter the normal Cargo recipe. */
+  deadlineEpochMs?: number;
 }) {
   const sourceRoot = resolve(options.sourceRoot);
   const targetDir = resolve(options.targetDir);
@@ -87,8 +89,13 @@ export function buildPrPerformanceBinary(options: {
   const cargo = options.cargoExecutable ?? "cargo";
   const args = [...flags];
   const startedAt = new Date().toISOString();
-  const timeout = options.cargoTimeoutMs ?? 30 * 60_000;
+  let timeout = options.cargoTimeoutMs ?? 30 * 60_000;
   assert.ok(Number.isSafeInteger(timeout) && timeout > 0 && timeout <= 30 * 60_000);
+  if (options.deadlineEpochMs !== undefined) {
+    assert.ok(Number.isSafeInteger(options.deadlineEpochMs));
+    timeout = Math.min(timeout, options.deadlineEpochMs - Date.now());
+    assert.ok(timeout > 0, "observer work deadline before Cargo launch");
+  }
   const result = spawnSync(cargo, args, {
     cwd: sourceRoot,
     env: { ...process.env, CARGO_TARGET_DIR: targetDir },

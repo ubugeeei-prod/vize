@@ -3,5 +3,7 @@ amends "../../../../../../../ci/lib/ShellScript.pkl"
 interpreter = "bash"
 
 commands {
-  #"node driver/tools/benchmarks/scripts/pr-performance-controlled-builds.ts validate"#
+  #"""
+  node driver/.quiet-lint/run.ts validate
+  """#
 }

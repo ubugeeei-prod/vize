@@ -48,6 +48,10 @@ jobs {
     `runs-on` = ci.linuxValidation
     `timeout-minutes` = 50
     steps = new Listing {
+      new Dynamic {
+        name = "Freeze shared work endpoint before checkout"
+        run = #"echo "QUIET_LINT_WORK_DEADLINE_MS=$(( $(date +%s) * 1000 + 45 * 60 * 1000 ))" >> "$GITHUB_ENV""#
+      }
       ...ci.stageWorkflowScripts("pr-performance-observation")
       new Dynamic {
         uses = ci.checkout
@@ -103,7 +107,11 @@ jobs {
       new Dynamic {
         name = "Validate measurement and source custody controls"
         `working-directory` = "driver"
-        run = "node --test tests/tooling/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-build.test.ts"
+        run = #"""
+          mkdir -p "$GITHUB_WORKSPACE/performance-observation"
+          node --test --test-reporter=tap tests/tooling/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-build.test.ts .quiet-lint/controls.test.ts > "$GITHUB_WORKSPACE/performance-observation/controls.tap" 2> "$GITHUB_WORKSPACE/performance-observation/controls.stderr"
+          node .quiet-lint/verify-controls.ts "$GITHUB_WORKSPACE/performance-observation/controls.tap"
+          """#
       }
       new Dynamic {
         name = "Build normal source binaries in independent fresh targets"
@@ -139,8 +147,8 @@ jobs {
           name = "pr-performance-${{ github.event.pull_request.number || 'manual' }}-${{ env.HEAD_SHA }}-${{ github.run_attempt }}"
           path = """
           performance-observation.tgz
-          performance-observation/measurements/summary.md
-          performance-observation/measurements/report.json
+          performance-observation/controlled-lint/summary.md
+          performance-observation/controlled-lint/report.json
 
           """
           `if-no-files-found` = "warn"

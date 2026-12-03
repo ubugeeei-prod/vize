@@ -3,7 +3,7 @@ import "./pr-performance-controlled-builds.test.ts";
 import { readToolingProgram } from "../../../tests/tooling/support/program-path.ts";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -46,7 +46,12 @@ void test("fresh normal builds support Cargo's own output path and legitimate id
       git("add", ".");
       git("commit", "--quiet", "-m", "fixture source");
     };
-    const build = (role: string, samePath = false, cargoTimeoutMs?: number) => {
+    const build = (
+      role: string,
+      samePath = false,
+      cargoTimeoutMs?: number,
+      deadlineEpochMs?: number,
+    ) => {
       const targetDir = join(root, "target-" + role);
       return buildPrPerformanceBinary({
         sourceRoot: source,
@@ -56,9 +61,15 @@ void test("fresh normal builds support Cargo's own output path and legitimate id
         role,
         cargoExecutable: compiler,
         cargoTimeoutMs,
+        deadlineEpochMs,
       });
     };
     commit("pub fn value() {}\n");
+    assert.throws(
+      () => build("expired-deadline", false, undefined, Date.now() - 1),
+      /observer work deadline before Cargo launch/u,
+    );
+    assert.equal(existsSync(join(root, "target-expired-deadline", "ci-opt", "vize")), false);
     const base = build("base", true);
     assert.equal(base.binary, base.cargoArtifact.executable);
     assert.equal(readFileSync(base.binary, "utf8"), "same optimized bytes");

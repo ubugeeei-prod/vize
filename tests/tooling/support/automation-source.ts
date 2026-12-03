@@ -6,7 +6,11 @@ import { createRequire } from "node:module";
 import type { Node } from "yaml";
 
 import { sourceRunnersBefore } from "./source-validation-runners.ts";
-import { stagedWorkflowAction, verifyWorkflowStage } from "./workflow-stage.ts";
+import {
+  stagedWorkflowAction,
+  verifyWorkflowStage,
+  verifyObserverDeadlineStep,
+} from "./workflow-stage.ts";
 import { withoutGeneratedHeader } from "../../../tools/support/ci/generated-header.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
@@ -136,9 +140,16 @@ export function readAutomationPrograms(...parts: (string | URL)[]): string {
           (step) => isMap(step) && step.get("uses") === stagedWorkflowAction,
         );
         if (staged >= 0) {
-          const checkout = steps.items[0],
-            action = steps.items[1];
-          assert.equal(staged, 1);
+          let offset = 0;
+          if (staged === 2) {
+            const clock = steps.items[0];
+            assert.ok(isMap(clock));
+            verifyObserverDeadlineStep(workflowOwner, clock.toJS(document));
+            offset = 1;
+          }
+          const checkout = steps.items[offset],
+            action = steps.items[offset + 1];
+          assert.equal(staged, offset + 1);
           assert.ok(isMap(checkout) && isMap(action));
           verifyWorkflowStage(workflowOwner, checkout.toJS(document), action.toJS(document));
           assert.ok(checkout.range && action.range);

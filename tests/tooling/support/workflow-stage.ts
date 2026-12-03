@@ -24,3 +24,12 @@ export function verifyWorkflowStage(owner: string, checkout: unknown, stage: unk
     uses: stagedWorkflowAction,
   });
 }
+
+/** Only this exact private observer clock may precede the unchanged canonical stage. */
+export function verifyObserverDeadlineStep(owner: string, value: unknown): void {
+  assert.equal(owner, "pr-performance-observation");
+  assert.deepEqual(value, {
+    name: "Freeze shared work endpoint before checkout",
+    run: 'echo "QUIET_LINT_WORK_DEADLINE_MS=$(( $(date +%s) * 1000 + 45 * 60 * 1000 ))" >> "$GITHUB_ENV"',
+  });
+}
