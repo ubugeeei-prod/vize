@@ -187,19 +187,26 @@ fn selected_group_drain_cannot_extend_the_work_deadline() {
 fn live_capture_growth_refuses_before_deadline_and_retains_incomplete_prefixes() {
     let mut selected = options();
     selected.max_evidence_bytes_per_stream = 5;
-    let (evidence, failure) = run_source(
-        &node(),
-        b"",
-        &selected,
+    for (index, source) in [
         "process.stdout.write('0123456789'); setInterval(() => {}, 1000);",
-    );
-    assert_eq!(failure.unwrap().issue(), TransportIssue::OutputLimit);
-    assert_eq!(evidence.status().unwrap().signal(), Some(libc::SIGKILL));
-    assert_eq!(evidence.stdout(), b"01234");
-    assert_eq!(evidence.stdout_bytes(), 10);
-    assert!(!evidence.raw_complete());
-    assert!(evidence.forced_cleanup());
-    assert!(!evidence.timed_out());
+        "process.stderr.write('0123456789'); setInterval(() => {}, 1000);",
+        "import { writeFileSync } from 'node:fs'; writeFileSync(process.env.VIZE_UPSTREAM_RESPONSE_PATH, '0123456789'); setInterval(() => {}, 1000);",
+    ].iter().enumerate() {
+        let (evidence, failure) = run_source(&node(), b"", &selected, source);
+        assert_eq!(failure.unwrap().issue(), TransportIssue::OutputLimit);
+        assert_eq!(evidence.status().unwrap().signal(), Some(libc::SIGKILL));
+        for (stream, (prefix, total)) in [
+            (evidence.stdout(), evidence.stdout_bytes()),
+            (evidence.stderr(), evidence.stderr_bytes()),
+            (evidence.response(), evidence.response_bytes()),
+        ].into_iter().enumerate() {
+            if stream == index { assert_eq!(prefix, b"01234"); assert_eq!(total, 10); }
+            else { assert!(prefix.is_empty()); assert_eq!(total, 0); }
+        }
+        assert!(!evidence.raw_complete());
+        assert!(evidence.forced_cleanup());
+        assert!(!evidence.timed_out());
+    }
 }
 
 #[test]
