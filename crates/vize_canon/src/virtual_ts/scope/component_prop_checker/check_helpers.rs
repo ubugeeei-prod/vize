@@ -394,7 +394,7 @@ fn append_prop_check_helpers_text(
             "  type $CallablePropsResolver = { <P>(component: (props: P, ...args: any[]) => any): (props: P) => { __ctx: { props: P } }; (component: unknown): (props: any) => {} };\n",
         );
         ts.push_str(
-            "  type $PropsResolverFor<C, F> = $IsLibraryGenericExport<C> extends true ? $PropsResolver<C> : $UsesCallableProps<C> extends true ? F : $PropsResolver<C>;\n",
+            "  type $PropsResolverFor<C, F> = $IsLibraryGenericExport<C> extends true ? $PropsResolver<C> : C extends { __vizeResolveProps?: unknown } ? $PropsResolver<C> : $UsesCallableProps<C> extends true ? F : $PropsResolver<C>;\n",
         );
         // A vue-tsc library export returns its instantiated context; its props
         // are what the callback is resolved against.

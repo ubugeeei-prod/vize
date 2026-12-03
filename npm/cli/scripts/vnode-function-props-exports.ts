@@ -87,6 +87,16 @@ export async function vnodeFunctionPropsExports(
     "complete initial callable SDK image",
   );
   const predecessor = aliases(predecessorText, "frozen SDK before owned callback context");
+  const explicitOwnerText = readFileSync(
+    path.join(root, "tests/_fixtures/tooling/vnode-explicit-resolver/before/virtual-ts.d.ts.txt"),
+    "utf8",
+  );
+  assert.equal(
+    createHash("sha256").update(explicitOwnerText).digest("hex"),
+    "fe818ab72d787f3735cf9da198876d14dbad4c2d2032c728e7389aac20430df9",
+    "complete SDK before explicit callback owner priority",
+  );
+  const explicitOwner = aliases(explicitOwnerText, "frozen SDK before explicit owner priority");
   const canonical = aliases(
     read("crates/vize_canon/src/virtual_ts/helpers/declarations/component-checks.d.ts.txt"),
     "canonical component checks",
@@ -136,8 +146,11 @@ export async function vnodeFunctionPropsExports(
       if (existing) {
         const text = existing.getText(current.source);
         const old = predecessor.declarations.get(name)?.getText(predecessor.source);
+        const oldOwner = explicitOwner.declarations.get(name)?.getText(explicitOwner.source);
         assert.ok(
-          text === next || (name === callable && text === old),
+          text === next ||
+            (name === callable && text === old) ||
+            (name === resolver && text === oldOwner),
           `${file} unknown ${name} callable props`,
         );
         edits.push({ start: existing.getStart(current.source), end: existing.end, text: next });

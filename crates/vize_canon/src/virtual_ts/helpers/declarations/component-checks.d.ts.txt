@@ -50,7 +50,7 @@ export type $FallthroughSpreadChecker<C, P> = <A>(props: A & $FallthroughSpreadG
 export type $CallableProp<T> = $IsAny<T> extends true ? T : unknown extends T ? (...args: any[]) => any : T;
 export type $PropsResolver<C> = C extends { __vizeResolveProps?: infer __F } ? (__F extends (...args: any[]) => any ? __F : (props: any) => {}) : $IsLibraryGenericExport<C> extends true ? C : (props: any) => {};
 export type $CallablePropsResolver = { <P>(component: (props: P, ...args: any[]) => any): (props: P) => { __ctx: { props: P } }; (component: unknown): (props: any) => {} };
-export type $PropsResolverFor<C, F> = $IsLibraryGenericExport<C> extends true ? $PropsResolver<C> : $UsesCallableProps<C> extends true ? F : $PropsResolver<C>;
+export type $PropsResolverFor<C, F> = $IsLibraryGenericExport<C> extends true ? $PropsResolver<C> : C extends { __vizeResolveProps?: unknown } ? $PropsResolver<C> : $UsesCallableProps<C> extends true ? F : $PropsResolver<C>;
 export type $ResolvedContextProps = <R>(resolved: R) => R extends { __ctx?: infer __X } ? NonNullable<__X> extends { props: infer __P } ? __P : R : R;
 export type $PropsSelector<R> = <A extends Partial<R> & Record<string, unknown>>(props: A) => A;
 type $MissingProp = { readonly __vizeMissingProp: unique symbol };

@@ -299,9 +299,11 @@ export type $CallablePropsResolver = {
 export type $PropsResolverFor<C, F> =
   $IsLibraryGenericExport<C> extends true
     ? $PropsResolver<C>
-    : $UsesCallableProps<C> extends true
-      ? F
-      : $PropsResolver<C>;
+    : C extends { __vizeResolveProps?: unknown }
+      ? $PropsResolver<C>
+      : $UsesCallableProps<C> extends true
+        ? F
+        : $PropsResolver<C>;
 // Per-usage aliases over `typeof Component`; `NoInfer<C>` and `keyof (C & {})` keep them non-distributive.
 export type $UsageProps<C> =
   NoInfer<C> extends { __vizeCheck: infer __F }
