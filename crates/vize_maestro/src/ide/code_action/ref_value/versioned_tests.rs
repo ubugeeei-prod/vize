@@ -227,7 +227,7 @@ fn invalid_ref_value_byte_spans_refuse_without_partial_actions() {
     let ctx = IdeContext::new(&state, &uri, cursor(&text, false)).unwrap();
     let inside = text.find('🌸').unwrap() + 1;
     for span in [
-        3..2,
+        std::ops::Range { start: 3, end: 2 },
         inside..inside + 1,
         text.len() + 1..text.len() + 1,
         usize::MAX..usize::MAX,
