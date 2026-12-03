@@ -69,20 +69,55 @@ export const draft = {
     callsPerProcess: { initialUntimed: 15, warmup: 750, timed: 22500, total: 23265 },
     proposedProcesses: 48,
     proposedTotalCalls: { initialUntimed: 720, warmup: 36000, timed: 1080000, total: 1116720 },
-    innerTimerAndExactConsumption: null,
+    innerTimerAndExactConsumption: {
+      reviewStatus: "PROPOSED; no measurement or execution authorization",
+      clock: "process.hrtime.bigint() immediately before and after each 500-call loop",
+      timedBody: [
+        "call the actual normal-wrapper compileJsx(source, precreatedOptions)",
+        "check returned errors.length === 0; otherwise fail and retain partial evidence",
+        "add returned code.length to an observable per-row consumed-code-units accumulator",
+      ],
+      outsideTimer:
+        "initial complete public packet,50 warmups,source/options preparation,packet encoding/writes/hashes and final sink publication",
+      rowEndpoint:
+        "median of the3 raw batch nanosecond totals; no division by500 or batch-as-independent-pair expansion",
+      pairedRatio: "head row median / base row median from the same preregistered AB pair",
+    },
     guardianOuterWallEndpoint:
       "spawn boundary to first direct-child-close; includes in-interval PID custody; unchanged lifecycle kernel",
-    guardianWallAndRssPrimary: null,
+    guardianWallAndRssPrimary: true,
+    guardianPeakRssEndpoint:
+      "existing guardian capture maxRssBytes from its retained raw RSS evidence; no new measurement scope",
   },
   inference: {
     execution: "HOLD",
     ratioLimit: 1,
     regressionTolerance: 0,
     primaryRows: 15,
+    primaryEndpoints: 17,
     familywiseAlpha: "1/20",
-    alphaPerRowIfOnly15Endpoints: "1/300",
-    alphaPerEndpointIfWallAndRssAlsoPrimary: "1/340",
-    chosenEndpointsAndFixedSampleInference: null,
+    perEndpointAlpha: "1/340",
+    chosenEndpointsAndFixedSampleInference: {
+      reviewStatus: "PROPOSED FOR ROOT REVIEW; execution HOLD",
+      endpoints:
+        "15 original row median-of3 batch-nanosecond endpoints + unchanged guardian elapsedNs + unchanged guardian maxRssBytes",
+      abPairs: 12,
+      orderBalance: { baseThenHead: 6, headThenBase: 6 },
+      method:
+        "exact one-sided sign/order-statistic upper bound for the paired-ratio population median",
+      upperRankOneBased: 12,
+      upperBound: "largest of12 positive exact head/base ratios, ordered by integer cross-products",
+      exactOneSidedTail: "1/4096",
+      familywiseUnionBound: "17/4096 <= 1/20",
+      acceptance:
+        "all17 upper ratios <= 1; missing/nonpositive/nonfinite/unresolved outcomes cannot pass",
+      modelAssumption:
+        "the12 pair ratios must supply independent observations for a common population median; deterministic ABBA adjacency proves neither within-pair independence nor independence across pair ratios and does not erase temporal drift; Bonferroni needs no independence across endpoints; AA/HH are diagnostic only and do not establish these assumptions",
+      sampleOrScheduleChanges:
+        "no extra samples or schedule changes without prospective preregistered root review",
+      executionImplementation:
+        "none in this draft; shared1/240 statistics remains byte-exact and is not used as17-endpoint admission",
+    },
     inherited12EndpointAlphaInvalidHere:
       "existing kernel statistics uses 1/240, not a valid 15-row family registration",
     aaHh: "descriptive only; no drift subtraction, threshold relaxation, sample exclusion or favorable rerun",
@@ -108,6 +143,19 @@ export const draft = {
       "distinct immutable physical base/head checkouts, one source-bound capture request/attempt each",
     nativeLoading:
       "separate registered untimed normal-wrapper subprocess; actual loaded path/hash/token must equal retained Cargo/.node copies",
+    loaderAdmissionPrerequisites: {
+      rejectAmbientOverrides: [
+        "NAPI_RS_NATIVE_LIBRARY_PATH",
+        "NAPI_RS_FORCE_WASI",
+        "VIZE_ALLOW_NATIVE_VERSION_MISMATCH",
+      ],
+      overridePolicy:
+        "reject any present override; never silently clear it or infer identity from package version",
+      localImage: "copied local GNU.node must exist before loading the copied normal wrapper",
+      actualIdentity:
+        "actual getNativeBuildToken plus actual mapped native image path/hash must match the copied Cargo.so/platform.node/installed.node bytes",
+      fallbackAdmission: "no optional-package or WASI fallback credit",
+    },
   },
   cache: {
     lifecycle: "reuse original physical-root/pending/retained/failure/archive kernel unchanged",
@@ -119,7 +167,7 @@ export const draft = {
     "root freezes actual central merged source pins and all four .19-safe lock hashes",
     "review complete normal NAPI supplier/owner hook and exact reporting-only delta",
     "freeze final actual base/head20 public packets under registered original input/policy; preserve original pins and fatal/promoted contract",
-    "review all15 primary row endpoints, wall/RSS scope, fixed sample inference and multiplicity before data",
+    "root reviews this proposed17-endpoint rank12 exact bound, sign-model assumptions, guardian wall/RSS scope and multiplicity before data",
     "freeze complete source-owned optimized build toolchain/normal wrapper loader identity and cache witness contract",
     "review finite schedule and inner public API timer/consumption endpoint before execution",
   ],

@@ -149,7 +149,46 @@ test("proposed ABBA and AA/HH schedule preserves all original per-row call count
   assert.equal(draft.sourcePins.base, null);
   assert.equal(draft.sourcePins.head, null);
   assert.equal(draft.execution, "HOLD");
-  assert.equal(draft.inference.chosenEndpointsAndFixedSampleInference, null);
+  assert.equal(draft.inference.execution, "HOLD");
+});
+test("proposed17-endpoint rank12 bound has exact conservative family arithmetic", () => {
+  const inference = draft.inference,
+    selected = inference.chosenEndpointsAndFixedSampleInference;
+  assert.equal(inference.primaryRows, 15);
+  assert.equal(inference.primaryEndpoints, 17);
+  assert.equal(draft.measurement.guardianWallAndRssPrimary, true);
+  assert.equal(inference.familywiseAlpha, "1/20");
+  assert.equal(inference.perEndpointAlpha, "1/340");
+  const pairs = proposedPairs.filter((pair) => pair.kind === "ab");
+  assert.equal(pairs.length, selected.abPairs);
+  assert.equal(
+    pairs.filter((pair) => pair.order[0] === "base").length,
+    selected.orderBalance.baseThenHead,
+  );
+  assert.equal(
+    pairs.filter((pair) => pair.order[0] === "head").length,
+    selected.orderBalance.headThenBase,
+  );
+  assert.equal(selected.upperRankOneBased, 12);
+  // n=12: rank11 tail=(choose(12,11)+choose(12,12))/2^12;
+  // rank12 tail=choose(12,12)/2^12. This is arithmetic, not an observer.
+  const outcomes = 2n ** 12n;
+  assert.equal(outcomes, 4096n);
+  assert(13n * 340n > outcomes, "rank11 cannot satisfy per-endpoint1/340");
+  assert(1n * 340n <= outcomes, "rank12 tail1/4096 satisfies per-endpoint1/340");
+  assert(17n * 20n <= outcomes, "union bound17/4096 <= familywise1/20");
+  assert.equal(selected.exactOneSidedTail, "1/4096");
+  assert.equal(inference.ratioLimit, 1);
+  assert.equal(inference.regressionTolerance, 0);
+  assert.equal(selected.reviewStatus, "PROPOSED FOR ROOT REVIEW; execution HOLD");
+  assert.equal(draft.sourcePins.fourLockSha256, null);
+  assert.equal(draft.publicPreflight.frozenActualHeadFullPackets, null);
+  assert.equal(draft.cache.endpointSpecificWitnessAndEmptyRootPolicy, null);
+  assert.deepEqual(draft.build.loaderAdmissionPrerequisites.rejectAmbientOverrides, [
+    "NAPI_RS_NATIVE_LIBRARY_PATH",
+    "NAPI_RS_FORCE_WASI",
+    "VIZE_ALLOW_NATIVE_VERSION_MISMATCH",
+  ]);
 });
 test("normal public target options preserve all five backend selections", () => {
   assert.deepEqual(targets.map(normalNapiOptions), [

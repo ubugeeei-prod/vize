@@ -99,18 +99,58 @@ Record every complete actual public object, own-key order, and syntax outcome;
 preserve raw syntax streams separately. Actual final-image packets remain
 pending. Any upstream base difference requires refusal and review, never rebless.
 
+The proposed row timer uses `process.hrtime.bigint()` immediately before and
+after **only** each 500-call loop. Each iteration calls the actual normal-wrapper
+`compileJsx(source, precreatedOptions)`, checks `result.errors.length === 0`, and
+adds `result.code.length` to an observable per-row code-unit accumulator. A
+diagnostic/throw aborts that observation with its partial evidence retained.
+Source/options preparation, the initial complete public packet, 50 warmups,
+encoding/hashes/writes and final accumulator publication stay outside these
+three row timers. Warmups use the same actual API/error/code-consumption path.
+Loop dispatch, FFI, result conversion, the error check and code-length addition
+are inside the new endpoint. No native call, loop or timer is implemented here.
+
+Each process's row endpoint is the median of its three retained **batch totals
+in nanoseconds**. Each AB pair contributes one head-median/base-median ratio per
+row; batches do not expand the independent sample count and are not divided by
+500. The other two primary endpoints are the unchanged guardian `elapsedNs` and
+retained `maxRssBytes` for that complete process, including its initial calls,
+warmups and all rows. Their head/base ratios use the same 12 preregistered AB
+pairs. This is a proposed 17-endpoint public-FFI protocol, not a measurement or
+an equivalence claim about the old Rust endpoint.
+
 No retry, favorable order choice, dropped row, post hoc control adjustment,
 timeout increase, regression margin, or snapshot update is admitted. All code,
 maps, diagnostics and scoped styles are retained as full public packets, not
 hash-only substitutes. Raw failure packets stay retained before aggregate fail.
 
 The existing statistics module uses per-endpoint alpha `1/240` for a 12-endpoint
-family; inheriting it for 15 rows would be invalid. The proposed familywise
-alpha is `1/20`: `1/300` per row if there are exactly 15 primary endpoints, or
-`1/340` if process wall and RSS also become primary. The root reviewer must
-choose the endpoint family and valid fixed-sample test **before any data**.
-No inferential acceptance is implemented here. AA/HH remain descriptive and
-cannot loosen the zero-regression ratio limit of 1.
+family; it remains byte-identical and is not 17-endpoint admission. The concrete
+review option has familywise alpha `1/20`, per-endpoint alpha `1/340`, and exactly
+12 preregistered balanced AB pairs (six AB and six BA). For each endpoint the
+one-sided exact sign/order-statistic upper bound for the population median ratio
+is the **12th ordered ratio**, the largest of all 12. Its exact tail is
+`choose(12,12)/2^12 = 1/4096 <= 1/340`. Rank 11 would have tail
+`(choose(12,11)+choose(12,12))/2^12 = 13/4096 > 1/340`, so rank 12 is required.
+The 17-endpoint union bound is `17/4096 <= 1/20`. Ratio ordering and the final
+comparison use exact positive integer cross-products, without decimal rounding.
+
+All **17 upper ratios must be <= 1**; one above 1, missing/nonpositive/nonfinite
+metric or unresolved process cannot pass. AA/HH remain descriptive: no retry,
+drift correction, tolerance, row exclusion or favorable schedule selection.
+The exact coverage argument assumes the 12 pair ratios supply independent
+observations for a common population median. Deterministic ABBA adjacency proves
+neither within-pair independence nor independence across pair ratios and does
+not erase temporal drift. AA/HH are diagnostic only and cannot establish these
+assumptions. Bonferroni needs no independence across endpoints. No extra samples
+or schedule changes are admitted without prospective preregistered root review.
+This is a source-only proposal for root review, with independent finite arithmetic
+controls and no executable observer or statistics replacement. Final central
+source/locks, supplier/loader identity, complete actual public packets and cache
+witness admission remain **HOLD**. Root must approve the complete protocol and
+its assumptions before execution; this proposed choice grants no execution or
+performance credit. Arithmetic alone is not an observed or unconditional
+performance guarantee; inferential admission remains **HOLD**.
 
 ## Source-owned normal optimized build observation
 
@@ -161,6 +201,15 @@ must prove actual loaded-image path/hash and runtime token equal the retained
 Cargo and `.node` images. No optional-package fallback, unverified receipt,
 merely matching image name, or borrowed old CI receipt suffices. The source hook
 does not load an addon, run public preflights, or claim performance admission.
+
+Loader admission must reject any ambient `NAPI_RS_NATIVE_LIBRARY_PATH`,
+`NAPI_RS_FORCE_WASI` or `VIZE_ALLOW_NATIVE_VERSION_MISMATCH`; silently clearing an
+override is not qualification. Require the copied local GNU `.node` to exist
+before loading. Actual `getNativeBuildToken` and actual mapped native image
+path/hash must match the copied Cargo/shared-library, platform and installed
+addon bytes. Package version alone cannot establish that identity. Optional
+package or WASI fallback receives no credit. This prerequisite changes no
+production loader and remains unexecuted pending review.
 
 The finite source tests create explicit fake Git sources/provider files and
 fake never-loaded ELF/token buffers. They exercise raw-FD order, direct failure,
