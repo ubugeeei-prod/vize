@@ -113,20 +113,19 @@ fn component_tag_anchors_ignore_comments_and_strings() {
     let ctx = IdeContext::new(&state, &uri, source.find("import MyCard").unwrap() + 8).unwrap();
     let result = RenameService::component_rename(&ctx, "NewName").unwrap();
     let edits = result.changes.as_ref().unwrap().get(&uri).unwrap();
-    assert_eq!(
-        edits.len(),
-        4,
-        "import, outer pair and kebab self-close: {edits:?}"
-    );
-    for edit in edits {
-        let (start, end) = span(source, edit);
-        assert!(
-            source
-                .get(start..end)
-                .is_some_and(|name| name == "MyCard" || name == "my-card")
-        );
-        assert!(!source.get(..start).unwrap().ends_with("title=\"</"));
-    }
+    let mut actual: Vec<_> = edits
+        .iter()
+        .map(|edit| (span(source, edit), edit.new_text.as_str()))
+        .collect();
+    actual.sort_unstable();
+    let expected = [
+        (source.find("import MyCard").unwrap() + 7, 6, "NewName"),
+        (source.find("<MyCard title").unwrap() + 1, 6, "NewName"),
+        (source.find("</MyCard><my-card").unwrap() + 2, 6, "NewName"),
+        (source.find("<my-card").unwrap() + 1, 7, "new-name"),
+    ]
+    .map(|(start, len, replacement)| ((start, start + len), replacement));
+    assert_eq!(actual, expected, "only the four parser-owned names change");
 }
 
 #[test]

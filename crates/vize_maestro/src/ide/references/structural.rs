@@ -461,19 +461,8 @@ fn authored_span(
         .then_some((authored_start, authored_end))
 }
 
-/// A default-import local alias has no exported binding name to rename. Only
-/// a parser-owned component usage and its exact lexical declaration admit this
-/// route; named imports, public setup exports and uncertain surfaces use native.
 #[cfg(feature = "native")]
-pub(in crate::ide) fn component_references(
-    ctx: &IdeContext<'_>,
-    include_declaration: bool,
-) -> Option<Vec<Location>> {
-    let declaration = component::local_declaration(ctx)?;
-    let entry = resolve_entry(ctx)?;
-    let selected = component::select_local(ctx, None, &entry, declaration)?;
-    locations(ctx, selected, include_declaration)
-}
+pub(in crate::ide) use component::{component_prepare, component_references, component_rename};
 
 #[cfg(feature = "native")]
 pub(in crate::ide) fn component_hyphenate(name: &str) -> std::string::String {
@@ -483,27 +472,4 @@ pub(in crate::ide) fn component_hyphenate(name: &str) -> std::string::String {
 #[cfg(feature = "native")]
 pub(in crate::ide) fn component_namespace_refusal(ctx: &IdeContext<'_>) -> bool {
     component::namespace_refusal(ctx)
-}
-
-#[cfg(feature = "native")]
-pub(in crate::ide) fn component_rename(
-    ctx: &IdeContext<'_>,
-    new_name: &str,
-) -> Option<Vec<tower_lsp::lsp_types::TextEdit>> {
-    let declaration = component::local_declaration(ctx)?;
-    let entry = resolve_entry(ctx)?;
-    render_rename(ctx, new_name, || {
-        component::select_local(ctx, Some(new_name), &entry, declaration)
-    })
-}
-
-#[cfg(feature = "native")]
-pub(in crate::ide) fn component_prepare(ctx: &IdeContext<'_>) -> Option<Range> {
-    let declaration = component::local_declaration(ctx)?;
-    let entry = resolve_entry(ctx)?;
-    component::select_local(ctx, None, &entry, declaration)?
-        .iter()
-        .filter_map(|occurrence| occurrence.authored)
-        .find(|&(start, end)| start <= ctx.offset && ctx.offset < end)
-        .map(|span| location(ctx, span).range)
 }

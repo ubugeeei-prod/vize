@@ -432,3 +432,42 @@ pub(super) fn namespace_refusal(ctx: &IdeContext<'_>) -> bool {
             .is_some_and(|(root, _)| root == name)
     })
 }
+
+/// A default-import local alias has no exported binding name to rename. Only
+/// a parser-owned component usage and its exact lexical declaration admit this
+/// route; named imports, public setup exports and uncertain surfaces use native.
+#[cfg(feature = "native")]
+pub(in crate::ide) fn component_references(
+    ctx: &IdeContext<'_>,
+    include_declaration: bool,
+) -> Option<Vec<tower_lsp::lsp_types::Location>> {
+    let declaration = local_declaration(ctx)?;
+    let entry = super::resolve_entry(ctx)?;
+    let selected = select_local(ctx, None, &entry, declaration)?;
+    super::locations(ctx, selected, include_declaration)
+}
+
+#[cfg(feature = "native")]
+pub(in crate::ide) fn component_rename(
+    ctx: &IdeContext<'_>,
+    new_name: &str,
+) -> Option<Vec<tower_lsp::lsp_types::TextEdit>> {
+    let declaration = local_declaration(ctx)?;
+    let entry = super::resolve_entry(ctx)?;
+    super::render_rename(ctx, new_name, || {
+        select_local(ctx, Some(new_name), &entry, declaration)
+    })
+}
+
+#[cfg(feature = "native")]
+pub(in crate::ide) fn component_prepare(
+    ctx: &IdeContext<'_>,
+) -> Option<tower_lsp::lsp_types::Range> {
+    let declaration = local_declaration(ctx)?;
+    let entry = super::resolve_entry(ctx)?;
+    select_local(ctx, None, &entry, declaration)?
+        .iter()
+        .filter_map(|occurrence| occurrence.authored)
+        .find(|&(start, end)| start <= ctx.offset && ctx.offset < end)
+        .map(|span| super::location(ctx, span).range)
+}
