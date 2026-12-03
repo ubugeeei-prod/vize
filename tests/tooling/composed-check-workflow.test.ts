@@ -4,7 +4,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import { execFileSync, spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { test } from "node:test";
 import { parse } from "yaml";
 
@@ -88,19 +88,21 @@ test("plain result contracts load before optional YAML dependencies are installe
   // Refuse every YAML entrypoint so ancestor or globally installed packages cannot hide a leak.
   mkdirSync(join(scratch, "node_modules/yaml"), { recursive: true });
   writeFileSync(join(scratch, "node_modules/yaml/package.json"), JSON.stringify({ exports: {} }));
-  const blocked = spawnSync(process.execPath, ["--input-type=module", "-e", "import('yaml')"], {
+  const blockedEntry = join(scratch, "reject-yaml-import.mjs");
+  cpSync(new URL("./programs/reject-yaml-import.mjs", import.meta.url), blockedEntry);
+  const blocked = spawnSync(process.execPath, [blockedEntry], {
     cwd: scratch,
     encoding: "utf8",
   });
   assert.notEqual(blocked.status, 0);
   assert.match(blocked.stderr, /ERR_PACKAGE_PATH_NOT_EXPORTED/);
-  const program = [
-    `import { requireResultOutputs } from ${JSON.stringify(pathToFileURL(entry).href)};`,
-    'requireResultOutputs(JSON.parse(process.argv[1]), "source");',
-  ].join("\n");
   execFileSync(
     process.execPath,
-    ["--input-type=module", "-e", program, JSON.stringify(workflow("pr-source-checks.yml"))],
+    [
+      fileURLToPath(new URL("./programs/composed-result-contract.mjs", import.meta.url)),
+      pathToFileURL(entry).href,
+      JSON.stringify(workflow("pr-source-checks.yml")),
+    ],
     {
       cwd: scratch,
       stdio: "pipe",

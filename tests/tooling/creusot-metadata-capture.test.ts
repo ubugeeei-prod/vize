@@ -11,6 +11,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
+import { fileURLToPath } from "node:url";
 import {
   captureCommand,
   captureMetadata,
@@ -28,8 +29,7 @@ void test("actual command raw bytes and status precede failed decoding or assert
     captureMetadata(
       [
         process.execPath,
-        "-e",
-        "process.stdout.write(Buffer.from([255]));process.stderr.write('raw-error');process.exit(7)",
+        fileURLToPath(new URL("./programs/metadata-raw-failure.cjs", import.meta.url)),
       ],
       directory,
     ),
@@ -49,7 +49,10 @@ void test("successful malformed JSON still retains raw bytes before parsing", ()
   const directory = join(temp, "json-control");
   mkdirSync(directory);
   const bytes = captureMetadata(
-    [process.execPath, "-e", "process.stdout.write('{');process.stderr.write('warning')"],
+    [
+      process.execPath,
+      fileURLToPath(new URL("./programs/metadata-malformed-json.cjs", import.meta.url)),
+    ],
     directory,
   );
   assert.throws(() => JSON.parse(bytes.toString("utf8")));
@@ -74,8 +77,7 @@ void test("binary capture streams direct input/output FDs without text decoding 
   const saved = captureCommand(
     [
       process.execPath,
-      "-e",
-      "const fs=require('node:fs'), b=Buffer.alloc(65536); for(let n;(n=fs.readSync(0,b,0,b.length,null));) fs.writeSync(1,b,0,n)",
+      fileURLToPath(new URL("./programs/metadata-binary-echo.cjs", import.meta.url)),
     ],
     directory,
     { inputPath, outputPath },
