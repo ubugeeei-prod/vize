@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         timeout-minutes: ${{ fromJSON(steps.source-budget.outputs.minutes) }}
         with:
-          ref: cd6196b54660c51276b1d744ea089e54e8ba70dd
+          ref: f67b3c27619fce3473668aca5c12b2b711b23acf
           path: head
           fetch-depth: 0
       - name: Bound observer setup and controls by the remaining work clock
@@ -121,7 +121,7 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         timeout-minutes: ${{ fromJSON(steps.source-budget.outputs.minutes) }}
         with:
-          ref: cd6196b54660c51276b1d744ea089e54e8ba70dd
+          ref: f67b3c27619fce3473668aca5c12b2b711b23acf
           path: head
           fetch-depth: 0
       - name: Bound baseline checkout by the remaining work clock
@@ -134,7 +134,7 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         timeout-minutes: ${{ fromJSON(steps.baseline-budget.outputs.minutes) }}
         with:
-          ref: ec062b5343ba8ce917b3c621124f6516ae05a0cb
+          ref: 5f4b7aa078c90d67894e89230e1e76d32e932817
           path: base
           fetch-depth: 0
       - name: Bound observer setup and controls by the remaining work clock

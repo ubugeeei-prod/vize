@@ -8,8 +8,8 @@ import type { CommandEvidence } from "./patina-command.ts";
 import { array, object, parseJson, requiredEnv, sha256, string, writeJson } from "./patina-profile-support.ts";
 import type { JsonObject } from "./patina-profile-support.ts";
 
-const SOURCE = "cd6196b54660c51276b1d744ea089e54e8ba70dd";
-const BASE = "ec062b5343ba8ce917b3c621124f6516ae05a0cb";
+const SOURCE = "f67b3c27619fce3473668aca5c12b2b711b23acf";
+const BASE = "5f4b7aa078c90d67894e89230e1e76d32e932817";
 const INTEGRATIONS = ["expression_guard_right_associative", "fact_demand", "hash_domains", "profile_allocation_thread_law"];
 const PUBLIC_SOURCE = readFileSync(new URL("./js-string-public-api.rs", import.meta.url), "utf8");
 const PLAN_BYTES = readFileSync(new URL("./js-string-contracts.json", import.meta.url));
@@ -66,11 +66,11 @@ async function main(): Promise<void> {
     assert.equal(git("base-tree", ["rev-parse", `${BASE}^{tree}`]).trim(), PLAN.baseTree); git("parent", ["merge-base", "--is-ancestor", BASE, SOURCE]);
     assert.equal(git("clean", ["status", "--porcelain=v1", "--untracked-files=all"]), "");
     const expected = array(PLAN.rows).map(object), paths = expected.map((row) => string(row.path));
-    assert.equal(paths.length, 13); assert.deepEqual(git("paths", ["diff", "--name-only", "-z", BASE, SOURCE]).split("\0").filter(Boolean).sort(), [...paths].sort());
+    assert.equal(paths.length, 14); assert.deepEqual(git("paths", ["diff", "--name-only", "-z", BASE, SOURCE]).split("\0").filter(Boolean).sort(), [...paths].sort());
     receipt.sourceFiles = expected.map((row, i) => { const path = string(row.path); if (row.beforeSha256 === null) { assert.equal(path, "davinci/vize_l0/src/js_string/value.rs"); const absent = command(`base-absent-${i}`, ["git", "cat-file", "-e", `${BASE}:${path}`]); assert.equal(absent.status, 128); } else { assert.equal(sha256(git(`base-${i}`, ["show", `${BASE}:${path}`])), row.beforeSha256); } const after = git(`head-${i}`, ["show", `${SOURCE}:${path}`]); assert.equal(sha256(after), row.sha256); assert.equal(sha256(readFileSync(join(source, path))), row.sha256); const retained = join(out, "source", path); mkdirSync(dirname(retained), { recursive: true }); writeFileSync(retained, after); return row; });
     const entries = (ref: string, label: string) => git(label, ["ls-tree", "-r", "-z", ref]).split("\0").filter(Boolean).map((row) => { const at = row.indexOf("\t"); assert(at > 0); return { header: row.slice(0, at), path: row.slice(at + 1) }; });
     const a = entries(BASE, "base-entries"), b = entries(SOURCE, "head-entries"), isLock = (path: string) => /^(?:Cargo\.lock|pnpm-lock\.yaml|package-lock\.json|yarn\.lock|bun\.lockb?|npm-shrinkwrap\.json)$/u.test(basename(path));
-    const locks = b.filter((row) => isLock(row.path)), manifests = b.filter((row) => basename(row.path) === "Cargo.toml"); assert.equal(locks.length, 48); assert.equal(manifests.length, 77);
+    const locks = b.filter((row) => isLock(row.path)), manifests = b.filter((row) => basename(row.path) === "Cargo.toml"); assert.equal(locks.length, 49); assert.equal(manifests.length, 77);
     assert.deepEqual(locks, a.filter((row) => isLock(row.path))); assert.deepEqual(manifests.filter((row) => row.path !== "davinci/vize_l0/Cargo.toml"), a.filter((row) => basename(row.path) === "Cargo.toml" && row.path !== "davinci/vize_l0/Cargo.toml"));
     const l0Manifest = readFileSync(join(source, "davinci/vize_l0/Cargo.toml"), "utf8");
     const featureBlock = "[features]\n# Borrowed semantic JavaScript text, including exact unpaired UTF-16 units.\n# Opt-in only; existing compiler and linter products keep their default code.\njs-string-values = []\n";

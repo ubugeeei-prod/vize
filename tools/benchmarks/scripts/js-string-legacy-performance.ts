@@ -9,8 +9,8 @@ import type { CommandEvidence } from "./patina-command.ts";
 import { array, firstAllowedCpu, number, object, parseJson, requiredEnv, sha256, string, writeJson } from "./patina-profile-support.ts";
 import type { JsonObject } from "./patina-profile-support.ts";
 
-export const BASE = "ec062b5343ba8ce917b3c621124f6516ae05a0cb";
-export const HEAD = "cd6196b54660c51276b1d744ea089e54e8ba70dd";
+export const BASE = "5f4b7aa078c90d67894e89230e1e76d32e932817";
+export const HEAD = "f67b3c27619fce3473668aca5c12b2b711b23acf";
 export const SAMPLES = 60;
 export const ITERATIONS = 20_000;
 export const FIXTURES = ["", "plain ASCII path/name/value 0123456789", "雪😀\u2028\u2029", "\0\u0001\b\t\n\f\r\"\\", "�D800", "begin:" + "abcdefghijklmnopqrstuvwxyz0123456789".repeat(8) + ":end"];

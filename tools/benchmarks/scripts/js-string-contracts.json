@@ -1,8 +1,8 @@
 {
-  "source": "cd6196b54660c51276b1d744ea089e54e8ba70dd",
-  "sourceTree": "9037431b9d2ec131e72f26caa20d1089e745384d",
-  "base": "ec062b5343ba8ce917b3c621124f6516ae05a0cb",
-  "baseTree": "a7e0b7a399d5a09a0af354ac6f5a958b99b2f391",
+  "source": "f67b3c27619fce3473668aca5c12b2b711b23acf",
+  "sourceTree": "2c9e79c2d7a28b2f90ca6c94ec942eaadcac6e7b",
+  "base": "5f4b7aa078c90d67894e89230e1e76d32e932817",
+  "baseTree": "b49c29308788dc9408799d7fb5bca8a82a94cf2c",
   "rows": [
     {
       "path": "davinci/vize_l0/Cargo.toml",
@@ -477,6 +477,13 @@
         }
       ],
       "newTests": []
+    },
+    {
+      "path": "tools/support/ci/rust-feature-tests.ts",
+      "beforeSha256": "1731a0c3f64ae79e43c63808c7de427a6a497358bcddf93fe2cb26109b20d5e9",
+      "sha256": "d458d45eb262596d1f92dc60a56079dc9ea71dff60ea11238d771d7d08cefb20",
+      "oldTests": [],
+      "newTests": []
     }
   ],
   "newTests": [
@@ -507,7 +514,7 @@
   ],
   "oldTests": 49,
   "oldIgnored": 1,
-  "patchSha256": "884ba28e1b4361b38bd91cec62f52974917fb7ec853512d7e7b4fe3e3940c90a",
+  "patchSha256": "9a80ebae8a743cb2b8141fe3d85ca9ac8d4d06132cc6a8c7cce8e08da6d35796",
   "legacyFunctionsByteIdentical": [
     "push_js_string_literal",
     "push_control_escape"
