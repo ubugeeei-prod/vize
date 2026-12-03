@@ -145,9 +145,20 @@ fn bound_locals_aliases_other_modules_and_type_only_imports_are_unchanged() {
 
 #[test]
 fn nuxt_route_imports_preserve_shadow_and_call_boundaries() {
+    let reported = include_str!(
+        "../../../../../../../../tests/_fixtures/differential/typechecker/nuxt-route-reexports/users-id.vue.txt"
+    );
+    let setup = reported
+        .split_once('>')
+        .unwrap()
+        .1
+        .split_once("</script>")
+        .unwrap()
+        .0;
     for module in ["#imports", "#app"] {
+        let setup = setup.replace("'#imports'", &format!("'{module}'"));
         let script = format!(
-            "import {{ useRoute }} from '{module}'; const route = useRoute(); const id: string = route.params.id; function f(useRoute: () => number) {{ return useRoute(); }} useRoute('named'); useRoute<string>();"
+            "{setup} function f(useRoute: () => number) {{ return useRoute(); }} useRoute('named'); useRoute<string>();"
         );
         let (result, imported) = transform(&script, false);
         assert!(imported);
