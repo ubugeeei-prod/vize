@@ -1,6 +1,18 @@
 use super::*;
 use vize_carton::cstr;
 
+#[test]
+fn nested_template_types_remain_one_object_shape() {
+    for source in [
+        r#"{ k: `[${`]`}` | 'other'; extra: string }"#,
+        r#"{ k: `${{ a: "}" }["a"]}` | 'other'; extra: string }"#,
+        r#"{ k: `${ /* } | */ `${"["}` }` | 'other'; extra: string }"#,
+    ] {
+        assert_eq!(split_top_level(source, '|'), vec![String::from(source)]);
+        assert_eq!(split_top_level(source, '&'), vec![String::from(source)]);
+    }
+}
+
 fn build(source: &str) -> String {
     let name_end = source
         .find('<')

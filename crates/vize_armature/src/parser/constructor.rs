@@ -82,6 +82,7 @@ impl<'a> Parser<'a> {
             frozen_elements: None,
             v_pre_elements: None,
             template_syntax_facts: None,
+            component_closing_tags: None,
             open_table_count: 0,
             open_p_count: 0,
             open_a_count: 0,

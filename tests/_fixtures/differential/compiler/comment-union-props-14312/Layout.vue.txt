@@ -1,0 +1,7 @@
+<script setup lang="ts">
+defineProps<{
+  /** id -> name */
+  k: 'a' | 'b';
+}>();
+</script>
+<template><div/></template>

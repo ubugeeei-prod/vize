@@ -11,6 +11,7 @@ type Step = {
   name?: string;
   uses?: string;
   run?: string;
+  shell?: string;
   if?: string;
   env?: Record<string, string>;
   with?: Record<string, string | boolean | number>;
@@ -136,7 +137,7 @@ void test("one original CLI/oracle build supplies each digest-strict consumer wi
   assert.equal(consumers[tests].env?.VIZE_LSP_BIN, "${{ github.workspace }}/target/ci/vize");
   assert.equal(consumers[tests].env?.VIZE_LSP_REQUIRE_SOURCE_BUILD, "1");
   assert.equal(consumers[restore].with?.producer, "${{ inputs.producer }}");
-  const [validate, download, install] = restoreAction.runs.steps;
+  const [validate, download, toolchain, install] = restoreAction.runs.steps;
   assert.equal(validate.env?.SOURCE_CLI_PRODUCER_OUTPUTS, "${{ inputs.producer }}");
   assert.match(validate.run ?? "", /source-cli-artifact\.ts producer$/);
   assert.equal(
@@ -146,6 +147,9 @@ void test("one original CLI/oracle build supplies each digest-strict consumer wi
   assert.equal(restoreAction.inputs.producer.required, true);
   assert.equal(download.with?.["digest-mismatch"], "error");
   assert.equal(download.with?.["run-id"], undefined);
+  assert.equal(toolchain.run, "rustup toolchain install --no-self-update");
+  assert.equal(toolchain.if, undefined);
+  assert.equal(toolchain.shell, "bash");
   assert.deepEqual(install.env, {
     SOURCE_CLI_SHA256: "${{ steps.producer.outputs.sha256 }}",
     SOURCE_CLI_PRODUCER_ATTEMPT: "${{ steps.producer.outputs.producer-attempt }}",

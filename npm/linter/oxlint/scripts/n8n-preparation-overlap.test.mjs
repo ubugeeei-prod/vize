@@ -217,6 +217,20 @@ const packetChanges = [
     packet.evidence.pop();
   },
 ];
+void test("an empty reference source inventory cannot publish a replay-ready packet", (t) => {
+  const f = preparationFixture(t);
+  f.replay.reference.physicalSource = [];
+  const file = path.join(f.replay.output, "reference-source.json");
+  const receipt = read(file);
+  receipt.physicalSource = [];
+  fs.writeFileSync(file, JSON.stringify(receipt));
+  assert.throws(
+    () => publishReplayReady(f, f.replay),
+    /reference source inventory must not be empty/,
+  );
+  assert.ok(!fs.existsSync(replayReadyPath(f.artifacts)));
+});
+
 void test("all stale identity and incomplete reference packets refuse before replay", async (t) => {
   for (const change of packetChanges) {
     const f = preparationFixture(t);

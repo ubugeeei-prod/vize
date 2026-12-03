@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "issue": 6879,
+  "historicalIssue": 9855,
+  "regressionCommit": "f15ca234a4bdd73bde9caea07e652f3a345eb342",
+  "sourceRevision": "e3562683a2a13c1dcaa8103d670e9023f6fc2249",
+  "diagnosticContract": {
+    "requiredTier": "T1",
+    "positionBase": 1,
+    "positions": "authored UTF16 start",
+    "comparison": "all production diagnostics in returned order",
+    "missingFields": [
+      "end",
+      "relatedInformation",
+      "raw backend diagnostics"
+    ],
+    "native": "unsupported"
+  },
+  "cases": [
+    {
+      "id": "missing-and-wrong-props",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "source": "tsconfig.json.txt"
+        },
+        {
+          "file": "src/Counter.vue",
+          "source": "src/Counter.vue.txt"
+        },
+        {
+          "file": "src/render.ts",
+          "source": "src/render.ts.txt"
+        }
+      ],
+      "diagnostics": [
+        {
+          "file": "src/render.ts",
+          "line": 4,
+          "column": 35,
+          "severity": 1,
+          "code": 2769,
+          "message": "No overload matches this call.\nThe last overload gave the following error.\nArgument of type '{}' is not assignable to parameter of type 'VNodeProps & { __v_isVNode?: undefined; [Symbol.iterator]?: undefined; } & Record<string, any> & { $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<...>; } & Readonly<...> & ComponentCustomProperties & Pick<...>'.\nType '{}' is missing the following properties from type '{ $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<InternalSlots>; }': $props, $emit, $slots"
+        },
+        {
+          "file": "src/render.ts",
+          "line": 5,
+          "column": 35,
+          "severity": 1,
+          "code": 2769,
+          "message": "No overload matches this call.\nThe last overload gave the following error.\nType 'string' is not assignable to type 'number'."
+        }
+      ]
+    }
+  ]
+}

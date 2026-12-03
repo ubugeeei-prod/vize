@@ -1,0 +1,6 @@
+<script setup lang="ts">
+defineProps<{ orders: { id?: number; state: string }[] }>();
+</script>
+<template>
+  <p v-for="(order, index) in orders" :key="order.id ?? index" v-memo="[order.state]">x</p>
+</template>

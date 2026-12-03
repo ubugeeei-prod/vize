@@ -57,6 +57,15 @@ pub(super) fn apply(manifest: &mut Value, members: &mut [Value]) {
     manifest["provenance"]["currentJsxUnionSpreadGenerated"] = record;
 }
 
+pub(super) fn current_bodies() -> Vec<String> {
+    let record = record();
+    super::fallthrough_source_generated::current_bodies()
+        .iter()
+        .zip(record["entries"].as_array().unwrap())
+        .map(|(body, entry)| successor_body(body, &record, entry))
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -64,6 +73,12 @@ mod tests {
     #[test]
     fn exact_generated_successors_reconstruct_from_the_authenticated_predecessors() {
         let record = record();
+        for (index, body) in current_bodies().iter().enumerate() {
+            davinci_test_support::golden_capture::capture_golden(
+                &format!("malformed-public-props-prior-{index}.ts"),
+                body,
+            );
+        }
         let bodies = super::super::fallthrough_source_generated::current_bodies();
         let entries = record["entries"].as_array().unwrap();
         assert_eq!(bodies.len(), entries.len());

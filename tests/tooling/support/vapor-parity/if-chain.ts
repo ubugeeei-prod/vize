@@ -24,6 +24,7 @@ async function observe(source: string, code: string, initial: string) {
   );
   const client = await loadClient(code);
   const state = vue.reactive({ data: initial });
+  if (typeof client.bindState === "function") client.bindState(state);
   const app = vue.createVaporSSRApp(
     vue.defineVaporComponent({ setup: () => state, render: client.render }),
   );

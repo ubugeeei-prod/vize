@@ -1,0 +1,1017 @@
+{
+  "schema": "vize.publicInstancePropsOutput.v1",
+  "source": {
+    "path": "crates/vize_canon/src/virtual_ts/generator/component_constructors.rs",
+    "sha256": "12b632fb19ef40ef48780b47ebd2b302dcb1989feb5a523e9fb767c86720c9bb"
+  },
+  "qualification": {
+    "head": "79e89d40f887ebf218cfbb6869ed9b19fb555232",
+    "workflowMergeSource": "43d584cf07c592d8eca4da04766df6c420df769d",
+    "run": 47021667916,
+    "artifact": 15679252711,
+    "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47021667916"
+  },
+  "files": [
+    {
+      "path": "crates/vize/tests/snapshots/integration__check_cli__check_can_emit_declarations_slot_reexport.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize/tests/snapshots/integration__check_cli__check_can_emit_declarations_slot_reexport.snap.txt",
+      "before": {
+        "bytes": 17795,
+        "sha256": "93e4a60feeee2c10530f4a582558a5c997109a440643b6e865011f7fde70b24a"
+      },
+      "after": {
+        "bytes": 17831,
+        "sha256": "bac46f402590733adaaf4ffb41dde368c829bacefdf61551cefe376073efd822"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__loose_is_listener_tests__loose_is_listener_declared_emit_child.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/snapshots/vize_canon__virtual_ts__loose_is_listener_tests__loose_is_listener_declared_emit_child.snap.txt",
+      "before": {
+        "bytes": 23679,
+        "sha256": "c9f231536c202e23fe2c8f5ffe89b74cc4aa99cca16494ff057d97bc88a4ef5c"
+      },
+      "after": {
+        "bytes": 23734,
+        "sha256": "4ae66d4049ee2f4ce98f924ea706e4c55a9cbc270b13237a86576a828d932064"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_auto_import_stubs_skip_imported_names.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_auto_import_stubs_skip_imported_names.snap.txt",
+      "before": {
+        "bytes": 19028,
+        "sha256": "68c9c4bd841c038b021de9dfa4a5d0afeb4cd6bf91d4e6b103c20c3441cd03d1"
+      },
+      "after": {
+        "bytes": 19083,
+        "sha256": "080fe0b97583e88c51eb06d22045fecc2803a2b44ffdabca7207906b0fdafe6a"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_component_prop_checks_respect_same_element_vif_guard.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_component_prop_checks_respect_same_element_vif_guard.snap.txt",
+      "before": {
+        "bytes": 30062,
+        "sha256": "56bf90f0b6f371020ff80d0053fe597205428123bac17434cf9517b3ed3af9b0"
+      },
+      "after": {
+        "bytes": 30117,
+        "sha256": "ba12f19a46907656e785ac69036b72ebc3371cbf12a4dff6956b75b1ce991a13"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_kebab_case_component_names_typed_registry.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_kebab_case_component_names_typed_registry.snap.txt",
+      "before": {
+        "bytes": 46203,
+        "sha256": "92f06c63a7a7cdef15dac3fd45a6e92832fcfff55b1460957a66b8524325192f"
+      },
+      "after": {
+        "bytes": 46258,
+        "sha256": "cfe2a8330b3a3a1ede83c1eb641f75aebf9fbaa9e6b60c129621e99760c94780"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_multiple_event_handlers.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_multiple_event_handlers.snap.txt",
+      "before": {
+        "bytes": 21176,
+        "sha256": "37fd3aa64a94dd96bdcd2fccffe1c560214d7b9e13186707e791bc57ca7009fa"
+      },
+      "after": {
+        "bytes": 21231,
+        "sha256": "3dbb3d8cbbb621c7cb465d0d19ec6dbc9623820d6dc433ea34277279c237a946"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_nested_vif_velse_chain.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_nested_vif_velse_chain.snap.txt",
+      "before": {
+        "bytes": 20714,
+        "sha256": "aee41d1afd0acf89abd3fb3700e1da6f2f55068c08afa5aa17f5a849efa1d9bb"
+      },
+      "after": {
+        "bytes": 20769,
+        "sha256": "ad96aefa159b2485a8de267c208cc795d71bc127b7887d2cde14c05d5a59709f"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_reserved_prop_and_hyphenated_slot_names.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_reserved_prop_and_hyphenated_slot_names.snap.txt",
+      "before": {
+        "bytes": 37829,
+        "sha256": "053b2bc0f7ea89423b2d11a7590b2c153ba9cf44aaf6c321191325753c75b87e"
+      },
+      "after": {
+        "bytes": 37865,
+        "sha256": "3a0e7612dda963d8b5566370f977c7dfedace9775abad6ad35bc4ab6181c09a9"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_scoped_slot_expressions.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_scoped_slot_expressions.snap.txt",
+      "before": {
+        "bytes": 37308,
+        "sha256": "36875db06f0669fbe9bf6abe922590ffaa63b461e02a2daa57326eb2acb2aef6"
+      },
+      "after": {
+        "bytes": 37363,
+        "sha256": "6020ff3245339325487fc837c13b58ceeb24c055cc8c8f56beb881cac93c970d"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_template_binding_unwraps.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_template_binding_unwraps.snap.txt",
+      "before": {
+        "bytes": 20607,
+        "sha256": "f1a1c7c6b64f797b11b6ff58df7a9b60933dc00323217c1460e1d6610c109920"
+      },
+      "after": {
+        "bytes": 20662,
+        "sha256": "5cb2c1ca644327dfee7dc48f4ee6f3b1647d110b66bf76a389f6c71ec1db0ea0"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_vfor_component_props_in_scope.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_vfor_component_props_in_scope.snap.txt",
+      "before": {
+        "bytes": 30443,
+        "sha256": "ec8f6148d883da6765491de1bc554400b193c65df72f4ded63e36466d3764139"
+      },
+      "after": {
+        "bytes": 30498,
+        "sha256": "4650b84e58817f239284ba7deb1d290297c670442497b8532df0bd3a6e863c07"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_vfor_component_props_source_nested_in_vif_is_wrapped_for_narrowing.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_vfor_component_props_source_nested_in_vif_is_wrapped_for_narrowing.snap.txt",
+      "before": {
+        "bytes": 29909,
+        "sha256": "38bb331b2a790358e40c293fcfc0c39257484de16af9bed5a55c52e258957f19"
+      },
+      "after": {
+        "bytes": 29964,
+        "sha256": "857eab8a185514d824f24c60ea91657e1b381f30d9e2ff1b8151edb20ac219d9"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_vfor_destructuring_scope.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_vfor_destructuring_scope.snap.txt",
+      "before": {
+        "bytes": 20974,
+        "sha256": "79e9985d613f8f7debc5f2a4dd68cea21d314da63d0df2849c73dcc433224604"
+      },
+      "after": {
+        "bytes": 21029,
+        "sha256": "8f803d794b831c27f25c1895a934e146366f74c82abfc892f6be276f48784ca0"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_vfor_source_nested_in_vif_is_wrapped_for_narrowing.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_vfor_source_nested_in_vif_is_wrapped_for_narrowing.snap.txt",
+      "before": {
+        "bytes": 20304,
+        "sha256": "40512bfb4ae1b8f8147633779ab174ab4787519cbf749139b3cd603feb75fcbd"
+      },
+      "after": {
+        "bytes": 20359,
+        "sha256": "89b714edd9f534e6db0b9d7ad9d6ded99c8866114308e6bfe65cde424865c01d"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_vfor_with_nested_vif_in_body_is_not_wrapped.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_vfor_with_nested_vif_in_body_is_not_wrapped.snap.txt",
+      "before": {
+        "bytes": 20230,
+        "sha256": "0fc206a4114bd238482fb3c466fa3ffc528c3d8071f4c7f0f21f8fd85363324e"
+      },
+      "after": {
+        "bytes": 20285,
+        "sha256": "d1547dd131258f40093ff038de78fc8b38dbd9997c7a8f2f935ece8c64874e84"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/batch/virtual_project/snapshots/vize_canon__batch__virtual_project__tests__materialize_virtual_vue.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/batch/virtual_project/snapshots/vize_canon__batch__virtual_project__tests__materialize_virtual_vue.snap.txt",
+      "before": {
+        "bytes": 4008,
+        "sha256": "943cf59ce3acc8ed7deaec4213c576ed7edb67eb35763eb141ee3fd76033c40d"
+      },
+      "after": {
+        "bytes": 4064,
+        "sha256": "a0cc0a93bd41c4b52dd23e377f16f8f4f2c21ede92fd623a4c3aed7fb4ba299c"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/batch/virtual_project/snapshots/vize_canon__batch__virtual_project__tests__pruned_generated_vue.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/batch/virtual_project/snapshots/vize_canon__batch__virtual_project__tests__pruned_generated_vue.snap.txt",
+      "before": {
+        "bytes": 3969,
+        "sha256": "22b8e5b61058a7982427bb0e2528114c66a28735e805a7be99eef008a1fca18e"
+      },
+      "after": {
+        "bytes": 4025,
+        "sha256": "3282d62d3f2c0106e4450c1b7070deb655a63d6f5df249aeadea16dc0faf31cc"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/batch/virtual_project/snapshots/vize_canon__batch__virtual_project__tests__reexported_vue_interface_props_virtual_ts.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/batch/virtual_project/snapshots/vize_canon__batch__virtual_project__tests__reexported_vue_interface_props_virtual_ts.snap.txt",
+      "before": {
+        "bytes": 7763,
+        "sha256": "b28c21d68f2c626243da16479670bc5951d1134f84a0ea7e3159d4a5fb5a2382"
+      },
+      "after": {
+        "bytes": 7819,
+        "sha256": "95a9c60d31f04e3b2bf7ef249a714974d6e6f2b8de797ca45b15c755780ff6ee"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/batch/virtual_project/snapshots/vize_canon__batch__virtual_project__tests__register_vue_file_rewrites_child_imports.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/batch/virtual_project/snapshots/vize_canon__batch__virtual_project__tests__register_vue_file_rewrites_child_imports.snap.txt",
+      "before": {
+        "bytes": 6692,
+        "sha256": "c2d51ddd9fbfc124a66e73868d0be030c4830e526991731668e775bf84b6f5a4"
+      },
+      "after": {
+        "bytes": 6748,
+        "sha256": "580ed54963de73cab12f3fe75fda2c7342ae0e498999f16fecdcf859f64a3ec9"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/batch/virtual_project/snapshots/vize_canon__batch__virtual_project__tests__register_vue_file_rewrites_options_api_export_default.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/batch/virtual_project/snapshots/vize_canon__batch__virtual_project__tests__register_vue_file_rewrites_options_api_export_default.snap.txt",
+      "before": {
+        "bytes": 4485,
+        "sha256": "99f0c4093dd8968cb1b141eb5c98da273ba538bb25ce36109525aae7ae898c74"
+      },
+      "after": {
+        "bytes": 4541,
+        "sha256": "b52032e5419b21a0ae560eba01b8a2f4689e9b25455eb5446dc1f84ee48bb409"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/batch/virtual_project/snapshots/vize_canon__batch__virtual_project__tests__script_parse_error_authored_virtual_ts.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/batch/virtual_project/snapshots/vize_canon__batch__virtual_project__tests__script_parse_error_authored_virtual_ts.snap.txt",
+      "before": {
+        "bytes": 3895,
+        "sha256": "88dc280588d342ecb255705db4b64059856814b9e5ddd9949441d0695234c8bc"
+      },
+      "after": {
+        "bytes": 3951,
+        "sha256": "ca265719502476abecde87b8fee8699f6ab1840950271392cf6adff0b9775f5e"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/batch/virtual_project/snapshots/vize_canon__batch__virtual_project__tests__template_as_assertion_prop_virtual_ts.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/batch/virtual_project/snapshots/vize_canon__batch__virtual_project__tests__template_as_assertion_prop_virtual_ts.snap.txt",
+      "before": {
+        "bytes": 4930,
+        "sha256": "e4f413966d468c221b6a2487c4ab0e630efb4599341a6aa1912a65434978929d"
+      },
+      "after": {
+        "bytes": 4986,
+        "sha256": "3eed750c33e04c1500615568299e788d71c22b76610cdd3a9b9ebf111749f74c"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/batch/virtual_project/snapshots/vize_canon__batch__virtual_project__tests__template_recovery_no_fallback_virtual_ts.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/batch/virtual_project/snapshots/vize_canon__batch__virtual_project__tests__template_recovery_no_fallback_virtual_ts.snap.txt",
+      "before": {
+        "bytes": 3965,
+        "sha256": "a6f5c2dc221faad94e0e0d85968a0361a1e0863111eb8c0d863fc7f5cb0e9d2d"
+      },
+      "after": {
+        "bytes": 4021,
+        "sha256": "cf56d41ff2cfd987571ae9c378dbab55faec944b731c82a24000095a45765e40"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/batch/virtual_project/tests/snapshots/vize_canon__batch__virtual_project__tests__ref_arity__dialect_default_v3.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/batch/virtual_project/tests/snapshots/vize_canon__batch__virtual_project__tests__ref_arity__dialect_default_v3.snap.txt",
+      "before": {
+        "bytes": 4659,
+        "sha256": "0fd2c2208c7ec3da0cd8773bb1347fa0ed60a75981929a3dc58ab13dc028ad74"
+      },
+      "after": {
+        "bytes": 4714,
+        "sha256": "121128ca28c44cf226f635ad731ae49a6bcb14147dd0ae93e1be7078646ab5c8"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/sfc_typecheck/snapshots/vize_canon__sfc_typecheck__tests__type_check_component_with_props_and_events.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/sfc_typecheck/snapshots/vize_canon__sfc_typecheck__tests__type_check_component_with_props_and_events.snap.txt",
+      "before": {
+        "bytes": 24523,
+        "sha256": "aaf164ee2c6d53a059b401995697c054bdacd62e0784d4f90c4bfa055d025766"
+      },
+      "after": {
+        "bytes": 24580,
+        "sha256": "7c2bfd883111deef5eaa1b717c8a3987369b499c5a5f719f408d7d4f6f1910f9"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/sfc_typecheck/snapshots/vize_canon__sfc_typecheck__tests__type_check_v_for_destructuring.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/sfc_typecheck/snapshots/vize_canon__sfc_typecheck__tests__type_check_v_for_destructuring.snap.txt",
+      "before": {
+        "bytes": 23185,
+        "sha256": "c8d8392057370d6cee1dca303481320a8a202778c456f9fb0de945e8053649a9"
+      },
+      "after": {
+        "bytes": 23241,
+        "sha256": "0fdf4b61e1af4e504671e17ead15310898619015c57e9ba3324fa3f289a9f85f"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/sfc_typecheck/snapshots/vize_canon__sfc_typecheck__tests__type_check_virtual_ts_generation.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/sfc_typecheck/snapshots/vize_canon__sfc_typecheck__tests__type_check_virtual_ts_generation.snap.txt",
+      "before": {
+        "bytes": 20966,
+        "sha256": "4f2e953c5480df56cd70bb5a6e9712bdde4e7c9adfa13e780c50e1d2a16c7969"
+      },
+      "after": {
+        "bytes": 21022,
+        "sha256": "8319fe3009780b0de1165498a5b46eb458485d54040d80b14f1543de9b672655"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/snapshots/vize_canon__batch__type_checker__tests__batch_type_checker_declaration_emit_outputs.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/snapshots/vize_canon__batch__type_checker__tests__batch_type_checker_declaration_emit_outputs.snap.txt",
+      "before": {
+        "bytes": 17630,
+        "sha256": "5b900a2d61ef05dc2412b5a47f2ffd602066376bb60d826c135259eb1ce9d344"
+      },
+      "after": {
+        "bytes": 17666,
+        "sha256": "9dbc1690f2c8d71aaa13b667cc5359da84c9fc03941d2e54a298a4e6128bdfa9"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/snapshots/vize_canon__batch__type_checker__tests__generic_props__declaration_emit__generic_declaration_emit_outputs.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/snapshots/vize_canon__batch__type_checker__tests__generic_props__declaration_emit__generic_declaration_emit_outputs.snap.txt",
+      "before": {
+        "bytes": 25195,
+        "sha256": "d47e64b7b94bda1ecd989af25e8d78738750b7cadf84222c17a664d59ce2e3f9"
+      },
+      "after": {
+        "bytes": 25251,
+        "sha256": "2afc711f97e31c35db7c1253b522e7cc05aefb93721b5a432056dfe82c2cdfa5"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_complex_component.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_complex_component.snap.txt",
+      "before": {
+        "bytes": 26196,
+        "sha256": "6550032a2a6db5a03f9b84da3b4f88ac4ec02402a7d4f36cd5e18527e006f662"
+      },
+      "after": {
+        "bytes": 26252,
+        "sha256": "9b2c392b7fc53b2171973aebbdda538a1f3171752c6753d439cf918aa21b267e"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_dynamic_component.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_dynamic_component.snap.txt",
+      "before": {
+        "bytes": 30187,
+        "sha256": "6ae787b1cf37f580d93becf48079d812973dc7e0c223cf29ac34d4fa201e8a2b"
+      },
+      "after": {
+        "bytes": 30243,
+        "sha256": "ac81d5445e7d541bb014c14edb0801a8a5f9a2ff61ab14945d8c1b6b58e3f87a"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_nested_v_if_v_else.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_nested_v_if_v_else.snap.txt",
+      "before": {
+        "bytes": 21522,
+        "sha256": "9b7670b6ba5d06404f51616d4205ac189cfa081d46260951f1895d5a6248d826"
+      },
+      "after": {
+        "bytes": 21578,
+        "sha256": "20a57e1b1785a814292681a8983a66275c31d128dea6a94d4920e4a1819543dd"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_scoped_slots.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_scoped_slots.snap.txt",
+      "before": {
+        "bytes": 39500,
+        "sha256": "82db4917d0f3661e0551d3cb0b72249e00c789cf61caa327b1773a8b546383d8"
+      },
+      "after": {
+        "bytes": 39556,
+        "sha256": "567f245dc723f9c0b6adae8c1f0e7fdc1d154807803b47f45f5766c17287e181"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_simple_component.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_simple_component.snap.txt",
+      "before": {
+        "bytes": 21007,
+        "sha256": "b751bd62198e889d29a95c92fdc475311e5161bd0a94602d8826b272af4a9246"
+      },
+      "after": {
+        "bytes": 21062,
+        "sha256": "85ae7f4b0105b38a4e589ff44fe91a0a0ebbd87a5b8481dbeb074e1d1d336978"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_template_refs.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_template_refs.snap.txt",
+      "before": {
+        "bytes": 20718,
+        "sha256": "5b0894ea8afcc0a955c31184a6c42c02014d2f1e37db493015976683d23dc348"
+      },
+      "after": {
+        "bytes": 20774,
+        "sha256": "ecc4618cec2cf8e0866ff01250d7de77e252aa7a4743cef3503c0d58656ec91d"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_v_for_destructuring.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_v_for_destructuring.snap.txt",
+      "before": {
+        "bytes": 21007,
+        "sha256": "59156f6dbe703b4421a8fe6877d91a4ff5ec58174afdfa81eaa56b2a5021b24b"
+      },
+      "after": {
+        "bytes": 21063,
+        "sha256": "64d913f30d44fa8bdfda020d65d645b376274c35007f383ba719d9f6fecffee6"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_v_model.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_v_model.snap.txt",
+      "before": {
+        "bytes": 21197,
+        "sha256": "1cf11ec9ad278dc5efabda6c4542bff1e52c3a58ffe893f9d339c83c9a62c1e5"
+      },
+      "after": {
+        "bytes": 21253,
+        "sha256": "a0ef41af0091ef685b10fabd76e068a2fef8f7088f09536bc2b1d977e92ec669"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_with_composables.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_with_composables.snap.txt",
+      "before": {
+        "bytes": 20567,
+        "sha256": "ec155efdfac8e4eb5d1a15efc3bff65be577f14e9a95ff0abb5edeff849a3008"
+      },
+      "after": {
+        "bytes": 20623,
+        "sha256": "d3061994a9396d006941ff5c7a68d5a206d3a51d0dcf2718c7288d40903881db"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_with_define_model.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_with_define_model.snap.txt",
+      "before": {
+        "bytes": 24874,
+        "sha256": "7786c691753f44df8405d20c0525afedb4d51c909e77605929dd85d4d675128f"
+      },
+      "after": {
+        "bytes": 24930,
+        "sha256": "4ae32da4ffbc81289471feef32d4df9c466053ad76d37d153366a4c69a09203a"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_with_emits.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_with_emits.snap.txt",
+      "before": {
+        "bytes": 23760,
+        "sha256": "69dd9c56b176916cde425348c4f4b8fa445aeb03650d6065be675347cab15a08"
+      },
+      "after": {
+        "bytes": 23815,
+        "sha256": "87927bc090b48f3b21a6daf265e8d68b16ee199a39980ff4011c8a5954b337d1"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_with_props.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_with_props.snap.txt",
+      "before": {
+        "bytes": 20113,
+        "sha256": "54e4cc5b141c168e041f863b07023f0b128dd3c40920ddc1874aa1994d738682"
+      },
+      "after": {
+        "bytes": 20168,
+        "sha256": "c6cb38b8a2aadacb0ebf60d7f094bac783267ac66fa6178ffeb8d2399f63acc2"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_with_slots.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_with_slots.snap.txt",
+      "before": {
+        "bytes": 20386,
+        "sha256": "8c804926745774b3975291fd79f7db11ca6b542f9f7d9041dfcd7123ae0699b3"
+      },
+      "after": {
+        "bytes": 20442,
+        "sha256": "2e0d391f6e9b53bd3eab2badc48bb560ebced41c46bc5688358c2a09c6f2ed68"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_with_v_for.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_with_v_for.snap.txt",
+      "before": {
+        "bytes": 20957,
+        "sha256": "43281f594cbefc76faf260ab0e4fded985637d6db7333167c32f7de30cd02bf2"
+      },
+      "after": {
+        "bytes": 21013,
+        "sha256": "11278baef7c3211184d944660676a02b2cffded2d5f5b3789c8111c308af22f2"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/scope/component_events/snapshots/vize_canon__virtual_ts__scope__component_events__prop_array_share__tests__shared_listener_array_projection.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/virtual_ts/scope/component_events/snapshots/vize_canon__virtual_ts__scope__component_events__prop_array_share__tests__shared_listener_array_projection.snap.txt",
+      "before": {
+        "bytes": 55985,
+        "sha256": "55579f5fbae24709a8eea17b8c418db1c86632f8f675ccbaa7d977f482b5305e"
+      },
+      "after": {
+        "bytes": 56041,
+        "sha256": "c14a766842736967612616b76a81671ae82b1355a115ac937ba60e8c86939904"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__computed_component_event_name_0_Child.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__computed_component_event_name_0_Child.snap.txt",
+      "before": {
+        "bytes": 35884,
+        "sha256": "dbdb1cca3378a9990057d64c8a576834dfcda2cc85d106c9537429a0eac3ac82"
+      },
+      "after": {
+        "bytes": 35940,
+        "sha256": "0ea24279df615739e67e97c5f8b8e610c5346dd2b6644222260edf681e6399c5"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__computed_component_event_name_1_Child.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__computed_component_event_name_1_Child.snap.txt",
+      "before": {
+        "bytes": 35900,
+        "sha256": "96d63bddcf7d5c53bece7e9515f4b7140487744adbf72abc25dd6a38ec869dd2"
+      },
+      "after": {
+        "bytes": 35956,
+        "sha256": "e5852b014791e54fb57c5075dfea95d8aadc51db54e9999b646a19b043106b0f"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__computed_component_event_name_2_Child.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__computed_component_event_name_2_Child.snap.txt",
+      "before": {
+        "bytes": 35906,
+        "sha256": "c1d8e48481facb01738a6547299c03602ec42b7f92245133505032ba72daf8d1"
+      },
+      "after": {
+        "bytes": 35962,
+        "sha256": "95bf6f0b797d94dc6b90f01c51171b49e5ebaac97a87d5395b7834004d181721"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__computed_component_event_name_3_Child.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__computed_component_event_name_3_Child.snap.txt",
+      "before": {
+        "bytes": 36733,
+        "sha256": "4bfb881c1fe789634e7a888eaf1ffeb3a2fcf2a8a4a25b74690c8e714b12e5c3"
+      },
+      "after": {
+        "bytes": 36789,
+        "sha256": "8e26b4a82f63de4ad50bfa4cceff08d6401caf5158514cdbe0f23ff84866c12d"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__computed_component_event_name_4_Child.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__computed_component_event_name_4_Child.snap.txt",
+      "before": {
+        "bytes": 35910,
+        "sha256": "69c843ec91189e75f1071669511d8572a876e6dfbf9a3afa78f110429e99b38e"
+      },
+      "after": {
+        "bytes": 35966,
+        "sha256": "3e1f1dcd84120efb8a60ce2ad9446cee4ad8d97f50524f3e74ca225d62f7d899"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__computed_component_event_name_5_Child.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__computed_component_event_name_5_Child.snap.txt",
+      "before": {
+        "bytes": 35896,
+        "sha256": "12aaa78fc51111756bedaec2a20fdb16334ec776d14e65a012cd4aceaf057d54"
+      },
+      "after": {
+        "bytes": 35952,
+        "sha256": "0fb3ce89b773e06dca8380c99ac5b05437b120ae23b752a6106ec8d32fe7138b"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__computed_component_event_name_6_button.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__computed_component_event_name_6_button.snap.txt",
+      "before": {
+        "bytes": 20343,
+        "sha256": "57cbd353287ee227ec6a98dcbd26948d9ea005c5019801d0936cf8b87acda86c"
+      },
+      "after": {
+        "bytes": 20399,
+        "sha256": "8189e9bd0ebf37e8936550384f01a94edcfdd3035263bdf3c0af7b76bf5da98c"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__computed_component_event_name_7_Transition.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__computed_component_event_name_7_Transition.snap.txt",
+      "before": {
+        "bytes": 29559,
+        "sha256": "87a1814b365a9da3bbc08f69f7c097bc26e95b37640914b5eda18dacdeb31226"
+      },
+      "after": {
+        "bytes": 29615,
+        "sha256": "a1e7c4ef7483a9caa25e774e29c29124ee0d989405f82aa2bb1d6b0995aa76e3"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__dynamic_component_names_keep_runtime_keys_open.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__dynamic_component_names_keep_runtime_keys_open.snap.txt",
+      "before": {
+        "bytes": 45283,
+        "sha256": "d95e36334611aee06d057160d18cbe3588b91f4c97d136f7053cc337f85ead86"
+      },
+      "after": {
+        "bytes": 45338,
+        "sha256": "61fc870c7c6d1a23dca6be9e17ea0c8a9a324332761aa180d13de080f176f337"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_scope_tests__scope_bound_targets_declare_their_alias_inside_that_scope.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_scope_tests__scope_bound_targets_declare_their_alias_inside_that_scope.snap.txt",
+      "before": {
+        "bytes": 53194,
+        "sha256": "857d080858d96135615c4c7a7f613d0bb421f601e536ee6e2b1cc4aa71fdc382"
+      },
+      "after": {
+        "bytes": 53249,
+        "sha256": "aefe5e31000de07796221441810c2f375f03d56bc962ce69ceeee6efc8404deb"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__legacy_vue2_vuetify_tests__legacy_vue2_checks_external_values_with_loose_extra_attributes.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__legacy_vue2_vuetify_tests__legacy_vue2_checks_external_values_with_loose_extra_attributes.snap.txt",
+      "before": {
+        "bytes": 49316,
+        "sha256": "3e7627006ecfa70ac724b5ae1ef18ff0e442afac9d048822098e75d869a0606c"
+      },
+      "after": {
+        "bytes": 49372,
+        "sha256": "faddb151a55cf4a2523b19ac04304a39b998c0b75287b5bb4ad2d7333d090c09"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__legacy_vue2_vuetify_tests__legacy_vue2_component_event_fallback_stays_permissive.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__legacy_vue2_vuetify_tests__legacy_vue2_component_event_fallback_stays_permissive.snap.txt",
+      "before": {
+        "bytes": 69348,
+        "sha256": "8faa2d1995c658f68fb9a5f37c1064d55d5668f04776ae66002cdc282e912486"
+      },
+      "after": {
+        "bytes": 69404,
+        "sha256": "a31947ce389a2a848bdaf0c07143a5bf5f78b1f23910fb19af8ba2d9f5e81894"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__legacy_vue2_vuetify_tests__legacy_vue2_unresolved_keyed_props_are_unchecked_kebab_registry.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__legacy_vue2_vuetify_tests__legacy_vue2_unresolved_keyed_props_are_unchecked_kebab_registry.snap.txt",
+      "before": {
+        "bytes": 42247,
+        "sha256": "1a5e04585560eed7588da905ca252d590f66877585ef73abe386d6eff2c9d4d9"
+      },
+      "after": {
+        "bytes": 42303,
+        "sha256": "8d9e3840234c711051ce8dfdf5d9e6f7c57fd6dd5c892bbb04ff2bc452440bdf"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__legacy_vue2_vuetify_tests__vue2_dialect_unresolved_keyed_props_are_unchecked.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__legacy_vue2_vuetify_tests__vue2_dialect_unresolved_keyed_props_are_unchecked.snap.txt",
+      "before": {
+        "bytes": 32490,
+        "sha256": "9cd18bd26ebb577e947c8cb50df4c6a4ab6b4bfb97642e6c2b767cea846b6637"
+      },
+      "after": {
+        "bytes": 32546,
+        "sha256": "b5cf74d97f677db0795d9d12bd40ea7d446f3950e0d3d0320f77096168bf6ff6"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__legacy_vue2_vuetify_tests__vue2_instance_member_declarations.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__legacy_vue2_vuetify_tests__vue2_instance_member_declarations.snap.txt",
+      "before": {
+        "bytes": 40360,
+        "sha256": "eb1bf2c5275c8bc37c671fd871a267445091719e2ba2661fed73cc65b80edc13"
+      },
+      "after": {
+        "bytes": 40416,
+        "sha256": "7935ff0e69ed2a46dfe3bc42b41c85736bff14037d8c20e670900f95510f694b"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/tests/vif_chain/snapshots/vize_canon__virtual_ts__tests__vif_chain__repeated_contracts__repeated_emit_resolver_projection.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/virtual_ts/tests/vif_chain/snapshots/vize_canon__virtual_ts__tests__vif_chain__repeated_contracts__repeated_emit_resolver_projection.snap.txt",
+      "before": {
+        "bytes": 156157,
+        "sha256": "55434a7a7d3bfce7b75a25c4802bfad6d0a2fd1a83e937cfb3406780a44ebb86"
+      },
+      "after": {
+        "bytes": 156249,
+        "sha256": "bfa65f3237ebafde45bbdd5a59a337eed0c1fc4da0f07ef26d925d4feb3ae448"
+      },
+      "insertions": 4
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/tests/vif_chain/snapshots/vize_canon__virtual_ts__tests__vif_chain__repeated_contracts__repeated_prop_value_projection.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/virtual_ts/tests/vif_chain/snapshots/vize_canon__virtual_ts__tests__vif_chain__repeated_contracts__repeated_prop_value_projection.snap.txt",
+      "before": {
+        "bytes": 71050,
+        "sha256": "af08de18ef6c7aa4cb87e565655825c1f51415c60fa3fa333faaaa4964ad8d89"
+      },
+      "after": {
+        "bytes": 71142,
+        "sha256": "b97ded1cdcffa9ac61eb6e1181664622d69ec4a0dc7e23b57fee8761a8daf00c"
+      },
+      "insertions": 4
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/tests/vif_chain/snapshots/vize_canon__virtual_ts__tests__vif_chain__repeated_slot_contract__repeated_slot_contract_projection.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/virtual_ts/tests/vif_chain/snapshots/vize_canon__virtual_ts__tests__vif_chain__repeated_slot_contract__repeated_slot_contract_projection.snap.txt",
+      "before": {
+        "bytes": 156161,
+        "sha256": "86bfde48515ea2f5c93004a83a48685dd9999f13c9fb744ed2c79ebce820beae"
+      },
+      "after": {
+        "bytes": 156253,
+        "sha256": "10a36ce444de2f22cb5331e181b7e9d10018718f93314b19af01153e0488df31"
+      },
+      "insertions": 4
+    },
+    {
+      "path": "crates/vize_canon/tests/patterned_typechecking/snapshots/patterned_typechecking__patterned_root_virtual_ts.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/tests/patterned_typechecking/snapshots/patterned_typechecking__patterned_root_virtual_ts.snap.txt",
+      "before": {
+        "bytes": 44627,
+        "sha256": "28e2ab610caaec6958d2125d1330e1865f32c1fab593587a475e50bfeecc56ed"
+      },
+      "after": {
+        "bytes": 44682,
+        "sha256": "36a59937b830a7de382370adb778e71291161817ee915d6d4e65b02629996663"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/tests/snapshots/authored_pick_inline_helpers__authored_pick_fresh_name_projection.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/tests/snapshots/authored_pick_inline_helpers__authored_pick_fresh_name_projection.snap.txt",
+      "before": {
+        "bytes": 42457,
+        "sha256": "5c279c9a92464cab4969fa59a810c5a4a33c7b1db6ea74644d17e78ff97a00ff"
+      },
+      "after": {
+        "bytes": 42513,
+        "sha256": "c26aa372b1b79063ecda6130c3cc7d1e408ef22275c405524e15b45f9a3fb812"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/tests/snapshots/authored_pick_inline_helpers__authored_pick_projection.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/tests/snapshots/authored_pick_inline_helpers__authored_pick_projection.snap.txt",
+      "before": {
+        "bytes": 43188,
+        "sha256": "d6aa5668ff6c5c7187b0b71655c02c6421c859cefe4c8cbe2ae700958a37a742"
+      },
+      "after": {
+        "bytes": 43243,
+        "sha256": "3c571d1ff52edd9ab3891ca07163a80355a095e3e06da683c133233e306b7c52"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/tests/snapshots/authored_pick_inline_helpers__uncaptured_pick_projection.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/tests/snapshots/authored_pick_inline_helpers__uncaptured_pick_projection.snap.txt",
+      "before": {
+        "bytes": 43048,
+        "sha256": "a2c244d0d8867d14c1199b5570019581927f14be4186ce51e21fcb295aaa5f41"
+      },
+      "after": {
+        "bytes": 43104,
+        "sha256": "d8ca383384f1b3a98152f94ad130258466eab072aa3ded21b4d126cbc6cbc226"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/tests/snapshots/setup_ambient_declarations__guarded_capture_0.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/tests/snapshots/setup_ambient_declarations__guarded_capture_0.snap.txt",
+      "before": {
+        "bytes": 3989,
+        "sha256": "f5c07835ac1bbf3a423c3c0f7a966aea81421400adaac50bfd3e9fb95a6a5f0a"
+      },
+      "after": {
+        "bytes": 4045,
+        "sha256": "069933c67247428295ed277369512e0a2a58854af0aa8ce3cdf3f8a3d3b9de09"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/tests/snapshots/setup_ambient_declarations__overload_capture.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/tests/snapshots/setup_ambient_declarations__overload_capture.snap.txt",
+      "before": {
+        "bytes": 4227,
+        "sha256": "ba91212fc35bbae307e133617ea3b8341f57bfc33a4c0bfc936914d62ed5648a"
+      },
+      "after": {
+        "bytes": 4283,
+        "sha256": "b82191c99d051709bbc7fc9054cb75a8d80fec3ce99433d521d139a1d6e9f21a"
+      },
+      "insertions": 2
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/scope/event_handler/contextual_listener/snapshots/loose_listener_complete_source_and_diagnostic_mappings.snap",
+      "frozen": "tests/_fixtures/tooling/public-instance-props-output/before/crates/vize_canon/src/virtual_ts/scope/event_handler/contextual_listener/snapshots/loose_listener_complete_source_and_diagnostic_mappings.snap.txt",
+      "before": {
+        "bytes": 1413481,
+        "sha256": "d3d51f5a8a862d3a628429e308267b7242dde8ea2baacd1651511971342abed5"
+      },
+      "after": {
+        "bytes": 1414364,
+        "sha256": "db343a24bae12c3ce1e45abc5950caf57069314489fcdf0e5bcd00683643bfc6"
+      },
+      "kind": "listener-packets",
+      "packets": 28
+    },
+    {
+      "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__loose_is_listener_tests__loose_is_listener_declared_emit_parent.snap",
+      "frozen": "additional/crates/vize_canon/snapshots/vize_canon__virtual_ts__loose_is_listener_tests__loose_is_listener_declared_emit_parent.snap",
+      "before": {
+        "bytes": 40711,
+        "sha256": "74e66a56c9b821f5c977099857a028b2bcc697677991c8d3d416804120154566"
+      },
+      "after": {
+        "bytes": 40766,
+        "sha256": "7e476174ff341cb596a0c0650d0346b2656a7507d790642c979745c0ae1a3271"
+      },
+      "insertions": 2,
+      "qualification": {
+        "run": 47025294438,
+        "artifact": 15680574064
+      }
+    },
+    {
+      "path": "crates/vize_canon/tests/snapshots/setup_ambient_declarations__guarded_capture_1.snap",
+      "frozen": "additional/crates/vize_canon/tests/snapshots/setup_ambient_declarations__guarded_capture_1.snap",
+      "before": {
+        "bytes": 3958,
+        "sha256": "6d54b59c0a75a201bb4d50ba4b05a6068b8d95391e0daca8ff8e6a8fa7f88c8c"
+      },
+      "after": {
+        "bytes": 4014,
+        "sha256": "3194d0e3f0f6ce73df0bfb64437b00a8e213f1235cd8b43cf311e90060d32784"
+      },
+      "insertions": 2,
+      "qualification": {
+        "run": 47025294438,
+        "artifact": 15680574064
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/loose_is_listener_tests/current_output/loose-targets-public-props.ts.txt",
+      "frozen": "additional/crates/vize_canon/src/virtual_ts/loose_is_listener_tests/current_output/loose-targets-wrapper-props.ts.txt",
+      "kind": "raw",
+      "before": {
+        "bytes": 71519,
+        "sha256": "8765ff7cae0ff746f786552cb86cc1dd05cab5164f684814979dbb210947af10"
+      },
+      "after": {
+        "bytes": 71555,
+        "sha256": "d66f44b9ee37c07d0c158a160f963a0f1adc26c968f795379615e8bc84681fac"
+      },
+      "insertions": 2,
+      "qualification": {
+        "run": 47025294438,
+        "job": 143977273493
+      }
+    },
+    {
+      "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__loose_is_listener_tests__loose_is_listener_untyped_targets.snap",
+      "frozen": "additional/crates/vize_canon/snapshots/vize_canon__virtual_ts__loose_is_listener_tests__loose_is_listener_untyped_targets.snap",
+      "before": {
+        "bytes": 71612,
+        "sha256": "2d1172d1ae2f6bfc92d5c0411df8be386772d13bd6dae32de509c7e23498e496"
+      },
+      "after": {
+        "bytes": 71648,
+        "sha256": "69b37066590b7806ae85ab68a46d844138eaf97a866fd0a5991ce6a9add1a660"
+      },
+      "insertions": 2,
+      "qualification": {
+        "run": 47025294438,
+        "job": 143977273493,
+        "body": "Exact current native assertion output; existing snapshot header preserved"
+      }
+    },
+    {
+      "path": "crates/vize/tests/snapshots/integration__build_declaration_emit_cli__build_dts_emits_declarations_alongside_compiled_js_slot_reexport.snap",
+      "frozen": "crates/vize/tests/snapshots/integration__build_declaration_emit_cli__build_dts_emits_declarations_alongside_compiled_js_slot_reexport.snap",
+      "before": {
+        "bytes": 18044,
+        "sha256": "83e6515dcb70de30b604881b2e72d7165468a194eb4bba6b010e973910872d13"
+      },
+      "after": {
+        "bytes": 18080,
+        "sha256": "e7e5647dfa60ace5d79500b58535cb271d5959df1bbbbfc547eec5574f5066b9"
+      },
+      "insertions": 2,
+      "observedRun": 47042989483,
+      "observedHead": "a332701029224e3a7a2a89eedd8a59ee95aa4837",
+      "observation": "Complete changed declaration captured in the authenticated CLI job diff; entire predecessor retained, exact inverse removes only the two readonly prop intersections."
+    }
+  ],
+  "predecessors": {
+    "path": "tests/_fixtures/tooling/public-instance-props-output/predecessors.json.gz",
+    "bytes": 427233,
+    "sha256": "d9a4ea3b48b79274e3896c88b40415ba52d4876ff719036eb1ea07ef64108194"
+  },
+  "additionalPredecessors": [
+    {
+      "path": "tests/_fixtures/tooling/public-instance-props-output/additional-predecessors.json.gz",
+      "bytes": 31325,
+      "sha256": "e629164ad31e2b32a60f8aadf3528f30e6f1688da654760a00afe404d30cb46d"
+    },
+    {
+      "path": "tests/_fixtures/tooling/public-instance-props-output/queue-predecessors.json.gz",
+      "bytes": 4543,
+      "sha256": "4511b854ff1487e12969b267391e7a05a830e12e948cfabc644906d2c8fddeae"
+    }
+  ]
+}

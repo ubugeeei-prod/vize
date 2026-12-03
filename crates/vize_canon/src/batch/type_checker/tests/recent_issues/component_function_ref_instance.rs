@@ -57,7 +57,7 @@ fn function_refs_on_components_receive_the_component_instance() {
             (
                 "src/App.vue",
                 Some(2339),
-                "11:30:error Property 'missing' does not exist on type '{ $: ComponentInternalInstance; $data: {}; $props: Partial<{}> & Omit<{} & VNodeProps & AllowedComponentProps & ComponentCustomProps, never>; ... 11 more ...; $watch<T extends string | ((...args: any) => any)>(source: T, cb: ..., options?: WatchOptions<...> | undefined): WatchStopHandle; } & ... 8 more ... & Pick<...>'.",
+                "11:30:error Property 'missing' does not exist on type '{ $: ComponentInternalInstance; $data: {}; $props: Partial<{}> & Omit<{} & VNodeProps & AllowedComponentProps & ComponentCustomProps, never>; ... 11 more ...; $watch<T extends string | ((...args: any) => any)>(source: T, cb: ..., options?: WatchOptions<...> | undefined): WatchStopHandle; } & ... 9 more ... & Pick<...>'.",
             ),
             (
                 "src/App.vue",
