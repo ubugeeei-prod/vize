@@ -103,7 +103,13 @@ impl RenameService {
     }
 
     fn component_rename(ctx: &IdeContext<'_>, new_name: &str) -> Option<WorkspaceEdit> {
-        if !Self::is_valid_identifier(new_name) || Self::is_keyword(new_name) {
+        if !Self::is_valid_identifier(new_name)
+            || Self::is_keyword(new_name)
+            || !new_name
+                .as_bytes()
+                .first()
+                .is_some_and(u8::is_ascii_alphabetic)
+        {
             return None;
         }
         let kebab = crate::ide::references::structural::component_hyphenate(new_name);

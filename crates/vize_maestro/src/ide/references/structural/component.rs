@@ -381,6 +381,28 @@ pub(super) fn select_local(
         .iter()
         .find(|occurrence| occurrence.declaration && occurrence.authored == Some(declaration))?
         .symbol;
+    if let Some(new_name) = new_name {
+        let kebab = hyphenate(new_name);
+        let aliases: vize_l0::FxHashSet<_> = [new_name, kebab.as_str()]
+            .into_iter()
+            .flat_map(|spelling| {
+                let camel = vize_l0::camelize(spelling);
+                let pascal = vize_l0::capitalize(camel.as_str());
+                [spelling.to_string(), camel.to_string(), pascal.to_string()]
+            })
+            .collect();
+        // Vue and the native projection consult different case candidates
+        // first. Refuse any other authored declaration that could capture a
+        // resulting tag, including a differently cased local name.
+        if entry.facts.occurrences.iter().any(|occurrence| {
+            occurrence.declaration
+                && occurrence.authored.is_some()
+                && occurrence.symbol != symbol
+                && aliases.contains(entry.facts.scoping.symbol_name(occurrence.symbol))
+        }) {
+            return None;
+        }
+    }
     if selected
         .iter()
         .any(|occurrence| occurrence.declaration && occurrence.symbol != symbol)

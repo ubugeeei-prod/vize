@@ -292,6 +292,7 @@ fn owned_component_rename_refuses_reserved_names_and_collisions_atomically() {
                 "Transition",
                 "Teleport",
                 "NewName",
+                "newName",
                 "class",
                 "new-name",
                 "MyİCard",
@@ -299,6 +300,9 @@ fn owned_component_rename_refuses_reserved_names_and_collisions_atomically() {
                 "GreekΣ",
                 "İ",
                 "ΟΣ",
+                "_Card",
+                "$Card",
+                "écard",
             ] {
                 for bridge in [None, Some(Arc::new(CorsaBridge::new()))] {
                     assert_eq!(
