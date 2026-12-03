@@ -45,7 +45,7 @@ void test("fresh normal builds support Cargo's own output path and legitimate id
       git("add", ".");
       git("commit", "--quiet", "-m", "fixture source");
     };
-    const build = (role: string, samePath = false) => {
+    const build = (role: string, samePath = false, cargoTimeoutMs?: number) => {
       const targetDir = join(root, "target-" + role);
       return buildPrPerformanceBinary({
         sourceRoot: source,
@@ -54,6 +54,7 @@ void test("fresh normal builds support Cargo's own output path and legitimate id
         receipt: join(root, role + ".json"),
         role,
         cargoExecutable: compiler,
+        cargoTimeoutMs,
       });
     };
     commit("pub fn value() {}\n");
@@ -98,6 +99,23 @@ void test("fresh normal builds support Cargo's own output path and legitimate id
       readFileSync(join(root, "exit-seven.json.process-outcome.json"), "utf8"),
       JSON.stringify({ status: 7, signal: null, error: null }) + "\n",
     );
+    writeFileSync(
+      compiler,
+      fake(false) + "\nprocess.on('SIGTERM', () => process.exit(0)); setInterval(() => {}, 100);\n",
+      { mode: 0o755 },
+    );
+    assert.throws(() => build("timeout-zero", false, 1500), /Cargo must complete without timeout/u);
+    assert.equal(
+      readFileSync(join(root, "timeout-zero.json.binary", "vize"), "utf8"),
+      "same optimized bytes",
+    );
+    const timeoutOutcome = readFileSync(
+      join(root, "timeout-zero.json.process-outcome.json"),
+      "utf8",
+    );
+    assert.match(timeoutOutcome, /"status":0/u);
+    assert.match(timeoutOutcome, /"signal":null/u);
+    assert.match(timeoutOutcome, /ETIMEDOUT/u);
     writeFileSync(compiler, fake(true), { mode: 0o755 });
     assert.throws(() => build("stale"), /fresh target/u);
     writeFileSync(compiler, fake(false, true), { mode: 0o755 });

@@ -67,6 +67,8 @@ export function buildPrPerformanceBinary(options: {
   role: string;
   /** Test-only executable injection; Actions uses cargo from its pinned toolchain. */
   cargoExecutable?: string;
+  /** Test-only shorter timeout; Actions keeps its existing thirty-minute cap. */
+  cargoTimeoutMs?: number;
 }) {
   const sourceRoot = resolve(options.sourceRoot);
   const targetDir = resolve(options.targetDir);
@@ -85,11 +87,13 @@ export function buildPrPerformanceBinary(options: {
   const cargo = options.cargoExecutable ?? "cargo";
   const args = [...flags];
   const startedAt = new Date().toISOString();
+  const timeout = options.cargoTimeoutMs ?? 30 * 60_000;
+  assert.ok(Number.isSafeInteger(timeout) && timeout > 0 && timeout <= 30 * 60_000);
   const result = spawnSync(cargo, args, {
     cwd: sourceRoot,
     env: { ...process.env, CARGO_TARGET_DIR: targetDir },
     encoding: "utf8",
-    timeout: 30 * 60_000,
+    timeout,
     maxBuffer: 128 * 1024 * 1024,
   });
   writeFileSync(receiptPath + ".stdout.jsonl", result.stdout ?? "");
@@ -126,6 +130,8 @@ export function buildPrPerformanceBinary(options: {
     );
   }
   assert.equal(result.status, 0, `build failed; see ${receiptPath}.stderr.txt and .stdout.jsonl`);
+  assert.equal(result.error, undefined, "Cargo must complete without timeout or spawn error");
+  assert.equal(result.signal, null, "Cargo must complete without a terminating signal");
   const artifacts = (result.stdout ?? "")
     .split("\n")
     .filter(Boolean)
