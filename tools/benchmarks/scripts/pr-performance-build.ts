@@ -175,7 +175,7 @@ export function buildPrPerformanceBinary(options: {
   );
   assert.equal(output("git", ["status", "--porcelain", "--untracked-files=no"], sourceRoot), "");
   mkdirSync(dirname(binary), { recursive: true });
-  if (built !== binary) {
+  if (built !== binary && binary !== retainedBinary.path) {
     copyFileSync(built, binary);
     chmodSync(binary, statSync(built).mode & 0o777);
   }
@@ -217,6 +217,7 @@ export function buildPrPerformanceBinary(options: {
         "CARGO_PROFILE_CI_OPT_STRIP",
         "CARGO_PROFILE_CI_OPT_DEBUG",
         "CARGO_PROFILE_CI_OPT_OPT_LEVEL",
+        "SOURCE_DATE_EPOCH",
       ].map((key) => [key, process.env[key] ?? null]),
     ),
     allocation: false,

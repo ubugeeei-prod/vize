@@ -21,6 +21,10 @@ const source = readAutomationPrograms(
   new URL("../../.github/workflows/pr-performance-observation.yml", import.meta.url),
 );
 const workflow = parse(source) as ObservationWorkflow;
+const controlledMode = (candidate: ObservationWorkflow) =>
+  candidate.jobs.observe.steps.some((step) =>
+    step.run?.includes("export VIZE_PR_IMAGE_CONTROL_ONLY=1"),
+  );
 
 function requireIndependentObservation(candidate: ObservationWorkflow): void {
   assert.deepEqual(Object.keys(candidate.on).sort(), ["pull_request", "workflow_dispatch"]);
@@ -89,9 +93,21 @@ test("source roles, isolated fresh builds, and separate measurement artifacts st
     (step) => step.name === "Build normal source binaries in independent fresh targets",
   );
   assert.ok(build);
-  assert.match(build.run ?? "", /for role in base head/);
-  assert.match(build.run ?? "", /\$RUNNER_TEMP\/pr-performance-\$role-/);
-  assert.match(build.run ?? "", /pr-performance-build\.ts/);
+  if (controlledMode(workflow)) {
+    assert.equal(
+      build.run?.trim(),
+      "node driver/tools/benchmarks/scripts/pr-performance-controlled-builds.ts build",
+    );
+    const validate = steps.find((step) => step.name === "Validate identical normal build recipes");
+    assert.equal(
+      validate?.run?.trim(),
+      "node driver/tools/benchmarks/scripts/pr-performance-controlled-builds.ts validate",
+    );
+  } else {
+    assert.match(build.run ?? "", /for role in base head/);
+    assert.match(build.run ?? "", /\$RUNNER_TEMP\/pr-performance-\$role-/);
+    assert.match(build.run ?? "", /pr-performance-build\.ts/);
+  }
   assert.ok(
     steps.every((step) => !/actions\/cache@|setup-rust-sticky-cache/.test(step.uses ?? "")),
   );
@@ -133,7 +149,9 @@ function requireWorkflowDriver(candidate: ObservationWorkflow): void {
   );
   assert.match(
     build?.run ?? "",
-    /node driver\/tools\/benchmarks\/scripts\/pr-performance-build\.ts/,
+    controlledMode(candidate)
+      ? /node driver\/tools\/benchmarks\/scripts\/pr-performance-controlled-builds\.ts build/
+      : /node driver\/tools\/benchmarks\/scripts\/pr-performance-build\.ts/,
   );
   const observe = steps.find((step) => step.name?.startsWith("Observe alternating latency"));
   assert.match(

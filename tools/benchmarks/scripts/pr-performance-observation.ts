@@ -11,6 +11,7 @@ import { writeObservationReport } from "./pr-performance-observation-report.ts";
 import { verifyObservationBindings } from "./pr-performance-observation-binding.ts";
 import { qualifyCheck } from "./pr-performance-observation-check.ts";
 import { imageClosure } from "./pr-performance-image-closure.ts";
+import { controlledImageClosure } from "./pr-performance-controlled-closure.ts";
 import {
   binaryEvidence,
   corpusInventory,
@@ -280,6 +281,14 @@ export function main(argv = process.argv.slice(2)) {
     return value as string;
   };
   const optionalPath = (name: string) => (values[name] ? resolve(values[name] as string) : null);
+  if (process.env.VIZE_PR_IMAGE_CONTROL_ONLY === "1") {
+    controlledImageClosure({
+      baseSource: required("base-source"),
+      headSource: required("head-source"),
+      out: required("out"),
+    });
+    return;
+  }
   if (process.env.VIZE_PR_IMAGE_CLOSURE_ONLY === "1") {
     imageClosure({
       baseSource: required("base-source"),

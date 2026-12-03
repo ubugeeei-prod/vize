@@ -3,5 +3,5 @@ amends "../../../../../../../ci/lib/ShellScript.pkl"
 interpreter = "bash"
 
 commands {
-  #"node "$VIZE_CI_FILES/validate-identical-normal-build-recipes.ts""#
+  #"node driver/tools/benchmarks/scripts/pr-performance-controlled-builds.ts validate"#
 }

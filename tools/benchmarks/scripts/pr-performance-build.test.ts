@@ -1,4 +1,5 @@
 import "./pr-performance-image-elf.test.ts";
+import "./pr-performance-controlled-builds.test.ts";
 import { readToolingProgram } from "../../../tests/tooling/support/program-path.ts";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
