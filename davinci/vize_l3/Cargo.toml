@@ -12,6 +12,8 @@ readme = "README.md"
 [features]
 # Compare shared static/hoist eligibility in the existing L2-node decision walk.
 static-hoist-decisions = []
+# Serve the existing resident grouped query without enabling native target columns.
+template-queries = ["vize_l2/composed-template-analysis"]
 # Directed graph queries with independently checkable reachability results.
 graph-queries = []
 # Build both original client and server target analyses in one canonical walk.

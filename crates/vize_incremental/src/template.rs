@@ -1,11 +1,11 @@
 //! Compiler static analysis and lint complexity from the same original Vue 3 template.
 //! The descriptor owns selection and current file positions. Only the selected
-//! content invalidates the grouped L2 pass, including when it contains recoverable errors.
+//! content invalidates the grouped L3 query, including when it contains recoverable errors.
 use vize_l0::{SourceBlock, SourceFrameError, Span, diag::Diagnostic, pass::PassFailure};
 use vize_l1::container::{ContainerError, vue::DescriptorIssue};
-use vize_l1_to_l2::pass::{
-    cfg::{ComplexityAnalysis, Contribution},
+use vize_l2::analysis::{
     template::TemplateAnalysis,
+    template_complexity::{ComplexityAnalysis, Contribution},
 };
 
 /// Full descriptor evidence from an unselectable template.

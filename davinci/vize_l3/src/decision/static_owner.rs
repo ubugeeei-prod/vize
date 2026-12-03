@@ -9,6 +9,8 @@ use vize_l2::op::{BindingOp, Namespace, Op};
 use super::StaticLevel;
 
 mod props;
+#[cfg(feature = "template-queries")]
+pub(super) mod remarks;
 
 /// Position-independent candidates; L4 still assigns names and cache slots.
 ///
@@ -23,6 +25,7 @@ pub enum HoistEligibility {
 }
 
 impl HoistEligibility {
+    #[cfg(feature = "static-hoist-decisions")]
     #[must_use]
     pub const fn subtree(self) -> bool {
         matches!(self, Self::Subtree | Self::SubtreeAndProps)
@@ -81,7 +84,7 @@ pub(super) struct Contribution {
     native: bool,
 }
 
-struct Summary {
+pub(super) struct Summary {
     level: StaticLevel,
     nested: bool,
     native: bool,
@@ -143,6 +146,7 @@ impl State {
         }
     }
 
+    #[cfg(feature = "static-hoist-decisions")]
     pub(super) fn absorb(&mut self, child: Contribution) {
         self.children.level = match (self.children.level, child.level) {
             (StaticLevel::Dynamic, _) | (_, StaticLevel::Dynamic) => StaticLevel::Dynamic,
@@ -154,6 +158,11 @@ impl State {
         self.children.nested &= child.nested;
         self.children.native &= child.native;
         self.children.nonempty = true;
+    }
+
+    #[cfg(feature = "template-queries")]
+    pub(super) fn children(&mut self, children: Summary) {
+        self.children = children;
     }
 
     pub(super) fn finish(self) -> (Option<StaticOwner>, Contribution) {
@@ -215,6 +224,60 @@ impl State {
                 contribution(StaticLevel::Dynamic, props_static, false),
             ),
             Kind::Dynamic => (None, contribution(StaticLevel::Dynamic, false, false)),
+        }
+    }
+}
+
+#[cfg(feature = "template-queries")]
+impl Summary {
+    pub(super) fn empty() -> Self {
+        Self {
+            level: StaticLevel::Static,
+            nested: true,
+            native: true,
+            nonempty: false,
+        }
+    }
+
+    pub(super) fn absorb(&mut self, child: Contribution) {
+        self.level = match (self.level, child.level) {
+            (StaticLevel::Dynamic, _) | (_, StaticLevel::Dynamic) => StaticLevel::Dynamic,
+            (StaticLevel::DynamicText, _) | (_, StaticLevel::DynamicText) => {
+                StaticLevel::DynamicText
+            }
+            (StaticLevel::Static, StaticLevel::Static) => StaticLevel::Static,
+        };
+        self.nested &= child.nested;
+        self.native &= child.native;
+        self.nonempty = true;
+    }
+}
+
+/// Remark-only blockers, separate from the facts consumed by the decision walk.
+#[cfg(feature = "template-queries")]
+pub(super) struct Blockers {
+    first_dynamic: Option<&'static str>,
+    first_dynamic_text: Option<&'static str>,
+}
+
+#[cfg(feature = "template-queries")]
+impl Blockers {
+    pub(super) fn empty() -> Self {
+        Self {
+            first_dynamic: None,
+            first_dynamic_text: None,
+        }
+    }
+
+    pub(super) fn note(&mut self, contribution: &Contribution, mnemonic: &'static str) {
+        match contribution.level {
+            StaticLevel::Static => {}
+            StaticLevel::DynamicText => {
+                self.first_dynamic_text.get_or_insert(mnemonic);
+            }
+            StaticLevel::Dynamic => {
+                self.first_dynamic.get_or_insert(mnemonic);
+            }
         }
     }
 }

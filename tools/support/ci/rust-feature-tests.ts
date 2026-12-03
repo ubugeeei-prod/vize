@@ -290,9 +290,13 @@ export const rustFeatureRows: readonly RustFeatureRow[] = [
   },
   {
     id: "resident-template-passes",
-    packages: ["vize_incremental", "vize_maestro"],
+    packages: ["vize_incremental", "vize_maestro", "vize_l3"],
     env: largeStack,
     commands: [
+      "clippy -p vize_l3 --features template-queries --lib --no-deps",
+      "test -p vize_l3 --features template-queries --lib decision::template_queries:: -- --test-threads=1",
+      "clippy -p vize_l3 --features template-queries,static-hoist-decisions,client-server-decisions --lib --no-deps",
+      "test -p vize_l3 --features template-queries,static-hoist-decisions,client-server-decisions --lib decision::template_queries:: -- --test-threads=1",
       "clippy -p vize_incremental --features resident-template-passes --lib --no-deps",
       "test -p vize_incremental --features resident-template-passes --lib template::tests:: -- --test-threads=1",
       "test -p vize_incremental --features resident-template-passes --test resident_template_cost -- --test-threads=1",

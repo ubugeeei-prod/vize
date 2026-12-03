@@ -75,7 +75,9 @@ const LATTICE: [StaticAnalysis; 48] = {
 const ABSENT: u8 = u8::MAX;
 const INLINE: usize = 16;
 
-/// Read-only owner facts in the artifact's original page id space.
+/// Owned diagnostic observations in an artifact's original page id space.
+///
+/// This data table does not confer source ownership or native-output authority.
 #[derive(Default)]
 pub struct OwnerAnalysis {
     dense: SmallVec<[u8; INLINE]>,
@@ -85,7 +87,9 @@ pub struct OwnerAnalysis {
 }
 
 impl OwnerAnalysis {
-    pub(super) fn insert(&mut self, id: NodeId, fact: StaticAnalysis) {
+    /// Record or replace an ordinary query observation at its stage-local id.
+    /// Native consumers still require their own immutable owner-bound analysis.
+    pub fn insert(&mut self, id: NodeId, fact: StaticAnalysis) {
         let index = id.index_usize();
         let code = Code::of(fact);
         if let Some(slot) = self.dense.get_mut(index) {
