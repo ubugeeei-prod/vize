@@ -88,8 +88,8 @@ test("plain result contracts load before optional YAML dependencies are installe
   // Refuse every YAML entrypoint so ancestor or globally installed packages cannot hide a leak.
   mkdirSync(join(scratch, "node_modules/yaml"), { recursive: true });
   writeFileSync(join(scratch, "node_modules/yaml/package.json"), JSON.stringify({ exports: {} }));
-  const blockedEntry = join(scratch, "reject-yaml-import.mjs");
-  cpSync(new URL("./programs/reject-yaml-import.mjs", import.meta.url), blockedEntry);
+  const blockedEntry = join(scratch, "reject-yaml-import.mts");
+  cpSync(new URL("./programs/reject-yaml-import.mts", import.meta.url), blockedEntry);
   const blocked = spawnSync(process.execPath, [blockedEntry], {
     cwd: scratch,
     encoding: "utf8",
@@ -99,7 +99,7 @@ test("plain result contracts load before optional YAML dependencies are installe
   execFileSync(
     process.execPath,
     [
-      fileURLToPath(new URL("./programs/composed-result-contract.mjs", import.meta.url)),
+      fileURLToPath(new URL("./programs/composed-result-contract.mts", import.meta.url)),
       pathToFileURL(entry).href,
       JSON.stringify(workflow("pr-source-checks.yml")),
     ],
