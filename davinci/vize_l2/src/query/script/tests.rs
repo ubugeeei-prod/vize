@@ -1,7 +1,37 @@
 use super::*;
 use alloc::format;
+use oxc_ast::ast::VariableDeclarationKind;
 use oxc_span::SourceType;
 use vize_l0::{Allocator, SourceRoot};
+use vize_l1::embed::authored_program::AuthoredProgram;
+
+#[test]
+fn public_query_types_are_the_original_l1_views() {
+    use vize_l1::embed::authored_program::declarations as original;
+    fn old_path<'p, 'a>(query: original::ScriptDeclarations<'p, 'a>) -> ScriptDeclarations<'p, 'a> {
+        query
+    }
+    fn old_statement<'p, 'a>(
+        statement: original::DeclarationStatement<'p, 'a>,
+    ) -> DeclarationStatement<'p, 'a> {
+        statement
+    }
+    let source = "export const value = 1;";
+    let arena = Allocator::new();
+    let root = SourceRoot::new(source).unwrap();
+    let syntax = AuthoredProgram::parse(&arena, root.whole_block(), SourceType::ts());
+    let query = old_path(original::ScriptDeclarations::new(&syntax).unwrap());
+    assert!(core::ptr::eq(query.original(), &syntax));
+    query.visit(|row| {
+        let old: ScriptDeclaration<'_> = row;
+        let _: original::ScriptDeclarationKind = old.kind;
+        let _: original::DeclarationExport = old.export;
+        assert_eq!(old.name, "value");
+    });
+    query.visit_declaration_statements(|statement| {
+        assert_eq!(old_statement(statement).span.slice(source), source);
+    });
+}
 
 #[test]
 fn ordered_direct_names_keep_forms_raw_spans_and_declaration_merging() {
