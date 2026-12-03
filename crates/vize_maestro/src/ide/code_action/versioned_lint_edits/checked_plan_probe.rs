@@ -90,11 +90,33 @@ fn require_actual_allocator_hooks() {
         "releasedBytes":0,"liveDeltaBytes":257,"peakBytesOverStart":257})
     );
     drop(buffer);
+    let (grown, reallocated) = allocation_window(|| {
+        let mut buffer = Vec::<u8>::with_capacity(257);
+        buffer.resize(257, 7);
+        buffer.reserve(1);
+        black_box(buffer)
+    });
+    assert_eq!(grown.capacity(), 514);
+    assert_eq!(
+        reallocated,
+        json!({"calls":2,"reallocations":1,"requestedBytes":771,
+            "releasedBytes":257,"liveDeltaBytes":514,"peakBytesOverStart":514})
+    );
+    drop(grown);
+    let ((), released) = allocation_window(|| {
+        drop(black_box(Vec::<u8>::with_capacity(257)));
+    });
+    assert_eq!(
+        released,
+        json!({"calls":1,"reallocations":0,"requestedBytes":257,
+            "releasedBytes":257,"liveDeltaBytes":0,"peakBytesOverStart":257})
+    );
     eprintln!(
         "VIZE_CHECKED_PLAN_ALLOCATOR {}",
         json!({
             "kind":"CountingAllocator<ProfilingAllocator<System>>",
-            "empty":empty,"positive":positive,"actualHooksVerified":true,
+            "empty":empty,"positive":positive,"reallocated":reallocated,
+            "released":released,"actualHooksVerified":true,
             "productionAllocatorLatencyClaim":false,
         })
     );
@@ -113,10 +135,10 @@ fn whole_workspace_edit_cost() {
     for (label, unicode, count, outcome) in CASES {
         // All fixtures, document owners, request inputs and expected whole
         // envelopes are constructed before either product window opens.
-        let line = if unicode {
-            "α=雪;\r\n"
+        let (line, column, width) = if unicode {
+            ("🌸α=雪;\r\n", 2, 2)
         } else {
-            "x=tree;\r\n"
+            ("headx=tree;\r\n", 4, 1)
         };
         let body = line.repeat(128);
         let prefix = "<template>\r\n";
@@ -135,11 +157,10 @@ fn whole_workspace_edit_cost() {
             }
         };
         let ctx = IdeContext::new(&state, &uri, 0).unwrap();
-        let width = if unicode { 2 } else { 1 };
         let mut edits: Vec<TextEdit> = (0..count)
             .map(|index| {
                 let row = index * 128 / count;
-                let start = u32::try_from(row * line.len()).unwrap();
+                let start = u32::try_from(row * line.len() + 4).unwrap();
                 TextEdit::replace(start, start + width, "β")
             })
             .collect();
@@ -152,8 +173,8 @@ fn whole_workspace_edit_cost() {
                 edits[1].start = edits[1].end + 1;
             }
             State::InvalidUtf8 => {
-                edits[0].start = 1;
-                edits[0].end = 2;
+                edits[0].start = 5;
+                edits[0].end = 6;
             }
             State::Stale => assert!(state.documents.apply_changes(
                 &uri,
@@ -181,8 +202,8 @@ fn whole_workspace_edit_cost() {
             let expected_edits: Vec<Value> = (0..count)
                 .map(|index| {
                     let line = u32::try_from(1 + index * 128 / count).unwrap();
-                    json!({"range":{"start":{"line":line,"character":0},
-                    "end":{"line":line,"character":1}},"newText":"β"})
+                    json!({"range":{"start":{"line":line,"character":column},
+                    "end":{"line":line,"character":column+1}},"newText":"β"})
                 })
                 .collect();
             json!({"documentChanges":[{"textDocument":{"uri":uri,"version":7},
