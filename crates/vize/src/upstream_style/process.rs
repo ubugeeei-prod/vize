@@ -167,6 +167,29 @@ fn run_source(
                 break;
             }
         }
+        // Check actual live file growth, not only the retained snapshot after
+        // exit. The group is refused on an observed excess in either stream.
+        // The polling interval permits overshoot; this is not a disk quota.
+        match stdout
+            .metadata()
+            .and_then(|out| stderr.metadata().map(|err| (out.len(), err.len())))
+        {
+            Ok((out, err))
+                if out > options.max_evidence_bytes_per_stream
+                    || err > options.max_evidence_bytes_per_stream =>
+            {
+                failure = Some(issue(
+                    TransportIssue::OutputLimit,
+                    "live raw output exceeded the caller's capture bound",
+                ));
+                break;
+            }
+            Ok(_) => {}
+            Err(error) => {
+                failure = Some(issue(TransportIssue::Capture, error));
+                break;
+            }
+        }
         thread::sleep(Duration::from_millis(5));
     }
     let drain_deadline = Instant::now() + Duration::from_millis(250);

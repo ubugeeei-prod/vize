@@ -49,21 +49,23 @@ fn exit_zero_parent_with_inherited_live_writer_never_qualifies() {
 }
 
 #[test]
-fn capture_bound_marks_retained_prefixes_incomplete_instead_of_decoding_them() {
+fn live_capture_growth_refuses_before_deadline_and_retains_incomplete_prefixes() {
     let mut selected = options();
     selected.max_evidence_bytes_per_stream = 5;
     let (evidence, failure) = run_source(
         &node(),
         b"",
         &selected,
-        "process.stdout.write('0123456789');",
+        "process.stdout.write('0123456789'); setInterval(() => {}, 1000);",
     );
     assert_eq!(failure.unwrap().issue(), TransportIssue::OutputLimit);
-    assert_eq!(evidence.status().unwrap().code(), Some(0));
+    use std::os::unix::process::ExitStatusExt;
+    assert_eq!(evidence.status().unwrap().signal(), Some(libc::SIGKILL));
     assert_eq!(evidence.stdout(), b"01234");
     assert_eq!(evidence.stdout_bytes(), 10);
     assert!(!evidence.raw_complete());
-    assert!(!evidence.forced_cleanup());
+    assert!(evidence.forced_cleanup());
+    assert!(!evidence.timed_out());
 }
 
 #[test]

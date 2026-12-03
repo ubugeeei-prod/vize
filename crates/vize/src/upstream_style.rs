@@ -72,6 +72,9 @@ impl ProcessEvidence {
 /// Required finite work and capture bounds; there is no implicit runtime budget.
 pub struct EvaluationOptions {
     pub work_timeout: Duration,
+    /// Maximum bytes retained per stream. Observed live growth above this bound
+    /// also refuses and cleans up the selected process group. Polling can
+    /// overshoot between observations; this is not a filesystem quota.
     pub max_evidence_bytes_per_stream: u64,
 }
 
