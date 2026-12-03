@@ -50,7 +50,7 @@ function fixture(t: TestContext) {
   return { root, output };
 }
 
-test("normal generated outputs stay frozen while the two exact UI helper variants run", (t) => {
+void test("normal generated outputs stay frozen while the two exact UI helper variants run", (t) => {
   const { root, output } = fixture(t);
   const build = freezeBuild(root, output, helper);
   const original = fs.readFileSync(path.join(root, helper));
@@ -71,13 +71,13 @@ test("normal generated outputs stay frozen while the two exact UI helper variant
     assert.ok(fs.statSync(path.join(output, file)).size > 0, file);
 });
 
-test("authored source changes during the build are refused", (t) => {
+void test("authored source changes during the build are refused", (t) => {
   const { root, output } = fixture(t);
   fs.writeFileSync(path.join(root, "crates/vize_vitrine/src/lib.rs"), "changed Rust source\n");
   assert.throws(() => freezeBuild(root, output, helper), /authored source changed/);
 });
 
-test("post-build binary, generated wrapper, lock and Rust changes cannot enter measurements", (t) => {
+void test("post-build binary, generated wrapper, lock and Rust changes cannot enter measurements", (t) => {
   const { root, output } = fixture(t);
   const build = freezeBuild(root, output, helper);
   const selected = fs.readFileSync(path.join(root, helper));

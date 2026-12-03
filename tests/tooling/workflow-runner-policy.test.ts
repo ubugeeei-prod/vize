@@ -62,6 +62,7 @@ const pairedQualificationJobs: Readonly<Record<string, string>> = {
 // Jobs that run at most 8 ways take the 16-vCPU validation pool instead of a
 // 32-vCPU slot.
 const validationPoolJobs: Readonly<Record<string, readonly string[]>> = {
+  "03-patina-concurrency.yml": ["native-concurrency"],
   "pr-performance-observation.yml": ["observe"],
 };
 const validationRunner = "blacksmith-16vcpu-ubuntu-2404";
