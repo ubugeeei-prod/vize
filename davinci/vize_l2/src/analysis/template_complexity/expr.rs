@@ -22,12 +22,7 @@ mod tests;
 /// Score one evaluated expression position standing at template nesting
 /// `depth`, carried by op `op`.
 #[inline(always)]
-pub(in crate::analysis) fn score(
-    expr: ExprRef<'_>,
-    op: Option<NodeId>,
-    depth: u32,
-    facts: &mut ComplexityAnalysis,
-) {
+pub fn score(expr: ExprRef<'_>, op: Option<NodeId>, depth: u32, facts: &mut ComplexityAnalysis) {
     match expr {
         ExprRef::Js(js) if terminal(js.ast) => {}
         ExprRef::Js(js) => score_js(js, op, depth, facts),

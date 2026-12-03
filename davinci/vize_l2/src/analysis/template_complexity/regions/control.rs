@@ -59,7 +59,8 @@ use super::{ComplexityAnalysis, DecisionKind, NodeId, score};
 
 #[cfg(any(test, feature = "composed-template-analysis"))]
 #[inline(always)]
-pub(in crate::analysis) fn score_structure(
+/// Append the existing contribution for a structured control region.
+pub fn score_structure(
     span: vize_l0::Span,
     kind: DecisionKind,
     id: Option<NodeId>,
@@ -71,7 +72,8 @@ pub(in crate::analysis) fn score_structure(
 
 #[cfg(any(test, feature = "composed-template-analysis"))]
 #[inline(always)]
-pub(in crate::analysis) fn score_branch(
+/// Score the condition and nesting contribution of one authored branch.
+pub fn score_branch(
     branch: &crate::op::IfBranch<'_>,
     index: usize,
     id: Option<NodeId>,

@@ -14,10 +14,8 @@ use vize_l1::{
     container::{Vue, vue::DescriptorOptions},
     markup::parse_with_options,
 };
-use vize_l1_to_l2::{
-    lower::{LegacyCaps, LowerPolicy, lower_with_caps_and_comment_policy},
-    pass::template::analyze,
-};
+use vize_l1_to_l2::lower::{LegacyCaps, LowerPolicy, lower_with_caps_and_comment_policy};
+use vize_l3::decision::template_queries::analyze;
 
 struct CachedTemplate {
     source: String,
@@ -124,7 +122,13 @@ impl TemplateDocument {
                 &[],
                 None,
             );
-            let analysis = analyze(&mut lowered, observer).map_err(TemplateReadError::Pass)?;
+            let analysis = analyze(
+                &lowered.artifact.root,
+                lowered.op_count,
+                &mut lowered.artifact.provenance,
+                observer,
+            )
+            .map_err(TemplateReadError::Pass)?;
             Ok::<_, TemplateReadError>(TemplateProducts {
                 analysis,
                 diagnostics: lowered.diagnostics,

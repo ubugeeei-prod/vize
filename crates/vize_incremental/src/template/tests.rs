@@ -41,15 +41,17 @@ fn compare(
         view.map(|read| {
             let selected = expected.as_ref().unwrap().unwrap();
             let expected = OriginalTemplate::analyze(&arena, selected, &mut NoObserver).unwrap();
+            // Existing consumers retain the same concrete public result type.
+            let relative: &vize_l1_to_l2::pass::template::TemplateAnalysis = read.relative();
             assert_eq!(read.block().span(), expected.block().span());
             assert_eq!(read.block().root_source(), source);
             assert_eq!(read.block().source(), expected.block().source());
             assert_eq!(read.opening(), expected.open_tag());
             assert_eq!(
-                read.relative().static_facts.sorted_entries(),
+                relative.static_facts.sorted_entries(),
                 expected.analysis().static_facts.sorted_entries()
             );
-            assert_eq!(read.relative().op_visits, expected.analysis().op_visits);
+            assert_eq!(relative.op_visits, expected.analysis().op_visits);
             let rows = read
                 .authored_contributions()
                 .collect::<Result<Vec<_>, _>>()
@@ -81,6 +83,34 @@ fn compare(
             None
         }
         Ok(Some(_)) => Some(actual.unwrap().unwrap()),
+    }
+}
+
+#[test]
+fn shared_owner_queries_preserve_empty_foreign_slot_and_recovered_source_frames() {
+    let mut document = TemplateDocument::default();
+    for body in [
+        "",
+        "<!--only a comment-->",
+        "plain 雪",
+        "<svg><foreignObject><p class='x'>雪</p></foreignObject><text>{{value}}</text></svg>",
+        "<math><mtext><b>雪</b></mtext></math>",
+        "<Comp v-slot='{ item }'><p v-if='item && ready'>{{item}}</p></Comp>",
+        "<template #default='{ value }'><i v-for='item in value'>{{item}}</i></template>",
+        "<slot :name='which' class='x'><span>fallback</span></slot>",
+        "<div v-if='ready'><p :title='name'>雪</p></div><p v-else>done</p>",
+        "<p :title=>{{value}}</p>",
+    ] {
+        let source = Arc::new(format!("<!--🧭-->\r\n<template>{body}</template>"));
+        let mut walks = Walks::default();
+        assert!(
+            compare(&mut document, &source, &mut walks).is_some(),
+            "{body}"
+        );
+        assert_eq!(walks.0, 1, "{body}");
+        let mut unchanged = Walks::default();
+        assert!(compare(&mut document, &source, &mut unchanged).is_some());
+        assert_eq!(unchanged.0, 0, "{body}");
     }
 }
 

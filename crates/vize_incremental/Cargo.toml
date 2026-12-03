@@ -21,8 +21,10 @@ block-queries = []
 resident-providers = ["block-queries"]
 # Memoize the explicitly requested Vue 3 compiler and complexity passes.
 resident-template-passes = [
+  "dep:vize_l3",
   "vize_l0/diagnostic-span-projection",
   "vize_l1_to_l2/original-template-queries",
+  "vize_l3/template-queries",
 ]
 # Share a named open document's descriptor and its selected block stages.
 open-block-queries = ["block-queries"]
@@ -39,6 +41,7 @@ vize_l0 = { workspace = true }
 vize_l1 = { workspace = true }
 vize_l1_to_l2 = { workspace = true }
 vize_l2 = { workspace = true }
+vize_l3 = { workspace = true, optional = true }
 
 [dev-dependencies]
 davinci_harness = { workspace = true }
@@ -64,4 +67,8 @@ workspace = true
 [[test]]
 name = "resident_template_cost"
 path = "tests/template_passes/profile.rs"
+required-features = ["resident-template-passes"]
+
+[[example]]
+name = "resident_static_ab"
 required-features = ["resident-template-passes"]
