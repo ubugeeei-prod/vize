@@ -310,6 +310,8 @@ fn append_prop_check_helpers_text(
     //
     // Preserve the old `__ctx` path before excluding hybrid constructors,
     // whose instance `$props` owns the contract. The plain-function branch
+    // also leaves explicit resolvers their declared-prop fallback and
+    // attribute policy, including when their metadata is not callable. It
     // requires stable public VNode fields, including its numeric flags, and
     // a real first argument with no second required argument. Zero-argument,
     // required-context and rest-only functions keep their existing props
@@ -329,7 +331,7 @@ fn append_prop_check_helpers_text(
     // unchanged, and intersects the parameters into `Props<X> & T`, the type a
     // declaration with the term already has. Strict files call `C` itself.
     ts.push_str(
-        "  type $UsesCallableProps<C> = $IsLibraryGenericExport<C> extends true ? true : C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends abstract new (...args: any[]) => any ? false : C extends (...args: infer __A) => infer __R ? '0' extends keyof __A ? __A extends [any, any, ...any[]] ? false : 0 extends (1 & __R) ? false : __R extends { type: unknown; props: unknown; key: unknown; children: unknown; component: unknown; el: unknown; shapeFlag: number; patchFlag: number } ? true : false : false : false;\n",
+        "  type $UsesCallableProps<C> = $IsLibraryGenericExport<C> extends true ? true : C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } | { __vizeResolveProps?: unknown } ? false : C extends abstract new (...args: any[]) => any ? false : C extends (...args: infer __A) => infer __R ? '0' extends keyof __A ? __A extends [any, any, ...any[]] ? false : 0 extends (1 & __R) ? false : __R extends { type: unknown; props: unknown; key: unknown; children: unknown; component: unknown; el: unknown; shapeFlag: number; patchFlag: number } ? true : false : false : false;\n",
     );
     ts.push_str(
         "  type $PropChecker<C, P, T = $ComponentCheckTail<C>> = $IsAny<C> extends true ? (props: { readonly [K in keyof P]: P[K] } & Record<string, unknown>) => void : C extends { __vizeCheck: infer __F } ? $IsAny<__F> extends true ? (props: $ComponentCheckProps<P, T>) => void : unknown extends __F ? (props: $ComponentCheckProps<P, T>) => void : __F extends (...args: any[]) => any ? __F : (props: $ComponentCheckProps<P, T>) => void : $UsesCallableProps<C> extends true ? [keyof { [K in keyof T as string extends K ? never : K]: 0 }] extends [never] ? C | ((props: T) => void) : C : (props: $ComponentCheckProps<P, T>) => void;\n",

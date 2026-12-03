@@ -149,7 +149,7 @@ export async function vnodeFunctionPropsExports(
         const oldOwner = explicitOwner.declarations.get(name)?.getText(explicitOwner.source);
         assert.ok(
           text === next ||
-            (name === callable && text === old) ||
+            (name === callable && (text === old || text === oldOwner)) ||
             (name === resolver && text === oldOwner),
           `${file} unknown ${name} callable props`,
         );

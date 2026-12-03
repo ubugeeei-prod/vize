@@ -268,7 +268,10 @@ export type $IsLibraryGenericExport<C> = C extends
 export type $UsesCallableProps<C> =
   $IsLibraryGenericExport<C> extends true
     ? true
-    : C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true }
+    : C extends
+          | { __vizeCheck: any }
+          | { readonly __vizeComponentMarker: true }
+          | { __vizeResolveProps?: unknown }
       ? false
       : C extends abstract new (...args: any[]) => any
         ? false
