@@ -7,6 +7,7 @@ export function verifyWorkflowStage(owner: string, checkout: unknown, stage: unk
   assert.deepEqual(checkout, {
     name: "Check out the workflow's scripts",
     uses: "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd",
+    ...(owner === "07-upstream-style-products" ? { "timeout-minutes": 3 } : {}),
     with: {
       ref: "${{ github.workflow_sha }}",
       path: ".vize-workflow-tools",
@@ -22,5 +23,6 @@ export function verifyWorkflowStage(owner: string, checkout: unknown, stage: unk
   assert.deepEqual(stage, {
     name: "Stage scripts outside the source checkout",
     uses: stagedWorkflowAction,
+    ...(owner === "07-upstream-style-products" ? { "timeout-minutes": 1 } : {}),
   });
 }

@@ -325,6 +325,20 @@ export function verifyDocsWasmConsumers(root) {
         continue;
       }
       if (step.uses.startsWith(".")) {
+        if (
+          file === ".github/workflows/07-upstream-style-products.yml" &&
+          job === "products" &&
+          step.uses === "./source/.github/actions/setup-wild-http-recovery"
+        ) {
+          assert.deepEqual(step, {
+            uses: "./source/.github/actions/setup-wild-http-recovery",
+            "timeout-minutes": 3,
+            with: { "wild-version": "0.9.0" },
+          });
+          // The canonical action's entire metadata is still scanned below.
+          assert(source.has(".github/actions/setup-wild-http-recovery/action.yml"));
+          continue;
+        }
         const path = step.uses.slice(2);
         assert(
           step.uses === headCacheAction ||

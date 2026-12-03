@@ -64,6 +64,37 @@ void test("actual complete consumers retain the sole WASM producer and separate 
   assert(result.napi.length >= 2);
 });
 
+void test("upstream products bind only their exact source Wild action and scan its canonical body", (t) => {
+  const file = ".github/workflows/07-upstream-style-products.yml";
+  const uses = "./source/.github/actions/setup-wild-http-recovery";
+  for (const change of [
+    (workflow) => {
+      workflow.jobs.products.steps.find((step) => step.uses === uses).with["wild-version"] =
+        "0.9.1";
+    },
+    (workflow) => {
+      workflow.jobs.products.steps.find((step) => step.uses === uses)["timeout-minutes"] = 4;
+    },
+    (workflow) => {
+      workflow.jobs.products.steps.find((step) => step.uses === uses).uses =
+        "./foreign/.github/actions/setup-wild-http-recovery";
+    },
+    (workflow) => {
+      workflow.jobs.foreign = workflow.jobs.products;
+      delete workflow.jobs.products;
+    },
+  ]) {
+    const directory = fixture(t);
+    edit(directory, file, change);
+    assert.throws(() => verifyDocsWasmConsumers(directory));
+  }
+  const directory = fixture(t);
+  edit(directory, ".github/actions/setup-wild-http-recovery/action.yml", (action) => {
+    action.runs.steps.push({ uses: cache, with: { key: "docs-wasm" } });
+  });
+  assert.throws(() => verifyDocsWasmConsumers(directory), /new Docs WASM consumer/u);
+});
+
 void test("retired readiness inputs cannot return or hide unrelated producer changes", (t) => {
   for (const [before, after, refusal] of [
     [
