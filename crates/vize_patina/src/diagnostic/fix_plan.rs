@@ -8,9 +8,10 @@ use super::{Fix, TextEdit};
 impl TextEdit {
     /// Prepare body-relative edits against the host's actual source snapshot.
     ///
-    /// `body` is the original, undecoded body range in that snapshot. The caller
-    /// must retain the association between the lint input and this range; a
-    /// range alone cannot authenticate where a diagnostic was produced.
+    /// `body` is the original, undecoded lint input at `body_start` in that
+    /// snapshot. Its complete bytes must match the corresponding source slice.
+    /// The caller must still retain the diagnostic's producer association;
+    /// equal text alone cannot authenticate where a diagnostic was produced.
     /// Replacements borrow `edits`, and the returned set borrows `scratch`.
     /// Input order is preserved: unordered or overlapping edits are refused.
     ///
@@ -21,33 +22,42 @@ impl TextEdit {
     /// synchronization. This function never creates a host identity or version.
     pub fn checked_plan<'edits, 'source, 'replacement, K: Copy + Eq>(
         snapshot: VersionedSource<'source, K>,
-        body: Span,
+        body: &str,
+        body_start: usize,
         edits: &'replacement [Self],
         scratch: &'edits mut Vec<SpanEdit<'source, 'replacement, K>>,
     ) -> Result<EditSet<'edits, 'source, 'replacement, K>, EditError> {
         scratch.clear();
-        // Validate the original body even when there are no replacements.
-        snapshot.edit(body, "")?;
-        let body_len = body
-            .end
-            .checked_sub(body.start)
+        let body_end = body_start
+            .checked_add(body.len())
             .ok_or(EditError::InvalidRange)?;
-        scratch
-            .try_reserve(edits.len())
-            .map_err(|_| EditError::AllocationFailed)?;
+        let original = snapshot
+            .root()
+            .source()
+            .get(body_start..body_end)
+            .ok_or(EditError::InvalidRange)?;
+        if original != body {
+            return Err(EditError::SourceMismatch);
+        }
         for edit in edits {
-            if edit.end > body_len {
+            let start = body_start
+                .checked_add(edit.start as usize)
+                .and_then(|start| u32::try_from(start).ok())
+                .ok_or(EditError::InvalidRange)?;
+            let end = body_start
+                .checked_add(edit.end as usize)
+                .and_then(|end| u32::try_from(end).ok())
+                .ok_or(EditError::InvalidRange)?;
+            if edit.end as usize > body.len() {
                 return Err(EditError::InvalidRange);
             }
-            let start = body
-                .start
-                .checked_add(edit.start)
-                .ok_or(EditError::InvalidRange)?;
-            let end = body
-                .start
-                .checked_add(edit.end)
-                .ok_or(EditError::InvalidRange)?;
-            scratch.push(snapshot.edit(Span::new(start, end), edit.new_text.as_str())?);
+            let checked = snapshot.edit(Span::new(start, end), edit.new_text.as_str())?;
+            // Do not allocate for an invalid first edit. Existing scratch
+            // capacity can be reused, and allocation failure remains a refusal.
+            scratch
+                .try_reserve(1)
+                .map_err(|_| EditError::AllocationFailed)?;
+            scratch.push(checked);
         }
         EditSet::new(snapshot, scratch)
     }
@@ -61,10 +71,11 @@ impl Fix {
     pub fn checked_plan<'edits, 'source, 'replacement, K: Copy + Eq>(
         &'replacement self,
         snapshot: VersionedSource<'source, K>,
-        body: Span,
+        body: &str,
+        body_start: usize,
         scratch: &'edits mut Vec<SpanEdit<'source, 'replacement, K>>,
     ) -> Result<EditSet<'edits, 'source, 'replacement, K>, EditError> {
-        TextEdit::checked_plan(snapshot, body, &self.edits, scratch)
+        TextEdit::checked_plan(snapshot, body, body_start, &self.edits, scratch)
     }
 }
 

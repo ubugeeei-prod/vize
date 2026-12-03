@@ -2,7 +2,8 @@ use super::*;
 use vize_l0::SourceRoot;
 
 const SOURCE: &str = "前\r\nα=雪;\r\n尾";
-const BODY: Span = Span::new(5, 14);
+const BODY: &str = "α=雪;\r\n";
+const BODY_START: usize = 5;
 
 fn snapshot(source: &str) -> VersionedSource<'_, (&str, u64)> {
     VersionedSource::new(("opened document", 17), 7, SourceRoot::new(source).unwrap())
@@ -20,7 +21,9 @@ fn original_body_plan_borrows_replacements_and_applies_once_in_source_order() {
     );
     let frame = snapshot(SOURCE);
     let mut scratch = Vec::new();
-    let plan = fix.checked_plan(frame, BODY, &mut scratch).unwrap();
+    let plan = fix
+        .checked_plan(frame, BODY, BODY_START, &mut scratch)
+        .unwrap();
     assert_eq!(plan.edits().len(), 3);
     assert_eq!(plan.edits()[0].span(), Span::new(5, 7));
     assert_eq!(plan.edits()[1].span(), Span::new(8, 11));
@@ -39,7 +42,9 @@ fn snapshot_identity_version_and_original_buffer_remain_required() {
     let frame = snapshot(&source);
     let fix = Fix::new("replace", TextEdit::replace(0, 2, "β"));
     let mut scratch = Vec::new();
-    let plan = fix.checked_plan(frame, BODY, &mut scratch).unwrap();
+    let plan = fix
+        .checked_plan(frame, BODY, BODY_START, &mut scratch)
+        .unwrap();
     let root = frame.root();
     assert_eq!(
         plan.check_current(VersionedSource::new(("opened document", 18), 7, root)),
@@ -88,9 +93,17 @@ fn invalid_ranges_boundaries_and_conflicts_refuse_the_whole_plan() {
     ] {
         let mut scratch = Vec::new();
         assert_eq!(
-            TextEdit::checked_plan(snapshot(SOURCE), BODY, &edits, &mut scratch).unwrap_err(),
+            TextEdit::checked_plan(snapshot(SOURCE), BODY, BODY_START, &edits, &mut scratch)
+                .unwrap_err(),
             expected
         );
+        if edits.len() == 1 {
+            assert_eq!(
+                scratch.capacity(),
+                0,
+                "invalid first ranges must not allocate"
+            );
+        }
     }
 }
 
@@ -100,19 +113,19 @@ fn empty_plans_still_validate_the_body_and_reusing_scratch_drops_previous_edits(
     let fix = Fix::new("replace", TextEdit::replace(0, 2, "β"));
     let mut scratch = Vec::new();
     assert_eq!(
-        fix.checked_plan(frame, BODY, &mut scratch)
+        fix.checked_plan(frame, BODY, BODY_START, &mut scratch)
             .unwrap()
             .edits()
             .len(),
         1
     );
     assert!(
-        TextEdit::checked_plan(frame, BODY, &[], &mut scratch)
+        TextEdit::checked_plan(frame, BODY, BODY_START, &[], &mut scratch)
             .unwrap()
             .edits()
             .is_empty()
     );
-    for body in [Span::new(6, 14), Span::new(14, 5), Span::new(5, u32::MAX)] {
-        assert!(TextEdit::checked_plan(frame, body, &[], &mut scratch).is_err());
+    for (body, start) in [(BODY, 6), (BODY, usize::MAX), ("different", BODY_START)] {
+        assert!(TextEdit::checked_plan(frame, body, start, &[], &mut scratch).is_err());
     }
 }

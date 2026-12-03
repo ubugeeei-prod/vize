@@ -5,8 +5,8 @@ use tower_lsp::lsp_types::{
     OptionalVersionedTextDocumentIdentifier, Position, Range, TextDocumentEdit, TextEdit,
     WorkspaceEdit,
 };
+use vize_l0::SourceRoot;
 use vize_l0::line_index::offset_to_line_col;
-use vize_l0::{SourceRoot, Span};
 use vize_l1::edit::VersionedSource;
 
 use super::{CodeActionService, IdeContext};
@@ -46,21 +46,14 @@ pub(super) fn workspace_edit(
     body_start: usize,
     edits: &[vize_patina::TextEdit],
 ) -> Option<WorkspaceEdit> {
-    let body_end = body_start.checked_add(body.len())?;
-    if ctx.content.get(body_start..body_end)? != body {
-        return None;
-    }
     let frame = VersionedSource::new(
         (ctx.uri, stamp.revision),
         stamp.version,
         SourceRoot::new(&ctx.content).ok()?,
     );
-    let body_span = Span::new(
-        u32::try_from(body_start).ok()?,
-        u32::try_from(body_end).ok()?,
-    );
     let mut checked = Vec::new();
-    let set = vize_patina::TextEdit::checked_plan(frame, body_span, edits, &mut checked).ok()?;
+    let set =
+        vize_patina::TextEdit::checked_plan(frame, body, body_start, edits, &mut checked).ok()?;
 
     // No guard escapes this synchronous boundary or crosses an await.
     let document = ctx.state.documents.get(ctx.uri)?;
