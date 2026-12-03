@@ -1,0 +1,13 @@
+{
+  "extends": "./l2-text-custody-tsconfig.json",
+  "files": [
+    "patina-scoped-correctness.ts",
+    "l2-text-custody.ts",
+    "patina-command.ts",
+    "patina-command-worker.ts",
+    "patina-command-child.ts",
+    "patina-command.test.ts",
+    "patina-profile-support.ts",
+    "patina-profile-support.test.ts"
+  ]
+}

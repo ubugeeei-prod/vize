@@ -13,6 +13,7 @@ runs:
     - name: Check strict observer types and protocol controls
       shell: bash
       run: |
-        node "$RUNNER_TEMP/patina-observer-types/node_modules/typescript/bin/tsc" --project tools/benchmarks/scripts/l2-text-custody-tsconfig.json --typeRoots "$RUNNER_TEMP/patina-observer-types/node_modules/@types"
+        node "$RUNNER_TEMP/patina-observer-types/node_modules/typescript/bin/tsc" --project tools/benchmarks/scripts/patina-scoped-correctness-tsconfig.json --typeRoots "$RUNNER_TEMP/patina-observer-types/node_modules/@types"
         node --test tools/benchmarks/scripts/patina-command.test.ts tools/benchmarks/scripts/patina-profile-support.test.ts
         node tools/benchmarks/scripts/l2-text-custody.ts --protocol-controls
+        node tools/benchmarks/scripts/patina-scoped-correctness.ts --protocol-controls

@@ -1,0 +1,138 @@
+{
+  "scope": "NONMERGE bounded scoped Patina correctness; no performance/native/source adoption",
+  "source": "072242bd3667a14222fa29b2bc9e3fe5187cd073",
+  "sourceTree": "96a6fa3f879353f6888f64b4906e88d53f61452c",
+  "base": "16a3bd8173edcadf3d5ee1dafc941ee6b8b86b45",
+  "baseTree": "40d30b12d40370c328a9ff6886019a7c80d53fb1",
+  "units": [
+    {
+      "name": "markup::batch::tests::document_phase_is_cached_after_existing_metadata_without_rereading_traversal",
+      "path": "crates/vize_patina/src/markup/batch.rs",
+      "sourceSha256": "93003e30c0cdce9cc9662da276ac18317354c15d64f898f4611765b81b561aa9",
+      "bodySha256": "a7168d17e2807f75e9876c60a4746ca2dbeeafef79ff92652685734c64eaa5d4",
+      "attributes": [
+        "#[test]"
+      ],
+      "ignored": false
+    },
+    {
+      "name": "markup::batch::tests::non_document_metadata_never_requests_a_jsx_template_phase",
+      "path": "crates/vize_patina/src/markup/batch.rs",
+      "sourceSha256": "93003e30c0cdce9cc9662da276ac18317354c15d64f898f4611765b81b561aa9",
+      "bodySha256": "f9e80ae13ec51636321d766eac8d219ad78bee742095730282a23aea6b2dfb81",
+      "attributes": [
+        "#[test]"
+      ],
+      "ignored": false
+    },
+    {
+      "name": "markup::batch::tests::listener_requirements_append_one_getter_read_and_are_cached_for_both_traversals",
+      "path": "crates/vize_patina/src/markup/batch.rs",
+      "sourceSha256": "93003e30c0cdce9cc9662da276ac18317354c15d64f898f4611765b81b561aa9",
+      "bodySha256": "f80d48b6ebef58b56ff93ae7514cb490235b4aef79b613dd591e949d97ecc675",
+      "attributes": [
+        "#[test]"
+      ],
+      "ignored": false
+    },
+    {
+      "name": "markup::batch::tests::an_explicit_requirement_packet_cannot_enable_the_template_phase_for_full_traversal",
+      "path": "crates/vize_patina/src/markup/batch.rs",
+      "sourceSha256": "93003e30c0cdce9cc9662da276ac18317354c15d64f898f4611765b81b561aa9",
+      "bodySha256": "4ac2d382bcbdc07fe79a05262e0dfea4434b7f08eb750b83a69f0c0a5138e042",
+      "attributes": [
+        "#[test]"
+      ],
+      "ignored": false
+    },
+    {
+      "name": "linter::engine::sfc::facade::tests::callback_order::callback_order_preserves_real_phases_configured_rank_and_nested_exit",
+      "path": "crates/vize_patina/src/linter/engine/sfc/facade/tests/callback_order.rs",
+      "sourceSha256": "2bda58c9e3a9a2f8e6b86e3b0535d0595fc21458ba519000ae19c5f71bbfbcc1",
+      "bodySha256": "e1e0195f5b78aee9d0dd2fcfae4bdc3e5361fef79d3ad8d9fc22c24f1cf41884",
+      "attributes": [
+        "#[test]"
+      ],
+      "ignored": false
+    },
+    {
+      "name": "linter::engine::sfc::facade::tests::callback_order::callback_order_retains_all_unsuppressed_complete_diagnostics",
+      "path": "crates/vize_patina/src/linter/engine/sfc/facade/tests/callback_order.rs",
+      "sourceSha256": "2bda58c9e3a9a2f8e6b86e3b0535d0595fc21458ba519000ae19c5f71bbfbcc1",
+      "bodySha256": "d23bbc0007b60bd9a058dcbbc9adf7e5614e7d330039a17c18337d7c397e790f",
+      "attributes": [
+        "#[test]"
+      ],
+      "ignored": false
+    },
+    {
+      "name": "linter::engine::sfc::facade::tests::callback_order::callback_order_preserves_comment_producers_between_real_visits",
+      "path": "crates/vize_patina/src/linter/engine/sfc/facade/tests/callback_order.rs",
+      "sourceSha256": "2bda58c9e3a9a2f8e6b86e3b0535d0595fc21458ba519000ae19c5f71bbfbcc1",
+      "bodySha256": "69e401d2508544a6c12e325a11433ba7b75e6e9fd02e69127fd173f4bca31c59",
+      "attributes": [
+        "#[test]"
+      ],
+      "ignored": false
+    },
+    {
+      "name": "markup::batch::scoped_tests::scoped_population_keeps_every_traversal_rank_and_reads_metadata_once",
+      "path": "crates/vize_patina/src/markup/batch/scoped_tests.rs",
+      "sourceSha256": "ab7dd7207a8685910fea61dc9ab78cc90289800d46753f9e572564a19b9b7560",
+      "bodySha256": "f7b60cb1f9c3ddb0e02abae4b5e854293a1992382774d77bdcd6688492a784ce",
+      "attributes": [
+        "#[test]"
+      ],
+      "ignored": false
+    },
+    {
+      "name": "markup::batch::scoped_tests::scoped_population_preserves_custom_rule_spills_without_a_fixed_rule_limit",
+      "path": "crates/vize_patina/src/markup/batch/scoped_tests.rs",
+      "sourceSha256": "ab7dd7207a8685910fea61dc9ab78cc90289800d46753f9e572564a19b9b7560",
+      "bodySha256": "e0ee26e71e3cbf732197c783cf36b5b54e0476adb9525c07ddf99f8d9d9b3dda",
+      "attributes": [
+        "#[test]"
+      ],
+      "ignored": false
+    },
+    {
+      "name": "markup::batch::scoped_tests::scoped_document_walk_keeps_full_result_fields_and_public_json",
+      "path": "crates/vize_patina/src/markup/batch/scoped_tests.rs",
+      "sourceSha256": "ab7dd7207a8685910fea61dc9ab78cc90289800d46753f9e572564a19b9b7560",
+      "bodySha256": "dc6d6bfc2c626d66f626802dddc2ea49fa0322baacd771c299fb0253e09fa44a",
+      "attributes": [
+        "#[test]"
+      ],
+      "ignored": false
+    },
+    {
+      "name": "markup::batch::scoped_tests::scoped_empty_batch_calls_once_and_can_return_an_owned_result",
+      "path": "crates/vize_patina/src/markup/batch/scoped_tests.rs",
+      "sourceSha256": "ab7dd7207a8685910fea61dc9ab78cc90289800d46753f9e572564a19b9b7560",
+      "bodySha256": "953e838ff6341457a81b04ccbad204f2a09c40c3764bc16fcc26954114a07be7",
+      "attributes": [
+        "#[test]"
+      ],
+      "ignored": false
+    }
+  ],
+  "positive": {
+    "source": "use vize_patina::markup::{MarkupRule, MarkupRules, MarkupTraversal, RankedMarkupRule};\nstruct Probe;\nimpl MarkupRule for Probe {\n    fn name(&self) -> &'static str { \"test/scoped-positive\" }\n    fn traversal(&self) -> MarkupTraversal { MarkupTraversal::Document }\n}\nfn main() {\n    let probe = Probe;\n    let ranked = [RankedMarkupRule::new(7, &probe)];\n    let owned = MarkupRules::new(&ranked);\n    assert!(!owned.is_empty());\n    assert_eq!(owned.traversal(), MarkupTraversal::Document);\n    let result = MarkupRules::with_rules(&ranked, |batch| {\n        assert!(!batch.is_empty());\n        assert_eq!(batch.traversal(), MarkupTraversal::Document);\n        19usize\n    });\n    assert_eq!(result, 19);\n    println!(\"SCOPED_POSITIVE_OK\");\n}\n",
+    "sha256": "0f322a0c2b438c652ab7203f89da736e19c8b5b0063bceb52f4a04d509b5cf19",
+    "stdout": "SCOPED_POSITIVE_OK\n"
+  },
+  "negative": {
+    "source": "use vize_patina::markup::{MarkupRule, MarkupRules, MarkupTraversal, RankedMarkupRule};\nstruct Probe;\nimpl MarkupRule for Probe {\n    fn name(&self) -> &'static str { \"test/scoped-positive\" }\n    fn traversal(&self) -> MarkupTraversal { MarkupTraversal::Document }\n}\nfn main() {\n    let probe = Probe;\n    let ranked = [RankedMarkupRule::new(7, &probe)];\n    let mut escaped = None;\n    MarkupRules::with_rules(&ranked, |batch| {\n        escaped = Some(batch);\n    });\n    assert!(!escaped.unwrap().is_empty());\n}\n",
+    "sha256": "32cec2bb4cc9e5e52e38f56b3da3c72476c9eccb5d4a399c101859bc8ce51540",
+    "codes": [
+      "E0521"
+    ],
+    "message": "borrowed data escapes outside of closure",
+    "anchors": [
+      {
+        "context": "escaped = Some(batch);",
+        "token": "batch"
+      }
+    ]
+  }
+}
