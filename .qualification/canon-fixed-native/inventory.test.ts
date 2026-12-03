@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { plan, selected, json } from "./inventory.ts";
+import { plan, selected, json, text } from "./inventory.ts";
 
 test("fixed inventory requires both genuine target paths and exactly twelve unignored names", () => {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "canon-fixed-inventory-")));
@@ -98,6 +98,8 @@ test("fixed inventory requires both genuine target paths and exactly twelve unig
     const file = path.join(root, "invalid.json");
     fs.writeFileSync(file, Buffer.from([0xff]));
     assert.throws(() => json(file), "invalid metadata UTF-8 remains fatal");
+    fs.writeFileSync(file, Buffer.concat([Buffer.from("rustc 1.100.0 "), Buffer.from([0xff])]));
+    assert.throws(() => text(file), "invalid version suffix must not pass a prefix check");
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

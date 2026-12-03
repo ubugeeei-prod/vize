@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
-import { object, json, plan, selected } from "./inventory.ts";
+import { object, json, plan, selected, text } from "./inventory.ts";
 
 const [mode, evidence] = process.argv.slice(2);
 assert(evidence && path.isAbsolute(evidence));
@@ -65,7 +65,7 @@ assert.equal(corsaPackage.name, "@typescript/typescript-linux-x64");
 assert.equal(corsaPackage.version, "7.0.2");
 const version = (name: string) =>
   fs.existsSync(path.join(evidence, `${name}.stdout`))
-    ? fs.readFileSync(path.join(evidence, `${name}.stdout`), "utf8").trim()
+    ? text(path.join(evidence, `${name}.stdout`)).trim()
     : null;
 const identity = {
   source: p.source,

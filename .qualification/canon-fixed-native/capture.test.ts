@@ -22,6 +22,25 @@ async function fixture(script: string, seconds = 30) {
     close: () => fs.rmSync(root, { recursive: true, force: true }),
   };
 }
+test(
+  "Linux zero-exit FD capture accepts genuine complete output without a survivor",
+  options,
+  async () => {
+    const f = await fixture(
+      "process.stdout.write('healthy\\n'); process.stderr.write('healthy-stderr\\n');",
+    );
+    try {
+      assert.equal(f.result.passed, true);
+      assert.equal(f.result.code, 0);
+      assert.equal(f.read("status").toString(), "0\n");
+      assert.equal(f.read("stdout").toString(), "healthy\n");
+      assert.equal(f.read("stderr").toString(), "healthy-stderr\n");
+      assert.equal(f.result.drained, true);
+    } finally {
+      f.close();
+    }
+  },
+);
 test("Linux FD capture retains invalid UTF-8 and original nonzero status", options, async () => {
   const f = await fixture(
     "process.stdout.write(Buffer.from([255,0])); process.stderr.write('stderr\\n'); process.exitCode=7;",

@@ -6,9 +6,12 @@ export const object = (value: unknown): Record<string, unknown> => {
   assert(value !== null && typeof value === "object" && !Array.isArray(value));
   return value as Record<string, unknown>;
 };
-export function json(file: string): unknown {
+export function text(file: string): string {
   assert(fs.statSync(file).size <= 64 * 1024 * 1024, "metadata exceeds fixed bound");
-  return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(fs.readFileSync(file)));
+  return new TextDecoder("utf-8", { fatal: true }).decode(fs.readFileSync(file));
+}
+export function json(file: string): unknown {
+  return JSON.parse(text(file));
 }
 export function plan(value: unknown) {
   const p = object(value),
