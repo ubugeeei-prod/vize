@@ -1,0 +1,48 @@
+{
+  "schema": "vize-upstream-independent-reference-audit-v1",
+  "bundleSha256": "ea36385c4fef39ceb6eba892f0c136c999583f38181e7ccb1ff18bf91ee71ae0",
+  "fixedCases": 36,
+  "compiled": 32,
+  "errors": 4,
+  "maps": 31,
+  "mapSources": 32,
+  "rawStatusesAndStreamsChecked": 36,
+  "naturallyDrainedSelectedGroups": 36,
+  "providerFramesRetained": 30,
+  "errorsObserved": [
+    {
+      "id": "error-scss",
+      "stackFrames": 10,
+      "stackSha256": "acaa65cc612636c27fc8c5bb3af7aec7d64449850b98dfb368cb9f479a892af1"
+    },
+    {
+      "id": "error-sass",
+      "stackFrames": 10,
+      "stackSha256": "2fb7720cb6add2285081d4e59e19d012c2e8b1f765f07761b510a9e5ca1559b8"
+    },
+    {
+      "id": "error-less",
+      "stackFrames": 0,
+      "stackSha256": null
+    },
+    {
+      "id": "error-stylus",
+      "stackFrames": 10,
+      "stackSha256": "ded29c8bf17d832b65b1c6c43f73138bd264d92ced0d2b391d2f8eedd522f164"
+    }
+  ],
+  "nativeUndefinedNonfiniteSlotsLosslesslyRecorded": true,
+  "independentValueAstDoesNotImportProducerOrItsSerializer": true,
+  "owningLessErrorSourceSha256": "3f15c4e28eea9ee6b370935369097d4ae1c7b887b446142c89fda1c59d2feac5",
+  "actualInstalledFileMatchesVerifiedLess420Archive": true,
+  "sourceMapOptional061SameLockContext": true,
+  "originalB13Unchanged": true,
+  "failedReferenceAttemptsPreserved": 2,
+  "noBlanketStackStripping": true,
+  "noObservedCallerFramesInFixedFourDomainErrors": true,
+  "producerExecuted": false,
+  "rustBuild": false,
+  "producerParityQualified": false,
+  "defaultActivation": false,
+  "performanceQualified": false
+}

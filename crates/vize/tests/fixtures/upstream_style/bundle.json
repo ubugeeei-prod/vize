@@ -1,0 +1,1010 @@
+{
+  "schema": "vize-independent-upstream-result-reference-v1",
+  "node": "v24.14.0",
+  "pins": [
+    {
+      "name": "sass",
+      "version": "1.108.1",
+      "tarball": "https://registry.npmjs.org/sass/-/sass-1.108.1.tgz",
+      "integrity": "sha512-sIYgSvOPeD9wABwDS/ofNjHASSck+7h3jLkk7wG1NPFL3XeS6vOQjBlAFSmRV09kZr1yt/Tuayt6kKtBbLjHNQ=="
+    },
+    {
+      "name": "less",
+      "version": "4.2.0",
+      "tarball": "https://registry.npmjs.org/less/-/less-4.2.0.tgz",
+      "integrity": "sha512-P3b3HJDBtSzsXUl0im2L7gTO5Ubg8mEN6G8qoTS77iXxXX4Hvu4Qj540PZDvQ8V6DmX6iXo98k7Md0Cm1PrLaA=="
+    },
+    {
+      "name": "stylus",
+      "version": "0.64.0",
+      "tarball": "https://registry.npmjs.org/stylus/-/stylus-0.64.0.tgz",
+      "integrity": "sha512-ZIdT8eUv8tegmqy1tTIdJv9We2DumkNZFdCF5mz/Kpq3OcTaxSuCAYZge6HKK2CmNC02G1eJig2RV7XTw5hQrA=="
+    },
+    {
+      "name": "postcss",
+      "version": "8.5.6",
+      "tarball": "https://registry.npmjs.org/postcss/-/postcss-8.5.6.tgz",
+      "integrity": "sha512-3Ybi1tAuwAP9s0r1UQ2J4n5Y0G05bJkpUIO0/bI9MhwmD70S5aTWbXGBwxHrelT+XM1k6dM0pk+SwNkpTRN7Pg=="
+    },
+    {
+      "name": "@jridgewell/sourcemap-codec",
+      "version": "1.6.0",
+      "tarball": "https://registry.npmjs.org/@jridgewell/sourcemap-codec/-/sourcemap-codec-1.6.0.tgz",
+      "integrity": "sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw=="
+    }
+  ],
+  "packageLockSha256": "64b27c8f414239bbdc6d34261a27b113b335535c34d1afcb8fefe0726bc984ee",
+  "archiveProof": [
+    {
+      "name": "sass",
+      "version": "1.108.1",
+      "tarball": "https://registry.npmjs.org/sass/-/sass-1.108.1.tgz",
+      "integrity": "sha512-sIYgSvOPeD9wABwDS/ofNjHASSck+7h3jLkk7wG1NPFL3XeS6vOQjBlAFSmRV09kZr1yt/Tuayt6kKtBbLjHNQ==",
+      "bytes": 947735,
+      "sha256": "7239b5374233970a049c51af7175dd3842e708c69cd6716771111c2d164f7d15"
+    },
+    {
+      "name": "less",
+      "version": "4.2.0",
+      "tarball": "https://registry.npmjs.org/less/-/less-4.2.0.tgz",
+      "integrity": "sha512-P3b3HJDBtSzsXUl0im2L7gTO5Ubg8mEN6G8qoTS77iXxXX4Hvu4Qj540PZDvQ8V6DmX6iXo98k7Md0Cm1PrLaA==",
+      "bytes": 643360,
+      "sha256": "45a9c7dd34bf354a6c27ff61fcb2afc1c15dcce704b62c6e48f77b4ad53f9531"
+    },
+    {
+      "name": "stylus",
+      "version": "0.64.0",
+      "tarball": "https://registry.npmjs.org/stylus/-/stylus-0.64.0.tgz",
+      "integrity": "sha512-ZIdT8eUv8tegmqy1tTIdJv9We2DumkNZFdCF5mz/Kpq3OcTaxSuCAYZge6HKK2CmNC02G1eJig2RV7XTw5hQrA==",
+      "bytes": 87381,
+      "sha256": "adf0640453d8cc37cfc7997a53a468917b37dceb1b48774545abd6598b7ecd96"
+    },
+    {
+      "name": "postcss",
+      "version": "8.5.6",
+      "tarball": "https://registry.npmjs.org/postcss/-/postcss-8.5.6.tgz",
+      "integrity": "sha512-3Ybi1tAuwAP9s0r1UQ2J4n5Y0G05bJkpUIO0/bI9MhwmD70S5aTWbXGBwxHrelT+XM1k6dM0pk+SwNkpTRN7Pg==",
+      "bytes": 47839,
+      "sha256": "21595b4d4c069b22358bf7eb861b6807e0c55645ebf7605c673ae27650a0f94d"
+    },
+    {
+      "name": "@jridgewell/sourcemap-codec",
+      "version": "1.6.0",
+      "tarball": "https://registry.npmjs.org/@jridgewell/sourcemap-codec/-/sourcemap-codec-1.6.0.tgz",
+      "integrity": "sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw==",
+      "bytes": 18401,
+      "sha256": "f30a35f6af8c347d01b8ff2f8662272f7d986cf21b916704d86c249a90b97e25"
+    }
+  ],
+  "firstB13Sha256Unchanged": "b13b54fc155ec21ca723a314f831a865dd4394f39770bdce163795c753e4f94b",
+  "sourceMapCapability": {
+    "name": "source-map",
+    "version": "0.6.1",
+    "integrity": "sha512-UjgapumWlbMhkBgzT7Ykc5YXUT46F0iKu8SGXq0bcwP5dz/h0Plj6enJqjz1Zbq2l5WaqYnrVbwWOWMyF3F47g==",
+    "tarballSha256": "bdbca10d17ff5a5802d5acfc7b2f22f9f9bf587632a95650d3c5f513c7092b86",
+    "tarballBytes": 199644,
+    "suppliedFromExistingLockedOptionalEntry": true,
+    "installedWithOptionalDependencies": true
+  },
+  "firstFailedReferenceAttempt": {
+    "path": "/private/tmp/vize-upstream-result-reference-bundle-20261203",
+    "frozenBundleProduced": false,
+    "firstFailure": "canonical-less-0: required optional source-map was absent",
+    "failurePreserved": true
+  },
+  "secondFailedReferenceAttempt": {
+    "path": "/private/tmp/vize-upstream-result-reference-bundle-20261203-02",
+    "frozenBundleProduced": false,
+    "firstFailure": "error-less: undefined native extract slots were not JSON values",
+    "failurePreserved": true
+  },
+  "diagnosticNativeRepresentation": "independent per-type AST; undefined/nonfinite values are not ordinary JSON scalars",
+  "fixtureSha256": "c8f2461d48f0c9608349ecf8ad4e1229ff287bef08815100fbcdc0a9b91acfe7",
+  "referenceSourceSha256": "20677e1f5cb27a59eec61121581b72b2d1182db19b4ccf1a4a94ce8a77209fb8",
+  "referenceCases": 36,
+  "compiledCases": 32,
+  "domainErrorCases": 4,
+  "providerDialects": [
+    "scss",
+    "sass",
+    "less",
+    "stylus"
+  ],
+  "rows": [
+    {
+      "kind": "compiled",
+      "caseId": "canonical-scss-0",
+      "file": "/tmp/vize-upstream-result-reference-project-20261203-03/canonical-scss-0/canonical-scss-0.vue",
+      "language": "scss",
+      "body": "$gap: 2px; .card { width: $gap; }",
+      "css": ".card {\n  width: 2px;\n}",
+      "rawMap": "{\"version\":3,\"sourceRoot\":\"\",\"sources\":[\"file:///tmp/vize-upstream-result-reference-project-20261203-03/canonical-scss-0/canonical-scss-0.vue\"],\"names\":[],\"mappings\":\"AAAW;EAAQ\",\"sourcesContent\":[\"$gap: 2px; .card { width: $gap; }\"]}",
+      "parsedMap": {
+        "version": 3,
+        "sourceRoot": "",
+        "sources": [
+          "file:///tmp/vize-upstream-result-reference-project-20261203-03/canonical-scss-0/canonical-scss-0.vue"
+        ],
+        "names": [],
+        "mappings": "AAAW;EAAQ",
+        "sourcesContent": [
+          "$gap: 2px; .card { width: $gap; }"
+        ]
+      },
+      "reportedDependencies": [
+        "file:///tmp/vize-upstream-result-reference-project-20261203-03/canonical-scss-0/canonical-scss-0.vue"
+      ]
+    },
+    {
+      "kind": "compiled",
+      "caseId": "canonical-scss-1",
+      "file": "/tmp/vize-upstream-result-reference-project-20261203-03/canonical-scss-1/canonical-scss-1.vue",
+      "language": "scss",
+      "body": "@mixin size { width: 2px; } .card { @include size; }",
+      "css": ".card {\n  width: 2px;\n}",
+      "rawMap": "{\"version\":3,\"sourceRoot\":\"\",\"sources\":[\"file:///tmp/vize-upstream-result-reference-project-20261203-03/canonical-scss-1/canonical-scss-1.vue\"],\"names\":[],\"mappings\":\"AAA4B;EAAd\",\"sourcesContent\":[\"@mixin size { width: 2px; } .card { @include size; }\"]}",
+      "parsedMap": {
+        "version": 3,
+        "sourceRoot": "",
+        "sources": [
+          "file:///tmp/vize-upstream-result-reference-project-20261203-03/canonical-scss-1/canonical-scss-1.vue"
+        ],
+        "names": [],
+        "mappings": "AAA4B;EAAd",
+        "sourcesContent": [
+          "@mixin size { width: 2px; } .card { @include size; }"
+        ]
+      },
+      "reportedDependencies": [
+        "file:///tmp/vize-upstream-result-reference-project-20261203-03/canonical-scss-1/canonical-scss-1.vue"
+      ]
+    },
+    {
+      "kind": "compiled",
+      "caseId": "canonical-scss-2",
+      "file": "/tmp/vize-upstream-result-reference-project-20261203-03/canonical-scss-2/canonical-scss-2.vue",
+      "language": "scss",
+      "body": "$name: card; .#{$name} { width: 2px; }",
+      "css": ".card {\n  width: 2px;\n}",
+      "rawMap": "{\"version\":3,\"sourceRoot\":\"\",\"sources\":[\"file:///tmp/vize-upstream-result-reference-project-20261203-03/canonical-scss-2/canonical-scss-2.vue\"],\"names\":[],\"mappings\":\"AAAa;EAAY\",\"sourcesContent\":[\"$name: card; .#{$name} { width: 2px; }\"]}",
+      "parsedMap": {
+        "version": 3,
+        "sourceRoot": "",
+        "sources": [
+          "file:///tmp/vize-upstream-result-reference-project-20261203-03/canonical-scss-2/canonical-scss-2.vue"
+        ],
+        "names": [],
+        "mappings": "AAAa;EAAY",
+        "sourcesContent": [
+          "$name: card; .#{$name} { width: 2px; }"
+        ]
+      },
+      "reportedDependencies": [
+        "file:///tmp/vize-upstream-result-reference-project-20261203-03/canonical-scss-2/canonical-scss-2.vue"
+      ]
+    },
+    {
+      "kind": "compiled",
+      "caseId": "canonical-scss-3",
+      "file": "/tmp/vize-upstream-result-reference-project-20261203-03/canonical-scss-3/canonical-scss-3.vue",
+      "language": "scss",
+      "body": ".card { .child { width: 2px; } }",
+      "css": ".card .child {\n  width: 2px;\n}",
+      "rawMap": "{\"version\":3,\"sourceRoot\":\"\",\"sources\":[\"file:///tmp/vize-upstream-result-reference-project-20261203-03/canonical-scss-3/canonical-scss-3.vue\"],\"names\":[],\"mappings\":\"AAAQ;EAAS\",\"sourcesContent\":[\".card { .child { width: 2px; } }\"]}",
+      "parsedMap": {
+        "version": 3,
+        "sourceRoot": "",
+        "sources": [
+          "file:///tmp/vize-upstream-result-reference-project-20261203-03/canonical-scss-3/canonical-scss-3.vue"
+        ],
+        "names": [],
+        "mappings": "AAAQ;EAAS",
+        "sourcesContent": [
+          ".card { .child { width: 2px; } }"
+        ]
+      },
+      "reportedDependencies": [
+        "file:///tmp/vize-upstream-result-reference-project-20261203-03/canonical-scss-3/canonical-scss-3.vue"
+      ]
+    },
+    {
+      "kind": "compiled",
+      "caseId": "canonical-sass-0",
+      "file": "/tmp/vize-upstream-result-reference-project-20261203-03/canonical-sass-0/canonical-sass-0.vue",
+      "language": "sass",
+      "body": "$gap: 2px\n.card\n  width: $gap\n",
+      "css": ".card {\n  width: 2px;\n}",
+      "rawMap": "{\"version\":3,\"sourceRoot\":\"\",\"sources\":[\"file:///tmp/vize-upstream-result-reference-project-20261203-03/canonical-sass-0/canonical-sass-0.vue\"],\"names\":[],\"mappings\":\"AACA;EACE,OAFI\",\"sourcesContent\":[\"$gap: 2px\\n.card\\n  width: $gap\\n\"]}",
+      "parsedMap": {
+        "version": 3,
+        "sourceRoot": "",
+        "sources": [
+          "file:///tmp/vize-upstream-result-reference-project-20261203-03/canonical-sass-0/canonical-sass-0.vue"
+        ],
+        "names": [],
+        "mappings": "AACA;EACE,OAFI",
+        "sourcesContent": [
+          "$gap: 2px\n.card\n  width: $gap\n"
+        ]
+      },
+      "reportedDependencies": [
+        "file:///tmp/vize-upstream-result-reference-project-20261203-03/canonical-sass-0/canonical-sass-0.vue"
+      ]
+    },
+    {
+      "kind": "compiled",
+      "caseId": "canonical-sass-1",
+      "file": "/tmp/vize-upstream-result-reference-project-20261203-03/canonical-sass-1/canonical-sass-1.vue",
+      "language": "sass",
+      "body": "=size\n  width: 2px\n.card\n  +size\n",
+      "css": ".card {\n  width: 2px;\n}",
+      "rawMap": "{\"version\":3,\"sourceRoot\":\"\",\"sources\":[\"file:///tmp/vize-upstream-result-reference-project-20261203-03/canonical-sass-1/canonical-sass-1.vue\"],\"names\":[],\"mappings\":\"AAEA;EADE\",\"sourcesContent\":[\"=size\\n  width: 2px\\n.card\\n  +size\\n\"]}",
+      "parsedMap": {
+        "version": 3,
+        "sourceRoot": "",
+        "sources": [
+          "file:///tmp/vize-upstream-result-reference-project-20261203-03/canonical-sass-1/canonical-sass-1.vue"
+        ],
+        "names": [],
+        "mappings": "AAEA;EADE",
+        "sourcesContent": [
+          "=size\n  width: 2px\n.card\n  +size\n"
+        ]
+      },
+      "reportedDependencies": [
+        "file:///tmp/vize-upstream-result-reference-project-20261203-03/canonical-sass-1/canonical-sass-1.vue"
+      ]
+    },
+    {
+      "kind": "compiled",
+      "caseId": "canonical-sass-2",
+      "file": "/tmp/vize-upstream-result-reference-project-20261203-03/canonical-sass-2/canonical-sass-2.vue",
+      "language": "sass",
+      "body": "$name: card\n.#{$name}\n  width: 2px\n",
+      "css": ".card {\n  width: 2px;\n}",
+      "rawMap": "{\"version\":3,\"sourceRoot\":\"\",\"sources\":[\"file:///tmp/vize-upstream-result-reference-project-20261203-03/canonical-sass-2/canonical-sass-2.vue\"],\"names\":[],\"mappings\":\"AACA;EACE\",\"sourcesContent\":[\"$name: card\\n.#{$name}\\n  width: 2px\\n\"]}",
+      "parsedMap": {
+        "version": 3,
+        "sourceRoot": "",
+        "sources": [
+          "file:///tmp/vize-upstream-result-reference-project-20261203-03/canonical-sass-2/canonical-sass-2.vue"
+        ],
+        "names": [],
+        "mappings": "AACA;EACE",
+        "sourcesContent": [
+          "$name: card\n.#{$name}\n  width: 2px\n"
+        ]
+      },
+      "reportedDependencies": [
+        "file:///tmp/vize-upstream-result-reference-project-20261203-03/canonical-sass-2/canonical-sass-2.vue"
+      ]
+    },
+    {
+      "kind": "compiled",
+      "caseId": "canonical-sass-3",
+      "file": "/tmp/vize-upstream-result-reference-project-20261203-03/canonical-sass-3/canonical-sass-3.vue",
+      "language": "sass",
+      "body": ".card\n  .child\n    width: 2px\n",
+      "css": ".card .child {\n  width: 2px;\n}",
+      "rawMap": "{\"version\":3,\"sourceRoot\":\"\",\"sources\":[\"file:///tmp/vize-upstream-result-reference-project-20261203-03/canonical-sass-3/canonical-sass-3.vue\"],\"names\":[],\"mappings\":\"AACE;EACE\",\"sourcesContent\":[\".card\\n  .child\\n    width: 2px\\n\"]}",
+      "parsedMap": {
+        "version": 3,
+        "sourceRoot": "",
+        "sources": [
+          "file:///tmp/vize-upstream-result-reference-project-20261203-03/canonical-sass-3/canonical-sass-3.vue"
+        ],
+        "names": [],
+        "mappings": "AACE;EACE",
+        "sourcesContent": [
+          ".card\n  .child\n    width: 2px\n"
+        ]
+      },
+      "reportedDependencies": [
+        "file:///tmp/vize-upstream-result-reference-project-20261203-03/canonical-sass-3/canonical-sass-3.vue"
+      ]
+    },
+    {
+      "kind": "compiled",
+      "caseId": "canonical-less-0",
+      "file": "/tmp/vize-upstream-result-reference-project-20261203-03/canonical-less-0/canonical-less-0.vue",
+      "language": "less",
+      "body": "@gap: 2px; .card { width: @gap; }",
+      "css": ".card {\n  width: 2px;\n}\n",
+      "rawMap": "{\"version\":3,\"sources\":[\"canonical-less-0.vue\"],\"names\":[],\"mappings\":\"AAAW;EAAQ,UAAA\",\"sourcesContent\":[\"@gap: 2px; .card { width: @gap; }\"]}",
+      "parsedMap": {
+        "version": 3,
+        "sources": [
+          "canonical-less-0.vue"
+        ],
+        "names": [],
+        "mappings": "AAAW;EAAQ,UAAA",
+        "sourcesContent": [
+          "@gap: 2px; .card { width: @gap; }"
+        ]
+      },
+      "reportedDependencies": []
+    },
+    {
+      "kind": "compiled",
+      "caseId": "canonical-less-1",
+      "file": "/tmp/vize-upstream-result-reference-project-20261203-03/canonical-less-1/canonical-less-1.vue",
+      "language": "less",
+      "body": ".size() { width: 2px; } .card { .size(); }",
+      "css": ".card {\n  width: 2px;\n}\n",
+      "rawMap": "{\"version\":3,\"sources\":[\"canonical-less-1.vue\"],\"names\":[],\"mappings\":\"AAAwB;EAAd,UAAA\",\"sourcesContent\":[\".size() { width: 2px; } .card { .size(); }\"]}",
+      "parsedMap": {
+        "version": 3,
+        "sources": [
+          "canonical-less-1.vue"
+        ],
+        "names": [],
+        "mappings": "AAAwB;EAAd,UAAA",
+        "sourcesContent": [
+          ".size() { width: 2px; } .card { .size(); }"
+        ]
+      },
+      "reportedDependencies": []
+    },
+    {
+      "kind": "compiled",
+      "caseId": "canonical-less-2",
+      "file": "/tmp/vize-upstream-result-reference-project-20261203-03/canonical-less-2/canonical-less-2.vue",
+      "language": "less",
+      "body": "@name: card; .@{name} { width: 2px; }",
+      "css": ".card {\n  width: 2px;\n}\n",
+      "rawMap": "{\"version\":3,\"sources\":[\"canonical-less-2.vue\"],\"names\":[],\"mappings\":\"AAAc;EAAU,UAAA\",\"sourcesContent\":[\"@name: card; .@{name} { width: 2px; }\"]}",
+      "parsedMap": {
+        "version": 3,
+        "sources": [
+          "canonical-less-2.vue"
+        ],
+        "names": [],
+        "mappings": "AAAc;EAAU,UAAA",
+        "sourcesContent": [
+          "@name: card; .@{name} { width: 2px; }"
+        ]
+      },
+      "reportedDependencies": []
+    },
+    {
+      "kind": "compiled",
+      "caseId": "canonical-less-3",
+      "file": "/tmp/vize-upstream-result-reference-project-20261203-03/canonical-less-3/canonical-less-3.vue",
+      "language": "less",
+      "body": ".card { .child { width: 2px; } }",
+      "css": ".card .child {\n  width: 2px;\n}\n",
+      "rawMap": "{\"version\":3,\"sources\":[\"canonical-less-3.vue\"],\"names\":[],\"mappings\":\"AAAA,KAAQ;EAAS,UAAA\",\"sourcesContent\":[\".card { .child { width: 2px; } }\"]}",
+      "parsedMap": {
+        "version": 3,
+        "sources": [
+          "canonical-less-3.vue"
+        ],
+        "names": [],
+        "mappings": "AAAA,KAAQ;EAAS,UAAA",
+        "sourcesContent": [
+          ".card { .child { width: 2px; } }"
+        ]
+      },
+      "reportedDependencies": []
+    },
+    {
+      "kind": "compiled",
+      "caseId": "canonical-stylus-0",
+      "file": "/tmp/vize-upstream-result-reference-project-20261203-03/canonical-stylus-0/canonical-stylus-0.vue",
+      "language": "stylus",
+      "body": "gap = 2px\n.card\n  width gap\n",
+      "css": ".card {\n  width: 2px;\n}\n",
+      "rawMap": "{\"version\":3,\"sources\":[\"canonical-stylus-0.vue\"],\"names\":[],\"mappings\":\"AACA;EACE,OAAM,IAAN\",\"file\":\"canonical-stylus-0.css\"}",
+      "parsedMap": {
+        "version": 3,
+        "sources": [
+          "canonical-stylus-0.vue"
+        ],
+        "names": [],
+        "mappings": "AACA;EACE,OAAM,IAAN",
+        "file": "canonical-stylus-0.css"
+      },
+      "reportedDependencies": null
+    },
+    {
+      "kind": "compiled",
+      "caseId": "canonical-stylus-1",
+      "file": "/tmp/vize-upstream-result-reference-project-20261203-03/canonical-stylus-1/canonical-stylus-1.vue",
+      "language": "stylus",
+      "body": "size(n)\n  width n\n.card\n  size(2px)\n",
+      "css": ".card {\n  width: 2px;\n}\n",
+      "rawMap": "{\"version\":3,\"sources\":[\"canonical-stylus-1.vue\"],\"names\":[],\"mappings\":\"AAEA;EADE,OAAM,IAAN\",\"file\":\"canonical-stylus-1.css\"}",
+      "parsedMap": {
+        "version": 3,
+        "sources": [
+          "canonical-stylus-1.vue"
+        ],
+        "names": [],
+        "mappings": "AAEA;EADE,OAAM,IAAN",
+        "file": "canonical-stylus-1.css"
+      },
+      "reportedDependencies": null
+    },
+    {
+      "kind": "compiled",
+      "caseId": "canonical-stylus-2",
+      "file": "/tmp/vize-upstream-result-reference-project-20261203-03/canonical-stylus-2/canonical-stylus-2.vue",
+      "language": "stylus",
+      "body": "name = 'card'\n.{name}\n  width 2px\n",
+      "css": ".card {\n  width: 2px;\n}\n",
+      "rawMap": "{\"version\":3,\"sources\":[\"canonical-stylus-2.vue\"],\"names\":[],\"mappings\":\"AACA;EACE,OAAM,IAAN\",\"file\":\"canonical-stylus-2.css\"}",
+      "parsedMap": {
+        "version": 3,
+        "sources": [
+          "canonical-stylus-2.vue"
+        ],
+        "names": [],
+        "mappings": "AACA;EACE,OAAM,IAAN",
+        "file": "canonical-stylus-2.css"
+      },
+      "reportedDependencies": null
+    },
+    {
+      "kind": "compiled",
+      "caseId": "canonical-stylus-3",
+      "file": "/tmp/vize-upstream-result-reference-project-20261203-03/canonical-stylus-3/canonical-stylus-3.vue",
+      "language": "stylus",
+      "body": ".card\n  .child\n    width 2px\n",
+      "css": ".card .child {\n  width: 2px;\n}\n",
+      "rawMap": "{\"version\":3,\"sources\":[\"canonical-stylus-3.vue\"],\"names\":[],\"mappings\":\"AACE;EACE,OAAM,IAAN\",\"file\":\"canonical-stylus-3.css\"}",
+      "parsedMap": {
+        "version": 3,
+        "sources": [
+          "canonical-stylus-3.vue"
+        ],
+        "names": [],
+        "mappings": "AACE;EACE,OAAM,IAAN",
+        "file": "canonical-stylus-3.css"
+      },
+      "reportedDependencies": null
+    },
+    {
+      "kind": "compiled",
+      "caseId": "alias-scss",
+      "file": "/tmp/vize-upstream-result-reference-project-20261203-03/alias-scss/alias-scss.vue",
+      "language": "scss",
+      "body": "$gap: 2px; .card { width: $gap; }",
+      "css": ".card {\n  width: 2px;\n}",
+      "rawMap": "{\"version\":3,\"sourceRoot\":\"\",\"sources\":[\"file:///tmp/vize-upstream-result-reference-project-20261203-03/alias-scss/alias-scss.vue\"],\"names\":[],\"mappings\":\"AAAW;EAAQ\",\"sourcesContent\":[\"$gap: 2px; .card { width: $gap; }\"]}",
+      "parsedMap": {
+        "version": 3,
+        "sourceRoot": "",
+        "sources": [
+          "file:///tmp/vize-upstream-result-reference-project-20261203-03/alias-scss/alias-scss.vue"
+        ],
+        "names": [],
+        "mappings": "AAAW;EAAQ",
+        "sourcesContent": [
+          "$gap: 2px; .card { width: $gap; }"
+        ]
+      },
+      "reportedDependencies": [
+        "file:///tmp/vize-upstream-result-reference-project-20261203-03/alias-scss/alias-scss.vue"
+      ]
+    },
+    {
+      "kind": "error",
+      "caseId": "error-scss",
+      "file": "/tmp/vize-upstream-result-reference-project-20261203-03/error-scss/error-scss.vue",
+      "language": "scss",
+      "body": ".card { width: ( }",
+      "error": {
+        "text": "expected \")\".\n  ╷\n1 │ .card { width: ( }\n  │                  ^\n  ╵\n  /tmp/vize-upstream-result-reference-project-20261203-03/error-scss/error-scss.vue 1:18  root stylesheet",
+        "message": "expected \")\".\n  ╷\n1 │ .card { width: ( }\n  │                  ^\n  ╵\n  /tmp/vize-upstream-result-reference-project-20261203-03/error-scss/error-scss.vue 1:18  root stylesheet",
+        "name": "Error",
+        "stack": "Error: expected \")\".\n  ╷\n1 │ .card { width: ( }\n  │                  ^\n  ╵\n  /tmp/vize-upstream-result-reference-project-20261203-03/error-scss/error-scss.vue 1:18  root stylesheet\n    at Object.wrapException (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/sass/sass.dart.js:2353:47)\n    at SpanScanner.error$3$length$position (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/sass/sass.dart.js:90350:15)\n    at SpanScanner._fail$1 (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/sass/sass.dart.js:90493:12)\n    at SpanScanner.expectChar$2$name (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/sass/sass.dart.js:90431:12)\n    at SpanScanner.expectChar$1 (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/sass/sass.dart.js:90434:19)\n    at ScssParser0.parentheses$0 (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/sass/sass.dart.js:130092:14)\n    at ScssParser0._stylesheet0$_singleExpression$0 (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/sass/sass.dart.js:129784:22)\n    at ScssParser0._stylesheet0$_expression$4$bracketList$consumeNewlines$singleEquals$until (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/sass/sass.dart.js:129106:40)\n    at ScssParser0._stylesheet0$_expression$0 (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/sass/sass.dart.js:129739:19)\n    at ScssParser0._stylesheet0$_declarationOrBuffer$0 (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/sass/sass.dart.js:127889:23)",
+        "rawInspection": "sass.Exception [Error]: expected \")\".\n  ╷\n1 │ .card { width: ( }\n  │                  ^\n  ╵\n  /tmp/vize-upstream-result-reference-project-20261203-03/error-scss/error-scss.vue 1:18  root stylesheet\n    at Object.wrapException (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/sass/sass.dart.js:2353:47)\n    at SpanScanner.error$3$length$position (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/sass/sass.dart.js:90350:15)\n    at SpanScanner._fail$1 (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/sass/sass.dart.js:90493:12)\n    at SpanScanner.expectChar$2$name (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/sass/sass.dart.js:90431:12)\n    at SpanScanner.expectChar$1 (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/sass/sass.dart.js:90434:19)\n    at ScssParser0.parentheses$0 (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/sass/sass.dart.js:130092:14)\n    at ScssParser0._stylesheet0$_singleExpression$0 (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/sass/sass.dart.js:129784:22)\n    at ScssParser0._stylesheet0$_expression$4$bracketList$consumeNewlines$singleEquals$until (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/sass/sass.dart.js:129106:40)\n    at ScssParser0._stylesheet0$_expression$0 (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/sass/sass.dart.js:129739:19)\n    at ScssParser0._stylesheet0$_declarationOrBuffer$0 (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/sass/sass.dart.js:127889:23)",
+        "publicNativeFields": {
+          "sassMessage": {
+            "kind": "string",
+            "text": "expected \")\"."
+          },
+          "sassStack": {
+            "kind": "string",
+            "text": "/tmp/vize-upstream-result-reference-project-20261203-03/error-scss/error-scss.vue 1:18  root stylesheet\n"
+          },
+          "span": {
+            "text": "",
+            "url": "file:///tmp/vize-upstream-result-reference-project-20261203-03/error-scss/error-scss.vue",
+            "start": {
+              "offset": 17,
+              "line": 0,
+              "column": 17
+            },
+            "end": {
+              "offset": 17,
+              "line": 0,
+              "column": 17
+            }
+          }
+        },
+        "ownPropertyNames": [
+          "stack",
+          "message",
+          "_dartException"
+        ],
+        "stackNormalization": "none; full raw caller frames retained and not yet producer-qualified"
+      }
+    },
+    {
+      "kind": "compiled",
+      "caseId": "import-scss",
+      "file": "/tmp/vize-upstream-result-reference-project-20261203-03/import-scss/import-scss.vue",
+      "language": "scss",
+      "body": "@use \"./dep.scss\" as d; .card { width: d.$gap; }",
+      "css": ".imported {\n  color: red;\n}\n\n.card {\n  width: 2px;\n}",
+      "rawMap": "{\"version\":3,\"sourceRoot\":\"\",\"sources\":[\"file:///tmp/vize-upstream-result-reference-project-20261203-03/import-scss/dep.scss\",\"file:///tmp/vize-upstream-result-reference-project-20261203-03/import-scss/import-scss.vue\"],\"names\":[],\"mappings\":\"AAAW;EAAY;;;ACAC;EAAQ\",\"sourcesContent\":[\"$gap: 2px; .imported { color: red; }\",\"@use \\\"./dep.scss\\\" as d; .card { width: d.$gap; }\"]}",
+      "parsedMap": {
+        "version": 3,
+        "sourceRoot": "",
+        "sources": [
+          "file:///tmp/vize-upstream-result-reference-project-20261203-03/import-scss/dep.scss",
+          "file:///tmp/vize-upstream-result-reference-project-20261203-03/import-scss/import-scss.vue"
+        ],
+        "names": [],
+        "mappings": "AAAW;EAAY;;;ACAC;EAAQ",
+        "sourcesContent": [
+          "$gap: 2px; .imported { color: red; }",
+          "@use \"./dep.scss\" as d; .card { width: d.$gap; }"
+        ]
+      },
+      "reportedDependencies": [
+        "file:///tmp/vize-upstream-result-reference-project-20261203-03/import-scss/import-scss.vue",
+        "file:///tmp/vize-upstream-result-reference-project-20261203-03/import-scss/dep.scss"
+      ]
+    },
+    {
+      "kind": "compiled",
+      "caseId": "empty-scss",
+      "file": "/tmp/vize-upstream-result-reference-project-20261203-03/empty-scss/empty-scss.vue",
+      "language": "scss",
+      "body": "",
+      "css": "",
+      "rawMap": "{\"version\":3,\"sourceRoot\":\"\",\"sources\":[],\"names\":[],\"mappings\":\"\",\"sourcesContent\":[]}",
+      "parsedMap": {
+        "version": 3,
+        "sourceRoot": "",
+        "sources": [],
+        "names": [],
+        "mappings": "",
+        "sourcesContent": []
+      },
+      "reportedDependencies": [
+        "file:///tmp/vize-upstream-result-reference-project-20261203-03/empty-scss/empty-scss.vue"
+      ]
+    },
+    {
+      "kind": "compiled",
+      "caseId": "unicode-scss",
+      "file": "/tmp/vize-upstream-result-reference-project-20261203-03/unicode-scss/雪😀%#?.vue",
+      "language": "scss",
+      "body": ".雪😀 { content: \"🌸\"; width: 2px; }\r\n",
+      "css": "@charset \"UTF-8\";\n.雪😀 {\n  content: \"🌸\";\n  width: 2px;\n}",
+      "rawMap": "{\"version\":3,\"sourceRoot\":\"\",\"sources\":[\"file:///tmp/vize-upstream-result-reference-project-20261203-03/unicode-scss/%E9%9B%AA%F0%9F%98%80%25%23%3F.vue\"],\"names\":[],\"mappings\":\";AAAA;EAAO;EAAe\",\"sourcesContent\":[\".雪😀 { content: \\\"🌸\\\"; width: 2px; }\\r\\n\"]}",
+      "parsedMap": {
+        "version": 3,
+        "sourceRoot": "",
+        "sources": [
+          "file:///tmp/vize-upstream-result-reference-project-20261203-03/unicode-scss/%E9%9B%AA%F0%9F%98%80%25%23%3F.vue"
+        ],
+        "names": [],
+        "mappings": ";AAAA;EAAO;EAAe",
+        "sourcesContent": [
+          ".雪😀 { content: \"🌸\"; width: 2px; }\r\n"
+        ]
+      },
+      "reportedDependencies": [
+        "file:///tmp/vize-upstream-result-reference-project-20261203-03/unicode-scss/%E9%9B%AA%F0%9F%98%80%25%23%3F.vue"
+      ]
+    },
+    {
+      "kind": "compiled",
+      "caseId": "alias-sass",
+      "file": "/tmp/vize-upstream-result-reference-project-20261203-03/alias-sass/alias-sass.vue",
+      "language": "sass",
+      "body": "$gap: 2px\n.card\n  width: $gap\n",
+      "css": ".card {\n  width: 2px;\n}",
+      "rawMap": "{\"version\":3,\"sourceRoot\":\"\",\"sources\":[\"file:///tmp/vize-upstream-result-reference-project-20261203-03/alias-sass/alias-sass.vue\"],\"names\":[],\"mappings\":\"AACA;EACE,OAFI\",\"sourcesContent\":[\"$gap: 2px\\n.card\\n  width: $gap\\n\"]}",
+      "parsedMap": {
+        "version": 3,
+        "sourceRoot": "",
+        "sources": [
+          "file:///tmp/vize-upstream-result-reference-project-20261203-03/alias-sass/alias-sass.vue"
+        ],
+        "names": [],
+        "mappings": "AACA;EACE,OAFI",
+        "sourcesContent": [
+          "$gap: 2px\n.card\n  width: $gap\n"
+        ]
+      },
+      "reportedDependencies": [
+        "file:///tmp/vize-upstream-result-reference-project-20261203-03/alias-sass/alias-sass.vue"
+      ]
+    },
+    {
+      "kind": "error",
+      "caseId": "error-sass",
+      "file": "/tmp/vize-upstream-result-reference-project-20261203-03/error-sass/error-sass.vue",
+      "language": "sass",
+      "body": ".card\n  width: (\n",
+      "error": {
+        "text": "expected \")\".\n  ╷\n2 │   width: (\n  │           ^\n  ╵\n  /tmp/vize-upstream-result-reference-project-20261203-03/error-sass/error-sass.vue 2:11  root stylesheet",
+        "message": "expected \")\".\n  ╷\n2 │   width: (\n  │           ^\n  ╵\n  /tmp/vize-upstream-result-reference-project-20261203-03/error-sass/error-sass.vue 2:11  root stylesheet",
+        "name": "Error",
+        "stack": "Error: expected \")\".\n  ╷\n2 │   width: (\n  │           ^\n  ╵\n  /tmp/vize-upstream-result-reference-project-20261203-03/error-sass/error-sass.vue 2:11  root stylesheet\n    at Object.wrapException (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/sass/sass.dart.js:2353:47)\n    at SpanScanner.error$3$length$position (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/sass/sass.dart.js:90350:15)\n    at SpanScanner._fail$1 (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/sass/sass.dart.js:90493:12)\n    at SpanScanner.expectChar$2$name (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/sass/sass.dart.js:90431:12)\n    at SpanScanner.expectChar$1 (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/sass/sass.dart.js:90434:19)\n    at SassParser0.parentheses$0 (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/sass/sass.dart.js:130092:14)\n    at SassParser0._stylesheet0$_singleExpression$0 (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/sass/sass.dart.js:129784:22)\n    at SassParser0._stylesheet0$_expression$4$bracketList$consumeNewlines$singleEquals$until (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/sass/sass.dart.js:129106:40)\n    at SassParser0._stylesheet0$_expression$0 (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/sass/sass.dart.js:129739:19)\n    at SassParser0._stylesheet0$_declarationOrBuffer$0 (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/sass/sass.dart.js:127889:23)",
+        "rawInspection": "sass.Exception [Error]: expected \")\".\n  ╷\n2 │   width: (\n  │           ^\n  ╵\n  /tmp/vize-upstream-result-reference-project-20261203-03/error-sass/error-sass.vue 2:11  root stylesheet\n    at Object.wrapException (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/sass/sass.dart.js:2353:47)\n    at SpanScanner.error$3$length$position (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/sass/sass.dart.js:90350:15)\n    at SpanScanner._fail$1 (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/sass/sass.dart.js:90493:12)\n    at SpanScanner.expectChar$2$name (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/sass/sass.dart.js:90431:12)\n    at SpanScanner.expectChar$1 (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/sass/sass.dart.js:90434:19)\n    at SassParser0.parentheses$0 (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/sass/sass.dart.js:130092:14)\n    at SassParser0._stylesheet0$_singleExpression$0 (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/sass/sass.dart.js:129784:22)\n    at SassParser0._stylesheet0$_expression$4$bracketList$consumeNewlines$singleEquals$until (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/sass/sass.dart.js:129106:40)\n    at SassParser0._stylesheet0$_expression$0 (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/sass/sass.dart.js:129739:19)\n    at SassParser0._stylesheet0$_declarationOrBuffer$0 (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/sass/sass.dart.js:127889:23)",
+        "publicNativeFields": {
+          "sassMessage": {
+            "kind": "string",
+            "text": "expected \")\"."
+          },
+          "sassStack": {
+            "kind": "string",
+            "text": "/tmp/vize-upstream-result-reference-project-20261203-03/error-sass/error-sass.vue 2:11  root stylesheet\n"
+          },
+          "span": {
+            "text": "",
+            "url": "file:///tmp/vize-upstream-result-reference-project-20261203-03/error-sass/error-sass.vue",
+            "start": {
+              "offset": 16,
+              "line": 1,
+              "column": 10
+            },
+            "end": {
+              "offset": 16,
+              "line": 1,
+              "column": 10
+            }
+          }
+        },
+        "ownPropertyNames": [
+          "stack",
+          "message",
+          "_dartException"
+        ],
+        "stackNormalization": "none; full raw caller frames retained and not yet producer-qualified"
+      }
+    },
+    {
+      "kind": "compiled",
+      "caseId": "import-sass",
+      "file": "/tmp/vize-upstream-result-reference-project-20261203-03/import-sass/import-sass.vue",
+      "language": "sass",
+      "body": "@use \"./dep.sass\" as d\n.card\n  width: d.$gap\n",
+      "css": ".imported {\n  color: red;\n}\n\n.card {\n  width: 2px;\n}",
+      "rawMap": "{\"version\":3,\"sourceRoot\":\"\",\"sources\":[\"file:///tmp/vize-upstream-result-reference-project-20261203-03/import-sass/dep.sass\",\"file:///tmp/vize-upstream-result-reference-project-20261203-03/import-sass/import-sass.vue\"],\"names\":[],\"mappings\":\"AACA;EACE;;;ACDF;EACE,ODFI\",\"sourcesContent\":[\"$gap: 2px\\n.imported\\n  color: red\\n\",\"@use \\\"./dep.sass\\\" as d\\n.card\\n  width: d.$gap\\n\"]}",
+      "parsedMap": {
+        "version": 3,
+        "sourceRoot": "",
+        "sources": [
+          "file:///tmp/vize-upstream-result-reference-project-20261203-03/import-sass/dep.sass",
+          "file:///tmp/vize-upstream-result-reference-project-20261203-03/import-sass/import-sass.vue"
+        ],
+        "names": [],
+        "mappings": "AACA;EACE;;;ACDF;EACE,ODFI",
+        "sourcesContent": [
+          "$gap: 2px\n.imported\n  color: red\n",
+          "@use \"./dep.sass\" as d\n.card\n  width: d.$gap\n"
+        ]
+      },
+      "reportedDependencies": [
+        "file:///tmp/vize-upstream-result-reference-project-20261203-03/import-sass/import-sass.vue",
+        "file:///tmp/vize-upstream-result-reference-project-20261203-03/import-sass/dep.sass"
+      ]
+    },
+    {
+      "kind": "compiled",
+      "caseId": "empty-sass",
+      "file": "/tmp/vize-upstream-result-reference-project-20261203-03/empty-sass/empty-sass.vue",
+      "language": "sass",
+      "body": "",
+      "css": "",
+      "rawMap": "{\"version\":3,\"sourceRoot\":\"\",\"sources\":[],\"names\":[],\"mappings\":\"\",\"sourcesContent\":[]}",
+      "parsedMap": {
+        "version": 3,
+        "sourceRoot": "",
+        "sources": [],
+        "names": [],
+        "mappings": "",
+        "sourcesContent": []
+      },
+      "reportedDependencies": [
+        "file:///tmp/vize-upstream-result-reference-project-20261203-03/empty-sass/empty-sass.vue"
+      ]
+    },
+    {
+      "kind": "compiled",
+      "caseId": "unicode-sass",
+      "file": "/tmp/vize-upstream-result-reference-project-20261203-03/unicode-sass/雪😀%#?.vue",
+      "language": "sass",
+      "body": ".雪😀\r\n  content: \"🌸\"\r\n  width: 2px\r\n",
+      "css": "@charset \"UTF-8\";\n.雪😀 {\n  content: \"🌸\";\n  width: 2px;\n}",
+      "rawMap": "{\"version\":3,\"sourceRoot\":\"\",\"sources\":[\"file:///tmp/vize-upstream-result-reference-project-20261203-03/unicode-sass/%E9%9B%AA%F0%9F%98%80%25%23%3F.vue\"],\"names\":[],\"mappings\":\";AAAA;EACE;EACA\",\"sourcesContent\":[\".雪😀\\r\\n  content: \\\"🌸\\\"\\r\\n  width: 2px\\r\\n\"]}",
+      "parsedMap": {
+        "version": 3,
+        "sourceRoot": "",
+        "sources": [
+          "file:///tmp/vize-upstream-result-reference-project-20261203-03/unicode-sass/%E9%9B%AA%F0%9F%98%80%25%23%3F.vue"
+        ],
+        "names": [],
+        "mappings": ";AAAA;EACE;EACA",
+        "sourcesContent": [
+          ".雪😀\r\n  content: \"🌸\"\r\n  width: 2px\r\n"
+        ]
+      },
+      "reportedDependencies": [
+        "file:///tmp/vize-upstream-result-reference-project-20261203-03/unicode-sass/%E9%9B%AA%F0%9F%98%80%25%23%3F.vue"
+      ]
+    },
+    {
+      "kind": "compiled",
+      "caseId": "alias-less",
+      "file": "/tmp/vize-upstream-result-reference-project-20261203-03/alias-less/alias-less.vue",
+      "language": "less",
+      "body": "@gap: 2px; .card { width: @gap; }",
+      "css": ".card {\n  width: 2px;\n}\n",
+      "rawMap": "{\"version\":3,\"sources\":[\"alias-less.vue\"],\"names\":[],\"mappings\":\"AAAW;EAAQ,UAAA\",\"sourcesContent\":[\"@gap: 2px; .card { width: @gap; }\"]}",
+      "parsedMap": {
+        "version": 3,
+        "sources": [
+          "alias-less.vue"
+        ],
+        "names": [],
+        "mappings": "AAAW;EAAQ,UAAA",
+        "sourcesContent": [
+          "@gap: 2px; .card { width: @gap; }"
+        ]
+      },
+      "reportedDependencies": []
+    },
+    {
+      "kind": "error",
+      "caseId": "error-less",
+      "file": "/tmp/vize-upstream-result-reference-project-20261203-03/error-less/error-less.vue",
+      "language": "less",
+      "body": ".card { width: @absent; }",
+      "error": {
+        "text": "NameError: variable @absent is undefined in /tmp/vize-upstream-result-reference-project-20261203-03/error-less/error-less.vue on line 1, column 16:\n1 .card { width: @absent; }\n",
+        "message": "variable @absent is undefined",
+        "name": "Error",
+        "stack": null,
+        "rawInspection": "[LessError: variable @absent is undefined] {\n  type: 'Name',\n  filename: '/tmp/vize-upstream-result-reference-project-20261203-03/error-less/error-less.vue',\n  index: 15,\n  line: 1,\n  column: 15,\n  callLine: NaN,\n  callExtract: undefined,\n  extract: [ undefined, '.card { width: @absent; }', undefined ]\n}",
+        "publicNativeFields": {
+          "type": {
+            "kind": "string",
+            "text": "Name"
+          },
+          "filename": {
+            "kind": "string",
+            "text": "/tmp/vize-upstream-result-reference-project-20261203-03/error-less/error-less.vue"
+          },
+          "line": {
+            "kind": "number",
+            "value": 1
+          },
+          "column": {
+            "kind": "number",
+            "value": 15
+          },
+          "index": {
+            "kind": "number",
+            "value": 15
+          },
+          "callLine": {
+            "kind": "nan"
+          },
+          "callExtract": {
+            "kind": "undefined"
+          },
+          "extract": {
+            "kind": "array",
+            "entries": [
+              {
+                "index": 0,
+                "present": true,
+                "native": {
+                  "kind": "undefined"
+                }
+              },
+              {
+                "index": 1,
+                "present": true,
+                "native": {
+                  "kind": "string",
+                  "text": ".card { width: @absent; }"
+                }
+              },
+              {
+                "index": 2,
+                "present": true,
+                "native": {
+                  "kind": "undefined"
+                }
+              }
+            ]
+          }
+        },
+        "ownPropertyNames": [
+          "message",
+          "stack",
+          "type",
+          "filename",
+          "index",
+          "line",
+          "column",
+          "callLine",
+          "callExtract",
+          "extract"
+        ],
+        "stackNormalization": "none; full raw caller frames retained and not yet producer-qualified"
+      }
+    },
+    {
+      "kind": "compiled",
+      "caseId": "import-less",
+      "file": "/tmp/vize-upstream-result-reference-project-20261203-03/import-less/import-less.vue",
+      "language": "less",
+      "body": "@import \"./dep.less\"; .card { width: @gap; }",
+      "css": ".imported {\n  color: red;\n}\n.card {\n  width: 2px;\n}\n",
+      "rawMap": "{\"version\":3,\"sources\":[\"dep.less\",\"import-less.vue\"],\"names\":[],\"mappings\":\"AAAW;EAAY,UAAA;;ACAD;EAAQ,UAAA\",\"sourcesContent\":[\"@gap: 2px; .imported { color: red; }\",\"@import \\\"./dep.less\\\"; .card { width: @gap; }\"]}",
+      "parsedMap": {
+        "version": 3,
+        "sources": [
+          "dep.less",
+          "import-less.vue"
+        ],
+        "names": [],
+        "mappings": "AAAW;EAAY,UAAA;;ACAD;EAAQ,UAAA",
+        "sourcesContent": [
+          "@gap: 2px; .imported { color: red; }",
+          "@import \"./dep.less\"; .card { width: @gap; }"
+        ]
+      },
+      "reportedDependencies": [
+        "/tmp/vize-upstream-result-reference-project-20261203-03/import-less/dep.less"
+      ]
+    },
+    {
+      "kind": "compiled",
+      "caseId": "empty-less",
+      "file": "/tmp/vize-upstream-result-reference-project-20261203-03/empty-less/empty-less.vue",
+      "language": "less",
+      "body": "",
+      "css": "",
+      "rawMap": null,
+      "parsedMap": null,
+      "reportedDependencies": []
+    },
+    {
+      "kind": "compiled",
+      "caseId": "unicode-less",
+      "file": "/tmp/vize-upstream-result-reference-project-20261203-03/unicode-less/雪😀%#?.vue",
+      "language": "less",
+      "body": ".雪😀 { content: \"🌸\"; width: 2px; }\r\n",
+      "css": ".雪😀 {\n  content: \"🌸\";\n  width: 2px;\n}\n",
+      "rawMap": "{\"version\":3,\"sources\":[\"雪😀%#?.vue\"],\"names\":[],\"mappings\":\"AAAA;EAAO,SAAS,IAAT;EAAe,UAAA\",\"sourcesContent\":[\".雪😀 { content: \\\"🌸\\\"; width: 2px; }\\n\"]}",
+      "parsedMap": {
+        "version": 3,
+        "sources": [
+          "雪😀%#?.vue"
+        ],
+        "names": [],
+        "mappings": "AAAA;EAAO,SAAS,IAAT;EAAe,UAAA",
+        "sourcesContent": [
+          ".雪😀 { content: \"🌸\"; width: 2px; }\n"
+        ]
+      },
+      "reportedDependencies": []
+    },
+    {
+      "kind": "compiled",
+      "caseId": "alias-stylus",
+      "file": "/tmp/vize-upstream-result-reference-project-20261203-03/alias-stylus/alias-stylus.vue",
+      "language": "stylus",
+      "body": "gap = 2px\n.card\n  width gap\n",
+      "css": ".card {\n  width: 2px;\n}\n",
+      "rawMap": "{\"version\":3,\"sources\":[\"alias-stylus.vue\"],\"names\":[],\"mappings\":\"AACA;EACE,OAAM,IAAN\",\"file\":\"alias-stylus.css\"}",
+      "parsedMap": {
+        "version": 3,
+        "sources": [
+          "alias-stylus.vue"
+        ],
+        "names": [],
+        "mappings": "AACA;EACE,OAAM,IAAN",
+        "file": "alias-stylus.css"
+      },
+      "reportedDependencies": null
+    },
+    {
+      "kind": "error",
+      "caseId": "error-stylus",
+      "file": "/tmp/vize-upstream-result-reference-project-20261203-03/error-stylus/error-stylus.vue",
+      "language": "stylus",
+      "body": ".card\n  width (\n",
+      "error": {
+        "text": "ParseError: /tmp/vize-upstream-result-reference-project-20261203-03/error-stylus/error-stylus.vue:3:1\n   1| .card\n   2|   width (\n   3| \n------^\n\nexpected \")\", got \"outdent\"\n",
+        "message": "/tmp/vize-upstream-result-reference-project-20261203-03/error-stylus/error-stylus.vue:3:1\n   1| .card\n   2|   width (\n   3| \n------^\n\nexpected \")\", got \"outdent\"\n",
+        "name": "ParseError",
+        "stack": "ParseError: /tmp/vize-upstream-result-reference-project-20261203-03/error-stylus/error-stylus.vue:3:1\n   1| .card\n   2|   width (\n   3| \n------^\n\nexpected \")\", got \"outdent\"\n\n    at Parser.error (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/stylus/lib/parser.js:252:11)\n    at Parser.expect (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/stylus/lib/parser.js:280:12)\n    at Parser.primary (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/stylus/lib/parser.js:2244:24)\n    at Parser.member (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/stylus/lib/parser.js:2167:21)\n    at Parser.subscript (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/stylus/lib/parser.js:2145:21)\n    at Parser.unary (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/stylus/lib/parser.js:2136:17)\n    at Parser.defined (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/stylus/lib/parser.js:2108:21)\n    at Parser.multiplicative (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/stylus/lib/parser.js:2082:21)\n    at Parser.additive (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/stylus/lib/parser.js:2067:21)\n    at Parser.range (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/stylus/lib/parser.js:2051:21)",
+        "rawInspection": "ParseError: /tmp/vize-upstream-result-reference-project-20261203-03/error-stylus/error-stylus.vue:3:1\n   1| .card\n   2|   width (\n   3| \n------^\n\nexpected \")\", got \"outdent\"\n\n    at Parser.error (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/stylus/lib/parser.js:252:11)\n    at Parser.expect (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/stylus/lib/parser.js:280:12)\n    at Parser.primary (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/stylus/lib/parser.js:2244:24)\n    at Parser.member (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/stylus/lib/parser.js:2167:21)\n    at Parser.subscript (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/stylus/lib/parser.js:2145:21)\n    at Parser.unary (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/stylus/lib/parser.js:2136:17)\n    at Parser.defined (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/stylus/lib/parser.js:2108:21)\n    at Parser.multiplicative (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/stylus/lib/parser.js:2082:21)\n    at Parser.additive (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/stylus/lib/parser.js:2067:21)\n    at Parser.range (/private/tmp/vize-upstream-result-map-references-20261203/node_modules/stylus/lib/parser.js:2051:21)",
+        "publicNativeFields": {},
+        "ownPropertyNames": [
+          "stack",
+          "name",
+          "message"
+        ],
+        "stackNormalization": "none; full raw caller frames retained and not yet producer-qualified"
+      }
+    },
+    {
+      "kind": "compiled",
+      "caseId": "import-stylus",
+      "file": "/tmp/vize-upstream-result-reference-project-20261203-03/import-stylus/import-stylus.vue",
+      "language": "stylus",
+      "body": "@import './dep.styl'\n.card\n  width gap\n",
+      "css": ".imported {\n  color: #f00;\n}\n.card {\n  width: 2px;\n}\n",
+      "rawMap": "{\"version\":3,\"sources\":[\"dep.styl\",\"import-stylus.vue\"],\"names\":[],\"mappings\":\"AACA;EACE,OAAM,KAAN;;ACDF;EACE,OAAM,IAAN\",\"file\":\"import-stylus.css\"}",
+      "parsedMap": {
+        "version": 3,
+        "sources": [
+          "dep.styl",
+          "import-stylus.vue"
+        ],
+        "names": [],
+        "mappings": "AACA;EACE,OAAM,KAAN;;ACDF;EACE,OAAM,IAAN",
+        "file": "import-stylus.css"
+      },
+      "reportedDependencies": null
+    },
+    {
+      "kind": "compiled",
+      "caseId": "empty-stylus",
+      "file": "/tmp/vize-upstream-result-reference-project-20261203-03/empty-stylus/empty-stylus.vue",
+      "language": "stylus",
+      "body": "",
+      "css": "",
+      "rawMap": "{\"version\":3,\"sources\":[],\"names\":[],\"mappings\":\"\",\"file\":\"empty-stylus.css\"}",
+      "parsedMap": {
+        "version": 3,
+        "sources": [],
+        "names": [],
+        "mappings": "",
+        "file": "empty-stylus.css"
+      },
+      "reportedDependencies": null
+    },
+    {
+      "kind": "compiled",
+      "caseId": "unicode-stylus",
+      "file": "/tmp/vize-upstream-result-reference-project-20261203-03/unicode-stylus/雪😀%#?.vue",
+      "language": "stylus",
+      "body": ".雪😀\r\n  content: \"🌸\"\r\n  width: 2px\r\n",
+      "css": ".雪😀 {\n  content: \"🌸\";\n  width: 2px;\n}\n",
+      "rawMap": "{\"version\":3,\"sources\":[\"雪😀%#?.vue\"],\"names\":[],\"mappings\":\"AAAA;EACE,SAAS,KAAT;EACA,OAAO,IAAP\",\"file\":\"雪😀%#?.css\"}",
+      "parsedMap": {
+        "version": 3,
+        "sources": [
+          "雪😀%#?.vue"
+        ],
+        "names": [],
+        "mappings": "AAAA;EACE,SAAS,KAAT;EACA,OAAO,IAAP",
+        "file": "雪😀%#?.css"
+      },
+      "reportedDependencies": null
+    }
+  ],
+  "fullCssAndRawMapsRetained": true,
+  "fullDomainErrorTextAndUnmodifiedStacksRetained": true,
+  "independentReferenceOnly": true,
+  "producerExecuted": false,
+  "rustBuild": false,
+  "producerStackComparisonQualified": false,
+  "mapCompositionQualified": false,
+  "defaultActivation": false,
+  "performanceQualified": false
+}

@@ -1,0 +1,211 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import test from "node:test";
+import { array, json, object, parse, type Json } from "./literal-style-io.ts";
+import { cases } from "./inputs.ts";
+import { compareNative, expectedInput } from "./native-comparison.ts";
+import { diagnosticFromAst, expectedAssociation, hostedReference } from "./reference-contract.ts";
+import {
+  dataPrefix,
+  docNames,
+  referenceInstall,
+  referencePhysicalProject,
+  requestTests,
+  runtimeTests,
+} from "./protocol.ts";
+import { docSummary, selectedSummary } from "./runtime-summary.ts";
+const source =
+  process.env.VIZE_UPSTREAM_PROTOCOL_SOURCE ??
+  resolve(fileURLToPath(new URL("../../../../..", import.meta.url)));
+const input = cases(parse(readFileSync(join(source, dataPrefix, "inputs.json"))));
+const bundle = object(
+  parse(readFileSync(join(source, dataPrefix, "bundle.json"))),
+  "frozen test contract",
+);
+const references = array(bundle.rows, "all frozen rows").map((row, index) => {
+  const fixture = input.at(index);
+  assert(fixture !== undefined);
+  return hostedReference(row, fixture, {
+    installation: referenceInstall,
+    physicalProject: referencePhysicalProject,
+  });
+});
+const providers: Json[] = input.map((row) => ({
+  package: row.language === "scss" || row.language === "sass" ? "sass" : row.language,
+  resolvedEntry: "/synthetic/source-control-only",
+  reportedVersion: "not-native-evidence",
+}));
+function syntheticCapture(): Json {
+  const rows = input.map((row, index) => {
+    const reference = object(references[index], "frozen row");
+    const provider = providers[index];
+    assert(provider !== undefined);
+    let outcome: Json;
+    let wire: Json;
+    let stderr = "";
+    if (row.expected === "compiled") {
+      const association = expectedAssociation(reference.parsedMap, row);
+      outcome = json({
+        kind: "compiled",
+        provider,
+        css: reference.css,
+        rawMap: reference.rawMap,
+        association,
+        reportedDependencies: reference.reportedDependencies,
+      });
+      wire = json({
+        kind: "compiled",
+        provider,
+        output: {
+          css: reference.css,
+          sourceMap: { raw: reference.rawMap, association },
+          reportedDependencies: reference.reportedDependencies,
+        },
+      });
+    } else {
+      const native = object(reference.error, "complete reference error");
+      const fields: Record<string, Json> = {};
+      for (const [name, value] of Object.entries(
+        object(native.publicNativeFields, "independent fields"),
+      ))
+        fields[name] = name === "span" ? json(value) : diagnosticFromAst(value);
+      const error = json({
+        text: native.text,
+        message: native.message,
+        name: native.name,
+        stack: native.stack,
+        fields,
+      });
+      outcome = { kind: "error", provider, error };
+      wire = { kind: "failed", provider, error };
+      stderr =
+        String(native.text) +
+        "\n" +
+        (native.stack === null || native.stack === native.text ? "" : String(native.stack) + "\n");
+    }
+    const stdout = Buffer.from(
+      JSON.stringify({
+        schema: "vize-original-upstream-style-v1",
+        request: { file: reference.file, lang: row.language, source: row.body },
+        outcome: wire,
+      }),
+    );
+    const err = Buffer.from(stderr);
+    return json({
+      id: row.id,
+      expected: row.expected,
+      file: reference.file,
+      source: row.source,
+      input: expectedInput(row),
+      process: {
+        status: { code: 0, success: true, display: "exit status: 0" },
+        stdout: [...stdout],
+        stderr: [...err],
+        stdoutBytes: stdout.length,
+        stderrBytes: err.length,
+        timedOut: false,
+        groupDrained: true,
+        forcedCleanup: false,
+        rawComplete: true,
+      },
+      outcome,
+    });
+  });
+  return {
+    schema: "vize-upstream-produced-capture-v1",
+    expectedRows: 36,
+    complete: true,
+    rows,
+    error: null,
+  };
+}
+test("the full 36-row source contract covers maps errors aliases imports empty output and original provenance", () => {
+  const result = object(
+    compareNative(syntheticCapture(), input, references, providers),
+    "synthetic source control only",
+  );
+  assert.deepEqual(
+    [result.rows, result.compiled, result.domainErrors, result.maps, result.sources],
+    [36, 32, 4, 31, 32],
+  );
+  assert.equal(result.classCompletenessGranted, false);
+  assert.equal(result.mapCompositionGranted, false);
+});
+test("changed code raw map diagnostic tags source version order and forced cleanup are refused", () => {
+  for (const change of [
+    "code",
+    "map",
+    "diagnostic",
+    "input",
+    "order",
+    "cleanup",
+    "partial",
+    "utf8",
+  ]) {
+    const packet = object(syntheticCapture(), "synthetic packet");
+    const rows = array(packet.rows, "synthetic rows");
+    const first = object(rows.at(0), "first row");
+    if (change === "code") object(first.outcome, "result").css = "changed";
+    if (change === "map") object(first.outcome, "result").rawMap = "{}";
+    if (change === "input") object(first.input, "input").versionMatches = false;
+    if (change === "order") rows.reverse();
+    if (change === "cleanup") object(first.process, "process").forcedCleanup = true;
+    if (change === "partial") packet.complete = false;
+    if (change === "utf8") object(first.process, "process").stdout = [255];
+    if (change === "diagnostic") {
+      const row = rows.find((value) => object(value, "row").id === "error-less");
+      assert(row !== undefined);
+      object(object(object(row, "row").outcome, "error outcome").error, "diagnostic").fields = {
+        callLine: "NaN",
+      };
+    }
+    assert.throws(() => compareNative(packet, input, references, providers), change);
+  }
+});
+test("exact nine runtime names and both two-member Rustdoc groups cannot be skipped or substituted", () => {
+  const requests =
+    requestTests.map((name) => `test ${name} ... ok`).join("\n") +
+    "\ntest result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 100 filtered out;\n";
+  selectedSummary(Buffer.from(requests), requestTests);
+  assert.throws(() =>
+    selectedSummary(Buffer.from(requests.replace("5 passed", "4 passed")), requestTests),
+  );
+  const runtime =
+    runtimeTests.map((name) => `test ${name} ... ok`).join("\n") +
+    "\ntest result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 100 filtered out;\n";
+  selectedSummary(Buffer.from(runtime), runtimeTests);
+  assert.throws(() =>
+    selectedSummary(
+      Buffer.from(runtime.replace(runtimeTests.at(0) ?? "", "unknown")),
+      runtimeTests,
+    ),
+  );
+  const docs =
+    docNames.map((name) => `test ${name} ... ok`).join("\n") +
+    "\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out;\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out;\n";
+  docSummary(Buffer.from(docs), docNames);
+  assert.throws(() => docSummary(Buffer.from(docs.replace("2 passed", "0 passed")), docNames));
+  assert.throws(() => docSummary(Buffer.from(docs.replace(" - compile fail", "")), docNames));
+});
+test("native AST distinguishes lossless optional values and foreign sources or caller frames never disappear", () => {
+  assert.deepEqual(diagnosticFromAst({ kind: "nan" }), { $native: "non-finite", value: "NaN" });
+  assert.deepEqual(diagnosticFromAst({ kind: "undefined" }), { $native: "undefined" });
+  assert.equal(diagnosticFromAst({ kind: "string", text: "NaN" }), "NaN");
+  const row = input.find((row) => row.id === "error-scss");
+  assert(row !== undefined);
+  const raw = array(bundle.rows, "rows").find((value) => object(value, "row").caseId === row.id);
+  assert(raw !== undefined);
+  const changed = object(json(raw), "copied row");
+  object(changed.error, "error").stack = "Error\n    at unknown (/foreign/caller.js:1:1)";
+  assert.throws(() =>
+    hostedReference(changed, row, {
+      installation: referenceInstall,
+      physicalProject: referencePhysicalProject,
+    }),
+  );
+  const compiled = input.at(0);
+  assert(compiled !== undefined);
+  assert.throws(() => expectedAssociation({ sources: ["foreign.vue"] }, compiled));
+});

@@ -1,0 +1,164 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import {
+  array,
+  decode,
+  json,
+  keys,
+  object,
+  readJson,
+  run,
+  sha,
+  string,
+  type Json,
+} from "./literal-style-io.ts";
+import { coreSource, coreTree, dataPrefix, locks } from "./protocol.ts";
+const prefix = "tools/ci/workflows/07-upstream-style-products/";
+export function verifyLocks(source: string): void {
+  for (const [path, expected] of Object.entries(locks))
+    assert.equal(sha(readFileSync(join(source, path))), expected, path);
+}
+export function sourceGuard(source: string, artifacts: string): Json {
+  const sourceSha = process.env.VIZE_UPSTREAM_RESULT_SOURCE_SHA;
+  const driver = process.env.VIZE_UPSTREAM_RESULT_DRIVER_SHA;
+  for (const value of [sourceSha, driver])
+    assert(typeof value === "string" && /^[a-f0-9]{40}$/.test(value));
+  assert.equal(driver, process.env.GITHUB_WORKFLOW_SHA);
+  const identity = decode(
+    run("git", ["rev-parse", "HEAD", "HEAD^{tree}"], source, artifacts, "source-tree"),
+  )
+    .trim()
+    .split("\n");
+  assert.equal(identity.length, 2);
+  assert.equal(identity.at(0), sourceSha);
+  const sourceTree = identity.at(1);
+  assert(typeof sourceTree === "string" && /^[a-f0-9]{40}$/.test(sourceTree));
+  assert.equal(
+    decode(
+      run(
+        "git",
+        ["status", "--porcelain", "--untracked-files=all"],
+        source,
+        artifacts,
+        "initial-source-status",
+      ),
+    ),
+    "",
+  );
+  run(
+    "git",
+    ["fetch", "--no-tags", "--depth=1", "origin", coreSource],
+    source,
+    artifacts,
+    "owning-source-fetch",
+  );
+  const changes = decode(
+    run(
+      "git",
+      ["diff", "--name-only", coreSource, "HEAD"],
+      source,
+      artifacts,
+      "observer-only-diff",
+    ),
+  )
+    .trim()
+    .split("\n")
+    .filter(Boolean);
+  const data = new Set(
+    [
+      "bundle.json",
+      "inputs.json",
+      "package.json",
+      "package-lock.json",
+      "independent-reference-source.ts.txt",
+      "independent-fixture-source.ts.txt",
+      "reference-audit.json",
+    ].map((name) => `${dataPrefix}/${name}`),
+  );
+  for (const path of changes)
+    assert(
+      path.startsWith(prefix) ||
+        data.has(path) ||
+        path === ".github/workflows/07-upstream-style-products.yml" ||
+        path === ".github/workflows/README.md" ||
+        path === "docs/davinci/decisions/2026-12-04-upstream-style-products.md",
+      `owning source changed ${path}`,
+    );
+  const inverse = run(
+    "git",
+    ["diff", "--binary", "--full-index", "--diff-algorithm=myers", "HEAD", coreSource],
+    source,
+    artifacts,
+    "full-inverse",
+  );
+  const env = { ...process.env, GIT_INDEX_FILE: join(artifacts, "inverse.index") };
+  run("git", ["read-tree", "HEAD"], source, artifacts, "inverse-read-tree", env);
+  run(
+    "git",
+    ["apply", "--cached", join(artifacts, "full-inverse.stdout.bin")],
+    source,
+    artifacts,
+    "inverse-apply",
+    env,
+  );
+  assert.equal(
+    decode(run("git", ["write-tree"], source, artifacts, "inverse-tree", env)).trim(),
+    coreTree,
+  );
+  verifyLocks(source);
+  return json({
+    sourceSha,
+    sourceTree,
+    driver,
+    coreSource,
+    coreTree,
+    changes,
+    inverseSha256: sha(inverse),
+  });
+}
+export function helperGuard(source: string, artifacts: string): Json {
+  const directory = join(source, prefix, "scripts");
+  const origin = keys(
+    readJson(join(directory, "helper-origin.json")),
+    ["schema", "source", "sourceRun", "sourceArtifactSha256", "files", "byteIdentical"],
+    "qualified helper provenance",
+  );
+  assert.equal(origin.schema, "vize-upstream-result-helper-origin-v1");
+  assert.equal(origin.source, "992bc2d4ae28e14e80386ef10376901d6ec4ce93");
+  assert.equal(origin.sourceRun, 46988630859);
+  assert.equal(
+    origin.sourceArtifactSha256,
+    "c5a40db0979d97cab121de8c8461a25e35b2f7ca4d56725698871bc7bd4a49dc",
+  );
+  assert.equal(origin.byteIdentical, true);
+  run(
+    "git",
+    ["fetch", "--no-tags", "--depth=1", "origin", string(origin.source, "qualified revision")],
+    source,
+    artifacts,
+    "helper-source-fetch",
+  );
+  const names: string[] = [];
+  for (const value of array(origin.files, "all seven qualified helpers")) {
+    const row = keys(value, ["name", "sha256"], "helper digest");
+    const name = string(row.name, "helper name");
+    assert(/^[a-z-]+\.ts$/.test(name));
+    assert.equal(sha(readFileSync(join(directory, name))), row.sha256);
+    const actual = run(
+      "git",
+      [
+        "show",
+        `992bc2d4ae28e14e80386ef10376901d6ec4ce93:tools/ci/workflows/07-literal-style-input-correctness/scripts/${name}`,
+      ],
+      source,
+      artifacts,
+      "qualified-" + name.replaceAll(".", "-"),
+    );
+    assert.equal(sha(actual), row.sha256);
+    names.push(name);
+  }
+  assert.equal(names.length, 7);
+  assert.equal(new Set(names).size, 7);
+  return json(origin);
+}
