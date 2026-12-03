@@ -236,6 +236,8 @@ fn code_action_kind_is_requested(kind: &CodeActionKind, requested: &[CodeActionK
 mod versioned_auto_import_tests;
 #[cfg(all(test, feature = "native"))]
 mod versioned_jsx_tests;
+#[cfg(all(test, feature = "native"))]
+mod versioned_ref_value_tests;
 #[cfg(test)]
 #[cfg(feature = "native")]
 mod versioned_template_suppression_tests;

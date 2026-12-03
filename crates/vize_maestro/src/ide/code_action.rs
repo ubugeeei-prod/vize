@@ -132,11 +132,15 @@ impl CodeActionService {
         // edit when the cursor sits on a known reactive ref. See #691.
         actions.extend(Self::collect_wrap_with_value(
             ctx,
+            #[cfg(feature = "native")]
+            stamp,
             #[cfg(feature = "experimental-setup-actions")]
             products,
         ));
         actions.extend(Self::collect_unwrap_value(
             ctx,
+            #[cfg(feature = "native")]
+            stamp,
             #[cfg(feature = "experimental-setup-actions")]
             products,
         ));

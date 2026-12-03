@@ -36,6 +36,7 @@ impl CodeActionService {
     /// pass `count.value` to a function that expects the wrapper itself.
     pub(super) fn collect_unwrap_value(
         ctx: &IdeContext,
+        #[cfg(feature = "native")] stamp: Option<super::versioned_lint_edits::LintEditStamp>,
         #[cfg(feature = "experimental-setup-actions")] products: Option<
             &super::script_products::SetupActionProducts<'_, '_>,
         >,
@@ -62,15 +63,17 @@ impl CodeActionService {
         ) {
             return Vec::new();
         }
-        let start = position(&ctx.content, dot);
-        let end = position(&ctx.content, dot + VALUE.len());
-        vec![quick_fix(
+        quick_fix(
             ctx,
             format!("Unwrap `.value` from `{receiver}`"),
-            Range::new(start, end),
-            String::new(),
+            dot..dot + VALUE.len(),
+            "",
             None,
-        )]
+            #[cfg(feature = "native")]
+            stamp,
+        )
+        .into_iter()
+        .collect()
     }
 
     /// Offer a "Wrap with `.value`" quick fix when the cursor sits on an
@@ -79,6 +82,7 @@ impl CodeActionService {
     /// defineEmits, etc.) follow the same shape and will land in follow-ups.
     pub(super) fn collect_wrap_with_value(
         ctx: &IdeContext,
+        #[cfg(feature = "native")] stamp: Option<super::versioned_lint_edits::LintEditStamp>,
         #[cfg(feature = "experimental-setup-actions")] products: Option<
             &super::script_products::SetupActionProducts<'_, '_>,
         >,
@@ -100,14 +104,17 @@ impl CodeActionService {
         {
             return Vec::new();
         }
-        let end = position(&ctx.content, range.end);
-        vec![quick_fix(
+        quick_fix(
             ctx,
             format!("Wrap `{identifier}` with `.value`"),
-            Range::new(end, end),
-            VALUE.to_string(),
+            range.end..range.end,
+            VALUE,
             Some(true),
-        )]
+            #[cfg(feature = "native")]
+            stamp,
+        )
+        .into_iter()
+        .collect()
     }
 }
 
@@ -160,26 +167,61 @@ fn position(content: &str, offset: usize) -> Position {
 fn quick_fix(
     ctx: &IdeContext,
     title: String,
-    range: Range,
-    new_text: String,
+    span: std::ops::Range<usize>,
+    new_text: &str,
     is_preferred: Option<bool>,
-) -> CodeActionOrCommand {
-    let mut changes = std::collections::HashMap::new();
-    changes.insert(ctx.uri.clone(), vec![TextEdit { range, new_text }]);
-    CodeActionOrCommand::CodeAction(CodeAction {
+    #[cfg(feature = "native")] stamp: Option<super::versioned_lint_edits::LintEditStamp>,
+) -> Option<CodeActionOrCommand> {
+    #[cfg(feature = "native")]
+    let edit = if let Some(stamp) = stamp {
+        let start = u32::try_from(span.start).ok()?;
+        let end = u32::try_from(span.end).ok()?;
+        super::versioned_lint_edits::workspace_edit(
+            ctx,
+            stamp,
+            &ctx.content,
+            0,
+            &[vize_l0::diag::TextEdit::new(start, end, new_text)],
+        )?
+    } else {
+        unversioned_edit(ctx, span, new_text)
+    };
+    #[cfg(not(feature = "native"))]
+    let edit = unversioned_edit(ctx, span, new_text);
+    Some(CodeActionOrCommand::CodeAction(CodeAction {
         title,
         kind: Some(CodeActionKind::QUICKFIX),
         diagnostics: None,
-        edit: Some(WorkspaceEdit {
-            changes: Some(changes),
-            document_changes: None,
-            change_annotations: None,
-        }),
+        edit: Some(edit),
         command: None,
         is_preferred,
         disabled: None,
         data: None,
-    })
+    }))
+}
+
+fn unversioned_edit(
+    ctx: &IdeContext,
+    span: std::ops::Range<usize>,
+    new_text: &str,
+) -> WorkspaceEdit {
+    let range = Range::new(
+        position(&ctx.content, span.start),
+        position(&ctx.content, span.end),
+    );
+    let mut changes = std::collections::HashMap::new();
+    changes.insert(
+        ctx.uri.clone(),
+        vec![TextEdit {
+            range,
+            new_text: new_text.to_owned(),
+        }],
+    );
+    WorkspaceEdit {
+        changes: Some(changes),
+        document_changes: None,
+        change_annotations: None,
+    }
 }
 
 /// True when `name` resolves to a Vue ref (Ref / ShallowRef / ToRef /
@@ -219,3 +261,6 @@ pub(super) fn is_reactive_ref_in_script(
         )
     })
 }
+
+#[cfg(all(test, feature = "native"))]
+mod versioned_tests;
