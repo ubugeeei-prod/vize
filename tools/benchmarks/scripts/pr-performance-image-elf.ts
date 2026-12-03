@@ -102,7 +102,9 @@ export function elfImage(bytes: Buffer) {
     );
   const starts = ehFrameStarts(span(unwind.offset, unwind.size), unwind.address);
   assert.ok(starts.length > 0);
-  const functions = starts.map((start, index) => {
+  // These partitions use the header's initial-location entries only. They do
+  // not validate FDE pointers/ranges or establish named function identities.
+  const unwindStartPartitions = starts.map((start, index) => {
     assert.ok(index === 0 || start > starts[index - 1]!);
     const section = executable.find(
       (row) => start >= row.address && start < row.address + row.size,
@@ -128,7 +130,7 @@ export function elfImage(bytes: Buffer) {
     sectionHeadersSha256: bytesHash(span(shoff, shsize * shcount)),
     programs,
     sections,
-    functions,
+    unwindStartPartitions,
   };
 }
 
@@ -143,7 +145,7 @@ export function compareElfImages(base: Buffer, head: Buffer) {
     wholeImagesEqual: base.equals(head),
     executableSectionsEqual: isDeepStrictEqual(executable(a.sections), executable(b.sections)),
     allocatedSectionsEqual: isDeepStrictEqual(allocated(a.sections), allocated(b.sections)),
-    unwindBoundaryBodiesEqual: isDeepStrictEqual(a.functions, b.functions),
+    unwindStartPartitionsEqual: isDeepStrictEqual(a.unwindStartPartitions, b.unwindStartPartitions),
     differingSections: [...new Set([...a.sections, ...b.sections].map((row) => row.name))].filter(
       (name) =>
         !isDeepStrictEqual(

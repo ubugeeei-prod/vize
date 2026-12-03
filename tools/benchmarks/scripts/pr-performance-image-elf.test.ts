@@ -66,7 +66,7 @@ test("whole image equality includes positive code/data/unwind evidence", () => {
   assert.equal(r.wholeImagesEqual, true);
   assert.equal(r.executableSectionsEqual, true);
   assert.equal(r.allocatedSectionsEqual, true);
-  assert.equal(r.base.functions.length, 1);
+  assert.equal(r.base.unwindStartPartitions.length, 1);
 });
 test("code, data, headers and unnamed gaps cannot become whole-image closure", () => {
   for (const offset of [128, 132, 24, 220]) {

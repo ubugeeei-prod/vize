@@ -47,8 +47,8 @@ export function imageClosure(options: {
   mkdirSync(out, { recursive: false });
   for (const side of ["base", "head"] as const) {
     writeFileSync(
-      join(out, `${side}-unwind-boundaries.json`),
-      JSON.stringify(comparison[side].functions) + "\n",
+      join(out, `${side}-unwind-start-partitions.json`),
+      JSON.stringify(comparison[side].unwindStartPartitions) + "\n",
       { flag: "wx" },
     );
   }
@@ -70,12 +70,12 @@ export function imageClosure(options: {
     recipe: pair,
     ...comparison,
     limits:
-      "Unwind boundaries describe stripped bodies, not all named symbols; whole executable sections cover their gaps too. Partial/section equality never closes this hold. Original ELFs were not retained; these are prospective builds.",
+      "EH-header start partitions do not validate FDE pointers/ranges or named function identities. Entire executable-section comparisons cover every instruction/body/gap byte independently. Partial/section equality never closes this hold. Original ELFs were not retained; these are prospective builds.",
   };
   writeFileSync(join(out, "report.json"), JSON.stringify(report, null, 2) + "\n", { flag: "wx" });
   writeFileSync(
     join(out, "summary.md"),
-    `## Prospective normal CLI image closure\n\n${report.outcome}\n\nBase ${BASE}; head ${HEAD}.\n\nWhole images equal: ${comparison.wholeImagesEqual}. Executable sections equal: ${comparison.executableSectionsEqual}. Allocated sections equal: ${comparison.allocatedSectionsEqual}. Unwind-boundary bodies equal: ${comparison.unwindBoundaryBodiesEqual}.\n\nDifferent sections: ${comparison.differingSections.join(", ") || "none"}.\n\nOriginal check-max +6.1215% candidate is retained. Zero new timing draws. Partial equality is HOLD; no masks or path remap. Full normal ELFs, source/build receipts and inventories are retained.\n`,
+    `## Prospective normal CLI image closure\n\n${report.outcome}\n\nBase ${BASE}; head ${HEAD}.\n\nWhole images equal: ${comparison.wholeImagesEqual}. Executable sections equal: ${comparison.executableSectionsEqual}. Allocated sections equal: ${comparison.allocatedSectionsEqual}. EH-header start partitions equal: ${comparison.unwindStartPartitionsEqual}; no FDE/function identity is granted.\n\nDifferent sections: ${comparison.differingSections.join(", ") || "none"}.\n\nOriginal check-max +6.1215% candidate is retained. Zero new timing draws. Partial equality is HOLD; no masks or path remap. Full normal ELFs, source/build receipts and inventories are retained.\n`,
     { flag: "wx" },
   );
   console.log(
