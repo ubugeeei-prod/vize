@@ -8,6 +8,8 @@ use crate::String;
 
 /// Borrowed semantic JavaScript text, independent of its source grammar.
 ///
+/// Available only with the opt-in `js-string-values` feature.
+///
 /// Most strings are ordinary UTF-8. JavaScript also permits unpaired UTF-16
 /// code units, which must survive without replacement characters or an
 /// implementation-specific sentinel encoding.
@@ -79,6 +81,7 @@ impl Iterator for JsStringCodeUnits<'_> {
 impl core::iter::FusedIterator for JsStringCodeUnits<'_> {}
 
 /// Append one semantic JavaScript string as a double-quoted literal.
+/// Available only with the opt-in `js-string-values` feature.
 /// UTF-8 text keeps the existing emitter's exact bytes.
 pub fn push_js_string_value_literal(output: &mut String, value: JsStringValue<'_>) {
     let units = match value {
