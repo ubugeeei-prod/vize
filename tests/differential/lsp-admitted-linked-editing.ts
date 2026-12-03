@@ -95,6 +95,18 @@ type SessionExpected = {
   }>;
 };
 
+export function assertCompleteAdmittedLinkedResponses(
+  responses: readonly { id?: number }[],
+  expected: readonly unknown[],
+): void {
+  assert.deepEqual(
+    responses.map(({ id }) => id),
+    [1, 2, 3, 4, 5],
+  );
+  assert.deepEqual(responses.slice(1, 4), expected);
+  assert.deepEqual(responses[4], { jsonrpc: "2.0", id: 5, result: null });
+}
+
 export function readAdmittedLinkedSession(repository: string) {
   const packRoot = path.join(repository, "tests/_fixtures/differential/lsp");
   const manifest = loadProductManifest(path.join(packRoot, "manifest.json"), "lsp");

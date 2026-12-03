@@ -3,7 +3,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
-import { readAdmittedLinkedSession } from "../differential/lsp-admitted-linked-editing.ts";
+import {
+  assertCompleteAdmittedLinkedResponses,
+  readAdmittedLinkedSession,
+} from "../differential/lsp-admitted-linked-editing.ts";
 import { root, testOutputRoot } from "./support/lsp/paths.ts";
 import { ownedSessionDirectory } from "./support/lsp/javascript-workspace-captures.ts";
 import type { JsonRpcMessage } from "./support/lsp/protocol.ts";
@@ -89,14 +92,7 @@ test("normal source CLI preserves complete admitted and opted-out linked edit hi
         try {
           await session.waitForClosed();
           assert(session.exitedGracefully, "the real source CLI must exit zero with stdio EOF");
-          assert.deepEqual(
-            responses.find(({ id }) => id === 5),
-            {
-              jsonrpc: "2.0",
-              id: 5,
-              result: null,
-            },
-          );
+          assertCompleteAdmittedLinkedResponses(responses, scenario.responses);
         } catch (error) {
           cleanupErrors.push(error);
         }
