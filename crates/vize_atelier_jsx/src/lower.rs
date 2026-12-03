@@ -113,6 +113,8 @@ pub struct Lowerer<'a, 'm, 's: 'a> {
     pending_vdom_value_children: bool,
     retain_classic_map_callbacks: bool,
     pending_retained_map_callback: bool,
+    /// Original module binding policy, computed only for a retained candidate.
+    retained_map_module_helper_collision: Option<bool>,
 }
 
 impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
@@ -159,6 +161,7 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
             pending_vdom_value_children: false,
             retain_classic_map_callbacks: babel.retain_classic_map_callbacks,
             pending_retained_map_callback: false,
+            retained_map_module_helper_collision: None,
         }
     }
 

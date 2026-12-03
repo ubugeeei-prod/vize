@@ -258,6 +258,9 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
         {
             return None;
         }
+        if self.module_helper_binding_collision() {
+            return None;
+        }
         let mut compound =
             CompoundExpressionNode::new(self.bump(), self.mapper().location(call.span));
         compound.is_jsx_child_value = true;
@@ -277,6 +280,19 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
         ));
         self.mark_retained_map_callback();
         Some(TemplateChildNode::CompoundExpression(self.boxed(compound)))
+    }
+
+    fn module_helper_binding_collision(&mut self) -> bool {
+        if let Some(collision) = self.retained_map_module_helper_collision {
+            return collision;
+        }
+        let collision = self
+            .scoping()
+            .is_none_or(callback_scope::module_helper_binding_collision);
+        // Scoping belongs to the original immutable module. This cache remains
+        // valid across roots, including roots which keep structural lowering.
+        self.retained_map_module_helper_collision = Some(collision);
+        collision
     }
 
     /// Returned JSX of an expression-body arrow (`() => <li/>`) or a block-body

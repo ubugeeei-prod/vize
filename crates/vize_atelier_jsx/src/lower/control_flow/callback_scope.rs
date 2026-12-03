@@ -64,6 +64,16 @@ pub(super) fn helper_binding_collision(function: &Function<'_>, scopes: &Scoping
     bindings.collision
 }
 
+/// The existing module assembler rejects helper collisions in every authored
+/// scope. The caller caches this original-Scoping query once per lowerer.
+pub(super) fn module_helper_binding_collision(scopes: &Scoping) -> bool {
+    scopes.iter_bindings().any(|(_, bindings)| {
+        bindings.values().any(|symbol| {
+            vize_atelier_core::codegen::is_runtime_helper_alias(scopes.symbol_name(*symbol))
+        })
+    })
+}
+
 struct HelperBindings<'s> {
     scopes: &'s Scoping,
     collision: bool,

@@ -107,3 +107,35 @@ fn ordinary_sfc_callback_and_template_scopes_preserve_the_complete_ssr_module() 
         "complete independently frozen ordinary script/template scope control"
     );
 }
+
+#[test]
+fn classic_map_helper_bindings_preserve_previously_accepted_public_modules() {
+    for prefix in [
+        "const _createElementVNode = 1;",
+        "function unrelated(_createElementVNode) { return _createElementVNode; }",
+        r"const \u005fcreateElementVNode = 1;",
+        r"function unrelated(\u005fcreateElementVNode) { return \u005fcreateElementVNode; }",
+    ] {
+        let source = vize_l0::cstr!(
+            "{prefix} const rows = [1]; const App = () => <ul>{{rows.map(function(value) {{ return <li title={{this.x}}/>; }})}}</ul>;"
+        );
+        let allocator = Allocator::new();
+        let result = compile_jsx(
+            &allocator,
+            &source,
+            JsxLang::Jsx,
+            &JsxCompileConfig::default(),
+        );
+        assert!(result.diagnostics.is_empty(), "{:?}", result.diagnostics);
+        assert_eq!(result.components.len(), 1);
+        let code = result.module_code();
+        assert!(!code.trim().is_empty());
+        assert!(result.source_map().is_none());
+        assert!(code.contains("_renderList("), "{code}");
+        let parse_allocator = oxc_allocator::Allocator::default();
+        let parsed =
+            oxc_parser::Parser::new(&parse_allocator, &code, oxc_span::SourceType::mjs()).parse();
+        assert!(!parsed.panicked);
+        assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
+    }
+}

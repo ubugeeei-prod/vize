@@ -51,6 +51,18 @@ fn retained<'o, 'a>(output: &'o LowerOutput<'a>) -> &'o CompoundExpressionNode<'
         .unwrap()
 }
 
+fn assert_same_root(actual: &crate::LoweredRoot<'_>, old: &crate::LoweredRoot<'_>) {
+    assert_eq!(
+        vize_l0::cstr!("{:?}", actual.root),
+        vize_l0::cstr!("{:?}", old.root)
+    );
+    assert_eq!(
+        vize_l0::cstr!("{:?}", actual.l2),
+        vize_l0::cstr!("{:?}", old.l2)
+    );
+    assert_eq!(actual.vdom_value_children, old.vdom_value_children);
+}
+
 #[test]
 fn owner_sensitive_callbacks_keep_the_original_receiver_function_and_exact_source_chunks() {
     for callback in [
@@ -144,14 +156,7 @@ fn ordinary_classic_arrows_independent_owners_and_equal_spelling_shadows_keep_ol
         assert!(matches!(children(&actual), [TemplateChildNode::For(_)]));
         let actual_root = actual.roots.first().unwrap();
         let old_root = old.roots.first().unwrap();
-        assert_eq!(
-            actual_root.vdom_value_children,
-            old_root.vdom_value_children
-        );
-        assert_eq!(
-            vize_l0::cstr!("{:?}", actual_root.l2),
-            vize_l0::cstr!("{:?}", old_root.l2)
-        );
+        assert_same_root(actual_root, old_root);
         assert!(actual_root.l2.is_ok());
     }
 }
@@ -358,6 +363,38 @@ fn original_private_parameter_and_nested_bindings_cannot_shadow_canonical_helper
         assert!(matches!(children(&actual), [TemplateChildNode::For(_)]));
     }
     for prefix in [
+        "const _createElementVNode = 1;",
+        "function unrelated(_createElementVNode) { return _createElementVNode; }",
+        r"const \u005fcreateElementVNode = 1;",
+        r"function unrelated(\u005fcreateElementVNode) { return \u005fcreateElementVNode; }",
+    ] {
+        let source = vize_l0::cstr!(
+            "{prefix} const App = () => <ul>{{rows.map(function(value) {{ return <li title={{this.x}}/>; }})}}</ul>; const Next = () => <ul>{{rows.map(function(value) {{ return <li title={{this.y}}/>; }})}}</ul>;"
+        );
+        let arena = Allocator::default();
+        let old = lower(
+            &arena,
+            &source,
+            false,
+            JsxCompatMode::Native,
+            JsxOutputMode::Vdom,
+        );
+        let actual = lower(
+            &arena,
+            &source,
+            true,
+            JsxCompatMode::Native,
+            JsxOutputMode::Vdom,
+        );
+        assert_eq!(actual.roots.len(), 2);
+        assert_eq!(actual.roots.len(), old.roots.len());
+        assert_eq!(actual.diagnostics, old.diagnostics);
+        for (actual, old) in actual.roots.iter().zip(&old.roots) {
+            assert_same_root(actual, old);
+        }
+        assert!(matches!(children(&actual), [TemplateChildNode::For(_)]));
+    }
+    for prefix in [
         "",
         "function unrelated(_createVNode) { return _createVNode; } class Other { method(_Fragment) { return _Fragment; } }",
     ] {
@@ -385,14 +422,19 @@ fn original_private_parameter_and_nested_bindings_cannot_shadow_canonical_helper
             );
             assert_eq!(actual.diagnostics, old.diagnostics);
             assert!(matches!(children(&old), [TemplateChildNode::For(_)]));
-            assert!(matches!(
-                retained(&actual).children.as_slice(),
-                [
-                    CompoundExpressionChild::String(_),
-                    CompoundExpressionChild::Element(_),
-                    CompoundExpressionChild::String(_),
-                ]
-            ));
+            if prefix.is_empty() {
+                assert!(matches!(
+                    retained(&actual).children.as_slice(),
+                    [
+                        CompoundExpressionChild::String(_),
+                        CompoundExpressionChild::Element(_),
+                        CompoundExpressionChild::String(_)
+                    ]
+                ));
+            } else {
+                assert_same_root(actual.roots.first().unwrap(), old.roots.first().unwrap());
+                assert!(matches!(children(&actual), [TemplateChildNode::For(_)]));
+            }
         }
     }
 }
@@ -443,14 +485,6 @@ fn retained_root_state_cannot_disable_the_next_ordinary_root() {
     assert!(first.vdom_value_children && first.l2.is_err());
     let next = roots.next().unwrap();
     let old_next = old.roots.iter().nth(1).unwrap();
-    assert_eq!(next.vdom_value_children, old_next.vdom_value_children);
-    assert_eq!(
-        vize_l0::cstr!("{:?}", next.root),
-        vize_l0::cstr!("{:?}", old_next.root)
-    );
-    assert_eq!(
-        vize_l0::cstr!("{:?}", next.l2),
-        vize_l0::cstr!("{:?}", old_next.l2)
-    );
+    assert_same_root(next, old_next);
     assert!(next.l2.as_ref().unwrap().native);
 }
