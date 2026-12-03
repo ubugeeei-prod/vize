@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "status": "prepared source-only; no normal build, native measurement or dispatch authorized",
+  "observerSupplier": {
+    "source": "3feac3de4fd045eb1d2427fccdd0b8aa730547fa",
+    "tree": "5d9fc88404a28c6c54d443f57e5ad8d6eaf57237"
+  },
+  "base": {
+    "source": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+    "tree": "f3acb5eab85933160eafb049f044261ac3e4e519"
+  },
+  "candidate": {
+    "source": "66fea92304b66af873932c0a77a2e8aa9cf7388f",
+    "tree": "3cdde321de6820a206f6eb3ac91f478705ffcf04"
+  },
+  "sourceDelta": {
+    "from": {
+      "source": "f4c8e7ab395a932c95359210d0cc10292ac828c2",
+      "tree": "d102a15809251e93c5c9ccc224e43c346ab77bb3"
+    },
+    "sha256": "8194b4641e175bbcfea15fc443e7fd166ea5cceb285badf9931e1a96cfd957a5",
+    "files": 3
+  },
+  "correctness": {
+    "controller": "1bbdae94a2ebe62c14f77738c7326e1597a75889",
+    "run": 47014511575,
+    "artifact": 15675263828,
+    "zipSha256": "04416c32dadfe4f1a89878f270c9dbc904d6379baa6634f9e8516824681ba30b",
+    "testCount": 19
+  },
+  "historicalCampaign": {
+    "controller": "3feac3de4fd045eb1d2427fccdd0b8aa730547fa",
+    "run": 46997111847,
+    "candidate": "f4c8e7ab395a932c95359210d0cc10292ac828c2",
+    "zipSha256": "fbeb76ae883c24b5ec4cb779d419841489cb6c4011551d6c734c11563fdf87cb",
+    "allTwelveBounds": "HOLD; failure to establish zero-margin nonregression, not twelve proven regressions",
+    "rawAndDecisionsImmutable": true,
+    "originalAdvisoryPlus31PercentRetained": true
+  },
+  "normalBuild": {
+    "implementation": "byte-identical3fe",
+    "baseline": "actual609 checkout",
+    "head": "actual66 checkout",
+    "targets": "independent fresh per-role targets",
+    "recipe": "sameci-opt/defaultnative/no-test-or-profiling flags"
+  },
+  "fixedProtocol": {
+    "totalCliCalls": 1888,
+    "measurementAndAuthenticationCalls": 1828,
+    "primaryCalls": 1372,
+    "formatAuthenticationCalls": 456,
+    "preflightCalls": 60,
+    "extraBackendVersionCalls": 1,
+    "comparisonCells": 18,
+    "metricSeries": 36,
+    "candidateEndpoints": 12,
+    "wallPairs": 24,
+    "rssPairs": 12,
+    "primeRunsPerSide": 2,
+    "jobMinutes": 90,
+    "workMinutes": 80,
+    "archiveReserveMinutes": 10,
+    "zeroMargin": true,
+    "allTwelveRequired": true,
+    "controlAdjustment": false,
+    "sampleExtension": false,
+    "sourceRetry": false
+  },
+  "limits": [
+    "No performance observation or normal build yet for this controller/source combination",
+    "All old3fe12HOLD,+31%advisory and2d7e limitations remain",
+    "No fullCI/reka/integration/merge readiness qualification",
+    "Exact root/peer review remains required before any one future dispatch"
+  ]
+}

@@ -116,8 +116,8 @@ export function verifyCorrectnessInput(rootArg: string, plan: CampaignPlan): Gat
   assert.equal(receipt.tree, manifest.tree);
   assert.equal(receipt.parent, manifest.parent);
   assert.equal(receipt.manifestSha256, sha(manifestBytes));
-  assert.equal(receipt.testCount, 16);
-  assert(Array.isArray(receipt.tests) && receipt.tests.length === 16);
+  assert.equal(receipt.testCount, 19);
+  assert(Array.isArray(receipt.tests) && receipt.tests.length === 19);
   const sourceImages: unknown = JSON.parse(
     bytes("unpacked/evidence/source-images.json").toString("utf8"),
   );

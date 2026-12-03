@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "base": {
+    "source": "f4c8e7ab395a932c95359210d0cc10292ac828c2",
+    "tree": "d102a15809251e93c5c9ccc224e43c346ab77bb3"
+  },
+  "head": {
+    "source": "66fea92304b66af873932c0a77a2e8aa9cf7388f",
+    "tree": "3cdde321de6820a206f6eb3ac91f478705ffcf04"
+  },
+  "fixture": {
+    "source": "9bd87f25f8827168960e0db5525622db0fabe478",
+    "tree": "8bb39efbe8dd8a7f1c015dabbd559e1a6224c669",
+    "parent": "f4c8e7ab395a932c95359210d0cc10292ac828c2",
+    "allThreeGoldenTestBodiesByteIdentical": true,
+    "executed": false
+  },
+  "delta": {
+    "format": "git diff --no-ext-diff --binary --full-index",
+    "sha256": "8194b4641e175bbcfea15fc443e7fd166ea5cceb285badf9931e1a96cfd957a5",
+    "bytes": 8300,
+    "files": [
+      {
+        "path": "crates/vize_canon/src/virtual_ts/expressions/native_props.rs",
+        "sha256": "a6866c2a4122b76cd30d6a38142d12d09c9f978c93338b985aa66ebe35dd1e3d"
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/expressions/native_props/emission_context_tests.rs",
+        "sha256": "a7160ff03a2ec6511ac6f588719c962bb503ab7cb4bb95b5f33bab85e3d3313b"
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/expressions/statements.rs",
+        "sha256": "ca20d2cf71881921ed4641203f6cd4abb8fce3541ccab30a86b85704f30ade38"
+      }
+    ]
+  },
+  "inverseTree": "d102a15809251e93c5c9ccc224e43c346ab77bb3",
+  "locks": [
+    {
+      "path": "Cargo.lock",
+      "bytes": 133130,
+      "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941"
+    },
+    {
+      "path": "crates/vize_incremental/providers/graph/Cargo.lock",
+      "bytes": 47549,
+      "sha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282"
+    },
+    {
+      "path": "tests/formal/creusot/Cargo.lock",
+      "bytes": 7508,
+      "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
+    },
+    {
+      "path": "editors/zed/Cargo.lock",
+      "bytes": 20547,
+      "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726"
+    }
+  ],
+  "interpretation": "Prepare rewritten target context only in the existing component-key emission branch; storage/collector/constructor/type policy/mappings remain unchanged. No measured ABI, allocation, RSS or latency improvement is claimed."
+}

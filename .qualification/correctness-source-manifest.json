@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "id": "canon-vnode-demand-correctness-20261203",
-  "source": "f4c8e7ab395a932c95359210d0cc10292ac828c2",
-  "tree": "d102a15809251e93c5c9ccc224e43c346ab77bb3",
-  "parent": "34043e0bed37a741b54ab9c6c4935a14d013777b",
+  "id": "canon-key-branch-context-correctness-20261203",
+  "source": "66fea92304b66af873932c0a77a2e8aa9cf7388f",
+  "tree": "3cdde321de6820a206f6eb3ac91f478705ffcf04",
+  "parent": "9bd87f25f8827168960e0db5525622db0fabe478",
   "rust": "1.100.0",
   "cargoBuildJobs": 2,
   "runner": "ubuntu-24.04",
-  "testCount": 16,
+  "testCount": 19,
   "tests": [
     {
       "name": "virtual_ts::expressions::native_props::bindings::tests::native_and_ordinary_component_keys_need_no_vnode_import",
@@ -88,6 +88,21 @@
       "name": "virtual_ts::expressions::native_props_tests::component_key_check_preserves_optional_property_instead_of_indexing_it",
       "source": "crates/vize_canon/src/virtual_ts/expressions/native_props_tests.rs",
       "sourceSha256": "6580d21cc49ceaef3a0c53c6bd36c808882e01fb2385bb8e366c8c08f10b4d81"
+    },
+    {
+      "name": "virtual_ts::expressions::native_props::emission_context_tests::reserved_dynamic_key_target_preserves_complete_statement_and_name_anchors",
+      "source": "crates/vize_canon/src/virtual_ts/expressions/native_props/emission_context_tests.rs",
+      "sourceSha256": "a7160ff03a2ec6511ac6f588719c962bb503ab7cb4bb95b5f33bab85e3d3313b"
+    },
+    {
+      "name": "virtual_ts::expressions::native_props::emission_context_tests::constructor_key_without_dynamic_context_keeps_optional_pick_statement",
+      "source": "crates/vize_canon/src/virtual_ts/expressions/native_props/emission_context_tests.rs",
+      "sourceSha256": "a7160ff03a2ec6511ac6f588719c962bb503ab7cb4bb95b5f33bab85e3d3313b"
+    },
+    {
+      "name": "virtual_ts::expressions::native_props::emission_context_tests::native_property_keeps_complete_statement_under_reserved_template_context",
+      "source": "crates/vize_canon/src/virtual_ts/expressions/native_props/emission_context_tests.rs",
+      "sourceSha256": "a7160ff03a2ec6511ac6f588719c962bb503ab7cb4bb95b5f33bab85e3d3313b"
     }
   ],
   "oracles": [
@@ -106,6 +121,14 @@
     {
       "path": "crates/vize_canon/src/batch/type_checker/tests/recent_issues/template_key_expressions/snapshots/component_key_value_contract.snap",
       "sha256": "af680cc823f64554cf106b3db14b60a364874b1949e89d58e9f24eb7f3a6fcbf"
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/expressions/native_props.rs",
+      "sha256": "a6866c2a4122b76cd30d6a38142d12d09c9f978c93338b985aa66ebe35dd1e3d"
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/expressions/statements.rs",
+      "sha256": "ca20d2cf71881921ed4641203f6cd4abb8fce3541ccab30a86b85704f30ade38"
     }
   ],
   "locks": [

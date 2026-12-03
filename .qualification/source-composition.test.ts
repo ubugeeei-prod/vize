@@ -29,7 +29,13 @@ const optimization: unknown = JSON.parse(
 );
 object(optimization, "separate causal source custody");
 object(optimization.head, "causal head");
-const frozenHead = optimization.head;
+const priorOptimizationHead = optimization.head;
+const branchContext: unknown = JSON.parse(
+  readFileSync(join(directory, "source-branch-context.json"), "utf8"),
+);
+object(branchContext, "separate branch-local context custody");
+object(branchContext.head, "branch-local context head");
+const frozenHead = branchContext.head;
 const historicalHead = frozen.head;
 const historicalSupplier = frozen.historicalSupplier;
 
@@ -67,7 +73,10 @@ test("source custody retains exact patch bytes under ambient Git abbreviation wi
     assert.equal(actual.changedFiles, 26);
     assert.equal(actual.historicalChangedFiles, 26);
     assert.equal(actual.optimizationChangedFiles, 3);
-    assert.equal(actual.combinedChangedFiles, 27);
+    assert.equal(actual.branchContextChangedFiles, 3);
+    assert.equal(actual.combinedChangedFiles, 28);
+    assert.deepEqual(actual.priorOptimizationHead, priorOptimizationHead);
+    assert.equal(actual.branchContextInverseTree, priorOptimizationHead.tree);
     assert.deepEqual(actual.historicalHead, historicalHead);
     assert.equal(actual.optimizationInverseTree, historicalHead.tree);
     assert.deepEqual(actual.locks, frozen.locks);

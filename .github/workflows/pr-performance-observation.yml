@@ -1,6 +1,6 @@
 # Validation-only ref. This temporary dispatch driver is not a shipping workflow change.
 name: Prospective Canon key decision
-run-name: "Canon key prospective decision 609a688ae09c / f4c8e7ab395a"
+run-name: "Canon key branch-context decision 609a688ae09c / 66fea92304b6"
 on:
   workflow_dispatch:
     inputs:
@@ -35,9 +35,9 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: f4c8e7ab395a932c95359210d0cc10292ac828c2
+          ref: 66fea92304b66af873932c0a77a2e8aa9cf7388f
           path: head
-          fetch-depth: 19
+          fetch-depth: 21
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
         with: { toolchain: "1.100.0" }
@@ -122,7 +122,7 @@ jobs:
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
-          name: canon-key-prospective-decision-f4c8e7ab395a932c95359210d0cc10292ac828c2
+          name: canon-key-branch-context-decision-66fea92304b66af873932c0a77a2e8aa9cf7388f
           path: |
             cache-campaign-evidence.tgz
             evidence/measurements/summary.json
