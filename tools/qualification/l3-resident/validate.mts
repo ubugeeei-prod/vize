@@ -4,8 +4,9 @@
 // l3-all-build.jsonl, l3-all-binary.path, l3-all-binary.{before,after}.sha256,
 // l3-all.list.log, l3-all.log, static-hoist.log. --l3-binary selects, never runs, a Cargo artifact.
 import { readFile } from "node:fs/promises";
-import { realpathSync } from "node:fs";
-import { resolve } from "node:path";
+import { readFileSync, realpathSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { isAbsolute, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
 
@@ -105,6 +106,7 @@ function manifestPaths(manifest: Buffer): string[] {
 }
 
 export function selectL3Binary(raw: string, sourceRoot: string): string {
+  if (!isAbsolute(sourceRoot) || resolve(sourceRoot) !== sourceRoot) fail("L3 source root must be absolute and canonical");
   const binaries: string[] = [], finished: boolean[] = [];
   for (const line of raw.trimEnd().split(/\r?\n/)) {
     const value = parsed(line);
@@ -118,10 +120,13 @@ export function selectL3Binary(raw: string, sourceRoot: string): string {
     if (value.profile.test !== true || value.executable === null) continue;
     same(value.target.kind, ["lib"], "L3 target kind");
     same(value.target.src_path, resolve(sourceRoot, "davinci/vize_l3/src/lib.rs"), "L3 source path");
+    same(value.manifest_path, resolve(sourceRoot, "davinci/vize_l3/Cargo.toml"), "L3 manifest path");
     if (!Array.isArray(value.features) || value.features.some((item: unknown) => typeof item !== "string")) fail("invalid L3 Cargo features");
     same([...value.features].sort(), COMBINED_FEATURES, "L3 combined features");
     const executable = value.executable;
-    if (typeof executable !== "string" || !executable.startsWith(resolve(sourceRoot, "target/ci/deps") + "/") || !/\/vize_l3-[0-9a-f]+$/.test(executable) || resolve(executable) !== executable) fail("invalid L3 executable path");
+    const prefix = resolve(sourceRoot, "target/ci/build/vize_l3") + "/";
+    if (typeof executable !== "string" || !executable.startsWith(prefix) || !/^([0-9a-f]{16})\/out\/vize_l3-\1$/.test(executable.slice(prefix.length)) || resolve(executable) !== executable) fail("invalid pinned Cargo 1.100 L3 executable path");
+    same(value.filenames, [executable], "one Cargo artifact filename matching executable");
     binaries.push(executable);
   }
   same(finished, [true], "one successful Cargo build");
@@ -228,21 +233,40 @@ function successorSelfTest(): void {
   assert.throws(() => validateStaticCorpus(staticRaw + marker.replace("scope=smoke", "scope=canonical"), manifest));
   assert.throws(() => validateStaticCorpus(staticRaw + marker.replace("closure_evidence=false", "closure_evidence=true"), manifest));
   assert.throws(() => validateStaticCorpus(staticRaw.replace(STATIC[0] ?? "", "renamed::integration") + marker, manifest));
-  const artifact = { reason: "compiler-artifact", target: { name: "vize_l3", kind: ["lib"], src_path: "/source/davinci/vize_l3/src/lib.rs" }, profile: { test: true }, executable: "/source/target/ci/deps/vize_l3-abcd", features: COMBINED_FEATURES };
+  const artifact = { reason: "compiler-artifact", manifest_path: "/source/davinci/vize_l3/Cargo.toml", target: { name: "vize_l3", kind: ["lib"], src_path: "/source/davinci/vize_l3/src/lib.rs" }, profile: { test: true }, executable: "/source/target/ci/build/vize_l3/0123456789abcdef/out/vize_l3-0123456789abcdef", filenames: ["/source/target/ci/build/vize_l3/0123456789abcdef/out/vize_l3-0123456789abcdef"], features: COMBINED_FEATURES };
   const cargo = [artifact, { reason: "build-finished", success: true }].map((row) => JSON.stringify(row)).join("\n");
   same(selectL3Binary(cargo, "/source"), artifact.executable, "Cargo binary positive");
   assert.throws(() => selectL3Binary(cargo.replace('"test":true', '"test":false'), "/source"));
   assert.throws(() => selectL3Binary(cargo.replace('"success":true', '"success":false'), "/source"));
   assert.throws(() => selectL3Binary(JSON.stringify(artifact) + "\n" + cargo, "/source"));
   assert.throws(() => selectL3Binary(cargo.replace('"template-queries"', '"other-feature"'), "/source"));
-  assert.throws(() => selectL3Binary(cargo.replace("/source/target/ci/deps/", "/other/"), "/source"));
+  assert.throws(() => selectL3Binary(cargo.replace("/source/target/ci/build/", "/other/"), "/source"));
   console.log("resident successor validator: 21 additional pure controls passed; no Rust or product execution");
+  capturedCargoSelfTest();
+}
+function capturedCargoSelfTest(): void {
+  const fixture = readFileSync(new URL("./fixtures/cargo-1.100-l3-all.jsonl", import.meta.url));
+  same(createHash("sha256").update(fixture).digest("hex"), "b2a96fc09371196371323e1eb919a4108a7acf6f8f75438c0fa39a979cc7ba6b", "exact captured Cargo JSON bytes");
+  const raw = fixture.toString("utf8"), source = "/home/runner/work/vize/vize/source";
+  same(raw.split("\n").length, 3, "two original LF-terminated Cargo records");
+  same(selectL3Binary(raw, source), source + "/target/ci/build/vize_l3/4faede838b0285bc/out/vize_l3-4faede838b0285bc", "actual Cargo 1.100 capture positive");
+  assert.throws(() => selectL3Binary(raw.replace('"name":"vize_l3"', '"name":"other_crate"'), source));
+  assert.throws(() => selectL3Binary(raw.replaceAll("out/vize_l3-4faede838b0285bc", "out/vize_l3-0000000000000000"), source));
+  assert.throws(() => selectL3Binary(raw.replaceAll(source + "/target/", "/foreign/target/"), source));
+  assert.throws(() => selectL3Binary(raw.replaceAll("build/vize_l3/4faede838b0285bc/out/vize_l3-4faede838b0285bc", "deps/vize_l3-4faede838b0285bc"), source));
+  assert.throws(() => selectL3Binary(raw.replace('"filenames":["', '"filenames":["wrong/'), source));
+  assert.throws(() => selectL3Binary(raw.replace('vize_l3/Cargo.toml', 'other_crate/Cargo.toml'), source));
+  assert.throws(() => selectL3Binary(raw, source + "/../source"));
+  assert.throws(() => selectL3Binary(raw, "relative/source"));
+  console.log("resident Cargo layout repair: 9 captured-data pure controls passed; no Rust or product execution");
 }
 export async function validateDirectory(directory: string): Promise<unknown> {
   const load = (name: string) => readFile(resolve(directory, name), "utf8");
   const [query, combined, resident, corpus, manifest, adapter] = await Promise.all([load("l3-query.log"), load("l3-combined.log"), load("resident.log"), load("corpus.log"), readFile(resolve(directory, "corpus.paths0")), load("adapter.jsonl")]);
   const [build, binaryPath, before, after, list, all, statics] = await Promise.all([load("l3-all-build.jsonl"), load("l3-all-binary.path"), load("l3-all-binary.before.sha256"), load("l3-all-binary.after.sha256"), load("l3-all.list.log"), load("l3-all.log"), load("static-hoist.log")]);
-  const binary = selectL3Binary(build, resolve(directory, ".."));
+  const sourceRoot = resolve(directory, "..");
+  same(realpathSync(sourceRoot), sourceRoot, "physical source root is canonical");
+  const binary = selectL3Binary(build, sourceRoot);
   same(binaryPath, binary + "\n", "same physical binary path");
   if (!/^[0-9a-f]{64}  \/[^\r\n]+\n$/.test(before)) fail("invalid physical binary SHA256 receipt");
   same(before, after, "same binary before/after list and execution");
@@ -259,6 +283,7 @@ if (import.meta.url === pathToFileURL(realpathSync(resolve(process.argv[1] ?? ""
   if (args.length === 3 && args[0] === "--l3-binary") {
     const jsonPath = args[1], sourceRoot = args[2];
     if (!jsonPath || !sourceRoot) fail("missing Cargo artifact inputs");
+    same(realpathSync(sourceRoot), sourceRoot, "physical source root is canonical");
     console.log(selectL3Binary(await readFile(jsonPath, "utf8"), sourceRoot));
   } else {
   if (args.length !== 1) fail("usage: node validator.mts <log-directory|--self-test> or --l3-binary <cargo-jsonl> <source-root>");

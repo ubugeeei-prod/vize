@@ -49,7 +49,7 @@ jobs:
           git rev-parse HEAD HEAD^{tree} > evidence/source.txt
           git merge-base --is-ancestor 9b4af6523004ea4a5389fd1c1d91ee7dcd4005cb HEAD
           git diff 9b4af6523004ea4a5389fd1c1d91ee7dcd4005cb..HEAD --stat > evidence/source-diff.txt
-          sha256sum Cargo.lock crates/vize_incremental/providers/graph/Cargo.lock rust-toolchain.toml crates/vize_incremental/examples/resident_static_ab/main.rs crates/vize_incremental/examples/resident_static_ab/witness.rs ../tools-checkout/tools/qualification/l3-resident/validate.mts > evidence/inputs.sha256
+          sha256sum Cargo.lock crates/vize_incremental/providers/graph/Cargo.lock rust-toolchain.toml crates/vize_incremental/examples/resident_static_ab/main.rs crates/vize_incremental/examples/resident_static_ab/witness.rs ../tools-checkout/tools/qualification/l3-resident/validate.mts ../tools-checkout/tools/qualification/l3-resident/fixtures/cargo-1.100-l3-all.jsonl > evidence/inputs.sha256
           uname -a > evidence/host.txt
           lscpu >> evidence/host.txt
           df -h >> evidence/host.txt
