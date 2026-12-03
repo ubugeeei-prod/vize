@@ -121,10 +121,11 @@ mod tests {
     }
 
     fn value(hover: LspHover) -> String {
-        let LspHoverContents::Markup(content) = hover.contents else {
-            unreachable!()
+        let content = match hover.contents {
+            LspHoverContents::Markup(content) => Some(content),
+            _ => None,
         };
-        content.value
+        content.expect("hover fixture must contain markup").value
     }
 
     #[test]
