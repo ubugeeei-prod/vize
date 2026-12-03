@@ -105,7 +105,7 @@ fn foreign_equal_state_ticket_refuses_native_endpoint_and_fresh_rpc_still_succee
         panic!("native route expected");
     };
     let params = serde_json::from_value(linked(9, 6, 6)["params"].clone()).unwrap();
-    let refusal = block_on(service.inner().native_linked_editing(params, ticket)).unwrap_err();
+    let refusal = block_on(service.inner().native_linked_editing(&params, ticket)).unwrap_err();
     assert_eq!(
         refusal,
         tower_lsp::jsonrpc::Error {

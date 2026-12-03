@@ -458,8 +458,30 @@ impl LanguageServer for MaestroServer {
         &self,
         params: LinkedEditingRangeParams,
     ) -> Result<Option<LinkedEditingRanges>> {
+        // Positions belong to this actual URI and host, before configuration
+        // admission can suspend. No document guard survives an await.
+        #[cfg(feature = "retained-program")]
+        let revision = || {
+            self.state
+                .documents
+                .get(&params.text_document_position_params.text_document.uri)
+                .map(|document| document.revision())
+        };
+        #[cfg(feature = "retained-program")]
+        let authored_revision = revision();
         let server = self.for_pos(&params.text_document_position_params).await;
-        linked_editing::linked_editing_range(&server, params).await
+        #[cfg(feature = "retained-program")]
+        if revision() != authored_revision {
+            return Err(tower_lsp::jsonrpc::Error::content_modified());
+        }
+        let result = linked_editing::linked_editing_range(&server, &params).await;
+        // Preserve existing cancellation/refusal envelopes. Other documents
+        // cannot revoke successful work for this unchanged authored document.
+        #[cfg(feature = "retained-program")]
+        if result.is_ok() && revision() != authored_revision {
+            return Err(tower_lsp::jsonrpc::Error::content_modified());
+        }
+        result
     }
 
     async fn formatting(&self, params: DocumentFormattingParams) -> Result<Option<Vec<TextEdit>>> {

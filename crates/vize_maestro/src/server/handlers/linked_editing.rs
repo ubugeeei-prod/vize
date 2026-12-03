@@ -6,7 +6,7 @@ use super::{
 
 pub(super) async fn linked_editing_range(
     server: &MaestroServer,
-    params: LinkedEditingRangeParams,
+    params: &LinkedEditingRangeParams,
 ) -> Result<Option<LinkedEditingRanges>> {
     #[cfg(not(feature = "retained-program"))]
     if !server.state.lsp_features().rename {

@@ -273,3 +273,5 @@ fn registered_workspaces_named_after_generated_directories_observe_their_own_con
 }
 
 mod config_reload_admission_tests;
+
+mod linked_admission;

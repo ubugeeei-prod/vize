@@ -23,10 +23,10 @@ impl MaestroServer {
 
     pub(super) async fn native_linked_editing(
         &self,
-        params: LinkedEditingRangeParams,
+        params: &LinkedEditingRangeParams,
         ticket: super::NativeLinkedNamesTicket,
     ) -> Result<Option<LinkedEditingRanges>> {
-        let request = params.text_document_position_params;
+        let request = &params.text_document_position_params;
         self.native_navigation_project()?
             .linked_editing_configured(&request.text_document.uri, request.position, ticket)
             .await
