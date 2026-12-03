@@ -43286,59 +43286,6 @@
       }
     },
     {
-      "id": "typechecker/regression/nuxt-route-reexports",
-      "state": "active",
-      "targets": [
-        "batch"
-      ],
-      "inputs": [
-        {
-          "path": "nuxt-route-reexports/index.vue.txt",
-          "sha256": "5610e6a3734af8b8d2ae06fbeb8b738ce26a27b6bf600418a536ae7567eed402",
-          "role": "issue-authored-reproduction"
-        },
-        {
-          "path": "nuxt-route-reexports/nuxt.config.ts.txt",
-          "sha256": "1137d41c9631a8da8fb1c30fec3f48432d1fc63e786cf4730681f10f2b6d440d",
-          "role": "project-configuration"
-        },
-        {
-          "path": "nuxt-route-reexports/package.json.txt",
-          "sha256": "0ffb46c2f1fb8b1461d36f2219f51796eb3878348d23f6f840702939cf4deb5a",
-          "role": "project-configuration"
-        },
-        {
-          "path": "nuxt-route-reexports/tsconfig.vize.json.txt",
-          "sha256": "a70f85d579ce894468ae7aec80c49188e9853ff431d782d97546d5397e9a2e56",
-          "role": "project-configuration"
-        },
-        {
-          "path": "nuxt-route-reexports/users-id.vue.txt",
-          "sha256": "f9e9f3d8ac6de79879cdc7d176f146026a9d61ac659ecdce5ff2f90385c92088",
-          "role": "issue-authored-reproduction"
-        }
-      ],
-      "dialectCoverage": {
-        "state": "source-inspected",
-        "registryRef": null,
-        "evidence": [
-          {
-            "kind": "source-inspection",
-            "dialects": [
-              "vue3-sfc",
-              "html-template",
-              "ts"
-            ],
-            "selector": "nuxt_route_imports_preserve_shadow_and_call_boundaries: original Nuxt typed-pages reproduction plus #app re-export, symbol-shadowing, explicit-call and projection-mapping controls; input-only registration, no native parity claim."
-          }
-        ]
-      },
-      "provenance": {
-        "issue": "https://github.com/ubugeeei-prod/vize/issues/14337",
-        "reporter": "wattanx"
-      }
-    },
-    {
       "id": "typechecker/relative-sibling-storage-10934/typed-sibling-error",
       "state": "active",
       "targets": [
@@ -70781,6 +70728,59 @@
             "selector": "batch::type_checker::tests::recent_issues::nuxt_island_props::serialized_islands_check_wrong_and_missing_props_like_plain_components; a generated SFC keeps wrong-type and missing-required-prop diagnostics through the serialized IslandComponent constructor used by Nuxt. Plain-component controls use the same source. Input-only registration; no native parity claim."
           }
         ]
+      }
+    },
+    {
+      "id": "typechecker/regression/nuxt-route-reexports",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "nuxt-route-reexports/index.vue.txt",
+          "sha256": "5610e6a3734af8b8d2ae06fbeb8b738ce26a27b6bf600418a536ae7567eed402",
+          "role": "issue-authored-reproduction"
+        },
+        {
+          "path": "nuxt-route-reexports/nuxt.config.ts.txt",
+          "sha256": "1137d41c9631a8da8fb1c30fec3f48432d1fc63e786cf4730681f10f2b6d440d",
+          "role": "project-configuration"
+        },
+        {
+          "path": "nuxt-route-reexports/package.json.txt",
+          "sha256": "0ffb46c2f1fb8b1461d36f2219f51796eb3878348d23f6f840702939cf4deb5a",
+          "role": "project-configuration"
+        },
+        {
+          "path": "nuxt-route-reexports/tsconfig.vize.json.txt",
+          "sha256": "a70f85d579ce894468ae7aec80c49188e9853ff431d782d97546d5397e9a2e56",
+          "role": "project-configuration"
+        },
+        {
+          "path": "nuxt-route-reexports/users-id.vue.txt",
+          "sha256": "f9e9f3d8ac6de79879cdc7d176f146026a9d61ac659ecdce5ff2f90385c92088",
+          "role": "issue-authored-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "nuxt_route_imports_preserve_shadow_and_call_boundaries: original Nuxt typed-pages reproduction plus #app re-export, symbol-shadowing, explicit-call and projection-mapping controls; input-only registration, no native parity claim."
+          }
+        ]
+      },
+      "provenance": {
+        "issue": "https://github.com/ubugeeei-prod/vize/issues/14337",
+        "reporter": "wattanx"
       }
     },
     {
