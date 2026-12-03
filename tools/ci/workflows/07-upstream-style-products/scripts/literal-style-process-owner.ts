@@ -64,6 +64,7 @@ if (Date.now() >= deadline) {
   const child = spawn(command, args, { cwd, detached: true, stdio: ["ignore", 1, 2] });
   let timedOut = false;
   let spawnError: string | null = null;
+  let startupCleanup = false;
   const timer = setTimeout(
     () => {
       timedOut = true;
@@ -80,8 +81,21 @@ if (Date.now() >= deadline) {
   );
   child.once("spawn", () => {
     const pid = child.pid;
-    if (pid === undefined || pid <= 1) throw new Error("Invalid detached child group");
-    writeJson(startedPath, { pid });
+    try {
+      if (pid === undefined || pid <= 1) throw new Error("Invalid detached child group");
+      writeJson(startedPath, { pid });
+    } catch (error: unknown) {
+      spawnError = error instanceof Error ? error.message : String(error);
+      startupCleanup = true;
+      if (pid !== undefined && pid > 1) {
+        try {
+          process.kill(-pid, "SIGKILL");
+        } catch (cleanup: unknown) {
+          if (!(cleanup instanceof Error) || !("code" in cleanup) || cleanup.code !== "ESRCH")
+            spawnError += "; cleanup: " + String(cleanup);
+        }
+      }
+    }
   });
   child.once("error", (error) => {
     spawnError = error.message;
@@ -89,10 +103,21 @@ if (Date.now() >= deadline) {
   child.once("close", async (status, signal) => {
     clearTimeout(timer);
     const group = await drainGroup(child.pid);
-    writeJson(statusPath, { status, signal, spawnError, timedOut, ...group });
+    writeJson(statusPath, {
+      status,
+      signal,
+      spawnError,
+      timedOut,
+      ...group,
+      forcedCleanup: group.forcedCleanup || startupCleanup,
+    });
     process.exitCode = timedOut
       ? 124
-      : !group.groupDrained || group.forcedCleanup || group.groupError !== null
+      : spawnError !== null ||
+          startupCleanup ||
+          !group.groupDrained ||
+          group.forcedCleanup ||
+          group.groupError !== null
         ? 1
         : (status ?? 1);
   });

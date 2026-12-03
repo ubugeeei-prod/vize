@@ -176,7 +176,10 @@ export function run(
   };
   // File-backed raw output and the actual owner status precede all decoding.
   writeJson(join(custody, `${name}.status.json`), ownerStatus);
-  if (result.error && existsSync(childStartedPath)) {
+  if (
+    (result.error || result.signal !== null || !existsSync(childStatusPath)) &&
+    existsSync(childStartedPath)
+  ) {
     const started = keys(readJson(childStartedPath), ["pid"], "child process owner");
     const pid = integer(started.pid, "child pid");
     if (pid <= 1) throw new Error("Invalid child process group");
