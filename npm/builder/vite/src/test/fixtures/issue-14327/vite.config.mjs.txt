@@ -1,0 +1,9 @@
+import vue from '@vitejs/plugin-vue'
+import vize from '@vizejs/vite-plugin'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [process.env.COMPILER === 'vize' ? vize() : vue()],
+  resolve: { alias: [{ find: 'vue', replacement: 'vue/dist/vue.runtime.esm-bundler.js' }] },
+  build: { rollupOptions: { input: 'src/main.ts' } },
+})

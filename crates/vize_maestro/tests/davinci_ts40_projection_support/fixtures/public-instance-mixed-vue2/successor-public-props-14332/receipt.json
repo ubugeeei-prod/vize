@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "pullRequest": 14332,
+  "predecessor": {
+    "path": "successor-wrapper-props/projection-record.txt",
+    "bytes": 2326,
+    "sha256": "1651877d642e9847cfc6f3ed656c5f3c47e4211003041edf36b835e2a08ef920"
+  },
+  "successor": {
+    "path": "successor-public-props-14332/projection-record.txt",
+    "bytes": 2326,
+    "sha256": "40d88f985e5354a0bd11feb9591c35ecb470bfa548844f7c9aa8689673cbc6c3"
+  },
+  "delta": {
+    "canonGeneratedTextBytes": 0,
+    "contentMapperGeneratedTextBytes": 36,
+    "maestroGeneratedTextBytes": 36,
+    "contentMapperMappings": 0,
+    "contentMapperAuthoredHits": 0
+  },
+  "qualification": {
+    "sourceHead": "e3562683a2a13c1dcaa8103d670e9023f6fc2249",
+    "completePacketInverse": "tests/_fixtures/tooling/public-instance-props-projection/manifest.json"
+  }
+}

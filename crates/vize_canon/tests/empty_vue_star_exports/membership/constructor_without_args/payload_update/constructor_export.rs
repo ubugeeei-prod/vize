@@ -1,6 +1,7 @@
 //! Restore the complete frozen constructor before the declaration-only export.
 
 use super::support;
+use serde_json::{Value, json};
 use std::fs;
 
 const SOURCE: &str = "crates/vize_canon/src/virtual_ts/generator/component_constructors.rs";
@@ -21,6 +22,7 @@ const ADDITIONS: [&str; 2] = [
 ];
 
 pub(super) fn source_before(path: &str, current: String) -> String {
+    let current = before_public_props(path, current);
     let current = super::named_component::source_before(path, current);
     if path != SOURCE || support::hash(current.as_bytes()) != AFTER {
         return current;
@@ -38,6 +40,37 @@ pub(super) fn source_before(path: &str, current: String) -> String {
     assert_eq!(support::hash(previous.as_bytes()), BEFORE);
     assert_eq!(previous, frozen);
     previous
+}
+
+fn before_public_props(path: &str, mut current: String) -> String {
+    if path != SOURCE {
+        return current;
+    }
+    let root = support::repository();
+    let raw = fs::read(root.join("tests/_fixtures/tooling/public-instance-props.json")).unwrap();
+    assert_eq!(
+        support::hash(&raw),
+        "d6055ff67dc8ce14c6e50877395e6c890c0f404276f882f7af416706525ebd4b"
+    );
+    let record: Value = serde_json::from_slice(&raw).unwrap();
+    assert_eq!(record["source"], SOURCE);
+    if support::hash(current.as_bytes()) != record["after"]["sha256"] {
+        return current;
+    }
+    assert_eq!(json!(current.len()), record["after"]["bytes"]);
+    for hunk in record["hunks"].as_array().unwrap() {
+        let after = hunk["after"].as_str().unwrap();
+        assert_eq!(current.matches(after).count(), 1);
+        current = current.replacen(after, hunk["before"].as_str().unwrap(), 1);
+    }
+    let frozen = fs::read_to_string(root.join(record["frozen"].as_str().unwrap())).unwrap();
+    assert_eq!(current, frozen);
+    assert_eq!(json!(current.len()), record["before"]["bytes"]);
+    assert_eq!(
+        support::hash(current.as_bytes()),
+        record["before"]["sha256"]
+    );
+    current
 }
 
 #[test]

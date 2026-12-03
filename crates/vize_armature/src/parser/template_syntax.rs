@@ -180,7 +180,7 @@ impl<'a> Parser<'a> {
             complete: true,
             legacy_slot_bindings: self.options.dialect.is_legacy(),
         });
-        let (root, errors, _, syntax) = self.parse_inner();
+        let (root, errors, _, syntax, _) = self.parse_inner();
         // Capture is armed above. If an internal early-return ever loses it,
         // refuse the packet instead of minting empty-scope authority or panicking.
         let syntax = syntax.unwrap_or_else(|| TemplateSyntaxFacts {

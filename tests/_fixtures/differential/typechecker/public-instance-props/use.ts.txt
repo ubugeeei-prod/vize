@@ -1,0 +1,7 @@
+import { mount } from '@vue/test-utils';
+import Dialog from './Dialog.vue';
+import Page from './Page.vue';
+
+const wrapper = mount(Page);
+
+export const open: boolean = wrapper.findComponent(Dialog).vm.open;
