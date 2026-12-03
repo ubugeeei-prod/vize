@@ -21,8 +21,10 @@ use crate::lower::BabelLoweringOptions;
 use crate::spread_children::reject_spread_children;
 use crate::ssr::{SsrLane, compile_root_with_origins};
 use crate::vapor::{VaporCompileOptions, compile_root_to_vapor_with_origins};
-use crate::vdom::{VdomCompatOptions, VdomCompileOptions, compile_root_to_vdom};
-use crate::{JsxLang, JsxOutputMode, lower_source_with_compat};
+use crate::vdom::{
+    VdomCompatOptions, VdomCompileOptions, compile_root_to_vdom, compile_root_to_vdom_with_calls,
+};
+use crate::{JsxLang, JsxOutputMode, lower_source_for_compile};
 
 use self::preamble::merge_preambles;
 
@@ -146,7 +148,7 @@ pub(crate) fn compile_jsx_with_babel_customizations_inner(
     } else {
         None
     };
-    let (lowered, custom_element_spans) = lower_source_with_compat(
+    let lowered = lower_source_for_compile(
         allocator,
         allocator.as_oxc(),
         source,
@@ -174,12 +176,14 @@ pub(crate) fn compile_jsx_with_babel_customizations_inner(
         },
     );
     let mut diagnostics = lowered.diagnostics;
+    let custom_element_spans = lowered.custom_element_spans;
+    let mut calls = lowered.payload;
+    let mut call_emission_failed = false;
     let is_ts = lang.is_typescript();
     let has_vdom_root = !config.ssr
-        && lowered
-            .roots
-            .iter()
-            .any(|root| resolve_mode(root.mode, config.default_mode) == JsxOutputMode::Vdom);
+        && lowered.roots.iter().any(|root| {
+            resolve_mode(root.lowered().mode, config.default_mode) == JsxOutputMode::Vdom
+        });
     let vnode_factory = resolve_vnode_factory(
         customizations.pragma,
         config.compat.is_babel() && has_vdom_root,
@@ -191,10 +195,9 @@ pub(crate) fn compile_jsx_with_babel_customizations_inner(
     let script_tables: &ScriptTables = allocator.alloc_owned(ScriptTables::from_croquis(analysis));
 
     let mut bindings = (config.ssr
-        || lowered
-            .roots
-            .iter()
-            .any(|root| resolve_mode(root.mode, config.default_mode) == JsxOutputMode::Vapor))
+        || lowered.roots.iter().any(|root| {
+            resolve_mode(root.lowered().mode, config.default_mode) == JsxOutputMode::Vapor
+        }))
     .then(|| {
         vize_l0::profile!(
             "atelier.jsx.module.binding_metadata",
@@ -213,7 +216,19 @@ pub(crate) fn compile_jsx_with_babel_customizations_inner(
     let mut origins = Vec::with_capacity(lowered.roots.len());
     let mut components = Vec::with_capacity(lowered.roots.len());
     let mut spans = Vec::with_capacity(lowered.roots.len());
-    for mut lowered_root in lowered.roots {
+    for (ordinal, lowered_root) in lowered.roots.into_iter().enumerate() {
+        let mut lowered_root = lowered_root.into_lowered();
+        let root_calls = match calls.take_root(ordinal) {
+            Ok(calls) => calls,
+            Err(error) => {
+                diagnostics.push(JsxDiagnostic::error_at(
+                    vize_l0::cstr!("The original callback call could not be emitted: {error}"),
+                    &lowered_root.root.loc,
+                ));
+                call_emission_failed = true;
+                continue;
+            }
+        };
         spans.push((
             lowered_root.root.loc.span.start,
             lowered_root.root.loc.span.end,
@@ -221,6 +236,14 @@ pub(crate) fn compile_jsx_with_babel_customizations_inner(
         let mut origin = crate::emission::RootSourceMap::default();
         let resolved_mode = resolve_mode(lowered_root.mode, config.default_mode);
         let root_is_ssr = config.ssr || (config.vapor.ssr && resolved_mode == JsxOutputMode::Vapor);
+        if root_calls.is_some() && (root_is_ssr || resolved_mode != JsxOutputMode::Vdom) {
+            diagnostics.push(JsxDiagnostic::error_at(
+                "The original callback call requires its client VDOM emission context",
+                &lowered_root.root.loc,
+            ));
+            call_emission_failed = true;
+            continue;
+        }
         let component = if root_is_ssr {
             if !config.ssr && config.compat.is_babel() {
                 let loc = &lowered_root.root.loc;
@@ -254,13 +277,8 @@ pub(crate) fn compile_jsx_with_babel_customizations_inner(
                 diagnostics.push(unsupported_with_vapor(loc.span.start, loc.span.end));
             }
             match mode {
-                JsxOutputMode::Vdom => JsxComponent::Vdom(compile_root_to_vdom(
-                    allocator,
-                    lowered_root,
-                    script_tables,
-                    is_ts,
-                    &config.vdom,
-                    VdomCompatOptions {
+                JsxOutputMode::Vdom => {
+                    let compat = VdomCompatOptions {
                         transform_on_helper: transform_on_helper.as_deref(),
                         object_slots_helpers: object_slot_helpers
                             .as_ref()
@@ -269,10 +287,35 @@ pub(crate) fn compile_jsx_with_babel_customizations_inner(
                         merge_props,
                         allow_static_v_model_arg_on_element: config.compat.is_babel(),
                         custom_element_spans: &custom_element_spans,
-                    },
-                    &mut diagnostics,
-                    source,
-                )),
+                    };
+                    let component = if let Some(root_calls) = root_calls {
+                        let (component, failed) = compile_root_to_vdom_with_calls(
+                            allocator,
+                            lowered_root,
+                            script_tables,
+                            is_ts,
+                            &config.vdom,
+                            compat,
+                            &mut diagnostics,
+                            source,
+                            Some(root_calls),
+                        );
+                        call_emission_failed |= failed;
+                        component
+                    } else {
+                        compile_root_to_vdom(
+                            allocator,
+                            lowered_root,
+                            script_tables,
+                            is_ts,
+                            &config.vdom,
+                            compat,
+                            &mut diagnostics,
+                            source,
+                        )
+                    };
+                    JsxComponent::Vdom(component)
+                }
                 JsxOutputMode::Vapor => {
                     let (component, map) = compile_root_to_vapor_with_origins(
                         allocator,
@@ -293,15 +336,24 @@ pub(crate) fn compile_jsx_with_babel_customizations_inner(
         origins.push(origin);
         components.push(component);
     }
+    if let Err(error) = calls.ensure_consumed() {
+        diagnostics.push(JsxDiagnostic::error(
+            vize_l0::cstr!("The original callback call could not be emitted: {error}"),
+            0,
+            0,
+        ));
+        call_emission_failed = true;
+    }
 
     let preamble = merge_preambles(components.iter().map(JsxComponent::preamble));
     // Native module admission must not cascade a second ownership diagnostic
     // after lowering already rejected the root. Keep original diagnostics and
     // per-component producer packets, but publish no executable native module.
-    let (module, module_map) = if diagnostics.iter().any(JsxDiagnostic::is_error)
-        && components
-            .iter()
-            .any(|component| !matches!(component, JsxComponent::Vdom(_)))
+    let (module, module_map) = if call_emission_failed
+        || (diagnostics.iter().any(JsxDiagnostic::is_error)
+            && components
+                .iter()
+                .any(|component| !matches!(component, JsxComponent::Vdom(_))))
     {
         (String::default(), None)
     } else {

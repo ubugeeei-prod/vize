@@ -2,6 +2,7 @@
 //!
 //! This module generates JavaScript render function code from the transformed AST.
 
+mod authored_calls;
 mod children;
 mod component_binding;
 mod context;
@@ -42,6 +43,9 @@ mod component_name_literal_tests;
 #[cfg(test)]
 use crate::options::CodegenOptions;
 
+pub use authored_calls::{
+    AuthoredElementCalls, CallEnvelopeError, generate_with_authored_element_calls,
+};
 pub use context::{CodegenContext, CodegenResult, CodegenResultWithSections, CodegenSections};
 pub use expression::convert_line_comments_to_block;
 // `pub` (P2-9 series 6): the Davinci differential comparator drives the

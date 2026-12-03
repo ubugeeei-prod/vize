@@ -34,7 +34,7 @@ use oxc_semantic::Scoping;
 use oxc_span::Span;
 use vize_l0::{Allocator, Box, String, ToCompactString, Vec};
 use vize_l1_to_l2::framework::vue::jsx::BooleanBindings;
-use vize_relief::{RootNode, TemplateChildNode};
+use vize_relief::{ElementNode, RootNode, TemplateChildNode};
 
 use crate::BabelIsCustomElement;
 use crate::compat::JsxCompatMode;
@@ -115,6 +115,8 @@ pub struct Lowerer<'a, 'm, 's: 'a> {
     pending_retained_map_callback: bool,
     /// Original module binding policy, computed only for a retained candidate.
     retained_map_module_helper_collision: Option<bool>,
+    capture_call_envelopes: bool,
+    call_envelopes: crate::native_calls::CallEnvelopes<'a>,
 }
 
 impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
@@ -162,6 +164,8 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
             retain_classic_map_callbacks: babel.retain_classic_map_callbacks,
             pending_retained_map_callback: false,
             retained_map_module_helper_collision: None,
+            capture_call_envelopes: false,
+            call_envelopes: Default::default(),
         }
     }
 
@@ -182,7 +186,25 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
     }
 
     pub(crate) fn retains_native_map_callbacks(&self) -> bool {
-        self.retain_classic_map_callbacks && self.owns_native_vdom_child_values()
+        self.retain_classic_map_callbacks
+            && self.capture_call_envelopes
+            && self.owns_native_vdom_child_values()
+    }
+
+    pub(crate) fn enable_call_envelopes(&mut self) {
+        self.capture_call_envelopes = !self.preserve_slot_parameter_types;
+    }
+
+    pub(crate) fn attach_call_envelope(&mut self, body: &ElementNode<'_>, span: Span) {
+        self.call_envelopes.attach(self.mapper.source(), body, span);
+    }
+
+    pub(crate) fn has_pending_call_envelopes(&self) -> bool {
+        self.call_envelopes.has_pending()
+    }
+
+    pub(crate) fn finish_call_root(&mut self, ordinal: usize) {
+        self.call_envelopes.finish_root(ordinal);
     }
 
     pub(crate) fn mark_retained_map_callback(&mut self) {
@@ -229,6 +251,20 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
         self,
     ) -> (std::vec::Vec<JsxDiagnostic>, std::vec::Vec<(u32, u32)>) {
         (self.diagnostics, self.custom_element_spans)
+    }
+
+    pub(crate) fn into_compile_parts(
+        self,
+    ) -> (
+        std::vec::Vec<JsxDiagnostic>,
+        std::vec::Vec<(u32, u32)>,
+        crate::native_calls::CallEnvelopes<'a>,
+    ) {
+        (
+            self.diagnostics,
+            self.custom_element_spans,
+            self.call_envelopes,
+        )
     }
 
     /// Record a diagnostic.

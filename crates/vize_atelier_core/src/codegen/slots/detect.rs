@@ -177,7 +177,6 @@ impl<'ctx> ScopeReferenceDetector<'ctx> {
             CompoundExpressionChild::Interpolation(interpolation) => {
                 self.expression(&interpolation.content)
             }
-            CompoundExpressionChild::Element(element) => self.element(element),
             CompoundExpressionChild::Text(_)
             | CompoundExpressionChild::String(_)
             | CompoundExpressionChild::Symbol(_) => false,
@@ -229,7 +228,19 @@ impl<'ctx> ScopeReferenceDetector<'ctx> {
 
     fn child(&self, child: &TemplateChildNode<'_>) -> bool {
         match child {
-            TemplateChildNode::Element(element) => self.element(element),
+            TemplateChildNode::Element(element) => {
+                element.props.iter().any(|prop| {
+                    matches!(
+                        prop,
+                        PropNode::Directive(dir)
+                            if dir.arg.as_ref().is_some_and(|arg| self.expression(arg))
+                                || dir.exp.as_ref().is_some_and(|exp| self.expression(exp))
+                    )
+                }) || element
+                    .children
+                    .iter()
+                    .any(|child| ensure_sufficient_stack(|| self.child(child)))
+            }
             TemplateChildNode::Interpolation(interpolation) => {
                 self.expression(&interpolation.content)
             }
@@ -272,16 +283,6 @@ impl<'ctx> ScopeReferenceDetector<'ctx> {
             | TemplateChildNode::Comment(_)
             | TemplateChildNode::Hoisted(_) => false,
         }
-    }
-
-    fn element(&self, element: &ElementNode<'_>) -> bool {
-        ensure_sufficient_stack(|| {
-            element.props.iter().any(|prop| {
-                matches!(prop, PropNode::Directive(dir)
-                    if dir.arg.as_ref().is_some_and(|arg| self.expression(arg))
-                        || dir.exp.as_ref().is_some_and(|exp| self.expression(exp)))
-            }) || element.children.iter().any(|child| self.child(child))
-        })
     }
 }
 

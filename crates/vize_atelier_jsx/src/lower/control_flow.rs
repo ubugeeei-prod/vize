@@ -19,8 +19,7 @@ use oxc_ast::ast::{
 };
 use oxc_span::{GetSpan, Span};
 use vize_relief::{
-    CompoundExpressionChild, CompoundExpressionNode, ExpressionNode, ForNode, ForParseResult,
-    IfBranchNode, IfNode, TemplateChildNode,
+    ExpressionNode, ForNode, ForParseResult, IfBranchNode, IfNode, TemplateChildNode,
 };
 
 use super::{Lowerer, boxed_in};
@@ -261,25 +260,12 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
         if self.module_helper_binding_collision() {
             return None;
         }
-        let mut compound =
-            CompoundExpressionNode::new(self.bump(), self.mapper().location(call.span));
-        compound.is_jsx_child_value = true;
-        compound.children.push(CompoundExpressionChild::String(
-            self.mapper()
-                .slice(Span::new(call.span.start, element.span.start)),
-        ));
-        compound
-            .children
-            .push(CompoundExpressionChild::Element(boxed_in(
-                self.bump(),
-                self.lower_element_node(element),
-            )));
-        compound.children.push(CompoundExpressionChild::String(
-            self.mapper()
-                .slice(Span::new(element.span.end, call.span.end)),
-        ));
+        let body = boxed_in(self.bump(), self.lower_element_node(element));
+        // Core captures the actual payload identity through from_ref(...).addr()
+        // while this Box is still here; moving the handle does not move it.
+        self.attach_call_envelope(&body, call.span);
         self.mark_retained_map_callback();
-        Some(TemplateChildNode::CompoundExpression(self.boxed(compound)))
+        Some(TemplateChildNode::Element(body))
     }
 
     fn module_helper_binding_collision(&mut self) -> bool {

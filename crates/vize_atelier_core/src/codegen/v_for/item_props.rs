@@ -90,6 +90,7 @@ pub(super) fn unwrap_template_sole_component<'a>(el: &'a ElementNode<'a>) -> &'a
 }
 
 pub(super) fn unwrap_template_single_element<'a>(
+    ctx: &CodegenContext,
     el: &'a ElementNode<'a>,
 ) -> Option<&'a ElementNode<'a>> {
     if el.tag_type != ElementType::Template {
@@ -98,7 +99,8 @@ pub(super) fn unwrap_template_single_element<'a>(
     let [TemplateChildNode::Element(child_el)] = el.children.as_slice() else {
         return None;
     };
-    (child_el.tag_type == ElementType::Element).then_some(child_el)
+    (!ctx.is_authored_call(child_el) && child_el.tag_type == ElementType::Element)
+        .then_some(child_el)
 }
 
 pub(super) fn push_null_props_if_missing(ctx: &mut CodegenContext, emitted_props: bool) {

@@ -16,7 +16,10 @@
 mod l2_differential;
 mod l2_emit;
 
-use vize_atelier_core::codegen::generate_with_vnode_factory_and_child_values;
+use vize_atelier_core::codegen::{
+    AuthoredElementCalls, generate_with_authored_element_calls,
+    generate_with_vnode_factory_and_child_values,
+};
 use vize_atelier_core::lane::transform_with_jsx_compatibility;
 use vize_atelier_core::options::{CodegenMode, CodegenOptions, TransformOptions};
 // `CodegenMode::Module` is the only supported JSX target: JSX/TSX is authored
@@ -117,7 +120,7 @@ pub fn compile_to_vdom(
     lang: JsxLang,
     options: VdomCompileOptions,
 ) -> VdomOutput {
-    let (lowered, _) = crate::lower_source_with_compat(
+    let lowered = crate::lower_source_for_compile(
         allocator,
         allocator.as_oxc(),
         source,
@@ -133,6 +136,7 @@ pub fn compile_to_vdom(
         },
     );
     let mut diagnostics = lowered.diagnostics;
+    let mut calls = lowered.payload;
     let is_ts = lang.is_typescript();
 
     // Park the script tables on the allocator so the transform can borrow them for `'a`.
@@ -140,8 +144,19 @@ pub fn compile_to_vdom(
         allocator.alloc_owned(ScriptTables::from_croquis(&lowered.analysis));
 
     let mut components = Vec::with_capacity(lowered.roots.len());
-    for lowered_root in lowered.roots {
-        components.push(compile_root_to_vdom(
+    for (ordinal, lowered_root) in lowered.roots.into_iter().enumerate() {
+        let lowered_root = lowered_root.into_lowered();
+        let root_calls = match calls.take_root(ordinal) {
+            Ok(calls) => calls,
+            Err(error) => {
+                diagnostics.push(JsxDiagnostic::error_at(
+                    vize_l0::cstr!("The original callback call could not be emitted: {error}"),
+                    &lowered_root.root.loc,
+                ));
+                continue;
+            }
+        };
+        let (component, _) = compile_root_to_vdom_with_calls(
             allocator,
             lowered_root,
             script_tables,
@@ -150,6 +165,15 @@ pub fn compile_to_vdom(
             VdomCompatOptions::default(),
             &mut diagnostics,
             source,
+            root_calls,
+        );
+        components.push(component);
+    }
+    if let Err(error) = calls.ensure_consumed() {
+        diagnostics.push(JsxDiagnostic::error(
+            vize_l0::cstr!("The original callback call could not be emitted: {error}"),
+            0,
+            0,
         ));
     }
 
@@ -173,6 +197,34 @@ pub(crate) fn compile_root_to_vdom<'a>(
     diagnostics: &mut Vec<JsxDiagnostic>,
     source: &'a str,
 ) -> VdomComponent {
+    compile_root_to_vdom_with_calls(
+        allocator,
+        lowered,
+        script_tables,
+        is_ts,
+        options,
+        compat,
+        diagnostics,
+        source,
+        None,
+    )
+    .0
+}
+
+/// Only a private compile factory can attach authored calls. The ordinary root
+/// entry above keeps its original public-IR behavior and signature.
+#[expect(clippy::too_many_arguments, reason = "independent compile inputs")]
+pub(crate) fn compile_root_to_vdom_with_calls<'a>(
+    allocator: &'a Allocator,
+    lowered: LoweredRoot<'a>,
+    script_tables: &ScriptTables,
+    is_ts: bool,
+    options: &VdomCompileOptions,
+    compat: VdomCompatOptions<'_>,
+    diagnostics: &mut Vec<JsxDiagnostic>,
+    source: &'a str,
+    calls: Option<AuthoredElementCalls<'a>>,
+) -> (VdomComponent, bool) {
     let LoweredRoot {
         mut root,
         l2,
@@ -192,24 +244,29 @@ pub(crate) fn compile_root_to_vdom<'a>(
     let scoped_style =
         scoped_css.map(|css| build_scoped_style(component_name.as_deref(), css.as_str()));
 
-    if let Some(emit) = l2_emit::try_emit_l2_vdom(
-        allocator,
-        l2,
-        is_ts,
-        component_name.as_deref(),
-        scoped_style.as_ref().map(|style| style.scope_id.as_str()),
-        options,
-        &compat,
-    ) {
-        return VdomComponent {
-            component_name,
-            component_setup,
-            mode: mode.unwrap_or(JsxOutputMode::Vdom),
-            code: emit.code,
-            preamble: emit.preamble,
-            map: None,
-            scoped_style,
-        };
+    if calls.is_none()
+        && let Some(emit) = l2_emit::try_emit_l2_vdom(
+            allocator,
+            l2,
+            is_ts,
+            component_name.as_deref(),
+            scoped_style.as_ref().map(|style| style.scope_id.as_str()),
+            options,
+            &compat,
+        )
+    {
+        return (
+            VdomComponent {
+                component_name,
+                component_setup,
+                mode: mode.unwrap_or(JsxOutputMode::Vdom),
+                code: emit.code,
+                preamble: emit.preamble,
+                map: None,
+                scoped_style,
+            },
+            false,
+        );
     }
 
     let transform_opts = TransformOptions {
@@ -238,6 +295,7 @@ pub(crate) fn compile_root_to_vdom<'a>(
 
     let codegen_opts = CodegenOptions {
         mode: CodegenMode::Module,
+        inline: false,
         source_map: options.source_map,
         component_name: component_name.clone(),
         is_ts,
@@ -252,14 +310,45 @@ pub(crate) fn compile_root_to_vdom<'a>(
     if options.source_map {
         root.source = source;
     }
-    let result = generate_with_vnode_factory_and_child_values(
-        &root,
-        codegen_opts,
-        compat.vnode_factory,
-        compat.merge_props,
-        Some(source),
-        vdom_value_children,
-    );
+    let result = if let Some(calls) = calls {
+        match generate_with_authored_element_calls(
+            &root,
+            codegen_opts,
+            compat.vnode_factory,
+            compat.merge_props,
+            vdom_value_children,
+            calls,
+        ) {
+            Ok(result) => result,
+            Err(error) => {
+                diagnostics.push(JsxDiagnostic::error_at(
+                    vize_l0::cstr!("The original callback call could not be emitted: {error}"),
+                    &root.loc,
+                ));
+                return (
+                    VdomComponent {
+                        component_name,
+                        component_setup,
+                        mode: mode.unwrap_or(JsxOutputMode::Vdom),
+                        code: String::default(),
+                        preamble: String::default(),
+                        map: None,
+                        scoped_style,
+                    },
+                    true,
+                );
+            }
+        }
+    } else {
+        generate_with_vnode_factory_and_child_values(
+            &root,
+            codegen_opts,
+            compat.vnode_factory,
+            compat.merge_props,
+            Some(source),
+            vdom_value_children,
+        )
+    };
     let mut preamble = result.preamble;
     if has_spread_children {
         crate::spread_children::import_spread_helpers(&mut preamble);
@@ -291,15 +380,18 @@ pub(crate) fn compile_root_to_vdom<'a>(
         preamble.push_str("(s);\n}\n");
     }
 
-    VdomComponent {
-        component_name,
-        component_setup,
-        mode: mode.unwrap_or(JsxOutputMode::Vdom),
-        code: result.code,
-        preamble,
-        map: result.map,
-        scoped_style,
-    }
+    (
+        VdomComponent {
+            component_name,
+            component_setup,
+            mode: mode.unwrap_or(JsxOutputMode::Vdom),
+            code: result.code,
+            preamble,
+            map: result.map,
+            scoped_style,
+        },
+        false,
+    )
 }
 
 fn compiler_error_to_diagnostic(error: &CompilerError) -> JsxDiagnostic {

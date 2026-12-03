@@ -3,7 +3,6 @@
 mod removal;
 
 use crate::steps::v_slot::{get_slot_name, get_slot_prop_names, get_slot_props_string};
-use crate::{CompoundExpressionChild, CompoundExpressionNode};
 use crate::{ElementNode, ElementType, ExpressionNode, PropNode, RuntimeHelper, TemplateChildNode};
 use vize_l0::{Vec, ensure_sufficient_stack, profile};
 
@@ -121,10 +120,6 @@ fn traverse_node_guarded<'a>(
         }
         TemplateChildNode::Comment(_) => {
             ctx.helper(RuntimeHelper::CreateComment);
-            return;
-        }
-        TemplateChildNode::CompoundExpression(compound) => {
-            traverse_compound_elements(ctx, compound);
             return;
         }
         _ => {}
@@ -382,48 +377,6 @@ fn traverse_node_guarded<'a>(
     }
 }
 
-/// Expression-owned elements retain their place inside the expression. Root
-/// structural replacement belongs to a TemplateChildNode; this element payload
-/// receives the ordinary element/slot/descendant transforms without being
-/// promoted to an outer render root or loop scope.
-fn traverse_compound_elements<'a>(
-    ctx: &mut TransformContext<'a>,
-    compound: &mut CompoundExpressionNode<'a>,
-) {
-    ensure_sufficient_stack(|| {
-        for child in &mut compound.children {
-            match child {
-                CompoundExpressionChild::Element(element) => {
-                    crate::walk_probe::record_visit(crate::walk_probe::WalkStage::Transform);
-                    let exits = transform_element(ctx, element);
-                    let entered = enter_v_slot_scope_if_needed(ctx, element);
-                    traverse_children(ctx, &mut element.children);
-                    if entered {
-                        ctx.exit_scope();
-                    }
-                    if let Some(exits) = exits {
-                        for exit in exits.into_iter().rev() {
-                            exit(ctx);
-                        }
-                    }
-                }
-                CompoundExpressionChild::Compound(nested) => {
-                    traverse_compound_elements(ctx, nested)
-                }
-                CompoundExpressionChild::Interpolation(interpolation) => {
-                    if let ExpressionNode::Compound(nested) = &mut interpolation.content {
-                        traverse_compound_elements(ctx, nested);
-                    }
-                }
-                CompoundExpressionChild::Simple(_)
-                | CompoundExpressionChild::Text(_)
-                | CompoundExpressionChild::String(_)
-                | CompoundExpressionChild::Symbol(_) => {}
-            }
-        }
-    });
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -482,6 +435,3 @@ fn alias_names<'n, 'a>(expression: &'n ExpressionNode<'a>) -> Option<&'n [&'a st
         _ => None,
     }
 }
-
-#[cfg(test)]
-mod compound_element_tests;

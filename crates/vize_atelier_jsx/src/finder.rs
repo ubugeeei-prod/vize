@@ -78,6 +78,7 @@ impl<'a, P: RootProjection<'a>> RootLowerer<'_, 'a, '_, '_, P> {
 impl<'a, P: RootProjection<'a>> RootLowerer<'_, 'a, '_, '_, P> {
     fn append_typecheck_roots(&mut self, mode: Option<JsxOutputMode>, name: Option<&str>) {
         for retained in self.lowerer.take_typecheck_roots() {
+            let ordinal = self.roots.len();
             let root = retained.root;
             let (scoped_css, scoped_style_exprs) = Self::scoped_style(retained.scoped_style);
             let (l2, syntax) =
@@ -96,6 +97,7 @@ impl<'a, P: RootProjection<'a>> RootLowerer<'_, 'a, '_, '_, P> {
                 self.lowerer.mapper().source(),
                 syntax,
             ));
+            P::root_finished(self.lowerer, ordinal);
         }
     }
 
@@ -240,6 +242,7 @@ impl<'a, 'x, P: RootProjection<'a>> ModuleVisitor<'x> for RootLowerer<'_, 'a, '_
     }
 
     fn root(&mut self, oxc_root: JsxRoot<'_, 'x>, context: RootContext<'x>) {
+        let ordinal = self.roots.len();
         let mode = context.prologue.map(mode_of);
         self.lowerer
             .set_current_output_mode(mode.unwrap_or(self.default_mode));
@@ -265,6 +268,7 @@ impl<'a, 'x, P: RootProjection<'a>> ModuleVisitor<'x> for RootLowerer<'_, 'a, '_
             self.lowerer.mapper().source(),
             syntax,
         ));
+        P::root_finished(self.lowerer, ordinal);
         self.append_typecheck_roots(mode, context.name);
     }
 }

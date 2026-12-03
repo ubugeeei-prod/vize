@@ -167,9 +167,6 @@ pub fn generate_event_handler(
                     CompoundExpressionChild::Symbol(helper) => {
                         ctx.push(ctx.helper(*helper));
                     }
-                    CompoundExpressionChild::Element(element) => {
-                        super::generate_compound_element(ctx, element);
-                    }
                     _ => {}
                 }
             }

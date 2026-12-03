@@ -1,67 +1,10 @@
 //! Source-owned classic callbacks; no emitter or runtime execution here.
 
-use crate::lower::BabelLoweringOptions;
-use crate::{JsxCompatMode, JsxLang, JsxOutputMode, LowerOutput, LoweringOptions};
+mod fixture;
+use crate::{JsxCompatMode, JsxLang, JsxOutputMode};
+use fixture::{assert_same_root, children, lower, retained};
 use vize_l0::Allocator;
-use vize_relief::{CompoundExpressionChild, CompoundExpressionNode, TemplateChildNode};
-
-fn lower<'a>(
-    arena: &'a Allocator,
-    source: &'a str,
-    retain: bool,
-    compat: JsxCompatMode,
-    mode: JsxOutputMode,
-) -> LowerOutput<'a> {
-    let parse = oxc_allocator::Allocator::default();
-    crate::lower_source_with_options(
-        arena,
-        &parse,
-        source,
-        JsxLang::Jsx,
-        LoweringOptions {
-            compat,
-            default_mode: mode,
-            babel: BabelLoweringOptions {
-                vdom_lane: true,
-                retain_classic_map_callbacks: retain,
-                ..Default::default()
-            },
-            ..Default::default()
-        },
-    )
-    .0
-    // The caller's OXC arena is dropped before inspecting produced nodes.
-}
-
-fn children<'o, 'a>(output: &'o LowerOutput<'a>) -> &'o [TemplateChildNode<'a>] {
-    let root = output.roots.first().unwrap();
-    let [TemplateChildNode::Element(element)] = root.root.children.as_slice() else {
-        panic!("one outer element");
-    };
-    &element.children
-}
-
-fn retained<'o, 'a>(output: &'o LowerOutput<'a>) -> &'o CompoundExpressionNode<'a> {
-    children(output)
-        .iter()
-        .find_map(|child| match child {
-            TemplateChildNode::CompoundExpression(compound) => Some(&**compound),
-            _ => None,
-        })
-        .unwrap()
-}
-
-fn assert_same_root(actual: &crate::LoweredRoot<'_>, old: &crate::LoweredRoot<'_>) {
-    assert_eq!(
-        vize_l0::cstr!("{:?}", actual.root),
-        vize_l0::cstr!("{:?}", old.root)
-    );
-    assert_eq!(
-        vize_l0::cstr!("{:?}", actual.l2),
-        vize_l0::cstr!("{:?}", old.l2)
-    );
-    assert_eq!(actual.vdom_value_children, old.vdom_value_children);
-}
+use vize_relief::TemplateChildNode;
 
 #[test]
 fn owner_sensitive_callbacks_keep_the_original_receiver_function_and_exact_source_chunks() {
@@ -93,7 +36,7 @@ fn owner_sensitive_callbacks_keep_the_original_receiver_function_and_exact_sourc
                     .iter()
                     .any(|child| matches!(child, TemplateChildNode::For(_)))
             );
-            let actual = lower(
+            let mut actual = lower(
                 &arena,
                 &source,
                 true,
@@ -101,24 +44,56 @@ fn owner_sensitive_callbacks_keep_the_original_receiver_function_and_exact_sourc
                 JsxOutputMode::Vdom,
             );
             assert!(actual.diagnostics.is_empty(), "{:?}", actual.diagnostics);
-            let compound = retained(&actual);
-            assert!(compound.is_jsx_child_value);
-            let [
-                CompoundExpressionChild::String(prefix),
-                CompoundExpressionChild::Element(element),
-                CompoundExpressionChild::String(suffix),
-            ] = compound.children.as_slice()
-            else {
-                panic!("one lazy rendered element between exact authored chunks");
-            };
+            assert!(matches!(
+                actual.payload.ensure_consumed(),
+                Err(crate::native_calls::NativeCallsError::UnconsumedRoot(0))
+            ));
+            let mut calls = actual.payload.take_root(0).unwrap().unwrap();
+            assert!(!calls.is_empty());
+            assert!(matches!(
+                actual.payload.take_root(0),
+                Err(crate::native_calls::NativeCallsError::AlreadyTaken(0))
+            ));
+            assert!(actual.payload.ensure_consumed().is_ok());
+            let element = retained(&actual);
+            let start = source.find(call.as_str()).unwrap();
+            let span = vize_l0::Span::new(start as u32, (start + call.len()) as u32);
+            let prefix = source.get(start..element.loc.span.start as usize).unwrap();
+            let suffix = source
+                .get(element.loc.span.end as usize..start + call.len())
+                .unwrap();
             let authored = source
                 .get(element.loc.span.start as usize..element.loc.span.end as usize)
                 .unwrap();
             assert_eq!(vize_l0::cstr!("{prefix}{authored}{suffix}"), call);
+            let mut fresh = vize_atelier_core::codegen::AuthoredElementCalls::new(&source);
+            assert!(fresh.attach(element, span).is_ok());
+            assert!(
+                calls.attach(element, span).is_err(),
+                "actual box was already attached before its move"
+            );
+            let mut broken = crate::native_calls::CallEnvelopes::default();
+            broken.attach(
+                &source,
+                element,
+                vize_l0::Span::new(span.end + 1, span.end + 2),
+            );
+            assert!(matches!(
+                broken.take_root(0),
+                Err(crate::native_calls::NativeCallsError::UnsealedRoot)
+            ));
+            broken.finish_root(0);
+            assert!(matches!(
+                broken.take_root(0),
+                Err(crate::native_calls::NativeCallsError::Envelope(_))
+            ));
             assert_eq!(element.tag, "i");
             assert!(actual.roots.first().unwrap().vdom_value_children);
             assert!(
-                actual.roots.first().unwrap().l2.is_err(),
+                matches!(
+                    &actual.roots.first().unwrap().l2,
+                    Err(crate::l2::L2Refusal::CompoundExpression)
+                ),
                 "shared structural L2 cannot shadow this retained Relief expression"
             );
         }
@@ -187,10 +162,7 @@ fn root_structural_and_any_nested_cache_directive_remain_on_the_old_route() {
             JsxCompatMode::Native,
             JsxOutputMode::Vdom,
         );
-        assert_eq!(
-            vize_l0::cstr!("{:?}", actual.roots.first().unwrap().root),
-            vize_l0::cstr!("{:?}", old.roots.first().unwrap().root)
-        );
+        assert_same_root(actual.roots.first().unwrap(), old.roots.first().unwrap());
         assert_eq!(actual.diagnostics, old.diagnostics);
         assert!(
             matches!(children(&actual), [TemplateChildNode::For(_)]),
@@ -247,10 +219,7 @@ fn components_fragments_slots_custom_directives_and_styles_keep_the_old_route() 
             JsxCompatMode::Native,
             JsxOutputMode::Vdom,
         );
-        assert_eq!(
-            vize_l0::cstr!("{:?}", actual.roots.first().unwrap().root),
-            vize_l0::cstr!("{:?}", old.roots.first().unwrap().root)
-        );
+        assert_same_root(actual.roots.first().unwrap(), old.roots.first().unwrap());
         assert_eq!(actual.diagnostics, old.diagnostics);
         assert!(
             matches!(children(&actual), [TemplateChildNode::For(_)]),
@@ -282,10 +251,7 @@ fn components_fragments_slots_custom_directives_and_styles_keep_the_old_route() 
             "historical parameter-shape rejection"
         );
         assert_eq!(actual.diagnostics, old.diagnostics);
-        assert_eq!(
-            vize_l0::cstr!("{:?}", actual.roots.first().unwrap().root),
-            vize_l0::cstr!("{:?}", old.roots.first().unwrap().root)
-        );
+        assert_same_root(actual.roots.first().unwrap(), old.roots.first().unwrap());
     }
     for call in [
         "rows.map(function(value = <b/>) { return <i>{arguments[1]}</i>; })",
@@ -308,10 +274,7 @@ fn components_fragments_slots_custom_directives_and_styles_keep_the_old_route() 
             JsxOutputMode::Vdom,
         );
         assert_eq!(actual.diagnostics, old.diagnostics);
-        assert_eq!(
-            vize_l0::cstr!("{:?}", actual.roots.first().unwrap().root),
-            vize_l0::cstr!("{:?}", old.roots.first().unwrap().root)
-        );
+        assert_same_root(actual.roots.first().unwrap(), old.roots.first().unwrap());
     }
 }
 
@@ -351,10 +314,7 @@ fn original_private_parameter_and_nested_bindings_cannot_shadow_canonical_helper
             JsxCompatMode::Native,
             JsxOutputMode::Vdom,
         );
-        assert_eq!(
-            vize_l0::cstr!("{:?}", actual.roots.first().unwrap().root),
-            vize_l0::cstr!("{:?}", old.roots.first().unwrap().root)
-        );
+        assert_same_root(actual.roots.first().unwrap(), old.roots.first().unwrap());
         assert_eq!(actual.diagnostics, old.diagnostics);
         assert!(matches!(children(&actual), [TemplateChildNode::For(_)]));
     }
@@ -420,7 +380,7 @@ fn original_private_parameter_and_nested_bindings_cannot_shadow_canonical_helper
                 JsxCompatMode::Native,
                 JsxOutputMode::Vdom,
             );
-            let actual = lower(
+            let mut actual = lower(
                 &arena,
                 &source,
                 true,
@@ -430,17 +390,12 @@ fn original_private_parameter_and_nested_bindings_cannot_shadow_canonical_helper
             assert_eq!(actual.diagnostics, old.diagnostics);
             assert!(matches!(children(&old), [TemplateChildNode::For(_)]));
             if expect_retained {
-                assert!(matches!(
-                    retained(&actual).children.as_slice(),
-                    [
-                        CompoundExpressionChild::String(_),
-                        CompoundExpressionChild::Element(_),
-                        CompoundExpressionChild::String(_)
-                    ]
-                ));
+                assert_eq!(retained(&actual).tag, "i");
+                assert!(!actual.payload.take_root(0).unwrap().unwrap().is_empty());
             } else {
                 assert_same_root(actual.roots.first().unwrap(), old.roots.first().unwrap());
                 assert!(matches!(children(&actual), [TemplateChildNode::For(_)]));
+                assert!(actual.payload.take_root(0).unwrap().is_none());
             }
         }
     }
@@ -453,16 +408,45 @@ fn neutral_babel_and_vapor_private_callers_do_not_acquire_the_new_child() {
     let arena = Allocator::default();
     let neutral = crate::lower_source(&arena, arena.as_oxc(), source, JsxLang::Jsx);
     assert!(matches!(children(&neutral), [TemplateChildNode::For(_)]));
+    let ordinary = lower(
+        &arena,
+        source,
+        false,
+        JsxCompatMode::Native,
+        JsxOutputMode::Vdom,
+    );
+    let syntax =
+        crate::lower_source_with_lint_syntax_for_vdom(&arena, arena.as_oxc(), source, JsxLang::Jsx);
+    assert_same_root(
+        syntax.roots().next().unwrap().lowered(),
+        ordinary.roots.first().unwrap(),
+    );
+    let plain = crate::lower_source_with_options(
+        &arena,
+        arena.as_oxc(),
+        source,
+        JsxLang::Jsx,
+        crate::LoweringOptions {
+            babel: crate::lower::BabelLoweringOptions {
+                vdom_lane: true,
+                retain_classic_map_callbacks: true,
+                ..Default::default()
+            },
+            ..Default::default()
+        },
+    )
+    .0;
+    assert_same_root(
+        plain.roots.first().unwrap(),
+        ordinary.roots.first().unwrap(),
+    );
     for (compat, mode) in [
         (JsxCompatMode::Babel, JsxOutputMode::Vdom),
         (JsxCompatMode::Native, JsxOutputMode::Vapor),
     ] {
         let old = lower(&arena, source, false, compat, mode);
         let actual = lower(&arena, source, true, compat, mode);
-        assert_eq!(
-            vize_l0::cstr!("{:?}", actual.roots.first().unwrap().root),
-            vize_l0::cstr!("{:?}", old.roots.first().unwrap().root)
-        );
+        assert_same_root(actual.roots.first().unwrap(), old.roots.first().unwrap());
         assert_eq!(actual.diagnostics, old.diagnostics);
     }
 }
@@ -478,7 +462,7 @@ fn retained_root_state_cannot_disable_the_next_ordinary_root() {
         JsxCompatMode::Native,
         JsxOutputMode::Vdom,
     );
-    let output = lower(
+    let mut output = lower(
         &arena,
         source,
         true,
@@ -494,4 +478,7 @@ fn retained_root_state_cannot_disable_the_next_ordinary_root() {
     let old_next = old.roots.iter().nth(1).unwrap();
     assert_same_root(next, old_next);
     assert!(next.l2.as_ref().unwrap().native);
+    assert!(!output.payload.take_root(0).unwrap().unwrap().is_empty());
+    assert!(output.payload.take_root(1).unwrap().is_none());
+    assert!(output.payload.ensure_consumed().is_ok());
 }

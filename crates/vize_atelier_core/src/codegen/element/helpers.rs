@@ -166,7 +166,7 @@ pub(crate) fn has_dynamic_key_binding(el: &ElementNode<'_>) -> bool {
 /// block, so its descendants do not promote the wrapper around the template.
 pub(crate) fn crosses_namespace_boundary(ctx: &CodegenContext, el: &ElementNode<'_>) -> bool {
     el.tag_type == ElementType::Element
-        && (el.ns != ctx.parent_ns || children_cross_namespace_boundary(el.ns, &el.children))
+        && (el.ns != ctx.parent_ns || children_cross_namespace_boundary(ctx, el.ns, &el.children))
 }
 
 pub(crate) fn child_namespace(el: &ElementNode<'_>) -> Namespace {
@@ -184,30 +184,38 @@ pub(crate) fn child_namespace(el: &ElementNode<'_>) -> Namespace {
     }
 }
 
-fn children_cross_namespace_boundary(ns: Namespace, children: &[TemplateChildNode<'_>]) -> bool {
+fn children_cross_namespace_boundary(
+    ctx: &CodegenContext,
+    ns: Namespace,
+    children: &[TemplateChildNode<'_>],
+) -> bool {
     children
         .iter()
-        .any(|child| child_crosses_namespace_boundary(ns, child))
+        .any(|child| child_crosses_namespace_boundary(ctx, ns, child))
 }
 
-fn child_crosses_namespace_boundary(ns: Namespace, child: &TemplateChildNode<'_>) -> bool {
+fn child_crosses_namespace_boundary(
+    ctx: &CodegenContext,
+    ns: Namespace,
+    child: &TemplateChildNode<'_>,
+) -> bool {
     match child {
-        TemplateChildNode::Element(el) => match el.tag_type {
+        TemplateChildNode::Element(el) if !ctx.is_authored_call(el) => match el.tag_type {
             ElementType::Element => el.ns != ns,
             ElementType::Template => {
-                ensure_sufficient_stack(|| children_cross_namespace_boundary(ns, &el.children))
+                ensure_sufficient_stack(|| children_cross_namespace_boundary(ctx, ns, &el.children))
             }
             _ => false,
         },
         TemplateChildNode::If(if_node) => if_node.branches.iter().any(|branch| {
             !branch.is_template_if
                 && ensure_sufficient_stack(|| {
-                    children_cross_namespace_boundary(ns, &branch.children)
+                    children_cross_namespace_boundary(ctx, ns, &branch.children)
                 })
         }),
-        TemplateChildNode::For(for_node) => {
-            ensure_sufficient_stack(|| children_cross_namespace_boundary(ns, &for_node.children))
-        }
+        TemplateChildNode::For(for_node) => ensure_sufficient_stack(|| {
+            children_cross_namespace_boundary(ctx, ns, &for_node.children)
+        }),
         _ => false,
     }
 }
@@ -218,7 +226,7 @@ pub fn generate_root_node(ctx: &mut CodegenContext, node: &TemplateChildNode<'_>
     // without passing through `generate_node`, so the P2-12a walk probe counts
     // the visit here; the fallthrough arm is counted by `generate_node` itself.
     match node {
-        TemplateChildNode::Element(el) => {
+        TemplateChildNode::Element(el) if !ctx.is_authored_call(el) => {
             crate::walk_probe::record_visit(crate::walk_probe::WalkStage::Codegen);
             super::block::generate_element_block(ctx, el)
         }

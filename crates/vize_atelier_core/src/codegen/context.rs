@@ -111,6 +111,8 @@ pub struct CodegenContext {
     /// written only after its element's props object spelled it as a key, so
     /// the dynamic-props arrays look at names only once this is set.
     pub(super) escape_names: bool,
+    /// Only the additive authored-call entry installs this owned, lazy ledger.
+    pub(super) authored_calls: Option<Box<super::authored_calls::CallState>>,
 }
 
 /// Byte offsets of the structural sections of a generated render module,

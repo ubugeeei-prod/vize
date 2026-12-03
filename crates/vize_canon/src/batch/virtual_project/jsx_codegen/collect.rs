@@ -56,7 +56,34 @@ pub(super) fn collect_child(
     host: Option<&JsxExpr>,
 ) {
     match child {
-        TemplateChildNode::Element(element) => collect_element(element, out, host),
+        TemplateChildNode::Element(element) => {
+            // A scoped slot binds its parameter pattern over the slot body, so
+            // it owns both the pattern and the body; collecting them through the
+            // ordinary prop/child walk would re-emit the pattern as a bare read
+            // and evaluate the body outside the scope it introduces (#4042).
+            if let Some(host) = host
+                && let Some(scope) = slot::collect(element, host)
+            {
+                out.push(JsxEmit::SlotScope(scope));
+                return;
+            }
+            let semantic_component = component::collect(element);
+            let has_semantic_component = semantic_component.is_some();
+            let slot_host = semantic_component
+                .as_ref()
+                .map(|component| component.tag().clone());
+            if let Some(component) = semantic_component {
+                out.push(JsxEmit::Component(component));
+            }
+            for prop in &element.props {
+                if !has_semantic_component || !component::captures_prop(element, prop) {
+                    collect_prop(prop, out);
+                }
+            }
+            for child in &element.children {
+                collect_child(child, out, slot_host.as_ref());
+            }
+        }
         TemplateChildNode::Interpolation(interpolation) => {
             collect_expression(&interpolation.content, out);
         }
@@ -174,39 +201,6 @@ pub(super) fn collect_expression(expression: &ExpressionNode<'_>, out: &mut Vec<
     }
 }
 
-fn collect_element(
-    element: &vize_relief::ElementNode<'_>,
-    out: &mut Vec<JsxEmit>,
-    host: Option<&JsxExpr>,
-) {
-    // A scoped slot binds its parameter pattern over the slot body, so
-    // it owns both the pattern and the body; collecting them through the
-    // ordinary prop/child walk would re-emit the pattern as a bare read
-    // and evaluate the body outside the scope it introduces (#4042).
-    if let Some(host) = host
-        && let Some(scope) = slot::collect(element, host)
-    {
-        out.push(JsxEmit::SlotScope(scope));
-        return;
-    }
-    let semantic_component = component::collect(element);
-    let has_semantic_component = semantic_component.is_some();
-    let slot_host = semantic_component
-        .as_ref()
-        .map(|component| component.tag().clone());
-    if let Some(component) = semantic_component {
-        out.push(JsxEmit::Component(component));
-    }
-    for prop in &element.props {
-        if !has_semantic_component || !component::captures_prop(element, prop) {
-            collect_prop(prop, out);
-        }
-    }
-    for child in &element.children {
-        collect_child(child, out, slot_host.as_ref());
-    }
-}
-
 fn collect_compound(compound: &CompoundExpressionNode<'_>, out: &mut Vec<JsxEmit>) {
     for child in &compound.children {
         match child {
@@ -214,9 +208,6 @@ fn collect_compound(compound: &CompoundExpressionNode<'_>, out: &mut Vec<JsxEmit
                 if !simple.is_static {
                     push_expr(simple.content, &simple.loc, out);
                 }
-            }
-            CompoundExpressionChild::Element(element) => {
-                vize_carton::ensure_sufficient_stack(|| collect_element(element, out, None));
             }
             CompoundExpressionChild::Compound(compound) => collect_compound(compound, out),
             CompoundExpressionChild::Interpolation(interpolation) => {
