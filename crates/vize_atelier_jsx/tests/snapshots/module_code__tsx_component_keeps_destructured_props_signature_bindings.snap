@@ -2,7 +2,7 @@
 source: crates/vize_atelier_jsx/tests/module_code.rs
 expression: module
 ---
-import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+import { createElementVNode as _createElementVNode, createTextVNode as _createTextVNode } from "vue"
 
 import { defineComponent as _defineComponent } from "vue"
 
@@ -21,11 +21,15 @@ setup({ label = "TSX" }: TsxCounterProps, _ctx: Ctx) {
           const increment = () => count.value++;
           return (() => {
 return ((_ctx, _cache) => {
-  return (_openBlock(), _createElementBlock("button", {
+  return (_createElementVNode("button", {
     type: "button",
     class: "tsx-counter",
     onClick: increment
-  }, _toDisplayString(label) + ": " + _toDisplayString(count.value), 9 /* TEXT, PROPS */, ["onClick"]))
+  }, [
+    label,
+    _createTextVNode(": "),
+    count.value
+  ], 8 /* PROPS */, ["onClick"]))
 })
 })()
 }

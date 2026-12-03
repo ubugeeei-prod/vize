@@ -32,6 +32,8 @@ impl<'owner, 'arena, F: DomExpressionAnalysis, R: FileReads<'owner, 'arena>>
             policy: self.policy,
             nodes: self.nodes,
             controls: self.controls,
+            #[cfg(feature = "static-hoist-decisions")]
+            static_owners: self.static_owners,
         })
     }
 
@@ -74,6 +76,15 @@ impl<'owner, 'arena, F: DomExpressionAnalysis, R: FileReads<'owner, 'arena>>
         owner_span: Option<Span>,
     ) -> Result<(), DecisionBuildError> {
         let control = self.frames.last().and_then(|frame| frame.child_control);
+        #[cfg(feature = "static-hoist-decisions")]
+        let static_owner = super::super::static_owner::State::enter(
+            op,
+            self.frames
+                .last()
+                .map_or(vize_l2::op::Namespace::Html, |parent| {
+                    parent.static_owner.children_namespace
+                }),
+        );
         let (levels, owner, kind) = match op {
             Op::Element(_) => (Levels::STATIC, Some(BindingOwner::Element), None),
             Op::Component(_) => (Levels::DYNAMIC, Some(BindingOwner::Component), None),
@@ -127,6 +138,8 @@ impl<'owner, 'arena, F: DomExpressionAnalysis, R: FileReads<'owner, 'arena>>
             control,
             child_control,
             dynamic_bindings: Vec::new(),
+            #[cfg(feature = "static-hoist-decisions")]
+            static_owner,
         });
         Ok(())
     }
@@ -215,6 +228,16 @@ impl<'owner, 'arena, F: DomExpressionAnalysis, R: FileReads<'owner, 'arena>>
         }
         if let Some(vapor) = &mut self.vapor {
             vapor.leave(id);
+        }
+        #[cfg(feature = "static-hoist-decisions")]
+        {
+            let (owner, contribution) = frame.static_owner.finish();
+            if let Some(owner) = owner {
+                self.static_owners.insert(id, owner);
+            }
+            if let Some(parent) = self.frames.last_mut() {
+                parent.static_owner.absorb(contribution);
+            }
         }
         self.insert_node(
             id,

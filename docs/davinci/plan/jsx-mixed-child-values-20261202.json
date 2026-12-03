@@ -1,0 +1,84 @@
+{
+  "baseline": "4a5515f110d01f8a7638e657203c3e0c924112a3",
+  "cases": 167,
+  "vaporExact": 165,
+  "referencesExact": 167,
+  "vdomEquivalentBefore": 85,
+  "vdomEquivalentAfter": 92,
+  "improved": [
+    {
+      "id": "slots/object-children-value",
+      "before": ["dom", "text", "elementIdentities"],
+      "after": []
+    },
+    {
+      "id": "slots/render-prop-value",
+      "before": ["dom", "text", "elementIdentities"],
+      "after": []
+    },
+    {
+      "id": "slots/scoped-param-value",
+      "before": ["dom", "text", "elementIdentities"],
+      "after": []
+    },
+    {
+      "id": "slots/v-slots-object-literal-value",
+      "before": ["dom", "text", "elementIdentities"],
+      "after": []
+    },
+    {
+      "id": "slots/v-slots-object-with-children-value",
+      "before": ["dom", "text", "elementIdentities"],
+      "after": []
+    },
+    {
+      "id": "children/text-mix-value",
+      "before": ["dom", "text", "elementIdentities"],
+      "after": []
+    },
+    {
+      "id": "optimize/slots-stability-value",
+      "before": ["dom", "text", "elementIdentities"],
+      "after": ["dom", "text"]
+    },
+    {
+      "id": "optimize/scoped-slot-stability-value",
+      "before": ["dom", "text", "elementIdentities"],
+      "after": []
+    }
+  ],
+  "regressed": [],
+  "head": "7b86a16a69e9e6c0e8c7e6b783c2963c2e91f674",
+  "oracle": {
+    "babelPlugin": "2.0.1",
+    "vueJsxVapor": "3.2.26",
+    "vue": "3.6.0-rc.10"
+  },
+  "traceSha256": {
+    "referenceCode": {
+      "base": "0c97dee2b6784d1ff5c6d8e85182652c597e59e861205360ab5a77069b29511d",
+      "head": "0c97dee2b6784d1ff5c6d8e85182652c597e59e861205360ab5a77069b29511d"
+    },
+    "reference": {
+      "base": "1bc7eb9b7ad2a4e4d110a653ab4d1bd93b5aed0eabc626ab75988766d5529d7e",
+      "head": "1bc7eb9b7ad2a4e4d110a653ab4d1bd93b5aed0eabc626ab75988766d5529d7e"
+    },
+    "actual": {
+      "base": "e1dd2c8c4d273328bc7c0c2ff8c97d83e6effdfaf64c946ea396698d46cef761",
+      "head": "e1dd2c8c4d273328bc7c0c2ff8c97d83e6effdfaf64c946ea396698d46cef761"
+    },
+    "babelCode": {
+      "base": "96fee64ea6fd30cbe6704407499e93f4d64d64a6650e0bb5cd6727f1c39b19c0",
+      "head": "96fee64ea6fd30cbe6704407499e93f4d64d64a6650e0bb5cd6727f1c39b19c0"
+    },
+    "babel": {
+      "base": "95b1214de88dbca7655a0d02ea563a762a2ad6113ccaf6e3af294cb1a7510a99",
+      "head": "95b1214de88dbca7655a0d02ea563a762a2ad6113ccaf6e3af294cb1a7510a99"
+    },
+    "vdom": {
+      "base": "29d886258de1ab917af3982187275fb6ee881b2374c97a6697adc8be391e258b",
+      "head": "6c510daf0be9f6970e9de2be4667722d775a916f5b14cc3c12919406162770ba"
+    }
+  },
+  "vaporRejected": 2
+}

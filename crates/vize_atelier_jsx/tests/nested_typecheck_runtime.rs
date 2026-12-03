@@ -90,7 +90,9 @@ fn nested_analysis_keeps_complete_normal_vdom_and_vapor_packets() {
                 &std::fs::read(fixture.join(&previous_expected_packet)).unwrap(),
             )
             .unwrap();
-            let expected_packet = if name == "AfsStepperDialog.stories" {
+            let expected_packet = if label == "vdom" {
+                format!("{name}.vdom.mixed-child-values-12322.runtime.json.txt")
+            } else if name == "AfsStepperDialog.stories" {
                 format!("{name}.{label}.embedded-jsx-11714.runtime.json.txt")
             } else if label == "vapor" {
                 format!("{name}.vapor.child-values-6890.inert-template.runtime.json.txt")

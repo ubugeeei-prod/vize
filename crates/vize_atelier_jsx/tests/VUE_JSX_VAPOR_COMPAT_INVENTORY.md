@@ -124,14 +124,14 @@ a reviewed update to the executable verdict inventory.
 | `directives/dashed-custom-value`                 | equivalent | value-sensitive pair agrees                                                     |
 | `slots/object-children-value`                    | divergent  | value-sensitive pair records a divergence                                       |
 | `slots/render-prop-value`                        | divergent  | value-sensitive pair records a divergence                                       |
-| `slots/scoped-param-value`                       | divergent  | value-sensitive pair records a divergence                                       |
+| `slots/scoped-param-value`                       | equivalent | each backend matches its own reference across all child-value updates           |
 | `slots/v-slots-with-children-value`              | divergent  | value-sensitive pair records a divergence                                       |
 | `slots/v-slots-only-value`                       | divergent  | value-sensitive pair records a divergence                                       |
 | `slots/v-slots-object-literal-value`             | divergent  | value-sensitive pair records a divergence                                       |
 | `slots/v-slots-object-with-children-value`       | divergent  | value-sensitive pair records a divergence                                       |
 | `slots/element-children-value`                   | equivalent | value-sensitive pair agrees                                                     |
 | `slots/dynamic-slot-name-value`                  | equivalent | value-sensitive pair agrees                                                     |
-| `children/text-mix-value`                        | divergent  | value-sensitive pair records a divergence                                       |
+| `children/text-mix-value`                        | equivalent | each backend matches its own reference across all child-value updates           |
 | `children/spread-child-value`                    | equivalent | value-sensitive pair agrees                                                     |
 | `children/map-list-value`                        | divergent  | value-sensitive pair records a divergence                                       |
 | `optimize/class-only-value`                      | equivalent | value-sensitive pair agrees                                                     |
@@ -143,7 +143,7 @@ a reviewed update to the executable verdict inventory.
 | `optimize/event-value`                           | equivalent | value-sensitive pair agrees                                                     |
 | `optimize/v-model-input-value`                   | equivalent | value-sensitive pair agrees                                                     |
 | `optimize/slots-stability-value`                 | divergent  | value-sensitive pair records a divergence                                       |
-| `optimize/scoped-slot-stability-value`           | divergent  | value-sensitive pair records a divergence                                       |
+| `optimize/scoped-slot-stability-value`           | equivalent | each backend matches its own reference across all child-value updates           |
 | `optimize/v-slots-stability-value`               | divergent  | value-sensitive pair records a divergence                                       |
 | `optimize/map-list-value`                        | divergent  | value-sensitive pair records a divergence                                       |
 | `directives/v-model-checkbox-value`              | equivalent | value-sensitive pair agrees                                                     |

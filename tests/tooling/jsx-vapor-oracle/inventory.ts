@@ -32,7 +32,11 @@ const capitalize = (field: string) => field[0]!.toUpperCase() + field.slice(1);
 function expectation(spec: Record<string, unknown>, side: string, field: string): unknown {
   const key = `expected${capitalize(field)}`;
   const sided = side ? `expected${side}${capitalize(field)}` : key;
-  return Object.hasOwn(spec, sided) ? spec[sided] : spec[key];
+  if (Object.hasOwn(spec, sided)) return spec[sided];
+  // Matching fields of the VDOM/Babel pair share the VDOM expectation, even
+  // when the independently pinned Vapor pair has different normalization.
+  const vdom = `expectedVdom${capitalize(field)}`;
+  return side === "Babel" && Object.hasOwn(spec, vdom) ? spec[vdom] : spec[key];
 }
 
 function assertDivergences(spec: Spec, verdict: Verdict): boolean {

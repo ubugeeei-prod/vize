@@ -1,6 +1,6 @@
 //! Lowering JSX children into Vize template child nodes.
 
-use oxc_ast::ast::{JSXChild, JSXExpression, JSXExpressionContainer, JSXSpreadChild};
+use oxc_ast::ast::{Expression, JSXChild, JSXExpression, JSXExpressionContainer, JSXSpreadChild};
 use oxc_span::GetSpan;
 use vize_l0::{Box, Vec};
 use vize_relief::{
@@ -142,6 +142,10 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
                 if let Some(expression) = expression.as_expression() {
                     self.retain_nested_typecheck_roots(expression);
                 }
+                if self.uses_babel_vdom_compat() || self.owns_native_vdom_child_values() {
+                    self.pending_vdom_value_children = true;
+                    return Some(self.raw_expression_child(expression, container.span));
+                }
                 let content = self.dyn_expr(expression.span());
                 Some(self.interpolation(content, container.span))
             }
@@ -200,21 +204,65 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
         authored: &JSXExpression<'_>,
         container_span: oxc_span::Span,
     ) -> TemplateChildNode<'a> {
-        let expression = self.dyn_simple_expr(authored.span());
+        self.raw_value_child(
+            authored.span(),
+            container_span,
+            authored.as_expression().is_some_and(|expression| {
+                matches!(
+                    expression.get_inner_expression(),
+                    Expression::SequenceExpression(_)
+                )
+            }),
+        )
+    }
+
+    fn raw_value_child(
+        &self,
+        authored_span: oxc_span::Span,
+        container_span: oxc_span::Span,
+        sequence: bool,
+    ) -> TemplateChildNode<'a> {
+        let expression = self.dyn_simple_expr(authored_span);
         let mut compound =
             CompoundExpressionNode::new(self.bump(), self.mapper().location(container_span));
         compound.is_jsx_child_value = self.owns_native_vdom_child_values();
-        compound.jsx_child_needs_grouping = compound.is_jsx_child_value
-            && authored.as_expression().is_some_and(|expression| {
-                matches!(
-                    expression.get_inner_expression(),
-                    oxc_ast::ast::Expression::SequenceExpression(_)
-                )
-            });
+        compound.jsx_child_needs_grouping = compound.is_jsx_child_value && sequence;
+        if sequence && !compound.is_jsx_child_value {
+            compound.children.push(CompoundExpressionChild::String("("));
+        }
         compound
             .children
             .push(CompoundExpressionChild::Simple(expression));
+        if sequence && !compound.is_jsx_child_value {
+            compound.children.push(CompoundExpressionChild::String(")"));
+        }
         TemplateChildNode::CompoundExpression(self.boxed(compound))
+    }
+
+    /// Slot return values use the same renderer normalization as JSX children.
+    pub(super) fn slot_body_value(&mut self, expr: &Expression<'_>) -> TemplateChildNode<'a> {
+        if let Expression::StringLiteral(string) = expr {
+            return TemplateChildNode::Text(Box::new_in(
+                TextNode::new(
+                    self.bump().alloc_str(string.value.as_str()),
+                    self.mapper().location(string.span),
+                ),
+                &self.bump(),
+            ));
+        }
+        self.retain_nested_typecheck_roots(expr);
+        if self.uses_babel_vdom_compat() || self.owns_native_vdom_child_values() {
+            self.pending_vdom_value_children = true;
+            return self.raw_value_child(
+                expr.span(),
+                expr.span(),
+                matches!(
+                    expr.get_inner_expression(),
+                    Expression::SequenceExpression(_)
+                ),
+            );
+        }
+        self.interpolation(self.dyn_expr(expr.span()), expr.span())
     }
 }
 

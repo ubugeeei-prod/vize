@@ -16723,7 +16723,7 @@
         "|Title:t|",
         "|Title:t|"
       ],
-      "expectedBabelDom": [
+      "expectedVdomDom": [
         [
           {
             "tag": "article",
@@ -17073,7 +17073,7 @@
           }
         ]
       ],
-      "expectedBabelText": [
+      "expectedVdomText": [
         "0|Title:t|0",
         "|Title:t|",
         "NaN|Title:t|NaN",
@@ -17085,7 +17085,7 @@
         "innerleaf|Title:t|innerleaf",
         "0|Title:t|0"
       ],
-      "expectedBabelElementIdentities": [
+      "expectedVdomElementIdentities": [
         [0, 1, 2, 3],
         [0, 1, 2, 3],
         [0, 1, 2, 3],
@@ -17676,7 +17676,7 @@
         "Title:t|",
         "Title:t|"
       ],
-      "expectedBabelDom": [
+      "expectedVdomDom": [
         [
           {
             "tag": "article",
@@ -17927,7 +17927,7 @@
           }
         ]
       ],
-      "expectedBabelText": [
+      "expectedVdomText": [
         "Title:t|0",
         "Title:t|",
         "Title:t|NaN",
@@ -17939,7 +17939,7 @@
         "Title:t|innerleaf",
         "Title:t|0"
       ],
-      "expectedBabelElementIdentities": [
+      "expectedVdomElementIdentities": [
         [0, 1, 2],
         [0, 1, 2],
         [0, 1, 2],
@@ -18058,10 +18058,10 @@
         "Title:t|NaN:slot",
         "Title:t|:slot",
         "Title:t|:slot",
-        "Title:t|false:slot",
-        "Title:t|true:slot",
-        "Title:t|[\n  0,\n  \"\",\n  null,\n  null,\n  null,\n  false\n]:slot",
-        "Title:t|{\n  \"__v_isVNode\": true,\n  \"__v_skip\": true,\n  \"type\": \"i\",\n  \"props\": {\n    \"data-kind\": \"nested\"\n  },\n  \"key\": null,\n  \"ref\": null,\n  \"scopeId\": null,\n  \"slotScopeIds\": null,\n  \"children\": [\n    {\n      \"__v_isVNode\": true,\n      \"__v_skip\": true,\n      \"type\": \"b\",\n      \"props\": null,\n      \"key\": null,\n      \"ref\": null,\n      \"scopeId\": null,\n      \"slotScopeIds\": null,\n      \"children\": \"inner\",\n      \"component\": null,\n      \"suspense\": null,\n      \"ssContent\": null,\n      \"ssFallback\": null,\n      \"dirs\": null,\n      \"transition\": null,\n      \"el\": null,\n      \"anchor\": null,\n      \"target\": null,\n      \"targetStart\": null,\n      \"targetAnchor\": null,\n      \"staticCount\": 0,\n      \"shapeFlag\": 9,\n      \"patchFlag\": 0,\n      \"dynamicProps\": null,\n      \"dynamicChildren\": null,\n      \"appContext\": null,\n      \"ctx\": null\n    },\n    {\n      \"__v_isVNode\": true,\n      \"__v_skip\": true,\n      \"type\": \"u\",\n      \"props\": null,\n      \"key\": null,\n      \"ref\": null,\n      \"scopeId\": null,\n      \"slotScopeIds\": null,\n      \"children\": \"leaf\",\n      \"component\": null,\n      \"suspense\": null,\n      \"ssContent\": null,\n      \"ssFallback\": null,\n      \"dirs\": null,\n      \"transition\": null,\n      \"el\": null,\n      \"anchor\": null,\n      \"target\": null,\n      \"targetStart\": null,\n      \"targetAnchor\": null,\n      \"staticCount\": 0,\n      \"shapeFlag\": 9,\n      \"patchFlag\": 0,\n      \"dynamicProps\": null,\n      \"dynamicChildren\": null,\n      \"appContext\": null,\n      \"ctx\": null\n    }\n  ],\n  \"component\": null,\n  \"suspense\": null,\n  \"ssContent\": null,\n  \"ssFallback\": null,\n  \"dirs\": null,\n  \"transition\": null,\n  \"el\": null,\n  \"anchor\": null,\n  \"target\": null,\n  \"targetStart\": null,\n  \"targetAnchor\": null,\n  \"staticCount\": 0,\n  \"shapeFlag\": 17,\n  \"patchFlag\": 0,\n  \"dynamicProps\": null,\n  \"dynamicChildren\": null,\n  \"appContext\": null,\n  \"ctx\": null\n}:slot",
+        "Title:t|:slot",
+        "Title:t|:slot",
+        "Title:t|0NaN:slot",
+        "Title:t|innerleaf:slot",
         "Title:t|0:slot"
       ],
       "expectedDom": [
@@ -18524,300 +18524,6 @@
                   {
                     "tag": "i",
                     "attributes": {},
-                    "children": ["false:slot"]
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        [
-          {
-            "tag": "article",
-            "attributes": {
-              "data-fixture": "card"
-            },
-            "children": [
-              {
-                "tag": "h2",
-                "attributes": {},
-                "children": ["Title:t"]
-              },
-              "|",
-              {
-                "tag": "div",
-                "attributes": {
-                  "class": "slot"
-                },
-                "children": [
-                  {
-                    "tag": "i",
-                    "attributes": {},
-                    "children": ["true:slot"]
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        [
-          {
-            "tag": "article",
-            "attributes": {
-              "data-fixture": "card"
-            },
-            "children": [
-              {
-                "tag": "h2",
-                "attributes": {},
-                "children": ["Title:t"]
-              },
-              "|",
-              {
-                "tag": "div",
-                "attributes": {
-                  "class": "slot"
-                },
-                "children": [
-                  {
-                    "tag": "i",
-                    "attributes": {},
-                    "children": ["[\n  0,\n  \"\",\n  null,\n  null,\n  null,\n  false\n]:slot"]
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        [
-          {
-            "tag": "article",
-            "attributes": {
-              "data-fixture": "card"
-            },
-            "children": [
-              {
-                "tag": "h2",
-                "attributes": {},
-                "children": ["Title:t"]
-              },
-              "|",
-              {
-                "tag": "div",
-                "attributes": {
-                  "class": "slot"
-                },
-                "children": [
-                  {
-                    "tag": "i",
-                    "attributes": {},
-                    "children": [
-                      "{\n  \"__v_isVNode\": true,\n  \"__v_skip\": true,\n  \"type\": \"i\",\n  \"props\": {\n    \"data-kind\": \"nested\"\n  },\n  \"key\": null,\n  \"ref\": null,\n  \"scopeId\": null,\n  \"slotScopeIds\": null,\n  \"children\": [\n    {\n      \"__v_isVNode\": true,\n      \"__v_skip\": true,\n      \"type\": \"b\",\n      \"props\": null,\n      \"key\": null,\n      \"ref\": null,\n      \"scopeId\": null,\n      \"slotScopeIds\": null,\n      \"children\": \"inner\",\n      \"component\": null,\n      \"suspense\": null,\n      \"ssContent\": null,\n      \"ssFallback\": null,\n      \"dirs\": null,\n      \"transition\": null,\n      \"el\": null,\n      \"anchor\": null,\n      \"target\": null,\n      \"targetStart\": null,\n      \"targetAnchor\": null,\n      \"staticCount\": 0,\n      \"shapeFlag\": 9,\n      \"patchFlag\": 0,\n      \"dynamicProps\": null,\n      \"dynamicChildren\": null,\n      \"appContext\": null,\n      \"ctx\": null\n    },\n    {\n      \"__v_isVNode\": true,\n      \"__v_skip\": true,\n      \"type\": \"u\",\n      \"props\": null,\n      \"key\": null,\n      \"ref\": null,\n      \"scopeId\": null,\n      \"slotScopeIds\": null,\n      \"children\": \"leaf\",\n      \"component\": null,\n      \"suspense\": null,\n      \"ssContent\": null,\n      \"ssFallback\": null,\n      \"dirs\": null,\n      \"transition\": null,\n      \"el\": null,\n      \"anchor\": null,\n      \"target\": null,\n      \"targetStart\": null,\n      \"targetAnchor\": null,\n      \"staticCount\": 0,\n      \"shapeFlag\": 9,\n      \"patchFlag\": 0,\n      \"dynamicProps\": null,\n      \"dynamicChildren\": null,\n      \"appContext\": null,\n      \"ctx\": null\n    }\n  ],\n  \"component\": null,\n  \"suspense\": null,\n  \"ssContent\": null,\n  \"ssFallback\": null,\n  \"dirs\": null,\n  \"transition\": null,\n  \"el\": null,\n  \"anchor\": null,\n  \"target\": null,\n  \"targetStart\": null,\n  \"targetAnchor\": null,\n  \"staticCount\": 0,\n  \"shapeFlag\": 17,\n  \"patchFlag\": 0,\n  \"dynamicProps\": null,\n  \"dynamicChildren\": null,\n  \"appContext\": null,\n  \"ctx\": null\n}:slot"
-                    ]
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        [
-          {
-            "tag": "article",
-            "attributes": {
-              "data-fixture": "card"
-            },
-            "children": [
-              {
-                "tag": "h2",
-                "attributes": {},
-                "children": ["Title:t"]
-              },
-              "|",
-              {
-                "tag": "div",
-                "attributes": {
-                  "class": "slot"
-                },
-                "children": [
-                  {
-                    "tag": "i",
-                    "attributes": {},
-                    "children": ["0:slot"]
-                  }
-                ]
-              }
-            ]
-          }
-        ]
-      ],
-      "expectedBabelDom": [
-        [
-          {
-            "tag": "article",
-            "attributes": {
-              "data-fixture": "card"
-            },
-            "children": [
-              {
-                "tag": "h2",
-                "attributes": {},
-                "children": ["Title:t"]
-              },
-              "|",
-              {
-                "tag": "div",
-                "attributes": {
-                  "class": "slot"
-                },
-                "children": [
-                  {
-                    "tag": "i",
-                    "attributes": {},
-                    "children": ["0:slot"]
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        [
-          {
-            "tag": "article",
-            "attributes": {
-              "data-fixture": "card"
-            },
-            "children": [
-              {
-                "tag": "h2",
-                "attributes": {},
-                "children": ["Title:t"]
-              },
-              "|",
-              {
-                "tag": "div",
-                "attributes": {
-                  "class": "slot"
-                },
-                "children": [
-                  {
-                    "tag": "i",
-                    "attributes": {},
-                    "children": [":slot"]
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        [
-          {
-            "tag": "article",
-            "attributes": {
-              "data-fixture": "card"
-            },
-            "children": [
-              {
-                "tag": "h2",
-                "attributes": {},
-                "children": ["Title:t"]
-              },
-              "|",
-              {
-                "tag": "div",
-                "attributes": {
-                  "class": "slot"
-                },
-                "children": [
-                  {
-                    "tag": "i",
-                    "attributes": {},
-                    "children": ["NaN:slot"]
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        [
-          {
-            "tag": "article",
-            "attributes": {
-              "data-fixture": "card"
-            },
-            "children": [
-              {
-                "tag": "h2",
-                "attributes": {},
-                "children": ["Title:t"]
-              },
-              "|",
-              {
-                "tag": "div",
-                "attributes": {
-                  "class": "slot"
-                },
-                "children": [
-                  {
-                    "tag": "i",
-                    "attributes": {},
-                    "children": [":slot"]
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        [
-          {
-            "tag": "article",
-            "attributes": {
-              "data-fixture": "card"
-            },
-            "children": [
-              {
-                "tag": "h2",
-                "attributes": {},
-                "children": ["Title:t"]
-              },
-              "|",
-              {
-                "tag": "div",
-                "attributes": {
-                  "class": "slot"
-                },
-                "children": [
-                  {
-                    "tag": "i",
-                    "attributes": {},
-                    "children": [":slot"]
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        [
-          {
-            "tag": "article",
-            "attributes": {
-              "data-fixture": "card"
-            },
-            "children": [
-              {
-                "tag": "h2",
-                "attributes": {},
-                "children": ["Title:t"]
-              },
-              "|",
-              {
-                "tag": "div",
-                "attributes": {
-                  "class": "slot"
-                },
-                "children": [
-                  {
-                    "tag": "i",
-                    "attributes": {},
                     "children": [":slot"]
                   }
                 ]
@@ -18962,19 +18668,7 @@
           }
         ]
       ],
-      "expectedBabelText": [
-        "Title:t|0:slot",
-        "Title:t|:slot",
-        "Title:t|NaN:slot",
-        "Title:t|:slot",
-        "Title:t|:slot",
-        "Title:t|:slot",
-        "Title:t|:slot",
-        "Title:t|0NaN:slot",
-        "Title:t|innerleaf:slot",
-        "Title:t|0:slot"
-      ],
-      "expectedBabelElementIdentities": [
+      "expectedVdomElementIdentities": [
         [0, 1, 2, 3],
         [0, 1, 2, 3],
         [0, 1, 2, 3],
@@ -21197,7 +20891,7 @@
         "|Title:t|",
         "|Title:t|"
       ],
-      "expectedBabelDom": [
+      "expectedVdomDom": [
         [
           {
             "tag": "article",
@@ -21547,7 +21241,7 @@
           }
         ]
       ],
-      "expectedBabelText": [
+      "expectedVdomText": [
         "0|Title:t|0",
         "|Title:t|",
         "NaN|Title:t|NaN",
@@ -21559,7 +21253,7 @@
         "innerleaf|Title:t|innerleaf",
         "0|Title:t|0"
       ],
-      "expectedBabelElementIdentities": [
+      "expectedVdomElementIdentities": [
         [0, 1, 2, 3],
         [0, 1, 2, 3],
         [0, 1, 2, 3],
@@ -22430,7 +22124,7 @@
         "|Title:t|A",
         "|Title:t|A"
       ],
-      "expectedBabelDom": [
+      "expectedVdomDom": [
         [
           {
             "tag": "article",
@@ -22821,7 +22515,7 @@
           }
         ]
       ],
-      "expectedBabelText": [
+      "expectedVdomText": [
         "0|Title:t|A",
         "|Title:t|A",
         "NaN|Title:t|A",
@@ -22833,7 +22527,7 @@
         "innerleaf|Title:t|A",
         "0|Title:t|A"
       ],
-      "expectedBabelElementIdentities": [
+      "expectedVdomElementIdentities": [
         [0, 1, 2, 3, 4],
         [0, 1, 2, 3, 4],
         [0, 1, 2, 3, 4],
@@ -23166,10 +22860,10 @@
         "hi NaN!",
         "hi !",
         "hi !",
-        "hi false!",
-        "hi true!",
-        "hi [\n  0,\n  \"\",\n  null,\n  null,\n  null,\n  false\n]!",
-        "hi {\n  \"__v_isVNode\": true,\n  \"__v_skip\": true,\n  \"type\": \"i\",\n  \"props\": {\n    \"data-kind\": \"nested\"\n  },\n  \"key\": null,\n  \"ref\": null,\n  \"scopeId\": null,\n  \"slotScopeIds\": null,\n  \"children\": [\n    {\n      \"__v_isVNode\": true,\n      \"__v_skip\": true,\n      \"type\": \"b\",\n      \"props\": null,\n      \"key\": null,\n      \"ref\": null,\n      \"scopeId\": null,\n      \"slotScopeIds\": null,\n      \"children\": \"inner\",\n      \"component\": null,\n      \"suspense\": null,\n      \"ssContent\": null,\n      \"ssFallback\": null,\n      \"dirs\": null,\n      \"transition\": null,\n      \"el\": null,\n      \"anchor\": null,\n      \"target\": null,\n      \"targetStart\": null,\n      \"targetAnchor\": null,\n      \"staticCount\": 0,\n      \"shapeFlag\": 9,\n      \"patchFlag\": 0,\n      \"dynamicProps\": null,\n      \"dynamicChildren\": null,\n      \"appContext\": null,\n      \"ctx\": null\n    },\n    {\n      \"__v_isVNode\": true,\n      \"__v_skip\": true,\n      \"type\": \"u\",\n      \"props\": null,\n      \"key\": null,\n      \"ref\": null,\n      \"scopeId\": null,\n      \"slotScopeIds\": null,\n      \"children\": \"leaf\",\n      \"component\": null,\n      \"suspense\": null,\n      \"ssContent\": null,\n      \"ssFallback\": null,\n      \"dirs\": null,\n      \"transition\": null,\n      \"el\": null,\n      \"anchor\": null,\n      \"target\": null,\n      \"targetStart\": null,\n      \"targetAnchor\": null,\n      \"staticCount\": 0,\n      \"shapeFlag\": 9,\n      \"patchFlag\": 0,\n      \"dynamicProps\": null,\n      \"dynamicChildren\": null,\n      \"appContext\": null,\n      \"ctx\": null\n    }\n  ],\n  \"component\": null,\n  \"suspense\": null,\n  \"ssContent\": null,\n  \"ssFallback\": null,\n  \"dirs\": null,\n  \"transition\": null,\n  \"el\": null,\n  \"anchor\": null,\n  \"target\": null,\n  \"targetStart\": null,\n  \"targetAnchor\": null,\n  \"staticCount\": 0,\n  \"shapeFlag\": 17,\n  \"patchFlag\": 0,\n  \"dynamicProps\": null,\n  \"dynamicChildren\": null,\n  \"appContext\": null,\n  \"ctx\": null\n}!",
+        "hi !",
+        "hi !",
+        "hi 0NaN!",
+        "hi innerleaf!",
         "hi 0!"
       ],
       "expectedDom": [
@@ -23284,80 +22978,6 @@
           {
             "tag": "div",
             "attributes": {},
-            "children": ["hi false!"]
-          }
-        ],
-        [
-          {
-            "tag": "div",
-            "attributes": {},
-            "children": ["hi true!"]
-          }
-        ],
-        [
-          {
-            "tag": "div",
-            "attributes": {},
-            "children": ["hi [\n  0,\n  \"\",\n  null,\n  null,\n  null,\n  false\n]!"]
-          }
-        ],
-        [
-          {
-            "tag": "div",
-            "attributes": {},
-            "children": [
-              "hi {\n  \"__v_isVNode\": true,\n  \"__v_skip\": true,\n  \"type\": \"i\",\n  \"props\": {\n    \"data-kind\": \"nested\"\n  },\n  \"key\": null,\n  \"ref\": null,\n  \"scopeId\": null,\n  \"slotScopeIds\": null,\n  \"children\": [\n    {\n      \"__v_isVNode\": true,\n      \"__v_skip\": true,\n      \"type\": \"b\",\n      \"props\": null,\n      \"key\": null,\n      \"ref\": null,\n      \"scopeId\": null,\n      \"slotScopeIds\": null,\n      \"children\": \"inner\",\n      \"component\": null,\n      \"suspense\": null,\n      \"ssContent\": null,\n      \"ssFallback\": null,\n      \"dirs\": null,\n      \"transition\": null,\n      \"el\": null,\n      \"anchor\": null,\n      \"target\": null,\n      \"targetStart\": null,\n      \"targetAnchor\": null,\n      \"staticCount\": 0,\n      \"shapeFlag\": 9,\n      \"patchFlag\": 0,\n      \"dynamicProps\": null,\n      \"dynamicChildren\": null,\n      \"appContext\": null,\n      \"ctx\": null\n    },\n    {\n      \"__v_isVNode\": true,\n      \"__v_skip\": true,\n      \"type\": \"u\",\n      \"props\": null,\n      \"key\": null,\n      \"ref\": null,\n      \"scopeId\": null,\n      \"slotScopeIds\": null,\n      \"children\": \"leaf\",\n      \"component\": null,\n      \"suspense\": null,\n      \"ssContent\": null,\n      \"ssFallback\": null,\n      \"dirs\": null,\n      \"transition\": null,\n      \"el\": null,\n      \"anchor\": null,\n      \"target\": null,\n      \"targetStart\": null,\n      \"targetAnchor\": null,\n      \"staticCount\": 0,\n      \"shapeFlag\": 9,\n      \"patchFlag\": 0,\n      \"dynamicProps\": null,\n      \"dynamicChildren\": null,\n      \"appContext\": null,\n      \"ctx\": null\n    }\n  ],\n  \"component\": null,\n  \"suspense\": null,\n  \"ssContent\": null,\n  \"ssFallback\": null,\n  \"dirs\": null,\n  \"transition\": null,\n  \"el\": null,\n  \"anchor\": null,\n  \"target\": null,\n  \"targetStart\": null,\n  \"targetAnchor\": null,\n  \"staticCount\": 0,\n  \"shapeFlag\": 17,\n  \"patchFlag\": 0,\n  \"dynamicProps\": null,\n  \"dynamicChildren\": null,\n  \"appContext\": null,\n  \"ctx\": null\n}!"
-            ]
-          }
-        ],
-        [
-          {
-            "tag": "div",
-            "attributes": {},
-            "children": ["hi 0!"]
-          }
-        ]
-      ],
-      "expectedBabelDom": [
-        [
-          {
-            "tag": "div",
-            "attributes": {},
-            "children": ["hi 0!"]
-          }
-        ],
-        [
-          {
-            "tag": "div",
-            "attributes": {},
-            "children": ["hi !"]
-          }
-        ],
-        [
-          {
-            "tag": "div",
-            "attributes": {},
-            "children": ["hi NaN!"]
-          }
-        ],
-        [
-          {
-            "tag": "div",
-            "attributes": {},
-            "children": ["hi !"]
-          }
-        ],
-        [
-          {
-            "tag": "div",
-            "attributes": {},
-            "children": ["hi !"]
-          }
-        ],
-        [
-          {
-            "tag": "div",
-            "attributes": {},
             "children": ["hi !"]
           }
         ],
@@ -23411,19 +23031,7 @@
           }
         ]
       ],
-      "expectedBabelText": [
-        "hi 0!",
-        "hi !",
-        "hi NaN!",
-        "hi !",
-        "hi !",
-        "hi !",
-        "hi !",
-        "hi 0NaN!",
-        "hi innerleaf!",
-        "hi 0!"
-      ],
-      "expectedBabelElementIdentities": [[0], [0], [0], [0], [0], [0], [0], [0], [0, 1, 2, 3], [0]]
+      "expectedVdomElementIdentities": [[0], [0], [0], [0], [0], [0], [0], [0], [0, 1, 2, 3], [0]]
     },
     {
       "id": "children/spread-child-value",
@@ -27005,7 +26613,369 @@
         "0NaNinnerleaf|Title:t|innerleaf",
         "0|Title:t|0"
       ],
-      "expectedBabelElementIdentities": [
+      "expectedVdomDom": [
+        [
+          {
+            "tag": "article",
+            "attributes": {
+              "data-fixture": "card"
+            },
+            "children": [
+              {
+                "tag": "header",
+                "attributes": {
+                  "class": "header"
+                },
+                "children": ["0"]
+              },
+              "|",
+              {
+                "tag": "h2",
+                "attributes": {},
+                "children": ["Title:t"]
+              },
+              "|",
+              {
+                "tag": "div",
+                "attributes": {
+                  "class": "slot"
+                },
+                "children": ["0"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "article",
+            "attributes": {
+              "data-fixture": "card"
+            },
+            "children": [
+              {
+                "tag": "header",
+                "attributes": {
+                  "class": "header"
+                },
+                "children": []
+              },
+              "|",
+              {
+                "tag": "h2",
+                "attributes": {},
+                "children": ["Title:t"]
+              },
+              "|",
+              {
+                "tag": "div",
+                "attributes": {
+                  "class": "slot"
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "article",
+            "attributes": {
+              "data-fixture": "card"
+            },
+            "children": [
+              {
+                "tag": "header",
+                "attributes": {
+                  "class": "header"
+                },
+                "children": ["NaN"]
+              },
+              "|",
+              {
+                "tag": "h2",
+                "attributes": {},
+                "children": ["Title:t"]
+              },
+              "|",
+              {
+                "tag": "div",
+                "attributes": {
+                  "class": "slot"
+                },
+                "children": ["NaN"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "article",
+            "attributes": {
+              "data-fixture": "card"
+            },
+            "children": [
+              {
+                "tag": "header",
+                "attributes": {
+                  "class": "header"
+                },
+                "children": []
+              },
+              "|",
+              {
+                "tag": "h2",
+                "attributes": {},
+                "children": ["Title:t"]
+              },
+              "|",
+              {
+                "tag": "div",
+                "attributes": {
+                  "class": "slot"
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "article",
+            "attributes": {
+              "data-fixture": "card"
+            },
+            "children": [
+              {
+                "tag": "header",
+                "attributes": {
+                  "class": "header"
+                },
+                "children": []
+              },
+              "|",
+              {
+                "tag": "h2",
+                "attributes": {},
+                "children": ["Title:t"]
+              },
+              "|",
+              {
+                "tag": "div",
+                "attributes": {
+                  "class": "slot"
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "article",
+            "attributes": {
+              "data-fixture": "card"
+            },
+            "children": [
+              {
+                "tag": "header",
+                "attributes": {
+                  "class": "header"
+                },
+                "children": []
+              },
+              "|",
+              {
+                "tag": "h2",
+                "attributes": {},
+                "children": ["Title:t"]
+              },
+              "|",
+              {
+                "tag": "div",
+                "attributes": {
+                  "class": "slot"
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "article",
+            "attributes": {
+              "data-fixture": "card"
+            },
+            "children": [
+              {
+                "tag": "header",
+                "attributes": {
+                  "class": "header"
+                },
+                "children": []
+              },
+              "|",
+              {
+                "tag": "h2",
+                "attributes": {},
+                "children": ["Title:t"]
+              },
+              "|",
+              {
+                "tag": "div",
+                "attributes": {
+                  "class": "slot"
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "article",
+            "attributes": {
+              "data-fixture": "card"
+            },
+            "children": [
+              {
+                "tag": "header",
+                "attributes": {
+                  "class": "header"
+                },
+                "children": ["0NaN"]
+              },
+              "|",
+              {
+                "tag": "h2",
+                "attributes": {},
+                "children": ["Title:t"]
+              },
+              "|",
+              {
+                "tag": "div",
+                "attributes": {
+                  "class": "slot"
+                },
+                "children": ["0NaN"]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "article",
+            "attributes": {
+              "data-fixture": "card"
+            },
+            "children": [
+              {
+                "tag": "header",
+                "attributes": {
+                  "class": "header"
+                },
+                "children": [
+                  {
+                    "tag": "i",
+                    "attributes": {
+                      "data-kind": "nested"
+                    },
+                    "children": [
+                      {
+                        "tag": "b",
+                        "attributes": {},
+                        "children": ["inner"]
+                      },
+                      {
+                        "tag": "u",
+                        "attributes": {},
+                        "children": ["leaf"]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "|",
+              {
+                "tag": "h2",
+                "attributes": {},
+                "children": ["Title:t"]
+              },
+              "|",
+              {
+                "tag": "div",
+                "attributes": {
+                  "class": "slot"
+                },
+                "children": [
+                  {
+                    "tag": "i",
+                    "attributes": {
+                      "data-kind": "nested"
+                    },
+                    "children": [
+                      {
+                        "tag": "b",
+                        "attributes": {},
+                        "children": ["inner"]
+                      },
+                      {
+                        "tag": "u",
+                        "attributes": {},
+                        "children": ["leaf"]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "article",
+            "attributes": {
+              "data-fixture": "card"
+            },
+            "children": [
+              {
+                "tag": "header",
+                "attributes": {
+                  "class": "header"
+                },
+                "children": ["0"]
+              },
+              "|",
+              {
+                "tag": "h2",
+                "attributes": {},
+                "children": ["Title:t"]
+              },
+              "|",
+              {
+                "tag": "div",
+                "attributes": {
+                  "class": "slot"
+                },
+                "children": ["0"]
+              }
+            ]
+          }
+        ]
+      ],
+      "expectedVdomText": [
+        "0|Title:t|0",
+        "|Title:t|",
+        "NaN|Title:t|NaN",
+        "|Title:t|",
+        "|Title:t|",
+        "|Title:t|",
+        "|Title:t|",
+        "0NaN|Title:t|0NaN",
+        "innerleaf|Title:t|innerleaf",
+        "0|Title:t|0"
+      ],
+      "expectedVdomElementIdentities": [
         [0, 1, 2, 3],
         [0, 1, 2, 3],
         [0, 1, 2, 3],
@@ -27124,10 +27094,10 @@
         "Title:t|NaN:slot",
         "Title:t|:slot",
         "Title:t|:slot",
-        "Title:t|false:slot",
-        "Title:t|true:slot",
-        "Title:t|[\n  0,\n  \"\",\n  null,\n  null,\n  null,\n  false\n]:slot",
-        "Title:t|{\n  \"__v_isVNode\": true,\n  \"__v_skip\": true,\n  \"type\": \"i\",\n  \"props\": {\n    \"data-kind\": \"nested\"\n  },\n  \"key\": null,\n  \"ref\": null,\n  \"scopeId\": null,\n  \"slotScopeIds\": null,\n  \"children\": [\n    {\n      \"__v_isVNode\": true,\n      \"__v_skip\": true,\n      \"type\": \"b\",\n      \"props\": null,\n      \"key\": null,\n      \"ref\": null,\n      \"scopeId\": null,\n      \"slotScopeIds\": null,\n      \"children\": \"inner\",\n      \"component\": null,\n      \"suspense\": null,\n      \"ssContent\": null,\n      \"ssFallback\": null,\n      \"dirs\": null,\n      \"transition\": null,\n      \"el\": null,\n      \"anchor\": null,\n      \"target\": null,\n      \"targetStart\": null,\n      \"targetAnchor\": null,\n      \"staticCount\": 0,\n      \"shapeFlag\": 9,\n      \"patchFlag\": 0,\n      \"dynamicProps\": null,\n      \"dynamicChildren\": null,\n      \"appContext\": null,\n      \"ctx\": null\n    },\n    {\n      \"__v_isVNode\": true,\n      \"__v_skip\": true,\n      \"type\": \"u\",\n      \"props\": null,\n      \"key\": null,\n      \"ref\": null,\n      \"scopeId\": null,\n      \"slotScopeIds\": null,\n      \"children\": \"leaf\",\n      \"component\": null,\n      \"suspense\": null,\n      \"ssContent\": null,\n      \"ssFallback\": null,\n      \"dirs\": null,\n      \"transition\": null,\n      \"el\": null,\n      \"anchor\": null,\n      \"target\": null,\n      \"targetStart\": null,\n      \"targetAnchor\": null,\n      \"staticCount\": 0,\n      \"shapeFlag\": 9,\n      \"patchFlag\": 0,\n      \"dynamicProps\": null,\n      \"dynamicChildren\": null,\n      \"appContext\": null,\n      \"ctx\": null\n    }\n  ],\n  \"component\": null,\n  \"suspense\": null,\n  \"ssContent\": null,\n  \"ssFallback\": null,\n  \"dirs\": null,\n  \"transition\": null,\n  \"el\": null,\n  \"anchor\": null,\n  \"target\": null,\n  \"targetStart\": null,\n  \"targetAnchor\": null,\n  \"staticCount\": 0,\n  \"shapeFlag\": 17,\n  \"patchFlag\": 0,\n  \"dynamicProps\": null,\n  \"dynamicChildren\": null,\n  \"appContext\": null,\n  \"ctx\": null\n}:slot",
+        "Title:t|:slot",
+        "Title:t|:slot",
+        "Title:t|0NaN:slot",
+        "Title:t|innerleaf:slot",
         "Title:t|0:slot"
       ],
       "expectedDom": [
@@ -27590,300 +27560,6 @@
                   {
                     "tag": "i",
                     "attributes": {},
-                    "children": ["false:slot"]
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        [
-          {
-            "tag": "article",
-            "attributes": {
-              "data-fixture": "card"
-            },
-            "children": [
-              {
-                "tag": "h2",
-                "attributes": {},
-                "children": ["Title:t"]
-              },
-              "|",
-              {
-                "tag": "div",
-                "attributes": {
-                  "class": "slot"
-                },
-                "children": [
-                  {
-                    "tag": "i",
-                    "attributes": {},
-                    "children": ["true:slot"]
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        [
-          {
-            "tag": "article",
-            "attributes": {
-              "data-fixture": "card"
-            },
-            "children": [
-              {
-                "tag": "h2",
-                "attributes": {},
-                "children": ["Title:t"]
-              },
-              "|",
-              {
-                "tag": "div",
-                "attributes": {
-                  "class": "slot"
-                },
-                "children": [
-                  {
-                    "tag": "i",
-                    "attributes": {},
-                    "children": ["[\n  0,\n  \"\",\n  null,\n  null,\n  null,\n  false\n]:slot"]
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        [
-          {
-            "tag": "article",
-            "attributes": {
-              "data-fixture": "card"
-            },
-            "children": [
-              {
-                "tag": "h2",
-                "attributes": {},
-                "children": ["Title:t"]
-              },
-              "|",
-              {
-                "tag": "div",
-                "attributes": {
-                  "class": "slot"
-                },
-                "children": [
-                  {
-                    "tag": "i",
-                    "attributes": {},
-                    "children": [
-                      "{\n  \"__v_isVNode\": true,\n  \"__v_skip\": true,\n  \"type\": \"i\",\n  \"props\": {\n    \"data-kind\": \"nested\"\n  },\n  \"key\": null,\n  \"ref\": null,\n  \"scopeId\": null,\n  \"slotScopeIds\": null,\n  \"children\": [\n    {\n      \"__v_isVNode\": true,\n      \"__v_skip\": true,\n      \"type\": \"b\",\n      \"props\": null,\n      \"key\": null,\n      \"ref\": null,\n      \"scopeId\": null,\n      \"slotScopeIds\": null,\n      \"children\": \"inner\",\n      \"component\": null,\n      \"suspense\": null,\n      \"ssContent\": null,\n      \"ssFallback\": null,\n      \"dirs\": null,\n      \"transition\": null,\n      \"el\": null,\n      \"anchor\": null,\n      \"target\": null,\n      \"targetStart\": null,\n      \"targetAnchor\": null,\n      \"staticCount\": 0,\n      \"shapeFlag\": 9,\n      \"patchFlag\": 0,\n      \"dynamicProps\": null,\n      \"dynamicChildren\": null,\n      \"appContext\": null,\n      \"ctx\": null\n    },\n    {\n      \"__v_isVNode\": true,\n      \"__v_skip\": true,\n      \"type\": \"u\",\n      \"props\": null,\n      \"key\": null,\n      \"ref\": null,\n      \"scopeId\": null,\n      \"slotScopeIds\": null,\n      \"children\": \"leaf\",\n      \"component\": null,\n      \"suspense\": null,\n      \"ssContent\": null,\n      \"ssFallback\": null,\n      \"dirs\": null,\n      \"transition\": null,\n      \"el\": null,\n      \"anchor\": null,\n      \"target\": null,\n      \"targetStart\": null,\n      \"targetAnchor\": null,\n      \"staticCount\": 0,\n      \"shapeFlag\": 9,\n      \"patchFlag\": 0,\n      \"dynamicProps\": null,\n      \"dynamicChildren\": null,\n      \"appContext\": null,\n      \"ctx\": null\n    }\n  ],\n  \"component\": null,\n  \"suspense\": null,\n  \"ssContent\": null,\n  \"ssFallback\": null,\n  \"dirs\": null,\n  \"transition\": null,\n  \"el\": null,\n  \"anchor\": null,\n  \"target\": null,\n  \"targetStart\": null,\n  \"targetAnchor\": null,\n  \"staticCount\": 0,\n  \"shapeFlag\": 17,\n  \"patchFlag\": 0,\n  \"dynamicProps\": null,\n  \"dynamicChildren\": null,\n  \"appContext\": null,\n  \"ctx\": null\n}:slot"
-                    ]
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        [
-          {
-            "tag": "article",
-            "attributes": {
-              "data-fixture": "card"
-            },
-            "children": [
-              {
-                "tag": "h2",
-                "attributes": {},
-                "children": ["Title:t"]
-              },
-              "|",
-              {
-                "tag": "div",
-                "attributes": {
-                  "class": "slot"
-                },
-                "children": [
-                  {
-                    "tag": "i",
-                    "attributes": {},
-                    "children": ["0:slot"]
-                  }
-                ]
-              }
-            ]
-          }
-        ]
-      ],
-      "expectedBabelDom": [
-        [
-          {
-            "tag": "article",
-            "attributes": {
-              "data-fixture": "card"
-            },
-            "children": [
-              {
-                "tag": "h2",
-                "attributes": {},
-                "children": ["Title:t"]
-              },
-              "|",
-              {
-                "tag": "div",
-                "attributes": {
-                  "class": "slot"
-                },
-                "children": [
-                  {
-                    "tag": "i",
-                    "attributes": {},
-                    "children": ["0:slot"]
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        [
-          {
-            "tag": "article",
-            "attributes": {
-              "data-fixture": "card"
-            },
-            "children": [
-              {
-                "tag": "h2",
-                "attributes": {},
-                "children": ["Title:t"]
-              },
-              "|",
-              {
-                "tag": "div",
-                "attributes": {
-                  "class": "slot"
-                },
-                "children": [
-                  {
-                    "tag": "i",
-                    "attributes": {},
-                    "children": [":slot"]
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        [
-          {
-            "tag": "article",
-            "attributes": {
-              "data-fixture": "card"
-            },
-            "children": [
-              {
-                "tag": "h2",
-                "attributes": {},
-                "children": ["Title:t"]
-              },
-              "|",
-              {
-                "tag": "div",
-                "attributes": {
-                  "class": "slot"
-                },
-                "children": [
-                  {
-                    "tag": "i",
-                    "attributes": {},
-                    "children": ["NaN:slot"]
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        [
-          {
-            "tag": "article",
-            "attributes": {
-              "data-fixture": "card"
-            },
-            "children": [
-              {
-                "tag": "h2",
-                "attributes": {},
-                "children": ["Title:t"]
-              },
-              "|",
-              {
-                "tag": "div",
-                "attributes": {
-                  "class": "slot"
-                },
-                "children": [
-                  {
-                    "tag": "i",
-                    "attributes": {},
-                    "children": [":slot"]
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        [
-          {
-            "tag": "article",
-            "attributes": {
-              "data-fixture": "card"
-            },
-            "children": [
-              {
-                "tag": "h2",
-                "attributes": {},
-                "children": ["Title:t"]
-              },
-              "|",
-              {
-                "tag": "div",
-                "attributes": {
-                  "class": "slot"
-                },
-                "children": [
-                  {
-                    "tag": "i",
-                    "attributes": {},
-                    "children": [":slot"]
-                  }
-                ]
-              }
-            ]
-          }
-        ],
-        [
-          {
-            "tag": "article",
-            "attributes": {
-              "data-fixture": "card"
-            },
-            "children": [
-              {
-                "tag": "h2",
-                "attributes": {},
-                "children": ["Title:t"]
-              },
-              "|",
-              {
-                "tag": "div",
-                "attributes": {
-                  "class": "slot"
-                },
-                "children": [
-                  {
-                    "tag": "i",
-                    "attributes": {},
                     "children": [":slot"]
                   }
                 ]
@@ -28028,19 +27704,7 @@
           }
         ]
       ],
-      "expectedBabelText": [
-        "Title:t|0:slot",
-        "Title:t|:slot",
-        "Title:t|NaN:slot",
-        "Title:t|:slot",
-        "Title:t|:slot",
-        "Title:t|:slot",
-        "Title:t|:slot",
-        "Title:t|0NaN:slot",
-        "Title:t|innerleaf:slot",
-        "Title:t|0:slot"
-      ],
-      "expectedBabelElementIdentities": [
+      "expectedVdomElementIdentities": [
         [0, 1, 2, 3],
         [0, 1, 2, 3],
         [0, 1, 2, 3],

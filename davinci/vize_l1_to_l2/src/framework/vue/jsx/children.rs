@@ -167,20 +167,29 @@ fn element_children<'a>(
         ops.push(op);
         return Ok(());
     }
+    ops.push(value_child(cx, expression, container.span)?);
+    Ok(())
+}
+
+/// A plain JSX child, including values next to text and slot return values.
+pub(super) fn value_child<'a>(
+    cx: &mut Cx<'a, '_, impl super::syntax::SyntaxSink>,
+    expression: &oxc_ast::ast::Expression<'_>,
+    at: oxc_span::Span,
+) -> Result<Op<'a>, JsxRefusal> {
     if contains_jsx(expression) {
         return Err(JsxRefusal::Child);
     }
     cx.mint();
     cx.observe(OpFamily::ChildValue);
-    ops.push(Op::ChildValue(Box::new_in(
+    Ok(Op::ChildValue(Box::new_in(
         InterpolationOp {
             expression: cx.expr(expression.span())?,
             raw_html: false,
-            span: span(container.span),
+            span: span(at),
         },
         &cx.allocator,
-    )));
-    Ok(())
+    )))
 }
 
 /// Children in document order. A child fragment is spliced: it carries no
@@ -209,11 +218,11 @@ pub(super) fn push_children<'a>(
                     ops.push(text_op(cx, content, string.span));
                 }
                 expression => {
-                    let lowered = match expression.as_expression() {
-                        Some(expression) => control_flow(cx, expression, container.span)?,
-                        None => None,
-                    };
-                    ops.push(lowered.ok_or(JsxRefusal::Child)?);
+                    let expression = expression.as_expression().ok_or(JsxRefusal::Child)?;
+                    ops.push(match control_flow(cx, expression, container.span)? {
+                        Some(op) => op,
+                        None => value_child(cx, expression, container.span)?,
+                    });
                 }
             },
             JSXChild::Spread(_) => return Err(JsxRefusal::Child),
@@ -222,7 +231,7 @@ pub(super) fn push_children<'a>(
     Ok(())
 }
 
-fn text_op<'a>(
+pub(super) fn text_op<'a>(
     cx: &Cx<'a, '_, impl super::syntax::SyntaxSink>,
     content: &'a str,
     at: oxc_span::Span,

@@ -23,6 +23,34 @@
         "aarch64-linux"
         "x86_64-linux"
       ];
+      # The ordinary GitLab archive endpoint returned a 555-byte non-source
+      # response on hosted runners. The API archive pins the same Why3 commit;
+      # all 5,382 relative paths, contents, modes, timestamps and links agree.
+      why3Revision = "05bf4ddf55cb3042f34c3bc0ed3aff56a226978a";
+      why3Archive = final: prev: {
+        creusot = prev.creusot // {
+          why3 = assert prev.creusot.why3.version == why3Revision;
+            prev.creusot.why3.overrideAttrs (_: {
+              src = final.fetchurl {
+                name = "why3-${why3Revision}.tar.gz";
+                url = "https://gitlab.inria.fr/api/v4/projects/why3%2Fwhy3/repository/archive.tar.gz?sha=${why3Revision}";
+                hash = "sha256-aSdnTqqB7mpHf1GukhxaTbbyhDbgXcuAEevj1BjZQOU=";
+              };
+            });
+        };
+      };
+      pinnedFreeToolchain = system:
+        let
+          pkgs = import creusot.inputs.nixpkgs {
+            inherit system;
+            overlays = [ creusot.overlays.default why3Archive ];
+          };
+          # Keep the upstream free package's wrapper, compiler and GCC paths.
+          rustShellToolchain = pkgs.creusot.mkRustToolchain [ ];
+        in
+        (pkgs.creusot.mkCreusotWrapped { isFree = true; }).override (old: {
+          paths = old.paths ++ [ pkgs.gcc rustShellToolchain ];
+        });
       forAll =
         f:
         builtins.listToAttrs (
@@ -34,7 +62,7 @@
     in
     {
       packages = forAll (system: {
-        default = creusot.packages.${system}.free;
+        default = pinnedFreeToolchain system;
       });
 
       devShells = forAll (
@@ -44,7 +72,7 @@
         in
         {
           default = pkgs.mkShell {
-            packages = [ creusot.packages.${system}.free ];
+            packages = [ (pinnedFreeToolchain system) ];
           };
         }
       );
