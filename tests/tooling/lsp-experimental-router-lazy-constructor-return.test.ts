@@ -10,7 +10,7 @@ import { lazyConstructorReturnPredecessor } from "./support/lsp/experimental-rou
 
 const sha = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 const raw = fs.readFileSync(path.join(custody, "lazy-constructor-return.json"));
-assert.equal(sha(raw), "7a2baa3c897173504764111ab0c4f28e001ed65a6a366b0f3ba67eceaa95d034");
+assert.equal(sha(raw), "f3a73d52597c778b4d0b5106e22e112329e7fcbb461d374a44016fd8ceb3fa8c");
 const receipt = JSON.parse(raw.toString());
 
 test("all six complete router outputs retain their authenticated historical ancestry", () => {

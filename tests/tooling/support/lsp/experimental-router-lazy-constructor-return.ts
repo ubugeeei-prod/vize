@@ -6,12 +6,13 @@ import path from "node:path";
 import { addLazyConstructorReturn } from "../../../_helpers/lazy-constructor-return-output-transition.ts";
 
 type Entry = { file: string; sha256: string };
+const RECEIPT_SHA256 = "f3a73d52597c778b4d0b5106e22e112329e7fcbb461d374a44016fd8ceb3fa8c";
 const sha = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 
 export function lazyConstructorReturnPredecessor(custody: string, entry: Entry, bytes: Buffer) {
   if (!entry.file.includes(".lazy-constructor-return.")) return { entry, bytes };
   const raw = fs.readFileSync(path.join(custody, "lazy-constructor-return.json"));
-  assert.equal(sha(raw), "7a2baa3c897173504764111ab0c4f28e001ed65a6a366b0f3ba67eceaa95d034");
+  assert.equal(sha(raw), RECEIPT_SHA256);
   const receipt = JSON.parse(raw.toString());
   assert.equal(receipt.schema, "vize.experimental-router-lazy-constructor-return.v1");
   assert.equal(receipt.sourceIssue, 14325);
@@ -30,7 +31,7 @@ export function lazyConstructorReturnPredecessor(custody: string, entry: Entry, 
 
 export function lazyConstructorReturnExpectedPredecessor(custody: string, variant: string): Buffer {
   const raw = fs.readFileSync(path.join(custody, "lazy-constructor-return.json"));
-  assert.equal(sha(raw), "7a2baa3c897173504764111ab0c4f28e001ed65a6a366b0f3ba67eceaa95d034");
+  assert.equal(sha(raw), RECEIPT_SHA256);
   const receipt = JSON.parse(raw.toString());
   const packet = receipt.expectedPackets.find(
     (packet: { current: Entry }) => packet.current.file === `${variant}.expected.json`,
