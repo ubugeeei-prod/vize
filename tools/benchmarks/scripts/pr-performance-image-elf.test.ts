@@ -94,6 +94,15 @@ test("malformed/truncated ELF and absent positive data/unwind refuse", () => {
     (b: Buffer) => {
       b.writeUInt32LE(0, 144);
     },
+    (b: Buffer) => {
+      b.writeUInt32LE(8, 256 + 64 + 4);
+    },
+    (b: Buffer) => {
+      b.writeUInt32LE(8, 256 + 64 * 2 + 4);
+    },
+    (b: Buffer) => {
+      b.writeBigUInt64LE(16n, 256 + 64 * 3 + 32);
+    },
   ]) {
     const bytes = fixture();
     mutate(bytes);

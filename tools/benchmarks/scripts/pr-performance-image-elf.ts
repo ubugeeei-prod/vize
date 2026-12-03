@@ -85,9 +85,13 @@ export function elfImage(bytes: Buffer) {
   const text = sections.find((row) => row.name === ".text");
   const data = sections.find((row) => row.name === ".rodata");
   const unwind = sections.find((row) => row.name === ".eh_frame_hdr");
-  assert.ok(text && text.size > 0 && (text.flags & 6) === 6);
-  assert.ok(data && data.size > 0 && (data.flags & 6) === 2);
-  assert.ok(unwind && unwind.size > 0);
+  assert.ok(
+    text && text.type === 1 && text.sha256 !== null && text.size > 0 && (text.flags & 6) === 6,
+  );
+  assert.ok(
+    data && data.type === 1 && data.sha256 !== null && data.size > 0 && (data.flags & 6) === 2,
+  );
+  assert.ok(unwind && unwind.type === 1 && unwind.sha256 !== null && unwind.size >= 12);
   const executable = sections.filter((row) => (row.flags & 4) !== 0 && row.size > 0);
   for (const section of executable)
     assert.ok(
@@ -100,7 +104,12 @@ export function elfImage(bytes: Buffer) {
           section.address === row.address + section.offset - row.offset,
       ),
     );
-  const starts = ehFrameStarts(span(unwind.offset, unwind.size), unwind.address);
+  const header = span(unwind.offset, unwind.size);
+  assert.ok(
+    12 + header.readUInt32LE(8) * 8 <= header.length,
+    "retain every complete EH-header table entry",
+  );
+  const starts = ehFrameStarts(header, unwind.address);
   assert.ok(starts.length > 0);
   // These partitions use the header's initial-location entries only. They do
   // not validate FDE pointers/ranges or establish named function identities.
