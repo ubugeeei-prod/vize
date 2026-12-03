@@ -34,7 +34,7 @@ export const libcDispatch = "glibc.cpu.hwcaps=-AVX,-AVX2,-AVX512F,-AVX512VL,-AVX
 export const guest = { PATH: "/usr/bin:/bin", LANG: "C", LC_ALL: "C", MIMALLOC_RESERVE_OS_MEMORY: "128MiB", MIMALLOC_PURGE_DELAY: "-1", MIMALLOC_VERBOSE: "1", GLIBC_TUNABLES: libcDispatch } as const;
 export const protocol = {
   schema: "vize.literalInitializerSourceObservation.v1", sources, patchSha256, locks, ownerFiles, parserSha256,
-  sourceOverlay: "one identical untracked Maestro example; no tracked source or manifest changes",
+  sourceOverlay: "exactly one identical untracked Maestro example plus one node_modules symlink to the identical physical driver provider; symlink kind, exact target and real target checked before/after/final; no tracked source or manifest changes",
   profile: "release", features, buildArgs, allocator: "actual counting mimalloc",
   allocatorProtocol: "counting-mimalloc-reserve128m-preinit64m-purgeoff-v1",
   observerKinds: { direct: "original Program retained outside window; constructor, prove, independent check and owned rows inside", editor: "actual document open, snapshot capture, Vue descriptor, prepare and publish; full owned editor packet" },

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { chmodSync, closeSync, copyFileSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, closeSync, copyFileSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, readlinkSync, realpathSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { validateSupervision } from "./budget.ts";
@@ -16,6 +16,13 @@ export function childEnvironment(input: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   return result;
 }
 function writeJson(path: string, value: unknown): void { writeFileSync(path, JSON.stringify(value, null, 2) + "\n", { flag: "wx" }); }
+function providerLink(root: string, provider: string): { path: string; target: string; realTarget: string } {
+  const path = join(root, "node_modules");
+  assert.equal(lstatSync(path).isSymbolicLink(), true, "only the declared physical provider symlink is permitted");
+  assert.equal(readlinkSync(path), provider, "exact source-owned dependency provider target");
+  const realTarget = realpathSync(path); assert.equal(realTarget, realpathSync(provider));
+  return { path, target: provider, realTarget };
+}
 function required(name: string): string { return string(process.env[name], name); }
 type Command = { directory: string; stdout: Buffer; stderr: Buffer };
 function command(output: string, name: string, executable: string, args: readonly string[], cwd: string, env: NodeJS.ProcessEnv): Command {
@@ -127,7 +134,8 @@ async function main(): Promise<void> {
     assert.equal(existsSync(join(root, "node_modules")), false); symlinkSync(provider, join(root, "node_modules"), "dir");
     const overlay = join(root, "crates/vize_maestro/examples", `${example}.rs`); assert.equal(existsSync(overlay), false);
     mkdirSync(dirname(overlay), { recursive: true }); writeFileSync(overlay, observer, { flag: "wx" });
-    const overlayStatus = `?? crates/vize_maestro/examples/${example}.rs`;
+    const overlayStatus = `?? crates/vize_maestro/examples/${example}.rs\n?? node_modules`;
+    writeJson(join(output, `provider-${role}-before.json`), providerLink(root, provider));
     assert.equal(git(`overlay-${role}`, ["status", "--porcelain=v1", "--untracked-files=all"], root), overlayStatus);
     const metadata = run(`metadata-${role}`, cargo, ["metadata", "--locked", "--format-version", "1", "--features", "vize_maestro/experimental-literal-products,vize_maestro/micro-profiling,davinci_harness/instruction-counts"], root, { ...env, CARGO_TARGET_DIR: metadataTarget });
     const parsed = record(json(metadata.stdout), "full actual metadata"), packages = array(parsed.packages, "complete packages"), resolveGraph = record(parsed.resolve, "complete resolution"), nodes = array(resolveGraph.nodes, "complete nodes");
@@ -142,6 +150,7 @@ async function main(): Promise<void> {
     binaries[role] = { path: binary, sha256: sha(bytes) };
     writeJson(join(output, `build-${role}-receipt.json`), { source: sources[role], target, profile: "release", features, buildArgs, overlaySha256: sha(observer), metadataPackages: packages.length, metadataNodes: nodes.length, binary: { path: binary, bytes: bytes.length, sha256: sha(bytes) }, artifacts: receipt.artifacts });
     assert.equal(git(`post-${role}`, ["status", "--porcelain=v1", "--untracked-files=all"], root), overlayStatus);
+    writeJson(join(output, `provider-${role}-after.json`), providerLink(root, provider));
     for (const [path, expected] of locks) assert.equal(sha(readFileSync(join(root, path))), expected);
   }
   git("fetch-local-original", ["fetch", "--no-tags", roots.base, sources.base.sha], roots.head);
@@ -199,7 +208,7 @@ async function main(): Promise<void> {
     noAllocationRegression(base, head);
     for (let index = 0; index < 20; index++) { const a = baseIr[index], b = headIr[index]; if (a === undefined || b === undefined || b > a) throw new Error(`${ids[index]}: actual Ir regression ${a}/${b}`); }
   }
-  for (const role of ["base", "head"] as const) { assert.equal(git(`final-${role}`, ["status", "--porcelain=v1", "--untracked-files=all"], roots[role]), `?? crates/vize_maestro/examples/${example}.rs`); for (const [path, expected] of locks) assert.equal(sha(readFileSync(join(roots[role], path))), expected); }
+  for (const role of ["base", "head"] as const) { assert.equal(git(`final-${role}`, ["status", "--porcelain=v1", "--untracked-files=all"], roots[role]), `?? crates/vize_maestro/examples/${example}.rs\n?? node_modules`); writeJson(join(output, `provider-${role}-final.json`), providerLink(roots[role], join(driver, "node_modules"))); for (const [path, expected] of locks) assert.equal(sha(readFileSync(join(roots[role], path))), expected); }
   assert.deepEqual({ rustc: sha(readFileSync(rustc)), cargo: sha(readFileSync(cargo)), libc: sha(readFileSync("/lib/x86_64-linux-gnu/libc.so.6")) }, toolHashes);
   assert.equal(git("final-driver-clean", ["status", "--porcelain=v1"], driver), "");
   writeJson(join(output, "comparison.json"), { pass: true, protocol, observed, caveat: "bounded original literal syntax and actual opt-in editor products; no default CLI, arbitrary script, release or complete native migration credit" });
