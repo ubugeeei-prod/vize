@@ -3530,6 +3530,102 @@
       }
     },
     {
+      "id": "lsp/regression/jsx-classic-map-scope-control-12477-definition",
+      "state": "active",
+      "targets": [
+        "stdio"
+      ],
+      "inputs": {
+        "root": "jsx-classic-map-scope-control-12477",
+        "files": [
+          {
+            "path": "Scope.jsx.txt",
+            "sha256": "cd67f695aa86f6aaa29473a4a8369492de72bf53e28fc1fb3a1d67f2c242d44f"
+          },
+          {
+            "path": "vite.config.mjs.txt",
+            "sha256": "3a7b420483bb3da9deefe0ee9318981110703f829a289f8392d20e8996140e35"
+          },
+          {
+            "path": "tsconfig.json.txt",
+            "sha256": "44540f95cfa0e5c77dae2a4bde5092cd633b6794248264dd5e50f2c9ad226ec1"
+          }
+        ]
+      },
+      "case": {
+        "path": "jsx-classic-map-scope-control-12477/case-definition.json",
+        "sha256": "dd306a5aa29176b41acc7cb830675d0e0399719ca2b42652213fa5b546ee7ab5"
+      },
+      "requestCount": 1,
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": true
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "js",
+              "jsx"
+            ],
+            "selector": "LSP manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lsp/regression/jsx-classic-map-scope-control-12477-references",
+      "state": "active",
+      "targets": [
+        "stdio"
+      ],
+      "inputs": {
+        "root": "jsx-classic-map-scope-control-12477",
+        "files": [
+          {
+            "path": "Scope.jsx.txt",
+            "sha256": "cd67f695aa86f6aaa29473a4a8369492de72bf53e28fc1fb3a1d67f2c242d44f"
+          },
+          {
+            "path": "vite.config.mjs.txt",
+            "sha256": "3a7b420483bb3da9deefe0ee9318981110703f829a289f8392d20e8996140e35"
+          },
+          {
+            "path": "tsconfig.json.txt",
+            "sha256": "44540f95cfa0e5c77dae2a4bde5092cd633b6794248264dd5e50f2c9ad226ec1"
+          }
+        ]
+      },
+      "case": {
+        "path": "jsx-classic-map-scope-control-12477/case-references.json",
+        "sha256": "c03ff75e01f5ea98ad30c7d41de5e838aa7051036a4116069d6030538f589d71"
+      },
+      "requestCount": 8,
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": true
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "js",
+              "jsx"
+            ],
+            "selector": "LSP manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "lsp/regression/jsx-intrinsic-hover-10521-jsx",
       "state": "active",
       "targets": [

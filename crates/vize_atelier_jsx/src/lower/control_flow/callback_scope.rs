@@ -161,8 +161,8 @@ impl<'a> Visit<'a> for SupportedMarkup {
             ensure_sufficient_stack(|| walk::walk_jsx_spread_attribute(this, spread))
         });
     }
-    fn visit_jsx_spread_child(&mut self, spread: &oxc_ast::ast::JSXSpreadChild<'a>) {
-        self.opaque(|this| ensure_sufficient_stack(|| walk::walk_jsx_spread_child(this, spread)));
+    fn visit_jsx_spread_child(&mut self, _: &oxc_ast::ast::JSXSpreadChild<'a>) {
+        self.supported = false;
     }
     fn visit_jsx_element(&mut self, element: &oxc_ast::ast::JSXElement<'a>) {
         if self.opaque_expression {

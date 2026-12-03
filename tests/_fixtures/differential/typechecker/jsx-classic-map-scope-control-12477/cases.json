@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "issue": 6879,
+  "historicalIssue": 12477,
+  "regressionCommit": "ec062b5343ba8ce917b3c621124f6516ae05a0cb",
+  "sourceRevision": "ec062b5343ba8ce917b3c621124f6516ae05a0cb",
+  "diagnosticContract": {
+    "requiredTier": "T1",
+    "positionBase": 1,
+    "positions": "authored UTF16 start",
+    "comparison": "all production diagnostics in returned order",
+    "missingFields": [
+      "end",
+      "relatedInformation",
+      "raw backend diagnostics"
+    ],
+    "native": "unsupported"
+  },
+  "checkerOptions": {
+    "jsxTypecheck": true
+  },
+  "cases": [
+    {
+      "id": "classic-parameter-and-private-name-clean",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "source": "tsconfig.json.txt"
+        },
+        {
+          "file": "Scope.tsx",
+          "source": "Scope.clean.tsx.txt"
+        }
+      ],
+      "diagnostics": []
+    },
+    {
+      "id": "classic-parameter-type-mismatch",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "source": "tsconfig.json.txt"
+        },
+        {
+          "file": "Scope.tsx",
+          "source": "Scope.invalid.tsx.txt"
+        }
+      ],
+      "diagnostics": [
+        {
+          "file": "Scope.tsx",
+          "line": 7,
+          "column": 26,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type 'number' is not assignable to parameter of type 'string'."
+        }
+      ]
+    }
+  ]
+}

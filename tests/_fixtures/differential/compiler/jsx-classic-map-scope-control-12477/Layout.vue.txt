@@ -1,0 +1,13 @@
+<script setup>
+const rows = [{ id: 1, label: 'A' }, { id: 2, label: 'B' }]
+const values = rows.map(function rowLabel(row, index) {
+  return `${row.label}:${arguments[1]}:${rowLabel.name}`
+})
+</script>
+<template>
+  <ul>
+    <li v-for="(value, index) in values" :key="index" :data-index="index">
+      <strong>{{ value }}</strong>
+    </li>
+  </ul>
+</template>

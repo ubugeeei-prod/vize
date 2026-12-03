@@ -24567,6 +24567,102 @@
       }
     },
     {
+      "id": "typechecker/jsx-classic-map-scope-control-12477/classic-parameter-and-private-name-clean",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "adapters": {
+        "legacy": "batch-typechecker-fixture-v1",
+        "native": null
+      },
+      "pack": "jsx-classic-map-scope-control-12477",
+      "case": "classic-parameter-and-private-name-clean",
+      "test": "fix_history_cases::jsx_classic_map_scope_control_12477::ordinary_classic_map_scopes_preserve_complete_batch_diagnostics",
+      "regressionCommit": "ec062b5343ba8ce917b3c621124f6516ae05a0cb",
+      "sourceRevision": "ec062b5343ba8ce917b3c621124f6516ae05a0cb",
+      "checkerOptions": {
+        "jsxTypecheck": true
+      },
+      "packReference": {
+        "path": "jsx-classic-map-scope-control-12477/cases.json",
+        "sha256": "945d2a4a4ad76b726676716f9e345a5558ec2726d3025f382e160e78c5f8e63d"
+      },
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "jsx-classic-map-scope-control-12477/tsconfig.json.txt",
+          "sha256": "ae34f20cc921324fdfe39938cb154297e1049cba6f79cb10f8d0bbdad10f89b4"
+        },
+        {
+          "file": "Scope.tsx",
+          "path": "jsx-classic-map-scope-control-12477/Scope.clean.tsx.txt",
+          "sha256": "9a72059c9bc8f68a9217c198f4ce8e0ef9c7db59b0958b65476da5df577a83f9"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "tsx"
+            ],
+            "selector": "batch-typechecker-fixture-v1 pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/jsx-classic-map-scope-control-12477/classic-parameter-type-mismatch",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "adapters": {
+        "legacy": "batch-typechecker-fixture-v1",
+        "native": null
+      },
+      "pack": "jsx-classic-map-scope-control-12477",
+      "case": "classic-parameter-type-mismatch",
+      "test": "fix_history_cases::jsx_classic_map_scope_control_12477::ordinary_classic_map_scopes_preserve_complete_batch_diagnostics",
+      "regressionCommit": "ec062b5343ba8ce917b3c621124f6516ae05a0cb",
+      "sourceRevision": "ec062b5343ba8ce917b3c621124f6516ae05a0cb",
+      "checkerOptions": {
+        "jsxTypecheck": true
+      },
+      "packReference": {
+        "path": "jsx-classic-map-scope-control-12477/cases.json",
+        "sha256": "945d2a4a4ad76b726676716f9e345a5558ec2726d3025f382e160e78c5f8e63d"
+      },
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "jsx-classic-map-scope-control-12477/tsconfig.json.txt",
+          "sha256": "ae34f20cc921324fdfe39938cb154297e1049cba6f79cb10f8d0bbdad10f89b4"
+        },
+        {
+          "file": "Scope.tsx",
+          "path": "jsx-classic-map-scope-control-12477/Scope.invalid.tsx.txt",
+          "sha256": "fbb46a82b3c9c74aa2e0dedaed4976a9659e63083ba9720d43963835ba0e4224"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "tsx"
+            ],
+            "selector": "batch-typechecker-fixture-v1 pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/jsx-prop-token-ranges-10494/tsx-invalid-and-valid-props",
       "state": "active",
       "targets": [

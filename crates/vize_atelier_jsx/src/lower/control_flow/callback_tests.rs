@@ -211,6 +211,7 @@ fn components_fragments_slots_custom_directives_and_styles_keep_the_old_route() 
         "<i {...{title:<b/>}}>{arguments[1]}</i>",
         "<i>{arguments[1]}{wrap(<b/>)}</i>",
         "<i>{arguments[1]}{...[<b/>]}</i>",
+        "<i>{arguments[1]}{...children}</i>",
         "<i>{arguments[1]}<style scoped>{'b{}'}</style></i>",
     ] {
         let source = vize_l0::cstr!(
