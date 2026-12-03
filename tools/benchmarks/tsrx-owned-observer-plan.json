@@ -512,7 +512,7 @@
     }
   ],
   "recipeFiles": {
-    ".github/workflows/pr-performance-observation.yml": "9f6a7a418be64e04571cfc339531bf154e335940d392c53264f5324599b73c8d",
+    ".github/workflows/pr-performance-observation.yml": "b84a5ff13b5431f9e25944a1006005e302454da018cab2cd5a27073c841ab178",
     "tests/tooling/fixtures/tsrx-observer/native-cache-7.0.2/clean/.vize-buildinfo/tsconfig.receipt.tsbuildinfo.raw": "40da3cd18f1075ca27d2ea17ce5d42818a525b8967b1cf63194a305cbfc0c723",
     "tests/tooling/fixtures/tsrx-observer/native-cache-7.0.2/clean/.vize-buildinfo/tsconfig.tsbuildinfo.raw": "e860eda8a17fda053ac7f1e7af3a77febef9d576b6ef8881b7ab749abe6db0fe",
     "tests/tooling/fixtures/tsrx-observer/native-cache-7.0.2/clean/__vize_helpers.d.ts.raw": "2c0ae45a685c603319b324b5057b278ee216d12e5a5f366ff92c72b6e95409ca",
@@ -524,7 +524,7 @@
     "tests/tooling/fixtures/tsrx-observer/native-cache-7.0.2/error/tsconfig.receipt.tsbuildinfo.raw": "6a2d0bfda8774d0afd03f06aab5234f2c1996d62af37698f0c7d496bbfb93302",
     "tests/tooling/fixtures/tsrx-observer/native-cache-7.0.2/error/tsconfig.tsbuildinfo.raw": "e4698cdd948d5cea34a313a77b2e4a16f7293a273fc5136cae72d1c3b2868afd",
     "tests/tooling/fixtures/tsrx-observer/native-cache-7.0.2/manifest.json": "914479f91c667f0528c75bcdc71add0c41c27e96439928ffdb50edb14708490c",
-    "tests/tooling/tsrx-archive-read-failure.test.ts": "2d579d265f968978ffc2c1be0a4c83f23c461b8cb6b0d960929871ae2d56dda4",
+    "tests/tooling/tsrx-archive-read-failure.test.ts": "c78ad59d62eb043071658f4846d5690d79ace62cb01c747ca42b257b2ddf1859",
     "tests/tooling/tsrx-archive-rescue.test.ts": "5a7843be732cb104804aac6d4a0039a2d596ed4fa638226f9e67f4b42ab7ab69",
     "tests/tooling/tsrx-build-capture.test.ts": "011cf55f61cc8e141a67f053abad777374dafb8b6d5d167a7a764c27e7bacad6",
     "tests/tooling/tsrx-cache-lifecycle.test.ts": "fdc2e0d98997ba6dd0f50fa15e94a793c9d1e36adaaffb20e6c9fbb0091ae8d6",

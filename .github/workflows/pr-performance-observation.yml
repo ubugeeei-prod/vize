@@ -195,6 +195,7 @@ jobs:
             tsrx-archive-evidence
           if-no-files-found: error
           retention-days: 14
+          include-hidden-files: true
   cli:
     name: Normal shipping CLI (${{ matrix.profile }})
     needs: library
@@ -408,3 +409,4 @@ jobs:
             tsrx-archive-evidence
           if-no-files-found: error
           retention-days: 14
+          include-hidden-files: true

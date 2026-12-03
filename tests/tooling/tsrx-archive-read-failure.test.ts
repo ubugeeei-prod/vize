@@ -85,6 +85,10 @@ test("real unreadable early member leaves later raw stdout/status in the configu
       status = '{"status":7,"qualified":false}\n';
     fs.writeFileSync(join(f.evidence, "z-later-stdout.bin"), stdout);
     fs.writeFileSync(join(f.evidence, "z-later-status.json"), status);
+    const hidden = Buffer.from([0xff, 0, 0xfe, 72]),
+      hiddenPath = ".vize-buildinfo/native-raw.bin";
+    fs.mkdirSync(join(f.evidence, ".vize-buildinfo"));
+    fs.writeFileSync(join(f.evidence, hiddenPath), hidden);
     const lease = beginRetainedObservationCache(f.workspace, join(f.evidence, "owner"));
     f.roots.push(lease.cache.root);
     fs.writeFileSync(join(lease.cache.env.TMPDIR, "original-marker"), "preserved");
@@ -98,6 +102,7 @@ test("real unreadable early member leaves later raw stdout/status in the configu
       "utf8",
     );
     assert.equal(workflow.split("\n            tsrx-archive-evidence\n").length - 1, 2);
+    assert.equal(workflow.split("\n          include-hidden-files: true\n").length - 1, 2);
     assert.equal(result.readableFallback, join(result.owner, "readable-fallback.json"));
     const report = JSON.parse(fs.readFileSync(result.readableFallback!, "utf8"));
     assert.equal(report.complete, false);
@@ -107,7 +112,8 @@ test("real unreadable early member leaves later raw stdout/status in the configu
     const recovered = join(result.owner, "readable-fallback", "tsrx-cli-evidence");
     assert.deepEqual(fs.readFileSync(join(recovered, "z-later-stdout.bin")), stdout);
     assert.equal(fs.readFileSync(join(recovered, "z-later-status.json"), "utf8"), status);
-    for (const name of ["z-later-stdout.bin", "z-later-status.json"]) {
+    assert.deepEqual(fs.readFileSync(join(recovered, hiddenPath)), hidden);
+    for (const name of ["z-later-stdout.bin", "z-later-status.json", hiddenPath]) {
       const row = report.files.find(
         (file: { path: string }) => file.path === "tsrx-cli-evidence/" + name,
       );
@@ -127,6 +133,7 @@ test("real unreadable early member leaves later raw stdout/status in the configu
     assert.equal(fs.existsSync(join(recovered, "a-unreadable.bin")), false);
     assert.deepEqual(fs.readFileSync(join(f.evidence, "z-later-stdout.bin")), stdout);
     assert.equal(fs.readFileSync(join(f.evidence, "z-later-status.json"), "utf8"), status);
+    assert.deepEqual(fs.readFileSync(join(f.evidence, hiddenPath)), hidden);
     assert(fs.existsSync(lease.cache.root));
     regularOnly(result.owner);
     const partial = spawnSync("tar", ["-tzf", archive], { timeout: 3000, maxBuffer: 1024 * 1024 });
@@ -153,6 +160,7 @@ test("real unreadable early member leaves later raw stdout/status in the configu
             .includes("z-later-status.json"),
           recoveredStdoutSha256: hash(fs.readFileSync(join(recovered, "z-later-stdout.bin"))),
           recoveredStatusSha256: hash(fs.readFileSync(join(recovered, "z-later-status.json"))),
+          recoveredHiddenRawSha256: hash(fs.readFileSync(join(recovered, hiddenPath))),
         },
         null,
         2,
