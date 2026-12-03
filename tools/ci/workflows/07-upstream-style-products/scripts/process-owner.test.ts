@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { closeSync, mkdirSync, mkdtempSync, openSync, readFileSync } from "node:fs";
+import { closeSync, mkdirSync, mkdtempSync, openSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { keys, object, readJson, run, sha, writeJson } from "./literal-style-io.ts";
+import { decode, keys, object, readJson, run, sha, writeJson } from "./literal-style-io.ts";
 
 const folder = dirname(fileURLToPath(import.meta.url));
 const root =
@@ -64,13 +64,19 @@ await test("failure to retain a spawned child's receipt kills it and retains a r
   assert.equal(typeof terminal.spawnError, "string");
   assert.notEqual(terminal.spawnError, "");
 });
-await test("an externally signalled owner triggers known-group cleanup without inventing a child terminal status", () => {
+await test("an externally signalled owner triggers known-group cleanup without inventing a child terminal status", async () => {
   const custody = mkdtempSync(join(root, "signal-failure-"));
   const pidPath = join(custody, "fixture.pid");
+  const startedPath = join(custody, "signalled-owner.child-started.json");
   assert.throws(() =>
     run(
       process.execPath,
-      [join(folder, "literal-style-owner-failure-fixture.ts"), "signal-owner", pidPath],
+      [
+        join(folder, "literal-style-owner-failure-fixture.ts"),
+        "signal-owner",
+        pidPath,
+        startedPath,
+      ],
       custody,
       custody,
       "signalled-owner",
@@ -83,18 +89,33 @@ await test("an externally signalled owner triggers known-group cleanup without i
   assert.equal(owner.ownerStatus, null);
   const pid = readFileSync(pidPath, "utf8");
   assert(/^[1-9][0-9]+$/.test(pid));
-  const observed = spawnSync("ps", ["-o", "stat=", "-p", pid], { encoding: "utf8", timeout: 1000 });
-  writeJson(join(custody, "independent-writer-status.json"), {
-    status: observed.status,
-    signal: observed.signal,
-    error: observed.error?.message ?? null,
-    stdout: observed.stdout,
-    stderr: observed.stderr,
+  assert.deepEqual(keys(readJson(startedPath), ["pid"], "actual known recovery PID"), {
+    pid: Number(pid),
   });
-  assert.equal(observed.error, undefined);
-  assert(observed.status === 0 || observed.status === 1);
-  assert(
-    observed.stdout.trim() === "" || observed.stdout.trim().startsWith("Z"),
-    "selected child still executes after owner failure",
-  );
+  const deadline = Date.now() + 1000;
+  for (let attempt = 0; ; attempt += 1) {
+    const observed = spawnSync("ps", ["-o", "stat=", "-p", pid], { timeout: 1000 });
+    const prefix = join(custody, "independent-writer-" + attempt);
+    writeJson(prefix + ".terminal.json", {
+      status: observed.status,
+      signal: observed.signal,
+      error: observed.error?.message ?? null,
+    });
+    assert(Buffer.isBuffer(observed.stdout) && Buffer.isBuffer(observed.stderr));
+    writeFileSync(prefix + ".stdout.bin", observed.stdout);
+    writeFileSync(prefix + ".stderr.bin", observed.stderr);
+    writeJson(prefix + ".status.json", {
+      status: observed.status,
+      signal: observed.signal,
+      error: observed.error?.message ?? null,
+      stdoutSha256: sha(observed.stdout),
+      stderrSha256: sha(observed.stderr),
+    });
+    assert.equal(observed.error, undefined);
+    assert(observed.status === 0 || observed.status === 1);
+    const state = decode(observed.stdout).trim();
+    if (state === "" || state.startsWith("Z")) break;
+    assert(Date.now() < deadline, "selected child still executes after owner failure");
+    await new Promise<void>((resolve) => setTimeout(resolve, 5));
+  }
 });
