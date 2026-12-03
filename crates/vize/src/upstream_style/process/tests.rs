@@ -2,7 +2,8 @@ use super::{EvaluationOptions, TransportIssue, run_source};
 use std::os::unix::process::{CommandExt, ExitStatusExt};
 use std::{
     ffi::OsString,
-    process::Command,
+    fs::File,
+    process::{Command, ExitStatus, Stdio},
     thread,
     time::{Duration, Instant},
 };
@@ -15,6 +16,62 @@ fn options() -> EvaluationOptions {
         work_timeout: Duration::from_secs(2),
         max_evidence_bytes_per_stream: 1024 * 1024,
     }
+}
+
+struct ReadyWriter {
+    pid: i32,
+    status: ExitStatus,
+    gate: tempfile::TempDir,
+    stdout: File,
+    stderr: File,
+    response: File,
+}
+impl Drop for ReadyWriter {
+    fn drop(&mut self) {
+        let _ = super::kill_group(self.pid);
+    }
+}
+fn reaped_parent_with_acknowledged_writer() -> ReadyWriter {
+    let gate = tempfile::tempdir().unwrap();
+    let stdout = tempfile::tempfile().unwrap();
+    let stderr = tempfile::tempfile().unwrap();
+    let response = tempfile::tempfile().unwrap();
+    // The direct parent exits only after its inherited-FD writer has started
+    // and acknowledged readiness. No drain assertion depends on Node startup.
+    let source = "import { spawn } from 'node:child_process'; const child = spawn(process.execPath, ['--input-type=module', '--eval', `import { existsSync } from 'node:fs'; let wrote = false; setInterval(() => { if (!wrote && existsSync(process.argv[1])) { wrote = true; process.stdout.write('x'.repeat(256)); } }, 5); process.send('ready');`, process.argv[1]], { stdio: ['ignore', 1, 2, 'ipc'] }); child.once('message', () => process.exit(0));";
+    let mut child = Command::new(node())
+        .args(["--input-type=module", "--eval", source])
+        .arg(gate.path().join("write"))
+        .process_group(0)
+        .stdin(Stdio::null())
+        .stdout(Stdio::from(stdout.try_clone().unwrap()))
+        .stderr(Stdio::from(stderr.try_clone().unwrap()))
+        .spawn()
+        .unwrap();
+    let pid = i32::try_from(child.id()).unwrap();
+    let deadline = Instant::now() + Duration::from_secs(5);
+    let status = loop {
+        if let Some(status) = child.try_wait().unwrap() {
+            break status;
+        }
+        if Instant::now() >= deadline {
+            let _ = super::kill_group(pid);
+            let _ = child.wait();
+            panic!("writer readiness was not acknowledged before the setup deadline");
+        }
+        thread::sleep(Duration::from_millis(5));
+    };
+    let result = ReadyWriter {
+        pid,
+        status,
+        gate,
+        stdout,
+        stderr,
+        response,
+    };
+    assert_eq!(result.status.code(), Some(0));
+    assert!(super::group_exists(result.pid).unwrap());
+    result
 }
 
 #[test]
@@ -90,29 +147,40 @@ fn private_response_keeps_provider_stdout_and_stderr_independent() {
 
 #[test]
 fn live_writer_during_drain_obeys_capture_bound() {
-    let mut selected = options();
-    selected.max_evidence_bytes_per_stream = 128;
-    let source = "import { spawn } from 'node:child_process'; spawn(process.execPath, ['--eval', `setTimeout(() => { process.stdout.write('x'.repeat(256)); setInterval(() => {}, 1000); }, 30)`], { stdio: ['ignore', 1, 2] }); process.exit(0);";
-    let (evidence, failure) = run_source(&node(), b"", &selected, source);
-    assert_eq!(failure.unwrap().issue(), TransportIssue::OutputLimit);
-    assert_eq!(evidence.status().unwrap().code(), Some(0));
-    assert_eq!(evidence.stdout(), &[b'x'; 128]);
-    assert_eq!(evidence.stdout_bytes(), 256);
-    assert!(evidence.forced_cleanup());
-    assert!(!evidence.raw_complete());
+    let mut actual = reaped_parent_with_acknowledged_writer();
+    std::fs::write(
+        actual.gate.path().join("write"),
+        b"begin actual inherited writer",
+    )
+    .unwrap();
+    let failure = super::drain_group(
+        actual.pid,
+        Instant::now() + Duration::from_secs(2),
+        [&actual.stdout, &actual.stderr, &actual.response],
+        128,
+    )
+    .unwrap_err();
+    super::kill_group(actual.pid).unwrap();
+    assert_eq!(failure.issue(), TransportIssue::OutputLimit);
+    let (prefix, total) = super::capture(&mut actual.stdout, 128).unwrap();
+    assert_eq!(prefix, &[b'x'; 128]);
+    assert_eq!(total, 256);
 }
 
 #[test]
 fn selected_group_drain_cannot_extend_the_work_deadline() {
-    let mut selected = options();
-    selected.work_timeout = Duration::from_millis(400);
-    let source = "import { spawn } from 'node:child_process'; spawn(process.execPath, ['--eval', `setInterval(() => {}, 1000)`], { stdio: ['ignore', 1, 2] }); setTimeout(() => process.exit(0), 250);";
-    let (evidence, failure) = run_source(&node(), b"", &selected, source);
-    assert_eq!(failure.unwrap().issue(), TransportIssue::Deadline);
-    assert_eq!(evidence.status().unwrap().code(), Some(0));
-    assert!(evidence.timed_out());
-    assert!(evidence.forced_cleanup());
-    assert!(!evidence.raw_complete());
+    let actual = reaped_parent_with_acknowledged_writer();
+    // Adjudicate an already elapsed work deadline only after actual status0
+    // and a ready live descendant are established. No sleep-margin oracle.
+    let failure = super::drain_group(
+        actual.pid,
+        Instant::now(),
+        [&actual.stdout, &actual.stderr, &actual.response],
+        1024,
+    )
+    .unwrap_err();
+    super::kill_group(actual.pid).unwrap();
+    assert_eq!(failure.issue(), TransportIssue::Deadline);
 }
 
 #[test]

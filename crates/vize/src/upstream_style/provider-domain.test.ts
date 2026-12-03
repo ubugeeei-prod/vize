@@ -24,7 +24,10 @@ import {
   writeJson,
 } from "../../../../tools/ci/workflows/07-upstream-style-products/scripts/literal-style-io.ts";
 
-const installation = string(process.env.VIZE_UPSTREAM_DOMAIN_INSTALLATION, "actual locked installation");
+const installation = string(
+  process.env.VIZE_UPSTREAM_DOMAIN_INSTALLATION,
+  "actual locked installation",
+);
 const evidence = string(process.env.VIZE_UPSTREAM_DOMAIN_CONTROLS, "evidence directory");
 mkdirSync(evidence, { recursive: true });
 const require = createRequire(join(installation, "package.json"));

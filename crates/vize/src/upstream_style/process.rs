@@ -76,6 +76,52 @@ fn check_growth(files: [&File; 3], limit: u64) -> Result<(), TransportFailure> {
 }
 
 #[cfg(unix)]
+fn drain_group(
+    pid: i32,
+    deadline: Instant,
+    files: [&File; 3],
+    limit: u64,
+) -> Result<(), TransportFailure> {
+    let drain_deadline = deadline.min(Instant::now() + Duration::from_millis(250));
+    loop {
+        if Instant::now() >= deadline {
+            return Err(issue(
+                TransportIssue::Deadline,
+                "upstream work deadline expired while draining the selected group",
+            ));
+        }
+        match group_exists(pid) {
+            Ok(false) => return Ok(()),
+            Ok(true) => {}
+            Err(error) => return Err(issue(TransportIssue::ProcessGroup, error)),
+        }
+        check_growth(files, limit)?;
+        if Instant::now() >= drain_deadline {
+            return Err(issue(
+                TransportIssue::ProcessGroup,
+                "live group after direct child completion",
+            ));
+        }
+        thread::sleep(Duration::from_millis(5));
+    }
+}
+
+#[cfg(unix)]
+fn kill_group(pid: i32) -> std::io::Result<()> {
+    // SAFETY: kill takes integer IDs only; this is our explicit child group.
+    let killed = unsafe { libc::kill(-pid, libc::SIGKILL) };
+    if killed == 0 {
+        return Ok(());
+    }
+    let error = std::io::Error::last_os_error();
+    if error.raw_os_error() == Some(libc::ESRCH) {
+        Ok(())
+    } else {
+        Err(error)
+    }
+}
+
+#[cfg(unix)]
 pub(super) fn run(
     node: &OsStr,
     input: &[u8],
@@ -208,56 +254,27 @@ fn run_source(
         }
         thread::sleep(Duration::from_millis(5));
     }
-    let drain_deadline = deadline.min(Instant::now() + Duration::from_millis(250));
-    while evidence.status.is_some() && failure.is_none() {
-        if Instant::now() >= deadline {
-            evidence.timed_out = true;
-            failure = Some(issue(
-                TransportIssue::Deadline,
-                "upstream work deadline expired while draining the selected group",
-            ));
-            break;
-        }
-        match group_exists(pid) {
-            Ok(false) => {
-                evidence.group_drained = true;
-                break;
-            }
-            Ok(true) => {}
-            Err(error) => {
-                failure = Some(issue(TransportIssue::ProcessGroup, error));
-                break;
-            }
-        }
-        if let Err(error) = check_growth(
+    if evidence.status.is_some() && failure.is_none() {
+        match drain_group(
+            pid,
+            deadline,
             [&stdout, &stderr, response.as_file()],
             options.max_evidence_bytes_per_stream,
         ) {
-            failure = Some(error);
-            break;
+            Ok(()) => evidence.group_drained = true,
+            Err(error) => {
+                evidence.timed_out = error.issue() == TransportIssue::Deadline;
+                failure = Some(error);
+            }
         }
-        if Instant::now() >= drain_deadline {
-            failure = Some(issue(
-                TransportIssue::ProcessGroup,
-                "live group after direct child completion",
-            ));
-            break;
-        }
-        thread::sleep(Duration::from_millis(5));
     }
     if !evidence.group_drained {
         evidence.forced_cleanup = true;
         // Forced cleanup is failure even if the selected group subsequently drains.
-        // SAFETY: kill takes integer IDs only; this is our explicit child group.
-        let killed = unsafe { libc::kill(-pid, libc::SIGKILL) };
-        if killed != 0
-            && std::io::Error::last_os_error().raw_os_error() != Some(libc::ESRCH)
-            && failure.is_none()
-        {
-            failure = Some(issue(
-                TransportIssue::ProcessGroup,
-                std::io::Error::last_os_error(),
-            ));
+        if let Err(error) = kill_group(pid) {
+            if failure.is_none() {
+                failure = Some(issue(TransportIssue::ProcessGroup, error));
+            }
         }
         let cleanup_deadline = Instant::now() + Duration::from_secs(1);
         while Instant::now() < cleanup_deadline {
