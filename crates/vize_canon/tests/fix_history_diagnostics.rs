@@ -20,8 +20,7 @@ mod content_mapper_vue_generic_11051;
 mod fix_history_cases;
 mod library_generic_props_fallback;
 use support::fix_history_normalization::assert_generated_check_ordinal_normalization_preserves_markers_without_digits;
-use support::fix_history_runner::check_pack;
-use support::fix_history_runner::native_fixture_runtime_disabled;
+use support::fix_history_runner::{check_pack, native_fixture_runtime_disabled};
 
 #[test]
 fn contextual_prop_anchors_preserve_authored_diagnostics() {
