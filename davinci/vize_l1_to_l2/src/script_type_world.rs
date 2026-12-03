@@ -11,7 +11,10 @@ mod admitted_tests;
 mod expression;
 mod input;
 mod sfc;
-pub use sfc::{OriginalSfcTypeBlock, OriginalSfcTypeModule, SfcTypeModuleError};
+pub use sfc::{
+    OriginalSfcTypeBlock, OriginalSfcTypeModule, RetainedSfcTypeBlock, RetainedSfcTypeModule,
+    SfcTypeModuleError,
+};
 #[cfg(test)]
 mod module_tests;
 mod query;

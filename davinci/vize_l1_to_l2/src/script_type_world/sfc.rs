@@ -17,6 +17,8 @@ use vize_l2::analysis::{
     type_contracts::{TypeDeclarationSyntax, TypeScopeBinding},
     type_world::TypeModule,
 };
+mod retained;
+pub use retained::{RetainedSfcTypeBlock, RetainedSfcTypeModule};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SfcTypeModuleError {
