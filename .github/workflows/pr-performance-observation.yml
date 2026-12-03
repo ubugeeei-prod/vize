@@ -1,6 +1,6 @@
 # Validation-only exact-source correctness controller; no performance work.
 name: Focused Canon key correctness
-run-name: Canon key correctness f4c8e7ab395a
+run-name: Canon key correctness 66fea92304b6
 on:
   workflow_dispatch: {}
 permissions: { contents: read }
@@ -20,7 +20,7 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: f4c8e7ab395a932c95359210d0cc10292ac828c2
+          ref: 66fea92304b66af873932c0a77a2e8aa9cf7388f
           path: source
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
@@ -51,7 +51,7 @@ jobs:
           mkdir control-evidence/protocol
           cp .qualification/*.ts .qualification/*.json .qualification/README.md control-evidence/protocol/
           sha256sum .qualification/*.ts .qualification/*.json > control-evidence/protocol.sha256
-      - name: Build and execute the exact 16 actual Rust controls with native backend required
+      - name: Build and execute the exact 19 actual Rust controls with native backend required
         run: node .qualification/run-correctness.ts "$GITHUB_WORKSPACE/source" "$GITHUB_WORKSPACE/evidence"
       - name: Retain complete or partial source, ELF and process proof
         if: always()
@@ -59,7 +59,7 @@ jobs:
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
-          name: canon-key-correctness-f4c8e7ab395a932c95359210d0cc10292ac828c2
+          name: canon-key-correctness-66fea92304b66af873932c0a77a2e8aa9cf7388f
           path: |
             canon-key-correctness.tgz
             evidence/correctness-receipt.json

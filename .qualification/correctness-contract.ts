@@ -28,7 +28,7 @@ export interface CorrectnessManifest {
   profile: "ci";
   cargoBuildJobs: 2;
   runner: "ubuntu-24.04";
-  testCount: 16;
+  testCount: 19;
   tests: RequiredTest[];
   oracles: FileImage[];
   locks: FileImage[];
@@ -45,12 +45,12 @@ export function parseManifest(value: unknown): CorrectnessManifest {
   assert.equal(value.schema, 1);
   assert.equal(value.cargoBuildJobs, 2);
   assert.equal(value.runner, "ubuntu-24.04");
-  assert.equal(value.testCount, 16);
+  assert.equal(value.testCount, 19);
   assert.equal(value.profile, "ci");
   for (const field of ["id", "source", "tree", "parent", "rust", "scope"]) text(value[field]);
   for (const field of ["source", "tree", "parent"])
     assert(/^[a-f0-9]{40}$/u.test(String(value[field])));
-  assert(Array.isArray(value.tests) && value.tests.length === 16);
+  assert(Array.isArray(value.tests) && value.tests.length === 19);
   const names = new Set<string>();
   for (const row of value.tests) {
     object(row);

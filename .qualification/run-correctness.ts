@@ -268,7 +268,7 @@ export async function main(): Promise<void> {
     assertOneActualTest(result.stdout, test.name);
     tests.push({ name: test.name, result: "PASS", process: result.record });
   }
-  assert.equal(tests.length, 16);
+  assert.equal(tests.length, 19);
   assert.equal(sha(readFileSync(executable)), testElf.retained.sha256);
   assert.equal(sha(readFileSync(backend)), runtime.corsa.retained.sha256);
   for (const declaration of runtime.declarations)
