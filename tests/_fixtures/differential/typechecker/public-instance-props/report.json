@@ -1,0 +1,15 @@
+{
+  "issue": "https://github.com/ubugeeei-prod/vize/issues/14331",
+  "author": {
+    "login": "wattanx",
+    "id": 43837308
+  },
+  "originalFiles": [
+    "package.json",
+    "tsconfig.json",
+    "Dialog.vue",
+    "Page.vue",
+    "use.ts",
+    "narrow.ts"
+  ]
+}

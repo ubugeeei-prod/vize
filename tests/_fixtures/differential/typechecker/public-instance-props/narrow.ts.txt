@@ -1,0 +1,9 @@
+import { mount } from '@vue/test-utils';
+import Dialog from './Dialog.vue';
+
+export type Open = InstanceType<typeof Dialog>['open'];
+export type PropsOpen = InstanceType<typeof Dialog>['$props']['open'];
+
+export const fromMount: boolean = mount(Dialog, {
+  props: { open: true, title: 't' },
+}).vm.open;

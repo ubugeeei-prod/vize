@@ -25,6 +25,32 @@ const additions = [
 ];
 const sha = (source: string) => createHash("sha256").update(source).digest("hex");
 
+function beforePublicProps(path: string, current: string): string {
+  if (path !== constructorExportSource) return current;
+  const read = (name: string) =>
+    readFileSync(new URL(`../../../../${name}`, import.meta.url), "utf8");
+  const raw = read("tests/_fixtures/tooling/public-instance-props.json");
+  assert.equal(sha(raw), "d6055ff67dc8ce14c6e50877395e6c890c0f404276f882f7af416706525ebd4b");
+  const record = JSON.parse(raw) as {
+    source: string;
+    frozen: string;
+    before: { bytes: number; sha256: string };
+    after: { bytes: number; sha256: string };
+    hunks: { before: string; after: string }[];
+  };
+  assert.equal(record.source, path);
+  if (sha(current) !== record.after.sha256) return current;
+  assert.equal(Buffer.byteLength(current), record.after.bytes);
+  for (const hunk of record.hunks) {
+    assert.equal(current.split(hunk.after).length, 2);
+    current = current.replace(hunk.after, () => hunk.before);
+  }
+  assert.equal(current, read(record.frozen));
+  assert.equal(Buffer.byteLength(current), record.before.bytes);
+  assert.equal(sha(current), record.before.sha256);
+  return current;
+}
+
 function predecessor(): string {
   const source = readFileSync(
     new URL(`../../../../tests/_fixtures/byte-custody/${constructorExportSource}`, import.meta.url),
@@ -37,6 +63,7 @@ function predecessor(): string {
 
 /** New source must invert to every original byte; older layers keep their own pins. */
 export function beforeConstructorExport(path: string, current: string): string {
+  current = beforePublicProps(path, current);
   current = beforeNamedComponent(path, current);
   if (path !== constructorExportSource || sha(current) !== afterSha) return current;
   let previous = current;

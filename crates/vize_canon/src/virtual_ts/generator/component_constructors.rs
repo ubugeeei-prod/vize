@@ -154,6 +154,14 @@ pub(super) fn emit_component_constructors<'a>(
         ts.push_str(&own);
     }
     let mut base = crate::virtual_ts::TextBuf::default();
+    if !legacy_component {
+        let props_ref = aliases
+            .generic_params
+            .map(|_| setup_props_plan.generic_fallback_component_props_type_ref())
+            .unwrap_or_else(|| setup_props_plan.component_props_type_ref().into());
+        let readonly = crate::virtual_ts::generated_names::lib("Readonly");
+        append!(base, "{readonly}<{props_ref}> & ");
+    }
     instance_base(
         &mut base,
         legacy_vue2,
