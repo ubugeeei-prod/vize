@@ -1,0 +1,39 @@
+# Original classic `.map()` callback characterization
+
+This additive packet prepares a bounded source fix review. It does not modify a producer, execute Vize, establish SSR/Vapor admission, qualify the genuine 120-route producer suite, or provide performance/completion credit. The six earlier reference packets remain byte-identical.
+
+The parent is `255c9d271fbd990ca32bb4776f7d81014a5a28ec` (genuine `62385` plus the accepted `d844` functional repairs). The shared observer's inherited `sourceAuditRef` records its earlier origin; it is not a claim that this producer compiled these new cases.
+
+The new `classic-map-scope-reference-20261203.json` has SHA-256 `c560d1869def906a9395d55017b6cc262a48e6bc2104fd191b8ec0c84d8d8e90`. Its 16 exact original sources each have production/development observations for initial mount, two reactive updates and unmount: **128 complete phases**. Each source retains original UTF-8 bytes/base64/hash, raw Babel code, complete map with exact `sourcesContent`, and original Babel AST positions in both UTF-16 and UTF-8 coordinates. Authored observation code records complete intrinsic VNode props/key order and sparse-array keys before mounting; existing observations retain events, HTML, props, warnings and phase order.
+
+The actual installed providers are checked before capture: Babel core **7.29.0** (`654e6ae5…`), its lockfile-selected parser dependency **7.29.13** (`bbaec7d9…`), JSX plugin **2.0.1** (`9f8316f7…`), and Vue **3.6.0-rc.10**, with both existing pinned runtime entry hashes retained. The parser is resolved from the actual core entry. The separate direct parser **7.29.0** entry recorded by the older line-break packet is not substituted or relabeled. No dependency install or provider mutation is used. The initial uncommitted `d481224f…` draft is retained under `/tmp/vize-jsx-classic-map-scope-reference-20261203/`; the final own-`this` case places the callback inside an enclosing constructor so the counterfactual differs in real module strict mode too, without depending on the VM wrapper's ambient `this`. None of the six historical captures changed.
+
+Cases distinguish callback-owned `arguments[1]`/`arguments[2]`, explicit strict `this`, named self against an equal-spelling outer binding, callback `this`/`new.target` inside an enclosing constructor, nested arrow captures, and a nonsole component child. Controls retain ordinary classic callbacks, independently owned nested regular functions, shadowed self references, outer arrow captures and an explicit `thisArg`. Additional cases record custom map getter/call/receiver semantics, array species and sparse holes. Counterfactual source mutants that remove function ownership or densify holes execute through pinned Babel and differ in both runtimes. No mutant is represented as compiler output.
+
+## Proposed narrow repair, not implemented
+
+The current shared structural recognizer in `davinci/vize_l1_to_l2/src/framework/vue/jsx/control_flow.rs::map_parts` admits a non-async, nongenerator classic function with one return and at most two parameters. It extracts parameters and the returned expression, dropping the function boundary. The sole-component retained-call path in `jsx/child_policy.rs` already avoids that extraction; intrinsic and nonsole lists can still reach it.
+
+An admission predicate below L2 should inspect the original callback AST and original semantic IDs before any For node is minted. It should scan both parameter initializers and the body. Route the **whole original call**, including receiver and arguments, to the existing `render_expr::lower_as(..., HostUse::Child)` only when the callback boundary is required:
+
+- `this`, implicit `arguments` or `new.target` belongs to this classic callback, including capture through arrows. Independently owned nested regular functions and class contexts must retain their own ownership; computed class keys cannot be discarded by simply pruning every class subtree.
+- A reference resolves to the callback's private named-function symbol. Equal spelling, an outer binding, or a shadowing arrow parameter cannot substitute for that original symbol. Named self can also be captured through an ordinary nested function, so it needs symbol ownership rather than the same pruning rule as `this`.
+
+Ordinary arrows and scope-free classic callbacks remain structural for this narrow repair. No source-text search/reparse, semantic input-kind bit, duplicated legacy For payload or new host representation is needed. The existing checked retained AST and ordered maximal JSX regions preserve the authored call lazily. The exact OXC implicit-arguments/lexical-owner API and missing-scoping behavior still need source review before implementing this predicate; the reference packet does not mint those facts. Typed retained-host erasure remains unavailable, so the existing admitted typed SlotContent/For route remains explicit debt.
+
+The scope-free method/species/hole cases demonstrate a **broader** structural `.map()` issue. A function-owner predicate alone cannot preserve arbitrary receiver methods, species construction or hole skipping. They are separate review evidence, not a claim that the narrow repair completes all `.map()` semantics.
+
+## Current target admission and open decision
+
+| Actual source entry | Owning source evidence | Consequence to preserve |
+| --- | --- | --- |
+| Atelier Native client VDOM, including syntax roots | `lower.rs::admits_level_l2`, `lower/child.rs::owns_native_vdom_child_values`, `l2.rs::lower_root`, `syntax.rs::lower` | Shared L1 is selected only for the actual Native VDOM lane. Existing retained hosts and actual imports are available. Genuine compiled fixtures still need execution. |
+| Atelier Babel client VDOM | Same explicit Native predicate is false | Preserve its current Relief/Babel route and public packets; do not infer a target from raw-child facts. |
+| Atelier Native/Babel Vapor client | Native VDOM predicate is false; `vapor.rs::compile_root_to_vapor_with_origins` destructures `l2: _` | Preserve the existing Relief/Vapor route; no newly produced host may silently be dropped or acquire native credit. |
+| Atelier VDOM SSR and Vapor SSR | `compile.rs` sets `vdom_lane = !config.ssr`; resolved Vapor mode also fails the explicit VDOM predicate; `ssr.rs::compile_root_with_origins` retains plan-to-legacy fallback | Preserve both current source paths and their complete diagnostics/maps/styles. This is source evidence, not executed no-regression proof. |
+| Public shared L1 component/module/definition APIs | `jsx.rs::lower_component[_with_syntax]`, `module.rs`, `definition.rs` accept VIZE/ReRender without an actual DOM target parameter | A global recognizer change also changes these public artifacts. Root must settle this boundary before implementation. No caller may infer a source/native certificate from the new op. |
+| Direct L2/L3 consumers | SSR string-plan `lower.rs` explicitly refuses all retained host roles; Vapor `l3/native/validate.rs` rejects `OpKind::RenderExpr` | Their typed refusals remain honest. Replacing formerly structural input globally could introduce a new valid-input refusal; this packet does not authorize it. |
+
+Before any producer switch, review actual source-facing VDOM/Babel/Vapor/VDOM-SSR/Vapor-SSR packets in both map modes, the public neutral API change, typed fallback and nested original ownership. Keep the six old packets and ordinary fast path fixed. Any target that cannot realize the new host needs its established source route preserved or a separately reviewed implementation; there is no blanket new refusal or empty/text fallback in this proposal.
+
+Local checks are Node-only reference replay/mutation controls and strict TypeScript. No Rust build, native image, actual source-compiler run, timing, dispatch or push is part of this slice.
