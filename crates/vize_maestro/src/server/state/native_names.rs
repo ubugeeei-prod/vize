@@ -1,20 +1,15 @@
 //! Coherent actual settings and retained identities, never syntax admission.
 use super::ServerState;
-use std::sync::{Arc, atomic::Ordering};
+use std::sync::{Arc, OnceLock, atomic::Ordering};
 mod settings;
 pub(crate) use settings::NativeNamesSettings;
 
+#[derive(Default)]
 pub(super) struct Generations {
-    parser: Arc<()>,
-    linked: Arc<()>,
-}
-impl Default for Generations {
-    fn default() -> Self {
-        Self {
-            parser: Arc::new(()),
-            linked: Arc::new(()),
-        }
-    }
+    // Ordinary sessions allocate no generation identities until a query
+    // actually captures one. Resetting a cell still revokes every old ticket.
+    parser: OnceLock<Arc<()>>,
+    linked: OnceLock<Arc<()>>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -77,7 +72,7 @@ impl ServerState {
     pub(crate) fn capture_native_names_parser(&self) -> NativeNamesParserTicket {
         let gate = self.native_names.read();
         NativeNamesParserTicket {
-            parser: Arc::clone(&gate.parser),
+            parser: Arc::clone(gate.parser.get_or_init(|| Arc::new(()))),
             settings: self.native_names_settings_locked(),
         }
     }
@@ -94,10 +89,10 @@ impl ServerState {
         }
         NativeLinkedNamesRoute::Native(NativeLinkedNamesTicket {
             parser: NativeNamesParserTicket {
-                parser: Arc::clone(&gate.parser),
+                parser: Arc::clone(gate.parser.get_or_init(|| Arc::new(()))),
                 settings,
             },
-            linked: Arc::clone(&gate.linked),
+            linked: Arc::clone(gate.linked.get_or_init(|| Arc::new(()))),
         })
     }
 
@@ -110,7 +105,11 @@ impl ServerState {
         publish: impl FnOnce(NativeNamesSettings) -> T,
     ) -> Result<T, NativeNamesConfigurationError> {
         let gate = self.native_names.read();
-        if !Arc::ptr_eq(&gate.parser, &ticket.parser) {
+        if !gate
+            .parser
+            .get()
+            .is_some_and(|current| Arc::ptr_eq(current, &ticket.parser))
+        {
             return Err(NativeNamesConfigurationError::ParserChanged);
         }
         Ok(publish(ticket.settings))
@@ -122,10 +121,17 @@ impl ServerState {
         publish: impl FnOnce(NativeNamesSettings) -> T,
     ) -> Result<T, NativeNamesConfigurationError> {
         let gate = self.native_names.read();
-        if !Arc::ptr_eq(&gate.parser, &ticket.parser.parser) {
+        if !gate
+            .parser
+            .get()
+            .is_some_and(|current| Arc::ptr_eq(current, &ticket.parser.parser))
+        {
             return Err(NativeNamesConfigurationError::ParserChanged);
         }
-        if !Arc::ptr_eq(&gate.linked, &ticket.linked)
+        if !gate
+            .linked
+            .get()
+            .is_some_and(|current| Arc::ptr_eq(current, &ticket.linked))
             || !self.native_names_settings_locked().linked_enabled()
         {
             return Err(NativeNamesConfigurationError::RouteChanged);
@@ -141,11 +147,14 @@ impl ServerState {
         let result = apply();
         let after = self.native_names_settings_locked();
         if before.parser_settings() != after.parser_settings() {
-            gate.parser = Arc::new(());
+            gate.parser = OnceLock::new();
         }
         if before.linked_settings() != after.linked_settings() {
-            gate.linked = Arc::new(());
+            gate.linked = OnceLock::new();
         }
         result
     }
 }
+
+#[cfg(test)]
+mod tests;

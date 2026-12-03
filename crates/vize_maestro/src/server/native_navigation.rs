@@ -1,6 +1,5 @@
 //! Explicit native endpoints and the opt-in standard linked-editing route.
 use super::{MaestroServer, linked_editing::query_error};
-use crate::source_project::navigation::NavigationRefusal;
 use tower_lsp::{
     jsonrpc::Result,
     lsp_types::{

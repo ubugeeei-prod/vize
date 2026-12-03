@@ -9,7 +9,7 @@ use tower_lsp::{
 };
 
 impl MaestroServer {
-    pub(super) fn native_navigation_project(
+    pub(crate) fn native_navigation_project(
         &self,
     ) -> Result<&crate::source_project::navigation::NativeNavigationProject<'static>> {
         self.navigation.as_deref().ok_or_else(|| {
