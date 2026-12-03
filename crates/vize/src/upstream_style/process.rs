@@ -279,10 +279,10 @@ fn run_source(
     if !evidence.group_drained {
         evidence.forced_cleanup = true;
         // Forced cleanup is failure even if the selected group subsequently drains.
-        if let Err(error) = kill_group(pid) {
-            if failure.is_none() {
-                failure = Some(issue(TransportIssue::ProcessGroup, error));
-            }
+        if let Err(error) = kill_group(pid)
+            && failure.is_none()
+        {
+            failure = Some(issue(TransportIssue::ProcessGroup, error));
         }
         let cleanup_deadline = Instant::now() + Duration::from_secs(1);
         while Instant::now() < cleanup_deadline {
