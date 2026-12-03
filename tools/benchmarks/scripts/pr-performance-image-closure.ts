@@ -6,7 +6,7 @@ import { verifyPrPerformanceBuildPair } from "./pr-performance-build.ts";
 import { bytesHash, compareElfImages } from "./pr-performance-image-elf.ts";
 
 const BASE = "ec062b5343ba8ce917b3c621124f6516ae05a0cb";
-const HEAD = "e88637f704a2d23572437db166c4cbb4a6690016";
+const HEAD = "7472da9b664c5419f50a061c45b8a754598b7b72";
 export function imageClosure(options: {
   baseSource: string;
   headSource: string;
@@ -61,8 +61,8 @@ export function imageClosure(options: {
     automaticClosureRequires:
       "entire nonempty actual normal CLI ELF bytes equal; no masking or path remap",
     original: {
-      run: 47181380186,
-      checkMaxRatio: 1.0612150773460638,
+      run: 47186348304,
+      checkOneThreadRatio: 1.1037052238037106,
       status: "regression candidate; never rewritten",
     },
     newTimingDraws: 0,
@@ -75,7 +75,7 @@ export function imageClosure(options: {
   writeFileSync(join(out, "report.json"), JSON.stringify(report, null, 2) + "\n", { flag: "wx" });
   writeFileSync(
     join(out, "summary.md"),
-    `## Prospective normal CLI image closure\n\n${report.outcome}\n\nBase ${BASE}; head ${HEAD}.\n\nWhole images equal: ${comparison.wholeImagesEqual}. Executable sections equal: ${comparison.executableSectionsEqual}. Allocated sections equal: ${comparison.allocatedSectionsEqual}. EH-header start partitions equal: ${comparison.unwindStartPartitionsEqual}; no FDE/function identity is granted.\n\nDifferent sections: ${comparison.differingSections.join(", ") || "none"}.\n\nOriginal check-max +6.1215% candidate is retained. Zero new timing draws. Partial equality is HOLD; no masks or path remap. Full normal ELFs, source/build receipts and inventories are retained.\n`,
+    `## Prospective normal CLI image closure\n\n${report.outcome}\n\nBase ${BASE}; head ${HEAD}.\n\nWhole images equal: ${comparison.wholeImagesEqual}. Executable sections equal: ${comparison.executableSectionsEqual}. Allocated sections equal: ${comparison.allocatedSectionsEqual}. EH-header start partitions equal: ${comparison.unwindStartPartitionsEqual}; no FDE/function identity is granted.\n\nDifferent sections: ${comparison.differingSections.join(", ") || "none"}.\n\nOriginal check (1T) +10.3705% candidate is retained. Zero new timing draws. Partial equality is HOLD; no masks or path remap. Full normal ELFs, source/build receipts and inventories are retained.\n`,
     { flag: "wx" },
   );
   console.log(
