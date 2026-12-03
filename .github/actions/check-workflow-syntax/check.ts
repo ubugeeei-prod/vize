@@ -138,8 +138,9 @@ function supportedJobResults(errors: Diagnostic[], packet: string): Diagnostic[]
       lines[candidate.error.line - 1] = candidate.replacement;
     }
     const probe = lines.join("\n");
-    // Only memory changes. The actual AST oracle must clear every diagnostic,
-    // including wrong-context, unknown-job and unrelated errors in this file.
+    // Only memory changes. The actual AST oracle must clear all diagnostics
+    // except independently authenticated concurrency.queue compatibility errors.
+    // Wrong-context, unknown-job and unrelated errors still refuse this file.
     const result = runChecker(["-stdin-filename", file, "-"], probe);
     assert.equal(readFileSync(file, "utf8"), original, "workflow source changed during AST proof");
     const sha256 = (source: string) => createHash("sha256").update(source).digest("hex");
@@ -158,7 +159,7 @@ function supportedJobResults(errors: Diagnostic[], packet: string): Diagnostic[]
         2,
       ) + "\n",
     );
-    if (result.errors.length === 0)
+    if (result.errors.every(supportedQueue))
       compatible.push(...candidates.map((candidate) => candidate.error));
   }
   return compatible;
@@ -254,6 +255,34 @@ jobs:
 `;
 controls.push(
   ["valid-workflow-call-job-result", reusable, false],
+  [
+    "valid-job-result-and-queue",
+    reusable.replace(
+      "jobs:\n",
+      "concurrency:\n  group: syntax-control\n  queue: max\n  cancel-in-progress: false\njobs:\n",
+    ),
+    false,
+  ],
+  [
+    "invalid-job-result-and-queue-cancellation",
+    reusable.replace(
+      "jobs:\n",
+      "concurrency:\n  group: syntax-control\n  queue: max\n  cancel-in-progress: true\njobs:\n",
+    ),
+    true,
+  ],
+  [
+    "invalid-job-result-and-queue-value",
+    reusable.replace("jobs:\n", "concurrency:\n  group: syntax-control\n  queue: unknown\njobs:\n"),
+    true,
+  ],
+  [
+    "valid-job-result-and-queue-retains-other-refusal",
+    reusable
+      .replace("jobs:\n", "concurrency:\n  group: syntax-control\n  queue: max\njobs:\n")
+      .replace("    steps:", "    env:\n      TEMP: ${{ runner.temp }}\n    steps:"),
+    true,
+  ],
   [
     "valid-workflow-call-matrix-result",
     reusable.replace(
