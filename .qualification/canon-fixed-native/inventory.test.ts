@@ -5,7 +5,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { plan, selected, json, text } from "./inventory.ts";
 
-test("fixed inventory requires both genuine target paths and exactly twelve unignored names", () => {
+test("fixed inventory requires both genuine target paths and exactly sixteen unignored names", () => {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "canon-fixed-inventory-")));
   try {
     fs.mkdirSync(path.join(root, "target/ci/deps"), { recursive: true });
@@ -45,16 +45,16 @@ test("fixed inventory requires both genuine target paths and exactly twelve unig
         ];
       }),
     );
-    const valid = { "test-count": 12, "rust-suites": suites };
-    assert.equal(selected(valid, p, root).length, 12);
+    const valid = { "test-count": 16, "rust-suites": suites };
+    assert.equal(selected(valid, p, root).length, 16);
     const mismatched = structuredClone(valid);
     mismatched["rust-suites"].vize_canon!.testcases.unselected = {
       ignored: true,
       "filter-match": { status: "mismatch" },
     };
-    mismatched["test-count"] = 13;
-    assert.equal(selected(mismatched, p, root).length, 12);
-    mismatched["test-count"] = 12;
+    mismatched["test-count"] = 17;
+    assert.equal(selected(mismatched, p, root).length, 16);
+    mismatched["test-count"] = 16;
     assert.throws(() => selected(mismatched, p, root), "contradictory total remains fatal");
     const mutate = (change: (value: typeof valid) => void) => {
       const copy: typeof valid = structuredClone(valid);

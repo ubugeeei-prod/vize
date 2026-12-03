@@ -8,7 +8,7 @@ permissions:
   actions: read
 jobs:
   consumers:
-    name: Fixed twelve real-Corsa consumers
+    name: Fixed sixteen real-Corsa consumers
     runs-on: blacksmith-16vcpu-ubuntu-2404
     timeout-minutes: 20
     env:
@@ -37,7 +37,7 @@ jobs:
         run: node --test "$RUNNER_TEMP/canon-fixed-native/inventory.test.ts" "$RUNNER_TEMP/canon-fixed-native/capture.test.ts"
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: 68514e7f76ae081326bda8dbd9bb8c469236a8a9
+          ref: e53b28006c54abd5698275ab8a0e2dd94a1e0a0a
       - name: Materialize the complete frozen source
         run: git sparse-checkout disable
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
@@ -85,7 +85,7 @@ jobs:
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: ${{ always() }}
         with:
-          name: canon-fixed-twelve-${{ github.run_id }}-${{ github.run_attempt }}
+          name: canon-fixed-sixteen-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/canon-fixed-native-evidence
           if-no-files-found: error
           retention-days: 7

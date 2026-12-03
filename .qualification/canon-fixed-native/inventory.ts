@@ -30,7 +30,7 @@ export function plan(value: unknown) {
   };
   return {
     source: { sha: source.sha as string, tree: source.tree as string },
-    lib: names(p.lib, 10),
+    lib: names(p.lib, 14),
     fix_history_diagnostics: names(p.fix_history_diagnostics, 2),
   };
 }
@@ -38,7 +38,7 @@ export type Plan = ReturnType<typeof plan>;
 export function selected(value: unknown, p: Plan, root: string) {
   const list = object(value),
     suites = object(list["rust-suites"]);
-  assert(Number.isSafeInteger(list["test-count"]) && Number(list["test-count"]) >= 12);
+  assert(Number.isSafeInteger(list["test-count"]) && Number(list["test-count"]) >= 16);
   assert.deepEqual(Object.keys(suites).sort(), [
     "vize_canon",
     "vize_canon::fix_history_diagnostics",

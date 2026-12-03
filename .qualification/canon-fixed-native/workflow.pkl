@@ -1,6 +1,6 @@
 import "../../tools/ci/lib/Actions.pkl" as ci
 
-local source = "68514e7f76ae081326bda8dbd9bb8c469236a8a9"
+local source = "e53b28006c54abd5698275ab8a0e2dd94a1e0a0a"
 name = "Canon fixed native consumers"
 on { workflow_dispatch = new Dynamic {} }
 permissions {
@@ -9,7 +9,7 @@ permissions {
 }
 jobs {
   consumers {
-    name = "Fixed twelve real-Corsa consumers"
+    name = "Fixed sixteen real-Corsa consumers"
     `runs-on` = ci.linuxValidation
     `timeout-minutes` = 20
     env {
@@ -112,7 +112,7 @@ jobs {
         uses = ci.uploadArtifact
         `if` = "${{ always() }}"
         with {
-          name = "canon-fixed-twelve-${{ github.run_id }}-${{ github.run_attempt }}"
+          name = "canon-fixed-sixteen-${{ github.run_id }}-${{ github.run_attempt }}"
           path = "${{ runner.temp }}/canon-fixed-native-evidence"
           `if-no-files-found` = "error"
           `retention-days` = 7

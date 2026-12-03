@@ -118,7 +118,7 @@ try {
         true,
       ),
     );
-    if (outcomes.filter((x) => /^case-/.test(x.label) && x.passed).length === 12)
+    if (outcomes.filter((x) => /^case-/.test(x.label) && x.passed).length === 16)
       assert(
         await call(
           "assessment",
@@ -127,7 +127,7 @@ try {
           true,
         ),
       );
-    else failure ??= "twelve real passes were not observed";
+    else failure ??= "sixteen real passes were not observed";
   } catch (error) {
     failure ??= String(error);
   }

@@ -1,7 +1,7 @@
 {
   "source": {
-    "sha": "68514e7f76ae081326bda8dbd9bb8c469236a8a9",
-    "tree": "5f1c71bf845bb819349a80c84b9cc59e4e72b534"
+    "sha": "e53b28006c54abd5698275ab8a0e2dd94a1e0a0a",
+    "tree": "0d62d51619ddafa8d77856b2c67e3412632646c9"
   },
   "lib": [
     "batch::type_checker::tests::recent_issues::library_generic_props_fallback::vnode_functions::real_vnode_functions_preserve_generic_callback_inference",
@@ -13,7 +13,11 @@
     "batch::type_checker::tests::recent_issues::library_generic_props_fallback::vnode_functions::contexts::authored_context_props_stay_owned_by_the_original_function_parameter",
     "batch::type_checker::tests::recent_issues::library_generic_props_fallback::vnode_functions::contexts::authored_context_props_retain_all_inferred_callback_errors",
     "batch::type_checker::tests::recent_issues::library_generic_props_fallback::vnode_functions::contexts::other_function_arities_keep_the_existing_attribute_policy",
-    "batch::type_checker::tests::recent_issues::library_generic_props_fallback::vnode_functions::contexts::arity_guards_do_not_widen_declared_prop_values"
+    "batch::type_checker::tests::recent_issues::library_generic_props_fallback::vnode_functions::contexts::arity_guards_do_not_widen_declared_prop_values",
+    "batch::type_checker::tests::recent_issues::library_generic_props_fallback::vnode_functions::contexts::explicit_callback_resolvers_keep_their_existing_inference_priority",
+    "batch::type_checker::tests::recent_issues::library_generic_props_fallback::vnode_functions::contexts::explicit_callback_resolvers_keep_the_complete_member_error",
+    "batch::type_checker::tests::recent_issues::library_generic_props_fallback::vnode_functions::metadata_owners::explicit_resolver_fallback_keeps_declared_callbacks_and_data_attributes",
+    "batch::type_checker::tests::recent_issues::library_generic_props_fallback::vnode_functions::metadata_owners::explicit_resolver_fallback_retains_all_declared_value_and_callback_errors"
   ],
   "fix_history_diagnostics": [
     "library_generic_props_fallback::old_library_generic_props_follow_the_unknown_props_policy",
