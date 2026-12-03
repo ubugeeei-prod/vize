@@ -70,6 +70,18 @@ test("virtual workspace folders do not hide a later file workspace's configurati
         wire.notify("textDocument/didOpen", {
           textDocument: { uri, languageId: "vue", version: 1, text: source },
         });
+        const publication = await wire.waitFor(
+          (message) =>
+            message.method === "textDocument/publishDiagnostics" &&
+            message.params?.uri === uri &&
+            message.params?.version === 1,
+        );
+        replies.push(publication);
+        assert.deepEqual(publication, {
+          jsonrpc: "2.0",
+          method: "textDocument/publishDiagnostics",
+          params: { uri, version: 1, diagnostics: [] },
+        });
         const hover = await wire.request("textDocument/hover", {
           textDocument: { uri },
           position: { line: 0, character: 12 },
