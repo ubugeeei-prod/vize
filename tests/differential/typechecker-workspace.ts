@@ -32,7 +32,7 @@ type WorkspaceOptions = {
 
 export const TYPECHECKER_TS40_TESTS = [
   "current_projection_matrix_is_exact_and_non_empty",
-  "davinci_ts40_projection_support::evidence::public_instance_mixed_vue2_packets_remain_authenticated",
+  "davinci_ts40_projection_support::evidence::mixed_vue2::public_instance_mixed_vue2_packets_remain_authenticated",
   "davinci_ts40_projection_support::evidence::public_instance_slot_packets_remain_authenticated",
   "mapping_drift_fails_closed",
   "diagnostic_drift_fails_closed",
