@@ -19,3 +19,4 @@ process.env.VIZE_LSP_REQUIRE_SOURCE_BUILD = "1";
 
 await import("../snapshots/check/create-vue-patch-oracle.ts");
 await import("../snapshots/check/vue-router-patch-oracle.ts");
+await import("../snapshots/check/vue-router-formatter-oracle.ts");
