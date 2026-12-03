@@ -19,10 +19,12 @@ pub(crate) fn native_fixture_runtime_disabled() -> bool {
 mod art_native_display;
 mod capture;
 mod component_reserved_keys;
+pub(crate) mod library_provider_context;
 mod package_routes;
 mod public_instance_props;
 mod required_listener_events;
 pub(crate) use capture::WorkspaceCapturePolicy;
+use library_provider_context::HistoricalProvider;
 use package_routes::install_package_routes;
 
 /// Hand-written packs whose original tests enabled the Options API checker.
@@ -158,6 +160,7 @@ pub(crate) fn check_pack_with_capture_policy(
     );
     let vue = std::fs::canonicalize(root.join("tests/node_modules/vue"))
         .expect("the pinned real Vue package must be installed");
+    let provider = HistoricalProvider::load(&root, name, test, &fixture_pack, case_ids);
     assert_eq!(
         pack.project_options, project_options,
         "the original project options must be retained"
@@ -176,7 +179,9 @@ pub(crate) fn check_pack_with_capture_policy(
         } else {
             std::fs::canonicalize(project.path()).expect("project identity must resolve")
         };
-        if pack.project_options.is_none() && !uses_router_provider {
+        if let Some(provider) = &provider {
+            provider.install(&project_root);
+        } else if pack.project_options.is_none() && !uses_router_provider {
             std::fs::create_dir(project_root.join("node_modules"))
                 .expect("node_modules must be created");
             link_vue(&vue, &project_root.join("node_modules/vue"));
@@ -419,6 +424,9 @@ pub(crate) fn check_pack_with_capture_policy(
         let result = checker
             .check_project()
             .expect("the production checker must finish");
+        let provider_context = provider
+            .as_ref()
+            .map(|context| context.verify(&project_root, &case.id));
         let actual: Vec<Diagnostic> = result
             .diagnostics
             .iter()
@@ -472,7 +480,14 @@ pub(crate) fn check_pack_with_capture_policy(
             case.id
         );
         if let Some(capture) = &mut capture {
-            capture.record(case.id, &case.inputs, &project_root, actual, &result);
+            capture.record(
+                case.id,
+                &case.inputs,
+                &project_root,
+                actual,
+                &result,
+                provider_context,
+            );
         }
     }
     if let Some(capture) = capture {

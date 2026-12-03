@@ -46,6 +46,7 @@ function capture(pack: keyof typeof TYPECHECKER_TESTS): Capture {
     cases: fixtures.map((fixture) => ({
       id: fixture.case,
       projectRoot: "/synthetic/project",
+      ...(fixture.providerContext ? { providerContext: fixture.providerContext } : {}),
       inputs: fixture.inputs.map((input) => ({ file: input.file, sha256: input.sha256 })),
       diagnostics: structuredClone(fixture.diagnostics),
       publicResult: {

@@ -21,3 +21,23 @@ fn old_library_generic_props_follow_the_unknown_props_policy() {
         ],
     );
 }
+
+#[test]
+fn real_vue_library_generic_props_follow_the_unknown_props_policy() {
+    assert!(
+        !native_fixture_runtime_disabled(),
+        "the real-Vue policy successor requires the native checker",
+    );
+    check_pack(
+        "library-generic-props-real-vue-13021",
+        "library_generic_props_fallback::real_vue_library_generic_props_follow_the_unknown_props_policy",
+        "cfb407193809dade9ff86b940d40c2e9520af91a",
+        Some(13021),
+        &[
+            "loose-fallthrough-valid",
+            "declared-generic-prop-stays-inferred",
+            "reported-default-loose",
+            "reported-strict",
+        ],
+    );
+}

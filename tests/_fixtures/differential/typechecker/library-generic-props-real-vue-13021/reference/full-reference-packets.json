@@ -1,0 +1,105 @@
+[
+  {
+    "id": "loose-fallthrough-valid",
+    "status": 0,
+    "signal": null,
+    "rawStdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "diagnostics": []
+  },
+  {
+    "id": "declared-generic-prop-stays-inferred",
+    "status": 2,
+    "signal": null,
+    "rawStdoutSha256": "6820ec5b5a3a75142f242d9227db6f8d8acdcf2caf1819acc56d33b8def82a52",
+    "diagnostics": [
+      {
+        "file": "src/Wrong.vue",
+        "line": 8,
+        "column": 31,
+        "code": 2322,
+        "severity": 1,
+        "message": "Type 'string' is not assignable to type 'ItemSizeValue<{ id: string; name: string; downloads: number; }> | undefined'."
+      }
+    ]
+  },
+  {
+    "id": "reported-default-loose",
+    "status": 2,
+    "signal": null,
+    "rawStdoutSha256": "23321275c1e9e8bde42a60182e8ce7127ca774dd4e4da3307cbf7a653dee30e4",
+    "diagnostics": [
+      {
+        "file": "src/MissingRequired.vue",
+        "line": 7,
+        "column": 4,
+        "code": 2345,
+        "severity": 1,
+        "message": "Argument of type '{ buffer: number; }' is not assignable to parameter of type '{ items: unknown[]; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<string, unknown>'.\n  Property 'items' is missing in type '{ buffer: number; }' but required in type '{ items: unknown[]; }'."
+      },
+      {
+        "file": "src/Wrong.vue",
+        "line": 6,
+        "column": 16,
+        "code": 2322,
+        "severity": 1,
+        "message": "Type 'number' is not assignable to type 'unknown[]'."
+      }
+    ]
+  },
+  {
+    "id": "reported-strict",
+    "status": 2,
+    "signal": null,
+    "rawStdoutSha256": "b0976fc348712afc66bef3c56be86b32750aa1abdf8bc090edb59ba315a08b3c",
+    "diagnostics": [
+      {
+        "file": "src/App.vue",
+        "line": 6,
+        "column": 32,
+        "code": 2353,
+        "severity": 1,
+        "message": "Object literal may only specify known properties, and 'buffer' does not exist in type 'Props<number>'."
+      },
+      {
+        "file": "src/App.vue",
+        "line": 7,
+        "column": 34,
+        "code": 2353,
+        "severity": 1,
+        "message": "Object literal may only specify known properties, and 'buffer' does not exist in type '{ items: number[]; } & VNodeProps & AllowedComponentProps & ComponentCustomProps'."
+      },
+      {
+        "file": "src/App.vue",
+        "line": 8,
+        "column": 27,
+        "code": 2353,
+        "severity": 1,
+        "message": "Object literal may only specify known properties, and 'buffer' does not exist in type 'Props<number>'."
+      },
+      {
+        "file": "src/App.vue",
+        "line": 10,
+        "column": 32,
+        "code": 2353,
+        "severity": 1,
+        "message": "Object literal may only specify known properties, and 'dataIndex' does not exist in type 'Props<number>'."
+      },
+      {
+        "file": "src/App.vue",
+        "line": 11,
+        "column": 34,
+        "code": 2353,
+        "severity": 1,
+        "message": "Object literal may only specify known properties, and 'dataIndex' does not exist in type '{ items: number[]; } & VNodeProps & AllowedComponentProps & ComponentCustomProps'."
+      },
+      {
+        "file": "src/App.vue",
+        "line": 12,
+        "column": 27,
+        "code": 2353,
+        "severity": 1,
+        "message": "Object literal may only specify known properties, and 'dataIndex' does not exist in type 'Props<number>'."
+      }
+    ]
+  }
+]

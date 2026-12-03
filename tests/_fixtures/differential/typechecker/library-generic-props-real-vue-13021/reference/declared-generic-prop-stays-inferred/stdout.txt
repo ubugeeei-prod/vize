@@ -1,0 +1,1 @@
+../../../../tmp/vize-old-library-props-independent-oracle-20261204/declared-generic-prop-stays-inferred/src/Wrong.vue(8,31): error TS2322: Type 'string' is not assignable to type 'ItemSizeValue<{ id: string; name: string; downloads: number; }> | undefined'.

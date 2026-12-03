@@ -1,0 +1,78 @@
+{
+  "schema": "vize.typechecker.original-library-corpus.v1",
+  "sourceRevision": "d40c9a0d020bbf64d8cfa5274ba153eca773568a",
+  "immutablePackFiles": [
+    {
+      "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/cases.json",
+      "gitBlob": "16f058a1d024a67c0810501baeb5f5f0eacf2d0d",
+      "sha256": "c749f3fbc0a338e6f72a12b5686547962e8e7cd68a9d653626c63543b7a10bb6"
+    },
+    {
+      "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/src/App.vue.txt",
+      "gitBlob": "4f18f713ec91b867017f6efb2ca6b1e04578d9fa",
+      "sha256": "f2ce77e4bcdabdb187a94d11ab49eb31d1f591d0995df2fe525a871e7f637024"
+    },
+    {
+      "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/src/MissingRequired.vue.txt",
+      "gitBlob": "dba7cf685801b085bb8db850773da1617f536dcd",
+      "sha256": "e5d64323b7ac0830c3ac379042331cf08ef1caf13a9fb81229bb7eabdfe146e1"
+    },
+    {
+      "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/src/Wrong.vue.txt",
+      "gitBlob": "4460f0cc11522f7f15917c71bfd9cbbab222f0c7",
+      "sha256": "55c7122a99cab74e34950e98cd4d416375387feb64bad380b184d622176fedc1"
+    },
+    {
+      "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/src/libs.ts.txt",
+      "gitBlob": "670d87e41b01a15694a0670bedfeb2a213703b49",
+      "sha256": "6ab74c4afe8577dc5cc3685e4d421956ad4d3d474abb36e88b3db6d4497f0be7"
+    },
+    {
+      "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/tsconfig.json.txt",
+      "gitBlob": "876d8e956a9cc884908bc843c27d1d11fd07e958",
+      "sha256": "8280441d912b4f9ebdaa3b500f4493f81faa044ee712c9b996a23e1fe4bae2af"
+    },
+    {
+      "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/reported/tsconfig.strict.json.txt",
+      "gitBlob": "29146e5927d84d3692400c31f05cd2813d32c6b9",
+      "sha256": "f5cd675998737d23a36eae24ef34ea1554ddf857638c76318cdba4014f7b551f"
+    },
+    {
+      "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/src/App.vue.txt",
+      "gitBlob": "204720ff1c05eaec1af9afd546e25803d44f00e3",
+      "sha256": "a5df76e910a3c1d6d53868e0bab67e871a5c565f1e4e9c9c9414065d5803456a"
+    },
+    {
+      "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/src/Wrong.vue.txt",
+      "gitBlob": "37020c0d41a1f28ee04b8c9b2f0bc0741f939348",
+      "sha256": "f4adfe6b720f8d460c1ade297af6d1f8e168db2b5cb0388179c33f7523907579"
+    },
+    {
+      "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/src/libs.ts.txt",
+      "gitBlob": "c665671319ad7a7fd6d4127a83645734cb20efde",
+      "sha256": "1a03ac72d1bd04f1df514099135d7d5295e506835b092c5a5d6db38be0856ec1"
+    },
+    {
+      "path": "tests/_fixtures/differential/typechecker/library-generic-props-fallback-13021/tsconfig.json.txt",
+      "gitBlob": "01194b0dc655e0747ea5338e4598d860220edbff",
+      "sha256": "696b818eccc4e1c15b2e4bd38a0baa9717e330f7444da3acb40cee49569bae56"
+    }
+  ],
+  "originalGlobalFiles": [
+    {
+      "path": "tests/_fixtures/differential/typechecker/manifest.json",
+      "gitBlob": "ac4e02b0a561d94101b468771d095f49c4c58233",
+      "sha256": "ab51f4d869daaa61bd1ad78e1b4d588264eb033b03bbfbd6152bfe93648a8a2b"
+    },
+    {
+      "path": "tests/differential/typechecker-registry.ts",
+      "gitBlob": "c6c81e7803378f7de95a39f1dfaa6430a0a0e7a1",
+      "sha256": "974dfa77d145ac0ba4ce539b0edff7569c4616ee2576f09839ec65235d8651d5"
+    }
+  ],
+  "manifestRecordsSha256": "f92827a982533b179d91496d43b245002c1c56ea7aa64e7ed79fcf16b17e1182",
+  "registryMapping": {
+    "library-generic-props-fallback-13021": "library_generic_props_fallback::old_library_generic_props_follow_the_unknown_props_policy"
+  },
+  "limit": "The eleven original pack files, four original manifest records and original registry mapping remain immutable. Adding the real-Vue successor changes both whole global-file hashes; their original Git blobs are recorded separately."
+}

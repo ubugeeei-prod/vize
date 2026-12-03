@@ -1,0 +1,19 @@
+import type { AllowedComponentProps, NativeElements, VNodeProps } from "./index";
+
+declare global {
+  namespace JSX {
+    interface Element {}
+    interface ElementClass {
+      $props: {};
+    }
+    interface ElementAttributesProperty {
+      $props: {};
+    }
+    interface IntrinsicElements extends NativeElements {
+      [name: string]: any;
+    }
+    interface IntrinsicAttributes extends VNodeProps, AllowedComponentProps {}
+  }
+}
+
+export {};

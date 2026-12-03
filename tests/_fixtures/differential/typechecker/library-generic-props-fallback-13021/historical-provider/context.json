@@ -1,0 +1,78 @@
+{
+  "schema": "vize.typechecker.source-facade-context.v1",
+  "pack": "library-generic-props-fallback-13021",
+  "test": "library_generic_props_fallback::old_library_generic_props_follow_the_unknown_props_policy",
+  "fixturePackSha256": "c749f3fbc0a338e6f72a12b5686547962e8e7cd68a9d653626c63543b7a10bb6",
+  "manifestRecordsSha256": "f92827a982533b179d91496d43b245002c1c56ea7aa64e7ed79fcf16b17e1182",
+  "cases": [
+    "loose-fallthrough-valid",
+    "declared-generic-prop-stays-inferred",
+    "reported-default-loose",
+    "reported-strict"
+  ],
+  "provider": {
+    "kind": "source-defined fixture facade",
+    "sourceRevision": "f71432465f9c4a5090c8885a3e0ae65666641d32",
+    "constantsSource": "crates/vize_canon/src/batch/runtime_deps/stubs.rs",
+    "materializerSource": "crates/vize_canon/src/batch/runtime_deps/vue.rs",
+    "limit": "Exact source-defined facade context; no claim that historical CI used it or that it is real Vue"
+  },
+  "files": [
+    {
+      "constant": "VUE_FACADE_PACKAGE_JSON",
+      "file": "node_modules/vue/package.json",
+      "source": "historical-provider/vue/package.json.txt",
+      "bytes": 45,
+      "sha256": "a5f9083db5d369ace07dda95920a7ec1e4cde21e6fbda31fa8cfe1b80e131881"
+    },
+    {
+      "constant": "VUE_FACADE_TYPES",
+      "file": "node_modules/vue/index.d.ts",
+      "source": "historical-provider/vue/index.d.ts.txt",
+      "bytes": 34,
+      "sha256": "b4602cbb11eccb755460d625d1d41e99c9f500b3e0b4fe6413c78f0d76a470ac"
+    },
+    {
+      "constant": "VUE_FACADE_JSX_RUNTIME_TYPES",
+      "file": "node_modules/vue/jsx-runtime.d.ts",
+      "source": "historical-provider/vue/jsx-runtime.d.ts.txt",
+      "bytes": 690,
+      "sha256": "0ccb288c891da71baed5a2f270270eafb9267558eec4c76e8670d4919fe145b9"
+    },
+    {
+      "constant": "VUE_FACADE_JSX_GLOBAL_TYPES",
+      "file": "node_modules/vue/jsx.d.ts",
+      "source": "historical-provider/vue/jsx.d.ts.txt",
+      "bytes": 449,
+      "sha256": "91aed3b0c96da34adfb39f5365d65f04c7697c0c79a5397631f596fb65ad69a3"
+    },
+    {
+      "constant": "VUE_RUNTIME_DOM_STUB_PACKAGE_JSON",
+      "file": "node_modules/@vue/runtime-dom/package.json",
+      "source": "historical-provider/@vue/runtime-dom/package.json.txt",
+      "bytes": 58,
+      "sha256": "543156f9c8e4492a749138d9a1312b77cbfca4a7d9e9673f4b1327ad2072d795"
+    },
+    {
+      "constant": "VUE_RUNTIME_DOM_STUB_TYPES",
+      "file": "node_modules/@vue/runtime-dom/index.d.ts",
+      "source": "historical-provider/@vue/runtime-dom/index.d.ts.txt",
+      "bytes": 6635,
+      "sha256": "1d29eb7f22210f9cabb5593306e0f5acec66845e3687c8c59a607138468e1765"
+    },
+    {
+      "constant": "VUE_RUNTIME_CORE_STUB_PACKAGE_JSON",
+      "file": "node_modules/@vue/runtime-core/package.json",
+      "source": "historical-provider/@vue/runtime-core/package.json.txt",
+      "bytes": 59,
+      "sha256": "bd10b0442ea1e89bb77305f0b16a19d46fbbfc8083bb340474b4668746cd2097"
+    },
+    {
+      "constant": "VUE_RUNTIME_CORE_STUB_TYPES",
+      "file": "node_modules/@vue/runtime-core/index.d.ts",
+      "source": "historical-provider/@vue/runtime-core/index.d.ts.txt",
+      "bytes": 41,
+      "sha256": "ee6e709463e780f31c5d5161cf979794443d0401aae10b304c47b5b051e4055a"
+    }
+  ]
+}

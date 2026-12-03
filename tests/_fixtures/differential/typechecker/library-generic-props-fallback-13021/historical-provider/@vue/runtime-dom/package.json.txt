@@ -1,0 +1,4 @@
+{
+  "name": "@vue/runtime-dom",
+  "types": "index.d.ts"
+}

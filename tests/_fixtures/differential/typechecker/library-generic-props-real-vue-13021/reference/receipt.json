@@ -1,0 +1,156 @@
+{
+  "sourceSha": "d40c9a0d020bbf64d8cfa5274ba153eca773568a",
+  "node": "v24.14.0",
+  "vue": {
+    "path": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/node_modules/.pnpm/vue@3.6.0-beta.10_typescript@6.0.3/node_modules/vue",
+    "version": "3.6.0-beta.10"
+  },
+  "vueTsc": {
+    "path": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc",
+    "version": "3.3.14"
+  },
+  "typescript": {
+    "path": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/node_modules/.pnpm/typescript@6.0.3/node_modules/typescript",
+    "version": "6.0.3"
+  },
+  "cases": [
+    {
+      "id": "loose-fallthrough-valid",
+      "argv": [
+        "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc/bin/vue-tsc.js",
+        "--noEmit",
+        "--pretty",
+        "false",
+        "--project",
+        "/tmp/vize-old-library-props-independent-oracle-20261204/loose-fallthrough-valid/tsconfig.json"
+      ],
+      "status": 0,
+      "signal": null,
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "sha256": "696b818eccc4e1c15b2e4bd38a0baa9717e330f7444da3acb40cee49569bae56",
+          "bytes": 356
+        },
+        {
+          "file": "src/libs.ts",
+          "sha256": "1a03ac72d1bd04f1df514099135d7d5295e506835b092c5a5d6db38be0856ec1",
+          "bytes": 420
+        },
+        {
+          "file": "src/App.vue",
+          "sha256": "a5df76e910a3c1d6d53868e0bab67e871a5c565f1e4e9c9c9414065d5803456a",
+          "bytes": 219
+        }
+      ],
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "declared-generic-prop-stays-inferred",
+      "argv": [
+        "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc/bin/vue-tsc.js",
+        "--noEmit",
+        "--pretty",
+        "false",
+        "--project",
+        "/tmp/vize-old-library-props-independent-oracle-20261204/declared-generic-prop-stays-inferred/tsconfig.json"
+      ],
+      "status": 2,
+      "signal": null,
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "sha256": "696b818eccc4e1c15b2e4bd38a0baa9717e330f7444da3acb40cee49569bae56",
+          "bytes": 356
+        },
+        {
+          "file": "src/libs.ts",
+          "sha256": "1a03ac72d1bd04f1df514099135d7d5295e506835b092c5a5d6db38be0856ec1",
+          "bytes": 420
+        },
+        {
+          "file": "src/Wrong.vue",
+          "sha256": "f4adfe6b720f8d460c1ade297af6d1f8e168db2b5cb0388179c33f7523907579",
+          "bytes": 229
+        }
+      ],
+      "stdoutSha256": "6820ec5b5a3a75142f242d9227db6f8d8acdcf2caf1819acc56d33b8def82a52",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "reported-default-loose",
+      "argv": [
+        "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc/bin/vue-tsc.js",
+        "--noEmit",
+        "--pretty",
+        "false",
+        "--project",
+        "/tmp/vize-old-library-props-independent-oracle-20261204/reported-default-loose/tsconfig.json"
+      ],
+      "status": 2,
+      "signal": null,
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "sha256": "8280441d912b4f9ebdaa3b500f4493f81faa044ee712c9b996a23e1fe4bae2af",
+          "bytes": 311
+        },
+        {
+          "file": "src/libs.ts",
+          "sha256": "6ab74c4afe8577dc5cc3685e4d421956ad4d3d474abb36e88b3db6d4497f0be7",
+          "bytes": 931
+        },
+        {
+          "file": "src/App.vue",
+          "sha256": "f2ce77e4bcdabdb187a94d11ab49eb31d1f591d0995df2fe525a871e7f637024",
+          "bytes": 400
+        },
+        {
+          "file": "src/Wrong.vue",
+          "sha256": "55c7122a99cab74e34950e98cd4d416375387feb64bad380b184d622176fedc1",
+          "bytes": 124
+        },
+        {
+          "file": "src/MissingRequired.vue",
+          "sha256": "e5d64323b7ac0830c3ac379042331cf08ef1caf13a9fb81229bb7eabdfe146e1",
+          "bytes": 174
+        }
+      ],
+      "stdoutSha256": "23321275c1e9e8bde42a60182e8ce7127ca774dd4e4da3307cbf7a653dee30e4",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "reported-strict",
+      "argv": [
+        "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc/bin/vue-tsc.js",
+        "--noEmit",
+        "--pretty",
+        "false",
+        "--project",
+        "/tmp/vize-old-library-props-independent-oracle-20261204/reported-strict/tsconfig.json"
+      ],
+      "status": 2,
+      "signal": null,
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "sha256": "f5cd675998737d23a36eae24ef34ea1554ddf857638c76318cdba4014f7b551f",
+          "bytes": 366
+        },
+        {
+          "file": "src/libs.ts",
+          "sha256": "6ab74c4afe8577dc5cc3685e4d421956ad4d3d474abb36e88b3db6d4497f0be7",
+          "bytes": 931
+        },
+        {
+          "file": "src/App.vue",
+          "sha256": "f2ce77e4bcdabdb187a94d11ab49eb31d1f591d0995df2fe525a871e7f637024",
+          "bytes": 400
+        }
+      ],
+      "stdoutSha256": "b0976fc348712afc66bef3c56be86b32750aa1abdf8bc090edb59ba315a08b3c",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+import type { AllowedComponentProps, NativeElements, VNodeProps } from "./index";
+
+export declare function jsx(type: any, props: any, key?: any): any;
+export declare function jsxs(type: any, props: any, key?: any): any;
+export declare function jsxDEV(type: any, props: any, key?: any, isStatic?: boolean, source?: any, self?: any): any;
+export declare const Fragment: any;
+
+export namespace JSX {
+  interface Element {}
+  interface ElementClass {
+    $props: {};
+  }
+  interface ElementAttributesProperty {
+    $props: {};
+  }
+  interface IntrinsicElements extends NativeElements {
+    [name: string]: any;
+  }
+  interface IntrinsicAttributes extends VNodeProps, AllowedComponentProps {}
+}

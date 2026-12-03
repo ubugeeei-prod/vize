@@ -2,6 +2,11 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import {
+  bindLibraryProvider,
+  validateLibraryProviderObservation,
+  type LibraryProviderContext,
+} from "./typechecker-library-provider.ts";
+import {
   loadProductManifest,
   readPinnedArtifact,
   sha256,
@@ -57,6 +62,7 @@ export type TypecheckerCase = {
   dialectCoverage: DialectCoverage;
   diagnostics: Diagnostic[];
   diagnosticAuthority?: ArtDiagnosticAuthority | ListenerDiagnosticAuthority;
+  providerContext?: LibraryProviderContext;
 };
 type Pack = {
   version: number;
@@ -87,6 +93,7 @@ export type Capture = {
   cases: Array<{
     id: string;
     projectRoot: string;
+    providerContext?: LibraryProviderContext;
     inputs: Array<{ file: string; sha256: string }>;
     diagnostics: Diagnostic[];
     publicResult: {
@@ -238,11 +245,14 @@ export function loadTypecheckerManifest(manifestPath: string) {
   return {
     ...loaded,
     cases: cases.map((fixture) =>
-      fixture.pack === artDisplayPack
-        ? selectArtDiagnosticAuthority(root, fixture)
-        : fixture.pack === listenerEventPack
-          ? selectListenerEventAuthority(root, fixture)
-          : fixture,
+      bindLibraryProvider(
+        root,
+        fixture.pack === artDisplayPack
+          ? selectArtDiagnosticAuthority(root, fixture)
+          : fixture.pack === listenerEventPack
+            ? selectListenerEventAuthority(root, fixture)
+            : fixture,
+      ),
     ),
   };
 }
@@ -323,6 +333,7 @@ function validateCaptureBody(
     planned.map((item) => item.case),
   );
   for (const [index, observed] of capture.cases.entries()) {
+    validateLibraryProviderObservation(planned[index], observed);
     assert.deepEqual(observed.diagnostics, planned[index].diagnostics);
     const projection = publicResultProjection(observed.publicResult, observed.projectRoot);
     assert.deepEqual(
@@ -420,6 +431,7 @@ function capturedReport(
     assert(capture);
     const observed = capture.cases.find((item) => item.id === fixture.case);
     assert(observed, "missing actual production observation");
+    validateLibraryProviderObservation(fixture, observed);
     assert.deepEqual(observed.diagnostics, fixture.diagnostics);
     assert.deepEqual(
       publicResultProjection(observed.publicResult, observed.projectRoot),

@@ -1,0 +1,84 @@
+{
+  "schema": "vize.typechecker.real-vue-library-reference.v1",
+  "sourceRevision": "cfb407193809dade9ff86b940d40c2e9520af91a",
+  "fixturePackSha256": "3ef1cd8ca067c95cb175d58c44b6b20e38460aaef50d53dc8fa2b52ef35674d6",
+  "referenceToolchain": {
+    "vueTsc": "3.3.14",
+    "typescript": "6.0.3",
+    "vue": "3.6.0-beta.10"
+  },
+  "referenceCounts": [
+    0,
+    1,
+    2,
+    6
+  ],
+  "canonContractCounts": [
+    0,
+    1,
+    3,
+    6
+  ],
+  "differences": [
+    "Canon retains the required-items diagnostic at MissingRequired.vue:6:4 in loose mode; the stock vue-tsc observation omits it. This is intentional existing Canon policy, not an equivalence claim.",
+    "The complete Canon native contract retains quoted authored property-token display in strict messages. The independently captured vue-tsc strings are retained verbatim and do not replace that native display contract."
+  ],
+  "custodyLimit": "tool-custody.json hashes fourteen owning compiler/declaration files, not the complete transitive packages. This source-authored contract is not a successful Canon execution receipt; hosted native execution remains mandatory.",
+  "files": [
+    {
+      "path": "receipt.json",
+      "bytes": 5603,
+      "sha256": "5dbec3cd8c329cee01cff75e64f3aace75cda32c85cb8f0f2aa475d929444e36"
+    },
+    {
+      "path": "full-reference-packets.json",
+      "bytes": 3445,
+      "sha256": "3db573e9231f0a3c577c509a7be8058bc67c5cb9376c9c052c3521c41ed02349"
+    },
+    {
+      "path": "tool-custody.json",
+      "bytes": 3726,
+      "sha256": "856f0d725b1b88196e2cf88ad9d097f87f856b1c0c0d4194103a384d434c1174"
+    },
+    {
+      "path": "loose-fallthrough-valid/stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "loose-fallthrough-valid/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "declared-generic-prop-stays-inferred/stdout.txt",
+      "bytes": 258,
+      "sha256": "6820ec5b5a3a75142f242d9227db6f8d8acdcf2caf1819acc56d33b8def82a52"
+    },
+    {
+      "path": "declared-generic-prop-stays-inferred/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "reported-default-loose/stdout.txt",
+      "bytes": 607,
+      "sha256": "23321275c1e9e8bde42a60182e8ce7127ca774dd4e4da3307cbf7a653dee30e4"
+    },
+    {
+      "path": "reported-default-loose/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "reported-strict/stdout.txt",
+      "bytes": 1460,
+      "sha256": "b0976fc348712afc66bef3c56be86b32750aa1abdf8bc090edb59ba315a08b3c"
+    },
+    {
+      "path": "reported-strict/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

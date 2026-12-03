@@ -1,0 +1,72 @@
+[
+  {
+    "file": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/node_modules/.pnpm/vue@3.6.0-beta.10_typescript@6.0.3/node_modules/vue/package.json",
+    "bytes": 2881,
+    "sha256": "cee6c3f39c78ad85415fa0afbfd19fd3f9fdee0f04d92f1d33ce1fcc3ad757b9"
+  },
+  {
+    "file": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/node_modules/.pnpm/vue@3.6.0-beta.10_typescript@6.0.3/node_modules/vue/dist/vue.d.ts",
+    "bytes": 507,
+    "sha256": "cbc939cd9351f7e21a265536da5d5a0ad132a555b43687e64819722761f4dfd0"
+  },
+  {
+    "file": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc/package.json",
+    "bytes": 571,
+    "sha256": "67735278837919c44599f777ecc70f11f5b8bebdb2a789dff41a525bcc67f99c"
+  },
+  {
+    "file": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc/index.js",
+    "bytes": 3488,
+    "sha256": "0f0f68f475387c75e35592f7816e1409a8c7bc2c1ff825a02f532235722a5b41"
+  },
+  {
+    "file": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc/bin/vue-tsc.js",
+    "bytes": 50,
+    "sha256": "8abac3bc0ab3cec75fe48dcb893d4afb0906a76447e52fceb9294309a9d35dba"
+  },
+  {
+    "file": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/package.json",
+    "bytes": 3527,
+    "sha256": "9332e97c30d3e53ed54910b89207ed657fb444066484df6e5b6965bf130865e9"
+  },
+  {
+    "file": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/lib/typescript.js",
+    "bytes": 9144216,
+    "sha256": "569177652966bd528c319171c7dd22860dbf72bde116cbc4f644f1d02bb12e39"
+  },
+  {
+    "file": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/package.json",
+    "bytes": 899,
+    "sha256": "0d3d28c5e59e52a1a92dd90ffde69c5d03328ce4cb3b61937e9d93d3b4bb0ad0"
+  },
+  {
+    "file": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/types/template-helpers.d.ts",
+    "bytes": 9475,
+    "sha256": "a18957e55f73ae3d36eaf13abc22f15114a233c2cf41e0d442a1f457cd36d4ad"
+  },
+  {
+    "file": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/template/element.js",
+    "bytes": 18676,
+    "sha256": "a566368ba51ee193dfe9ce947635be05bb85bf6216463be85a1b974f0c78037f"
+  },
+  {
+    "file": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/node_modules/.pnpm/@vue+runtime-dom@3.6.0-beta.10/node_modules/@vue/runtime-dom/package.json",
+    "bytes": 1452,
+    "sha256": "c9de47781a637bac8505f2ccc86d2d743dbb25dcbd01d2da40422b27dffb2259"
+  },
+  {
+    "file": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/node_modules/.pnpm/@vue+runtime-dom@3.6.0-beta.10/node_modules/@vue/runtime-dom/dist/runtime-dom.d.ts",
+    "bytes": 57520,
+    "sha256": "410348a43bd25a6853f84c154cfd5da14923de2ce12bc24f8db2e1e0dc4bcdf8"
+  },
+  {
+    "file": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/node_modules/.pnpm/@vue+runtime-core@3.5.35/node_modules/@vue/runtime-core/package.json",
+    "bytes": 1233,
+    "sha256": "699db30dd67c46bf39a100ffe7180289311f128839275185f48d63840479bc79"
+  },
+  {
+    "file": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/node_modules/.pnpm/@vue+runtime-core@3.5.35/node_modules/@vue/runtime-core/dist/runtime-core.d.ts",
+    "bytes": 93921,
+    "sha256": "3e74c6f34a28b7c948bfdaf19172000d589093660b3605f8c21c1b30173c729b"
+  }
+]

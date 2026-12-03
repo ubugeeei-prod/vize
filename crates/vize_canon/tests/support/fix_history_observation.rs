@@ -10,6 +10,7 @@ use sha2::{Digest, Sha256};
 use vize_canon::BatchTypeCheckResult;
 
 use super::fix_history_contract::{Diagnostic, Input};
+use super::fix_history_runner::library_provider_context::ProviderObservation;
 
 #[derive(Serialize)]
 struct ObservedInput {
@@ -25,6 +26,8 @@ struct ObservedCase {
     inputs: Vec<ObservedInput>,
     diagnostics: Vec<Diagnostic>,
     public_result: PublicResult,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    provider_context: Option<ProviderObservation>,
 }
 
 #[derive(Serialize)]
@@ -128,6 +131,7 @@ impl Capture {
         project: &Path,
         diagnostics: Vec<Diagnostic>,
         result: &BatchTypeCheckResult,
+        provider_context: Option<ProviderObservation>,
     ) {
         let inputs = inputs
             .iter()
@@ -144,6 +148,7 @@ impl Capture {
             project_root: project.to_path_buf(),
             inputs,
             diagnostics,
+            provider_context,
             public_result: PublicResult {
                 exit_code: result.exit_code,
                 success: result.success,

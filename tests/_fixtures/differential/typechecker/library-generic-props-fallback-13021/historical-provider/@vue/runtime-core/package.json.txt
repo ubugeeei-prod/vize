@@ -1,0 +1,4 @@
+{
+  "name": "@vue/runtime-core",
+  "types": "index.d.ts"
+}
