@@ -40,6 +40,52 @@ export function selectBinary(raw: string, source: string, target: string) {
     .split(/\r?\n/)
     .filter(Boolean)
     .map((line) => object(JSON.parse(line)));
+  const strings = (value: unknown) =>
+    assert(Array.isArray(value) && value.every((v) => typeof v === "string"));
+  for (const row of rows) {
+    assert(typeof row.reason === "string");
+    if (row.reason === "build-finished") {
+      assert.equal(typeof row.success, "boolean");
+      continue;
+    }
+    assert(typeof row.package_id === "string");
+    if (row.reason === "build-script-executed") {
+      for (const field of ["linked_libs", "linked_paths", "cfgs"]) strings(row[field]);
+      assert(typeof row.out_dir === "string");
+      assert(
+        Array.isArray(row.env) &&
+          row.env.every(
+            (v) => Array.isArray(v) && v.length === 2 && v.every((s) => typeof s === "string"),
+          ),
+      );
+      continue;
+    }
+    const info = object(row.target);
+    assert(typeof info.name === "string" && typeof info.src_path === "string");
+    strings(info.kind);
+    assert(Array.isArray(info.kind) && info.kind.length > 0);
+    if (row.reason === "compiler-artifact") {
+      const profile = object(row.profile);
+      strings(row.features);
+      strings(row.filenames);
+      assert(
+        typeof profile.opt_level === "string" &&
+          typeof profile.debug_assertions === "boolean" &&
+          typeof profile.test === "boolean" &&
+          typeof profile.overflow_checks === "boolean",
+      );
+      assert(typeof row.fresh === "boolean");
+      assert(row.executable === null || typeof row.executable === "string");
+    } else if (row.reason === "compiler-message") {
+      const message = object(row.message);
+      assert(typeof message.level === "string");
+      assert(message.rendered === null || typeof message.rendered === "string");
+      assert(Array.isArray(message.spans) && Array.isArray(message.children));
+    } else throw new Error("unknown Cargo JSON reason");
+  }
+  assert.equal(rows.filter((row) => row.reason === "build-finished").length, 1);
+  assert.equal(rows.at(-1)?.reason, "build-finished");
+  assert.equal(rows.at(-1)?.success, true);
   const matches = rows.filter(
     (row) =>
       row.reason === "compiler-artifact" &&

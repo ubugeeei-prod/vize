@@ -174,19 +174,22 @@ test("Cargo selects the fresh actual lib-test ELF and rejects duplicates/profile
       kind: ["lib"],
       src_path: path.join(source, "crates/vize_maestro/src/lib.rs"),
     },
-    profile: { test: true, opt_level: "3", debug_assertions: false },
+    profile: { test: true, opt_level: "3", debug_assertions: false, overflow_checks: false },
     features: ["default", "glyph", "micro-profiling", "native", "retained-program"],
     executable: file,
+    filenames: [file],
   };
+  const stream = (...entries: unknown[]) =>
+    [...entries, { reason: "build-finished", success: true }]
+      .map((value) => JSON.stringify(value))
+      .join("\n");
   try {
-    assert.equal(selectBinary(JSON.stringify(entry), source, target).executable, file);
-    assert.throws(() =>
-      selectBinary([entry, entry].map((x) => JSON.stringify(x)).join("\n"), source, target),
-    );
-    assert.throws(() => selectBinary(JSON.stringify({ ...entry, fresh: true }), source, target));
+    assert.equal(selectBinary(stream(entry), source, target).executable, file);
+    assert.throws(() => selectBinary(stream(entry, entry), source, target));
+    assert.throws(() => selectBinary(stream({ ...entry, fresh: true }), source, target));
     assert.throws(() =>
       selectBinary(
-        JSON.stringify({
+        stream({
           ...entry,
           package_id: entry.package_id.replace("#0.1.0", "#foreign@0.1.0"),
         }),
@@ -196,12 +199,50 @@ test("Cargo selects the fresh actual lib-test ELF and rejects duplicates/profile
     );
     assert.throws(() =>
       selectBinary(
-        JSON.stringify({ ...entry, profile: { ...entry.profile, test: false } }),
+        stream({ ...entry, profile: { ...entry.profile, test: false } }),
         source,
         target,
       ),
     );
-    assert.throws(() => selectBinary("not JSON\n" + JSON.stringify(entry), source, target));
+    assert.throws(() => selectBinary("not JSON\n" + stream(entry), source, target));
+    const diagnostic = {
+      reason: "compiler-message",
+      package_id: entry.package_id,
+      target: entry.target,
+      message: { level: "warning", rendered: null, spans: [], children: [] },
+    };
+    const script = {
+      reason: "build-script-executed",
+      package_id: entry.package_id,
+      linked_libs: [],
+      linked_paths: [],
+      cfgs: [],
+      env: [["NAME", "value"]],
+      out_dir: "/tmp/build",
+    };
+    const dependency = { ...entry, target: { ...entry.target, name: "other" }, executable: null };
+    assert.equal(
+      selectBinary(stream(diagnostic, script, dependency, entry), source, target).executable,
+      file,
+    );
+    for (const extra of [
+      {},
+      { reason: "unknown" },
+      { ...dependency, profile: {} },
+      { ...script, env: [42] },
+      { ...diagnostic, message: null },
+    ])
+      assert.throws(
+        () => selectBinary(stream(extra, entry), source, target),
+        "malformed nonselected messages stay fatal",
+      );
+    assert.throws(
+      () => selectBinary(JSON.stringify(entry), source, target),
+      "unfinished build must reject",
+    );
+    assert.throws(() =>
+      selectBinary(stream(entry, { reason: "build-finished", success: false }), source, target),
+    );
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
