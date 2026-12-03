@@ -3,16 +3,21 @@ use crate::embed::syntax::{
     EmbedHole, ProgramGoal, ProgramOptions, parse_once, parse_program_once,
 };
 use crate::embed::{Embed, EmbedSource, Grammar, Lang, Shape, prepare_attribute_value};
-use vize_l0::{Allocator, SourceRoot};
+use vize_l0::{Allocator, SourceRoot, cstr};
 
 #[test]
 fn actual_program_comments_names_and_statement_order_keep_the_same_owner() {
     let script = "import {ref as makeRef} from 'vue';\r\n/** @type {import('vue').Ref<never[]>} */ const rows=makeRef([]); const {key:[first,...tail]}=source; var same=0; var same=1; function fn(){const nested=0;} export class View {} export {rows as exposed};";
-    let source = alloc::format!("<!--🧪-->\r\n<script setup>{script}</script>");
+    let source = cstr!("<!--🧪-->\r\n<script setup>{script}</script>");
     let at = source.find(script).unwrap();
     let block = SourceRoot::new(&source)
         .unwrap()
-        .block(&source[at..at + script.len()], at as u32)
+        .block(
+            source
+                .get(at..at + script.len())
+                .expect("admitted declaration fixture must retain exact UTF-8 script boundaries"),
+            at as u32,
+        )
         .unwrap();
     let arena = Allocator::default();
     let original = parse_program_once(

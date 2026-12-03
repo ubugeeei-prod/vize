@@ -1,6 +1,6 @@
 use super::{OriginalJavaScriptContext, ScriptContextError};
 use oxc_span::SourceType;
-use vize_l0::{Allocator, SourceRoot};
+use vize_l0::{Allocator, SourceRoot, cstr};
 use vize_l1::embed::authored_program::AuthoredProgram;
 
 #[test]
@@ -14,11 +14,16 @@ function local() { const nested = 1; }
 class View {}
 export { rows as exposed };
 "#;
-    let source = alloc::format!("<!--🧪-->\r\n<script setup>{script}</script>");
+    let source = cstr!("<!--🧪-->\r\n<script setup>{script}</script>");
     let offset = source.find(script).unwrap();
     let block = SourceRoot::new(&source)
         .unwrap()
-        .block(&source[offset..offset + script.len()], offset as u32)
+        .block(
+            source
+                .get(offset..offset + script.len())
+                .expect("original JavaScript fixture must retain exact UTF-8 script boundaries"),
+            offset as u32,
+        )
         .unwrap();
     let arena = Allocator::new();
     let original = AuthoredProgram::parse(&arena, block, SourceType::mjs());
