@@ -43,11 +43,25 @@ type BuildResult = CommandResult & {
 test("Vue Router formatter converges without moving object v-bind spreads", async () => {
   // This standalone consumer must not inherit the repository's target/** exclusion.
   await withPinnedFixtureWorkspace(
-    { fixtureId: "vue-router", includePaths: [appPath], outsideRepository: true },
+    {
+      fixtureId: "vue-router",
+      includePaths: [appPath, "packages/router/src"],
+      outsideRepository: true,
+    },
     async (fixture) => {
       const pinnedSource = fixture.read(appPath);
       const sourceMode = fs.statSync(fixture.resolve(appPath)).mode & 0o777;
       assert.equal(sha256(pinnedSource), sourceSha256, "pinned Vue Router source changed");
+      assert.equal(
+        sha256(fixture.read("packages/router/src/RouterLink.ts")),
+        "cea86ffd7d4d8cabbe05de0bb9603b17575c0e9bf2c4900a45b208f8f4dcb6a8",
+      );
+      fixture.write(
+        "tsconfig.json",
+        JSON.stringify({
+          compilerOptions: { paths: { "vue-router": ["./packages/router/src/index.ts"] } },
+        }),
+      );
 
       const initialCheck = runFmt(fixture.workspaceDir, "--check");
       assertFmtResult(initialCheck, 1, wouldReformatOutput);
