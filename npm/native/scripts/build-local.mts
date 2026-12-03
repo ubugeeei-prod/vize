@@ -4,6 +4,14 @@ import { fileURLToPath } from "node:url";
 import { execFileSync, spawnSync } from "node:child_process";
 import { nativeBuildEnvironment } from "./native-build-environment.mjs";
 import { prepareNativeHistoryToolchain } from "./formatter-history-toolchain.mts";
+import {
+  prepareReleaseCapture,
+  requestReleaseCaptureIfSelected,
+} from "./release-build-capture.mts";
+import {
+  finishCapturedReleaseBuild,
+  runCapturedReleaseBuild,
+} from "./release-build-observation.mts";
 
 import {
   captureNativeHistoryBuild,
@@ -16,6 +24,7 @@ const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const packageDir = path.resolve(scriptDir, "..");
 const outputDir = path.join(packageDir, ".artifacts", "native");
 const isRelease = process.argv.includes("--release");
+if (requestReleaseCaptureIfSelected(packageDir, process.argv.slice(2))) process.exit(0);
 
 const resolveMacOsSdkRoot = () => {
   if (process.env.SDKROOT?.trim()) {
@@ -95,6 +104,7 @@ const selected = captureHistory
   ? prepareNativeHistoryToolchain(packageDir, ambientBuildEnvironment)
   : null;
 const buildEnvironment = Object.freeze(selected?.environment ?? ambientBuildEnvironment);
+const releaseCapture = prepareReleaseCapture(packageDir, isRelease, buildEnvironment);
 const before = selected
   ? {
       version: 2 as const,
@@ -106,12 +116,14 @@ const before = selected
   : null;
 if (captureHistory) buildArgs.push("--", ...nativeHistoryCargoOptions);
 
-const buildResult = spawnSync("pnpm", buildArgs, {
-  cwd: packageDir,
-  env: buildEnvironment,
-  stdio: captureHistory ? ["inherit", "pipe", "pipe"] : "inherit",
-  maxBuffer: 64 * 1024 * 1024,
-});
+const buildResult = releaseCapture
+  ? runCapturedReleaseBuild(releaseCapture, outputDir, buildArgs, buildEnvironment)
+  : spawnSync("pnpm", buildArgs, {
+      cwd: packageDir,
+      env: buildEnvironment,
+      stdio: captureHistory ? ["inherit", "pipe", "pipe"] : "inherit",
+      maxBuffer: 64 * 1024 * 1024,
+    });
 
 if (captureHistory) {
   process.stdout.write(buildResult.stdout ?? Buffer.alloc(0));
@@ -152,3 +164,5 @@ for (const file of readdirSync(packageDir)) {
     rmSync(path.join(packageDir, file), { force: true });
   }
 }
+
+if (releaseCapture) finishCapturedReleaseBuild(releaseCapture);
