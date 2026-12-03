@@ -77,6 +77,7 @@ pub mod partial;
 pub mod pass;
 pub mod registry;
 pub mod script_effects;
+pub mod script_type_compatibility;
 pub mod script_type_module;
 #[cfg(feature = "original-type-contracts")]
 pub mod script_type_world;

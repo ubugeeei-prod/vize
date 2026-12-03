@@ -3,7 +3,7 @@ use oxc_ast::ast::{PropertyKey, Statement, TSLiteral, TSMethodSignatureKind, TSS
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType, Span};
 use oxc_syntax::number::ToJsString;
-use vize_carton::{CompactString, FxHashSet, cstr};
+use vize_l0::{CompactString, FxHashSet, cstr};
 
 use super::{ScopedTypeProperties, ScopedTypeProperty};
 
