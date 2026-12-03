@@ -91,10 +91,10 @@ impl<'a> ScriptDeclarations<'_, 'a> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::embed::authored_program::AuthoredProgram;
     use oxc_ast::ast::VariableDeclarationKind;
     use oxc_span::SourceType;
     use vize_l0::{Allocator, SourceRoot};
-    use vize_l1::embed::authored_program::AuthoredProgram;
 
     #[test]
     fn complete_statement_heads_precede_their_optional_original_names() {
