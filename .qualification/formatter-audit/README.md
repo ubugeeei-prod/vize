@@ -24,7 +24,11 @@ storage request is the actual largest registered ZIP plus the actual largest of
 the three native images plus64MiB of protocol data. The current reader streams
 ELF bodies with only their64byte headers retained; it extracts no native image.
 Node's managed heap is capped at2048MiB. Selected protocol bodies are individually
-bounded at32MiB; all retained protocol buffers share the64MiB allowance.
+bounded at32MiB; all retained protocol buffers share the64MiB allowance. Three
+256KiB metadata journals are reserved from that same allowance before HTTP.
+Each journal admits at most256 complete records and reserves each record before
+its first write. Excessively segmented metadata fails closed at that fixed cap,
+retaining the actual raw prefix and an incomplete journal without extra writes.
 
 The source ZIP reader verifies complete per-entry size/CRC. The existing tar
 reader's opt-in chunk hooks hash every regular payload, including unretained

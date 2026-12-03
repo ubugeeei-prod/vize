@@ -28,7 +28,7 @@ import {
 } from "./contract.ts";
 import { AuditTransportError, downloadArtifactOnce, fetchAuditMetadata } from "./transport.ts";
 import { authenticateRunAndArtifacts } from "./contract.ts";
-import { createDurableMetadataSink } from "./metadata-sink.ts";
+import { createDurableMetadataSink, METADATA_JOURNAL_ALLOWANCE_BYTES } from "./metadata-sink.ts";
 import {
   originalJson,
   readBundle,
@@ -127,6 +127,9 @@ export async function runRetainedAudit() {
     console.log(label);
   };
   const token = required("GH_TOKEN");
+  // Reserve all three bounded durable journals before any metadata HTTP/write.
+  let retainedBytes = METADATA_JOURNAL_ALLOWANCE_BYTES;
+  assert(retainedBytes < contract.limits.protocolAllowanceBytes);
   const metadataOwner = join(out, "official-metadata");
   mkdirSync(metadataOwner);
   const metadataSink = createDurableMetadataSink(metadataOwner, deadlineMs);
@@ -177,11 +180,12 @@ export async function runRetainedAudit() {
     oneNativeImageBudgetBytes: contract.limits.oneNativeElfBytes,
     actualBinaryExtractionBytes: 0,
     protocolAllowanceBytes: contract.limits.protocolAllowanceBytes,
+    metadataJournalAllowanceBytes: METADATA_JOURNAL_ALLOWANCE_BYTES,
     originalRawAuthority:
       "unchanged official source artifacts retained90days; no Mac bulk transfer",
     currentMainQualification: false,
   });
-  let retainedBytes = Object.values(metadata.raw).reduce((n, bytes) => n + bytes.length, 0);
+  retainedBytes += Object.values(metadata.raw).reduce((n, bytes) => n + bytes.length, 0);
   assert(retainedBytes <= contract.limits.protocolAllowanceBytes);
   async function download(name: AuditArtifactName) {
     phase(`authenticate ${name}`);

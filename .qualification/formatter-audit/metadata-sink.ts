@@ -21,6 +21,12 @@ export type MetadataLabel = "run" | "artifacts" | "jobs";
 const LABELS: readonly string[] = ["run", "artifacts", "jobs"];
 const MAX_BYTES = 2 * 1024 * 1024,
   CHUNK = 64 * 1024;
+/** Reserved inside the reader's existing 64MiB protocol allowance before HTTP.
+ * A complete record is admitted before its first write; partial writes consume
+ * that whole reservation. Segmentation can cause refusal, never extra storage. */
+export const METADATA_JOURNAL_BYTES_PER_LABEL = 256 * 1024;
+export const METADATA_JOURNAL_ALLOWANCE_BYTES = 3 * METADATA_JOURNAL_BYTES_PER_LABEL;
+const MAX_JOURNAL_EVENTS = 256;
 const HEADERS = [
   "content-type",
   "content-length",
@@ -53,6 +59,7 @@ export interface DurableMetadataState {
   rawWriteFailed: boolean;
   rawCloseFailed: boolean;
   journalFailed: boolean;
+  journalLimitReached: boolean;
   finalReceiptWritten: boolean;
   complete: boolean;
   deadlineMs: number;
@@ -66,6 +73,8 @@ interface Session {
   journal: number | null;
   hash: Hash;
   confirmedBytes: number;
+  journalReservedBytes: number;
+  journalEvents: number;
   dev: bigint | null;
   ino: bigint | null;
 }
@@ -165,6 +174,17 @@ export class DurableMetadataSink {
       }) + "\n",
     );
     try {
+      if (
+        session.journalEvents >= MAX_JOURNAL_EVENTS ||
+        bytes.length > METADATA_JOURNAL_BYTES_PER_LABEL - session.journalReservedBytes
+      ) {
+        session.state.journalLimitReached = true;
+        throw new Error("fixed metadata journal allowance reached");
+      }
+      // Reserve the entire record before any write, including a write that
+      // throws after changing the actual FD. Never reclaim failed reservations.
+      session.journalReservedBytes += bytes.length;
+      session.journalEvents++;
       for (let offset = 0; offset < bytes.length;) {
         time(this.deadlineMs);
         const n = this.io.write(session.journal, bytes, offset, bytes.length - offset, "journal");
@@ -208,6 +228,7 @@ export class DurableMetadataSink {
       rawWriteFailed: false,
       rawCloseFailed: false,
       journalFailed: false,
+      journalLimitReached: false,
       finalReceiptWritten: false,
       complete: false,
       deadlineMs: this.deadlineMs,
@@ -221,6 +242,8 @@ export class DurableMetadataSink {
       journal: null,
       hash: createHash("sha256"),
       confirmedBytes: 0,
+      journalReservedBytes: 0,
+      journalEvents: 0,
       dev: null,
       ino: null,
     };
@@ -275,7 +298,7 @@ export class DurableMetadataSink {
     const session = this.session(label),
       state = session.state;
     assert(
-      session.raw !== null && !state.rawEOF && !state.rawWriteFailed,
+      session.raw !== null && !state.rawEOF && !state.rawWriteFailed && !state.journalFailed,
       "raw metadata FD unavailable",
     );
     assert(
@@ -305,11 +328,11 @@ export class DurableMetadataSink {
       this.io.fsync(session.raw, "raw");
       state.rawFsynced = true;
       state.stage = "body-prefix";
-      this.emit(session, "body-prefix");
     } catch (error) {
       state.rawWriteFailed = true;
       throw error;
     }
+    this.emit(session, "body-prefix");
   }
   /** Verify the actual owned FD/path, not transport received-byte counters. */
   private verifyActual(session: Session) {

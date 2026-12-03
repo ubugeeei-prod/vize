@@ -34,7 +34,11 @@ import {
   fetchAuditMetadata,
   type AuditFetch,
 } from "./transport.ts";
-import { createDurableMetadataSink } from "./metadata-sink.ts";
+import {
+  createDurableMetadataSink,
+  METADATA_JOURNAL_ALLOWANCE_BYTES,
+  METADATA_JOURNAL_BYTES_PER_LABEL,
+} from "./metadata-sink.ts";
 const hash = (body: Uint8Array | string) => createHash("sha256").update(body).digest("hex");
 const TOKEN = "ghp_SYNTHETIC_DO_NOT_LOG",
   SIGNED =
@@ -619,5 +623,63 @@ test("invalid contract and pre-effect deadline leave mandatory sink owner empty"
     assert.equal(calls, 0);
     assert.deepEqual(sink.states(), []);
     assert.deepEqual(readdirSync(owner), []);
+  });
+});
+test("one-byte metadata segmentation reaches a pre-write journal cap and preserves an incomplete actual raw prefix", async () => {
+  await temporary(async (owner) => {
+    const end = Date.now() + 30_000,
+      sink = createDurableMetadataSink(owner, end),
+      body = Buffer.from(JSON.stringify({ padding: "a".repeat(2 * 1024 * 1024 - 14) }));
+    assert(body.length <= 2 * 1024 * 1024);
+    let calls = 0,
+      pulled = 0,
+      cancelled = false;
+    const fake: AuditFetch = async (url) => {
+      calls++;
+      return response(
+        url,
+        new ReadableStream<Uint8Array>({
+          pull(controller) {
+            if (pulled === body.length) controller.close();
+            else controller.enqueue(body.subarray(pulled, ++pulled));
+          },
+          cancel() {
+            cancelled = true;
+          },
+        }),
+        200,
+        { "content-type": "application/json", "content-length": String(body.length) },
+      );
+    };
+    const error = await failed(fetchAuditMetadata(contract(), TOKEN, end, fake, sink)),
+      state = sink.state("run"),
+      actual = readFileSync(state.rawPath),
+      journalBeforeFinish = readFileSync(state.journalPath),
+      rows = journalBeforeFinish.toString("utf8").trimEnd().split("\n");
+    assert.equal(calls, 1, "no later metadata endpoint after capped prefix");
+    assert(cancelled);
+    assert(pulled < body.length && actual.length > 0);
+    assert.deepEqual(actual, body.subarray(0, actual.length));
+    assert.equal(state.bytes, actual.length);
+    assert.equal(state.sha256, hash(actual));
+    assert.equal(error.receipt.bytes, actual.length);
+    assert(state.rawFsynced && state.rawClosed && state.actualFileVerified);
+    assert(state.journalLimitReached && state.journalFailed && !state.rawWriteFailed);
+    assert(!state.rawEOF && !state.complete && !state.finalReceiptWritten);
+    assert.equal(state.hardKillOutcome, "unknown");
+    assert(journalBeforeFinish.length <= METADATA_JOURNAL_BYTES_PER_LABEL);
+    assert(rows.length <= 256);
+    assert.equal(METADATA_JOURNAL_ALLOWANCE_BYTES, 3 * METADATA_JOURNAL_BYTES_PER_LABEL);
+    assert(METADATA_JOURNAL_ALLOWANCE_BYTES < contract().limits.protocolAllowanceBytes);
+    assert.throws(() => sink.append("run", Buffer.from("late")), /unavailable/);
+    sink.finish("run", {
+      phase: "metadata-body",
+      complete: false,
+      officialRequests: 1,
+      officialStatus: 200,
+      failureKind: "Error",
+    });
+    assert.deepEqual(readFileSync(state.journalPath), journalBeforeFinish);
+    assert.deepEqual(readFileSync(state.rawPath), actual);
   });
 });
