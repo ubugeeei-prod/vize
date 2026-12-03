@@ -32,7 +32,7 @@ export const FIRST_FILE_WORKSPACE_EXPECTED = {
   formatting: [
     {
       range: { start: { line: 0, character: 0 }, end: { line: 1, character: 0 } },
-      newText: "<template>\n    <section>\n        <p>hello</p>\n    </section>\n</template>\n",
+      newText: "<template>\n    <section><p>hello</p></section>\n</template>\n",
     },
   ],
 } as const;

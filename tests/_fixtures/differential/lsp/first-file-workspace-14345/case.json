@@ -2,7 +2,7 @@
   "version": 1,
   "id": "lsp/source-session/first-file-workspace-14345",
   "provenance": {
-    "fixCommit": "fa1655a45196973946749c7f899793ce132c2fd3"
+    "fixCommit": "a18bfab2917ace2c4ed26e26fbcb96fca5c30d33"
   },
   "documentVersion": 1,
   "openDocument": false,
@@ -31,7 +31,7 @@
   "entry": "App.vue",
   "expected": {
     "source": "session.expected.json",
-    "sha256": "fac7a8fc596ef9889bbe2cc7e917d05721611957555fb6cef937b105fe1bb0c0"
+    "sha256": "361829ccac9478be9ebef9343dc4aab4b116aa057fb49eded02940436960a4f1"
   },
   "method": "source-session/first-file-workspace",
   "sourceSession": {

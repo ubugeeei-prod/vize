@@ -140,11 +140,12 @@ runs {
     }
     new Dynamic {
       name = "Retain complete named oracle observations"
-      `if` = "${{ always() && hashFiles('target/differential/template-ref-global-admission/*/*', 'target/differential/*/template-ref-admission-global-*/*', 'target/differential/*/css-module-absence/*') != '' }}"
+      `if` = "${{ always() && hashFiles('target/differential/template-ref-global-admission/*/*', 'target/differential/*/template-ref-admission-global-*/*', 'target/differential/*/css-module-absence/*', 'target/differential/lsp-virtual-workspace-folders/complete-observations.json') != '' }}"
       uses = ci.uploadArtifact
       with {
         name = "oracle-packets-${{ inputs.shard }}-${{ github.run_id }}-${{ github.run_attempt }}"
         path = """
+        target/differential/lsp-virtual-workspace-folders/complete-observations.json
         target/differential/template-ref-global-admission/*/*.json
         target/differential/fallthrough-listener-inputs/template-ref-admission-global-*/stdout.json
         target/differential/fallthrough-listener-inputs/template-ref-admission-global-*/stderr.txt

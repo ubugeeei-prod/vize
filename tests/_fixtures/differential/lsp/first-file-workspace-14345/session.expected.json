@@ -14,7 +14,7 @@
           "character": 0
         }
       },
-      "newText": "<template>\n    <section>\n        <p>hello</p>\n    </section>\n</template>\n"
+      "newText": "<template>\n    <section><p>hello</p></section>\n</template>\n"
     }
   ]
 }
