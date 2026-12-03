@@ -1,0 +1,188 @@
+{
+  "schema": "vize.vnodeFunctionPropsSource.v1",
+  "sourceRevision": "d40c9a0d020bbf64d8cfa5274ba153eca773568a",
+  "callableSourceRevision": "cfb407193809dade9ff86b940d40c2e9520af91a",
+  "credit": {
+    "compiled": false,
+    "native": false,
+    "performance": false
+  },
+  "scope": "Exact props checker predicate and value-prop ownership successor; context and listener predicates remain unchanged",
+  "compiledPreambleOrigin": "Pure source composition follows the owning Rust concat macros; complete predecessor bytes match the frozen compiled listener transition. Current compiled constants still require actual hosted verification.",
+  "files": [
+    {
+      "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/component-checks.d.ts.txt",
+      "beforeImage": "tests/_fixtures/tooling/vnode-function-props/before/component-checks.d.ts.txt",
+      "before": {
+        "bytes": 12576,
+        "sha256": "639ebfda2bfb1ca4446a56776e98577df90da555f66aad395e78eb86f739d7eb"
+      },
+      "after": {
+        "bytes": 13043,
+        "sha256": "4b737a94f18d0f6c8fbc58bcef207cfed400748d08a518b0041421cecc58af09"
+      },
+      "hunks": [
+        {
+          "before": "export type $IsLibraryGenericExport<C> = C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : '__ctx' extends keyof __R ? true : false : false;\n",
+          "after": "export type $IsLibraryGenericExport<C> = C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : '__ctx' extends keyof __R ? true : false : false;\nexport type $UsesCallableProps<C> = $IsLibraryGenericExport<C> extends true ? true : C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends abstract new (...args: any[]) => any ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : __R extends { type: unknown; props: unknown; key: unknown; children: unknown; component: unknown; el: unknown; shapeFlag: number; patchFlag: number } ? true : false : false;\n"
+        },
+        {
+          "before": "export type $PropChecker<C, P, T> = $IsAny<C> extends true ? (props: { readonly [K in keyof P]: P[K] } & Record<string, unknown>) => void : C extends { __vizeCheck: infer __F } ? $IsAny<__F> extends true ? (props: $ComponentCheckProps<P, T>) => void : unknown extends __F ? (props: $ComponentCheckProps<P, T>) => void : __F extends (...args: any[]) => any ? __F : (props: $ComponentCheckProps<P, T>) => void : $IsLibraryGenericExport<C> extends true ? [keyof { [K in keyof T as string extends K ? never : K]: 0 }] extends [never] ? C | ((props: T) => void) : C : (props: $ComponentCheckProps<P, T>) => void;",
+          "after": "export type $PropChecker<C, P, T> = $IsAny<C> extends true ? (props: { readonly [K in keyof P]: P[K] } & Record<string, unknown>) => void : C extends { __vizeCheck: infer __F } ? $IsAny<__F> extends true ? (props: $ComponentCheckProps<P, T>) => void : unknown extends __F ? (props: $ComponentCheckProps<P, T>) => void : __F extends (...args: any[]) => any ? __F : (props: $ComponentCheckProps<P, T>) => void : $UsesCallableProps<C> extends true ? [keyof { [K in keyof T as string extends K ? never : K]: 0 }] extends [never] ? C | ((props: T) => void) : C : (props: $ComponentCheckProps<P, T>) => void;"
+        }
+      ]
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/helpers/shared_types.rs",
+      "beforeImage": "tests/_fixtures/tooling/vnode-function-props/before/shared_types.rs.txt",
+      "before": {
+        "bytes": 5196,
+        "sha256": "e0a0fd5873942828bdf62b673bc1ffc442b592efcd98c5b77ff546b9f4a1bdd5"
+      },
+      "after": {
+        "bytes": 5180,
+        "sha256": "30db52352bfb69d50f93ec687fa79c58fb582207820f5ad67570b9455650a536"
+      },
+      "hunks": [
+        {
+          "before": "    IS_LIBRARY_GENERIC_EXPORT => (\"$IsLibraryGenericExport\", \"$IsLibraryGenericExport\"),\n",
+          "after": "    USES_CALLABLE_PROPS => (\"$UsesCallableProps\", \"$UsesCallableProps\"),\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts.d.ts",
+      "beforeImage": "tests/_fixtures/tooling/vnode-function-props/before/virtual-ts.d.ts.txt",
+      "before": {
+        "bytes": 18538,
+        "sha256": "bf2d5946fe5c9a1e16f3b25be77e9fe967759ebeb8c9c5f186193b723776e53c"
+      },
+      "after": {
+        "bytes": 19274,
+        "sha256": "cf9b1a99472eaf9b88fabc92f0814fa35685430b621d1a3e08121a66d3efd9d2"
+      },
+      "hunks": [
+        {
+          "before": "export type $IsLibraryGenericExport<C> = C extends\n  | { __vizeCheck: any }\n  | { readonly __vizeComponentMarker: true }\n  ? false\n  : C extends (...args: any[]) => infer __R\n    ? 0 extends 1 & __R\n      ? false\n      : \"__ctx\" extends keyof __R\n        ? true\n        : false\n    : false;\n",
+          "after": "export type $IsLibraryGenericExport<C> = C extends\n  | { __vizeCheck: any }\n  | { readonly __vizeComponentMarker: true }\n  ? false\n  : C extends (...args: any[]) => infer __R\n    ? 0 extends 1 & __R\n      ? false\n      : \"__ctx\" extends keyof __R\n        ? true\n        : false\n    : false;\nexport type $UsesCallableProps<C> =\n  $IsLibraryGenericExport<C> extends true\n    ? true\n    : C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true }\n      ? false\n      : C extends abstract new (...args: any[]) => any\n        ? false\n        : C extends (...args: any[]) => infer __R\n          ? 0 extends 1 & __R\n            ? false\n            : __R extends {\n                  type: unknown;\n                  props: unknown;\n                  key: unknown;\n                  children: unknown;\n                  component: unknown;\n                  el: unknown;\n                  shapeFlag: number;\n                  patchFlag: number;\n                }\n              ? true\n              : false\n          : false;\n"
+        },
+        {
+          "before": "export type $PropChecker<C, P, T> =\n  $IsAny<C> extends true\n    ? (props: { readonly [K in keyof P]: P[K] } & Record<string, unknown>) => void\n    : C extends { __vizeCheck: infer __F }\n      ? $IsAny<__F> extends true\n        ? (props: $ComponentCheckProps<P, T>) => void\n        : unknown extends __F\n          ? (props: $ComponentCheckProps<P, T>) => void\n          : __F extends (...args: any[]) => any\n            ? __F\n            : (props: $ComponentCheckProps<P, T>) => void\n      : $IsLibraryGenericExport<C> extends true\n        ? [$LiteralKeys<T>] extends [never]\n          ? C | ((props: T) => void)\n          : C\n        : (props: $ComponentCheckProps<P, T>) => void;",
+          "after": "export type $PropChecker<C, P, T> =\n  $IsAny<C> extends true\n    ? (props: { readonly [K in keyof P]: P[K] } & Record<string, unknown>) => void\n    : C extends { __vizeCheck: infer __F }\n      ? $IsAny<__F> extends true\n        ? (props: $ComponentCheckProps<P, T>) => void\n        : unknown extends __F\n          ? (props: $ComponentCheckProps<P, T>) => void\n          : __F extends (...args: any[]) => any\n            ? __F\n            : (props: $ComponentCheckProps<P, T>) => void\n      : $UsesCallableProps<C> extends true\n        ? [$LiteralKeys<T>] extends [never]\n          ? C | ((props: T) => void)\n          : C\n        : (props: $ComponentCheckProps<P, T>) => void;"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts.d.mts",
+      "beforeImage": "tests/_fixtures/tooling/vnode-function-props/before/virtual-ts.d.ts.txt",
+      "before": {
+        "bytes": 18538,
+        "sha256": "bf2d5946fe5c9a1e16f3b25be77e9fe967759ebeb8c9c5f186193b723776e53c"
+      },
+      "after": {
+        "bytes": 19274,
+        "sha256": "cf9b1a99472eaf9b88fabc92f0814fa35685430b621d1a3e08121a66d3efd9d2"
+      },
+      "hunks": [
+        {
+          "before": "export type $IsLibraryGenericExport<C> = C extends\n  | { __vizeCheck: any }\n  | { readonly __vizeComponentMarker: true }\n  ? false\n  : C extends (...args: any[]) => infer __R\n    ? 0 extends 1 & __R\n      ? false\n      : \"__ctx\" extends keyof __R\n        ? true\n        : false\n    : false;\n",
+          "after": "export type $IsLibraryGenericExport<C> = C extends\n  | { __vizeCheck: any }\n  | { readonly __vizeComponentMarker: true }\n  ? false\n  : C extends (...args: any[]) => infer __R\n    ? 0 extends 1 & __R\n      ? false\n      : \"__ctx\" extends keyof __R\n        ? true\n        : false\n    : false;\nexport type $UsesCallableProps<C> =\n  $IsLibraryGenericExport<C> extends true\n    ? true\n    : C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true }\n      ? false\n      : C extends abstract new (...args: any[]) => any\n        ? false\n        : C extends (...args: any[]) => infer __R\n          ? 0 extends 1 & __R\n            ? false\n            : __R extends {\n                  type: unknown;\n                  props: unknown;\n                  key: unknown;\n                  children: unknown;\n                  component: unknown;\n                  el: unknown;\n                  shapeFlag: number;\n                  patchFlag: number;\n                }\n              ? true\n              : false\n          : false;\n"
+        },
+        {
+          "before": "export type $PropChecker<C, P, T> =\n  $IsAny<C> extends true\n    ? (props: { readonly [K in keyof P]: P[K] } & Record<string, unknown>) => void\n    : C extends { __vizeCheck: infer __F }\n      ? $IsAny<__F> extends true\n        ? (props: $ComponentCheckProps<P, T>) => void\n        : unknown extends __F\n          ? (props: $ComponentCheckProps<P, T>) => void\n          : __F extends (...args: any[]) => any\n            ? __F\n            : (props: $ComponentCheckProps<P, T>) => void\n      : $IsLibraryGenericExport<C> extends true\n        ? [$LiteralKeys<T>] extends [never]\n          ? C | ((props: T) => void)\n          : C\n        : (props: $ComponentCheckProps<P, T>) => void;",
+          "after": "export type $PropChecker<C, P, T> =\n  $IsAny<C> extends true\n    ? (props: { readonly [K in keyof P]: P[K] } & Record<string, unknown>) => void\n    : C extends { __vizeCheck: infer __F }\n      ? $IsAny<__F> extends true\n        ? (props: $ComponentCheckProps<P, T>) => void\n        : unknown extends __F\n          ? (props: $ComponentCheckProps<P, T>) => void\n          : __F extends (...args: any[]) => any\n            ? __F\n            : (props: $ComponentCheckProps<P, T>) => void\n      : $UsesCallableProps<C> extends true\n        ? [$LiteralKeys<T>] extends [never]\n          ? C | ((props: T) => void)\n          : C\n        : (props: $ComponentCheckProps<P, T>) => void;"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts.d.cts",
+      "beforeImage": "tests/_fixtures/tooling/vnode-function-props/before/virtual-ts.d.ts.txt",
+      "before": {
+        "bytes": 18538,
+        "sha256": "bf2d5946fe5c9a1e16f3b25be77e9fe967759ebeb8c9c5f186193b723776e53c"
+      },
+      "after": {
+        "bytes": 19274,
+        "sha256": "cf9b1a99472eaf9b88fabc92f0814fa35685430b621d1a3e08121a66d3efd9d2"
+      },
+      "hunks": [
+        {
+          "before": "export type $IsLibraryGenericExport<C> = C extends\n  | { __vizeCheck: any }\n  | { readonly __vizeComponentMarker: true }\n  ? false\n  : C extends (...args: any[]) => infer __R\n    ? 0 extends 1 & __R\n      ? false\n      : \"__ctx\" extends keyof __R\n        ? true\n        : false\n    : false;\n",
+          "after": "export type $IsLibraryGenericExport<C> = C extends\n  | { __vizeCheck: any }\n  | { readonly __vizeComponentMarker: true }\n  ? false\n  : C extends (...args: any[]) => infer __R\n    ? 0 extends 1 & __R\n      ? false\n      : \"__ctx\" extends keyof __R\n        ? true\n        : false\n    : false;\nexport type $UsesCallableProps<C> =\n  $IsLibraryGenericExport<C> extends true\n    ? true\n    : C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true }\n      ? false\n      : C extends abstract new (...args: any[]) => any\n        ? false\n        : C extends (...args: any[]) => infer __R\n          ? 0 extends 1 & __R\n            ? false\n            : __R extends {\n                  type: unknown;\n                  props: unknown;\n                  key: unknown;\n                  children: unknown;\n                  component: unknown;\n                  el: unknown;\n                  shapeFlag: number;\n                  patchFlag: number;\n                }\n              ? true\n              : false\n          : false;\n"
+        },
+        {
+          "before": "export type $PropChecker<C, P, T> =\n  $IsAny<C> extends true\n    ? (props: { readonly [K in keyof P]: P[K] } & Record<string, unknown>) => void\n    : C extends { __vizeCheck: infer __F }\n      ? $IsAny<__F> extends true\n        ? (props: $ComponentCheckProps<P, T>) => void\n        : unknown extends __F\n          ? (props: $ComponentCheckProps<P, T>) => void\n          : __F extends (...args: any[]) => any\n            ? __F\n            : (props: $ComponentCheckProps<P, T>) => void\n      : $IsLibraryGenericExport<C> extends true\n        ? [$LiteralKeys<T>] extends [never]\n          ? C | ((props: T) => void)\n          : C\n        : (props: $ComponentCheckProps<P, T>) => void;",
+          "after": "export type $PropChecker<C, P, T> =\n  $IsAny<C> extends true\n    ? (props: { readonly [K in keyof P]: P[K] } & Record<string, unknown>) => void\n    : C extends { __vizeCheck: infer __F }\n      ? $IsAny<__F> extends true\n        ? (props: $ComponentCheckProps<P, T>) => void\n        : unknown extends __F\n          ? (props: $ComponentCheckProps<P, T>) => void\n          : __F extends (...args: any[]) => any\n            ? __F\n            : (props: $ComponentCheckProps<P, T>) => void\n      : $UsesCallableProps<C> extends true\n        ? [$LiteralKeys<T>] extends [never]\n          ? C | ((props: T) => void)\n          : C\n        : (props: $ComponentCheckProps<P, T>) => void;"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/scripts/generate-content-mapper-types.ts",
+      "beforeImage": "tests/_fixtures/tooling/vnode-function-props/before/generate-content-mapper-types.ts.txt",
+      "before": {
+        "bytes": 20028,
+        "sha256": "6897c48333f816fe8e58b613c39b13a84d168a08a95a8c7fd9f4854e02d0f3f0"
+      },
+      "after": {
+        "bytes": 20217,
+        "sha256": "ebb88c4630ae191ba47d98d9a4e4d81055ddecb3df4bb65ae9fad269da447c46"
+      },
+      "hunks": [
+        {
+          "before": "import { componentRawPropExports } from \"./component-raw-prop-exports.ts\";\n",
+          "after": "import { componentRawPropExports } from \"./component-raw-prop-exports.ts\";\nimport { vnodeFunctionPropsExports } from \"./vnode-function-props-exports.ts\";\n"
+        },
+        {
+          "before": "for (const [file, contents] of await componentRawPropExports(root, outputs))\n  outputs.set(file, contents);\n",
+          "after": "for (const [file, contents] of await componentRawPropExports(root, outputs))\n  outputs.set(file, contents);\nfor (const [file, contents] of await vnodeFunctionPropsExports(root, outputs))\n  outputs.set(file, contents);\n"
+        }
+      ]
+    }
+  ],
+  "compiledPreambles": [
+    {
+      "path": "vize_canon::virtual_ts::SHARED_PREAMBLE_DTS",
+      "beforeImage": "tests/_fixtures/tooling/vnode-function-props/before/SHARED_PREAMBLE_DTS.d.ts.txt",
+      "before": {
+        "bytes": 62294,
+        "sha256": "2c0ae45a685c603319b324b5057b278ee216d12e5a5f366ff92c72b6e95409ca"
+      },
+      "after": {
+        "bytes": 62761,
+        "sha256": "615d8f7055c31ec789e48b2b1d74f95bbce34a3b182013298dc559bb92d3997d"
+      },
+      "hunks": [
+        {
+          "before": "export type $IsLibraryGenericExport<C> = C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : '__ctx' extends keyof __R ? true : false : false;\n",
+          "after": "export type $IsLibraryGenericExport<C> = C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : '__ctx' extends keyof __R ? true : false : false;\nexport type $UsesCallableProps<C> = $IsLibraryGenericExport<C> extends true ? true : C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends abstract new (...args: any[]) => any ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : __R extends { type: unknown; props: unknown; key: unknown; children: unknown; component: unknown; el: unknown; shapeFlag: number; patchFlag: number } ? true : false : false;\n"
+        },
+        {
+          "before": "export type $PropChecker<C, P, T> = $IsAny<C> extends true ? (props: { readonly [K in keyof P]: P[K] } & Record<string, unknown>) => void : C extends { __vizeCheck: infer __F } ? $IsAny<__F> extends true ? (props: $ComponentCheckProps<P, T>) => void : unknown extends __F ? (props: $ComponentCheckProps<P, T>) => void : __F extends (...args: any[]) => any ? __F : (props: $ComponentCheckProps<P, T>) => void : $IsLibraryGenericExport<C> extends true ? [keyof { [K in keyof T as string extends K ? never : K]: 0 }] extends [never] ? C | ((props: T) => void) : C : (props: $ComponentCheckProps<P, T>) => void;",
+          "after": "export type $PropChecker<C, P, T> = $IsAny<C> extends true ? (props: { readonly [K in keyof P]: P[K] } & Record<string, unknown>) => void : C extends { __vizeCheck: infer __F } ? $IsAny<__F> extends true ? (props: $ComponentCheckProps<P, T>) => void : unknown extends __F ? (props: $ComponentCheckProps<P, T>) => void : __F extends (...args: any[]) => any ? __F : (props: $ComponentCheckProps<P, T>) => void : $UsesCallableProps<C> extends true ? [keyof { [K in keyof T as string extends K ? never : K]: 0 }] extends [never] ? C | ((props: T) => void) : C : (props: $ComponentCheckProps<P, T>) => void;"
+        }
+      ]
+    },
+    {
+      "path": "vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS",
+      "beforeImage": "tests/_fixtures/tooling/vnode-function-props/before/SHARED_PREAMBLE_STRICT_DTS.d.ts.txt",
+      "before": {
+        "bytes": 62085,
+        "sha256": "6c804c7138b215ce94d69140e71df06deef233b81ac080aaa9fc92a333dce5d0"
+      },
+      "after": {
+        "bytes": 62552,
+        "sha256": "0c14099615f39edd576008da7e544057ea4192360065658a0b6d0772c11f08a4"
+      },
+      "hunks": [
+        {
+          "before": "export type $IsLibraryGenericExport<C> = C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : '__ctx' extends keyof __R ? true : false : false;\n",
+          "after": "export type $IsLibraryGenericExport<C> = C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : '__ctx' extends keyof __R ? true : false : false;\nexport type $UsesCallableProps<C> = $IsLibraryGenericExport<C> extends true ? true : C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends abstract new (...args: any[]) => any ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : __R extends { type: unknown; props: unknown; key: unknown; children: unknown; component: unknown; el: unknown; shapeFlag: number; patchFlag: number } ? true : false : false;\n"
+        },
+        {
+          "before": "export type $PropChecker<C, P, T> = $IsAny<C> extends true ? (props: { readonly [K in keyof P]: P[K] } & Record<string, unknown>) => void : C extends { __vizeCheck: infer __F } ? $IsAny<__F> extends true ? (props: $ComponentCheckProps<P, T>) => void : unknown extends __F ? (props: $ComponentCheckProps<P, T>) => void : __F extends (...args: any[]) => any ? __F : (props: $ComponentCheckProps<P, T>) => void : $IsLibraryGenericExport<C> extends true ? [keyof { [K in keyof T as string extends K ? never : K]: 0 }] extends [never] ? C | ((props: T) => void) : C : (props: $ComponentCheckProps<P, T>) => void;",
+          "after": "export type $PropChecker<C, P, T> = $IsAny<C> extends true ? (props: { readonly [K in keyof P]: P[K] } & Record<string, unknown>) => void : C extends { __vizeCheck: infer __F } ? $IsAny<__F> extends true ? (props: $ComponentCheckProps<P, T>) => void : unknown extends __F ? (props: $ComponentCheckProps<P, T>) => void : __F extends (...args: any[]) => any ? __F : (props: $ComponentCheckProps<P, T>) => void : $UsesCallableProps<C> extends true ? [keyof { [K in keyof T as string extends K ? never : K]: 0 }] extends [never] ? C | ((props: T) => void) : C : (props: $ComponentCheckProps<P, T>) => void;"
+        }
+      ]
+    }
+  ]
+}
