@@ -367,7 +367,7 @@ async function main(): Promise<void> {
       "--test-reporter=tap",
       join(here, "evidence.test.ts"),
     ]),
-    8,
+    9,
   );
   const rustc = decode(
     run("rustc-path", "rustup", ["which", "--toolchain", "1.100.0", "rustc"]).stdout,
