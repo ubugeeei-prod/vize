@@ -16,12 +16,14 @@ pub(super) fn empty() -> ProcessEvidence {
         status: None,
         stdout: Vec::new(),
         stderr: Vec::new(),
+        response: Vec::new(),
         timed_out: false,
         group_drained: false,
         forced_cleanup: false,
         raw_complete: false,
         stdout_bytes: 0,
         stderr_bytes: 0,
+        response_bytes: 0,
     }
 }
 fn issue(kind: TransportIssue, message: impl std::fmt::Display) -> TransportFailure {
@@ -54,6 +56,23 @@ fn group_exists(pid: i32) -> std::io::Result<bool> {
     } else {
         Err(error)
     }
+}
+
+#[cfg(unix)]
+fn check_growth(files: [&File; 3], limit: u64) -> Result<(), TransportFailure> {
+    for file in files {
+        let bytes = file
+            .metadata()
+            .map_err(|error| issue(TransportIssue::Capture, error))?
+            .len();
+        if bytes > limit {
+            return Err(issue(
+                TransportIssue::OutputLimit,
+                "live raw output exceeded the caller's capture bound",
+            ));
+        }
+    }
+    Ok(())
 }
 
 #[cfg(unix)]
@@ -97,11 +116,12 @@ fn run_source(
         stdin.seek(SeekFrom::Start(0))?;
         let stdout = tempfile::tempfile()?;
         let stderr = tempfile::tempfile()?;
+        let response = tempfile::NamedTempFile::new()?;
         let output = stdout.try_clone()?;
         let error = stderr.try_clone()?;
-        Ok::<_, std::io::Error>((stdin, stdout, stderr, output, error))
+        Ok::<_, std::io::Error>((stdin, stdout, stderr, response, output, error))
     })();
-    let (stdin, mut stdout, mut stderr, output, error) = match files {
+    let (stdin, mut stdout, mut stderr, mut response, output, error) = match files {
         Ok(files) => files,
         Err(error) => return (empty(), Some(issue(TransportIssue::Capture, error))),
     };
@@ -116,6 +136,7 @@ fn run_source(
     }
     let mut child = match Command::new(node)
         .args(["--input-type=module-typescript", "--eval", source])
+        .env("VIZE_UPSTREAM_RESPONSE_PATH", response.path())
         .process_group(0)
         .stdin(Stdio::from(stdin))
         .stdout(Stdio::from(output))
@@ -137,6 +158,13 @@ fn run_source(
         if let Ok((bytes, total)) = capture(&mut stderr, options.max_evidence_bytes_per_stream) {
             evidence.stderr = bytes;
             evidence.stderr_bytes = total;
+        }
+        if let Ok((bytes, total)) = capture(
+            response.as_file_mut(),
+            options.max_evidence_bytes_per_stream,
+        ) {
+            evidence.response = bytes;
+            evidence.response_bytes = total;
         }
         return (
             evidence,
@@ -171,30 +199,25 @@ fn run_source(
         // Check actual live file growth, not only the retained snapshot after
         // exit. The group is refused on an observed excess in either stream.
         // The polling interval permits overshoot; this is not a disk quota.
-        match stdout
-            .metadata()
-            .and_then(|out| stderr.metadata().map(|err| (out.len(), err.len())))
-        {
-            Ok((out, err))
-                if out > options.max_evidence_bytes_per_stream
-                    || err > options.max_evidence_bytes_per_stream =>
-            {
-                failure = Some(issue(
-                    TransportIssue::OutputLimit,
-                    "live raw output exceeded the caller's capture bound",
-                ));
-                break;
-            }
-            Ok(_) => {}
-            Err(error) => {
-                failure = Some(issue(TransportIssue::Capture, error));
-                break;
-            }
+        if let Err(error) = check_growth(
+            [&stdout, &stderr, response.as_file()],
+            options.max_evidence_bytes_per_stream,
+        ) {
+            failure = Some(error);
+            break;
         }
         thread::sleep(Duration::from_millis(5));
     }
-    let drain_deadline = Instant::now() + Duration::from_millis(250);
+    let drain_deadline = deadline.min(Instant::now() + Duration::from_millis(250));
     while evidence.status.is_some() && failure.is_none() {
+        if Instant::now() >= deadline {
+            evidence.timed_out = true;
+            failure = Some(issue(
+                TransportIssue::Deadline,
+                "upstream work deadline expired while draining the selected group",
+            ));
+            break;
+        }
         match group_exists(pid) {
             Ok(false) => {
                 evidence.group_drained = true;
@@ -205,6 +228,13 @@ fn run_source(
                 failure = Some(issue(TransportIssue::ProcessGroup, error));
                 break;
             }
+        }
+        if let Err(error) = check_growth(
+            [&stdout, &stderr, response.as_file()],
+            options.max_evidence_bytes_per_stream,
+        ) {
+            failure = Some(error);
+            break;
         }
         if Instant::now() >= drain_deadline {
             failure = Some(issue(
@@ -255,7 +285,14 @@ fn run_source(
             ));
         }
     }
-    finish_capture(evidence, failure, &mut stdout, &mut stderr, options)
+    finish_capture(
+        evidence,
+        failure,
+        &mut stdout,
+        &mut stderr,
+        response.as_file_mut(),
+        options,
+    )
 }
 
 #[cfg(unix)]
@@ -264,19 +301,24 @@ fn finish_capture(
     mut failure: Option<TransportFailure>,
     stdout: &mut File,
     stderr: &mut File,
+    response: &mut File,
     options: &EvaluationOptions,
 ) -> (ProcessEvidence, Option<TransportFailure>) {
     match (
         capture(stdout, options.max_evidence_bytes_per_stream),
         capture(stderr, options.max_evidence_bytes_per_stream),
+        capture(response, options.max_evidence_bytes_per_stream),
     ) {
-        (Ok((out, out_total)), Ok((err, err_total))) => {
+        (Ok((out, out_total)), Ok((err, err_total)), Ok((wire, wire_total))) => {
             evidence.stdout = out;
             evidence.stderr = err;
             evidence.stdout_bytes = out_total;
             evidence.stderr_bytes = err_total;
+            evidence.response = wire;
+            evidence.response_bytes = wire_total;
             let complete = out_total <= options.max_evidence_bytes_per_stream
-                && err_total <= options.max_evidence_bytes_per_stream;
+                && err_total <= options.max_evidence_bytes_per_stream
+                && wire_total <= options.max_evidence_bytes_per_stream;
             evidence.raw_complete = complete && evidence.group_drained && !evidence.forced_cleanup;
             if !complete && failure.is_none() {
                 failure = Some(issue(
@@ -285,7 +327,7 @@ fn finish_capture(
                 ));
             }
         }
-        (out, err) => {
+        (out, err, wire) => {
             if let Ok((bytes, total)) = out {
                 evidence.stdout = bytes;
                 evidence.stdout_bytes = total;
@@ -293,6 +335,10 @@ fn finish_capture(
             if let Ok((bytes, total)) = err {
                 evidence.stderr = bytes;
                 evidence.stderr_bytes = total;
+            }
+            if let Ok((bytes, total)) = wire {
+                evidence.response = bytes;
+                evidence.response_bytes = total;
             }
             if failure.is_none() {
                 failure = Some(issue(

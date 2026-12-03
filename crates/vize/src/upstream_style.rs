@@ -24,12 +24,14 @@ pub struct ProcessEvidence {
     status: Option<ExitStatus>,
     stdout: Vec<u8>,
     stderr: Vec<u8>,
+    response: Vec<u8>,
     timed_out: bool,
     group_drained: bool,
     forced_cleanup: bool,
     raw_complete: bool,
     stdout_bytes: u64,
     stderr_bytes: u64,
+    response_bytes: u64,
 }
 
 impl ProcessEvidence {
@@ -47,6 +49,10 @@ impl ProcessEvidence {
     pub fn stderr(&self) -> &[u8] {
         &self.stderr
     }
+    /// The private wire response is separate from provider stdout and stderr.
+    pub fn response(&self) -> &[u8] {
+        &self.response
+    }
     pub fn timed_out(&self) -> bool {
         self.timed_out
     }
@@ -57,7 +63,7 @@ impl ProcessEvidence {
     pub fn forced_cleanup(&self) -> bool {
         self.forced_cleanup
     }
-    /// Both snapshots are complete only after a natural selected-group drain.
+    /// All three snapshots are complete only after a natural selected-group drain.
     pub fn raw_complete(&self) -> bool {
         self.raw_complete
     }
@@ -66,6 +72,9 @@ impl ProcessEvidence {
     }
     pub fn stderr_bytes(&self) -> u64 {
         self.stderr_bytes
+    }
+    pub fn response_bytes(&self) -> u64 {
+        self.response_bytes
     }
 }
 
@@ -159,7 +168,7 @@ impl EvaluatedStyle<'_> {
 /// Evaluate the whole original body with the project's own installed package.
 ///
 /// The supplied Node executable must support native TypeScript module input
-/// (Node 24+). This opt-in API starts one process per request: that keeps raw
+/// (Node 24.2+). This opt-in API starts one process per request: that keeps raw
 /// diagnostics attributable without intercepting provider loggers. Map creation,
 /// serialization, source association and output retention add unmeasured work
 /// and allocations. Existing build defaults and package-resolution order remain.

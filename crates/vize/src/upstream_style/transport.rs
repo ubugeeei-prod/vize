@@ -78,7 +78,7 @@ pub(super) fn evaluate(
         );
     }
     // Actual raw bytes and status exist before either text/JSON decoding step.
-    let text = match core::str::from_utf8(&process.stdout) {
+    let text = match core::str::from_utf8(&process.response) {
         Ok(text) => text,
         Err(error) => return failure(TransportIssue::Utf8, error, process),
     };

@@ -122,8 +122,8 @@ fn capture(case: &Case, project: &Path, node: &OsStr) -> Result<Value, String> {
     let evidence = evaluation.process();
     let process = json!({
         "status":evidence.status().map(|status| json!({"code":status.code(),"success":status.success(),"display":status.to_compact_string()})),
-        "stdout":evidence.stdout(),"stderr":evidence.stderr(),
-        "stdoutBytes":evidence.stdout_bytes(),"stderrBytes":evidence.stderr_bytes(),
+        "stdout":evidence.stdout(),"stderr":evidence.stderr(),"response":evidence.response(),
+        "stdoutBytes":evidence.stdout_bytes(),"stderrBytes":evidence.stderr_bytes(),"responseBytes":evidence.response_bytes(),
         "timedOut":evidence.timed_out(),"groupDrained":evidence.group_drained(),
         "forcedCleanup":evidence.forced_cleanup(),"rawComplete":evidence.raw_complete(),
     });

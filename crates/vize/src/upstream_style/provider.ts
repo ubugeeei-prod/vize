@@ -1,7 +1,7 @@
-// Embedded opt-in Node 24+ entry. The existing build bridge remains separate.
-import { readFileSync } from "node:fs";
+// Embedded opt-in Node 24.2+ entry. The existing build bridge remains separate.
+import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { dirname, isAbsolute, resolve } from "node:path";
+import { dirname, isAbsolute, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
@@ -256,7 +256,10 @@ async function compile(tool: unknown, request: Request): Promise<Json> {
       {
         filename: request.file,
         paths: [dir],
-        sourceMap: { outputSourceFiles: true, sourceMapBasepath: dir },
+        sourceMap: {
+          outputSourceFiles: true,
+          sourceMapBasepath: dir.endsWith(sep) ? dir : dir + sep,
+        },
       },
     ]);
     const result = object(
@@ -290,6 +293,9 @@ async function main(): Promise<void> {
   const decoded = new TextDecoder("utf-8", { fatal: true }).decode(rawRequest);
   const parsed: unknown = JSON.parse(decoded);
   const request = input(parsed);
+  const response = process.env.VIZE_UPSTREAM_RESPONSE_PATH;
+  if (response === undefined || !isAbsolute(response))
+    throw new Error("Missing private response path");
   const selected = load(request);
   let outcome: Json;
   if ("packages" in selected) outcome = { kind: "unavailable", packages: selected.packages };
@@ -305,7 +311,10 @@ async function main(): Promise<void> {
       outcome = { kind: "failed", provider: selected.identity, error: diagnostic(error.original) };
     }
   }
-  process.stdout.write(
+  // Upstream plugins/debug functions own stdout too. Never mix their logs with
+  // the wire response; Rust retains all three bounded byte streams separately.
+  writeFileSync(
+    response,
     JSON.stringify({ schema: "vize-original-upstream-style-v1", request, outcome }),
   );
 }
