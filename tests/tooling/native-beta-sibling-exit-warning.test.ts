@@ -298,6 +298,34 @@ test("serialized, borrowed and coherently mutated original endpoints cannot self
   const cloned = await siblingWarningArgs();
   cloned[5] = { ...cloned[5] };
   assert.throws(() => observeWindow(cloned), assert.AssertionError);
+  for (const mode of [
+    "copied trace",
+    "mutated original thread map",
+    "mutated original row before owner",
+  ] as const) {
+    const args = await siblingWarningArgs("sibling-teardown", 0, (trace) => {
+      if (mode === "copied trace") {
+        const copied = { ...trace, threads: new Map(trace.threads) };
+        copied.threads.set(44, 42);
+        return copied;
+      }
+      if (mode === "mutated original thread map") trace.threads.set(44, 42);
+      else {
+        const warning = trace.unknownWrites[0];
+        assert.ok(warning);
+        warning.rawArguments = "changed before owner registration";
+      }
+      return trace;
+    });
+    assert.throws(() => observeWindow(args), /original parsed terminal owner/, mode);
+    assert.throws(
+      () => observeRegisteredUnavailableRootWarning(...args),
+      /original parsed terminal owner/,
+      mode,
+    );
+    // The old public owner factory still returns row-only observations for synthetic inputs.
+    assert.equal(args[5].nativeOwner, 41);
+  }
 });
 test("result, payload, source and transcript mutations retain all existing refusal gates", async () => {
   const mutations: Array<[string, (args: Args) => void]> = [

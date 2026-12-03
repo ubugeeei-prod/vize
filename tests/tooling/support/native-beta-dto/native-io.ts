@@ -529,7 +529,7 @@ export async function readNativeTrace(
       executable,
       "SDK execve handoff requires separate process-generation authority",
     );
-  return {
+  const trace = {
     files,
     threads,
     exits,
@@ -545,6 +545,8 @@ export async function readNativeTrace(
     execveHandoffs,
     mergedTrace: merged?.receipt ?? null,
   };
+  rememberOriginalExitWindowTrace(trace);
+  return trace;
 }
 
 export function nativeThreadOwner(threads: ReadonlyMap<number, number>, tid: number): number {
@@ -570,6 +572,80 @@ const exitWindowOwners = new WeakMap<
     warningValues: readonly UnknownNativeWrite[];
   }
 >();
+type ParsedNativeTrace = Awaited<ReturnType<typeof readNativeTrace>>;
+const exitWindowTraces = new WeakMap<
+  object,
+  {
+    threads: ParsedNativeTrace["threads"];
+    exits: ParsedNativeTrace["exits"];
+    files: ParsedNativeTrace["files"];
+    leaders: ParsedNativeTrace["leaders"];
+    provenance: string;
+    threadExits: ParsedNativeTrace["threadExits"];
+    exitValues: readonly NativeThreadExit[];
+    exitGroups: ParsedNativeTrace["exitGroups"];
+    groupValues: readonly NativeExitGroup[];
+    unknownWrites: ParsedNativeTrace["unknownWrites"];
+    warningValues: readonly UnknownNativeWrite[];
+  }
+>();
+function exitWindowTraceProvenance(trace: ParsedNativeTrace): string {
+  return JSON.stringify({
+    files: trace.files,
+    threads: [...trace.threads],
+    exits: [...trace.exits],
+    leaders: trace.leaders,
+    mergedTrace: trace.mergedTrace,
+  });
+}
+function rememberOriginalExitWindowTrace(trace: ParsedNativeTrace): void {
+  exitWindowTraces.set(trace, {
+    threads: trace.threads,
+    exits: trace.exits,
+    files: trace.files,
+    leaders: trace.leaders,
+    provenance: exitWindowTraceProvenance(trace),
+    threadExits: trace.threadExits,
+    exitValues: [...trace.threadExits],
+    exitGroups: trace.exitGroups,
+    groupValues: [...trace.exitGroups],
+    unknownWrites: trace.unknownWrites,
+    warningValues: [...trace.unknownWrites],
+  });
+}
+function isOriginalExitWindowTrace(trace: ParsedNativeTrace): boolean {
+  const original = exitWindowTraces.get(trace);
+  if (
+    !original ||
+    trace.threads !== original.threads ||
+    trace.exits !== original.exits ||
+    trace.files !== original.files ||
+    trace.leaders !== original.leaders ||
+    exitWindowTraceProvenance(trace) !== original.provenance
+  )
+    return false;
+  for (const [kind, rows, reference, values] of [
+    ["thread-exit", trace.threadExits, original.threadExits, original.exitValues],
+    ["exit-group", trace.exitGroups, original.exitGroups, original.groupValues],
+    ["unknown-write", trace.unknownWrites, original.unknownWrites, original.warningValues],
+  ] as const) {
+    if (rows !== reference || rows.length !== values.length) return false;
+    for (const [index, row] of rows.entries()) {
+      if (row !== values[index]) return false;
+      const bound = exitWindowRows.get(row);
+      if (!bound) return false;
+      const current = exitWindowIdentity(kind, row);
+      if (
+        JSON.stringify({ ...current, mergedEntry: undefined, completion: undefined }) !==
+          JSON.stringify({ ...bound, mergedEntry: undefined, completion: undefined }) ||
+        current.mergedEntry !== bound.mergedEntry ||
+        current.completion !== bound.completion
+      )
+        return false;
+    }
+  }
+  return true;
+}
 /** A mutable/serialized forest cannot mint the new historical teardown authority. */
 export function requireOriginalNativeExitWindowOwner(
   owner: ReturnType<typeof nativeOwnerTerminalState>,
@@ -607,16 +683,20 @@ export function nativeOwnerTerminalState(
     zeroCapacityReads: trace.zeroCapacityReads.filter((row) => owned(row.tid)),
     unfinishedOperations: trace.unfinishedOperations.filter((row) => owned(row.tid)),
   };
-  exitWindowOwners.set(owner, {
-    nativeOwner,
-    members: owner.members,
-    memberValues: owner.members.map((row) => Object.freeze({ ...row })),
-    threadExits: owner.threadExits,
-    exitValues: [...owner.threadExits],
-    exitGroups: owner.exitGroups,
-    groupValues: [...owner.exitGroups],
-    unknownWrites: owner.unknownWrites,
-    warningValues: [...owner.unknownWrites],
-  });
+  if (
+    isOriginalExitWindowTrace(trace) &&
+    trace.leaders.some((row) => row.pid === nativeOwner && row.lsp)
+  )
+    exitWindowOwners.set(owner, {
+      nativeOwner,
+      members: owner.members,
+      memberValues: owner.members.map((row) => Object.freeze({ ...row })),
+      threadExits: owner.threadExits,
+      exitValues: [...owner.threadExits],
+      exitGroups: owner.exitGroups,
+      groupValues: [...owner.exitGroups],
+      unknownWrites: owner.unknownWrites,
+      warningValues: [...owner.unknownWrites],
+    });
   return owner;
 }

@@ -23,6 +23,9 @@ function frame(packet: Packet): Buffer {
 export async function siblingWarningArgs(
   relation: Relation = "sibling-teardown",
   clockOffset = 0,
+  beforeOwner?: (
+    trace: Awaited<ReturnType<typeof readNativeTrace>>,
+  ) => Awaited<ReturnType<typeof readNativeTrace>>,
 ): Promise<Parameters<typeof observeRegisteredUnavailableRootWarning>> {
   const fixture = inflightFixture();
   fixture.server.push({
@@ -107,7 +110,7 @@ export async function siblingWarningArgs(
       fixture.context,
       trace.records,
       trace.eofReads,
-      nativeOwnerTerminalState(trace, 41),
+      nativeOwnerTerminalState(beforeOwner ? beforeOwner(trace) : trace, 41),
       fixture.api,
     ];
   } finally {
