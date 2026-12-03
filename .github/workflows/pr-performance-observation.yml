@@ -30,32 +30,96 @@ jobs:
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 35
     steps:
+      - name: Anchor immutable work, archive and upload deadlines before checkout
+        id: first_budget
+        timeout-minutes: 1
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -o noclobber
+          anchor=$(date +%s%3N)
+          work=$((anchor + 25 * 60000))
+          archive=$((anchor + 32 * 60000))
+          job=$((anchor + 35 * 60000))
+          ledger="$RUNNER_TEMP/tsrx-first-budget-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${GITHUB_JOB}-${BENCH_PROFILE:-library}.json"
+          printf '{"schema":1,"anchorMs":%s,"workDeadlineMs":%s,"archiveDeadlineMs":%s,"jobDeadlineMs":%s,"jobMinutes":35}\n' "$anchor" "$work" "$archive" "$job" > "$ledger"
+          printf "TSRX_OBSERVER_ANCHOR_MS=%s\nTSRX_OBSERVER_WORK_DEADLINE_MS=%s\nTSRX_OBSERVER_ARCHIVE_DEADLINE_MS=%s\nTSRX_OBSERVER_JOB_DEADLINE_MS=%s\nTSRX_OBSERVER_BUDGET_LEDGER=%s\n" "$anchor" "$work" "$archive" "$job" "$ledger" >> "$GITHUB_ENV"
+      - name: Guard absolute work window before action
+        id: guard_library_01
+        timeout-minutes: 1
+        shell: bash
+        run: |
+          set -euo pipefail
+          remaining=$(( (TSRX_OBSERVER_WORK_DEADLINE_MS - $(date +%s%3N) - 10000) / 60000 ))
+          test "$remaining" -ge 1
+          echo "minutes=$remaining" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        timeout-minutes: ${{ fromJSON(steps.guard_library_01.outputs.minutes || '1') }}
         with:
           persist-credentials: false
+      - name: Guard absolute work window before action
+        id: guard_library_02
+        timeout-minutes: 1
+        shell: bash
+        run: |
+          set -euo pipefail
+          remaining=$(( (TSRX_OBSERVER_WORK_DEADLINE_MS - $(date +%s%3N) - 10000) / 60000 ))
+          test "$remaining" -ge 1
+          echo "minutes=$remaining" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        timeout-minutes: ${{ fromJSON(steps.guard_library_02.outputs.minutes || '1') }}
         with:
           ref: ${{ inputs.base_sha }}
           fetch-depth: 2
           path: base
           persist-credentials: false
+      - name: Guard absolute work window before action
+        id: guard_library_03
+        timeout-minutes: 1
+        shell: bash
+        run: |
+          set -euo pipefail
+          remaining=$(( (TSRX_OBSERVER_WORK_DEADLINE_MS - $(date +%s%3N) - 10000) / 60000 ))
+          test "$remaining" -ge 1
+          echo "minutes=$remaining" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        timeout-minutes: ${{ fromJSON(steps.guard_library_03.outputs.minutes || '1') }}
         with:
           ref: ${{ inputs.head_sha }}
           fetch-depth: 9
           path: head
           persist-credentials: false
+      - name: Guard absolute work window before action
+        id: guard_library_04
+        timeout-minutes: 1
+        shell: bash
+        run: |
+          set -euo pipefail
+          remaining=$(( (TSRX_OBSERVER_WORK_DEADLINE_MS - $(date +%s%3N) - 10000) / 60000 ))
+          test "$remaining" -ge 1
+          echo "minutes=$remaining" >> "$GITHUB_OUTPUT"
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        timeout-minutes: ${{ fromJSON(steps.guard_library_04.outputs.minutes || '1') }}
         with:
           toolchain: "1.100.0"
           components: rustfmt
+      - name: Guard absolute work window before action
+        id: guard_library_05
+        timeout-minutes: 1
+        shell: bash
+        run: |
+          set -euo pipefail
+          remaining=$(( (TSRX_OBSERVER_WORK_DEADLINE_MS - $(date +%s%3N) - 10000) / 60000 ))
+          test "$remaining" -ge 1
+          echo "minutes=$remaining" >> "$GITHUB_OUTPUT"
       - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
+        timeout-minutes: ${{ fromJSON(steps.guard_library_05.outputs.minutes || '1') }}
         with:
           version: "1.8.0"
           node-version-file: package.json
           run-install: false
       - name: Install one source-pinned physical runtime provider
-        run: vp install --frozen-lockfile --prefer-offline
+        run: node tools/benchmarks/scripts/tsrx-observation/phase-driver.ts work tsrx-setup-evidence/vp-install vp install --frozen-lockfile --prefer-offline
       - name: Refuse malformed UTF-8 after preserving raw stream and native cache evidence
         env:
           TSRX_PROTOCOL_EVIDENCE: ${{ github.workspace }}/tsrx-protocol-evidence
@@ -67,21 +131,68 @@ jobs:
       - name: Require actual source and lock custody and positive correctness counts
         run: node tools/benchmarks/scripts/tsrx-qualified-correctness.ts
       - name: Install whole-process instruction counter
-        run: sudo apt-get update -qq && sudo apt-get install --no-install-recommends -y valgrind
+        run: |
+          node tools/benchmarks/scripts/tsrx-observation/phase-driver.ts work tsrx-setup-evidence/apt-update sudo apt-get update -qq
+          node tools/benchmarks/scripts/tsrx-observation/phase-driver.ts work tsrx-setup-evidence/apt-install sudo apt-get install --no-install-recommends -y valgrind
       - name: Compare both optimized public API profiles with exact packets and matched A/A controls
         run: |
           BENCH_PROFILE=ci-opt node tools/benchmarks/scripts/tsrx-empty-profile.ts
           mv tsrx-empty-evidence tsrx-empty-evidence-ci-opt
           BENCH_PROFILE=release node tools/benchmarks/scripts/tsrx-empty-profile.ts
           mv tsrx-empty-evidence tsrx-empty-evidence-release
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      - name: Guard the fixed archive window
+        id: guard_archive
         if: always()
+        timeout-minutes: 1
+        shell: bash
+        run: |
+          set -euo pipefail
+          remaining=$(( (TSRX_OBSERVER_ARCHIVE_DEADLINE_MS - $(date +%s%3N) - 10000) / 60000 ))
+          test "$remaining" -ge 1
+          test "$remaining" -le 7 || remaining=7
+          step_deadline=$(( $(date +%s%3N) + remaining * 60000 - 10000 ))
+          test "$step_deadline" -le "$TSRX_OBSERVER_ARCHIVE_DEADLINE_MS"
+          echo "TSRX_OBSERVER_ARCHIVE_STEP_DEADLINE_MS=$step_deadline" >> "$GITHUB_ENV"
+          echo "minutes=$remaining" >> "$GITHUB_OUTPUT"
+      - name: Rescue original failed roots and canonical images, then package raw evidence
+        if: always() && steps.guard_archive.outputs.minutes != ''
+        timeout-minutes: ${{ fromJSON(steps.guard_archive.outputs.minutes || '1') }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -o noclobber
+          helper=tools/benchmarks/scripts/tsrx-observation/archive-rescue.ts
+          if test -f "$helper" && node -e 'if (Number(process.versions.node.split(".")[0]) < 24) process.exit(1)'; then
+            node "$helper" "tsrx-library-evidence.tgz"
+          else
+            mkdir -p tsrx-archive-evidence
+            printf '%s\n' '{"qualified":false,"error":"source archive helper or Node 24 unavailable; bootstrap custody only; HOLD"}' > tsrx-archive-evidence/bootstrap-failure.json
+            cp -- "$TSRX_OBSERVER_BUDGET_LEDGER" tsrx-archive-evidence/first-step-budget.bin
+            remaining=$(( (TSRX_OBSERVER_ARCHIVE_STEP_DEADLINE_MS - $(date +%s%3N)) / 1000 - 5 ))
+            test "$remaining" -gt 0
+            test ! -e tsrx-library-evidence.tgz
+            timeout --signal=TERM --kill-after=2s "${remaining}s" tar -czf "tsrx-library-evidence.tgz" tsrx-archive-evidence
+            exit 1
+          fi
+      - name: Guard upload reserve before action
+        id: guard_library_06
+        if: always()
+        timeout-minutes: 1
+        shell: bash
+        run: |
+          set -euo pipefail
+          remaining=$(( (TSRX_OBSERVER_JOB_DEADLINE_MS - $(date +%s%3N) - 10000) / 60000 ))
+          test "$remaining" -ge 1
+          test "$remaining" -le 3 || remaining=3
+          echo "minutes=$remaining" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        timeout-minutes: ${{ fromJSON(steps.guard_library_06.outputs.minutes || '1') }}
+        if: always() && steps.guard_library_06.outputs.minutes != ''
         with:
           name: tsrx-composed-library-evidence
           path: |
-            tsrx-protocol-evidence
-            tsrx-functional-evidence
-            tsrx-empty-evidence*
+            tsrx-library-evidence.tgz
+            tsrx-archive-evidence
           if-no-files-found: error
           retention-days: 14
   cli:
@@ -97,42 +208,139 @@ jobs:
     env:
       BENCH_PROFILE: ${{ matrix.profile }}
     steps:
+      - name: Anchor immutable work, archive and upload deadlines before checkout
+        id: first_budget
+        timeout-minutes: 1
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -o noclobber
+          anchor=$(date +%s%3N)
+          work=$((anchor + 50 * 60000))
+          archive=$((anchor + 57 * 60000))
+          job=$((anchor + 60 * 60000))
+          ledger="$RUNNER_TEMP/tsrx-first-budget-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${GITHUB_JOB}-${BENCH_PROFILE:-library}.json"
+          printf '{"schema":1,"anchorMs":%s,"workDeadlineMs":%s,"archiveDeadlineMs":%s,"jobDeadlineMs":%s,"jobMinutes":60}\n' "$anchor" "$work" "$archive" "$job" > "$ledger"
+          printf "TSRX_OBSERVER_ANCHOR_MS=%s\nTSRX_OBSERVER_WORK_DEADLINE_MS=%s\nTSRX_OBSERVER_ARCHIVE_DEADLINE_MS=%s\nTSRX_OBSERVER_JOB_DEADLINE_MS=%s\nTSRX_OBSERVER_BUDGET_LEDGER=%s\n" "$anchor" "$work" "$archive" "$job" "$ledger" >> "$GITHUB_ENV"
+      - name: Guard absolute work window before action
+        id: guard_cli_01
+        timeout-minutes: 1
+        shell: bash
+        run: |
+          set -euo pipefail
+          remaining=$(( (TSRX_OBSERVER_WORK_DEADLINE_MS - $(date +%s%3N) - 10000) / 60000 ))
+          test "$remaining" -ge 1
+          echo "minutes=$remaining" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        timeout-minutes: ${{ fromJSON(steps.guard_cli_01.outputs.minutes || '1') }}
         with:
           persist-credentials: false
+      - name: Guard absolute work window before action
+        id: guard_cli_02
+        timeout-minutes: 1
+        shell: bash
+        run: |
+          set -euo pipefail
+          remaining=$(( (TSRX_OBSERVER_WORK_DEADLINE_MS - $(date +%s%3N) - 10000) / 60000 ))
+          test "$remaining" -ge 1
+          echo "minutes=$remaining" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        timeout-minutes: ${{ fromJSON(steps.guard_cli_02.outputs.minutes || '1') }}
         with:
           ref: ${{ inputs.base_sha }}
           fetch-depth: 2
           path: base
           persist-credentials: false
+      - name: Guard absolute work window before action
+        id: guard_cli_03
+        timeout-minutes: 1
+        shell: bash
+        run: |
+          set -euo pipefail
+          remaining=$(( (TSRX_OBSERVER_WORK_DEADLINE_MS - $(date +%s%3N) - 10000) / 60000 ))
+          test "$remaining" -ge 1
+          echo "minutes=$remaining" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        timeout-minutes: ${{ fromJSON(steps.guard_cli_03.outputs.minutes || '1') }}
         with:
           ref: ${{ inputs.head_sha }}
           fetch-depth: 9
           path: head
           persist-credentials: false
+      - name: Guard absolute work window before action
+        id: guard_cli_04
+        timeout-minutes: 1
+        shell: bash
+        run: |
+          set -euo pipefail
+          remaining=$(( (TSRX_OBSERVER_WORK_DEADLINE_MS - $(date +%s%3N) - 10000) / 60000 ))
+          test "$remaining" -ge 1
+          echo "minutes=$remaining" >> "$GITHUB_OUTPUT"
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        timeout-minutes: ${{ fromJSON(steps.guard_cli_04.outputs.minutes || '1') }}
         with:
           toolchain: "1.100.0"
           targets: x86_64-unknown-linux-gnu
+      - name: Guard absolute work window before action
+        id: guard_cli_05
+        if: matrix.profile == 'ci-opt'
+        timeout-minutes: 1
+        shell: bash
+        run: |
+          set -euo pipefail
+          remaining=$(( (TSRX_OBSERVER_WORK_DEADLINE_MS - $(date +%s%3N) - 10000) / 60000 ))
+          test "$remaining" -ge 1
+          echo "minutes=$remaining" >> "$GITHUB_OUTPUT"
       - uses: ./.github/actions/setup-wild-http-recovery
+        timeout-minutes: ${{ fromJSON(steps.guard_cli_05.outputs.minutes || '1') }}
         if: matrix.profile == 'ci-opt'
         with:
           wild-version: "0.9.0"
+      - name: Guard absolute work window before action
+        id: guard_cli_06
+        if: matrix.profile == 'release'
+        timeout-minutes: 1
+        shell: bash
+        run: |
+          set -euo pipefail
+          remaining=$(( (TSRX_OBSERVER_WORK_DEADLINE_MS - $(date +%s%3N) - 10000) / 60000 ))
+          test "$remaining" -ge 1
+          echo "minutes=$remaining" >> "$GITHUB_OUTPUT"
       - uses: goto-bus-stop/setup-zig@abea47f85e598557f500fa1fd2ab7464fcb39406
+        timeout-minutes: ${{ fromJSON(steps.guard_cli_06.outputs.minutes || '1') }}
         if: matrix.profile == 'release'
         with:
           version: "0.15.1"
-      - uses: ./.github/actions/setup-cargo-zigbuild
+      - name: Guard absolute work window before action
+        id: guard_cli_07
         if: matrix.profile == 'release'
+        timeout-minutes: 1
+        shell: bash
+        run: |
+          set -euo pipefail
+          remaining=$(( (TSRX_OBSERVER_WORK_DEADLINE_MS - $(date +%s%3N) - 10000) / 60000 ))
+          test "$remaining" -ge 1
+          echo "minutes=$remaining" >> "$GITHUB_OUTPUT"
+      - uses: ./.github/actions/setup-cargo-zigbuild
+        timeout-minutes: ${{ fromJSON(steps.guard_cli_07.outputs.minutes || '1') }}
+        if: matrix.profile == 'release'
+      - name: Guard absolute work window before action
+        id: guard_cli_08
+        timeout-minutes: 1
+        shell: bash
+        run: |
+          set -euo pipefail
+          remaining=$(( (TSRX_OBSERVER_WORK_DEADLINE_MS - $(date +%s%3N) - 10000) / 60000 ))
+          test "$remaining" -ge 1
+          echo "minutes=$remaining" >> "$GITHUB_OUTPUT"
       - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
+        timeout-minutes: ${{ fromJSON(steps.guard_cli_08.outputs.minutes || '1') }}
         with:
           version: "1.8.0"
           node-version-file: package.json
           run-install: false
       - name: Install one source-pinned physical runtime provider
-        run: vp install --frozen-lockfile --prefer-offline
+        run: node tools/benchmarks/scripts/tsrx-observation/phase-driver.ts work tsrx-setup-evidence/vp-install vp install --frozen-lockfile --prefer-offline
       - name: Verify retired-language ratchet against the frozen base
         run: |
           git fetch --no-tags ./base/.git "$BASE_SHA"
@@ -145,13 +353,58 @@ jobs:
         run: node tools/benchmarks/scripts/tsrx-qualified-cli-parity.ts
       - name: Verify complete output packets and measure alternating CLI processes with identical-binary controls
         run: node tools/benchmarks/scripts/tsrx-cli-profile.ts
-      - name: Package evidence without dependency trees or Cargo targets
+      - name: Guard the fixed archive window
+        id: guard_archive
         if: always()
-        run: tar -czf tsrx-cli-evidence-${{ matrix.profile }}.tgz tsrx-cli-evidence tsrx-functional-evidence
+        timeout-minutes: 1
+        shell: bash
+        run: |
+          set -euo pipefail
+          remaining=$(( (TSRX_OBSERVER_ARCHIVE_DEADLINE_MS - $(date +%s%3N) - 10000) / 60000 ))
+          test "$remaining" -ge 1
+          test "$remaining" -le 7 || remaining=7
+          step_deadline=$(( $(date +%s%3N) + remaining * 60000 - 10000 ))
+          test "$step_deadline" -le "$TSRX_OBSERVER_ARCHIVE_DEADLINE_MS"
+          echo "TSRX_OBSERVER_ARCHIVE_STEP_DEADLINE_MS=$step_deadline" >> "$GITHUB_ENV"
+          echo "minutes=$remaining" >> "$GITHUB_OUTPUT"
+      - name: Rescue original failed roots and canonical images, then package raw evidence
+        if: always() && steps.guard_archive.outputs.minutes != ''
+        timeout-minutes: ${{ fromJSON(steps.guard_archive.outputs.minutes || '1') }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -o noclobber
+          helper=tools/benchmarks/scripts/tsrx-observation/archive-rescue.ts
+          if test -f "$helper" && node -e 'if (Number(process.versions.node.split(".")[0]) < 24) process.exit(1)'; then
+            node "$helper" "tsrx-cli-evidence-${{ matrix.profile }}.tgz"
+          else
+            mkdir -p tsrx-archive-evidence
+            printf '%s\n' '{"qualified":false,"error":"source archive helper or Node 24 unavailable; bootstrap custody only; HOLD"}' > tsrx-archive-evidence/bootstrap-failure.json
+            cp -- "$TSRX_OBSERVER_BUDGET_LEDGER" tsrx-archive-evidence/first-step-budget.bin
+            remaining=$(( (TSRX_OBSERVER_ARCHIVE_STEP_DEADLINE_MS - $(date +%s%3N)) / 1000 - 5 ))
+            test "$remaining" -gt 0
+            test ! -e tsrx-cli-evidence-${{ matrix.profile }}.tgz
+            timeout --signal=TERM --kill-after=2s "${remaining}s" tar -czf "tsrx-cli-evidence-${{ matrix.profile }}.tgz" tsrx-archive-evidence
+            exit 1
+          fi
+      - name: Guard upload reserve before action
+        id: guard_cli_09
+        if: always()
+        timeout-minutes: 1
+        shell: bash
+        run: |
+          set -euo pipefail
+          remaining=$(( (TSRX_OBSERVER_JOB_DEADLINE_MS - $(date +%s%3N) - 10000) / 60000 ))
+          test "$remaining" -ge 1
+          test "$remaining" -le 3 || remaining=3
+          echo "minutes=$remaining" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        if: always()
+        timeout-minutes: ${{ fromJSON(steps.guard_cli_09.outputs.minutes || '1') }}
+        if: always() && steps.guard_cli_09.outputs.minutes != ''
         with:
           name: tsrx-cli-evidence-${{ matrix.profile }}
-          path: tsrx-cli-evidence-${{ matrix.profile }}.tgz
+          path: |
+            tsrx-cli-evidence-${{ matrix.profile }}.tgz
+            tsrx-archive-evidence
           if-no-files-found: error
           retention-days: 14
