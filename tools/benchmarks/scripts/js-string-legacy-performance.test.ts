@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { accept, FIXTURES, ITERATIONS, measurement, OBSERVER, processPlan, quantile, SAMPLES, statistics } from "./js-string-legacy-performance.ts";
+import { identicalImages, accept, FIXTURES, ITERATIONS, measurement, OBSERVER, processPlan, quantile, SAMPLES, statistics } from "./js-string-legacy-performance.ts";
 function report() { return { schema: 1, iterations: ITERATIONS, warmups: 5, samplesNs: Array.from({ length: SAMPLES }, (_, i) => 100 + i), outputs: FIXTURES.map((input) => ({ input, output: "PFX" + JSON.stringify(input) })), allocationCalls: 0, reallocations: 0, allocatedBytes: 0 }; }
 test("legacy observer uses unchanged old API only and fixed raw sample protocol", () => { assert(OBSERVER.includes("push_js_string_literal")); assert(!OBSERVER.includes("JsStringValue")); assert(!OBSERVER.includes("push_js_string_value_literal")); assert.equal(measurement(JSON.stringify(report())).samplesNs.length, 60); });
 test("measurement refuses allocation, reallocation or allocated byte", () => { for (const key of ["allocationCalls", "reallocations", "allocatedBytes"] as const) { const r = report(); r[key] = 1; assert.throws(() => measurement(JSON.stringify(r))); } });
@@ -13,3 +13,12 @@ test("equal observations pass and any candidate point slowdown refuses", () => {
 test("tail regression refuses even when candidate p50 is unchanged", () => { const rows = processPlan().map((plan) => ({ plan, measurement: { samplesNs: Array(60).fill(100) as number[], outputs: [] } })); for (const row of rows) if (row.plan.side === "head") row.measurement.samplesNs.fill(110, 50); const result = statistics(rows); assert.equal(result.p50.abba.point, 1); assert(result.p95.abba.point > 1); assert.throws(() => accept(result)); });
 test("A/A drift and candidate uncertainty refuse even favorable point estimates", () => { const rows = processPlan().map((plan) => ({ plan, measurement: { samplesNs: Array(60).fill(100) as number[], outputs: [] } })); for (const row of rows) if (row.plan.family === "aa" && row.plan.position === 1) row.measurement.samplesNs.fill(102); assert.throws(() => accept(statistics(rows))); const uncertain = processPlan().map((plan) => ({ plan, measurement: { samplesNs: Array(60).fill(plan.side === "head" ? (plan.block % 2 ? 105 : 90) : 100) as number[], outputs: [] } })); assert(statistics(uncertain).p50.abba.point < 1); assert.throws(() => accept(statistics(uncertain))); });
 test("statistics refuses reordered, missing or extra measurements", () => { const rows = processPlan().map((plan) => ({ plan, measurement: { samplesNs: Array(60).fill(100) as number[], outputs: [] } })); assert.throws(() => statistics(rows.slice(1))); assert.throws(() => statistics([...rows].reverse())); assert.throws(() => statistics([...rows, ...rows])); });
+
+test("complete-image gate accepts exact bytes and refuses single-byte or length changes", () => {
+  const source = Uint8Array.of(0x7f, 0x45, 0x4c, 0x46, 1, 2, 3);
+  assert.equal(identicalImages(source, source.slice()).bytes, source.byteLength);
+  const changed = source.slice(); changed[6] = 4;
+  assert.throws(() => identicalImages(source, changed));
+  assert.throws(() => identicalImages(source, source.subarray(0, 6)));
+  assert.throws(() => identicalImages(new Uint8Array(), new Uint8Array()));
+});

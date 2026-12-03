@@ -1,6 +1,6 @@
 {
-  "source": "3b72d96cf408d3b51a66b244b8c32aa59a20b56d",
-  "sourceTree": "97e14ee6bf6b57f30f1759d716c11145d816cf87",
+  "source": "1f2db64a0007b134e895b2e6af915c5159c5af81",
+  "sourceTree": "0134e8fd4aaa71b26bb5f238b86771ad0036db2e",
   "base": "ec062b5343ba8ce917b3c621124f6516ae05a0cb",
   "baseTree": "a7e0b7a399d5a09a0af354ac6f5a958b99b2f391",
   "rows": [
@@ -228,7 +228,7 @@
     {
       "path": "davinci/vize_l0/src/js_string.rs",
       "beforeSha256": "3865cce2121c552e2975dfe16dc9a693297cc7f3befa82ca6d21c6c20be5dd07",
-      "sha256": "fb061b5547a7ead18cde52d85b693ae2b261eb7b618236379e10aed0e4007b71",
+      "sha256": "983ab1caa37bb7c77bda5c0a9867b4bd8dfc07933e16bd6cfa496d4fbb42a9e5",
       "oldTests": [],
       "newTests": []
     },
@@ -275,6 +275,13 @@
           "ignored": false
         }
       ]
+    },
+    {
+      "path": "davinci/vize_l0/src/js_string/value.rs",
+      "beforeSha256": null,
+      "sha256": "d34d6ca938d3d6affa1bc85621d4a48fe7cbb04dd5b5cd03eecf5be62ba74996",
+      "oldTests": [],
+      "newTests": []
     },
     {
       "path": "davinci/vize_l0/src/ts_emit.rs",
@@ -487,7 +494,7 @@
   ],
   "oldTests": 49,
   "oldIgnored": 1,
-  "patchSha256": "7ba31c2373d2cf3655ab917cdd5d120eb51b85d2033827655d98affe68d6d3b3",
+  "patchSha256": "927640b6a93c8a1b50a534cbce804a7b384a5ad750a5577cee15d24da79263b4",
   "legacyFunctionsByteIdentical": [
     "push_js_string_literal",
     "push_control_escape"

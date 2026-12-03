@@ -10,7 +10,7 @@ import { array, firstAllowedCpu, number, object, parseJson, requiredEnv, sha256,
 import type { JsonObject } from "./patina-profile-support.ts";
 
 export const BASE = "ec062b5343ba8ce917b3c621124f6516ae05a0cb";
-export const HEAD = "3b72d96cf408d3b51a66b244b8c32aa59a20b56d";
+export const HEAD = "1f2db64a0007b134e895b2e6af915c5159c5af81";
 export const SAMPLES = 60;
 export const ITERATIONS = 20_000;
 export const FIXTURES = ["", "plain ASCII path/name/value 0123456789", "雪😀\u2028\u2029", "\0\u0001\b\t\n\f\r\"\\", "�D800", "begin:" + "abcdefghijklmnopqrstuvwxyz0123456789".repeat(8) + ":end"];
@@ -164,12 +164,20 @@ export function accept(result: ReturnType<typeof statistics>): void {
   }
 }
 
+export function identicalImages(base: Uint8Array, head: Uint8Array): { bytes: number; sha256: string } {
+  assert(base.byteLength > 0); assert.equal(head.byteLength, base.byteLength);
+  const baseHash = sha256(base), headHash = sha256(head);
+  assert.equal(headHash, baseHash, "complete default release observer images must be byte-identical; no wall gate is waived");
+  return { bytes: base.byteLength, sha256: baseHash };
+}
+
 async function main(): Promise<void> {
   const root = resolve(requiredEnv("GITHUB_WORKSPACE")), out = join(root, "js-string-legacy-performance"); mkdirSync(out, { recursive: true });
   const startedSeconds = Number(requiredEnv("VIZE_QUALIFICATION_STARTED_SECONDS")); assert(Number.isSafeInteger(startedSeconds) && startedSeconds > 0);
   const deadlineAtMs = startedSeconds * 1000 + 31 * 60 * 1000;
+  const imageOnly = process.argv.includes("--image-only");
   const commands: CommandEvidence[] = [], results: { plan: ProcessPlan; measurement: Measurement }[] = [];
-  const receipt: Record<string, unknown> = { scope: "Prospective legacy UTF-8 API wall/allocation and emitted-byte compatibility only. No UTF-16 performance, whole CLI, instruction-count, native-adoption or source-completeness credit.", base: BASE, head: HEAD, driver: requiredEnv("GITHUB_SHA"), outcome: "running", commands, results, protocol: { processPlan: processPlan(), samples: SAMPLES, iterations: ITERATIONS, observerSha256: sha256(OBSERVER), profile: "release", lto: "fat", codegenUnits: 1, normalLibraryTest: false, features: ["default"], defaultFeaturePayload: [], workMinutes: 31, jobMinutes: 40, reserveMinutes: 9, confidenceUnit: "process block, two-sided Student-t 95% log ratio", gate: "both p50/p95: A/A full 95% interval inside [0.99,1.01], A/B point<=1.0 and upper95<=1.01; exact-zero allocation/reallocation/bytes and exact-equal emitted bytes", uncertainty: "One-percent prospective wall resolution. No favorable rerun or gate replacement." } };
+  const receipt: Record<string, unknown> = { scope: imageOnly ? "Causal source-repair proof: complete normal release legacy observer image equality only; zero new timing draws and no wall/native/whole CLI acceptance." : "Prospective legacy UTF-8 API wall/allocation and emitted-byte compatibility only. No UTF-16 performance, whole CLI, instruction-count, native-adoption or source-completeness credit.", base: BASE, head: HEAD, driver: requiredEnv("GITHUB_SHA"), outcome: "running", mode: imageOnly ? "compiled-image-equality-only" : "original-frozen-wall", originalWallFailure: { run: 47177789498, driver: "5acc67cbc4a95e6e530d861b845485fc7d8a707b", source: "3b72d96cf408d3b51a66b244b8c32aa59a20b56d", outcome: "failed A/A and A/B uncertainty gates; all40 processes/2400 samples retained, no timing acceptance" }, commands, results, protocol: { processPlan: processPlan(), samples: SAMPLES, iterations: ITERATIONS, observerSha256: sha256(OBSERVER), profile: "release", lto: "fat", codegenUnits: 1, normalLibraryTest: false, features: ["default"], defaultFeaturePayload: [], workMinutes: 31, jobMinutes: 40, reserveMinutes: 9, confidenceUnit: "process block, two-sided Student-t 95% log ratio", gate: "both p50/p95: A/A full 95% interval inside [0.99,1.01], A/B point<=1.0 and upper95<=1.01; exact-zero allocation/reallocation/bytes and exact-equal emitted bytes", uncertainty: "One-percent prospective wall resolution. No favorable rerun or gate replacement." } };
   const save = () => writeJson(join(out, "receipt.json"), receipt, true);
   const command = (label: string, argv: readonly string[], cwd: string, env = process.env) => retainedCommand(out, label, argv, { cwd, env, deadlineAtMs }, (record) => { commands.push(record); save(); });
   const checked = (label: string, argv: readonly string[], cwd: string, env = process.env): string => { const r = command(label, argv, cwd, env); assert.equal(r.status, 0, `${label}: ${r.stderr.slice(-4000)}`); return r.stdout; };
@@ -203,6 +211,15 @@ async function main(): Promise<void> {
       const metadata = { path: binary, bytes: readFileSync(binary).byteLength, sha256: sha256(readFileSync(binary)), size: checked(`${side}-elf-size`, ["size", "-A", binary], root), header: checked(`${side}-elf-header`, ["readelf", "-h", binary], root), symbols: checked(`${side}-elf-symbols`, ["nm", "-S", "--size-sort", binary], root) };
       assert.match(metadata.header, /Class:\s+ELF64/u); assert.match(metadata.header, /Machine:\s+Advanced Micro Devices X86-64/u);
       builds[side] = { revision, source, target, library, dependencies, dependencySearch, nativeSearch, observerSha256: sha256(OBSERVER), metadata }; binaries[side] = binary; save();
+    }
+    if (imageOnly) {
+      const baseBinary = binaries.base, headBinary = binaries.head; assert(baseBinary && headBinary);
+      // Full ELF bytes include every instruction, layout, read-only/data section and metadata.
+      // This is a separate causal source-repair proof, never a winning wall rerun.
+      receipt.compiledImageEquality = { ...identicalImages(readFileSync(baseBinary), readFileSync(headBinary)), covers: "entire actual normal release observer image, including executable text and rodata", newTimingProcesses: 0, originalWallGatesUnchanged: true, wholeCliAndNativeAdoptionCredit: false };
+      for (const seal of seals) assert.equal(sha256(readFileSync(seal.path)), seal.sha256);
+      for (const side of ["base", "head"] as const) assert.equal(checked(`${side}-clean-after`, ["git", "status", "--porcelain=v1", "--untracked-files=all"], join(root, side)), "");
+      receipt.outcome = "passed-image-equality"; return;
     }
     for (const plan of processPlan()) {
       const binary = binaries[plan.side]; assert(binary);

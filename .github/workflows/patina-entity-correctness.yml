@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         timeout-minutes: ${{ fromJSON(steps.source-budget.outputs.minutes) }}
         with:
-          ref: 3b72d96cf408d3b51a66b244b8c32aa59a20b56d
+          ref: 1f2db64a0007b134e895b2e6af915c5159c5af81
           path: head
           fetch-depth: 0
       - name: Bound observer setup and controls by the remaining work clock
@@ -121,7 +121,7 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         timeout-minutes: ${{ fromJSON(steps.source-budget.outputs.minutes) }}
         with:
-          ref: 3b72d96cf408d3b51a66b244b8c32aa59a20b56d
+          ref: 1f2db64a0007b134e895b2e6af915c5159c5af81
           path: head
           fetch-depth: 0
       - name: Bound baseline checkout by the remaining work clock
@@ -183,9 +183,9 @@ jobs:
           VIZE_QUALIFICATION_STEP_CEILING_MINUTES: '31'
           VIZE_QUALIFICATION_BUDGET_RECEIPT: js-string-legacy-performance/work-budget.json
         run: node --input-type=module < tools/benchmarks/scripts/patina-scoped-budget.ts
-      - name: Compare identical legacy-only release observers
+      - name: Prove complete legacy-only release image equality before any new timing
         timeout-minutes: ${{ fromJSON(steps.work-budget.outputs.controller-minutes) }}
-        run: node tools/benchmarks/scripts/js-string-legacy-performance.ts
+        run: node tools/benchmarks/scripts/js-string-legacy-performance.ts --image-only
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         timeout-minutes: 7
