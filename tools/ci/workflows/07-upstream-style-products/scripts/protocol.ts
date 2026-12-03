@@ -1,6 +1,6 @@
-export const coreSource = "20bc990e91a812df29d274dfdee29f54ce211724";
-export const coreTree = "e1d26ea9ed901b1e1444710350b314e9514bfc28";
-export const registryBaseSource = "c646bf1734cf2e6e896128375c8aef27da07b0b8";
+export const coreSource = "4d798b614beba0405da18b32df4bf4c2c8e35065";
+export const coreTree = "eb1057da2a6c1d76255aa3f3da955f64680dcedd";
+export const registryBaseSource = "5f4b7aa078c90d67894e89230e1e76d32e932817";
 export const nodeVersion = "v24.14.0";
 export const dataPrefix = "crates/vize/tests/fixtures/upstream_style";
 export const bundleSha256 = "ea36385c4fef39ceb6eba892f0c136c999583f38181e7ccb1ff18bf91ee71ae0";
