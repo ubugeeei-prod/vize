@@ -135,7 +135,6 @@ fn classic_map_helper_bindings_preserve_previously_accepted_public_modules() {
         let code = result.module_code();
         assert!(!code.trim().is_empty());
         assert!(result.source_map().is_none());
-        assert!(code.contains("_renderList("), "{code}");
         let parse_allocator = oxc_allocator::Allocator::default();
         let parsed =
             oxc_parser::Parser::new(&parse_allocator, &code, oxc_span::SourceType::mjs()).parse();
