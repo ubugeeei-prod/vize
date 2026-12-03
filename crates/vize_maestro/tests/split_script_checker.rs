@@ -20,7 +20,7 @@ fn split_script_checker_document_maps_both_blocks() {
     davinci_test_support::golden_capture::capture_golden("split-script.ts", &template.content);
     assert_eq!(
         template.content.as_str(),
-        include_str!("fixtures/split_script_checker.jsx-required-keys.virtual.ts.txt")
+        include_str!("fixtures/split_script_checker.public-instance-props.virtual.ts.txt")
     );
 
     let export_at = source.find("export default").unwrap();

@@ -66848,6 +66848,69 @@
       }
     },
     {
+      "id": "typechecker/public-instance-props",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "public-instance-props/Dialog.vue.txt",
+          "sha256": "1f217efea46c7979fd4a71e9b7380fe4d88927fdb969af044da12be99fd14616",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "public-instance-props/Page.vue.txt",
+          "sha256": "c684a3c20af7f92762a9763828892d49d506d8406041c7af07b292805f2af39a",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "public-instance-props/narrow.ts.txt",
+          "sha256": "df2cf36ba814d05d09edd232a3e2d970e709c88670021593f7f28b5254de06fa",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "public-instance-props/package.json.txt",
+          "sha256": "eb3e67e57be7e52fcb5ff1a8b4bad13dac993b318560939ca4f8a5b4c8d30907",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "public-instance-props/report.json",
+          "sha256": "3b3e8222dfc8f5cbbc4ee7dfddcb6c83564a624b1eb1ea635c44d6f3f7d45f4c",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "public-instance-props/tsconfig.json.txt",
+          "sha256": "9b20c8232bc63f69258f97f5ada9dc04d74d14b8cf672cda3ffeb472cb1ddc36",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "public-instance-props/use.ts.txt",
+          "sha256": "a28f35de99aef8e7e33ced624344c2b5af51fce0730125009f69262bd6d65da8",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "Original #14331 Vue Test Utils component selector and InstanceType projects; native Content Mapper host checks direct props, readonly assignments, unknown members, strict constructor inputs and event payloads."
+          }
+        ]
+      },
+      "provenance": {
+        "issue": "https://github.com/ubugeeei-prod/vize/issues/14331",
+        "reporter": "wattanx"
+      }
+    },
+    {
       "id": "typechecker/pug-prop-expression-duplicates-13284/reported-project",
       "state": "active",
       "targets": [

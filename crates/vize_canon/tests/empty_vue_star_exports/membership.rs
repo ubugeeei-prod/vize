@@ -17,6 +17,7 @@ mod fallthrough_source_generated;
 mod integrated_generated_constructor;
 mod jsx_union_spread_generated;
 mod provider_roster;
+mod public_instance_props_generated;
 mod setup_verbatim_generated;
 
 type Roots = [(&'static str, PathBuf); 3];
@@ -255,6 +256,7 @@ fn expected(current_providers: bool) -> (Value, Value) {
     setup_verbatim_generated::apply(&mut manifest, &mut members);
     fallthrough_source_generated::apply(&mut manifest, &mut members);
     jsx_union_spread_generated::apply(&mut manifest, &mut members);
+    public_instance_props_generated::apply(&mut manifest, &mut members);
     (manifest, json!(members))
 }
 

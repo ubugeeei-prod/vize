@@ -137,3 +137,16 @@ export function constructorSourceTransition(
   });
   return changed;
 }
+
+export const declarationSlotOriginals = [
+  [
+    "integration__build_declaration_emit_cli__build_dts_emits_declarations_alongside_compiled_js",
+    "b3700c0bf6219fdfa83fd4c84daed401d150f0116975cd77b41b8d0e0ca55290",
+    "284aee47116f72565448c0b2dd06153349e439e476ba8917626b302c1c21ed05",
+  ],
+  [
+    "integration__check_cli__check_can_emit_declarations",
+    "5705ceab9598e11053117bbd6c06b2f7d332ba8e1e5b3617ff03983fb0ff0d20",
+    "f1c1d227a6106d762a91c62c28c8aabdef4db265b7841d752f22a6c96765de07",
+  ],
+] as const;
