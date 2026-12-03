@@ -16,11 +16,7 @@ import { fileURLToPath } from "node:url";
 import { parseGnuTime } from "../pr-performance-observation-evidence.ts";
 import { object, sha } from "./schema.ts";
 import { requireLaunchBudget, workDeadlineMs } from "./work-budget.ts";
-import {
-  killAndConfirmProcessGroup,
-  PAYLOAD_CLOCK_ID,
-  type GroupResult,
-} from "./owned-process-group.ts";
+import { PAYLOAD_CLOCK_ID, type GroupResult } from "./owned-process-group.ts";
 import { PAYLOAD_CLOCK, type GuardianRequest } from "./retained-process-guardian.ts";
 import { strictUtf8 } from "./raw-bytes.ts";
 
@@ -234,26 +230,39 @@ export function captureProcessWithFiles(options: CaptureProcessOptions): Capture
     } catch (caught: unknown) {
       launcherPersistenceError = caught;
     }
-    // A launcher-receipt IO failure must never skip rescue of a possibly live payload.
-    if (child.error || child.signal || !existsSync(guardianResultPath)) {
-      let rescue: unknown = { confirmed: false, error: "owned payload group identity unavailable" };
-      if (existsSync(spawnedPath)) {
-        const spawned: unknown = JSON.parse(readFileSync(spawnedPath, "utf8"));
-        object(spawned, "spawn identity");
-        assert(typeof spawned.pid === "number");
-        rescue = killAndConfirmProcessGroup(spawned.pid, 2000);
-      }
-      save(join(options.rawDir, "guardian-fallback-refusal.json"), {
-        rescue,
-        refusal: "guardian did not finish; direct payload clock cannot be admitted",
-      });
-      assert.fail(child.error?.message ?? "guardian did not finish a group result");
-    }
-    if (launcherPersistenceError) throw launcherPersistenceError;
-    for (const fd of descriptors) fsyncSync(fd);
     stage = "group-finalization-admission";
-    const group = groupResult(guardianResultPath, payloadBudgetMs);
-    requireGuardianAdmission(child.status, group);
+    let group: GroupResult & { directClosed: true; elapsedNs: number };
+    try {
+      assert(!child.error && !child.signal, child.error?.message ?? "guardian did not finish");
+      assert(existsSync(guardianResultPath), "guardian did not finish a group result");
+      if (launcherPersistenceError) throw launcherPersistenceError;
+      for (const fd of descriptors) fsyncSync(fd);
+      const terminal = groupResult(guardianResultPath, payloadBudgetMs);
+      requireGuardianAdmission(child.status, terminal);
+      group = terminal;
+    } catch (error: unknown) {
+      // A saved PID is historical data, never proof of live ownership after guardian return.
+      // Only the guardian's live ChildProcess may authorize its independent group drain.
+      try {
+        save(join(options.rawDir, "guardian-fallback-refusal.json"), {
+          schema: 1,
+          qualified: false,
+          admission: "HOLD",
+          ownership: "UNKNOWN",
+          signalAttempted: false,
+          spawnedPath,
+          guardianResultPath,
+          nativeOutcomePath,
+          refusal: error instanceof Error ? error.message : String(error),
+        });
+      } catch (persistence: unknown) {
+        throw new AggregateError(
+          [error, persistence],
+          "guardian admission and refusal persistence failed",
+        );
+      }
+      throw error;
+    }
     stage = "read-retained-raw-buffers";
     for (const path of [
       options.stdoutFile,
