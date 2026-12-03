@@ -31,7 +31,7 @@ serde_json = { workspace = true }
 davinci_harness.workspace = true
 davinci_test_support = { workspace = true, features = ["l3-reference"] }
 toml = { workspace = true }
-vize_l1_to_l2 = { workspace = true }
+vize_l1_to_l2 = { workspace = true, features = ["observed-template-passes"] }
 vize_l1 = { workspace = true }
 oxc_parser = { workspace = true }
 oxc_span = { workspace = true }
