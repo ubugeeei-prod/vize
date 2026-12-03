@@ -478,8 +478,10 @@ fn module_cap_uses_the_same_follow_order_and_retains_a_typed_incomplete_boundary
             .unwrap()
             .complete
     );
+    cap::wide_pending_exports_keep_all_old_marker_rows_without_more_parses();
 }
 
 use super::path_key;
 
+mod cap;
 mod lexical;
