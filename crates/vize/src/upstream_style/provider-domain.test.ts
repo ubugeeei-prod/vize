@@ -44,7 +44,7 @@ function project(name: string): string {
   symlinkSync(join(installation, "node_modules"), join(folder, "node_modules"), "dir");
   return folder;
 }
-function produced(folder: string, file: string, lang: string, source: string) {
+function produced(folder: string, file: string, lang: string, source: string, entry = provider) {
   const request = { file, lang, source };
   const input = join(folder, "request.json");
   const response = join(folder, "response.bin");
@@ -54,14 +54,15 @@ function produced(folder: string, file: string, lang: string, source: string) {
   const fds = [openSync(input, "r"), openSync(stdout, "w"), openSync(stderr, "w")];
   writeJson(join(folder, "started.json"), {
     command: process.execPath,
-    args: [provider],
+    args: [entry],
+    entrySha256: sha(readFileSync(entry)),
     timeoutMs: 10000,
     request,
     response,
   });
   let status: ReturnType<typeof spawnSync>;
   try {
-    status = spawnSync(process.execPath, [provider], {
+    status = spawnSync(process.execPath, [entry], {
       stdio: fds,
       timeout: 10000,
       env: { ...process.env, VIZE_UPSTREAM_RESPONSE_PATH: response },
@@ -69,20 +70,32 @@ function produced(folder: string, file: string, lang: string, source: string) {
   } finally {
     for (const fd of fds) closeSync(fd);
   }
-  const out = readFileSync(stdout);
-  const err = readFileSync(stderr);
-  const raw = readFileSync(response);
-  writeJson(join(folder, "status.json"), {
+  const terminal = {
     status: status.status,
     signal: status.signal,
     error: status.error?.message ?? null,
+  };
+  writeJson(join(folder, "status.json"), terminal);
+  const out = readFileSync(stdout);
+  const err = readFileSync(stderr);
+  let capture: { ok: true; raw: Buffer } | { ok: false; error: unknown };
+  try {
+    capture = { ok: true, raw: readFileSync(response) };
+  } catch (error: unknown) {
+    capture = { ok: false, error };
+  }
+  writeJson(join(folder, "status.json"), {
+    ...terminal,
     stdoutSha256: sha(out),
     stderrSha256: sha(err),
-    responseSha256: sha(raw),
+    responseSha256: capture.ok ? sha(capture.raw) : null,
+    responseError: capture.ok ? null : String(capture.error),
   });
-  assert.equal(status.error, undefined);
+  if (status.error !== undefined) throw status.error;
   assert.equal(status.signal, null);
-  assert.equal(status.status, 0);
+  assert.equal(status.status, 0, "actual domain entry must exit successfully");
+  if (!capture.ok) throw capture.error;
+  const raw = capture.raw;
   const packet = keys(
     parse(raw),
     ["schema", "request", "outcome"],
@@ -94,6 +107,26 @@ function produced(folder: string, file: string, lang: string, source: string) {
   assert.equal(outcome.kind, "compiled");
   return { outcome, out, err };
 }
+await test("failed domain entry retains actual status and both streams before missing-response refusal", () => {
+  const root = project("failed-entry-control");
+  const file = join(root, "entry.vue");
+  const fixture = fileURLToPath(new URL("./fixtures/failed-provider-entry.ts", import.meta.url));
+  assert.throws(
+    () => produced(root, file, "less", ".a {}", fixture),
+    /actual domain entry must exit successfully/,
+  );
+  const status = object(
+    parse(readFileSync(join(root, "status.json"))),
+    "actual failed child receipt",
+  );
+  assert.equal(status.status, 23);
+  assert.equal(status.signal, null);
+  assert.equal(status.error, null);
+  assert.equal(status.stdoutSha256, sha(Buffer.from("before failed entry")));
+  assert.equal(status.stderrSha256, sha(Buffer.from("complete entry diagnostic")));
+  assert.equal(status.responseSha256, null);
+  assert.match(string(status.responseError, "explicit missing response"), /ENOENT/);
+});
 async function lessReference(file: string, source: string) {
   const less: unknown = require("less");
   const pending: unknown = method(less, "render", [
