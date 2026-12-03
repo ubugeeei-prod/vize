@@ -2,7 +2,6 @@
 #![expect(
     clippy::unwrap_used,
     clippy::expect_used,
-    clippy::panic,
     clippy::indexing_slicing,
     clippy::disallowed_types,
     reason = "fixed benchmark scenes use the public Arc<String> owner and complete owned replies"
@@ -14,7 +13,10 @@ use davinci_harness::{
 };
 use std::{alloc::System, hint::black_box, sync::Arc, time::Instant};
 use vize_incremental::template::{TemplateDocument, TemplateReport};
-use vize_l0::pass::{NoObserver, PassEvent, PassObserver};
+use vize_l0::pass::NoObserver;
+
+mod witness;
+use witness::{formatted, witness};
 
 #[global_allocator]
 static ALLOCATOR: CountingAllocator<System> = CountingAllocator::system();
@@ -95,9 +97,11 @@ struct Fixture {
 impl Fixture {
     fn new(name: &'static str, width: usize) -> Self {
         let body = "<p v-if='a && b' class='x'>雪</p>".repeat(width);
-        let base = format!("<script src='outside.ts'></script><template>{body}</template>");
+        let base = formatted(format_args!(
+            "<script src='outside.ts'></script><template>{body}</template>"
+        ));
         let equal = base.clone();
-        let prefix = format!("<!--🧭-->\r\n{base}");
+        let prefix = formatted(format_args!("<!--🧭-->\r\n{base}"));
         let edited = base.replace("a && b", "ready || done");
         let damaged = base.replace("v-if='a && b' class='x'", ":x=");
         let frames = [base, equal, prefix, edited, damaged].map(Arc::new);
@@ -155,87 +159,6 @@ impl<'a> Scenario<'a> {
     }
 }
 #[derive(Default)]
-struct Work {
-    groups: u32,
-    group_exits: u32,
-    passes: u32,
-    pass_exits: u32,
-    events: Vec<String>,
-}
-impl PassObserver for Work {
-    fn before_pass(&mut self, event: &PassEvent<'_>) {
-        self.groups += u32::from(event.is_group_entry());
-        self.passes += 1;
-        self.events.push(format!("before:{event:?}"));
-    }
-    fn after_pass(&mut self, event: &PassEvent<'_>) {
-        self.group_exits += u32::from(event.is_group_exit());
-        self.pass_exits += 1;
-        self.events.push(format!("after:{event:?}"));
-    }
-}
-struct Witness {
-    fingerprint: String,
-    final_report: TemplateReport,
-    work: Work,
-    calls: usize,
-}
-fn witness(fixture: &Fixture, scene: Scene) -> Witness {
-    let mut document = TemplateDocument::default();
-    if scene != Scene::Fresh {
-        drop(report(&mut document, &fixture.frames[0]));
-    }
-    let mut work = Work::default();
-    let mut products = Vec::new();
-    let mut last = None;
-    for index in scene.frames() {
-        let source = &fixture.frames[*index];
-        let read = document
-            .read(source, &mut work)
-            .expect("genuine observed replay")
-            .expect("original template in every requested frame");
-        let reply = read.report().expect("full observed reply");
-        assert_eq!(reply.diagnostics.is_empty(), *index != 4);
-        assert!(read.relative().op_visits > 0);
-        let block = read.block();
-        assert!(core::ptr::eq(block.root_source(), source.as_str()));
-        // Format only data fields, never pointers, allocators or read objects.
-        products.push(format!(
-            "{:?}",
-            (
-                &reply,
-                read.relative().static_facts.sorted_entries(),
-                read.relative().op_visits,
-                block.span(),
-                block.source(),
-                block.root_source(),
-                read.opening()
-            )
-        ));
-        last = Some(reply);
-    }
-    assert_eq!(work.groups, scene.groups());
-    assert_eq!(work.group_exits, work.groups);
-    assert_eq!(work.passes, 2 * work.groups);
-    assert_eq!(work.pass_exits, work.passes);
-    let fingerprint = hex(format!("{:?}", (products, &work.events)).as_bytes());
-    Witness {
-        fingerprint,
-        final_report: last.unwrap(),
-        work,
-        calls: scene.frames().len(),
-    }
-}
-fn hex(bytes: &[u8]) -> String {
-    const DIGITS: &[u8; 16] = b"0123456789abcdef";
-    let mut value = String::with_capacity(bytes.len() * 2);
-    for byte in bytes {
-        value.push(char::from(DIGITS[usize::from(byte >> 4)]));
-        value.push(char::from(DIGITS[usize::from(byte & 15)]));
-    }
-    value
-}
-#[derive(Default)]
 struct Metrics {
     elapsed: Option<u64>,
     calls: Option<u64>,
@@ -246,16 +169,16 @@ fn nullable(value: Option<impl std::fmt::Display>) -> String {
     value.map_or_else(|| "null".to_owned(), |value| value.to_string())
 }
 fn cell(fixture: &Fixture, scene: Scene, mode: Mode) {
-    let id = format!("{}/{}", fixture.name, scene.name());
-    let instruction_id = format!(
+    let id = formatted(format_args!("{}/{}", fixture.name, scene.name()));
+    let instruction_id = formatted(format_args!(
         "resident_static_{}_{}",
         fixture.name,
         scene.name().replace('-', "_")
-    );
+    ));
     let mut scenario = Scenario::new(fixture, scene);
     // One fixed request preflight warms ordinary process-global/pool machinery.
     let preflight = scenario.request();
-    let preflight_reply = format!("{preflight:?}");
+    let preflight_reply = formatted(format_args!("{preflight:?}"));
     drop(preflight);
     scenario.reset();
     let mut metrics = Metrics::default();
@@ -291,10 +214,13 @@ fn cell(fixture: &Fixture, scene: Scene, mode: Mode) {
         }
     };
     // Report assertions, full reply formatting and replay all follow the window.
-    assert_eq!(format!("{returned:?}"), preflight_reply);
+    assert_eq!(formatted(format_args!("{returned:?}")), preflight_reply);
     drop(returned);
     let observed = witness(fixture, scene);
-    assert_eq!(format!("{:?}", observed.final_report), preflight_reply);
+    assert_eq!(
+        formatted(format_args!("{:?}", observed.final_report)),
+        preflight_reply
+    );
     let repetitions = if mode == Mode::Time { REPETITIONS } else { 1 };
     let window = match mode {
         Mode::Validate => "none",
@@ -302,7 +228,7 @@ fn cell(fixture: &Fixture, scene: Scene, mode: Mode) {
         _ => "whole-request-return",
     };
     let instruction = if mode == Mode::Instruction {
-        format!("\"{instruction_id}\"")
+        formatted(format_args!("\"{instruction_id}\""))
     } else {
         "null".to_owned()
     };
