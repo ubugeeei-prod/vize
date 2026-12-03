@@ -25,8 +25,8 @@ const receipt = {
   base: BASE, head: HEAD,
   commands: [] as CommandEvidence[],
   source: {} as Record<string, unknown>,
-  
-  
+
+
   profile: "release; workspace fat LTO / one codegen unit; cfg(test)=false normal benchmark libraries",
   performanceVerdict: "NONE: allocation/layout/source artifacts only; no wall/Ir/RSS/copy-elision acceptance",
   rssMethod: "original harness process-wide peak growth; S2 executes after JSX in each process, so these are process-scoped diagnostics rather than independent per-case peaks",
