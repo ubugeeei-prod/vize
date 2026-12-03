@@ -20,6 +20,7 @@ pub use file::observer::{
 };
 pub use file::ordinary::{OrdinaryEmptyScript, OrdinaryIssue, OrdinaryIssueKind, VueOrdinaryEmpty};
 pub use file::setup::{SetupAnnotation, SetupIssue, SetupIssueKind, SetupPrimitiveType, VueSetup};
+pub use file::text::{RejectedTextFile, TextIrProducer, TextTemplateRegion};
 pub use file::{L2IrProducer, ProgramInput, ProgramInputError, ProgramScope};
 pub use file::{
     ModuleSourceError, ModuleSourceErrorKind, ModuleSourceKind, OriginalModuleSource,

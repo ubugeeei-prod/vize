@@ -2,7 +2,7 @@
 
 use super::Visibility;
 use crate::native::{ConstructionBody, ConstructionFactory};
-use vize_l0::{Span, id::NodeId};
+use vize_l0::{Allocator, Span, id::NodeId};
 use vize_l2::artifact::{ComponentFactory, L2TemplateError};
 use vize_l2::expr::JsExpr;
 use vize_l2::file::{TemplateBody, TemplateChildRegion, TemplateWalkRegion};
@@ -18,6 +18,10 @@ impl<'r, 'g, 'f, 'a> VueNative<'r, 'g, 'f, 'a> {
     }
 }
 impl<'a> ConstructionFactory<'a> for VueNative<'_, '_, '_, 'a> {
+    type Attributes = vize_l0::Vec<'a, Attribute<'a>>;
+    fn attributes(&self, allocator: &'a Allocator) -> Self::Attributes {
+        vize_l0::Vec::new_in(&allocator)
+    }
     fn source(&self) -> &'a str {
         self.region.source()
     }
@@ -83,6 +87,10 @@ struct NativeChild<'c, 'r, 'b, 'a> {
     region: &'c mut TemplateChildRegion<'r, 'b, 'a, Visibility>,
 }
 impl<'a> ConstructionFactory<'a> for NativeChild<'_, '_, '_, 'a> {
+    type Attributes = vize_l0::Vec<'a, Attribute<'a>>;
+    fn attributes(&self, allocator: &'a Allocator) -> Self::Attributes {
+        vize_l0::Vec::new_in(&allocator)
+    }
     fn source(&self) -> &'a str {
         self.region.source()
     }

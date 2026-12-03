@@ -671,3 +671,55 @@ fn an_observation_unwind_preserves_the_first_ignored_child_error() {
         Some(Op::Element(_))
     ));
 }
+
+#[test]
+fn prepared_selector_removal_moves_both_roles_before_actual_close() {
+    let arena = Allocator::new();
+    let mut builder = SemanticBuilder::new(&arena, SOURCE).unwrap();
+    let mut attributes = builder.attributes();
+    attributes.text_named(
+        "raw-is",
+        JsStringValue::Utf8("is"),
+        "raw-selected",
+        JsStringValue::Utf8("selected"),
+        SPAN,
+    );
+    attributes.text_named(
+        "raw-key",
+        JsStringValue::Utf8("key"),
+        "&amp;",
+        JsStringValue::Utf8("&"),
+        SPAN,
+    );
+    attributes.boolean("hidden", SPAN);
+    assert_eq!(attributes.len(), 3);
+    assert!(attributes.remove_slot(0));
+    assert_eq!(attributes.len(), 2);
+    assert!(!attributes.remove_slot(2));
+    builder
+        .region()
+        .element("section", Namespace::Html, attributes, SPAN, |_, _| {})
+        .unwrap();
+    let owner = builder.finish().unwrap();
+    let slots: std::vec::Vec<_> = owner
+        .view()
+        .region()
+        .ops()
+        .next()
+        .unwrap()
+        .header()
+        .unwrap()
+        .attributes()
+        .collect();
+    assert_eq!(slots.len(), 2);
+    let key = slots.first().unwrap();
+    assert_eq!(key.name(), JsStringValue::Utf8("key"));
+    assert_eq!(
+        key.value(),
+        AttributeTextValue::Text(JsStringValue::Utf8("&"))
+    );
+    assert_eq!(owner.changed.len(), 2);
+    let hidden = slots.get(1).unwrap();
+    assert_eq!(hidden.name(), JsStringValue::Utf8("hidden"));
+    assert_eq!(hidden.value(), AttributeTextValue::Boolean);
+}

@@ -13,9 +13,23 @@ use crate::op::{Attribute, ComponentOp, ElementOp, Namespace, Op};
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TextBuildError {
     Tree(L2TemplateError),
-    MissingClosedHeader { node: NodeId },
-    MissingAttribute { node: NodeId, slot: usize },
-    InterruptedObservation { node: NodeId },
+    MissingClosedHeader {
+        node: NodeId,
+    },
+    MissingAttribute {
+        node: NodeId,
+        slot: usize,
+    },
+    InterruptedObservation {
+        node: NodeId,
+    },
+    InterruptedFile {
+        span: Span,
+    },
+    ProgramInput {
+        span: Span,
+        kind: crate::file::L2IrIssueKind,
+    },
 }
 
 /// The actual partial tree is retained, without any complete text capability.
@@ -79,6 +93,34 @@ pub struct PreparedTextAttributes<'a> {
 }
 
 impl<'a> PreparedTextAttributes<'a> {
+    pub fn len(&self) -> usize {
+        self.raw.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.raw.is_empty()
+    }
+
+    /// Legalize a selected prepared slot before actual owner close. Both
+    /// semantic roles move with their raw slots; no stored header is exposed.
+    /// An absent slot leaves every prepared assertion unchanged.
+    pub fn remove_slot(&mut self, slot: usize) -> bool {
+        if self.raw.get(slot).is_none() {
+            return false;
+        }
+        self.raw.remove(slot);
+        self.changed.retain_mut(|row| {
+            if row.slot == slot {
+                return false;
+            }
+            if row.slot > slot {
+                row.slot -= 1;
+            }
+            true
+        });
+        true
+    }
+
     /// An actual bare boolean attribute, with no text value.
     pub fn boolean(&mut self, name: &'a str, span: Span) {
         self.boolean_named(name, JsStringValue::Utf8(name), span);
@@ -162,6 +204,71 @@ pub struct CompleteTextTemplate<'a> {
     changed: Vec<ChangedText<'a>>,
 }
 
+/// File facts and text coverage share the same privately constructed artifact.
+/// There is no constructor from a finished ordinary File or mutable parts.
+pub struct CompleteTextFile<'a> {
+    file: crate::file::L2Ir<'a>,
+    changed: Vec<ChangedText<'a>>,
+}
+
+impl<'a> CompleteTextFile<'a> {
+    /// This immutable projection cannot detach or replace the certified root.
+    pub fn file(&self) -> &crate::file::L2Ir<'a> {
+        &self.file
+    }
+
+    /// Consume every semantic row and capability when returning ordinary data.
+    /// A retained rooted slot cannot survive that conversion:
+    ///
+    /// ```compile_fail,E0505
+    /// use vize_l0::{Allocator, Span};
+    /// use vize_l2::{file::{Declaration, TemplatePolicy, TemplateScope}, lang::js::TextIrProducer, op::Namespace};
+    /// #[derive(Clone, Copy)] struct Visible;
+    /// impl TemplatePolicy for Visible { fn visible(self, _: &Declaration) -> bool { true } }
+    /// let arena = Allocator::new();
+    /// let mut producer = TextIrProducer::new(&arena, "").unwrap();
+    /// producer.template_region(TemplateScope::Root, Visible, |region| {
+    ///     let mut attrs = region.attributes();
+    ///     attrs.boolean("hidden", Span::new(0, 0));
+    ///     region.element("x", Namespace::Html, attrs, Span::new(0, 0), |_, _| {}).unwrap();
+    /// }).unwrap();
+    /// let owner = producer.finish().unwrap();
+    /// let slot = owner.view().region().ops().next().unwrap().header().unwrap().attributes().next().unwrap();
+    /// let ordinary = owner.into_ordinary();
+    /// slot.value();
+    /// ```
+    ///
+    /// Consumed ordinary data has no method to restore text coverage:
+    ///
+    /// ```compile_fail,E0599
+    /// use vize_l0::Allocator;
+    /// use vize_l2::lang::js::TextIrProducer;
+    /// let arena = Allocator::new();
+    /// let ordinary = TextIrProducer::new(&arena, "").unwrap().finish().unwrap().into_ordinary();
+    /// ordinary.view();
+    /// ```
+    pub fn into_ordinary(self) -> crate::file::L2Ir<'a> {
+        self.file
+    }
+
+    pub(crate) fn changed_value(&self, attribute: &Attribute<'a>) -> Option<JsStringValue<'a>> {
+        changed_field(&self.changed, attribute, TextField::Value)
+    }
+
+    pub(crate) fn changed_name(&self, attribute: &Attribute<'a>) -> Option<JsStringValue<'a>> {
+        changed_field(&self.changed, attribute, TextField::Name)
+    }
+}
+
+impl core::fmt::Debug for CompleteTextFile<'_> {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.debug_struct("CompleteTextFile")
+            .field("artifact", &self.file.artifact())
+            .field("changed_text_slots", &self.changed.len())
+            .finish()
+    }
+}
+
 impl core::fmt::Debug for CompleteTextTemplate<'_> {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         f.debug_struct("CompleteTextTemplate")
@@ -172,6 +279,15 @@ impl core::fmt::Debug for CompleteTextTemplate<'_> {
 }
 
 impl<'a> CompleteTextTemplate<'a> {
+    // Only the actual text producer transfers its already complete artifact
+    // with its own File facts. No ordinary File can enter this operation.
+    pub(crate) fn into_file(self, facts: crate::file::build::L2Script<'a>) -> CompleteTextFile<'a> {
+        CompleteTextFile {
+            file: crate::file::L2Ir::from_producer(self.template, facts),
+            changed: self.changed,
+        }
+    }
+
     /// A read-only compatibility borrow cannot change the tree or side tables.
     pub fn template(&self) -> &L2Template<'a> {
         &self.template
@@ -227,13 +343,21 @@ impl<'a> CompleteTextTemplate<'a> {
         attribute: &Attribute<'a>,
         field: TextField,
     ) -> Option<JsStringValue<'a>> {
-        let key = (NonNull::from(attribute), field);
-        self.changed
-            .binary_search_by_key(&key, |row| (row.attribute, row.field))
-            .ok()
-            .and_then(|index| self.changed.get(index))
-            .map(|row| row.value)
+        changed_field(&self.changed, attribute, field)
     }
+}
+
+fn changed_field<'a>(
+    changed: &[ChangedText<'a>],
+    attribute: &Attribute<'a>,
+    field: TextField,
+) -> Option<JsStringValue<'a>> {
+    let key = (NonNull::from(attribute), field);
+    changed
+        .binary_search_by_key(&key, |row| (row.attribute, row.field))
+        .ok()
+        .and_then(|index| changed.get(index))
+        .map(|row| row.value)
 }
 
 /// A separate closed facade; ordinary Builder has no text ledger overhead.
@@ -264,6 +388,10 @@ impl<'a> SemanticBuilder<'a> {
             raw: vize_l0::Vec::new_in(&self.inner.allocator),
             changed: Vec::new(),
         }
+    }
+
+    pub(crate) fn refuse(&mut self, error: TextBuildError) {
+        self.text.poison.get_or_insert(error);
     }
 
     /// Lends no ordinary RegionBuilder, Builder, raw root, or table insertion.
@@ -350,6 +478,23 @@ impl<'s, 'a> ClosedTextHeader<'s, 'a> {
 }
 
 impl<'a> SemanticRegion<'_, 'a> {
+    #[cfg(feature = "lexical-arrow-initializers")]
+    pub(crate) fn allocator(&self) -> &'a Allocator {
+        self.inner.allocator
+    }
+
+    pub(crate) fn refuse(&mut self, error: TextBuildError) {
+        self.text.poison.get_or_insert(error);
+    }
+
+    pub(crate) fn record(
+        &mut self,
+        record: crate::provenance::ProvenanceRecord,
+    ) -> Result<(), TextBuildError> {
+        self.text
+            .record(self.inner.record(record).map_err(TextBuildError::Tree))
+    }
+
     /// A nested header can be prepared without exposing mutable stored slots.
     pub fn attributes(&self) -> PreparedTextAttributes<'a> {
         PreparedTextAttributes {

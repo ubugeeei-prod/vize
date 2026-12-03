@@ -42,6 +42,7 @@ pub(crate) use module_source::{DYNAMIC_IMPORT, EMPTY_SOURCE_EXPORT, SourceSite};
 mod records;
 mod template;
 pub(crate) use records::ProgramOrigin;
+pub(crate) use template::TemplateWalk;
 pub mod vue;
 pub use records::{
     Declaration, DeclarationKind, Export, Import, InitializerKind, L2IrIssue, L2IrIssueKind,

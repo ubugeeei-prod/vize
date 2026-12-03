@@ -91,8 +91,8 @@ mod original_for;
 mod region;
 mod semantic;
 pub use semantic::{
-    ClosedTextHeader, CompleteTextTemplate, PreparedTextAttributes, RejectedTextTemplate,
-    SemanticBuilder, SemanticRegion, TextBuildError,
+    ClosedTextHeader, CompleteTextFile, CompleteTextTemplate, PreparedTextAttributes,
+    RejectedTextTemplate, SemanticBuilder, SemanticRegion, TextBuildError,
 };
 mod text;
 pub use factory::{ComponentBody, ComponentFactory};

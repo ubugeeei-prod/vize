@@ -2,11 +2,12 @@
 
 use super::{Context, Directive, NativeHoleKind, PreparedAttribute};
 use crate::native::ConstructionFactory;
+use crate::native::construction::ConstructionAttributes;
 use vize_l0::Span;
 use vize_l1::framework::vue::directive::DirectivePrefix;
 use vize_l1::framework::vue::version::v3::directive::DirectiveKind;
 use vize_l1::markup::{Element, ElementClose};
-use vize_l2::op::{Attribute, Namespace};
+use vize_l2::op::Namespace;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(in crate::native) enum HeaderAdmission {
@@ -17,7 +18,7 @@ pub(in crate::native) enum HeaderAdmission {
 }
 
 /// The exact carrier plus the only prepared observation of its attributes.
-pub(in crate::native) struct PreparedElement<'surface, 'a> {
+pub(in crate::native) struct PreparedElement<'surface, 'a, A> {
     pub carrier: &'surface Element<'a>,
     pub span: Span,
     pub admission: HeaderAdmission,
@@ -25,7 +26,7 @@ pub(in crate::native) struct PreparedElement<'surface, 'a> {
     pub namespace: Namespace,
     pub children_namespace: Namespace,
     pub native: bool,
-    pub attributes: vize_l0::Vec<'a, Attribute<'a>>,
+    pub attributes: A,
     pub directives: vize_l0::Vec<'a, Directive>,
 }
 
@@ -53,7 +54,7 @@ impl<'a> Context<'_, 'a> {
         region: &mut R,
         carrier: &'surface Element<'a>,
         parent: Namespace,
-    ) -> PreparedElement<'surface, 'a> {
+    ) -> PreparedElement<'surface, 'a, R::Attributes> {
         let opening = self.token_span(&carrier.open.lt_name);
         let end = match &carrier.close {
             ElementClose::Present(close) if !close.gt.is_missing() => {
@@ -68,15 +69,15 @@ impl<'a> Context<'_, 'a> {
         if end.is_none() {
             self.hole(region, NativeHoleKind::MissingMarkup, opening);
         }
-        let mut attributes = vize_l0::Vec::new_in(&self.allocator);
+        let mut attributes = region.attributes(self.allocator);
         let mut directives = vize_l0::Vec::new_in(&self.allocator);
         let pre = carrier.open.is_verbatim();
         let mut component_name = None;
         let mut selector = None;
         let mut is_seen = false;
         if !pre {
-            for (ordinal, attribute) in carrier.open.attrs.iter().enumerate() {
-                match self.attribute(region, ordinal, attribute) {
+            for (ordinal, original) in carrier.open.attrs.iter().enumerate() {
+                match self.attribute(region, ordinal, original) {
                     Some(PreparedAttribute::Static(attribute)) => {
                         if attribute.name == "is"
                             && !is_seen
@@ -92,7 +93,7 @@ impl<'a> Context<'_, 'a> {
                                 selector = Some(attributes.len());
                             }
                         }
-                        attributes.push(attribute);
+                        attributes.push(ordinal, original, attribute);
                     }
                     Some(PreparedAttribute::Directive(directive)) => {
                         directives.push(directive);
@@ -119,7 +120,9 @@ impl<'a> Context<'_, 'a> {
         if component_name.is_some()
             && let Some(ordinal) = selector
         {
-            attributes.remove(ordinal);
+            if !attributes.remove_slot(ordinal) {
+                self.hole(region, NativeHoleKind::DirectiveSyntax, span);
+            }
         }
         let unsupported = (tag != "template" || component_name.is_none())
             && matches!(
@@ -165,9 +168,9 @@ impl<'a> Context<'_, 'a> {
         }
     }
 
-    pub(in crate::native) fn structural_mask<'mask>(
+    pub(in crate::native) fn structural_mask<'mask, A>(
         &self,
-        header: &PreparedElement<'mask, 'a>,
+        header: &PreparedElement<'mask, 'a, A>,
         ordinals: &'mask [usize],
     ) -> Result<StructuralHeadMask<'mask>, NativeHoleKind> {
         for (at, ordinal) in ordinals.iter().enumerate() {
@@ -417,5 +420,58 @@ mod tests {
             }
             assert_eq!(builder.finish().unwrap().node_count(), nodes);
         }
+    }
+}
+
+#[cfg(test)]
+mod ordinary_layout_tests {
+    use super::{HeaderAdmission, PreparedElement};
+    use crate::native::pattern::Directive;
+    use vize_l0::Span;
+    use vize_l1::markup::Element;
+    use vize_l2::op::{Attribute, Namespace};
+
+    #[test]
+    fn ordinary_prepared_header_retains_every_original_field_offset() {
+        // The complete original header definition is the layout witness, not
+        // a budget derived from the new generic header under test.
+        struct Original<'surface, 'a> {
+            carrier: &'surface Element<'a>,
+            span: Span,
+            admission: HeaderAdmission,
+            tag: &'a str,
+            namespace: Namespace,
+            children_namespace: Namespace,
+            native: bool,
+            attributes: vize_l0::Vec<'a, Attribute<'a>>,
+            directives: vize_l0::Vec<'a, Directive>,
+        }
+        type Current = PreparedElement<'static, 'static, vize_l0::Vec<'static, Attribute<'static>>>;
+        type Before = Original<'static, 'static>;
+        assert_eq!(
+            core::mem::size_of::<Current>(),
+            core::mem::size_of::<Before>()
+        );
+        assert_eq!(
+            core::mem::align_of::<Current>(),
+            core::mem::align_of::<Before>()
+        );
+        macro_rules! same_offset {
+            ($field:ident) => {
+                assert_eq!(
+                    core::mem::offset_of!(Current, $field),
+                    core::mem::offset_of!(Before, $field)
+                );
+            };
+        }
+        same_offset!(carrier);
+        same_offset!(span);
+        same_offset!(admission);
+        same_offset!(tag);
+        same_offset!(namespace);
+        same_offset!(children_namespace);
+        same_offset!(native);
+        same_offset!(attributes);
+        same_offset!(directives);
     }
 }

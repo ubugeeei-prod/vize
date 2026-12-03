@@ -8,8 +8,8 @@ use crate::op::{Attribute, Op, Region};
 use vize_l0::js_string::JsStringValue;
 
 pub use crate::artifact::{
-    ClosedTextHeader, CompleteTextTemplate, PreparedTextAttributes, RejectedTextTemplate,
-    SemanticBuilder, SemanticRegion, TextBuildError,
+    ClosedTextHeader, CompleteTextFile, CompleteTextTemplate, PreparedTextAttributes,
+    RejectedTextTemplate, SemanticBuilder, SemanticRegion, TextBuildError,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -24,7 +24,38 @@ pub struct ForeignAttribute;
 /// No original-source or projected-channel authority is implied by this view.
 #[derive(Clone, Copy)]
 pub struct TextRoot<'o, 'a> {
-    owner: &'o CompleteTextTemplate<'a>,
+    owner: TextOwner<'o, 'a>,
+}
+
+// Both variants retain a private complete owner. A public ordinary File/root
+// cannot construct either variant or turn sparse absence into identity.
+#[derive(Clone, Copy)]
+enum TextOwner<'o, 'a> {
+    Template(&'o CompleteTextTemplate<'a>),
+    File(&'o CompleteTextFile<'a>),
+}
+
+impl<'o, 'a> TextOwner<'o, 'a> {
+    fn template(self) -> &'o crate::artifact::L2Template<'a> {
+        match self {
+            Self::Template(owner) => owner.template(),
+            Self::File(owner) => owner.file().artifact(),
+        }
+    }
+
+    fn changed_name(self, attribute: &Attribute<'a>) -> Option<JsStringValue<'a>> {
+        match self {
+            Self::Template(owner) => owner.changed_name(attribute),
+            Self::File(owner) => owner.changed_name(attribute),
+        }
+    }
+
+    fn changed_value(self, attribute: &Attribute<'a>) -> Option<JsStringValue<'a>> {
+        match self {
+            Self::Template(owner) => owner.changed_value(attribute),
+            Self::File(owner) => owner.changed_value(attribute),
+        }
+    }
 }
 #[derive(Clone, Copy)]
 pub struct TextRegion<'o, 'a> {
@@ -60,7 +91,17 @@ pub struct TextSlot<'o, 'a> {
 
 impl<'a> CompleteTextTemplate<'a> {
     pub fn view(&self) -> TextRoot<'_, 'a> {
-        TextRoot { owner: self }
+        TextRoot {
+            owner: TextOwner::Template(self),
+        }
+    }
+}
+
+impl<'a> CompleteTextFile<'a> {
+    pub fn view(&self) -> TextRoot<'_, 'a> {
+        TextRoot {
+            owner: TextOwner::File(self),
+        }
     }
 }
 

@@ -53,7 +53,7 @@ impl<'a> Context<'_, 'a> {
     pub(super) fn element_body<R: ConstructionFactory<'a>>(
         &mut self,
         region: &mut R,
-        header: PreparedElement<'_, 'a>,
+        header: PreparedElement<'_, 'a, R::Attributes>,
         mask: StructuralHeadMask<'_>,
         parent: (Namespace, Option<&'a str>),
     ) {

@@ -11,6 +11,7 @@ use vize_l0::{Allocator, SourceBlock, Span};
 
 mod guard;
 mod module_source;
+pub mod text;
 pub use module_source::{
     ModuleSourceError, ModuleSourceErrorKind, ModuleSourceKind, OriginalModuleSource,
     OriginalModuleSources,
@@ -146,58 +147,15 @@ impl<'a> L2IrProducer<'a> {
         scope: ProgramScope,
         observer: &mut O,
     ) -> Result<(ScriptUnitId, ScopeId), ProgramInputError> {
-        if !core::ptr::eq(input.block.root_source(), self.builder.source) {
-            return Err(ProgramInputError {
-                span: input.block.span(),
-                kind: L2IrIssueKind::InvalidSource,
-            });
-        }
-        #[cfg(feature = "lexical-arrow-initializers")]
-        let input = if self.lexical_arrow_initializers {
-            input.with_lexical_arrow_initializers()
-        } else {
-            input
-        };
-        let Some((unit, lexical_scope)) = self.builder.facts.unit(
-            input.index,
-            input.block.span(),
-            input.profile,
-            scope == ProgramScope::Nested,
-            crate::file::ProgramOrigin::checked(input.references.admitted()),
-        ) else {
-            return Err(ProgramInputError {
-                span: input.block.span(),
-                kind: L2IrIssueKind::DuplicateUnit,
-            });
-        };
-        let Some(mut guard) = ProgramWalkGuard::new(&mut self.builder.facts) else {
-            return Err(ProgramInputError {
-                span: input.block.span(),
-                kind: L2IrIssueKind::InvalidSpan,
-            });
-        };
-        #[cfg(feature = "lexical-arrow-initializers")]
-        if input.lexical_arrow_initializers {
-            guard.facts().expressions.in_arena = true;
-        }
-        if let Some(unit) = guard.facts().units.last() {
-            observer.unit(unit);
-        }
-        if !input.profile.module
-            || input
-                .references
-                .program()
-                .source_type
-                .is_typescript_definition()
-        {
-            guard
-                .facts()
-                .issue(unit, input.block.span(), L2IrIssueKind::InvalidProfile);
-        } else {
-            walk::program(&input, guard.facts(), unit, lexical_scope, observer);
-        }
-        guard.complete();
-        Ok((unit, lexical_scope))
+        program_recorded(
+            self.builder.source,
+            &mut self.builder.facts,
+            input,
+            scope,
+            observer,
+            #[cfg(feature = "lexical-arrow-initializers")]
+            self.lexical_arrow_initializers,
+        )
     }
 
     pub fn finish(self) -> Result<L2Ir<'a>, RejectedL2Ir<'a>> {
@@ -284,4 +242,68 @@ impl L2IrProducer<'_> {
             .reserve_template_storage(roots, expressions);
         self.builder.facts.expressions.reserve_if_empty(expressions);
     }
+}
+
+// Both owning producers feed this same admitted Program recorder. This helper
+// never receives a template builder or a semantic-completeness capability.
+fn program_recorded<'a, O: L2IrObserver<'a>>(
+    source: &'a str,
+    facts: &mut crate::file::build::L2Script<'a>,
+    input: ProgramInput<'_, 'a>,
+    scope: ProgramScope,
+    observer: &mut O,
+    #[cfg(feature = "lexical-arrow-initializers")] lexical_arrow_initializers: bool,
+) -> Result<(ScriptUnitId, ScopeId), ProgramInputError> {
+    if !core::ptr::eq(input.block.root_source(), source) {
+        return Err(ProgramInputError {
+            span: input.block.span(),
+            kind: L2IrIssueKind::InvalidSource,
+        });
+    }
+    #[cfg(feature = "lexical-arrow-initializers")]
+    let input = if lexical_arrow_initializers {
+        input.with_lexical_arrow_initializers()
+    } else {
+        input
+    };
+    let Some((unit, lexical_scope)) = facts.unit(
+        input.index,
+        input.block.span(),
+        input.profile,
+        scope == ProgramScope::Nested,
+        crate::file::ProgramOrigin::checked(input.references.admitted()),
+    ) else {
+        return Err(ProgramInputError {
+            span: input.block.span(),
+            kind: L2IrIssueKind::DuplicateUnit,
+        });
+    };
+    let Some(mut guard) = ProgramWalkGuard::new(facts) else {
+        return Err(ProgramInputError {
+            span: input.block.span(),
+            kind: L2IrIssueKind::InvalidSpan,
+        });
+    };
+    #[cfg(feature = "lexical-arrow-initializers")]
+    if input.lexical_arrow_initializers {
+        guard.facts().expressions.in_arena = true;
+    }
+    if let Some(unit) = guard.facts().units.last() {
+        observer.unit(unit);
+    }
+    if !input.profile.module
+        || input
+            .references
+            .program()
+            .source_type
+            .is_typescript_definition()
+    {
+        guard
+            .facts()
+            .issue(unit, input.block.span(), L2IrIssueKind::InvalidProfile);
+    } else {
+        walk::program(&input, guard.facts(), unit, lexical_scope, observer);
+    }
+    guard.complete();
+    Ok((unit, lexical_scope))
 }

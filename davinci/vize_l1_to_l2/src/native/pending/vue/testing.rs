@@ -5,10 +5,7 @@ use crate::native::{ConstructionBody, ConstructionFactory};
 use core::cell::Cell;
 use vize_l0::{Allocator, Span, id::NodeId};
 use vize_l2::{
-    artifact::L2TemplateError,
-    expr::JsExpr,
-    op::{Attribute, Namespace},
-    provenance::ProvenanceRecord,
+    artifact::L2TemplateError, expr::JsExpr, op::Namespace, provenance::ProvenanceRecord,
 };
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -61,6 +58,10 @@ impl<'s, 'a, R> Factory<'s, 'a, R> {
     }
 }
 impl<'a, R: ConstructionFactory<'a>> ConstructionFactory<'a> for Factory<'_, 'a, R> {
+    type Attributes = R::Attributes;
+    fn attributes(&self, allocator: &'a Allocator) -> Self::Attributes {
+        self.inner.attributes(allocator)
+    }
     fn source(&self) -> &'a str {
         interrupt(Point::BeforeSource, self.allocator);
         self.inner.source()
@@ -95,7 +96,7 @@ impl<'a, R: ConstructionFactory<'a>> ConstructionFactory<'a> for Factory<'_, 'a,
         &mut self,
         tag: &'a str,
         namespace: Namespace,
-        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        attributes: Self::Attributes,
         span: Span,
         body: B,
     ) -> Result<NodeId, L2TemplateError> {
@@ -113,7 +114,7 @@ impl<'a, R: ConstructionFactory<'a>> ConstructionFactory<'a> for Factory<'_, 'a,
     fn component<B: ConstructionBody<'a>>(
         &mut self,
         name: &'a str,
-        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        attributes: Self::Attributes,
         span: Span,
         body: B,
     ) -> Result<NodeId, L2TemplateError> {
