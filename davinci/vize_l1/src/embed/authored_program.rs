@@ -3,6 +3,8 @@ use oxc_parser::{Parser, ParserReturn};
 use oxc_span::SourceType;
 use vize_l0::{Allocator, SourceBlock};
 
+pub mod declarations;
+
 /// A syntax reader may inspect a recovered tree and its complete diagnostics.
 /// The parse profile and byte frame stay attached to the original parser result.
 pub struct AuthoredProgram<'a> {
