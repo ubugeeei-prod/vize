@@ -185,6 +185,14 @@ export const rustFeatureRows: readonly RustFeatureRow[] = [
     ],
   },
   {
+    id: "js-string-values",
+    packages: ["vize_l0"],
+    commands: [
+      "clippy --profile ci-opt -p vize_l0 --features js-string-values --lib --tests",
+      "test --profile ci-opt -p vize_l0 --features js-string-values --lib js_string::tests -- --test-threads=1",
+    ],
+  },
+  {
     id: "jsx-module-projection",
     packages: ["vize_canon", "vize_l4"],
     commands: [

@@ -30,6 +30,10 @@ import {
   observeRootWatchWarning as observeHistoricalRootWatchWarning,
 } from "./historical-acknowledged-root-warning.ts";
 import { buildRoleDisposition } from "./role-disposition.ts";
+import {
+  matchesCompletedNewlineRootWarning,
+  observeCompletedNewlineRootWarning,
+} from "./historical-completed-newline-root-warning.ts";
 const root = process.env.VIZE_NATIVE_DTO_CAPTURE!;
 const load = (name: string): unknown => JSON.parse(fs.readFileSync(path.join(root, name), "utf8"));
 const save = (name: string, value: unknown) =>
@@ -94,13 +98,20 @@ const terminalStderrObservations: Array<{
 }> = [];
 const rootWatchWarningObservations: Array<{
   nativeOwner: number;
-  observation: ReturnType<typeof observeHistoricalRootWatchWarning>;
+  observation:
+    | ReturnType<typeof observeHistoricalRootWatchWarning>
+    | ReturnType<typeof observeCompletedNewlineRootWarning>;
 }> = [];
 function rootWarning(receipt: Receipt, terminal: ReturnType<typeof nativeOwnerTerminalState>) {
   const api = receipt.streams.find((row) => row.fd >= 3 && row.client && row.server)!;
+  const observe = matchesCompletedNewlineRootWarning(
+    fs.readFileSync(path.join(root, receipt.stderr.file)),
+  )
+    ? observeCompletedNewlineRootWarning
+    : observeHistoricalRootWatchWarning;
   rootWatchWarningObservations.push({
     nativeOwner: receipt.nativeOwner,
-    observation: observeHistoricalRootWatchWarning(
+    observation: observe(
       receipt.streams.find((row) => row.fd === 0)!.client!.packets,
       receipt.streams.find((row) => row.fd === 1)!.server!.packets,
       watcherContext(),
@@ -428,7 +439,10 @@ if (baseline) {
     }
     if (provider.version === "7.0.2") {
       if (source.role === "after") requireCandidateStableStderr(bytes);
-      else if (stableRegistrationBaseline && matchesHistoricalRootWarning(bytes))
+      else if (
+        stableRegistrationBaseline &&
+        (matchesHistoricalRootWarning(bytes) || matchesCompletedNewlineRootWarning(bytes))
+      )
         rootWarning(receipt, terminal);
       else if (stableRegistrationBaseline && bytes[0] === 0x09) {
         assert.equal(receipt.registrationRefusals, 0);
