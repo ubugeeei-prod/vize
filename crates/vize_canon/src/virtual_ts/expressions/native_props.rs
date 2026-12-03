@@ -46,6 +46,8 @@ use vize_relief::{DirectiveNode, Namespace};
 mod bindings;
 mod component_keys;
 mod dom_types;
+#[cfg(test)]
+mod emission_context_tests;
 
 pub(crate) use bindings::collect_native_prop_bindings;
 pub(crate) use component_keys::{DynamicKeyTarget, emit_vnode_import};
