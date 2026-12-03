@@ -1,0 +1,73 @@
+import "../../tools/ci/lib/Actions.pkl" as ci
+
+name = "Patina original publication counters"
+on { workflow_dispatch = new Dynamic {} }
+permissions { contents = "read" }
+jobs {
+  compare {
+    name = "Same private publication API, fixed original and candidate"
+    `runs-on` = ci.linuxValidation
+    `timeout-minutes` = 50
+    env {
+      CARGO_BUILD_JOBS = "8"
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = "true"
+    }
+    steps = new Listing {
+      new Dynamic {
+        name = "Start the work deadline before setup"
+        run = #"printf 'VIZE_CHECKED_PLAN_DEADLINE_MS=%s\n' "$(( $(date +%s) * 1000 + 44 * 60 * 1000 ))" >> "$GITHUB_ENV""#
+      }
+      new Dynamic {
+        uses = ci.checkout
+        with {
+          ref = "${{ github.workflow_sha }}"
+          `persist-credentials` = false
+          `sparse-checkout` = ".qualification/patina-checked-plan\n.github/actions\n.github/scripts\ntools/benchmarks/scripts\ntools/support/compat/davinci"
+        }
+      }
+      new Dynamic {
+        uses = ci.setupNode
+        with { `node-version` = "24.14.0"; `package-manager-cache` = false }
+      }
+      new Dynamic {
+        name = "Retain the frozen caller even if setup fails"
+        run = "node .qualification/patina-checked-plan/setup.ts"
+      }
+      new Dynamic {
+        name = "Require existing Linux FD controls and counter metadata refusals"
+        run = "node --test .qualification/patina-checked-plan/capture.test.ts .qualification/patina-checked-plan/evidence.test.ts"
+      }
+      ci.rust("1.100.0")
+      new Dynamic {
+        uses = "./.github/actions/setup-wild-http-recovery"
+        with { `wild-version` = "0.9.0" }
+      }
+      new Dynamic {
+        uses = "./.github/actions/setup-rust-sticky-cache"
+        with { key = "instruction-counts-v2"; `cache-key-suffix` = "${{ runner.os }}-${{ runner.arch }}" }
+      }
+      new Dynamic {
+        uses = ci.checkout
+        with { ref = "4ebdb35fc401e6b2e0f0782b24afd58af057d921"; path = "base"; `fetch-depth` = 6; `persist-credentials` = false }
+      }
+      new Dynamic {
+        uses = ci.checkout
+        with { ref = "5b8a89a0ce7ef88d6be4bc9913cc28d0018baf42"; path = "head"; `fetch-depth` = 6; `persist-credentials` = false }
+      }
+      new Dynamic {
+        name = "Authenticate headers, build both actual libraries and compare fixed windows"
+        run = "node .qualification/patina-checked-plan/run.ts"
+      }
+      new Dynamic {
+        uses = ci.uploadArtifact
+        `if` = "${{ always() }}"
+        with {
+          name = "patina-original-publication-${{ github.run_id }}-${{ github.run_attempt }}"
+          path = "${{ runner.temp }}/patina-checked-plan-evidence"
+          `if-no-files-found` = "error"
+          `retention-days` = 7
+        }
+      }
+    }
+  }
+}

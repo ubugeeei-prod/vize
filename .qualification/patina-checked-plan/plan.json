@@ -1,0 +1,79 @@
+{
+  "repository": "ubugeeei-prod/vize",
+  "workflowRef": "ubugeeei-prod/vize/.github/workflows/check.yml@refs/heads/ci/patina-checked-plan-counters-20261204",
+  "sources": {
+    "base": {
+      "original": "5f4b7aa078c90d67894e89230e1e76d32e932817",
+      "originalTree": "b49c29308788dc9408799d7fb5bca8a82a94cf2c",
+      "sha": "4ebdb35fc401e6b2e0f0782b24afd58af057d921",
+      "tree": "098d05a774c8869157d3e7300772f238d8cabc42"
+    },
+    "candidate": {
+      "original": "4f9dfaac60014c908be11c9aff07a5094292e020",
+      "originalTree": "c6e50b6b7da250f7383d9a4751cc455df6dd4395",
+      "sha": "5b8a89a0ce7ef88d6be4bc9913cc28d0018baf42",
+      "tree": "50f4ae2bec8fbe50d9f750e915ff86cf94eaa8c9"
+    }
+  },
+  "probePath": "crates/vize_maestro/src/ide/code_action/versioned_lint_edits/checked_plan_probe.rs",
+  "probeSha256": "be728546e79a6c7b4651a3bcb9bd1b93b0f7ee37f208b256982c1210dc422f6f",
+  "parentPath": "crates/vize_maestro/src/ide/code_action/versioned_lint_edits.rs",
+  "payload": "ide::code_action::versioned_lint_edits::checked_plan_probe::whole_workspace_edit_cost",
+  "control": "ide::code_action::versioned_lint_edits::checked_plan_probe::allocator_and_instruction_controls",
+  "caseNames": [
+    "ascii-empty",
+    "ascii-one",
+    "ascii-sixteen",
+    "ascii-128",
+    "unicode-crlf-empty",
+    "unicode-crlf-one",
+    "unicode-crlf-sixteen",
+    "unicode-crlf-128",
+    "invalid-first",
+    "valid-prefix-invalid-next",
+    "invalid-utf8-first",
+    "wrong-body",
+    "stale-version",
+    "equal-version-reopen"
+  ],
+  "order": [
+    "base",
+    "candidate",
+    "candidate",
+    "base",
+    "base",
+    "candidate",
+    "candidate",
+    "base",
+    "base",
+    "candidate",
+    "candidate",
+    "base"
+  ],
+  "headerFiles": [
+    "/usr/include/valgrind/valgrind.h",
+    "/usr/include/valgrind/callgrind.h"
+  ],
+  "criteria": {
+    "allocationFields": [
+      "calls",
+      "reallocations",
+      "requestedBytes",
+      "liveDeltaBytes",
+      "peakBytesOverStart"
+    ],
+    "allRunsStablePerCase": true,
+    "candidateLessThanOrEqualPerCase": true,
+    "sameBinaryControls": "each ABBA block supplies base/base and candidate/candidate; retain all3blocks",
+    "noPooling": true,
+    "allWholePacketsAndInputsEqual": true,
+    "instructionOnly": "real Ir, no latency/RSS/shipped-allocator claim"
+  },
+  "reuse": {
+    "captureSha256": "3f1f28364ab243ae25ded4a44590f17479eacf3d0f36711e266483444fc85b9f",
+    "captureTestsSha256": "5c3903fb8f574d5b65f6620737d00478449a7d8ff8439f4cade372f074b7d008",
+    "callgrindParser": "tools/benchmarks/scripts/instruction-counts-lib.mjs unchanged4f9",
+    "build": "same fresh-role/CargoJSON/ci-opt custody recipe as pr-performance-build.ts, fixedMaestro libtest target; neverCLI substitution",
+    "callgrindParserSha256": "d706aad90a1ab3c26974c7001c8a1bd006258968a858be918f352fde126ab5e3"
+  }
+}
