@@ -4,7 +4,12 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { TRANSACTIONAL_CACHE_POLICY, type ErrorDetail } from "./transactional-cache.ts";
+import {
+  TRANSACTIONAL_CACHE_POLICY,
+  captureLinkLiteral,
+  type LinkCustody,
+  type ErrorDetail,
+} from "./transactional-cache.ts";
 
 type Issue = { stage: string; path: string | null; error: ErrorDetail };
 type Identity = { dev: number; ino: number; mode: number };
@@ -24,6 +29,7 @@ type Member = {
   copy?: string;
   quarantine?: string;
   target?: string;
+  link?: LinkCustody;
   receiptKey?: string;
   error?: ErrorDetail;
 };
@@ -578,14 +584,19 @@ export async function packagePreservedOwners(options: Options): Promise<Packagin
               if (info.isSymbolicLink()) {
                 member.kind = "symlink";
                 member.state = "recorded-only";
-                member.target = fs.readlinkSync(source);
-                rawFailures++;
-                add(
-                  result.issues,
-                  "actual-symlink-not-followed",
-                  source,
-                  new Error("symlink target recorded; target bytes are outside owned raw custody"),
-                );
+                member.link = captureLinkLiteral(source, info);
+                member.target = Buffer.from(member.link.targetBase64, "base64").toString("utf8"); // Display only.
+                if (name.endsWith(".tsbuildinfo")) {
+                  rawFailures++;
+                  add(
+                    result.issues,
+                    "native-symlink-not-witness",
+                    source,
+                    new Error(
+                      "native witness link recorded literally with zero outside-byte or native-witness credit",
+                    ),
+                  );
+                }
                 continue;
               }
               assert(info.isFile(), "unsupported actual cache member");

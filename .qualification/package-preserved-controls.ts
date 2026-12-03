@@ -333,6 +333,10 @@ try {
       (row) => row.kind === "symlink" && row.target === outside && row.state === "recorded-only",
     ),
   );
+  const nativeLink = linkedOwner.files.find((row) => row.path === "canon/external.tsbuildinfo");
+  assert(nativeLink?.link);
+  assert.equal(nativeLink.link.nativeWitnessCredit, 0);
+  assert.equal(Buffer.from(nativeLink.link.targetBase64, "base64").toString("utf8"), outside);
   results.push({
     name: "symlink-target-not-followed",
     recordedLiteralTarget: true,

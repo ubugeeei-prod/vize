@@ -302,6 +302,13 @@ try {
   assert(
     symlink.report.nativeNamedSymlinks.includes("VIZE_CANON_CACHE_ROOT/a.receipt.tsbuildinfo"),
   );
+  const nativeLink = symlink.report.files.find((row) => row.path === "a.receipt.tsbuildinfo");
+  assert(nativeLink?.link);
+  assert.equal(nativeLink.link.nativeWitnessCredit, 0);
+  assert.equal(
+    Buffer.from(nativeLink.link.targetBase64, "base64").toString("utf8"),
+    nativeLink.target,
+  );
   assert(
     !symlink.report.files.some(
       (row) => row.copy && fs.readFileSync(row.copy, "utf8") === "must-not-be-copied",

@@ -31,6 +31,24 @@ export type NativeFile = {
   sha256: string;
   key: string | null;
 };
+export type LinkCustody = {
+  targetBase64: string;
+  targetBytes: number;
+  targetSha256: string;
+  targetReadbackSha256: string;
+  before: {
+    dev: number;
+    ino: number;
+    mode: number;
+    size: number;
+    mtimeMs: number;
+    ctimeMs: number;
+  };
+  after: { dev: number; ino: number; mode: number; size: number; mtimeMs: number; ctimeMs: number };
+  followsTarget: false;
+  descendantsVisited: false;
+  nativeWitnessCredit: 0;
+};
 export type CacheMember = {
   root: string;
   path: string;
@@ -41,6 +59,7 @@ export type CacheMember = {
   copy?: string;
   quarantine?: string;
   target?: string;
+  link?: LinkCustody;
   error?: ErrorDetail;
   receiptError?: ErrorDetail;
 };
@@ -120,6 +139,38 @@ function sameIdentity(before: fs.Stats, after: fs.Stats): void {
   assert.equal(after.size, before.size, "cache identity size");
   assert.equal(after.mtimeMs, before.mtimeMs, "cache identity mtime");
   assert.equal(after.ctimeMs, before.ctimeMs, "cache identity ctime");
+}
+/** Inspect the link object only; never resolve, stat, open or enumerate its target. */
+export function captureLinkLiteral(file: string, expected?: fs.Stats): LinkCustody {
+  const before = fs.lstatSync(file);
+  assert(before.isSymbolicLink());
+  if (expected) sameIdentity(expected, before);
+  const target = fs.readlinkSync(file, { encoding: "buffer" });
+  sameIdentity(before, fs.lstatSync(file));
+  const readback = fs.readlinkSync(file, { encoding: "buffer" }),
+    after = fs.lstatSync(file);
+  sameIdentity(before, after);
+  assert.deepEqual(readback, target);
+  assert.equal(target.length, before.size);
+  const identity = (stat: fs.Stats) => ({
+    dev: stat.dev,
+    ino: stat.ino,
+    mode: stat.mode,
+    size: stat.size,
+    mtimeMs: stat.mtimeMs,
+    ctimeMs: stat.ctimeMs,
+  });
+  return {
+    targetBase64: target.toString("base64"),
+    targetBytes: target.length,
+    targetSha256: digest(target),
+    targetReadbackSha256: digest(readback),
+    before: identity(before),
+    after: identity(after),
+    followsTarget: false,
+    descendantsVisited: false,
+    nativeWitnessCredit: 0,
+  };
 }
 function safeRelative(local: string): void {
   assert(
@@ -499,13 +550,14 @@ export async function withTransactionalCache<T>(
               }
               if (info.isSymbolicLink()) {
                 try {
-                  const target = fs.readlinkSync(source);
+                  const link = captureLinkLiteral(source, info);
                   files.push({
                     root: name,
                     path: local,
                     kind: "symlink",
                     state: "symlink-recorded",
-                    target,
+                    target: Buffer.from(link.targetBase64, "base64").toString("utf8"), // Display only; raw bytes are authoritative.
+                    link,
                   });
                 } catch (error) {
                   issue("readlink", source, error);
@@ -517,12 +569,16 @@ export async function withTransactionalCache<T>(
                     error: detail(error),
                   });
                 }
-                if (entry.endsWith(".tsbuildinfo")) nativeNamedSymlinks.push(`${name}/${local}`);
-                issue(
-                  "unsupported-symlink",
-                  source,
-                  new Error("cache symlink recorded without following; actual root retained"),
-                );
+                if (entry.endsWith(".tsbuildinfo")) {
+                  nativeNamedSymlinks.push(`${name}/${local}`);
+                  issue(
+                    "native-symlink-witness",
+                    source,
+                    new Error(
+                      "native witness cannot be supplied through a symlink; literal link retained with zero witness credit",
+                    ),
+                  );
+                }
                 continue;
               }
               let bytes: Buffer | undefined;
@@ -825,7 +881,7 @@ function signature(files: CacheMember[]): string {
       state: row.state,
       bytes: row.bytes ?? null,
       sha256: row.sha256 ?? null,
-      target: row.target ?? null,
+      link: row.link ?? null,
       error: row.error ?? null,
       receiptError: row.receiptError ?? null,
     })),

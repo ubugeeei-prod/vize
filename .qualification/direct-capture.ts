@@ -18,6 +18,8 @@ export async function captureDirect(options: {
   mode: "original-gnu" | "direct-native";
   owner?: Lifetime;
   capMs?: number;
+  receiptEnv?: NodeJS.ProcessEnv;
+  graceMs?: number;
 }) {
   const owner = options.owner ?? lifetime();
   owner.assertOpen();
@@ -50,7 +52,7 @@ export async function captureDirect(options: {
     executable: options.binary,
     args: options.args,
     cwd: options.cwd,
-    env: options.env,
+    env: options.receiptEnv ?? options.env,
   };
   save(path.join(options.directory, "started.json"), {
     command,
@@ -147,7 +149,7 @@ export async function captureDirect(options: {
           cleanupErrors.push(String(failure));
         }
         kill("SIGTERM");
-        if (!(await quiescent(2000))) kill("SIGKILL");
+        if (!(await quiescent(options.graceMs ?? 2000))) kill("SIGKILL");
         if (!(await quiescent(5000)))
           cleanupErrors.push("owned native process group did not become quiescent");
       })();

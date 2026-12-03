@@ -39,7 +39,10 @@
     "transactional-invoke-controls.ts",
     "package-preserved.ts",
     "package-preserved-controls.ts",
-    "semantic-oracle-controls.ts"
+    "semantic-oracle-controls.ts",
+    "prework.ts",
+    "prework-controls.ts",
+    "symlink-source-controls.ts"
   ],
   "include": [],
   "exclude": [],

@@ -14,6 +14,7 @@ jobs:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
     steps:
       - name: Anchor the actual job deadline before checkout and tool setup
+        timeout-minutes: 2
         env:
           SHIPPING_JOB_TOKEN: ${{ github.token }}
         run: |
@@ -58,60 +59,134 @@ jobs:
           assert.ok(!file.includes('\n'));
           fs.appendFileSync(process.env.GITHUB_ENV, `VIZE_SHIPPING_BUDGET_PATH=${file}\n`);
           fs.appendFileSync(process.env.GITHUB_ENV, `VIZE_SHIPPING_BUDGET_SHA256=${createHash('sha256').update(anchorBytes).digest('hex')}\n`);
+          // This plain-JS bootstrap is required before checkout and Node24 setup.
+          const guardSource = String.raw`const fs=require('node:fs'),assert=require('node:assert/strict'),{createHash}=require('node:crypto');
+          const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
+          assert.equal(digest(fs.readFileSync(__filename)),process.env.VIZE_SHIPPING_GUARD_SHA256);
+          const bytes=fs.readFileSync(process.env.VIZE_SHIPPING_BUDGET_PATH);
+          assert.equal(digest(bytes),process.env.VIZE_SHIPPING_BUDGET_SHA256);
+          const a=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+          const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+          assert(object(a)&&a.schema==='vize.shipping.observer.job-budget'&&a.version===1&&a.mode==='github-job');
+          for(const key of ['initialWallMs','initialUptimeMs','jobStartedMs','workDeadlineMs','hardDeadlineMs'])assert(typeof a[key]==='number'&&Number.isSafeInteger(a[key]));
+          for(const [key,env]of [['runId','GITHUB_RUN_ID'],['runAttempt','GITHUB_RUN_ATTEMPT'],['driverRevision','GITHUB_SHA'],['jobName','GITHUB_JOB']])assert.equal(a[key],process.env[env]);
+          assert.equal(a.hardDeadlineMs,a.jobStartedMs+90*60000);assert.equal(a.workDeadlineMs,a.hardDeadlineMs-10*60000);
+          assert.equal(fs.readFileSync('/proc/sys/kernel/random/boot_id','utf8').trim(),a.bootId);
+          const uptime=Math.floor(Number(fs.readFileSync('/proc/uptime','utf8').split(' ')[0])*1000);assert(uptime>=a.initialUptimeMs);
+          const now=Math.max(Date.now(),a.initialWallMs+uptime-a.initialUptimeMs);
+          const max=Number(process.argv[2]),mode=process.argv[3];assert(Number.isSafeInteger(max)&&max>0&&max<=80);assert(mode==='work'||mode==='hard');
+          const remaining=(mode==='work'?a.workDeadlineMs:a.hardDeadlineMs)-now-10000;
+          const minutes=Math.min(max,Math.floor(remaining/60000));assert(minutes>=1,'shared '+mode+' deadline exhausted before stage');
+          fs.appendFileSync(process.env.GITHUB_OUTPUT,'minutes='+minutes+'\nseconds='+Math.min(max*60,Math.floor(remaining/1000))+'\n');
+          `;
+          const guardFile = path.join(directory, 'shipping-prework-guard.cjs');
+          fs.writeFileSync(guardFile, guardSource, { flag: 'wx', mode: 0o400 });
+          fs.appendFileSync(process.env.GITHUB_ENV, `VIZE_SHIPPING_GUARD_PATH=${guardFile}\n`);
+          fs.appendFileSync(process.env.GITHUB_ENV, `VIZE_SHIPPING_GUARD_SHA256=${createHash('sha256').update(guardSource).digest('hex')}\n`);
           JS
+      - name: Bound preinvoke native action 1 by the shared work deadline
+        id: bound-native-action-1
+        timeout-minutes: 1
+        run: timeout --signal=TERM --kill-after=1s 5s node "$VIZE_SHIPPING_GUARD_PATH" 5 work
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        timeout-minutes: ${{ fromJSON(steps.bound-native-action-1.outputs.minutes) }}
         with: { persist-credentials: false }
+      - name: Bound preinvoke native action 2 by the shared work deadline
+        id: bound-native-action-2
+        timeout-minutes: 1
+        run: timeout --signal=TERM --kill-after=1s 5s node "$VIZE_SHIPPING_GUARD_PATH" 5 work
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        timeout-minutes: ${{ fromJSON(steps.bound-native-action-2.outputs.minutes) }}
         with:
           ref: "609a688ae09c01a52a3c2ffa22c2acef742691d1"
           path: base
           persist-credentials: false
+      - name: Bound preinvoke native action 3 by the shared work deadline
+        id: bound-native-action-3
+        timeout-minutes: 1
+        run: timeout --signal=TERM --kill-after=1s 5s node "$VIZE_SHIPPING_GUARD_PATH" 5 work
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        timeout-minutes: ${{ fromJSON(steps.bound-native-action-3.outputs.minutes) }}
         with:
           ref: "96a067b03dae28c6ffdd7aec7d90b604a9a16219"
           path: head
           persist-credentials: false
+      - name: Bound preinvoke native action 4 by the shared work deadline
+        id: bound-native-action-4
+        timeout-minutes: 1
+        run: timeout --signal=TERM --kill-after=1s 5s node "$VIZE_SHIPPING_GUARD_PATH" 5 work
       - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
+        timeout-minutes: ${{ fromJSON(steps.bound-native-action-4.outputs.minutes) }}
         with:
           version: "1.8.0"
           node-version-file: "package.json"
           cache: true
           run-install: false
       - name: Install unchanged locked TypeScript host dependencies
-        run: vp install --frozen-lockfile --prefer-offline
+        timeout-minutes: 15
+        run: node .qualification/prework.ts install 600 vp install --frozen-lockfile --prefer-offline
       - name: Strictly check the typed observer and pure negative controls
+        timeout-minutes: 20
         run: |
-          node_modules/@typescript/typescript-linux-x64/lib/tsc -p .qualification/tsconfig.json
-          node .qualification/host-controls.ts
-          node .qualification/scoped-status-controls.ts
-          node .qualification/reuse-controls.ts
-          node .qualification/semantic-oracle-controls.ts
-          node .qualification/direct-capture-controls.ts
-          node .qualification/transactional-cache-controls.ts
-          node .qualification/transactional-invoke-controls.ts
-          node .qualification/package-preserved-controls.ts
+          node .qualification/prework.ts strict 120 node_modules/@typescript/typescript-linux-x64/lib/tsc -p .qualification/tsconfig.json
+          node .qualification/prework.ts host-controls 120 node .qualification/host-controls.ts
+          node .qualification/prework.ts scoped-status-controls 120 node .qualification/scoped-status-controls.ts
+          node .qualification/prework.ts reuse-controls 120 node .qualification/reuse-controls.ts
+          node .qualification/prework.ts semantic-oracle-controls 120 node .qualification/semantic-oracle-controls.ts
+          node .qualification/prework.ts direct-capture-controls 120 node .qualification/direct-capture-controls.ts
+          node .qualification/prework.ts transactional-cache-controls 120 node .qualification/transactional-cache-controls.ts
+          node .qualification/prework.ts transactional-invoke-controls 120 node .qualification/transactional-invoke-controls.ts
+          node .qualification/prework.ts package-preserved-controls 120 node .qualification/package-preserved-controls.ts
+          node .qualification/prework.ts prework-controls 120 node .qualification/prework-controls.ts
+          node .qualification/prework.ts symlink-source-controls 120 node .qualification/symlink-source-controls.ts
       - name: Download and authenticate the complete original failed producer archive
+        timeout-minutes: 10
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          node .qualification/reuse-producer.ts download
-          node .qualification/reuse-producer.ts bind
+          node .qualification/prework.ts producer-download 300 node .qualification/reuse-producer.ts download
+          node .qualification/prework.ts producer-bind 300 node .qualification/reuse-producer.ts bind
       - name: Inspect source-owned GLIBC compatibility and exact normal native versions
-        run: node .qualification/reuse-native-gates.ts
+        timeout-minutes: 10
+        run: node .qualification/prework.ts native-gates 600 node .qualification/reuse-native-gates.ts
       - name: Observe eleven actual shipping workloads with the original balanced schedules
+        timeout-minutes: 82
         run: |
           set -o pipefail
-          node .qualification/shipping-reuse-driver.ts | tee evidence/shipping-summary.log
+          node .qualification/prework.ts shipping-driver 4800 node .qualification/shipping-reuse-driver.ts | tee evidence/shipping-summary.log
+      - name: Bound archival by the remaining hard deadline
+        if: always()
+        id: bound-archive
+        timeout-minutes: 1
+        run: |
+          if [ -n "${VIZE_SHIPPING_GUARD_PATH:-}" ] && [ -f "$VIZE_SHIPPING_GUARD_PATH" ]; then
+            timeout --signal=TERM --kill-after=1s 5s node "$VIZE_SHIPPING_GUARD_PATH" 2 hard
+          else
+            printf 'minutes=1\nseconds=30\n' >> "$GITHUB_OUTPUT"
+          fi
       - name: Retain every available registered failed or pending actual cache owner
         if: always()
-        run: node .qualification/package-preserved.ts evidence/discovery-cli-raw evidence/full-cli evidence/native-gates
+        timeout-minutes: ${{ fromJSON(steps.bound-archive.outputs.minutes || '1') }}
+        run: timeout --signal=TERM --kill-after=5s "${{ steps.bound-archive.outputs.seconds || '30' }}s" node .qualification/package-preserved.ts evidence/discovery-cli-raw evidence/full-cli evidence/native-gates
+      - name: Bound upload by the remaining hard deadline
+        if: always()
+        id: bound-upload
+        timeout-minutes: 1
+        run: |
+          if [ -n "${VIZE_SHIPPING_GUARD_PATH:-}" ] && [ -f "$VIZE_SHIPPING_GUARD_PATH" ]; then
+            timeout --signal=TERM --kill-after=1s 5s node "$VIZE_SHIPPING_GUARD_PATH" 6 hard
+          else
+            printf 'minutes=1\n' >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        timeout-minutes: ${{ fromJSON(steps.bound-upload.outputs.minutes || '1') }}
         if: always()
         with:
           name: shared-project-discovery-retained-cli-96a067b03dae28c6ffdd7aec7d90b604a9a16219
           path: |
             evidence/
             ${{ runner.temp }}/shipping-observer-budget*.json
+            ${{ runner.temp }}/shipping-prework-guard.cjs
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 90
