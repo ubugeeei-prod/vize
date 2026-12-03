@@ -135,6 +135,63 @@ fn ordinary_entries_and_empty_additive_input_keep_complete_old_output() {
 }
 
 #[test]
+fn empty_carrier_uses_full_module_map_basis_with_a_globally_spanned_root_substring() {
+    use crate::codegen::tests::decode_mappings;
+
+    const FULL_SOURCE: &str = "const before = 1;\nconst view = <i/>;\n";
+    let allocator = Allocator::new();
+    let start = FULL_SOURCE.find("<i/>").expect("original body") as u32;
+    let mut root = RootNode::new(&allocator, "<i/>");
+    root.loc = SourceLocation::new(start, start + 4);
+    root.children.push(TemplateChildNode::Element(Box::new_in(
+        ElementNode::new(&allocator, "i", root.loc.clone()),
+        &allocator,
+    )));
+    let calls = AuthoredElementCalls::new(FULL_SOURCE);
+    assert!(calls.is_empty());
+    let actual = generate_with_authored_element_calls(
+        &root,
+        crate::CodegenOptions {
+            source_map: true,
+            ..Default::default()
+        },
+        None,
+        true,
+        true,
+        calls,
+    )
+    .expect("empty envelope ledger retains its explicit source");
+    assert_eq!(
+        actual.code.as_str(),
+        "function render(_ctx, _cache, $props, $setup, $data, $options) {\n  return (_createElementVNode(\"i\"))\n}"
+    );
+    let json: serde_json::Value =
+        serde_json::from_str(actual.map.as_deref().expect("complete map")).expect("map JSON");
+    assert_eq!(json["sourcesContent"], serde_json::json!([FULL_SOURCE]));
+    assert_eq!(json["names"], serde_json::json!([]));
+    let decoded: Vec<_> = decode_mappings(json["mappings"].as_str().expect("complete mappings"))
+        .into_iter()
+        .map(|segment| {
+            (
+                segment.generated_line,
+                segment.generated_column,
+                segment.source_line,
+                segment.source_column,
+                segment.name,
+            )
+        })
+        .collect();
+    assert_eq!(
+        decoded,
+        [
+            (0, 0, 1, 13, None),
+            (1, 9, 1, 13, None),
+            (1, 31, 1, 14, None)
+        ]
+    );
+}
+
+#[test]
 fn copied_foreign_changed_duplicate_and_missing_bodies_cannot_claim_consumption() {
     let allocator = Allocator::new();
     let actual = body(&allocator);

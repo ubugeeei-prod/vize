@@ -186,7 +186,7 @@ pub fn generate_with_authored_element_calls(
     if let Some(calls) = calls.calls {
         ctx.authored_calls = Some(Box::new(CallState { calls, error: None }));
     }
-    let (preamble, map, _) = generate_with_context(root, &mut ctx);
+    let (preamble, map, _) = generate_with_context(root, &mut ctx, calls.source);
     ctx.finish_authored_calls()?;
     Ok(CodegenResult {
         code: ctx.into_code(),

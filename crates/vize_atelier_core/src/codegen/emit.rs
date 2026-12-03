@@ -48,7 +48,7 @@ pub(super) fn generate_with_sections_and_options(
         Some(text) => vize_l0::String::new(text),
         None => root.source.into(),
     };
-    let (preamble, map, sections) = generate_with_context(root, &mut ctx);
+    let (preamble, map, sections) = generate_with_context(root, &mut ctx, root.source);
     CodegenResultWithSections {
         result: CodegenResult {
             code: ctx.into_code(),
@@ -63,6 +63,7 @@ pub(super) fn generate_with_sections_and_options(
 pub(super) fn generate_with_context(
     root: &RootNode<'_>,
     ctx: &mut CodegenContext,
+    map_source: &str,
 ) -> (String, Option<String>, CodegenSections) {
     ctx.static_cache = ctx.options.inline | !root.hoists.is_empty();
     // Edge whitespace is ignorable. An internal space stays a text VNode.
@@ -211,11 +212,6 @@ pub(super) fn generate_with_context(
     // Serialize the document's links (recorded only when the `source_map`
     // flag is on) against the final code before it is moved out. The render
     // `code` itself is unchanged whether or not a map is produced.
-    let map_source = if ctx.authored_calls.is_some() {
-        ctx.source.as_str()
-    } else {
-        root.source
-    };
     let map = ctx.source_map(ctx.options.filename.as_str(), map_source);
     (
         preamble,
