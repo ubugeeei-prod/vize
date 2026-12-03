@@ -9,6 +9,11 @@ export type EvidenceTarMember = {
   size: bigint;
   data: Buffer | null;
 };
+export interface EvidenceTarObservation {
+  completeEnd?: boolean;
+  onChunk?: (member: Omit<EvidenceTarMember, "data">, chunk: Buffer) => void | Promise<void>;
+  onEnd?: (member: Omit<EvidenceTarMember, "data">) => void | Promise<void>;
+}
 class Bytes {
   iterator: AsyncIterator<unknown>;
   chunk: Buffer = Buffer.alloc(0);
@@ -16,7 +21,12 @@ class Bytes {
   constructor(iterator: AsyncIterator<unknown>) {
     this.iterator = iterator;
   }
-  async consume(size: bigint, retain: boolean, optional = false): Promise<Buffer | null> {
+  async consume(
+    size: bigint,
+    retain: boolean,
+    optional = false,
+    observe?: (chunk: Buffer) => void | Promise<void>,
+  ): Promise<Buffer | null> {
     assert.ok(size >= 0n);
     const output = retain ? Buffer.alloc(Number(size)) : null;
     let left = size,
@@ -35,6 +45,7 @@ class Bytes {
       const available = this.chunk.length - this.offset;
       const count = left < BigInt(available) ? Number(left) : available;
       if (output) this.chunk.copy(output, written, this.offset, this.offset + count);
+      if (observe) await observe(this.chunk.subarray(this.offset, this.offset + count));
       this.offset += count;
       written += count;
       left -= BigInt(count);
@@ -72,7 +83,7 @@ function checksum(body: Buffer) {
   const expected = integer(body, 148, 8);
   assert.ok(expected === unsigned || expected === signed, "tar header checksum mismatch");
 }
-function pax(body: Buffer) {
+function pax(body: Buffer, strict = false) {
   const out = new Map<string, string>();
   let offset = 0;
   while (offset < body.length) {
@@ -84,6 +95,7 @@ function pax(body: Buffer) {
     const value = utf8.decode(body.subarray(space + 1, offset + count - 1)),
       equal = value.indexOf("=");
     assert.ok(equal >= 0);
+    if (strict) assert.ok(!out.has(value.slice(0, equal)), "duplicate PAX key");
     out.set(value.slice(0, equal), value.slice(equal + 1));
     offset += count;
   }
@@ -100,6 +112,7 @@ export async function* evidenceTarStream(
   source: Readable,
   retain: (member: Omit<EvidenceTarMember, "data">) => boolean,
   maxRetainedBytes = 8 * 1024 * 1024,
+  observation: EvidenceTarObservation = {},
 ): AsyncGenerator<EvidenceTarMember> {
   assert.ok(Number.isSafeInteger(maxRetainedBytes) && maxRetainedBytes <= 32 * 1024 * 1024);
   const gunzip = createGunzip();
@@ -107,12 +120,35 @@ export async function* evidenceTarStream(
   source.pipe(gunzip);
   const reader = new Bytes(gunzip[Symbol.asyncIterator]());
   let longName: string | null = null,
-    local = new Map<string, string>();
+    local = new Map<string, string>(),
+    pendingExtension = false;
   const global = new Map<string, string>();
   try {
     for (;;) {
       const header = await reader.consume(512n, true, true);
-      if (header === null || header.every((byte) => byte === 0)) break;
+      if (header === null) {
+        assert.ok(!observation.completeEnd, "tar terminal blocks missing");
+        break;
+      }
+      if (header.every((byte) => byte === 0)) {
+        if (observation.completeEnd) {
+          const second = await reader.consume(512n, true);
+          assert.ok(
+            second?.every((byte) => byte === 0),
+            "second tar terminal block missing",
+          );
+          for (;;) {
+            const tail = await reader.consume(512n, true, true);
+            if (tail === null) break;
+            assert.ok(
+              tail.every((byte) => byte === 0),
+              "nonzero bytes after tar terminator",
+            );
+          }
+          assert.ok(!pendingExtension, "unattached tar extension");
+        }
+        break;
+      }
       checksum(header);
       const type = text(header, 156, 1),
         records = new Map([...global, ...local]);
@@ -138,18 +174,29 @@ export async function* evidenceTarStream(
         !keep || size <= BigInt(extension ? 1024 * 1024 : maxRetainedBytes),
         "retained tar payload bound",
       );
-      const data = await reader.consume(size, keep);
+      const data = await reader.consume(
+        size,
+        keep,
+        false,
+        !extension && observation.onChunk
+          ? (chunk) => observation.onChunk!(member, chunk)
+          : undefined,
+      );
       await reader.consume((512n - (size % 512n)) % 512n, false);
       if (extension) {
         assert.ok(data);
+        if (type !== "g") pendingExtension = true;
         if (type === "L") longName = text(data, 0, data.length);
-        else if (type === "x") local = pax(data);
-        else if (type === "g") for (const [key, value] of pax(data)) global.set(key, value);
+        else if (type === "x") local = pax(data, observation.completeEnd);
+        else if (type === "g")
+          for (const [key, value] of pax(data, observation.completeEnd)) global.set(key, value);
         continue;
       }
+      if (observation.onEnd) await observation.onEnd(member);
       yield { ...member, data };
       longName = null;
       local = new Map();
+      pendingExtension = false;
     }
   } finally {
     source.destroy();

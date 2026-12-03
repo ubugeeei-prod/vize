@@ -1,218 +1,83 @@
-# Qualification-only definition. Never merge this temporary dispatch over the shipping observer.
-name: Qualification - controlled formatter sources
+# Qualification-only inert archive reader. Never merge over the shipping observer.
+name: Qualification - retained formatter artifact audit
 on:
   workflow_dispatch:
     inputs:
-      qualification_mode:
-        description: Controls only invokes no product CLI, source build or campaign lottery
-        required: true
-        default: controls
-        type: choice
-        options: [controls, campaign]
-      approved_protocol_sha:
-        description: Exact SHA256 of the protocol reviewed before this one campaign
+      approved_audit_contract_sha:
+        description: Exact SHA256 of terminal original artifact identities and reviewed audit limits
         required: true
         type: string
 permissions: { contents: read, actions: read }
 concurrency:
-  group: formatter-registered-${{ github.run_id }}
+  group: formatter-retained-artifact-audit-${{ github.run_id }}
   cancel-in-progress: false
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  QUALIFICATION_DRIVER_SHA: ${{ github.workflow_sha }}
-  APPROVED_PROTOCOL_SHA: ${{ inputs.approved_protocol_sha }}
+  AUDIT_CONTROLLER_SHA: ${{ github.workflow_sha }}
+  APPROVED_AUDIT_CONTRACT_SHA: ${{ inputs.approved_audit_contract_sha }}
 jobs:
-  inputs-and-controls:
-    runs-on: ${{ inputs.qualification_mode == 'controls' && 'ubuntu-24.04' || 'blacksmith-32vcpu-ubuntu-2404' }}
-    timeout-minutes: 20
+  retained-artifact-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
+      - name: Freeze first-step25minute work clock and5minute archive reserve
+        shell: bash
+        run: printf 'AUDIT_JOB_START_SECONDS=%s\n' "$(date +%s)" >> "$GITHUB_ENV"
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with: { ref: "${{ github.workflow_sha }}", path: driver, persist-credentials: false }
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: 85ee3033428e1b1e46d7708f28fe2ce9712ffdc0
+          path: campaign
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.qualification/
+            /tools/benchmarks/scripts/generate.mjs
+            /tools/benchmarks/scripts/pr-performance-observation-evidence.ts
+            /tools/benchmarks/scripts/pr-performance-invocation-cache.ts
+            /.github/workflows/pr-performance-observation.yml
       - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
         with: { version: 1.8.0, node-version-file: driver/package.json, run-install: false }
-      - name: Refuse an unreviewed protocol before any build or source invocation
-        run: node driver/.qualification/formatter-driver.ts verify-protocol
-      - name: Install frozen provider and strict tooling without lifecycle builds
+      - name: Validate complete reviewed request before dependencies or network evidence
+        working-directory: driver
+        run: node --input-type=module -e "import {auditRequest} from './.qualification/formatter-audit/worker.ts'; auditRequest();"
+      - name: Install frozen strict tooling without lifecycle builds
         working-directory: driver
         run: vp install --frozen-lockfile --prefer-offline --filter vize-workspace --filter '@vize/tests' --ignore-scripts
-      - name: Strict TypeScript and all synthetic transport/statistical/custody controls
+      - name: Strict source and complete archive/statistic/transport controls
+        working-directory: driver
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/formatter-audit-controls"
+          node_modules/@typescript/typescript-linux-x64/lib/tsc -p .qualification/tsconfig.json
+          node_modules/@typescript/typescript-linux-x64/lib/tsc -p .product-diagnostics/tsconfig.json
+          node_modules/@typescript/typescript-linux-x64/lib/tsc -p .product-artifact-reader/tsconfig.json
+          node --test --test-reporter=tap .qualification/formatter-audit/*.test.ts .product-artifact-reader/tar-stream.test.ts > "$GITHUB_WORKSPACE/formatter-audit-controls/reader-controls.tap"
+          cat "$GITHUB_WORKSPACE/formatter-audit-controls/reader-controls.tap"
+      - name: Complete unchanged15Linux rawFD and owned-group controls before real artifacts
+        working-directory: driver
+        shell: bash
+        env:
+          PRODUCT_CONTROL_EVIDENCE: ${{ github.workspace }}/formatter-audit-controls/kernel
+        run: |
+          set -euo pipefail
+          node --test --test-reporter=tap .product-diagnostics/controls.test.ts > "$GITHUB_WORKSPACE/formatter-audit-controls/kernel15.tap"
+          cat "$GITHUB_WORKSPACE/formatter-audit-controls/kernel15.tap"
+          node .product-diagnostics/verify-controls.ts "$GITHUB_WORKSPACE/formatter-audit-controls/kernel15.tap"
+      - name: One source-bound retained archive pass under original first-step deadline
         working-directory: driver
         env:
-          FORMATTER_CONTROL_OUTPUT: ${{ github.workspace }}/formatter-controls
-        run: |
-          node_modules/@typescript/typescript-linux-x64/lib/tsc -p .qualification/tsconfig.json
-          node --test .qualification/native-cache/test-execute-native.ts .qualification/test-formatter-host.ts .qualification/test-formatter-host-state-schema.ts .qualification/test-formatter-runtime-schema.ts .qualification/test-formatter-plan-binding.ts .qualification/test-formatter-preparation-schema.ts .qualification/test-formatter-physical-roots.ts .qualification/test-formatter-inputs.ts .qualification/test-formatter-invocation.ts .qualification/test-formatter-packet.ts .qualification/stats-family16/statistics.test.ts .qualification/stats-family16/protocol-guards.test.ts .qualification/registration/prepare-registration.test.ts
-          node .qualification/linux-supervisor-controls.ts
+          GH_TOKEN: ${{ github.token }}
+        run: node .qualification/formatter-audit/launch.ts
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
-        with: { name: formatter-linux-synthetic-controls, path: formatter-controls/, if-no-files-found: warn, retention-days: 90 }
-      - name: Freeze both original1000-SFC recipes and the pinned Vue provider
-        run: node driver/.qualification/formatter-driver.ts prepare-inputs
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        with: { name: formatter-inputs, path: input-artifact/, include-hidden-files: true, if-no-files-found: error, retention-days: 90 }
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        if: failure()
-        with: { name: formatter-controls-failure, path: formatter-assessment/, if-no-files-found: warn, retention-days: 90 }
-  build-normal:
-    needs: inputs-and-controls
-    if: inputs.qualification_mode == 'campaign'
-    runs-on: blacksmith-32vcpu-ubuntu-2404
-    timeout-minutes: 35
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { variant: base, source: 609a688ae09c01a52a3c2ffa22c2acef742691d1 }
-          - { variant: F4, source: 71d4356244d8d5e1f09df790bc06c3e684c3ac5e }
-          - { variant: F5, source: 6b8c3c1f4b563abe6933e292deb413e222fdea80 }
-    env:
-      CARGO_INCREMENTAL: "0"
-      CARGO_BUILD_JOBS: "8"
-      RUSTUP_TOOLCHAIN: "1.100.0"
-      FORMATTER_BUILD_VARIANT: ${{ matrix.variant }}
-    steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with: { ref: "${{ github.workflow_sha }}", path: driver, persist-credentials: false }
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with: { ref: "${{ matrix.source }}", path: source, persist-credentials: false }
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
-        with: { node-version-file: driver/package.json, package-manager-cache: false }
-      - name: Verify reviewed driver/protocol
-        run: node driver/.qualification/formatter-driver.ts verify-protocol
-      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
-        with: { toolchain: "1.100.0" }
-      - uses: ./driver/.github/actions/setup-wild-http-recovery
-        with: { wild-version: "0.9.0" }
-      - name: Build one normal immutable source with a fresh target
-        run: node driver/.qualification/build-formatter-artifact.ts "$FORMATTER_BUILD_VARIANT" source normal-cli
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        if: always()
-        with: { name: "formatter-normal-${{ matrix.variant }}", path: normal-cli/, if-no-files-found: error, retention-days: 90 }
-  register:
-    needs: [inputs-and-controls, build-normal]
-    runs-on: blacksmith-32vcpu-ubuntu-2404
-    timeout-minutes: 10
-    outputs:
-      global_artifact_id: ${{ steps.registration-upload.outputs.artifact-id }}
-    steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with: { ref: "${{ github.workflow_sha }}", path: driver, persist-credentials: false }
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with: { ref: 609a688ae09c01a52a3c2ffa22c2acef742691d1, path: sources/base, persist-credentials: false }
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with: { ref: 71d4356244d8d5e1f09df790bc06c3e684c3ac5e, path: sources/F4, persist-credentials: false }
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with: { ref: 6b8c3c1f4b563abe6933e292deb413e222fdea80, path: sources/F5, persist-credentials: false }
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
-        with: { node-version-file: driver/package.json, package-manager-cache: false }
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
-        with: { name: formatter-normal-base, path: binaries/base }
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
-        with: { name: formatter-normal-F4, path: binaries/F4 }
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
-        with: { name: formatter-normal-F5, path: binaries/F5 }
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
-        with: { name: formatter-inputs, path: input-artifact }
-      - name: Validate complete source/recipe/byte snapshots before drawing four seeds
-        run: node driver/.qualification/formatter-driver.ts register
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        id: registration-upload
-        if: always()
-        with: { name: formatter-global-registration, path: registration/, if-no-files-found: error, retention-days: 90 }
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        if: failure()
-        with: { name: formatter-registration-failure, path: formatter-assessment/, if-no-files-found: warn, retention-days: 90 }
-  measure:
-    needs: register
-    runs-on: blacksmith-32vcpu-ubuntu-2404
-    timeout-minutes: 90
-    strategy: { fail-fast: false, matrix: { variant: [F4, F5] } }
-    env:
-      FORMATTER_VARIANT: ${{ matrix.variant }}
-      GLOBAL_ARTIFACT_ID: ${{ needs.register.outputs.global_artifact_id }}
-    steps:
-      - name: Record job clock for the fixed setup and archive reservation
-        run: printf 'FORMATTER_JOB_START_SECONDS=%s\n' "$(date +%s)" >> "$GITHUB_ENV"
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with: { ref: "${{ github.workflow_sha }}", path: driver, persist-credentials: false }
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
-        with: { node-version-file: driver/package.json, package-manager-cache: false }
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
-        with: { name: formatter-global-registration, path: registration }
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
-        with: { name: formatter-normal-base, path: binaries/base }
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
-        with: { name: "formatter-normal-${{ matrix.variant }}", path: binaries/head }
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
-        with: { name: formatter-inputs, path: input-artifact }
-      - name: Restore executable modes without rewriting original receipts
-        run: chmod +x binaries/base/vize binaries/head/vize
-      - name: Baseline-only host calibration and own-plan freeze
-        run: node driver/.qualification/formatter-driver.ts freeze
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        id: plan-upload
         with:
-          name: formatter-preB-plan-${{ matrix.variant }}
+          name: formatter-retained-raw-audit
           path: |
-            formatter-${{ matrix.variant }}/variant-plan.json
-            formatter-${{ matrix.variant }}/host-plan-manifest.json
-            formatter-${{ matrix.variant }}/freeze-receipt.json
+            formatter-audit-controls/
+            formatter-audit-outcomes/
+          include-hidden-files: true
           if-no-files-found: error
           retention-days: 90
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
-        with: { name: "formatter-preB-plan-${{ matrix.variant }}", path: immutable-plan }
-      - name: One complete fixed cohort, normal CLI only, no compilation or install
-        timeout-minutes: 73
-        env:
-          PLAN_ARTIFACT_ID: ${{ steps.plan-upload.outputs.artifact-id }}
-        run: node driver/.qualification/formatter-driver.ts collect
-      - name: Package every raw stream, file/verdict/cache receipt and partial failure
-        if: always()
-        run: |
-          mkdir -p "formatter-$FORMATTER_VARIANT" formatter-assessment
-          tar -czf "formatter-$FORMATTER_VARIANT-raw.tgz" "formatter-$FORMATTER_VARIANT" formatter-assessment 2> "formatter-$FORMATTER_VARIANT-package.stderr"
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        if: always()
-        id: raw-upload
-        with:
-          name: formatter-raw-${{ matrix.variant }}
-          path: |
-            formatter-${{ matrix.variant }}-raw.tgz
-            formatter-${{ matrix.variant }}-package.stderr
-          if-no-files-found: error
-          retention-days: 90
-      - name: Bind complete raw archive and preserve unchanged small cohort index
-        if: success()
-        env:
-          RAW_ARTIFACT_ID: ${{ steps.raw-upload.outputs.artifact-id }}
-          RAW_ARTIFACT_DIGEST: ${{ steps.raw-upload.outputs.artifact-digest }}
-        run: node driver/.qualification/formatter-driver.ts cohort-index
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        if: success()
-        with:
-          name: formatter-cohort-${{ matrix.variant }}
-          path: cohort-${{ matrix.variant }}/
-          if-no-files-found: error
-          retention-days: 90
-  analyze:
-    needs: [register, measure]
-    if: always() && inputs.qualification_mode == 'campaign'
-    runs-on: blacksmith-32vcpu-ubuntu-2404
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with: { ref: "${{ github.workflow_sha }}", path: driver, persist-credentials: false }
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
-        with: { node-version-file: driver/package.json, package-manager-cache: false }
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
-        with: { name: formatter-global-registration, path: registration }
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
-        with: { name: formatter-cohort-F4, path: cohort-F4 }
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
-        with: { name: formatter-cohort-F5, path: cohort-F5 }
-      - name: Approximate sixteen-endpoint assessment and fixed HOLD guards
-        if: always()
-        run: node driver/.qualification/formatter-driver.ts analyze
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        if: always()
-        with: { name: formatter-family16-assessment, path: formatter-assessment/, if-no-files-found: error, retention-days: 90 }
