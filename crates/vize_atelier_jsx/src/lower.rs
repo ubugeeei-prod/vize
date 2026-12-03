@@ -196,7 +196,11 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
     }
 
     pub(crate) fn attach_call_envelope(&mut self, body: &ElementNode<'_>, span: Span) {
-        self.call_envelopes.attach(self.mapper.source(), body, span);
+        self.call_envelopes.attach(
+            self.mapper.source(),
+            body,
+            vize_l0::Span::new(span.start, span.end),
+        );
     }
 
     pub(crate) fn has_pending_call_envelopes(&self) -> bool {
