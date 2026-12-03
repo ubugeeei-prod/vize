@@ -153,6 +153,16 @@ fn live_writer_during_drain_obeys_capture_bound() {
         b"begin actual inherited writer",
     )
     .unwrap();
+    let setup_deadline = Instant::now() + Duration::from_secs(2);
+    while actual.stdout.metadata().unwrap().len() < 256 {
+        assert!(
+            Instant::now() < setup_deadline,
+            "ready inherited writer did not produce its declared bytes"
+        );
+        thread::sleep(Duration::from_millis(5));
+    }
+    // Establish actual file growth before starting the bounded drain phase.
+    // This tests the live-group growth refusal without a scheduler-speed oracle.
     let failure = super::drain_group(
         actual.pid,
         Instant::now() + Duration::from_secs(2),

@@ -91,7 +91,15 @@ fn drain_group(
             ));
         }
         match group_exists(pid) {
-            Ok(false) => return Ok(()),
+            Ok(false) => {
+                if Instant::now() >= deadline {
+                    return Err(issue(
+                        TransportIssue::Deadline,
+                        "upstream work deadline expired at selected-group closure observation",
+                    ));
+                }
+                return Ok(());
+            }
             Ok(true) => {}
             Err(error) => return Err(issue(TransportIssue::ProcessGroup, error)),
         }
