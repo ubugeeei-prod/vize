@@ -42,7 +42,23 @@ jobs {
       VIZE_LITERAL_CREUSOT_SOURCE = "${{ github.workspace }}/creusot-context"
     }
     steps = new Listing {
-      ...ci.stageWorkflow("07-upstream-style-products")
+      new Dynamic {
+        name = "Check out the workflow's scripts"
+        uses = ci.checkout
+        `timeout-minutes` = 3
+        with {
+          ref = "${{ github.workflow_sha }}"
+          path = ".vize-workflow-tools"
+          `persist-credentials` = false
+          `sparse-checkout-cone-mode` = false
+          `sparse-checkout` = "/.github/actions/stage-workflow-scripts/\n/tools/ci/lib/scripts/\n/tools/ci/workflows/07-upstream-style-products/scripts/"
+        }
+      }
+      new Dynamic {
+        name = "Stage scripts outside the source checkout"
+        uses = "./.vize-workflow-tools/.github/actions/stage-workflow-scripts"
+        `timeout-minutes` = 1
+      }
       new Dynamic {
         uses = ci.setupNode
         `timeout-minutes` = 2

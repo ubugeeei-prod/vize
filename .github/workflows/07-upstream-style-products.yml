@@ -40,6 +40,7 @@ jobs:
     steps:
       - name: Check out the workflow's scripts
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        timeout-minutes: 3
         with:
           ref: ${{ github.workflow_sha }}
           path: .vize-workflow-tools
@@ -51,6 +52,7 @@ jobs:
             /tools/ci/workflows/07-upstream-style-products/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
+        timeout-minutes: 1
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         timeout-minutes: 2
         with:
