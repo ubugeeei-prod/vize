@@ -1,0 +1,318 @@
+{
+  "version": 1,
+  "stopReason": "User is changing machines; root instructed clean stop, no further tests/builds/runs/pushes.",
+  "scope": "Patina/CSS/linter expert lane; no completion claim",
+  "states": {
+    "scopedInitializer": {
+      "worktree": "/tmp/vize-patina-scoped-initializer-20261203",
+      "head": "69c2bc217b28eef2756b456acc349bfc42358ddd",
+      "tree": "a25677cdc2c1d69550a3acff8a49c7f5d0d28fc3",
+      "parent": "072242bd3667a14222fa29b2bc9e3fe5187cd073",
+      "branch": "test/patina-scoped-requirements-initializer-20261203",
+      "uncommittedStatus": ""
+    },
+    "closedTextWip": {
+      "worktree": "/tmp/vize-closed-text-file-20261203",
+      "head": "27da96d8c4d3a57808dbb3da93dfee795ea4bfee",
+      "tree": "cb65612ae1d22a2846d83c5d20deff53494be05f",
+      "parent": "ece7a7e8b0954e5c46c127fa0b17594012e37901",
+      "branch": "feat/closed-text-file-producer-20261203",
+      "uncommittedStatus": ""
+    },
+    "scopedProduct": {
+      "worktree": "/tmp/vize-patina-scoped-batch-20261203",
+      "head": "072242bd3667a14222fa29b2bc9e3fe5187cd073",
+      "tree": "96a6fa3f879353f6888f64b4906e88d53f61452c",
+      "parent": "4cb65c4329c4d9a4ec953d0a8eb014c616a8cc7d",
+      "branch": "perf/patina-scoped-rule-batch-20261203",
+      "uncommittedStatus": ""
+    },
+    "scopedDriver": {
+      "worktree": "/tmp/vize-patina-scoped-driver-20261203",
+      "head": "b9ce62a4d32186719091d168082676b9a4a11ea9",
+      "tree": "06134f640ab2a5117eed1ac91e288a8e48aeeeee",
+      "parent": "03db6b5548dfc45c22714897a636bb4af091e730",
+      "branch": "test/patina-scoped-correctness-20261203",
+      "uncommittedStatus": ""
+    }
+  },
+  "closedTextWip": {
+    "head": "27da96d8c4d3a57808dbb3da93dfee795ea4bfee",
+    "tree": "cb65612ae1d22a2846d83c5d20deff53494be05f",
+    "parent": "ece7a7e8b0954e5c46c127fa0b17594012e37901",
+    "status": "LOCAL HANDOFF ONLY / UNREVIEWED / HOLD / NOT PUSHED",
+    "summary": "Private CompleteTextFile+rooted owner view, restricted TextIrProducer, shared admitted Program recorder, original-loop associated prepared Attributes, pre-close selector row removal;15files1269insertions92deletions.",
+    "unexecutedControls": {
+      "textFileUnits": 10,
+      "preparedSelectorUnit": 1,
+      "ordinaryHeaderLayoutUnit": 1,
+      "newCompileFailDocs": 5
+    },
+    "unresolved": [
+      "Typed TextBuildError bridge into genuine native construction: preserve ordinary NativeHoleKind/enum/layout/default path; do not collapse or discard semantic failures.",
+      "Associated prepared Header hooks currently wired only to existing ordinary Vec factories. Actual semantic factory/source cursor/closed owner mapping is unfinished.",
+      "Original native whole-driver receipt, unsupported projected roles, typed numeric coordinates and opaque owner through mandatory rewrites/both JSX bridges are not wired.",
+      "Full source/inverse/storage inventory/4contexts/old-body parity proof and independent review still required.",
+      "No Rust compilation/execution/Clippy/layout/performance/native/default adoption qualification."
+    ]
+  },
+  "scopedInitializer": {
+    "head": "69c2bc217b28eef2756b456acc349bfc42358ddd",
+    "tree": "a25677cdc2c1d69550a3acff8a49c7f5d0d28fc3",
+    "parent": "072242bd3667a14222fa29b2bc9e3fe5187cd073",
+    "status": "SOURCE-ONLY ROOT-APPROVED REPAIR / NOT PUSHED / NO RERUN",
+    "summary": "Only new test Probe requirements helper changes Default+2assignments to one initializer; all4test bodies/literals unchanged. Production/48locks/77manifests/4active Cargo contexts unchanged; inverse exact072."
+  },
+  "scopedRun": {
+    "runId": 47022736188,
+    "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47022736188",
+    "jobId": 143968219050,
+    "status": "FAILURE",
+    "driver": "b9ce62a4d32186719091d168082676b9a4a11ea9",
+    "source": "072242bd3667a14222fa29b2bc9e3fe5187cd073",
+    "artifactId": 15681446400,
+    "artifactBytes": 426655559,
+    "artifactSha256": "6b80533af8682b3e946e01a90c1e552af165efc40d30705e7f3d412e7ebbc02b",
+    "actualScopedPasses": [
+      "Fresh normalcfg(false) Patina library compiled; positive control linked and executed.",
+      "One E0521 error +one terminal at actual primary437..458,line12,columns9..30; no dependency-error false pass.",
+      "11exact unit tests passed,0ignored;64bitx86_64 positive/unit ELF headers+hashes authenticated.",
+      "Archive1141members/CRC,128commands/256rawbuffers,477retained payload hashes authenticated; no ELF extraction."
+    ],
+    "failure": {
+      "defaultClippyStatus": 101,
+      "libTestDiagnostics": 124,
+      "integrationBudgetDiagnostics": 2,
+      "total": 126,
+      "ourNewTestDiagnostics": 1,
+      "unchangedBaselineDiagnostics": 125,
+      "baselineFiles": 70,
+      "baselineSameMain847": true
+    },
+    "unreached": [
+      "retained-tsrx normal build/library Clippy",
+      "source-after-failure guard",
+      "overall qualifier pass"
+    ]
+  },
+  "currentMainProposal": {
+    "main": "84748875ab04d3cf114faa33335ebf8f6f8e4150",
+    "mainTree": "add7217ffd1c8beb386602e032ce8339d9984269",
+    "safeDependencySource": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+    "dependencyPr": 14322,
+    "observedDependencyPrStatus": "OPEN/DRAFT/UNMERGED",
+    "observedDependencyHead": "11fea29c3fbf279106a8231bc6148cb6389961f2",
+    "fourActiveLockPaths": [
+      "Cargo.lock",
+      "crates/vize_incremental/providers/graph/Cargo.lock",
+      "editors/zed/Cargo.lock",
+      "tests/formal/creusot/Cargo.lock"
+    ],
+    "fourLocksByteIdenticalSafe609_16a_072_11f": true,
+    "manifestsAndProfilesLintsToolchainIdentical": 77,
+    "prospectiveOnly": {
+      "mainPlusSevenProductPathsTree": "bbec1dd9dbf848e11e86ff0eca1f813468942856",
+      "repairHeadPlusSevenProductPathsTree": "79d98271519081a9868df941cb91c33b996a6c71",
+      "noBranchesOrCommitsCreated": true
+    },
+    "warning": "Main ordinary Clippy omits Patina --lib --tests; green main CI closes none of125baseline diagnostics."
+  },
+  "holds": {
+    "noNewBaselineEdits": true,
+    "noRetryOrWaiver": true,
+    "noNewCampaignAuthorized": true,
+    "defaultAdoption": false,
+    "readyOrMerge": false,
+    "performance": "Original public-new benchmark remains; new scoped production path requires separate prospective qualification.879failed with0admitted Ir pairs; allocation1/8→0/7 and normal medians are descriptive only.904→968byte constructor memcpy was NOT elided. Strict97/RSS/small-file/wall/wholeCI gates remain.",
+    "htmlMigration": "PR14293 held for small-file/RSS regressions; no default native HTML migration credit.",
+    "primitivePr": "PR14328 remainsdraft/noauto. After actual14322integration refresh/requalify actual120/65545/fullClippy/ordinaryoutput+size/perf. Do not transfer old63source runtime to currentb5.",
+    "css12430": "Open: original5063CSS/756Vue corpus manifest not recovered; old1391corpus/54counter invalid. Need frozen actual common corpus, shipping fatLTO1CGU, valid PMU/Callgrind wall/RSS/A-A with full semantics. No performance or completion credit."
+  },
+  "nextSteps": [
+    "Resume only after user reauthorizes following machine change. Root handles dedicated nontriggering backup refs; do not push current WIP/product branches now.",
+    "Verify Git objects/parents/worktrees and hashes from this handoff. Recheck actual main/PR14322 state; never treat11f as merged.",
+    "Review source-only69c repair and propose bounded strict-Clippy closure for exact125baseline emissions across70files. No bulk edits/config narrowing/new allows; preserve all assertions/fixtures/ignore states and custom allocation budget windows.",
+    "Keep b9FAIL and all historical failures. No nextpush/run until new immutable source/controller/current safe lock composition and root GO.",
+    "Continue typed TextFile error-carrier design preserving ordinary enum/layout; wire original-loop semantic Header/source cursor to actual close, then legal transformations/dual JSX opaque payload and neutral rooted names before both L3 classifiers.",
+    "SourceWIP27da needs complete source/inverse/4contexts/layout/API/old-body proof+peer review before any hosted campaign. No native/source/perf/default adoption credit from kernel056 or old b9."
+  ],
+  "localLaneActiveProcesses": [],
+  "noLocalRustBuilds": true,
+  "noPushForCleanStop": true,
+  "evidence": [
+    {
+      "relativePath": "patina-evidence/b9-failure-audit.json",
+      "bytes": 4012,
+      "sha256": "afd2f2669e66df8ae375a2f74b29516e17d73882f39449e58d27b1f6e2111e39",
+      "originalPath": "/tmp/vize-patina-scoped-b9-failure-audit-20261203.json"
+    },
+    {
+      "relativePath": "patina-evidence/b9-archive-member-hashes.json",
+      "bytes": 284485,
+      "sha256": "2a45ae06eba11c7bf13355a8b18caf5bf8e39ef41d005485baae89c11b5b0191",
+      "originalPath": "/tmp/vize-patina-scoped-b9-stream-audit-20261203/audit.json"
+    },
+    {
+      "relativePath": "patina-evidence/b9-clippy-126-diagnostics.json",
+      "bytes": 182607,
+      "sha256": "5fcd6ff54f03967566167571307ee52dcd390cbfd35b6f641a03196823d47c71",
+      "originalPath": "/tmp/vize-patina-scoped-b9-stream-audit-20261203/clippy-126-diagnostics.json"
+    },
+    {
+      "relativePath": "patina-evidence/b9-correctness-receipt.json",
+      "bytes": 650125,
+      "sha256": "89043ff36542f24de15512c83ab2afae83dc22fb4489b2d39d14bf756931e1ea",
+      "originalPath": "/tmp/vize-patina-scoped-b9-stream-audit-20261203/metadata/correctness-receipt.json"
+    },
+    {
+      "relativePath": "patina-evidence/b9-preflight-receipt.json",
+      "bytes": 109374,
+      "sha256": "9de2e6a50e811b7a60e8a0af113ac561e7e049da06450d47c696edadc2014c7a",
+      "originalPath": "/tmp/vize-patina-scoped-b9-stream-audit-20261203/metadata/preflight-receipt.json"
+    },
+    {
+      "relativePath": "patina-evidence/b9-clippy.stderr.bin",
+      "bytes": 106485,
+      "sha256": "50ac99f018d0285124025da18827d09a70b30ffb67fdc13a8e578a9bf406a671",
+      "originalPath": "/tmp/vize-patina-scoped-b9-stream-audit-20261203/metadata/correctness-default-clippy.stderr.bin"
+    },
+    {
+      "relativePath": "patina-evidence/b9-negative.stderr.bin",
+      "bytes": 3310,
+      "sha256": "ed62dfed21d06596e0bb952c4ad7ad8e24cbf29d7464cc69809e6b013a1d7932",
+      "originalPath": "/tmp/vize-patina-scoped-b9-stream-audit-20261203/metadata/correctness-negative-compile.stderr.bin"
+    },
+    {
+      "relativePath": "patina-evidence/b9-positive.stdout.bin",
+      "bytes": 19,
+      "sha256": "4a524454042e318673fec3542d50bbd187c03c718a7cea34388c5aed7ecd3bb6",
+      "originalPath": "/tmp/vize-patina-scoped-b9-stream-audit-20261203/metadata/correctness-positive-execution.stdout.bin"
+    },
+    {
+      "relativePath": "patina-evidence/current-main-source-proposal.json",
+      "bytes": 107367,
+      "sha256": "fb5e54805d4a096df7875017f75922f6774962aca04c7f38c3fd1754ee10e0c7",
+      "originalPath": "/tmp/vize-patina-scoped-currentmain-proposal-20261203/proposal.json"
+    },
+    {
+      "relativePath": "patina-evidence/current-main-source-proposal.md",
+      "bytes": 3898,
+      "sha256": "84b388a01c2368c7c96d8db158b6d123ec7c33836b04d9fc346b4c9107e8daa2",
+      "originalPath": "/tmp/vize-patina-scoped-currentmain-proposal-20261203/proposal.md"
+    },
+    {
+      "relativePath": "patina-evidence/main-clippy-scope.json",
+      "bytes": 1876,
+      "sha256": "0fa02fa24332450d3f804ff8528397d0f7485ab8a92c54eba8df4352fc02f886",
+      "originalPath": "/tmp/vize-patina-scoped-currentmain-proposal-20261203/main-clippy-scope.json"
+    },
+    {
+      "relativePath": "patina-evidence/69c-initializer-source-proof.json",
+      "bytes": 2651,
+      "sha256": "94bb4475c5ee0c84be3d95c03211f367331bae15794e23c04f7f08c65696d063",
+      "originalPath": "/tmp/vize-patina-scoped-initializer-proof-20261203/receipt.json"
+    },
+    {
+      "relativePath": "patina-evidence/69c-initializer.patch",
+      "bytes": 1060,
+      "sha256": "9072c1e16237885bc5e623f69bd6b41e84ec12992040218734baf7b6f1eac858",
+      "originalPath": "/tmp/vize-patina-scoped-initializer-proof-20261203/source.patch"
+    },
+    {
+      "relativePath": "patina-evidence/closed-text-file-proposal.md",
+      "bytes": 8264,
+      "sha256": "e8e0fca2882fbdad9801cd57ffe52c276221e83e57ad81f1ded64cd2bf9fffd4",
+      "originalPath": "/tmp/vize-closed-text-file-owner-api-20261203.md"
+    },
+    {
+      "relativePath": "patina-evidence/jsx-closed-text-payload-proposal.md",
+      "bytes": 7875,
+      "sha256": "fcbc08c67f992a9fb15650781f77bcbaf7b1318c7aadc6b6554323ac43379854",
+      "originalPath": "/tmp/vize-jsx-closed-text-payload-api-20261203.md"
+    },
+    {
+      "relativePath": "patina-evidence/kernel-056-success-audit.json",
+      "bytes": 4219,
+      "sha256": "673409cf1823bd45bd15818da13f9957c26d2530733d0b20b98e3e5f36f5a4be",
+      "originalPath": "/tmp/vize-kernel-056464-success-audit-20261203.json"
+    },
+    {
+      "relativePath": "patina-evidence/patina-879-failure-audit.json",
+      "bytes": 7191,
+      "sha256": "5f90624d88eff3d208605a2e9d101b3118d021b476b20b33adf345ce4ca40ca3",
+      "originalPath": "/tmp/vize-patina-879b-failure-audit-20261203.json"
+    },
+    {
+      "relativePath": "patina-evidence/ece7-name-role-source-proof.json",
+      "bytes": 8507,
+      "sha256": "4c0a9125cb736d5b1520a252a1daf38636abc38a059cd114b8b50aadbceaa291",
+      "originalPath": "/tmp/vize-semantic-name-source-proof-20261203/receipt.json"
+    },
+    {
+      "relativePath": "patina-evidence/b9-unit-0.stdout.bin",
+      "bytes": 353,
+      "sha256": "eef5550462623ecf2dc8a5e60b057080e879a924b932eb0c97628e04b7b70c47",
+      "originalPath": "/tmp/vize-patina-scoped-b9-stream-audit-20261203/metadata/correctness-unit-0.stdout.bin"
+    },
+    {
+      "relativePath": "patina-evidence/b9-unit-1.stdout.bin",
+      "bytes": 315,
+      "sha256": "3add8cce1b4c14dda3763a9f9b2c1053c076c356c189e2768ba0c7dd7d73070f",
+      "originalPath": "/tmp/vize-patina-scoped-b9-stream-audit-20261203/metadata/correctness-unit-1.stdout.bin"
+    },
+    {
+      "relativePath": "patina-evidence/b9-unit-2.stdout.bin",
+      "bytes": 359,
+      "sha256": "44708c8e004611979b71f13f1a859931afe7deba4258b9f947176729c957ed8c",
+      "originalPath": "/tmp/vize-patina-scoped-b9-stream-audit-20261203/metadata/correctness-unit-2.stdout.bin"
+    },
+    {
+      "relativePath": "patina-evidence/b9-unit-3.stdout.bin",
+      "bytes": 365,
+      "sha256": "ebbc234d4a7bad226a7b622d66342443026838f55fa66c64e2abc1c3ca8c4a93",
+      "originalPath": "/tmp/vize-patina-scoped-b9-stream-audit-20261203/metadata/correctness-unit-3.stdout.bin"
+    },
+    {
+      "relativePath": "patina-evidence/b9-unit-4.stdout.bin",
+      "bytes": 397,
+      "sha256": "5b93d6fdefd915662f370c88a959a671689cb7a8463ec38bf0514611d230cf3d",
+      "originalPath": "/tmp/vize-patina-scoped-b9-stream-audit-20261203/metadata/correctness-unit-4.stdout.bin"
+    },
+    {
+      "relativePath": "patina-evidence/b9-unit-5.stdout.bin",
+      "bytes": 381,
+      "sha256": "463294ddea3dcf3d08fbcf4d4da91d15659680a540ce669adeb89ed22dec537f",
+      "originalPath": "/tmp/vize-patina-scoped-b9-stream-audit-20261203/metadata/correctness-unit-5.stdout.bin"
+    },
+    {
+      "relativePath": "patina-evidence/b9-unit-6.stdout.bin",
+      "bytes": 385,
+      "sha256": "812799d15de726e2b45a68bbeb6f69afc52a05f348690c1032cc079d88b68e77",
+      "originalPath": "/tmp/vize-patina-scoped-b9-stream-audit-20261203/metadata/correctness-unit-6.stdout.bin"
+    },
+    {
+      "relativePath": "patina-evidence/b9-unit-7.stdout.bin",
+      "bytes": 351,
+      "sha256": "ca92dfbb7e09a3f5ffaf0ee9d40412d807a773b41c0ff6e1a78c534501cdc85b",
+      "originalPath": "/tmp/vize-patina-scoped-b9-stream-audit-20261203/metadata/correctness-unit-7.stdout.bin"
+    },
+    {
+      "relativePath": "patina-evidence/b9-unit-8.stdout.bin",
+      "bytes": 361,
+      "sha256": "3ba76aa5e74dd4bc3fa40f79b24ed95f523f68f9a769ec42b597c628014b685b",
+      "originalPath": "/tmp/vize-patina-scoped-b9-stream-audit-20261203/metadata/correctness-unit-8.stdout.bin"
+    },
+    {
+      "relativePath": "patina-evidence/b9-unit-9.stdout.bin",
+      "bytes": 337,
+      "sha256": "19f217382a579bf6fde02fba4db2771d1c990328817d3b35f98f2bc449ad5fcb",
+      "originalPath": "/tmp/vize-patina-scoped-b9-stream-audit-20261203/metadata/correctness-unit-9.stdout.bin"
+    },
+    {
+      "relativePath": "patina-evidence/b9-unit-10.stdout.bin",
+      "bytes": 335,
+      "sha256": "6ee033a4cb0a93acd411b9858dcafa7f0dc10ce9fbc253583bd01d2f8d8b5143",
+      "originalPath": "/tmp/vize-patina-scoped-b9-stream-audit-20261203/metadata/correctness-unit-10.stdout.bin"
+    }
+  ]
+}

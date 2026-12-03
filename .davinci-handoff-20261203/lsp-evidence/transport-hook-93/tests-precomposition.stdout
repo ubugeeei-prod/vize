@@ -1,0 +1,25 @@
+✔ actual ChildProcess types fit the readonly observer input without a cast or child launch (1.115917ms)
+✔ evaluated all-pipe spawn options retain the original non-null stream return type without execution (0.084416ms)
+✔ absent observation leaves the existing streams and lifecycle listeners untouched (0.26725ms)
+✔ actual monotonic hook clocks and closed code/signal are exposed in event order (1.437709ms)
+✔ private server/stderr buffer copies protect every byte seen by original listeners (0.384791ms)
+✔ client observation receives exact UTF8 bytes without mutation of the original string write (0.200542ms)
+✔ spawn intent is supplied after pre-spawn callback work and retained separately from delivery (0.158167ms)
+✔ missing and future intent clocks fail observation without fabricating a timestamp (0.223625ms)
+✔ each exposed byte buffer has a distinct exact-size backing store (0.191625ms)
+✔ all synchronous observer failures retain identity while original events keep running (0.329667ms)
+✔ undefined thrown values stay present and repeated faults keep bounded per-stage metadata (2.143833ms)
+✔ observer identity snapshots are immutable and preserve the original native error (0.19525ms)
+✔ duplicate attachment and cross-process reuse fail observation without extra listeners (0.12975ms)
+✔ fault snapshots cannot clear or overwrite the owner's retained original fault (0.176375ms)
+✔ asynchronous observer callbacks are refused immediately and their rejection is contained (0.222125ms)
+✔ private non-UTF8 data stays literal and callback failure cannot change event delivery (0.153167ms)
+✔ attempted writes after actual close remain observable until the original client settles (0.097667ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 185.487417

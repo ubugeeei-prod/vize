@@ -1,0 +1,321 @@
+{
+  "head": "d25a48dfc64e6d51e6d657096d32a6459a3cc534",
+  "tree": "ebdf3a4d8eb671cf3ea54c0c248f9b8309a53479",
+  "parent": "8f752ca6840d091a40177429ff58112dff0b7892",
+  "branch": "ci/project-root-causal-order-20261203",
+  "worktree": "/private/tmp/vize-project-roots-causal-20261203",
+  "authority": "SOURCE-ONLY; no Rust build, product execution, Cargo metadata, push or dispatch",
+  "changedFiles": [
+    ".github/workflows/03-source-comparison.yml",
+    ".qualification/root-correctness/causal-controls.ts",
+    ".qualification/root-correctness/causal-fixture/.gitattributes",
+    ".qualification/root-correctness/causal-fixture/A1-server.bin",
+    ".qualification/root-correctness/causal-fixture/A2-server.bin",
+    ".qualification/root-correctness/causal-fixture/client.bin",
+    ".qualification/root-correctness/causal-fixture/full-phases.json",
+    ".qualification/root-correctness/causal-fixture/provenance.json",
+    ".qualification/root-correctness/causal-journal.ts",
+    ".qualification/root-correctness/causal-order.ts",
+    ".qualification/root-correctness/manifest.json",
+    ".qualification/root-correctness/prepare.ts",
+    ".qualification/root-correctness/protocol.md",
+    ".qualification/root-correctness/run.ts",
+    ".qualification/root-correctness/session-mirror.ts"
+  ],
+  "manifestSha256": "3ca0096dd6e660e4ec5760e09886a0aac750a9b340db983d84dd105637ee72ed",
+  "manifestInputs": 32,
+  "sourceCustody": {
+    "parent": "8f752ca6840d091a40177429ff58112dff0b7892",
+    "proposedTree": "ebdf3a4d8eb671cf3ea54c0c248f9b8309a53479",
+    "changed": [
+      ".github/workflows/03-source-comparison.yml",
+      ".qualification/root-correctness/causal-controls.ts",
+      ".qualification/root-correctness/causal-fixture/.gitattributes",
+      ".qualification/root-correctness/causal-fixture/A1-server.bin",
+      ".qualification/root-correctness/causal-fixture/A2-server.bin",
+      ".qualification/root-correctness/causal-fixture/client.bin",
+      ".qualification/root-correctness/causal-fixture/full-phases.json",
+      ".qualification/root-correctness/causal-fixture/provenance.json",
+      ".qualification/root-correctness/causal-journal.ts",
+      ".qualification/root-correctness/causal-order.ts",
+      ".qualification/root-correctness/manifest.json",
+      ".qualification/root-correctness/prepare.ts",
+      ".qualification/root-correctness/protocol.md",
+      ".qualification/root-correctness/run.ts",
+      ".qualification/root-correctness/session-mirror.ts"
+    ],
+    "manifestSha256": "3ca0096dd6e660e4ec5760e09886a0aac750a9b340db983d84dd105637ee72ed",
+    "unchangedObserverFiles": [
+      {
+        "path": ".qualification/root-correctness/build-custody-controls.ts",
+        "bytes": 8606,
+        "sha256": "6f061a1f13d267a155ef611a066891db1a3560221780893487b2c4f9311d34c1"
+      },
+      {
+        "path": ".qualification/root-correctness/build-custody.ts",
+        "bytes": 10014,
+        "sha256": "fe99c341cd0c80380c2effacfe3e5951437cfd6f503e62d81329520587dea6bb"
+      },
+      {
+        "path": ".qualification/root-correctness/build.ts",
+        "bytes": 10295,
+        "sha256": "a921748a709bdb26935961b94995e478ef22c1b97222dda486a84b1b6eb7c15f"
+      },
+      {
+        "path": ".qualification/root-correctness/cache.ts",
+        "bytes": 7832,
+        "sha256": "a5132419c687800e8649ee048494ab86ee8987548c2ecc984924bea1ad7d50d6"
+      },
+      {
+        "path": ".qualification/root-correctness/common.ts",
+        "bytes": 8194,
+        "sha256": "ff1f5f6efc2f8b7d03b6e3cd7e65035417ab241405cb66c165051935e9dc46cc"
+      },
+      {
+        "path": ".qualification/root-correctness/deadline.ts",
+        "bytes": 8986,
+        "sha256": "38a2bd2912636fa47b49ddee82af3174e868c217cb8554c9a23592f6969d508b"
+      },
+      {
+        "path": ".qualification/root-correctness/host-controls.ts",
+        "bytes": 28448,
+        "sha256": "eab1abe321f0029482dadbfa1c35f920d3b788d29291016f436a71c30acae14c"
+      },
+      {
+        "path": ".qualification/root-correctness/layouts.ts",
+        "bytes": 7301,
+        "sha256": "5c921b7ef9f1efe9d5706bf91bae81bcbaf53e00a3c0960790f4d14f967535fd"
+      },
+      {
+        "path": ".qualification/root-correctness/original-preload.ts",
+        "bytes": 449,
+        "sha256": "9a2d8067fe775c83281884e83f9c48d2a06472144b0b16fe20d4dea80b87162d"
+      },
+      {
+        "path": ".qualification/root-correctness/packets.ts",
+        "bytes": 13869,
+        "sha256": "23fd7df32e83eeef50502fe2461b637182bcb5b33f4b136c892c5428fc325097"
+      },
+      {
+        "path": ".qualification/root-correctness/preload-observer.ts",
+        "bytes": 3362,
+        "sha256": "a349a64280872e37e21120c7604f80b677d9ea8c9649f63ffb1605ed36397c0f"
+      },
+      {
+        "path": ".qualification/root-correctness/source-custody.json",
+        "bytes": 11820,
+        "sha256": "ef4bff81992ac714403ba0a84b29a64ff031aa55dce31c50db881d98f333cb31"
+      },
+      {
+        "path": ".qualification/root-correctness/supervise.ts",
+        "bytes": 487,
+        "sha256": "c48e1b6db78dcadd12f52fff1b5f75ff4c8b913e03995299b26696244ae91ba8"
+      },
+      {
+        "path": ".qualification/root-correctness/tsconfig.json",
+        "bytes": 340,
+        "sha256": "c5408774e4609cf2498decc7c72a1c8fd309b5fcde376cdf954a7c002f2d2b08"
+      }
+    ],
+    "sourceReaders": 31,
+    "originalPacketTests": 8,
+    "locks": 4,
+    "originalFixturesUnchanged": 4,
+    "productBuilds": 0,
+    "productRuns": 0,
+    "rustMetadataCalls": 0,
+    "published": false,
+    "dispatched": false
+  },
+  "workflowInverseReproducesWholeParent": true,
+  "controls": {
+    "host-controls": {
+      "path": "/tmp/vize-project-roots-causal-evidence/local-controls/host-controls.json",
+      "bytes": 704,
+      "sha256": "5d77205436070e5c86ca2e083c311a351094585a850953e364135313294b44cb",
+      "result": {
+        "negatives": 55,
+        "staleSameVersionBacklogRejected": true,
+        "rawExit7SignalAndInvalidUtf8Retained": true,
+        "forcedCloseRawRetainedAndRejected": true,
+        "layoutStates": 35,
+        "fixtureDecisionAuthority": "host-only old-loop transcription",
+        "node": "v24.14.0",
+        "bidirectionalStringIdInventory": true,
+        "actualPartialWireTimeoutAndControllerSignalRetained": true,
+        "passiveOriginalChildDiagnosticsChannelVerified": true,
+        "exit0ResidualGroupRefusedAndQuiescent": true,
+        "incompleteCachesPreserveOwnerAndOriginalError": true,
+        "cleanupRegisteredDuringSettlementJoined": true,
+        "actualShortWritesRetriedAndFinalFileLengthsReconciled": true,
+        "productExecutionsRun": 0,
+        "rustBuildsRun": 0
+      }
+    },
+    "build-custody-controls": {
+      "path": "/tmp/vize-project-roots-causal-evidence/local-controls/build-custody-controls/complete.json",
+      "bytes": 1194,
+      "sha256": "7993a0095749c2ff1bb3818bf281ad1d63a9e87e6b688ac763e7b1412fe9a4ad",
+      "result": {
+        "schema": "vize.project-root.fresh-role-build-controls",
+        "version": 1,
+        "positiveNormalArtifacts": 2,
+        "rejected": 19,
+        "cases": [
+          "existing even-empty parent is reused",
+          "HEAD must remain independently empty",
+          "symlink role target is refused",
+          "BASE cannot admit HEAD test launcher",
+          "missing actual test launcher witness",
+          "fresh=true",
+          "BASE artifact src_path for HEAD",
+          "BASE manifest for HEAD",
+          "wrong default features",
+          "profiling feature cannot be added",
+          "escaped executable",
+          "test artifact cannot be normal CLI",
+          "wrong target kind",
+          "malformed JSON preserves attempted bytes",
+          "duplicate CLI artifact",
+          "unsuccessful/duplicate build-finished",
+          "retained binary mismatch",
+          "missing actual CLI artifact",
+          "symlinked ci ancestor escapes role target"
+        ],
+        "actualFixtureBytesRetainedBeforeMetadata": true,
+        "featuresDerivedFromOwningManifest": true,
+        "basePrivateBulkRemovedOnlyAfterVerifiedCopies": true,
+        "controlsAuthority": "Node-authored Cargo JSON/byte fixtures only; no claim real compiler ran",
+        "productInvocations": 0,
+        "rustBuilds": 0,
+        "rustMetadataCalls": 0,
+        "networkCalls": 0
+      }
+    },
+    "causal-controls": {
+      "path": "/tmp/vize-project-roots-causal-evidence/local-controls/causal-controls.json",
+      "bytes": 1224,
+      "sha256": "9e0f5f2fadc3a1747ed305d178feb8f74e8143a168ac9374364a1cfe82cc5f9f",
+      "result": {
+        "negatives": 23,
+        "syntheticPhases": 5,
+        "allowedFollowingResponseCrossings": 5,
+        "historicalFullServerMessages": [
+          29,
+          29
+        ],
+        "historicalClientRequests": 18,
+        "historicalFixtureCausalCredit": false,
+        "originalFailurePreserved": true,
+        "shortWritesReconciled": true,
+        "partialJournalRetainedAndRejected": true,
+        "actualPassiveChildFrames": 2,
+        "productExecutions": 0,
+        "rustBuilds": 0,
+        "retainedControlDirectory": "/private/tmp/vize-project-roots-causal-20261203/root-evidence/causal-controls/attempt-Dl2u59",
+        "negativeNames": [
+          "early-before-change",
+          "after-dependent-action",
+          "after-next-phase",
+          "stale-version",
+          "foreign-uri",
+          "stale-selected-occurrence",
+          "wrong-passive-cursor",
+          "duplicate-publication",
+          "missing-publication",
+          "changed-nested-packet",
+          "changed-array-order",
+          "changed-symbol-document",
+          "integer-string-id-mismatch",
+          "reverse-request-orphan",
+          "within-response-swap",
+          "within-notification-swap",
+          "forbidden-cross-channel-inversion",
+          "extra-notification",
+          "invalid-event-schema",
+          "incomplete-frame",
+          "journal-write-failure",
+          "changed-client-wire",
+          "historical-missing-chronology"
+        ]
+      }
+    }
+  },
+  "checks": {
+    "strict": {
+      "receipt": "/tmp/vize-project-roots-causal-evidence/final-checks-2/strict.json",
+      "name": "strict",
+      "binary": "node_modules/@typescript/typescript-darwin-arm64/lib/tsc",
+      "args": [
+        "-p",
+        ".qualification/root-correctness/tsconfig.json"
+      ],
+      "cwd": "/private/tmp/vize-project-roots-causal-20261203",
+      "status": 0,
+      "signal": null,
+      "error": null
+    },
+    "causal-controls": {
+      "receipt": "/tmp/vize-project-roots-causal-evidence/final-checks-2/causal-controls.json",
+      "name": "causal-controls",
+      "binary": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/node_modules/.pnpm/node@runtime+24.14.0/node_modules/node/bin/node",
+      "args": [
+        ".qualification/root-correctness/causal-controls.ts"
+      ],
+      "cwd": "/private/tmp/vize-project-roots-causal-20261203",
+      "status": 0,
+      "signal": null,
+      "error": null
+    },
+    "diff-check": {
+      "receipt": "/tmp/vize-project-roots-causal-evidence/final-checks-2/diff-check.json",
+      "name": "diff-check",
+      "binary": "git",
+      "args": [
+        "diff",
+        "--cached",
+        "--check"
+      ],
+      "cwd": "/private/tmp/vize-project-roots-causal-20261203",
+      "status": 0,
+      "signal": null,
+      "error": null
+    },
+    "actionlint": {
+      "receipt": "/tmp/vize-project-roots-causal-evidence/final-checks-1/actionlint.json",
+      "name": "actionlint",
+      "binary": "/tmp/vize-actionlint-1.7.12-darwin-20261203/actionlint",
+      "args": [
+        "-config-file",
+        "/tmp/vize-project-model-20261203/.github/actionlint.yaml",
+        ".github/workflows/03-source-comparison.yml"
+      ],
+      "cwd": "/private/tmp/vize-project-roots-causal-20261203",
+      "status": 0,
+      "signal": null,
+      "error": null
+    },
+    "retirement": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "stdout": "/tmp/vize-project-roots-causal-evidence/retirement-hydrated.stdout",
+      "firstSparseReaderFailureRetained": "/tmp/vize-project-roots-causal-evidence/final-checks-2/retirement.stdout",
+      "hydration": "/tmp/vize-project-roots-causal-evidence/sparse-readers-hydrated.json"
+    }
+  },
+  "preservedAttempts": {
+    "run": 47005224731,
+    "assessmentSha256": "6e536760bd2798a39897dd57bfe917cdef769a7a710cf29d9d7c64e297ae6bbc",
+    "candidateBRun": false,
+    "originalFailureUnchanged": true,
+    "missingActualHiddenFilesNotReconstructed": 6
+  },
+  "earlierLocalChecks": {
+    "path": "/tmp/vize-project-roots-causal-evidence/final-checks-1",
+    "note": "original wire CRLF triggered text whitespace gate; exact unchanged .bin bytes now scoped binary fixture attributes; all logs retained"
+  },
+  "unqualified": true,
+  "published": false,
+  "dispatched": false
+}

@@ -1,0 +1,11 @@
+{
+  "schema": "vize.normal-wire.source-only-archive-roundtrip.v1",
+  "archive": "/tmp/vize-lsp-uncached-shipping-plan-20261203-v1.tar.gz",
+  "archiveSha256": "96b47d7d5dc0c5e43ff0456c2ad8887d8ac784187d6b68909d6fe1f3610e8d05",
+  "manifestSha256": "f618a4d5edfe1c6e6576280b66f2c11f97d42e5498bee8680d741035de538ea3",
+  "filesVerified": 50,
+  "allPhysicalAndArchivedBytesEqual": true,
+  "noExtraction": true,
+  "noProductExecution": true,
+  "performanceQualified": false
+}

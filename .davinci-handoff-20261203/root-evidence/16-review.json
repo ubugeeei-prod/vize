@@ -1,0 +1,126 @@
+{
+  "schema": "vize-upstream-result-campaign-claim-clarification-v1",
+  "status": "source-only-awaiting-root-one-go-no-push-build-dispatch",
+  "source": "ab26c26adf6dc4f7d92ca53cb039d7332c43f3b0",
+  "sourceTree": "7701fa4bf9ef289881b21207bf6c1b4da2ff2580",
+  "controller": "4543661d96c8d810c49316a2599ea43c748dd16b",
+  "controllerTree": "b679400a79f0dce8d8ac765c8c17c8017c0af5cd",
+  "coreSource": "58ca6e80f3ffa530af8494dc4fb0337ec05c366b",
+  "coreTree": "99ba0cd9a9aa0f92cc2ca9bafa671fe87e6549df",
+  "originalReceipt": "/private/tmp/vize-upstream-result-campaign-review-20261203/review.json",
+  "originalReceiptSha256": "a406ea26e2930e3175059ecef6456fc8b5f380dc631cddafb8126239cdb280d8",
+  "oldSource": "04e7c82096c18f18ce5678a5afe20e3ff3f4d5ce",
+  "oldController": "0d077aaeeeedec26d21c57247b8a50642166e20f",
+  "documentationOnlySourceDelta": {
+    "path": "docs/davinci/decisions/2026-12-03-upstream-style-result-protocol.md",
+    "sha256": "facdc9b6ab6e07e48c4761d2cbfed6f2c128401aee203d45a576479aac91c7ab",
+    "bytes": 4505
+  },
+  "controllerOnlyDocumentationAndExactSourceTreePins": {
+    "paths": [
+      ".github/workflows/07-upstream-style-result-correctness.yml",
+      "docs/davinci/decisions/2026-12-03-upstream-style-result-protocol.md",
+      "tools/ci/workflows/07-upstream-style-result-correctness/workflow.pkl"
+    ],
+    "sha256": "7b011cc8ee3aa3699230dc48dcb7d16e5cbf6194bbedb6615992ddf6d7d16567",
+    "bytes": 7156
+  },
+  "inverses": [
+    {
+      "from": "ab26c26adf6dc4f7d92ca53cb039d7332c43f3b0",
+      "to": "04e7c82096c18f18ce5678a5afe20e3ff3f4d5ce",
+      "label": "source-to-reviewed-source",
+      "sha256": "238309c62c5ae8fda14060f2669159064db662c690cc6ef291ba2b73796d7ea9",
+      "bytes": 4505,
+      "restoredTree": "ba348bf110b62f69d1070f3cf14cc8e84f780f9c"
+    },
+    {
+      "from": "4543661d96c8d810c49316a2599ea43c748dd16b",
+      "to": "ab26c26adf6dc4f7d92ca53cb039d7332c43f3b0",
+      "label": "controller-to-source",
+      "sha256": "b86476cb0370d15c1d46c568d28b55bef615aaa61a21137191fcefc95295ca89",
+      "bytes": 15917,
+      "restoredTree": "7701fa4bf9ef289881b21207bf6c1b4da2ff2580"
+    },
+    {
+      "from": "4543661d96c8d810c49316a2599ea43c748dd16b",
+      "to": "0d077aaeeeedec26d21c57247b8a50642166e20f",
+      "label": "controller-to-reviewed-controller",
+      "sha256": "5a4059836f3268c9ced92412469e9c7995c2e850bd56e887b9e7c8038ec85c57",
+      "bytes": 7156,
+      "restoredTree": "9fef5110f0011e99dc94fa692ca4447a45594e45"
+    },
+    {
+      "from": "ab26c26adf6dc4f7d92ca53cb039d7332c43f3b0",
+      "to": "58ca6e80f3ffa530af8494dc4fb0337ec05c366b",
+      "label": "source-to-core",
+      "sha256": "8f905334a4b0c4d9fbad78c4f509c1a25479c7733745916be1384eead20b2fde",
+      "bytes": 235559,
+      "restoredTree": "99ba0cd9a9aa0f92cc2ca9bafa671fe87e6549df"
+    },
+    {
+      "from": "ab26c26adf6dc4f7d92ca53cb039d7332c43f3b0",
+      "to": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+      "label": "source-to-audited-base",
+      "sha256": "f4ae632df9c2102a73c31cdcb3b6687a2a6cd098f78b964fe18a8abac33ed5e5",
+      "bytes": 384838,
+      "restoredTree": "f3acb5eab85933160eafb049f044261ac3e4e519"
+    }
+  ],
+  "oldProductionPathsByteUnchanged": {
+    "comparisonSources": [
+      "c5ea5ddb01cfff2ba8b4eeebbb63f5cf5714af3a",
+      "58ca6e80f3ffa530af8494dc4fb0337ec05c366b"
+    ],
+    "paths": [
+      "crates/vize/src/commands/node_module.rs",
+      "crates/vize/src/commands/build/runner/preprocess.rs",
+      "crates/vize/src/commands/build/runner/preprocess.mjs",
+      "npm/builder/unplugin/src/style-scope.ts",
+      "davinci/vize_l1_to_l2/src/style/preprocess_inputs.rs",
+      "davinci/vize_l1/src",
+      "davinci/vize_l2",
+      "davinci/vize_l3",
+      "davinci/vize_l4"
+    ],
+    "comparisonIsAgainst609": false,
+    "inherited609ToC5ChangesRemainPresent": true,
+    "noInheritedQualificationAdded": true
+  },
+  "rustdocClaim": {
+    "exactNamesAndTwoGroupsStillRequired": true,
+    "positiveExamples": 2,
+    "namedCompileFailExamples": 2,
+    "rustJsonDiagnosticCodesCollected": false,
+    "primaryRangesCollected": false,
+    "exactDiagnosticQualificationGranted": false,
+    "actualCaptureAndPositiveRunStillRequired": true
+  },
+  "noFunctionalSourceTestsHelpersOrOracleDeltaAboveReviewed04": true,
+  "allFourCommittedLocks": {
+    "Cargo.lock": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
+    "crates/vize_incremental/providers/graph/Cargo.lock": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282",
+    "editors/zed/Cargo.lock": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
+    "tests/formal/creusot/Cargo.lock": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
+  },
+  "originalWholeProtocolSourceControlsRetained": {
+    "strictTs": true,
+    "oxfmt": true,
+    "directRustfmt": true,
+    "pinnedActionlint1712": true,
+    "fourPureControllerTests": true,
+    "rustBuildOrTest": false,
+    "newProducerProviderCalls": false
+  },
+  "qualificationCountsOraclesFeaturesAndBudgetsUnchanged": true,
+  "currentWorkflowGenerationRaw": "/private/tmp/vize-upstream-result-workflow-named-generation-20261203",
+  "pinnedActionlintPassed": true,
+  "uniqueRemoteBranchAbsent": true,
+  "branch": "ci/upstream-style-result-correctness-20261203-01",
+  "localBranch": "ci/upstream-style-result-named-controller-20261203",
+  "worktree": "/private/tmp/vize-upstream-result-products-20261203",
+  "eventualPushMustTargetUniqueOnPushBranch": "ci/upstream-style-result-correctness-20261203-01",
+  "rustOrProviderProducerExecution": false,
+  "pushOrDispatch": false,
+  "exactCodesRangesNativeDefaultPerformanceFullInputOrReleaseCredit": false
+}

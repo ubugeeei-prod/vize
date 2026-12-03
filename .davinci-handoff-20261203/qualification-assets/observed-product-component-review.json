@@ -1,0 +1,402 @@
+{
+  "schema": "vize.observed-build-product-causal-source-review.v1",
+  "worktree": "/private/tmp/vize-functional-props-observer-causal-20261203",
+  "base": "3bbf71dd4be5ddaa72c3be05db8b8504b615dd35",
+  "headAtCheck": "1005f91a29e1596d234693c50c902775d3d99d06",
+  "owned": [
+    {
+      "file": ".qualification/functional-props/build.ts",
+      "bytes": 12566,
+      "lines": 319,
+      "sha256": "6ace09a09973cf8dbc80f9c262f09929f0096cd5743d400b365696458162dc15"
+    },
+    {
+      "file": ".qualification/functional-props/build-capture.ts",
+      "bytes": 11214,
+      "lines": 324,
+      "sha256": "aa8a1767d0565203293972051fc7d5c2b48ec47ee4ddd7f9427e05ae9a9d2380"
+    },
+    {
+      "file": ".qualification/functional-props/observed-build-product.ts",
+      "bytes": 10405,
+      "lines": 320,
+      "sha256": "b2d2d695d62af9490bc710ec4a7f770f4337893c8803b6f6e5f69b8be3d6b224"
+    },
+    {
+      "file": ".qualification/functional-props/test-observed-build-product.ts",
+      "bytes": 11430,
+      "lines": 271,
+      "sha256": "3b42e0d64b6de969b74d1ee7281923a09c200dafa31437419064315cda07bdfb"
+    }
+  ],
+  "contextHashes": {
+    ".qualification/functional-props/build.ts": "6ace09a09973cf8dbc80f9c262f09929f0096cd5743d400b365696458162dc15",
+    ".qualification/functional-props/build-capture.ts": "aa8a1767d0565203293972051fc7d5c2b48ec47ee4ddd7f9427e05ae9a9d2380",
+    ".qualification/functional-props/observed-build-product.ts": "b2d2d695d62af9490bc710ec4a7f770f4337893c8803b6f6e5f69b8be3d6b224",
+    ".qualification/functional-props/test-observed-build-product.ts": "3b42e0d64b6de969b74d1ee7281923a09c200dafa31437419064315cda07bdfb",
+    ".qualification/functional-props/observer.ts": "3acaedf7be24807566944868b13ec68e5a85eb8707e69c38fac241ee0836990e",
+    ".qualification/functional-props/build-environment.ts": "01f68ab2ff8aff67d106a05f054ba1133fd63a2ba1f96870216e687af6462dcf",
+    ".github/actions/qualify-normal-observer/budget.ts": "eb49a2a252c89a3506d2a4074df61119424f8052bc86855b9892863e393ad14e",
+    ".github/actions/qualify-normal-observer/command.ts": "417079ee7ec98a938e3213661d79fa8c57b25e74bcd512ed741299dc90fe0c90",
+    ".github/actions/qualify-normal-observer/owned-process-group.ts": "91c654d1bc3a5c2f6113f9a46c6158cb21760dfc8b3def36680db15ba46a8123"
+  },
+  "contextStableAcrossFinalChecks": true,
+  "diffSha256": "2f694bd2d74b1f96e27705bf42fbc10ca14a10667bcc08c115c15995b83bdb00",
+  "originalTestFiles": [
+    {
+      "file": ".qualification/functional-props/test_campaign.ts",
+      "sha256": "38e1fee0d09eb41b0860210f2405dc712de04b0bec67132365b5a7ecf0820eef"
+    },
+    {
+      "file": ".qualification/functional-props/test-sdk-provider.ts",
+      "sha256": "a34e820fa19726ad12a54e97b833eed63f5cc27c064f3effd7edd56e0a0d66cb"
+    },
+    {
+      "file": ".qualification/functional-props/test-sdk-evidence.ts",
+      "sha256": "36faf98c013b05842ec3500cde22d561b0ab005d688033a775dceab0b3c92281"
+    },
+    {
+      "file": ".qualification/functional-props/test-cache-evidence.ts",
+      "sha256": "8704a6574f4345845a43518cd95ad13af5a6eb7ea527cc91d01830ba4ce25cd1"
+    },
+    {
+      "file": ".qualification/functional-props/test-build-capture.ts",
+      "sha256": "118b8cfa80ca4c2b4e99ad58ea055e60ff76ed749474f56ddc4b7426acd0a3b5"
+    },
+    {
+      "file": ".qualification/functional-props/test-native-semantic-state.ts",
+      "sha256": "15760d8157e5d7e92fdae21a4ae941d38201504a0d4acd346efebc4aa7c40efa"
+    },
+    {
+      "file": ".qualification/functional-props/test-guarded-build.ts",
+      "sha256": "c748d755a33b57daa6afadd903903454bbbc9594e12c529354a7594c51a339f8"
+    },
+    {
+      "file": ".qualification/functional-props/test-observer-custody.ts",
+      "sha256": "f7fda9a3217a3ca5ffe378a80ec4db8d892228989dab0398e075d0d4ee1b1347"
+    },
+    {
+      "file": ".qualification/functional-props/test-observer-process.ts",
+      "sha256": "6fa0710c159bc98b12691ecbe86ba9c7af3b8d4682edd3814267382096997220"
+    },
+    {
+      "file": ".qualification/functional-props/test-observer-budget.ts",
+      "sha256": "833dd76e12ed87b9bf9ad268c69a0fcbd79a9591c74aebf8291391f04bc5db23"
+    }
+  ],
+  "original58Names": [
+    "the owning CLI version survives private unversioned roots and refuses side mismatches",
+    "complete packets retain program metadata and identical diagnostic duplicates",
+    "incomplete files, metadata drift, unknown fields and duplicate JSON keys fail",
+    "real receipt key/hash/size and build-info presence remain mandatory",
+    "immutable original inputs and genuine five/six authorities remain distinct from unreviewed CLI packets",
+    "actual preflight and benchmark schedulers retain every balanced pair and AA/HH control",
+    "median uses the mean of both central values for sixteen paired observations",
+    "build controls refuse compiler/linker target injections and observe Cargo ancestor/home configs",
+    "pinned toolchain incremental zero is preserved and receipted while other controls are refused",
+    "provider receipt identifies actual lock-authenticated Linux x64 bytes",
+    "per-role profile receipts refuse relabelled ci-opt binaries as release",
+    "inspection source blobs preserve all four exact ABI closures and eighteen declarations",
+    "ABI guards reject partial graphs, export rewrites, escaping paths and contradictory hashes",
+    "provider byte, mode, presence, symlink and wrong-role mutations cannot be admitted",
+    "real Bundler ESM resolution selects d.mts and refuses forced conditions or a foreign Vue peer",
+    "future legal source and normal CLI packet fields remain null and cannot authorize execution",
+    "actual-file-list parser binds SDK paths, Git identities and content versions in one consumer program",
+    "inline, partial, duplicated, wrong-role or missing-version dependencies are refused",
+    "no-SDK original-workload evidence rejects public SDK module loading",
+    "project/cache/input ancestry permits exactly one role SDK and rejects nearer or ambient installs",
+    "source-independent TS6 reference keeps three exact errors and rejects dropped or extra SDK diagnostics",
+    "native cache validator preserves raw content and full pinned envelope with exact receipt pairing",
+    "corrupt first native JSON retains every later native and receipt before refusal",
+    "malformed native cache preserves command, status, signal and spawn error before refusal",
+    "fatal UTF8 refuses malformed bytes in native, receipt and CLI stdout after exact retention",
+    "receipt keys and same-directory matching buildinfo remain mandatory",
+    "Corsa version, file names/info versions, semantic shape and finite options reject malformed envelopes",
+    "SDK-positive and original-workload absence observers retain all raw members before corrupt-first refusal",
+    "actual main compiler provenance requires one complete command with exact features and profile",
+    "complete Cargo JSON records and process bytes survive before admission",
+    "Cargo -vv text remains a refusal with raw bytes and successful status retained",
+    "failed, signalled and missing build processes retain their exact outcomes",
+    "malformed UTF-8 is refused after raw bytes and status are retained",
+    "retained actual clean109 and error121 authority members remain byte-exact and source-attributed",
+    "actual clean109 omitted semantic state requires full packet config roots versions and receipt",
+    "actual error121 record retains every diagnostic tuple without normalizing omitted flags",
+    "disabled pending changed and numeric UNCACHED states never prove semantic coverage",
+    "malformed semantic tuples IDs diagnostics and duplicate file names remain refusals",
+    "missing root source config file info receipt and corrupt retained bytes refuse clean admission",
+    "full public program original inputs generated options and complete root membership cannot drift",
+    "explicit empty semantic array stays distinct and changed files cannot inherit clean defaults",
+    "guarded build adapters retain nonzero, residual, terminal and missing-stream outcomes before refusal",
+    "guarded successful status and all raw bytes precede exact UTF8 and every-line Cargo admission",
+    "guarded build windows retain the shared deadline reserve and metadata or Cargo caps",
+    "unreadable first native member does not skip later native pairs or their generated sources",
+    "unreadable generated source does not skip later source bytes or any native member",
+    "unreadable native directory keeps its discovery refusal and still captures its known source root",
+    "direct FD bytes and actual status survive before a fatal payload decode",
+    "owned transport preserves a real payload exit one without inventing payload success",
+    "direct zero with a live owned grandchild is refused even after forced cleanup",
+    "bounded payload timeout retains partial raw stdout and a refused actual terminal",
+    "component budget rejects foreign run profile source owner and every altered deadline",
+    "component creation ledger requires exact selected path type and one fresh transition",
+    "physical strict tar keeps complete bytes original roots and explicit never-created omissions",
+    "missing created root is refused by real tar while readable partial data and failures survive",
+    "corrupt or foreign archive ledger refuses before admission and retains readable original data",
+    "physical read denial refuses strict custody without hiding later readable archive members",
+    "missing tar retains raw launch status failure metadata and all original readable roots"
+  ],
+  "new2Names": [
+    "closed expected candidates retain synthetic bytes modes absence and read refusals without image admission",
+    "candidate observation precedes original refusals and defers secondary observation errors until caller admission"
+  ],
+  "old41AndNew17FilesAndNamesUnchanged": true,
+  "tests": 60,
+  "pass": 60,
+  "fail": 0,
+  "skip": 0,
+  "cancel": 0,
+  "strictTypeScript": true,
+  "format": true,
+  "cargoRecipeAndMetadataAndAdmissionGatesUnchanged": true,
+  "retentionDeadline": "actual budget.captureDeadlineMs; Cargo/native work still uses workDeadlineMs",
+  "prelaunchDataFilename": "product-intent.json",
+  "rawControlRoot": "/tmp/vize-observed-build-product-final-controls-20261203",
+  "productObservations": [
+    {
+      "receipt": "/tmp/vize-observed-build-product-final-controls-20261203/observed-product-component-BW6Dfh/archived/transport/observation.json",
+      "state": "retained",
+      "candidate": {
+        "bytes": 53,
+        "mode": 33257,
+        "identity": {
+          "bytes": 53,
+          "mode": 33257,
+          "dev": 16777234,
+          "ino": 1374497759,
+          "mtimeMs": 1796267093395.1492,
+          "ctimeMs": 1796267093395.209
+        },
+        "sha256": "c813e400aea2a97af22f0187b332eb67e354fa60923d54f194363cd1028b6b3f",
+        "fsynced": true
+      },
+      "expectedPath": "/private/tmp/vize-observed-build-product-final-controls-20261203/observed-product-component-BW6Dfh/target-transport/ci-opt/vize"
+    },
+    {
+      "receipt": "/tmp/vize-observed-build-product-final-controls-20261203/observed-product-component-LDeOf5/archived/compiler/observation.json",
+      "state": "retained",
+      "candidate": {
+        "bytes": 53,
+        "mode": 33257,
+        "identity": {
+          "bytes": 53,
+          "mode": 33257,
+          "dev": 16777234,
+          "ino": 1374497835,
+          "mtimeMs": 1796267093467.4836,
+          "ctimeMs": 1796267093467.5557
+        },
+        "sha256": "c813e400aea2a97af22f0187b332eb67e354fa60923d54f194363cd1028b6b3f",
+        "fsynced": true
+      },
+      "expectedPath": "/private/tmp/vize-observed-build-product-final-controls-20261203/observed-product-component-LDeOf5/target-compiler/ci-opt/vize"
+    },
+    {
+      "receipt": "/tmp/vize-observed-build-product-final-controls-20261203/observed-product-component-LogcXf/archived/nonzero/observation.json",
+      "state": "retained",
+      "candidate": {
+        "bytes": 53,
+        "mode": 33257,
+        "identity": {
+          "bytes": 53,
+          "mode": 33257,
+          "dev": 16777234,
+          "ino": 1374497727,
+          "mtimeMs": 1796267093359.8022,
+          "ctimeMs": 1796267093359.9055
+        },
+        "sha256": "c813e400aea2a97af22f0187b332eb67e354fa60923d54f194363cd1028b6b3f",
+        "fsynced": true
+      },
+      "expectedPath": "/private/tmp/vize-observed-build-product-final-controls-20261203/observed-product-component-LogcXf/target-nonzero/ci-opt/vize"
+    },
+    {
+      "receipt": "/tmp/vize-observed-build-product-final-controls-20261203/observed-product-component-MY7jOj/archived/observation-only/observation.json",
+      "state": "retained",
+      "candidate": {
+        "bytes": 53,
+        "mode": 33257,
+        "identity": {
+          "bytes": 53,
+          "mode": 33257,
+          "dev": 16777234,
+          "ino": 1374497935,
+          "mtimeMs": 1796267093625.6194,
+          "ctimeMs": 1796267093625.6619
+        },
+        "sha256": "c813e400aea2a97af22f0187b332eb67e354fa60923d54f194363cd1028b6b3f",
+        "fsynced": true
+      },
+      "expectedPath": "/private/tmp/vize-observed-build-product-final-controls-20261203/observed-product-component-MY7jOj/target-observation-only/ci-opt/vize"
+    },
+    {
+      "receipt": "/tmp/vize-observed-build-product-final-controls-20261203/observed-product-component-O6feHe/archived/observer/observation.json",
+      "state": "retained",
+      "candidate": {
+        "bytes": 53,
+        "mode": 33257,
+        "identity": {
+          "bytes": 53,
+          "mode": 33257,
+          "dev": 16777234,
+          "ino": 1374497911,
+          "mtimeMs": 1796267093610.4792,
+          "ctimeMs": 1796267093610.541
+        },
+        "sha256": "c813e400aea2a97af22f0187b332eb67e354fa60923d54f194363cd1028b6b3f",
+        "fsynced": true
+      },
+      "expectedPath": "/private/tmp/vize-observed-build-product-final-controls-20261203/observed-product-component-O6feHe/target-observer/ci-opt/vize"
+    },
+    {
+      "receipt": "/tmp/vize-observed-build-product-final-controls-20261203/observed-product-component-R1ykGv/archived/cargo-json/observation.json",
+      "state": "retained",
+      "candidate": {
+        "bytes": 53,
+        "mode": 33257,
+        "identity": {
+          "bytes": 53,
+          "mode": 33257,
+          "dev": 16777234,
+          "ino": 1374497799,
+          "mtimeMs": 1796267093440.1975,
+          "ctimeMs": 1796267093440.256
+        },
+        "sha256": "c813e400aea2a97af22f0187b332eb67e354fa60923d54f194363cd1028b6b3f",
+        "fsynced": true
+      },
+      "expectedPath": "/private/tmp/vize-observed-build-product-final-controls-20261203/observed-product-component-R1ykGv/target-cargo-json/ci-opt/vize"
+    },
+    {
+      "receipt": "/tmp/vize-observed-build-product-final-controls-20261203/observed-product-component-cNJwI6/archived/glibc/observation.json",
+      "state": "retained",
+      "candidate": {
+        "bytes": 53,
+        "mode": 33257,
+        "identity": {
+          "bytes": 53,
+          "mode": 33257,
+          "dev": 16777234,
+          "ino": 1374497889,
+          "mtimeMs": 1796267093567.8462,
+          "ctimeMs": 1796267093567.8975
+        },
+        "sha256": "c813e400aea2a97af22f0187b332eb67e354fa60923d54f194363cd1028b6b3f",
+        "fsynced": true
+      },
+      "expectedPath": "/private/tmp/vize-observed-build-product-final-controls-20261203/observed-product-component-cNJwI6/target-glibc/ci-opt/vize"
+    },
+    {
+      "receipt": "/tmp/vize-observed-build-product-final-controls-20261203/observed-product-component-dSTQxc/archived/absent/observation.json",
+      "state": "absent",
+      "candidate": null,
+      "expectedPath": "/private/tmp/vize-observed-build-product-final-controls-20261203/observed-product-component-dSTQxc/target-absent/ci-opt/vize"
+    },
+    {
+      "receipt": "/tmp/vize-observed-build-product-final-controls-20261203/observed-product-component-dSTQxc/archived/ci-opt/observation.json",
+      "state": "retained",
+      "candidate": {
+        "bytes": 53,
+        "mode": 33257,
+        "identity": {
+          "bytes": 53,
+          "mode": 33257,
+          "dev": 16777234,
+          "ino": 1374497516,
+          "mtimeMs": 1796267093208.8347,
+          "ctimeMs": 1796267093208.93
+        },
+        "sha256": "c813e400aea2a97af22f0187b332eb67e354fa60923d54f194363cd1028b6b3f",
+        "fsynced": true
+      },
+      "expectedPath": "/private/tmp/vize-observed-build-product-final-controls-20261203/observed-product-component-dSTQxc/target-ci-opt/ci-opt/vize"
+    },
+    {
+      "receipt": "/tmp/vize-observed-build-product-final-controls-20261203/observed-product-component-dSTQxc/archived/expired/observation.json",
+      "state": "refused",
+      "candidate": null,
+      "expectedPath": "/private/tmp/vize-observed-build-product-final-controls-20261203/observed-product-component-dSTQxc/target-expired/ci-opt/vize"
+    },
+    {
+      "receipt": "/tmp/vize-observed-build-product-final-controls-20261203/observed-product-component-dSTQxc/archived/read-refused/observation.json",
+      "state": "read-refused",
+      "candidate": null,
+      "expectedPath": "/private/tmp/vize-observed-build-product-final-controls-20261203/observed-product-component-dSTQxc/target-read-refused/ci-opt/vize"
+    },
+    {
+      "receipt": "/tmp/vize-observed-build-product-final-controls-20261203/observed-product-component-dSTQxc/archived/release/observation.json",
+      "state": "retained",
+      "candidate": {
+        "bytes": 53,
+        "mode": 33257,
+        "identity": {
+          "bytes": 53,
+          "mode": 33257,
+          "dev": 16777234,
+          "ino": 1374497554,
+          "mtimeMs": 1796267093238.3447,
+          "ctimeMs": 1796267093238.396
+        },
+        "sha256": "c813e400aea2a97af22f0187b332eb67e354fa60923d54f194363cd1028b6b3f",
+        "fsynced": true
+      },
+      "expectedPath": "/private/tmp/vize-observed-build-product-final-controls-20261203/observed-product-component-dSTQxc/target-release/x86_64-unknown-linux-gnu/release/vize"
+    },
+    {
+      "receipt": "/tmp/vize-observed-build-product-final-controls-20261203/observed-product-component-dSTQxc/archived/symlink/observation.json",
+      "state": "refused",
+      "candidate": null,
+      "expectedPath": "/private/tmp/vize-observed-build-product-final-controls-20261203/observed-product-component-dSTQxc/target-symlink/ci-opt/vize"
+    },
+    {
+      "receipt": "/tmp/vize-observed-build-product-final-controls-20261203/observed-product-component-vioIYm/archived/profile/observation.json",
+      "state": "retained",
+      "candidate": {
+        "bytes": 53,
+        "mode": 33257,
+        "identity": {
+          "bytes": 53,
+          "mode": 33257,
+          "dev": 16777234,
+          "ino": 1374497860,
+          "mtimeMs": 1796267093519.0198,
+          "ctimeMs": 1796267093519.065
+        },
+        "sha256": "c813e400aea2a97af22f0187b332eb67e354fa60923d54f194363cd1028b6b3f",
+        "fsynced": true
+      },
+      "expectedPath": "/private/tmp/vize-observed-build-product-final-controls-20261203/observed-product-component-vioIYm/target-profile/ci-opt/vize"
+    }
+  ],
+  "semantics": {
+    "observationBeforeGuardedAdmission": true,
+    "callbackAfterActualCaptureOrCaptureFailure": true,
+    "originalTransportCargoProfileGlibcRefusalPrimary": true,
+    "successfulTransportDefersObservationFailure": true,
+    "closedRecipePathBeforeLaunch": true,
+    "retainedCandidateLinkAfterOldGates": true,
+    "hardlinkIdentityHashAndModeVerified": true
+  },
+  "limits": {
+    "syntheticBytesNotCompiledImages": true,
+    "nodeAndTarComponentsOnly": true,
+    "actualBootstrap": false,
+    "nativeCli": false,
+    "corsa": false,
+    "cargo": false,
+    "rustCompilation": false,
+    "performance": false,
+    "indexChangedByThisTask": false,
+    "committed": false,
+    "pushed": false,
+    "actions": false
+  }
+}

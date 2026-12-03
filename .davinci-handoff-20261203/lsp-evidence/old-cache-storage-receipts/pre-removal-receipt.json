@@ -1,0 +1,32 @@
+{
+  "schema": "vize.parser-evidence-compaction.v1",
+  "runId": 46954109336,
+  "status": "all bytes and metadata verified; deleting only recoverable duplicate extraction",
+  "startedUnixNs": "1796251478258577000",
+  "zipSha256": "7e203e8f7d0d8c71fe834aab6d0bf5b25cfacd7fc71314acca9ce05c374af281",
+  "manifestSha256": "5ab314c8d4d4787a8c6b5f3c01680f32a8fb3e3b21c0a067f6ad1f14ba207353",
+  "verifiedFiles": 6685,
+  "verifiedBytes": 1618331830,
+  "physicalReconstructionFiles": 6685,
+  "exactModeMtimeRoundTrips": 6685,
+  "peakScratchFileBytes": 252293528,
+  "rawBinaryStreamsVerified": 2952,
+  "actualElfSha256": {
+    "vize/vize/route-frozen/base/route-profile": "61ee161c49fdbf29cf6715c0ad89602051a713a77f1abf59927af8cec7670d37",
+    "vize/vize/route-frozen/candidate/route-profile": "3dcca01af9af01e00f3085a47f7c5be9a57a88607855cd8e4267d229f3d0f7fe"
+  },
+  "retainedSmallFiles": 14,
+  "auditFilesSha256": {
+    "provenance.log": "99edff5e6a277af7e82d33db846f57cfe9b844ebf3cd81dff26d8099ed9dce1a",
+    "audit.json": "368598544634691069ae545cea6e3c7740333ca82c5a10a93a907d9b90640cfe",
+    "audit.py": "6264321e95443d7e1ee4e242fe75db2b60b7cef3ec7fc9217894913aa69892e3",
+    "provenance.json": "99edff5e6a277af7e82d33db846f57cfe9b844ebf3cd81dff26d8099ed9dce1a",
+    "README.md": "a8306ad074fc86ba22df752aa3f82d6fdee4ae90bea29a20a39566960d1e0624",
+    "audit.log": "26fa843059932e151b075ab5f7474c9dd99ccf181077c15eb54d4512cf2e87ed",
+    "manifest.json": "c9b006ac54a82e45b6910e5ac1c66f79ecc94afd0e99857c58c9eec744f9ae7f",
+    "provenance.py": "da3b424fcebe7a71bde39b95a35d8c4aa93dad0ad0b7b44220230bde28c8ad04"
+  },
+  "restore": "python3 /tmp/vize-lsp-parser-storage-46954109336/restore.py --destination /tmp/vize-lsp-parser-controls-46954109336",
+  "sourceBranchUntouched": "bdcf083402cc4641b0b10ce202586f7a3c22ae3d",
+  "noMeasuredBinaryExecuted": true
+}

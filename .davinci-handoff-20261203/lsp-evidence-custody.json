@@ -1,0 +1,1858 @@
+{
+  "schema": "vize.lsp.clean-stop-copied-evidence.v1",
+  "purpose": "machine-change handoff only; no product/source/validation runs",
+  "excluded": [
+    "reproducible composition.index",
+    "external analysis Python files",
+    "large original ZIPs listed separately"
+  ],
+  "files": [
+    {
+      "original": "/tmp/vize-lsp-raw-wire-stability-fix-20261203/README.md",
+      "retained": "lsp-evidence/raw-wire-2b1e5/README.md",
+      "bytes": 5561,
+      "sha256": "8647ef4384e2d6fb2ce0c46ff1b429e77c00b3400f3ffba700be25bcd433bf3b",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268584938352486",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-stability-fix-20261203/compose-raw.ts",
+      "retained": "lsp-evidence/raw-wire-2b1e5/compose-raw.ts",
+      "bytes": 5450,
+      "sha256": "5b788cd7e23605661ea82771fbb391ce2118552bf7f7597f2b6a5740b80e68df",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268517233193140",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-stability-fix-20261203/delta.patch",
+      "retained": "lsp-evidence/raw-wire-2b1e5/delta.patch",
+      "bytes": 10320,
+      "sha256": "08f2369af373b6432dcaa4cd9e180ebc553fd8d20d09c90979cffb01ed1d7c6c",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268518637757207",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-stability-fix-20261203/inverse.patch",
+      "retained": "lsp-evidence/raw-wire-2b1e5/inverse.patch",
+      "bytes": 10320,
+      "sha256": "d422c7ceee3cb7f77029a52f83a0e7436e9b9c330403c3df90ba41cc424e21ad",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268518637952991",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-stability-fix-20261203/local-final/format.status.json",
+      "retained": "lsp-evidence/raw-wire-2b1e5/local-final/format.status.json",
+      "bytes": 1104,
+      "sha256": "be17c331238c6763e313e8e69def2d43a0214e298517b32db7f81286212d356d",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268521048673769",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-stability-fix-20261203/local-final/format.stderr.bin",
+      "retained": "lsp-evidence/raw-wire-2b1e5/local-final/format.stderr.bin",
+      "bytes": 91,
+      "sha256": "01f25de219844d53f81b996d6b73e782203533bfc6eba81e44b98acc0039ad42",
+      "originalMode": "33152",
+      "originalMtimeNs": "1796268520985535821",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-stability-fix-20261203/local-final/format.stdout.bin",
+      "retained": "lsp-evidence/raw-wire-2b1e5/local-final/format.stdout.bin",
+      "bytes": 111,
+      "sha256": "3922a519e946afcb241333e387857498c0271fc0b28e23b6dbe0c50e536f721d",
+      "originalMode": "33152",
+      "originalMtimeNs": "1796268520985514822",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-stability-fix-20261203/local-final/lint.status.json",
+      "retained": "lsp-evidence/raw-wire-2b1e5/local-final/lint.status.json",
+      "bytes": 1034,
+      "sha256": "5d898abb918f7e50b5e6838945f19d5bd7eda07dfaaeb5f1d6bc0384ab0ff860",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268520919144546",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-stability-fix-20261203/local-final/lint.stderr.bin",
+      "retained": "lsp-evidence/raw-wire-2b1e5/local-final/lint.stderr.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33152",
+      "originalMtimeNs": "1796268520849393990",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-stability-fix-20261203/local-final/lint.stdout.bin",
+      "retained": "lsp-evidence/raw-wire-2b1e5/local-final/lint.stdout.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33152",
+      "originalMtimeNs": "1796268520849321993",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-stability-fix-20261203/local-final/strict-ts7.status.json",
+      "retained": "lsp-evidence/raw-wire-2b1e5/local-final/strict-ts7.status.json",
+      "bytes": 484,
+      "sha256": "d3b82f4c1bac0741f2139b8028ea9d8e6d630017f8abf431562535f70a1facbf",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268520849045671",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-stability-fix-20261203/local-final/strict-ts7.stderr.bin",
+      "retained": "lsp-evidence/raw-wire-2b1e5/local-final/strict-ts7.stderr.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33152",
+      "originalMtimeNs": "1796268520537072696",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-stability-fix-20261203/local-final/strict-ts7.stdout.bin",
+      "retained": "lsp-evidence/raw-wire-2b1e5/local-final/strict-ts7.stdout.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33152",
+      "originalMtimeNs": "1796268520536992991",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-stability-fix-20261203/local-final/tests.status.json",
+      "retained": "lsp-evidence/raw-wire-2b1e5/local-final/tests.status.json",
+      "bytes": 449,
+      "sha256": "eb914e1f4fadb21eedff7ea26f2b839bee817c6c705934feb7149273d19e4431",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268520536067778",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-stability-fix-20261203/local-final/tests.stderr.bin",
+      "retained": "lsp-evidence/raw-wire-2b1e5/local-final/tests.stderr.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33152",
+      "originalMtimeNs": "1796268518993083597",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-stability-fix-20261203/local-final/tests.stdout.bin",
+      "retained": "lsp-evidence/raw-wire-2b1e5/local-final/tests.stdout.bin",
+      "bytes": 10577,
+      "sha256": "5401a316b84e84be05b0465c4072d290224c73f13d409f803cbad8714a9d0ce5",
+      "originalMode": "33152",
+      "originalMtimeNs": "1796268520523252713",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-stability-fix-20261203/package.json",
+      "retained": "lsp-evidence/raw-wire-2b1e5/package.json",
+      "bytes": 42,
+      "sha256": "609158e6c5fbc237939fa3ddf7faab80ab690bdc0c8d584414a885130103c4e8",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268429324769105",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-stability-fix-20261203/packet-manifest.json",
+      "retained": "lsp-evidence/raw-wire-2b1e5/packet-manifest.json",
+      "bytes": 6727,
+      "sha256": "fbcc330ca8e624178a083504a7fc78d93a6d43832dd2a1c4c7bd2a1b54f99d43",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268650768417114",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-stability-fix-20261203/peer-review.json",
+      "retained": "lsp-evidence/raw-wire-2b1e5/peer-review.json",
+      "bytes": 781,
+      "sha256": "08f9a4ed24833269740d61fab58a1066720db72b728dd205297e8540967c2ea5",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268650538353120",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-stability-fix-20261203/raw-wire.test.ts",
+      "retained": "lsp-evidence/raw-wire-2b1e5/raw-wire.test.ts",
+      "bytes": 26266,
+      "sha256": "6594d8fcf0524b4076d5631c360bf4e336e711fd6ee63484573408302d2c9617",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268496633383269",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-stability-fix-20261203/raw-wire.ts",
+      "retained": "lsp-evidence/raw-wire-2b1e5/raw-wire.ts",
+      "bytes": 19365,
+      "sha256": "d87cbf680294a10e13cda2230fb51a07352e21b0033d1a8f314add38bc2377e1",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268496632941370",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-stability-fix-20261203/session-observation.ts",
+      "retained": "lsp-evidence/raw-wire-2b1e5/session-observation.ts",
+      "bytes": 5651,
+      "sha256": "508d5ec5d0c6e6a7eb0007b341995b6af9ce3519952f37a37e9c6e2143f2b7ca",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268429324222252",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-stability-fix-20261203/source/tests/tooling/lsp-session-raw-capture.test.ts",
+      "retained": "lsp-evidence/raw-wire-2b1e5/source/tests/tooling/lsp-session-raw-capture.test.ts",
+      "bytes": 26301,
+      "sha256": "131649b3c52545fe9d0784d1f58900d447d66199f69b824a6aeff0e5175e36c2",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268518661217009",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-stability-fix-20261203/source/tests/tooling/support/lsp/session-observation.ts",
+      "retained": "lsp-evidence/raw-wire-2b1e5/source/tests/tooling/support/lsp/session-observation.ts",
+      "bytes": 5651,
+      "sha256": "508d5ec5d0c6e6a7eb0007b341995b6af9ce3519952f37a37e9c6e2143f2b7ca",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268518682030418",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-stability-fix-20261203/source/tests/tooling/support/lsp/session-raw-capture.ts",
+      "retained": "lsp-evidence/raw-wire-2b1e5/source/tests/tooling/support/lsp/session-raw-capture.ts",
+      "bytes": 19365,
+      "sha256": "d87cbf680294a10e13cda2230fb51a07352e21b0033d1a8f314add38bc2377e1",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268518638897203",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-stability-fix-20261203/source-proof.json",
+      "retained": "lsp-evidence/raw-wire-2b1e5/source-proof.json",
+      "bytes": 2817,
+      "sha256": "4d1a3b38001a38e03bae6e9a52a9db9dd02e0cc96020bdd3448e18767785e3f3",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268518764864779",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-stability-fix-20261203/tsconfig.json",
+      "retained": "lsp-evidence/raw-wire-2b1e5/tsconfig.json",
+      "bytes": 498,
+      "sha256": "b43c56960a99295cf45e1d5041d69fc5a474265f5efc1fc0180b41706bbc1574",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268429325220795",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-stability-fix-20261203/validate-local.ts",
+      "retained": "lsp-evidence/raw-wire-2b1e5/validate-local.ts",
+      "bytes": 4435,
+      "sha256": "94d84fcb89d475dfbc685a37e4885a4236bf954fb6168155c3c693c6ae314008",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268517233661746",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-stability-fix-20261203/validation.json",
+      "retained": "lsp-evidence/raw-wire-2b1e5/validation.json",
+      "bytes": 5901,
+      "sha256": "7532e6897272908d4c7cfe850a1b0ad2986a6d2f543639127fea1a0657fbd273",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268521049402823",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-stability-fix-20261203/whole-production-base.patch",
+      "retained": "lsp-evidence/raw-wire-2b1e5/whole-production-base.patch",
+      "bytes": 70580,
+      "sha256": "cad1e1114309125f7fc94a73ba64403628663b254cbc242a22e0189890494a6a",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268518638383973",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-boundary-fix-20261203/HOLD-dd58.md",
+      "retained": "lsp-evidence/held-raw-wire-dd58/HOLD-dd58.md",
+      "bytes": 601,
+      "sha256": "cade47aa1342f4d2f227a22fb3b9067d903de3ab73fb4684c976cab38b978610",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268429424069967",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-boundary-fix-20261203/README.md",
+      "retained": "lsp-evidence/held-raw-wire-dd58/README.md",
+      "bytes": 6414,
+      "sha256": "3d005c7e52a45d7336db7bffb2963b11be3799e9ed597e0ce9c23415c0682578",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268242164875051",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-boundary-fix-20261203/compose-raw.ts",
+      "retained": "lsp-evidence/held-raw-wire-dd58/compose-raw.ts",
+      "bytes": 5265,
+      "sha256": "7ae4d8cbedc33621b7b3e8e22de872f91223d0a3a59e5f2e2631683fd25dcec5",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268178713076265",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-boundary-fix-20261203/delta.patch",
+      "retained": "lsp-evidence/held-raw-wire-dd58/delta.patch",
+      "bytes": 24381,
+      "sha256": "cb9122e118555ab43836218c8495b3662a4f6fee6f8042bc47548e40c432b570",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268179828241236",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-boundary-fix-20261203/inverse.patch",
+      "retained": "lsp-evidence/held-raw-wire-dd58/inverse.patch",
+      "bytes": 24381,
+      "sha256": "8052696960f70ce418a6e67b2a6344d671873c36cb441da4d788780a68022ad0",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268179828423770",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-boundary-fix-20261203/local-final/format.status.json",
+      "retained": "lsp-evidence/held-raw-wire-dd58/local-final/format.status.json",
+      "bytes": 1096,
+      "sha256": "6e9026b5768d58c444d11f64554709f33edc3b936720c03dcdb9d0b1e138f74c",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268182042947895",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-boundary-fix-20261203/local-final/format.stderr.bin",
+      "retained": "lsp-evidence/held-raw-wire-dd58/local-final/format.stderr.bin",
+      "bytes": 91,
+      "sha256": "01f25de219844d53f81b996d6b73e782203533bfc6eba81e44b98acc0039ad42",
+      "originalMode": "33152",
+      "originalMtimeNs": "1796268181976870190",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-boundary-fix-20261203/local-final/format.stdout.bin",
+      "retained": "lsp-evidence/held-raw-wire-dd58/local-final/format.stdout.bin",
+      "bytes": 111,
+      "sha256": "3922a519e946afcb241333e387857498c0271fc0b28e23b6dbe0c50e536f721d",
+      "originalMode": "33152",
+      "originalMtimeNs": "1796268181976833067",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-boundary-fix-20261203/local-final/lint.status.json",
+      "retained": "lsp-evidence/held-raw-wire-dd58/local-final/lint.status.json",
+      "bytes": 1027,
+      "sha256": "4a8aa41437b29f244a41a0edcf66062b3dc1112561f1b862c47fde7205643077",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268181906085926",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-boundary-fix-20261203/local-final/lint.stderr.bin",
+      "retained": "lsp-evidence/held-raw-wire-dd58/local-final/lint.stderr.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33152",
+      "originalMtimeNs": "1796268181824915540",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-boundary-fix-20261203/local-final/lint.stdout.bin",
+      "retained": "lsp-evidence/held-raw-wire-dd58/local-final/lint.stdout.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33152",
+      "originalMtimeNs": "1796268181824833918",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-boundary-fix-20261203/local-final/strict-ts7.status.json",
+      "retained": "lsp-evidence/held-raw-wire-dd58/local-final/strict-ts7.status.json",
+      "bytes": 483,
+      "sha256": "cb6454203efd1e828fba52cf7d2c8d859e718259e6e59493a9af29fc3ad8718b",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268181824534597",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-boundary-fix-20261203/local-final/strict-ts7.stderr.bin",
+      "retained": "lsp-evidence/held-raw-wire-dd58/local-final/strict-ts7.stderr.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33152",
+      "originalMtimeNs": "1796268181517052065",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-boundary-fix-20261203/local-final/strict-ts7.stdout.bin",
+      "retained": "lsp-evidence/held-raw-wire-dd58/local-final/strict-ts7.stdout.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33152",
+      "originalMtimeNs": "1796268181516974402",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-boundary-fix-20261203/local-final/tests.status.json",
+      "retained": "lsp-evidence/held-raw-wire-dd58/local-final/tests.status.json",
+      "bytes": 448,
+      "sha256": "8e06aac04f3bca89f2a08fc23c3b18f02b8191404707a0ee82592ceea31b4175",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268181516209183",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-boundary-fix-20261203/local-final/tests.stderr.bin",
+      "retained": "lsp-evidence/held-raw-wire-dd58/local-final/tests.stderr.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33152",
+      "originalMtimeNs": "1796268180176053679",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-boundary-fix-20261203/local-final/tests.stdout.bin",
+      "retained": "lsp-evidence/held-raw-wire-dd58/local-final/tests.stdout.bin",
+      "bytes": 8729,
+      "sha256": "034c925039a6de69d9530342890f917f8ffe471c91f1f5f4ac04b8004c46b8b9",
+      "originalMode": "33152",
+      "originalMtimeNs": "1796268181504970387",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-boundary-fix-20261203/package.json",
+      "retained": "lsp-evidence/held-raw-wire-dd58/package.json",
+      "bytes": 42,
+      "sha256": "609158e6c5fbc237939fa3ddf7faab80ab690bdc0c8d584414a885130103c4e8",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796267950511090048",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-boundary-fix-20261203/packet-manifest.json",
+      "retained": "lsp-evidence/held-raw-wire-dd58/packet-manifest.json",
+      "bytes": 6939,
+      "sha256": "ab9a57ff843f75755c276b692b19f71de8da88318900d549967ac08cdeaf3ebe",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268650761942793",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-boundary-fix-20261203/peer-review-held.json",
+      "retained": "lsp-evidence/held-raw-wire-dd58/peer-review-held.json",
+      "bytes": 654,
+      "sha256": "f9d628e8ee24c07c570d46badb2f66601ab9a77cf321448d44403c9d84992adf",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268584939066124",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-boundary-fix-20261203/raw-wire.test.ts",
+      "retained": "lsp-evidence/held-raw-wire-dd58/raw-wire.test.ts",
+      "bytes": 22128,
+      "sha256": "30e0a7466792d30a394b719f8fe99f010622af4ae240da8f39773e3a57981fae",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268146551078609",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-boundary-fix-20261203/raw-wire.ts",
+      "retained": "lsp-evidence/held-raw-wire-dd58/raw-wire.ts",
+      "bytes": 16994,
+      "sha256": "899b6694b736ce1c8d0149241c46f5dfc6e475e89280f947cf6edc01f055c665",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268178367613019",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-boundary-fix-20261203/session-observation.ts",
+      "retained": "lsp-evidence/held-raw-wire-dd58/session-observation.ts",
+      "bytes": 5651,
+      "sha256": "508d5ec5d0c6e6a7eb0007b341995b6af9ce3519952f37a37e9c6e2143f2b7ca",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796267950510782519",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-boundary-fix-20261203/source/tests/tooling/lsp-session-raw-capture.test.ts",
+      "retained": "lsp-evidence/held-raw-wire-dd58/source/tests/tooling/lsp-session-raw-capture.test.ts",
+      "bytes": 22163,
+      "sha256": "fced1755ec76c74a238a5df6e3018df4266bf3171ab4769db962dfe7fcb80f59",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268179848633245",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-boundary-fix-20261203/source/tests/tooling/support/lsp/session-observation.ts",
+      "retained": "lsp-evidence/held-raw-wire-dd58/source/tests/tooling/support/lsp/session-observation.ts",
+      "bytes": 5651,
+      "sha256": "508d5ec5d0c6e6a7eb0007b341995b6af9ce3519952f37a37e9c6e2143f2b7ca",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268179872737604",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-boundary-fix-20261203/source/tests/tooling/support/lsp/session-raw-capture.ts",
+      "retained": "lsp-evidence/held-raw-wire-dd58/source/tests/tooling/support/lsp/session-raw-capture.ts",
+      "bytes": 16994,
+      "sha256": "899b6694b736ce1c8d0149241c46f5dfc6e475e89280f947cf6edc01f055c665",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268179829015038",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-boundary-fix-20261203/source-proof.json",
+      "retained": "lsp-evidence/held-raw-wire-dd58/source-proof.json",
+      "bytes": 2623,
+      "sha256": "d604cfe94e811f3cbf8bcac8fb2bf88ee2efaae3d7aa84ff1b650d5ce619dc98",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268179956063862",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-boundary-fix-20261203/tsconfig.json",
+      "retained": "lsp-evidence/held-raw-wire-dd58/tsconfig.json",
+      "bytes": 498,
+      "sha256": "b43c56960a99295cf45e1d5041d69fc5a474265f5efc1fc0180b41706bbc1574",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796267950511543113",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-boundary-fix-20261203/validate-local.ts",
+      "retained": "lsp-evidence/held-raw-wire-dd58/validate-local.ts",
+      "bytes": 4435,
+      "sha256": "74e40953cef571042921355d20bc07639d7c79fa8410948e3026d2e8bfe4a9a8",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268178548860527",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-boundary-fix-20261203/validation.json",
+      "retained": "lsp-evidence/held-raw-wire-dd58/validation.json",
+      "bytes": 5875,
+      "sha256": "9e49ba752dac6098903dbf2e3373b451b03c6bf7cabe5c193c17bde4757af390",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268182043747321",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-boundary-fix-20261203/whole-production-base.patch",
+      "retained": "lsp-evidence/held-raw-wire-dd58/whole-production-base.patch",
+      "bytes": 63889,
+      "sha256": "8f06befa52baffc0d1900754599eeaa11c70c9a7da082deb1cc1ec2592803ea7",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268179828549765",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-adapter-20261203/HOLD-a087.md",
+      "retained": "lsp-evidence/held-raw-wire-a087/HOLD-a087.md",
+      "bytes": 669,
+      "sha256": "c3f7a20bb176c511c654d9b9e2cc4ae7d52fcff98b80d9049adb6e9c07d12306",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796267950579230461",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-adapter-20261203/README.md",
+      "retained": "lsp-evidence/held-raw-wire-a087/README.md",
+      "bytes": 7363,
+      "sha256": "bb81a04d05aea94602e826ca71396901cbd44853894e5e1f09b687d12c1d2dba",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796267606934768441",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-adapter-20261203/compose-raw.ts",
+      "retained": "lsp-evidence/held-raw-wire-a087/compose-raw.ts",
+      "bytes": 4783,
+      "sha256": "ae3c1e2597f0570330c75060e80fa155f1df25c3d5ade17ffca91268f07cdda1",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796267507952150709",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-adapter-20261203/delta.patch",
+      "retained": "lsp-evidence/held-raw-wire-a087/delta.patch",
+      "bytes": 27808,
+      "sha256": "227b7197e3343e2387f8f8ff49dac0aac70618f1ac3ea821187db780dafea1c5",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796267509039351341",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-adapter-20261203/inverse.patch",
+      "retained": "lsp-evidence/held-raw-wire-a087/inverse.patch",
+      "bytes": 27816,
+      "sha256": "25c36f13cff8ecf89878a5fb54ac47f524131262d5053dbbac088f58a722e249",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796267509039605509",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-adapter-20261203/local-final/format.status.json",
+      "retained": "lsp-evidence/held-raw-wire-a087/local-final/format.status.json",
+      "bytes": 1056,
+      "sha256": "b9eb1954555236ed2c136b964a6480e4a3dfe4453130d72267b751f463bb7716",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796267550837844413",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-adapter-20261203/local-final/format.stderr.bin",
+      "retained": "lsp-evidence/held-raw-wire-a087/local-final/format.stderr.bin",
+      "bytes": 91,
+      "sha256": "01f25de219844d53f81b996d6b73e782203533bfc6eba81e44b98acc0039ad42",
+      "originalMode": "33152",
+      "originalMtimeNs": "1796267550773724865",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-adapter-20261203/local-final/format.stdout.bin",
+      "retained": "lsp-evidence/held-raw-wire-a087/local-final/format.stdout.bin",
+      "bytes": 111,
+      "sha256": "8f2fb91a6a6c5971a81b77ce7d98381119835523d3d5a85cd3aabe511b63a906",
+      "originalMode": "33152",
+      "originalMtimeNs": "1796267550773691740",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-adapter-20261203/local-final/lint.status.json",
+      "retained": "lsp-evidence/held-raw-wire-a087/local-final/lint.status.json",
+      "bytes": 992,
+      "sha256": "0e0111c64cbaf488934c4bae72dbf730bb3243e9431fe44ebf13cff7d766cb13",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796267550705182592",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-adapter-20261203/local-final/lint.stderr.bin",
+      "retained": "lsp-evidence/held-raw-wire-a087/local-final/lint.stderr.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33152",
+      "originalMtimeNs": "1796267550630923754",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-adapter-20261203/local-final/lint.stdout.bin",
+      "retained": "lsp-evidence/held-raw-wire-a087/local-final/lint.stdout.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33152",
+      "originalMtimeNs": "1796267550630855045",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-adapter-20261203/local-final/strict-ts7.status.json",
+      "retained": "lsp-evidence/held-raw-wire-a087/local-final/strict-ts7.status.json",
+      "bytes": 478,
+      "sha256": "1be8c341f7b5c9d32611dbf273ccfe014ccf50671f47a9d08805f70e2345d4d2",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796267550630571210",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-adapter-20261203/local-final/strict-ts7.stderr.bin",
+      "retained": "lsp-evidence/held-raw-wire-a087/local-final/strict-ts7.stderr.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33152",
+      "originalMtimeNs": "1796267550325360992",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-adapter-20261203/local-final/strict-ts7.stdout.bin",
+      "retained": "lsp-evidence/held-raw-wire-a087/local-final/strict-ts7.stdout.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33152",
+      "originalMtimeNs": "1796267550325296159",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-adapter-20261203/local-final/tests.status.json",
+      "retained": "lsp-evidence/held-raw-wire-a087/local-final/tests.status.json",
+      "bytes": 412,
+      "sha256": "03a7bdc0b12f6979b0b411d99172d778b6dadc78a2cc67f7d12d5a5749e75658",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796267550324481197",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-adapter-20261203/local-final/tests.stderr.bin",
+      "retained": "lsp-evidence/held-raw-wire-a087/local-final/tests.stderr.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33152",
+      "originalMtimeNs": "1796267549304494542",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-adapter-20261203/local-final/tests.stdout.bin",
+      "retained": "lsp-evidence/held-raw-wire-a087/local-final/tests.stdout.bin",
+      "bytes": 5356,
+      "sha256": "fbaec7e57806d9cd944bbd4aba7b65cbb7b9a9c0060a196597ed6327340dfe04",
+      "originalMode": "33152",
+      "originalMtimeNs": "1796267550315205577",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-adapter-20261203/package.json",
+      "retained": "lsp-evidence/held-raw-wire-a087/package.json",
+      "bytes": 42,
+      "sha256": "609158e6c5fbc237939fa3ddf7faab80ab690bdc0c8d584414a885130103c4e8",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796266805990966564",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-adapter-20261203/packet-manifest.json",
+      "retained": "lsp-evidence/held-raw-wire-a087/packet-manifest.json",
+      "bytes": 7151,
+      "sha256": "b6eac3fadf6773049695491f10c46bc5a66691c8e56d0b54b88e6362c4e9d5e6",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268650755016781",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-adapter-20261203/peer-review-held.json",
+      "retained": "lsp-evidence/held-raw-wire-a087/peer-review-held.json",
+      "bytes": 643,
+      "sha256": "5c11965948e035be2557182e2e1bdc703d7256343be6a1acf78b7e663ed9574a",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796268584938735179",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-adapter-20261203/raw-wire-initial.txt",
+      "retained": "lsp-evidence/held-raw-wire-a087/raw-wire-initial.txt",
+      "bytes": 8823,
+      "sha256": "4dbbf85325df381047aca475ec0fadde61d75b2aafeba5214ea541645a5ee926",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796266806065035101",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-adapter-20261203/raw-wire.test.ts",
+      "retained": "lsp-evidence/held-raw-wire-a087/raw-wire.test.ts",
+      "bytes": 13384,
+      "sha256": "879bb333d8065a97e8f98ba862c90443f6a28a84eb669ca439ecd477e897df7e",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796267449073225951",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-adapter-20261203/raw-wire.ts",
+      "retained": "lsp-evidence/held-raw-wire-a087/raw-wire.ts",
+      "bytes": 13077,
+      "sha256": "edaf20284e28ed50062605f9eff6cd613086344a21970e985a746ad1d39c1325",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796267449073188992",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-adapter-20261203/session-observation.ts",
+      "retained": "lsp-evidence/held-raw-wire-a087/session-observation.ts",
+      "bytes": 5651,
+      "sha256": "508d5ec5d0c6e6a7eb0007b341995b6af9ce3519952f37a37e9c6e2143f2b7ca",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796266805990337187",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-adapter-20261203/source/tests/tooling/lsp-session-raw-capture.test.ts",
+      "retained": "lsp-evidence/held-raw-wire-a087/source/tests/tooling/lsp-session-raw-capture.test.ts",
+      "bytes": 13419,
+      "sha256": "c9507024ae3a5929444471f72d75be05c8635b793d004b284e46686f9ac16458",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796267509061539596",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-adapter-20261203/source/tests/tooling/support/lsp/session-observation.ts",
+      "retained": "lsp-evidence/held-raw-wire-a087/source/tests/tooling/support/lsp/session-observation.ts",
+      "bytes": 5651,
+      "sha256": "508d5ec5d0c6e6a7eb0007b341995b6af9ce3519952f37a37e9c6e2143f2b7ca",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796267509081387926",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-adapter-20261203/source/tests/tooling/support/lsp/session-raw-capture.ts",
+      "retained": "lsp-evidence/held-raw-wire-a087/source/tests/tooling/support/lsp/session-raw-capture.ts",
+      "bytes": 13077,
+      "sha256": "edaf20284e28ed50062605f9eff6cd613086344a21970e985a746ad1d39c1325",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796267509040399762",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-adapter-20261203/source-proof.json",
+      "retained": "lsp-evidence/held-raw-wire-a087/source-proof.json",
+      "bytes": 2027,
+      "sha256": "6e2389002c578c62740fc088c345580e4bc8960e03841495af8e29823bb7341d",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796267509122329089",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-adapter-20261203/tsconfig.json",
+      "retained": "lsp-evidence/held-raw-wire-a087/tsconfig.json",
+      "bytes": 498,
+      "sha256": "b43c56960a99295cf45e1d5041d69fc5a474265f5efc1fc0180b41706bbc1574",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796267497066942296",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-adapter-20261203/validate-local.ts",
+      "retained": "lsp-evidence/held-raw-wire-a087/validate-local.ts",
+      "bytes": 4410,
+      "sha256": "488e74c4f3b8df89c3d323ad2c448568ff912d2088fc16f42196f1889f0b97de",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796267549032203788",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-adapter-20261203/validation.json",
+      "retained": "lsp-evidence/held-raw-wire-a087/validation.json",
+      "bytes": 5715,
+      "sha256": "9351e9c64c4c879b8b792b4ecc16a99121c1646ee9e49012d84e089062748433",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796267550838590749",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-raw-wire-adapter-20261203/whole-production-base.patch",
+      "retained": "lsp-evidence/held-raw-wire-a087/whole-production-base.patch",
+      "bytes": 50880,
+      "sha256": "b41a5b2d7ad43bcb28bdaaa5391cb50ef53d3cc7fa81f952ac55b8f35759ebd6",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796267509039820926",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-transport-hook-fix-20261203/README.md",
+      "retained": "lsp-evidence/transport-hook-93/README.md",
+      "bytes": 3735,
+      "sha256": "fd3a8f05345cf5d2b5c778063f2c7ec7f7eeaaf717dd0defa7a984785fbaba8c",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796266086498998376",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-transport-hook-fix-20261203/compose-hook.ts",
+      "retained": "lsp-evidence/transport-hook-93/compose-hook.ts",
+      "bytes": 6081,
+      "sha256": "eb91d7b60c78947c9b6abc2a31d00804d5a7331cc33edbdf221016d4b34ba6a1",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796265934091800576",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-transport-hook-fix-20261203/composition.stderr",
+      "retained": "lsp-evidence/transport-hook-93/composition.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796265942406914522",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-transport-hook-fix-20261203/composition.stdout",
+      "retained": "lsp-evidence/transport-hook-93/composition.stdout",
+      "bytes": 2316,
+      "sha256": "a41684adecefc9f73245e0ed1e4c918b22d4ec8217eba10b7c6600093e510d72",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796265943929205141",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-transport-hook-fix-20261203/delta.patch",
+      "retained": "lsp-evidence/transport-hook-93/delta.patch",
+      "bytes": 10917,
+      "sha256": "5a975b8fde0ff6768b3c90dce2e1cfa48c4c8457a15d9c185d9cd67dba340e27",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796265943868995651",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-transport-hook-fix-20261203/inverse.patch",
+      "retained": "lsp-evidence/transport-hook-93/inverse.patch",
+      "bytes": 10917,
+      "sha256": "8fc606d9e38ae7e583f8de7fb0ee117cf5eae89862fd72aac2f63ac1d6158aa2",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796265943869238318",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-transport-hook-fix-20261203/lint-precomposition.stderr",
+      "retained": "lsp-evidence/transport-hook-93/lint-precomposition.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796265934250263625",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-transport-hook-fix-20261203/lint-precomposition.stdout",
+      "retained": "lsp-evidence/transport-hook-93/lint-precomposition.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796265934250187083",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-transport-hook-fix-20261203/package.json",
+      "retained": "lsp-evidence/transport-hook-93/package.json",
+      "bytes": 42,
+      "sha256": "609158e6c5fbc237939fa3ddf7faab80ab690bdc0c8d584414a885130103c4e8",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796264440188554553",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-transport-hook-fix-20261203/packet-manifest.json",
+      "retained": "lsp-evidence/transport-hook-93/packet-manifest.json",
+      "bytes": 3408,
+      "sha256": "bf2a5223cb18f7db69a260fb6e040c7309b937d9141ecd0459a1cb7f8adcf41d",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796266364489132676",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-transport-hook-fix-20261203/peer-review.json",
+      "retained": "lsp-evidence/transport-hook-93/peer-review.json",
+      "bytes": 512,
+      "sha256": "a79a417700e1c49614ca4e109a536301d4aca06a41499b0c67cbd7a3cc040c09",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796266364484782284",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-transport-hook-fix-20261203/session-observation.test.ts",
+      "retained": "lsp-evidence/transport-hook-93/session-observation.test.ts",
+      "bytes": 12912,
+      "sha256": "7ecf73af6ff144db8151b28cb0d86a73e63fbd3819a19e1090c171815276ea9c",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796265934092021076",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-transport-hook-fix-20261203/session-observation.ts",
+      "retained": "lsp-evidence/transport-hook-93/session-observation.ts",
+      "bytes": 5651,
+      "sha256": "508d5ec5d0c6e6a7eb0007b341995b6af9ce3519952f37a37e9c6e2143f2b7ca",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796265797303856661",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-transport-hook-fix-20261203/source-proof.json",
+      "retained": "lsp-evidence/transport-hook-93/source-proof.json",
+      "bytes": 2555,
+      "sha256": "f51c757919f6bb15303d98d2bfd704c3b81e41483fff2ea41736c19b65eff811",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796265943928991348",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-transport-hook-fix-20261203/tests-precomposition.stderr",
+      "retained": "lsp-evidence/transport-hook-93/tests-precomposition.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796265934232581596",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-transport-hook-fix-20261203/tests-precomposition.stdout",
+      "retained": "lsp-evidence/transport-hook-93/tests-precomposition.stdout",
+      "bytes": 1846,
+      "sha256": "211b4480a362d044c20b455b706edeb73a68fe4e4c19cb10145dcd468deaf4a5",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796265934507175067",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-transport-hook-fix-20261203/tsconfig.json",
+      "retained": "lsp-evidence/transport-hook-93/tsconfig.json",
+      "bytes": 548,
+      "sha256": "e80ff801933ac27feb296c00a98117eeea672d2c5acb3b00a1be9d0a2f756600",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796264440188825429",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-transport-hook-fix-20261203/typecheck-precomposition.stderr",
+      "retained": "lsp-evidence/transport-hook-93/typecheck-precomposition.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796265934232961514",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-transport-hook-fix-20261203/typecheck-precomposition.stdout",
+      "retained": "lsp-evidence/transport-hook-93/typecheck-precomposition.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796265934232889222",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-transport-hook-fix-20261203/validation.json",
+      "retained": "lsp-evidence/transport-hook-93/validation.json",
+      "bytes": 905,
+      "sha256": "15bbe7289234e6e0f3898194e4aebc3b73c1127b49ba56116da5b15fa76281f0",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796266364484578950",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-transport-hook-fix-20261203/whole-production-base.patch",
+      "retained": "lsp-evidence/transport-hook-93/whole-production-base.patch",
+      "bytes": 23072,
+      "sha256": "e9fb8dffc623a64e83d7c5c195c47e8ce8c8dd7b5f300924f01c3fdf2576099d",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796265943869397819",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-main-20261203/README.md",
+      "retained": "lsp-evidence/production-33/README.md",
+      "bytes": 2832,
+      "sha256": "5363b3a0010ad5ef973b74cbb294de15a90b58a557d1c9bea329899f1051f417",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796258399871967211",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-main-20261203/crates/vize_canon/src/batch/import_rewriter/collect/tests.rs",
+      "retained": "lsp-evidence/production-33/crates/vize_canon/src/batch/import_rewriter/collect/tests.rs",
+      "bytes": 3068,
+      "sha256": "187c8a245521779e25d012ec0847470fdd40152b94fabaed902cb9e41250ec8d",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796256859062869073",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-main-20261203/crates/vize_canon/src/batch/import_rewriter/collect.rs",
+      "retained": "lsp-evidence/production-33/crates/vize_canon/src/batch/import_rewriter/collect.rs",
+      "bytes": 13512,
+      "sha256": "ffeb52571f40599c767dbd79bd801f3116ab8987667c060e7427c5ceb42ef46a",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796256859006258054",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-main-20261203/crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources/tests.rs",
+      "retained": "lsp-evidence/production-33/crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources/tests.rs",
+      "bytes": 2292,
+      "sha256": "995674986c1a844b379bc79f4a543fe29c0be1b296d9353bc9935622abcf6820",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796256859182117650",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-main-20261203/crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources.rs",
+      "retained": "lsp-evidence/production-33/crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources.rs",
+      "bytes": 10128,
+      "sha256": "266859263c6dd88a814efb8f492309aa13f18ef1443590a2291e3c785daddf06",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796256859122551133",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-main-20261203/delta.patch",
+      "retained": "lsp-evidence/production-33/delta.patch",
+      "bytes": 9058,
+      "sha256": "7e7b70910c883616e1f721ef01f591be0985ae2187de8d384556d2197c2d7136",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796256857628246846",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-main-20261203/inverse.patch",
+      "retained": "lsp-evidence/production-33/inverse.patch",
+      "bytes": 9066,
+      "sha256": "e892ca27fd889130149bf88dfd957f8aee943e584f301f9e653f86c51cdf6aef",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796256857648855126",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-main-20261203/original-609-a1.patch",
+      "retained": "lsp-evidence/production-33/original-609-a1.patch",
+      "bytes": 9058,
+      "sha256": "7e7b70910c883616e1f721ef01f591be0985ae2187de8d384556d2197c2d7136",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796256856778358600",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-main-20261203/packet-manifest.json",
+      "retained": "lsp-evidence/production-33/packet-manifest.json",
+      "bytes": 972,
+      "sha256": "baad9420d445a62b0c20c18632761db06ca41e88240a6d83c5c3ab5e3f24c944",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796258400096386800",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-main-20261203/peer-review.json",
+      "retained": "lsp-evidence/production-33/peer-review.json",
+      "bytes": 457,
+      "sha256": "3f98f6e80d04f43f6a092382ccb2d32789a977200b0e85e6d91fa849761cea4e",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796258400094443440",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-main-20261203/source-proof.json",
+      "retained": "lsp-evidence/production-33/source-proof.json",
+      "bytes": 5558,
+      "sha256": "e79e1eb2f37d0369315eb7755bcabc3f571d61c5ed6205f2b2ad7a778bf177e1",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796256859348617994",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/README.md",
+      "retained": "lsp-evidence/shipping-plan-v1/README.md",
+      "bytes": 12998,
+      "sha256": "cdded6417474eb5c79c92d40ac7799548b511a7a9066692e3f7adbaa21960652",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796261768514212034",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/assignment.json",
+      "retained": "lsp-evidence/shipping-plan-v1/assignment.json",
+      "bytes": 73838,
+      "sha256": "f8b3a2fc149a687c368dbbbfe2ec18e1d1017c6ae6ba001246a02f044ba86cbf",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796260647692177431",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/central-admission-observed.json",
+      "retained": "lsp-evidence/shipping-plan-v1/central-admission-observed.json",
+      "bytes": 129,
+      "sha256": "d3e9d1c95e7a4fc6c9dae6104c127d72735ff3a281a97a7d0ccbf2af79253d3c",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796262025494495607",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/decision.ts",
+      "retained": "lsp-evidence/shipping-plan-v1/decision.ts",
+      "bytes": 5622,
+      "sha256": "9f16f7a6beb8613317950956b787e59fd8a7c7633a9711d02d1a6492d67752c0",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796261360308050471",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/format-frozen-v1.stderr",
+      "retained": "lsp-evidence/shipping-plan-v1/format-frozen-v1.stderr",
+      "bytes": 91,
+      "sha256": "01f25de219844d53f81b996d6b73e782203533bfc6eba81e44b98acc0039ad42",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796262025034875233",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/format-frozen-v1.stdout",
+      "retained": "lsp-evidence/shipping-plan-v1/format-frozen-v1.stdout",
+      "bytes": 111,
+      "sha256": "67f4b107d535e766dc56c626d19fd9febc5821b00f5bdd70b5676d3d08ca955c",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796262025034820691",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/freeze-inputs.ts",
+      "retained": "lsp-evidence/shipping-plan-v1/freeze-inputs.ts",
+      "bytes": 9392,
+      "sha256": "659e10532a83827b5c8b3e3cae128eb4f6853ca22168853c4cf750837216a75c",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796261014301337203",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/historical-wire-proof.json",
+      "retained": "lsp-evidence/shipping-plan-v1/historical-wire-proof.json",
+      "bytes": 5660,
+      "sha256": "af0a10bc204ef3acd6899288e8f53856d5608b52fef811824dc7de10dc201fc8",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796260647457302743",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/lint-attempt1.stderr",
+      "retained": "lsp-evidence/shipping-plan-v1/lint-attempt1.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796261032944987491",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/lint-attempt1.stdout",
+      "retained": "lsp-evidence/shipping-plan-v1/lint-attempt1.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796261032944889116",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/lint-frozen-v1.stderr",
+      "retained": "lsp-evidence/shipping-plan-v1/lint-frozen-v1.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796262024962482966",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/lint-frozen-v1.stdout",
+      "retained": "lsp-evidence/shipping-plan-v1/lint-frozen-v1.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796262024962382883",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/lint-peer-fixed.stderr",
+      "retained": "lsp-evidence/shipping-plan-v1/lint-peer-fixed.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796261360465460333",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/lint-peer-fixed.stdout",
+      "retained": "lsp-evidence/shipping-plan-v1/lint-peer-fixed.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796261360465382830",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/lint-poll-fixed.stderr",
+      "retained": "lsp-evidence/shipping-plan-v1/lint-poll-fixed.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796261802472904893",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/lint-poll-fixed.stdout",
+      "retained": "lsp-evidence/shipping-plan-v1/lint-poll-fixed.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796261802472810642",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/old-cache-holds.json",
+      "retained": "lsp-evidence/shipping-plan-v1/old-cache-holds.json",
+      "bytes": 13317,
+      "sha256": "46286f160b0e3836b8e6c34ee450fcaced83277349a718c653864566cdd52711",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796260647458161245",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/original-route-profile.rs",
+      "retained": "lsp-evidence/shipping-plan-v1/original-route-profile.rs",
+      "bytes": 8541,
+      "sha256": "41e48c0877472164cf28da73f98c90b3ebada16924670e4e96640ba26daddb0e",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796260647458277662",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/package.json",
+      "retained": "lsp-evidence/shipping-plan-v1/package.json",
+      "bytes": 87,
+      "sha256": "29f4ba365956eb90d5d26005d16ff4ada00e8acf69e79e12bf2ba07ed256c3ff",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796259491836918588",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/packet-manifest-frozen-v1.json",
+      "retained": "lsp-evidence/shipping-plan-v1/packet-manifest-frozen-v1.json",
+      "bytes": 8021,
+      "sha256": "f618a4d5edfe1c6e6576280b66f2c11f97d42e5498bee8680d741035de538ea3",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796262144195327020",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/peer-review-frozen-v1.json",
+      "retained": "lsp-evidence/shipping-plan-v1/peer-review-frozen-v1.json",
+      "bytes": 1556,
+      "sha256": "bbfbe79cf42c7cc6c0ae6542c33938d6c0d5a4fcc0a6e815585902e8eecb542f",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796262144189658611",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/plan.test.ts",
+      "retained": "lsp-evidence/shipping-plan-v1/plan.test.ts",
+      "bytes": 18517,
+      "sha256": "74e35dd93650f4b03bd17ff3c2c147cc94374bf43907a0441eb40d0ac48f3609",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796261802310093293",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/project-contracts.json",
+      "retained": "lsp-evidence/shipping-plan-v1/project-contracts.json",
+      "bytes": 14690,
+      "sha256": "632b759df3379e6570557bb55574aad8b0fc73a2db5bb94e4c514a4fb57f6b12",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796260647457140076",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/protocol.json",
+      "retained": "lsp-evidence/shipping-plan-v1/protocol.json",
+      "bytes": 23932,
+      "sha256": "be0c138c8f5505cb7ff511b7644e7d8b4b70ceb5aa998803206f0bd87d8ad954",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796261768513619823",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/release-build-contract.ts",
+      "retained": "lsp-evidence/shipping-plan-v1/release-build-contract.ts",
+      "bytes": 3798,
+      "sha256": "ace93ab76ffe83abd7aafa043d27f53cf01252c83b712986da163727865a51f6",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796261139665189383",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/schedule.ts",
+      "retained": "lsp-evidence/shipping-plan-v1/schedule.ts",
+      "bytes": 9418,
+      "sha256": "9e8ade1f54e21866e702948699812dda52756d820d9ce84787462683de1c9390",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796261360308372400",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/source-closure.json",
+      "retained": "lsp-evidence/shipping-plan-v1/source-closure.json",
+      "bytes": 27990,
+      "sha256": "761ce10e7b0a4485b60729360928c1c31f3cb249f894d7731cc45136fe17cc17",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796260647456668659",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/tests-attempt1.stderr",
+      "retained": "lsp-evidence/shipping-plan-v1/tests-attempt1.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796260769153498011",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/tests-attempt1.stdout",
+      "retained": "lsp-evidence/shipping-plan-v1/tests-attempt1.stdout",
+      "bytes": 1910,
+      "sha256": "6e6d161b1b2be0981f05da847d20b11022ba89a1a67fa2e20b3714bdc1a0f5b6",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796260769592681627",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/tests-final.stderr",
+      "retained": "lsp-evidence/shipping-plan-v1/tests-final.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796261032923035829",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/tests-final.stdout",
+      "retained": "lsp-evidence/shipping-plan-v1/tests-final.stdout",
+      "bytes": 1905,
+      "sha256": "fa05ed04f9cb06b864d9c57145efc529b20202dc87194cbff76a663b371386ea",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796261033375223299",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/tests-frozen-v1.stderr",
+      "retained": "lsp-evidence/shipping-plan-v1/tests-frozen-v1.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796262024936398935",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/tests-frozen-v1.stdout",
+      "retained": "lsp-evidence/shipping-plan-v1/tests-frozen-v1.stdout",
+      "bytes": 2241,
+      "sha256": "c36ebfd625ad58912c67fb2a6f017257aa063edbd9cfa9947bc560ed4bb83523",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796262025284694768",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/tests-peer-fixed.stderr",
+      "retained": "lsp-evidence/shipping-plan-v1/tests-peer-fixed.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796261360447046865",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/tests-peer-fixed.stdout",
+      "retained": "lsp-evidence/shipping-plan-v1/tests-peer-fixed.stdout",
+      "bytes": 2019,
+      "sha256": "79c1482f444f755ea36909615d43eea52bc219577dc4d7811ad6b93f41aa29a9",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796261360796708818",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/tests-poll-fixed.stderr",
+      "retained": "lsp-evidence/shipping-plan-v1/tests-poll-fixed.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796261802451590848",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/tests-poll-fixed.stdout",
+      "retained": "lsp-evidence/shipping-plan-v1/tests-poll-fixed.stdout",
+      "bytes": 2234,
+      "sha256": "b82739876850b06e19369222e1d5ed73095ac1ae9f9c28f0af6fb5775dbe5c65",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796261802798400798",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/tsconfig.json",
+      "retained": "lsp-evidence/shipping-plan-v1/tsconfig.json",
+      "bytes": 480,
+      "sha256": "e2f5a70b01845c36ca386ab88b2a1214f89aa4bf011121b9157b08a2e793a870",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796259491837813717",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/typecheck-attempt1.stderr",
+      "retained": "lsp-evidence/shipping-plan-v1/typecheck-attempt1.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796260769153441969",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/typecheck-attempt1.stdout",
+      "retained": "lsp-evidence/shipping-plan-v1/typecheck-attempt1.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796260769153336011",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/typecheck-final.stderr",
+      "retained": "lsp-evidence/shipping-plan-v1/typecheck-final.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796261032923060329",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/typecheck-final.stdout",
+      "retained": "lsp-evidence/shipping-plan-v1/typecheck-final.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796261032922966370",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/typecheck-frozen-v1.stderr",
+      "retained": "lsp-evidence/shipping-plan-v1/typecheck-frozen-v1.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796262024936103267",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/typecheck-frozen-v1.stdout",
+      "retained": "lsp-evidence/shipping-plan-v1/typecheck-frozen-v1.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796262024935981725",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/typecheck-peer-fixed.stderr",
+      "retained": "lsp-evidence/shipping-plan-v1/typecheck-peer-fixed.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796261360447441132",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/typecheck-peer-fixed.stdout",
+      "retained": "lsp-evidence/shipping-plan-v1/typecheck-peer-fixed.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796261360447342461",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/typecheck-poll-fixed.stderr",
+      "retained": "lsp-evidence/shipping-plan-v1/typecheck-poll-fixed.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796261802451639474",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/typecheck-poll-fixed.stdout",
+      "retained": "lsp-evidence/shipping-plan-v1/typecheck-poll-fixed.stdout",
+      "bytes": 1901,
+      "sha256": "ec40622c63b5d0c4e066d08ac831461bf360f4add12284b5056430b78beec8cb",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796261802728792632",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/validation-frozen-v1.json",
+      "retained": "lsp-evidence/shipping-plan-v1/validation-frozen-v1.json",
+      "bytes": 1626,
+      "sha256": "b557b0c4c22f44694c86d98329db88a66cd0ed3dac783f5c3a63e7218e262d5b",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796262144189441859",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203/wire-contract.ts",
+      "retained": "lsp-evidence/shipping-plan-v1/wire-contract.ts",
+      "bytes": 14382,
+      "sha256": "2c6560076086a5ae998bd008eb102b51999af6e099cd40edf622cad9c8e2ba89",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796261858560909837",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-op-ref-campaign-20261203/README.md",
+      "retained": "lsp-evidence/actual-correctness-469988-receipts/README.md",
+      "bytes": 2556,
+      "sha256": "a351b1eea3c00b7ebcb1f514b1f55ff94df837c14c0d41d4650864f5d215af2d",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796256646670285647",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-op-ref-campaign-20261203/archive-files.json",
+      "retained": "lsp-evidence/actual-correctness-469988-receipts/archive-files.json",
+      "bytes": 98156,
+      "sha256": "589f0348d3efeb0f715fe002092100cbc22e01716979d597a054064d4f2dd45c",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796256203053212844",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-op-ref-campaign-20261203/artifacts.json",
+      "retained": "lsp-evidence/actual-correctness-469988-receipts/artifacts.json",
+      "bytes": 825,
+      "sha256": "5e54b0d3c5df9c01dace4b038b8ca52a815bbbbbb0a82f00000e51fa594d0baf",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796256050537980475",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-op-ref-campaign-20261203/audit-plan.json",
+      "retained": "lsp-evidence/actual-correctness-469988-receipts/audit-plan.json",
+      "bytes": 511,
+      "sha256": "e7d1b017648b080488fd6b8ddce37430aee26ece66902cb9d6fc0bcdbc590998",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796255902780951080",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-op-ref-campaign-20261203/audit.json",
+      "retained": "lsp-evidence/actual-correctness-469988-receipts/audit.json",
+      "bytes": 133936,
+      "sha256": "ccd0411cb5e1b7b823919ac480753a9b9eaa86c9b3fe79193d09ae33d5f7532c",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796256203072388980",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-op-ref-campaign-20261203/audit.log",
+      "retained": "lsp-evidence/actual-correctness-469988-receipts/audit.log",
+      "bytes": 1566,
+      "sha256": "dab89d3ab0bf947efc993a633f585da5c3a4d889b8758d1260f01054c6de821a",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796256203072615816",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-op-ref-campaign-20261203/dispatch-intent.json",
+      "retained": "lsp-evidence/actual-correctness-469988-receipts/dispatch-intent.json",
+      "bytes": 522,
+      "sha256": "ab59cb438fb77f3d2b49dad0689b424cd5706fef535806b30e2952c3defc3f7c",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796255706864823449",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-op-ref-campaign-20261203/dispatch-receipt.json",
+      "retained": "lsp-evidence/actual-correctness-469988-receipts/dispatch-receipt.json",
+      "bytes": 136,
+      "sha256": "f466716889c2dbc233433adca58560fe413d072c7013d52428a3e9829b069094",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796255708796747511",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-op-ref-campaign-20261203/dispatch.stderr.bin",
+      "retained": "lsp-evidence/actual-correctness-469988-receipts/dispatch.stderr.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796255708796555092",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-op-ref-campaign-20261203/dispatch.stdout.bin",
+      "retained": "lsp-evidence/actual-correctness-469988-receipts/dispatch.stdout.bin",
+      "bytes": 63,
+      "sha256": "e43b4c922c9dc3f2033cb4d07fb12bef292094080b4d353d9378c3e8c9ec4eed",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796255708796442257",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-op-ref-campaign-20261203/driver-remote-ref.json",
+      "retained": "lsp-evidence/actual-correctness-469988-receipts/driver-remote-ref.json",
+      "bytes": 473,
+      "sha256": "453e3175ab5a2dbe62b452943820c94e9b58e16ac3f555b98abeea941ac21e3b",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796255706696818169",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-op-ref-campaign-20261203/expected-source-proof.json",
+      "retained": "lsp-evidence/actual-correctness-469988-receipts/expected-source-proof.json",
+      "bytes": 3081,
+      "sha256": "c31d4e2e5a767297412b8e18d97b48f493b1b5d0770cb77c2bbc40f95a2d5fe8",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796255902779770814",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-op-ref-campaign-20261203/job-original.log",
+      "retained": "lsp-evidence/actual-correctness-469988-receipts/job-original.log",
+      "bytes": 67709,
+      "sha256": "fd156a646eb8413344cd96078fac321e0115e4d4aa67f994d5326ce320e86790",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796256051906855476",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-op-ref-campaign-20261203/jobs-final.json",
+      "retained": "lsp-evidence/actual-correctness-469988-receipts/jobs-final.json",
+      "bytes": 3294,
+      "sha256": "8507fb37e297a87c8a093a6528119c774a71e51b057589b08cbdfcf45f438756",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796256051554393316",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-op-ref-campaign-20261203/jobs-initial.json",
+      "retained": "lsp-evidence/actual-correctness-469988-receipts/jobs-initial.json",
+      "bytes": 2663,
+      "sha256": "24e44367b28e7d68ad558a37ce942d90f3dfa2b838244da77f087accc1c2c9d4",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796255736453800697",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-op-ref-campaign-20261203/jobs-progress.json",
+      "retained": "lsp-evidence/actual-correctness-469988-receipts/jobs-progress.json",
+      "bytes": 3294,
+      "sha256": "8507fb37e297a87c8a093a6528119c774a71e51b057589b08cbdfcf45f438756",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796256020410455541",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-op-ref-campaign-20261203/push-intent.json",
+      "retained": "lsp-evidence/actual-correctness-469988-receipts/push-intent.json",
+      "bytes": 620,
+      "sha256": "01f6a7d62df5c5b131a4701070d58544e59f628d6291c2b394df9344eff09b9f",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796255674851544539",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-op-ref-campaign-20261203/push-receipt.json",
+      "retained": "lsp-evidence/actual-correctness-469988-receipts/push-receipt.json",
+      "bytes": 136,
+      "sha256": "8f6a7622a3b9c72c34979bd40229b9e9e6bada3a9a5bd5de1791bda0a7e4bb6b",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796255682766530578",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-op-ref-campaign-20261203/push.stderr.bin",
+      "retained": "lsp-evidence/actual-correctness-469988-receipts/push.stderr.bin",
+      "bytes": 273,
+      "sha256": "c2be0724de66013bfefa36375eb3cd92e3bdd721f6db226fa0ef091f4c997bb3",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796255682766380867",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-op-ref-campaign-20261203/push.stdout.bin",
+      "retained": "lsp-evidence/actual-correctness-469988-receipts/push.stdout.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796255682766221824",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-op-ref-campaign-20261203/run-final.json",
+      "retained": "lsp-evidence/actual-correctness-469988-receipts/run-final.json",
+      "bytes": 12297,
+      "sha256": "3f26c8db887b6e475fcc512ff62b969a7f2673fc9bf0b9ab4175689d9bb8db72",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796256051029564233",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-op-ref-campaign-20261203/run-initial.json",
+      "retained": "lsp-evidence/actual-correctness-469988-receipts/run-initial.json",
+      "bytes": 12294,
+      "sha256": "69a9c0d62fe88020d60ed56d87eb557a632a0be8e9e136da3ec4912bee7c19a4",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796255735775638740",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-op-ref-campaign-20261203/source-remote-ref.json",
+      "retained": "lsp-evidence/actual-correctness-469988-receipts/source-remote-ref.json",
+      "bytes": 453,
+      "sha256": "58b938edfd9c3e914854a9a8dd824c9ebcaf00fe2c6bb2aa1604446786a43f4f",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796255706705892958",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-op-ref-campaign-20261203/watch.log",
+      "retained": "lsp-evidence/actual-correctness-469988-receipts/watch.log",
+      "bytes": 8227,
+      "sha256": "45595f07c920014ad85b63bd7184fb6412cc043d9b30eee35d8aeb868cb25d94",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796256158689751432",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-parser-storage-46954109336/README.md",
+      "retained": "lsp-evidence/old-cache-storage-receipts/README.md",
+      "bytes": 2668,
+      "sha256": "71ef583e63f7d9bf5d197bd27a9545a9b293b475fa26b17ae4ee72a42a3e625b",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796251527376592584",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-parser-storage-46954109336/receipt.json",
+      "retained": "lsp-evidence/old-cache-storage-receipts/receipt.json",
+      "bytes": 1983,
+      "sha256": "479eea6ad8c12e9fb388ef203e24da6d298dcc10a09b53156297a5020d9abd9a",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796251492766382400",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-parser-storage-46954109336/manifest.json",
+      "retained": "lsp-evidence/old-cache-storage-receipts/manifest.json",
+      "bytes": 4470895,
+      "sha256": "5ab314c8d4d4787a8c6b5f3c01680f32a8fb3e3b21c0a067f6ad1f14ba207353",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796251491015201569",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-parser-storage-46954109336/pre-removal-receipt.json",
+      "retained": "lsp-evidence/old-cache-storage-receipts/pre-removal-receipt.json",
+      "bytes": 1849,
+      "sha256": "4adfa835d1a9a00bf47a131d77bf386bae82d64b298984d3f01c61bdebed23e3",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796251491271088738",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203-v1.tar.gz",
+      "retained": "lsp-evidence/vize-lsp-uncached-shipping-plan-20261203-v1.tar.gz",
+      "bytes": 65233,
+      "sha256": "96b47d7d5dc0c5e43ff0456c2ad8887d8ac784187d6b68909d6fe1f3610e8d05",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796262144313652893",
+      "copyMtimeNotClaimedExact": true
+    },
+    {
+      "original": "/tmp/vize-lsp-uncached-shipping-plan-20261203-v1-archive-audit.json",
+      "retained": "lsp-evidence/vize-lsp-uncached-shipping-plan-20261203-v1-archive-audit.json",
+      "bytes": 469,
+      "sha256": "689083c70d03713791a5aebac865a931f20362739fa3507fd0900c0ad27f0d91",
+      "originalMode": "33188",
+      "originalMtimeNs": "1796262186135255601",
+      "copyMtimeNotClaimedExact": true
+    }
+  ],
+  "totalFiles": 205,
+  "totalBytes": 6022833
+}

@@ -1,0 +1,176 @@
+{
+  "schema": "vize-davinci-css-machine-change-handoff-v1",
+  "status": "stopped-for-user-machine-change-no-qualification-push-or-ci",
+  "owner": "/root/css_input_completion",
+  "date": "2026-12-03",
+  "userWorkspace": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues",
+  "userBranch": "perf/css-authored-class-facts",
+  "userBranchSourceUntouched": true,
+  "isolatedWorktree": "/private/tmp/vize-upstream-result-products-20261203",
+  "localBranch": "ci/upstream-style-result-named-controller-20261203",
+  "isolatedWorktreeCleanAtStop": true,
+  "finalController": {
+    "sha": "4543661d96c8d810c49316a2599ea43c748dd16b",
+    "tree": "b679400a79f0dce8d8ac765c8c17c8017c0af5cd",
+    "parentSource": "ab26c26adf6dc4f7d92ca53cb039d7332c43f3b0",
+    "classification": "NONMERGE correctness controller, unrun and unpushed"
+  },
+  "finalSource": {
+    "sha": "ab26c26adf6dc4f7d92ca53cb039d7332c43f3b0",
+    "tree": "7701fa4bf9ef289881b21207bf6c1b4da2ff2580",
+    "parent": "b20bceee04eeb0d5ba2ed28d89c59d60ff3f1b94",
+    "classification": "reviewed04e7 plus two documentation-only children; no producer Rust build, provider parity or normal CI qualification"
+  },
+  "reviewedWholeProtocol": {
+    "controller": "0d077aaeeeedec26d21c57247b8a50642166e20f",
+    "controllerTree": "9fef5110f0011e99dc94fa692ca4447a45594e45",
+    "source": "04e7c82096c18f18ce5678a5afe20e3ff3f4d5ce",
+    "sourceTree": "ba348bf110b62f69d1070f3cf14cc8e84f780f9c",
+    "core": "58ca6e80f3ffa530af8494dc4fb0337ec05c366b",
+    "coreTree": "99ba0cd9a9aa0f92cc2ca9bafa671fe87e6549df",
+    "rootWholeSourceReviewClear": true,
+    "independentWholeSourceReviewClear": true,
+    "independentReviewer": "/root/lsp_latency/reachable_parallel_review",
+    "qualificationOrDispatchApprovalGranted": false
+  },
+  "finalDocumentationDelta": {
+    "source04ToAb26OnlyPath": "docs/davinci/decisions/2026-12-03-upstream-style-result-protocol.md",
+    "controller0dTo454OnlyPaths": [
+      ".github/workflows/07-upstream-style-result-correctness.yml",
+      "docs/davinci/decisions/2026-12-03-upstream-style-result-protocol.md",
+      "tools/ci/workflows/07-upstream-style-result-correctness/workflow.pkl"
+    ],
+    "controllerPklAndYamlOnlyThreeSourceTreeCheckoutPinsChanged": true,
+    "productionTestsExamplesHelpersOraclesCountsFeaturesBudgetsUnchanged": true,
+    "finalTinyPeerReviewState": "pending; requested before stop but reviewer is completed at stop, so no reactivation or new review started",
+    "rootFinalTinyReviewState": "pending",
+    "rootOneGo": false
+  },
+  "claimClarifications": {
+    "preservedOldProductionPathsComparisonSources": [
+      "c5ea5ddb01cfff2ba8b4eeebbb63f5cf5714af3a",
+      "58ca6e80f3ffa530af8494dc4fb0337ec05c366b"
+    ],
+    "preservedOldProductionPathsAreNotComparedAsUnchangedTo609": true,
+    "inherited609ToC5FrontendNeutralRuleRequestAndTestAdditionsRemainPresent": true,
+    "namedRustdocCompileFailOutcomesOnly": true,
+    "rustJsonDiagnosticCodesCollected": false,
+    "primaryRangesCollected": false,
+    "exactRustDiagnosticQualificationGranted": false,
+    "positiveCaptureAndRunStillRequired": true,
+    "sourceMaps": "full raw maps/properties/content compared; known-source association only, no VLQ semantic or whole-SFC/scoping/module/binding composition qualification",
+    "diagnostics": "full native fields/text/slots/positions/stacks retained; exact declared installation/source-path portability slots only; all30 pinned provider frames retained; unknown caller frames refuse",
+    "processes": "file-backed raw/status before decode, finite absolute work, natural selected POSIX group drain required; forced cleanup or unknown terminal status never qualifies; no universal descendant claim",
+    "performance": "one Node per request adds startup; default activation remains held for genuine batch-capable producer and whole old CLI time/Ir/allocation/RSS comparison",
+    "noDefaultActivationPerformanceFullInputNativeCompletionOrReleaseCredit": true
+  },
+  "qualificationBranch": {
+    "name": "ci/upstream-style-result-correctness-20261203-01",
+    "pushAutomaticallyTriggersCampaign": true,
+    "workflowDispatch": false,
+    "lastVerifiedRemoteAbsent": true,
+    "lastReadOnlyCheckStartedAtEpochMs": 1796268626291,
+    "lastReadOnlyCheckExit": 0,
+    "lastReadOnlyCheckStdoutBytes": 0,
+    "receiptPrefix": "/private/tmp/vize-upstream-result-campaign-clarification-review-20261203/unique-remote-branch-absent",
+    "noPushAtStop": true,
+    "machineChangeBackup": "Root may back up454/ab26 on separate handoff refs which do not match this trigger; this lane performed no backup or qualification push."
+  },
+  "plannedUnrunHostedGates": {
+    "nativeAndIndependentProviderRows": 36,
+    "compiledRows": 32,
+    "domainErrorRows": 4,
+    "rawMaps": 31,
+    "mapSources": 32,
+    "exactNamedRuntimeTests": 9,
+    "publicPositiveRustdocExamples": 2,
+    "namedCompileFailRustdocExamples": 2,
+    "pureProviderNodeControls": 4,
+    "pureControllerNodeControls": 4,
+    "selectedIgnored": 0,
+    "fullLockedCargoContexts": 4,
+    "metadataPackageAndResolverCounts": [497, 203, 86, 44],
+    "pinProjectLite": "one0.2.19 in each graph",
+    "features": "original-upstream-styles; retain default glyph and maestro; no --no-default-features",
+    "creusot": "65349025c67e69fcd7479f1f420fa5904f69bc27 checkout beside source, exact verified mkCreusotWrapped.nix owning creusot-std path patch only for Creusot context",
+    "runner": "ubuntu-24.04, Rust1.100.0, Node24.14.0/npm11.9.0, ci-opt, Cargo jobs2",
+    "minutes": {"hard":60,"bootstrap":6,"absoluteWork":45,"readOnlyFinalization":2,"archive":7},
+    "actualProducerRustTestsOrCaptureRun": false
+  },
+  "frozenReferences": {
+    "bundleSha256": "ea36385c4fef39ceb6eba892f0c136c999583f38181e7ccb1ff18bf91ee71ae0",
+    "inputsSha256": "c8f2461d48f0c9608349ecf8ad4e1229ff287bef08815100fbcdc0a9b91acfe7",
+    "npmLockSha256": "64b27c8f414239bbdc6d34261a27b113b335535c34d1afcb8fefe0726bc984ee",
+    "firstB13Sha256Unchanged": "b13b54fc155ec21ca723a314f831a865dd4394f39770bdce163795c753e4f94b",
+    "providers": ["Sass1.108.1 SCSS and indented", "Less4.2.0", "Stylus0.64.0", "PostCSS8.5.6"],
+    "optionalMapCapability": "source-map0.6.1 from the same original lock, --include=optional --ignore-scripts; no unlocked resolution",
+    "baselinePath": "/private/tmp/vize-upstream-result-reference-bundle-20261203-03",
+    "referenceAudit": "/private/tmp/vize-upstream-result-reference-audit-20261203/audit.json",
+    "referenceAuditSha256": "c504ba221d1ab2cad0bbb821c0fac1ac4edabe4add7d133033b8d735b0f74d53",
+    "referenceOnlyProviderCallsAlreadyCompleted": true,
+    "newProducerExecuted": false,
+    "twoFailedReferenceAttemptsRetained": [
+      "/private/tmp/vize-upstream-result-reference-bundle-20261203",
+      "/private/tmp/vize-upstream-result-reference-bundle-20261203-02"
+    ]
+  },
+  "fourCommittedLockSha256": {
+    "Cargo.lock": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
+    "crates/vize_incremental/providers/graph/Cargo.lock": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282",
+    "editors/zed/Cargo.lock": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
+    "tests/formal/creusot/Cargo.lock": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
+  },
+  "proofs": {
+    "wholeProtocolReviewReceipt": "/private/tmp/vize-upstream-result-campaign-review-20261203/review.json",
+    "wholeProtocolReviewReceiptSha256": "a406ea26e2930e3175059ecef6456fc8b5f380dc631cddafb8126239cdb280d8",
+    "finalClarificationReceipt": "/private/tmp/vize-upstream-result-campaign-clarification-review-20261203/review.json",
+    "finalClarificationReceiptSha256": "88f157cbfb9799207ebb1daa616b88dbbe53d9d2cd42f01104327c0eb71b1b7f",
+    "sourceToCoreInverseSha256": "8f905334a4b0c4d9fbad78c4f509c1a25479c7733745916be1384eead20b2fde",
+    "sourceToCoreRestoredTree": "99ba0cd9a9aa0f92cc2ca9bafa671fe87e6549df",
+    "sourceToAudited609InverseSha256": "f4ae632df9c2102a73c31cdcb3b6687a2a6cd098f78b964fe18a8abac33ed5e5",
+    "sourceToAudited609RestoredTree": "f3acb5eab85933160eafb049f044261ac3e4e519",
+    "controllerToSourceInverseSha256": "b86476cb0370d15c1d46c568d28b55bef615aaa61a21137191fcefc95295ca89",
+    "controllerToSourceRestoredTree": "7701fa4bf9ef289881b21207bf6c1b4da2ff2580",
+    "wholeProtocolActualSourceControls": "strictTS6, Oxfmt authoredTS only, direct Rustfmt, actionlint1.7.12, four pure controller controls passed; seven qualified992 helper bytes identical; all31 checked source files <=323lines, no normal whole-repository source-cap credit",
+    "finalDocPinDeltaActualSourceControls": "canonical inverses/all4 committed lock hashes/exact only-doc-and-pin diff/actionlint1.7.12/remote absent check passed; no redundant Rust or provider execution",
+    "realNodeEntryRawControls": "/private/tmp/vize-upstream-entry-controls-20261203",
+    "latestWorkflowGenerationRaw": "/private/tmp/vize-upstream-result-workflow-named-generation-20261203"
+  },
+  "priorBoundedQualification": {
+    "literal": {
+      "run":46988630859,
+      "result":"success for exact13ordinary+1namedcompilefail/46fullrows/9literalproviders/37refusals only",
+      "source":"992bc2d4ae28e14e80386ef10376901d6ec4ce93",
+      "artifact":15663608381,
+      "zipSha256":"c5a40db0979d97cab121de8c8461a25e35b2f7ca4d56725698871bc7bd4a49dc",
+      "audit":"/private/tmp/vize-literal-final-run-audit-20261203/audit.json",
+      "old469811RemainsFailed":true,
+      "controllerRemainsNonmergeAnd599LineIntegrationLimitation":true
+    },
+    "originalRequest": {
+      "run":47004762929,
+      "result":"success for exact5unit+3CLI/41wholeJSONrequestrecords/22realtempSFCandfullJobvectors only",
+      "source":"83ce3d3dcc82971ab2497c9a04532a1a943afba0",
+      "artifact":15671872594,
+      "zipSha256":"2a29a5e8f19b03be19ca8e733c6b204f48d1922e571a63c4eb9d94722d4f4cc0",
+      "audit":"/private/tmp/vize-upstream-descriptor-run-audit-20261203/audit.json",
+      "auditSha256":"56d15628170c938b281a84c94b7928085091321f58e7731578814b14dcface96",
+      "old470014RemainsFailedWithZeroSelectedPassesOrPackets":true
+    }
+  },
+  "nextCommandsAfterExplicitUserResume": [
+    {"kind":"read-only","cwd":"/private/tmp/vize-upstream-result-products-20261203","command":"git status --short --branch && git rev-parse HEAD HEAD^{tree}"},
+    {"kind":"read-only","cwd":"/private/tmp/vize-upstream-result-products-20261203","command":"git diff 04e7c82096c18f18ce5678a5afe20e3ff3f4d5ce ab26c26adf6dc4f7d92ca53cb039d7332c43f3b0 -- docs/davinci/decisions/2026-12-03-upstream-style-result-protocol.md"},
+    {"kind":"read-only","cwd":"/private/tmp/vize-upstream-result-products-20261203","command":"git diff 0d077aaeeeedec26d21c57247b8a50642166e20f 4543661d96c8d810c49316a2599ea43c748dd16b"},
+    {"kind":"read-only-network-only-after-resume","cwd":"/private/tmp/vize-upstream-result-products-20261203","command":"git ls-remote --heads origin refs/heads/ci/upstream-style-result-correctness-20261203-01"},
+    {"kind":"decision","instruction":"Verify root and finite peer final doc/pin clearance, preserve inherited claim boundaries, and obtain ONE explicit post-resume root GO before any qualification push/build/dispatch. Current GO is false. Do not push the unique campaign branch for backup."},
+    {"kind":"conditional-after-new-go-only","cwd":"/private/tmp/vize-upstream-result-products-20261203","command":"git push origin 4543661d96c8d810c49316a2599ea43c748dd16b:refs/heads/ci/upstream-style-result-correctness-20261203-01","instruction":"Only if newly authorized and remote remains absent; one on-push run automatically starts, no manual dispatch/retry. Monitor first actual failure/terminal and audit full raw36maps/errors/process/source/four-lock evidence."}
+  ],
+  "stopRestrictions": [
+    "No Rust builds/cargo metadata or provider producer execution locally.",
+    "No qualification branch push or CI during machine-change stop.",
+    "Do not modify/reset the original user branch or clean other worktrees.",
+    "Do not merge/release/activate defaults or mark11550-11553 complete.",
+    "Do not rerun old failed campaigns or rewrite frozen oracle/history evidence."
+  ]
+}

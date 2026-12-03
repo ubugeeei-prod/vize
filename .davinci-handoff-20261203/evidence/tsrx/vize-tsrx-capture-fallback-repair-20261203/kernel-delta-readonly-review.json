@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "scope": "Independent read-only finite review of non-authored parent-owned kernel delta and three deadline controls; excludes authored capture self-clearance and whole-protocol approval",
+  "reviewedWorktree": "/tmp/vize-davinci-tsrx-cli-driver-20261203",
+  "base": "77b5d912089218e252d806df1d65b63004cc361b",
+  "sourceState": "parent WIP bytes, not yet frozen",
+  "files": [
+    {
+      "path": "tools/benchmarks/scripts/tsrx-observation/owned-process-group.ts",
+      "bytes": 7610,
+      "sha256": "4e5f4c56f72f1c34f6cc0ec08e53aab6fcee5fbd808d48644ac58d61eadcdf15"
+    },
+    {
+      "path": "tests/tooling/tsrx-owned-deadline.test.ts",
+      "bytes": 6505,
+      "sha256": "762fae514ca188ef451d53980840348f1fef00d16f405a4606e0595a74996b0a"
+    }
+  ],
+  "finding": {
+    "original": "An initial ABSENT probe followed by a blocking close hook was re-probed through drain and could later signal a reused PID/group.",
+    "initialKernelSha256": "d3a66f3185266bd23506546594d1ff0116140b8bef9990ceb89593f44d230d31",
+    "resolution": "Initial ABSENT sets confirmed and calls finish before cleanup timer or drain. No post-hook PID lookup or signal; finish checks monotonic total deadline before clearing timers.",
+    "sourceResolved": true
+  },
+  "finiteAssessment": {
+    "firstDirectCloseMonotonicExecutionGuard": true,
+    "finishMonotonicTotalGuardBeforeTimerClear": true,
+    "nativeStatusSignalErrorAndFrozenElapsedPreserved": true,
+    "noPostAbsenceReprobeOrSignal": true,
+    "presentUnknownLiveHandleDrainUnchanged": true,
+    "dangerousStandaloneSavedPidExportRemoved": true,
+    "threeTestsCoverDormantExecutionTimerAndFakeTotalAndActualBlockedHook": true,
+    "actualBlockedHookNowAssertsNoLatePidCalls": true
+  },
+  "controlsExecutedByReviewer": 0,
+  "qualification": "Finite source clearance for this delta only; parent local test evidence separate. No Rust/native/build/Actions/performance/whole-protocol admission."
+}

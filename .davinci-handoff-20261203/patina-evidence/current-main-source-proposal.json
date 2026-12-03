@@ -1,0 +1,3406 @@
+{
+  "scope": "read-only source/lock/current-main composition proposal; no source edits/checkouts/commits/push/build/dispatch",
+  "main": "84748875ab04d3cf114faa33335ebf8f6f8e4150",
+  "mainTree": "add7217ffd1c8beb386602e032ce8339d9984269",
+  "lockPr": 14322,
+  "lockPrOpenDraftUnmerged": true,
+  "lockHead": "11fea29c3fbf279106a8231bc6148cb6389961f2",
+  "lockHeadTree": "fa73b9ccda3dec4235afc47e6fa5a51ac543f944",
+  "safe": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+  "base": "16a3bd8173edcadf3d5ee1dafc941ee6b8b86b45",
+  "source": "072242bd3667a14222fa29b2bc9e3fe5187cd073",
+  "sourceTree": "96a6fa3f879353f6888f64b4906e88d53f61452c",
+  "sourcePaths": [
+    {
+      "path": "crates/vize_patina/src/linter/engine.rs",
+      "mainPreimageIdenticalSafe": true,
+      "newPath": false,
+      "sourceSha256": "0ae08c5045cbdf87259c50e73b58bcfbea6152d2f390f7cb876d3950247a86a4"
+    },
+    {
+      "path": "crates/vize_patina/src/linter/engine/markup.rs",
+      "mainPreimageIdenticalSafe": true,
+      "newPath": false,
+      "sourceSha256": "9a341d9dcb8dbdbb676b36b0112f1c407460e354981c9697775597e974a22399"
+    },
+    {
+      "path": "crates/vize_patina/src/linter/engine/sfc/facade.rs",
+      "mainPreimageIdenticalSafe": true,
+      "newPath": false,
+      "sourceSha256": "ad70442800c6ad261657c75e4a98d43a401507ac006d96614149613a2d693908"
+    },
+    {
+      "path": "crates/vize_patina/src/linter/engine/tsrx.rs",
+      "mainPreimageIdenticalSafe": true,
+      "newPath": false,
+      "sourceSha256": "2ff363323a1318aeeab0fde8fba7e12a0d4ac6908ae1ec3fe8c79b2a394cd702"
+    },
+    {
+      "path": "crates/vize_patina/src/linter/engine/tsrx/prepared.rs",
+      "mainPreimageIdenticalSafe": true,
+      "newPath": false,
+      "sourceSha256": "43ae39b44c74072d454f4a0aa756c523cc3c5fedc2f9b7856fc4155de241a339"
+    },
+    {
+      "path": "crates/vize_patina/src/markup/batch.rs",
+      "mainPreimageIdenticalSafe": true,
+      "newPath": false,
+      "sourceSha256": "93003e30c0cdce9cc9662da276ac18317354c15d64f898f4611765b81b561aa9"
+    },
+    {
+      "path": "crates/vize_patina/src/markup/batch/scoped_tests.rs",
+      "mainPreimageIdenticalSafe": true,
+      "newPath": true,
+      "sourceSha256": "ab7dd7207a8685910fea61dc9ab78cc90289800d46753f9e572564a19b9b7560"
+    }
+  ],
+  "locks": [
+    {
+      "path": "Cargo.lock",
+      "main": {
+        "sha256": "4745494b003738ea1a92f4489525f3f1bb491a04ee3b84efc62df12db54b6c5c",
+        "bytes": 133130,
+        "pin": [
+          {
+            "version": "0.2.17",
+            "checksum": "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd"
+          }
+        ]
+      },
+      "safe": {
+        "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
+        "bytes": 133130,
+        "pin": [
+          {
+            "version": "0.2.19",
+            "checksum": "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
+          }
+        ]
+      },
+      "base": {
+        "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
+        "bytes": 133130,
+        "pin": [
+          {
+            "version": "0.2.19",
+            "checksum": "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
+          }
+        ]
+      },
+      "source": {
+        "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
+        "bytes": 133130,
+        "pin": [
+          {
+            "version": "0.2.19",
+            "checksum": "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
+          }
+        ]
+      },
+      "lockHead": {
+        "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
+        "bytes": 133130,
+        "pin": [
+          {
+            "version": "0.2.19",
+            "checksum": "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
+          }
+        ]
+      }
+    },
+    {
+      "path": "crates/vize_incremental/providers/graph/Cargo.lock",
+      "main": {
+        "sha256": "b69e1a5ae2c84f988e04af3177e9832152d623d8c24e178ccd250db49ab08f18",
+        "bytes": 47549,
+        "pin": [
+          {
+            "version": "0.2.17",
+            "checksum": "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd"
+          }
+        ]
+      },
+      "safe": {
+        "sha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282",
+        "bytes": 47549,
+        "pin": [
+          {
+            "version": "0.2.19",
+            "checksum": "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
+          }
+        ]
+      },
+      "base": {
+        "sha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282",
+        "bytes": 47549,
+        "pin": [
+          {
+            "version": "0.2.19",
+            "checksum": "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
+          }
+        ]
+      },
+      "source": {
+        "sha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282",
+        "bytes": 47549,
+        "pin": [
+          {
+            "version": "0.2.19",
+            "checksum": "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
+          }
+        ]
+      },
+      "lockHead": {
+        "sha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282",
+        "bytes": 47549,
+        "pin": [
+          {
+            "version": "0.2.19",
+            "checksum": "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
+          }
+        ]
+      }
+    },
+    {
+      "path": "editors/zed/Cargo.lock",
+      "main": {
+        "sha256": "311d7c42c84dd2a8e740a867cc206b3aa9779bc04a63f29d551d6ec71495f761",
+        "bytes": 20547,
+        "pin": [
+          {
+            "version": "0.2.17",
+            "checksum": "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd"
+          }
+        ]
+      },
+      "safe": {
+        "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
+        "bytes": 20547,
+        "pin": [
+          {
+            "version": "0.2.19",
+            "checksum": "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
+          }
+        ]
+      },
+      "base": {
+        "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
+        "bytes": 20547,
+        "pin": [
+          {
+            "version": "0.2.19",
+            "checksum": "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
+          }
+        ]
+      },
+      "source": {
+        "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
+        "bytes": 20547,
+        "pin": [
+          {
+            "version": "0.2.19",
+            "checksum": "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
+          }
+        ]
+      },
+      "lockHead": {
+        "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
+        "bytes": 20547,
+        "pin": [
+          {
+            "version": "0.2.19",
+            "checksum": "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tests/formal/creusot/Cargo.lock",
+      "main": {
+        "sha256": "8661845f79f0375f627d7182bf63e9d7cd21b01f8743a81f4ad8694f5d9fef93",
+        "bytes": 7508,
+        "pin": [
+          {
+            "version": "0.2.17",
+            "checksum": "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd"
+          }
+        ]
+      },
+      "safe": {
+        "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274",
+        "bytes": 7508,
+        "pin": [
+          {
+            "version": "0.2.19",
+            "checksum": "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
+          }
+        ]
+      },
+      "base": {
+        "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274",
+        "bytes": 7508,
+        "pin": [
+          {
+            "version": "0.2.19",
+            "checksum": "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
+          }
+        ]
+      },
+      "source": {
+        "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274",
+        "bytes": 7508,
+        "pin": [
+          {
+            "version": "0.2.19",
+            "checksum": "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
+          }
+        ]
+      },
+      "lockHead": {
+        "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274",
+        "bytes": 7508,
+        "pin": [
+          {
+            "version": "0.2.19",
+            "checksum": "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
+          }
+        ]
+      }
+    }
+  ],
+  "manifests": [
+    {
+      "path": "Cargo.toml",
+      "sha256": "4047594d097b1e84faaef5b925cb799bc8e75db47a92a8d66e1ae89851b1c83d"
+    },
+    {
+      "path": "crates/vize/Cargo.toml",
+      "sha256": "f63e04bf1407d98a68a91d786506eb82fb10f644da039f780c2363f4b987ae56"
+    },
+    {
+      "path": "crates/vize_armature/Cargo.toml",
+      "sha256": "9bf90164bc7954af8fdbb04e65388c61a8b299b59d6eaa9238d4ea707fddec59"
+    },
+    {
+      "path": "crates/vize_atelier_core/Cargo.toml",
+      "sha256": "6ac8453a34ae2f2e522312298e0f3324da9b1221cdf6b31e982f8d7a26c8e663"
+    },
+    {
+      "path": "crates/vize_atelier_dom/Cargo.toml",
+      "sha256": "8598fdac35942b03c25be234841bff534ce7fb5a51c38d7af03658d6d10efd83"
+    },
+    {
+      "path": "crates/vize_atelier_jsx/Cargo.toml",
+      "sha256": "45bd4203debd20a0df1374b479f4410cc2be8d9831dd5ab27bd0296998ab0b89"
+    },
+    {
+      "path": "crates/vize_atelier_sfc/Cargo.toml",
+      "sha256": "350bc22d24ed2913d800deb196418b4fa08ef61fba3092aee53032283ff8f007"
+    },
+    {
+      "path": "crates/vize_atelier_ssr/Cargo.toml",
+      "sha256": "0d613b3ecaf861e7a6329856693317c57b314d0388ec4c12ae21b10af2696dfe"
+    },
+    {
+      "path": "crates/vize_atelier_vapor/Cargo.toml",
+      "sha256": "d18d924e4978775ac07b03be4be3b2fb9a193d4f0c2db28c808f065fc0d302b2"
+    },
+    {
+      "path": "crates/vize_canon/Cargo.toml",
+      "sha256": "13bd175e0a2e9febf4aa23ad1c6b557688747cdd4dbe2d23f8b8ed1bc67b77bb"
+    },
+    {
+      "path": "crates/vize_carton/Cargo.toml",
+      "sha256": "f19f3118409f814a608c706c4f02716bb6c8aeaa7f2cc0eeea12cce368a67265"
+    },
+    {
+      "path": "crates/vize_croquis/Cargo.toml",
+      "sha256": "29b7bae3bf8d07a4fb19d5c43076dfd32189153da1164743611b69877d201579"
+    },
+    {
+      "path": "crates/vize_croquis_cf/Cargo.toml",
+      "sha256": "a3778d29b30a94c67a727d15a2f84af4f0ec0beb0220e434c6542df6c8113b42"
+    },
+    {
+      "path": "crates/vize_curator/Cargo.toml",
+      "sha256": "63efb3bbca058b7321921868757052deac1b820cf75df0472a9b050891a206fb"
+    },
+    {
+      "path": "crates/vize_doctor/Cargo.toml",
+      "sha256": "901396b9030ee659f1d898ca94de61a32c07198ea5a11cb5501cb012b8e4dbf3"
+    },
+    {
+      "path": "crates/vize_fresco/Cargo.toml",
+      "sha256": "86723bb4a2763818bd8e392cad1672a85d04947da945303a1b5e4fada057ced5"
+    },
+    {
+      "path": "crates/vize_glyph/Cargo.toml",
+      "sha256": "198f0608c00a8f272bfa2bace71c97304fad75ff27864cd7f247f4da70bf6b82"
+    },
+    {
+      "path": "crates/vize_incremental/Cargo.toml",
+      "sha256": "99707856a8d6b6d79b872143097085a1058e1553826b58a36005087364463f16"
+    },
+    {
+      "path": "crates/vize_incremental/providers/graph/Cargo.toml",
+      "sha256": "db9cf740fb73235eda68dcdb1581be4b7df30cf6c88cd2e4ed65316a811d972b"
+    },
+    {
+      "path": "crates/vize_maestro/Cargo.toml",
+      "sha256": "db3b025ac21b13ab227526f4c075edaffd01e9d672863f44e87f65e19f332ee7"
+    },
+    {
+      "path": "crates/vize_marquette/Cargo.toml",
+      "sha256": "e84b72672acd14ef69248505df5f7868a8a703cd5000482f135dd3bf163dd73b"
+    },
+    {
+      "path": "crates/vize_musea/Cargo.toml",
+      "sha256": "63a83e4c106d9be6ef4086fd05e8580e336b8184a2e1220d1471566a05e8f552"
+    },
+    {
+      "path": "crates/vize_patina/Cargo.toml",
+      "sha256": "956705e8d7be6584a896e094a05a7804e2b54d89bb076429b7f840acb02a493a"
+    },
+    {
+      "path": "crates/vize_relief/Cargo.toml",
+      "sha256": "7d7e5be2295afb0cec9ca290b95a39866e8641597610f8be4f4b42ac4feace0d"
+    },
+    {
+      "path": "crates/vize_vitrine/Cargo.toml",
+      "sha256": "a63dd65ec5242d27dd8790c1b70cab2b555f7000ac9d64313ea6dd3308337a7c"
+    },
+    {
+      "path": "davinci/vize_l0/Cargo.toml",
+      "sha256": "1f8c525ba7fca82defdba03a40d861b60231b5b6cd89212d853bb907009d3256"
+    },
+    {
+      "path": "davinci/vize_l0_derive/Cargo.toml",
+      "sha256": "5a02a4980e9dadc457602de76d5ee5ee949c111e4791641a70a86fb870d2627d"
+    },
+    {
+      "path": "davinci/vize_l1/Cargo.toml",
+      "sha256": "ffc093df4c7e0b45052eba6f151f057051f52930614cfe4c3feca98b6ec9c9f8"
+    },
+    {
+      "path": "davinci/vize_l1_to_l2/Cargo.toml",
+      "sha256": "dd8bd5de6eab1029e1e02144977553a06d69ae4b1cb34db3d56790cda2cfd7f6"
+    },
+    {
+      "path": "davinci/vize_l2/Cargo.toml",
+      "sha256": "6735cbbb1ab49957299e452796509fc7cceec9c687da22c526e9dc364f852ba5"
+    },
+    {
+      "path": "davinci/vize_l2_to_l3/Cargo.toml",
+      "sha256": "ffc22e928ca84501cdec6ad96bda1c932fa0f5cc99c692871ce4b9c7dd600fd8"
+    },
+    {
+      "path": "davinci/vize_l3/Cargo.toml",
+      "sha256": "d0e0cd30f77dc1a89658e48c3e9a0b881e63d140324c4552584eaa11fa477192"
+    },
+    {
+      "path": "davinci/vize_l4/Cargo.toml",
+      "sha256": "fb326ca646f0d3f2abb0ea080d7dd664a9c87b7e194d56e65849950d4022e4d8"
+    },
+    {
+      "path": "editors/zed/Cargo.toml",
+      "sha256": "4c0c514cfef2b408d16b9b1a06864eef60a1e635ca2bafe3c48a81b047080012"
+    },
+    {
+      "path": "examples/poc-angular/Cargo.toml",
+      "sha256": "7cce176fc163d710ce3d79c8ec0e423ddeff1aad67d3800723f9276f11b43e3b"
+    },
+    {
+      "path": "examples/poc-astro/Cargo.toml",
+      "sha256": "f5f0cf30b6b5f875f9376ff4b2cd9b0ab472abbb471e195746c2bd6f11f6b34c"
+    },
+    {
+      "path": "examples/poc-coffeescript/Cargo.toml",
+      "sha256": "5085a7f1ec8e443848d8b6bda24aa2c8f398f1cb59ac8dd21e04dc314efb5391"
+    },
+    {
+      "path": "examples/poc-moonbit/Cargo.toml",
+      "sha256": "eabde4444795744afa2d7cc6ed561220ac30963fbcd890e304b9141b1b91fcd0"
+    },
+    {
+      "path": "examples/poc-python/Cargo.toml",
+      "sha256": "1b6fca2a04fac5f2f0c907f55f647e973df1075019d4d4c4b7c30e664b0fb6e1"
+    },
+    {
+      "path": "examples/poc-solid/Cargo.toml",
+      "sha256": "e4b27830f83f2b775e18538aa9b6343f0ebf210a49a3192caee406b09e429fe5"
+    },
+    {
+      "path": "examples/poc-support/Cargo.toml",
+      "sha256": "b327ebc1c6ac4591f73a06d54819bda05212570ce95dc32e81888f82eb74f38a"
+    },
+    {
+      "path": "examples/poc-svelte/Cargo.toml",
+      "sha256": "9c24a9ffdf416b8f49d239678db58d05870a4576da206412a6d8f2cfff30e29d"
+    },
+    {
+      "path": "npm/builder/parcel-native/Cargo.toml",
+      "sha256": "ed99cbd93dbfe6f28ea219e4c319224baee4de881ecfdf7aeaa0f8593951d331"
+    },
+    {
+      "path": "tests/davinci_test_support/Cargo.toml",
+      "sha256": "6a081099c38bee0a258f09fb4fe226f7274cb3e9b391b5b4b75d8236416ce596"
+    },
+    {
+      "path": "tests/external-consumers/armature-tokenizer/Cargo.toml",
+      "sha256": "2598598f00fe8b840d4a0da8a4da6a2234ee2000033761a84ea7d264987f8342"
+    },
+    {
+      "path": "tests/external-consumers/armature-tokenizer/baseline/Cargo.toml",
+      "sha256": "c3e1ef544064ee5a0e40445b4f58d6861dcb94126123ffb46dfd70b5cea9c604"
+    },
+    {
+      "path": "tests/formal/creusot/Cargo.toml",
+      "sha256": "2672783b9bf17e625964cf5c6177ddc2a2db61c2a256f0fde78a2257d878640e"
+    },
+    {
+      "path": "tests/formal/creusot/assignability/Cargo.toml",
+      "sha256": "cfcd295cfe3090191c556b23351c534adf5720045c1608d0fbfbe1b4c4afa788"
+    },
+    {
+      "path": "tests/formal/creusot/content-model/Cargo.toml",
+      "sha256": "9f8a6cfb3ee18b80f96ada92625246f5dcd881941e20f7d24df2a8db144598c9"
+    },
+    {
+      "path": "tests/formal/creusot/coordinates/Cargo.toml",
+      "sha256": "ad3f674fcc4904e02b3955f60eb60fd32ca7a246f1e146177f18a36b5d77a9ae"
+    },
+    {
+      "path": "tests/formal/creusot/editor-projection/Cargo.toml",
+      "sha256": "8710c127f92c52307f7ec8772247aa81e6eecf12c9263f3bc3280bb4a58650e0"
+    },
+    {
+      "path": "tests/formal/creusot/fusion/Cargo.toml",
+      "sha256": "d6f264c0f93a4261615d8b5bac238fbff5e271c18dfbfbf2392b543ab1bf521c"
+    },
+    {
+      "path": "tests/formal/creusot/glyph-line-breaks/Cargo.toml",
+      "sha256": "6653163226f545cfd518d3c3e3968548c059401948622de22ec0f66ea5b2f375"
+    },
+    {
+      "path": "tests/formal/creusot/graph/Cargo.toml",
+      "sha256": "47c3bdeafca0b4787ca5aec21ee2f6ca5440989e04be4095a50677b7c21a1804"
+    },
+    {
+      "path": "tests/formal/creusot/js-escape-gate/Cargo.toml",
+      "sha256": "a0b55edd38452c91c51e43a209fdd87c63227cc9776060f05937fc869ad9ec4f"
+    },
+    {
+      "path": "tests/formal/creusot/lattice/Cargo.toml",
+      "sha256": "12fe7f8ef07989cf4aa7dd3c4a93f2a7fef1a0bc2a03f3e3c51f4ab50b7b6c63"
+    },
+    {
+      "path": "tests/formal/creusot/line-index/Cargo.toml",
+      "sha256": "5fa6c884957f74be948b9f1c6db7f5ba7e335a0893b5c373087e01708840e986"
+    },
+    {
+      "path": "tests/formal/creusot/recovery-positions/Cargo.toml",
+      "sha256": "4f2f7951c024d8d5c44ff23b413b93f60b72e67a08d769efd26b46975e1b2127"
+    },
+    {
+      "path": "tests/formal/creusot/recovery/Cargo.toml",
+      "sha256": "d15b1ee2be4625626ea573e7d341602243b47542a273123f743877198dd8f509"
+    },
+    {
+      "path": "tests/formal/creusot/reference/Cargo.toml",
+      "sha256": "26ed92da9a95a9c9635b5382bacb8ab5684d815a89b188adc774834ac84f2e85"
+    },
+    {
+      "path": "tests/formal/creusot/scope-chain/Cargo.toml",
+      "sha256": "c1a6c86cbcccb00bf1dfeca01c5ef73a75e930b97c6018a4f8627c84f9bb952d"
+    },
+    {
+      "path": "tests/formal/creusot/source-map/Cargo.toml",
+      "sha256": "99670d64a0ee19b1f1690a7fcbd6d12d79adf9d24acb916dfb22b82e11c66bd8"
+    },
+    {
+      "path": "tests/formal/creusot/style-header/Cargo.toml",
+      "sha256": "51450b2e259342aac7c74faaedb18bfc36fb2593cb68fe1b780ae7b0fbc2eb5c"
+    },
+    {
+      "path": "tests/formal/creusot/template-labels/Cargo.toml",
+      "sha256": "f1395ba848282f659a3119eb882af5b114d62276fba2f367fab2b02ae4d88fe0"
+    },
+    {
+      "path": "tests/formal/creusot/unicode/Cargo.toml",
+      "sha256": "9dc8886bb9c54a3c130a159312fbc079c886e2381c0f490a26be686e5008ea62"
+    },
+    {
+      "path": "tests/formal/creusot/utf8/Cargo.toml",
+      "sha256": "b59511fc0c2cf89c0b5f21c8127357d2c32cb572ce044d552d9ad55b1cbf32c2"
+    },
+    {
+      "path": "tests/fuzz/Cargo.toml",
+      "sha256": "d0fe13d069a13768844cc02cbb507b1058efd747da04743c590b98559bf18fbf"
+    },
+    {
+      "path": "tests/vize_test_runner/Cargo.toml",
+      "sha256": "0d53bd3f52c7e4730d9bcedde936d4a48ae1ab318d462c5bdaf5aec78ebf00e0"
+    },
+    {
+      "path": "tools/benchmarks/crates/davinci_harness/Cargo.toml",
+      "sha256": "c73d0c7efb71115851c19fb5a5039886727724ecaef6f25f0b574c843fa46ed4"
+    },
+    {
+      "path": "tools/benchmarks/crates/vize/Cargo.toml",
+      "sha256": "eded0c64aa06652473d40af5e2a5bd345368317b6fcfe49a87e63f928a70399c"
+    },
+    {
+      "path": "tools/support/Cargo.toml",
+      "sha256": "fecdd756078beff5f7899d48028c5232a6281bf93339c92933b34a97667520e7"
+    },
+    {
+      "path": "upstream/forks/lightningcss/Cargo.toml",
+      "sha256": "93e9c34a395d8d84546e3503331db2cda75eeadcd0517ac62244087b0b092333"
+    },
+    {
+      "path": "upstream/forks/oxc_formatter/Cargo.toml",
+      "sha256": "91e50e62f27ea845e61a9d34c446becc61e09d60c908c76c987b2b088cfbd941"
+    },
+    {
+      "path": "upstream/forks/oxc_parser/Cargo.toml",
+      "sha256": "c62995f5d839492a2255021275ae23fd066b65ee9d628cb971a13fede003987e"
+    },
+    {
+      "path": "upstream/forks/oxc_parser_compat/Cargo.toml",
+      "sha256": "83312b7006cf3fd34c0aed1e1c276800061642e2655b7b3627ba35d18cf67ac8"
+    },
+    {
+      "path": "upstream/forks/oxlint_html_renderer186/Cargo.toml",
+      "sha256": "5fa988e45bd6e2cc5869703af8d8abc661d080ba4fc9f6f911b1ff7460dd1b42"
+    },
+    {
+      "path": "upstream/forks/parcel_sourcemap/Cargo.toml",
+      "sha256": "07781b46b63a153f9fc0ae46fe4d4ab51f1aa64051a462f6bb92c6ecda6abdfe"
+    }
+  ],
+  "policies": [
+    {
+      "path": ".cargo/config.toml",
+      "sha256": "ac9338171844bfa23c11452b0e67caaffe23c1adeca9109c3966ff16dcc9b8f7"
+    },
+    {
+      "path": ".cargo/clippy.toml",
+      "sha256": "41414a896111fe945ecb793c45885d16d2fb9bf974af48da3033e07c22140122"
+    },
+    {
+      "path": "rust-toolchain.toml",
+      "sha256": "5c4f5d5814e976d73b393237363dee5bd8c422e901b7a3dcd4c2cffef42049d7"
+    }
+  ],
+  "candidates": [
+    {
+      "parent": "84748875ab04d3cf114faa33335ebf8f6f8e4150",
+      "label": "main",
+      "tree": "bbec1dd9dbf848e11e86ff0eca1f813468942856",
+      "paths": [
+        "crates/vize_patina/src/linter/engine.rs",
+        "crates/vize_patina/src/linter/engine/markup.rs",
+        "crates/vize_patina/src/linter/engine/sfc/facade.rs",
+        "crates/vize_patina/src/linter/engine/tsrx.rs",
+        "crates/vize_patina/src/linter/engine/tsrx/prepared.rs",
+        "crates/vize_patina/src/markup/batch.rs",
+        "crates/vize_patina/src/markup/batch/scoped_tests.rs"
+      ],
+      "cleanApply": true,
+      "canonicalPatchSha256": "6c560eaae0e2b7f5cac1b49ffd0ae0df872d285a7fc801eb5a24661a29d6c03f",
+      "inverse": "add7217ffd1c8beb386602e032ce8339d9984269"
+    },
+    {
+      "parent": "11fea29c3fbf279106a8231bc6148cb6389961f2",
+      "label": "lockHead",
+      "tree": "79d98271519081a9868df941cb91c33b996a6c71",
+      "paths": [
+        "crates/vize_patina/src/linter/engine.rs",
+        "crates/vize_patina/src/linter/engine/markup.rs",
+        "crates/vize_patina/src/linter/engine/sfc/facade.rs",
+        "crates/vize_patina/src/linter/engine/tsrx.rs",
+        "crates/vize_patina/src/linter/engine/tsrx/prepared.rs",
+        "crates/vize_patina/src/markup/batch.rs",
+        "crates/vize_patina/src/markup/batch/scoped_tests.rs"
+      ],
+      "cleanApply": true,
+      "canonicalPatchSha256": "6c560eaae0e2b7f5cac1b49ffd0ae0df872d285a7fc801eb5a24661a29d6c03f",
+      "inverse": "fa73b9ccda3dec4235afc47e6fa5a51ac543f944"
+    }
+  ],
+  "all125BaselineDiagnosticFilesByteIdenticalMain": true,
+  "ourOneDiagnostic": {
+    "path": "crates/vize_patina/src/markup/batch/scoped_tests.rs",
+    "line": 45,
+    "code": "field_reassign_with_default",
+    "proposal": "Construct MarkupRuleRequirements in one initializer with the exact same two predicates and ..Default::default(); preserve all test names/assertions/data"
+  },
+  "fullClippyStillFailed": true,
+  "optionalTsrxUnreached": true,
+  "noBaselineBulkEdits": true,
+  "noCreditFromMainCi": true,
+  "commands": [
+    {
+      "label": "actual-main-ref",
+      "args": [
+        "ls-remote",
+        "--heads",
+        "origin",
+        "refs/heads/main"
+      ],
+      "status": 0,
+      "sha256": "f598ccefd783c35f51eb7272af749b9b838b2d5d08131d1d9f8c4a111b8b98a1"
+    },
+    {
+      "label": "lock-parent",
+      "args": [
+        "merge-base",
+        "--is-ancestor",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2"
+      ],
+      "status": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "tree-84748875",
+      "args": [
+        "rev-parse",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150^{tree}"
+      ],
+      "status": 0,
+      "sha256": "68c2240d4b05bf24598cd3457c3fea68309b6aa13ab69c9edc4c2428615cdd69"
+    },
+    {
+      "label": "tree-609a688a",
+      "args": [
+        "rev-parse",
+        "609a688ae09c01a52a3c2ffa22c2acef742691d1^{tree}"
+      ],
+      "status": 0,
+      "sha256": "17167095a84f6af158896c0efcf31b4b0c8deee601ab96b994708ac7ff35c042"
+    },
+    {
+      "label": "tree-072242bd",
+      "args": [
+        "rev-parse",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073^{tree}"
+      ],
+      "status": 0,
+      "sha256": "20a1be85ecc7c10b0d4edc2d8af056bf1a7734b784bc26472e445306e5f1a5d9"
+    },
+    {
+      "label": "tree-11fea29c",
+      "args": [
+        "rev-parse",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2^{tree}"
+      ],
+      "status": 0,
+      "sha256": "d1c76deba0552f7a5d9cf002381678393a6c9b651015fb6e04a7361b42415ded"
+    },
+    {
+      "label": "source-paths",
+      "args": [
+        "diff",
+        "--name-only",
+        "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073"
+      ],
+      "status": 0,
+      "sha256": "8875d10a89c7d48d327859864c7a7ef652b3a93c8056ce17575bb554415ff4d5"
+    },
+    {
+      "label": "lock-0-main",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:Cargo.lock"
+      ],
+      "status": 0,
+      "sha256": "4745494b003738ea1a92f4489525f3f1bb491a04ee3b84efc62df12db54b6c5c"
+    },
+    {
+      "label": "lock-0-safe",
+      "args": [
+        "show",
+        "609a688ae09c01a52a3c2ffa22c2acef742691d1:Cargo.lock"
+      ],
+      "status": 0,
+      "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941"
+    },
+    {
+      "label": "lock-0-base",
+      "args": [
+        "show",
+        "16a3bd8173edcadf3d5ee1dafc941ee6b8b86b45:Cargo.lock"
+      ],
+      "status": 0,
+      "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941"
+    },
+    {
+      "label": "lock-0-source",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:Cargo.lock"
+      ],
+      "status": 0,
+      "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941"
+    },
+    {
+      "label": "lock-0-lockHead",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:Cargo.lock"
+      ],
+      "status": 0,
+      "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941"
+    },
+    {
+      "label": "lock-1-main",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:crates/vize_incremental/providers/graph/Cargo.lock"
+      ],
+      "status": 0,
+      "sha256": "b69e1a5ae2c84f988e04af3177e9832152d623d8c24e178ccd250db49ab08f18"
+    },
+    {
+      "label": "lock-1-safe",
+      "args": [
+        "show",
+        "609a688ae09c01a52a3c2ffa22c2acef742691d1:crates/vize_incremental/providers/graph/Cargo.lock"
+      ],
+      "status": 0,
+      "sha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282"
+    },
+    {
+      "label": "lock-1-base",
+      "args": [
+        "show",
+        "16a3bd8173edcadf3d5ee1dafc941ee6b8b86b45:crates/vize_incremental/providers/graph/Cargo.lock"
+      ],
+      "status": 0,
+      "sha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282"
+    },
+    {
+      "label": "lock-1-source",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_incremental/providers/graph/Cargo.lock"
+      ],
+      "status": 0,
+      "sha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282"
+    },
+    {
+      "label": "lock-1-lockHead",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:crates/vize_incremental/providers/graph/Cargo.lock"
+      ],
+      "status": 0,
+      "sha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282"
+    },
+    {
+      "label": "lock-2-main",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:editors/zed/Cargo.lock"
+      ],
+      "status": 0,
+      "sha256": "311d7c42c84dd2a8e740a867cc206b3aa9779bc04a63f29d551d6ec71495f761"
+    },
+    {
+      "label": "lock-2-safe",
+      "args": [
+        "show",
+        "609a688ae09c01a52a3c2ffa22c2acef742691d1:editors/zed/Cargo.lock"
+      ],
+      "status": 0,
+      "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726"
+    },
+    {
+      "label": "lock-2-base",
+      "args": [
+        "show",
+        "16a3bd8173edcadf3d5ee1dafc941ee6b8b86b45:editors/zed/Cargo.lock"
+      ],
+      "status": 0,
+      "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726"
+    },
+    {
+      "label": "lock-2-source",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:editors/zed/Cargo.lock"
+      ],
+      "status": 0,
+      "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726"
+    },
+    {
+      "label": "lock-2-lockHead",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:editors/zed/Cargo.lock"
+      ],
+      "status": 0,
+      "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726"
+    },
+    {
+      "label": "lock-3-main",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:tests/formal/creusot/Cargo.lock"
+      ],
+      "status": 0,
+      "sha256": "8661845f79f0375f627d7182bf63e9d7cd21b01f8743a81f4ad8694f5d9fef93"
+    },
+    {
+      "label": "lock-3-safe",
+      "args": [
+        "show",
+        "609a688ae09c01a52a3c2ffa22c2acef742691d1:tests/formal/creusot/Cargo.lock"
+      ],
+      "status": 0,
+      "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
+    },
+    {
+      "label": "lock-3-base",
+      "args": [
+        "show",
+        "16a3bd8173edcadf3d5ee1dafc941ee6b8b86b45:tests/formal/creusot/Cargo.lock"
+      ],
+      "status": 0,
+      "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
+    },
+    {
+      "label": "lock-3-source",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:tests/formal/creusot/Cargo.lock"
+      ],
+      "status": 0,
+      "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
+    },
+    {
+      "label": "lock-3-lockHead",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:tests/formal/creusot/Cargo.lock"
+      ],
+      "status": 0,
+      "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
+    },
+    {
+      "label": "manifest-paths",
+      "args": [
+        "ls-tree",
+        "-r",
+        "--name-only",
+        "-z",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073"
+      ],
+      "status": 0,
+      "sha256": "0d91029c3557e87874dc093261e5ae784c7619a2cb6df8a6774cc1964e7132c3"
+    },
+    {
+      "label": "manifest-source-0",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "4047594d097b1e84faaef5b925cb799bc8e75db47a92a8d66e1ae89851b1c83d"
+    },
+    {
+      "label": "manifest-main-0",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "4047594d097b1e84faaef5b925cb799bc8e75db47a92a8d66e1ae89851b1c83d"
+    },
+    {
+      "label": "manifest-lockHead-0",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "4047594d097b1e84faaef5b925cb799bc8e75db47a92a8d66e1ae89851b1c83d"
+    },
+    {
+      "label": "manifest-source-1",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "f63e04bf1407d98a68a91d786506eb82fb10f644da039f780c2363f4b987ae56"
+    },
+    {
+      "label": "manifest-main-1",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:crates/vize/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "f63e04bf1407d98a68a91d786506eb82fb10f644da039f780c2363f4b987ae56"
+    },
+    {
+      "label": "manifest-lockHead-1",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:crates/vize/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "f63e04bf1407d98a68a91d786506eb82fb10f644da039f780c2363f4b987ae56"
+    },
+    {
+      "label": "manifest-source-2",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_armature/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "9bf90164bc7954af8fdbb04e65388c61a8b299b59d6eaa9238d4ea707fddec59"
+    },
+    {
+      "label": "manifest-main-2",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:crates/vize_armature/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "9bf90164bc7954af8fdbb04e65388c61a8b299b59d6eaa9238d4ea707fddec59"
+    },
+    {
+      "label": "manifest-lockHead-2",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:crates/vize_armature/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "9bf90164bc7954af8fdbb04e65388c61a8b299b59d6eaa9238d4ea707fddec59"
+    },
+    {
+      "label": "manifest-source-3",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_atelier_core/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "6ac8453a34ae2f2e522312298e0f3324da9b1221cdf6b31e982f8d7a26c8e663"
+    },
+    {
+      "label": "manifest-main-3",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:crates/vize_atelier_core/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "6ac8453a34ae2f2e522312298e0f3324da9b1221cdf6b31e982f8d7a26c8e663"
+    },
+    {
+      "label": "manifest-lockHead-3",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:crates/vize_atelier_core/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "6ac8453a34ae2f2e522312298e0f3324da9b1221cdf6b31e982f8d7a26c8e663"
+    },
+    {
+      "label": "manifest-source-4",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_atelier_dom/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "8598fdac35942b03c25be234841bff534ce7fb5a51c38d7af03658d6d10efd83"
+    },
+    {
+      "label": "manifest-main-4",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:crates/vize_atelier_dom/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "8598fdac35942b03c25be234841bff534ce7fb5a51c38d7af03658d6d10efd83"
+    },
+    {
+      "label": "manifest-lockHead-4",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:crates/vize_atelier_dom/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "8598fdac35942b03c25be234841bff534ce7fb5a51c38d7af03658d6d10efd83"
+    },
+    {
+      "label": "manifest-source-5",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_atelier_jsx/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "45bd4203debd20a0df1374b479f4410cc2be8d9831dd5ab27bd0296998ab0b89"
+    },
+    {
+      "label": "manifest-main-5",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:crates/vize_atelier_jsx/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "45bd4203debd20a0df1374b479f4410cc2be8d9831dd5ab27bd0296998ab0b89"
+    },
+    {
+      "label": "manifest-lockHead-5",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:crates/vize_atelier_jsx/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "45bd4203debd20a0df1374b479f4410cc2be8d9831dd5ab27bd0296998ab0b89"
+    },
+    {
+      "label": "manifest-source-6",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_atelier_sfc/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "350bc22d24ed2913d800deb196418b4fa08ef61fba3092aee53032283ff8f007"
+    },
+    {
+      "label": "manifest-main-6",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:crates/vize_atelier_sfc/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "350bc22d24ed2913d800deb196418b4fa08ef61fba3092aee53032283ff8f007"
+    },
+    {
+      "label": "manifest-lockHead-6",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:crates/vize_atelier_sfc/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "350bc22d24ed2913d800deb196418b4fa08ef61fba3092aee53032283ff8f007"
+    },
+    {
+      "label": "manifest-source-7",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_atelier_ssr/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "0d613b3ecaf861e7a6329856693317c57b314d0388ec4c12ae21b10af2696dfe"
+    },
+    {
+      "label": "manifest-main-7",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:crates/vize_atelier_ssr/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "0d613b3ecaf861e7a6329856693317c57b314d0388ec4c12ae21b10af2696dfe"
+    },
+    {
+      "label": "manifest-lockHead-7",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:crates/vize_atelier_ssr/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "0d613b3ecaf861e7a6329856693317c57b314d0388ec4c12ae21b10af2696dfe"
+    },
+    {
+      "label": "manifest-source-8",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_atelier_vapor/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "d18d924e4978775ac07b03be4be3b2fb9a193d4f0c2db28c808f065fc0d302b2"
+    },
+    {
+      "label": "manifest-main-8",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:crates/vize_atelier_vapor/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "d18d924e4978775ac07b03be4be3b2fb9a193d4f0c2db28c808f065fc0d302b2"
+    },
+    {
+      "label": "manifest-lockHead-8",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:crates/vize_atelier_vapor/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "d18d924e4978775ac07b03be4be3b2fb9a193d4f0c2db28c808f065fc0d302b2"
+    },
+    {
+      "label": "manifest-source-9",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_canon/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "13bd175e0a2e9febf4aa23ad1c6b557688747cdd4dbe2d23f8b8ed1bc67b77bb"
+    },
+    {
+      "label": "manifest-main-9",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:crates/vize_canon/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "13bd175e0a2e9febf4aa23ad1c6b557688747cdd4dbe2d23f8b8ed1bc67b77bb"
+    },
+    {
+      "label": "manifest-lockHead-9",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:crates/vize_canon/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "13bd175e0a2e9febf4aa23ad1c6b557688747cdd4dbe2d23f8b8ed1bc67b77bb"
+    },
+    {
+      "label": "manifest-source-10",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_carton/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "f19f3118409f814a608c706c4f02716bb6c8aeaa7f2cc0eeea12cce368a67265"
+    },
+    {
+      "label": "manifest-main-10",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:crates/vize_carton/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "f19f3118409f814a608c706c4f02716bb6c8aeaa7f2cc0eeea12cce368a67265"
+    },
+    {
+      "label": "manifest-lockHead-10",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:crates/vize_carton/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "f19f3118409f814a608c706c4f02716bb6c8aeaa7f2cc0eeea12cce368a67265"
+    },
+    {
+      "label": "manifest-source-11",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_croquis/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "29b7bae3bf8d07a4fb19d5c43076dfd32189153da1164743611b69877d201579"
+    },
+    {
+      "label": "manifest-main-11",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:crates/vize_croquis/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "29b7bae3bf8d07a4fb19d5c43076dfd32189153da1164743611b69877d201579"
+    },
+    {
+      "label": "manifest-lockHead-11",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:crates/vize_croquis/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "29b7bae3bf8d07a4fb19d5c43076dfd32189153da1164743611b69877d201579"
+    },
+    {
+      "label": "manifest-source-12",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_croquis_cf/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "a3778d29b30a94c67a727d15a2f84af4f0ec0beb0220e434c6542df6c8113b42"
+    },
+    {
+      "label": "manifest-main-12",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:crates/vize_croquis_cf/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "a3778d29b30a94c67a727d15a2f84af4f0ec0beb0220e434c6542df6c8113b42"
+    },
+    {
+      "label": "manifest-lockHead-12",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:crates/vize_croquis_cf/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "a3778d29b30a94c67a727d15a2f84af4f0ec0beb0220e434c6542df6c8113b42"
+    },
+    {
+      "label": "manifest-source-13",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_curator/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "63efb3bbca058b7321921868757052deac1b820cf75df0472a9b050891a206fb"
+    },
+    {
+      "label": "manifest-main-13",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:crates/vize_curator/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "63efb3bbca058b7321921868757052deac1b820cf75df0472a9b050891a206fb"
+    },
+    {
+      "label": "manifest-lockHead-13",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:crates/vize_curator/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "63efb3bbca058b7321921868757052deac1b820cf75df0472a9b050891a206fb"
+    },
+    {
+      "label": "manifest-source-14",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_doctor/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "901396b9030ee659f1d898ca94de61a32c07198ea5a11cb5501cb012b8e4dbf3"
+    },
+    {
+      "label": "manifest-main-14",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:crates/vize_doctor/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "901396b9030ee659f1d898ca94de61a32c07198ea5a11cb5501cb012b8e4dbf3"
+    },
+    {
+      "label": "manifest-lockHead-14",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:crates/vize_doctor/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "901396b9030ee659f1d898ca94de61a32c07198ea5a11cb5501cb012b8e4dbf3"
+    },
+    {
+      "label": "manifest-source-15",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_fresco/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "86723bb4a2763818bd8e392cad1672a85d04947da945303a1b5e4fada057ced5"
+    },
+    {
+      "label": "manifest-main-15",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:crates/vize_fresco/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "86723bb4a2763818bd8e392cad1672a85d04947da945303a1b5e4fada057ced5"
+    },
+    {
+      "label": "manifest-lockHead-15",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:crates/vize_fresco/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "86723bb4a2763818bd8e392cad1672a85d04947da945303a1b5e4fada057ced5"
+    },
+    {
+      "label": "manifest-source-16",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_glyph/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "198f0608c00a8f272bfa2bace71c97304fad75ff27864cd7f247f4da70bf6b82"
+    },
+    {
+      "label": "manifest-main-16",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:crates/vize_glyph/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "198f0608c00a8f272bfa2bace71c97304fad75ff27864cd7f247f4da70bf6b82"
+    },
+    {
+      "label": "manifest-lockHead-16",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:crates/vize_glyph/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "198f0608c00a8f272bfa2bace71c97304fad75ff27864cd7f247f4da70bf6b82"
+    },
+    {
+      "label": "manifest-source-17",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_incremental/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "99707856a8d6b6d79b872143097085a1058e1553826b58a36005087364463f16"
+    },
+    {
+      "label": "manifest-main-17",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:crates/vize_incremental/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "99707856a8d6b6d79b872143097085a1058e1553826b58a36005087364463f16"
+    },
+    {
+      "label": "manifest-lockHead-17",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:crates/vize_incremental/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "99707856a8d6b6d79b872143097085a1058e1553826b58a36005087364463f16"
+    },
+    {
+      "label": "manifest-source-18",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_incremental/providers/graph/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "db9cf740fb73235eda68dcdb1581be4b7df30cf6c88cd2e4ed65316a811d972b"
+    },
+    {
+      "label": "manifest-main-18",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:crates/vize_incremental/providers/graph/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "db9cf740fb73235eda68dcdb1581be4b7df30cf6c88cd2e4ed65316a811d972b"
+    },
+    {
+      "label": "manifest-lockHead-18",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:crates/vize_incremental/providers/graph/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "db9cf740fb73235eda68dcdb1581be4b7df30cf6c88cd2e4ed65316a811d972b"
+    },
+    {
+      "label": "manifest-source-19",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_maestro/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "db3b025ac21b13ab227526f4c075edaffd01e9d672863f44e87f65e19f332ee7"
+    },
+    {
+      "label": "manifest-main-19",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:crates/vize_maestro/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "db3b025ac21b13ab227526f4c075edaffd01e9d672863f44e87f65e19f332ee7"
+    },
+    {
+      "label": "manifest-lockHead-19",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:crates/vize_maestro/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "db3b025ac21b13ab227526f4c075edaffd01e9d672863f44e87f65e19f332ee7"
+    },
+    {
+      "label": "manifest-source-20",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_marquette/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "e84b72672acd14ef69248505df5f7868a8a703cd5000482f135dd3bf163dd73b"
+    },
+    {
+      "label": "manifest-main-20",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:crates/vize_marquette/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "e84b72672acd14ef69248505df5f7868a8a703cd5000482f135dd3bf163dd73b"
+    },
+    {
+      "label": "manifest-lockHead-20",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:crates/vize_marquette/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "e84b72672acd14ef69248505df5f7868a8a703cd5000482f135dd3bf163dd73b"
+    },
+    {
+      "label": "manifest-source-21",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_musea/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "63a83e4c106d9be6ef4086fd05e8580e336b8184a2e1220d1471566a05e8f552"
+    },
+    {
+      "label": "manifest-main-21",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:crates/vize_musea/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "63a83e4c106d9be6ef4086fd05e8580e336b8184a2e1220d1471566a05e8f552"
+    },
+    {
+      "label": "manifest-lockHead-21",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:crates/vize_musea/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "63a83e4c106d9be6ef4086fd05e8580e336b8184a2e1220d1471566a05e8f552"
+    },
+    {
+      "label": "manifest-source-22",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_patina/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "956705e8d7be6584a896e094a05a7804e2b54d89bb076429b7f840acb02a493a"
+    },
+    {
+      "label": "manifest-main-22",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:crates/vize_patina/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "956705e8d7be6584a896e094a05a7804e2b54d89bb076429b7f840acb02a493a"
+    },
+    {
+      "label": "manifest-lockHead-22",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:crates/vize_patina/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "956705e8d7be6584a896e094a05a7804e2b54d89bb076429b7f840acb02a493a"
+    },
+    {
+      "label": "manifest-source-23",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_relief/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "7d7e5be2295afb0cec9ca290b95a39866e8641597610f8be4f4b42ac4feace0d"
+    },
+    {
+      "label": "manifest-main-23",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:crates/vize_relief/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "7d7e5be2295afb0cec9ca290b95a39866e8641597610f8be4f4b42ac4feace0d"
+    },
+    {
+      "label": "manifest-lockHead-23",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:crates/vize_relief/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "7d7e5be2295afb0cec9ca290b95a39866e8641597610f8be4f4b42ac4feace0d"
+    },
+    {
+      "label": "manifest-source-24",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_vitrine/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "a63dd65ec5242d27dd8790c1b70cab2b555f7000ac9d64313ea6dd3308337a7c"
+    },
+    {
+      "label": "manifest-main-24",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:crates/vize_vitrine/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "a63dd65ec5242d27dd8790c1b70cab2b555f7000ac9d64313ea6dd3308337a7c"
+    },
+    {
+      "label": "manifest-lockHead-24",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:crates/vize_vitrine/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "a63dd65ec5242d27dd8790c1b70cab2b555f7000ac9d64313ea6dd3308337a7c"
+    },
+    {
+      "label": "manifest-source-25",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:davinci/vize_l0/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "1f8c525ba7fca82defdba03a40d861b60231b5b6cd89212d853bb907009d3256"
+    },
+    {
+      "label": "manifest-main-25",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:davinci/vize_l0/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "1f8c525ba7fca82defdba03a40d861b60231b5b6cd89212d853bb907009d3256"
+    },
+    {
+      "label": "manifest-lockHead-25",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:davinci/vize_l0/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "1f8c525ba7fca82defdba03a40d861b60231b5b6cd89212d853bb907009d3256"
+    },
+    {
+      "label": "manifest-source-26",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:davinci/vize_l0_derive/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "5a02a4980e9dadc457602de76d5ee5ee949c111e4791641a70a86fb870d2627d"
+    },
+    {
+      "label": "manifest-main-26",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:davinci/vize_l0_derive/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "5a02a4980e9dadc457602de76d5ee5ee949c111e4791641a70a86fb870d2627d"
+    },
+    {
+      "label": "manifest-lockHead-26",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:davinci/vize_l0_derive/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "5a02a4980e9dadc457602de76d5ee5ee949c111e4791641a70a86fb870d2627d"
+    },
+    {
+      "label": "manifest-source-27",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:davinci/vize_l1/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "ffc093df4c7e0b45052eba6f151f057051f52930614cfe4c3feca98b6ec9c9f8"
+    },
+    {
+      "label": "manifest-main-27",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:davinci/vize_l1/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "ffc093df4c7e0b45052eba6f151f057051f52930614cfe4c3feca98b6ec9c9f8"
+    },
+    {
+      "label": "manifest-lockHead-27",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:davinci/vize_l1/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "ffc093df4c7e0b45052eba6f151f057051f52930614cfe4c3feca98b6ec9c9f8"
+    },
+    {
+      "label": "manifest-source-28",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:davinci/vize_l1_to_l2/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "dd8bd5de6eab1029e1e02144977553a06d69ae4b1cb34db3d56790cda2cfd7f6"
+    },
+    {
+      "label": "manifest-main-28",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:davinci/vize_l1_to_l2/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "dd8bd5de6eab1029e1e02144977553a06d69ae4b1cb34db3d56790cda2cfd7f6"
+    },
+    {
+      "label": "manifest-lockHead-28",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:davinci/vize_l1_to_l2/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "dd8bd5de6eab1029e1e02144977553a06d69ae4b1cb34db3d56790cda2cfd7f6"
+    },
+    {
+      "label": "manifest-source-29",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:davinci/vize_l2/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "6735cbbb1ab49957299e452796509fc7cceec9c687da22c526e9dc364f852ba5"
+    },
+    {
+      "label": "manifest-main-29",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:davinci/vize_l2/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "6735cbbb1ab49957299e452796509fc7cceec9c687da22c526e9dc364f852ba5"
+    },
+    {
+      "label": "manifest-lockHead-29",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:davinci/vize_l2/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "6735cbbb1ab49957299e452796509fc7cceec9c687da22c526e9dc364f852ba5"
+    },
+    {
+      "label": "manifest-source-30",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:davinci/vize_l2_to_l3/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "ffc22e928ca84501cdec6ad96bda1c932fa0f5cc99c692871ce4b9c7dd600fd8"
+    },
+    {
+      "label": "manifest-main-30",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:davinci/vize_l2_to_l3/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "ffc22e928ca84501cdec6ad96bda1c932fa0f5cc99c692871ce4b9c7dd600fd8"
+    },
+    {
+      "label": "manifest-lockHead-30",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:davinci/vize_l2_to_l3/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "ffc22e928ca84501cdec6ad96bda1c932fa0f5cc99c692871ce4b9c7dd600fd8"
+    },
+    {
+      "label": "manifest-source-31",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:davinci/vize_l3/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "d0e0cd30f77dc1a89658e48c3e9a0b881e63d140324c4552584eaa11fa477192"
+    },
+    {
+      "label": "manifest-main-31",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:davinci/vize_l3/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "d0e0cd30f77dc1a89658e48c3e9a0b881e63d140324c4552584eaa11fa477192"
+    },
+    {
+      "label": "manifest-lockHead-31",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:davinci/vize_l3/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "d0e0cd30f77dc1a89658e48c3e9a0b881e63d140324c4552584eaa11fa477192"
+    },
+    {
+      "label": "manifest-source-32",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:davinci/vize_l4/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "fb326ca646f0d3f2abb0ea080d7dd664a9c87b7e194d56e65849950d4022e4d8"
+    },
+    {
+      "label": "manifest-main-32",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:davinci/vize_l4/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "fb326ca646f0d3f2abb0ea080d7dd664a9c87b7e194d56e65849950d4022e4d8"
+    },
+    {
+      "label": "manifest-lockHead-32",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:davinci/vize_l4/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "fb326ca646f0d3f2abb0ea080d7dd664a9c87b7e194d56e65849950d4022e4d8"
+    },
+    {
+      "label": "manifest-source-33",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:editors/zed/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "4c0c514cfef2b408d16b9b1a06864eef60a1e635ca2bafe3c48a81b047080012"
+    },
+    {
+      "label": "manifest-main-33",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:editors/zed/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "4c0c514cfef2b408d16b9b1a06864eef60a1e635ca2bafe3c48a81b047080012"
+    },
+    {
+      "label": "manifest-lockHead-33",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:editors/zed/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "4c0c514cfef2b408d16b9b1a06864eef60a1e635ca2bafe3c48a81b047080012"
+    },
+    {
+      "label": "manifest-source-34",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:examples/poc-angular/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "7cce176fc163d710ce3d79c8ec0e423ddeff1aad67d3800723f9276f11b43e3b"
+    },
+    {
+      "label": "manifest-main-34",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:examples/poc-angular/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "7cce176fc163d710ce3d79c8ec0e423ddeff1aad67d3800723f9276f11b43e3b"
+    },
+    {
+      "label": "manifest-lockHead-34",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:examples/poc-angular/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "7cce176fc163d710ce3d79c8ec0e423ddeff1aad67d3800723f9276f11b43e3b"
+    },
+    {
+      "label": "manifest-source-35",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:examples/poc-astro/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "f5f0cf30b6b5f875f9376ff4b2cd9b0ab472abbb471e195746c2bd6f11f6b34c"
+    },
+    {
+      "label": "manifest-main-35",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:examples/poc-astro/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "f5f0cf30b6b5f875f9376ff4b2cd9b0ab472abbb471e195746c2bd6f11f6b34c"
+    },
+    {
+      "label": "manifest-lockHead-35",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:examples/poc-astro/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "f5f0cf30b6b5f875f9376ff4b2cd9b0ab472abbb471e195746c2bd6f11f6b34c"
+    },
+    {
+      "label": "manifest-source-36",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:examples/poc-coffeescript/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "5085a7f1ec8e443848d8b6bda24aa2c8f398f1cb59ac8dd21e04dc314efb5391"
+    },
+    {
+      "label": "manifest-main-36",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:examples/poc-coffeescript/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "5085a7f1ec8e443848d8b6bda24aa2c8f398f1cb59ac8dd21e04dc314efb5391"
+    },
+    {
+      "label": "manifest-lockHead-36",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:examples/poc-coffeescript/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "5085a7f1ec8e443848d8b6bda24aa2c8f398f1cb59ac8dd21e04dc314efb5391"
+    },
+    {
+      "label": "manifest-source-37",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:examples/poc-moonbit/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "eabde4444795744afa2d7cc6ed561220ac30963fbcd890e304b9141b1b91fcd0"
+    },
+    {
+      "label": "manifest-main-37",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:examples/poc-moonbit/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "eabde4444795744afa2d7cc6ed561220ac30963fbcd890e304b9141b1b91fcd0"
+    },
+    {
+      "label": "manifest-lockHead-37",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:examples/poc-moonbit/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "eabde4444795744afa2d7cc6ed561220ac30963fbcd890e304b9141b1b91fcd0"
+    },
+    {
+      "label": "manifest-source-38",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:examples/poc-python/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "1b6fca2a04fac5f2f0c907f55f647e973df1075019d4d4c4b7c30e664b0fb6e1"
+    },
+    {
+      "label": "manifest-main-38",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:examples/poc-python/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "1b6fca2a04fac5f2f0c907f55f647e973df1075019d4d4c4b7c30e664b0fb6e1"
+    },
+    {
+      "label": "manifest-lockHead-38",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:examples/poc-python/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "1b6fca2a04fac5f2f0c907f55f647e973df1075019d4d4c4b7c30e664b0fb6e1"
+    },
+    {
+      "label": "manifest-source-39",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:examples/poc-solid/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "e4b27830f83f2b775e18538aa9b6343f0ebf210a49a3192caee406b09e429fe5"
+    },
+    {
+      "label": "manifest-main-39",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:examples/poc-solid/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "e4b27830f83f2b775e18538aa9b6343f0ebf210a49a3192caee406b09e429fe5"
+    },
+    {
+      "label": "manifest-lockHead-39",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:examples/poc-solid/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "e4b27830f83f2b775e18538aa9b6343f0ebf210a49a3192caee406b09e429fe5"
+    },
+    {
+      "label": "manifest-source-40",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:examples/poc-support/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "b327ebc1c6ac4591f73a06d54819bda05212570ce95dc32e81888f82eb74f38a"
+    },
+    {
+      "label": "manifest-main-40",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:examples/poc-support/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "b327ebc1c6ac4591f73a06d54819bda05212570ce95dc32e81888f82eb74f38a"
+    },
+    {
+      "label": "manifest-lockHead-40",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:examples/poc-support/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "b327ebc1c6ac4591f73a06d54819bda05212570ce95dc32e81888f82eb74f38a"
+    },
+    {
+      "label": "manifest-source-41",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:examples/poc-svelte/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "9c24a9ffdf416b8f49d239678db58d05870a4576da206412a6d8f2cfff30e29d"
+    },
+    {
+      "label": "manifest-main-41",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:examples/poc-svelte/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "9c24a9ffdf416b8f49d239678db58d05870a4576da206412a6d8f2cfff30e29d"
+    },
+    {
+      "label": "manifest-lockHead-41",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:examples/poc-svelte/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "9c24a9ffdf416b8f49d239678db58d05870a4576da206412a6d8f2cfff30e29d"
+    },
+    {
+      "label": "manifest-source-42",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:npm/builder/parcel-native/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "ed99cbd93dbfe6f28ea219e4c319224baee4de881ecfdf7aeaa0f8593951d331"
+    },
+    {
+      "label": "manifest-main-42",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:npm/builder/parcel-native/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "ed99cbd93dbfe6f28ea219e4c319224baee4de881ecfdf7aeaa0f8593951d331"
+    },
+    {
+      "label": "manifest-lockHead-42",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:npm/builder/parcel-native/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "ed99cbd93dbfe6f28ea219e4c319224baee4de881ecfdf7aeaa0f8593951d331"
+    },
+    {
+      "label": "manifest-source-43",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:tests/davinci_test_support/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "6a081099c38bee0a258f09fb4fe226f7274cb3e9b391b5b4b75d8236416ce596"
+    },
+    {
+      "label": "manifest-main-43",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:tests/davinci_test_support/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "6a081099c38bee0a258f09fb4fe226f7274cb3e9b391b5b4b75d8236416ce596"
+    },
+    {
+      "label": "manifest-lockHead-43",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:tests/davinci_test_support/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "6a081099c38bee0a258f09fb4fe226f7274cb3e9b391b5b4b75d8236416ce596"
+    },
+    {
+      "label": "manifest-source-44",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:tests/external-consumers/armature-tokenizer/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "2598598f00fe8b840d4a0da8a4da6a2234ee2000033761a84ea7d264987f8342"
+    },
+    {
+      "label": "manifest-main-44",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:tests/external-consumers/armature-tokenizer/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "2598598f00fe8b840d4a0da8a4da6a2234ee2000033761a84ea7d264987f8342"
+    },
+    {
+      "label": "manifest-lockHead-44",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:tests/external-consumers/armature-tokenizer/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "2598598f00fe8b840d4a0da8a4da6a2234ee2000033761a84ea7d264987f8342"
+    },
+    {
+      "label": "manifest-source-45",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:tests/external-consumers/armature-tokenizer/baseline/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "c3e1ef544064ee5a0e40445b4f58d6861dcb94126123ffb46dfd70b5cea9c604"
+    },
+    {
+      "label": "manifest-main-45",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:tests/external-consumers/armature-tokenizer/baseline/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "c3e1ef544064ee5a0e40445b4f58d6861dcb94126123ffb46dfd70b5cea9c604"
+    },
+    {
+      "label": "manifest-lockHead-45",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:tests/external-consumers/armature-tokenizer/baseline/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "c3e1ef544064ee5a0e40445b4f58d6861dcb94126123ffb46dfd70b5cea9c604"
+    },
+    {
+      "label": "manifest-source-46",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:tests/formal/creusot/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "2672783b9bf17e625964cf5c6177ddc2a2db61c2a256f0fde78a2257d878640e"
+    },
+    {
+      "label": "manifest-main-46",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:tests/formal/creusot/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "2672783b9bf17e625964cf5c6177ddc2a2db61c2a256f0fde78a2257d878640e"
+    },
+    {
+      "label": "manifest-lockHead-46",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:tests/formal/creusot/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "2672783b9bf17e625964cf5c6177ddc2a2db61c2a256f0fde78a2257d878640e"
+    },
+    {
+      "label": "manifest-source-47",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:tests/formal/creusot/assignability/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "cfcd295cfe3090191c556b23351c534adf5720045c1608d0fbfbe1b4c4afa788"
+    },
+    {
+      "label": "manifest-main-47",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:tests/formal/creusot/assignability/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "cfcd295cfe3090191c556b23351c534adf5720045c1608d0fbfbe1b4c4afa788"
+    },
+    {
+      "label": "manifest-lockHead-47",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:tests/formal/creusot/assignability/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "cfcd295cfe3090191c556b23351c534adf5720045c1608d0fbfbe1b4c4afa788"
+    },
+    {
+      "label": "manifest-source-48",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:tests/formal/creusot/content-model/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "9f8a6cfb3ee18b80f96ada92625246f5dcd881941e20f7d24df2a8db144598c9"
+    },
+    {
+      "label": "manifest-main-48",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:tests/formal/creusot/content-model/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "9f8a6cfb3ee18b80f96ada92625246f5dcd881941e20f7d24df2a8db144598c9"
+    },
+    {
+      "label": "manifest-lockHead-48",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:tests/formal/creusot/content-model/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "9f8a6cfb3ee18b80f96ada92625246f5dcd881941e20f7d24df2a8db144598c9"
+    },
+    {
+      "label": "manifest-source-49",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:tests/formal/creusot/coordinates/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "ad3f674fcc4904e02b3955f60eb60fd32ca7a246f1e146177f18a36b5d77a9ae"
+    },
+    {
+      "label": "manifest-main-49",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:tests/formal/creusot/coordinates/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "ad3f674fcc4904e02b3955f60eb60fd32ca7a246f1e146177f18a36b5d77a9ae"
+    },
+    {
+      "label": "manifest-lockHead-49",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:tests/formal/creusot/coordinates/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "ad3f674fcc4904e02b3955f60eb60fd32ca7a246f1e146177f18a36b5d77a9ae"
+    },
+    {
+      "label": "manifest-source-50",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:tests/formal/creusot/editor-projection/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "8710c127f92c52307f7ec8772247aa81e6eecf12c9263f3bc3280bb4a58650e0"
+    },
+    {
+      "label": "manifest-main-50",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:tests/formal/creusot/editor-projection/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "8710c127f92c52307f7ec8772247aa81e6eecf12c9263f3bc3280bb4a58650e0"
+    },
+    {
+      "label": "manifest-lockHead-50",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:tests/formal/creusot/editor-projection/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "8710c127f92c52307f7ec8772247aa81e6eecf12c9263f3bc3280bb4a58650e0"
+    },
+    {
+      "label": "manifest-source-51",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:tests/formal/creusot/fusion/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "d6f264c0f93a4261615d8b5bac238fbff5e271c18dfbfbf2392b543ab1bf521c"
+    },
+    {
+      "label": "manifest-main-51",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:tests/formal/creusot/fusion/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "d6f264c0f93a4261615d8b5bac238fbff5e271c18dfbfbf2392b543ab1bf521c"
+    },
+    {
+      "label": "manifest-lockHead-51",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:tests/formal/creusot/fusion/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "d6f264c0f93a4261615d8b5bac238fbff5e271c18dfbfbf2392b543ab1bf521c"
+    },
+    {
+      "label": "manifest-source-52",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:tests/formal/creusot/glyph-line-breaks/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "6653163226f545cfd518d3c3e3968548c059401948622de22ec0f66ea5b2f375"
+    },
+    {
+      "label": "manifest-main-52",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:tests/formal/creusot/glyph-line-breaks/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "6653163226f545cfd518d3c3e3968548c059401948622de22ec0f66ea5b2f375"
+    },
+    {
+      "label": "manifest-lockHead-52",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:tests/formal/creusot/glyph-line-breaks/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "6653163226f545cfd518d3c3e3968548c059401948622de22ec0f66ea5b2f375"
+    },
+    {
+      "label": "manifest-source-53",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:tests/formal/creusot/graph/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "47c3bdeafca0b4787ca5aec21ee2f6ca5440989e04be4095a50677b7c21a1804"
+    },
+    {
+      "label": "manifest-main-53",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:tests/formal/creusot/graph/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "47c3bdeafca0b4787ca5aec21ee2f6ca5440989e04be4095a50677b7c21a1804"
+    },
+    {
+      "label": "manifest-lockHead-53",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:tests/formal/creusot/graph/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "47c3bdeafca0b4787ca5aec21ee2f6ca5440989e04be4095a50677b7c21a1804"
+    },
+    {
+      "label": "manifest-source-54",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:tests/formal/creusot/js-escape-gate/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "a0b55edd38452c91c51e43a209fdd87c63227cc9776060f05937fc869ad9ec4f"
+    },
+    {
+      "label": "manifest-main-54",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:tests/formal/creusot/js-escape-gate/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "a0b55edd38452c91c51e43a209fdd87c63227cc9776060f05937fc869ad9ec4f"
+    },
+    {
+      "label": "manifest-lockHead-54",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:tests/formal/creusot/js-escape-gate/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "a0b55edd38452c91c51e43a209fdd87c63227cc9776060f05937fc869ad9ec4f"
+    },
+    {
+      "label": "manifest-source-55",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:tests/formal/creusot/lattice/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "12fe7f8ef07989cf4aa7dd3c4a93f2a7fef1a0bc2a03f3e3c51f4ab50b7b6c63"
+    },
+    {
+      "label": "manifest-main-55",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:tests/formal/creusot/lattice/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "12fe7f8ef07989cf4aa7dd3c4a93f2a7fef1a0bc2a03f3e3c51f4ab50b7b6c63"
+    },
+    {
+      "label": "manifest-lockHead-55",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:tests/formal/creusot/lattice/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "12fe7f8ef07989cf4aa7dd3c4a93f2a7fef1a0bc2a03f3e3c51f4ab50b7b6c63"
+    },
+    {
+      "label": "manifest-source-56",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:tests/formal/creusot/line-index/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "5fa6c884957f74be948b9f1c6db7f5ba7e335a0893b5c373087e01708840e986"
+    },
+    {
+      "label": "manifest-main-56",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:tests/formal/creusot/line-index/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "5fa6c884957f74be948b9f1c6db7f5ba7e335a0893b5c373087e01708840e986"
+    },
+    {
+      "label": "manifest-lockHead-56",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:tests/formal/creusot/line-index/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "5fa6c884957f74be948b9f1c6db7f5ba7e335a0893b5c373087e01708840e986"
+    },
+    {
+      "label": "manifest-source-57",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:tests/formal/creusot/recovery-positions/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "4f2f7951c024d8d5c44ff23b413b93f60b72e67a08d769efd26b46975e1b2127"
+    },
+    {
+      "label": "manifest-main-57",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:tests/formal/creusot/recovery-positions/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "4f2f7951c024d8d5c44ff23b413b93f60b72e67a08d769efd26b46975e1b2127"
+    },
+    {
+      "label": "manifest-lockHead-57",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:tests/formal/creusot/recovery-positions/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "4f2f7951c024d8d5c44ff23b413b93f60b72e67a08d769efd26b46975e1b2127"
+    },
+    {
+      "label": "manifest-source-58",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:tests/formal/creusot/recovery/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "d15b1ee2be4625626ea573e7d341602243b47542a273123f743877198dd8f509"
+    },
+    {
+      "label": "manifest-main-58",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:tests/formal/creusot/recovery/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "d15b1ee2be4625626ea573e7d341602243b47542a273123f743877198dd8f509"
+    },
+    {
+      "label": "manifest-lockHead-58",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:tests/formal/creusot/recovery/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "d15b1ee2be4625626ea573e7d341602243b47542a273123f743877198dd8f509"
+    },
+    {
+      "label": "manifest-source-59",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:tests/formal/creusot/reference/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "26ed92da9a95a9c9635b5382bacb8ab5684d815a89b188adc774834ac84f2e85"
+    },
+    {
+      "label": "manifest-main-59",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:tests/formal/creusot/reference/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "26ed92da9a95a9c9635b5382bacb8ab5684d815a89b188adc774834ac84f2e85"
+    },
+    {
+      "label": "manifest-lockHead-59",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:tests/formal/creusot/reference/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "26ed92da9a95a9c9635b5382bacb8ab5684d815a89b188adc774834ac84f2e85"
+    },
+    {
+      "label": "manifest-source-60",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:tests/formal/creusot/scope-chain/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "c1a6c86cbcccb00bf1dfeca01c5ef73a75e930b97c6018a4f8627c84f9bb952d"
+    },
+    {
+      "label": "manifest-main-60",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:tests/formal/creusot/scope-chain/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "c1a6c86cbcccb00bf1dfeca01c5ef73a75e930b97c6018a4f8627c84f9bb952d"
+    },
+    {
+      "label": "manifest-lockHead-60",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:tests/formal/creusot/scope-chain/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "c1a6c86cbcccb00bf1dfeca01c5ef73a75e930b97c6018a4f8627c84f9bb952d"
+    },
+    {
+      "label": "manifest-source-61",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:tests/formal/creusot/source-map/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "99670d64a0ee19b1f1690a7fcbd6d12d79adf9d24acb916dfb22b82e11c66bd8"
+    },
+    {
+      "label": "manifest-main-61",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:tests/formal/creusot/source-map/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "99670d64a0ee19b1f1690a7fcbd6d12d79adf9d24acb916dfb22b82e11c66bd8"
+    },
+    {
+      "label": "manifest-lockHead-61",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:tests/formal/creusot/source-map/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "99670d64a0ee19b1f1690a7fcbd6d12d79adf9d24acb916dfb22b82e11c66bd8"
+    },
+    {
+      "label": "manifest-source-62",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:tests/formal/creusot/style-header/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "51450b2e259342aac7c74faaedb18bfc36fb2593cb68fe1b780ae7b0fbc2eb5c"
+    },
+    {
+      "label": "manifest-main-62",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:tests/formal/creusot/style-header/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "51450b2e259342aac7c74faaedb18bfc36fb2593cb68fe1b780ae7b0fbc2eb5c"
+    },
+    {
+      "label": "manifest-lockHead-62",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:tests/formal/creusot/style-header/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "51450b2e259342aac7c74faaedb18bfc36fb2593cb68fe1b780ae7b0fbc2eb5c"
+    },
+    {
+      "label": "manifest-source-63",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:tests/formal/creusot/template-labels/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "f1395ba848282f659a3119eb882af5b114d62276fba2f367fab2b02ae4d88fe0"
+    },
+    {
+      "label": "manifest-main-63",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:tests/formal/creusot/template-labels/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "f1395ba848282f659a3119eb882af5b114d62276fba2f367fab2b02ae4d88fe0"
+    },
+    {
+      "label": "manifest-lockHead-63",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:tests/formal/creusot/template-labels/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "f1395ba848282f659a3119eb882af5b114d62276fba2f367fab2b02ae4d88fe0"
+    },
+    {
+      "label": "manifest-source-64",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:tests/formal/creusot/unicode/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "9dc8886bb9c54a3c130a159312fbc079c886e2381c0f490a26be686e5008ea62"
+    },
+    {
+      "label": "manifest-main-64",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:tests/formal/creusot/unicode/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "9dc8886bb9c54a3c130a159312fbc079c886e2381c0f490a26be686e5008ea62"
+    },
+    {
+      "label": "manifest-lockHead-64",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:tests/formal/creusot/unicode/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "9dc8886bb9c54a3c130a159312fbc079c886e2381c0f490a26be686e5008ea62"
+    },
+    {
+      "label": "manifest-source-65",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:tests/formal/creusot/utf8/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "b59511fc0c2cf89c0b5f21c8127357d2c32cb572ce044d552d9ad55b1cbf32c2"
+    },
+    {
+      "label": "manifest-main-65",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:tests/formal/creusot/utf8/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "b59511fc0c2cf89c0b5f21c8127357d2c32cb572ce044d552d9ad55b1cbf32c2"
+    },
+    {
+      "label": "manifest-lockHead-65",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:tests/formal/creusot/utf8/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "b59511fc0c2cf89c0b5f21c8127357d2c32cb572ce044d552d9ad55b1cbf32c2"
+    },
+    {
+      "label": "manifest-source-66",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:tests/fuzz/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "d0fe13d069a13768844cc02cbb507b1058efd747da04743c590b98559bf18fbf"
+    },
+    {
+      "label": "manifest-main-66",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:tests/fuzz/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "d0fe13d069a13768844cc02cbb507b1058efd747da04743c590b98559bf18fbf"
+    },
+    {
+      "label": "manifest-lockHead-66",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:tests/fuzz/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "d0fe13d069a13768844cc02cbb507b1058efd747da04743c590b98559bf18fbf"
+    },
+    {
+      "label": "manifest-source-67",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:tests/vize_test_runner/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "0d53bd3f52c7e4730d9bcedde936d4a48ae1ab318d462c5bdaf5aec78ebf00e0"
+    },
+    {
+      "label": "manifest-main-67",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:tests/vize_test_runner/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "0d53bd3f52c7e4730d9bcedde936d4a48ae1ab318d462c5bdaf5aec78ebf00e0"
+    },
+    {
+      "label": "manifest-lockHead-67",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:tests/vize_test_runner/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "0d53bd3f52c7e4730d9bcedde936d4a48ae1ab318d462c5bdaf5aec78ebf00e0"
+    },
+    {
+      "label": "manifest-source-68",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:tools/benchmarks/crates/davinci_harness/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "c73d0c7efb71115851c19fb5a5039886727724ecaef6f25f0b574c843fa46ed4"
+    },
+    {
+      "label": "manifest-main-68",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:tools/benchmarks/crates/davinci_harness/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "c73d0c7efb71115851c19fb5a5039886727724ecaef6f25f0b574c843fa46ed4"
+    },
+    {
+      "label": "manifest-lockHead-68",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:tools/benchmarks/crates/davinci_harness/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "c73d0c7efb71115851c19fb5a5039886727724ecaef6f25f0b574c843fa46ed4"
+    },
+    {
+      "label": "manifest-source-69",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:tools/benchmarks/crates/vize/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "eded0c64aa06652473d40af5e2a5bd345368317b6fcfe49a87e63f928a70399c"
+    },
+    {
+      "label": "manifest-main-69",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:tools/benchmarks/crates/vize/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "eded0c64aa06652473d40af5e2a5bd345368317b6fcfe49a87e63f928a70399c"
+    },
+    {
+      "label": "manifest-lockHead-69",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:tools/benchmarks/crates/vize/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "eded0c64aa06652473d40af5e2a5bd345368317b6fcfe49a87e63f928a70399c"
+    },
+    {
+      "label": "manifest-source-70",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:tools/support/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "fecdd756078beff5f7899d48028c5232a6281bf93339c92933b34a97667520e7"
+    },
+    {
+      "label": "manifest-main-70",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:tools/support/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "fecdd756078beff5f7899d48028c5232a6281bf93339c92933b34a97667520e7"
+    },
+    {
+      "label": "manifest-lockHead-70",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:tools/support/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "fecdd756078beff5f7899d48028c5232a6281bf93339c92933b34a97667520e7"
+    },
+    {
+      "label": "manifest-source-71",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:upstream/forks/lightningcss/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "93e9c34a395d8d84546e3503331db2cda75eeadcd0517ac62244087b0b092333"
+    },
+    {
+      "label": "manifest-main-71",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:upstream/forks/lightningcss/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "93e9c34a395d8d84546e3503331db2cda75eeadcd0517ac62244087b0b092333"
+    },
+    {
+      "label": "manifest-lockHead-71",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:upstream/forks/lightningcss/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "93e9c34a395d8d84546e3503331db2cda75eeadcd0517ac62244087b0b092333"
+    },
+    {
+      "label": "manifest-source-72",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:upstream/forks/oxc_formatter/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "91e50e62f27ea845e61a9d34c446becc61e09d60c908c76c987b2b088cfbd941"
+    },
+    {
+      "label": "manifest-main-72",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:upstream/forks/oxc_formatter/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "91e50e62f27ea845e61a9d34c446becc61e09d60c908c76c987b2b088cfbd941"
+    },
+    {
+      "label": "manifest-lockHead-72",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:upstream/forks/oxc_formatter/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "91e50e62f27ea845e61a9d34c446becc61e09d60c908c76c987b2b088cfbd941"
+    },
+    {
+      "label": "manifest-source-73",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:upstream/forks/oxc_parser/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "c62995f5d839492a2255021275ae23fd066b65ee9d628cb971a13fede003987e"
+    },
+    {
+      "label": "manifest-main-73",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:upstream/forks/oxc_parser/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "c62995f5d839492a2255021275ae23fd066b65ee9d628cb971a13fede003987e"
+    },
+    {
+      "label": "manifest-lockHead-73",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:upstream/forks/oxc_parser/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "c62995f5d839492a2255021275ae23fd066b65ee9d628cb971a13fede003987e"
+    },
+    {
+      "label": "manifest-source-74",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:upstream/forks/oxc_parser_compat/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "83312b7006cf3fd34c0aed1e1c276800061642e2655b7b3627ba35d18cf67ac8"
+    },
+    {
+      "label": "manifest-main-74",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:upstream/forks/oxc_parser_compat/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "83312b7006cf3fd34c0aed1e1c276800061642e2655b7b3627ba35d18cf67ac8"
+    },
+    {
+      "label": "manifest-lockHead-74",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:upstream/forks/oxc_parser_compat/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "83312b7006cf3fd34c0aed1e1c276800061642e2655b7b3627ba35d18cf67ac8"
+    },
+    {
+      "label": "manifest-source-75",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:upstream/forks/oxlint_html_renderer186/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "5fa988e45bd6e2cc5869703af8d8abc661d080ba4fc9f6f911b1ff7460dd1b42"
+    },
+    {
+      "label": "manifest-main-75",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:upstream/forks/oxlint_html_renderer186/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "5fa988e45bd6e2cc5869703af8d8abc661d080ba4fc9f6f911b1ff7460dd1b42"
+    },
+    {
+      "label": "manifest-lockHead-75",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:upstream/forks/oxlint_html_renderer186/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "5fa988e45bd6e2cc5869703af8d8abc661d080ba4fc9f6f911b1ff7460dd1b42"
+    },
+    {
+      "label": "manifest-source-76",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:upstream/forks/parcel_sourcemap/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "07781b46b63a153f9fc0ae46fe4d4ab51f1aa64051a462f6bb92c6ecda6abdfe"
+    },
+    {
+      "label": "manifest-main-76",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:upstream/forks/parcel_sourcemap/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "07781b46b63a153f9fc0ae46fe4d4ab51f1aa64051a462f6bb92c6ecda6abdfe"
+    },
+    {
+      "label": "manifest-lockHead-76",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:upstream/forks/parcel_sourcemap/Cargo.toml"
+      ],
+      "status": 0,
+      "sha256": "07781b46b63a153f9fc0ae46fe4d4ab51f1aa64051a462f6bb92c6ecda6abdfe"
+    },
+    {
+      "label": "source-tree-paths",
+      "args": [
+        "ls-tree",
+        "-r",
+        "--name-only",
+        "-z",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073"
+      ],
+      "status": 0,
+      "sha256": "0d91029c3557e87874dc093261e5ae784c7619a2cb6df8a6774cc1964e7132c3"
+    },
+    {
+      "label": "policy-source-0",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:.cargo/config.toml"
+      ],
+      "status": 0,
+      "sha256": "ac9338171844bfa23c11452b0e67caaffe23c1adeca9109c3966ff16dcc9b8f7"
+    },
+    {
+      "label": "policy-main-0",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:.cargo/config.toml"
+      ],
+      "status": 0,
+      "sha256": "ac9338171844bfa23c11452b0e67caaffe23c1adeca9109c3966ff16dcc9b8f7"
+    },
+    {
+      "label": "policy-lock-0",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:.cargo/config.toml"
+      ],
+      "status": 0,
+      "sha256": "ac9338171844bfa23c11452b0e67caaffe23c1adeca9109c3966ff16dcc9b8f7"
+    },
+    {
+      "label": "policy-source-1",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:.cargo/clippy.toml"
+      ],
+      "status": 0,
+      "sha256": "41414a896111fe945ecb793c45885d16d2fb9bf974af48da3033e07c22140122"
+    },
+    {
+      "label": "policy-main-1",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:.cargo/clippy.toml"
+      ],
+      "status": 0,
+      "sha256": "41414a896111fe945ecb793c45885d16d2fb9bf974af48da3033e07c22140122"
+    },
+    {
+      "label": "policy-lock-1",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:.cargo/clippy.toml"
+      ],
+      "status": 0,
+      "sha256": "41414a896111fe945ecb793c45885d16d2fb9bf974af48da3033e07c22140122"
+    },
+    {
+      "label": "policy-source-2",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:rust-toolchain.toml"
+      ],
+      "status": 0,
+      "sha256": "5c4f5d5814e976d73b393237363dee5bd8c422e901b7a3dcd4c2cffef42049d7"
+    },
+    {
+      "label": "policy-main-2",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:rust-toolchain.toml"
+      ],
+      "status": 0,
+      "sha256": "5c4f5d5814e976d73b393237363dee5bd8c422e901b7a3dcd4c2cffef42049d7"
+    },
+    {
+      "label": "policy-lock-2",
+      "args": [
+        "show",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2:rust-toolchain.toml"
+      ],
+      "status": 0,
+      "sha256": "5c4f5d5814e976d73b393237363dee5bd8c422e901b7a3dcd4c2cffef42049d7"
+    },
+    {
+      "label": "preimage-safe-0",
+      "args": [
+        "show",
+        "609a688ae09c01a52a3c2ffa22c2acef742691d1:crates/vize_patina/src/linter/engine.rs"
+      ],
+      "status": 0,
+      "sha256": "76d95f6458b50135e4e6e7fe5ca107f389e6588382d8a3da8fd85bf684f9f1b6"
+    },
+    {
+      "label": "preimage-main-0",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:crates/vize_patina/src/linter/engine.rs"
+      ],
+      "status": 0,
+      "sha256": "76d95f6458b50135e4e6e7fe5ca107f389e6588382d8a3da8fd85bf684f9f1b6"
+    },
+    {
+      "label": "source-content-0",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_patina/src/linter/engine.rs"
+      ],
+      "status": 0,
+      "sha256": "0ae08c5045cbdf87259c50e73b58bcfbea6152d2f390f7cb876d3950247a86a4"
+    },
+    {
+      "label": "preimage-safe-1",
+      "args": [
+        "show",
+        "609a688ae09c01a52a3c2ffa22c2acef742691d1:crates/vize_patina/src/linter/engine/markup.rs"
+      ],
+      "status": 0,
+      "sha256": "e5b39b92dae04d414629c54dad3a16d30ed4481637088c7e90eca3fc8fdfa79e"
+    },
+    {
+      "label": "preimage-main-1",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:crates/vize_patina/src/linter/engine/markup.rs"
+      ],
+      "status": 0,
+      "sha256": "e5b39b92dae04d414629c54dad3a16d30ed4481637088c7e90eca3fc8fdfa79e"
+    },
+    {
+      "label": "source-content-1",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_patina/src/linter/engine/markup.rs"
+      ],
+      "status": 0,
+      "sha256": "9a341d9dcb8dbdbb676b36b0112f1c407460e354981c9697775597e974a22399"
+    },
+    {
+      "label": "preimage-safe-2",
+      "args": [
+        "show",
+        "609a688ae09c01a52a3c2ffa22c2acef742691d1:crates/vize_patina/src/linter/engine/sfc/facade.rs"
+      ],
+      "status": 0,
+      "sha256": "c947f6a7307fd4a9a82b9a6b26dbacbf3541c473cb837733e3435e05e5737376"
+    },
+    {
+      "label": "preimage-main-2",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:crates/vize_patina/src/linter/engine/sfc/facade.rs"
+      ],
+      "status": 0,
+      "sha256": "c947f6a7307fd4a9a82b9a6b26dbacbf3541c473cb837733e3435e05e5737376"
+    },
+    {
+      "label": "source-content-2",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_patina/src/linter/engine/sfc/facade.rs"
+      ],
+      "status": 0,
+      "sha256": "ad70442800c6ad261657c75e4a98d43a401507ac006d96614149613a2d693908"
+    },
+    {
+      "label": "preimage-safe-3",
+      "args": [
+        "show",
+        "609a688ae09c01a52a3c2ffa22c2acef742691d1:crates/vize_patina/src/linter/engine/tsrx.rs"
+      ],
+      "status": 0,
+      "sha256": "0584bd97ce3cafa463c3b661fc815c1da2a275553d198db376a586ea0136efd1"
+    },
+    {
+      "label": "preimage-main-3",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:crates/vize_patina/src/linter/engine/tsrx.rs"
+      ],
+      "status": 0,
+      "sha256": "0584bd97ce3cafa463c3b661fc815c1da2a275553d198db376a586ea0136efd1"
+    },
+    {
+      "label": "source-content-3",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_patina/src/linter/engine/tsrx.rs"
+      ],
+      "status": 0,
+      "sha256": "2ff363323a1318aeeab0fde8fba7e12a0d4ac6908ae1ec3fe8c79b2a394cd702"
+    },
+    {
+      "label": "preimage-safe-4",
+      "args": [
+        "show",
+        "609a688ae09c01a52a3c2ffa22c2acef742691d1:crates/vize_patina/src/linter/engine/tsrx/prepared.rs"
+      ],
+      "status": 0,
+      "sha256": "0f5f80dd9c96dd6f6b9c14bfd03f3b9e859a6cc135daacb5801772ce3ea4f3bb"
+    },
+    {
+      "label": "preimage-main-4",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:crates/vize_patina/src/linter/engine/tsrx/prepared.rs"
+      ],
+      "status": 0,
+      "sha256": "0f5f80dd9c96dd6f6b9c14bfd03f3b9e859a6cc135daacb5801772ce3ea4f3bb"
+    },
+    {
+      "label": "source-content-4",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_patina/src/linter/engine/tsrx/prepared.rs"
+      ],
+      "status": 0,
+      "sha256": "43ae39b44c74072d454f4a0aa756c523cc3c5fedc2f9b7856fc4155de241a339"
+    },
+    {
+      "label": "preimage-safe-5",
+      "args": [
+        "show",
+        "609a688ae09c01a52a3c2ffa22c2acef742691d1:crates/vize_patina/src/markup/batch.rs"
+      ],
+      "status": 0,
+      "sha256": "e2f09dd9ea2e42b58fcd522d8ee125e15792cfc09bdca73fedb48c46cbcdd2be"
+    },
+    {
+      "label": "preimage-main-5",
+      "args": [
+        "show",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150:crates/vize_patina/src/markup/batch.rs"
+      ],
+      "status": 0,
+      "sha256": "e2f09dd9ea2e42b58fcd522d8ee125e15792cfc09bdca73fedb48c46cbcdd2be"
+    },
+    {
+      "label": "source-content-5",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_patina/src/markup/batch.rs"
+      ],
+      "status": 0,
+      "sha256": "93003e30c0cdce9cc9662da276ac18317354c15d64f898f4611765b81b561aa9"
+    },
+    {
+      "label": "source-content-6",
+      "args": [
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_patina/src/markup/batch/scoped_tests.rs"
+      ],
+      "status": 0,
+      "sha256": "ab7dd7207a8685910fea61dc9ab78cc90289800d46753f9e572564a19b9b7560"
+    },
+    {
+      "label": "canonical-product-patch",
+      "args": [
+        "diff",
+        "--binary",
+        "--full-index",
+        "--no-renames",
+        "--no-ext-diff",
+        "--no-textconv",
+        "--diff-algorithm=myers",
+        "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073"
+      ],
+      "status": 0,
+      "sha256": "6c560eaae0e2b7f5cac1b49ffd0ae0df872d285a7fc801eb5a24661a29d6c03f"
+    },
+    {
+      "label": "main-read",
+      "args": [
+        "read-tree",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150"
+      ],
+      "status": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "main-apply-check",
+      "args": [
+        "apply",
+        "--cached",
+        "--check",
+        "--binary",
+        "/tmp/vize-patina-scoped-currentmain-proposal-20261203/product.patch"
+      ],
+      "status": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "main-apply",
+      "args": [
+        "apply",
+        "--cached",
+        "--binary",
+        "/tmp/vize-patina-scoped-currentmain-proposal-20261203/product.patch"
+      ],
+      "status": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "main-candidate-tree",
+      "args": [
+        "write-tree"
+      ],
+      "status": 0,
+      "sha256": "30305c2e51b1b407120ce2342145b5d5d3124ea72e392943052791a172f107e5"
+    },
+    {
+      "label": "main-candidate-paths",
+      "args": [
+        "diff",
+        "--cached",
+        "--name-only",
+        "84748875ab04d3cf114faa33335ebf8f6f8e4150"
+      ],
+      "status": 0,
+      "sha256": "8875d10a89c7d48d327859864c7a7ef652b3a93c8056ce17575bb554415ff4d5"
+    },
+    {
+      "label": "main-reverse",
+      "args": [
+        "apply",
+        "--cached",
+        "--reverse",
+        "--binary",
+        "/tmp/vize-patina-scoped-currentmain-proposal-20261203/product.patch"
+      ],
+      "status": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "main-recovered-tree",
+      "args": [
+        "write-tree"
+      ],
+      "status": 0,
+      "sha256": "68c2240d4b05bf24598cd3457c3fea68309b6aa13ab69c9edc4c2428615cdd69"
+    },
+    {
+      "label": "lockHead-read",
+      "args": [
+        "read-tree",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2"
+      ],
+      "status": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "lockHead-apply-check",
+      "args": [
+        "apply",
+        "--cached",
+        "--check",
+        "--binary",
+        "/tmp/vize-patina-scoped-currentmain-proposal-20261203/product.patch"
+      ],
+      "status": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "lockHead-apply",
+      "args": [
+        "apply",
+        "--cached",
+        "--binary",
+        "/tmp/vize-patina-scoped-currentmain-proposal-20261203/product.patch"
+      ],
+      "status": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "lockHead-candidate-tree",
+      "args": [
+        "write-tree"
+      ],
+      "status": 0,
+      "sha256": "6b299f91f330dd70858f90e5153bd9848e3a3b65109e20e69131178c0436a346"
+    },
+    {
+      "label": "lockHead-candidate-paths",
+      "args": [
+        "diff",
+        "--cached",
+        "--name-only",
+        "11fea29c3fbf279106a8231bc6148cb6389961f2"
+      ],
+      "status": 0,
+      "sha256": "8875d10a89c7d48d327859864c7a7ef652b3a93c8056ce17575bb554415ff4d5"
+    },
+    {
+      "label": "lockHead-reverse",
+      "args": [
+        "apply",
+        "--cached",
+        "--reverse",
+        "--binary",
+        "/tmp/vize-patina-scoped-currentmain-proposal-20261203/product.patch"
+      ],
+      "status": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "lockHead-recovered-tree",
+      "args": [
+        "write-tree"
+      ],
+      "status": 0,
+      "sha256": "d1c76deba0552f7a5d9cf002381678393a6c9b651015fb6e04a7361b42415ded"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "source": "/home/runner/work/vize/vize/source",
+  "phase": "after",
+  "expected": {
+    "head": "6dc3813cb5555d05734e9f2548983d6aaae03d12",
+    "tree": "eea42d159366b24c3565acf7b97e64a898712c8a"
+  },
+  "identity": "6dc3813cb5555d05734e9f2548983d6aaae03d12\neea42d159366b24c3565acf7b97e64a898712c8a\n",
+  "status": "",
+  "diff": "",
+  "locks": {
+    "Cargo.lock": {
+      "expected": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
+      "actual": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
+      "bytes": 133130
+    },
+    "crates/vize_incremental/providers/graph/Cargo.lock": {
+      "expected": "bdb491981cca8de76aec50b5d5226e8168bff0800ee3af9e596b971bedb487ff",
+      "actual": "bdb491981cca8de76aec50b5d5226e8168bff0800ee3af9e596b971bedb487ff",
+      "bytes": 47577
+    },
+    "editors/zed/Cargo.lock": {
+      "expected": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
+      "actual": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
+      "bytes": 20547
+    },
+    "tests/formal/creusot/Cargo.lock": {
+      "expected": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274",
+      "actual": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274",
+      "bytes": 7508
+    }
+  },
+  "errors": [],
+  "matches": true,
+  "workContinuationAllowed": false,
+  "deadline": 1796266847959
+}

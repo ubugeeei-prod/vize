@@ -1,0 +1,3 @@
+Frozen a08787e7f2c056fe5ad4e9248cff8fac72797f02 remains HOLD after independent whole source review. Original source/proof/patches/local receipts are unchanged.
+
+Accepted blockers: blocking O_RDONLY open before file-type checks can hang on a FIFO; directory identity refusal still permits content reads/writes through a replaced namespace (including callback metadata creation); cooperative deadline checks omit metadata/final EOF/hash/receipt completion, permitting late positive custody. A separate causal child must close all three before integration. Source-only23 local controls were insufficient for these cases. No product/native/build/overlay/push/dispatch ran.

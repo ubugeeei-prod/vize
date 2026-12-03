@@ -1,0 +1,345 @@
+{
+  "schema": 1,
+  "scope": "Root-authorized source-only parent capture fallback correction; no native/build/Actions/performance/campaign admission",
+  "source": {
+    "head": "77b5d912089218e252d806df1d65b63004cc361b",
+    "tree": "215c3c66e50ad88bc8513f6d852d1137dd0d047a",
+    "parent": "bb53d7d632132fc75cd7abf7e767d30ebaa9239f",
+    "changedPaths": [
+      "tools/benchmarks/scripts/tsrx-observation/retained-process-capture.ts",
+      "tests/tooling/tsrx-capture-fallback.test.ts"
+    ],
+    "diffSha256": "86eb045be7d53299fd3b40464ebbc8b3c7d1c23c1cbf3905b4af9e3c8781bf8b",
+    "files": [
+      {
+        "path": "tools/benchmarks/scripts/tsrx-observation/retained-process-capture.ts",
+        "bytes": 12590,
+        "sha256": "8cd20f70ae3bce1106fc2befcecd55416d11779465a8d63a2d1c57766e7f2284"
+      },
+      {
+        "path": "tests/tooling/tsrx-capture-fallback.test.ts",
+        "bytes": 5979,
+        "sha256": "057fd936ceb9988e22021162b0c678da4da9b02bd1097f37166adeef9a9c2b9a"
+      }
+    ]
+  },
+  "behavior": {
+    "savedPidIsHistoricalOnly": true,
+    "parentParsesSavedPid": false,
+    "parentSignalOrProbeAttempted": false,
+    "guardianLiveHandleDrainOwnedByParent": true,
+    "failureAdmission": "HOLD",
+    "parentOwnership": "UNKNOWN",
+    "rawNativeOutcomeAndStreamsPreserved": true,
+    "noIdentityFramework": true
+  },
+  "validation": {
+    "node": "v24.14.0",
+    "predecessor": {
+      "head": "bb53d7d632132fc75cd7abf7e767d30ebaa9239f",
+      "tests": 3,
+      "pass": 0,
+      "fail": 3,
+      "actualUnrelatedSignals": 0,
+      "note": "SIGKILL and kill(0) attempts intercepted; corrupt terminal lacked HOLD receipt. Control formatting, explicit parameter types and inherited-deadline preservation were corrected afterward."
+    },
+    "initialRepairedRun": {
+      "newFallbackControls": 3,
+      "unchangedCaptureControls": 2,
+      "pass": 5,
+      "fail": 0,
+      "skip": 0,
+      "cancel": 0
+    },
+    "finalExactFallbackRun": {
+      "tests": 3,
+      "pass": 3,
+      "fail": 0,
+      "skip": 0,
+      "cancel": 0
+    },
+    "strictTs6NoUnused": 0,
+    "formatCheck": 0,
+    "diffCheck": 0,
+    "firstStrictFailureRetained": "implicit mock parameter types, then corrected"
+  },
+  "unchanged": {
+    "existing105TestNames": true,
+    "nativeProductSources": true,
+    "nineSharedHelpers": true,
+    "allLocks": true,
+    "planAndControllerNotOwned": true
+  },
+  "qualification": "SOURCE ONLY; parent kernel/plan/controller remain separate WIP and exact composed whole review pending; no campaign GO",
+  "fixtures": [
+    {
+      "raw": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-MzWSvv/raw",
+      "refusal": {
+        "schema": 1,
+        "qualified": false,
+        "admission": "HOLD",
+        "ownership": "UNKNOWN",
+        "signalAttempted": false,
+        "spawnedPath": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-MzWSvv/raw/payload-spawn.json",
+        "guardianResultPath": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-MzWSvv/raw/guardian-group-result.json",
+        "nativeOutcomePath": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-MzWSvv/raw/native-outcome.json",
+        "refusal": "synthetic guardian ETIMEDOUT"
+      },
+      "nativeOutcome": {
+        "schema": 1,
+        "status": 7,
+        "signal": null,
+        "error": null,
+        "directClosed": true,
+        "qualified": false
+      },
+      "files": [
+        {
+          "path": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-MzWSvv/raw/guardian-fallback-refusal.json",
+          "bytes": 589,
+          "sha256": "4b793a8ae9efa4e032a200391071cfae440fa09c6474f8d855e150739e8ee289"
+        },
+        {
+          "path": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-MzWSvv/raw/guardian-launcher.json",
+          "bytes": 1636,
+          "sha256": "4ef2ecb5033cb05b47a6a03fecfeec70cabfbf5ff95a436ee8a014e4955859f0"
+        },
+        {
+          "path": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-MzWSvv/raw/guardian-request.json",
+          "bytes": 1223,
+          "sha256": "cf87fa6a13a0ff6a1d15b6a3533ea7df709a7186630f1cf0e3a3788697900dcd"
+        },
+        {
+          "path": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-MzWSvv/raw/guardian-stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-MzWSvv/raw/guardian-stdout.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-MzWSvv/raw/launch-intent.json",
+          "bytes": 2474,
+          "sha256": "1af18717d951bec1867ccb2723c6a0d9e40ad4840771363eebfa9bbec9c925c0"
+        },
+        {
+          "path": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-MzWSvv/raw/native-outcome.json",
+          "bytes": 89,
+          "sha256": "bd2a09641f3e4f25ff87f39516eeb050cdbc0e27a83eb930be556d102e6c753e"
+        },
+        {
+          "path": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-MzWSvv/raw/payload-spawn.json",
+          "bytes": 13,
+          "sha256": "737840dfc97b5b081fc8d6133ed4fae5d55e10d1eed0fb57ac607c2575605c87"
+        },
+        {
+          "path": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-MzWSvv/raw/stderr.bin",
+          "bytes": 3,
+          "sha256": "aefc86b6ea655db8a9d47686df9556122d994caa60d7de52b60f17ca07ef3d67"
+        },
+        {
+          "path": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-MzWSvv/raw/stdout.bin",
+          "bytes": 3,
+          "sha256": "f9789675a25a87605b0d60387568e25cda7b568653ecdc42e9248588dc70acd5"
+        }
+      ]
+    },
+    {
+      "raw": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-Vi89f4/raw",
+      "refusal": {
+        "schema": 1,
+        "qualified": false,
+        "admission": "HOLD",
+        "ownership": "UNKNOWN",
+        "signalAttempted": false,
+        "spawnedPath": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-Vi89f4/raw/payload-spawn.json",
+        "guardianResultPath": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-Vi89f4/raw/guardian-group-result.json",
+        "nativeOutcomePath": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-Vi89f4/raw/native-outcome.json",
+        "refusal": "guardian did not finish a group result"
+      },
+      "nativeOutcome": {
+        "schema": 1,
+        "status": 7,
+        "signal": null,
+        "error": null,
+        "directClosed": true,
+        "qualified": false
+      },
+      "files": [
+        {
+          "path": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-Vi89f4/raw/guardian-fallback-refusal.json",
+          "bytes": 599,
+          "sha256": "9dc3111a8c2279d86eabdeb40e837fd754fff6358b3143149133b7f6e20622de"
+        },
+        {
+          "path": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-Vi89f4/raw/guardian-launcher.json",
+          "bytes": 1602,
+          "sha256": "402c1d6ae5d3b4bad8bb29f3ae35c67347157cc0fd862c7d045c04c2a438e122"
+        },
+        {
+          "path": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-Vi89f4/raw/guardian-request.json",
+          "bytes": 1223,
+          "sha256": "03c6c5b7190236b78f4d9b44b131503e99feb33f94152646312acfc5099c34a5"
+        },
+        {
+          "path": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-Vi89f4/raw/guardian-stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-Vi89f4/raw/guardian-stdout.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-Vi89f4/raw/launch-intent.json",
+          "bytes": 2474,
+          "sha256": "046ee405d3f8ce612503a7e62adf0f9446d8484ad37503abf0af46032a5c598d"
+        },
+        {
+          "path": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-Vi89f4/raw/native-outcome.json",
+          "bytes": 89,
+          "sha256": "bd2a09641f3e4f25ff87f39516eeb050cdbc0e27a83eb930be556d102e6c753e"
+        },
+        {
+          "path": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-Vi89f4/raw/payload-spawn.json",
+          "bytes": 13,
+          "sha256": "d40785857d9d44056e9b8f34fd922bc8539a5f4a8e5e6881bd9ce85e98e4f241"
+        },
+        {
+          "path": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-Vi89f4/raw/stderr.bin",
+          "bytes": 3,
+          "sha256": "aefc86b6ea655db8a9d47686df9556122d994caa60d7de52b60f17ca07ef3d67"
+        },
+        {
+          "path": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-Vi89f4/raw/stdout.bin",
+          "bytes": 3,
+          "sha256": "f9789675a25a87605b0d60387568e25cda7b568653ecdc42e9248588dc70acd5"
+        }
+      ]
+    },
+    {
+      "raw": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-tTSqgb/raw",
+      "refusal": {
+        "schema": 1,
+        "qualified": false,
+        "admission": "HOLD",
+        "ownership": "UNKNOWN",
+        "signalAttempted": false,
+        "spawnedPath": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-tTSqgb/raw/payload-spawn.json",
+        "guardianResultPath": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-tTSqgb/raw/guardian-group-result.json",
+        "nativeOutcomePath": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-tTSqgb/raw/native-outcome.json",
+        "refusal": "Unexpected token '�', \"�\u0000{\" is not valid JSON"
+      },
+      "nativeOutcome": {
+        "schema": 1,
+        "status": 7,
+        "signal": null,
+        "error": null,
+        "directClosed": true,
+        "qualified": false
+      },
+      "files": [
+        {
+          "path": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-tTSqgb/raw/guardian-fallback-refusal.json",
+          "bytes": 617,
+          "sha256": "4fb43eee7bd7ed65ad64800c56cfe3f0883a79ac99fe269dbd1b7057d0871bfe"
+        },
+        {
+          "path": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-tTSqgb/raw/guardian-group-result.json",
+          "bytes": 3,
+          "sha256": "b63c6c748b070064da9afd864dfb43bf94fdfccc16e8e168f420551eeda3416f"
+        },
+        {
+          "path": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-tTSqgb/raw/guardian-launcher.json",
+          "bytes": 1602,
+          "sha256": "79bcef51ba5d7f9ffff201a568455ebce95f48b7dda85d908d3bb7acda97a214"
+        },
+        {
+          "path": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-tTSqgb/raw/guardian-request.json",
+          "bytes": 1223,
+          "sha256": "46a08428d47a23adacbd1c3742da97a0644c00583b6e78e268809af009f73642"
+        },
+        {
+          "path": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-tTSqgb/raw/guardian-stderr.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-tTSqgb/raw/guardian-stdout.bin",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-tTSqgb/raw/launch-intent.json",
+          "bytes": 2474,
+          "sha256": "eceef3887c8653e101082ca43c0d9da7c8727a01eea80b618f863739531ee3fd"
+        },
+        {
+          "path": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-tTSqgb/raw/native-outcome.json",
+          "bytes": 89,
+          "sha256": "bd2a09641f3e4f25ff87f39516eeb050cdbc0e27a83eb930be556d102e6c753e"
+        },
+        {
+          "path": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-tTSqgb/raw/payload-spawn.json",
+          "bytes": 13,
+          "sha256": "a2a4151f071ffa8a47dc75b0156e3c38287bcd31109c985f5beffad8ebe1e49a"
+        },
+        {
+          "path": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-tTSqgb/raw/stderr.bin",
+          "bytes": 3,
+          "sha256": "aefc86b6ea655db8a9d47686df9556122d994caa60d7de52b60f17ca07ef3d67"
+        },
+        {
+          "path": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-tTSqgb/raw/stdout.bin",
+          "bytes": 3,
+          "sha256": "f9789675a25a87605b0d60387568e25cda7b568653ecdc42e9248588dc70acd5"
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "path": "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor.stdout.tap",
+      "bytes": 3542,
+      "sha256": "6e06e0878254f4a40e5c19ddbfd28b7564ab7e8e88a3d8c2fd00f5024126e807"
+    },
+    {
+      "path": "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/vize-tsrx-capture-fallback-repair-20261203/repaired.stdout.tap",
+      "bytes": 1303,
+      "sha256": "7947523d6fe8f39fd5629db1a5476f57bdd1e2a596c3254e93992645f7172018"
+    },
+    {
+      "path": "/tmp/vize-tsrx-capture-fallback-repair-20261203/repaired.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/vize-tsrx-capture-fallback-repair-20261203/strict.log",
+      "bytes": 227,
+      "sha256": "7ae664d8f33e278fa8813965be3a1eec21a8b8b3969a092b0a4eaeb7952ce623"
+    },
+    {
+      "path": "/tmp/vize-tsrx-capture-fallback-repair-20261203/strict-final.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final.stdout.tap",
+      "bytes": 845,
+      "sha256": "ae8c7c9e6d2b3732df553851717e1caed887070f694b2ea4ee410e50b2840d0c"
+    },
+    {
+      "path": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

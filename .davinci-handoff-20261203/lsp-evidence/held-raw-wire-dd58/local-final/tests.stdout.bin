@@ -1,0 +1,232 @@
+TAP version 13
+# Subtest: partial FD writes preserve every byte and reject non-progress
+ok 1 - partial FD writes preserve every byte and reject non-progress
+  ---
+  duration_ms: 3.052584
+  type: 'test'
+  ...
+# Subtest: opaque bytes, empty chunks, clocks and nonzero status are retained without product admission
+ok 2 - opaque bytes, empty chunks, clocks and nonzero status are retained without product admission
+  ---
+  duration_ms: 68.255
+  type: 'test'
+  ...
+# Subtest: actual hook order writes raw bytes and direct status before original listeners; late client cleanup survives
+ok 3 - actual hook order writes raw bytes and direct status before original listeners; late client cleanup survives
+  ---
+  duration_ms: 40.727958
+  type: 'test'
+  ...
+# Subtest: raw FD recording has no original supplemental 16 MiB capture cap
+ok 4 - raw FD recording has no original supplemental 16 MiB capture cap
+  ---
+  duration_ms: 88.249625
+  type: 'test'
+  ...
+# Subtest: capture accepts genuinely short writes for both opaque bytes and chunk metadata
+ok 5 - capture accepts genuinely short writes for both opaque bytes and chunk metadata
+  ---
+  duration_ms: 33.75825
+  type: 'test'
+  ...
+# Subtest: raw write failure stays a capture refusal while the original hook caller proceeds
+ok 6 - raw write failure stays a capture refusal while the original hook caller proceeds
+  ---
+  duration_ms: 23.90175
+  type: 'test'
+  ...
+# Subtest: partial write followed by failure retains the actual prefix and refuses complete custody
+ok 7 - partial write followed by failure retains the actual prefix and refuses complete custody
+  ---
+  duration_ms: 26.848458
+  type: 'test'
+  ...
+# Subtest: retained corruption of client.bin refuses custody and keeps the physical bytes
+ok 8 - retained corruption of client.bin refuses custody and keeps the physical bytes
+  ---
+  duration_ms: 30.946625
+  type: 'test'
+  ...
+# Subtest: retained corruption of chunks.jsonl refuses custody and keeps the physical bytes
+ok 9 - retained corruption of chunks.jsonl refuses custody and keeps the physical bytes
+  ---
+  duration_ms: 27.979667
+  type: 'test'
+  ...
+# Subtest: retained corruption of intent.json refuses custody and keeps the physical bytes
+ok 10 - retained corruption of intent.json refuses custody and keeps the physical bytes
+  ---
+  duration_ms: 34.970333
+  type: 'test'
+  ...
+# Subtest: retained corruption of process-start.json refuses custody and keeps the physical bytes
+ok 11 - retained corruption of process-start.json refuses custody and keeps the physical bytes
+  ---
+  duration_ms: 29.880791
+  type: 'test'
+  ...
+# Subtest: retained corruption of direct-status.json refuses custody and keeps the physical bytes
+ok 12 - retained corruption of direct-status.json refuses custody and keeps the physical bytes
+  ---
+  duration_ms: 32.0085
+  type: 'test'
+  ...
+# Subtest: same-byte replacement of a stream cannot replace original FD identity
+ok 13 - same-byte replacement of a stream cannot replace original FD identity
+  ---
+  duration_ms: 35.074708
+  type: 'test'
+  ...
+# Subtest: raw file mode changes cannot silently alter capture custody
+ok 14 - raw file mode changes cannot silently alter capture custody
+  ---
+  duration_ms: 24.696541
+  type: 'test'
+  ...
+# Subtest: fresh directory and raw FD permissions are retained
+ok 15 - fresh directory and raw FD permissions are retained
+  ---
+  duration_ms: 20.528375
+  type: 'test'
+  ...
+# Subtest: symlink substitution refuses raw custody without following the link
+ok 16 - symlink substitution refuses raw custody without following the link
+  ---
+  duration_ms: 40.106292
+  type: 'test'
+  ...
+# Subtest: hash deadline exhaustion retains raw/status and fails without an unbounded stream read
+ok 17 - hash deadline exhaustion retains raw/status and fails without an unbounded stream read
+  ---
+  duration_ms: 31.708833
+  type: 'test'
+  ...
+# Subtest: observer failure ledger independently refuses otherwise exact raw custody
+ok 18 - observer failure ledger independently refuses otherwise exact raw custody
+  ---
+  duration_ms: 21.833083
+  type: 'test'
+  ...
+# Subtest: premature seal leaves descriptors alive until actual close and original settlement
+ok 19 - premature seal leaves descriptors alive until actual close and original settlement
+  ---
+  duration_ms: 36.184875
+  type: 'test'
+  ...
+# Subtest: missing actual spawn and nonmonotonic/post-close pipe events cannot qualify
+ok 20 - missing actual spawn and nonmonotonic/post-close pipe events cannot qualify
+  ---
+  duration_ms: 49.047292
+  type: 'test'
+  ...
+# Subtest: spawn failure evidence preserves primitive error and null PID/direct status without success credit
+ok 21 - spawn failure evidence preserves primitive error and null PID/direct status without success credit
+  ---
+  duration_ms: 26.754084
+  type: 'test'
+  ...
+# Subtest: process-error corruption also refuses otherwise exact raw custody
+ok 22 - process-error corruption also refuses otherwise exact raw custody
+  ---
+  duration_ms: 32.170791
+  type: 'test'
+  ...
+# Subtest: fresh physical directory is mandatory and original files are never overwritten
+ok 23 - fresh physical directory is mandatory and original files are never overwritten
+  ---
+  duration_ms: 2.028916
+  type: 'test'
+  ...
+# Subtest: FIFO substitution of server.bin refuses before a blocking content open
+ok 24 - FIFO substitution of server.bin refuses before a blocking content open
+  ---
+  duration_ms: 39.841292
+  type: 'test'
+  ...
+# Subtest: FIFO raced in after server.bin pre-lstat is nonblocking and refused by post-open fstat
+ok 25 - FIFO raced in after server.bin pre-lstat is nonblocking and refused by post-open fstat
+  ---
+  duration_ms: 35.083292
+  type: 'test'
+  ...
+# Subtest: FIFO substitution of direct-status.json refuses before a blocking content open
+ok 26 - FIFO substitution of direct-status.json refuses before a blocking content open
+  ---
+  duration_ms: 37.992333
+  type: 'test'
+  ...
+# Subtest: FIFO raced in after direct-status.json pre-lstat is nonblocking and refused by post-open fstat
+ok 27 - FIFO raced in after direct-status.json pre-lstat is nonblocking and refused by post-open fstat
+  ---
+  duration_ms: 38.939167
+  type: 'test'
+  ...
+# Subtest: replaced ancestor refuses every content open and custody write through that namespace
+ok 28 - replaced ancestor refuses every content open and custody write through that namespace
+  ---
+  duration_ms: 24.163417
+  type: 'test'
+  ...
+# Subtest: callback spawn metadata refuses a replaced raw directory before creating external files
+ok 29 - callback spawn metadata refuses a replaced raw directory before creating external files
+  ---
+  duration_ms: 19.376125
+  type: 'test'
+  ...
+# Subtest: callback error metadata refuses a replaced raw directory before creating external files
+ok 30 - callback error metadata refuses a replaced raw directory before creating external files
+  ---
+  duration_ms: 23.678541
+  type: 'test'
+  ...
+# Subtest: callback close metadata refuses a replaced raw directory before creating external files
+ok 31 - callback close metadata refuses a replaced raw directory before creating external files
+  ---
+  duration_ms: 23.214958
+  type: 'test'
+  ...
+# Subtest: callback refuses a symlinked ancestor even when the final directory inode is unchanged
+ok 32 - callback refuses a symlinked ancestor even when the final directory inode is unchanged
+  ---
+  duration_ms: 18.811584
+  type: 'test'
+  ...
+# Subtest: deadline advancing at direct-status.json final EOF cannot return complete custody
+ok 33 - deadline advancing at direct-status.json final EOF cannot return complete custody
+  ---
+  duration_ms: 33.597958
+  type: 'test'
+  ...
+# Subtest: deadline advancing at chunks.jsonl final EOF cannot return complete custody
+ok 34 - deadline advancing at chunks.jsonl final EOF cannot return complete custody
+  ---
+  duration_ms: 33.491792
+  type: 'test'
+  ...
+# Subtest: deadline crossing during receipt persistence cannot leave a positive disk snapshot or returned admission
+ok 35 - deadline crossing during receipt persistence cannot leave a positive disk snapshot or returned admission
+  ---
+  duration_ms: 22.179292
+  type: 'test'
+  ...
+# Subtest: successful raw custody requires post-persistence return; disk snapshot remains nonadmitting
+ok 36 - successful raw custody requires post-persistence return; disk snapshot remains nonadmitting
+  ---
+  duration_ms: 22.55
+  type: 'test'
+  ...
+# Subtest: metadata verification requests at most expected length plus one byte
+ok 37 - metadata verification requests at most expected length plus one byte
+  ---
+  duration_ms: 20.65575
+  type: 'test'
+  ...
+1..37
+# tests 37
+# suites 0
+# pass 37
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1238.062959

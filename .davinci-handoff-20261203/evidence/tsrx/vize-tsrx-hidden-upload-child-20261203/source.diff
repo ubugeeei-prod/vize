@@ -1,0 +1,88 @@
+diff --git a/.github/workflows/pr-performance-observation.yml b/.github/workflows/pr-performance-observation.yml
+index bd92c5132575ea2aafe79e70cbbc177fc4095857..2513556b3fa0d0a0dc496561b36b3b0b48b93b50 100644
+--- a/.github/workflows/pr-performance-observation.yml
++++ b/.github/workflows/pr-performance-observation.yml
+@@ -195,6 +195,7 @@ jobs:
+             tsrx-archive-evidence
+           if-no-files-found: error
+           retention-days: 14
++          include-hidden-files: true
+   cli:
+     name: Normal shipping CLI (${{ matrix.profile }})
+     needs: library
+@@ -408,3 +409,4 @@ jobs:
+             tsrx-archive-evidence
+           if-no-files-found: error
+           retention-days: 14
++          include-hidden-files: true
+diff --git a/tests/tooling/tsrx-archive-read-failure.test.ts b/tests/tooling/tsrx-archive-read-failure.test.ts
+index 38df7a3b89f2b35768297dd4d6b1a9bb31c59e87..b1b5bac486a224e7a808ea87fdb1a7082099d86e 100644
+--- a/tests/tooling/tsrx-archive-read-failure.test.ts
++++ b/tests/tooling/tsrx-archive-read-failure.test.ts
+@@ -85,6 +85,10 @@ test("real unreadable early member leaves later raw stdout/status in the configu
+       status = '{"status":7,"qualified":false}\n';
+     fs.writeFileSync(join(f.evidence, "z-later-stdout.bin"), stdout);
+     fs.writeFileSync(join(f.evidence, "z-later-status.json"), status);
++    const hidden = Buffer.from([0xff, 0, 0xfe, 72]),
++      hiddenPath = ".vize-buildinfo/native-raw.bin";
++    fs.mkdirSync(join(f.evidence, ".vize-buildinfo"));
++    fs.writeFileSync(join(f.evidence, hiddenPath), hidden);
+     const lease = beginRetainedObservationCache(f.workspace, join(f.evidence, "owner"));
+     f.roots.push(lease.cache.root);
+     fs.writeFileSync(join(lease.cache.env.TMPDIR, "original-marker"), "preserved");
+@@ -98,6 +102,7 @@ test("real unreadable early member leaves later raw stdout/status in the configu
+       "utf8",
+     );
+     assert.equal(workflow.split("\n            tsrx-archive-evidence\n").length - 1, 2);
++    assert.equal(workflow.split("\n          include-hidden-files: true\n").length - 1, 2);
+     assert.equal(result.readableFallback, join(result.owner, "readable-fallback.json"));
+     const report = JSON.parse(fs.readFileSync(result.readableFallback!, "utf8"));
+     assert.equal(report.complete, false);
+@@ -107,7 +112,8 @@ test("real unreadable early member leaves later raw stdout/status in the configu
+     const recovered = join(result.owner, "readable-fallback", "tsrx-cli-evidence");
+     assert.deepEqual(fs.readFileSync(join(recovered, "z-later-stdout.bin")), stdout);
+     assert.equal(fs.readFileSync(join(recovered, "z-later-status.json"), "utf8"), status);
+-    for (const name of ["z-later-stdout.bin", "z-later-status.json"]) {
++    assert.deepEqual(fs.readFileSync(join(recovered, hiddenPath)), hidden);
++    for (const name of ["z-later-stdout.bin", "z-later-status.json", hiddenPath]) {
+       const row = report.files.find(
+         (file: { path: string }) => file.path === "tsrx-cli-evidence/" + name,
+       );
+@@ -127,6 +133,7 @@ test("real unreadable early member leaves later raw stdout/status in the configu
+     assert.equal(fs.existsSync(join(recovered, "a-unreadable.bin")), false);
+     assert.deepEqual(fs.readFileSync(join(f.evidence, "z-later-stdout.bin")), stdout);
+     assert.equal(fs.readFileSync(join(f.evidence, "z-later-status.json"), "utf8"), status);
++    assert.deepEqual(fs.readFileSync(join(f.evidence, hiddenPath)), hidden);
+     assert(fs.existsSync(lease.cache.root));
+     regularOnly(result.owner);
+     const partial = spawnSync("tar", ["-tzf", archive], { timeout: 3000, maxBuffer: 1024 * 1024 });
+@@ -153,6 +160,7 @@ test("real unreadable early member leaves later raw stdout/status in the configu
+             .includes("z-later-status.json"),
+           recoveredStdoutSha256: hash(fs.readFileSync(join(recovered, "z-later-stdout.bin"))),
+           recoveredStatusSha256: hash(fs.readFileSync(join(recovered, "z-later-status.json"))),
++          recoveredHiddenRawSha256: hash(fs.readFileSync(join(recovered, hiddenPath))),
+         },
+         null,
+         2,
+diff --git a/tools/benchmarks/tsrx-owned-observer-plan.json b/tools/benchmarks/tsrx-owned-observer-plan.json
+index 93bf3dc610be9c5cfd95f43564ea82f0e1427c8e..d28ed67b255325c9be742a280bb26b81132933a3 100644
+--- a/tools/benchmarks/tsrx-owned-observer-plan.json
++++ b/tools/benchmarks/tsrx-owned-observer-plan.json
+@@ -512,7 +512,7 @@
+     }
+   ],
+   "recipeFiles": {
+-    ".github/workflows/pr-performance-observation.yml": "9f6a7a418be64e04571cfc339531bf154e335940d392c53264f5324599b73c8d",
++    ".github/workflows/pr-performance-observation.yml": "b84a5ff13b5431f9e25944a1006005e302454da018cab2cd5a27073c841ab178",
+     "tests/tooling/fixtures/tsrx-observer/native-cache-7.0.2/clean/.vize-buildinfo/tsconfig.receipt.tsbuildinfo.raw": "40da3cd18f1075ca27d2ea17ce5d42818a525b8967b1cf63194a305cbfc0c723",
+     "tests/tooling/fixtures/tsrx-observer/native-cache-7.0.2/clean/.vize-buildinfo/tsconfig.tsbuildinfo.raw": "e860eda8a17fda053ac7f1e7af3a77febef9d576b6ef8881b7ab749abe6db0fe",
+     "tests/tooling/fixtures/tsrx-observer/native-cache-7.0.2/clean/__vize_helpers.d.ts.raw": "2c0ae45a685c603319b324b5057b278ee216d12e5a5f366ff92c72b6e95409ca",
+@@ -524,7 +524,7 @@
+     "tests/tooling/fixtures/tsrx-observer/native-cache-7.0.2/error/tsconfig.receipt.tsbuildinfo.raw": "6a2d0bfda8774d0afd03f06aab5234f2c1996d62af37698f0c7d496bbfb93302",
+     "tests/tooling/fixtures/tsrx-observer/native-cache-7.0.2/error/tsconfig.tsbuildinfo.raw": "e4698cdd948d5cea34a313a77b2e4a16f7293a273fc5136cae72d1c3b2868afd",
+     "tests/tooling/fixtures/tsrx-observer/native-cache-7.0.2/manifest.json": "914479f91c667f0528c75bcdc71add0c41c27e96439928ffdb50edb14708490c",
+-    "tests/tooling/tsrx-archive-read-failure.test.ts": "2d579d265f968978ffc2c1be0a4c83f23c461b8cb6b0d960929871ae2d56dda4",
++    "tests/tooling/tsrx-archive-read-failure.test.ts": "c78ad59d62eb043071658f4846d5690d79ace62cb01c747ca42b257b2ddf1859",
+     "tests/tooling/tsrx-archive-rescue.test.ts": "5a7843be732cb104804aac6d4a0039a2d596ed4fa638226f9e67f4b42ab7ab69",
+     "tests/tooling/tsrx-build-capture.test.ts": "011cf55f61cc8e141a67f053abad777374dafb8b6d5d167a7a764c27e7bacad6",
+     "tests/tooling/tsrx-cache-lifecycle.test.ts": "fdc2e0d98997ba6dd0f50fa15e94a793c9d1e36adaaffb20e6c9fbb0091ae8d6",

@@ -1,0 +1,227 @@
+{
+  "schema": "vize.lsp.raw-wire-packet-manifest.v1",
+  "root": "/tmp/vize-lsp-raw-wire-adapter-20261203",
+  "source": "a08787e7f2c056fe5ad4e9248cff8fac72797f02",
+  "excludedReproducibleGitIndex": true,
+  "files": [
+    {
+      "path": "HOLD-a087.md",
+      "bytes": 669,
+      "sha256": "c3f7a20bb176c511c654d9b9e2cc4ae7d52fcff98b80d9049adb6e9c07d12306",
+      "mode": "33188",
+      "mtimeNs": "1796267950579230461"
+    },
+    {
+      "path": "README.md",
+      "bytes": 7363,
+      "sha256": "bb81a04d05aea94602e826ca71396901cbd44853894e5e1f09b687d12c1d2dba",
+      "mode": "33188",
+      "mtimeNs": "1796267606934768441"
+    },
+    {
+      "path": "compose-raw.ts",
+      "bytes": 4783,
+      "sha256": "ae3c1e2597f0570330c75060e80fa155f1df25c3d5ade17ffca91268f07cdda1",
+      "mode": "33188",
+      "mtimeNs": "1796267507952150709"
+    },
+    {
+      "path": "delta.patch",
+      "bytes": 27808,
+      "sha256": "227b7197e3343e2387f8f8ff49dac0aac70618f1ac3ea821187db780dafea1c5",
+      "mode": "33188",
+      "mtimeNs": "1796267509039351341"
+    },
+    {
+      "path": "inverse.patch",
+      "bytes": 27816,
+      "sha256": "25c36f13cff8ecf89878a5fb54ac47f524131262d5053dbbac088f58a722e249",
+      "mode": "33188",
+      "mtimeNs": "1796267509039605509"
+    },
+    {
+      "path": "local-final/format.status.json",
+      "bytes": 1056,
+      "sha256": "b9eb1954555236ed2c136b964a6480e4a3dfe4453130d72267b751f463bb7716",
+      "mode": "33188",
+      "mtimeNs": "1796267550837844413"
+    },
+    {
+      "path": "local-final/format.stderr.bin",
+      "bytes": 91,
+      "sha256": "01f25de219844d53f81b996d6b73e782203533bfc6eba81e44b98acc0039ad42",
+      "mode": "33152",
+      "mtimeNs": "1796267550773724865"
+    },
+    {
+      "path": "local-final/format.stdout.bin",
+      "bytes": 111,
+      "sha256": "8f2fb91a6a6c5971a81b77ce7d98381119835523d3d5a85cd3aabe511b63a906",
+      "mode": "33152",
+      "mtimeNs": "1796267550773691740"
+    },
+    {
+      "path": "local-final/lint.status.json",
+      "bytes": 992,
+      "sha256": "0e0111c64cbaf488934c4bae72dbf730bb3243e9431fe44ebf13cff7d766cb13",
+      "mode": "33188",
+      "mtimeNs": "1796267550705182592"
+    },
+    {
+      "path": "local-final/lint.stderr.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mode": "33152",
+      "mtimeNs": "1796267550630923754"
+    },
+    {
+      "path": "local-final/lint.stdout.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mode": "33152",
+      "mtimeNs": "1796267550630855045"
+    },
+    {
+      "path": "local-final/strict-ts7.status.json",
+      "bytes": 478,
+      "sha256": "1be8c341f7b5c9d32611dbf273ccfe014ccf50671f47a9d08805f70e2345d4d2",
+      "mode": "33188",
+      "mtimeNs": "1796267550630571210"
+    },
+    {
+      "path": "local-final/strict-ts7.stderr.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mode": "33152",
+      "mtimeNs": "1796267550325360992"
+    },
+    {
+      "path": "local-final/strict-ts7.stdout.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mode": "33152",
+      "mtimeNs": "1796267550325296159"
+    },
+    {
+      "path": "local-final/tests.status.json",
+      "bytes": 412,
+      "sha256": "03a7bdc0b12f6979b0b411d99172d778b6dadc78a2cc67f7d12d5a5749e75658",
+      "mode": "33188",
+      "mtimeNs": "1796267550324481197"
+    },
+    {
+      "path": "local-final/tests.stderr.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mode": "33152",
+      "mtimeNs": "1796267549304494542"
+    },
+    {
+      "path": "local-final/tests.stdout.bin",
+      "bytes": 5356,
+      "sha256": "fbaec7e57806d9cd944bbd4aba7b65cbb7b9a9c0060a196597ed6327340dfe04",
+      "mode": "33152",
+      "mtimeNs": "1796267550315205577"
+    },
+    {
+      "path": "package.json",
+      "bytes": 42,
+      "sha256": "609158e6c5fbc237939fa3ddf7faab80ab690bdc0c8d584414a885130103c4e8",
+      "mode": "33188",
+      "mtimeNs": "1796266805990966564"
+    },
+    {
+      "path": "peer-review-held.json",
+      "bytes": 643,
+      "sha256": "5c11965948e035be2557182e2e1bdc703d7256343be6a1acf78b7e663ed9574a",
+      "mode": "33188",
+      "mtimeNs": "1796268584938735179"
+    },
+    {
+      "path": "raw-wire-initial.txt",
+      "bytes": 8823,
+      "sha256": "4dbbf85325df381047aca475ec0fadde61d75b2aafeba5214ea541645a5ee926",
+      "mode": "33188",
+      "mtimeNs": "1796266806065035101"
+    },
+    {
+      "path": "raw-wire.test.ts",
+      "bytes": 13384,
+      "sha256": "879bb333d8065a97e8f98ba862c90443f6a28a84eb669ca439ecd477e897df7e",
+      "mode": "33188",
+      "mtimeNs": "1796267449073225951"
+    },
+    {
+      "path": "raw-wire.ts",
+      "bytes": 13077,
+      "sha256": "edaf20284e28ed50062605f9eff6cd613086344a21970e985a746ad1d39c1325",
+      "mode": "33188",
+      "mtimeNs": "1796267449073188992"
+    },
+    {
+      "path": "session-observation.ts",
+      "bytes": 5651,
+      "sha256": "508d5ec5d0c6e6a7eb0007b341995b6af9ce3519952f37a37e9c6e2143f2b7ca",
+      "mode": "33188",
+      "mtimeNs": "1796266805990337187"
+    },
+    {
+      "path": "source/tests/tooling/lsp-session-raw-capture.test.ts",
+      "bytes": 13419,
+      "sha256": "c9507024ae3a5929444471f72d75be05c8635b793d004b284e46686f9ac16458",
+      "mode": "33188",
+      "mtimeNs": "1796267509061539596"
+    },
+    {
+      "path": "source/tests/tooling/support/lsp/session-observation.ts",
+      "bytes": 5651,
+      "sha256": "508d5ec5d0c6e6a7eb0007b341995b6af9ce3519952f37a37e9c6e2143f2b7ca",
+      "mode": "33188",
+      "mtimeNs": "1796267509081387926"
+    },
+    {
+      "path": "source/tests/tooling/support/lsp/session-raw-capture.ts",
+      "bytes": 13077,
+      "sha256": "edaf20284e28ed50062605f9eff6cd613086344a21970e985a746ad1d39c1325",
+      "mode": "33188",
+      "mtimeNs": "1796267509040399762"
+    },
+    {
+      "path": "source-proof.json",
+      "bytes": 2027,
+      "sha256": "6e2389002c578c62740fc088c345580e4bc8960e03841495af8e29823bb7341d",
+      "mode": "33188",
+      "mtimeNs": "1796267509122329089"
+    },
+    {
+      "path": "tsconfig.json",
+      "bytes": 498,
+      "sha256": "b43c56960a99295cf45e1d5041d69fc5a474265f5efc1fc0180b41706bbc1574",
+      "mode": "33188",
+      "mtimeNs": "1796267497066942296"
+    },
+    {
+      "path": "validate-local.ts",
+      "bytes": 4410,
+      "sha256": "488e74c4f3b8df89c3d323ad2c448568ff912d2088fc16f42196f1889f0b97de",
+      "mode": "33188",
+      "mtimeNs": "1796267549032203788"
+    },
+    {
+      "path": "validation.json",
+      "bytes": 5715,
+      "sha256": "9351e9c64c4c879b8b792b4ecc16a99121c1646ee9e49012d84e089062748433",
+      "mode": "33188",
+      "mtimeNs": "1796267550838590749"
+    },
+    {
+      "path": "whole-production-base.patch",
+      "bytes": 50880,
+      "sha256": "b41a5b2d7ad43bcb28bdaaa5391cb50ef53d3cc7fa81f952ac55b8f35759ebd6",
+      "mode": "33188",
+      "mtimeNs": "1796267509039820926"
+    }
+  ],
+  "totalFiles": 31,
+  "totalBytes": 214232
+}

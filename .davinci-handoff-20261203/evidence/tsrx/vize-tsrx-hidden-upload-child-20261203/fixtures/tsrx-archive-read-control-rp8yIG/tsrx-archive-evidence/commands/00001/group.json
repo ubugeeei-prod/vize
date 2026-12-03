@@ -1,0 +1,24 @@
+{
+  "status": 0,
+  "signal": null,
+  "error": null,
+  "nativeError": null,
+  "directClosed": true,
+  "pid": 98879,
+  "elapsedNs": 21889459,
+  "clockId": "tsrx-node-hrtime-before-payload-spawn-to-direct-close-v1",
+  "residualAtClose": false,
+  "timeoutMs": 54958,
+  "executionTimeoutMs": 52958,
+  "cleanupReserveMs": 2000,
+  "finalization": {
+    "residualAtClose": false,
+    "killAttempted": false,
+    "confirmed": true,
+    "error": null
+  },
+  "hookErrors": {
+    "onSpawn": null,
+    "onDirectClose": null
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "schema": "vize.uncached-occurrences-source.v1",
+  "status": "source-only; unbuilt; tests authored but unexecuted; not pushed; no campaign",
+  "base": {
+    "source": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+    "tree": "f3acb5eab85933160eafb049f044261ac3e4e519"
+  },
+  "head": {
+    "source": "a1d4a8405e3fc414a9388b99297e89bd17ad6cbd",
+    "tree": "750b883e40363b12fe4971142be59ef8d03904ea",
+    "branch": "perf/lsp-uncached-occurrence-moves-20261203"
+  },
+  "files": [
+    {
+      "path": "crates/vize_canon/src/batch/import_rewriter/collect.rs",
+      "sha256": "ffeb52571f40599c767dbd79bd801f3116ab8987667c060e7427c5ceb42ef46a",
+      "blob": "f0a34d4783f23a6fbc072874f30c7a4b82cbdb29",
+      "lines": 363
+    },
+    {
+      "path": "crates/vize_canon/src/batch/import_rewriter/collect/tests.rs",
+      "sha256": "187c8a245521779e25d012ec0847470fdd40152b94fabaed902cb9e41250ec8d",
+      "blob": "49d8fd8940ee31927a58dc34772e8b078ab28893",
+      "lines": 91
+    },
+    {
+      "path": "crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources.rs",
+      "sha256": "266859263c6dd88a814efb8f492309aa13f18ef1443590a2291e3c785daddf06",
+      "blob": "ace075514e77a583d08a1573ca51c6cca2fa9da0",
+      "lines": 301
+    },
+    {
+      "path": "crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources/tests.rs",
+      "sha256": "995674986c1a844b379bc79f4a543fe29c0be1b296d9353bc9935622abcf6820",
+      "blob": "324a11a4feb144317423a9903ee6659f8699162b",
+      "lines": 66
+    }
+  ],
+  "locks": [
+    {
+      "path": "Cargo.lock",
+      "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
+      "blob": "228e54915eba3228858542a1a0ba7a5f0ae62864"
+    },
+    {
+      "path": "crates/vize_incremental/providers/graph/Cargo.lock",
+      "sha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282",
+      "blob": "1ce456d357b27e463b392bbe0ff22357faad5c5b"
+    },
+    {
+      "path": "editors/zed/Cargo.lock",
+      "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
+      "blob": "6de91c7321e7fe899907eca0fd25131e437cd14c"
+    },
+    {
+      "path": "tests/external-consumers/armature-tokenizer/baseline/Cargo.lock",
+      "sha256": "b08b8629d9f0c7cac572624e431cd3a5b2d4f7c861320fbff00191da6f90248f",
+      "blob": "f415a8eef3e5bc9c43ea854b3fe1366e1f089946"
+    },
+    {
+      "path": "tests/formal/creusot/Cargo.lock",
+      "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274",
+      "blob": "a99732ebd84f25c9003379330a8ce402bf22e560"
+    }
+  ],
+  "patchSha256": "4b03ad82dca3a6025525ea55ebc40085c20e5ff5ef21b671d8386f06fe2514ab",
+  "authoredTests": 6,
+  "scope": "No cache/layout/FS/parser-admission/route/budget/API changes. Producer always collects same spans; existing small threshold8 unchanged; small owning path moves accepted strings, large path delegates unchanged borrowed dedup. Source reader consumes guaranteed ordered-unique tuples into existing Arc without redundant filter/clone/hashset. Original38c/helper/holds unchanged."
+}

@@ -1,0 +1,198 @@
+{
+  "scope": "WHOLE executable source review only; no product/native/performance/merge/dispatch qualification",
+  "original": {
+    "source": "2befb5952401231a872aab824c47ad0401b5866e",
+    "tree": "3ff9f743bb5f4be1107c95caf4fe2acdb18895f9",
+    "result": "BLOCKED: native UTF8 single-error control expected wrong error class",
+    "reproduction": {
+      "source": "2befb5952401231a872aab824c47ad0401b5866e",
+      "command": [
+        "/Users/ubugeeei/.vite-plus/js_runtime/node/24.14.0/bin/node",
+        "--test",
+        "--test-name-pattern=malformed native JSON UTF-8",
+        "tests/tooling/tsrx-cli-protocol.test.ts"
+      ],
+      "exitCode": 1,
+      "stdoutSha256": "d992ce9e9f3ed68f113f4ed711b9a059cbc130ca80fc9093f6b76002bc180aea",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "interpretation": "expected reproduction of source preflight blocker; controller cache markers only, no native compiler"
+    }
+  },
+  "reconciledSuccessor": {
+    "source": "383d0956f7e6e2b3e54221424adfe47d66969965",
+    "tree": "82a62b7786cce47a00517d442401cc28c2581a93",
+    "parent": "2befb5952401231a872aab824c47ad0401b5866e",
+    "delta": [
+      "tests/tooling/tsrx-cli-protocol.test.ts",
+      "tools/benchmarks/tsrx-owned-observer-plan.json"
+    ],
+    "deltaSha256": "6ef95f45b7add4189e96b5cee9bdfcc185c8cf28986f5c564f608327cbe3e644",
+    "result": "No remaining concrete source blockers found after the exact two-file repair",
+    "ownerFiniteReceipt": "/tmp/vize-tsrx-single-native-utf8-child-20261203/receipt.json",
+    "ownerFiniteReceiptSha256": "b27a01c9bd5536b82d36d6a6594466b1ebf1fd92093cadefbed1ea5eb12ed8c9",
+    "ownerReportedControls": "targeted native metadata control1/1 and separate local88/88; no duplicate control suite run by this reviewer"
+  },
+  "independentFiniteEvidence": {
+    "symlinkPolicy": {
+      "command": [
+        "/Users/ubugeeei/.vite-plus/js_runtime/node/24.14.0/bin/node",
+        "--input-type=module"
+      ],
+      "exitCode": 0,
+      "programSha256": "843bdaec4c2e266c552584b39d2abe5ba518a7146141810141c090b8b26ac598",
+      "stdoutSha256": "71770383dee10444a274a5d669099f016a236cc425ad7ae40f3df25cc712d547",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "scope": "tiny synthetic cache/controller control only; no compiler/native or actual Vue execution"
+    },
+    "sourceClosure": "source-closure-checks.json"
+  },
+  "protectedSource": {
+    "product": {
+      "source": "5194bd36ce3e19b2d42041028095b97b40ab7ee3",
+      "tree": "c51d73c7ad58ad9306724da6bd0ab92b1a981682",
+      "diffSha256": "a3888429ab238c9cb64d5dc17b6322829c39ea22c6cec615ede044555fecd00d"
+    },
+    "oldPlanSha256": "31cc4c70d0a85305400a362bf8baec5dcccd761ece165c8a000ab2305a45f29a",
+    "newPlanSha256": "3ec28b6ba1ff6020c27bb8fcf4e55b5b68dc824687b63597dfd617e9371b744c",
+    "unchangedPlanKeys": [
+      "source",
+      "correctness",
+      "library",
+      "cli",
+      "nonAcceptance"
+    ],
+    "recipeFileCount": 65,
+    "immutableSharedFileCount": 9,
+    "lockCount": 50,
+    "originalRustObserversUnchanged": true
+  },
+  "actualRecipeHashes": {
+    ".github/workflows/pr-performance-observation.yml": "9f6a7a418be64e04571cfc339531bf154e335940d392c53264f5324599b73c8d",
+    "tests/tooling/fixtures/tsrx-observer/native-cache-7.0.2/clean/.vize-buildinfo/tsconfig.receipt.tsbuildinfo.raw": "40da3cd18f1075ca27d2ea17ce5d42818a525b8967b1cf63194a305cbfc0c723",
+    "tests/tooling/fixtures/tsrx-observer/native-cache-7.0.2/clean/.vize-buildinfo/tsconfig.tsbuildinfo.raw": "e860eda8a17fda053ac7f1e7af3a77febef9d576b6ef8881b7ab749abe6db0fe",
+    "tests/tooling/fixtures/tsrx-observer/native-cache-7.0.2/clean/__vize_helpers.d.ts.raw": "2c0ae45a685c603319b324b5057b278ee216d12e5a5f366ff92c72b6e95409ca",
+    "tests/tooling/fixtures/tsrx-observer/native-cache-7.0.2/clean/__vize_vue_modules.d.ts.raw": "e14058b0c703cd7df25c2b88f9889f993bafb343f51e7f1942192242932d651a",
+    "tests/tooling/fixtures/tsrx-observer/native-cache-7.0.2/clean/full-packet.json.raw": "18d61e0b2660e6d69dd2f4047e157247379843078f84fe0a1640402e9a5d98cf",
+    "tests/tooling/fixtures/tsrx-observer/native-cache-7.0.2/clean/src/App.vue.ts.raw": "ef65bf3fc5147ff06517f88a40eca093522ab67d1d57e7fc17a6e8f28a2c7abc",
+    "tests/tooling/fixtures/tsrx-observer/native-cache-7.0.2/clean/src/libs.ts.raw": "1a03ac72d1bd04f1df514099135d7d5295e506835b092c5a5d6db38be0856ec1",
+    "tests/tooling/fixtures/tsrx-observer/native-cache-7.0.2/clean/tsconfig.json.raw": "1214eab2de44f438b743ff26c674ebaffa2b7ab66b4908fe25ca6a78040a37d9",
+    "tests/tooling/fixtures/tsrx-observer/native-cache-7.0.2/error/tsconfig.receipt.tsbuildinfo.raw": "6a2d0bfda8774d0afd03f06aab5234f2c1996d62af37698f0c7d496bbfb93302",
+    "tests/tooling/fixtures/tsrx-observer/native-cache-7.0.2/error/tsconfig.tsbuildinfo.raw": "e4698cdd948d5cea34a313a77b2e4a16f7293a273fc5136cae72d1c3b2868afd",
+    "tests/tooling/fixtures/tsrx-observer/native-cache-7.0.2/manifest.json": "914479f91c667f0528c75bcdc71add0c41c27e96439928ffdb50edb14708490c",
+    "tests/tooling/tsrx-archive-rescue.test.ts": "5a7843be732cb104804aac6d4a0039a2d596ed4fa638226f9e67f4b42ab7ab69",
+    "tests/tooling/tsrx-build-capture.test.ts": "011cf55f61cc8e141a67f053abad777374dafb8b6d5d167a7a764c27e7bacad6",
+    "tests/tooling/tsrx-cache-lifecycle.test.ts": "fdc2e0d98997ba6dd0f50fa15e94a793c9d1e36adaaffb20e6c9fbb0091ae8d6",
+    "tests/tooling/tsrx-cli-lint-witness.test.ts": "98a62fe740fdb47ccd1fb36ad590789c626aaf82f1a0b388cfdda9ce2b8e94c9",
+    "tests/tooling/tsrx-cli-protocol.test.ts": "2d24317e1481ba1f4515c091820c832b715e88e827d721d3da838f4839a3656b",
+    "tests/tooling/tsrx-native-cache-retention.test.ts": "716d2cbf7860a1ee4b40cdc861478ecb2bddb915f916171694359ab227585dec",
+    "tests/tooling/tsrx-native-context-fixture.ts": "b1db331927dda07fc9b21a2e18fa629461a45d68d633f7191398824000e68a1e",
+    "tests/tooling/tsrx-native-context.test.ts": "a772831e819e218a76d46b6746194b449129d1cc6ccc76ba19ba15420d3205f1",
+    "tests/tooling/tsrx-observer-budget.test.ts": "4778449c36e906743c660c605c76fde7d1a00c1d3efdccc59f42d20ed53d4fce",
+    "tests/tooling/tsrx-owned-process-fixture.ts": "e7c0dc6354e3d40c83e65010db1586af67bae5110e588d9037d5036a7420f0bd",
+    "tests/tooling/tsrx-owned-process.test.ts": "087cf710a3a32bae02dc0ec525253fe39159ef4589c9845472efdb122e03945b",
+    "tests/tooling/tsrx-qualified-cli.test.ts": "deb742a0553d3c499bdb0a9fd827b3ffec61e94fb62c5dce52080484ce2dd01b",
+    "tests/tooling/tsrx-raw-cache-snapshot.test.ts": "2e60653ae8473799a6335980fcb0e3db4b8dfbb007ab9a87d07f7bbe6386c433",
+    "tests/tooling/tsrx-retained-capture.test.ts": "dc7f523827ab219d85ac190fc81ab42e7a97d865685a85218c5ba07ffaf378d0",
+    "tools/benchmarks/scripts/pr-performance-invocation-cache.ts": "6b3e9fb300ca007ce2cfdea501882f067129f1e7c495db8e06fe4d3fe9a3a3c9",
+    "tools/benchmarks/scripts/pr-performance-observation-evidence.ts": "6425b85ef4d79af2b30d6798ca74ff2aea7f5bf835924b95dd297e876833e0cb",
+    "tools/benchmarks/scripts/tsrx-allocation-profile.rs": "e604698b5b55a4b01514921d1ccc9f2e3fc9a45f26c9668e11a8ff19fdc04d89",
+    "tools/benchmarks/scripts/tsrx-allocation-profile.ts": "8c1e87946e3e79749bdbde8af8a24077681d321bfb76fdc0defa23818e90ae36",
+    "tools/benchmarks/scripts/tsrx-build-capture.ts": "48d59186616a3cbb218528d9a74dda97500ef99e32ac8800de0fc0ca68d27279",
+    "tools/benchmarks/scripts/tsrx-cli-build.ts": "2a128e4f272f5d5b6d84964cab916df8e36284f8ee9714908b1fcae62bf11ce0",
+    "tools/benchmarks/scripts/tsrx-cli-check-probe.ts": "1018b61e35748352340993cae0bfed6e524bdb6ce5f8f1c98b41630053f0dfe0",
+    "tools/benchmarks/scripts/tsrx-cli-invocation.ts": "5a6b2aaedcf71f2391dfb9a28cbc1bb1cad4d25905281cfbb9eb36f33157ba6a",
+    "tools/benchmarks/scripts/tsrx-cli-lint-witness.ts": "77566c43d12cdea6d3c3a64b34d1be0e5ced35e4595f035eb037740db1f7e6ef",
+    "tools/benchmarks/scripts/tsrx-cli-native-cache.ts": "456e713ccf57bbb1db620585dfcc298e7e9331772c6ba04af457f7c57c065a60",
+    "tools/benchmarks/scripts/tsrx-cli-packet.ts": "7c310ebc425be3930853f4347c66855f6d866bf455ce11aa20346fa279286147",
+    "tools/benchmarks/scripts/tsrx-cli-profile.ts": "6de5c972a5c34382ae26f093abeebf760f1886c2078a562d778beff2c412ab7e",
+    "tools/benchmarks/scripts/tsrx-cli-schema.ts": "902a83edbf52c4cdcb7d7b76448d301e671da25a533599b061407f8efa363735",
+    "tools/benchmarks/scripts/tsrx-cli-timing.ts": "4fcd87a6404da2e0bf3febe2844a51a3216f711c1905a53f9deee5cbf957db25",
+    "tools/benchmarks/scripts/tsrx-controller-preflight.ts": "805da1145eb7f699f11de2b6f15756f247bae3621df28718bc7ae213cb0b3798",
+    "tools/benchmarks/scripts/tsrx-empty-profile.rs": "933489512ccc60d016e561c94e04072c013705b37a83817eff21e1a88757c9e0",
+    "tools/benchmarks/scripts/tsrx-empty-profile.ts": "8fd8522452606da443a4a576d8c4bc6ce1a0a1220c321dd4b2d7a983a400eae9",
+    "tools/benchmarks/scripts/tsrx-observation/archive-rescue.ts": "07aa3c9ffb1f895c23faff4745dd9542013c174518e38e069bbffceebe0a9145",
+    "tools/benchmarks/scripts/tsrx-observation/cache-lifecycle.ts": "8b032ccb1223a373fc97e12b917f1e1421614ab2933bc40013b303e1fe79ce80",
+    "tools/benchmarks/scripts/tsrx-observation/command.ts": "e3f38c4d7a23f562b6827eaab9203e78e1b4a3b8faedec1c12f512497815ee9f",
+    "tools/benchmarks/scripts/tsrx-observation/control-invocation.ts": "a45080635c9e8c289b9ca9657a8107e4952e47747eb781f8532615b7bcc15337",
+    "tools/benchmarks/scripts/tsrx-observation/control-source-context.ts": "61d9792728c3586411348bd3fbc9d1990fd6efe9c0beaf6eaa4f52377cdd5786",
+    "tools/benchmarks/scripts/tsrx-observation/native-checked-cache.ts": "1e2963ae0dea58f608e8f3a1353adf0caeb9c771c1a454e1c8b819abbd5e35bf",
+    "tools/benchmarks/scripts/tsrx-observation/native-context-protocol.ts": "6ba717caa9f51c9b1064ddb63921f22f689346e2707dffb17c119bd91626a13e",
+    "tools/benchmarks/scripts/tsrx-observation/native-semantic-state.ts": "d2481022c83e32feaebce10461a8a9a99d71c79d65b13b94a200ab7f4eda8e3c",
+    "tools/benchmarks/scripts/tsrx-observation/native-source-context.ts": "eb50830ac08d66b416cecd13677a98e47607816435de1dd6988a5a937d1ec402",
+    "tools/benchmarks/scripts/tsrx-observation/owned-process-group.ts": "3c8213265afacc7a930b19a4b92c7e0319fa3c494805c54aa7699b9beafc4335",
+    "tools/benchmarks/scripts/tsrx-observation/phase-driver.ts": "dabd993b5a71d069ce73be0fed60cbe806bbd01382ef15cbf6ee5fbdbd5f7cec",
+    "tools/benchmarks/scripts/tsrx-observation/plan.ts": "66d0a6a1a001cc995e1fa330d4b148ac4efaa9cdbb257d8460f94aa9ca01cda1",
+    "tools/benchmarks/scripts/tsrx-observation/raw-bytes.ts": "dbf65705639915a35a460d3869c5ee32d1da3d00def5448de7011cef26d72579",
+    "tools/benchmarks/scripts/tsrx-observation/raw-cache-snapshot.ts": "bb9d8f914ca776cc2cfea137c36988d757d73f50ea03cc1ffc03e8ddb1d6eb1d",
+    "tools/benchmarks/scripts/tsrx-observation/retained-process-capture.ts": "486aedf3b86e470b28ce95038a42efd6e73e274cf0997f184d0aaf1c6a2ba66d",
+    "tools/benchmarks/scripts/tsrx-observation/retained-process-guardian.ts": "6174c0d43e52cc589e49fd70b307a2d5545134b3981a68df21b739cb89bee1e9",
+    "tools/benchmarks/scripts/tsrx-observation/schema.ts": "1ccbae941ec024a6ee5865972d62620d2aa7073345f3365383a8cf1ac1d5c647",
+    "tools/benchmarks/scripts/tsrx-observation/work-budget.ts": "77bcc6768bcafb032f21bfc0a7940fcadeb161330f7b6997fffa677e46a975b3",
+    "tools/benchmarks/scripts/tsrx-owned-check-controls.ts": "c5693c1557718c58ab6a2399c08fbfc6c1f75a2419d4550471ee70210682a863",
+    "tools/benchmarks/scripts/tsrx-qualified-cli-parity.ts": "3302ecfce0fe9e52f31463088e23035225dd49193418a4a989420ecb0d8e25d1",
+    "tools/benchmarks/scripts/tsrx-qualified-correctness.ts": "03d9abb8ff37d2f672074cfb7349d7581ac597969126a2aa95de8e9e9d3d7e36",
+    "tools/benchmarks/tsrx-native-context-authority.json": "f3e5fc351d318dc575f48a900280c58cf9ae34a2fe8c3c0f6db47fd71361b738"
+  },
+  "actualSharedHashes": {
+    "tools/benchmarks/scripts/pr-performance-build.test.ts": "893a495d7dcb1ae0f8719b93b8bac3dda0c79e5e54c49aa9cbeb4741c7a7eae5",
+    "tools/benchmarks/scripts/pr-performance-build.ts": "79714d22e1295ccfe334d45546816733c4de12d447fe2dc18c472a8eecd5bbe6",
+    "tools/benchmarks/scripts/pr-performance-invocation-cache.ts": "6b3e9fb300ca007ce2cfdea501882f067129f1e7c495db8e06fe4d3fe9a3a3c9",
+    "tools/benchmarks/scripts/pr-performance-observation-binding.ts": "83483605334bde72afbc7851df30504bd74032f262630e327a6a1a1dee0f077a",
+    "tools/benchmarks/scripts/pr-performance-observation-check.ts": "47ebd81909aa3b92ff5024f2108e5523b4599bcdcbb72483bba5d7e7e418bc95",
+    "tools/benchmarks/scripts/pr-performance-observation-evidence.ts": "6425b85ef4d79af2b30d6798ca74ff2aea7f5bf835924b95dd297e876833e0cb",
+    "tools/benchmarks/scripts/pr-performance-observation-report.ts": "f2f80f6804bae9dfa8cdfd0a25987c70dbc2ea35f17dd6ac24eac5013014bf9b",
+    "tools/benchmarks/scripts/pr-performance-observation.test.ts": "21ea65651fc96b2eb5abc9f8fccdbe78f1aad681ccb078a02280fe5c2514abd5",
+    "tools/benchmarks/scripts/pr-performance-observation.ts": "7fa35de473f5d71635ebd7fc840fe2a87b498305ef7f20548e609321664cfbf0"
+  },
+  "primarySourceHashes": {
+    "crates/vize_canon/src/batch/runtime_deps.rs": {
+      "source": "5194bd36ce3e19b2d42041028095b97b40ab7ee3",
+      "sha256": "d6f3144acabff4f192bce2b10bc3b59952b3ea5919ac65f9c1b311b7f946e4cf"
+    },
+    "crates/vize_canon/src/batch/virtual_project/package_node_modules.rs": {
+      "source": "5194bd36ce3e19b2d42041028095b97b40ab7ee3",
+      "sha256": "2aca2e4425974ccd631977806c525fed69699fe796cf898ac9a15e7449b70157"
+    },
+    "crates/vize_canon/src/batch/virtual_project/materialize_links.rs": {
+      "source": "5194bd36ce3e19b2d42041028095b97b40ab7ee3",
+      "sha256": "33a02ac7de83d68fb94f1c0cdec33c16cbf5b0120f4440ecbc736027da71d103"
+    },
+    "crates/vize_canon/src/batch/virtual_project/materialize_delta.rs": {
+      "source": "5194bd36ce3e19b2d42041028095b97b40ab7ee3",
+      "sha256": "d513abea97ff3089b82cdaf831c09a7c68c0d08333dd4d587c61909708ae87cd"
+    },
+    "crates/vize/src/main.rs": {
+      "source": "5194bd36ce3e19b2d42041028095b97b40ab7ee3",
+      "sha256": "cff2f98a51685e32e1a60c4aa23f98d591fc9a330722b2bcc219f0ca47765604"
+    },
+    ".github/scripts/workflows/pr-performance-observation/generate-identical-public-inputs-and-pin-the-native-runtime.ts": {
+      "source": "383d0956f7e6e2b3e54221424adfe47d66969965",
+      "sha256": "c88b35940c67868c0969fe1df6fa9acb906d41e6b91567e9b3a532a53b32d731"
+    },
+    "tools/benchmarks/scripts/compare-pr-lanes.ts": {
+      "source": "383d0956f7e6e2b3e54221424adfe47d66969965",
+      "sha256": "4aada575c00d7069fd7b8c29f4573a661f1ae43833821d0ff784cbb0b9baa1fb"
+    }
+  },
+  "reviewedChain": [
+    "Workflow dispatch/source pins and independent35m library/60m CLI matrices; first-step immutable deadlines before checkout; all15 action guards, bounded setup, archive/upload caps and source-unavailable refusal path.",
+    "Protected historical plan/source/50-lock corpus and65 recipe hashes, all9 shared helpers; exact product5194/tree/diff; frozen RustSystem and CountedSystem observer bytes.",
+    "Fresh normal default-feature MiMalloc CLI builds and separate System library/allocation builds; expected executable intent, original direct outcome/raw files, separate canonical-image custody before CargoJSON/status admission, source/features/profile/canonical/glibc guards.",
+    "Original18 module packets, no-props/single unused-props edit,100 warmups,9 API alternating wall pairs and3 whole-process Ir pairs; eight workload/control lanes, unchanged Rust timing.",
+    "Distinct allocation observer positive128-byte control, four identical input lanes, three fresh process pairs x three samples =all9 per module/metric; varying/increased counts remain visible with performanceAcceptance=false.",
+    "Normal CLI nine tasks;10 timing pairs5AB/5BA;4 RSS pairs2AB/2BA; block40 TSRX/no-props and5 other; matched A/B,A/A,H/H, fresh and independent twice-primed warm check roots; original widths/affinity/env, whole-case timed admissions and full700 JSON probes.",
+    "Prospective payload clock starts at guardian spawn and ends at direct-close callback before probe/persistence; PID/fsync overlap explicitly included; no AA offsets or historical reinterpretation.",
+    "Raw FD output/direct outcome before decoding/RSS/canonical image interpretation; owned-group residual/unknown/error refusal, bounded finalization, preserved parent-launch/native outcomes and pending cache leases.",
+    "Raw custody preserves all regular members, directories and exact symlink targets; regular native rows never credit external aliases; separate strict timed schema versus narrow checked-clean minimal context.",
+    "Legacy baseline/four exact invalid+repair/full-corpus semantic controls retain authored/config before+after; all10 admissions wait for the whole semantic set; duplicate JSON/UNCACHED/pending/contradictory clean state and incomplete native/source context refuse.",
+    "Native package symlinks persist legitimately in5194 runtime/project mirrors. Tiny synthetic hybrid control confirms healthy Vue-style mirror links are retained without native credit, while alias-only native witnesses refuse. No blanket all-symlink rejection is warranted.",
+    "Archive rescues all validated pending roots including valid CacheLedgerError siblings as individual nondereferencing archives with status/SHA; originals remain; canonical failed-copy images and raw errors survive; supplemental upload contains regular evidence without following aliases."
+  ],
+  "limits": [
+    "Only source inspection, hash/lock closure checks, one exact failing metadata control and one tiny synthetic symlink policy control were performed in this whole review.",
+    "Full91 hosted Linux preflight, actual Rust/native/check/compiler/CLI runs, both performance profiles and archive/upload runtime remain UNRUN here.",
+    "Root and owner reported separate finite controls; those results are not inherited as whole native/performance qualification.",
+    "Reviewer previously authored cache/lifecycle/budget/archive components; this is a fresh whole-composition review and does not replace the root independent read.",
+    "Original2bef failure and all historical performance/merge holds remain preserved."
+  ]
+}

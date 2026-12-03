@@ -1,0 +1,48 @@
+{
+  "schema": "vize.lsp-passive-transport-hook-source.v2",
+  "state": "SOURCE_ONLY_UNPUBLISHED_UNBUILT",
+  "base": "a95ba15433179195eda7cffe67012011c7212158",
+  "baseTree": "424430c20faa919999499369cea4d21b261d17a7",
+  "productionBase": "84748875ab04d3cf114faa33335ebf8f6f8e4150",
+  "source": "93b52c6641d0b9589621a71ba61d0df3ecfe5a11",
+  "tree": "44cfc91235ebb29af43a50f22ec9d882fdc7b887",
+  "ref": "refs/heads/test/lsp-private-buffer-spawn-clock-20261203",
+  "files": [
+    {
+      "path": "tests/tooling/support/lsp/session-process.ts",
+      "bytes": 4538,
+      "sha256": "2948283cf3965ccf8b05e88744f4b9dff44bb363c8306c534330716a4efba4db",
+      "parentSha256": "4e5612081dee0ccc715533f514c632268235cb2301df06c450e40d7bbb473a6a"
+    },
+    {
+      "path": "tests/tooling/support/lsp/session-observation.ts",
+      "bytes": 5651,
+      "sha256": "508d5ec5d0c6e6a7eb0007b341995b6af9ce3519952f37a37e9c6e2143f2b7ca",
+      "parentSha256": "84ba2e6678db8a4fc639b0df6d17755929dc7a850f0a4d40f553a0d8664e9fc1"
+    },
+    {
+      "path": "tests/tooling/lsp-session-observation.test.ts",
+      "bytes": 12924,
+      "sha256": "bd9f3281b25ae66f8fa76579d79b8928befd2806b6d02514b5e5d7e9333faaa3",
+      "parentSha256": "935317b0121a29dc1282139be06cb4150557602b25b94b6440a22f1a78c9a2cd"
+    }
+  ],
+  "patchSha256": "5a975b8fde0ff6768b3c90dce2e1cfa48c4c8457a15d9c185d9cd67dba340e27",
+  "inverseSha256": "8fc606d9e38ae7e583f8de7fb0ee117cf5eae89862fd72aac2f63ac1d6158aa2",
+  "wholeProductionBasePatchSha256": "e9fb8dffc623a64e83d7c5c195c47e8ce8c8dd7b5f300924f01c3fdf2576099d",
+  "inverseRestoresEntireParentTree": "424430c20faa919999499369cea4d21b261d17a7",
+  "heldA95Unchanged": true,
+  "fixes": [
+    "Every exposed Buffer has a fresh exact-size ArrayBuffer, including whole-backing mutation isolation",
+    "Provider/env/options preflight and observer callback happen before separately recorded spawnIntentNs; Node spawn receives only evaluated identifiers after clock"
+  ],
+  "clock": "spawned.spawnIntentNs→closed.ns is Node-before-spawn-invocation→actualstdio-close, not kernel-exclusive lifetime; beforeSpawn callback has separate prehook ns and is excluded from spawnIntentNs",
+  "clientClock": "attempted original frame dispatch before logger/capture/originalwrite, not syscall or write-completion clock",
+  "rustOrCompilerConfigOrLockChanges": false,
+  "runtimeOverlayNotApplied": true,
+  "fullSourceIntegrationTypecheckPending": true,
+  "runtimeFdAdapterImplemented": false,
+  "hostedProof": false,
+  "rootGO": false,
+  "performanceQualified": false
+}

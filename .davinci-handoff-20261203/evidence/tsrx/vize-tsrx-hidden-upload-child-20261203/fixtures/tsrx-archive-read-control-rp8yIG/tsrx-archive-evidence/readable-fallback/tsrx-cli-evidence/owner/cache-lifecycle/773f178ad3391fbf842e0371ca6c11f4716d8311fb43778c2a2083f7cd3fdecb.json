@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "policy": "tsrx-explicit-admission-supported-roots-v1",
+  "root": "/private/var/folders/8k/gm2q62k57yb9h1kmw2kf2tzm0000gn/T/vize-observer-cache-bfa846af-6b98-4199-b7d1-ee87c3f80b41",
+  "parent": "/private/var/folders/8k/gm2q62k57yb9h1kmw2kf2tzm0000gn/T",
+  "ownerPhysical": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/owner",
+  "cwdPhysical": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG",
+  "env": {
+    "VIZE_CANON_CACHE_ROOT": "/private/var/folders/8k/gm2q62k57yb9h1kmw2kf2tzm0000gn/T/vize-observer-cache-bfa846af-6b98-4199-b7d1-ee87c3f80b41/canon",
+    "XDG_CACHE_HOME": "/private/var/folders/8k/gm2q62k57yb9h1kmw2kf2tzm0000gn/T/vize-observer-cache-bfa846af-6b98-4199-b7d1-ee87c3f80b41/xdg",
+    "TMPDIR": "/private/var/folders/8k/gm2q62k57yb9h1kmw2kf2tzm0000gn/T/vize-observer-cache-bfa846af-6b98-4199-b7d1-ee87c3f80b41/tmp",
+    "TMP": "/private/var/folders/8k/gm2q62k57yb9h1kmw2kf2tzm0000gn/T/vize-observer-cache-bfa846af-6b98-4199-b7d1-ee87c3f80b41/tmp",
+    "TEMP": "/private/var/folders/8k/gm2q62k57yb9h1kmw2kf2tzm0000gn/T/vize-observer-cache-bfa846af-6b98-4199-b7d1-ee87c3f80b41/tmp"
+  },
+  "state": "pending",
+  "error": null
+}

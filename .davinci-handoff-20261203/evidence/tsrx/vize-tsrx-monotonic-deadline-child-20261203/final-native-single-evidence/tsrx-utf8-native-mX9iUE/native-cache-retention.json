@@ -1,0 +1,26 @@
+{
+  "complete": false,
+  "rawRetentionComplete": true,
+  "validationComplete": true,
+  "nativeQualified": false,
+  "authority": "strict native schema and paired receipt only; no full packet or command-outcome admission",
+  "rawSnapshot": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/final-native-single-evidence/tsrx-utf8-native-mX9iUE/raw-cache-snapshot.json",
+  "files": [
+    {
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "path": "01.receipt.tsbuildinfo",
+      "bytes": 32,
+      "sha256": "c46f0be4f529c5698c026c2b4e0af53d4755e950b5a8b7e9366fccac6a171490",
+      "key": "retained-second-member",
+      "native": false
+    }
+  ],
+  "failures": [
+    {
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "path": "00.receipt.tsbuildinfo",
+      "stage": "validate",
+      "error": "The encoded data was not valid for encoding utf-8"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "executable": "/Users/ubugeeei/.vite-plus/js_runtime/node/24.14.0/bin/node",
+  "args": [
+    "--test",
+    "--test-reporter=tap",
+    "tests/tooling/tsrx-cli-lint-witness.test.ts",
+    "tests/tooling/tsrx-build-capture.test.ts",
+    "tests/tooling/tsrx-native-cache-retention.test.ts",
+    "tests/tooling/tsrx-raw-cache-snapshot.test.ts",
+    "tests/tooling/tsrx-native-context.test.ts",
+    "tests/tooling/tsrx-native-alias-context.test.ts",
+    "tests/tooling/tsrx-control-outcome.test.ts",
+    "tests/tooling/tsrx-cache-lifecycle.test.ts",
+    "tests/tooling/tsrx-owned-process.test.ts",
+    "tests/tooling/tsrx-retained-capture.test.ts",
+    "tests/tooling/tsrx-observer-budget.test.ts",
+    "tests/tooling/tsrx-archive-rescue.test.ts",
+    "tests/tooling/tsrx-archive-read-failure.test.ts"
+  ],
+  "status": 0,
+  "signal": null,
+  "error": null
+}

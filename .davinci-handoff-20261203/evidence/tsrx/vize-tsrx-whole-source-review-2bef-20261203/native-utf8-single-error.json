@@ -1,0 +1,13 @@
+{
+  "source": "2befb5952401231a872aab824c47ad0401b5866e",
+  "command": [
+    "/Users/ubugeeei/.vite-plus/js_runtime/node/24.14.0/bin/node",
+    "--test",
+    "--test-name-pattern=malformed native JSON UTF-8",
+    "tests/tooling/tsrx-cli-protocol.test.ts"
+  ],
+  "exitCode": 1,
+  "stdoutSha256": "d992ce9e9f3ed68f113f4ed711b9a059cbc130ca80fc9093f6b76002bc180aea",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "interpretation": "expected reproduction of source preflight blocker; controller cache markers only, no native compiler"
+}

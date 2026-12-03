@@ -1,0 +1,882 @@
+{
+  "schema": "vize.tsrx-readable-fallback.v1",
+  "base": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG",
+  "destination": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback",
+  "roots": [
+    "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-protocol-evidence",
+    "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-functional-evidence",
+    "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence",
+    "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-setup-evidence",
+    "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-empty-evidence",
+    "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-empty-evidence-ci-opt",
+    "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-empty-evidence-release"
+  ],
+  "deadlineMs": 1796264864718,
+  "startedAtMs": 1796264804839,
+  "finishedAtMs": 1796264804862,
+  "attempts": [
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-protocol-evidence",
+      "operation": "root",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-protocol-evidence",
+      "operation": "visit",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-protocol-evidence",
+      "operation": "visit/discover",
+      "outcome": "refused",
+      "error": "Error: ENOENT: no such file or directory, lstat '/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-protocol-evidence'"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-functional-evidence",
+      "operation": "root",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-functional-evidence",
+      "operation": "visit",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-functional-evidence",
+      "operation": "visit/discover",
+      "outcome": "refused",
+      "error": "Error: ENOENT: no such file or directory, lstat '/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-functional-evidence'"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence",
+      "operation": "root",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence",
+      "operation": "visit",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence",
+      "operation": "mkdir",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence",
+      "operation": "discover",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence",
+      "operation": "discover",
+      "outcome": "retained",
+      "entries": 5
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/.vize-buildinfo",
+      "operation": "visit",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence/.vize-buildinfo",
+      "operation": "mkdir",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/.vize-buildinfo",
+      "operation": "discover",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/.vize-buildinfo",
+      "operation": "discover",
+      "outcome": "retained",
+      "entries": 1
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/.vize-buildinfo/native-raw.bin",
+      "operation": "visit",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/.vize-buildinfo",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/.vize-buildinfo",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/.vize-buildinfo/native-raw.bin",
+      "operation": "read-open",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence/.vize-buildinfo",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence/.vize-buildinfo/native-raw.bin",
+      "operation": "wx-open",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/.vize-buildinfo/native-raw.bin",
+      "operation": "read",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/.vize-buildinfo/native-raw.bin",
+      "operation": "read",
+      "outcome": "retained",
+      "bytes": 4
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence/.vize-buildinfo/native-raw.bin",
+      "operation": "write",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence/.vize-buildinfo/native-raw.bin",
+      "operation": "write",
+      "outcome": "retained",
+      "bytes": 4
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/.vize-buildinfo/native-raw.bin",
+      "operation": "read",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/.vize-buildinfo/native-raw.bin",
+      "operation": "read",
+      "outcome": "retained",
+      "bytes": 0
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence/.vize-buildinfo/native-raw.bin",
+      "operation": "fsync",
+      "outcome": "retained",
+      "bytes": 4
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence/.vize-buildinfo/native-raw.bin",
+      "operation": "copy",
+      "outcome": "retained",
+      "bytes": 4
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/a-unreadable.bin",
+      "operation": "visit",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/a-unreadable.bin",
+      "operation": "read-open",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/a-unreadable.bin",
+      "operation": "copy",
+      "outcome": "refused",
+      "error": "Error: EACCES: permission denied, open '/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/a-unreadable.bin'"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/owner",
+      "operation": "visit",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence/owner",
+      "operation": "mkdir",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/owner",
+      "operation": "discover",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/owner",
+      "operation": "discover",
+      "outcome": "retained",
+      "entries": 1
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/owner/cache-lifecycle",
+      "operation": "visit",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/owner",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence/owner",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence/owner/cache-lifecycle",
+      "operation": "mkdir",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/owner/cache-lifecycle",
+      "operation": "discover",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/owner/cache-lifecycle",
+      "operation": "discover",
+      "outcome": "retained",
+      "entries": 1
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/owner/cache-lifecycle/773f178ad3391fbf842e0371ca6c11f4716d8311fb43778c2a2083f7cd3fdecb.json",
+      "operation": "visit",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/owner",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/owner/cache-lifecycle",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/owner",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/owner/cache-lifecycle",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/owner/cache-lifecycle/773f178ad3391fbf842e0371ca6c11f4716d8311fb43778c2a2083f7cd3fdecb.json",
+      "operation": "read-open",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence/owner",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence/owner",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence/owner/cache-lifecycle",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence/owner/cache-lifecycle/773f178ad3391fbf842e0371ca6c11f4716d8311fb43778c2a2083f7cd3fdecb.json",
+      "operation": "wx-open",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/owner/cache-lifecycle/773f178ad3391fbf842e0371ca6c11f4716d8311fb43778c2a2083f7cd3fdecb.json",
+      "operation": "read",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/owner/cache-lifecycle/773f178ad3391fbf842e0371ca6c11f4716d8311fb43778c2a2083f7cd3fdecb.json",
+      "operation": "read",
+      "outcome": "retained",
+      "bytes": 1278
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence/owner/cache-lifecycle/773f178ad3391fbf842e0371ca6c11f4716d8311fb43778c2a2083f7cd3fdecb.json",
+      "operation": "write",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence/owner/cache-lifecycle/773f178ad3391fbf842e0371ca6c11f4716d8311fb43778c2a2083f7cd3fdecb.json",
+      "operation": "write",
+      "outcome": "retained",
+      "bytes": 1278
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/owner/cache-lifecycle/773f178ad3391fbf842e0371ca6c11f4716d8311fb43778c2a2083f7cd3fdecb.json",
+      "operation": "read",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/owner/cache-lifecycle/773f178ad3391fbf842e0371ca6c11f4716d8311fb43778c2a2083f7cd3fdecb.json",
+      "operation": "read",
+      "outcome": "retained",
+      "bytes": 0
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence/owner/cache-lifecycle/773f178ad3391fbf842e0371ca6c11f4716d8311fb43778c2a2083f7cd3fdecb.json",
+      "operation": "fsync",
+      "outcome": "retained",
+      "bytes": 1278
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence/owner/cache-lifecycle/773f178ad3391fbf842e0371ca6c11f4716d8311fb43778c2a2083f7cd3fdecb.json",
+      "operation": "copy",
+      "outcome": "retained",
+      "bytes": 1278
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/z-later-status.json",
+      "operation": "visit",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/z-later-status.json",
+      "operation": "read-open",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence/z-later-status.json",
+      "operation": "wx-open",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/z-later-status.json",
+      "operation": "read",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/z-later-status.json",
+      "operation": "read",
+      "outcome": "retained",
+      "bytes": 31
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence/z-later-status.json",
+      "operation": "write",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence/z-later-status.json",
+      "operation": "write",
+      "outcome": "retained",
+      "bytes": 31
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/z-later-status.json",
+      "operation": "read",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/z-later-status.json",
+      "operation": "read",
+      "outcome": "retained",
+      "bytes": 0
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence/z-later-status.json",
+      "operation": "fsync",
+      "outcome": "retained",
+      "bytes": 31
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence/z-later-status.json",
+      "operation": "copy",
+      "outcome": "retained",
+      "bytes": 31
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/z-later-stdout.bin",
+      "operation": "visit",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/z-later-stdout.bin",
+      "operation": "read-open",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence",
+      "operation": "parent",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence/z-later-stdout.bin",
+      "operation": "wx-open",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/z-later-stdout.bin",
+      "operation": "read",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/z-later-stdout.bin",
+      "operation": "read",
+      "outcome": "retained",
+      "bytes": 3
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence/z-later-stdout.bin",
+      "operation": "write",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence/z-later-stdout.bin",
+      "operation": "write",
+      "outcome": "retained",
+      "bytes": 3
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/z-later-stdout.bin",
+      "operation": "read",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/z-later-stdout.bin",
+      "operation": "read",
+      "outcome": "retained",
+      "bytes": 0
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence/z-later-stdout.bin",
+      "operation": "fsync",
+      "outcome": "retained",
+      "bytes": 3
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence/z-later-stdout.bin",
+      "operation": "copy",
+      "outcome": "retained",
+      "bytes": 3
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-setup-evidence",
+      "operation": "root",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-setup-evidence",
+      "operation": "visit",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-setup-evidence",
+      "operation": "visit/discover",
+      "outcome": "refused",
+      "error": "Error: ENOENT: no such file or directory, lstat '/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-setup-evidence'"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-empty-evidence",
+      "operation": "root",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-empty-evidence",
+      "operation": "visit",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-empty-evidence",
+      "operation": "visit/discover",
+      "outcome": "refused",
+      "error": "Error: ENOENT: no such file or directory, lstat '/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-empty-evidence'"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-empty-evidence-ci-opt",
+      "operation": "root",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-empty-evidence-ci-opt",
+      "operation": "visit",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-empty-evidence-ci-opt",
+      "operation": "visit/discover",
+      "outcome": "refused",
+      "error": "Error: ENOENT: no such file or directory, lstat '/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-empty-evidence-ci-opt'"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-empty-evidence-release",
+      "operation": "root",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-empty-evidence-release",
+      "operation": "visit",
+      "outcome": "started"
+    },
+    {
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-empty-evidence-release",
+      "operation": "visit/discover",
+      "outcome": "refused",
+      "error": "Error: ENOENT: no such file or directory, lstat '/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-empty-evidence-release'"
+    }
+  ],
+  "files": [
+    {
+      "source": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/.vize-buildinfo/native-raw.bin",
+      "path": "tsrx-cli-evidence/.vize-buildinfo/native-raw.bin",
+      "destination": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence/.vize-buildinfo/native-raw.bin",
+      "bytes": 4,
+      "sha256": "f8c9750ee41d76a6dc25fa2219c40a4f55430e35798a8c55be86e3ddf831f4aa",
+      "complete": true,
+      "fsynced": true,
+      "sourceMetadataStable": true
+    },
+    {
+      "source": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/owner/cache-lifecycle/773f178ad3391fbf842e0371ca6c11f4716d8311fb43778c2a2083f7cd3fdecb.json",
+      "path": "tsrx-cli-evidence/owner/cache-lifecycle/773f178ad3391fbf842e0371ca6c11f4716d8311fb43778c2a2083f7cd3fdecb.json",
+      "destination": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence/owner/cache-lifecycle/773f178ad3391fbf842e0371ca6c11f4716d8311fb43778c2a2083f7cd3fdecb.json",
+      "bytes": 1278,
+      "sha256": "460cee0ff02376c305b2115e414033af5923b9bc41c1f71e8bc3e32e59d6721a",
+      "complete": true,
+      "fsynced": true,
+      "sourceMetadataStable": true
+    },
+    {
+      "source": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/z-later-status.json",
+      "path": "tsrx-cli-evidence/z-later-status.json",
+      "destination": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence/z-later-status.json",
+      "bytes": 31,
+      "sha256": "e94eb48692e963a3bb44a54a1dc6b11b27a47b86f4ba3491247f9f323d796166",
+      "complete": true,
+      "fsynced": true,
+      "sourceMetadataStable": true
+    },
+    {
+      "source": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/z-later-stdout.bin",
+      "path": "tsrx-cli-evidence/z-later-stdout.bin",
+      "destination": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence/z-later-stdout.bin",
+      "bytes": 3,
+      "sha256": "0fa3e62511779f0398b77cad37b3cc4763bb96253b91fcd61500f8a979ad9920",
+      "complete": true,
+      "fsynced": true,
+      "sourceMetadataStable": true
+    }
+  ],
+  "deadlineExhausted": false,
+  "complete": false,
+  "partial": true,
+  "qualification": false,
+  "originalRootsPreserved": true
+}

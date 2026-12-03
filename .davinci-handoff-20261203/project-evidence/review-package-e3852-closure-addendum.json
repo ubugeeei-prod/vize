@@ -1,0 +1,17 @@
+{
+  "priorReceipt": "/tmp/vize-project-discovery-transactional-evidence/review-package-e3852.json",
+  "priorReceiptUnchanged": true,
+  "source": "e3852fa44af96f0f6e0705e15564def591345e55",
+  "omittedStaticImport": {
+    "path": "tools/benchmarks/scripts/check-gate-plants.mjs",
+    "bytes": 11546,
+    "sha256": "f06cd2381973567c97fa1cd5ef09c8a8be78d1ff01a070d2c42e29761bc9fd3b",
+    "unchangedFromDb35": true,
+    "actualImporters": [
+      ".qualification/semantic-check.ts",
+      ".qualification/semantic-oracle-controls.ts"
+    ]
+  },
+  "correctedStaticExecutableClosureCount": 64,
+  "sourceExecutionOrQualificationCredit": false
+}

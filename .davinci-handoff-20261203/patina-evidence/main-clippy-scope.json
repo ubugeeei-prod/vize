@@ -1,0 +1,37 @@
+{
+  "scope": "actual source command coverage only; main CI green grants no product/runtime credit",
+  "rev": "84748875ab04d3cf114faa33335ebf8f6f8e4150",
+  "rows": [
+    {
+      "path": ".github/scripts/workflows/full-qualification/clippy.sh",
+      "sha256": "bcf7764385d7a11b69539d8356952339bd2daa451780dfaad02630c5224ea0cd",
+      "clippyLines": [
+        "cargo clippy --workspace -- -D warnings -D clippy::wildcard_imports && cargo clippy -p vize_maestro --tests -- -D warnings && node tools/ci/commands/github/check-maestro-feature-contract.ts && node tools/ci/commands/check-workspace-lints.ts --check && node tools/ci/commands/check-skeleton-todos.ts --check"
+      ]
+    },
+    {
+      "path": ".github/workflows/pr-rust-checks.yml",
+      "sha256": "64293feb12d50f31a0208972254a57ab9c69a48fca8faad07d4cbf40206cf5f9",
+      "clippyLines": [
+        "        run: node tools/support/compat/github/run-affected-rust.ts \"$RUNNER_TEMP/rust-plan.json\" cargo clippy @packages@ --profile ci -- -D warnings -D clippy::wildcard_imports"
+      ]
+    },
+    {
+      "path": ".github/workflows/rust-pr-target-seed.yml",
+      "sha256": "10b2358dd95ee73ed67a2fe67ba09d186974dd520071df1b955de5fd21d44479",
+      "clippyLines": [
+        "        run: node tools/support/compat/github/run-affected-rust.ts \"$RUNNER_TEMP/rust-plan.json\" cargo clippy @packages@ --profile ci -- -D warnings -D clippy::wildcard_imports"
+      ]
+    },
+    {
+      "path": ".github/CONTRIBUTING.md",
+      "sha256": "44e33b81fdfecdd9a74b0d985582b729f695cbc6579fa3755d8958b7581998a1",
+      "clippyLines": [
+        "`cargo clippy --workspace -- -D warnings -D clippy::wildcard_imports` and the maestro test targets",
+        "with `cargo clippy -p vize_maestro --tests -- -D warnings`."
+      ]
+    }
+  ],
+  "patinaTestFlagsAbsentFromOrdinaryCommands": true,
+  "focusedB9RetainsFullLibTests": true
+}

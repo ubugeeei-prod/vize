@@ -1,0 +1,22 @@
+{
+  "command": [
+    "shasum",
+    "-a",
+    "256",
+    "--",
+    "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/cache-roots/773f178ad3391fbf842e0371ca6c11f4716d8311fb43778c2a2083f7cd3fdecb.tgz"
+  ],
+  "cwd": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG",
+  "phase": "archive",
+  "timeoutMs": 54958,
+  "qualified": false,
+  "status": 0,
+  "signal": null,
+  "error": null,
+  "nativeError": null,
+  "directClosed": true,
+  "pid": 98879,
+  "elapsedNs": 21889459,
+  "clockId": "tsrx-node-hrtime-before-payload-spawn-to-direct-close-v1",
+  "residualAtClose": false
+}

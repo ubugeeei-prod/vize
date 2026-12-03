@@ -1,0 +1,142 @@
+{
+  "schema": "vize.lsp.raw-wire-local-validation.v1",
+  "state": "LOCAL_SYNTHETIC_STATIC_ONLY",
+  "node": {
+    "path": "/opt/homebrew/Cellar/node/25.8.1_1/bin/node",
+    "realpath": "/opt/homebrew/Cellar/node/25.8.1_1/bin/node",
+    "version": "v25.8.1",
+    "v8": "14.1.146.11-node.21",
+    "platform": "darwin",
+    "arch": "arm64"
+  },
+  "receipts": [
+    {
+      "command": {
+        "name": "tests",
+        "executable": "/opt/homebrew/Cellar/node/25.8.1_1/bin/node",
+        "argv": [
+          "--test",
+          "--test-isolation=none",
+          "--test-reporter=tap",
+          "source/tests/tooling/lsp-session-raw-capture.test.ts"
+        ],
+        "cwd": "/private/tmp/vize-lsp-raw-wire-stability-fix-20261203"
+      },
+      "startedAtMs": 1796268518993,
+      "finishedAtMs": 1796268520529,
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdout": {
+        "path": "/private/tmp/vize-lsp-raw-wire-stability-fix-20261203/local-final/tests.stdout.bin",
+        "bytes": 10577,
+        "sha256": "5401a316b84e84be05b0465c4072d290224c73f13d409f803cbad8714a9d0ce5"
+      },
+      "stderr": {
+        "path": "/private/tmp/vize-lsp-raw-wire-stability-fix-20261203/local-final/tests.stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "command": {
+        "name": "strict-ts7",
+        "executable": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/node_modules/.pnpm/@typescript+typescript-darwin-arm64@7.0.2/node_modules/@typescript/typescript-darwin-arm64/lib/tsc",
+        "argv": [
+          "--project",
+          "tsconfig.json"
+        ],
+        "cwd": "/private/tmp/vize-lsp-raw-wire-stability-fix-20261203"
+      },
+      "startedAtMs": 1796268520537,
+      "finishedAtMs": 1796268520844,
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdout": {
+        "path": "/private/tmp/vize-lsp-raw-wire-stability-fix-20261203/local-final/strict-ts7.stdout.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "path": "/private/tmp/vize-lsp-raw-wire-stability-fix-20261203/local-final/strict-ts7.stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "command": {
+        "name": "lint",
+        "executable": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/node_modules/.bin/oxlint",
+        "argv": [
+          "--deny-warnings",
+          "/private/tmp/vize-lsp-raw-wire-stability-fix-20261203/raw-wire.ts",
+          "/private/tmp/vize-lsp-raw-wire-stability-fix-20261203/raw-wire.test.ts",
+          "/private/tmp/vize-lsp-raw-wire-stability-fix-20261203/compose-raw.ts",
+          "/private/tmp/vize-lsp-raw-wire-stability-fix-20261203/validate-local.ts",
+          "/private/tmp/vize-lsp-raw-wire-stability-fix-20261203/source/tests/tooling/support/lsp/session-observation.ts",
+          "/private/tmp/vize-lsp-raw-wire-stability-fix-20261203/source/tests/tooling/support/lsp/session-raw-capture.ts",
+          "/private/tmp/vize-lsp-raw-wire-stability-fix-20261203/source/tests/tooling/lsp-session-raw-capture.test.ts"
+        ],
+        "cwd": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues"
+      },
+      "startedAtMs": 1796268520849,
+      "finishedAtMs": 1796268520914,
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdout": {
+        "path": "/private/tmp/vize-lsp-raw-wire-stability-fix-20261203/local-final/lint.stdout.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "path": "/private/tmp/vize-lsp-raw-wire-stability-fix-20261203/local-final/lint.stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "command": {
+        "name": "format",
+        "executable": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/node_modules/.bin/oxfmt",
+        "argv": [
+          "--check",
+          "/private/tmp/vize-lsp-raw-wire-stability-fix-20261203/raw-wire.ts",
+          "/private/tmp/vize-lsp-raw-wire-stability-fix-20261203/raw-wire.test.ts",
+          "/private/tmp/vize-lsp-raw-wire-stability-fix-20261203/compose-raw.ts",
+          "/private/tmp/vize-lsp-raw-wire-stability-fix-20261203/validate-local.ts",
+          "/private/tmp/vize-lsp-raw-wire-stability-fix-20261203/source/tests/tooling/support/lsp/session-observation.ts",
+          "/private/tmp/vize-lsp-raw-wire-stability-fix-20261203/source/tests/tooling/support/lsp/session-raw-capture.ts",
+          "/private/tmp/vize-lsp-raw-wire-stability-fix-20261203/source/tests/tooling/lsp-session-raw-capture.test.ts",
+          "/private/tmp/vize-lsp-raw-wire-stability-fix-20261203/tsconfig.json"
+        ],
+        "cwd": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues"
+      },
+      "startedAtMs": 1796268520919,
+      "finishedAtMs": 1796268521039,
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdout": {
+        "path": "/private/tmp/vize-lsp-raw-wire-stability-fix-20261203/local-final/format.stdout.bin",
+        "bytes": 111,
+        "sha256": "3922a519e946afcb241333e387857498c0271fc0b28e23b6dbe0c50e536f721d"
+      },
+      "stderr": {
+        "path": "/private/tmp/vize-lsp-raw-wire-stability-fix-20261203/local-final/format.stderr.bin",
+        "bytes": 91,
+        "sha256": "01f25de219844d53f81b996d6b73e782203533bfc6eba81e44b98acc0039ad42"
+      }
+    }
+  ],
+  "exactFrozenMirroredGitSourceTested": true,
+  "expectedControls": 44,
+  "actualTests": 44,
+  "actualPass": 44,
+  "actualSkipped": 0,
+  "hostedProof": false,
+  "realOSServerExecuted": false,
+  "runtimeOverlayApplied": false,
+  "performanceQualified": false
+}

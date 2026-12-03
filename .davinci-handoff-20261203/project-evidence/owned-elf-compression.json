@@ -1,0 +1,39 @@
+{
+  "restoreHelper": "/tmp/vize-project-discovery-safe-evidence/restore-owned-elfs.ts",
+  "records": [
+    {
+      "file": "/tmp/vize-project-discovery-safe-evidence/attempt-46953042604/base-vize",
+      "compressed": "/tmp/vize-project-discovery-safe-evidence/attempt-46953042604/base-vize.gz",
+      "bytes": 68251736,
+      "sha256": "e00332293e26c220dfb04eace16d8f687f7c4c4c3889e53a6e1087f4df069cae",
+      "mode": 365,
+      "mtimeMs": 1796214286000,
+      "officialZip": "/tmp/vize-project-discovery-safe-evidence/artifact-15657008244.zip",
+      "officialZipSha256": "c1b0a2c41af334378d2cfe29936a8733548897c5f8debb5e2108212ab3d1de72",
+      "officialZipFreshRehash": true,
+      "completeGunzipRoundTrip": true,
+      "gzip": {
+        "bytes": 29939374,
+        "sha256": "32b9e024683d3992aac5acbaf895f7813dfa3b4beb24547b9b95b608ee622180"
+      },
+      "plainRemoved": true
+    },
+    {
+      "file": "/tmp/vize-project-discovery-safe-evidence/attempt-46953042604/head-vize",
+      "compressed": "/tmp/vize-project-discovery-safe-evidence/attempt-46953042604/head-vize.gz",
+      "bytes": 68251736,
+      "sha256": "fcab8b01c5d2fd54ef8b84ca16ac37d5a0a26831958d84798fbec6ff7d4ec275",
+      "mode": 365,
+      "mtimeMs": 1796214736000,
+      "officialZip": "/tmp/vize-project-discovery-safe-evidence/artifact-15657008244.zip",
+      "officialZipSha256": "c1b0a2c41af334378d2cfe29936a8733548897c5f8debb5e2108212ab3d1de72",
+      "officialZipFreshRehash": true,
+      "completeGunzipRoundTrip": true,
+      "gzip": {
+        "bytes": 29939903,
+        "sha256": "0f58f299dd0ee05547f1b5c0dc7e648c758d1521989d62c7be3f2126a2df29e0"
+      },
+      "plainRemoved": true
+    }
+  ]
+}

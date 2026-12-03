@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "complete": true,
+  "rawRetentionComplete": true,
+  "nativeQualified": false,
+  "authority": "physical raw bytes and membership only; no cache JSON or native schema validation",
+  "files": [
+    {
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "path": "00.receipt.tsbuildinfo",
+      "original": "/private/var/folders/8k/gm2q62k57yb9h1kmw2kf2tzm0000gn/T/vize-observer-cache-1675ab49-244e-459c-a9f9-3590acf50ffa/canon/00.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/final-native-single-evidence/tsrx-utf8-native-mX9iUE/VIZE_CANON_CACHE_ROOT/00.receipt.tsbuildinfo",
+      "bytes": 11,
+      "sha256": "d37c911bf9c4b9be6ea47525b0eb3681a6c6b8a25c0b77cddfb3db48321e2287"
+    },
+    {
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "path": "01.receipt.tsbuildinfo",
+      "original": "/private/var/folders/8k/gm2q62k57yb9h1kmw2kf2tzm0000gn/T/vize-observer-cache-1675ab49-244e-459c-a9f9-3590acf50ffa/canon/01.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/final-native-single-evidence/tsrx-utf8-native-mX9iUE/VIZE_CANON_CACHE_ROOT/01.receipt.tsbuildinfo",
+      "bytes": 32,
+      "sha256": "c46f0be4f529c5698c026c2b4e0af53d4755e950b5a8b7e9366fccac6a171490"
+    }
+  ],
+  "members": [
+    {
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "path": "",
+      "original": "/private/var/folders/8k/gm2q62k57yb9h1kmw2kf2tzm0000gn/T/vize-observer-cache-1675ab49-244e-459c-a9f9-3590acf50ffa/canon",
+      "retained": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/final-native-single-evidence/tsrx-utf8-native-mX9iUE/VIZE_CANON_CACHE_ROOT",
+      "kind": "directory",
+      "copied": true,
+      "verified": null,
+      "linkTargetBase64": null,
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "path": "00.receipt.tsbuildinfo",
+      "original": "/private/var/folders/8k/gm2q62k57yb9h1kmw2kf2tzm0000gn/T/vize-observer-cache-1675ab49-244e-459c-a9f9-3590acf50ffa/canon/00.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/final-native-single-evidence/tsrx-utf8-native-mX9iUE/VIZE_CANON_CACHE_ROOT/00.receipt.tsbuildinfo",
+      "kind": "regular",
+      "copied": true,
+      "verified": true,
+      "linkTargetBase64": null,
+      "bytes": 11,
+      "sha256": "d37c911bf9c4b9be6ea47525b0eb3681a6c6b8a25c0b77cddfb3db48321e2287"
+    },
+    {
+      "root": "VIZE_CANON_CACHE_ROOT",
+      "path": "01.receipt.tsbuildinfo",
+      "original": "/private/var/folders/8k/gm2q62k57yb9h1kmw2kf2tzm0000gn/T/vize-observer-cache-1675ab49-244e-459c-a9f9-3590acf50ffa/canon/01.receipt.tsbuildinfo",
+      "retained": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/final-native-single-evidence/tsrx-utf8-native-mX9iUE/VIZE_CANON_CACHE_ROOT/01.receipt.tsbuildinfo",
+      "kind": "regular",
+      "copied": true,
+      "verified": true,
+      "linkTargetBase64": null,
+      "bytes": 32,
+      "sha256": "c46f0be4f529c5698c026c2b4e0af53d4755e950b5a8b7e9366fccac6a171490"
+    },
+    {
+      "root": "XDG_CACHE_HOME",
+      "path": "",
+      "original": "/private/var/folders/8k/gm2q62k57yb9h1kmw2kf2tzm0000gn/T/vize-observer-cache-1675ab49-244e-459c-a9f9-3590acf50ffa/xdg",
+      "retained": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/final-native-single-evidence/tsrx-utf8-native-mX9iUE/XDG_CACHE_HOME",
+      "kind": "directory",
+      "copied": true,
+      "verified": null,
+      "linkTargetBase64": null,
+      "bytes": null,
+      "sha256": null
+    },
+    {
+      "root": "TMPDIR",
+      "path": "",
+      "original": "/private/var/folders/8k/gm2q62k57yb9h1kmw2kf2tzm0000gn/T/vize-observer-cache-1675ab49-244e-459c-a9f9-3590acf50ffa/tmp",
+      "retained": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/final-native-single-evidence/tsrx-utf8-native-mX9iUE/TMPDIR",
+      "kind": "directory",
+      "copied": true,
+      "verified": null,
+      "linkTargetBase64": null,
+      "bytes": null,
+      "sha256": null
+    }
+  ],
+  "failures": []
+}

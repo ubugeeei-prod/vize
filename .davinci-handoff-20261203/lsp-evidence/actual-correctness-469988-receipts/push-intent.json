@@ -1,0 +1,14 @@
+{
+  "expectedSource": "a1d4a8405e3fc414a9388b99297e89bd17ad6cbd",
+  "expectedDriver": "8590408a6aec1683eff9e89c65fecfb3f265d63d",
+  "command": "git",
+  "args": [
+    "push",
+    "--atomic",
+    "origin",
+    "refs/heads/fix/canon-occurrence-reference-20261203:refs/heads/fix/canon-occurrence-reference-20261203",
+    "refs/heads/test/lsp-uncached-op-ref-correctness-20261203:refs/heads/test/lsp-uncached-op-ref-correctness-20261203"
+  ],
+  "started": "2026-12-02T23:54:34.850Z",
+  "authorization": "root approved ONE corrected correctness campaign; publish BOTH frozen refs atomically if possible; no unchanged retry"
+}

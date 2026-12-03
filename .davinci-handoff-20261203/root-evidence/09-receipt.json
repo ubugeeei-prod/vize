@@ -1,0 +1,95 @@
+{
+  "schema": "vize.dtoSiblingSourceProof.v1",
+  "base": "11fea29c3fbf279106a8231bc6148cb6389961f2",
+  "baseTree": "fa73b9ccda3dec4235afc47e6fa5a51ac543f944",
+  "head": "e508e947d46d959870693db54540aa40829c22ec",
+  "tree": "acd0be4d16f9d7fde9b1e9232e0176fc39cb53ee",
+  "diffArgv": [
+    "diff",
+    "--binary",
+    "--full-index",
+    "--no-ext-diff",
+    "--no-renames",
+    "11fea29c3fbf279106a8231bc6148cb6389961f2",
+    "e508e947d46d959870693db54540aa40829c22ec"
+  ],
+  "patchBytes": 49414,
+  "patchSha256": "1bed05a6555578d01ebea02a4e7a16c5d89d183964356b299b3b26a079fe48fd",
+  "inverseTree": "fa73b9ccda3dec4235afc47e6fa5a51ac543f944",
+  "locks": [
+    {
+      "path": "Cargo.lock",
+      "bytes": 133130,
+      "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941"
+    },
+    {
+      "path": "crates/vize_incremental/providers/graph/Cargo.lock",
+      "bytes": 47549,
+      "sha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282"
+    },
+    {
+      "path": "editors/zed/Cargo.lock",
+      "bytes": 20547,
+      "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726"
+    },
+    {
+      "path": "tests/formal/creusot/Cargo.lock",
+      "bytes": 7508,
+      "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "tests/tooling/native-beta-sibling-exit-provenance.test.ts",
+      "bytes": 7386,
+      "sha256": "ffabeb0b4a443353ae07c5a21ca1941f6f9fe1e7449a2fb878868c567c45210e"
+    },
+    {
+      "path": "tests/tooling/native-beta-sibling-exit-warning.test.ts",
+      "bytes": 10095,
+      "sha256": "bcbdaf942d5806d8a1de2e203a2239fffdebe67c15684988ea5493534401c4ec"
+    },
+    {
+      "path": "tests/tooling/support/native-beta-dto/historical-registered-unavailable-root-warning.ts",
+      "bytes": 10316,
+      "sha256": "5dfe8edf2ea22c9b09c322c3e52b3a7e56354505dfdb73b1eb2736430852b8ea"
+    },
+    {
+      "path": "tests/tooling/support/native-beta-dto/native-completion-order.ts",
+      "bytes": 7851,
+      "sha256": "f69a42a2ac02a87f6ef4055aefc9670d8cb7684adbb6470fa8d3d74193a90b4b"
+    },
+    {
+      "path": "tests/tooling/support/native-beta-dto/native-exit-warning-window.ts",
+      "bytes": 3347,
+      "sha256": "9a32d00dc50d0cc16c9db5df3eda68408b5ed6bf452991f986f2b96f9661da41"
+    },
+    {
+      "path": "tests/tooling/support/native-beta-dto/native-io.ts",
+      "bytes": 28758,
+      "sha256": "d82e48111f76fe11359b8dc174b5d872b472d6859725376ba23a82ddf80e3cf0"
+    },
+    {
+      "path": "tests/tooling/support/native-beta-dto/stable-watcher-boundary.ts",
+      "bytes": 18575,
+      "sha256": "cb230f848064f730b6a0dc321341a4f36ed5db92bdbc233cd507ff4fbe7db36d"
+    },
+    {
+      "path": "tests/tooling/support/native-beta-sibling-exit-warning-fixture.ts",
+      "bytes": 5397,
+      "sha256": "1cb12bfc85514fc950c8f5418e4fcb7b149c8a704b1becfa01ac9008c2cb50d9"
+    }
+  ],
+  "strictValidationReceipt": "/tmp/vize-dto-sibling-layout-validation-20261203/receipt.json",
+  "strongerStrictPassed": true,
+  "passedAdjacentControls": 57,
+  "splitTestCaseBodySha256": "9c8cfe0ed01669054bb66284cda6630ccabe5a3ba0f40a539688a836eb3703fa",
+  "oldThreeDiagnosticRawReceipt": "/tmp/vize-dto-sibling-source-validation-20261203/receipt.json",
+  "typeOnlyJavaScriptEquivalenceReceipt": "/tmp/vize-dto-sibling-type-only-validation-20261203/receipt.json",
+  "oldOwnerMintExploitReceipt": "/tmp/vize-dto-bbef-owner-mint-review-20261203/receipt.json",
+  "prior300ClearanceWithdrawn": true,
+  "prior300FailureReproducer": "/tmp/vize-dto-300-independent-review-20261203/failed-write-premint.mjs",
+  "rustExecuted": false,
+  "published": false,
+  "newCi": false
+}

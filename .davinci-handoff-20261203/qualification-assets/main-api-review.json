@@ -1,0 +1,901 @@
+{
+  "schema": "vize.checkjs.main-source-api-comparison.v1",
+  "mode": "read-only source and Git metadata",
+  "cwd": "/private/tmp/vize-checkjs-admitted-context-20261203",
+  "refs": {
+    "main": {
+      "head": "84748875ab04d3cf114faa33335ebf8f6f8e4150",
+      "tree": "add7217ffd1c8beb386602e032ce8339d9984269"
+    },
+    "de46": {
+      "head": "de46a57b25f796c1b494ec12f0011c130f19c954",
+      "tree": "690f5adef2ca50a1a10f1eeb1be70fc913b0d94b"
+    },
+    "source3b": {
+      "head": "3b551e342945928d30eefa600089b880e593c1d1",
+      "tree": "14e95781669b5b647f26ce83f1b1fe351657b329"
+    },
+    "sourceU": {
+      "head": "6dc3813cb5555d05734e9f2548983d6aaae03d12",
+      "tree": "eea42d159366b24c3565acf7b97e64a898712c8a"
+    }
+  },
+  "sourceRows": [
+    {
+      "path": "davinci/vize_l1/src/embed/authored_program/declarations.rs",
+      "versions": {
+        "main": null,
+        "de46": {
+          "object": "1b16a9651cf00a9995a929da4ce179f4575f5f34",
+          "type": "blob",
+          "bytes": 8205,
+          "sha256": "b3733a68dac289fb33046c041347d0d1fb006a7e80e5ebb26374f5548e8555bf"
+        },
+        "source3b": {
+          "object": "4c97237e831b379e3863296ee30dfb7a0f7b100e",
+          "type": "blob",
+          "bytes": 8365,
+          "sha256": "21d9b18a1a3f4f75421619ea5ccd12babe4e2abe0183a773a8b156e676b73937"
+        },
+        "sourceU": {
+          "object": "4c97237e831b379e3863296ee30dfb7a0f7b100e",
+          "type": "blob",
+          "bytes": 8365,
+          "sha256": "21d9b18a1a3f4f75421619ea5ccd12babe4e2abe0183a773a8b156e676b73937"
+        }
+      }
+    },
+    {
+      "path": "davinci/vize_l1/src/embed/authored_program/declarations/admitted.rs",
+      "versions": {
+        "main": null,
+        "de46": null,
+        "source3b": {
+          "object": "6a3460210c0be4b90c6b026232873d10d3f3dda0",
+          "type": "blob",
+          "bytes": 4498,
+          "sha256": "71acfd1506afa84afb8d2f3d0da4c96057969db50bfd54718d28b617058554ae"
+        },
+        "sourceU": {
+          "object": "6a3460210c0be4b90c6b026232873d10d3f3dda0",
+          "type": "blob",
+          "bytes": 4498,
+          "sha256": "71acfd1506afa84afb8d2f3d0da4c96057969db50bfd54718d28b617058554ae"
+        }
+      }
+    },
+    {
+      "path": "davinci/vize_l1/src/embed/authored_program/declarations/admitted/tests.rs",
+      "versions": {
+        "main": null,
+        "de46": null,
+        "source3b": {
+          "object": "257d9024cccbd837b034a947ebe35bc56b141371",
+          "type": "blob",
+          "bytes": 6849,
+          "sha256": "5dcd5b56ffd5a277f7be2d4f2a653b42f5e67d9ea1fff5cbb47baa03fd4853cf"
+        },
+        "sourceU": {
+          "object": "257d9024cccbd837b034a947ebe35bc56b141371",
+          "type": "blob",
+          "bytes": 6849,
+          "sha256": "5dcd5b56ffd5a277f7be2d4f2a653b42f5e67d9ea1fff5cbb47baa03fd4853cf"
+        }
+      }
+    },
+    {
+      "path": "davinci/vize_l1_to_l2/Cargo.toml",
+      "versions": {
+        "main": {
+          "object": "97e175f762e0053375ea96f2421f459b35ef628e",
+          "type": "blob",
+          "bytes": 6151,
+          "sha256": "dd8bd5de6eab1029e1e02144977553a06d69ae4b1cb34db3d56790cda2cfd7f6"
+        },
+        "de46": {
+          "object": "9b6e4baecae71e4d1b6f7d9dada6ce99246a57aa",
+          "type": "blob",
+          "bytes": 6294,
+          "sha256": "de01444c948449bd48aaa21a31f76b1598c5ffe65d200d1b5bbad90892543136"
+        },
+        "source3b": {
+          "object": "7ea9729116713876ac76d0aaf1b4eac0b2843f2a",
+          "type": "blob",
+          "bytes": 6489,
+          "sha256": "fcabf7f258d9faddbd9e2a87aafbc89646a3382efde42ba4c182e02f5bf7fc68"
+        },
+        "sourceU": {
+          "object": "7ea9729116713876ac76d0aaf1b4eac0b2843f2a",
+          "type": "blob",
+          "bytes": 6489,
+          "sha256": "fcabf7f258d9faddbd9e2a87aafbc89646a3382efde42ba4c182e02f5bf7fc68"
+        }
+      }
+    },
+    {
+      "path": "davinci/vize_l1_to_l2/src/lib.rs",
+      "versions": {
+        "main": {
+          "object": "4b591f1adf6214d386c6776c91f117e1e0578de4",
+          "type": "blob",
+          "bytes": 3727,
+          "sha256": "8260897e24f01753c74d0e965d9d06a759abd84dc67dcbb8f5c63186bf9ac51d"
+        },
+        "de46": {
+          "object": "b1def5e4e837a1d3791c34c8d960138ea3bdf51d",
+          "type": "blob",
+          "bytes": 3751,
+          "sha256": "33b99c47899dbe054c00f986374a824c99bc2d9bc3357fd134d1ce3ac71dcfa2"
+        },
+        "source3b": {
+          "object": "e3a52cb86a7948f078b39d4d172638862e3f5307",
+          "type": "blob",
+          "bytes": 3832,
+          "sha256": "de0d4e34389c406021755d0dbb0f7f1b1384857c8adc53a7bc122d025eab69cc"
+        },
+        "sourceU": {
+          "object": "e3a52cb86a7948f078b39d4d172638862e3f5307",
+          "type": "blob",
+          "bytes": 3832,
+          "sha256": "de0d4e34389c406021755d0dbb0f7f1b1384857c8adc53a7bc122d025eab69cc"
+        }
+      }
+    },
+    {
+      "path": "davinci/vize_l1_to_l2/src/original_script_context.rs",
+      "versions": {
+        "main": null,
+        "de46": null,
+        "source3b": {
+          "object": "f1f5106d0f038fc4fc13789c856796a7c418e2a8",
+          "type": "blob",
+          "bytes": 4124,
+          "sha256": "6427b252f24e668741fa19d30ffafd73682d9493475d0d020d7eb335cc929891"
+        },
+        "sourceU": {
+          "object": "f1f5106d0f038fc4fc13789c856796a7c418e2a8",
+          "type": "blob",
+          "bytes": 4124,
+          "sha256": "6427b252f24e668741fa19d30ffafd73682d9493475d0d020d7eb335cc929891"
+        }
+      }
+    },
+    {
+      "path": "davinci/vize_l1_to_l2/src/original_script_context/admitted.rs",
+      "versions": {
+        "main": null,
+        "de46": null,
+        "source3b": {
+          "object": "4a8012e82ad9534883955c8d2f59f3a0613e762b",
+          "type": "blob",
+          "bytes": 5722,
+          "sha256": "d10f9b955af16a7b128a5f6e0712e2b3b83b8dd61a014bca294bff1867c55bb3"
+        },
+        "sourceU": {
+          "object": "4a8012e82ad9534883955c8d2f59f3a0613e762b",
+          "type": "blob",
+          "bytes": 5722,
+          "sha256": "d10f9b955af16a7b128a5f6e0712e2b3b83b8dd61a014bca294bff1867c55bb3"
+        }
+      }
+    },
+    {
+      "path": "davinci/vize_l1_to_l2/src/original_script_context/admitted/tests.rs",
+      "versions": {
+        "main": null,
+        "de46": null,
+        "source3b": {
+          "object": "7e4d90c0fb9f19d8c1893788058959ff12907793",
+          "type": "blob",
+          "bytes": 5804,
+          "sha256": "0a6141d833a6e96d4125a5c2c1e671b9e63ecc636807768b02d7e34bafd7d102"
+        },
+        "sourceU": {
+          "object": "7e4d90c0fb9f19d8c1893788058959ff12907793",
+          "type": "blob",
+          "bytes": 5804,
+          "sha256": "0a6141d833a6e96d4125a5c2c1e671b9e63ecc636807768b02d7e34bafd7d102"
+        }
+      }
+    },
+    {
+      "path": "davinci/vize_l1_to_l2/src/original_script_context/source.rs",
+      "versions": {
+        "main": null,
+        "de46": null,
+        "source3b": {
+          "object": "46c60ae3d45bd4d07cc4317a3fa86c5d46196d7e",
+          "type": "blob",
+          "bytes": 5864,
+          "sha256": "1bc2ddcfb63335dcefe4e4bff36b053adbd22c2a2ae572611d2b9a73f7e32cd7"
+        },
+        "sourceU": {
+          "object": "46c60ae3d45bd4d07cc4317a3fa86c5d46196d7e",
+          "type": "blob",
+          "bytes": 5864,
+          "sha256": "1bc2ddcfb63335dcefe4e4bff36b053adbd22c2a2ae572611d2b9a73f7e32cd7"
+        }
+      }
+    },
+    {
+      "path": "davinci/vize_l1_to_l2/src/original_script_context/source/tests.rs",
+      "versions": {
+        "main": null,
+        "de46": null,
+        "source3b": {
+          "object": "1a21c049aae1acc1a56a7b8140df8284783b68f7",
+          "type": "blob",
+          "bytes": 4356,
+          "sha256": "de5b1b8e0bf59c7af1259986643398609da8bff8e44a439993a4fa1252d29ec4"
+        },
+        "sourceU": {
+          "object": "1a21c049aae1acc1a56a7b8140df8284783b68f7",
+          "type": "blob",
+          "bytes": 4356,
+          "sha256": "de5b1b8e0bf59c7af1259986643398609da8bff8e44a439993a4fa1252d29ec4"
+        }
+      }
+    },
+    {
+      "path": "davinci/vize_l1_to_l2/src/original_script_context/tests.rs",
+      "versions": {
+        "main": null,
+        "de46": null,
+        "source3b": {
+          "object": "d92cf5902275b2145df2e8d56b98c003a2ffc7dd",
+          "type": "blob",
+          "bytes": 6165,
+          "sha256": "2766be133e4f23c12d9624117abb1998c53dd1df23c8ff4c11bbc49fcd3692db"
+        },
+        "sourceU": {
+          "object": "d92cf5902275b2145df2e8d56b98c003a2ffc7dd",
+          "type": "blob",
+          "bytes": 6165,
+          "sha256": "2766be133e4f23c12d9624117abb1998c53dd1df23c8ff4c11bbc49fcd3692db"
+        }
+      }
+    },
+    {
+      "path": "davinci/vize_l2/src/analysis.rs",
+      "versions": {
+        "main": {
+          "object": "ead36c602e6afc83bcae856b8c745a078cd20774",
+          "type": "blob",
+          "bytes": 515,
+          "sha256": "0bbb7734523899de4c30450dd7975b47aa40480740f00292e77ef7f1f32af7b3"
+        },
+        "de46": {
+          "object": "c595c902f97a15c277081cadc0f76a58a32e4fd7",
+          "type": "blob",
+          "bytes": 537,
+          "sha256": "75011f89c671c6d2fda5f9277783e1d4b81a3ecf94b68520552f9a28d9475c1c"
+        },
+        "source3b": {
+          "object": "5ee3639a8b0c608b9c1ae958c38742edb1d8db7f",
+          "type": "blob",
+          "bytes": 561,
+          "sha256": "4a37a9318edd0ecd288bee35689b34a9556496deb801695b2315ea98b18472a0"
+        },
+        "sourceU": {
+          "object": "5ee3639a8b0c608b9c1ae958c38742edb1d8db7f",
+          "type": "blob",
+          "bytes": 561,
+          "sha256": "4a37a9318edd0ecd288bee35689b34a9556496deb801695b2315ea98b18472a0"
+        }
+      }
+    },
+    {
+      "path": "davinci/vize_l2/src/analysis/script_context.rs",
+      "versions": {
+        "main": null,
+        "de46": null,
+        "source3b": {
+          "object": "6332028c408f69cfaf03ec4d3d5af409a3d5dc9f",
+          "type": "blob",
+          "bytes": 1046,
+          "sha256": "bdfd433f7744f7bf5313c29a38c27a99ea48e92579b551abe48fcf8bbb33aacb"
+        },
+        "sourceU": {
+          "object": "6332028c408f69cfaf03ec4d3d5af409a3d5dc9f",
+          "type": "blob",
+          "bytes": 1046,
+          "sha256": "bdfd433f7744f7bf5313c29a38c27a99ea48e92579b551abe48fcf8bbb33aacb"
+        }
+      }
+    }
+  ],
+  "supportingRows": [
+    {
+      "path": "Cargo.toml",
+      "versions": {
+        "main": {
+          "object": "5756852ed8e17cfc39b85cbac4ba3bcb70a03859",
+          "type": "blob",
+          "bytes": 14589,
+          "sha256": "4047594d097b1e84faaef5b925cb799bc8e75db47a92a8d66e1ae89851b1c83d"
+        },
+        "de46": {
+          "object": "5756852ed8e17cfc39b85cbac4ba3bcb70a03859",
+          "type": "blob",
+          "bytes": 14589,
+          "sha256": "4047594d097b1e84faaef5b925cb799bc8e75db47a92a8d66e1ae89851b1c83d"
+        },
+        "source3b": {
+          "object": "5756852ed8e17cfc39b85cbac4ba3bcb70a03859",
+          "type": "blob",
+          "bytes": 14589,
+          "sha256": "4047594d097b1e84faaef5b925cb799bc8e75db47a92a8d66e1ae89851b1c83d"
+        },
+        "sourceU": {
+          "object": "5756852ed8e17cfc39b85cbac4ba3bcb70a03859",
+          "type": "blob",
+          "bytes": 14589,
+          "sha256": "4047594d097b1e84faaef5b925cb799bc8e75db47a92a8d66e1ae89851b1c83d"
+        }
+      },
+      "allFourObjectEqual": true
+    },
+    {
+      "path": ".cargo/clippy.toml",
+      "versions": {
+        "main": {
+          "object": "4991966c942206537183b82a835b0cd554652735",
+          "type": "blob",
+          "bytes": 2176,
+          "sha256": "41414a896111fe945ecb793c45885d16d2fb9bf974af48da3033e07c22140122"
+        },
+        "de46": {
+          "object": "4991966c942206537183b82a835b0cd554652735",
+          "type": "blob",
+          "bytes": 2176,
+          "sha256": "41414a896111fe945ecb793c45885d16d2fb9bf974af48da3033e07c22140122"
+        },
+        "source3b": {
+          "object": "4991966c942206537183b82a835b0cd554652735",
+          "type": "blob",
+          "bytes": 2176,
+          "sha256": "41414a896111fe945ecb793c45885d16d2fb9bf974af48da3033e07c22140122"
+        },
+        "sourceU": {
+          "object": "4991966c942206537183b82a835b0cd554652735",
+          "type": "blob",
+          "bytes": 2176,
+          "sha256": "41414a896111fe945ecb793c45885d16d2fb9bf974af48da3033e07c22140122"
+        }
+      },
+      "allFourObjectEqual": true
+    },
+    {
+      "path": "davinci/vize_l0/src/lib.rs",
+      "versions": {
+        "main": {
+          "object": "c2a9e4f30e8f58d5388698c9329818c05f5c01d4",
+          "type": "blob",
+          "bytes": 3602,
+          "sha256": "7f1c26b73c1bed1fffb53ff9c6b00fe038ae23b2e9e7677b99fa60f6334f5d82"
+        },
+        "de46": {
+          "object": "c2a9e4f30e8f58d5388698c9329818c05f5c01d4",
+          "type": "blob",
+          "bytes": 3602,
+          "sha256": "7f1c26b73c1bed1fffb53ff9c6b00fe038ae23b2e9e7677b99fa60f6334f5d82"
+        },
+        "source3b": {
+          "object": "c2a9e4f30e8f58d5388698c9329818c05f5c01d4",
+          "type": "blob",
+          "bytes": 3602,
+          "sha256": "7f1c26b73c1bed1fffb53ff9c6b00fe038ae23b2e9e7677b99fa60f6334f5d82"
+        },
+        "sourceU": {
+          "object": "c2a9e4f30e8f58d5388698c9329818c05f5c01d4",
+          "type": "blob",
+          "bytes": 3602,
+          "sha256": "7f1c26b73c1bed1fffb53ff9c6b00fe038ae23b2e9e7677b99fa60f6334f5d82"
+        }
+      },
+      "allFourObjectEqual": true
+    },
+    {
+      "path": "davinci/vize_l0/src/source_frame.rs",
+      "versions": {
+        "main": {
+          "object": "6a5c3bb57e8b7ec2d78154f0234386ed0ac5eef7",
+          "type": "blob",
+          "bytes": 8720,
+          "sha256": "595c478044b4aac838a267e4ac5ff09b1b8be2d0a8e3dac93876199f321748b0"
+        },
+        "de46": {
+          "object": "6a5c3bb57e8b7ec2d78154f0234386ed0ac5eef7",
+          "type": "blob",
+          "bytes": 8720,
+          "sha256": "595c478044b4aac838a267e4ac5ff09b1b8be2d0a8e3dac93876199f321748b0"
+        },
+        "source3b": {
+          "object": "6a5c3bb57e8b7ec2d78154f0234386ed0ac5eef7",
+          "type": "blob",
+          "bytes": 8720,
+          "sha256": "595c478044b4aac838a267e4ac5ff09b1b8be2d0a8e3dac93876199f321748b0"
+        },
+        "sourceU": {
+          "object": "6a5c3bb57e8b7ec2d78154f0234386ed0ac5eef7",
+          "type": "blob",
+          "bytes": 8720,
+          "sha256": "595c478044b4aac838a267e4ac5ff09b1b8be2d0a8e3dac93876199f321748b0"
+        }
+      },
+      "allFourObjectEqual": true
+    },
+    {
+      "path": "davinci/vize_l0/src/string_builder.rs",
+      "versions": {
+        "main": {
+          "object": "2affcc8a48a35a92bbb75be83dd5aa71e381014d",
+          "type": "blob",
+          "bytes": 4501,
+          "sha256": "dcd718f32d0a43a284ad3a2d48da8a83d06567c636f1fe92764cc9dc08a59fb2"
+        },
+        "de46": {
+          "object": "2affcc8a48a35a92bbb75be83dd5aa71e381014d",
+          "type": "blob",
+          "bytes": 4501,
+          "sha256": "dcd718f32d0a43a284ad3a2d48da8a83d06567c636f1fe92764cc9dc08a59fb2"
+        },
+        "source3b": {
+          "object": "2affcc8a48a35a92bbb75be83dd5aa71e381014d",
+          "type": "blob",
+          "bytes": 4501,
+          "sha256": "dcd718f32d0a43a284ad3a2d48da8a83d06567c636f1fe92764cc9dc08a59fb2"
+        },
+        "sourceU": {
+          "object": "2affcc8a48a35a92bbb75be83dd5aa71e381014d",
+          "type": "blob",
+          "bytes": 4501,
+          "sha256": "dcd718f32d0a43a284ad3a2d48da8a83d06567c636f1fe92764cc9dc08a59fb2"
+        }
+      },
+      "allFourObjectEqual": true
+    },
+    {
+      "path": "davinci/vize_l1/Cargo.toml",
+      "versions": {
+        "main": {
+          "object": "51346251a742ba50d0bf67ae6597dd30e0959e18",
+          "type": "blob",
+          "bytes": 3576,
+          "sha256": "ffc093df4c7e0b45052eba6f151f057051f52930614cfe4c3feca98b6ec9c9f8"
+        },
+        "de46": {
+          "object": "51346251a742ba50d0bf67ae6597dd30e0959e18",
+          "type": "blob",
+          "bytes": 3576,
+          "sha256": "ffc093df4c7e0b45052eba6f151f057051f52930614cfe4c3feca98b6ec9c9f8"
+        },
+        "source3b": {
+          "object": "51346251a742ba50d0bf67ae6597dd30e0959e18",
+          "type": "blob",
+          "bytes": 3576,
+          "sha256": "ffc093df4c7e0b45052eba6f151f057051f52930614cfe4c3feca98b6ec9c9f8"
+        },
+        "sourceU": {
+          "object": "51346251a742ba50d0bf67ae6597dd30e0959e18",
+          "type": "blob",
+          "bytes": 3576,
+          "sha256": "ffc093df4c7e0b45052eba6f151f057051f52930614cfe4c3feca98b6ec9c9f8"
+        }
+      },
+      "allFourObjectEqual": true
+    },
+    {
+      "path": "upstream/forks/oxc_parser",
+      "versions": {
+        "main": {
+          "object": "07133521ca6b4e6225ec0b22c9768c8b0c665509",
+          "type": "tree"
+        },
+        "de46": {
+          "object": "07133521ca6b4e6225ec0b22c9768c8b0c665509",
+          "type": "tree"
+        },
+        "source3b": {
+          "object": "07133521ca6b4e6225ec0b22c9768c8b0c665509",
+          "type": "tree"
+        },
+        "sourceU": {
+          "object": "07133521ca6b4e6225ec0b22c9768c8b0c665509",
+          "type": "tree"
+        }
+      },
+      "allFourObjectEqual": true
+    },
+    {
+      "path": "davinci/vize_l1/src/embed/source.rs",
+      "versions": {
+        "main": {
+          "object": "f392df72250fef5301c155e6c3ab37654fac7729",
+          "type": "blob",
+          "bytes": 10336,
+          "sha256": "cb4b7c82e6d9cd462cfd914b94bc6b526d5c032fa080c974d677a307292fe9ba"
+        },
+        "de46": {
+          "object": "f392df72250fef5301c155e6c3ab37654fac7729",
+          "type": "blob",
+          "bytes": 10336,
+          "sha256": "cb4b7c82e6d9cd462cfd914b94bc6b526d5c032fa080c974d677a307292fe9ba"
+        },
+        "source3b": {
+          "object": "f392df72250fef5301c155e6c3ab37654fac7729",
+          "type": "blob",
+          "bytes": 10336,
+          "sha256": "cb4b7c82e6d9cd462cfd914b94bc6b526d5c032fa080c974d677a307292fe9ba"
+        },
+        "sourceU": {
+          "object": "f392df72250fef5301c155e6c3ab37654fac7729",
+          "type": "blob",
+          "bytes": 10336,
+          "sha256": "cb4b7c82e6d9cd462cfd914b94bc6b526d5c032fa080c974d677a307292fe9ba"
+        }
+      },
+      "allFourObjectEqual": true
+    },
+    {
+      "path": "davinci/vize_l1/src/embed/source",
+      "versions": {
+        "main": {
+          "object": "17543b7845bec379ec2b15bc047fd8fba6e088e2",
+          "type": "tree"
+        },
+        "de46": {
+          "object": "17543b7845bec379ec2b15bc047fd8fba6e088e2",
+          "type": "tree"
+        },
+        "source3b": {
+          "object": "17543b7845bec379ec2b15bc047fd8fba6e088e2",
+          "type": "tree"
+        },
+        "sourceU": {
+          "object": "17543b7845bec379ec2b15bc047fd8fba6e088e2",
+          "type": "tree"
+        }
+      },
+      "allFourObjectEqual": true
+    },
+    {
+      "path": "davinci/vize_l1/src/embed/syntax.rs",
+      "versions": {
+        "main": {
+          "object": "94d2b9959748e0378b5b1890c703a56a7f12fa92",
+          "type": "blob",
+          "bytes": 9094,
+          "sha256": "a94c7a5fed3d388958de6084499ab424505d4f0c29e308ff66f470bc7b489220"
+        },
+        "de46": {
+          "object": "94d2b9959748e0378b5b1890c703a56a7f12fa92",
+          "type": "blob",
+          "bytes": 9094,
+          "sha256": "a94c7a5fed3d388958de6084499ab424505d4f0c29e308ff66f470bc7b489220"
+        },
+        "source3b": {
+          "object": "94d2b9959748e0378b5b1890c703a56a7f12fa92",
+          "type": "blob",
+          "bytes": 9094,
+          "sha256": "a94c7a5fed3d388958de6084499ab424505d4f0c29e308ff66f470bc7b489220"
+        },
+        "sourceU": {
+          "object": "94d2b9959748e0378b5b1890c703a56a7f12fa92",
+          "type": "blob",
+          "bytes": 9094,
+          "sha256": "a94c7a5fed3d388958de6084499ab424505d4f0c29e308ff66f470bc7b489220"
+        }
+      },
+      "allFourObjectEqual": true
+    },
+    {
+      "path": "davinci/vize_l1/src/embed/syntax",
+      "versions": {
+        "main": {
+          "object": "fbc3ff01dfd8fcde9387795ec7688e24d90e144f",
+          "type": "tree"
+        },
+        "de46": {
+          "object": "fbc3ff01dfd8fcde9387795ec7688e24d90e144f",
+          "type": "tree"
+        },
+        "source3b": {
+          "object": "fbc3ff01dfd8fcde9387795ec7688e24d90e144f",
+          "type": "tree"
+        },
+        "sourceU": {
+          "object": "fbc3ff01dfd8fcde9387795ec7688e24d90e144f",
+          "type": "tree"
+        }
+      },
+      "allFourObjectEqual": true
+    },
+    {
+      "path": "davinci/vize_l1/src/container/vue/descriptor.rs",
+      "versions": {
+        "main": {
+          "object": "62dd859e71b39168bb3fb33b01e70ac036833381",
+          "type": "blob",
+          "bytes": 14283,
+          "sha256": "ac8191cf1cba837f4586f9b47e4c11948ef7a527535204cbd932c42eca0b080a"
+        },
+        "de46": {
+          "object": "62dd859e71b39168bb3fb33b01e70ac036833381",
+          "type": "blob",
+          "bytes": 14283,
+          "sha256": "ac8191cf1cba837f4586f9b47e4c11948ef7a527535204cbd932c42eca0b080a"
+        },
+        "source3b": {
+          "object": "62dd859e71b39168bb3fb33b01e70ac036833381",
+          "type": "blob",
+          "bytes": 14283,
+          "sha256": "ac8191cf1cba837f4586f9b47e4c11948ef7a527535204cbd932c42eca0b080a"
+        },
+        "sourceU": {
+          "object": "62dd859e71b39168bb3fb33b01e70ac036833381",
+          "type": "blob",
+          "bytes": 14283,
+          "sha256": "ac8191cf1cba837f4586f9b47e4c11948ef7a527535204cbd932c42eca0b080a"
+        }
+      },
+      "allFourObjectEqual": true
+    },
+    {
+      "path": "davinci/vize_l1/src/container/vue/descriptor",
+      "versions": {
+        "main": {
+          "object": "5fb6ae7c1f764942546bc5b64447531404eb68e0",
+          "type": "tree"
+        },
+        "de46": {
+          "object": "5fb6ae7c1f764942546bc5b64447531404eb68e0",
+          "type": "tree"
+        },
+        "source3b": {
+          "object": "5fb6ae7c1f764942546bc5b64447531404eb68e0",
+          "type": "tree"
+        },
+        "sourceU": {
+          "object": "5fb6ae7c1f764942546bc5b64447531404eb68e0",
+          "type": "tree"
+        }
+      },
+      "allFourObjectEqual": true
+    },
+    {
+      "path": "davinci/vize_l1_to_l2/src/native_file.rs",
+      "versions": {
+        "main": {
+          "object": "398a2b70a96454c87f2c5f4ab910967fca1c8c6f",
+          "type": "blob",
+          "bytes": 4856,
+          "sha256": "4cd42b4cfd48443edb592400c71f3057e98306b98233bc6f885014b0890e877b"
+        },
+        "de46": {
+          "object": "398a2b70a96454c87f2c5f4ab910967fca1c8c6f",
+          "type": "blob",
+          "bytes": 4856,
+          "sha256": "4cd42b4cfd48443edb592400c71f3057e98306b98233bc6f885014b0890e877b"
+        },
+        "source3b": {
+          "object": "398a2b70a96454c87f2c5f4ab910967fca1c8c6f",
+          "type": "blob",
+          "bytes": 4856,
+          "sha256": "4cd42b4cfd48443edb592400c71f3057e98306b98233bc6f885014b0890e877b"
+        },
+        "sourceU": {
+          "object": "398a2b70a96454c87f2c5f4ab910967fca1c8c6f",
+          "type": "blob",
+          "bytes": 4856,
+          "sha256": "4cd42b4cfd48443edb592400c71f3057e98306b98233bc6f885014b0890e877b"
+        }
+      },
+      "allFourObjectEqual": true
+    },
+    {
+      "path": "davinci/vize_l1_to_l2/src/native_file",
+      "versions": {
+        "main": {
+          "object": "c447a10c21e5b5eec7e48c670fc3c9fa911757b9",
+          "type": "tree"
+        },
+        "de46": {
+          "object": "c447a10c21e5b5eec7e48c670fc3c9fa911757b9",
+          "type": "tree"
+        },
+        "source3b": {
+          "object": "c447a10c21e5b5eec7e48c670fc3c9fa911757b9",
+          "type": "tree"
+        },
+        "sourceU": {
+          "object": "c447a10c21e5b5eec7e48c670fc3c9fa911757b9",
+          "type": "tree"
+        }
+      },
+      "allFourObjectEqual": true
+    },
+    {
+      "path": "davinci/vize_l1_to_l2/src/vue_file.rs",
+      "versions": {
+        "main": {
+          "object": "0dbb3519cdfa1edfd2102ae597c156a097fb6842",
+          "type": "blob",
+          "bytes": 10774,
+          "sha256": "fb2a7603ae7f4407c8a876ce293150ae2d24a8eb582769bbd8c0eac35fe49788"
+        },
+        "de46": {
+          "object": "0dbb3519cdfa1edfd2102ae597c156a097fb6842",
+          "type": "blob",
+          "bytes": 10774,
+          "sha256": "fb2a7603ae7f4407c8a876ce293150ae2d24a8eb582769bbd8c0eac35fe49788"
+        },
+        "source3b": {
+          "object": "0dbb3519cdfa1edfd2102ae597c156a097fb6842",
+          "type": "blob",
+          "bytes": 10774,
+          "sha256": "fb2a7603ae7f4407c8a876ce293150ae2d24a8eb582769bbd8c0eac35fe49788"
+        },
+        "sourceU": {
+          "object": "0dbb3519cdfa1edfd2102ae597c156a097fb6842",
+          "type": "blob",
+          "bytes": 10774,
+          "sha256": "fb2a7603ae7f4407c8a876ce293150ae2d24a8eb582769bbd8c0eac35fe49788"
+        }
+      },
+      "allFourObjectEqual": true
+    },
+    {
+      "path": "davinci/vize_l1_to_l2/src/vue_file",
+      "versions": {
+        "main": {
+          "object": "829a6cac40aebb9da25e52374c0de2fb6bbc2c9b",
+          "type": "tree"
+        },
+        "de46": {
+          "object": "829a6cac40aebb9da25e52374c0de2fb6bbc2c9b",
+          "type": "tree"
+        },
+        "source3b": {
+          "object": "829a6cac40aebb9da25e52374c0de2fb6bbc2c9b",
+          "type": "tree"
+        },
+        "sourceU": {
+          "object": "829a6cac40aebb9da25e52374c0de2fb6bbc2c9b",
+          "type": "tree"
+        }
+      },
+      "allFourObjectEqual": true
+    },
+    {
+      "path": "davinci/vize_l2/src/file.rs",
+      "versions": {
+        "main": {
+          "object": "f68f811a6c1c1b9b7469d72c3a932592983ffded",
+          "type": "blob",
+          "bytes": 10195,
+          "sha256": "78f3173eb1da12c214cfbde8bf2a84d289f839c3aa1cf05ea5b23467e4ded374"
+        },
+        "de46": {
+          "object": "f68f811a6c1c1b9b7469d72c3a932592983ffded",
+          "type": "blob",
+          "bytes": 10195,
+          "sha256": "78f3173eb1da12c214cfbde8bf2a84d289f839c3aa1cf05ea5b23467e4ded374"
+        },
+        "source3b": {
+          "object": "f68f811a6c1c1b9b7469d72c3a932592983ffded",
+          "type": "blob",
+          "bytes": 10195,
+          "sha256": "78f3173eb1da12c214cfbde8bf2a84d289f839c3aa1cf05ea5b23467e4ded374"
+        },
+        "sourceU": {
+          "object": "f68f811a6c1c1b9b7469d72c3a932592983ffded",
+          "type": "blob",
+          "bytes": 10195,
+          "sha256": "78f3173eb1da12c214cfbde8bf2a84d289f839c3aa1cf05ea5b23467e4ded374"
+        }
+      },
+      "allFourObjectEqual": true
+    },
+    {
+      "path": "davinci/vize_l2/src/file",
+      "versions": {
+        "main": {
+          "object": "4c60262430ac5d589533a28e86decda5e4bc9f76",
+          "type": "tree"
+        },
+        "de46": {
+          "object": "4c60262430ac5d589533a28e86decda5e4bc9f76",
+          "type": "tree"
+        },
+        "source3b": {
+          "object": "4c60262430ac5d589533a28e86decda5e4bc9f76",
+          "type": "tree"
+        },
+        "sourceU": {
+          "object": "4c60262430ac5d589533a28e86decda5e4bc9f76",
+          "type": "tree"
+        }
+      },
+      "allFourObjectEqual": true
+    }
+  ],
+  "laws": {
+    "typesAndOriginalOwnerApi": {
+      "equal": true,
+      "sha256": "6d6ab6b6ad73583ea5d9b5ba7b4c94a0a894d76d323194216786fb6356d80d5a"
+    },
+    "declarationVisitor": {
+      "equal": true,
+      "sha256": "37bd631851cd723e41a0fa5d5105f87bb1a8688aa06f729daeb3043f22faf9d7"
+    },
+    "sharedStatementWalk": {
+      "equal": true,
+      "sha256": "45deacb7502fd1c636fa776fba5114cb9fafd39d6ff536822d6411e7ed619f9e",
+      "transform": "dedent main body; change for-loop source to same borrowed Program; append observe(statement) after existing match"
+    },
+    "movedStatementModule": {
+      "equal": true,
+      "mainSha256": "b084d31c671ab1ed41db46af372428e35d8b11e5d6fdcce87101ef29942b958f",
+      "movedSha256": "ad84ee3e191907198890153451926f9a3344602170354dc0c31b870f0ec47e33",
+      "transform": "only replace and reorder test AuthoredProgram import to crate::; all production bodies/tests exact"
+    }
+  },
+  "recommendedOriginalPaths": [
+    "davinci/vize_l1/src/embed/authored_program/declarations.rs",
+    "davinci/vize_l1/src/embed/authored_program/declarations/admitted.rs",
+    "davinci/vize_l1/src/embed/authored_program/declarations/admitted/tests.rs",
+    "davinci/vize_l1_to_l2/Cargo.toml",
+    "davinci/vize_l1_to_l2/src/lib.rs",
+    "davinci/vize_l1_to_l2/src/original_script_context.rs",
+    "davinci/vize_l1_to_l2/src/original_script_context/admitted.rs",
+    "davinci/vize_l1_to_l2/src/original_script_context/admitted/tests.rs",
+    "davinci/vize_l1_to_l2/src/original_script_context/source.rs",
+    "davinci/vize_l1_to_l2/src/original_script_context/source/tests.rs",
+    "davinci/vize_l1_to_l2/src/original_script_context/tests.rs",
+    "davinci/vize_l2/src/analysis.rs",
+    "davinci/vize_l2/src/analysis/script_context.rs"
+  ],
+  "recommendedPrerequisitePaths": [
+    "davinci/vize_l1/src/embed/authored_program.rs",
+    "davinci/vize_l1/src/embed/authored_program/declarations/statement.rs",
+    "davinci/vize_l2/src/query/script.rs",
+    "davinci/vize_l2/src/query/script/declaration.rs",
+    "davinci/vize_l2/src/query/script/tests.rs"
+  ],
+  "recommendedTotalPathCount": 18,
+  "compositionInstructions": [
+    "Use main as base only after root confirms exact intended pin and lock version discrepancy.",
+    "Extract only original-javascript-context feature block, cfg original_script_context module, and analysis::script_context line; copying whole U common files would import missing script-effect-queries/script_effects/effect_graph prerequisites.",
+    "Add L1 declarations module connection and moved statement module; keep main L2 public API through same exact reexports and leave literal-assignments plus existing tests enabled.",
+    "Add explicit VariableDeclarationKind and AuthoredProgram imports in L2 query/script/tests.rs; its main test bodies currently depend on removed private parent imports.",
+    "Keep parser-source-only setup and whole-File-admitted context separate. No NativeSelectedSetupSfc gate change, new parse, synthesized Program, checking-policy/type/emission authority or product default activation.",
+    "Keep all four main lockfiles unchanged unless root explicitly chooses another legal source base. No effect graph/shared_program/serde/script-effect migration or 122-file baseline style repair."
+  ],
+  "ownFourLintFixProposal": {
+    "status": "not applied",
+    "files": [
+      {
+        "path": "davinci/vize_l1/src/embed/authored_program/declarations/admitted/tests.rs",
+        "formatLine": 11,
+        "sliceLine": 15
+      },
+      {
+        "path": "davinci/vize_l1_to_l2/src/original_script_context/tests.rs",
+        "formatLine": 17,
+        "sliceLine": 21
+      }
+    ],
+    "mechanism": "cstr! retains exact same format literal/output bytes; source.as_str().get(range).expect(specific fixture boundary) retains same root slice and fails on invalid boundary at actual test assertion boundary; add cstr import only; no fixture/assertion/name/lint changes"
+  },
+  "limitations": [
+    "No source edits, checkout/index changes, commits, Rust/Cargo, Actions or product execution.",
+    "No typecheck/runtime/native/performance qualification is inferred from byte-identical supporting source or static traversal proof.",
+    "Existing main declaration test macro/slice lint issues must remain honestly reported if strict requested feature checks expose them; no broad repair authorization."
+  ],
+  "inventory": {
+    "path": "/tmp/vize-checkjs-keep-going-inventory-20261203/inventory.json",
+    "sha256": "248a2b42cf2666c5b2e76c3f0507584e5ea9e8fee4904bdb153cec63389ac392",
+    "allFiveFailuresRemainFailed": true
+  }
+}

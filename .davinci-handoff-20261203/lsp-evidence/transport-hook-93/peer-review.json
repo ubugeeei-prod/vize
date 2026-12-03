@@ -1,0 +1,14 @@
+{
+  "reviewer": "reachable_parallel_review",
+  "source": "93b52c6641d0b9589621a71ba61d0df3ecfe5a11",
+  "readOnly": true,
+  "parentTreeAnd3SourcesAndWholePatchInverseIndependentlyVerified": true,
+  "closedFindings": [
+    "whole backing ArrayBuffer alias isolation",
+    "provider preflight and callback excluded from separate actual spawn intent"
+  ],
+  "noNewConcreteBlockerInNarrowCorrection": true,
+  "executedTests": false,
+  "fullModuleGraphOrLinuxOrRuntimeCaptureQualification": false,
+  "rootGO": false
+}

@@ -1,0 +1,239 @@
+{
+  "scope": "SOURCE ONLY; no Rust compilation/execution/build/push/dispatch/adoption or performance credit",
+  "base": "0ac919354085e686c71c6c08a63b145704e8ad24",
+  "head": "ece7a7e8b0954e5c46c127fa0b17594012e37901",
+  "tree": "d3f1e060fcc1af8768bffabdf1bc4473ea118f3b",
+  "changedPaths": [
+    "davinci/vize_l2/src/artifact/builder/semantic.rs",
+    "davinci/vize_l2/src/artifact/builder/semantic/tests.rs",
+    "davinci/vize_l2/src/attribute_text.rs"
+  ],
+  "sourcePatchSha256": "94bf0adcc9c2627cfeace546fc517ec1a3131ce534e09a3f742fcde0b57a2f30",
+  "inverse": "00bfcef394ee2311ec503e40483968ca3f5c57d2",
+  "locks": 48,
+  "manifests": 77,
+  "old13TestBodiesPreserved": [
+    {
+      "name": "zero_change_identity_and_boolean_headers_require_the_actual_rooted_slots",
+      "sha256": "63d69c1cb1a669b9ade7d231f6587563f4677242c1949a543530a7dc0e219a99",
+      "ignored": false,
+      "mechanicalPrivateFieldAddition": false
+    },
+    {
+      "name": "foreign_equal_and_copied_attributes_cannot_read_identity_or_changed_text",
+      "sha256": "83a045602275a4111ad40aca18f558af3205ecc1801d3ed37891b232ae6365ad",
+      "ignored": false,
+      "mechanicalPrivateFieldAddition": false
+    },
+    {
+      "name": "final_slots_survive_prepared_vector_growth_nested_close_and_owner_move",
+      "sha256": "8b984ac60c2224f28ac59ebd67afc8bf842908b353311ed6991e476482bd947f",
+      "ignored": false,
+      "mechanicalPrivateFieldAddition": false
+    },
+    {
+      "name": "raw_conversion_allows_mutation_but_returns_only_the_ordinary_artifact",
+      "sha256": "2db9c4cdcbcfcb0a1885409a218e2d284fda0ac7b4d8ded822bd77a26ad76595",
+      "ignored": false,
+      "mechanicalPrivateFieldAddition": false
+    },
+    {
+      "name": "a_missing_staged_slot_permanently_poisoned_close_cannot_publish_identity",
+      "sha256": "8eeb46054ca79e3ccb7cb03d7588a5cd73fd0fb52b995878a1bf521e396523c1",
+      "ignored": false,
+      "mechanicalPrivateFieldAddition": true
+    },
+    {
+      "name": "ignored_invalid_producer_results_permanently_block_the_semantic_finish",
+      "sha256": "f3b37b3d53d80e66a415a12e0b333eca3e8469a3299cc488088bb468b9952eee",
+      "ignored": false,
+      "mechanicalPrivateFieldAddition": false
+    },
+    {
+      "name": "caught_nested_unwind_cannot_certify_an_unclosed_identity_header",
+      "sha256": "666a0232a6a9092bcdbdb87209a2b1ad176719407c09e34177071a3e190b8cc0",
+      "ignored": false,
+      "mechanicalPrivateFieldAddition": false
+    },
+    {
+      "name": "an_ignored_nested_error_blocks_publication_even_when_the_outer_close_succeeds",
+      "sha256": "0c95d5bf2159dfc21fdab29ffe2e52f55f2ee657224871f78a20e1ae8305bd9c",
+      "ignored": false,
+      "mechanicalPrivateFieldAddition": false
+    },
+    {
+      "name": "an_outer_unwind_after_a_changed_child_close_cannot_publish_retained_rows",
+      "sha256": "f61af98b34592814eac9e42804457d755c4f627e33bb3b0c497eee7119c0c177",
+      "ignored": false,
+      "mechanicalPrivateFieldAddition": false
+    },
+    {
+      "name": "an_empty_complete_root_cannot_mint_a_phantom_header_or_projected_value",
+      "sha256": "bf590af1f4fe00307be19f457986333b81125ce6d68a606887c6eb3dfb56105a",
+      "ignored": false,
+      "mechanicalPrivateFieldAddition": false
+    },
+    {
+      "name": "scoped_observations_receive_the_actual_nested_closed_allocations_in_order",
+      "sha256": "9a675f7e0162ada826ba6cfee25a4203a0e9f7ce02f20a3b3eb330ea3d15f5a5",
+      "ignored": false,
+      "mechanicalPrivateFieldAddition": false
+    },
+    {
+      "name": "a_caught_post_close_observer_unwind_cannot_publish_the_completed_raw_header",
+      "sha256": "aca6002135946bdc2c4093249acf886922a1a162c486fc2f9b0c395740911327",
+      "ignored": false,
+      "mechanicalPrivateFieldAddition": false
+    },
+    {
+      "name": "an_observation_unwind_preserves_the_first_ignored_child_error",
+      "sha256": "2d306958f2a315c3a57651365004e7a147979657e0482af13e563132315f9d89",
+      "ignored": false,
+      "mechanicalPrivateFieldAddition": false
+    }
+  ],
+  "new4AuthoredUnexecutedTests": [
+    {
+      "name": "semantic_identity_names_need_the_actual_slot_without_changed_rows",
+      "sha256": "8ec1352d967fa20518e49a7d5b14fc3a86a6c4e56a57b034580ac5d966c15145"
+    },
+    {
+      "name": "semantic_name_and_value_roles_share_a_slot_without_aliasing_other_fields",
+      "sha256": "609cdac80b54c5f6be65a73579176a35e681f506b21b2afdb55fd3517ca8213a"
+    },
+    {
+      "name": "semantic_name_rows_bind_after_vector_growth_and_survive_nested_owner_moves",
+      "sha256": "adb22be140333e87c994864749267dd2f3d7c242016a9c63f29115d79ca1c172"
+    },
+    {
+      "name": "raw_conversion_drops_changed_name_and_value_rows_without_rewriting_raw_storage",
+      "sha256": "b8ccfc094f46b9f7a946f74c7c698c096d74db18ead7470e2c401a8e34a4f72e"
+    }
+  ],
+  "prior39PrimitiveSourcesUnchanged": true,
+  "compileFailDocs": [
+    {
+      "path": "davinci/vize_l2/src/artifact/builder/semantic.rs",
+      "unchangedCompileFailSnippets": 9
+    },
+    {
+      "path": "davinci/vize_l2/src/attribute_text.rs",
+      "unchangedCompileFailSnippets": 1
+    }
+  ],
+  "storage": [
+    {
+      "path": "davinci/vize_l2/src/artifact/builder/semantic.rs",
+      "counters": {
+        "allocVec": {
+          "directPaths": 1,
+          "boundUses": 5
+        },
+        "allocString": {
+          "directPaths": 0,
+          "boundUses": 0
+        },
+        "l0String": {
+          "directPaths": 0,
+          "boundUses": 0
+        },
+        "arenaVec": {
+          "directPaths": 3,
+          "boundUses": 0
+        },
+        "smallVec": {
+          "directPaths": 0,
+          "boundUses": 0
+        }
+      },
+      "issues": [],
+      "beforeSha256": "00e369024302d1b62c42eb4678b8df6ffa4d3c8e9fb449793b4beb27b09bfadd",
+      "afterSha256": "b0dc56848bb68800f74cfd85c0ed7d6bbcf1d57ae1a194df0d7233dc25e29f35"
+    },
+    {
+      "path": "davinci/vize_l2/src/artifact/builder/semantic/tests.rs",
+      "counters": {
+        "allocVec": {
+          "directPaths": 1,
+          "boundUses": 0
+        },
+        "allocString": {
+          "directPaths": 0,
+          "boundUses": 0
+        },
+        "l0String": {
+          "directPaths": 0,
+          "boundUses": 0
+        },
+        "arenaVec": {
+          "directPaths": 0,
+          "boundUses": 0
+        },
+        "smallVec": {
+          "directPaths": 0,
+          "boundUses": 0
+        }
+      },
+      "issues": [],
+      "beforeSha256": "b503c458232fd6ed428be207af901103e8ff5ca53f74240f8f24a4dd6b65c9fe",
+      "afterSha256": "089db44c403ab857d471e810d06fcadccfec698f65a8d0d5c107f792fe130f09"
+    },
+    {
+      "path": "davinci/vize_l2/src/attribute_text.rs",
+      "counters": {
+        "allocVec": {
+          "directPaths": 0,
+          "boundUses": 0
+        },
+        "allocString": {
+          "directPaths": 0,
+          "boundUses": 0
+        },
+        "l0String": {
+          "directPaths": 0,
+          "boundUses": 0
+        },
+        "arenaVec": {
+          "directPaths": 0,
+          "boundUses": 0
+        },
+        "smallVec": {
+          "directPaths": 0,
+          "boundUses": 0
+        }
+      },
+      "issues": [],
+      "beforeSha256": "434de72d9b64bf7cb1f1be0fdb66b73ae42e2f1b2e8223af3b556335d5335d5d",
+      "afterSha256": "88f9d9e166f7f4cae16f2e1460b17174a194acd3551f6d61784e1667673b8587"
+    }
+  ],
+  "unchangedFiles": [
+    {
+      "path": "davinci/vize_l2/src/op/element.rs",
+      "sha256": "30b2d9045872c442b4e84f7a7075f1129541dc8320eb3a8d9d191d85d12cc90f"
+    },
+    {
+      "path": "davinci/vize_l2/src/op.rs",
+      "sha256": "42bf4864ab962fb411db37ecc620becae9e8c7f61890e66c2b536a18426f3f32"
+    },
+    {
+      "path": "davinci/vize_l2/src/artifact/builder.rs",
+      "sha256": "477e056144af95b4853f878c1ad4ecdb6b5346bf153a406146cfa455c680cffd"
+    },
+    {
+      "path": "davinci/vize_l2/src/artifact/builder/close.rs",
+      "sha256": "94680551a270ed09878f5451b687e30b8f7014f309d35174b2c63de64c29482b"
+    },
+    {
+      "path": "davinci/vize_l2/src/artifact.rs",
+      "sha256": "3baf787e8d418bff4abddf7d81407d16688084aa6da44b134c67e9a7dcddf2f5"
+    },
+    {
+      "path": "docs/davinci/plan/storage-inventory.tsv",
+      "sha256": "64051d831c42bbfd356037373880db2f90dc3f69b3fa857c7143b0afac73bdd7"
+    }
+  ],
+  "layoutEvidence": "Original Attribute40B guard and raw/ordinary/closed template storage declarations unchanged; new private changed/staged role-row layout and costs remain unmeasured",
+  "projectedRolesRemainUnavailable": true,
+  "noOriginalSourceOrNativeCompleteness": true
+}

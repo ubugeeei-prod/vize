@@ -1,0 +1,10 @@
+../../../tmp/vize-lsp-uncached-shipping-plan-20261203/wire-contract.ts(280,35): error TS2339: Property 'files' does not exist on type 'ObjectValue | { contentChanges: { text: string; }[]; textDocument: { uri: string; version: number; }; }'.
+  Property 'files' does not exist on type '{ contentChanges: { text: string; }[]; textDocument: { uri: string; version: number; }; }'.
+../../../tmp/vize-lsp-uncached-shipping-plan-20261203/wire-contract.ts(280,52): error TS2339: Property 'files' does not exist on type 'ObjectValue | { contentChanges: { text: string; }[]; textDocument: { uri: string; version: number; }; }'.
+  Property 'files' does not exist on type '{ contentChanges: { text: string; }[]; textDocument: { uri: string; version: number; }; }'.
+../../../tmp/vize-lsp-uncached-shipping-plan-20261203/wire-contract.ts(281,34): error TS2339: Property 'files' does not exist on type 'ObjectValue | { contentChanges: { text: string; }[]; textDocument: { uri: string; version: number; }; }'.
+  Property 'files' does not exist on type '{ contentChanges: { text: string; }[]; textDocument: { uri: string; version: number; }; }'.
+../../../tmp/vize-lsp-uncached-shipping-plan-20261203/wire-contract.ts(295,49): error TS2339: Property 'query' does not exist on type 'ObjectValue | { contentChanges: { text: string; }[]; textDocument: { uri: string; version: number; }; } | { files: { uri: string; }[]; }'.
+  Property 'query' does not exist on type '{ contentChanges: { text: string; }[]; textDocument: { uri: string; version: number; }; }'.
+../../../tmp/vize-lsp-uncached-shipping-plan-20261203/wire-contract.ts(302,36): error TS2339: Property 'textDocument' does not exist on type 'ObjectValue | { contentChanges: { text: string; }[]; textDocument: { uri: string; version: number; }; } | { files: { uri: string; }[]; }'.
+  Property 'textDocument' does not exist on type '{ files: { uri: string; }[]; }'.

@@ -1,0 +1,4664 @@
+{
+  "qualification/after-build-revision/invocation.json": {
+    "bytes": 669,
+    "sha256": "5da9ca1029200537fb3c95ad6605673dcb38f4ef47584119413c885585a4fd7c",
+    "mode": "0o100644",
+    "crc32": "e721656a",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "first-step.json": {
+    "bytes": 129,
+    "sha256": "0a71c25938643e03f0814c98f82f51059466e3e5aa9778ab5b7999d9b3299cf0",
+    "mode": "0o100644",
+    "crc32": "71f59b1e",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      55,
+      14
+    ]
+  },
+  "qualification/after-build-revision/process.json": {
+    "bytes": 482,
+    "sha256": "cf717215ccb2ce6ba6f655fc9de3eca9689abfafdaa41669a01f3f983cdbda45",
+    "mode": "0o100644",
+    "crc32": "d8aa7a81",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/after-build-revision/stderr.bin": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0o100644",
+    "crc32": "00000000",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/after-build-revision/stdout.bin": {
+    "bytes": 41,
+    "sha256": "3a599cc0ba88cadae7ed309ed0cbd8a51aa8725d429c8bbf251dc167054876bc",
+    "mode": "0o100644",
+    "crc32": "3304d7c2",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/after-build-revision/streams.json": {
+    "bytes": 216,
+    "sha256": "c0add7bdfdec33308e0aad733781aef8efdeb61e8c879ad122a0492229c714e2",
+    "mode": "0o100644",
+    "crc32": "6f78f331",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/after-build-revision/supervisor-intent.json": {
+    "bytes": 394,
+    "sha256": "ce567585024195438197ecc1eb5e2745eba5f6737630986d9a333b8d1d60e578",
+    "mode": "0o100644",
+    "crc32": "09aa905c",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/after-build-revision/supervisor-started.json": {
+    "bytes": 387,
+    "sha256": "fba66cca93ea5c3764e01316d8ec813f8652cf589c99efba5a85051b8a1757f1",
+    "mode": "0o100644",
+    "crc32": "102b5e11",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/after-build-revision/supervisor-status.json": {
+    "bytes": 266,
+    "sha256": "b2b7c643f662da685c2a945af50d7f1f28ed2986b78839a00f0aff1b81a85fec",
+    "mode": "0o100644",
+    "crc32": "9b522dac",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/after-build-source/Cargo.lock": {
+    "bytes": 133130,
+    "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
+    "mode": "0o100644",
+    "crc32": "396e7efa",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/after-build-source/crates/vize_canon/src/batch/import_rewriter/collect/tests.rs": {
+    "bytes": 3068,
+    "sha256": "187c8a245521779e25d012ec0847470fdd40152b94fabaed902cb9e41250ec8d",
+    "mode": "0o100644",
+    "crc32": "8c5d2b56",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/after-build-source/crates/vize_canon/src/batch/import_rewriter/collect.rs": {
+    "bytes": 13512,
+    "sha256": "ffeb52571f40599c767dbd79bd801f3116ab8987667c060e7427c5ceb42ef46a",
+    "mode": "0o100644",
+    "crc32": "ba50c608",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/after-build-source/crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources/tests.rs": {
+    "bytes": 2292,
+    "sha256": "995674986c1a844b379bc79f4a543fe29c0be1b296d9353bc9935622abcf6820",
+    "mode": "0o100644",
+    "crc32": "b6bcc7c8",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/after-build-source/crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources.rs": {
+    "bytes": 10128,
+    "sha256": "266859263c6dd88a814efb8f492309aa13f18ef1443590a2291e3c785daddf06",
+    "mode": "0o100644",
+    "crc32": "0f14dc9f",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/after-build-source/crates/vize_incremental/providers/graph/Cargo.lock": {
+    "bytes": 47549,
+    "sha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282",
+    "mode": "0o100644",
+    "crc32": "2f075614",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/after-build-source/editors/zed/Cargo.lock": {
+    "bytes": 20547,
+    "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
+    "mode": "0o100644",
+    "crc32": "342f430f",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/after-build-source/tests/external-consumers/armature-tokenizer/baseline/Cargo.lock": {
+    "bytes": 28774,
+    "sha256": "b08b8629d9f0c7cac572624e431cd3a5b2d4f7c861320fbff00191da6f90248f",
+    "mode": "0o100644",
+    "crc32": "a2c566e6",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/after-build-source/tests/formal/creusot/Cargo.lock": {
+    "bytes": 7508,
+    "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274",
+    "mode": "0o100644",
+    "crc32": "bc342226",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/after-build-status/invocation.json": {
+    "bytes": 703,
+    "sha256": "e78e056f99cd170c2a858371d29de900c7c72b80e019d6bb44efcf41a4e77449",
+    "mode": "0o100644",
+    "crc32": "d9445670",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/after-build-status/process.json": {
+    "bytes": 516,
+    "sha256": "f0ce2f85c16a6dbe9719e1e46a56d4c29b3264b0a3098e035863b6f2f756be1c",
+    "mode": "0o100644",
+    "crc32": "fd7f4332",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/after-build-status/stderr.bin": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0o100644",
+    "crc32": "00000000",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/after-build-status/stdout.bin": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0o100644",
+    "crc32": "00000000",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/after-build-status/streams.json": {
+    "bytes": 215,
+    "sha256": "0d662ead4f5ee124e21ffeaa7273be2868f27d4723ce25be43eed2997317f7b0",
+    "mode": "0o100644",
+    "crc32": "2014c6d5",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/after-build-status/supervisor-intent.json": {
+    "bytes": 430,
+    "sha256": "32c4cac2a43792997084c5d968e691c3c112944010b88d165fc129dd3d97e88a",
+    "mode": "0o100644",
+    "crc32": "cad97c74",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/after-build-status/supervisor-started.json": {
+    "bytes": 462,
+    "sha256": "2344fb0471a47a234804865789b8872fd976cffe2d7af1976ed3abb3672cc559",
+    "mode": "0o100644",
+    "crc32": "e60727b6",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/after-build-status/supervisor-status.json": {
+    "bytes": 266,
+    "sha256": "33ed1d4f57953e44afdfcf322811a0768e02a6b3d4cfd4e78389752374cd690e",
+    "mode": "0o100644",
+    "crc32": "dfc86bbb",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/after-build-tree/invocation.json": {
+    "bytes": 672,
+    "sha256": "e599500b6f680771f924454896cd647219f2fe8008b466789c0c044b3f0c64b4",
+    "mode": "0o100644",
+    "crc32": "ec464c2a",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/after-build-tree/stderr.bin": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0o100644",
+    "crc32": "00000000",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/after-build-tree/process.json": {
+    "bytes": 485,
+    "sha256": "f5d3bd36ce675b2ae6c926545e4a5ed8cc2774848e32e09a74883ad3347fa591",
+    "mode": "0o100644",
+    "crc32": "4f0c2632",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/after-build-tree/streams.json": {
+    "bytes": 216,
+    "sha256": "83d3de5c53757863f4760f6800b03022407444c930b0341cd427c875c8059f39",
+    "mode": "0o100644",
+    "crc32": "cc374402",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/after-build-tree/stdout.bin": {
+    "bytes": 41,
+    "sha256": "d4e2cb4a541226575e005195b4c676384964716e3687df850be6da24b98e931f",
+    "mode": "0o100644",
+    "crc32": "8e638bd4",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/after-build-tree/supervisor-intent.json": {
+    "bytes": 401,
+    "sha256": "99c051fae5cc438cee79b77a4aabe60c306b5b2e1e242f43fa71b932f01c8fad",
+    "mode": "0o100644",
+    "crc32": "1ddca443",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/after-build-tree/supervisor-started.json": {
+    "bytes": 401,
+    "sha256": "73a32595f1c87433ea2625398f7d4e9034ce2f2f85f8d0e7312ab039204fc850",
+    "mode": "0o100644",
+    "crc32": "c912c416",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/after-build-tree/supervisor-status.json": {
+    "bytes": 266,
+    "sha256": "492cfca74f9cf9e37da5a45c9a14e1db8870c26c79943d9febc24dfcdf73eb19",
+    "mode": "0o100644",
+    "crc32": "17ae84d9",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/after-revision/process.json": {
+    "bytes": 476,
+    "sha256": "a8f109cccab1480af6d898b50a385cd29d05b65b7a680ea30d3209f34f0d29e5",
+    "mode": "0o100644",
+    "crc32": "ffcdf04c",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/after-revision/invocation.json": {
+    "bytes": 663,
+    "sha256": "b0c2e740df7697e524a5ba9c69b4e2cbce092251ec05bb28bd332e7112d42cef",
+    "mode": "0o100644",
+    "crc32": "fe499c0b",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      4
+    ]
+  },
+  "qualification/after-revision/stderr.bin": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0o100644",
+    "crc32": "00000000",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      4
+    ]
+  },
+  "qualification/after-revision/stdout.bin": {
+    "bytes": 41,
+    "sha256": "3a599cc0ba88cadae7ed309ed0cbd8a51aa8725d429c8bbf251dc167054876bc",
+    "mode": "0o100644",
+    "crc32": "3304d7c2",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/after-revision/streams.json": {
+    "bytes": 216,
+    "sha256": "c0add7bdfdec33308e0aad733781aef8efdeb61e8c879ad122a0492229c714e2",
+    "mode": "0o100644",
+    "crc32": "6f78f331",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/after-revision/supervisor-intent.json": {
+    "bytes": 394,
+    "sha256": "fd709dc33d5c08f5a251926e91a3ccba15da3b34c8900486421cdb833d30eda0",
+    "mode": "0o100644",
+    "crc32": "25d98505",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/after-revision/supervisor-started.json": {
+    "bytes": 388,
+    "sha256": "07582bec5e6b7267d486ce26cb3ca1f0bf8fb0a2672b39d2dc43d32f130817a5",
+    "mode": "0o100644",
+    "crc32": "998a0b7e",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/after-revision/supervisor-status.json": {
+    "bytes": 266,
+    "sha256": "0018adefc13194508295743cf606d73443a63efb7f226a76ce462f3496f42ebc",
+    "mode": "0o100644",
+    "crc32": "70d0502c",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/after-source/Cargo.lock": {
+    "bytes": 133130,
+    "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
+    "mode": "0o100644",
+    "crc32": "396e7efa",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/after-source/crates/vize_canon/src/batch/import_rewriter/collect/tests.rs": {
+    "bytes": 3068,
+    "sha256": "187c8a245521779e25d012ec0847470fdd40152b94fabaed902cb9e41250ec8d",
+    "mode": "0o100644",
+    "crc32": "8c5d2b56",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/after-source/crates/vize_canon/src/batch/import_rewriter/collect.rs": {
+    "bytes": 13512,
+    "sha256": "ffeb52571f40599c767dbd79bd801f3116ab8987667c060e7427c5ceb42ef46a",
+    "mode": "0o100644",
+    "crc32": "ba50c608",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/after-source/crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources/tests.rs": {
+    "bytes": 2292,
+    "sha256": "995674986c1a844b379bc79f4a543fe29c0be1b296d9353bc9935622abcf6820",
+    "mode": "0o100644",
+    "crc32": "b6bcc7c8",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/after-source/crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources.rs": {
+    "bytes": 10128,
+    "sha256": "266859263c6dd88a814efb8f492309aa13f18ef1443590a2291e3c785daddf06",
+    "mode": "0o100644",
+    "crc32": "0f14dc9f",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/after-source/crates/vize_incremental/providers/graph/Cargo.lock": {
+    "bytes": 47549,
+    "sha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282",
+    "mode": "0o100644",
+    "crc32": "2f075614",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/after-source/editors/zed/Cargo.lock": {
+    "bytes": 20547,
+    "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
+    "mode": "0o100644",
+    "crc32": "342f430f",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/after-source/tests/external-consumers/armature-tokenizer/baseline/Cargo.lock": {
+    "bytes": 28774,
+    "sha256": "b08b8629d9f0c7cac572624e431cd3a5b2d4f7c861320fbff00191da6f90248f",
+    "mode": "0o100644",
+    "crc32": "a2c566e6",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/after-source/tests/formal/creusot/Cargo.lock": {
+    "bytes": 7508,
+    "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274",
+    "mode": "0o100644",
+    "crc32": "bc342226",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/after-status/invocation.json": {
+    "bytes": 697,
+    "sha256": "f9d7bf4557798dc35b9cfe88be3225e7cd56c8bc64a8a9cc187f0ed6b9c0155f",
+    "mode": "0o100644",
+    "crc32": "590f30c5",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/after-status/process.json": {
+    "bytes": 510,
+    "sha256": "98e2c9585dc0dfc0cb89ad939e07754239fd28f7bc557b602dccf1042d737cdd",
+    "mode": "0o100644",
+    "crc32": "89ab6961",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/after-status/stderr.bin": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0o100644",
+    "crc32": "00000000",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/after-status/stdout.bin": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0o100644",
+    "crc32": "00000000",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/after-status/streams.json": {
+    "bytes": 215,
+    "sha256": "0d662ead4f5ee124e21ffeaa7273be2868f27d4723ce25be43eed2997317f7b0",
+    "mode": "0o100644",
+    "crc32": "2014c6d5",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/after-status/supervisor-intent.json": {
+    "bytes": 430,
+    "sha256": "4d414af49013172b9de050b81726bffc568989acdf7d1aeeea9d3d876964565b",
+    "mode": "0o100644",
+    "crc32": "70dc5956",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/after-status/supervisor-started.json": {
+    "bytes": 462,
+    "sha256": "cfb34bba133b602b42f84a5e8bb62e53e7732bd152be3406cae238fadb0b3534",
+    "mode": "0o100644",
+    "crc32": "9ed8406c",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/after-status/supervisor-status.json": {
+    "bytes": 266,
+    "sha256": "4e1ac516d338618db8d4a326e6e8f8a336f874984abd772223dd12cbce9407d1",
+    "mode": "0o100644",
+    "crc32": "9181415a",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/after-tree/invocation.json": {
+    "bytes": 666,
+    "sha256": "89bc53b675c376f1d14fc8590dd133b0b4552a883e37f96f86514bddc5959c41",
+    "mode": "0o100644",
+    "crc32": "23445eba",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/after-tree/process.json": {
+    "bytes": 479,
+    "sha256": "8d409b1042d5f8ba8dadc2ad6fa9fc8aed58caf3475cf1375b3a7cb20ccc0efc",
+    "mode": "0o100644",
+    "crc32": "4fe810ef",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/after-tree/stderr.bin": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0o100644",
+    "crc32": "00000000",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/after-tree/stdout.bin": {
+    "bytes": 41,
+    "sha256": "d4e2cb4a541226575e005195b4c676384964716e3687df850be6da24b98e931f",
+    "mode": "0o100644",
+    "crc32": "8e638bd4",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/after-tree/supervisor-intent.json": {
+    "bytes": 401,
+    "sha256": "b98239e15d99a7b22947f8b6048f637d6ce3b13301d0a2b29d829b00b8bd73ff",
+    "mode": "0o100644",
+    "crc32": "e4706843",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/after-tree/streams.json": {
+    "bytes": 216,
+    "sha256": "83d3de5c53757863f4760f6800b03022407444c930b0341cd427c875c8059f39",
+    "mode": "0o100644",
+    "crc32": "cc374402",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/after-tree/supervisor-started.json": {
+    "bytes": 402,
+    "sha256": "35843e166f652c2a45b7728e5b66770e44a97c62f2a7e4261c83ff07e1c3da00",
+    "mode": "0o100644",
+    "crc32": "63e44ddd",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/after-tree/supervisor-status.json": {
+    "bytes": 266,
+    "sha256": "03762d5a837c1b46696ac7c6e5908a7e573aecc63475e9e5298d3f6e2124fe34",
+    "mode": "0o100644",
+    "crc32": "b1325a0b",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/all-list/invocation.json": {
+    "bytes": 3484,
+    "sha256": "278365fe47dc681d1b3762ef25895d877834a68e9b8a6d47cbb2ff35305347a4",
+    "mode": "0o100644",
+    "crc32": "ef1feb27",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/all-list/process.json": {
+    "bytes": 566,
+    "sha256": "befa58893a284444fecd05d3848bcce540440eca2d0bc06a2e8b9700c72d0200",
+    "mode": "0o100644",
+    "crc32": "443b82b1",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/all-list/stderr.bin": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0o100644",
+    "crc32": "00000000",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/all-list/stdout.bin": {
+    "bytes": 409818,
+    "sha256": "432b2b408f251fe8d918c71d62f94917a3de0e5a1717bfaa6983275b3d905687",
+    "mode": "0o100644",
+    "crc32": "2634eed7",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/all-list/streams.json": {
+    "bytes": 220,
+    "sha256": "ec55ca02e4cd859230a73e294377cc31a0dac98b213654a6ff6d489c86cb4d59",
+    "mode": "0o100644",
+    "crc32": "53b667e7",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/all-list/supervisor-intent.json": {
+    "bytes": 490,
+    "sha256": "1bd8536eebc5ea04aee35d1be0f209c8b45b72a9219d3587dbc3a0122c87ed06",
+    "mode": "0o100644",
+    "crc32": "d9b8bfb4",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/all-list/supervisor-started.json": {
+    "bytes": 582,
+    "sha256": "c0f87c06fb3310bdd3e01f53fa51b2bd1a2d48983aa642c9a8e0fb112112afe2",
+    "mode": "0o100644",
+    "crc32": "d1e1bfae",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/all-list/supervisor-status.json": {
+    "bytes": 266,
+    "sha256": "435b77341d0014dfac4475af0cf605a04d8f41f2508c24d2d3b375e6ff67b701",
+    "mode": "0o100644",
+    "crc32": "292293f7",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/before-revision/invocation.json": {
+    "bytes": 664,
+    "sha256": "7fd81c974c3c9ed3ff1ead8289c06e7ae00120857bd389c804ee71f08528c226",
+    "mode": "0o100644",
+    "crc32": "ab45bbdd",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/before-revision/process.json": {
+    "bytes": 476,
+    "sha256": "76845def0fdc382da46e3a0d456d699271d9c11fbb4c8f7b9b2bd45236c566e4",
+    "mode": "0o100644",
+    "crc32": "512581f8",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/before-revision/stderr.bin": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0o100644",
+    "crc32": "00000000",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/before-revision/stdout.bin": {
+    "bytes": 41,
+    "sha256": "3a599cc0ba88cadae7ed309ed0cbd8a51aa8725d429c8bbf251dc167054876bc",
+    "mode": "0o100644",
+    "crc32": "3304d7c2",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/before-revision/streams.json": {
+    "bytes": 216,
+    "sha256": "c0add7bdfdec33308e0aad733781aef8efdeb61e8c879ad122a0492229c714e2",
+    "mode": "0o100644",
+    "crc32": "6f78f331",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/before-revision/supervisor-intent.json": {
+    "bytes": 393,
+    "sha256": "7ba7af4dbbd3740d1bc5190b8e827aaabad9dcf55240f54672313e75090df0dd",
+    "mode": "0o100644",
+    "crc32": "33d2e8eb",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/before-revision/supervisor-started.json": {
+    "bytes": 386,
+    "sha256": "317f334e5a94ef841f43e0c1be8daf12bf53188931f7c824f8a319469341a145",
+    "mode": "0o100644",
+    "crc32": "997bf5fa",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/before-revision/supervisor-status.json": {
+    "bytes": 266,
+    "sha256": "f6c47f0cc5efc55c15dcf3e282e105c88df24b2d97b15bfaa481583098defd2a",
+    "mode": "0o100644",
+    "crc32": "ec5c52e2",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/before-source/Cargo.lock": {
+    "bytes": 133130,
+    "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
+    "mode": "0o100644",
+    "crc32": "396e7efa",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/before-source/crates/vize_canon/src/batch/import_rewriter/collect/tests.rs": {
+    "bytes": 3068,
+    "sha256": "187c8a245521779e25d012ec0847470fdd40152b94fabaed902cb9e41250ec8d",
+    "mode": "0o100644",
+    "crc32": "8c5d2b56",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/before-source/crates/vize_canon/src/batch/import_rewriter/collect.rs": {
+    "bytes": 13512,
+    "sha256": "ffeb52571f40599c767dbd79bd801f3116ab8987667c060e7427c5ceb42ef46a",
+    "mode": "0o100644",
+    "crc32": "ba50c608",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/before-source/crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources.rs": {
+    "bytes": 10128,
+    "sha256": "266859263c6dd88a814efb8f492309aa13f18ef1443590a2291e3c785daddf06",
+    "mode": "0o100644",
+    "crc32": "0f14dc9f",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/before-source/crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources/tests.rs": {
+    "bytes": 2292,
+    "sha256": "995674986c1a844b379bc79f4a543fe29c0be1b296d9353bc9935622abcf6820",
+    "mode": "0o100644",
+    "crc32": "b6bcc7c8",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/before-source/crates/vize_incremental/providers/graph/Cargo.lock": {
+    "bytes": 47549,
+    "sha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282",
+    "mode": "0o100644",
+    "crc32": "2f075614",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/before-source/editors/zed/Cargo.lock": {
+    "bytes": 20547,
+    "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
+    "mode": "0o100644",
+    "crc32": "342f430f",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/before-source/tests/external-consumers/armature-tokenizer/baseline/Cargo.lock": {
+    "bytes": 28774,
+    "sha256": "b08b8629d9f0c7cac572624e431cd3a5b2d4f7c861320fbff00191da6f90248f",
+    "mode": "0o100644",
+    "crc32": "a2c566e6",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/before-source/tests/formal/creusot/Cargo.lock": {
+    "bytes": 7508,
+    "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274",
+    "mode": "0o100644",
+    "crc32": "bc342226",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/before-status/invocation.json": {
+    "bytes": 698,
+    "sha256": "3996c915f998e532c6446bc038157c1964597e674fadf1066cc625875fc0589b",
+    "mode": "0o100644",
+    "crc32": "691741c2",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/before-status/process.json": {
+    "bytes": 510,
+    "sha256": "0a30e8511a7154d5eda77d2da2329cb79719729bb79f879ce5d3e5bdb5e02364",
+    "mode": "0o100644",
+    "crc32": "3ba68fce",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/before-status/stderr.bin": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0o100644",
+    "crc32": "00000000",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/before-status/stdout.bin": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0o100644",
+    "crc32": "00000000",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/before-status/streams.json": {
+    "bytes": 215,
+    "sha256": "0d662ead4f5ee124e21ffeaa7273be2868f27d4723ce25be43eed2997317f7b0",
+    "mode": "0o100644",
+    "crc32": "2014c6d5",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/before-status/supervisor-intent.json": {
+    "bytes": 429,
+    "sha256": "745cd78feadb44dce2fd7984c979cf2271934871d5b5ebd029861ffd0bb0173a",
+    "mode": "0o100644",
+    "crc32": "a1fafa81",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/before-status/supervisor-started.json": {
+    "bytes": 460,
+    "sha256": "65718b9316d2038da42fd44af6605a2138ac5338c8d2739b06478954d1ea6882",
+    "mode": "0o100644",
+    "crc32": "aec98542",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/before-status/supervisor-status.json": {
+    "bytes": 266,
+    "sha256": "1903b7e5e19a08f8b410048c0fcd222b80938251b2dd0301be80825cc088ee09",
+    "mode": "0o100644",
+    "crc32": "344f1e9f",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/before-tree/invocation.json": {
+    "bytes": 667,
+    "sha256": "9e7fe456af6961bbd07f9b6b5b32d4ea0f44123f5f79acdb247fe440dad390ca",
+    "mode": "0o100644",
+    "crc32": "7933e923",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/before-tree/process.json": {
+    "bytes": 479,
+    "sha256": "8dd3634562492b2ad06ee1f82c24540193a447a0fb43e7148793497b62fcde14",
+    "mode": "0o100644",
+    "crc32": "de06a04a",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/before-tree/stderr.bin": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0o100644",
+    "crc32": "00000000",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/before-tree/stdout.bin": {
+    "bytes": 41,
+    "sha256": "d4e2cb4a541226575e005195b4c676384964716e3687df850be6da24b98e931f",
+    "mode": "0o100644",
+    "crc32": "8e638bd4",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/before-tree/streams.json": {
+    "bytes": 216,
+    "sha256": "83d3de5c53757863f4760f6800b03022407444c930b0341cd427c875c8059f39",
+    "mode": "0o100644",
+    "crc32": "cc374402",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/before-tree/supervisor-intent.json": {
+    "bytes": 400,
+    "sha256": "d1791d9589558010acc1d45761e5121eea2b1d8dc9f59a9940ee365e66e32e19",
+    "mode": "0o100644",
+    "crc32": "db1c9be0",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/before-tree/supervisor-started.json": {
+    "bytes": 400,
+    "sha256": "872992cf49d9d41668cd05b5a7d75fdfb04eb5ab16bc60950dc2bb8ea43f6e45",
+    "mode": "0o100644",
+    "crc32": "a9b796ce",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/before-tree/supervisor-status.json": {
+    "bytes": 266,
+    "sha256": "ef647d57bf8eca1e502dfcc08f02c33533370c3a8a2d048ea84f7067ea938a36",
+    "mode": "0o100644",
+    "crc32": "1326e84e",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/build/invocation.json": {
+    "bytes": 854,
+    "sha256": "fbc5068be70cf9cdeb2ddf86c01ddc807c7c0babc29f9c6b214356bd23d39b3c",
+    "mode": "0o100644",
+    "crc32": "3d9d8bb2",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      8
+    ]
+  },
+  "qualification/build/process.json": {
+    "bytes": 580,
+    "sha256": "99015d9d85ca6dc20eabdee76a8a17439449c0c5cd0863ecfab0e54aa458b234",
+    "mode": "0o100644",
+    "crc32": "276462c8",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      0
+    ]
+  },
+  "qualification/build/stderr.bin": {
+    "bytes": 20285,
+    "sha256": "6241fcdc9bcb51b4204c9ee0d76f118787d32df9d045216879454c0564ecdeba",
+    "mode": "0o100644",
+    "crc32": "d55af862",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      0
+    ]
+  },
+  "qualification/build/stdout.bin": {
+    "bytes": 251118,
+    "sha256": "6c7778986acfebc4164e0281b46f9df488a8da1b8024a4a88833aa8ee1814133",
+    "mode": "0o100644",
+    "crc32": "677fbbd4",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      0
+    ]
+  },
+  "qualification/build/streams.json": {
+    "bytes": 224,
+    "sha256": "f1beb235e69bf8ffb67d0e5bd478d706b4140708b2c0e4011466fa0598f53514",
+    "mode": "0o100644",
+    "crc32": "e636ebd0",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      0
+    ]
+  },
+  "qualification/build/supervisor-intent.json": {
+    "bytes": 507,
+    "sha256": "1efb33b32e4401bb8454df06365c9463222e2036fc894841774b7fe1e05fd906",
+    "mode": "0o100644",
+    "crc32": "6063d068",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      8
+    ]
+  },
+  "qualification/build/supervisor-started.json": {
+    "bytes": 626,
+    "sha256": "fddc95bd983ee3ce7e606cbbb06ca9b55105191cee8c438778948709a0ae69eb",
+    "mode": "0o100644",
+    "crc32": "6e2e231b",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      8
+    ]
+  },
+  "qualification/build/supervisor-status.json": {
+    "bytes": 266,
+    "sha256": "619abe56252eb716efb2a125b6a2f92455034cef43c8060d1ba4b6ca35d3a1a3",
+    "mode": "0o100644",
+    "crc32": "79ff6392",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      0
+    ]
+  },
+  "qualification/canon-libtest": {
+    "bytes": 145889520,
+    "sha256": "9ad3a8913c6038c006c7dd8d954092ecca64a847e03057cf176570402d6441db",
+    "mode": "0o100755",
+    "crc32": "fd90118d",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/cargo/invocation.json": {
+    "bytes": 723,
+    "sha256": "ad808f9467a74d6640db42d6cddec2ca1966d369728e211dc15562a25e80c167",
+    "mode": "0o100644",
+    "crc32": "494a3302",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      8
+    ]
+  },
+  "qualification/cargo/process.json": {
+    "bytes": 449,
+    "sha256": "21853281117748917d2518cdd75071320aa899ee9a9c830a96cebc022d3c9403",
+    "mode": "0o100644",
+    "crc32": "0be935ab",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      8
+    ]
+  },
+  "qualification/cargo/stderr.bin": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0o100644",
+    "crc32": "00000000",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      8
+    ]
+  },
+  "qualification/cargo/stdout.bin": {
+    "bytes": 37,
+    "sha256": "d62bac2223cd9bd1a54c0ccd82d4084b7d1d60044855e2f6a1b49f4f77e6f41c",
+    "mode": "0o100644",
+    "crc32": "25ff69d0",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      8
+    ]
+  },
+  "qualification/cargo/streams.json": {
+    "bytes": 216,
+    "sha256": "e784a73a604cc923e51905303ddf8dd54e5ee91946b5ff43a358997536a364c0",
+    "mode": "0o100644",
+    "crc32": "d5d17c88",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      8
+    ]
+  },
+  "qualification/cargo/supervisor-started.json": {
+    "bytes": 349,
+    "sha256": "2c02b23f9349521d5cf2309f33ba2d5ec6f184647a241535d2b4438fdb001947",
+    "mode": "0o100644",
+    "crc32": "cb0c2445",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      8
+    ]
+  },
+  "qualification/cargo/supervisor-intent.json": {
+    "bytes": 376,
+    "sha256": "60e940e3e71cfe6176a3fdbd837bb5b3daffeb19c12ba5158633245bf5ae3bd5",
+    "mode": "0o100644",
+    "crc32": "8a95f4b3",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      8
+    ]
+  },
+  "qualification/cargo/supervisor-status.json": {
+    "bytes": 266,
+    "sha256": "bae2e477e9d5d9fbcc70b6ed3f5d1ab1a0ebba569e9889f9f4956b0893d621a9",
+    "mode": "0o100644",
+    "crc32": "c0636062",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      8
+    ]
+  },
+  "qualification/clippy/stderr.bin": {
+    "bytes": 11838,
+    "sha256": "6e87a50da938983ec1667c418ad6077eb0e9c7398936c74bd0c6f28b8bfa7727",
+    "mode": "0o100644",
+    "crc32": "b2c59843",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      4
+    ]
+  },
+  "qualification/clippy/invocation.json": {
+    "bytes": 848,
+    "sha256": "74ba91d07b687995deae527896efacc0fda9559d7f113b3cc51e41cb6f47b984",
+    "mode": "0o100644",
+    "crc32": "15ffa7dc",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      24
+    ]
+  },
+  "qualification/clippy/process.json": {
+    "bytes": 575,
+    "sha256": "2fa954352009adfbbea39072aef4edd8d1e79e6c9de65db0851abef74f99f61f",
+    "mode": "0o100644",
+    "crc32": "c214b57a",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      4
+    ]
+  },
+  "qualification/clippy/stdout.bin": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0o100644",
+    "crc32": "00000000",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      24
+    ]
+  },
+  "qualification/clippy/streams.json": {
+    "bytes": 219,
+    "sha256": "5acbd9db398205ec56e95ebfe190c1c3dfebac150ab69768816d1780a89f2f16",
+    "mode": "0o100644",
+    "crc32": "292c6027",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      4
+    ]
+  },
+  "qualification/clippy/supervisor-intent.json": {
+    "bytes": 501,
+    "sha256": "1d62e9702ea2bb2d5cbdfc9d434d372cedc3bd77f7f7fec1ddf56433e3574294",
+    "mode": "0o100644",
+    "crc32": "be889cd6",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      24
+    ]
+  },
+  "qualification/clippy/supervisor-started.json": {
+    "bytes": 618,
+    "sha256": "764878f5eda60aa8b35366cbc54ec1466351768e1fc5360c3f85fb6afb95a7f9",
+    "mode": "0o100644",
+    "crc32": "0c2c5342",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      24
+    ]
+  },
+  "qualification/clippy/supervisor-status.json": {
+    "bytes": 266,
+    "sha256": "e8482b4fda7fc7ea6a353725e98d4d2e82828846781d145013f2de7e947963af",
+    "mode": "0o100644",
+    "crc32": "f6d22346",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      4
+    ]
+  },
+  "qualification/driver-files/uncached-occurrence-budget/budget-fixture.ts": {
+    "bytes": 726,
+    "sha256": "70bf03ed54189caef9537a33db20bcc7aecb55cbe151d8a445d9dbdc6a069d6e",
+    "mode": "0o100644",
+    "crc32": "4e13a1f8",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/driver-files/uncached-occurrence-budget/budget.ts": {
+    "bytes": 6502,
+    "sha256": "cf4219cd0e3a7dc0c616561733ad75e95407466ec27214ad7dfd66c42617566c",
+    "mode": "0o100644",
+    "crc32": "aa5d8773",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/driver-files/uncached-occurrence-correctness.test.ts": {
+    "bytes": 9858,
+    "sha256": "0efb62d4d85abe5ee2c4ef13f59df2d95d5ad7fc6bbfa03f8c39162923caf2e7",
+    "mode": "0o100644",
+    "crc32": "1de78c44",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/driver-files/uncached-occurrence-correctness.ts": {
+    "bytes": 10070,
+    "sha256": "09e98420daa2d52c6f4ca2a15837db12b5cd44b21749d4a138e828ddad51bbd8",
+    "mode": "0o100644",
+    "crc32": "dbd8609f",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/driver-files/uncached-occurrence-groups.test.ts": {
+    "bytes": 3183,
+    "sha256": "296066f4c8ecb2ddcda798700a3fb4cf930ea23f37ad7afcfd29e4db55dcb5a8",
+    "mode": "0o100644",
+    "crc32": "a89ef7e2",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/driver-files/uncached-occurrence-inventory.ts": {
+    "bytes": 7786,
+    "sha256": "02b202d676c6f8e7d81553cab81137cb9a407adb696410af53312dc7605ff585",
+    "mode": "0o100644",
+    "crc32": "369f44d9",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/driver-files/uncached-occurrence-process.ts": {
+    "bytes": 6076,
+    "sha256": "1aa09775e4ba29f1cdcfaecb8f591f583f5bd5f4ef550415f3959896f2287558",
+    "mode": "0o100644",
+    "crc32": "cdc6506e",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/driver-files/uncached-occurrence-runtime.ts": {
+    "bytes": 6092,
+    "sha256": "cb6415eadf2be80ea242620b597eb07eddc64027746a9b4085612a1c15991b52",
+    "mode": "0o100644",
+    "crc32": "e73879f5",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/driver-head/invocation.json": {
+    "bytes": 660,
+    "sha256": "76df7323b967320035e91387b1e1430f26ea2f639ac43356c4b6d9ec74a816dd",
+    "mode": "0o100644",
+    "crc32": "24bb54a7",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/driver-head/process.json": {
+    "bytes": 472,
+    "sha256": "e906c56b79dc1d724285b139d85b37bbc01882e0807f560ab9a83c906f8f30e4",
+    "mode": "0o100644",
+    "crc32": "d0246202",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/driver-head/stderr.bin": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0o100644",
+    "crc32": "00000000",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/driver-head/stdout.bin": {
+    "bytes": 41,
+    "sha256": "611d44c3b74882cb8390f552df43046ad757ed9c298163dacc0918ab965fb29a",
+    "mode": "0o100644",
+    "crc32": "a9b463a7",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/driver-head/streams.json": {
+    "bytes": 216,
+    "sha256": "bd9f0335b1ed4549ec0e88d16034cd5fe399b6ded045ff0d891e5a144075465a",
+    "mode": "0o100644",
+    "crc32": "5ef73e6d",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/driver-head/supervisor-intent.json": {
+    "bytes": 393,
+    "sha256": "cf1490497c802cf7559617b99a35bf0f58845ff31d65e0e4f3195d1a459e2932",
+    "mode": "0o100644",
+    "crc32": "31d698e1",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/driver-head/supervisor-started.json": {
+    "bytes": 386,
+    "sha256": "601d0202f6f5f33e3562e22995ae162adf23565f36181b08f984c720733b801b",
+    "mode": "0o100644",
+    "crc32": "8b573e3e",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/driver-head/supervisor-status.json": {
+    "bytes": 266,
+    "sha256": "f06a28fb54e31854a3095d5a4b664b083c5860bd4d769e630c1454cce801aaa2",
+    "mode": "0o100644",
+    "crc32": "39fe5f73",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/driver-status/invocation.json": {
+    "bytes": 698,
+    "sha256": "ff2cdb0fa80f22aa57a6337bc5da604f0f9733c9ba29e225df864783bd92ed09",
+    "mode": "0o100644",
+    "crc32": "6bad65f8",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/driver-status/process.json": {
+    "bytes": 510,
+    "sha256": "f01c84e2a6a6b64861ebf7bcf96f5ecc96aea8b6c3a5d24a90b20c3a9ee16c80",
+    "mode": "0o100644",
+    "crc32": "bb2c1fe8",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/driver-status/stderr.bin": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0o100644",
+    "crc32": "00000000",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/driver-status/stdout.bin": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0o100644",
+    "crc32": "00000000",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/driver-status/streams.json": {
+    "bytes": 215,
+    "sha256": "0d662ead4f5ee124e21ffeaa7273be2868f27d4723ce25be43eed2997317f7b0",
+    "mode": "0o100644",
+    "crc32": "2014c6d5",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/driver-status/supervisor-intent.json": {
+    "bytes": 429,
+    "sha256": "8a06c56719f099bf46d72eb11997264f56d327f2d461ccdec732f7aa0ae2aabd",
+    "mode": "0o100644",
+    "crc32": "d73c8c2c",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/driver-status/supervisor-started.json": {
+    "bytes": 460,
+    "sha256": "71060800944540f763efd6512c16a7bcd0b3a5f5a9fe4a89d803fc46d73a0a95",
+    "mode": "0o100644",
+    "crc32": "bf435a40",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/driver-status/supervisor-status.json": {
+    "bytes": 266,
+    "sha256": "0411eed652c2c50e291e9406826f6584974f7e8ba898331284867a2201f0e162",
+    "mode": "0o100644",
+    "crc32": "2ca7d84f",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/driver-tree/invocation.json": {
+    "bytes": 667,
+    "sha256": "04a1079e45ea701ccaa72d6ce5aab03ff689d4933725bf3efb31a9c46e2dfe7f",
+    "mode": "0o100644",
+    "crc32": "7445de91",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/driver-tree/process.json": {
+    "bytes": 479,
+    "sha256": "49bfdf1aa51af1a7a635d897892926893f26be5cdf099586650e168e4311c6f2",
+    "mode": "0o100644",
+    "crc32": "7491971c",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/driver-tree/stderr.bin": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0o100644",
+    "crc32": "00000000",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/driver-tree/stdout.bin": {
+    "bytes": 41,
+    "sha256": "d51206612b6a79228952c40522bd96a5aa06b7a8d59f9a28ab9dc8bee7790d0e",
+    "mode": "0o100644",
+    "crc32": "3a660a93",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/driver-tree/streams.json": {
+    "bytes": 216,
+    "sha256": "e287bc3102ab8f6a226aeb1547e7a48901995d477ae00483ca1747a103ca947c",
+    "mode": "0o100644",
+    "crc32": "47df3e76",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/driver-tree/supervisor-intent.json": {
+    "bytes": 400,
+    "sha256": "ab098799ac30450035bcbf4b1dd0d4f988b2648ddd15c5bf208372943b55ca83",
+    "mode": "0o100644",
+    "crc32": "d35a2248",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/driver-tree/supervisor-started.json": {
+    "bytes": 400,
+    "sha256": "4fa075120f0bbe40138396081f7746e92752ec929ec9c32a6f09392ccf033fff",
+    "mode": "0o100644",
+    "crc32": "7144538d",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/driver-tree/supervisor-status.json": {
+    "bytes": 266,
+    "sha256": "9b768ff3b490d1d2225ddafd9a7167a10364bb2e65821732ced4bb31fd120990",
+    "mode": "0o100644",
+    "crc32": "d001cfe0",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/driver.json": {
+    "bytes": 2378,
+    "sha256": "b78f6c8ca7bca3bf919b6c985c5d4f2cbc9a29f4122265780e0d5c8f52edae7f",
+    "mode": "0o100644",
+    "crc32": "6051b174",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/empty-target.json": {
+    "bytes": 303,
+    "sha256": "bf369672255bad86389f85c3564ff88ce2e4e7d0257f44eff8564641d6885973",
+    "mode": "0o100644",
+    "crc32": "ecb09824",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/exact-0/invocation.json": {
+    "bytes": 3590,
+    "sha256": "17488de45c2f0765ee467818f160b57bea9f2be72c5ee41a070b1ec7f6de4ca8",
+    "mode": "0o100644",
+    "crc32": "3348bb3a",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-0/process.json": {
+    "bytes": 672,
+    "sha256": "24496805d26ced5abeb5e791cc93a4715829af11951907f911029aade879f124",
+    "mode": "0o100644",
+    "crc32": "1df23360",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-0/stderr.bin": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0o100644",
+    "crc32": "00000000",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-0/stdout.bin": {
+    "bytes": 231,
+    "sha256": "e5b6ed8a7f8fe6bfdac074e6b305fa770e5a730d81ec516ce63a2b3cd13a2d96",
+    "mode": "0o100644",
+    "crc32": "51754f71",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-0/streams.json": {
+    "bytes": 217,
+    "sha256": "f4004317a30f2defb92fe0df9742b2be8bbc465f484fef7add8ae4164114e908",
+    "mode": "0o100644",
+    "crc32": "296d2026",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-0/supervisor-intent.json": {
+    "bytes": 597,
+    "sha256": "69eac5a90ef34c80f77e604a6824fbe9b4762b235959562e88552c0b68f35f20",
+    "mode": "0o100644",
+    "crc32": "4810518a",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-0/supervisor-started.json": {
+    "bytes": 796,
+    "sha256": "8bfeb0ceb98b2ea3907e05384033ce2a6dbf7aa64e8cf50820fbe2b23683002f",
+    "mode": "0o100644",
+    "crc32": "c9f65e3e",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-0/supervisor-status.json": {
+    "bytes": 266,
+    "sha256": "0561f9596de8465de0f1c83d0e3d482a80d704817aaa4d16a6fe8a46096fad27",
+    "mode": "0o100644",
+    "crc32": "b8db0a3a",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-1/invocation.json": {
+    "bytes": 3589,
+    "sha256": "3f7765e5861c59c7d9a527b76e5124370c9816b1d64abfe9f0c40398d74e3b98",
+    "mode": "0o100644",
+    "crc32": "392ba9eb",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-1/process.json": {
+    "bytes": 671,
+    "sha256": "2e43b50ce26663f7bba5326599f508dd6871f81af6c2030b3601eb1c9e1f14b5",
+    "mode": "0o100644",
+    "crc32": "0f23579b",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-1/stderr.bin": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0o100644",
+    "crc32": "00000000",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-1/stdout.bin": {
+    "bytes": 230,
+    "sha256": "fdd3f0d26184d0efd2481a1e5c4aa62bd3e3d5da1b4be3c045df9c4cb9e8271f",
+    "mode": "0o100644",
+    "crc32": "30435b93",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-1/streams.json": {
+    "bytes": 217,
+    "sha256": "7bc6139efac1ff5878c5886addd6e83031cdc9e288e39f476f319c79741e7629",
+    "mode": "0o100644",
+    "crc32": "0cb9b586",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-1/supervisor-intent.json": {
+    "bytes": 596,
+    "sha256": "9c72856d5dcc870689a292ead335a8bba6c0b812d37716a8ff414e24989645e7",
+    "mode": "0o100644",
+    "crc32": "535a4d43",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-1/supervisor-started.json": {
+    "bytes": 794,
+    "sha256": "cacc8b0a236b3c75fb1d2fc12cf8916b95527e661fd16ec88a93ea4630e83069",
+    "mode": "0o100644",
+    "crc32": "7a1ff3e4",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-1/supervisor-status.json": {
+    "bytes": 266,
+    "sha256": "b30d931ef83a46d039badd453b14fb4115d71bad5a084c47f3a66248ed107c56",
+    "mode": "0o100644",
+    "crc32": "c1856778",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-2/invocation.json": {
+    "bytes": 3585,
+    "sha256": "fca3436c5f967a0008ba5cd3a2879bcdc7de77fa6e7d979006b8b41e1ba0ebf6",
+    "mode": "0o100644",
+    "crc32": "4835b451",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-2/process.json": {
+    "bytes": 667,
+    "sha256": "4862b474fbf94a05e7897d28f112bc7905dd7762b3d0b38c9e2c93fad03cbcd2",
+    "mode": "0o100644",
+    "crc32": "71d3a2fe",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-2/stderr.bin": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0o100644",
+    "crc32": "00000000",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-2/stdout.bin": {
+    "bytes": 226,
+    "sha256": "a06e3a473c70e6349557d6182e9359eb5df55a4160667a96ce920686ab144522",
+    "mode": "0o100644",
+    "crc32": "b90e52b2",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-2/streams.json": {
+    "bytes": 217,
+    "sha256": "b774d53ada2356fad30c5118ce7c251cf5d663fa379b8b6826d402303f4ca9e7",
+    "mode": "0o100644",
+    "crc32": "b1d17b4d",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-2/supervisor-intent.json": {
+    "bytes": 592,
+    "sha256": "3b55304ea0d9b7dcce0ec94917fb14f4174e4f831ed0afbf4772106cfbae3d86",
+    "mode": "0o100644",
+    "crc32": "d81834cc",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-2/supervisor-started.json": {
+    "bytes": 785,
+    "sha256": "7352535614f8b38fc633494f12d0d70439b90e7e33644add0e05cf02cc7baee3",
+    "mode": "0o100644",
+    "crc32": "a4b86891",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-2/supervisor-status.json": {
+    "bytes": 266,
+    "sha256": "09ae8aad5b7038ae5586a8a8ca37404dcbde37265ae8d42f02cefedf64c09247",
+    "mode": "0o100644",
+    "crc32": "c8738281",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-3/invocation.json": {
+    "bytes": 3589,
+    "sha256": "82f439dd66cea49a7a0d36584d8fe81134c316616f2d146e0c274155f04326c3",
+    "mode": "0o100644",
+    "crc32": "2f6feab5",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-3/process.json": {
+    "bytes": 671,
+    "sha256": "6357eb28095fa4767be9b79e90d3ada6228c1e5eeae69f3d6034445dfd23cc57",
+    "mode": "0o100644",
+    "crc32": "46c2b6cc",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-3/stdout.bin": {
+    "bytes": 230,
+    "sha256": "521aa6c28e850ca6fecd8e2adbfbfb702498efcebe759210709f3c76035a2e2e",
+    "mode": "0o100644",
+    "crc32": "50f9c6fd",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-3/stderr.bin": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0o100644",
+    "crc32": "00000000",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-3/streams.json": {
+    "bytes": 217,
+    "sha256": "3ea0364bc6c85e6a328d021027a8bbf2921df532e323a44dc73131eaaa0adbce",
+    "mode": "0o100644",
+    "crc32": "78a53233",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-3/supervisor-intent.json": {
+    "bytes": 596,
+    "sha256": "002e655f40c6be4b79a29b346b34ccf62783738949ce49dad1fbeb474edb43b8",
+    "mode": "0o100644",
+    "crc32": "d3617366",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-3/supervisor-started.json": {
+    "bytes": 794,
+    "sha256": "548e458fc36085966b99d9c5a9b11d7f56a4c6c133bb0df7f085dc44d40b57f2",
+    "mode": "0o100644",
+    "crc32": "a7ce9672",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-3/supervisor-status.json": {
+    "bytes": 266,
+    "sha256": "4d9c720d83d594ec107f841f6af2b34f0c6fefa3685a019215dac3675182a151",
+    "mode": "0o100644",
+    "crc32": "a3ba22da",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-4/invocation.json": {
+    "bytes": 3623,
+    "sha256": "c3fe97bc6b28cdf334d63c1fe052f2a5f803567f220ba17b98befadda38f9f6d",
+    "mode": "0o100644",
+    "crc32": "adb0ad9d",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-4/process.json": {
+    "bytes": 705,
+    "sha256": "c33f7b6480f09992f1a6a4ba8b68a3a06163121cc484ea47a7e3428a7fe00f71",
+    "mode": "0o100644",
+    "crc32": "8130fdb0",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-4/stderr.bin": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0o100644",
+    "crc32": "00000000",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-4/stdout.bin": {
+    "bytes": 264,
+    "sha256": "2554b3c37b1af74b377b33f71c336c453fb0d89eef33b91e8a381bf743536a87",
+    "mode": "0o100644",
+    "crc32": "cf33194c",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-4/streams.json": {
+    "bytes": 217,
+    "sha256": "28043698666614248048ef0e08f91f1b6cc6bcb7e2b4c814568adf6aeedb13b7",
+    "mode": "0o100644",
+    "crc32": "6001178d",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-4/supervisor-started.json": {
+    "bytes": 862,
+    "sha256": "6dbfc6498c33c3db46f64f6d6d1be9f7ddc79b30c6f859a93042d01f293a6381",
+    "mode": "0o100644",
+    "crc32": "fec9fc16",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-4/supervisor-intent.json": {
+    "bytes": 630,
+    "sha256": "9c79e3e4433dddcdab78e3d6513b79ff15504aebbca40330f45e8f0e223e26ed",
+    "mode": "0o100644",
+    "crc32": "b36390d0",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-4/supervisor-status.json": {
+    "bytes": 266,
+    "sha256": "572aa235b641cfff68fb6737f4488fe7b7f70f4579e7066ee2b9437ebbb5bb0e",
+    "mode": "0o100644",
+    "crc32": "52ec900f",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-5/invocation.json": {
+    "bytes": 3615,
+    "sha256": "075489880a4a9fd9d3d8ee7ae5b8701f8d351cab7ac5f0ce7431d48f2521208e",
+    "mode": "0o100644",
+    "crc32": "593d3afb",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-5/process.json": {
+    "bytes": 697,
+    "sha256": "8606869c77ef87e45eddf50ea72a254f703f82597aa4af1222d9d9b4476d1bc0",
+    "mode": "0o100644",
+    "crc32": "ed7501e7",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-5/stderr.bin": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0o100644",
+    "crc32": "00000000",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-5/stdout.bin": {
+    "bytes": 256,
+    "sha256": "4e9a98ac8f8bd1071958589e1da79086809f328846ae761e95b541f1a8eff7d6",
+    "mode": "0o100644",
+    "crc32": "d660ec5b",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-5/streams.json": {
+    "bytes": 217,
+    "sha256": "16c8bc93c3decfd80a4e80d289bbb2f1a3c226395f296fb198c22f3c73484c03",
+    "mode": "0o100644",
+    "crc32": "09ed2bb5",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-5/supervisor-intent.json": {
+    "bytes": 622,
+    "sha256": "6816a5c32687ca17ee8c84005a90775ce8eb8350b361635a9f047c0a6bdba501",
+    "mode": "0o100644",
+    "crc32": "3361d1a3",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-5/supervisor-started.json": {
+    "bytes": 846,
+    "sha256": "656e3c40994bf877c5224e2e86cf310482077341561895344ae8797ef3b84158",
+    "mode": "0o100644",
+    "crc32": "0d70a06d",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-5/supervisor-status.json": {
+    "bytes": 266,
+    "sha256": "91348ceff0a065b68a96cf433b84a50d8c1547320d471b83ef91e3b5217850a4",
+    "mode": "0o100644",
+    "crc32": "16d2d4fd",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-6/process.json": {
+    "bytes": 662,
+    "sha256": "c46cda245ab2a542442027da89c5224d7c637873616dbe54fad82a5663ba852f",
+    "mode": "0o100644",
+    "crc32": "68036b3c",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      4
+    ]
+  },
+  "qualification/exact-6/invocation.json": {
+    "bytes": 3580,
+    "sha256": "6768f748f2f822d2193d69a0b53f564e899ea3aeb35ca652d17192f6bd1edab4",
+    "mode": "0o100644",
+    "crc32": "9d498764",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-6/stderr.bin": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0o100644",
+    "crc32": "00000000",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/exact-6/stdout.bin": {
+    "bytes": 221,
+    "sha256": "0aa2d9e16cefcd874ab064c55b487e1f81de5733aee0df3535c1edb6f46eff4a",
+    "mode": "0o100644",
+    "crc32": "29a88aa9",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      4
+    ]
+  },
+  "qualification/exact-6/streams.json": {
+    "bytes": 217,
+    "sha256": "af28b8817caed57151a29ca5929122c3cddbbc490269ff17a7e09766e3f014d7",
+    "mode": "0o100644",
+    "crc32": "20b5b97c",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      4
+    ]
+  },
+  "qualification/exact-6/supervisor-intent.json": {
+    "bytes": 587,
+    "sha256": "6fd7b6f3842fbe36ab9e46ae5ba41eb841b9d709786c4ef1626738519b719d6c",
+    "mode": "0o100644",
+    "crc32": "af0548bc",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      4
+    ]
+  },
+  "qualification/exact-6/supervisor-started.json": {
+    "bytes": 776,
+    "sha256": "4649e2932c57347531eeaa5a673a7e0e63babb6ba13b54a85bbd69231008a716",
+    "mode": "0o100644",
+    "crc32": "e38e55bd",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      4
+    ]
+  },
+  "qualification/exact-6/supervisor-status.json": {
+    "bytes": 266,
+    "sha256": "86ca2a20175c38c885258112404e5be6d72059ca3bced9393fb708a1cf7f7a35",
+    "mode": "0o100644",
+    "crc32": "e6cf1455",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      4
+    ]
+  },
+  "qualification/exact-7/invocation.json": {
+    "bytes": 3589,
+    "sha256": "0a7110254f977d6dd1855d0fbd9bd1b8b4bdc40177bb5bb4bf9d2465a7a56ae1",
+    "mode": "0o100644",
+    "crc32": "216b01a9",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      4
+    ]
+  },
+  "qualification/exact-7/stderr.bin": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0o100644",
+    "crc32": "00000000",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      4
+    ]
+  },
+  "qualification/exact-7/process.json": {
+    "bytes": 671,
+    "sha256": "db6744506ef35bab06f4fe1907b9b5e71e8e69ae483e5119ac24427d65bfd52a",
+    "mode": "0o100644",
+    "crc32": "256c69c4",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      4
+    ]
+  },
+  "qualification/exact-7/stdout.bin": {
+    "bytes": 230,
+    "sha256": "122a7f8f5b71b95cf8e6f0dd9b542846c181c34e73bc279c5f01c6ee9a46d5b7",
+    "mode": "0o100644",
+    "crc32": "2985e4f2",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      4
+    ]
+  },
+  "qualification/exact-7/streams.json": {
+    "bytes": 217,
+    "sha256": "9654d121e685138d76b9fbc2db4ee36ae3ecd48afdcc7274950b6bf13c2048cc",
+    "mode": "0o100644",
+    "crc32": "5a1710fa",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      4
+    ]
+  },
+  "qualification/exact-7/supervisor-intent.json": {
+    "bytes": 596,
+    "sha256": "8ab8c8984e76dcf2b2461268d1f22538a0a4c81fcea523ccdf76e585a999a931",
+    "mode": "0o100644",
+    "crc32": "ce38e8d8",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      4
+    ]
+  },
+  "qualification/exact-7/supervisor-started.json": {
+    "bytes": 794,
+    "sha256": "ef3d3fc68f14e1471f481820eadcbab288465e0261d120a1622835007cd2a52f",
+    "mode": "0o100644",
+    "crc32": "e6d6b861",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      4
+    ]
+  },
+  "qualification/exact-7/supervisor-status.json": {
+    "bytes": 266,
+    "sha256": "020768f6e1dc63e97eed48ee843e0c8c96fce9e6d7db3b592e417d5fa2cf1395",
+    "mode": "0o100644",
+    "crc32": "a2f150a7",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      4
+    ]
+  },
+  "qualification/final-driver-head/invocation.json": {
+    "bytes": 666,
+    "sha256": "4277f8e7b405f1da72eb9980a16472cf159962d0ec952b9093b057cbc3e2e9b2",
+    "mode": "0o100644",
+    "crc32": "918afd81",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/final-driver-head/process.json": {
+    "bytes": 479,
+    "sha256": "d795bbb51c22c5c8444b35140326fdaad0cfd84ccd5db604c16fb8ab73f0801d",
+    "mode": "0o100644",
+    "crc32": "15b9c626",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/final-driver-head/streams.json": {
+    "bytes": 216,
+    "sha256": "bd9f0335b1ed4549ec0e88d16034cd5fe399b6ded045ff0d891e5a144075465a",
+    "mode": "0o100644",
+    "crc32": "5ef73e6d",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/final-driver-head/stdout.bin": {
+    "bytes": 41,
+    "sha256": "611d44c3b74882cb8390f552df43046ad757ed9c298163dacc0918ab965fb29a",
+    "mode": "0o100644",
+    "crc32": "a9b463a7",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/final-driver-head/stderr.bin": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0o100644",
+    "crc32": "00000000",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/final-driver-head/supervisor-intent.json": {
+    "bytes": 394,
+    "sha256": "7e0ee6a4f3a012883fbe4ba2b7defaa9e1cb68e52fa741f1cee023e0d10a9343",
+    "mode": "0o100644",
+    "crc32": "f3202a7f",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/final-driver-head/supervisor-started.json": {
+    "bytes": 388,
+    "sha256": "bcedcbc708d44ae3d8cfbf87f738d8e4920c02791c49e7a4291d6e52403fa83e",
+    "mode": "0o100644",
+    "crc32": "df17e3a7",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/final-driver-head/supervisor-status.json": {
+    "bytes": 266,
+    "sha256": "9a997d90972529916dcd6d7d14aba4347de81c74353ef7a9a95914f99866f1f3",
+    "mode": "0o100644",
+    "crc32": "f0f63883",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/final-driver-status/invocation.json": {
+    "bytes": 704,
+    "sha256": "ee93e92ab46f779e137089033735ec1ebedc62b9409564990b40ee506268e752",
+    "mode": "0o100644",
+    "crc32": "97cebbc0",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/final-driver-status/process.json": {
+    "bytes": 517,
+    "sha256": "ff1419881b09bcdcace36030cbcf548be68cbc00647f4425d1e4568d5c030bab",
+    "mode": "0o100644",
+    "crc32": "33b2759d",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/final-driver-status/stderr.bin": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0o100644",
+    "crc32": "00000000",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/final-driver-status/stdout.bin": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0o100644",
+    "crc32": "00000000",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/final-driver-status/streams.json": {
+    "bytes": 215,
+    "sha256": "0d662ead4f5ee124e21ffeaa7273be2868f27d4723ce25be43eed2997317f7b0",
+    "mode": "0o100644",
+    "crc32": "2014c6d5",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/final-driver-status/supervisor-intent.json": {
+    "bytes": 430,
+    "sha256": "acf5320c5c5985e6de7ea5e03b2882f47a8b66cfcde95426eb485a3c068858c6",
+    "mode": "0o100644",
+    "crc32": "f1f994bd",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/final-driver-status/supervisor-started.json": {
+    "bytes": 462,
+    "sha256": "7093af47b4154e7907e0d725ece50c6ca357d5f1902ed47d7f0e2d057ab7cb4e",
+    "mode": "0o100644",
+    "crc32": "20925c53",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/final-driver-status/supervisor-status.json": {
+    "bytes": 266,
+    "sha256": "9cd9f0524b9528cc6cfe69515e4ea6d6190a310639856978d6847de5558e06b3",
+    "mode": "0o100644",
+    "crc32": "296b12bb",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/fmt/invocation.json": {
+    "bytes": 760,
+    "sha256": "f4ce9a317d57571ad919094f050588a5c348264815ca189fa4a0f7f72fcb689a",
+    "mode": "0o100644",
+    "crc32": "26e5358c",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      8
+    ]
+  },
+  "qualification/fmt/stderr.bin": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0o100644",
+    "crc32": "00000000",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      8
+    ]
+  },
+  "qualification/fmt/process.json": {
+    "bytes": 487,
+    "sha256": "15f7029a249689fdf5c4163c23c036dc09183870b797c0092c1055fe68fc00c4",
+    "mode": "0o100644",
+    "crc32": "17ccc3bb",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      24
+    ]
+  },
+  "qualification/fmt/stdout.bin": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0o100644",
+    "crc32": "00000000",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      8
+    ]
+  },
+  "qualification/fmt/streams.json": {
+    "bytes": 215,
+    "sha256": "0d662ead4f5ee124e21ffeaa7273be2868f27d4723ce25be43eed2997317f7b0",
+    "mode": "0o100644",
+    "crc32": "2014c6d5",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      24
+    ]
+  },
+  "qualification/fmt/supervisor-intent.json": {
+    "bytes": 416,
+    "sha256": "5e625bad4f6223259dca7f86f0be7cd3991bddfa2bd662a2048a8ecdc4960933",
+    "mode": "0o100644",
+    "crc32": "b4374b1e",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      8
+    ]
+  },
+  "qualification/fmt/supervisor-started.json": {
+    "bytes": 436,
+    "sha256": "e3205b585c7b5f1fc29aae05ef5eae56ad85d682a3794f27c0f8bba36239c758",
+    "mode": "0o100644",
+    "crc32": "99ab3059",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      8
+    ]
+  },
+  "qualification/fmt/supervisor-status.json": {
+    "bytes": 266,
+    "sha256": "211ecd8894ac4c0c54397b90ba39bc0f788d1029f8b58bd2e7f14f0537111653",
+    "mode": "0o100644",
+    "crc32": "eaecee4a",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      24
+    ]
+  },
+  "qualification/group-controls/normal/invocation.json": {
+    "bytes": 864,
+    "sha256": "f50e4280072ad273b5d2608fd618037ea6b86f38c78c6cda12aa402235f2022f",
+    "mode": "0o100644",
+    "crc32": "14014d1f",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      4
+    ]
+  },
+  "qualification/group-controls/normal/stderr.bin": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0o100644",
+    "crc32": "00000000",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      4
+    ]
+  },
+  "qualification/group-controls/normal/process.json": {
+    "bytes": 676,
+    "sha256": "ad481f3557d7b6190fda66e631a4ebffa498a2f4d16428cffd395b1bab0d79c9",
+    "mode": "0o100644",
+    "crc32": "0d33a155",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      4
+    ]
+  },
+  "qualification/group-controls/normal/stdout.bin": {
+    "bytes": 17,
+    "sha256": "36b1b5be73333d0dbaccfb0e324519d373e77c93378c4b738c5c200104bc2c5a",
+    "mode": "0o100644",
+    "crc32": "5a55b656",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      4
+    ]
+  },
+  "qualification/group-controls/normal/streams.json": {
+    "bytes": 216,
+    "sha256": "fe8527e3ec29c1c8cd398c22364d8152ac9161cbcf309dbb73768b0cdf1087e7",
+    "mode": "0o100644",
+    "crc32": "e7fe043a",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      4
+    ]
+  },
+  "qualification/group-controls/normal/supervisor-intent.json": {
+    "bytes": 534,
+    "sha256": "fdb8ef73db92d55dab3c0f600a7217582c5eb40aca9255e2e6c971ec3c165622",
+    "mode": "0o100644",
+    "crc32": "4fec59b9",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      4
+    ]
+  },
+  "qualification/group-controls/normal/supervisor-started.json": {
+    "bytes": 665,
+    "sha256": "4a93f977ca6717cfef8547c8ac23d21c9d3576cb007026d75157be9751c71425",
+    "mode": "0o100644",
+    "crc32": "dda7e9af",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      4
+    ]
+  },
+  "qualification/group-controls/normal/supervisor-status.json": {
+    "bytes": 266,
+    "sha256": "044aea76c0e462a5f29cd53e7b3773667419b0dd2924eb13c93aec152fea42fb",
+    "mode": "0o100644",
+    "crc32": "8be9a13a",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      4
+    ]
+  },
+  "qualification/group-controls/timeout-with-descendant/invocation.json": {
+    "bytes": 898,
+    "sha256": "d6e8db547df822da767e34a172b403a1057456114bdba2180af297c59b91e539",
+    "mode": "0o100644",
+    "crc32": "eb142a36",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      4
+    ]
+  },
+  "qualification/group-controls/summary.json": {
+    "bytes": 560,
+    "sha256": "eb83d3d5811f61f016baca5aca2bca85569d902a203b4c74c5ae6f16c4f43d02",
+    "mode": "0o100644",
+    "crc32": "dd5c450f",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/group-controls/timeout-with-descendant/process.json": {
+    "bytes": 710,
+    "sha256": "e582c97a77e04b5625013ebd7251413f2edc6d4654a7dcc43f3a9bc99d408ec0",
+    "mode": "0o100644",
+    "crc32": "5d4d07af",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/group-controls/timeout-with-descendant/stderr.bin": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0o100644",
+    "crc32": "00000000",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      4
+    ]
+  },
+  "qualification/group-controls/timeout-with-descendant/stdout.bin": {
+    "bytes": 25,
+    "sha256": "20fb3fcdd664f7b54c4e20525281d00630bf58a365497c12760d219692e9ee23",
+    "mode": "0o100644",
+    "crc32": "039b07e2",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      4
+    ]
+  },
+  "qualification/group-controls/timeout-with-descendant/streams.json": {
+    "bytes": 216,
+    "sha256": "b484f0265fa2c25011715223701c3e7a1e3c3386fc34147b267a08167bb75bc4",
+    "mode": "0o100644",
+    "crc32": "84329e47",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/group-controls/timeout-with-descendant/supervisor-intent.json": {
+    "bytes": 551,
+    "sha256": "fa77d59063c31afecb97f97b2322dead355c820278877071b7c8f6295669002d",
+    "mode": "0o100644",
+    "crc32": "35633b86",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      4
+    ]
+  },
+  "qualification/group-controls/timeout-with-descendant/supervisor-started.json": {
+    "bytes": 698,
+    "sha256": "320d0bb2dd78efce0e47a2981d1662c9119a526a8a61ce2d4fbbf7a130aef9d2",
+    "mode": "0o100644",
+    "crc32": "0c7acdf7",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      4
+    ]
+  },
+  "qualification/group-controls/timeout-with-descendant/supervisor-status.json": {
+    "bytes": 265,
+    "sha256": "7f7f5d0d05b1e308b832926db9bc52d8dee11bb90b4ff15bbe4de7cefba9b711",
+    "mode": "0o100644",
+    "crc32": "a340668c",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/group-controls/zero-with-descendant/invocation.json": {
+    "bytes": 892,
+    "sha256": "56f80f311867a07577db03ffeca8d601332fc5fbf09c6f584b4c3233920be261",
+    "mode": "0o100644",
+    "crc32": "c8c741f4",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      4
+    ]
+  },
+  "qualification/group-controls/zero-with-descendant/process.json": {
+    "bytes": 704,
+    "sha256": "05153fa9079d39186f501803559816cdb7fe1501a1ff7802feaa35475335f774",
+    "mode": "0o100644",
+    "crc32": "de9de7a5",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      4
+    ]
+  },
+  "qualification/group-controls/zero-with-descendant/stderr.bin": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0o100644",
+    "crc32": "00000000",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      4
+    ]
+  },
+  "qualification/group-controls/zero-with-descendant/stdout.bin": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0o100644",
+    "crc32": "00000000",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      4
+    ]
+  },
+  "qualification/group-controls/zero-with-descendant/streams.json": {
+    "bytes": 215,
+    "sha256": "0d662ead4f5ee124e21ffeaa7273be2868f27d4723ce25be43eed2997317f7b0",
+    "mode": "0o100644",
+    "crc32": "2014c6d5",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      4
+    ]
+  },
+  "qualification/group-controls/zero-with-descendant/supervisor-intent.json": {
+    "bytes": 548,
+    "sha256": "c682998149635f8f1feec7d210e329cabf1ebef81686292e7b44b5ea73d89cb8",
+    "mode": "0o100644",
+    "crc32": "6867a690",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      4
+    ]
+  },
+  "qualification/group-controls/zero-with-descendant/supervisor-started.json": {
+    "bytes": 693,
+    "sha256": "5d79625b61e65fc2d7618365e4e2f4e3d930861135ed8fa6368510e3dcedecea",
+    "mode": "0o100644",
+    "crc32": "2a159afc",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      4
+    ]
+  },
+  "qualification/group-controls/zero-with-descendant/supervisor-status.json": {
+    "bytes": 264,
+    "sha256": "57f214e873d89272de54d7ac1d706ccd0f905ff86aee44c69f06c6d65664544c",
+    "mode": "0o100644",
+    "crc32": "72a3634a",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      4
+    ]
+  },
+  "qualification/group-gate/invocation.json": {
+    "bytes": 901,
+    "sha256": "bae8cf0153084d9050f4479c673447ce3bf86c64f6caf40c78203d5f349f18ee",
+    "mode": "0o100644",
+    "crc32": "39ffb19f",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/group-gate/process.json": {
+    "bytes": 629,
+    "sha256": "bcf312ef1854d2981cf5273e2968b2270a158c39c9c765309446b1bf8ca47456",
+    "mode": "0o100644",
+    "crc32": "f49397fc",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/group-gate/stderr.bin": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0o100644",
+    "crc32": "00000000",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/group-gate/stdout.bin": {
+    "bytes": 837,
+    "sha256": "97ea5d30de0bf2f8fa4f8e7cf8bf2ae8bf96b6b998b92f07435e348658a6e6ef",
+    "mode": "0o100644",
+    "crc32": "c3e2d0ae",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/group-gate/supervisor-intent.json": {
+    "bytes": 551,
+    "sha256": "8eddf320407ca373eaf617f22ee34f019f1887ba17235a32b559061ae64997a3",
+    "mode": "0o100644",
+    "crc32": "bfc7723f",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/group-gate/streams.json": {
+    "bytes": 217,
+    "sha256": "4b3be0ef2e32578a87761da42186c158a313b21031a227009d55f6eb594e9ccf",
+    "mode": "0o100644",
+    "crc32": "47390fb9",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/group-gate/supervisor-started.json": {
+    "bytes": 704,
+    "sha256": "6f6746dd450cf1b140bf30c9f331a8a5cc12a68ea3805818a65ea3ea803432db",
+    "mode": "0o100644",
+    "crc32": "dd689918",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/group-gate/supervisor-status.json": {
+    "bytes": 266,
+    "sha256": "924fc610406d57422048c7e75c8cc5b20d019954b0e069ccac98dc1f2b0f93a9",
+    "mode": "0o100644",
+    "crc32": "17166d9f",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/ignored-list/invocation.json": {
+    "bytes": 3505,
+    "sha256": "b36ca54c0297e9b19a8c9db17f281165509501f180b82c4594b67c4de461eae2",
+    "mode": "0o100644",
+    "crc32": "a1fd3278",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/ignored-list/process.json": {
+    "bytes": 587,
+    "sha256": "6da8c6fa5561470f918a0414c60eb0d1da9eea707c74702c800f6a2f6ca336f9",
+    "mode": "0o100644",
+    "crc32": "2e0e07c7",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/ignored-list/stderr.bin": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0o100644",
+    "crc32": "00000000",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/ignored-list/stdout.bin": {
+    "bytes": 1555,
+    "sha256": "fce3084986a36f196fb20b4b23f5f92e3de31ca976997bf7713fe7055ce9aac1",
+    "mode": "0o100644",
+    "crc32": "7ffdf1a4",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/ignored-list/streams.json": {
+    "bytes": 218,
+    "sha256": "f14b99f68a58c93a904ed5488c386d8a186c814d88f4d8d3f5671146f08b4eb3",
+    "mode": "0o100644",
+    "crc32": "d437df37",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/ignored-list/supervisor-intent.json": {
+    "bytes": 507,
+    "sha256": "28e71dea27a19cae0ecd36ee9389715679a04b6bea10dfba5d264e33f263d87c",
+    "mode": "0o100644",
+    "crc32": "50d750ed",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/ignored-list/supervisor-started.json": {
+    "bytes": 618,
+    "sha256": "619900ca4405ae7e056266a07d0525a0fcaa2b2d013057a72ac8ace13e45ecd2",
+    "mode": "0o100644",
+    "crc32": "23e521ee",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/ignored-list/supervisor-status.json": {
+    "bytes": 266,
+    "sha256": "1860616ea751230d2e92c51a5b3574b8c00144332406245793e339d30d5fb3d9",
+    "mode": "0o100644",
+    "crc32": "80b5655e",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/image.json": {
+    "bytes": 1806,
+    "sha256": "633127c410d344f72b5d8bb8837173e650994562fee8830806ecb13a24cc6630",
+    "mode": "0o100644",
+    "crc32": "d0d24b6a",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "qualification/protocol.json": {
+    "bytes": 8489,
+    "sha256": "d08730bbb0b9eb1af7add9db0e0f51bcd0b03784a7fcda6ee01dd8dcdc69e604",
+    "mode": "0o100644",
+    "crc32": "03f8931b",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/os-release.bin": {
+    "bytes": 400,
+    "sha256": "87458b3b1f1ca0e5c693ade771de7007c3783bdc692fa6b39eb6414bf2af2763",
+    "mode": "0o100644",
+    "crc32": "604b2a37",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/rustc/invocation.json": {
+    "bytes": 724,
+    "sha256": "6efc6222f4010e4eb97f44478b761ceb144f0a6ff4229a0f5313043a2e30c725",
+    "mode": "0o100644",
+    "crc32": "d90bb301",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/rustc/process.json": {
+    "bytes": 450,
+    "sha256": "5504c9a4c79c7e1fb16a608ccc87e1e4f3253b66f8c526dcad1c9766479da9b4",
+    "mode": "0o100644",
+    "crc32": "ab29c290",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      8
+    ]
+  },
+  "qualification/rustc/stderr.bin": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0o100644",
+    "crc32": "00000000",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      6
+    ]
+  },
+  "qualification/rustc/stdout.bin": {
+    "bytes": 198,
+    "sha256": "be69adad9137eaa0bdac1dd07e2fe286b1831fc8bad193ea27806ca0c7c8e7c6",
+    "mode": "0o100644",
+    "crc32": "cb5930ba",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      8
+    ]
+  },
+  "qualification/rustc/streams.json": {
+    "bytes": 217,
+    "sha256": "9a2a94f56e2b99556f3fc3036120550c9a0d4e2cc23a1e0197d6d915ce3bced2",
+    "mode": "0o100644",
+    "crc32": "539cb1d0",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      8
+    ]
+  },
+  "qualification/rustc/supervisor-intent.json": {
+    "bytes": 377,
+    "sha256": "780f0e51efa152b79d028d7cded9a781cc96d4fb04f4d6e105f25b79f4923840",
+    "mode": "0o100644",
+    "crc32": "ac1a4043",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      8
+    ]
+  },
+  "qualification/rustc/supervisor-started.json": {
+    "bytes": 352,
+    "sha256": "47c8442f65d53c3ab9e8b81f23261b12812d43542b115fc5be19ff0904613210",
+    "mode": "0o100644",
+    "crc32": "011b1dd1",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      8
+    ]
+  },
+  "qualification/rustc/supervisor-status.json": {
+    "bytes": 266,
+    "sha256": "b6178cae38ae0aaae6a687b849f6250a44189fc2f745f16ca1cde69b24526305",
+    "mode": "0o100644",
+    "crc32": "9c5652fc",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      8
+    ]
+  },
+  "qualification/surrounding-0/invocation.json": {
+    "bytes": 3528,
+    "sha256": "ef60a993d5cf8c1d9765d32e36a0f2930be99cb131c015f1723321f21fa01991",
+    "mode": "0o100644",
+    "crc32": "c803a325",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      4
+    ]
+  },
+  "qualification/surrounding-0/process.json": {
+    "bytes": 610,
+    "sha256": "5d2f39fd35dee418af6f029aaa23e230bffe5050a63d20718c8fada74e15733b",
+    "mode": "0o100644",
+    "crc32": "7a9e4a39",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      4
+    ]
+  },
+  "qualification/summary.json": {
+    "bytes": 5683,
+    "sha256": "ae1cc45fccc8b3c32e91a56eed057168c4a432da1b87156a1332457170defb11",
+    "mode": "0o100644",
+    "crc32": "4f72218d",
+    "zipTimestamp": [
+      2026,
+      12,
+      3,
+      0,
+      0,
+      6
+    ]
+  },
+  "qualification/surrounding-0/stderr.bin": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0o100644",
+    "crc32": "00000000",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      4
+    ]
+  },
+  "qualification/surrounding-0/stdout.bin": {
+    "bytes": 2873,
+    "sha256": "7f0e521443dd51fe4278a5eebf0a7500b653a08be969aa1238e3ec1a1de8814d",
+    "mode": "0o100644",
+    "crc32": "916af300",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      4
+    ]
+  },
+  "qualification/surrounding-0/supervisor-intent.json": {
+    "bytes": 529,
+    "sha256": "5a3628a852fb7c763cd938e3aad0fcd6d35b4599070e86ba35a727e1b42f0f06",
+    "mode": "0o100644",
+    "crc32": "d0c5c77b",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      4
+    ]
+  },
+  "qualification/surrounding-0/streams.json": {
+    "bytes": 218,
+    "sha256": "49cc2d5ff487b22b4d833202a0d3fc526dbd27e85552998976c201c2bbe53dbb",
+    "mode": "0o100644",
+    "crc32": "5f693b5c",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      4
+    ]
+  },
+  "qualification/surrounding-0/supervisor-started.json": {
+    "bytes": 658,
+    "sha256": "d7a2f1290b9feacf45b61ba522db1c845d19781ecf0d5615d171e378f6759bb8",
+    "mode": "0o100644",
+    "crc32": "e8a13632",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      4
+    ]
+  },
+  "qualification/surrounding-0/supervisor-status.json": {
+    "bytes": 266,
+    "sha256": "72573b7cbb2ee7cf5d9d8955d049589f37a4029bf272a1407474e71b9f9b7c67",
+    "mode": "0o100644",
+    "crc32": "eb4db193",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      4
+    ]
+  },
+  "qualification/surrounding-1/invocation.json": {
+    "bytes": 3531,
+    "sha256": "8e15f7be65294e62732bfd7cf7b0db4da5577bd84811d1efb7ee3918165606d2",
+    "mode": "0o100644",
+    "crc32": "5a196769",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      4
+    ]
+  },
+  "qualification/surrounding-1/stderr.bin": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0o100644",
+    "crc32": "00000000",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      4
+    ]
+  },
+  "qualification/surrounding-1/process.json": {
+    "bytes": 613,
+    "sha256": "8be8be0a28e7d48f52e7d05da5930b6391b3170416f53033c4ead42c8e7fce8e",
+    "mode": "0o100644",
+    "crc32": "dd510321",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      8
+    ]
+  },
+  "qualification/surrounding-1/stdout.bin": {
+    "bytes": 1411,
+    "sha256": "cd789414402c43ac994dd81938935a63e334d53df7c84c5360bc7557de5fd716",
+    "mode": "0o100644",
+    "crc32": "fe6d5df4",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      8
+    ]
+  },
+  "qualification/surrounding-1/streams.json": {
+    "bytes": 218,
+    "sha256": "f8a3afd4edb594722d259e10d08610accce2deff5c9eae2596e56fe57f1193eb",
+    "mode": "0o100644",
+    "crc32": "38208e4d",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      8
+    ]
+  },
+  "qualification/surrounding-1/supervisor-intent.json": {
+    "bytes": 532,
+    "sha256": "ffca1aa4a3c7daba832697fba2afb43bb7c21d4ddd4c99212a4a4691b8b675ec",
+    "mode": "0o100644",
+    "crc32": "408a6b5e",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      4
+    ]
+  },
+  "qualification/surrounding-1/supervisor-started.json": {
+    "bytes": 663,
+    "sha256": "86bf738c728c275b61b78bb27532b2e7c2aeb02958cab34b462b6feec74b7e3d",
+    "mode": "0o100644",
+    "crc32": "26379ed6",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      4
+    ]
+  },
+  "qualification/surrounding-1/supervisor-status.json": {
+    "bytes": 266,
+    "sha256": "4bdcc8c23a68212dfdafe199172d4e34bb629f7988cf17f2157e949bf5229710",
+    "mode": "0o100644",
+    "crc32": "b4706064",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      8
+    ]
+  },
+  "qualification/tooling-guards/invocation.json": {
+    "bytes": 826,
+    "sha256": "7803c5922407f6e4161960bf5182f401f38f3d7d651f4fd91bf8414dbb914edd",
+    "mode": "0o100644",
+    "crc32": "dbce7e8a",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/tooling-guards/process.json": {
+    "bytes": 638,
+    "sha256": "0a7cc067d9632dfa3dc127d0543561a4b2fb925ba8d0a727ad3e761541838015",
+    "mode": "0o100644",
+    "crc32": "19c6ee34",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/tooling-guards/stderr.bin": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mode": "0o100644",
+    "crc32": "00000000",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/tooling-guards/stdout.bin": {
+    "bytes": 2810,
+    "sha256": "7508552406575887d8109e728a2a1919ecc305b30c4cc440dee31ddbcd08cbed",
+    "mode": "0o100644",
+    "crc32": "a501d58e",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/tooling-guards/supervisor-intent.json": {
+    "bytes": 556,
+    "sha256": "fdb718e907dd4a92f1100e0d958a1d385f8a946b625c1a62e67a35096acac39e",
+    "mode": "0o100644",
+    "crc32": "c535350b",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/tooling-guards/streams.json": {
+    "bytes": 218,
+    "sha256": "cb11dd0dc06d597ea73d7eb1c39856406fd1e68cc969975c1da8363267e91159",
+    "mode": "0o100644",
+    "crc32": "a67c8d23",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/tooling-guards/supervisor-started.json": {
+    "bytes": 714,
+    "sha256": "176630d145b7d5352612e11cbff17ad40a53cb3988def313291d5978b51cd465",
+    "mode": "0o100644",
+    "crc32": "5a4230de",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/tooling-guards/supervisor-status.json": {
+    "bytes": 266,
+    "sha256": "0d1e2977961c139aac21290bf4e3c61140fd9db0ec9359ce5c5c9bb998f73c74",
+    "mode": "0o100644",
+    "crc32": "92bb5441",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  },
+  "qualification/workflow.yml": {
+    "bytes": 3215,
+    "sha256": "e2ab0d278c4c623c6c44e422ff1dbb6bf640b0756bd781b58b233b2984ed7703",
+    "mode": "0o100644",
+    "crc32": "6ce46b8d",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      56,
+      2
+    ]
+  }
+}

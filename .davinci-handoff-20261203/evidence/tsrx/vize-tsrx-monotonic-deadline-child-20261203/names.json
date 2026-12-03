@@ -1,0 +1,13 @@
+{
+  "old105TestBytesAndEntryOrderPreserved": true,
+  "old102PassNamesPreserved": true,
+  "added6": [
+    "guardian missing terminal never signals a stale saved PID and retains original status",
+    "guardian launcher timeout never signals a stale saved PID and retains original status",
+    "guardian corrupt terminal never signals a stale saved PID and retains original status",
+    "fake elapsed time refuses a late first close before the relative execution timer fires",
+    "fake elapsed total deadline refuses finish while preserving the earlier native close clock",
+    "actual blocked close hook cannot clear overdue total timers into a successful observation"
+  ],
+  "full111HostedUnrun": true
+}

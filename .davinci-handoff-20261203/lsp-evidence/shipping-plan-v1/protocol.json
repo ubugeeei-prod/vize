@@ -1,0 +1,158 @@
+{
+  "schema": "vize.uncached-normal-shipping-wire.prospective-protocol.v1",
+  "state": "SOURCE_ONLY_PROPOSAL_NOT_DISPATCHABLE",
+  "registration": "First prospective72-row assignment per project; no earlier frozen schedule existed. No product measurements have begun.",
+  "reviewedHistoricalComposition": {
+    "base": "84748875ab04d3cf114faa33335ebf8f6f8e4150",
+    "baseTree": "add7217ffd1c8beb386602e032ce8339d9984269",
+    "head": "33e2e9a06563117e7fa87d02cb034e7d44e333ac",
+    "headTree": "9388eb74cca6b7b4123be279aedf9fdeaffc1651",
+    "deltaSha256": "7e7b70910c883616e1f721ef01f591be0985ae2187de8d384556d2197c2d7136",
+    "sourcePacket": "/tmp/vize-lsp-uncached-main-20261203",
+    "buildAdmitted": false,
+    "reason": "Actual847/33 locks still pin0.2.17 in four locks. Only an actually merged central14322 disposition may be composed and independently re-inventoried on BOTH sides. No609 private-lock transplant or unmerged PR composition."
+  },
+  "finalBuildSourcePair": null,
+  "rootGO": false,
+  "launchRequires": [
+    "Actual central14322 merge and legitimate exact common-parent/lock composition reviewed by root",
+    "Final full base/head SHA, tree, whole delta/inverse, four source blobs and five identical lock hashes frozen",
+    "Full executable controller, capture adapter and Pkl/YAML workflow frozen and independently reviewed; this packet is not that approval",
+    "All source-only strictTS and controller controls green, then required actual hosted Linux controls/correctness gates green",
+    "Explicit root authorization for exactly one frozen campaign; no automatic real-project stage or unchanged retry"
+  ],
+  "host": {
+    "runner": "blacksmith-32vcpu-ubuntu-2404",
+    "os": "Ubuntu24.04 x86_64 Linux",
+    "rust": "1.100.0",
+    "node": "24.14.0",
+    "cargoBuildJobs": 2,
+    "hostAdmission": "Record actual32logical/availableCPU affinity/cgroup, CPUmodel, kernel, memory, filesystem, Node/rustc/cargo/linker/provider bytes. An unassigned queue grants no timing credit. No16CPU/host fallback."
+  },
+  "shippingBuild": {
+    "argv": ["cargo", "build", "--locked", "--release", "-p", "vize", "--target", "x86_64-unknown-linux-gnu", "--message-format=json-render-diagnostics"],
+    "existingRecipeAuthority": "tools/ci/workflows/03-lsp-resources/scripts/build-the-shipped-linux-cli-recipe.sh",
+    "receiptRecipe": "cargo build --release -p vize",
+    "sourcePath": "${GITHUB_WORKSPACE}/source on BOTH builds",
+    "buildOrder": ["base", "head"],
+    "independentTargets": "Two absent/fresh independent CARGO_TARGET_DIR paths with physical empty-directory receipts; no sticky cache, shared target, RUSTFLAGS, profile override, observer/allocator/profiling/legacy feature or build.rs observer environment",
+    "cargoArtifact": "Exactly one actual vize binary artifact, fresh=false, profile.test=false,opt_level=3,debug_assertions=false,overflow_checks=false; features exactly default,glyph,maestro; expected x86_64 release path",
+    "profile": "Unchanged source profile.release: fatLTO,1codegenunit,unwind,incremental=false; retain full profile/config/manifests and compiler environment",
+    "actualImages": "Retain every actual expected shippingELF even if output decoding/admission fails. Require full ELF bytes/mode/hash and rawCargo status/FD streams before strictUTF8/JSON. Same normal vize image supports lsp and check; no libtest image is a timing/RSS authority.",
+    "launchStaging": "For each row, stop/drain all previous owners, select exact source at SAME sourcePath, verify HEAD/tree/fourfiles/fivelocks, copy the frozen admitted release bytes to target/ci/vize, then generate existing SHIPPING_BUILD_RECIPE receipt. Verify byte equality before/after every row. Fresh Node client loads that side's original source launch/audit modules. No forged ci/ci-opt recipe or fallback."
+  },
+  "assignment": {
+    "file": "assignment.json",
+    "sha256": "f8b3a2fc149a687c368dbbbfe2ec18e1d1017c6ae6ba001246a02f044ba86cbf",
+    "seed": "vize-uncached-normal-wire-20261203-first-plan-v1",
+    "projects": ["hoppscotch", "primevue-showcase"],
+    "sessionsPerProject": 72,
+    "chunksPerProject": 12,
+    "sessionsPerChunk": 6,
+    "comparisonsPerChunk": ["one ordered H/B pair", "one ordered B1/B0 pair", "one ordered H1/H0 pair"],
+    "balance": "Each of six comparison permutations occurs twice/project. Each comparison occurs four times at each pair-period. Denominator-first/numerator-first are2/2 within each comparison×period, hence6/6 overall.",
+    "executionOrder": "Twelve sequential chunk waves; each wave admits the two project jobs in parallel. Each project chunk strictly follows its preceding chunk. Within every job, execute the six literal assignment rows in order. Global ordinals are immutable assignment identities, not a fabricated cross-project wall-clock order.",
+    "failures": "Keep all rows and every attempted sample. A failed/missing/duplicate/substituted/ignored row yields whole-plan HOLD. No retries, replacement, extension, pooling, trimming, cross-cell offset or subset statistics. A failed prerequisite halts later waves and records all unrun rows, rather than selecting winners."
+  },
+  "originalSession": {
+    "call": "runRealProjectLspAudit selects exactly one original pinned project; unchanged authored oracle, source call sites, requests, FS mutations, diagnostics waits, finally/cleanup and report assertions",
+    "auditMs": 600000,
+    "cleanupMs": 24000,
+    "cleanupAccounting": "Existing20s shutdown +1s sampler cleanup +3s caller join; never borrowed from the audit and never a reason to raise request deadlines",
+    "samplerMs": 624000,
+    "samplerDefaultUnchangedMs": 330000,
+    "requestTimeouts": "Unchanged project registry lspRequestTimeoutMs and actual call arguments; initialize/default LspSession30s and shutdown10s stay as owned. min(remaining audit budget, original project timeout) stays owned.",
+    "minimumNoPollClientCounts": {
+      "requests": 25,
+      "notifications": 27,
+      "messages": 52,
+      "requestMethods": {"initialize": 1, "textDocument/hover": 1, "textDocument/definition": 8, "textDocument/references": 1, "textDocument/prepareRename": 1, "textDocument/rename": 1, "textDocument/completion": 5, "workspace/symbol": 3, "workspace/willRenameFiles": 1, "textDocument/documentSymbol": 2, "shutdown": 1},
+      "notificationMethods": {"initialized": 1, "textDocument/didOpen": 4, "textDocument/didChange": 12, "workspace/didCreateFiles": 2, "workspace/didDeleteFiles": 2, "workspace/didRenameFiles": 1, "textDocument/didClose": 4, "exit": 1},
+      "authority": "Observed no-poll/minimum successful path, NOT an exact count for every original success. Original expectNullResponse loops can add requests. Independently observed successful Hoppscotch25daf diagnostic wire has these exact counts; eight owning files are byte-identical25daf→847. This is not a claim of an already executed33/normal PrimeVue session."
+    },
+    "sourceOwnedPolling": {"owner": "real-project-lsp-file-lifecycle.ts expectNullResponse", "blocksInOrderAfterFixedRequest19": ["stale copied textDocument/documentSymbol", "deleted dependency textDocument/definition", "deleted marker workspace/symbol", "deleted renamed textDocument/documentSymbol"], "behavior": "Original do/while repeats identical method/params untilnull under its existing deadline; per-call min(remaining,5000ms), original1..100ms sleep; only original timeout and LspRequestError code-32801 may be transient. Preserve this source-owned behavior literally; this plan adds no retries. Actual request counts/IDs after these blocks and every success/transient/late response stay retained. Critical10/14 and created16 precede all blocks.", "admission": "All original oracle outcomes and complete per-request outcome ledger must reconcile, including source-owned polling. Do not impose fabricated all25success/exact52 invariants, drop failed poll attempts, or turn any failed selected RPC into fast timing. The reader only models allowable original method/params blocks; actual original-outcome/ledger/fullpacket validation remains a mandatory runtime-controller gate."},
+    "fullPhases": ["initialize", "template hover/definition/references/prepareRename/rename", "initial child+importer definition/completion", "settle unchanged importer+dependency", "unsaved dependency edit/completion", "create unchanged copy and retarget dirty importer; copied definition/completion", "repair importer and verify dirty dependency definition/completion", "delete overlay copy; repair dependency/completion", "create marked file; workspace symbol; importer edit; created definition", "willRename edit; physical rename+notification; importer edit; renamed definition/workspace symbol; stale copied symbols", "delete renamed dependency; diagnostics/definition/workspace symbols/document symbols disappear", "repair importer; restored definition", "close original documents", "fixed/broken/repaired probe diagnostics at versions1/2/3", "shutdown/exit/actualEOF"],
+    "serverCounts": "Actual diagnostic/log/response counts and ordering are retained per session. Do not invent a fixed publication count or drop intermediate/new diagnostics.",
+    "sourceCorpusCounts": "Freeze registry globs and physical source inventory; Hoppscotch expected365Vue from original packet. PrimeVue physical count must satisfy the original registry fixture count oracle; source-only planning is not an observed future count."
+  },
+  "primaryEndpointsPerProject": [
+    {"metric": "criticalRpcNs", "unit": "integer monotonic transport nanoseconds", "hoppscotch": "The first importer-overlay textDocument/definition after FIRST didCreateFiles for the unchanged $OracleExplorerSection.vue copy, Directives.vue unsaved import edit/version3 and matching diagnostics, while ExplorerSection.vue has the original dirty dependency overlay. It must resolve the copied authored target. Historical467773 failure is request10 here, NOT the initial component definition(request7). Numeric10 is a sanity count, never sole selector.", "primevue-showcase": "The original REPAIRED dependency textDocument/completion on DocComponent.vue at the DocCopyMarkdown tag completion position AFTER importer-overlay restoration/copy deletion and DocCopyMarkdown.vue repair to original source/version4 plus matching probe-free diagnostics. Require exact original complete ordered39-label bank. Historical467773 raw session15867-1-Y9HBBT failed at request14 here and returned ContentModified during cleanup; initial completion8 had succeeded. Numeric14 is sanity only. OriginalZIP15556817255 SHA5b5cade7ad4c6781bbdbc1de1dfc3bdc1663aaeb93ff1c0bfa1a03cd5d1fa08f and full stream audit are retained separately.", "clock": "Existing attempted client write of the complete original request frame to first Node data chunk that completes its unique matching result frame. Bind full params/URI/position/edit phase/version/expected target. No parser-only, server-exclusive or summary-rounded clock claim."},
+    {"metric": "createdDefinitionRpcNs", "unit": "integer monotonic transport nanoseconds", "both": "Original fileLifecycle createdDefinition after SECOND didCreateFiles (marker-inserted copy), exact marker workspace-symbol response, importer copied-import edit and matching versioned diagnostics; expected copied target and source/range. Renamed/restored definitions cannot substitute. Current source ordinal16 is sanity only. responseEvidence.durationMs defaults0 and is forbidden as timing authority.", "clock": "Same full original wire request→unique complete matching result transport clock"},
+    {"metric": "serverLifetimeNs", "unit": "integer monotonic nanoseconds", "both": "session-process.ts actual beforeSpawn hook immediately before spawn(command,['lsp']) through actual direct child's close event/stdioEOF, before sampler drain, hashing, packet formatting or group cleanup. Receipt/hash/version probe and constructor setup are outside this number and retained separately. Successful exit/getter/shutdown alone is insufficient EOF evidence. waitForClosed may use only remaining624000, not an additional5s."},
+    {"metric": "sampledRootMaxRssKiB", "unit": "integer Linux resident KiB", "both": "Maximum actually observed vize root RSS across50ms /proc samples from the same session; bind PID+startTicks+actualELF. Nonzero samples required. Retain scan clocks/cadence/overhead/missing processes. No kernel high-water, allocation, cache-size, PSS or unsampled-peak claim."},
+    {"metric": "sampledTreeMaxRssKiB", "unit": "integer Linux resident KiB", "both": "Maximum simultaneous sum of observed live root+owned descendants, preserving known PID/startTicks identities after reparenting. Same50ms trace, actualnative/provider image bindings. Never sum separate process maxima. No claim about deliberately detached/setsid descendants or missed short processes."}
+  ],
+  "statistics": {
+    "primaryFamilySize": 10,
+    "pairsPerEndpoint": 12,
+    "estimand": "Median of paired H/B ratios, separately for each pinned project/endpoint/host recipe",
+    "familyAlpha": "1/20",
+    "perEndpointAlpha": "1/200",
+    "upperRank": "11of12",
+    "actualUpperTail": "(C(12,11)+C(12,12))/2^12=13/4096 <1/200; ten-endpoint union upper bound130/4096",
+    "margin": 0,
+    "numericalBoundsMet": "ALL ten upper order-statistic ratios≤1; comparisons use exact integer cross-products. Missing/nonpositive/invalid measurements refuse all statistics. AA/HH distributions are descriptive only with no subtraction/fitted correction/tolerance.",
+    "lowerRank2": "Descriptive order statistic only; no additional confidence-based REGRESSION claim or uncounted directional family",
+    "importantLimit": "Rank11 permits one arbitrarily worse observed pair. It does not establish all-run, tail, p95, host-general, absolute absence of regression or other CLI/LSP workloads. Keep every ratio/max and unresolved coverage visible; no broader qualification follows.",
+    "assumptions": "Independent paired observations with common median-sign probability. Balance, serial schedule, exchangeability, AA/HH or allocation across jobs do NOT establish independence/stationarity/common distribution. Nominal coverage is conditional on this unproven model and the pinned recipe.",
+    "uncertainty": "HOLD; noConfirmedRegression=null. No optional stopping, favorable rerun or added sample.",
+    "authority": {"rootReviewRequired": true, "performanceQualified": false, "mergeEligible": false, "tailCoverageQualified": false}
+  },
+  "capacity": {
+    "lspJobs": 24,
+    "maxParallelLspJobs": 2,
+    "chunkWaves": 12,
+    "jobMinutes": 120,
+    "firstStepWorkMinutes": 110,
+    "archiveReserveMinutes": 10,
+    "perSessionMs": {"driverPreflight": 30000, "originalAuditPlusCleanup": 624000, "driverPostPacket": 30000, "outerExecution": 684000, "outerGroupDrainReserve": 2000, "outerHelperTotal": 686000, "rawCaptureAdmissionReserve": 10000},
+    "sixRowsAdmittedMs": 4176000,
+    "setupMinutes": 25,
+    "sourceImageCustodyMinutes": 5,
+    "finalAuditMinutes": 4,
+    "unusedWorkSlackMs": 384000,
+    "accounting": "6×(30000+624000+30000+2000+10000)=4176000=69m36. +25m original fixture/setup +5m custody +4m final =103m36;110m first-step work leaves6m24. First shell step writes absolute deadline BEFORE checkout/install/download. Every setup action and subprocess bound fits that deadline;10m archive cannot be borrowed.",
+    "payloadGuard": "Exact3fe group helper reserves2s inside timeoutMs; call it with686000 so execution gets684000, NEVER624000 total. Original audit starts after at most30s observer preflight; successful actualEOF must still be≤its own audit-start+624000. Extra driver pre/post scope never extends a product request/audit. Supervisor expiry/forced cleanup is observation HOLD and cannot be relabeled product timeout or accepted sample.",
+    "sharedBuildJob": {"jobMinutes": 180, "workMinutes": 170, "archiveMinutes": 10, "builds": 2, "perBuildExecutionMinutes": 75, "independentFreshTargets": true, "scope": "Prospective bounded source/normal release compilation; no measured workload in buildjob"},
+    "untimedCorrectnessJob": {"jobMinutes": 60, "workMinutes": 50, "archiveMinutes": 10, "scope": "Both sides owner6semantic packets; source-specific exact/control suites, original observer14 and actual owned-group controls; no libtest time/HWM qualification"},
+    "aggregateJob": {"jobMinutes": 15, "workMinutes": 5, "archiveMinutes": 10},
+    "maximumRunnerMinutesExcludingQueue": 3135,
+    "maximumLspRunnerMinutes": 2880,
+    "note": "Finite prospective reservation, not a promise of actual queue/cost/runtime. Queued/unassigned jobs produce no measurements. No cancellation/retry/host fallback without causal review."
+  },
+  "cacheAndInputs": {
+    "policy": "Fresh process and fresh owned Canon cache for every full session; within-session resident/edit behavior is original. Same supported VIZE_CANON_CACHE_ROOT physical path reused only AFTER full bytes/link metadata retained and all owners dead. Keep actual HOME, runtime arguments and installed provider topology. Not disk-cold: hashes/probes read executable/source bytes and OS page cache is uncontrolled. No cache-primed performance claim.",
+    "rootAuthority": "Only exact owned cache paths may be created/removed. Record path identity/ancestors, literal links, modes/nanosecondmtime, hashes AND retained regular bytes before deletion. Root escapes, races, unknown owner, active lease or unreconciled bytes HOLD; hashes alone are not custody.",
+    "ordinaryLinks": "Exact609 and96a source intentionally leave Vue/@vue runtime package links in ordinary/persistent CLI mirror caches with owned_storage=None. Preserve lstat identity and literal link Buffer/base64/length/hash; do not follow through an arbitrary cache link while archiving or treat it as a plain-cache witness. An allowed runtime link must reconcile with pinned source-owned package resolver/provider topology and independently retained target-root bytes. No blanket any-symlink rejection or unchecked target traversal.",
+    "nativeWitness": "Native .tsbuildinfo witness symlinks or symlink ancestors remain inadmissible; ordinary runtime links grant zero native witness credit.",
+    "fixtureCustody": "Exact pinned project revision, registry-selected corpus/config/lock/installed provider source bytes and complete original reserved-file overlays before/after every row. Original prepare commands/overlays/exclusions remain literal. No network/source repairs between paired rows. Unreconciled installed inputs or output/cache capture is HOLD.",
+    "snapshotsNotReadInstrumentation": "Physical source/cache snapshots are exact retained input-state evidence, not a fabricated runtime file-read trace. No cache-custody/profiling production feature, HWM subtraction or data-layout instrumentation."
+  },
+  "wireAndSemanticCustody": {
+    "raw": "Prospective passive source-test capture adapter must preopen actual client/server/stderr rawFD files, preserve every actual write/data-chunk byte and monotonic byte offsets; direct process result persisted BEFORE decode/assert/sampler cleanup. Command stdout/stderr are likewise rawFDs under exact reviewed3fe process-group hooks. Existing16MiB buffered session capture is supplemental, never sole complete-wire authority. Capacity/decoder limits may HOLD while actual files remain; never truncate to qualify.",
+    "originalIdentity": "Observer forwards original four request args/argc, following callback, promise, success value and thrown/rejected error identity; no inserted RPC, retry, completion priming or consumption of diagnostic/backlog entries. Observer failures keep original outcome distinct and prohibit qualification.",
+    "packet": "Compare all actual original ordered request outcomes (minimum25 plus original null-oracle polls) and full diagnostic publications with source-authored versions/URI/ranges/codes/severity/messages/bindings/completion order, not counts/hashes alone. Preserve every owned transient/late response and original wire byte/global interleaving. A new comparator/normalizer must be explicitly frozen and reviewed before execution; current basename-based outside-workspace response digests alone cannot establish equality.",
+    "normalization": "Only declared clientPID identity and exact owned ephemeral session prefix may be normalized; retain original bytes, suffix identities and injective mapping. No broad outside-workspace basename collapse, array resorting, diagnostic removal, version omission or error suppression. Any additional cross-URI notification commutation rule requires source-owned causal proof and root review BEFORE data; currently no such waiver is granted.",
+    "processAuthority": "Own only the spawned POSIX group and individually witnessed PID/startTicks descendants. Persist actual intent/PID/direct outcome and residual-at-close before bounded group finalization. Directexit0+residual descendant still fails even after successful kill. Unknown completion or forcedcleanup HOLD. No authority over unrelated or intentionally setsid/detached processes.",
+    "beforeAfter": "Verify source HEAD/tree/clean state, four-file and five-lock bytes, helper/driver hashes, actual normal rootELF/nativeELF/provider version and rawstream hashes before/after all stages. Preserve actualELFs/cache/streams in artifact; a successful process without physical final receipts cannot pass."
+  },
+  "ownerControls": {
+    "probeFile": "original-route-profile.rs",
+    "probeSha256": "41e48c0877472164cf28da73f98c90b3ebada16924670e4e96640ba26daddb0e",
+    "workloadsInOriginalOrder": ["runtime", "seed", "oversized", "unique", "repeat", "cap_miss"],
+    "mode": "Original explicit Import for all calls; do not change probe. Supplement with the unchanged explicit import/require-mode and new tuple/order/lifetime/FS freshness controls.",
+    "fixture": "Original775files/10698069bytes; exact prepare-once/2500ms wait and verify-every-byte/no-repair policy at same fixture path",
+    "oracle": "Full packet exact equality answers/routes/reachability/bindings/inputs/metrics across base/head. Preserve original packet order and sorted views as written by owning producer; no substring/count-only acceptance. All6observations untimed. Keep elapsedNs/processHwmKiB raw but exclude both from current performance arithmetic/claims.",
+    "candidatePositives": {"authored": 6, "existingExplicitMode": 2, "surroundingReachability": 21, "surroundingRoutes": 9, "ignored": 0},
+    "basePositives": {"newTestsAbsentAsExpected": 6, "existingExplicitMode": 2, "surroundingReachability": 19, "surroundingRoutes": 9, "ignored": 0},
+    "mandatoryTransport": "Original11observer semantic controls +3actual Linux sampler controls, plus actual reviewed owned-group positive/negative controls and strict raw/status/UTF8/source artifact guards, all named/nonzero/zeroignored. Donor source or another lane's success grants no hosted clearance here."
+  },
+  "realCli": {
+    "includedInThisFirstLspPlan": false,
+    "performanceQualified": false,
+    "retainedRecipe": "Hoppscotch registry original check recipe owns2400000ms=40m per invocation and full authored preparation/baseline diagnostics. It is NOT the3fe synthetic1000SFC/120s recipe.",
+    "futureAdmission": "If root includes realCLI, freeze a separate bounded job/protocol/family before measurement, with its real40m command plus setup/cleanup/archive and native oracle cost. No automatic stage, inferred CLI speed, p95 or whole-product qualification from this LSP median plan."
+  },
+  "oldHolds": {"file": "old-cache-holds.json", "count": 9, "unchanged": true, "transferCreditTo33": false, "repeatWinOffsetsColdUniqueCapLoss": false},
+  "finalState": {"sourceOnly": true, "measurementStarted": false, "buildStarted": false, "published": false, "rootReviewRequired": true, "performanceQualified": false, "mergeEligible": false, "defaultPathChangeAuthorized": false}
+}

@@ -1,0 +1,220 @@
+{
+  "schema": "vize.checkjs.own-fixture-source-freeze.v1",
+  "mode": "local source-only, no publication",
+  "source": {
+    "head": "9704ec4088b52dabbc0864afc951e95a10cb30e5",
+    "tree": "9255e7d2b0e375fb9a7e38e2ceecd4f148e65fa1",
+    "branch": "fix/js-context-test-fixture-boundaries-20261203",
+    "parent": "6dc3813cb5555d05734e9f2548983d6aaae03d12",
+    "parentTree": "eea42d159366b24c3565acf7b97e64a898712c8a",
+    "worktree": "/private/tmp/vize-checkjs-admitted-context-20261203",
+    "clean": true
+  },
+  "exactChangedPaths": [
+    "davinci/vize_l1/src/embed/authored_program/declarations/admitted/tests.rs",
+    "davinci/vize_l1_to_l2/src/original_script_context/tests.rs"
+  ],
+  "diff": {
+    "path": "/tmp/vize-checkjs-own-fixture-review-20261203/source.diff",
+    "sha256": "f99c4d391394efd859720b1b00486a78f73f7f3c3a39fe2119d6519707dc675a"
+  },
+  "inverse": {
+    "path": "/tmp/vize-checkjs-own-fixture-review-20261203/source-to-U.patch",
+    "sha256": "14776d930a1827c9d25c23868d330be627c50361c223abdbc54b2b447a66fca8",
+    "reconstructedTree": "eea42d159366b24c3565acf7b97e64a898712c8a",
+    "expectedTree": "eea42d159366b24c3565acf7b97e64a898712c8a",
+    "exact": true
+  },
+  "staticProof": {
+    "path": "/tmp/vize-checkjs-own-fixture-review-20261203/static.json",
+    "sha256": "1d28443bf0250b3bc8d2653831682ed9ff3c86cf943544addfc88398cf197e42",
+    "laws": [
+      {
+        "path": "davinci/vize_l1/src/embed/authored_program/declarations/admitted/tests.rs",
+        "range": "at..at + script.len()",
+        "offset": "at",
+        "message": "admitted declaration fixture must retain exact UTF-8 script boundaries",
+        "beforeSha256": "5dcd5b56ffd5a277f7be2d4f2a653b42f5e67d9ea1fff5cbb47baa03fd4853cf",
+        "afterSha256": "0c63ce04dfb817dd4453663e91b396af19b5217a758fe9fb98e5fd09bf47ca34",
+        "inverseReconstructedExact": true,
+        "allOriginalFixtureAndAssertionTokensIdenticalAfterExactThreeHunkInverse": true,
+        "attributesExact": true,
+        "testNames": [
+          "actual_program_comments_names_and_statement_order_keep_the_same_owner",
+          "declaration_transport_preserves_each_actual_compiler_profile",
+          "equal_text_from_a_foreign_root_cannot_mint_original_admission",
+          "decoded_attribute_programs_cannot_stand_in_for_verbatim_script_bytes",
+          "an_expression_wrapper_cannot_supply_a_whole_script_program",
+          "recovered_native_observations_remain_visible_without_declaration_admission",
+          "original_flow_refusal_cannot_be_promoted_to_plain_javascript"
+        ],
+        "testCount": 7,
+        "assertionMacroCount": 29,
+        "lineCount": 180
+      },
+      {
+        "path": "davinci/vize_l1_to_l2/src/original_script_context/tests.rs",
+        "range": "offset..offset + script.len()",
+        "offset": "offset",
+        "message": "original JavaScript fixture must retain exact UTF-8 script boundaries",
+        "beforeSha256": "2766be133e4f23c12d9624117abb1998c53dd1df23c8ff4c11bbc49fcd3692db",
+        "afterSha256": "4a253e52e535d714afb537a8fc587ed5964a54532134f86946f311bbecdb4dbe",
+        "inverseReconstructedExact": true,
+        "allOriginalFixtureAndAssertionTokensIdenticalAfterExactThreeHunkInverse": true,
+        "attributesExact": true,
+        "testNames": [
+          "original_jsdoc_module_and_global_binding_spans_survive_without_reparsing",
+          "equal_bytes_in_a_different_authored_root_cannot_supply_the_context",
+          "requested_ts_jsx_script_and_unambiguous_grammars_do_not_become_js_modules",
+          "a_terminated_parse_cannot_publish_its_earlier_binding",
+          "nonfatal_parser_diagnostics_cannot_publish_recovered_bindings",
+          "a_flow_reinterpretation_cannot_supply_plain_javascript_context",
+          "a_clean_empty_js_module_has_a_complete_empty_name_list"
+        ],
+        "testCount": 7,
+        "assertionMacroCount": 27,
+        "lineCount": 161
+      }
+    ]
+  },
+  "remaining14": [
+    {
+      "path": "davinci/vize_l1/src/embed/authored_program/declarations.rs",
+      "object": "4c97237e831b379e3863296ee30dfb7a0f7b100e",
+      "sha256": "21d9b18a1a3f4f75421619ea5ccd12babe4e2abe0183a773a8b156e676b73937",
+      "unchangedU": true
+    },
+    {
+      "path": "davinci/vize_l1/src/embed/authored_program/declarations/admitted.rs",
+      "object": "6a3460210c0be4b90c6b026232873d10d3f3dda0",
+      "sha256": "71acfd1506afa84afb8d2f3d0da4c96057969db50bfd54718d28b617058554ae",
+      "unchangedU": true
+    },
+    {
+      "path": "davinci/vize_l1_to_l2/Cargo.toml",
+      "object": "7ea9729116713876ac76d0aaf1b4eac0b2843f2a",
+      "sha256": "fcabf7f258d9faddbd9e2a87aafbc89646a3382efde42ba4c182e02f5bf7fc68",
+      "unchangedU": true
+    },
+    {
+      "path": "davinci/vize_l1_to_l2/src/lib.rs",
+      "object": "e3a52cb86a7948f078b39d4d172638862e3f5307",
+      "sha256": "de0d4e34389c406021755d0dbb0f7f1b1384857c8adc53a7bc122d025eab69cc",
+      "unchangedU": true
+    },
+    {
+      "path": "davinci/vize_l1_to_l2/src/original_script_context.rs",
+      "object": "f1f5106d0f038fc4fc13789c856796a7c418e2a8",
+      "sha256": "6427b252f24e668741fa19d30ffafd73682d9493475d0d020d7eb335cc929891",
+      "unchangedU": true
+    },
+    {
+      "path": "davinci/vize_l1_to_l2/src/original_script_context/admitted.rs",
+      "object": "4a8012e82ad9534883955c8d2f59f3a0613e762b",
+      "sha256": "d10f9b955af16a7b128a5f6e0712e2b3b83b8dd61a014bca294bff1867c55bb3",
+      "unchangedU": true
+    },
+    {
+      "path": "davinci/vize_l1_to_l2/src/original_script_context/admitted/tests.rs",
+      "object": "7e4d90c0fb9f19d8c1893788058959ff12907793",
+      "sha256": "0a6141d833a6e96d4125a5c2c1e671b9e63ecc636807768b02d7e34bafd7d102",
+      "unchangedU": true
+    },
+    {
+      "path": "davinci/vize_l1_to_l2/src/original_script_context/source.rs",
+      "object": "46c60ae3d45bd4d07cc4317a3fa86c5d46196d7e",
+      "sha256": "1bc2ddcfb63335dcefe4e4bff36b053adbd22c2a2ae572611d2b9a73f7e32cd7",
+      "unchangedU": true
+    },
+    {
+      "path": "davinci/vize_l1_to_l2/src/original_script_context/source/tests.rs",
+      "object": "1a21c049aae1acc1a56a7b8140df8284783b68f7",
+      "sha256": "de5b1b8e0bf59c7af1259986643398609da8bff8e44a439993a4fa1252d29ec4",
+      "unchangedU": true
+    },
+    {
+      "path": "davinci/vize_l2/src/analysis.rs",
+      "object": "5ee3639a8b0c608b9c1ae958c38742edb1d8db7f",
+      "sha256": "4a37a9318edd0ecd288bee35689b34a9556496deb801695b2315ea98b18472a0",
+      "unchangedU": true
+    },
+    {
+      "path": "davinci/vize_l2/src/analysis/script_context.rs",
+      "object": "6332028c408f69cfaf03ec4d3d5af409a3d5dc9f",
+      "sha256": "bdfd433f7744f7bf5313c29a38c27a99ea48e92579b551abe48fcf8bbb33aacb",
+      "unchangedU": true
+    },
+    {
+      "path": "davinci/vize_l1/tests/surface_fidelity.rs",
+      "object": "9f76b6b37817806341f629085a7256dbf78eadc4",
+      "sha256": "fa5dc605c2614883c40018c2426f57652c93452437a8ea314e1c0d626dab629b",
+      "unchangedU": true
+    },
+    {
+      "path": "davinci/vize_l1/tests/vue_directive_syntax.rs",
+      "object": "6040e6a4e8210ce45afad3722ca1de7dd2929b98",
+      "sha256": "e6f85f32b54de878c692ebf84fa90bd52935fb6a36b6eff94923df5dd51e3c0e",
+      "unchangedU": true
+    },
+    {
+      "path": "davinci/vize_l1/tests/sfc_form_feed.rs",
+      "object": "88d0086e0edac71b8c5156c5429481cd30c5cc9a",
+      "sha256": "3ae214ec32860fddfe6a76e31a1345c5a121bb4ccf3cdd266b6c52f3a54c6679",
+      "unchangedU": true
+    }
+  ],
+  "locks": [
+    {
+      "path": "Cargo.lock",
+      "object": "228e54915eba3228858542a1a0ba7a5f0ae62864",
+      "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
+      "bytes": 133130,
+      "unchangedU": true
+    },
+    {
+      "path": "crates/vize_incremental/providers/graph/Cargo.lock",
+      "object": "8d38a3b16eaa75c592fd61b4134c0936602332ea",
+      "sha256": "bdb491981cca8de76aec50b5d5226e8168bff0800ee3af9e596b971bedb487ff",
+      "bytes": 47577,
+      "unchangedU": true
+    },
+    {
+      "path": "editors/zed/Cargo.lock",
+      "object": "6de91c7321e7fe899907eca0fd25131e437cd14c",
+      "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
+      "bytes": 20547,
+      "unchangedU": true
+    },
+    {
+      "path": "tests/formal/creusot/Cargo.lock",
+      "object": "a99732ebd84f25c9003379330a8ce402bf22e560",
+      "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274",
+      "bytes": 7508,
+      "unchangedU": true
+    }
+  ],
+  "mainComparison": {
+    "path": "/tmp/vize-checkjs-main-api-review-20261203/receipt.json",
+    "sha256": "401a571b9d885e7795668ccacec8b4b808e3d29696c62862d940611b02461380",
+    "mainOnlyFutureComposition": true,
+    "noMainOrLockEdits": true
+  },
+  "validation": {
+    "rustfmt": "installed1.100.0 --edition2024 --check passed",
+    "diffCheck": "passed",
+    "exactInverseFileLaws": true,
+    "allOriginalFixtureAndAssertionTokensUnchanged": true,
+    "testNames14Exact": true,
+    "attributesExact": true
+  },
+  "claims": {
+    "clippyExecution": false,
+    "RustCompile": false,
+    "runtime": false,
+    "native": false,
+    "performance": false,
+    "Actions": false,
+    "push": false,
+    "oldFiveFailuresRemainFailed": true
+  }
+}

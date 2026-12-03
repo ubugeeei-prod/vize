@@ -1,0 +1,4104 @@
+{
+  "schema": "vize.strict-clippy-keep-going-observation.v1",
+  "run": 47023638617,
+  "job": 143971160360,
+  "driver": "7042b6a72ee38f27ed289739e3c5a90e46b8059e",
+  "source": "6dc3813cb5555d05734e9f2548983d6aaae03d12",
+  "artifact": 15679609079,
+  "zipSha256": "09a5426ae777f945166ab5be6d4657403adc1a9c177d057892a756ed863fc215",
+  "stderrSha256": "9d6591ab0301e18a61e8fca1d2779d23ed7bb54e05ebad83acacf76ea5939613",
+  "status": {
+    "exitCode": 101,
+    "signal": null,
+    "spawnError": null,
+    "finishedAt": 1796266727958
+  },
+  "sourceAfter": {
+    "source": "/home/runner/work/vize/vize/source",
+    "phase": "after",
+    "expected": {
+      "head": "6dc3813cb5555d05734e9f2548983d6aaae03d12",
+      "tree": "eea42d159366b24c3565acf7b97e64a898712c8a"
+    },
+    "identity": "6dc3813cb5555d05734e9f2548983d6aaae03d12\neea42d159366b24c3565acf7b97e64a898712c8a\n",
+    "status": "",
+    "diff": "",
+    "locks": {
+      "Cargo.lock": {
+        "expected": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
+        "actual": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
+        "bytes": 133130
+      },
+      "crates/vize_incremental/providers/graph/Cargo.lock": {
+        "expected": "bdb491981cca8de76aec50b5d5226e8168bff0800ee3af9e596b971bedb487ff",
+        "actual": "bdb491981cca8de76aec50b5d5226e8168bff0800ee3af9e596b971bedb487ff",
+        "bytes": 47577
+      },
+      "editors/zed/Cargo.lock": {
+        "expected": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
+        "actual": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
+        "bytes": 20547
+      },
+      "tests/formal/creusot/Cargo.lock": {
+        "expected": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274",
+        "actual": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274",
+        "bytes": 7508
+      }
+    },
+    "errors": [],
+    "matches": true,
+    "workContinuationAllowed": false,
+    "deadline": 1796266847959
+  },
+  "diagnosticCount": 336,
+  "fileCount": 124,
+  "rows": [
+    {
+      "file": "davinci/vize_l1_to_l2/src/dialect/vue/lower/frozen.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "string_slice": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1_to_l2/src/dialect/vue/lower/frozen.rs",
+          "line": 209,
+          "column": 59,
+          "lint": "string_slice",
+          "message": "error: indexing into a string may panic if the index is within a UTF-8 character",
+          "emittedFile": "davinci/vize_l1_to_l2/src/lower/../dialect/vue/lower/frozen.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1_to_l2/src/lang/expression.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "items_after_test_module": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1_to_l2/src/lang/expression.rs",
+          "line": 62,
+          "column": 1,
+          "lint": "items_after_test_module",
+          "message": "error: items after a test module",
+          "emittedFile": "davinci/vize_l1_to_l2/src/lower/../lang/expression.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1_to_l2/src/native_file/selected_scoped/tests.rs",
+      "count": 5,
+      "unchangedDe46": true,
+      "lints": {
+        "string_slice": 1,
+        "disallowed_macros": 3,
+        "single_element_loop": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1_to_l2/src/native_file/selected_scoped/tests.rs",
+          "line": 145,
+          "column": 20,
+          "lint": "string_slice",
+          "message": "error: indexing into a string may panic if the index is within a UTF-8 character",
+          "emittedFile": "davinci/vize_l1_to_l2/src/native_file/selected_scoped/tests.rs"
+        },
+        {
+          "file": "davinci/vize_l1_to_l2/src/native_file/selected_scoped/tests.rs",
+          "line": 194,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1_to_l2/src/native_file/selected_scoped/tests.rs"
+        },
+        {
+          "file": "davinci/vize_l1_to_l2/src/native_file/selected_scoped/tests.rs",
+          "line": 231,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1_to_l2/src/native_file/selected_scoped/tests.rs"
+        },
+        {
+          "file": "davinci/vize_l1_to_l2/src/native_file/selected_scoped/tests.rs",
+          "line": 307,
+          "column": 5,
+          "lint": "single_element_loop",
+          "message": "error: for loop over a single element",
+          "emittedFile": "davinci/vize_l1_to_l2/src/native_file/selected_scoped/tests.rs"
+        },
+        {
+          "file": "davinci/vize_l1_to_l2/src/native_file/selected_scoped/tests.rs",
+          "line": 308,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1_to_l2/src/native_file/selected_scoped/tests.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1_to_l2/src/native_file/selected_setup/tests/refusal.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1_to_l2/src/native_file/selected_setup/tests/refusal.rs",
+          "line": 19,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1_to_l2/src/native_file/selected_setup/tests/refusal.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1_to_l2/src/native_file/selected/tests.rs",
+      "count": 2,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 2
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1_to_l2/src/native_file/selected/tests.rs",
+          "line": 155,
+          "column": 13,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1_to_l2/src/native_file/selected/tests.rs"
+        },
+        {
+          "file": "davinci/vize_l1_to_l2/src/native_file/selected/tests.rs",
+          "line": 228,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1_to_l2/src/native_file/selected/tests.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1_to_l2/src/original_script_context/tests.rs",
+      "count": 2,
+      "unchangedDe46": false,
+      "lints": {
+        "disallowed_macros": 1,
+        "string_slice": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1_to_l2/src/original_script_context/tests.rs",
+          "line": 17,
+          "column": 18,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1_to_l2/src/original_script_context/tests.rs"
+        },
+        {
+          "file": "davinci/vize_l1_to_l2/src/original_script_context/tests.rs",
+          "line": 21,
+          "column": 17,
+          "lint": "string_slice",
+          "message": "error: indexing into a string may panic if the index is within a UTF-8 character",
+          "emittedFile": "davinci/vize_l1_to_l2/src/original_script_context/tests.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1_to_l2/tests/attribute_name_roundtrip.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1_to_l2/tests/attribute_name_roundtrip.rs",
+          "line": 84,
+          "column": 25,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1_to_l2/tests/attribute_name_roundtrip.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1_to_l2/tests/cfg_decoded_coordinates.rs",
+      "count": 7,
+      "unchangedDe46": true,
+      "lints": {
+        "unwrap_used": 1,
+        "disallowed_macros": 6
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1_to_l2/tests/cfg_decoded_coordinates.rs",
+          "line": 14,
+          "column": 17,
+          "lint": "unwrap_used",
+          "message": "error: used `unwrap()` on an `Option` value",
+          "emittedFile": "davinci/vize_l1_to_l2/tests/cfg_decoded_coordinates.rs"
+        },
+        {
+          "file": "davinci/vize_l1_to_l2/tests/cfg_decoded_coordinates.rs",
+          "line": 35,
+          "column": 31,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1_to_l2/tests/cfg_decoded_coordinates.rs"
+        },
+        {
+          "file": "davinci/vize_l1_to_l2/tests/cfg_decoded_coordinates.rs",
+          "line": 36,
+          "column": 35,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1_to_l2/tests/cfg_decoded_coordinates.rs"
+        },
+        {
+          "file": "davinci/vize_l1_to_l2/tests/cfg_decoded_coordinates.rs",
+          "line": 37,
+          "column": 28,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1_to_l2/tests/cfg_decoded_coordinates.rs"
+        },
+        {
+          "file": "davinci/vize_l1_to_l2/tests/cfg_decoded_coordinates.rs",
+          "line": 38,
+          "column": 28,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1_to_l2/tests/cfg_decoded_coordinates.rs"
+        },
+        {
+          "file": "davinci/vize_l1_to_l2/tests/cfg_decoded_coordinates.rs",
+          "line": 61,
+          "column": 30,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1_to_l2/tests/cfg_decoded_coordinates.rs"
+        },
+        {
+          "file": "davinci/vize_l1_to_l2/tests/cfg_decoded_coordinates.rs",
+          "line": 67,
+          "column": 37,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1_to_l2/tests/cfg_decoded_coordinates.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1_to_l2/tests/cfg_native_coordinates.rs",
+      "count": 8,
+      "unchangedDe46": true,
+      "lints": {
+        "unwrap_used": 1,
+        "disallowed_macros": 6,
+        "get_unwrap": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1_to_l2/tests/cfg_native_coordinates.rs",
+          "line": 12,
+          "column": 17,
+          "lint": "unwrap_used",
+          "message": "error: used `unwrap()` on an `Option` value",
+          "emittedFile": "davinci/vize_l1_to_l2/tests/cfg_native_coordinates.rs"
+        },
+        {
+          "file": "davinci/vize_l1_to_l2/tests/cfg_native_coordinates.rs",
+          "line": 38,
+          "column": 27,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1_to_l2/tests/cfg_native_coordinates.rs"
+        },
+        {
+          "file": "davinci/vize_l1_to_l2/tests/cfg_native_coordinates.rs",
+          "line": 39,
+          "column": 33,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1_to_l2/tests/cfg_native_coordinates.rs"
+        },
+        {
+          "file": "davinci/vize_l1_to_l2/tests/cfg_native_coordinates.rs",
+          "line": 41,
+          "column": 17,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1_to_l2/tests/cfg_native_coordinates.rs"
+        },
+        {
+          "file": "davinci/vize_l1_to_l2/tests/cfg_native_coordinates.rs",
+          "line": 67,
+          "column": 48,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1_to_l2/tests/cfg_native_coordinates.rs"
+        },
+        {
+          "file": "davinci/vize_l1_to_l2/tests/cfg_native_coordinates.rs",
+          "line": 94,
+          "column": 39,
+          "lint": "get_unwrap",
+          "message": "error: called `.get().unwrap()` on a Vec",
+          "emittedFile": "davinci/vize_l1_to_l2/tests/cfg_native_coordinates.rs"
+        },
+        {
+          "file": "davinci/vize_l1_to_l2/tests/cfg_native_coordinates.rs",
+          "line": 116,
+          "column": 18,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1_to_l2/tests/cfg_native_coordinates.rs"
+        },
+        {
+          "file": "davinci/vize_l1_to_l2/tests/cfg_native_coordinates.rs",
+          "line": 134,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1_to_l2/tests/cfg_native_coordinates.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1_to_l2/tests/emit_comments.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1_to_l2/tests/emit_comments.rs",
+          "line": 151,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1_to_l2/tests/emit_comments.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1_to_l2/tests/emit_prop_line_comments.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "unfulfilled_lint_expectations": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1_to_l2/tests/emit_prop_line_comments.rs",
+          "line": 7,
+          "column": 5,
+          "lint": "unfulfilled_lint_expectations",
+          "message": "error: this lint expectation is unfulfilled",
+          "emittedFile": "davinci/vize_l1_to_l2/tests/emit_prop_line_comments.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1_to_l2/tests/if_facts_aliases.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "panic_in_result_fn": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1_to_l2/tests/if_facts_aliases.rs",
+          "line": 19,
+          "column": 1,
+          "lint": "panic_in_result_fn",
+          "message": "error: used `panic!()` or assertion in a function that returns `Result`",
+          "emittedFile": "davinci/vize_l1_to_l2/tests/if_facts_aliases.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1_to_l2/tests/native_if_key_modes.rs",
+      "count": 3,
+      "unchangedDe46": true,
+      "lints": {
+        "unfulfilled_lint_expectations": 3
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1_to_l2/tests/native_if_key_modes.rs",
+          "line": 6,
+          "column": 5,
+          "lint": "unfulfilled_lint_expectations",
+          "message": "error: this lint expectation is unfulfilled",
+          "emittedFile": "davinci/vize_l1_to_l2/tests/native_if_key_modes.rs"
+        },
+        {
+          "file": "davinci/vize_l1_to_l2/tests/native_if_key_modes.rs",
+          "line": 7,
+          "column": 5,
+          "lint": "unfulfilled_lint_expectations",
+          "message": "error: this lint expectation is unfulfilled",
+          "emittedFile": "davinci/vize_l1_to_l2/tests/native_if_key_modes.rs"
+        },
+        {
+          "file": "davinci/vize_l1_to_l2/tests/native_if_key_modes.rs",
+          "line": 8,
+          "column": 5,
+          "lint": "unfulfilled_lint_expectations",
+          "message": "error: this lint expectation is unfulfilled",
+          "emittedFile": "davinci/vize_l1_to_l2/tests/native_if_key_modes.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1_to_l2/tests/pug_lowering.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_methods": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1_to_l2/tests/pug_lowering.rs",
+          "line": 247,
+          "column": 36,
+          "lint": "disallowed_methods",
+          "message": "error: use of a disallowed method `std::string::ToString::to_string`",
+          "emittedFile": "davinci/vize_l1_to_l2/tests/pug_lowering.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1_to_l2/tests/pug_lowering/include_cycles.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "panic_in_result_fn": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1_to_l2/tests/pug_lowering/include_cycles.rs",
+          "line": 11,
+          "column": 5,
+          "lint": "panic_in_result_fn",
+          "message": "error: used `panic!()` or assertion in a function that returns `Result`",
+          "emittedFile": "davinci/vize_l1_to_l2/tests/pug_lowering/include_cycles.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1_to_l2/tests/pug_lowering/include_limits.rs",
+      "count": 4,
+      "unchangedDe46": true,
+      "lints": {
+        "panic_in_result_fn": 1,
+        "disallowed_macros": 3
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1_to_l2/tests/pug_lowering/include_limits.rs",
+          "line": 10,
+          "column": 5,
+          "lint": "panic_in_result_fn",
+          "message": "error: used `panic!()` or assertion in a function that returns `Result`",
+          "emittedFile": "davinci/vize_l1_to_l2/tests/pug_lowering/include_limits.rs"
+        },
+        {
+          "file": "davinci/vize_l1_to_l2/tests/pug_lowering/include_limits.rs",
+          "line": 62,
+          "column": 18,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1_to_l2/tests/pug_lowering/include_limits.rs"
+        },
+        {
+          "file": "davinci/vize_l1_to_l2/tests/pug_lowering/include_limits.rs",
+          "line": 81,
+          "column": 18,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1_to_l2/tests/pug_lowering/include_limits.rs"
+        },
+        {
+          "file": "davinci/vize_l1_to_l2/tests/pug_lowering/include_limits.rs",
+          "line": 108,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1_to_l2/tests/pug_lowering/include_limits.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1_to_l2/tests/vue_file/ordinary.rs",
+      "count": 4,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 2,
+        "string_slice": 2
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1_to_l2/tests/vue_file/ordinary.rs",
+          "line": 27,
+          "column": 13,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1_to_l2/tests/vue_file/ordinary.rs"
+        },
+        {
+          "file": "davinci/vize_l1_to_l2/tests/vue_file/ordinary.rs",
+          "line": 128,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1_to_l2/tests/vue_file/ordinary.rs"
+        },
+        {
+          "file": "davinci/vize_l1_to_l2/tests/vue_file/ordinary.rs",
+          "line": 153,
+          "column": 18,
+          "lint": "string_slice",
+          "message": "error: indexing into a string may panic if the index is within a UTF-8 character",
+          "emittedFile": "davinci/vize_l1_to_l2/tests/vue_file/ordinary.rs"
+        },
+        {
+          "file": "davinci/vize_l1_to_l2/tests/vue_file/ordinary.rs",
+          "line": 243,
+          "column": 10,
+          "lint": "string_slice",
+          "message": "error: indexing into a string may panic if the index is within a UTF-8 character",
+          "emittedFile": "davinci/vize_l1_to_l2/tests/vue_file/ordinary.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/src/container/vue/descriptor/style_tests.rs",
+      "count": 3,
+      "unchangedDe46": true,
+      "lints": {
+        "string_slice": 1,
+        "disallowed_macros": 2
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/src/container/vue/descriptor/style_tests.rs",
+          "line": 35,
+          "column": 14,
+          "lint": "string_slice",
+          "message": "error: indexing into a string may panic if the index is within a UTF-8 character",
+          "emittedFile": "davinci/vize_l1/src/container/vue/descriptor/style_tests.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/container/vue/descriptor/style_tests.rs",
+          "line": 83,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1/src/container/vue/descriptor/style_tests.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/container/vue/descriptor/style_tests.rs",
+          "line": 158,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1/src/container/vue/descriptor/style_tests.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/src/container/vue/descriptor/template_only_tests.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/src/container/vue/descriptor/template_only_tests.rs",
+          "line": 54,
+          "column": 30,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1/src/container/vue/descriptor/template_only_tests.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/src/container/vue/descriptor/tests.rs",
+      "count": 2,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 2
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/src/container/vue/descriptor/tests.rs",
+          "line": 20,
+          "column": 9,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1/src/container/vue/descriptor/tests.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/container/vue/descriptor/tests.rs",
+          "line": 24,
+          "column": 9,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1/src/container/vue/descriptor/tests.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/src/css/empty.rs",
+      "count": 3,
+      "unchangedDe46": true,
+      "lints": {
+        "string_slice": 2,
+        "disallowed_macros": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/src/css/empty.rs",
+          "line": 127,
+          "column": 14,
+          "lint": "string_slice",
+          "message": "error: indexing into a string may panic if the index is within a UTF-8 character",
+          "emittedFile": "davinci/vize_l1/src/css/empty.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/css/empty.rs",
+          "line": 131,
+          "column": 14,
+          "lint": "string_slice",
+          "message": "error: indexing into a string may panic if the index is within a UTF-8 character",
+          "emittedFile": "davinci/vize_l1/src/css/empty.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/css/empty.rs",
+          "line": 163,
+          "column": 26,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1/src/css/empty.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/src/css/lang/indented.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "items_after_test_module": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/src/css/lang/indented.rs",
+          "line": 196,
+          "column": 1,
+          "lint": "items_after_test_module",
+          "message": "error: items after a test module",
+          "emittedFile": "davinci/vize_l1/src/css/lang/indented.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/src/css/lang/observation/tests.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "string_slice": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/src/css/lang/observation/tests.rs",
+          "line": 70,
+          "column": 22,
+          "lint": "string_slice",
+          "message": "error: indexing into a string may panic if the index is within a UTF-8 character",
+          "emittedFile": "davinci/vize_l1/src/css/lang/observation/tests.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/src/css/list.rs",
+      "count": 2,
+      "unchangedDe46": true,
+      "lints": {
+        "string_slice": 1,
+        "disallowed_macros": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/src/css/list.rs",
+          "line": 137,
+          "column": 25,
+          "lint": "string_slice",
+          "message": "error: indexing into a string may panic if the index is within a UTF-8 character",
+          "emittedFile": "davinci/vize_l1/src/css/list.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/css/list.rs",
+          "line": 170,
+          "column": 26,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1/src/css/list.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/src/css/tests.rs",
+      "count": 8,
+      "unchangedDe46": true,
+      "lints": {
+        "string_slice": 4,
+        "disallowed_macros": 4
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/src/css/tests.rs",
+          "line": 46,
+          "column": 10,
+          "lint": "string_slice",
+          "message": "error: indexing into a string may panic if the index is within a UTF-8 character",
+          "emittedFile": "davinci/vize_l1/src/css/tests.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/css/tests.rs",
+          "line": 58,
+          "column": 18,
+          "lint": "string_slice",
+          "message": "error: indexing into a string may panic if the index is within a UTF-8 character",
+          "emittedFile": "davinci/vize_l1/src/css/tests.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/css/tests.rs",
+          "line": 71,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1/src/css/tests.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/css/tests.rs",
+          "line": 86,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1/src/css/tests.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/css/tests.rs",
+          "line": 115,
+          "column": 13,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1/src/css/tests.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/css/tests.rs",
+          "line": 147,
+          "column": 10,
+          "lint": "string_slice",
+          "message": "error: indexing into a string may panic if the index is within a UTF-8 character",
+          "emittedFile": "davinci/vize_l1/src/css/tests.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/css/tests.rs",
+          "line": 183,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1/src/css/tests.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/css/tests.rs",
+          "line": 199,
+          "column": 14,
+          "lint": "string_slice",
+          "message": "error: indexing into a string may panic if the index is within a UTF-8 character",
+          "emittedFile": "davinci/vize_l1/src/css/tests.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/src/embed/authored_program.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "string_slice": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/src/embed/authored_program.rs",
+          "line": 81,
+          "column": 33,
+          "lint": "string_slice",
+          "message": "error: indexing into a string may panic if the index is within a UTF-8 character",
+          "emittedFile": "davinci/vize_l1/src/embed/authored_program.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/src/embed/authored_program/declarations/admitted/tests.rs",
+      "count": 2,
+      "unchangedDe46": false,
+      "lints": {
+        "disallowed_macros": 1,
+        "string_slice": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/src/embed/authored_program/declarations/admitted/tests.rs",
+          "line": 11,
+          "column": 18,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1/src/embed/authored_program/declarations/admitted/tests.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/embed/authored_program/declarations/admitted/tests.rs",
+          "line": 15,
+          "column": 17,
+          "lint": "string_slice",
+          "message": "error: indexing into a string may panic if the index is within a UTF-8 character",
+          "emittedFile": "davinci/vize_l1/src/embed/authored_program/declarations/admitted/tests.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/src/embed/authored_program/declarations/statement.rs",
+      "count": 2,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 1,
+        "string_slice": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/src/embed/authored_program/declarations/statement.rs",
+          "line": 102,
+          "column": 20,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1/src/embed/authored_program/declarations/statement.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/embed/authored_program/declarations/statement.rs",
+          "line": 106,
+          "column": 21,
+          "lint": "string_slice",
+          "message": "error: indexing into a string may panic if the index is within a UTF-8 character",
+          "emittedFile": "davinci/vize_l1/src/embed/authored_program/declarations/statement.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/src/embed/syntax/borrowed/tests.rs",
+      "count": 3,
+      "unchangedDe46": true,
+      "lints": {
+        "unfulfilled_lint_expectations": 3
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/src/embed/syntax/borrowed/tests.rs",
+          "line": 4,
+          "column": 5,
+          "lint": "unfulfilled_lint_expectations",
+          "message": "error: this lint expectation is unfulfilled",
+          "emittedFile": "davinci/vize_l1/src/embed/syntax/borrowed/tests.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/embed/syntax/borrowed/tests.rs",
+          "line": 5,
+          "column": 5,
+          "lint": "unfulfilled_lint_expectations",
+          "message": "error: this lint expectation is unfulfilled",
+          "emittedFile": "davinci/vize_l1/src/embed/syntax/borrowed/tests.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/embed/syntax/borrowed/tests.rs",
+          "line": 6,
+          "column": 5,
+          "lint": "unfulfilled_lint_expectations",
+          "message": "error: this lint expectation is unfulfilled",
+          "emittedFile": "davinci/vize_l1/src/embed/syntax/borrowed/tests.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/src/embed/syntax/format/tests.rs",
+      "count": 5,
+      "unchangedDe46": true,
+      "lints": {
+        "assertions_on_constants": 5
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/src/embed/syntax/format/tests.rs",
+          "line": 16,
+          "column": 5,
+          "lint": "assertions_on_constants",
+          "message": "error: this assertion has a constant value",
+          "emittedFile": "davinci/vize_l1/src/embed/syntax/format/tests.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/embed/syntax/format/tests.rs",
+          "line": 17,
+          "column": 5,
+          "lint": "assertions_on_constants",
+          "message": "error: this assertion has a constant value",
+          "emittedFile": "davinci/vize_l1/src/embed/syntax/format/tests.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/embed/syntax/format/tests.rs",
+          "line": 18,
+          "column": 5,
+          "lint": "assertions_on_constants",
+          "message": "error: this assertion has a constant value",
+          "emittedFile": "davinci/vize_l1/src/embed/syntax/format/tests.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/embed/syntax/format/tests.rs",
+          "line": 19,
+          "column": 5,
+          "lint": "assertions_on_constants",
+          "message": "error: this assertion has a constant value",
+          "emittedFile": "davinci/vize_l1/src/embed/syntax/format/tests.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/embed/syntax/format/tests.rs",
+          "line": 20,
+          "column": 5,
+          "lint": "assertions_on_constants",
+          "message": "error: this assertion has a constant value",
+          "emittedFile": "davinci/vize_l1/src/embed/syntax/format/tests.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/src/embed/syntax/handler.rs",
+      "count": 2,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 2
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/src/embed/syntax/handler.rs",
+          "line": 334,
+          "column": 21,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1/src/embed/syntax/handler.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/embed/syntax/handler.rs",
+          "line": 361,
+          "column": 21,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1/src/embed/syntax/handler.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/src/embed/syntax/program/jsdoc_tests.rs",
+      "count": 2,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 1,
+        "string_slice": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/src/embed/syntax/program/jsdoc_tests.rs",
+          "line": 9,
+          "column": 20,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1/src/embed/syntax/program/jsdoc_tests.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/embed/syntax/program/jsdoc_tests.rs",
+          "line": 40,
+          "column": 46,
+          "lint": "string_slice",
+          "message": "error: indexing into a string may panic if the index is within a UTF-8 character",
+          "emittedFile": "davinci/vize_l1/src/embed/syntax/program/jsdoc_tests.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/src/markup/htmlish/document/structure/attribute/tests.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "string_slice": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/src/markup/htmlish/document/structure/attribute/tests.rs",
+          "line": 87,
+          "column": 17,
+          "lint": "string_slice",
+          "message": "error: indexing into a string may panic if the index is within a UTF-8 character",
+          "emittedFile": "davinci/vize_l1/src/markup/htmlish/document/structure/attribute/tests.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/src/markup/htmlish/document/structure/build/head_text/tests.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "string_slice": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/src/markup/htmlish/document/structure/build/head_text/tests.rs",
+          "line": 71,
+          "column": 13,
+          "lint": "string_slice",
+          "message": "error: indexing into a string may panic if the index is within a UTF-8 character",
+          "emittedFile": "davinci/vize_l1/src/markup/htmlish/document/structure/build/head_text/tests.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/src/markup/htmlish/document/structure/node/tests/custody.rs",
+      "count": 2,
+      "unchangedDe46": true,
+      "lints": {
+        "string_slice": 1,
+        "drop_non_drop": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/src/markup/htmlish/document/structure/node/tests/custody.rs",
+          "line": 30,
+          "column": 9,
+          "lint": "string_slice",
+          "message": "error: indexing into a string may panic if the index is within a UTF-8 character",
+          "emittedFile": "davinci/vize_l1/src/markup/htmlish/document/structure/node/tests/custody.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/markup/htmlish/document/structure/node/tests/custody.rs",
+          "line": 92,
+          "column": 5,
+          "lint": "drop_non_drop",
+          "message": "error: call to `std::mem::drop` with a value that does not implement `Drop`. Dropping such a type only extends its contained lifetimes",
+          "emittedFile": "davinci/vize_l1/src/markup/htmlish/document/structure/node/tests/custody.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/src/markup/htmlish/view/interpolation/tests/literal.rs",
+      "count": 11,
+      "unchangedDe46": true,
+      "lints": {
+        "panic_in_result_fn": 4,
+        "bool_assert_comparison": 7
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/src/markup/htmlish/view/interpolation/tests/literal.rs",
+          "line": 19,
+          "column": 1,
+          "lint": "panic_in_result_fn",
+          "message": "error: used `panic!()` or assertion in a function that returns `Result`",
+          "emittedFile": "davinci/vize_l1/src/markup/htmlish/view/interpolation/tests/literal.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/markup/htmlish/view/interpolation/tests/literal.rs",
+          "line": 37,
+          "column": 9,
+          "lint": "bool_assert_comparison",
+          "message": "error: used `assert_eq!` with a literal bool",
+          "emittedFile": "davinci/vize_l1/src/markup/htmlish/view/interpolation/tests/literal.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/markup/htmlish/view/interpolation/tests/literal.rs",
+          "line": 38,
+          "column": 9,
+          "lint": "bool_assert_comparison",
+          "message": "error: used `assert_eq!` with a literal bool",
+          "emittedFile": "davinci/vize_l1/src/markup/htmlish/view/interpolation/tests/literal.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/markup/htmlish/view/interpolation/tests/literal.rs",
+          "line": 46,
+          "column": 9,
+          "lint": "bool_assert_comparison",
+          "message": "error: used `assert_eq!` with a literal bool",
+          "emittedFile": "davinci/vize_l1/src/markup/htmlish/view/interpolation/tests/literal.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/markup/htmlish/view/interpolation/tests/literal.rs",
+          "line": 55,
+          "column": 1,
+          "lint": "panic_in_result_fn",
+          "message": "error: used `panic!()` or assertion in a function that returns `Result`",
+          "emittedFile": "davinci/vize_l1/src/markup/htmlish/view/interpolation/tests/literal.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/markup/htmlish/view/interpolation/tests/literal.rs",
+          "line": 79,
+          "column": 9,
+          "lint": "bool_assert_comparison",
+          "message": "error: used `assert_eq!` with a literal bool",
+          "emittedFile": "davinci/vize_l1/src/markup/htmlish/view/interpolation/tests/literal.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/markup/htmlish/view/interpolation/tests/literal.rs",
+          "line": 87,
+          "column": 1,
+          "lint": "panic_in_result_fn",
+          "message": "error: used `panic!()` or assertion in a function that returns `Result`",
+          "emittedFile": "davinci/vize_l1/src/markup/htmlish/view/interpolation/tests/literal.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/markup/htmlish/view/interpolation/tests/literal.rs",
+          "line": 148,
+          "column": 9,
+          "lint": "bool_assert_comparison",
+          "message": "error: used `assert_eq!` with a literal bool",
+          "emittedFile": "davinci/vize_l1/src/markup/htmlish/view/interpolation/tests/literal.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/markup/htmlish/view/interpolation/tests/literal.rs",
+          "line": 154,
+          "column": 1,
+          "lint": "panic_in_result_fn",
+          "message": "error: used `panic!()` or assertion in a function that returns `Result`",
+          "emittedFile": "davinci/vize_l1/src/markup/htmlish/view/interpolation/tests/literal.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/markup/htmlish/view/interpolation/tests/literal.rs",
+          "line": 160,
+          "column": 5,
+          "lint": "bool_assert_comparison",
+          "message": "error: used `assert_eq!` with a literal bool",
+          "emittedFile": "davinci/vize_l1/src/markup/htmlish/view/interpolation/tests/literal.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/markup/htmlish/view/interpolation/tests/literal.rs",
+          "line": 161,
+          "column": 5,
+          "lint": "bool_assert_comparison",
+          "message": "error: used `assert_eq!` with a literal bool",
+          "emittedFile": "davinci/vize_l1/src/markup/htmlish/view/interpolation/tests/literal.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/src/markup/htmlish/view/operand/binding/tests/refusals.rs",
+      "count": 2,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 2
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/src/markup/htmlish/view/operand/binding/tests/refusals.rs",
+          "line": 220,
+          "column": 16,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1/src/markup/htmlish/view/operand/binding/tests/refusals.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/markup/htmlish/view/operand/binding/tests/refusals.rs",
+          "line": 221,
+          "column": 18,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1/src/markup/htmlish/view/operand/binding/tests/refusals.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/src/markup/htmlish/view/operand/head/tests/refusals.rs",
+      "count": 2,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 2
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/src/markup/htmlish/view/operand/head/tests/refusals.rs",
+          "line": 112,
+          "column": 16,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1/src/markup/htmlish/view/operand/head/tests/refusals.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/markup/htmlish/view/operand/head/tests/refusals.rs",
+          "line": 113,
+          "column": 18,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1/src/markup/htmlish/view/operand/head/tests/refusals.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/src/markup/htmlish/view/operand/model/tests.rs",
+      "count": 3,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 3
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/src/markup/htmlish/view/operand/model/tests.rs",
+          "line": 305,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1/src/markup/htmlish/view/operand/model/tests.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/markup/htmlish/view/operand/model/tests.rs",
+          "line": 345,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1/src/markup/htmlish/view/operand/model/tests.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/markup/htmlish/view/operand/model/tests.rs",
+          "line": 394,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1/src/markup/htmlish/view/operand/model/tests.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/src/markup/htmlish/view/operand/model/tests/lazy.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/src/markup/htmlish/view/operand/model/tests/lazy.rs",
+          "line": 77,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1/src/markup/htmlish/view/operand/model/tests/lazy.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/src/markup/htmlish/view/operand/model/tests/number.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/src/markup/htmlish/view/operand/model/tests/number.rs",
+          "line": 84,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1/src/markup/htmlish/view/operand/model/tests/number.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/src/markup/htmlish/view/operand/model/tests/support.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/src/markup/htmlish/view/operand/model/tests/support.rs",
+          "line": 77,
+          "column": 42,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1/src/markup/htmlish/view/operand/model/tests/support.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/src/markup/htmlish/view/operand/value/tests.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/src/markup/htmlish/view/operand/value/tests.rs",
+          "line": 45,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1/src/markup/htmlish/view/operand/value/tests.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/src/markup/htmlish/view/text/tests.rs",
+      "count": 3,
+      "unchangedDe46": true,
+      "lints": {
+        "panic_in_result_fn": 3
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/src/markup/htmlish/view/text/tests.rs",
+          "line": 36,
+          "column": 1,
+          "lint": "panic_in_result_fn",
+          "message": "error: used `panic!()` or assertion in a function that returns `Result`",
+          "emittedFile": "davinci/vize_l1/src/markup/htmlish/view/text/tests.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/markup/htmlish/view/text/tests.rs",
+          "line": 73,
+          "column": 1,
+          "lint": "panic_in_result_fn",
+          "message": "error: used `panic!()` or assertion in a function that returns `Result`",
+          "emittedFile": "davinci/vize_l1/src/markup/htmlish/view/text/tests.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/markup/htmlish/view/text/tests.rs",
+          "line": 109,
+          "column": 1,
+          "lint": "panic_in_result_fn",
+          "message": "error: used `panic!()` or assertion in a function that returns `Result`",
+          "emittedFile": "davinci/vize_l1/src/markup/htmlish/view/text/tests.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/src/markup/htmlish/view/text/tests/fixtures.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "panic_in_result_fn": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/src/markup/htmlish/view/text/tests/fixtures.rs",
+          "line": 6,
+          "column": 1,
+          "lint": "panic_in_result_fn",
+          "message": "error: used `panic!()` or assertion in a function that returns `Result`",
+          "emittedFile": "davinci/vize_l1/src/markup/htmlish/view/text/tests/fixtures.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/src/markup/htmlish/view/text/tests/ownership.rs",
+      "count": 6,
+      "unchangedDe46": true,
+      "lints": {
+        "panic_in_result_fn": 6
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/src/markup/htmlish/view/text/tests/ownership.rs",
+          "line": 4,
+          "column": 1,
+          "lint": "panic_in_result_fn",
+          "message": "error: used `panic!()` or assertion in a function that returns `Result`",
+          "emittedFile": "davinci/vize_l1/src/markup/htmlish/view/text/tests/ownership.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/markup/htmlish/view/text/tests/ownership.rs",
+          "line": 69,
+          "column": 1,
+          "lint": "panic_in_result_fn",
+          "message": "error: used `panic!()` or assertion in a function that returns `Result`",
+          "emittedFile": "davinci/vize_l1/src/markup/htmlish/view/text/tests/ownership.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/markup/htmlish/view/text/tests/ownership.rs",
+          "line": 97,
+          "column": 1,
+          "lint": "panic_in_result_fn",
+          "message": "error: used `panic!()` or assertion in a function that returns `Result`",
+          "emittedFile": "davinci/vize_l1/src/markup/htmlish/view/text/tests/ownership.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/markup/htmlish/view/text/tests/ownership.rs",
+          "line": 132,
+          "column": 1,
+          "lint": "panic_in_result_fn",
+          "message": "error: used `panic!()` or assertion in a function that returns `Result`",
+          "emittedFile": "davinci/vize_l1/src/markup/htmlish/view/text/tests/ownership.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/markup/htmlish/view/text/tests/ownership.rs",
+          "line": 171,
+          "column": 1,
+          "lint": "panic_in_result_fn",
+          "message": "error: used `panic!()` or assertion in a function that returns `Result`",
+          "emittedFile": "davinci/vize_l1/src/markup/htmlish/view/text/tests/ownership.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/markup/htmlish/view/text/tests/ownership.rs",
+          "line": 210,
+          "column": 1,
+          "lint": "panic_in_result_fn",
+          "message": "error: used `panic!()` or assertion in a function that returns `Result`",
+          "emittedFile": "davinci/vize_l1/src/markup/htmlish/view/text/tests/ownership.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/src/markup/tsrx/tests.rs",
+      "count": 3,
+      "unchangedDe46": true,
+      "lints": {
+        "get_unwrap": 3
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/src/markup/tsrx/tests.rs",
+          "line": 235,
+          "column": 29,
+          "lint": "get_unwrap",
+          "message": "error: called `.get().unwrap()` on a Vec",
+          "emittedFile": "davinci/vize_l1/src/markup/tsrx/tests.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/markup/tsrx/tests.rs",
+          "line": 251,
+          "column": 32,
+          "lint": "get_unwrap",
+          "message": "error: called `.get().unwrap()` on a Vec",
+          "emittedFile": "davinci/vize_l1/src/markup/tsrx/tests.rs"
+        },
+        {
+          "file": "davinci/vize_l1/src/markup/tsrx/tests.rs",
+          "line": 262,
+          "column": 30,
+          "lint": "get_unwrap",
+          "message": "error: called `.get().unwrap()` on a Vec",
+          "emittedFile": "davinci/vize_l1/src/markup/tsrx/tests.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/tests/container_lossless_segments.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_types": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/tests/container_lossless_segments.rs",
+          "line": 27,
+          "column": 20,
+          "lint": "disallowed_types",
+          "message": "error: use of a disallowed type `std::string::String`",
+          "emittedFile": "davinci/vize_l1/tests/container_lossless_segments.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/tests/embedding_observation_drop.rs",
+      "count": 6,
+      "unchangedDe46": true,
+      "lints": {
+        "panic_in_result_fn": 1,
+        "panic": 2,
+        "unwrap_used": 3
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/tests/embedding_observation_drop.rs",
+          "line": 119,
+          "column": 1,
+          "lint": "panic_in_result_fn",
+          "message": "error: used `panic!()` or assertion in a function that returns `Result`",
+          "emittedFile": "davinci/vize_l1/tests/embedding_observation_drop.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/embedding_observation_drop.rs",
+          "line": 130,
+          "column": 9,
+          "lint": "panic",
+          "message": "error: `panic` should not be present in production code",
+          "emittedFile": "davinci/vize_l1/tests/embedding_observation_drop.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/embedding_observation_drop.rs",
+          "line": 169,
+          "column": 13,
+          "lint": "unwrap_used",
+          "message": "error: used `unwrap()` on an `Option` value",
+          "emittedFile": "davinci/vize_l1/tests/embedding_observation_drop.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/embedding_observation_drop.rs",
+          "line": 169,
+          "column": 13,
+          "lint": "unwrap_used",
+          "message": "error: used `unwrap()` on an `Option` value",
+          "emittedFile": "davinci/vize_l1/tests/embedding_observation_drop.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/embedding_observation_drop.rs",
+          "line": 169,
+          "column": 13,
+          "lint": "unwrap_used",
+          "message": "error: used `unwrap()` on an `Option` value",
+          "emittedFile": "davinci/vize_l1/tests/embedding_observation_drop.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/embedding_observation_drop.rs",
+          "line": 183,
+          "column": 9,
+          "lint": "panic",
+          "message": "error: `panic` should not be present in production code",
+          "emittedFile": "davinci/vize_l1/tests/embedding_observation_drop.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/tests/htmlish_ledger.rs",
+      "count": 14,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_types": 8,
+        "disallowed_macros": 6
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/tests/htmlish_ledger.rs",
+          "line": 40,
+          "column": 24,
+          "lint": "disallowed_types",
+          "message": "error: use of a disallowed type `std::string::String`",
+          "emittedFile": "davinci/vize_l1/tests/htmlish_ledger.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/htmlish_ledger.rs",
+          "line": 41,
+          "column": 27,
+          "lint": "disallowed_types",
+          "message": "error: use of a disallowed type `std::string::String`",
+          "emittedFile": "davinci/vize_l1/tests/htmlish_ledger.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/htmlish_ledger.rs",
+          "line": 63,
+          "column": 44,
+          "lint": "disallowed_types",
+          "message": "error: use of a disallowed type `std::string::String`",
+          "emittedFile": "davinci/vize_l1/tests/htmlish_ledger.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/htmlish_ledger.rs",
+          "line": 84,
+          "column": 24,
+          "lint": "disallowed_types",
+          "message": "error: use of a disallowed type `std::string::String`",
+          "emittedFile": "davinci/vize_l1/tests/htmlish_ledger.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/htmlish_ledger.rs",
+          "line": 160,
+          "column": 50,
+          "lint": "disallowed_types",
+          "message": "error: use of a disallowed type `std::string::String`",
+          "emittedFile": "davinci/vize_l1/tests/htmlish_ledger.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/htmlish_ledger.rs",
+          "line": 165,
+          "column": 28,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1/tests/htmlish_ledger.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/htmlish_ledger.rs",
+          "line": 187,
+          "column": 59,
+          "lint": "disallowed_types",
+          "message": "error: use of a disallowed type `std::string::String`",
+          "emittedFile": "davinci/vize_l1/tests/htmlish_ledger.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/htmlish_ledger.rs",
+          "line": 188,
+          "column": 60,
+          "lint": "disallowed_types",
+          "message": "error: use of a disallowed type `std::string::String`",
+          "emittedFile": "davinci/vize_l1/tests/htmlish_ledger.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/htmlish_ledger.rs",
+          "line": 197,
+          "column": 32,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1/tests/htmlish_ledger.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/htmlish_ledger.rs",
+          "line": 199,
+          "column": 42,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1/tests/htmlish_ledger.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/htmlish_ledger.rs",
+          "line": 217,
+          "column": 22,
+          "lint": "disallowed_types",
+          "message": "error: use of a disallowed type `std::string::String`",
+          "emittedFile": "davinci/vize_l1/tests/htmlish_ledger.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/htmlish_ledger.rs",
+          "line": 271,
+          "column": 31,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1/tests/htmlish_ledger.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/htmlish_ledger.rs",
+          "line": 277,
+          "column": 31,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1/tests/htmlish_ledger.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/htmlish_ledger.rs",
+          "line": 280,
+          "column": 48,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1/tests/htmlish_ledger.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/tests/native_lint_component.rs",
+      "count": 2,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_types": 2
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/tests/native_lint_component.rs",
+          "line": 201,
+          "column": 20,
+          "lint": "disallowed_types",
+          "message": "error: use of a disallowed type `std::string::String`",
+          "emittedFile": "davinci/vize_l1/tests/native_lint_component.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/native_lint_component.rs",
+          "line": 204,
+          "column": 21,
+          "lint": "disallowed_types",
+          "message": "error: use of a disallowed type `std::string::String`",
+          "emittedFile": "davinci/vize_l1/tests/native_lint_component.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/tests/native_opening_mode.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "string_slice": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/tests/native_opening_mode.rs",
+          "line": 220,
+          "column": 51,
+          "lint": "string_slice",
+          "message": "error: indexing into a string may panic if the index is within a UTF-8 character",
+          "emittedFile": "davinci/vize_l1/tests/native_opening_mode.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/tests/native_svg_title.rs",
+      "count": 11,
+      "unchangedDe46": true,
+      "lints": {
+        "unwrap_used": 2,
+        "panic": 1,
+        "indexing_slicing": 8
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/tests/native_svg_title.rs",
+          "line": 16,
+          "column": 28,
+          "lint": "unwrap_used",
+          "message": "error: used `unwrap()` on an `Option` value",
+          "emittedFile": "davinci/vize_l1/tests/native_svg_title.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/native_svg_title.rs",
+          "line": 23,
+          "column": 18,
+          "lint": "panic",
+          "message": "error: `panic` should not be present in production code",
+          "emittedFile": "davinci/vize_l1/tests/native_svg_title.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/native_svg_title.rs",
+          "line": 122,
+          "column": 69,
+          "lint": "indexing_slicing",
+          "message": "error: indexing may panic",
+          "emittedFile": "davinci/vize_l1/tests/native_svg_title.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/native_svg_title.rs",
+          "line": 123,
+          "column": 58,
+          "lint": "indexing_slicing",
+          "message": "error: indexing may panic",
+          "emittedFile": "davinci/vize_l1/tests/native_svg_title.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/native_svg_title.rs",
+          "line": 127,
+          "column": 26,
+          "lint": "unwrap_used",
+          "message": "error: used `unwrap()` on a `Result` value",
+          "emittedFile": "davinci/vize_l1/tests/native_svg_title.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/native_svg_title.rs",
+          "line": 127,
+          "column": 54,
+          "lint": "indexing_slicing",
+          "message": "error: indexing may panic",
+          "emittedFile": "davinci/vize_l1/tests/native_svg_title.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/native_svg_title.rs",
+          "line": 131,
+          "column": 17,
+          "lint": "indexing_slicing",
+          "message": "error: indexing may panic",
+          "emittedFile": "davinci/vize_l1/tests/native_svg_title.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/native_svg_title.rs",
+          "line": 134,
+          "column": 58,
+          "lint": "indexing_slicing",
+          "message": "error: indexing may panic",
+          "emittedFile": "davinci/vize_l1/tests/native_svg_title.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/native_svg_title.rs",
+          "line": 138,
+          "column": 25,
+          "lint": "indexing_slicing",
+          "message": "error: indexing may panic",
+          "emittedFile": "davinci/vize_l1/tests/native_svg_title.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/native_svg_title.rs",
+          "line": 139,
+          "column": 24,
+          "lint": "indexing_slicing",
+          "message": "error: indexing may panic",
+          "emittedFile": "davinci/vize_l1/tests/native_svg_title.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/native_svg_title.rs",
+          "line": 139,
+          "column": 35,
+          "lint": "indexing_slicing",
+          "message": "error: indexing may panic",
+          "emittedFile": "davinci/vize_l1/tests/native_svg_title.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/tests/native_v_pre_legacy_oracle.rs",
+      "count": 2,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_types": 2
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/tests/native_v_pre_legacy_oracle.rs",
+          "line": 33,
+          "column": 47,
+          "lint": "disallowed_types",
+          "message": "error: use of a disallowed type `std::string::String`",
+          "emittedFile": "davinci/vize_l1/tests/native_v_pre_legacy_oracle.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/native_v_pre_legacy_oracle.rs",
+          "line": 33,
+          "column": 73,
+          "lint": "disallowed_types",
+          "message": "error: use of a disallowed type `std::string::String`",
+          "emittedFile": "davinci/vize_l1/tests/native_v_pre_legacy_oracle.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/tests/native_vue1_source_block.rs",
+      "count": 4,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_types": 4
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/tests/native_vue1_source_block.rs",
+          "line": 23,
+          "column": 18,
+          "lint": "disallowed_types",
+          "message": "error: use of a disallowed type `std::string::String`",
+          "emittedFile": "davinci/vize_l1/tests/native_vue1_source_block.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/native_vue1_source_block.rs",
+          "line": 101,
+          "column": 19,
+          "lint": "disallowed_types",
+          "message": "error: use of a disallowed type `std::string::String`",
+          "emittedFile": "davinci/vize_l1/tests/native_vue1_source_block.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/native_vue1_source_block.rs",
+          "line": 230,
+          "column": 18,
+          "lint": "disallowed_types",
+          "message": "error: use of a disallowed type `std::string::String`",
+          "emittedFile": "davinci/vize_l1/tests/native_vue1_source_block.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/native_vue1_source_block.rs",
+          "line": 231,
+          "column": 19,
+          "lint": "disallowed_types",
+          "message": "error: use of a disallowed type `std::string::String`",
+          "emittedFile": "davinci/vize_l1/tests/native_vue1_source_block.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/tests/native_vue1_surface.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "string_slice": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/tests/native_vue1_surface.rs",
+          "line": 216,
+          "column": 51,
+          "lint": "string_slice",
+          "message": "error: indexing into a string may panic if the index is within a UTF-8 character",
+          "emittedFile": "davinci/vize_l1/tests/native_vue1_surface.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/tests/native_vue1_text.rs",
+      "count": 5,
+      "unchangedDe46": true,
+      "lints": {
+        "string_slice": 3,
+        "disallowed_types": 2
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/tests/native_vue1_text.rs",
+          "line": 18,
+          "column": 17,
+          "lint": "string_slice",
+          "message": "error: indexing into a string may panic if the index is within a UTF-8 character",
+          "emittedFile": "davinci/vize_l1/tests/native_vue1_text.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/native_vue1_text.rs",
+          "line": 81,
+          "column": 18,
+          "lint": "disallowed_types",
+          "message": "error: use of a disallowed type `std::string::String`",
+          "emittedFile": "davinci/vize_l1/tests/native_vue1_text.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/native_vue1_text.rs",
+          "line": 104,
+          "column": 23,
+          "lint": "disallowed_types",
+          "message": "error: use of a disallowed type `std::string::String`",
+          "emittedFile": "davinci/vize_l1/tests/native_vue1_text.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/native_vue1_text.rs",
+          "line": 139,
+          "column": 17,
+          "lint": "string_slice",
+          "message": "error: indexing into a string may panic if the index is within a UTF-8 character",
+          "emittedFile": "davinci/vize_l1/tests/native_vue1_text.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/native_vue1_text.rs",
+          "line": 296,
+          "column": 21,
+          "lint": "string_slice",
+          "message": "error: indexing into a string may panic if the index is within a UTF-8 character",
+          "emittedFile": "davinci/vize_l1/tests/native_vue1_text.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/tests/native_vue2_arguments.rs",
+      "count": 2,
+      "unchangedDe46": true,
+      "lints": {
+        "unfulfilled_lint_expectations": 2
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/tests/native_vue2_arguments.rs",
+          "line": 4,
+          "column": 5,
+          "lint": "unfulfilled_lint_expectations",
+          "message": "error: this lint expectation is unfulfilled",
+          "emittedFile": "davinci/vize_l1/tests/native_vue2_arguments.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/native_vue2_arguments.rs",
+          "line": 5,
+          "column": 5,
+          "lint": "unfulfilled_lint_expectations",
+          "message": "error: this lint expectation is unfulfilled",
+          "emittedFile": "davinci/vize_l1/tests/native_vue2_arguments.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/tests/native_vue2_custody.rs",
+      "count": 6,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 2,
+        "drop_non_drop": 1,
+        "manual_flatten": 1,
+        "unfulfilled_lint_expectations": 2
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/tests/native_vue2_custody.rs",
+          "line": 142,
+          "column": 13,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1/tests/native_vue2_custody.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/native_vue2_custody.rs",
+          "line": 224,
+          "column": 5,
+          "lint": "drop_non_drop",
+          "message": "error: call to `std::mem::drop` with a value that does not implement `Drop`. Dropping such a type only extends its contained lifetimes",
+          "emittedFile": "davinci/vize_l1/tests/native_vue2_custody.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/native_vue2_custody.rs",
+          "line": 249,
+          "column": 20,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l1/tests/native_vue2_custody.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/native_vue2_custody.rs",
+          "line": 281,
+          "column": 9,
+          "lint": "manual_flatten",
+          "message": "error: unnecessary `if let` since only the `Ok` variant of the iterator element is used",
+          "emittedFile": "davinci/vize_l1/tests/native_vue2_custody.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/native_vue2_custody.rs",
+          "line": 4,
+          "column": 5,
+          "lint": "unfulfilled_lint_expectations",
+          "message": "error: this lint expectation is unfulfilled",
+          "emittedFile": "davinci/vize_l1/tests/native_vue2_custody.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/native_vue2_custody.rs",
+          "line": 5,
+          "column": 5,
+          "lint": "unfulfilled_lint_expectations",
+          "message": "error: this lint expectation is unfulfilled",
+          "emittedFile": "davinci/vize_l1/tests/native_vue2_custody.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/tests/native_vue2_framing.rs",
+      "count": 2,
+      "unchangedDe46": true,
+      "lints": {
+        "unfulfilled_lint_expectations": 2
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/tests/native_vue2_framing.rs",
+          "line": 4,
+          "column": 5,
+          "lint": "unfulfilled_lint_expectations",
+          "message": "error: this lint expectation is unfulfilled",
+          "emittedFile": "davinci/vize_l1/tests/native_vue2_framing.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/native_vue2_framing.rs",
+          "line": 5,
+          "column": 5,
+          "lint": "unfulfilled_lint_expectations",
+          "message": "error: this lint expectation is unfulfilled",
+          "emittedFile": "davinci/vize_l1/tests/native_vue2_framing.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l1/tests/petite_document_directives.rs",
+      "count": 19,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_types": 8,
+        "expect_used": 4,
+        "panic": 2,
+        "unwrap_used": 3,
+        "unreachable": 1,
+        "string_slice": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l1/tests/petite_document_directives.rs",
+          "line": 10,
+          "column": 14,
+          "lint": "disallowed_types",
+          "message": "error: use of a disallowed type `std::string::String`",
+          "emittedFile": "davinci/vize_l1/tests/petite_document_directives.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/petite_document_directives.rs",
+          "line": 11,
+          "column": 12,
+          "lint": "disallowed_types",
+          "message": "error: use of a disallowed type `std::string::String`",
+          "emittedFile": "davinci/vize_l1/tests/petite_document_directives.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/petite_document_directives.rs",
+          "line": 12,
+          "column": 19,
+          "lint": "disallowed_types",
+          "message": "error: use of a disallowed type `std::string::String`",
+          "emittedFile": "davinci/vize_l1/tests/petite_document_directives.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/petite_document_directives.rs",
+          "line": 13,
+          "column": 22,
+          "lint": "disallowed_types",
+          "message": "error: use of a disallowed type `std::string::String`",
+          "emittedFile": "davinci/vize_l1/tests/petite_document_directives.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/petite_document_directives.rs",
+          "line": 14,
+          "column": 20,
+          "lint": "disallowed_types",
+          "message": "error: use of a disallowed type `std::string::String`",
+          "emittedFile": "davinci/vize_l1/tests/petite_document_directives.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/petite_document_directives.rs",
+          "line": 24,
+          "column": 56,
+          "lint": "disallowed_types",
+          "message": "error: use of a disallowed type `std::string::String`",
+          "emittedFile": "davinci/vize_l1/tests/petite_document_directives.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/petite_document_directives.rs",
+          "line": 25,
+          "column": 22,
+          "lint": "disallowed_types",
+          "message": "error: use of a disallowed type `std::string::String`",
+          "emittedFile": "davinci/vize_l1/tests/petite_document_directives.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/petite_document_directives.rs",
+          "line": 29,
+          "column": 33,
+          "lint": "expect_used",
+          "message": "error: used `expect()` on an `Option` value",
+          "emittedFile": "davinci/vize_l1/tests/petite_document_directives.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/petite_document_directives.rs",
+          "line": 31,
+          "column": 51,
+          "lint": "expect_used",
+          "message": "error: used `expect()` on an `Option` value",
+          "emittedFile": "davinci/vize_l1/tests/petite_document_directives.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/petite_document_directives.rs",
+          "line": 35,
+          "column": 22,
+          "lint": "panic",
+          "message": "error: `panic` should not be present in production code",
+          "emittedFile": "davinci/vize_l1/tests/petite_document_directives.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/petite_document_directives.rs",
+          "line": 43,
+          "column": 48,
+          "lint": "unwrap_used",
+          "message": "error: used `unwrap()` on a `Result` value",
+          "emittedFile": "davinci/vize_l1/tests/petite_document_directives.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/petite_document_directives.rs",
+          "line": 44,
+          "column": 5,
+          "lint": "expect_used",
+          "message": "error: used `expect()` on a `Result` value",
+          "emittedFile": "davinci/vize_l1/tests/petite_document_directives.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/petite_document_directives.rs",
+          "line": 48,
+          "column": 29,
+          "lint": "expect_used",
+          "message": "error: used `expect()` on a `Result` value",
+          "emittedFile": "davinci/vize_l1/tests/petite_document_directives.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/petite_document_directives.rs",
+          "line": 56,
+          "column": 34,
+          "lint": "unwrap_used",
+          "message": "error: used `unwrap()` on an `Option` value",
+          "emittedFile": "davinci/vize_l1/tests/petite_document_directives.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/petite_document_directives.rs",
+          "line": 59,
+          "column": 34,
+          "lint": "unwrap_used",
+          "message": "error: used `unwrap()` on an `Option` value",
+          "emittedFile": "davinci/vize_l1/tests/petite_document_directives.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/petite_document_directives.rs",
+          "line": 66,
+          "column": 66,
+          "lint": "disallowed_types",
+          "message": "error: use of a disallowed type `std::string::String`",
+          "emittedFile": "davinci/vize_l1/tests/petite_document_directives.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/petite_document_directives.rs",
+          "line": 69,
+          "column": 40,
+          "lint": "panic",
+          "message": "error: `panic` should not be present in production code",
+          "emittedFile": "davinci/vize_l1/tests/petite_document_directives.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/petite_document_directives.rs",
+          "line": 90,
+          "column": 26,
+          "lint": "unreachable",
+          "message": "error: usage of the `unreachable!` macro",
+          "emittedFile": "davinci/vize_l1/tests/petite_document_directives.rs"
+        },
+        {
+          "file": "davinci/vize_l1/tests/petite_document_directives.rs",
+          "line": 93,
+          "column": 24,
+          "lint": "string_slice",
+          "message": "error: indexing into a string may panic if the index is within a UTF-8 character",
+          "emittedFile": "davinci/vize_l1/tests/petite_document_directives.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/src/analysis/template_complexity/expr/tests.rs",
+      "count": 3,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 3
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/src/analysis/template_complexity/expr/tests.rs",
+          "line": 46,
+          "column": 20,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/src/analysis/template_complexity/expr/tests.rs"
+        },
+        {
+          "file": "davinci/vize_l2/src/analysis/template_complexity/expr/tests.rs",
+          "line": 47,
+          "column": 23,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/src/analysis/template_complexity/expr/tests.rs"
+        },
+        {
+          "file": "davinci/vize_l2/src/analysis/template_complexity/expr/tests.rs",
+          "line": 75,
+          "column": 16,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/src/analysis/template_complexity/expr/tests.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/src/artifact/builder/tests.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "string_slice": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/src/artifact/builder/tests.rs",
+          "line": 404,
+          "column": 21,
+          "lint": "string_slice",
+          "message": "error: indexing into a string may panic if the index is within a UTF-8 character",
+          "emittedFile": "davinci/vize_l2/src/artifact/builder/tests.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/src/artifact/tests.rs",
+      "count": 4,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 4
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/src/artifact/tests.rs",
+          "line": 372,
+          "column": 17,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/src/artifact/tests.rs"
+        },
+        {
+          "file": "davinci/vize_l2/src/artifact/tests.rs",
+          "line": 379,
+          "column": 16,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/src/artifact/tests.rs"
+        },
+        {
+          "file": "davinci/vize_l2/src/artifact/tests.rs",
+          "line": 383,
+          "column": 21,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/src/artifact/tests.rs"
+        },
+        {
+          "file": "davinci/vize_l2/src/artifact/tests.rs",
+          "line": 392,
+          "column": 16,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/src/artifact/tests.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/src/file/region/native/attribute_value/tests/ownership.rs",
+      "count": 4,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 3,
+        "string_slice": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/src/file/region/native/attribute_value/tests/ownership.rs",
+          "line": 27,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/src/file/region/native/attribute_value/tests/ownership.rs"
+        },
+        {
+          "file": "davinci/vize_l2/src/file/region/native/attribute_value/tests/ownership.rs",
+          "line": 67,
+          "column": 18,
+          "lint": "string_slice",
+          "message": "error: indexing into a string may panic if the index is within a UTF-8 character",
+          "emittedFile": "davinci/vize_l2/src/file/region/native/attribute_value/tests/ownership.rs"
+        },
+        {
+          "file": "davinci/vize_l2/src/file/region/native/attribute_value/tests/ownership.rs",
+          "line": 82,
+          "column": 26,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/src/file/region/native/attribute_value/tests/ownership.rs"
+        },
+        {
+          "file": "davinci/vize_l2/src/file/region/native/attribute_value/tests/ownership.rs",
+          "line": 208,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/src/file/region/native/attribute_value/tests/ownership.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/src/file/region/native/conditional/tests/interpolation.rs",
+      "count": 2,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 2
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/src/file/region/native/conditional/tests/interpolation.rs",
+          "line": 190,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/src/file/region/native/conditional/tests/interpolation.rs"
+        },
+        {
+          "file": "davinci/vize_l2/src/file/region/native/conditional/tests/interpolation.rs",
+          "line": 291,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/src/file/region/native/conditional/tests/interpolation.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/src/file/region/native/conditional/tests/refusal.rs",
+      "count": 2,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 2
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/src/file/region/native/conditional/tests/refusal.rs",
+          "line": 7,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/src/file/region/native/conditional/tests/refusal.rs"
+        },
+        {
+          "file": "davinci/vize_l2/src/file/region/native/conditional/tests/refusal.rs",
+          "line": 51,
+          "column": 13,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/src/file/region/native/conditional/tests/refusal.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/src/file/region/native/interpolation/tests/nested/refusal.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/src/file/region/native/interpolation/tests/nested/refusal.rs",
+          "line": 37,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/src/file/region/native/interpolation/tests/nested/refusal.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/src/file/region/native/interpolation/tests/refusal.rs",
+      "count": 2,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 2
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/src/file/region/native/interpolation/tests/refusal.rs",
+          "line": 126,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/src/file/region/native/interpolation/tests/refusal.rs"
+        },
+        {
+          "file": "davinci/vize_l2/src/file/region/native/interpolation/tests/refusal.rs",
+          "line": 164,
+          "column": 13,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/src/file/region/native/interpolation/tests/refusal.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/src/file/region/native/model/tests/checkbox.rs",
+      "count": 3,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_types": 2,
+        "disallowed_macros": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/src/file/region/native/model/tests/checkbox.rs",
+          "line": 78,
+          "column": 16,
+          "lint": "disallowed_types",
+          "message": "error: use of a disallowed type `std::string::String`",
+          "emittedFile": "davinci/vize_l2/src/file/region/native/model/tests/checkbox.rs"
+        },
+        {
+          "file": "davinci/vize_l2/src/file/region/native/model/tests/checkbox.rs",
+          "line": 79,
+          "column": 17,
+          "lint": "disallowed_types",
+          "message": "error: use of a disallowed type `std::string::String`",
+          "emittedFile": "davinci/vize_l2/src/file/region/native/model/tests/checkbox.rs"
+        },
+        {
+          "file": "davinci/vize_l2/src/file/region/native/model/tests/checkbox.rs",
+          "line": 151,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/src/file/region/native/model/tests/checkbox.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/src/file/region/native/model/tests/refusal.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/src/file/region/native/model/tests/refusal.rs",
+          "line": 115,
+          "column": 13,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/src/file/region/native/model/tests/refusal.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/src/file/region/native/pair/composite_tests.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/src/file/region/native/pair/composite_tests.rs",
+          "line": 317,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/src/file/region/native/pair/composite_tests.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/src/file/region/native/pair/composite_tests/refusal.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/src/file/region/native/pair/composite_tests/refusal.rs",
+          "line": 34,
+          "column": 26,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/src/file/region/native/pair/composite_tests/refusal.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/src/file/region/native/pair/tests.rs",
+      "count": 2,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 2
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/src/file/region/native/pair/tests.rs",
+          "line": 216,
+          "column": 13,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/src/file/region/native/pair/tests.rs"
+        },
+        {
+          "file": "davinci/vize_l2/src/file/region/native/pair/tests.rs",
+          "line": 257,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/src/file/region/native/pair/tests.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/src/file/region/native/pair/text_tests.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "get_unwrap": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/src/file/region/native/pair/text_tests.rs",
+          "line": 65,
+          "column": 20,
+          "lint": "get_unwrap",
+          "message": "error: called `.get().unwrap()` on a slice",
+          "emittedFile": "davinci/vize_l2/src/file/region/native/pair/text_tests.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/src/file/region/native/pair/text_tests/refusal.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/src/file/region/native/pair/text_tests/refusal.rs",
+          "line": 33,
+          "column": 26,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/src/file/region/native/pair/text_tests/refusal.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/src/file/region/native/text_value/tests/refusal.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/src/file/region/native/text_value/tests/refusal.rs",
+          "line": 15,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/src/file/region/native/text_value/tests/refusal.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/src/file/region/native/text_value/tests/source.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/src/file/region/native/text_value/tests/source.rs",
+          "line": 22,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/src/file/region/native/text_value/tests/source.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/src/lang/js/conditional/tests.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/src/lang/js/conditional/tests.rs",
+          "line": 113,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/src/lang/js/conditional/tests.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/src/lang/js/handler/tests.rs",
+      "count": 2,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 2
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/src/lang/js/handler/tests.rs",
+          "line": 176,
+          "column": 17,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/src/lang/js/handler/tests.rs"
+        },
+        {
+          "file": "davinci/vize_l2/src/lang/js/handler/tests.rs",
+          "line": 207,
+          "column": 17,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/src/lang/js/handler/tests.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/src/lang/js/interpolation/tests.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/src/lang/js/interpolation/tests.rs",
+          "line": 28,
+          "column": 13,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/src/lang/js/interpolation/tests.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/src/lang/js/model/tests.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/src/lang/js/model/tests.rs",
+          "line": 179,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/src/lang/js/model/tests.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/src/query/position/tests.rs",
+      "count": 3,
+      "unchangedDe46": true,
+      "lints": {
+        "needless_borrow": 3
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/src/query/position/tests.rs",
+          "line": 64,
+          "column": 24,
+          "lint": "needless_borrow",
+          "message": "error: this expression creates a reference which is immediately dereferenced by the compiler",
+          "emittedFile": "davinci/vize_l2/src/query/position/tests.rs"
+        },
+        {
+          "file": "davinci/vize_l2/src/query/position/tests.rs",
+          "line": 68,
+          "column": 24,
+          "lint": "needless_borrow",
+          "message": "error: this expression creates a reference which is immediately dereferenced by the compiler",
+          "emittedFile": "davinci/vize_l2/src/query/position/tests.rs"
+        },
+        {
+          "file": "davinci/vize_l2/src/query/position/tests.rs",
+          "line": 72,
+          "column": 24,
+          "lint": "needless_borrow",
+          "message": "error: this expression creates a reference which is immediately dereferenced by the compiler",
+          "emittedFile": "davinci/vize_l2/src/query/position/tests.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/src/query/script/tests.rs",
+      "count": 2,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 1,
+        "string_slice": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/src/query/script/tests.rs",
+          "line": 24,
+          "column": 18,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/src/query/script/tests.rs"
+        },
+        {
+          "file": "davinci/vize_l2/src/query/script/tests.rs",
+          "line": 29,
+          "column": 17,
+          "lint": "string_slice",
+          "message": "error: indexing into a string may panic if the index is within a UTF-8 character",
+          "emittedFile": "davinci/vize_l2/src/query/script/tests.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/src/query/template/tests/for_heads.rs",
+      "count": 6,
+      "unchangedDe46": true,
+      "lints": {
+        "needless_borrow": 6
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/src/query/template/tests/for_heads.rs",
+          "line": 67,
+          "column": 20,
+          "lint": "needless_borrow",
+          "message": "error: this expression creates a reference which is immediately dereferenced by the compiler",
+          "emittedFile": "davinci/vize_l2/src/query/template/tests/for_heads.rs"
+        },
+        {
+          "file": "davinci/vize_l2/src/query/template/tests/for_heads.rs",
+          "line": 73,
+          "column": 20,
+          "lint": "needless_borrow",
+          "message": "error: this expression creates a reference which is immediately dereferenced by the compiler",
+          "emittedFile": "davinci/vize_l2/src/query/template/tests/for_heads.rs"
+        },
+        {
+          "file": "davinci/vize_l2/src/query/template/tests/for_heads.rs",
+          "line": 96,
+          "column": 24,
+          "lint": "needless_borrow",
+          "message": "error: this expression creates a reference which is immediately dereferenced by the compiler",
+          "emittedFile": "davinci/vize_l2/src/query/template/tests/for_heads.rs"
+        },
+        {
+          "file": "davinci/vize_l2/src/query/template/tests/for_heads.rs",
+          "line": 105,
+          "column": 20,
+          "lint": "needless_borrow",
+          "message": "error: this expression creates a reference which is immediately dereferenced by the compiler",
+          "emittedFile": "davinci/vize_l2/src/query/template/tests/for_heads.rs"
+        },
+        {
+          "file": "davinci/vize_l2/src/query/template/tests/for_heads.rs",
+          "line": 112,
+          "column": 20,
+          "lint": "needless_borrow",
+          "message": "error: this expression creates a reference which is immediately dereferenced by the compiler",
+          "emittedFile": "davinci/vize_l2/src/query/template/tests/for_heads.rs"
+        },
+        {
+          "file": "davinci/vize_l2/src/query/template/tests/for_heads.rs",
+          "line": 134,
+          "column": 20,
+          "lint": "needless_borrow",
+          "message": "error: this expression creates a reference which is immediately dereferenced by the compiler",
+          "emittedFile": "davinci/vize_l2/src/query/template/tests/for_heads.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/src/query/template/tests/handlers.rs",
+      "count": 7,
+      "unchangedDe46": true,
+      "lints": {
+        "needless_borrow": 5,
+        "string_slice": 2
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/src/query/template/tests/handlers.rs",
+          "line": 61,
+          "column": 24,
+          "lint": "needless_borrow",
+          "message": "error: this expression creates a reference which is immediately dereferenced by the compiler",
+          "emittedFile": "davinci/vize_l2/src/query/template/tests/handlers.rs"
+        },
+        {
+          "file": "davinci/vize_l2/src/query/template/tests/handlers.rs",
+          "line": 70,
+          "column": 20,
+          "lint": "needless_borrow",
+          "message": "error: this expression creates a reference which is immediately dereferenced by the compiler",
+          "emittedFile": "davinci/vize_l2/src/query/template/tests/handlers.rs"
+        },
+        {
+          "file": "davinci/vize_l2/src/query/template/tests/handlers.rs",
+          "line": 76,
+          "column": 20,
+          "lint": "needless_borrow",
+          "message": "error: this expression creates a reference which is immediately dereferenced by the compiler",
+          "emittedFile": "davinci/vize_l2/src/query/template/tests/handlers.rs"
+        },
+        {
+          "file": "davinci/vize_l2/src/query/template/tests/handlers.rs",
+          "line": 82,
+          "column": 20,
+          "lint": "needless_borrow",
+          "message": "error: this expression creates a reference which is immediately dereferenced by the compiler",
+          "emittedFile": "davinci/vize_l2/src/query/template/tests/handlers.rs"
+        },
+        {
+          "file": "davinci/vize_l2/src/query/template/tests/handlers.rs",
+          "line": 88,
+          "column": 20,
+          "lint": "needless_borrow",
+          "message": "error: this expression creates a reference which is immediately dereferenced by the compiler",
+          "emittedFile": "davinci/vize_l2/src/query/template/tests/handlers.rs"
+        },
+        {
+          "file": "davinci/vize_l2/src/query/template/tests/handlers.rs",
+          "line": 99,
+          "column": 9,
+          "lint": "string_slice",
+          "message": "error: indexing into a string may panic if the index is within a UTF-8 character",
+          "emittedFile": "davinci/vize_l2/src/query/template/tests/handlers.rs"
+        },
+        {
+          "file": "davinci/vize_l2/src/query/template/tests/handlers.rs",
+          "line": 104,
+          "column": 9,
+          "lint": "string_slice",
+          "message": "error: indexing into a string may panic if the index is within a UTF-8 character",
+          "emittedFile": "davinci/vize_l2/src/query/template/tests/handlers.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/src/query/template/tests/refusals.rs",
+      "count": 8,
+      "unchangedDe46": true,
+      "lints": {
+        "needless_borrow": 8
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/src/query/template/tests/refusals.rs",
+          "line": 22,
+          "column": 24,
+          "lint": "needless_borrow",
+          "message": "error: this expression creates a reference which is immediately dereferenced by the compiler",
+          "emittedFile": "davinci/vize_l2/src/query/template/tests/refusals.rs"
+        },
+        {
+          "file": "davinci/vize_l2/src/query/template/tests/refusals.rs",
+          "line": 52,
+          "column": 24,
+          "lint": "needless_borrow",
+          "message": "error: this expression creates a reference which is immediately dereferenced by the compiler",
+          "emittedFile": "davinci/vize_l2/src/query/template/tests/refusals.rs"
+        },
+        {
+          "file": "davinci/vize_l2/src/query/template/tests/refusals.rs",
+          "line": 61,
+          "column": 20,
+          "lint": "needless_borrow",
+          "message": "error: this expression creates a reference which is immediately dereferenced by the compiler",
+          "emittedFile": "davinci/vize_l2/src/query/template/tests/refusals.rs"
+        },
+        {
+          "file": "davinci/vize_l2/src/query/template/tests/refusals.rs",
+          "line": 84,
+          "column": 20,
+          "lint": "needless_borrow",
+          "message": "error: this expression creates a reference which is immediately dereferenced by the compiler",
+          "emittedFile": "davinci/vize_l2/src/query/template/tests/refusals.rs"
+        },
+        {
+          "file": "davinci/vize_l2/src/query/template/tests/refusals.rs",
+          "line": 95,
+          "column": 20,
+          "lint": "needless_borrow",
+          "message": "error: this expression creates a reference which is immediately dereferenced by the compiler",
+          "emittedFile": "davinci/vize_l2/src/query/template/tests/refusals.rs"
+        },
+        {
+          "file": "davinci/vize_l2/src/query/template/tests/refusals.rs",
+          "line": 101,
+          "column": 20,
+          "lint": "needless_borrow",
+          "message": "error: this expression creates a reference which is immediately dereferenced by the compiler",
+          "emittedFile": "davinci/vize_l2/src/query/template/tests/refusals.rs"
+        },
+        {
+          "file": "davinci/vize_l2/src/query/template/tests/refusals.rs",
+          "line": 107,
+          "column": 20,
+          "lint": "needless_borrow",
+          "message": "error: this expression creates a reference which is immediately dereferenced by the compiler",
+          "emittedFile": "davinci/vize_l2/src/query/template/tests/refusals.rs"
+        },
+        {
+          "file": "davinci/vize_l2/src/query/template/tests/refusals.rs",
+          "line": 138,
+          "column": 32,
+          "lint": "needless_borrow",
+          "message": "error: this expression creates a reference which is immediately dereferenced by the compiler",
+          "emittedFile": "davinci/vize_l2/src/query/template/tests/refusals.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/src/query/vue/tests.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "string_slice": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/src/query/vue/tests.rs",
+          "line": 160,
+          "column": 19,
+          "lint": "string_slice",
+          "message": "error: indexing into a string may panic if the index is within a UTF-8 character",
+          "emittedFile": "davinci/vize_l2/src/query/vue/tests.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/src/query/vue/tests/corpus.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/src/query/vue/tests/corpus.rs",
+          "line": 123,
+          "column": 9,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/src/query/vue/tests/corpus.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/src/resolution/handler/tests.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/src/resolution/handler/tests.rs",
+          "line": 24,
+          "column": 37,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/src/resolution/handler/tests.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/tests/dump_attribute_names.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/tests/dump_attribute_names.rs",
+          "line": 77,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/tests/dump_attribute_names.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/tests/dump_original_for.rs",
+      "count": 3,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 1,
+        "unreachable": 2
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/tests/dump_original_for.rs",
+          "line": 61,
+          "column": 21,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/tests/dump_original_for.rs"
+        },
+        {
+          "file": "davinci/vize_l2/tests/dump_original_for.rs",
+          "line": 71,
+          "column": 9,
+          "lint": "unreachable",
+          "message": "error: usage of the `unreachable!` macro",
+          "emittedFile": "davinci/vize_l2/tests/dump_original_for.rs"
+        },
+        {
+          "file": "davinci/vize_l2/tests/dump_original_for.rs",
+          "line": 74,
+          "column": 9,
+          "lint": "unreachable",
+          "message": "error: usage of the `unreachable!` macro",
+          "emittedFile": "davinci/vize_l2/tests/dump_original_for.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/tests/dump_owner_names.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/tests/dump_owner_names.rs",
+          "line": 98,
+          "column": 26,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/tests/dump_owner_names.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/tests/function_cases/optional_parameters/custody.rs",
+      "count": 2,
+      "unchangedDe46": true,
+      "lints": {
+        "string_slice": 2
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/tests/function_cases/optional_parameters/custody.rs",
+          "line": 19,
+          "column": 17,
+          "lint": "string_slice",
+          "message": "error: indexing into a string may panic if the index is within a UTF-8 character",
+          "emittedFile": "davinci/vize_l2/tests/function_cases/optional_parameters/custody.rs"
+        },
+        {
+          "file": "davinci/vize_l2/tests/function_cases/optional_parameters/custody.rs",
+          "line": 38,
+          "column": 23,
+          "lint": "string_slice",
+          "message": "error: indexing into a string may panic if the index is within a UTF-8 character",
+          "emittedFile": "davinci/vize_l2/tests/function_cases/optional_parameters/custody.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/tests/function_cases/optional_parameters/parser.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/tests/function_cases/optional_parameters/parser.rs",
+          "line": 31,
+          "column": 20,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/tests/function_cases/optional_parameters/parser.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/tests/function_cases/primitive_returns.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "needless_borrow": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/tests/function_cases/primitive_returns.rs",
+          "line": 200,
+          "column": 38,
+          "lint": "needless_borrow",
+          "message": "error: this expression creates a reference which is immediately dereferenced by the compiler",
+          "emittedFile": "davinci/vize_l2/tests/function_cases/primitive_returns.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/tests/function_cases/primitive_returns/custody.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "string_slice": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/tests/function_cases/primitive_returns/custody.rs",
+          "line": 17,
+          "column": 17,
+          "lint": "string_slice",
+          "message": "error: indexing into a string may panic if the index is within a UTF-8 character",
+          "emittedFile": "davinci/vize_l2/tests/function_cases/primitive_returns/custody.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/tests/function_cases/required_named_exports/custody.rs",
+      "count": 2,
+      "unchangedDe46": true,
+      "lints": {
+        "string_slice": 1,
+        "needless_borrow": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/tests/function_cases/required_named_exports/custody.rs",
+          "line": 17,
+          "column": 17,
+          "lint": "string_slice",
+          "message": "error: indexing into a string may panic if the index is within a UTF-8 character",
+          "emittedFile": "davinci/vize_l2/tests/function_cases/required_named_exports/custody.rs"
+        },
+        {
+          "file": "davinci/vize_l2/tests/function_cases/required_named_exports/custody.rs",
+          "line": 113,
+          "column": 34,
+          "lint": "needless_borrow",
+          "message": "error: this expression creates a reference which is immediately dereferenced by the compiler",
+          "emittedFile": "davinci/vize_l2/tests/function_cases/required_named_exports/custody.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/tests/function_cases/typed_parameters/custody.rs",
+      "count": 2,
+      "unchangedDe46": true,
+      "lints": {
+        "string_slice": 2
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/tests/function_cases/typed_parameters/custody.rs",
+          "line": 19,
+          "column": 17,
+          "lint": "string_slice",
+          "message": "error: indexing into a string may panic if the index is within a UTF-8 character",
+          "emittedFile": "davinci/vize_l2/tests/function_cases/typed_parameters/custody.rs"
+        },
+        {
+          "file": "davinci/vize_l2/tests/function_cases/typed_parameters/custody.rs",
+          "line": 36,
+          "column": 23,
+          "lint": "string_slice",
+          "message": "error: indexing into a string may panic if the index is within a UTF-8 character",
+          "emittedFile": "davinci/vize_l2/tests/function_cases/typed_parameters/custody.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/tests/if_branch_keys.rs",
+      "count": 6,
+      "unchangedDe46": true,
+      "lints": {
+        "panic_in_result_fn": 6
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/tests/if_branch_keys.rs",
+          "line": 181,
+          "column": 1,
+          "lint": "panic_in_result_fn",
+          "message": "error: used `panic!()` or assertion in a function that returns `Result`",
+          "emittedFile": "davinci/vize_l2/tests/if_branch_keys.rs"
+        },
+        {
+          "file": "davinci/vize_l2/tests/if_branch_keys.rs",
+          "line": 210,
+          "column": 1,
+          "lint": "panic_in_result_fn",
+          "message": "error: used `panic!()` or assertion in a function that returns `Result`",
+          "emittedFile": "davinci/vize_l2/tests/if_branch_keys.rs"
+        },
+        {
+          "file": "davinci/vize_l2/tests/if_branch_keys.rs",
+          "line": 271,
+          "column": 1,
+          "lint": "panic_in_result_fn",
+          "message": "error: used `panic!()` or assertion in a function that returns `Result`",
+          "emittedFile": "davinci/vize_l2/tests/if_branch_keys.rs"
+        },
+        {
+          "file": "davinci/vize_l2/tests/if_branch_keys.rs",
+          "line": 309,
+          "column": 1,
+          "lint": "panic_in_result_fn",
+          "message": "error: used `panic!()` or assertion in a function that returns `Result`",
+          "emittedFile": "davinci/vize_l2/tests/if_branch_keys.rs"
+        },
+        {
+          "file": "davinci/vize_l2/tests/if_branch_keys.rs",
+          "line": 357,
+          "column": 1,
+          "lint": "panic_in_result_fn",
+          "message": "error: used `panic!()` or assertion in a function that returns `Result`",
+          "emittedFile": "davinci/vize_l2/tests/if_branch_keys.rs"
+        },
+        {
+          "file": "davinci/vize_l2/tests/if_branch_keys.rs",
+          "line": 409,
+          "column": 1,
+          "lint": "panic_in_result_fn",
+          "message": "error: used `panic!()` or assertion in a function that returns `Result`",
+          "emittedFile": "davinci/vize_l2/tests/if_branch_keys.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/tests/initializer_layout.rs",
+      "count": 4,
+      "unchangedDe46": true,
+      "lints": {
+        "allow_attributes": 2,
+        "allow_attributes_without_reason": 2
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/tests/initializer_layout.rs",
+          "line": 8,
+          "column": 3,
+          "lint": "allow_attributes",
+          "message": "error: #[allow] attribute found",
+          "emittedFile": "davinci/vize_l2/tests/initializer_layout.rs"
+        },
+        {
+          "file": "davinci/vize_l2/tests/initializer_layout.rs",
+          "line": 8,
+          "column": 1,
+          "lint": "allow_attributes_without_reason",
+          "message": "error: `allow` attribute without specifying a reason",
+          "emittedFile": "davinci/vize_l2/tests/initializer_layout.rs"
+        },
+        {
+          "file": "davinci/vize_l2/tests/initializer_layout.rs",
+          "line": 15,
+          "column": 3,
+          "lint": "allow_attributes",
+          "message": "error: #[allow] attribute found",
+          "emittedFile": "davinci/vize_l2/tests/initializer_layout.rs"
+        },
+        {
+          "file": "davinci/vize_l2/tests/initializer_layout.rs",
+          "line": 15,
+          "column": 1,
+          "lint": "allow_attributes_without_reason",
+          "message": "error: `allow` attribute without specifying a reason",
+          "emittedFile": "davinci/vize_l2/tests/initializer_layout.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/tests/module_source_cases/custody.rs",
+      "count": 2,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_types": 2
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/tests/module_source_cases/custody.rs",
+          "line": 10,
+          "column": 18,
+          "lint": "disallowed_types",
+          "message": "error: use of a disallowed type `std::string::String`",
+          "emittedFile": "davinci/vize_l2/tests/module_source_cases/custody.rs"
+        },
+        {
+          "file": "davinci/vize_l2/tests/module_source_cases/custody.rs",
+          "line": 11,
+          "column": 19,
+          "lint": "disallowed_types",
+          "message": "error: use of a disallowed type `std::string::String`",
+          "emittedFile": "davinci/vize_l2/tests/module_source_cases/custody.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/tests/module_source_cases/geometry.rs",
+      "count": 2,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 2
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/tests/module_source_cases/geometry.rs",
+          "line": 169,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/tests/module_source_cases/geometry.rs"
+        },
+        {
+          "file": "davinci/vize_l2/tests/module_source_cases/geometry.rs",
+          "line": 180,
+          "column": 48,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/tests/module_source_cases/geometry.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/tests/module_source_cases/mod.rs",
+      "count": 5,
+      "unchangedDe46": true,
+      "lints": {
+        "unwrap_used": 5
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/tests/module_source_cases/mod.rs",
+          "line": 37,
+          "column": 17,
+          "lint": "unwrap_used",
+          "message": "error: used `unwrap()` on a `Result` value",
+          "emittedFile": "davinci/vize_l2/tests/module_source_cases/mod.rs"
+        },
+        {
+          "file": "davinci/vize_l2/tests/module_source_cases/mod.rs",
+          "line": 37,
+          "column": 39,
+          "lint": "unwrap_used",
+          "message": "error: used `unwrap()` on an `Option` value",
+          "emittedFile": "davinci/vize_l2/tests/module_source_cases/mod.rs"
+        },
+        {
+          "file": "davinci/vize_l2/tests/module_source_cases/mod.rs",
+          "line": 38,
+          "column": 24,
+          "lint": "unwrap_used",
+          "message": "error: used `unwrap()` on a `Result` value",
+          "emittedFile": "davinci/vize_l2/tests/module_source_cases/mod.rs"
+        },
+        {
+          "file": "davinci/vize_l2/tests/module_source_cases/mod.rs",
+          "line": 39,
+          "column": 5,
+          "lint": "unwrap_used",
+          "message": "error: used `unwrap()` on a `Result` value",
+          "emittedFile": "davinci/vize_l2/tests/module_source_cases/mod.rs"
+        },
+        {
+          "file": "davinci/vize_l2/tests/module_source_cases/mod.rs",
+          "line": 40,
+          "column": 16,
+          "lint": "unwrap_used",
+          "message": "error: used `unwrap()` on a `Result` value",
+          "emittedFile": "davinci/vize_l2/tests/module_source_cases/mod.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/tests/native_selected_owner_cases/attribute.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/tests/native_selected_owner_cases/attribute.rs",
+          "line": 122,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/tests/native_selected_owner_cases/attribute.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/tests/native_selected_owner_cases/class_successor.rs",
+      "count": 2,
+      "unchangedDe46": true,
+      "lints": {
+        "indexing_slicing": 2
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/tests/native_selected_owner_cases/class_successor.rs",
+          "line": 43,
+          "column": 23,
+          "lint": "indexing_slicing",
+          "message": "error: indexing may panic",
+          "emittedFile": "davinci/vize_l2/tests/native_selected_owner_cases/class_successor.rs"
+        },
+        {
+          "file": "davinci/vize_l2/tests/native_selected_owner_cases/class_successor.rs",
+          "line": 76,
+          "column": 11,
+          "lint": "indexing_slicing",
+          "message": "error: indexing may panic",
+          "emittedFile": "davinci/vize_l2/tests/native_selected_owner_cases/class_successor.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/tests/native_selected_owner_cases/element.rs",
+      "count": 3,
+      "unchangedDe46": true,
+      "lints": {
+        "string_slice": 2,
+        "disallowed_macros": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/tests/native_selected_owner_cases/element.rs",
+          "line": 122,
+          "column": 14,
+          "lint": "string_slice",
+          "message": "error: indexing into a string may panic if the index is within a UTF-8 character",
+          "emittedFile": "davinci/vize_l2/tests/native_selected_owner_cases/element.rs"
+        },
+        {
+          "file": "davinci/vize_l2/tests/native_selected_owner_cases/element.rs",
+          "line": 123,
+          "column": 14,
+          "lint": "string_slice",
+          "message": "error: indexing into a string may panic if the index is within a UTF-8 character",
+          "emittedFile": "davinci/vize_l2/tests/native_selected_owner_cases/element.rs"
+        },
+        {
+          "file": "davinci/vize_l2/tests/native_selected_owner_cases/element.rs",
+          "line": 222,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/tests/native_selected_owner_cases/element.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/tests/native_selected_owner_cases/event.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/tests/native_selected_owner_cases/event.rs",
+          "line": 169,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/tests/native_selected_owner_cases/event.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/tests/native_selected_owner_cases/event/source.rs",
+      "count": 2,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 2
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/tests/native_selected_owner_cases/event/source.rs",
+          "line": 8,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/tests/native_selected_owner_cases/event/source.rs"
+        },
+        {
+          "file": "davinci/vize_l2/tests/native_selected_owner_cases/event/source.rs",
+          "line": 178,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/tests/native_selected_owner_cases/event/source.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/tests/native_selected_owner_cases/for_head/identity.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/tests/native_selected_owner_cases/for_head/identity.rs",
+          "line": 164,
+          "column": 18,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/tests/native_selected_owner_cases/for_head/identity.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/tests/native_selected_owner_cases/for_head/refusal.rs",
+      "count": 2,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 2
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/tests/native_selected_owner_cases/for_head/refusal.rs",
+          "line": 18,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/tests/native_selected_owner_cases/for_head/refusal.rs"
+        },
+        {
+          "file": "davinci/vize_l2/tests/native_selected_owner_cases/for_head/refusal.rs",
+          "line": 100,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/tests/native_selected_owner_cases/for_head/refusal.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/tests/native_selected_owner_cases/for_head/source.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/tests/native_selected_owner_cases/for_head/source.rs",
+          "line": 10,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/tests/native_selected_owner_cases/for_head/source.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/tests/native_selected_owner_cases/ordinary.rs",
+      "count": 2,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 2
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/tests/native_selected_owner_cases/ordinary.rs",
+          "line": 23,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/tests/native_selected_owner_cases/ordinary.rs"
+        },
+        {
+          "file": "davinci/vize_l2/tests/native_selected_owner_cases/ordinary.rs",
+          "line": 130,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/tests/native_selected_owner_cases/ordinary.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/tests/native_selected_setup_cases/accepted.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_types": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/tests/native_selected_setup_cases/accepted.rs",
+          "line": 72,
+          "column": 9,
+          "lint": "disallowed_types",
+          "message": "error: use of a disallowed type `std::string::String`",
+          "emittedFile": "davinci/vize_l2/tests/native_selected_setup_cases/accepted.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/tests/native_selected_setup_cases/primitive_strings.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/tests/native_selected_setup_cases/primitive_strings.rs",
+          "line": 41,
+          "column": 30,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/tests/native_selected_setup_cases/primitive_strings.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/tests/native_selected_setup_cases/refusal.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/tests/native_selected_setup_cases/refusal.rs",
+          "line": 120,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/tests/native_selected_setup_cases/refusal.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/tests/petite_document.rs",
+      "count": 5,
+      "unchangedDe46": true,
+      "lints": {
+        "panic": 2,
+        "expect_used": 1,
+        "unwrap_used": 2
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/tests/petite_document.rs",
+          "line": 9,
+          "column": 40,
+          "lint": "panic",
+          "message": "error: `panic` should not be present in production code",
+          "emittedFile": "davinci/vize_l2/tests/petite_document.rs"
+        },
+        {
+          "file": "davinci/vize_l2/tests/petite_document.rs",
+          "line": 23,
+          "column": 18,
+          "lint": "panic",
+          "message": "error: `panic` should not be present in production code",
+          "emittedFile": "davinci/vize_l2/tests/petite_document.rs"
+        },
+        {
+          "file": "davinci/vize_l2/tests/petite_document.rs",
+          "line": 56,
+          "column": 32,
+          "lint": "expect_used",
+          "message": "error: used `expect()` on an `Option` value",
+          "emittedFile": "davinci/vize_l2/tests/petite_document.rs"
+        },
+        {
+          "file": "davinci/vize_l2/tests/petite_document.rs",
+          "line": 67,
+          "column": 52,
+          "lint": "unwrap_used",
+          "message": "error: used `unwrap()` on a `Result` value",
+          "emittedFile": "davinci/vize_l2/tests/petite_document.rs"
+        },
+        {
+          "file": "davinci/vize_l2/tests/petite_document.rs",
+          "line": 68,
+          "column": 20,
+          "lint": "unwrap_used",
+          "message": "error: used `unwrap()` on a `Result` value",
+          "emittedFile": "davinci/vize_l2/tests/petite_document.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/tests/support/vue_setup_additions.rs",
+      "count": 5,
+      "unchangedDe46": true,
+      "lints": {
+        "expect_used": 5
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/tests/support/vue_setup_additions.rs",
+          "line": 75,
+          "column": 33,
+          "lint": "expect_used",
+          "message": "error: used `expect()` on a `Result` value",
+          "emittedFile": "davinci/vize_l2/tests/support/vue_setup_additions.rs"
+        },
+        {
+          "file": "davinci/vize_l2/tests/support/vue_setup_additions.rs",
+          "line": 77,
+          "column": 26,
+          "lint": "expect_used",
+          "message": "error: used `expect()` on a `Result` value",
+          "emittedFile": "davinci/vize_l2/tests/support/vue_setup_additions.rs"
+        },
+        {
+          "file": "davinci/vize_l2/tests/support/vue_setup_additions.rs",
+          "line": 89,
+          "column": 25,
+          "lint": "expect_used",
+          "message": "error: used `expect()` on a `Result` value",
+          "emittedFile": "davinci/vize_l2/tests/support/vue_setup_additions.rs"
+        },
+        {
+          "file": "davinci/vize_l2/tests/support/vue_setup_additions.rs",
+          "line": 91,
+          "column": 17,
+          "lint": "expect_used",
+          "message": "error: used `expect()` on a `Result` value",
+          "emittedFile": "davinci/vize_l2/tests/support/vue_setup_additions.rs"
+        },
+        {
+          "file": "davinci/vize_l2/tests/support/vue_setup_additions.rs",
+          "line": 256,
+          "column": 9,
+          "lint": "expect_used",
+          "message": "error: used `expect()` on a `Result` value",
+          "emittedFile": "davinci/vize_l2/tests/support/vue_setup_additions.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/tests/support/vue_setup_reactive.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "expect_used": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/tests/support/vue_setup_reactive.rs",
+          "line": 59,
+          "column": 18,
+          "lint": "expect_used",
+          "message": "error: used `expect()` on an `Option` value",
+          "emittedFile": "davinci/vize_l2/tests/support/vue_setup_reactive.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/tests/vue_ordinary_cases/admission.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_types": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/tests/vue_ordinary_cases/admission.rs",
+          "line": 9,
+          "column": 18,
+          "lint": "disallowed_types",
+          "message": "error: use of a disallowed type `std::string::String`",
+          "emittedFile": "davinci/vize_l2/tests/vue_ordinary_cases/admission.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/tests/vue_ordinary_cases/interruption.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/tests/vue_ordinary_cases/interruption.rs",
+          "line": 38,
+          "column": 26,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/tests/vue_ordinary_cases/interruption.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/tests/vue_ordinary_cases/mod.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/tests/vue_ordinary_cases/mod.rs",
+          "line": 16,
+          "column": 26,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/tests/vue_ordinary_cases/mod.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/tests/vue_ordinary_cases/refusal.rs",
+      "count": 8,
+      "unchangedDe46": true,
+      "lints": {
+        "disallowed_macros": 8
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/tests/vue_ordinary_cases/refusal.rs",
+          "line": 17,
+          "column": 13,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/tests/vue_ordinary_cases/refusal.rs"
+        },
+        {
+          "file": "davinci/vize_l2/tests/vue_ordinary_cases/refusal.rs",
+          "line": 18,
+          "column": 13,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/tests/vue_ordinary_cases/refusal.rs"
+        },
+        {
+          "file": "davinci/vize_l2/tests/vue_ordinary_cases/refusal.rs",
+          "line": 19,
+          "column": 13,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/tests/vue_ordinary_cases/refusal.rs"
+        },
+        {
+          "file": "davinci/vize_l2/tests/vue_ordinary_cases/refusal.rs",
+          "line": 21,
+          "column": 26,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/tests/vue_ordinary_cases/refusal.rs"
+        },
+        {
+          "file": "davinci/vize_l2/tests/vue_ordinary_cases/refusal.rs",
+          "line": 76,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/tests/vue_ordinary_cases/refusal.rs"
+        },
+        {
+          "file": "davinci/vize_l2/tests/vue_ordinary_cases/refusal.rs",
+          "line": 100,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/tests/vue_ordinary_cases/refusal.rs"
+        },
+        {
+          "file": "davinci/vize_l2/tests/vue_ordinary_cases/refusal.rs",
+          "line": 115,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/tests/vue_ordinary_cases/refusal.rs"
+        },
+        {
+          "file": "davinci/vize_l2/tests/vue_ordinary_cases/refusal.rs",
+          "line": 128,
+          "column": 22,
+          "lint": "disallowed_macros",
+          "message": "error: use of a disallowed macro `std::format`",
+          "emittedFile": "davinci/vize_l2/tests/vue_ordinary_cases/refusal.rs"
+        }
+      ]
+    },
+    {
+      "file": "davinci/vize_l2/tests/vue_setup_bindings.rs",
+      "count": 1,
+      "unchangedDe46": true,
+      "lints": {
+        "needless_borrow": 1
+      },
+      "diagnostics": [
+        {
+          "file": "davinci/vize_l2/tests/vue_setup_bindings.rs",
+          "line": 143,
+          "column": 56,
+          "lint": "needless_borrow",
+          "message": "error: this expression creates a reference which is immediately dereferenced by the compiler",
+          "emittedFile": "davinci/vize_l2/tests/vue_setup_bindings.rs"
+        }
+      ]
+    }
+  ],
+  "summaries": [
+    "error: could not compile `vize_l1` (test \"petite_document_directives\") due to 19 previous errors",
+    "error: could not compile `vize_l1` (test \"native_vue2_custody\") due to 6 previous errors",
+    "error: could not compile `vize_l1` (test \"native_vue1_text\") due to 5 previous errors",
+    "error: could not compile `vize_l1` (test \"native_v_pre_legacy_oracle\") due to 2 previous errors",
+    "error: could not compile `vize_l1` (test \"native_lint_component\") due to 2 previous errors",
+    "error: could not compile `vize_l1` (test \"native_vue2_framing\") due to 2 previous errors",
+    "error: could not compile `vize_l1` (test \"native_vue1_source_block\") due to 4 previous errors",
+    "error: could not compile `vize_l1` (test \"embedding_observation_drop\") due to 6 previous errors",
+    "error: could not compile `vize_l1` (test \"native_svg_title\") due to 11 previous errors",
+    "error: could not compile `vize_l1` (test \"container_lossless_segments\") due to 1 previous error",
+    "error: could not compile `vize_l1` (test \"htmlish_ledger\") due to 14 previous errors",
+    "error: could not compile `vize_l1` (test \"native_vue2_arguments\") due to 2 previous errors",
+    "error: could not compile `vize_l1` (test \"native_vue1_surface\") due to 1 previous error",
+    "error: could not compile `vize_l1` (test \"native_opening_mode\") due to 1 previous error",
+    "error: could not compile `vize_l1_to_l2` (lib test) due to 12 previous errors",
+    "error: could not compile `vize_l1` (lib test) due to 77 previous errors",
+    "error: could not compile `vize_l1_to_l2` (test \"integration\") due to 32 previous errors",
+    "error: could not compile `vize_l2` (test \"petite_document\") due to 5 previous errors",
+    "error: could not compile `vize_l2` (test \"native_selected_owner\") due to 15 previous errors",
+    "error: could not compile `vize_l2` (test \"initializer_layout\") due to 4 previous errors",
+    "error: could not compile `vize_l2` (test \"vue_setup_bindings\") due to 7 previous errors",
+    "error: could not compile `vize_l2` (test \"file_functions\") due to 9 previous errors",
+    "error: could not compile `vize_l2` (test \"dump_owner_names\") due to 1 previous error",
+    "error: could not compile `vize_l2` (test \"if_branch_keys\") due to 6 previous errors",
+    "error: could not compile `vize_l2` (test \"file_module_sources\") due to 9 previous errors",
+    "error: could not compile `vize_l2` (test \"native_selected_setup\") due to 3 previous errors",
+    "error: could not compile `vize_l2` (test \"file_vue_ordinary\") due to 11 previous errors",
+    "error: could not compile `vize_l2` (test \"dump_original_for\") due to 3 previous errors",
+    "error: could not compile `vize_l2` (test \"dump_attribute_names\") due to 1 previous error",
+    "error: could not compile `vize_l2` (lib test) due to 65 previous errors"
+  ],
+  "unattributed": [],
+  "runtimeExecuted": 0,
+  "linkedPositivesExecuted": 0,
+  "negativesExecuted": 0,
+  "qualification": false,
+  "rawLocks": [
+    {
+      "file": "Cargo.lock",
+      "member": "source-after/Cargo.lock.raw",
+      "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
+      "bytes": 133130
+    },
+    {
+      "file": "crates/vize_incremental/providers/graph/Cargo.lock",
+      "member": "source-after/crates-vize_incremental-providers-graph-Cargo.lock.raw",
+      "sha256": "bdb491981cca8de76aec50b5d5226e8168bff0800ee3af9e596b971bedb487ff",
+      "bytes": 47577
+    },
+    {
+      "file": "editors/zed/Cargo.lock",
+      "member": "source-after/editors-zed-Cargo.lock.raw",
+      "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
+      "bytes": 20547
+    },
+    {
+      "file": "tests/formal/creusot/Cargo.lock",
+      "member": "source-after/tests-formal-creusot-Cargo.lock.raw",
+      "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274",
+      "bytes": 7508
+    }
+  ],
+  "controls": [
+    {
+      "member": "driver-controls/stdout.raw",
+      "sha256": "a1d4fb4b202783bee0a0d1bd5016fcf447efcd696b5e4cf1fe938efc6c61c699",
+      "count": 15
+    },
+    {
+      "member": "budget-controls/stdout.raw",
+      "sha256": "253ab7099403cd9fa13c0d2f7912d98137d5a29cf60e820611b234e7e5c42593",
+      "count": 3
+    }
+  ],
+  "normalizedPaths": true,
+  "allFiveFailuresRemainFailed": true,
+  "rawArchiveMembers": 583
+}

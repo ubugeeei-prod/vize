@@ -1,0 +1,258 @@
+{
+  "schema": "vize.normal-wire.source-only-packet.v1",
+  "state": "SOURCE_ONLY_PROPOSAL_NOT_DISPATCHABLE",
+  "base": "84748875ab04d3cf114faa33335ebf8f6f8e4150",
+  "source": "33e2e9a06563117e7fa87d02cb034e7d44e333ac",
+  "assignmentSha256": "f8b3a2fc149a687c368dbbbfe2ec18e1d1017c6ae6ba001246a02f044ba86cbf",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 12998,
+      "sha256": "cdded6417474eb5c79c92d40ac7799548b511a7a9066692e3f7adbaa21960652"
+    },
+    {
+      "path": "assignment.json",
+      "bytes": 73838,
+      "sha256": "f8b3a2fc149a687c368dbbbfe2ec18e1d1017c6ae6ba001246a02f044ba86cbf"
+    },
+    {
+      "path": "central-admission-observed.json",
+      "bytes": 129,
+      "sha256": "d3e9d1c95e7a4fc6c9dae6104c127d72735ff3a281a97a7d0ccbf2af79253d3c"
+    },
+    {
+      "path": "decision.ts",
+      "bytes": 5622,
+      "sha256": "9f16f7a6beb8613317950956b787e59fd8a7c7633a9711d02d1a6492d67752c0"
+    },
+    {
+      "path": "format-frozen-v1.stderr",
+      "bytes": 91,
+      "sha256": "01f25de219844d53f81b996d6b73e782203533bfc6eba81e44b98acc0039ad42"
+    },
+    {
+      "path": "format-frozen-v1.stdout",
+      "bytes": 111,
+      "sha256": "67f4b107d535e766dc56c626d19fd9febc5821b00f5bdd70b5676d3d08ca955c"
+    },
+    {
+      "path": "freeze-inputs.ts",
+      "bytes": 9392,
+      "sha256": "659e10532a83827b5c8b3e3cae128eb4f6853ca22168853c4cf750837216a75c"
+    },
+    {
+      "path": "historical-wire-proof.json",
+      "bytes": 5660,
+      "sha256": "af0a10bc204ef3acd6899288e8f53856d5608b52fef811824dc7de10dc201fc8"
+    },
+    {
+      "path": "lint-attempt1.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "lint-attempt1.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "lint-frozen-v1.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "lint-frozen-v1.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "lint-peer-fixed.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "lint-peer-fixed.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "lint-poll-fixed.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "lint-poll-fixed.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "old-cache-holds.json",
+      "bytes": 13317,
+      "sha256": "46286f160b0e3836b8e6c34ee450fcaced83277349a718c653864566cdd52711"
+    },
+    {
+      "path": "original-route-profile.rs",
+      "bytes": 8541,
+      "sha256": "41e48c0877472164cf28da73f98c90b3ebada16924670e4e96640ba26daddb0e"
+    },
+    {
+      "path": "package.json",
+      "bytes": 87,
+      "sha256": "29f4ba365956eb90d5d26005d16ff4ada00e8acf69e79e12bf2ba07ed256c3ff"
+    },
+    {
+      "path": "peer-review-frozen-v1.json",
+      "bytes": 1556,
+      "sha256": "bbfbe79cf42c7cc6c0ae6542c33938d6c0d5a4fcc0a6e815585902e8eecb542f"
+    },
+    {
+      "path": "plan.test.ts",
+      "bytes": 18517,
+      "sha256": "74e35dd93650f4b03bd17ff3c2c147cc94374bf43907a0441eb40d0ac48f3609"
+    },
+    {
+      "path": "project-contracts.json",
+      "bytes": 14690,
+      "sha256": "632b759df3379e6570557bb55574aad8b0fc73a2db5bb94e4c514a4fb57f6b12"
+    },
+    {
+      "path": "protocol.json",
+      "bytes": 23932,
+      "sha256": "be0c138c8f5505cb7ff511b7644e7d8b4b70ceb5aa998803206f0bd87d8ad954"
+    },
+    {
+      "path": "release-build-contract.ts",
+      "bytes": 3798,
+      "sha256": "ace93ab76ffe83abd7aafa043d27f53cf01252c83b712986da163727865a51f6"
+    },
+    {
+      "path": "schedule.ts",
+      "bytes": 9418,
+      "sha256": "9e8ade1f54e21866e702948699812dda52756d820d9ce84787462683de1c9390"
+    },
+    {
+      "path": "source-closure.json",
+      "bytes": 27990,
+      "sha256": "761ce10e7b0a4485b60729360928c1c31f3cb249f894d7731cc45136fe17cc17"
+    },
+    {
+      "path": "tests-attempt1.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "tests-attempt1.stdout",
+      "bytes": 1910,
+      "sha256": "6e6d161b1b2be0981f05da847d20b11022ba89a1a67fa2e20b3714bdc1a0f5b6"
+    },
+    {
+      "path": "tests-final.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "tests-final.stdout",
+      "bytes": 1905,
+      "sha256": "fa05ed04f9cb06b864d9c57145efc529b20202dc87194cbff76a663b371386ea"
+    },
+    {
+      "path": "tests-frozen-v1.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "tests-frozen-v1.stdout",
+      "bytes": 2241,
+      "sha256": "c36ebfd625ad58912c67fb2a6f017257aa063edbd9cfa9947bc560ed4bb83523"
+    },
+    {
+      "path": "tests-peer-fixed.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "tests-peer-fixed.stdout",
+      "bytes": 2019,
+      "sha256": "79c1482f444f755ea36909615d43eea52bc219577dc4d7811ad6b93f41aa29a9"
+    },
+    {
+      "path": "tests-poll-fixed.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "tests-poll-fixed.stdout",
+      "bytes": 2234,
+      "sha256": "b82739876850b06e19369222e1d5ed73095ac1ae9f9c28f0af6fb5775dbe5c65"
+    },
+    {
+      "path": "tsconfig.json",
+      "bytes": 480,
+      "sha256": "e2f5a70b01845c36ca386ab88b2a1214f89aa4bf011121b9157b08a2e793a870"
+    },
+    {
+      "path": "typecheck-attempt1.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "typecheck-attempt1.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "typecheck-final.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "typecheck-final.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "typecheck-frozen-v1.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "typecheck-frozen-v1.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "typecheck-peer-fixed.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "typecheck-peer-fixed.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "typecheck-poll-fixed.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "typecheck-poll-fixed.stdout",
+      "bytes": 1901,
+      "sha256": "ec40622c63b5d0c4e066d08ac831461bf360f4add12284b5056430b78beec8cb"
+    },
+    {
+      "path": "validation-frozen-v1.json",
+      "bytes": 1626,
+      "sha256": "b557b0c4c22f44694c86d98329db88a66cd0ed3dac783f5c3a63e7218e262d5b"
+    },
+    {
+      "path": "wire-contract.ts",
+      "bytes": 14382,
+      "sha256": "2c6560076086a5ae998bd008eb102b51999af6e099cd40edf622cad9c8e2ba89"
+    }
+  ],
+  "rootGO": false,
+  "finalBuildSourcePair": null,
+  "performanceQualified": false,
+  "rootReviewRequired": true
+}

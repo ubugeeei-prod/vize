@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "scope": "Read-only reconciliation of independent non-authored kernel/deadline review to committed21f8 and controller/recipe closure. Authored capture checked for immutable pin consistency only; no independent self-clearance.",
+  "source": {
+    "head": "21f8eb177f5b6c68bb21147a98c02b2da5be9b32",
+    "tree": "8387a3e97c19da3e6ed798f769bbafcb0f86823c",
+    "parent": "77b5d912089218e252d806df1d65b63004cc361b",
+    "base": "bb53d7d632132fc75cd7abf7e767d30ebaa9239f",
+    "changedPaths": [
+      "tests/tooling/tsrx-capture-fallback.test.ts",
+      "tests/tooling/tsrx-owned-deadline.test.ts",
+      "tools/benchmarks/scripts/tsrx-controller-preflight.ts",
+      "tools/benchmarks/scripts/tsrx-observation/owned-process-group.ts",
+      "tools/benchmarks/scripts/tsrx-observation/retained-process-capture.ts",
+      "tools/benchmarks/tsrx-owned-observer-plan.json"
+    ],
+    "diffSha256": "9311baa99b2037bc2324ccd98f397d6a95191fe3a44b6e5baf784acee9925fd4"
+  },
+  "independentKernelReview": {
+    "priorReceipt": "/tmp/vize-tsrx-capture-fallback-repair-20261203/kernel-delta-readonly-review.json",
+    "priorReceiptSha256": "6cfae4d2bf4c3ed7029fa4dfb7ca18caf2d22e09492d0e9189a8835b2d532f04",
+    "committedBytesExactlyMatchReviewedBytes": true,
+    "files": [
+      {
+        "path": "tools/benchmarks/scripts/tsrx-observation/owned-process-group.ts",
+        "bytes": 7610,
+        "sha256": "4e5f4c56f72f1c34f6cc0ec08e53aab6fcee5fbd808d48644ac58d61eadcdf15"
+      },
+      {
+        "path": "tests/tooling/tsrx-owned-deadline.test.ts",
+        "bytes": 6505,
+        "sha256": "762fae514ca188ef451d53980840348f1fef00d16f405a4606e0595a74996b0a"
+      }
+    ],
+    "noNewKernelBlocker": true
+  },
+  "closure": {
+    "plan": {
+      "path": "tools/benchmarks/tsrx-owned-observer-plan.json",
+      "sha256": "8622b90a4719e8e0952aa977e1b9a4dbb204047ddef0f9674a7921ff29dbbe66",
+      "basePlanSha256": "31cc4c70d0a85305400a362bf8baec5dcccd761ece165c8a000ab2305a45f29a"
+    },
+    "recipeCount": 72,
+    "recipeInverse": "exact prior70 plus two additive control files",
+    "changedPriorPins": [
+      "tools/benchmarks/scripts/tsrx-controller-preflight.ts",
+      "tools/benchmarks/scripts/tsrx-observation/owned-process-group.ts",
+      "tools/benchmarks/scripts/tsrx-observation/retained-process-capture.ts"
+    ],
+    "all72CommittedAndPhysicalHashesMatch": true,
+    "original105ControlFilesByteIdentical": true,
+    "originalEntryOrderPreserved": true,
+    "controllerExactDelta": "two new test entries, tests/pass105 to111 only; status and zero fail/cancel/skip gates untouched",
+    "additiveCount": 6,
+    "deadlineControls": 3,
+    "fallbackControls": 3,
+    "sharedCount": 9,
+    "sharedImmutable": true,
+    "lockCount": 50,
+    "locksImmutable": true,
+    "allOriginalProductAndWorkloadGatesExact": true,
+    "historical31ccUnchanged": true,
+    "productSource": "5194bd36ce3e19b2d42041028095b97b40ab7ee3",
+    "productTree": "c51d73c7ad58ad9306724da6bd0ab92b1a981682",
+    "productDiffSha256": "a3888429ab238c9cb64d5dc17b6322829c39ea22c6cec615ede044555fecd00d",
+    "sourceClockAndFixedCapsUnchanged": true
+  },
+  "ownerEvidenceReadOnly": {
+    "localFinal108SummaryMatches": true,
+    "ownerReceipt": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/receipt.json",
+    "ownerReceiptSha256": "e7f0a620b2c0a52daaaa2ebe4cdbc5eeb26ad8719159c3099bd23ec36097fba9"
+  },
+  "controlsExecutedByReviewer": 0,
+  "reviewToolNote": "Initial metadata read exceeded default1MiB execFileSync buffer on pnpm-lock; retried64MiB. Supplemental product path comparison then encountered intentionally deleted paths; switched to ls-tree identity including absence. No source/control run or change.",
+  "qualification": "Finite source delta clear only. Capture337 self-clearance excluded. No suites/Rust/native/build/Actions/performance/whole-protocol admission or dispatch GO."
+}

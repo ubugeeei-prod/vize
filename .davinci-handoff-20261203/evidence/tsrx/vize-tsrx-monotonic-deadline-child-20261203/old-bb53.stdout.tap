@@ -1,0 +1,79 @@
+TAP version 13
+# Subtest: fake elapsed time refuses a late first close before the relative execution timer fires
+not ok 1 - fake elapsed time refuses a late first close before the relative execution timer fires
+  ---
+  duration_ms: 37.058625
+  type: 'test'
+  location: '/private/tmp/vize-davinci-tsrx-cli-driver-20261203/tests/tooling/tsrx-owned-deadline.test.ts:30:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /ETIMEDOUT.*monotonic.*execution/u. Input:
+    
+    ''
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: ''
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///private/tmp/vize-davinci-tsrx-cli-driver-20261203/tests/tooling/tsrx-owned-deadline.test.ts:45:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1125:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+  ...
+# Subtest: fake elapsed total deadline refuses finish while preserving the earlier native close clock
+not ok 2 - fake elapsed total deadline refuses finish while preserving the earlier native close clock
+  ---
+  duration_ms: 34.321667
+  type: 'test'
+  location: '/private/tmp/vize-davinci-tsrx-cli-driver-20261203/tests/tooling/tsrx-owned-deadline.test.ts:52:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /ETIMEDOUT.*monotonic.*total/u. Input:
+    
+    ''
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: ''
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///private/tmp/vize-davinci-tsrx-cli-driver-20261203/tests/tooling/tsrx-owned-deadline.test.ts:68:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1125:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: actual blocked close hook cannot clear overdue total timers into a successful observation
+not ok 3 - actual blocked close hook cannot clear overdue total timers into a successful observation
+  ---
+  duration_ms: 3144.727125
+  type: 'test'
+  location: '/private/tmp/vize-davinci-tsrx-cli-driver-20261203/tests/tooling/tsrx-owned-deadline.test.ts:74:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /ETIMEDOUT.*monotonic.*total/u. Input:
+    
+    ''
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: ''
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///private/tmp/vize-davinci-tsrx-cli-driver-20261203/tests/tooling/tsrx-owned-deadline.test.ts:93:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1125:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 0
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3316.658417

@@ -1,0 +1,102 @@
+{
+  "scope": "bounded actual correctness observations from failed b9 run; no overall qualification/performance/native/default adoption credit",
+  "run": 47022736188,
+  "job": 143968219050,
+  "artifact": 15681446400,
+  "artifactSha256": "6b80533af8682b3e946e01a90c1e552af165efc40d30705e7f3d412e7ebbc02b",
+  "archiveBytes": 426655559,
+  "members": 1141,
+  "commands": 128,
+  "retainedHashes": 477,
+  "metadataBytes": 3239203,
+  "largePayloadsExtracted": false,
+  "driver": "b9ce62a4d32186719091d168082676b9a4a11ea9",
+  "source": "072242bd3667a14222fa29b2bc9e3fe5187cd073",
+  "sourceTree": "96a6fa3f879353f6888f64b4906e88d53f61452c",
+  "preflightCommands": 54,
+  "correctnessCommands": 74,
+  "positive": {
+    "compiled": true,
+    "linked": true,
+    "executed": true,
+    "stdout": "SCOPED_POSITIVE_OK\n",
+    "elf": {
+      "name": "compiler-controls/positive",
+      "bytes": 4627744,
+      "sha256": "aeeca662feef3db4059489ddb55a9d3a28e55c0c01d1764ee182f586dd81db8a",
+      "class": 64,
+      "machine": "x86_64"
+    }
+  },
+  "borrow": {
+    "expectedCode": "E0521",
+    "actualPrimary": {
+      "file_name": "/home/runner/work/vize/vize/patina-scoped-correctness/compiler-controls/negative.rs",
+      "byte_start": 437,
+      "byte_end": 458,
+      "line_start": 12,
+      "line_end": 12,
+      "column_start": 9,
+      "column_end": 30,
+      "is_primary": true,
+      "text": [
+        {
+          "text": "        escaped = Some(batch);",
+          "highlight_start": 9,
+          "highlight_end": 30
+        }
+      ],
+      "label": "`batch` escapes the closure body here",
+      "suggested_replacement": null,
+      "suggestion_applicability": null,
+      "expansion": null
+    },
+    "sourceSha256": "32cec2bb4cc9e5e52e38f56b3da3c72476c9eccb5d4a399c101859bc8ce51540"
+  },
+  "units": {
+    "passed": 11,
+    "ignored": 0,
+    "names": [
+      "markup::batch::tests::document_phase_is_cached_after_existing_metadata_without_rereading_traversal",
+      "markup::batch::tests::non_document_metadata_never_requests_a_jsx_template_phase",
+      "markup::batch::tests::listener_requirements_append_one_getter_read_and_are_cached_for_both_traversals",
+      "markup::batch::tests::an_explicit_requirement_packet_cannot_enable_the_template_phase_for_full_traversal",
+      "linter::engine::sfc::facade::tests::callback_order::callback_order_preserves_real_phases_configured_rank_and_nested_exit",
+      "linter::engine::sfc::facade::tests::callback_order::callback_order_retains_all_unsuppressed_complete_diagnostics",
+      "linter::engine::sfc::facade::tests::callback_order::callback_order_preserves_comment_producers_between_real_visits",
+      "markup::batch::scoped_tests::scoped_population_keeps_every_traversal_rank_and_reads_metadata_once",
+      "markup::batch::scoped_tests::scoped_population_preserves_custom_rule_spills_without_a_fixed_rule_limit",
+      "markup::batch::scoped_tests::scoped_document_walk_keeps_full_result_fields_and_public_json",
+      "markup::batch::scoped_tests::scoped_empty_batch_calls_once_and_can_return_an_owned_result"
+    ],
+    "elf": {
+      "name": "patina-scoped-unit-controls",
+      "bytes": 70696520,
+      "sha256": "8e12950a0463786d59397a895f1c7956b2387961a5a263784b5aa87d5efe46fe",
+      "class": 64,
+      "machine": "x86_64"
+    }
+  },
+  "normalLibraries": {
+    "profileTest": false,
+    "features": [],
+    "rows": 247,
+    "retainedOutputs": 475,
+    "recheckedAfterUnits": true
+  },
+  "failure": {
+    "label": "correctness-default-clippy",
+    "status": 101,
+    "libTestDiagnostics": 124,
+    "integrationDiagnostics": 2,
+    "unchangedFrom16a": 125,
+    "ourNewTestDiagnostics": 1,
+    "diagnosticInventory": "/tmp/vize-patina-scoped-b9-stream-audit-20261203/clippy-126-diagnostics.json",
+    "diagnosticSha256": "5fcd6ff54f03967566167571307ee52dcd390cbfd35b6f641a03196823d47c71"
+  },
+  "optionalRetainedTsrx": "UNREACHED",
+  "fullClippy": "FAILED",
+  "sourceAfterFailureCheck": "UNREACHED",
+  "nativeSourceAdoption": false,
+  "performance": false
+}

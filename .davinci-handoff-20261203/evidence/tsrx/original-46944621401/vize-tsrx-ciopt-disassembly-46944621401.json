@@ -1,0 +1,30 @@
+[
+  {
+    "side": "base",
+    "name": "vize_l4::lang::tsrx::dom::module",
+    "start": 4554544,
+    "size": 12601,
+    "file": "/tmp/vize-tsrx-ciopt-base-module-46944621401.asm"
+  },
+  {
+    "side": "base",
+    "name": "vize_l4::lang::tsrx::component::collect",
+    "start": 4980032,
+    "size": 717,
+    "file": "/tmp/vize-tsrx-ciopt-base-collect-46944621401.asm"
+  },
+  {
+    "side": "head",
+    "name": "vize_l4::lang::tsrx::dom::module",
+    "start": 4926608,
+    "size": 12751,
+    "file": "/tmp/vize-tsrx-ciopt-head-module-46944621401.asm"
+  },
+  {
+    "side": "head",
+    "name": "vize_l4::lang::tsrx::component::collect",
+    "start": 4288912,
+    "size": 749,
+    "file": "/tmp/vize-tsrx-ciopt-head-collect-46944621401.asm"
+  }
+]

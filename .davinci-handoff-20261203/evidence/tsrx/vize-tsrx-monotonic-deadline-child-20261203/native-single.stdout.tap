@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: malformed native JSON UTF-8 refuses after every raw member and original owner survive
+ok 1 - malformed native JSON UTF-8 refuses after every raw member and original owner survive
+  ---
+  duration_ms: 5.64975
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 106.99825

@@ -1,0 +1,16 @@
+{
+  "command": {
+    "name": "strict-ts7",
+    "executable": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/node_modules/.pnpm/@typescript+typescript-darwin-arm64@7.0.2/node_modules/@typescript/typescript-darwin-arm64/lib/tsc",
+    "argv": [
+      "--project",
+      "tsconfig.json"
+    ],
+    "cwd": "/private/tmp/vize-lsp-raw-wire-stability-fix-20261203"
+  },
+  "startedAtMs": 1796268520537,
+  "finishedAtMs": 1796268520844,
+  "status": 0,
+  "signal": null,
+  "error": null
+}

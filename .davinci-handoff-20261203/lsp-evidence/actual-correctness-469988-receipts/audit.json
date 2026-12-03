@@ -1,0 +1,4545 @@
+{
+  "schema": "vize.uncached-correctness-raw-audit.v1",
+  "runId": 46998876066,
+  "scope": "archive/stream-only; no extraction, execution or qualification waiver",
+  "checks": [
+    {
+      "name": "exact artifact id, original API size and server SHA256",
+      "passed": true
+    },
+    {
+      "name": "all original paths unique and safe",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-build-revision/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-build-revision/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry first-step.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size first-step.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-build-revision/process.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-build-revision/process.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-build-revision/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-build-revision/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-build-revision/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-build-revision/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-build-revision/streams.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-build-revision/streams.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-build-revision/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-build-revision/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-build-revision/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-build-revision/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-build-revision/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-build-revision/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-build-source/Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-build-source/Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-build-source/crates/vize_canon/src/batch/import_rewriter/collect/tests.rs",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-build-source/crates/vize_canon/src/batch/import_rewriter/collect/tests.rs",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-build-source/crates/vize_canon/src/batch/import_rewriter/collect.rs",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-build-source/crates/vize_canon/src/batch/import_rewriter/collect.rs",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-build-source/crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources/tests.rs",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-build-source/crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources/tests.rs",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-build-source/crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources.rs",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-build-source/crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources.rs",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-build-source/crates/vize_incremental/providers/graph/Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-build-source/crates/vize_incremental/providers/graph/Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-build-source/editors/zed/Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-build-source/editors/zed/Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-build-source/tests/external-consumers/armature-tokenizer/baseline/Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-build-source/tests/external-consumers/armature-tokenizer/baseline/Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-build-source/tests/formal/creusot/Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-build-source/tests/formal/creusot/Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-build-status/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-build-status/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-build-status/process.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-build-status/process.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-build-status/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-build-status/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-build-status/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-build-status/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-build-status/streams.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-build-status/streams.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-build-status/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-build-status/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-build-status/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-build-status/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-build-status/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-build-status/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-build-tree/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-build-tree/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-build-tree/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-build-tree/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-build-tree/process.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-build-tree/process.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-build-tree/streams.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-build-tree/streams.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-build-tree/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-build-tree/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-build-tree/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-build-tree/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-build-tree/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-build-tree/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-build-tree/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-build-tree/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-revision/process.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-revision/process.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-revision/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-revision/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-revision/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-revision/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-revision/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-revision/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-revision/streams.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-revision/streams.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-revision/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-revision/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-revision/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-revision/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-revision/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-revision/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-source/Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-source/Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-source/crates/vize_canon/src/batch/import_rewriter/collect/tests.rs",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-source/crates/vize_canon/src/batch/import_rewriter/collect/tests.rs",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-source/crates/vize_canon/src/batch/import_rewriter/collect.rs",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-source/crates/vize_canon/src/batch/import_rewriter/collect.rs",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-source/crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources/tests.rs",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-source/crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources/tests.rs",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-source/crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources.rs",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-source/crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources.rs",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-source/crates/vize_incremental/providers/graph/Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-source/crates/vize_incremental/providers/graph/Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-source/editors/zed/Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-source/editors/zed/Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-source/tests/external-consumers/armature-tokenizer/baseline/Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-source/tests/external-consumers/armature-tokenizer/baseline/Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-source/tests/formal/creusot/Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-source/tests/formal/creusot/Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-status/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-status/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-status/process.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-status/process.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-status/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-status/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-status/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-status/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-status/streams.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-status/streams.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-status/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-status/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-status/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-status/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-status/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-status/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-tree/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-tree/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-tree/process.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-tree/process.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-tree/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-tree/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-tree/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-tree/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-tree/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-tree/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-tree/streams.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-tree/streams.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-tree/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-tree/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/after-tree/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/after-tree/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/all-list/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/all-list/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/all-list/process.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/all-list/process.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/all-list/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/all-list/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/all-list/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/all-list/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/all-list/streams.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/all-list/streams.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/all-list/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/all-list/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/all-list/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/all-list/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/all-list/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/all-list/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/before-revision/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/before-revision/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/before-revision/process.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/before-revision/process.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/before-revision/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/before-revision/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/before-revision/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/before-revision/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/before-revision/streams.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/before-revision/streams.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/before-revision/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/before-revision/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/before-revision/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/before-revision/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/before-revision/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/before-revision/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/before-source/Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/before-source/Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/before-source/crates/vize_canon/src/batch/import_rewriter/collect/tests.rs",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/before-source/crates/vize_canon/src/batch/import_rewriter/collect/tests.rs",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/before-source/crates/vize_canon/src/batch/import_rewriter/collect.rs",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/before-source/crates/vize_canon/src/batch/import_rewriter/collect.rs",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/before-source/crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources.rs",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/before-source/crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources.rs",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/before-source/crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources/tests.rs",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/before-source/crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources/tests.rs",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/before-source/crates/vize_incremental/providers/graph/Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/before-source/crates/vize_incremental/providers/graph/Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/before-source/editors/zed/Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/before-source/editors/zed/Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/before-source/tests/external-consumers/armature-tokenizer/baseline/Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/before-source/tests/external-consumers/armature-tokenizer/baseline/Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/before-source/tests/formal/creusot/Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/before-source/tests/formal/creusot/Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/before-status/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/before-status/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/before-status/process.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/before-status/process.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/before-status/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/before-status/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/before-status/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/before-status/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/before-status/streams.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/before-status/streams.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/before-status/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/before-status/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/before-status/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/before-status/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/before-status/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/before-status/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/before-tree/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/before-tree/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/before-tree/process.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/before-tree/process.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/before-tree/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/before-tree/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/before-tree/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/before-tree/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/before-tree/streams.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/before-tree/streams.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/before-tree/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/before-tree/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/before-tree/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/before-tree/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/before-tree/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/before-tree/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/build/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/build/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/build/process.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/build/process.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/build/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/build/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/build/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/build/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/build/streams.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/build/streams.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/build/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/build/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/build/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/build/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/build/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/build/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/canon-libtest",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/canon-libtest",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/cargo/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/cargo/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/cargo/process.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/cargo/process.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/cargo/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/cargo/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/cargo/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/cargo/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/cargo/streams.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/cargo/streams.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/cargo/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/cargo/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/cargo/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/cargo/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/cargo/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/cargo/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/clippy/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/clippy/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/clippy/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/clippy/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/clippy/process.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/clippy/process.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/clippy/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/clippy/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/clippy/streams.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/clippy/streams.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/clippy/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/clippy/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/clippy/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/clippy/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/clippy/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/clippy/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/driver-files/uncached-occurrence-budget/budget-fixture.ts",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/driver-files/uncached-occurrence-budget/budget-fixture.ts",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/driver-files/uncached-occurrence-budget/budget.ts",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/driver-files/uncached-occurrence-budget/budget.ts",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/driver-files/uncached-occurrence-correctness.test.ts",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/driver-files/uncached-occurrence-correctness.test.ts",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/driver-files/uncached-occurrence-correctness.ts",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/driver-files/uncached-occurrence-correctness.ts",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/driver-files/uncached-occurrence-groups.test.ts",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/driver-files/uncached-occurrence-groups.test.ts",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/driver-files/uncached-occurrence-inventory.ts",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/driver-files/uncached-occurrence-inventory.ts",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/driver-files/uncached-occurrence-process.ts",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/driver-files/uncached-occurrence-process.ts",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/driver-files/uncached-occurrence-runtime.ts",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/driver-files/uncached-occurrence-runtime.ts",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/driver-head/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/driver-head/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/driver-head/process.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/driver-head/process.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/driver-head/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/driver-head/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/driver-head/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/driver-head/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/driver-head/streams.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/driver-head/streams.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/driver-head/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/driver-head/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/driver-head/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/driver-head/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/driver-head/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/driver-head/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/driver-status/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/driver-status/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/driver-status/process.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/driver-status/process.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/driver-status/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/driver-status/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/driver-status/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/driver-status/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/driver-status/streams.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/driver-status/streams.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/driver-status/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/driver-status/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/driver-status/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/driver-status/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/driver-status/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/driver-status/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/driver-tree/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/driver-tree/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/driver-tree/process.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/driver-tree/process.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/driver-tree/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/driver-tree/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/driver-tree/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/driver-tree/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/driver-tree/streams.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/driver-tree/streams.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/driver-tree/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/driver-tree/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/driver-tree/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/driver-tree/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/driver-tree/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/driver-tree/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/driver.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/driver.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/empty-target.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/empty-target.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-0/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-0/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-0/process.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-0/process.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-0/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-0/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-0/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-0/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-0/streams.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-0/streams.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-0/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-0/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-0/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-0/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-0/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-0/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-1/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-1/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-1/process.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-1/process.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-1/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-1/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-1/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-1/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-1/streams.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-1/streams.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-1/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-1/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-1/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-1/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-1/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-1/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-2/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-2/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-2/process.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-2/process.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-2/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-2/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-2/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-2/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-2/streams.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-2/streams.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-2/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-2/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-2/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-2/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-2/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-2/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-3/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-3/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-3/process.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-3/process.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-3/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-3/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-3/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-3/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-3/streams.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-3/streams.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-3/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-3/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-3/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-3/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-3/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-3/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-4/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-4/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-4/process.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-4/process.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-4/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-4/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-4/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-4/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-4/streams.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-4/streams.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-4/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-4/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-4/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-4/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-4/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-4/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-5/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-5/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-5/process.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-5/process.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-5/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-5/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-5/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-5/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-5/streams.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-5/streams.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-5/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-5/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-5/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-5/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-5/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-5/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-6/process.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-6/process.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-6/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-6/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-6/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-6/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-6/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-6/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-6/streams.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-6/streams.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-6/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-6/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-6/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-6/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-6/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-6/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-7/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-7/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-7/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-7/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-7/process.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-7/process.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-7/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-7/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-7/streams.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-7/streams.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-7/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-7/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-7/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-7/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/exact-7/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/exact-7/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/final-driver-head/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/final-driver-head/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/final-driver-head/process.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/final-driver-head/process.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/final-driver-head/streams.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/final-driver-head/streams.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/final-driver-head/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/final-driver-head/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/final-driver-head/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/final-driver-head/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/final-driver-head/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/final-driver-head/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/final-driver-head/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/final-driver-head/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/final-driver-head/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/final-driver-head/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/final-driver-status/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/final-driver-status/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/final-driver-status/process.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/final-driver-status/process.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/final-driver-status/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/final-driver-status/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/final-driver-status/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/final-driver-status/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/final-driver-status/streams.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/final-driver-status/streams.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/final-driver-status/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/final-driver-status/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/final-driver-status/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/final-driver-status/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/final-driver-status/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/final-driver-status/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/fmt/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/fmt/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/fmt/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/fmt/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/fmt/process.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/fmt/process.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/fmt/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/fmt/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/fmt/streams.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/fmt/streams.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/fmt/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/fmt/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/fmt/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/fmt/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/fmt/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/fmt/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/group-controls/normal/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/group-controls/normal/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/group-controls/normal/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/group-controls/normal/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/group-controls/normal/process.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/group-controls/normal/process.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/group-controls/normal/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/group-controls/normal/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/group-controls/normal/streams.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/group-controls/normal/streams.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/group-controls/normal/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/group-controls/normal/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/group-controls/normal/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/group-controls/normal/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/group-controls/normal/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/group-controls/normal/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/group-controls/timeout-with-descendant/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/group-controls/timeout-with-descendant/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/group-controls/summary.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/group-controls/summary.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/group-controls/timeout-with-descendant/process.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/group-controls/timeout-with-descendant/process.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/group-controls/timeout-with-descendant/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/group-controls/timeout-with-descendant/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/group-controls/timeout-with-descendant/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/group-controls/timeout-with-descendant/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/group-controls/timeout-with-descendant/streams.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/group-controls/timeout-with-descendant/streams.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/group-controls/timeout-with-descendant/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/group-controls/timeout-with-descendant/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/group-controls/timeout-with-descendant/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/group-controls/timeout-with-descendant/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/group-controls/timeout-with-descendant/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/group-controls/timeout-with-descendant/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/group-controls/zero-with-descendant/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/group-controls/zero-with-descendant/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/group-controls/zero-with-descendant/process.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/group-controls/zero-with-descendant/process.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/group-controls/zero-with-descendant/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/group-controls/zero-with-descendant/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/group-controls/zero-with-descendant/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/group-controls/zero-with-descendant/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/group-controls/zero-with-descendant/streams.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/group-controls/zero-with-descendant/streams.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/group-controls/zero-with-descendant/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/group-controls/zero-with-descendant/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/group-controls/zero-with-descendant/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/group-controls/zero-with-descendant/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/group-controls/zero-with-descendant/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/group-controls/zero-with-descendant/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/group-gate/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/group-gate/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/group-gate/process.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/group-gate/process.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/group-gate/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/group-gate/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/group-gate/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/group-gate/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/group-gate/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/group-gate/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/group-gate/streams.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/group-gate/streams.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/group-gate/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/group-gate/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/group-gate/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/group-gate/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/ignored-list/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/ignored-list/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/ignored-list/process.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/ignored-list/process.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/ignored-list/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/ignored-list/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/ignored-list/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/ignored-list/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/ignored-list/streams.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/ignored-list/streams.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/ignored-list/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/ignored-list/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/ignored-list/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/ignored-list/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/ignored-list/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/ignored-list/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/image.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/image.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/protocol.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/protocol.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/os-release.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/os-release.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/rustc/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/rustc/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/rustc/process.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/rustc/process.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/rustc/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/rustc/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/rustc/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/rustc/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/rustc/streams.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/rustc/streams.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/rustc/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/rustc/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/rustc/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/rustc/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/rustc/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/rustc/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/surrounding-0/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/surrounding-0/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/surrounding-0/process.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/surrounding-0/process.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/summary.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/summary.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/surrounding-0/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/surrounding-0/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/surrounding-0/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/surrounding-0/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/surrounding-0/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/surrounding-0/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/surrounding-0/streams.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/surrounding-0/streams.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/surrounding-0/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/surrounding-0/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/surrounding-0/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/surrounding-0/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/surrounding-1/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/surrounding-1/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/surrounding-1/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/surrounding-1/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/surrounding-1/process.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/surrounding-1/process.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/surrounding-1/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/surrounding-1/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/surrounding-1/streams.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/surrounding-1/streams.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/surrounding-1/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/surrounding-1/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/surrounding-1/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/surrounding-1/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/surrounding-1/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/surrounding-1/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/tooling-guards/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/tooling-guards/invocation.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/tooling-guards/process.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/tooling-guards/process.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/tooling-guards/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/tooling-guards/stderr.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/tooling-guards/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/tooling-guards/stdout.bin",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/tooling-guards/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/tooling-guards/supervisor-intent.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/tooling-guards/streams.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/tooling-guards/streams.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/tooling-guards/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/tooling-guards/supervisor-started.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/tooling-guards/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/tooling-guards/supervisor-status.json",
+      "passed": true
+    },
+    {
+      "name": "regular archive entry qualification/workflow.yml",
+      "passed": true
+    },
+    {
+      "name": "full CRC/read size qualification/workflow.yml",
+      "passed": true
+    },
+    {
+      "name": "first-step thirty minute work/five minute archive/35 minute job",
+      "passed": true
+    },
+    {
+      "name": "all36 actual process records",
+      "passed": true
+    },
+    {
+      "name": "qualification/after-build-revision original stdout bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/after-build-revision original stderr bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/after-build-revision actual PID intent/started/payload binding",
+      "passed": true
+    },
+    {
+      "name": "qualification/after-build-revision raw signal/error and nonexhausted budget",
+      "passed": true
+    },
+    {
+      "name": "qualification/after-build-revision exact original outcome/no forced cleanup",
+      "passed": true
+    },
+    {
+      "name": "qualification/after-build-revision source-defined work deadline",
+      "passed": true
+    },
+    {
+      "name": "qualification/after-build-status original stdout bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/after-build-status original stderr bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/after-build-status actual PID intent/started/payload binding",
+      "passed": true
+    },
+    {
+      "name": "qualification/after-build-status raw signal/error and nonexhausted budget",
+      "passed": true
+    },
+    {
+      "name": "qualification/after-build-status exact original outcome/no forced cleanup",
+      "passed": true
+    },
+    {
+      "name": "qualification/after-build-status source-defined work deadline",
+      "passed": true
+    },
+    {
+      "name": "qualification/after-build-tree original stdout bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/after-build-tree original stderr bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/after-build-tree actual PID intent/started/payload binding",
+      "passed": true
+    },
+    {
+      "name": "qualification/after-build-tree raw signal/error and nonexhausted budget",
+      "passed": true
+    },
+    {
+      "name": "qualification/after-build-tree exact original outcome/no forced cleanup",
+      "passed": true
+    },
+    {
+      "name": "qualification/after-build-tree source-defined work deadline",
+      "passed": true
+    },
+    {
+      "name": "qualification/after-revision original stdout bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/after-revision original stderr bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/after-revision actual PID intent/started/payload binding",
+      "passed": true
+    },
+    {
+      "name": "qualification/after-revision raw signal/error and nonexhausted budget",
+      "passed": true
+    },
+    {
+      "name": "qualification/after-revision exact original outcome/no forced cleanup",
+      "passed": true
+    },
+    {
+      "name": "qualification/after-revision source-defined work deadline",
+      "passed": true
+    },
+    {
+      "name": "qualification/after-status original stdout bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/after-status original stderr bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/after-status actual PID intent/started/payload binding",
+      "passed": true
+    },
+    {
+      "name": "qualification/after-status raw signal/error and nonexhausted budget",
+      "passed": true
+    },
+    {
+      "name": "qualification/after-status exact original outcome/no forced cleanup",
+      "passed": true
+    },
+    {
+      "name": "qualification/after-status source-defined work deadline",
+      "passed": true
+    },
+    {
+      "name": "qualification/after-tree original stdout bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/after-tree original stderr bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/after-tree actual PID intent/started/payload binding",
+      "passed": true
+    },
+    {
+      "name": "qualification/after-tree raw signal/error and nonexhausted budget",
+      "passed": true
+    },
+    {
+      "name": "qualification/after-tree exact original outcome/no forced cleanup",
+      "passed": true
+    },
+    {
+      "name": "qualification/after-tree source-defined work deadline",
+      "passed": true
+    },
+    {
+      "name": "qualification/all-list original stdout bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/all-list original stderr bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/all-list actual PID intent/started/payload binding",
+      "passed": true
+    },
+    {
+      "name": "qualification/all-list raw signal/error and nonexhausted budget",
+      "passed": true
+    },
+    {
+      "name": "qualification/all-list exact original outcome/no forced cleanup",
+      "passed": true
+    },
+    {
+      "name": "qualification/all-list source-defined work deadline",
+      "passed": true
+    },
+    {
+      "name": "qualification/before-revision original stdout bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/before-revision original stderr bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/before-revision actual PID intent/started/payload binding",
+      "passed": true
+    },
+    {
+      "name": "qualification/before-revision raw signal/error and nonexhausted budget",
+      "passed": true
+    },
+    {
+      "name": "qualification/before-revision exact original outcome/no forced cleanup",
+      "passed": true
+    },
+    {
+      "name": "qualification/before-revision source-defined work deadline",
+      "passed": true
+    },
+    {
+      "name": "qualification/before-status original stdout bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/before-status original stderr bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/before-status actual PID intent/started/payload binding",
+      "passed": true
+    },
+    {
+      "name": "qualification/before-status raw signal/error and nonexhausted budget",
+      "passed": true
+    },
+    {
+      "name": "qualification/before-status exact original outcome/no forced cleanup",
+      "passed": true
+    },
+    {
+      "name": "qualification/before-status source-defined work deadline",
+      "passed": true
+    },
+    {
+      "name": "qualification/before-tree original stdout bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/before-tree original stderr bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/before-tree actual PID intent/started/payload binding",
+      "passed": true
+    },
+    {
+      "name": "qualification/before-tree raw signal/error and nonexhausted budget",
+      "passed": true
+    },
+    {
+      "name": "qualification/before-tree exact original outcome/no forced cleanup",
+      "passed": true
+    },
+    {
+      "name": "qualification/before-tree source-defined work deadline",
+      "passed": true
+    },
+    {
+      "name": "qualification/build original stdout bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/build original stderr bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/build actual PID intent/started/payload binding",
+      "passed": true
+    },
+    {
+      "name": "qualification/build raw signal/error and nonexhausted budget",
+      "passed": true
+    },
+    {
+      "name": "qualification/build exact original outcome/no forced cleanup",
+      "passed": true
+    },
+    {
+      "name": "qualification/build source-defined work deadline",
+      "passed": true
+    },
+    {
+      "name": "qualification/cargo original stdout bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/cargo original stderr bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/cargo actual PID intent/started/payload binding",
+      "passed": true
+    },
+    {
+      "name": "qualification/cargo raw signal/error and nonexhausted budget",
+      "passed": true
+    },
+    {
+      "name": "qualification/cargo exact original outcome/no forced cleanup",
+      "passed": true
+    },
+    {
+      "name": "qualification/cargo source-defined work deadline",
+      "passed": true
+    },
+    {
+      "name": "qualification/clippy original stdout bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/clippy original stderr bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/clippy actual PID intent/started/payload binding",
+      "passed": true
+    },
+    {
+      "name": "qualification/clippy raw signal/error and nonexhausted budget",
+      "passed": true
+    },
+    {
+      "name": "qualification/clippy exact original outcome/no forced cleanup",
+      "passed": true
+    },
+    {
+      "name": "qualification/clippy source-defined work deadline",
+      "passed": true
+    },
+    {
+      "name": "qualification/driver-head original stdout bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/driver-head original stderr bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/driver-head actual PID intent/started/payload binding",
+      "passed": true
+    },
+    {
+      "name": "qualification/driver-head raw signal/error and nonexhausted budget",
+      "passed": true
+    },
+    {
+      "name": "qualification/driver-head exact original outcome/no forced cleanup",
+      "passed": true
+    },
+    {
+      "name": "qualification/driver-head source-defined work deadline",
+      "passed": true
+    },
+    {
+      "name": "qualification/driver-status original stdout bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/driver-status original stderr bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/driver-status actual PID intent/started/payload binding",
+      "passed": true
+    },
+    {
+      "name": "qualification/driver-status raw signal/error and nonexhausted budget",
+      "passed": true
+    },
+    {
+      "name": "qualification/driver-status exact original outcome/no forced cleanup",
+      "passed": true
+    },
+    {
+      "name": "qualification/driver-status source-defined work deadline",
+      "passed": true
+    },
+    {
+      "name": "qualification/driver-tree original stdout bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/driver-tree original stderr bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/driver-tree actual PID intent/started/payload binding",
+      "passed": true
+    },
+    {
+      "name": "qualification/driver-tree raw signal/error and nonexhausted budget",
+      "passed": true
+    },
+    {
+      "name": "qualification/driver-tree exact original outcome/no forced cleanup",
+      "passed": true
+    },
+    {
+      "name": "qualification/driver-tree source-defined work deadline",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-0 original stdout bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-0 original stderr bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-0 actual PID intent/started/payload binding",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-0 raw signal/error and nonexhausted budget",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-0 exact original outcome/no forced cleanup",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-0 source-defined work deadline",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-1 original stdout bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-1 original stderr bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-1 actual PID intent/started/payload binding",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-1 raw signal/error and nonexhausted budget",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-1 exact original outcome/no forced cleanup",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-1 source-defined work deadline",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-2 original stdout bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-2 original stderr bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-2 actual PID intent/started/payload binding",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-2 raw signal/error and nonexhausted budget",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-2 exact original outcome/no forced cleanup",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-2 source-defined work deadline",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-3 original stdout bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-3 original stderr bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-3 actual PID intent/started/payload binding",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-3 raw signal/error and nonexhausted budget",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-3 exact original outcome/no forced cleanup",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-3 source-defined work deadline",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-4 original stdout bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-4 original stderr bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-4 actual PID intent/started/payload binding",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-4 raw signal/error and nonexhausted budget",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-4 exact original outcome/no forced cleanup",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-4 source-defined work deadline",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-5 original stdout bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-5 original stderr bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-5 actual PID intent/started/payload binding",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-5 raw signal/error and nonexhausted budget",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-5 exact original outcome/no forced cleanup",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-5 source-defined work deadline",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-6 original stdout bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-6 original stderr bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-6 actual PID intent/started/payload binding",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-6 raw signal/error and nonexhausted budget",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-6 exact original outcome/no forced cleanup",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-6 source-defined work deadline",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-7 original stdout bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-7 original stderr bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-7 actual PID intent/started/payload binding",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-7 raw signal/error and nonexhausted budget",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-7 exact original outcome/no forced cleanup",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-7 source-defined work deadline",
+      "passed": true
+    },
+    {
+      "name": "qualification/final-driver-head original stdout bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/final-driver-head original stderr bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/final-driver-head actual PID intent/started/payload binding",
+      "passed": true
+    },
+    {
+      "name": "qualification/final-driver-head raw signal/error and nonexhausted budget",
+      "passed": true
+    },
+    {
+      "name": "qualification/final-driver-head exact original outcome/no forced cleanup",
+      "passed": true
+    },
+    {
+      "name": "qualification/final-driver-head source-defined work deadline",
+      "passed": true
+    },
+    {
+      "name": "qualification/final-driver-status original stdout bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/final-driver-status original stderr bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/final-driver-status actual PID intent/started/payload binding",
+      "passed": true
+    },
+    {
+      "name": "qualification/final-driver-status raw signal/error and nonexhausted budget",
+      "passed": true
+    },
+    {
+      "name": "qualification/final-driver-status exact original outcome/no forced cleanup",
+      "passed": true
+    },
+    {
+      "name": "qualification/final-driver-status source-defined work deadline",
+      "passed": true
+    },
+    {
+      "name": "qualification/fmt original stdout bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/fmt original stderr bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/fmt actual PID intent/started/payload binding",
+      "passed": true
+    },
+    {
+      "name": "qualification/fmt raw signal/error and nonexhausted budget",
+      "passed": true
+    },
+    {
+      "name": "qualification/fmt exact original outcome/no forced cleanup",
+      "passed": true
+    },
+    {
+      "name": "qualification/fmt source-defined work deadline",
+      "passed": true
+    },
+    {
+      "name": "qualification/group-controls/normal original stdout bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/group-controls/normal original stderr bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/group-controls/normal actual PID intent/started/payload binding",
+      "passed": true
+    },
+    {
+      "name": "qualification/group-controls/normal raw signal/error and nonexhausted budget",
+      "passed": true
+    },
+    {
+      "name": "qualification/group-controls/normal exact original outcome/no forced cleanup",
+      "passed": true
+    },
+    {
+      "name": "qualification/group-controls/normal source-defined work deadline",
+      "passed": true
+    },
+    {
+      "name": "qualification/group-controls/timeout-with-descendant original stdout bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/group-controls/timeout-with-descendant original stderr bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/group-controls/timeout-with-descendant actual PID intent/started/payload binding",
+      "passed": true
+    },
+    {
+      "name": "qualification/group-controls/timeout-with-descendant raw signal/error and nonexhausted budget",
+      "passed": true
+    },
+    {
+      "name": "qualification/group-controls/timeout-with-descendant original forced negative retained",
+      "passed": true
+    },
+    {
+      "name": "qualification/group-controls/timeout-with-descendant bounded control deadline",
+      "passed": true
+    },
+    {
+      "name": "qualification/group-controls/zero-with-descendant original stdout bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/group-controls/zero-with-descendant original stderr bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/group-controls/zero-with-descendant actual PID intent/started/payload binding",
+      "passed": true
+    },
+    {
+      "name": "qualification/group-controls/zero-with-descendant raw signal/error and nonexhausted budget",
+      "passed": true
+    },
+    {
+      "name": "qualification/group-controls/zero-with-descendant original forced negative retained",
+      "passed": true
+    },
+    {
+      "name": "qualification/group-controls/zero-with-descendant bounded control deadline",
+      "passed": true
+    },
+    {
+      "name": "qualification/group-gate original stdout bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/group-gate original stderr bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/group-gate actual PID intent/started/payload binding",
+      "passed": true
+    },
+    {
+      "name": "qualification/group-gate raw signal/error and nonexhausted budget",
+      "passed": true
+    },
+    {
+      "name": "qualification/group-gate exact original outcome/no forced cleanup",
+      "passed": true
+    },
+    {
+      "name": "qualification/group-gate source-defined work deadline",
+      "passed": true
+    },
+    {
+      "name": "qualification/ignored-list original stdout bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/ignored-list original stderr bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/ignored-list actual PID intent/started/payload binding",
+      "passed": true
+    },
+    {
+      "name": "qualification/ignored-list raw signal/error and nonexhausted budget",
+      "passed": true
+    },
+    {
+      "name": "qualification/ignored-list exact original outcome/no forced cleanup",
+      "passed": true
+    },
+    {
+      "name": "qualification/ignored-list source-defined work deadline",
+      "passed": true
+    },
+    {
+      "name": "qualification/rustc original stdout bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/rustc original stderr bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/rustc actual PID intent/started/payload binding",
+      "passed": true
+    },
+    {
+      "name": "qualification/rustc raw signal/error and nonexhausted budget",
+      "passed": true
+    },
+    {
+      "name": "qualification/rustc exact original outcome/no forced cleanup",
+      "passed": true
+    },
+    {
+      "name": "qualification/rustc source-defined work deadline",
+      "passed": true
+    },
+    {
+      "name": "qualification/surrounding-0 original stdout bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/surrounding-0 original stderr bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/surrounding-0 actual PID intent/started/payload binding",
+      "passed": true
+    },
+    {
+      "name": "qualification/surrounding-0 raw signal/error and nonexhausted budget",
+      "passed": true
+    },
+    {
+      "name": "qualification/surrounding-0 exact original outcome/no forced cleanup",
+      "passed": true
+    },
+    {
+      "name": "qualification/surrounding-0 source-defined work deadline",
+      "passed": true
+    },
+    {
+      "name": "qualification/surrounding-1 original stdout bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/surrounding-1 original stderr bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/surrounding-1 actual PID intent/started/payload binding",
+      "passed": true
+    },
+    {
+      "name": "qualification/surrounding-1 raw signal/error and nonexhausted budget",
+      "passed": true
+    },
+    {
+      "name": "qualification/surrounding-1 exact original outcome/no forced cleanup",
+      "passed": true
+    },
+    {
+      "name": "qualification/surrounding-1 source-defined work deadline",
+      "passed": true
+    },
+    {
+      "name": "qualification/tooling-guards original stdout bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/tooling-guards original stderr bytes/hash",
+      "passed": true
+    },
+    {
+      "name": "qualification/tooling-guards actual PID intent/started/payload binding",
+      "passed": true
+    },
+    {
+      "name": "qualification/tooling-guards raw signal/error and nonexhausted budget",
+      "passed": true
+    },
+    {
+      "name": "qualification/tooling-guards exact original outcome/no forced cleanup",
+      "passed": true
+    },
+    {
+      "name": "qualification/tooling-guards source-defined work deadline",
+      "passed": true
+    },
+    {
+      "name": "frozen13/3 source names",
+      "passed": true
+    },
+    {
+      "name": "qualification/tooling-guards/stdout.bin all named positives",
+      "passed": true
+    },
+    {
+      "name": "qualification/tooling-guards/stdout.bin tests",
+      "passed": true
+    },
+    {
+      "name": "qualification/tooling-guards/stdout.bin pass",
+      "passed": true
+    },
+    {
+      "name": "qualification/tooling-guards/stdout.bin fail",
+      "passed": true
+    },
+    {
+      "name": "qualification/tooling-guards/stdout.bin cancelled",
+      "passed": true
+    },
+    {
+      "name": "qualification/tooling-guards/stdout.bin skipped",
+      "passed": true
+    },
+    {
+      "name": "qualification/tooling-guards/stdout.bin todo",
+      "passed": true
+    },
+    {
+      "name": "qualification/tooling-guards/stdout.bin nonvacuous plan",
+      "passed": true
+    },
+    {
+      "name": "qualification/group-gate/stdout.bin all named positives",
+      "passed": true
+    },
+    {
+      "name": "qualification/group-gate/stdout.bin tests",
+      "passed": true
+    },
+    {
+      "name": "qualification/group-gate/stdout.bin pass",
+      "passed": true
+    },
+    {
+      "name": "qualification/group-gate/stdout.bin fail",
+      "passed": true
+    },
+    {
+      "name": "qualification/group-gate/stdout.bin cancelled",
+      "passed": true
+    },
+    {
+      "name": "qualification/group-gate/stdout.bin skipped",
+      "passed": true
+    },
+    {
+      "name": "qualification/group-gate/stdout.bin todo",
+      "passed": true
+    },
+    {
+      "name": "qualification/group-gate/stdout.bin nonvacuous plan",
+      "passed": true
+    },
+    {
+      "name": "actual group result packet",
+      "passed": true
+    },
+    {
+      "name": "actual full test inventory unique/nonzero",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-0/stdout.bin exact named positives",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-0/stdout.bin full original footer",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-0/stdout.bin expected listed and never ignored",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-1/stdout.bin exact named positives",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-1/stdout.bin full original footer",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-1/stdout.bin expected listed and never ignored",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-2/stdout.bin exact named positives",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-2/stdout.bin full original footer",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-2/stdout.bin expected listed and never ignored",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-3/stdout.bin exact named positives",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-3/stdout.bin full original footer",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-3/stdout.bin expected listed and never ignored",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-4/stdout.bin exact named positives",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-4/stdout.bin full original footer",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-4/stdout.bin expected listed and never ignored",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-5/stdout.bin exact named positives",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-5/stdout.bin full original footer",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-5/stdout.bin expected listed and never ignored",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-6/stdout.bin exact named positives",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-6/stdout.bin full original footer",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-6/stdout.bin expected listed and never ignored",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-7/stdout.bin exact named positives",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-7/stdout.bin full original footer",
+      "passed": true
+    },
+    {
+      "name": "qualification/exact-7/stdout.bin expected listed and never ignored",
+      "passed": true
+    },
+    {
+      "name": "batch::virtual_project::package_route_reachability exact complete namespace inventory",
+      "passed": true
+    },
+    {
+      "name": "qualification/surrounding-0/stdout.bin exact named positives",
+      "passed": true
+    },
+    {
+      "name": "qualification/surrounding-0/stdout.bin full original footer",
+      "passed": true
+    },
+    {
+      "name": "qualification/surrounding-0/stdout.bin expected listed and never ignored",
+      "passed": true
+    },
+    {
+      "name": "corsa_bridge::vue_dependencies_alias::context::routes exact complete namespace inventory",
+      "passed": true
+    },
+    {
+      "name": "qualification/surrounding-1/stdout.bin exact named positives",
+      "passed": true
+    },
+    {
+      "name": "qualification/surrounding-1/stdout.bin full original footer",
+      "passed": true
+    },
+    {
+      "name": "qualification/surrounding-1/stdout.bin expected listed and never ignored",
+      "passed": true
+    },
+    {
+      "name": "8exact plus21/9 fixed positives",
+      "passed": true
+    },
+    {
+      "name": "exact driver runtime/repository/attempt/source binding",
+      "passed": true
+    },
+    {
+      "name": "actual frozen driver bytes tests/performance/support/uncached-occurrence-inventory.ts",
+      "passed": true
+    },
+    {
+      "name": "actual frozen driver bytes tests/performance/support/uncached-occurrence-process.ts",
+      "passed": true
+    },
+    {
+      "name": "actual frozen driver bytes tests/performance/support/uncached-occurrence-correctness.ts",
+      "passed": true
+    },
+    {
+      "name": "actual frozen driver bytes tests/performance/support/uncached-occurrence-correctness.test.ts",
+      "passed": true
+    },
+    {
+      "name": "actual frozen driver bytes tests/performance/support/uncached-occurrence-runtime.ts",
+      "passed": true
+    },
+    {
+      "name": "actual frozen driver bytes tests/performance/support/uncached-occurrence-groups.test.ts",
+      "passed": true
+    },
+    {
+      "name": "actual frozen driver bytes tests/performance/support/uncached-occurrence-budget/budget.ts",
+      "passed": true
+    },
+    {
+      "name": "actual frozen driver bytes tests/performance/support/uncached-occurrence-budget/budget-fixture.ts",
+      "passed": true
+    },
+    {
+      "name": "actual frozen driver bytes .github/workflows/check.yml",
+      "passed": true
+    },
+    {
+      "name": "actual Ubuntu24",
+      "passed": true
+    },
+    {
+      "name": "actual Rust/Cargo1.100",
+      "passed": true
+    },
+    {
+      "name": "before exact source head/tree/clean status",
+      "passed": true
+    },
+    {
+      "name": "before physical source/lock bytes crates/vize_canon/src/batch/import_rewriter/collect.rs",
+      "passed": true
+    },
+    {
+      "name": "before physical source/lock bytes crates/vize_canon/src/batch/import_rewriter/collect/tests.rs",
+      "passed": true
+    },
+    {
+      "name": "before physical source/lock bytes crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources.rs",
+      "passed": true
+    },
+    {
+      "name": "before physical source/lock bytes crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources/tests.rs",
+      "passed": true
+    },
+    {
+      "name": "before physical source/lock bytes Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "before physical source/lock bytes crates/vize_incremental/providers/graph/Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "before physical source/lock bytes editors/zed/Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "before physical source/lock bytes tests/external-consumers/armature-tokenizer/baseline/Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "before physical source/lock bytes tests/formal/creusot/Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "after-build exact source head/tree/clean status",
+      "passed": true
+    },
+    {
+      "name": "after-build physical source/lock bytes crates/vize_canon/src/batch/import_rewriter/collect.rs",
+      "passed": true
+    },
+    {
+      "name": "after-build physical source/lock bytes crates/vize_canon/src/batch/import_rewriter/collect/tests.rs",
+      "passed": true
+    },
+    {
+      "name": "after-build physical source/lock bytes crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources.rs",
+      "passed": true
+    },
+    {
+      "name": "after-build physical source/lock bytes crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources/tests.rs",
+      "passed": true
+    },
+    {
+      "name": "after-build physical source/lock bytes Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "after-build physical source/lock bytes crates/vize_incremental/providers/graph/Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "after-build physical source/lock bytes editors/zed/Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "after-build physical source/lock bytes tests/external-consumers/armature-tokenizer/baseline/Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "after-build physical source/lock bytes tests/formal/creusot/Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "after exact source head/tree/clean status",
+      "passed": true
+    },
+    {
+      "name": "after physical source/lock bytes crates/vize_canon/src/batch/import_rewriter/collect.rs",
+      "passed": true
+    },
+    {
+      "name": "after physical source/lock bytes crates/vize_canon/src/batch/import_rewriter/collect/tests.rs",
+      "passed": true
+    },
+    {
+      "name": "after physical source/lock bytes crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources.rs",
+      "passed": true
+    },
+    {
+      "name": "after physical source/lock bytes crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources/tests.rs",
+      "passed": true
+    },
+    {
+      "name": "after physical source/lock bytes Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "after physical source/lock bytes crates/vize_incremental/providers/graph/Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "after physical source/lock bytes editors/zed/Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "after physical source/lock bytes tests/external-consumers/armature-tokenizer/baseline/Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "after physical source/lock bytes tests/formal/creusot/Cargo.lock",
+      "passed": true
+    },
+    {
+      "name": "independent nonexistent target initial receipt",
+      "passed": true
+    },
+    {
+      "name": "one actual new Canon libtest compilation",
+      "passed": true
+    },
+    {
+      "name": "actual source/full build stream/frozen image binding",
+      "passed": true
+    },
+    {
+      "name": "full actual postfailure ELF bytes/mode equal initial freeze",
+      "passed": true
+    },
+    {
+      "name": "final driver source/clean status retained",
+      "passed": true
+    },
+    {
+      "name": "all original final source/image/result gates completed",
+      "passed": true
+    }
+  ],
+  "artifact": {
+    "id": 15668258078,
+    "zipBytes": 30004973,
+    "sha256": "dfb657f9274400fe85cc334e3137f9b5088381a05773f90c92258a717a4eb1e5",
+    "files": 333,
+    "rawBytes": 147604082,
+    "fileManifestSha256": "589f0348d3efeb0f715fe002092100cbc22e01716979d597a054064d4f2dd45c"
+  },
+  "processes": [
+    {
+      "directory": "qualification/after-build-revision",
+      "status": 0,
+      "supervisorExitCode": 0,
+      "group": {
+        "forcedCleanup": false,
+        "drained": true,
+        "termSent": false,
+        "killSent": false
+      },
+      "finishedAtMilliseconds": 1796255942425
+    },
+    {
+      "directory": "qualification/after-build-status",
+      "status": 0,
+      "supervisorExitCode": 0,
+      "group": {
+        "forcedCleanup": false,
+        "drained": true,
+        "termSent": false,
+        "killSent": false
+      },
+      "finishedAtMilliseconds": 1796255943155
+    },
+    {
+      "directory": "qualification/after-build-tree",
+      "status": 0,
+      "supervisorExitCode": 0,
+      "group": {
+        "forcedCleanup": false,
+        "drained": true,
+        "termSent": false,
+        "killSent": false
+      },
+      "finishedAtMilliseconds": 1796255942515
+    },
+    {
+      "directory": "qualification/after-revision",
+      "status": 0,
+      "supervisorExitCode": 0,
+      "group": {
+        "forcedCleanup": false,
+        "drained": true,
+        "termSent": false,
+        "killSent": false
+      },
+      "finishedAtMilliseconds": 1796256006071
+    },
+    {
+      "directory": "qualification/after-status",
+      "status": 0,
+      "supervisorExitCode": 0,
+      "group": {
+        "forcedCleanup": false,
+        "drained": true,
+        "termSent": false,
+        "killSent": false
+      },
+      "finishedAtMilliseconds": 1796256006451
+    },
+    {
+      "directory": "qualification/after-tree",
+      "status": 0,
+      "supervisorExitCode": 0,
+      "group": {
+        "forcedCleanup": false,
+        "drained": true,
+        "termSent": false,
+        "killSent": false
+      },
+      "finishedAtMilliseconds": 1796256006164
+    },
+    {
+      "directory": "qualification/all-list",
+      "status": 0,
+      "supervisorExitCode": 0,
+      "group": {
+        "forcedCleanup": false,
+        "drained": true,
+        "termSent": false,
+        "killSent": false
+      },
+      "finishedAtMilliseconds": 1796255943260
+    },
+    {
+      "directory": "qualification/before-revision",
+      "status": 0,
+      "supervisorExitCode": 0,
+      "group": {
+        "forcedCleanup": false,
+        "drained": true,
+        "termSent": false,
+        "killSent": false
+      },
+      "finishedAtMilliseconds": 1796255767114
+    },
+    {
+      "directory": "qualification/before-status",
+      "status": 0,
+      "supervisorExitCode": 0,
+      "group": {
+        "forcedCleanup": false,
+        "drained": true,
+        "termSent": false,
+        "killSent": false
+      },
+      "finishedAtMilliseconds": 1796255767825
+    },
+    {
+      "directory": "qualification/before-tree",
+      "status": 0,
+      "supervisorExitCode": 0,
+      "group": {
+        "forcedCleanup": false,
+        "drained": true,
+        "termSent": false,
+        "killSent": false
+      },
+      "finishedAtMilliseconds": 1796255767189
+    },
+    {
+      "directory": "qualification/build",
+      "status": 0,
+      "supervisorExitCode": 0,
+      "group": {
+        "forcedCleanup": false,
+        "drained": true,
+        "termSent": false,
+        "killSent": false
+      },
+      "finishedAtMilliseconds": 1796255941983
+    },
+    {
+      "directory": "qualification/cargo",
+      "status": 0,
+      "supervisorExitCode": 0,
+      "group": {
+        "forcedCleanup": false,
+        "drained": true,
+        "termSent": false,
+        "killSent": false
+      },
+      "finishedAtMilliseconds": 1796255768123
+    },
+    {
+      "directory": "qualification/clippy",
+      "status": 0,
+      "supervisorExitCode": 0,
+      "group": {
+        "forcedCleanup": false,
+        "drained": true,
+        "termSent": false,
+        "killSent": false
+      },
+      "finishedAtMilliseconds": 1796256005982
+    },
+    {
+      "directory": "qualification/driver-head",
+      "status": 0,
+      "supervisorExitCode": 0,
+      "group": {
+        "forcedCleanup": false,
+        "drained": true,
+        "termSent": false,
+        "killSent": false
+      },
+      "finishedAtMilliseconds": 1796255762867
+    },
+    {
+      "directory": "qualification/driver-status",
+      "status": 0,
+      "supervisorExitCode": 0,
+      "group": {
+        "forcedCleanup": false,
+        "drained": true,
+        "termSent": false,
+        "killSent": false
+      },
+      "finishedAtMilliseconds": 1796255763264
+    },
+    {
+      "directory": "qualification/driver-tree",
+      "status": 0,
+      "supervisorExitCode": 0,
+      "group": {
+        "forcedCleanup": false,
+        "drained": true,
+        "termSent": false,
+        "killSent": false
+      },
+      "finishedAtMilliseconds": 1796255762948
+    },
+    {
+      "directory": "qualification/exact-0",
+      "status": 0,
+      "supervisorExitCode": 0,
+      "group": {
+        "forcedCleanup": false,
+        "drained": true,
+        "termSent": false,
+        "killSent": false
+      },
+      "finishedAtMilliseconds": 1796255943450
+    },
+    {
+      "directory": "qualification/exact-1",
+      "status": 0,
+      "supervisorExitCode": 0,
+      "group": {
+        "forcedCleanup": false,
+        "drained": true,
+        "termSent": false,
+        "killSent": false
+      },
+      "finishedAtMilliseconds": 1796255943544
+    },
+    {
+      "directory": "qualification/exact-2",
+      "status": 0,
+      "supervisorExitCode": 0,
+      "group": {
+        "forcedCleanup": false,
+        "drained": true,
+        "termSent": false,
+        "killSent": false
+      },
+      "finishedAtMilliseconds": 1796255943640
+    },
+    {
+      "directory": "qualification/exact-3",
+      "status": 0,
+      "supervisorExitCode": 0,
+      "group": {
+        "forcedCleanup": false,
+        "drained": true,
+        "termSent": false,
+        "killSent": false
+      },
+      "finishedAtMilliseconds": 1796255943733
+    },
+    {
+      "directory": "qualification/exact-4",
+      "status": 0,
+      "supervisorExitCode": 0,
+      "group": {
+        "forcedCleanup": false,
+        "drained": true,
+        "termSent": false,
+        "killSent": false
+      },
+      "finishedAtMilliseconds": 1796255943833
+    },
+    {
+      "directory": "qualification/exact-5",
+      "status": 0,
+      "supervisorExitCode": 0,
+      "group": {
+        "forcedCleanup": false,
+        "drained": true,
+        "termSent": false,
+        "killSent": false
+      },
+      "finishedAtMilliseconds": 1796255943937
+    },
+    {
+      "directory": "qualification/exact-6",
+      "status": 0,
+      "supervisorExitCode": 0,
+      "group": {
+        "forcedCleanup": false,
+        "drained": true,
+        "termSent": false,
+        "killSent": false
+      },
+      "finishedAtMilliseconds": 1796255944034
+    },
+    {
+      "directory": "qualification/exact-7",
+      "status": 0,
+      "supervisorExitCode": 0,
+      "group": {
+        "forcedCleanup": false,
+        "drained": true,
+        "termSent": false,
+        "killSent": false
+      },
+      "finishedAtMilliseconds": 1796255944130
+    },
+    {
+      "directory": "qualification/final-driver-head",
+      "status": 0,
+      "supervisorExitCode": 0,
+      "group": {
+        "forcedCleanup": false,
+        "drained": true,
+        "termSent": false,
+        "killSent": false
+      },
+      "finishedAtMilliseconds": 1796256006537
+    },
+    {
+      "directory": "qualification/final-driver-status",
+      "status": 0,
+      "supervisorExitCode": 0,
+      "group": {
+        "forcedCleanup": false,
+        "drained": true,
+        "termSent": false,
+        "killSent": false
+      },
+      "finishedAtMilliseconds": 1796256006828
+    },
+    {
+      "directory": "qualification/fmt",
+      "status": 0,
+      "supervisorExitCode": 0,
+      "group": {
+        "forcedCleanup": false,
+        "drained": true,
+        "termSent": false,
+        "killSent": false
+      },
+      "finishedAtMilliseconds": 1796255965535
+    },
+    {
+      "directory": "qualification/group-controls/normal",
+      "status": 0,
+      "supervisorExitCode": 0,
+      "group": {
+        "forcedCleanup": false,
+        "drained": true,
+        "termSent": false,
+        "killSent": false
+      },
+      "finishedAtMilliseconds": 1796255764236
+    },
+    {
+      "directory": "qualification/group-controls/timeout-with-descendant",
+      "status": 1,
+      "supervisorExitCode": 124,
+      "group": {
+        "forcedCleanup": true,
+        "drained": true,
+        "termSent": true,
+        "killSent": true
+      },
+      "finishedAtMilliseconds": 1796255766310
+    },
+    {
+      "directory": "qualification/group-controls/zero-with-descendant",
+      "status": 1,
+      "supervisorExitCode": 0,
+      "group": {
+        "forcedCleanup": true,
+        "drained": true,
+        "termSent": true,
+        "killSent": false
+      },
+      "finishedAtMilliseconds": 1796255764476
+    },
+    {
+      "directory": "qualification/group-gate",
+      "status": 0,
+      "supervisorExitCode": 0,
+      "group": {
+        "forcedCleanup": false,
+        "drained": true,
+        "termSent": false,
+        "killSent": false
+      },
+      "finishedAtMilliseconds": 1796255767038
+    },
+    {
+      "directory": "qualification/ignored-list",
+      "status": 0,
+      "supervisorExitCode": 0,
+      "group": {
+        "forcedCleanup": false,
+        "drained": true,
+        "termSent": false,
+        "killSent": false
+      },
+      "finishedAtMilliseconds": 1796255943356
+    },
+    {
+      "directory": "qualification/rustc",
+      "status": 0,
+      "supervisorExitCode": 0,
+      "group": {
+        "forcedCleanup": false,
+        "drained": true,
+        "termSent": false,
+        "killSent": false
+      },
+      "finishedAtMilliseconds": 1796255768031
+    },
+    {
+      "directory": "qualification/surrounding-0",
+      "status": 0,
+      "supervisorExitCode": 0,
+      "group": {
+        "forcedCleanup": false,
+        "drained": true,
+        "termSent": false,
+        "killSent": false
+      },
+      "finishedAtMilliseconds": 1796255944249
+    },
+    {
+      "directory": "qualification/surrounding-1",
+      "status": 0,
+      "supervisorExitCode": 0,
+      "group": {
+        "forcedCleanup": false,
+        "drained": true,
+        "termSent": false,
+        "killSent": false
+      },
+      "finishedAtMilliseconds": 1796255948590
+    },
+    {
+      "directory": "qualification/tooling-guards",
+      "status": 0,
+      "supervisorExitCode": 0,
+      "group": {
+        "forcedCleanup": false,
+        "drained": true,
+        "termSent": false,
+        "killSent": false
+      },
+      "finishedAtMilliseconds": 1796255763893
+    }
+  ],
+  "rawStreams": 72,
+  "rust": {
+    "exact": 8,
+    "surrounding": [
+      21,
+      9
+    ],
+    "instances": 38,
+    "distinct": 36,
+    "globalListed": 3554,
+    "streams": [
+      {
+        "stream": "qualification/exact-0/stdout.bin",
+        "passed": [
+          "batch::import_rewriter::collect::tests::repeated_syntax_forms_keep_one_occurrence_per_spelling_and_mode"
+        ],
+        "ignored": 0
+      },
+      {
+        "stream": "qualification/exact-1/stdout.bin",
+        "passed": [
+          "batch::import_rewriter::collect::tests::occurrence_order_is_first_seen_tuple_order_not_sorted_spelling"
+        ],
+        "ignored": 0
+      },
+      {
+        "stream": "qualification/exact-2/stdout.bin",
+        "passed": [
+          "batch::import_rewriter::collect::tests::owned_occurrence_names_outlive_the_source_and_parser_spans"
+        ],
+        "ignored": 0
+      },
+      {
+        "stream": "qualification/exact-3/stdout.bin",
+        "passed": [
+          "batch::import_rewriter::collect::tests::empty_single_and_large_duplicate_inputs_keep_the_same_contract"
+        ],
+        "ignored": 0
+      },
+      {
+        "stream": "qualification/exact-4/stdout.bin",
+        "passed": [
+          "batch::virtual_project::package_route_reachability::sources::tests::fresh_tsx_read_keeps_unicode_modes_and_one_unresolved_edge_per_tuple"
+        ],
+        "ignored": 0
+      },
+      {
+        "stream": "qualification/exact-5/stdout.bin",
+        "passed": [
+          "batch::virtual_project::package_route_reachability::sources::tests::equal_length_restored_mtime_edits_and_read_errors_stay_fresh"
+        ],
+        "ignored": 0
+      },
+      {
+        "stream": "qualification/exact-6/stdout.bin",
+        "passed": [
+          "batch::import_rewriter::facts::tests::ordered_views_keep_occurrence_modes_and_reuse_one_parse"
+        ],
+        "ignored": 0
+      },
+      {
+        "stream": "qualification/exact-7/stdout.bin",
+        "passed": [
+          "batch::import_rewriter_tests::modes::explicit_resolution_mode_attributes_override_the_importer_default"
+        ],
+        "ignored": 0
+      },
+      {
+        "stream": "qualification/surrounding-0/stdout.bin",
+        "passed": [
+          "batch::virtual_project::package_route_reachability::alias_scope_tests::another_scope_reuses_a_scan_only_when_its_aliases_answer_the_same",
+          "batch::virtual_project::package_route_reachability::route_graph::tests::importer_package_graph_is_scanned_before_dependency_chunks",
+          "batch::virtual_project::package_route_reachability::route_graph::tests::nested_package_graph_deduplicates_identity_and_stops_before_expansion",
+          "batch::virtual_project::package_route_reachability::sources::tests::equal_length_restored_mtime_edits_and_read_errors_stay_fresh",
+          "batch::virtual_project::package_route_reachability::sources::tests::fresh_tsx_read_keeps_unicode_modes_and_one_unresolved_edge_per_tuple",
+          "batch::virtual_project::package_route_reachability::tests::budget_retains_every_resolved_but_unvisited_local_input",
+          "batch::virtual_project::package_route_reachability::tests::cycles_and_duplicate_edges_have_exact_unique_work",
+          "batch::virtual_project::package_route_reachability::tests::declaration_candidate_reaches_vue_before_oversized_runtime_bundle",
+          "batch::virtual_project::package_route_reachability::tests::equal_input_lists_intern_to_one_allocation",
+          "batch::virtual_project::package_route_reachability::tests::equal_routes_share_one_scan_per_budget",
+          "batch::virtual_project::package_route_reachability::tests::graph_tests::nested_package_route_with_a_vue_source_reaches_vue",
+          "batch::virtual_project::package_route_reachability::tests::graph_tests::seeded_candidates_stop_at_the_queue_bound_before_any_file_is_read",
+          "batch::virtual_project::package_route_reachability::tests::long_cyclic_duplicate_graph_stops_at_exact_unique_work_bound",
+          "batch::virtual_project::package_route_reachability::tests::missing_local_vue_candidate_is_retained_and_reaches_after_create",
+          "batch::virtual_project::package_route_reachability::tests::oversized_source_is_not_read_or_parsed",
+          "batch::virtual_project::package_route_reachability::tests::resolver_metrics_expose_the_exact_last_budgeted_work",
+          "batch::virtual_project::package_route_reachability::tests::scans_sharing_source_facts_match_fresh_scans_and_read_each_file_once",
+          "batch::virtual_project::package_route_reachability::tests::scans_sharing_sources_resolve_path_and_package_edges_once",
+          "batch::virtual_project::package_route_reachability::tests::unique_edge_budget_deduplicates_before_stopping",
+          "batch::virtual_project::package_route_reachability::tests::vue_target_after_the_file_boundary_fails_closed",
+          "batch::virtual_project::package_route_reachability::tests::vue_target_at_the_file_boundary_is_reachable"
+        ],
+        "ignored": 0
+      },
+      {
+        "stream": "qualification/surrounding-1/stdout.bin",
+        "passed": [
+          "corsa_bridge::vue_dependencies_alias::context::routes::budget_tests::exhausted_editor_route_keeps_native_spelling_and_invalidation_inputs",
+          "corsa_bridge::vue_dependencies_alias::context::routes::budget_tests::reachability_cache_separates_importer_and_resolution_context",
+          "corsa_bridge::vue_dependencies_alias::context::routes::private_import_tests::ordinary_native_ts_packages_and_missing_private_targets_do_not_gain_shadows",
+          "corsa_bridge::vue_dependencies_alias::context::routes::private_import_tests::original_private_ts_imports_materialize_manifest_and_target_for_both_hosts",
+          "corsa_bridge::vue_dependencies_alias::context::routes::tests::editor_paths_declaration_is_inferred_inside_the_mirror",
+          "corsa_bridge::vue_dependencies_alias::context::routes::tests::generated_runtime_support_never_creates_editor_route_state",
+          "corsa_bridge::vue_dependencies_alias::context::routes::tests::generated_vue_helpers_do_not_expand_the_editor_project",
+          "corsa_bridge::vue_dependencies_alias::context::routes::tests::rebuilt_discovery_reuses_session_reachability_until_an_input_changes",
+          "corsa_bridge::vue_dependencies_alias::context::routes::tests::runtime_support_dependency_chain_stays_on_the_native_package_path"
+        ],
+        "ignored": 0
+      }
+    ]
+  },
+  "elf": {
+    "bytes": 145889520,
+    "sha256": "9ad3a8913c6038c006c7dd8d954092ecca64a847e03057cf176570402d6441db",
+    "mode": "0o100755",
+    "crc32": "fd90118d",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "host": {
+    "declaredRunner": "ubuntu-24.04",
+    "availableParallelism": 4,
+    "logicalCpus": 4,
+    "models": [
+      "AMD EPYC 9V74 80-Core Processor"
+    ],
+    "kernel": "7.0.0-1020-azure",
+    "totalMemoryBytes": 16760320000
+  },
+  "integrityAuditPassed": true,
+  "campaignConclusion": "success",
+  "cause": null,
+  "controllerGuardPositives": 13,
+  "actualLinuxGroupPositives": 3,
+  "rustNamedPositives": 38,
+  "rustUniqueNames": 36,
+  "fmtPassed": true,
+  "libraryClippyPassed": true,
+  "sourceBeforeAndAfterBuildVerified": true,
+  "sourceAfterClippyVerified": true,
+  "archivedElfAfterAllChecksMatchesInitial": true,
+  "finalControllerChecksCompleted": true,
+  "focusedCorrectnessQualified": true,
+  "fullProductQualification": false,
+  "performanceQualified": false,
+  "oldNineHoldsUnchanged": true
+}

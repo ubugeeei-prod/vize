@@ -1,0 +1,520 @@
+{
+  "schema": "vize.checkjs.main18-composition-proposal.v1",
+  "reviewed": false,
+  "adopted": false,
+  "base": {
+    "head": "84748875ab04d3cf114faa33335ebf8f6f8e4150",
+    "tree": "add7217ffd1c8beb386602e032ce8339d9984269"
+  },
+  "correctedLeafOwner": {
+    "head": "9704ec4088b52dabbc0864afc951e95a10cb30e5",
+    "tree": "9255e7d2b0e375fb9a7e38e2ceecd4f148e65fa1"
+  },
+  "proposal": {
+    "tree": "721c92200cfdd92fe525616cb7366592e4d45ec5",
+    "commit": null,
+    "ref": null,
+    "temporaryIndexOnly": true,
+    "distinctPathCount": 18,
+    "defaultRenameDisplay": "17 rows because main L2 declaration.rs is recognized as R099 moved L1 statement.rs; canonical patches explicitly use --no-renames and cover18 paths"
+  },
+  "paths": [
+    {
+      "path": "davinci/vize_l1/src/embed/authored_program.rs",
+      "status": "M",
+      "category": "declaration-only prerequisite",
+      "before": {
+        "mode": "100644",
+        "object": "6bd0ae09b3c24ede2ee2893fcd093c0480d09f2f",
+        "sha256": "df56ab41d7327603408e62a5202c9ba4c2d586b7fed5f422a163775669b3fc32",
+        "bytes": 3667
+      },
+      "after": {
+        "mode": "100644",
+        "object": "b42f67fef606b2f87439220df9277ff8b9853a42",
+        "sha256": "a8e85410a4e7beefc64bab816aace27a2572b862215902ec4ada80d2bf9553eb",
+        "bytes": 3689
+      },
+      "sourceOwner": {
+        "base": "84748875ab04d3cf114faa33335ebf8f6f8e4150",
+        "deltaOwner": "9704ec4088b52dabbc0864afc951e95a10cb30e5",
+        "selection": "one public declarations module line"
+      }
+    },
+    {
+      "path": "davinci/vize_l1/src/embed/authored_program/declarations.rs",
+      "status": "A",
+      "category": "original JS path",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "object": "4c97237e831b379e3863296ee30dfb7a0f7b100e",
+        "sha256": "21d9b18a1a3f4f75421619ea5ccd12babe4e2abe0183a773a8b156e676b73937",
+        "bytes": 8365
+      },
+      "sourceOwner": {
+        "owner": "9704ec4088b52dabbc0864afc951e95a10cb30e5",
+        "selection": "exact owner blob"
+      }
+    },
+    {
+      "path": "davinci/vize_l1/src/embed/authored_program/declarations/admitted.rs",
+      "status": "A",
+      "category": "original JS path",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "object": "6a3460210c0be4b90c6b026232873d10d3f3dda0",
+        "sha256": "71acfd1506afa84afb8d2f3d0da4c96057969db50bfd54718d28b617058554ae",
+        "bytes": 4498
+      },
+      "sourceOwner": {
+        "owner": "9704ec4088b52dabbc0864afc951e95a10cb30e5",
+        "selection": "exact owner blob"
+      }
+    },
+    {
+      "path": "davinci/vize_l1/src/embed/authored_program/declarations/admitted/tests.rs",
+      "status": "A",
+      "category": "original JS path",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "object": "09293db18f88c9b60a42d1c8ced04625b02515b4",
+        "sha256": "0c63ce04dfb817dd4453663e91b396af19b5217a758fe9fb98e5fd09bf47ca34",
+        "bytes": 6999
+      },
+      "sourceOwner": {
+        "owner": "9704ec4088b52dabbc0864afc951e95a10cb30e5",
+        "selection": "exact owner blob"
+      }
+    },
+    {
+      "path": "davinci/vize_l1/src/embed/authored_program/declarations/statement.rs",
+      "status": "A",
+      "category": "declaration-only prerequisite",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "object": "876cf366f99cafa3b35f21673965a19c7e4f5927",
+        "sha256": "ad84ee3e191907198890153451926f9a3344602170354dc0c31b870f0ec47e33",
+        "bytes": 6060
+      },
+      "sourceOwner": {
+        "owner": "9704ec4088b52dabbc0864afc951e95a10cb30e5",
+        "selection": "exact owner blob"
+      }
+    },
+    {
+      "path": "davinci/vize_l1_to_l2/Cargo.toml",
+      "status": "M",
+      "category": "original JS path",
+      "before": {
+        "mode": "100644",
+        "object": "97e175f762e0053375ea96f2421f459b35ef628e",
+        "sha256": "dd8bd5de6eab1029e1e02144977553a06d69ae4b1cb34db3d56790cda2cfd7f6",
+        "bytes": 6151
+      },
+      "after": {
+        "mode": "100644",
+        "object": "c7394cc0cfb4255489222ebfec65f615c1fa42c4",
+        "sha256": "202aa862afcd029f673de563858b8644cbbe3cba57b48f87eb7fe23a8bd62bbb",
+        "bytes": 6346
+      },
+      "sourceOwner": {
+        "base": "84748875ab04d3cf114faa33335ebf8f6f8e4150",
+        "deltaOwner": "9704ec4088b52dabbc0864afc951e95a10cb30e5",
+        "selection": "exact JS hunk only; effect graph imports excluded"
+      }
+    },
+    {
+      "path": "davinci/vize_l1_to_l2/src/lib.rs",
+      "status": "M",
+      "category": "original JS path",
+      "before": {
+        "mode": "100644",
+        "object": "4b591f1adf6214d386c6776c91f117e1e0578de4",
+        "sha256": "8260897e24f01753c74d0e965d9d06a759abd84dc67dcbb8f5c63186bf9ac51d",
+        "bytes": 3727
+      },
+      "after": {
+        "mode": "100644",
+        "object": "d098cbdc04166b385f77c3b612127bf98547ad6a",
+        "sha256": "ca3d1588d735e23940ac67ab1b213364bb1536ae779ca6ac39145d187a9fce5c",
+        "bytes": 3808
+      },
+      "sourceOwner": {
+        "base": "84748875ab04d3cf114faa33335ebf8f6f8e4150",
+        "deltaOwner": "9704ec4088b52dabbc0864afc951e95a10cb30e5",
+        "selection": "exact JS hunk only; effect graph imports excluded"
+      }
+    },
+    {
+      "path": "davinci/vize_l1_to_l2/src/original_script_context.rs",
+      "status": "A",
+      "category": "original JS path",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "object": "f1f5106d0f038fc4fc13789c856796a7c418e2a8",
+        "sha256": "6427b252f24e668741fa19d30ffafd73682d9493475d0d020d7eb335cc929891",
+        "bytes": 4124
+      },
+      "sourceOwner": {
+        "owner": "9704ec4088b52dabbc0864afc951e95a10cb30e5",
+        "selection": "exact owner blob"
+      }
+    },
+    {
+      "path": "davinci/vize_l1_to_l2/src/original_script_context/admitted.rs",
+      "status": "A",
+      "category": "original JS path",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "object": "4a8012e82ad9534883955c8d2f59f3a0613e762b",
+        "sha256": "d10f9b955af16a7b128a5f6e0712e2b3b83b8dd61a014bca294bff1867c55bb3",
+        "bytes": 5722
+      },
+      "sourceOwner": {
+        "owner": "9704ec4088b52dabbc0864afc951e95a10cb30e5",
+        "selection": "exact owner blob"
+      }
+    },
+    {
+      "path": "davinci/vize_l1_to_l2/src/original_script_context/admitted/tests.rs",
+      "status": "A",
+      "category": "original JS path",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "object": "7e4d90c0fb9f19d8c1893788058959ff12907793",
+        "sha256": "0a6141d833a6e96d4125a5c2c1e671b9e63ecc636807768b02d7e34bafd7d102",
+        "bytes": 5804
+      },
+      "sourceOwner": {
+        "owner": "9704ec4088b52dabbc0864afc951e95a10cb30e5",
+        "selection": "exact owner blob"
+      }
+    },
+    {
+      "path": "davinci/vize_l1_to_l2/src/original_script_context/source.rs",
+      "status": "A",
+      "category": "original JS path",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "object": "46c60ae3d45bd4d07cc4317a3fa86c5d46196d7e",
+        "sha256": "1bc2ddcfb63335dcefe4e4bff36b053adbd22c2a2ae572611d2b9a73f7e32cd7",
+        "bytes": 5864
+      },
+      "sourceOwner": {
+        "owner": "9704ec4088b52dabbc0864afc951e95a10cb30e5",
+        "selection": "exact owner blob"
+      }
+    },
+    {
+      "path": "davinci/vize_l1_to_l2/src/original_script_context/source/tests.rs",
+      "status": "A",
+      "category": "original JS path",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "object": "1a21c049aae1acc1a56a7b8140df8284783b68f7",
+        "sha256": "de5b1b8e0bf59c7af1259986643398609da8bff8e44a439993a4fa1252d29ec4",
+        "bytes": 4356
+      },
+      "sourceOwner": {
+        "owner": "9704ec4088b52dabbc0864afc951e95a10cb30e5",
+        "selection": "exact owner blob"
+      }
+    },
+    {
+      "path": "davinci/vize_l1_to_l2/src/original_script_context/tests.rs",
+      "status": "A",
+      "category": "original JS path",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "object": "09ba4894c56af5c7e5dacef167f9f3f3cb749967",
+        "sha256": "4a253e52e535d714afb537a8fc587ed5964a54532134f86946f311bbecdb4dbe",
+        "bytes": 6314
+      },
+      "sourceOwner": {
+        "owner": "9704ec4088b52dabbc0864afc951e95a10cb30e5",
+        "selection": "exact owner blob"
+      }
+    },
+    {
+      "path": "davinci/vize_l2/src/analysis.rs",
+      "status": "M",
+      "category": "original JS path",
+      "before": {
+        "mode": "100644",
+        "object": "ead36c602e6afc83bcae856b8c745a078cd20774",
+        "sha256": "0bbb7734523899de4c30450dd7975b47aa40480740f00292e77ef7f1f32af7b3",
+        "bytes": 515
+      },
+      "after": {
+        "mode": "100644",
+        "object": "79c891ca682293ebbb81bca4db203203a81c0c00",
+        "sha256": "a4c3458afba0cf330aa571e21c4098365873af27f612a7af0414d02d3dc4b240",
+        "bytes": 539
+      },
+      "sourceOwner": {
+        "base": "84748875ab04d3cf114faa33335ebf8f6f8e4150",
+        "deltaOwner": "9704ec4088b52dabbc0864afc951e95a10cb30e5",
+        "selection": "exact JS hunk only; effect graph imports excluded"
+      }
+    },
+    {
+      "path": "davinci/vize_l2/src/analysis/script_context.rs",
+      "status": "A",
+      "category": "original JS path",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "object": "6332028c408f69cfaf03ec4d3d5af409a3d5dc9f",
+        "sha256": "bdfd433f7744f7bf5313c29a38c27a99ea48e92579b551abe48fcf8bbb33aacb",
+        "bytes": 1046
+      },
+      "sourceOwner": {
+        "owner": "9704ec4088b52dabbc0864afc951e95a10cb30e5",
+        "selection": "exact owner blob"
+      }
+    },
+    {
+      "path": "davinci/vize_l2/src/query/script.rs",
+      "status": "M",
+      "category": "declaration-only prerequisite",
+      "before": {
+        "mode": "100644",
+        "object": "6c4bfbc4849d23efd6188c700c02d8f1e44cc5fe",
+        "sha256": "7d60a850e07315905bae64412e97cbe67928dac3019c042d68b9d454a8cdbd45",
+        "bytes": 7917
+      },
+      "after": {
+        "mode": "100644",
+        "object": "d27765a23e5e91f615baf97c3c72fc69c77f3266",
+        "sha256": "47ed3b15c5c7ba743645ad2fa6a801915a8782841d4fc08408cc6b48e8ce25fd",
+        "bytes": 553
+      },
+      "sourceOwner": {
+        "owner": "9704ec4088b52dabbc0864afc951e95a10cb30e5",
+        "selection": "exact owner blob"
+      }
+    },
+    {
+      "path": "davinci/vize_l2/src/query/script/declaration.rs",
+      "status": "D",
+      "category": "declaration-only prerequisite",
+      "before": {
+        "mode": "100644",
+        "object": "27c5f951d4cd4bf04c77a757cd7d40e3056f4de3",
+        "sha256": "b084d31c671ab1ed41db46af372428e35d8b11e5d6fdcce87101ef29942b958f",
+        "bytes": 6062
+      },
+      "after": null,
+      "sourceOwner": {
+        "base": "84748875ab04d3cf114faa33335ebf8f6f8e4150",
+        "replacementPath": "davinci/vize_l1/src/embed/authored_program/declarations/statement.rs",
+        "selection": "move main statement traversal; owning test import relocation only"
+      }
+    },
+    {
+      "path": "davinci/vize_l2/src/query/script/tests.rs",
+      "status": "M",
+      "category": "declaration-only prerequisite",
+      "before": {
+        "mode": "100644",
+        "object": "92144f954949def900c985cf94d9ec4c4c38be6b",
+        "sha256": "3ced70b41b2d7f5ea7eb4b6989829388763dd2f5a53d087e88d50016d5b73fe2",
+        "bytes": 3514
+      },
+      "after": {
+        "mode": "100644",
+        "object": "696faa78ec186907ce1d6342f34d5b13865c5620",
+        "sha256": "ba16dfe2164fee58ff2806219a88c0cdc1dddd7383622feb5fd0fcaf503f1a3c",
+        "bytes": 3612
+      },
+      "sourceOwner": {
+        "base": "84748875ab04d3cf114faa33335ebf8f6f8e4150",
+        "deltaOwner": "9704ec4088b52dabbc0864afc951e95a10cb30e5",
+        "selection": "only two explicit imports; main test bodies exact"
+      }
+    }
+  ],
+  "featureClosure": {
+    "newFeature": {
+      "crate": "vize_l1_to_l2",
+      "name": "original-javascript-context",
+      "default": false,
+      "edges": [
+        "vize_l1/authored-script-queries",
+        "vize_l2/script-declaration-queries"
+      ]
+    },
+    "existingTransitiveEdge": {
+      "crate": "vize_l2",
+      "name": "script-declaration-queries",
+      "edges": [
+        "vize_l1/authored-script-queries"
+      ]
+    },
+    "existingAlternative": "vize_l1/authored-declarations -> authored-script-queries",
+    "moduleAdmission": [
+      "L1 authored_program retains cfg(authored-script-queries); only child declarations added",
+      "Frontend original_script_context retains cfg(original-javascript-context)",
+      "L2 query/script retains cfg(script-declaration-queries)",
+      "L2 analysis/script_context is data-only SourceBlock/Span with no type/checkJs/emission authority"
+    ],
+    "literalAssignments": "unchanged literal-assignments -> script-declaration-queries; assignments module/source remain exact main",
+    "noNewPackagesOrExistingFeatureEdgeChanges": true
+  },
+  "apiLaws": {
+    "typesAndOriginalOwnerApi": {
+      "equal": true,
+      "sha256": "6d6ab6b6ad73583ea5d9b5ba7b4c94a0a894d76d323194216786fb6356d80d5a"
+    },
+    "declarationVisitor": {
+      "equal": true,
+      "sha256": "37bd631851cd723e41a0fa5d5105f87bb1a8688aa06f729daeb3043f22faf9d7"
+    },
+    "sharedStatementWalk": {
+      "equal": true,
+      "sha256": "45deacb7502fd1c636fa776fba5114cb9fafd39d6ff536822d6411e7ed619f9e",
+      "transform": "dedent main body; change for-loop source to same borrowed Program; append observe(statement) after existing match"
+    },
+    "movedStatementModule": {
+      "equal": true,
+      "mainSha256": "b084d31c671ab1ed41db46af372428e35d8b11e5d6fdcce87101ef29942b958f",
+      "movedSha256": "ad84ee3e191907198890153451926f9a3344602170354dc0c31b870f0ec47e33",
+      "transform": "only replace and reorder test AuthoredProgram import to crate::; all production bodies/tests exact"
+    }
+  },
+  "existingTests": {
+    "L2ScriptTestsTwoImportsOnly": true,
+    "movedStatementTestsExactExceptOwningImport": true,
+    "publicExports": [
+      "DeclarationExport",
+      "DeclarationStatement",
+      "DeclarationSyntaxError",
+      "ScriptDeclaration",
+      "ScriptDeclarationKind",
+      "ScriptDeclarations"
+    ],
+    "sourceRefAndFactoryWholeFileRefusalUnchanged": true,
+    "noSelectedSetupEmissionGateChanges": true
+  },
+  "patch": {
+    "path": "/tmp/vize-checkjs-main18-proposal-20261203/main-to-proposal.patch",
+    "sha256": "516082441a83333540a3efeebdeb4d75dc0b341871e6ffab47b29806a44e86d8",
+    "bytes": 82552
+  },
+  "inverse": {
+    "path": "/tmp/vize-checkjs-main18-proposal-20261203/proposal-to-main.patch",
+    "sha256": "322286528a748c3634bd5b397e88adbf46806fd7f48282300691ed992cba4f61",
+    "bytes": 82592
+  },
+  "reconstruction": [
+    {
+      "label": "forward",
+      "tree": "721c92200cfdd92fe525616cb7366592e4d45ec5",
+      "expected": "721c92200cfdd92fe525616cb7366592e4d45ec5",
+      "exact": true
+    },
+    {
+      "label": "inverse",
+      "tree": "add7217ffd1c8beb386602e032ce8339d9984269",
+      "expected": "add7217ffd1c8beb386602e032ce8339d9984269",
+      "exact": true
+    }
+  ],
+  "locks": [
+    {
+      "path": "Cargo.lock",
+      "object": "5944584a037c57fde4790e75ca04e02438a485d3",
+      "proposalObject": "5944584a037c57fde4790e75ca04e02438a485d3",
+      "sha256": "4745494b003738ea1a92f4489525f3f1bb491a04ee3b84efc62df12db54b6c5c",
+      "bytes": 133130,
+      "pinProjectLite": "0.2.17",
+      "exact": true
+    },
+    {
+      "path": "crates/vize_incremental/providers/graph/Cargo.lock",
+      "object": "f99c2a345db7e538aa19a9d80048fa3a92edbaae",
+      "proposalObject": "f99c2a345db7e538aa19a9d80048fa3a92edbaae",
+      "sha256": "b69e1a5ae2c84f988e04af3177e9832152d623d8c24e178ccd250db49ab08f18",
+      "bytes": 47549,
+      "pinProjectLite": "0.2.17",
+      "exact": true
+    },
+    {
+      "path": "editors/zed/Cargo.lock",
+      "object": "fde97694f1f73552b2c0ad169a5d4cedfa1b6938",
+      "proposalObject": "fde97694f1f73552b2c0ad169a5d4cedfa1b6938",
+      "sha256": "311d7c42c84dd2a8e740a867cc206b3aa9779bc04a63f29d551d6ec71495f761",
+      "bytes": 20547,
+      "pinProjectLite": "0.2.17",
+      "exact": true
+    },
+    {
+      "path": "tests/formal/creusot/Cargo.lock",
+      "object": "cc433a9c2859af9df5885f9ac66ceb3b941e4eda",
+      "proposalObject": "cc433a9c2859af9df5885f9ac66ceb3b941e4eda",
+      "sha256": "8661845f79f0375f627d7182bf63e9d7cd21b01f8743a81f4ad8694f5d9fef93",
+      "bytes": 7508,
+      "pinProjectLite": "0.2.17",
+      "exact": true
+    }
+  ],
+  "sourceCustody": {
+    "before": {
+      "head": "9704ec4088b52dabbc0864afc951e95a10cb30e5",
+      "branch": "fix/js-context-test-fixture-boundaries-20261203",
+      "status": ""
+    },
+    "after": {
+      "head": "9704ec4088b52dabbc0864afc951e95a10cb30e5",
+      "branch": "fix/js-context-test-fixture-boundaries-20261203",
+      "status": ""
+    },
+    "defaultIndexPath": "/Users/ubugeeei/Source/github.com/ubugeeei-prod/vize/.git/worktrees/vize-checkjs-admitted-context-20261203/index",
+    "defaultIndexBeforeSha256": "f8d67a9f3848fd454c960a3bfdac0c7fa0f827e3e5003b1901e58e355990a459",
+    "defaultIndexAfterSha256": "f8d67a9f3848fd454c960a3bfdac0c7fa0f827e3e5003b1901e58e355990a459",
+    "checkoutOrDefaultIndexOrRefMutation": false
+  },
+  "decisions": [
+    "Exact actual main847 has .17 locks. Dependency HOLD/unqualified pending actual #14322 merge and newmain.19 re-pin.",
+    "No U locks or baseline S/T/U integration-test style repairs. No effect_graph/script_effects/shared_program/serde feature/source migration.",
+    "Do not adopt this proposal before parent/root source review.",
+    "Existing moved L1 statement fixture and L2 declaration test style issues remain unchanged and must be reported honestly if strict feature checks expose them."
+  ],
+  "claims": {
+    "RustCompile": false,
+    "Cargo": false,
+    "typecheck": false,
+    "runtime": false,
+    "native": false,
+    "performance": false,
+    "Actions": false,
+    "published": false,
+    "qualified": false
+  },
+  "evidence": {
+    "mainApiReview": {
+      "path": "/tmp/vize-checkjs-main-api-review-20261203/receipt.json",
+      "sha256": "401a571b9d885e7795668ccacec8b4b808e3d29696c62862d940611b02461380"
+    },
+    "correctedOwnFixtures": {
+      "path": "/tmp/vize-checkjs-own-fixture-review-20261203/freeze.json",
+      "sha256": "1659453a322ee54c070ef92cac377b96970e40eb90a02da7a7735314fb243c4c"
+    },
+    "oldInventory": {
+      "path": "/tmp/vize-checkjs-keep-going-inventory-20261203/inventory.json",
+      "sha256": "248a2b42cf2666c5b2e76c3f0507584e5ea9e8fee4904bdb153cec63389ac392",
+      "allFiveFailuresRemainFailed": true
+    }
+  },
+  "predecessorPreparationNote": "Initial local static path-count check rejected default Git rename display (17 rows); no source/ref/default-index mutation. This final artifact explicitly validates all18 distinct paths with --no-renames; proposed tree unchanged."
+}

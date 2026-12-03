@@ -1,0 +1,767 @@
+{
+  "schema": "vize.normal-wire.source-closure.v1",
+  "base": "84748875ab04d3cf114faa33335ebf8f6f8e4150",
+  "head": "33e2e9a06563117e7fa87d02cb034e7d44e333ac",
+  "noExecution": true,
+  "files": [
+    {
+      "path": ".cargo/config.toml",
+      "bytes": 650,
+      "sha256": "ac9338171844bfa23c11452b0e67caaffe23c1adeca9109c3966ff16dcc9b8f7",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "Cargo.toml",
+      "bytes": 14589,
+      "sha256": "4047594d097b1e84faaef5b925cb799bc8e75db47a92a8d66e1ae89851b1c83d",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "crates/vize/Cargo.toml",
+      "bytes": 4981,
+      "sha256": "f63e04bf1407d98a68a91d786506eb82fb10f644da039f780c2363f4b987ae56",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "crates/vize/build.rs",
+      "bytes": 1121,
+      "sha256": "e9230554058cd93b951f1be5cbf5e58bc7b951030e7792de511834bda8fc92fe",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "crates/vize_canon/src/batch/runtime_deps/vue.rs",
+      "bytes": 9829,
+      "sha256": "78e1a0752d7b2f3552e645fe8448f67ccf1e9b332ce4010083a801c7cb4cd1c8",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "crates/vize_canon/src/batch/type_checker.rs",
+      "bytes": 19214,
+      "sha256": "7014d3093053b743183e45fd2be72c86d09e6041deffdeded11af9b94f9e3fea",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "crates/vize_canon/src/batch/type_checker/installed_sources/persistent.rs",
+      "bytes": 2803,
+      "sha256": "3ec0239b11bf3e27b9c272a8abbd6479d557263171e189f13040298471cd9a2c",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "crates/vize_canon/src/batch/type_checker/installed_storage.rs",
+      "bytes": 10614,
+      "sha256": "c84834ebbe333a865cf00a606188b1565b6721da1019bf41035ef2a5323fef9f",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "crates/vize_canon/src/batch/virtual_project/identity.rs",
+      "bytes": 18310,
+      "sha256": "f0766582d115c5eb9178b3074c2553d6ab5d128987190537cd758bbbdfdc5d02",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "crates/vize_canon/src/batch/virtual_project/project.rs",
+      "bytes": 22494,
+      "sha256": "f1570c875a8d6ba48109420c2fb8326ddb7ecabda84b853d1d2bb8784077f1c8",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "package.json",
+      "bytes": 1053,
+      "sha256": "52985c3134183a70ebcf42236092cb2fd2dd815cb301b2a23ec74c4cc391de04",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "bytes": 1129394,
+      "sha256": "8e9f959f88ed2282b9fbb22a38798dfad949f8e948a55d65a75ecec75fbdcb4d",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "rust-toolchain.toml",
+      "bytes": 133,
+      "sha256": "5c4f5d5814e976d73b393237363dee5bd8c422e901b7a3dcd4c2cffef42049d7",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/_fixtures/vue-ecosystem-fixtures.json",
+      "bytes": 343696,
+      "sha256": "bbbf7b840a668322d2e40aca5a2f831407af737e888731b36bff15b735864237",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/differential/build-receipt.ts",
+      "bytes": 5103,
+      "sha256": "a1878cb1514504700e3e587c4fe1a66b031cc5489f9f17cd060fd84790480dc3",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/assertions.ts",
+      "bytes": 8534,
+      "sha256": "82646749c4533545d66ca4fed435c28b2631194628b45ce0dc90a1758950e9db",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/authored-ranges.ts",
+      "bytes": 4617,
+      "sha256": "fede71d24a27647894f1ff30db9b9cec0d6e9eeba069b71c7a31a30034ef8430",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/bind-style/capture-output.ts",
+      "bytes": 443,
+      "sha256": "816bebad0d3ffcd79c8074fa5d9b16515827375997517b14d35e732bfc5a3782",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/bind-style/cli.ts",
+      "bytes": 2392,
+      "sha256": "2586cc458aecca63b14f58c778844a4f7744fa76b528b62e43c158a79fd3ccb5",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/bind-style/close.ts",
+      "bytes": 1328,
+      "sha256": "57233984fa895d02f6d8cccf38901cb986a70529b9afebbc6628142ce99378be",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/bind-style/expected.ts",
+      "bytes": 5251,
+      "sha256": "d7978450c904eda3d2e050d36db3dd512721d65f33ed41ae83dcba82f094c4e6",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/bind-style/observe.mjs",
+      "bytes": 3468,
+      "sha256": "e386c00a8a7de767729051140659d9ce566c58b06812ee8083de092967aca30e",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/bind-style/provider.ts",
+      "bytes": 5643,
+      "sha256": "2a2ddc4c21fc8de8573b0dcc25b6b9f3eccde6ac4f100a9871bcf5391d532686",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/call-hierarchy.ts",
+      "bytes": 3507,
+      "sha256": "e8b832862ae6f116714265efcbfa0ebf2eea212e15255a58ae90065f430cb655",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/capability-oracles.ts",
+      "bytes": 4373,
+      "sha256": "302933568a949e02c4e49b84d8544ca0a7725604031082193136c8798f9ce018",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/css-documentation.ts",
+      "bytes": 10244,
+      "sha256": "15b7805bf400f69d4fb9d0f0b7e5b69530d7e77c9408faec7434638385baa6e4",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/diagnostic-capacity-native.ts",
+      "bytes": 4583,
+      "sha256": "f33054da0a49deaf9e4981841d8f1faafb68f578ea074e0f844e8213e8cc87f6",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/diagnostic-capacity-pidfd.c",
+      "bytes": 2769,
+      "sha256": "8392bda5b868308005af7d4d21bca548069b1ff08466787443b6f7dd5e96bbcf",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/diagnostic-capacity-pipe.ts",
+      "bytes": 8138,
+      "sha256": "611088c9143d5f75c9ada30f10e6dde28e188448bf7ca141b6123f726063b502",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/diagnostic-capacity-receiver.ts",
+      "bytes": 192,
+      "sha256": "9bb6f823f5c75cb9fda4c2d19f43443c593b32bba0e3ffdb3a99d7d1ba9f0713",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/diagnostic-capacity.ts",
+      "bytes": 6153,
+      "sha256": "5dac4e0c2c84c1427a2f64f13d84505564c5d9dbb6105885fa157776777c637c",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/differential-reference.ts",
+      "bytes": 7042,
+      "sha256": "4ef4960fc115eb0f6022886c6017f13e39587897e6b8ba61a7c5fe2a101e2637",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/errors.ts",
+      "bytes": 504,
+      "sha256": "687bbd9a57080928d1828849b465f11f6c5411fd7b763e2b41cd86065aa27d58",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/experimental-router-canon-leftovers.ts",
+      "bytes": 1914,
+      "sha256": "d07d80d5af689510f2119cc57b109773f240a6726241809ba72dff52ee65ec2c",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/experimental-router-capture.ts",
+      "bytes": 1288,
+      "sha256": "cfd257e62d6178a766d7d4189f01554df4719a95b2878612e396fb8f76cac23a",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/experimental-router-constructor-noinfer.ts",
+      "bytes": 2985,
+      "sha256": "ff2db7a6f3d4c9f91cb8c9efdaf642cf9bffc9e9270583d2e4a23e6263d9f35a",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/experimental-router-instance-input-keys.ts",
+      "bytes": 3176,
+      "sha256": "43e739e105aeb9d15a46a12e002140d20635b67a3bdd4c7327e7c4fb16a928a2",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/experimental-router-jsx-required-keys.ts",
+      "bytes": 4667,
+      "sha256": "6a8c078745691214342804d7ab54111f37027e6692708bd8cbd43423793737e0",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/experimental-router-jsx-union-spread.ts",
+      "bytes": 4809,
+      "sha256": "c29108cfc7e2e224eeab921691a64385eba641ba88eac3d06489add5118fb78e",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/experimental-router-shared-usage-gates.ts",
+      "bytes": 3387,
+      "sha256": "f26b495319803052f5327bd12ca7a99bc4d1631a6fb4f1f70a8561db1b017969",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/experimental-router-unowned-owned-keys.ts",
+      "bytes": 3384,
+      "sha256": "90f3e2224c7aebbda51935bbef2f333256cb0d892ce9d7082d6b3dc2df15e005",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/experimental-router-with-defaults-undefined.ts",
+      "bytes": 3227,
+      "sha256": "855404cf181baaa565ba55c20d7963e18c43a619d0724b5b8900304cde18a791",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/feature-isolation.ts",
+      "bytes": 9094,
+      "sha256": "37961efc256018fc1b23de69f99cbbbb192a18d9a0790c374f68e038e6c804c1",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/fresh-capability-policy.ts",
+      "bytes": 1730,
+      "sha256": "bf967532abe0be8516986a319559101819cdbbfd0aa7f860d71dbea95fcf4aee",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/fresh-vue-project.ts",
+      "bytes": 4126,
+      "sha256": "3d10ae036537a17845c398ea25857152b5b4dd05152b1774c9cd12dd4533b17b",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/installed-alias-replay/apply.test.ts",
+      "bytes": 7380,
+      "sha256": "4117cd9297ae3ca6ca08a8a3ef827a51479663c6e89a216685a150182180707a",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/installed-alias-replay/apply.ts",
+      "bytes": 7396,
+      "sha256": "8afbd39088ddb2b49828285c03c99db77b5764d19018b82d425fd6cfeeee88b0",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/installed-alias-replay/authority-schema.ts",
+      "bytes": 1954,
+      "sha256": "57a1f6962ad86c2776ee422a8a5bf2eb4ca559c1402c85155dba2cb9011a266c",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/installed-alias-replay/authority.ts",
+      "bytes": 8998,
+      "sha256": "7025e4ad440cd70f4aba33af330e54e397d174f6522ca02131ffbeaeb7e650c1",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/installed-alias-replay/cases.test.ts",
+      "bytes": 5817,
+      "sha256": "2a46eb9b6a6898181c6dfddda7c1a74b394cca6a1080e05bd0659a9f91a9599b",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/installed-alias-replay/cases.ts",
+      "bytes": 9415,
+      "sha256": "e8972b9fe788753f039452e080a5f3b4a7123c742d3b46bfd782aecd6e79bf54",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/installed-alias-replay/custody.test.ts",
+      "bytes": 7546,
+      "sha256": "a287b2fe7790fdaaf6600b63cd8ddbb7bd0b86db13e193316fac7249c216a297",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/installed-alias-replay/custody.ts",
+      "bytes": 5643,
+      "sha256": "432819db54178656861c509a0044725667bdb520d735350d006089ce70cbb14a",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/installed-alias-replay/dispatch.test.ts",
+      "bytes": 8271,
+      "sha256": "3b02e32ab8339276968455b8ef1e44cb85ee2153f2776a7656551cd236cb3592",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/installed-alias-replay/dispatch.ts",
+      "bytes": 2339,
+      "sha256": "cd3be2af117eeb663acf7abe4662578da7506f4997fec6d7fbe02e78f3d231e1",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/installed-alias-replay/frames.test.ts",
+      "bytes": 1859,
+      "sha256": "8dd48b7d5b1784cd9437bafba63e01e3317edf6f2789880201f5c8ab5951734e",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/installed-alias-replay/frames.ts",
+      "bytes": 1476,
+      "sha256": "fb42f42206a224c7c93d068af62b4775d0e0c181dad10a7fddfe5d2b8dafe0d0",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/installed-alias-replay/payload.test.ts",
+      "bytes": 3283,
+      "sha256": "2b2217b3fdf77f0b8e662403f83fcbad8abfa9e3dc23077c40bbc5547c3732ac",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/installed-alias-replay/payload.ts",
+      "bytes": 3109,
+      "sha256": "c7da152a7b647c81cd943b851b39780bd5d90c77006a613f1c632242b675345b",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/installed-alias-replay/prepare-vue.ts",
+      "bytes": 8533,
+      "sha256": "b1c8c1a5a1569011d68918f55581e54e2eae6bf2add66147be2aaa9e702ead3d",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/installed-alias-replay/protocol-types.ts",
+      "bytes": 3534,
+      "sha256": "ad50016479b4a2128c044aebe2864b2eec498fc54539b354ee676dc15dc40fdd",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/installed-alias-replay/protocol.ts",
+      "bytes": 11732,
+      "sha256": "c4f4fb3697922206398bee1fb1940e216e5c9ddc2d55819bd71b96b5cbcf30d3",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/installed-alias-replay/raw-git.test.ts",
+      "bytes": 12482,
+      "sha256": "c65993ac5ab87bdabf2c77751647074bbfcd26082fb39c072b21749ba2b17207",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/installed-alias-replay/raw-git.ts",
+      "bytes": 6673,
+      "sha256": "40c0e3c3a7898a889b2a1b7d84c5dfcccefd8deef877cc8be8c4e50ed1f0e495",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/installed-alias-replay/runner.ts",
+      "bytes": 8378,
+      "sha256": "6659edd99b7de1aa13f59ad0c58eaccf8860b380abe3e86ce0d3b7af6e388f21",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/installed-alias-replay/source-delivery.test.ts",
+      "bytes": 2101,
+      "sha256": "1c1edee91926dbaab8037be7ea017db9194f522623bd070fb84539da677db109",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/installed-alias-replay/source-delivery.ts",
+      "bytes": 1704,
+      "sha256": "9f7c0926fcae0c2b3102e0529035444860414674ddfbf38b2027e22846eeb07c",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/installed-alias-replay/transactions.ts",
+      "bytes": 5383,
+      "sha256": "47443b19c5a9234c65b1266ce9e46781ba233ac6f244015f6d39fb40ca6f1607",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/installed-alias-replay/vue.test.ts",
+      "bytes": 4716,
+      "sha256": "78e55f51bcc75dd50b29c405b9a41d93b237f5d2e5faee16a0eb8fd1b650b2f0",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/installed-alias-replay/vue.ts",
+      "bytes": 10108,
+      "sha256": "e4d06d2f92aa554feb69132a6c059e4a5fecbc2fb6b45be2380da94b4403d406",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/installed-event-slot-replay/bound.test.ts",
+      "bytes": 10765,
+      "sha256": "a06fd7fc9a34e04f7d4bae5872ea85db91a331b0d6e4eebbe3625fe99b4cb130",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/installed-event-slot-replay/bound.ts",
+      "bytes": 14821,
+      "sha256": "1a4abe9cc7b1becc31adb1cdd435af3ca822a957b00d68f4417b39cd2ad4e225",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/installed-event-slot-replay/events-slots-cases.ts",
+      "bytes": 10126,
+      "sha256": "5c0053d75bc10f108fb87de06582c83df56b763fab0c55b88700ec5c0bb1d897",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/installed-event-slot-replay/events-slots.test.ts",
+      "bytes": 10724,
+      "sha256": "0fb604326c4153140c32e9056dd34875513c54d90275d2fab2997aa2d08bd1d5",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/installed-event-slot-replay/events-slots.ts",
+      "bytes": 9274,
+      "sha256": "626f5c26d25a1a13f98edd5e0def3766500590445770e2ecc2ec490ea5fa2bf5",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/installed-event-slot-replay/library-config.test.ts",
+      "bytes": 1415,
+      "sha256": "c81ff2ac8a24429652c226c6b1f8e969f25d774e0fc3c796a4beea8739ebc2bf",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/installed-event-slot-replay/library-oracles.ts",
+      "bytes": 13330,
+      "sha256": "abd71d14ce55d615f187c09ac61c7c58e085a4b9fa28e837f5e4dcbdf6b3f3e8",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/installed-event-slot-replay/library.test.ts",
+      "bytes": 18217,
+      "sha256": "9738a056d0b788cd87df84c694a570b9faa4f6e344346a5ef3930aa8bf4b30e4",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/installed-event-slot-replay/library.ts",
+      "bytes": 12118,
+      "sha256": "42823f57d07ca0636632d438e756e12c4339e98e369a86602912041d378f6258",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/installed-event-slot-replay/runner-guard.ts",
+      "bytes": 4185,
+      "sha256": "03d7ece5554a80655019d5d2f214c9426971681cdba580afccaa2ba3752ccda6",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/installed-event-slot-replay/runner-scopes.ts",
+      "bytes": 6762,
+      "sha256": "b64ad4a609add796022a9968be50f48a1469843b827a785c700065934e73dbf8",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/installed-event-slot-replay/runner.ts",
+      "bytes": 12095,
+      "sha256": "46db70c0cd197de88968842772e35b73ae4d8ff99fe0aa92fc7f7ca7220e5e64",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/installed-event-slot-replay/stock-authority.test.ts",
+      "bytes": 4324,
+      "sha256": "d3d4600ec06bea8e075e444b3444ab9feef7f54d978740e7750f845439b9025f",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/installed-event-slot-replay/stock-authority.ts",
+      "bytes": 4668,
+      "sha256": "d4569cd887a663ce62ca8e23e5c34eeb6f84ab41edb45e04a454f145357f7624",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/intrinsic-hover-observation.ts",
+      "bytes": 2017,
+      "sha256": "05b54d0c774f4a9380be05464cef363145063b600cb17eb0cfdc14ce17f50a74",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/javascript-workspace-captures.ts",
+      "bytes": 523,
+      "sha256": "f96e60c0c99f583f27222a655275497ba2171eac8c0be70b0d48db37e5bc38ff",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/javascript-workspace.ts",
+      "bytes": 10625,
+      "sha256": "bf18badcc234449947d2b69d83bc62b655d3e710e4738113942cea7045983494",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/launch.ts",
+      "bytes": 5377,
+      "sha256": "37a594e9a0e9812e83ded5cdf332b6438dc3d77f7f67349270c8ad2e22697739",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/native-attribute-hover-capture.ts",
+      "bytes": 6999,
+      "sha256": "aa14c79fbae8c8741c03e377d7dd2c5d75664e1cd2371cf74d652969bfb30658",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/native-attribute-hover-contract.ts",
+      "bytes": 8592,
+      "sha256": "6815a406292ca751a77abdc62fec349a8d9286e8357ddfa08355f88ee9d98c96",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/native-warmup-witness.ts",
+      "bytes": 5629,
+      "sha256": "39d92c8ee3ae9bbe843371373896fbb3b81eaad6c0253be16c503b0301574b05",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/paths.ts",
+      "bytes": 595,
+      "sha256": "3444c26e4f5fce3b60ef4291d558112ce119674a5363258e7811b074d3750e47",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/protocol.ts",
+      "bytes": 3438,
+      "sha256": "ed6a64de755581a45bffdbbc36912d95e0dd335f41c72dc5dff0ddb500c54043",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/published-launch.ts",
+      "bytes": 5871,
+      "sha256": "cfdb87cb4869c072ca9b4bdc50553dd8dd4ee427242777928ebc14ba66f15ab7",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/responsive-lint-native-gate.ts",
+      "bytes": 3083,
+      "sha256": "62395a1ec75f6f1610286a3e194ec7a141edc2a51d41ab540e7491c8675e1571",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/responsive-lint-observations.ts",
+      "bytes": 9454,
+      "sha256": "4e48f5a45d6648ddd07121ea3a8c067afde39ba6571995792c7ba69a6b72bbdb",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/responsive-lint-public-authority.ts",
+      "bytes": 8528,
+      "sha256": "367cdbb04ca7628ef64bb847546168769dc789cff993807a2f21926ca7583c8c",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/responsive-lint-public-wire.ts",
+      "bytes": 4613,
+      "sha256": "08aa7b8acfde5d165744dd766944a4f74873ad4a7b79d9a601cd6cf0146176e0",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/responsive-lint-published.ts",
+      "bytes": 3782,
+      "sha256": "e4d67d035ffe798f793afc2563585b8049b401220146070b1a2dc4ee65997125",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/runtime-environment.ts",
+      "bytes": 1449,
+      "sha256": "bbbc7507486bda2e029c7ef8e546746da976ddcaf97e979ff6c6390a0abeb588",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/semantic-ranges-controls.ts",
+      "bytes": 877,
+      "sha256": "229b8f894a15e4b94135eaf6828b01a666fc396bdd0b50347a036614bdda28ec",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/session-capture.ts",
+      "bytes": 7147,
+      "sha256": "4f22d6bba54283b4376dd9f6f4f51d064f88e4e204e27a0507c0c77e0343de6d",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/session-process.ts",
+      "bytes": 3962,
+      "sha256": "41bc766e754c720751badad16745fe537e627f798c75afcec8200be8b1ffb978",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/session-source-links.ts",
+      "bytes": 5411,
+      "sha256": "5415c03ee58e30d625c8f19bff77eac6ea4933868bb17ca8cc4bd8d4bd8129de",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/session.ts",
+      "bytes": 12767,
+      "sha256": "17508539da9c3b5bdb8e2cf5b9c9df03aa8f0d4ff0fc4d6417a1fcd651ece0b4",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/string-literal-witness.ts",
+      "bytes": 4594,
+      "sha256": "9f826f0d80e33e3eac7934d9ea9ca8ae14a203a85338fcd8fe564d6cef1019b8",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/verify-session-captures.ts",
+      "bytes": 7312,
+      "sha256": "52020c24f428177aa6a598083732bb7fb4702f8b74cbba062886a6d9c2503bab",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/lsp/vue-language-tools-scorecard.ts",
+      "bytes": 4301,
+      "sha256": "2df4e1c1d7818e5a930c288d54ad7fe9e7887b731c7d34f404e6710e12edc543",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/real-project-lsp-audit.ts",
+      "bytes": 12466,
+      "sha256": "818b574501c90c3c3833b1a6c39ad81355269002e63d420d9d0503972d95538b",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/real-project-lsp-authored-oracle-session.ts",
+      "bytes": 2533,
+      "sha256": "a19e3c98923bb2ef75c3c9aaa48f378bccec5cc7befc5ff4a85e63e7972f019a",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/real-project-lsp-authored-oracle.ts",
+      "bytes": 14580,
+      "sha256": "a5cd1743aa094f1202ead0d85e833570740820e8ef5d9c196b7e55323d53f624",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/real-project-lsp-authored-utils.ts",
+      "bytes": 9405,
+      "sha256": "9a8351839e80f147cc7696d71f16a18715e044a8abcc241e27559b1c8b5f147f",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/real-project-lsp-file-lifecycle-utils.ts",
+      "bytes": 3131,
+      "sha256": "f06158a5606b35dbdecd8da3050310ba3279d33b12c11e407f3a195a77495057",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/real-project-lsp-file-lifecycle.ts",
+      "bytes": 12605,
+      "sha256": "00fe30f7354371dfa35bfd85cd519267fd93b0320d366262731d3796169f5b70",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/real-project-lsp-importer-overlay.ts",
+      "bytes": 4915,
+      "sha256": "f7c3317dec506419feaf4afb0469a42e5d5ddd3816d0fdc50a702dfde93acac2",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/real-project-lsp-report-authored.ts",
+      "bytes": 3967,
+      "sha256": "08fea77e54d6992cecf23c15b4c2ef81238ade244c00e63197a79abdf2929237",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/real-project-lsp-report.ts",
+      "bytes": 10438,
+      "sha256": "39f5b11c4d198dc6777d4e16f9b5340ced7b46359fd76390a043d8c23cf6c979",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tests/tooling/support/real-project-lsp-resources.ts",
+      "bytes": 1334,
+      "sha256": "c1c3b189d2e6f12f7f4ff552ebd43a93e2b8d6470d07b780277aff043dbeb155",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tools/ci/workflows/03-lsp-resources/scripts/build-the-shipped-linux-cli-recipe.sh",
+      "bytes": 364,
+      "sha256": "9f2a09d75357e4f3cacf8256a4c764f0b6dbdb2d52a349894bdc7b1a277e371f",
+      "baseEqualsHead": true
+    },
+    {
+      "path": "tools/ci/workflows/03-lsp-resources/scripts/build-the-shipped-linux-cli-recipe.sh.pkl",
+      "bytes": 224,
+      "sha256": "dcba9956f8512ad84627ad72f4df758a8f6a02698fbc5f47c9a6d2e3558d8bab",
+      "baseEqualsHead": true
+    }
+  ],
+  "donors": [
+    {
+      "source": "3feac3de4fd045eb1d2427fccdd0b8aa730547fa",
+      "path": ".qualification/owned-process-group.ts",
+      "bytes": 8380,
+      "sha256": "91c654d1bc3a5c2f6113f9a46c6158cb21760dfc8b3def36680db15ba46a8123",
+      "transferHostedCredit": false
+    },
+    {
+      "source": "3feac3de4fd045eb1d2427fccdd0b8aa730547fa",
+      "path": ".qualification/raw-command.ts",
+      "bytes": 3819,
+      "sha256": "012963d41f3456daf138b58adab5996e8b55459334757f3873cb39c74d117e68",
+      "transferHostedCredit": false
+    },
+    {
+      "source": "3feac3de4fd045eb1d2427fccdd0b8aa730547fa",
+      "path": ".qualification/raw-bytes.ts",
+      "bytes": 223,
+      "sha256": "dbf65705639915a35a460d3869c5ee32d1da3d00def5448de7011cef26d72579",
+      "transferHostedCredit": false
+    },
+    {
+      "source": "3feac3de4fd045eb1d2427fccdd0b8aa730547fa",
+      "path": ".qualification/work-budget.ts",
+      "bytes": 851,
+      "sha256": "5e4a18d57b0c61840819bca2bcb57752c9e47ca56e939fd8b4cf8aff3b5d3355",
+      "transferHostedCredit": false
+    }
+  ],
+  "sampler": {
+    "source": "7c7308a9e2b265e54cafea00448bd81a06f4546a",
+    "path": "tests/performance/support/current-baseline/sample-rss.ts",
+    "bytes": 8666,
+    "sha256": "4f678d5674206981cb2f8864849d025fc65c03cffa14c8f9a75966da7abaec2b",
+    "defaultMs": 330000,
+    "explicitMs": 624000,
+    "transferHostedCredit": false
+  }
+}

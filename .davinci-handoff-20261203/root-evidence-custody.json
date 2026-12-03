@@ -1,0 +1,104 @@
+[
+  {
+    "original": "/tmp/vize-l3-owner-performance-freeze-20261203/source.json",
+    "copied": ".davinci-handoff-20261203/root-evidence/00-source.json",
+    "bytes": 18698,
+    "sha256": "be019efe0f7786900c8ee1ef26a9e448db2671b9ad9fa6f173f3269aef782950"
+  },
+  {
+    "original": "/tmp/vize-l3-owner-performance-freeze-20261203/peer-review.md",
+    "copied": ".davinci-handoff-20261203/root-evidence/01-peer-review.md",
+    "bytes": 1775,
+    "sha256": "eecc93783ff8b08596c766c7ed6eff70082e06f3dfcf0daf3cc0b65117f3fb5e"
+  },
+  {
+    "original": "/tmp/vize-l3-owner-performance-freeze-20261203/minimal-code.patch",
+    "copied": ".davinci-handoff-20261203/root-evidence/02-minimal-code.patch",
+    "bytes": 89879,
+    "sha256": "7254af4d2823f3ddba71a3991deb99534fb2c4348e8471058eda3c1199eb5b81"
+  },
+  {
+    "original": "/tmp/vize-product-artifact-reader-absolute-source-proof-20261203.json",
+    "copied": ".davinci-handoff-20261203/root-evidence/03-vize-product-artifact-reader-absolute-source-proof-20261203.json",
+    "bytes": 8415,
+    "sha256": "cf97b3b412fa4f7324c951d4cd2f0ce9a210519d81790daa3a6d6171599a6184"
+  },
+  {
+    "original": "/tmp/vize-product-artifact-reader-88b-peer-review-20261203.json",
+    "copied": ".davinci-handoff-20261203/root-evidence/04-vize-product-artifact-reader-88b-peer-review-20261203.json",
+    "bytes": 3593,
+    "sha256": "3967f6560b642337500ebd9e157f03b11381fa91b41cc024011945eb15943573"
+  },
+  {
+    "original": "/tmp/vize-product-artifact-reader-88b-capacity-supplement-20261203.json",
+    "copied": ".davinci-handoff-20261203/root-evidence/05-vize-product-artifact-reader-88b-capacity-supplement-20261203.json",
+    "bytes": 1361,
+    "sha256": "ac92aa8a7a50b425055291576e54853aa7bbe28cfcf3ec5a1cc43a12c1a228ee"
+  },
+  {
+    "original": "/tmp/vize-formatter-campaign-85ee-20261203/raw-audit-causal-repair-receipt.json",
+    "copied": ".davinci-handoff-20261203/root-evidence/06-raw-audit-causal-repair-receipt.json",
+    "bytes": 8114,
+    "sha256": "eb1e7f6a35eed7d795b6edf50a5d1c15fae92d7a3bb7283b0daed39da82fe230"
+  },
+  {
+    "original": "/tmp/vize-formatter-campaign-85ee-20261203/raw-audit-journal-cap-source-receipt.json",
+    "copied": ".davinci-handoff-20261203/root-evidence/07-raw-audit-journal-cap-source-receipt.json",
+    "bytes": 5215,
+    "sha256": "07040a9ad677e9103c2fad580f4505d79855f4ea098b15d869f7b2c9faacb535"
+  },
+  {
+    "original": "/tmp/vize-dto-e508-independent-review-20261203/source-review.json",
+    "copied": ".davinci-handoff-20261203/root-evidence/08-source-review.json",
+    "bytes": 1852,
+    "sha256": "e1f7be234cf8f01cd2da653beeeb94f2c4f4883f70bad497b8474e4808c36974"
+  },
+  {
+    "original": "/tmp/vize-dto-sibling-layout-source-proof-20261203/receipt.json",
+    "copied": ".davinci-handoff-20261203/root-evidence/09-receipt.json",
+    "bytes": 3697,
+    "sha256": "e55b19c0d2b833339aa6be4c3e8f1e534e53814e284dbb772c77768c5bbebcd8"
+  },
+  {
+    "original": "/tmp/vize-dto-sibling-layout-source-proof-20261203/source.patch",
+    "copied": ".davinci-handoff-20261203/root-evidence/10-source.patch",
+    "bytes": 49414,
+    "sha256": "1bed05a6555578d01ebea02a4e7a16c5d89d183964356b299b3b26a079fe48fd"
+  },
+  {
+    "original": "/tmp/vize-14322-production-creusot-47018231748-20261203/independent-consumer-audit.json",
+    "copied": ".davinci-handoff-20261203/root-evidence/11-independent-consumer-audit.json",
+    "bytes": 2817,
+    "sha256": "08d744dae7d1913e0748ef93e19c8da43846cb27ca36423730db76ed443101a0"
+  },
+  {
+    "original": "/tmp/vize-canon-key-c0-retained-evidence-20261203/independent-assessment.json",
+    "copied": ".davinci-handoff-20261203/root-evidence/12-independent-assessment.json",
+    "bytes": 34579,
+    "sha256": "36274fff50a5197868a8375bcff3d7a22929b4c351bf1f5924fb7fd1cd19da6b"
+  },
+  {
+    "original": "/tmp/vize-canon-key-c0-retained-evidence-20261203/all-12-candidate-bounds.md",
+    "copied": ".davinci-handoff-20261203/root-evidence/13-all-12-candidate-bounds.md",
+    "bytes": 1742,
+    "sha256": "d6a89b7ce0138e9573cc9e469fd328d660a07a26c0bc3268fec06df47625bae8"
+  },
+  {
+    "original": "/tmp/vize-canon-key-c0-retained-evidence-20261203/all-36-metric-series.csv",
+    "copied": ".davinci-handoff-20261203/root-evidence/14-all-36-metric-series.csv",
+    "bytes": 4107,
+    "sha256": "af2864a025f367c25985ad067f75a38fac44acd9412784364cbd328f2d28de00"
+  },
+  {
+    "original": "/tmp/vize-canon-key-c0-retained-evidence-20261203/source-inputs/inventory.json",
+    "copied": ".davinci-handoff-20261203/root-evidence/15-inventory.json",
+    "bytes": 128978,
+    "sha256": "b861fe7282508d1a7f4d4c12c7d52c0ae53a28011e725fc57d0d2e6c286b6ce9"
+  },
+  {
+    "original": "/private/tmp/vize-upstream-result-campaign-clarification-review-20261203/review.json",
+    "copied": ".davinci-handoff-20261203/root-evidence/16-review.json",
+    "bytes": 5672,
+    "sha256": "88f157cbfb9799207ebb1daa616b88dbbe53d9d2cd42f01104327c0eb71b1b7f"
+  }
+]

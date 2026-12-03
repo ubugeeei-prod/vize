@@ -1,0 +1,18 @@
+{
+  "syntheticControllerOnly": true,
+  "native": false,
+  "qualification": false,
+  "packaged": false,
+  "strictErrors": [
+    {
+      "operation": "package-evidence",
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/evidence.tgz",
+      "error": "phase command failed; original raw/status retained\n\n1 !== 0\n"
+    }
+  ],
+  "originalRoot": "/private/var/folders/8k/gm2q62k57yb9h1kmw2kf2tzm0000gn/T/vize-observer-cache-bfa846af-6b98-4199-b7d1-ee87c3f80b41",
+  "partialTarListedLaterStatus": true,
+  "recoveredStdoutSha256": "0fa3e62511779f0398b77cad37b3cc4763bb96253b91fcd61500f8a979ad9920",
+  "recoveredStatusSha256": "e94eb48692e963a3bb44a54a1dc6b11b27a47b86f4ba3491247f9f323d796166",
+  "recoveredHiddenRawSha256": "f8c9750ee41d76a6dc25fa2219c40a4f55430e35798a8c55be86e3ddf831f4aa"
+}

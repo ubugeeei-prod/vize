@@ -1,0 +1,11 @@
+{
+  "args": [
+    "push",
+    "origin",
+    "21f8eb177f5b6c68bb21147a98c02b2da5be9b32:refs/heads/test/tsrx-owned-observer-lifecycle-20261203"
+  ],
+  "status": 0,
+  "signal": null,
+  "error": null,
+  "at": "2026-12-03T03:29:48.980Z"
+}

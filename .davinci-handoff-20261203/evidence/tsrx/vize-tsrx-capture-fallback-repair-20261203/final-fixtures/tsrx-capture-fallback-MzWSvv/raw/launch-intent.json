@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "payloadKind": "original-cli",
+  "phase": "synthetic launcher timeout",
+  "command": [
+    "/Users/ubugeeei/.vite-plus/js_runtime/node/24.14.0/bin/node",
+    "-e",
+    "throw new Error(\"must not launch\")"
+  ],
+  "supervisor": [
+    "/Users/ubugeeei/.vite-plus/js_runtime/node/24.14.0/bin/node"
+  ],
+  "cwd": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-MzWSvv",
+  "env": {},
+  "stdoutFile": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-MzWSvv/raw/stdout.bin",
+  "stderrFile": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-MzWSvv/raw/stderr.bin",
+  "rssFile": null,
+  "nativeOutcomePath": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-MzWSvv/raw/native-outcome.json",
+  "groupResultPath": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-MzWSvv/raw/guardian-group-result.json",
+  "spawnedPath": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-MzWSvv/raw/payload-spawn.json",
+  "payloadBudgetMs": 3750,
+  "parentObserverMs": 5000,
+  "workDeadlineMs": 1796266709946,
+  "guardianLauncher": [
+    "/Users/ubugeeei/.vite-plus/js_runtime/node/24.14.0/bin/node",
+    "/private/tmp/vize-davinci-tsrx-cli-driver-20261203/tools/benchmarks/scripts/tsrx-observation/retained-process-guardian.ts",
+    "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-MzWSvv/raw/guardian-request.json"
+  ],
+  "guardianEnvironment": {
+    "LANG": "C",
+    "LC_ALL": "C",
+    "PATH": "/Users/ubugeeei/.nix-profile/bin:/nix/var/nix/profiles/default/bin:/Users/ubugeeei/.nix-profile/bin:/etc/profiles/per-user/ubugeeei/bin:/run/current-system/sw/bin:/nix/var/nix/profiles/default/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+    "HOME": "/Users/ubugeeei"
+  },
+  "startupReserveMs": 1250,
+  "clock": {
+    "id": "tsrx-node-hrtime-before-payload-spawn-to-direct-close-v1",
+    "unit": "nanoseconds",
+    "source": "process.hrtime.bigint",
+    "start": "immediately before guardian payload spawn call",
+    "end": "entry to first direct-child close callback before group probe or persistence hook",
+    "excludes": [
+      "guardian startup",
+      "direct-close persistence hook",
+      "group finalization",
+      "raw-buffer reads",
+      "cache snapshots"
+    ],
+    "onSpawnHookInsideInterval": true
+  }
+}

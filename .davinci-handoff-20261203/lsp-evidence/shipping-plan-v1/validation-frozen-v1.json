@@ -1,0 +1,51 @@
+{
+  "schema": "vize.normal-wire.source-only-validation.v1",
+  "createdAt": "2026-12-03T01:42:24.186Z",
+  "tools": {
+    "node": {
+      "executable": "/opt/homebrew/Cellar/node/25.8.1_1/bin/node",
+      "version": "v25.8.1",
+      "v8": "14.1.146.11-node.21"
+    },
+    "nativeTypeScript": {
+      "path": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/node_modules/.pnpm/@typescript+typescript-darwin-arm64@7.0.2/node_modules/@typescript/typescript-darwin-arm64/lib/tsc",
+      "version": "Version 7.0.2"
+    },
+    "platform": "darwin",
+    "arch": "arm64"
+  },
+  "strictTypeScriptExit": 0,
+  "denyWarningsLintExit": 0,
+  "formatCheckExit": 0,
+  "localControls": {
+    "named": 22,
+    "passed": 22,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "scope": "Synthetic controls and immutable historical replay ONLY; no vize/native/Rust/Actions/performance work"
+  },
+  "latestLogs": [
+    "typecheck-frozen-v1.stdout",
+    "typecheck-frozen-v1.stderr",
+    "tests-frozen-v1.stdout",
+    "tests-frozen-v1.stderr",
+    "lint-frozen-v1.stdout",
+    "lint-frozen-v1.stderr",
+    "format-frozen-v1.stdout",
+    "format-frozen-v1.stderr"
+  ],
+  "earlierLogsRetained": true,
+  "earlierTypeScriptPollFixAttempt": {
+    "exit": 1,
+    "cause": "Node assert.deepEqual narrowed shared params across branches; ordinary void wrapper preserves assertion behavior and strict types without suppression",
+    "stdout": "typecheck-poll-fixed.stdout"
+  },
+  "actionsDispatches": 0,
+  "rustBuilds": 0,
+  "productExecutions": 0,
+  "measurements": 0,
+  "pushes": 0,
+  "performanceQualified": false,
+  "rootReviewRequired": true
+}

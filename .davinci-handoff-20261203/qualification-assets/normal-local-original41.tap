@@ -1,0 +1,256 @@
+TAP version 13
+# Subtest: actual main compiler provenance requires one complete command with exact features and profile
+ok 1 - actual main compiler provenance requires one complete command with exact features and profile
+  ---
+  duration_ms: 7.167709
+  type: 'test'
+  ...
+# Subtest: complete Cargo JSON records and process bytes survive before admission
+ok 2 - complete Cargo JSON records and process bytes survive before admission
+  ---
+  duration_ms: 39.991042
+  type: 'test'
+  ...
+# Subtest: Cargo -vv text remains a refusal with raw bytes and successful status retained
+ok 3 - Cargo -vv text remains a refusal with raw bytes and successful status retained
+  ---
+  duration_ms: 37.874667
+  type: 'test'
+  ...
+# Subtest: failed, signalled and missing build processes retain their exact outcomes
+ok 4 - failed, signalled and missing build processes retain their exact outcomes
+  ---
+  duration_ms: 66.667583
+  type: 'test'
+  ...
+# Subtest: malformed UTF-8 is refused after raw bytes and status are retained
+ok 5 - malformed UTF-8 is refused after raw bytes and status are retained
+  ---
+  duration_ms: 34.393084
+  type: 'test'
+  ...
+# Subtest: native cache validator preserves raw content and full pinned envelope with exact receipt pairing
+ok 6 - native cache validator preserves raw content and full pinned envelope with exact receipt pairing
+  ---
+  duration_ms: 6.610459
+  type: 'test'
+  ...
+# Subtest: corrupt first native JSON retains every later native and receipt before refusal
+ok 7 - corrupt first native JSON retains every later native and receipt before refusal
+  ---
+  duration_ms: 8.869334
+  type: 'test'
+  ...
+# Subtest: malformed native cache preserves command, status, signal and spawn error before refusal
+ok 8 - malformed native cache preserves command, status, signal and spawn error before refusal
+  ---
+  duration_ms: 16.222458
+  type: 'test'
+  ...
+# Subtest: fatal UTF8 refuses malformed bytes in native, receipt and CLI stdout after exact retention
+ok 9 - fatal UTF8 refuses malformed bytes in native, receipt and CLI stdout after exact retention
+  ---
+  duration_ms: 11.174042
+  type: 'test'
+  ...
+# Subtest: receipt keys and same-directory matching buildinfo remain mandatory
+ok 10 - receipt keys and same-directory matching buildinfo remain mandatory
+  ---
+  duration_ms: 27.554416
+  type: 'test'
+  ...
+# Subtest: Corsa version, file names/info versions, semantic shape and finite options reject malformed envelopes
+ok 11 - Corsa version, file names/info versions, semantic shape and finite options reject malformed envelopes
+  ---
+  duration_ms: 1.418292
+  type: 'test'
+  ...
+# Subtest: SDK-positive and original-workload absence observers retain all raw members before corrupt-first refusal
+ok 12 - SDK-positive and original-workload absence observers retain all raw members before corrupt-first refusal
+  ---
+  duration_ms: 39.232875
+  type: 'test'
+  ...
+# Subtest: retained actual clean109 and error121 authority members remain byte-exact and source-attributed
+ok 13 - retained actual clean109 and error121 authority members remain byte-exact and source-attributed
+  ---
+  duration_ms: 2.140958
+  type: 'test'
+  ...
+# Subtest: actual clean109 omitted semantic state requires full packet config roots versions and receipt
+ok 14 - actual clean109 omitted semantic state requires full packet config roots versions and receipt
+  ---
+  duration_ms: 26.307791
+  type: 'test'
+  ...
+# Subtest: actual error121 record retains every diagnostic tuple without normalizing omitted flags
+ok 15 - actual error121 record retains every diagnostic tuple without normalizing omitted flags
+  ---
+  duration_ms: 12.122917
+  type: 'test'
+  ...
+# Subtest: disabled pending changed and numeric UNCACHED states never prove semantic coverage
+ok 16 - disabled pending changed and numeric UNCACHED states never prove semantic coverage
+  ---
+  duration_ms: 17.791292
+  type: 'test'
+  ...
+# Subtest: malformed semantic tuples IDs diagnostics and duplicate file names remain refusals
+ok 17 - malformed semantic tuples IDs diagnostics and duplicate file names remain refusals
+  ---
+  duration_ms: 12.082334
+  type: 'test'
+  ...
+# Subtest: missing root source config file info receipt and corrupt retained bytes refuse clean admission
+ok 18 - missing root source config file info receipt and corrupt retained bytes refuse clean admission
+  ---
+  duration_ms: 72.458
+  type: 'test'
+  ...
+# Subtest: full public program original inputs generated options and complete root membership cannot drift
+ok 19 - full public program original inputs generated options and complete root membership cannot drift
+  ---
+  duration_ms: 50.143125
+  type: 'test'
+  ...
+# Subtest: explicit empty semantic array stays distinct and changed files cannot inherit clean defaults
+ok 20 - explicit empty semantic array stays distinct and changed files cannot inherit clean defaults
+  ---
+  duration_ms: 12.156333
+  type: 'test'
+  ...
+# Subtest: actual-file-list parser binds SDK paths, Git identities and content versions in one consumer program
+ok 21 - actual-file-list parser binds SDK paths, Git identities and content versions in one consumer program
+  ---
+  duration_ms: 21.504833
+  type: 'test'
+  ...
+# Subtest: inline, partial, duplicated, wrong-role or missing-version dependencies are refused
+ok 22 - inline, partial, duplicated, wrong-role or missing-version dependencies are refused
+  ---
+  duration_ms: 35.863542
+  type: 'test'
+  ...
+# Subtest: no-SDK original-workload evidence rejects public SDK module loading
+ok 23 - no-SDK original-workload evidence rejects public SDK module loading
+  ---
+  duration_ms: 19.407334
+  type: 'test'
+  ...
+# Subtest: project/cache/input ancestry permits exactly one role SDK and rejects nearer or ambient installs
+ok 24 - project/cache/input ancestry permits exactly one role SDK and rejects nearer or ambient installs
+  ---
+  duration_ms: 18.484875
+  type: 'test'
+  ...
+# Subtest: source-independent TS6 reference keeps three exact errors and rejects dropped or extra SDK diagnostics
+ok 25 - source-independent TS6 reference keeps three exact errors and rejects dropped or extra SDK diagnostics
+  ---
+  duration_ms: 2.407042
+  type: 'test'
+  ...
+# Subtest: inspection source blobs preserve all four exact ABI closures and eighteen declarations
+ok 26 - inspection source blobs preserve all four exact ABI closures and eighteen declarations
+  ---
+  duration_ms: 52.485416
+  type: 'test'
+  ...
+# Subtest: ABI guards reject partial graphs, export rewrites, escaping paths and contradictory hashes
+ok 27 - ABI guards reject partial graphs, export rewrites, escaping paths and contradictory hashes
+  ---
+  duration_ms: 9.995208
+  type: 'test'
+  ...
+# Subtest: provider byte, mode, presence, symlink and wrong-role mutations cannot be admitted
+ok 28 - provider byte, mode, presence, symlink and wrong-role mutations cannot be admitted
+  ---
+  duration_ms: 27.785125
+  type: 'test'
+  ...
+# Subtest: real Bundler ESM resolution selects d.mts and refuses forced conditions or a foreign Vue peer
+ok 29 - real Bundler ESM resolution selects d.mts and refuses forced conditions or a foreign Vue peer
+  ---
+  duration_ms: 19.678584
+  type: 'test'
+  ...
+# Subtest: future legal source and normal CLI packet fields remain null and cannot authorize execution
+ok 30 - future legal source and normal CLI packet fields remain null and cannot authorize execution
+  ---
+  duration_ms: 6.793
+  type: 'test'
+  ...
+# Subtest: the owning CLI version survives private unversioned roots and refuses side mismatches
+ok 31 - the owning CLI version survives private unversioned roots and refuses side mismatches
+  ---
+  duration_ms: 4.805583
+  type: 'test'
+  ...
+# Subtest: complete packets retain program metadata and identical diagnostic duplicates
+ok 32 - complete packets retain program metadata and identical diagnostic duplicates
+  ---
+  duration_ms: 0.62025
+  type: 'test'
+  ...
+# Subtest: incomplete files, metadata drift, unknown fields and duplicate JSON keys fail
+ok 33 - incomplete files, metadata drift, unknown fields and duplicate JSON keys fail
+  ---
+  duration_ms: 3.971125
+  type: 'test'
+  ...
+# Subtest: real receipt key/hash/size and build-info presence remain mandatory
+ok 34 - real receipt key/hash/size and build-info presence remain mandatory
+  ---
+  duration_ms: 12.407334
+  type: 'test'
+  ...
+# Subtest: immutable original inputs and genuine five/six authorities remain distinct from unreviewed CLI packets
+ok 35 - immutable original inputs and genuine five/six authorities remain distinct from unreviewed CLI packets
+  ---
+  duration_ms: 5.886708
+  type: 'test'
+  ...
+# Subtest: actual preflight and benchmark schedulers retain every balanced pair and AA/HH control
+ok 36 - actual preflight and benchmark schedulers retain every balanced pair and AA/HH control
+  ---
+  duration_ms: 84.93325
+  type: 'test'
+  ...
+# Subtest: median uses the mean of both central values for sixteen paired observations
+ok 37 - median uses the mean of both central values for sixteen paired observations
+  ---
+  duration_ms: 0.335958
+  type: 'test'
+  ...
+# Subtest: build controls refuse compiler/linker target injections and observe Cargo ancestor/home configs
+ok 38 - build controls refuse compiler/linker target injections and observe Cargo ancestor/home configs
+  ---
+  duration_ms: 4.423083
+  type: 'test'
+  ...
+# Subtest: pinned toolchain incremental zero is preserved and receipted while other controls are refused
+ok 39 - pinned toolchain incremental zero is preserved and receipted while other controls are refused
+  ---
+  duration_ms: 78.71525
+  type: 'test'
+  ...
+# Subtest: provider receipt identifies actual lock-authenticated Linux x64 bytes
+ok 40 - provider receipt identifies actual lock-authenticated Linux x64 bytes
+  ---
+  duration_ms: 63.23975
+  type: 'test'
+  ...
+# Subtest: per-role profile receipts refuse relabelled ci-opt binaries as release
+ok 41 - per-role profile receipts refuse relabelled ci-opt binaries as release
+  ---
+  duration_ms: 0.60875
+  type: 'test'
+  ...
+1..41
+# tests 41
+# suites 0
+# pass 41
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2489.849208

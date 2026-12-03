@@ -1,0 +1,388 @@
+{
+  "schema": "vize.davinci.lsp-machine-change-handoff.v1",
+  "state": "USER_REQUESTED_CLEAN_STOP",
+  "owner": "/root/lsp_latency",
+  "createdAt": "2026-12-03T03:34:44.341Z",
+  "actionsAfterStop": "Only metadata reads, child-stop coordination, byte-verified handoff copies and this file. No source edits, tests, Rust/native, CI, network, push, runtime overlay or dispatch.",
+  "current": {
+    "rawDriver": {
+      "schema": "vize.lsp.raw-wire-source.v3",
+      "state": "SOURCE_ONLY_UNPUBLISHED_UNBUILT",
+      "parent": "dd58c3cbf23d5cbe29f9469759f4613531b94673",
+      "parentTree": "e14b8d8e734a14d7b55382041c53ee235241b41f",
+      "productionBase": "84748875ab04d3cf114faa33335ebf8f6f8e4150",
+      "source": "2b1e5ee9198a7f0910d52bcb5b5cdc9356f51f01",
+      "tree": "1bd023285b201f886974ae67ad2b99e87d5760be",
+      "ref": "refs/heads/test/lsp-raw-wire-stability-fix-20261203",
+      "files": [
+        {
+          "path": "tests/tooling/support/lsp/session-raw-capture.ts",
+          "bytes": 19365,
+          "sha256": "d87cbf680294a10e13cda2230fb51a07352e21b0033d1a8f314add38bc2377e1",
+          "newFile": false,
+          "parentSha256": "899b6694b736ce1c8d0149241c46f5dfc6e475e89280f947cf6edc01f055c665"
+        },
+        {
+          "path": "tests/tooling/lsp-session-raw-capture.test.ts",
+          "bytes": 26301,
+          "sha256": "131649b3c52545fe9d0784d1f58900d447d66199f69b824a6aeff0e5175e36c2",
+          "newFile": false,
+          "parentSha256": "fced1755ec76c74a238a5df6e3018df4266bf3171ab4769db962dfe7fcb80f59"
+        }
+      ],
+      "unchangedHookHelper": {
+        "path": "tests/tooling/support/lsp/session-observation.ts",
+        "sha256": "508d5ec5d0c6e6a7eb0007b341995b6af9ce3519952f37a37e9c6e2143f2b7ca"
+      },
+      "patchSha256": "08f2369af373b6432dcaa4cd9e180ebc553fd8d20d09c90979cffb01ed1d7c6c",
+      "inverseSha256": "d422c7ceee3cb7f77029a52f83a0e7436e9b9c330403c3df90ba41cc424e21ad",
+      "wholeProductionBasePatchSha256": "cad1e1114309125f7fc94a73ba64403628663b254cbc242a22e0189890494a6a",
+      "inverseRestoresEntireParentTree": "e14b8d8e734a14d7b55382041c53ee235241b41f",
+      "wholeProductionBasePaths": [
+        "tests/tooling/lsp-session-observation.test.ts",
+        "tests/tooling/lsp-session-raw-capture.test.ts",
+        "tests/tooling/support/lsp/session-observation.ts",
+        "tests/tooling/support/lsp/session-process.ts",
+        "tests/tooling/support/lsp/session-raw-capture.ts"
+      ],
+      "noRustConfigOrLockChanges": true,
+      "original93AndA95Unchanged": true,
+      "originalA087HeldAndUnchanged": true,
+      "originalDd58HeldAndUnchanged": true,
+      "correctedBoundaries": [
+        "pre-lstat regular identity; nonblocking nofollow open; post-fstat identity",
+        "physical ancestor/root gates before every content open and metadata creation; no content traversal after namespace refusal",
+        "bounded metadata reads; cooperative deadline checks after EOF/hash and receipt persistence; disk snapshot never admits",
+        "pre/post descriptor size/mtimeNs/ctimeNs plus named-path version; final retained versions and physical root revalidated after receipt persistence"
+      ],
+      "runtimeOverlayApplied": false,
+      "normalReleaseBuild": false,
+      "hostedProof": false,
+      "finalProductionSourcePair": null,
+      "fullSessionRunnerImplemented": false,
+      "rootGO": false,
+      "performanceQualified": false,
+      "mergeEligible": false
+    },
+    "transportHook": {
+      "schema": "vize.lsp-passive-transport-hook-source.v2",
+      "state": "SOURCE_ONLY_UNPUBLISHED_UNBUILT",
+      "base": "a95ba15433179195eda7cffe67012011c7212158",
+      "baseTree": "424430c20faa919999499369cea4d21b261d17a7",
+      "productionBase": "84748875ab04d3cf114faa33335ebf8f6f8e4150",
+      "source": "93b52c6641d0b9589621a71ba61d0df3ecfe5a11",
+      "tree": "44cfc91235ebb29af43a50f22ec9d882fdc7b887",
+      "ref": "refs/heads/test/lsp-private-buffer-spawn-clock-20261203",
+      "files": [
+        {
+          "path": "tests/tooling/support/lsp/session-process.ts",
+          "bytes": 4538,
+          "sha256": "2948283cf3965ccf8b05e88744f4b9dff44bb363c8306c534330716a4efba4db",
+          "parentSha256": "4e5612081dee0ccc715533f514c632268235cb2301df06c450e40d7bbb473a6a"
+        },
+        {
+          "path": "tests/tooling/support/lsp/session-observation.ts",
+          "bytes": 5651,
+          "sha256": "508d5ec5d0c6e6a7eb0007b341995b6af9ce3519952f37a37e9c6e2143f2b7ca",
+          "parentSha256": "84ba2e6678db8a4fc639b0df6d17755929dc7a850f0a4d40f553a0d8664e9fc1"
+        },
+        {
+          "path": "tests/tooling/lsp-session-observation.test.ts",
+          "bytes": 12924,
+          "sha256": "bd9f3281b25ae66f8fa76579d79b8928befd2806b6d02514b5e5d7e9333faaa3",
+          "parentSha256": "935317b0121a29dc1282139be06cb4150557602b25b94b6440a22f1a78c9a2cd"
+        }
+      ],
+      "patchSha256": "5a975b8fde0ff6768b3c90dce2e1cfa48c4c8457a15d9c185d9cd67dba340e27",
+      "inverseSha256": "8fc606d9e38ae7e583f8de7fb0ee117cf5eae89862fd72aac2f63ac1d6158aa2",
+      "wholeProductionBasePatchSha256": "e9fb8dffc623a64e83d7c5c195c47e8ce8c8dd7b5f300924f01c3fdf2576099d",
+      "inverseRestoresEntireParentTree": "424430c20faa919999499369cea4d21b261d17a7",
+      "heldA95Unchanged": true,
+      "fixes": [
+        "Every exposed Buffer has a fresh exact-size ArrayBuffer, including whole-backing mutation isolation",
+        "Provider/env/options preflight and observer callback happen before separately recorded spawnIntentNs; Node spawn receives only evaluated identifiers after clock"
+      ],
+      "clock": "spawned.spawnIntentNs→closed.ns is Node-before-spawn-invocation→actualstdio-close, not kernel-exclusive lifetime; beforeSpawn callback has separate prehook ns and is excluded from spawnIntentNs",
+      "clientClock": "attempted original frame dispatch before logger/capture/originalwrite, not syscall or write-completion clock",
+      "rustOrCompilerConfigOrLockChanges": false,
+      "runtimeOverlayNotApplied": true,
+      "fullSourceIntegrationTypecheckPending": true,
+      "runtimeFdAdapterImplemented": false,
+      "hostedProof": false,
+      "rootGO": false,
+      "performanceQualified": false
+    },
+    "productionProposal": {
+      "schema": "vize.uncached-current-main-source-composition.v1",
+      "status": "source-only; no build/push/dispatch",
+      "base": "84748875ab04d3cf114faa33335ebf8f6f8e4150",
+      "baseTree": "add7217ffd1c8beb386602e032ce8339d9984269",
+      "source": "33e2e9a06563117e7fa87d02cb034e7d44e333ac",
+      "tree": "9388eb74cca6b7b4123be279aedf9fdeaffc1651",
+      "parent": "84748875ab04d3cf114faa33335ebf8f6f8e4150",
+      "ref": "refs/heads/perf/lsp-uncached-main-20261203",
+      "originalBase": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+      "originalHead": "a1d4a8405e3fc414a9388b99297e89bd17ad6cbd",
+      "preimages": [
+        {
+          "path": "crates/vize_canon/src/batch/import_rewriter/collect.rs",
+          "old609Blob": "6b5b69d42026bde472021a725505cb57e5b5d921",
+          "main847Blob": "6b5b69d42026bde472021a725505cb57e5b5d921",
+          "overlap": false
+        },
+        {
+          "path": "crates/vize_canon/src/batch/import_rewriter/collect/tests.rs",
+          "old609Blob": null,
+          "main847Blob": null,
+          "overlap": false
+        },
+        {
+          "path": "crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources.rs",
+          "old609Blob": "0fc55f6ddd4e6d49d1d9c9a18508a41a3daf1278",
+          "main847Blob": "0fc55f6ddd4e6d49d1d9c9a18508a41a3daf1278",
+          "overlap": false
+        },
+        {
+          "path": "crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources/tests.rs",
+          "old609Blob": null,
+          "main847Blob": null,
+          "overlap": false
+        }
+      ],
+      "files": [
+        {
+          "path": "crates/vize_canon/src/batch/import_rewriter/collect.rs",
+          "blob": "f0a34d4783f23a6fbc072874f30c7a4b82cbdb29",
+          "sha256": "ffeb52571f40599c767dbd79bd801f3116ab8987667c060e7427c5ceb42ef46a",
+          "bytes": 13512,
+          "byteIdenticalToA1": true
+        },
+        {
+          "path": "crates/vize_canon/src/batch/import_rewriter/collect/tests.rs",
+          "blob": "49d8fd8940ee31927a58dc34772e8b078ab28893",
+          "sha256": "187c8a245521779e25d012ec0847470fdd40152b94fabaed902cb9e41250ec8d",
+          "bytes": 3068,
+          "byteIdenticalToA1": true
+        },
+        {
+          "path": "crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources.rs",
+          "blob": "ace075514e77a583d08a1573ca51c6cca2fa9da0",
+          "sha256": "266859263c6dd88a814efb8f492309aa13f18ef1443590a2291e3c785daddf06",
+          "bytes": 10128,
+          "byteIdenticalToA1": true
+        },
+        {
+          "path": "crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources/tests.rs",
+          "blob": "324a11a4feb144317423a9903ee6659f8699162b",
+          "sha256": "995674986c1a844b379bc79f4a543fe29c0be1b296d9353bc9935622abcf6820",
+          "bytes": 2292,
+          "byteIdenticalToA1": true
+        }
+      ],
+      "locks": [
+        {
+          "path": "Cargo.lock",
+          "baseBlob": "5944584a037c57fde4790e75ca04e02438a485d3",
+          "candidateBlob": "5944584a037c57fde4790e75ca04e02438a485d3",
+          "sha256": "4745494b003738ea1a92f4489525f3f1bb491a04ee3b84efc62df12db54b6c5c",
+          "bytes": 133130,
+          "changedFrom609": true
+        },
+        {
+          "path": "crates/vize_incremental/providers/graph/Cargo.lock",
+          "baseBlob": "f99c2a345db7e538aa19a9d80048fa3a92edbaae",
+          "candidateBlob": "f99c2a345db7e538aa19a9d80048fa3a92edbaae",
+          "sha256": "b69e1a5ae2c84f988e04af3177e9832152d623d8c24e178ccd250db49ab08f18",
+          "bytes": 47549,
+          "changedFrom609": true
+        },
+        {
+          "path": "editors/zed/Cargo.lock",
+          "baseBlob": "fde97694f1f73552b2c0ad169a5d4cedfa1b6938",
+          "candidateBlob": "fde97694f1f73552b2c0ad169a5d4cedfa1b6938",
+          "sha256": "311d7c42c84dd2a8e740a867cc206b3aa9779bc04a63f29d551d6ec71495f761",
+          "bytes": 20547,
+          "changedFrom609": true
+        },
+        {
+          "path": "tests/external-consumers/armature-tokenizer/baseline/Cargo.lock",
+          "baseBlob": "f415a8eef3e5bc9c43ea854b3fe1366e1f089946",
+          "candidateBlob": "f415a8eef3e5bc9c43ea854b3fe1366e1f089946",
+          "sha256": "b08b8629d9f0c7cac572624e431cd3a5b2d4f7c861320fbff00191da6f90248f",
+          "bytes": 28774,
+          "changedFrom609": false
+        },
+        {
+          "path": "tests/formal/creusot/Cargo.lock",
+          "baseBlob": "cc433a9c2859af9df5885f9ac66ceb3b941e4eda",
+          "candidateBlob": "cc433a9c2859af9df5885f9ac66ceb3b941e4eda",
+          "sha256": "8661845f79f0375f627d7182bf63e9d7cd21b01f8743a81f4ad8694f5d9fef93",
+          "bytes": 7508,
+          "changedFrom609": true
+        }
+      ],
+      "existingControls": [
+        {
+          "path": "crates/vize_canon/src/batch/import_rewriter/facts.rs",
+          "blob": "48d3f732ede8bf09e613055c5d7ffc86301c7f93",
+          "sha256": "cca360fbbe2864494afbf6d9144764fe10edd0595ff2d377867773197b9d079c",
+          "changedFromMain": false,
+          "changedFrom609": false
+        },
+        {
+          "path": "crates/vize_canon/src/batch/import_rewriter_tests/modes.rs",
+          "blob": "0e50147f88fac38fef857d4fac2afd308f1f6426",
+          "sha256": "dba662d4f764ab143df64d9be219c895addfc3bae51899a01eab95d143f6388e",
+          "changedFromMain": false,
+          "changedFrom609": false
+        }
+      ],
+      "patchSha256": "7e7b70910c883616e1f721ef01f591be0985ae2187de8d384556d2197c2d7136",
+      "wholePatchByteIdenticalToOriginal609A1": true,
+      "inversePatchSha256": "e892ca27fd889130149bf88dfd957f8aee943e584f301f9e653f86c51cdf6aef",
+      "inverseRestoredEntireBaseTree": "add7217ffd1c8beb386602e032ce8339d9984269",
+      "authoredTests": 6,
+      "existingExactModeControls": 2,
+      "testBodyChangesFromA1": 0,
+      "dataLayoutOrFsOrCachePolicyChanges": false,
+      "actualMainPinProjectLite": "0.2.17 in4locks;609safe0.2.19 NOT copied; central dependency admission required",
+      "oldNineHoldsUnchanged": true,
+      "performanceQualified": false
+    },
+    "sourceRefs": [
+      "a1d4a8405e3fc414a9388b99297e89bd17ad6cbd refs/heads/fix/canon-occurrence-reference-20261203",
+      "33e2e9a06563117e7fa87d02cb034e7d44e333ac refs/heads/perf/lsp-uncached-main-20261203",
+      "a95ba15433179195eda7cffe67012011c7212158 refs/heads/test/lsp-passive-transport-hook-20261203",
+      "93b52c6641d0b9589621a71ba61d0df3ecfe5a11 refs/heads/test/lsp-private-buffer-spawn-clock-20261203",
+      "dd58c3cbf23d5cbe29f9469759f4613531b94673 refs/heads/test/lsp-raw-wire-boundary-fix-20261203",
+      "a08787e7f2c056fe5ad4e9248cff8fac72797f02 refs/heads/test/lsp-raw-wire-custody-20261203",
+      "2b1e5ee9198a7f0910d52bcb5b5cdc9356f51f01 refs/heads/test/lsp-raw-wire-stability-fix-20261203",
+      "8590408a6aec1683eff9e89c65fecfb3f265d63d refs/heads/test/lsp-uncached-op-ref-correctness-20261203"
+    ],
+    "sourceWorktree": {
+      "path": "/tmp/vize-davinci-lsp-20261202",
+      "head": "13b78c8376b159becfabf6ba10a32080273fcee1",
+      "status": ""
+    }
+  },
+  "peerReview": {
+    "rawDriver": "2b1e5 finite independent source read clear,44 local controls0skip authenticated; no execution by reviewer; trusted-owned namespace/cooperative-clock only; no atomic snapshot or concurrent-adversary claim",
+    "hook": "93 source read clear,17 local simulated controls0skip; no full module graph/Linux/product proof",
+    "localRuntime": "Actual Node25.8.1/V8 14.1.146.11-node.21, macOS arm64; never relabel as prospective Node24 Ubuntu host"
+  },
+  "firstProspectivePlan": {
+    "state": "SOURCE_ONLY_NOT_DISPATCHABLE",
+    "copiedRoot": "lsp-evidence/shipping-plan-v1",
+    "archive": "lsp-evidence/vize-lsp-uncached-shipping-plan-20261203-v1.tar.gz",
+    "archiveSha256": "96b47d7d5dc0c5e43ff0456c2ad8887d8ac784187d6b68909d6fe1f3610e8d05",
+    "manifestSha256": "f618a4d5edfe1c6e6576280b66f2c11f97d42e5498bee8680d741035de538ea3",
+    "protocolSha256": "be0c138c8f5505cb7ff511b7644e7d8b4b70ceb5aa998803206f0bd87d8ad954",
+    "assignmentSha256": "f8b3a2fc149a687c368dbbbfe2ec18e1d1017c6ae6ba001246a02f044ba86cbf",
+    "schedule": "First explicit prospective72 rows/project,12 chunks x6 sessions, candidate+AA+HH pairs,2 projects144 total; no historical assignment existed",
+    "originalBudgets": "Each original audit600000ms+cleanup24000ms, original request/poll clocks unchanged. Proposed job120min=110 firststep+10archive is new outer cap only.",
+    "endpoints": [
+      "criticalRpcNs",
+      "createdDefinitionRpcNs",
+      "serverLifetimeNs",
+      "sampledRootMaxRssKiB",
+      "sampledTreeMaxRssKiB"
+    ],
+    "statistics": "12pairs/endpoint,10primary endpoints,rank11 one-sided population median paired-ratio bound with zero margin/family alpha.05; no p95/tail/all-run/host-general guarantee, no AA/HH offset; all rows/max retained; uncertainty HOLD.",
+    "actualData": false,
+    "fullCLIExcluded": true,
+    "finalBuildSourcePair": null,
+    "rootGO": false,
+    "performanceQualified": false
+  },
+  "actualPriorCorrectness": {
+    "source": "a1d4a8405e3fc414a9388b99297e89bd17ad6cbd",
+    "sourceTree": "750b883e40363b12fe4971142be59ef8d03904ea",
+    "driver": "8590408a6aec1683eff9e89c65fecfb3f265d63d",
+    "run": 46998876066,
+    "url": "https://github.com/ubugeeei-prod/vize/actions/runs/46998876066",
+    "result": "SUCCESS",
+    "scope": "13controller+3actualLinuxgroup+8exact+21/9Rust zeroignored+fmt+libraryClippy+source/ELF/fivelocks final audit;609-derived focused correctness only, no current33/performance/fullproduct credit",
+    "artifactId": 15668258078,
+    "artifactBytes": 30004973,
+    "artifactSha256": "dfb657f9274400fe85cc334e3137f9b5088381a05773f90c92258a717a4eb1e5",
+    "elfSha256": "9ad3a8913c6038c006c7dd8d954092ecca64a847e03057cf176570402d6441db",
+    "copiedReceipts": "lsp-evidence/actual-correctness-469988-receipts"
+  },
+  "holds": {
+    "nineOldCachePerformanceHolds": "ALL RETAINED.38c cache vs609:1458 samples/6workloads81triplets each;5 positiveelapsed+4 positivewholelibtestHWM;repeat win cannot offset cold/unique/cap time or memory. Libtestinventory/codegen confounded; no cache-size attribution.",
+    "oldCacheRun": 46954109336,
+    "old13bColdAdmission": "HOLD; never retry unchanged or attach results to new source",
+    "heldA95": "pooled Buffer backing alias and spawnclock included provider/prehook overhead;93 corrects but original held source preserved",
+    "heldA087": "FIFO blocking pre-type check;refused namespace read/write;finaldeadline gaps. Original source immutable.",
+    "heldDd58": "post-EOF retained-byte/path mutation could produce stale positive custody. Original source immutable;2b1e5 source corrects.",
+    "previousFailedCorrectness": 46995792689,
+    "centralLock": "Source847/33 still legitimate original0.2.17 in4locks. Last observed14322 OPEN/unmerged at b1bcc720837c0016c04c7ba82df6e482a2791fec; do NOT treat this historical observation as current. Root must verify actual merge and legitimate main lock composition before sourcepair freeze; no copied609 lock or waiver.",
+    "rootReviewRequired": true,
+    "performanceQualified": false,
+    "mergeEligible": false
+  },
+  "missing": {
+    "originalRequestOutcomeLedger": "NOT IMPLEMENTED. Raw wire cannot infer original timeout vs late response or transient source-owned polls. Actual owning request timer/pending resolve/reject/exit semantics must be passively bound without extra await, Promise monkeypatch/retry, deadline extension or fabricated all-success outcome.",
+    "originalAuditSettlement": "Caller must bind actual unchanged original audit+finally and real stdioEOF; do not equate process exit/getter with EOF. FDs remain open through actual original cleanup.",
+    "sameLiveHookFaultLedger": "MUST use actual same93 module WeakMap; copied helper cannot authenticate live faults. Actual default writer+clock required, not injections.",
+    "nonadmittingDiskSnapshot": "custody.json ALWAYS rawCustodyComplete=false; future runner must persist/authenticate returned seal result+finalclock+original outcome+terminal ownedgroup status. Missing return/parent/archive grants no credit.",
+    "fullSemanticComparator": "NOT IMPLEMENTED full ordered diagnostics/outcomes/completion39/targets/sourceversions/late responses/originalpolls. Pure v1 wire reader only partial structural selection; no broad URI basename collapse or diagnostic dropping.",
+    "sourcePairAndRootGO": "NULL/FALSE. Actual14322 legitimate main composition and root whole protocol/source/executable/readers+independent review BEFORE any build/dispatch.",
+    "runtimeAndWorkflow": "Actual normalrelease freshindependent targets/same sourcepath ELF/source receipts, bounded guardian/archive/source inverse/cache/provider/package-link custody, RSS overhead/cadence, exact common test overlay/restoration, full module graph/Linux/hosted proof absent.",
+    "originalWireFacts": "Hopps critical request10 first importer-overlay definition, Prime critical request14 repaired completion(version4); createdDefinition16 second marked copy.25requests/52messages is minimum no-poll path only;original4null-oracle poll blocks may add attempts. Preserve every actual attempt/error/late response."
+  },
+  "nextStepsAfterExplicitResume": [
+    "Read this handoff and authenticate copied packet manifests/sourceRefs; do not resume campaigns automatically.",
+    "Verify actual central14322 merge and legitimate common current source+locks; compose exact uncached delta with whole inverse, no bulk cherry-pick/lock transplant.",
+    "Root review exact2b1e5/93 and whole prospective protocol/executable/readers remains required; normal raw helper source clear does not qualify actual integration.",
+    "Implement original outcome ledger and real owner/settlement integration with source-causal controls, then full semantic/cache/build/runtime/archive bindings under original600+24 clocks.",
+    "Refreeze complete protocol/source-pair/statistics/capacity and obtain rootGO BEFORE one genuine normalrelease correctness/performance campaign; no retries/tolerance changes/subset selection/AAoffset/old-result transfer.",
+    "Keep all nine old holds and missing p95/CLI/fullproduct qualification explicit; conventional PR and watch requiredCI before authorized merge."
+  ],
+  "otherCompletedReview": {
+    "source": "3bbf71dd4be5ddaa72c3be05db8b8504b615dd35",
+    "owner": "/root/qualification_repair",
+    "state": "Finite WHOLE read closed HOLD; owner acknowledged4blockers. Do not infer current child state.",
+    "findings": [
+      "expected normalELF not retained on observer/admission failure",
+      "unsafe late stalePGID archive signaling; smallest accepted source fix explicit no late signaling/unknown completion FAIL",
+      "outer timeout cuts original innerGNU work+2s grace; separate observer envelope needed without originalargv change",
+      "wrong609/954 graphlock pin bdb491... should be actual0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282"
+    ],
+    "noExecution": true
+  },
+  "copiedEvidence": {
+    "custody": "lsp-evidence-custody.json",
+    "custodySha256": "4e7a066dc6589f317276a58cf751ae6e1804b6ed1f8bc9876364e79b295bab37",
+    "files": 205,
+    "bytes": 6022833,
+    "allCopiedBytesVerified": true,
+    "originalPhysicalMtimesPreservedInReceiptButCopyMtimeNotClaimedExact": true
+  },
+  "largeArtifactsNotCopiedToGitHandoff": [
+    {
+      "path": "/tmp/vize-lsp-parser-controls-46954109336.zip",
+      "bytes": 92237878,
+      "sha256": "7e203e8f7d0d8c71fe834aab6d0bf5b25cfacd7fc71314acca9ce05c374af281",
+      "run": 46954109336,
+      "manifest": "lsp-evidence/old-cache-storage-receipts/manifest.json",
+      "meaning": "Full original6685files,all1458samples/actualfrozenELFs; extracted1.618GB redundant copy was hash-verified recoverably compacted. Root must preserve ZIP separately for cross-machine raw evidence."
+    },
+    {
+      "path": "/tmp/vize-lsp-uncached-op-ref-campaign-20261203/artifact.zip",
+      "bytes": 30004973,
+      "sha256": "dfb657f9274400fe85cc334e3137f9b5088381a05773f90c92258a717a4eb1e5",
+      "artifactId": 15668258078,
+      "run": 46998876066,
+      "meaning": "Full333entries/actualELF/36process72streams/sourceafter. Root must preserve ZIP separately if Actions artifact retention is insufficient."
+    }
+  ],
+  "stop": {
+    "child": "reachable_parallel_review instructed to stop; prior final source review completed",
+    "nextLedgerSourceEdits": false,
+    "activeOwnCampaigns": false,
+    "noNewRunsAfterStop": true,
+    "remoteBackupOwner": "/root only; dedicated nontriggering refs",
+    "userTaskNotComplete": true
+  }
+}

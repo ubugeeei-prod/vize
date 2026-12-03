@@ -1,0 +1,2 @@
+tests/tooling/tsrx-capture-fallback.test.ts(43,52): error TS7006: Parameter 'pid' implicitly has an 'any' type.
+tests/tooling/tsrx-capture-fallback.test.ts(43,57): error TS7006: Parameter 'signal' implicitly has an 'any' type.

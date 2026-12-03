@@ -1,0 +1,232 @@
+diff --git a/crates/vize_canon/src/batch/import_rewriter/collect.rs b/crates/vize_canon/src/batch/import_rewriter/collect.rs
+index f0a34d4783f23a6fbc072874f30c7a4b82cbdb29..6b5b69d42026bde472021a725505cb57e5b5d921 100644
+--- a/crates/vize_canon/src/batch/import_rewriter/collect.rs
++++ b/crates/vize_canon/src/batch/import_rewriter/collect.rs
+@@ -82,23 +82,7 @@ pub(super) fn collect_specifier_occurrences(
+     source: &str,
+     source_type: SourceType,
+ ) -> Vec<(String, crate::PackageResolutionMode)> {
+-    let spans = collect_specifier_spans(source, source_type);
+-    if spans.len() > 8 {
+-        return deduplicate_specifier_occurrences(&spans);
+-    }
+-    // This is the same first-seen tuple policy as the borrowed small-input
+-    // path above. This caller owns the spans and can move their strings.
+-    let mut occurrences: Vec<(String, crate::PackageResolutionMode)> =
+-        Vec::with_capacity(spans.len());
+-    for (_, _, path, mode) in spans {
+-        if !occurrences
+-            .iter()
+-            .any(|(known, known_mode)| known == path && *known_mode == mode)
+-        {
+-            occurrences.push((path, mode));
+-        }
+-    }
+-    occurrences
++    deduplicate_specifier_occurrences(&collect_specifier_spans(source, source_type))
+ }
+ 
+ pub(super) fn collect_specifier_spans(
+@@ -358,6 +342,3 @@ fn object_property<'a>(object: &'a ObjectExpression<'a>, name: &str) -> Option<&
+         (key == name).then_some(&property.value)
+     })
+ }
+-
+-#[cfg(test)]
+-mod tests;
+diff --git a/crates/vize_canon/src/batch/import_rewriter/collect/tests.rs b/crates/vize_canon/src/batch/import_rewriter/collect/tests.rs
+deleted file mode 100644
+index 49d8fd8940ee31927a58dc34772e8b078ab28893..0000000000000000000000000000000000000000
+--- a/crates/vize_canon/src/batch/import_rewriter/collect/tests.rs
++++ /dev/null
+@@ -1,91 +0,0 @@
+-//! Ordered unique occurrence contracts shared by the owning and borrowed paths.
+-
+-use super::{collect_specifier_occurrences, collect_specifier_spans};
+-use crate::PackageResolutionMode::{Contextual, Import, Require};
+-use oxc_span::SourceType;
+-use vize_carton::{String, cstr};
+-
+-#[test]
+-fn repeated_syntax_forms_keep_one_occurrence_per_spelling_and_mode() {
+-    let source = r#"
+-import A from 'same';
+-export { A as Exported } from 'same';
+-import('same');
+-require('same');
+-import type { X } from 'same' with { 'resolution-mode': 'require' };
+-export * from 'same';
+-import('same');
+-import type { Y } from 'same' with { 'resolution-mode': 'import' };
+-"#;
+-    let expected = vec![
+-        (String::from("same"), Contextual),
+-        (String::from("same"), Import),
+-        (String::from("same"), Require),
+-    ];
+-    // Eight raw occurrences uses the consuming path; the ninth duplicate
+-    // enters the unchanged borrowed/hash path. Neither can merge modes.
+-    for (source, raw_count) in [
+-        (cstr!("{source}"), 8),
+-        (cstr!("{source}require('same');"), 9),
+-    ] {
+-        assert_eq!(
+-            collect_specifier_spans(&source, SourceType::ts()).len(),
+-            raw_count
+-        );
+-        assert_eq!(
+-            collect_specifier_occurrences(&source, SourceType::ts()),
+-            expected
+-        );
+-    }
+-}
+-
+-#[test]
+-fn occurrence_order_is_first_seen_tuple_order_not_sorted_spelling() {
+-    let source = "import 'zebra'; import('alpha'); require('zebra'); export * from 'zebra'; import('alpha'); require('beta'); import 'zebra';";
+-    assert_eq!(
+-        collect_specifier_occurrences(source, SourceType::ts()),
+-        vec![
+-            (String::from("zebra"), Contextual),
+-            (String::from("alpha"), Import),
+-            (String::from("zebra"), Require),
+-            (String::from("beta"), Require),
+-        ]
+-    );
+-}
+-
+-#[test]
+-fn owned_occurrence_names_outlive_the_source_and_parser_spans() {
+-    let occurrences = {
+-        let source = cstr!(
+-            "import A from '@example/a-module-name-that-exceeds-inline-string-capacity'; require('@example/a-module-name-that-exceeds-inline-string-capacity');"
+-        );
+-        collect_specifier_occurrences(&source, SourceType::ts())
+-    };
+-    assert_eq!(occurrences.len(), 2);
+-    assert_eq!(
+-        occurrences[0].0,
+-        "@example/a-module-name-that-exceeds-inline-string-capacity"
+-    );
+-    assert_eq!(occurrences[1].0, occurrences[0].0);
+-    assert_eq!((occurrences[0].1, occurrences[1].1), (Contextual, Require));
+-}
+-
+-#[test]
+-fn empty_single_and_large_duplicate_inputs_keep_the_same_contract() {
+-    for count in [0, 1, 8, 9, 64] {
+-        let source = "import 'only';\n".repeat(count);
+-        assert_eq!(
+-            collect_specifier_spans(&source, SourceType::ts()).len(),
+-            count
+-        );
+-        let expected = if count == 0 {
+-            Vec::new()
+-        } else {
+-            vec![(String::from("only"), Contextual)]
+-        };
+-        assert_eq!(
+-            collect_specifier_occurrences(&source, SourceType::ts()),
+-            expected
+-        );
+-    }
+-}
+diff --git a/crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources.rs b/crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources.rs
+index ace075514e77a583d08a1573ca51c6cca2fa9da0..0fc55f6ddd4e6d49d1d9c9a18508a41a3daf1278 100644
+--- a/crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources.rs
++++ b/crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources.rs
+@@ -282,11 +282,12 @@ fn read(path: &Path) -> Option<SourceText> {
+     } else {
+         SourceType::ts()
+     };
+-    // The owning producer already returns first-seen unique (specifier, mode)
+-    // tuples. Move them into the existing Arc without a second dedup pass.
++    let mut seen = FxHashSet::default();
+     let occurrences: Occurrences = crate::batch::ImportRewriter::new()
+         .collect_all_specifier_occurrences(&content, source_type)
+-        .into();
++        .into_iter()
++        .filter(|occurrence| seen.insert(occurrence.clone()))
++        .collect();
+     let edges = std::iter::repeat_with(ResolvedEdge::default)
+         .take(occurrences.len())
+         .collect();
+@@ -296,6 +297,3 @@ fn read(path: &Path) -> Option<SourceText> {
+         edges,
+     })
+ }
+-
+-#[cfg(test)]
+-mod tests;
+diff --git a/crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources/tests.rs b/crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources/tests.rs
+deleted file mode 100644
+index 324a11a4feb144317423a9903ee6659f8699162b..0000000000000000000000000000000000000000
+--- a/crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources/tests.rs
++++ /dev/null
+@@ -1,66 +0,0 @@
+-//! Fresh source reads keep their ordered occurrence and edge-admission facts.
+-
+-use super::read;
+-use crate::PackageResolutionMode::{Contextual, Import, Require};
+-use vize_carton::String;
+-
+-#[test]
+-fn fresh_tsx_read_keeps_unicode_modes_and_one_unresolved_edge_per_tuple() {
+-    let root = tempfile::tempdir().unwrap();
+-    let path = root.path().join("source.tsx");
+-    let source = "import A from '日本語🍣'; export { A } from '日本語🍣'; require('日本語🍣'); const view = <Widget value={import('jsx-only')} />; import('jsx-only');";
+-    std::fs::write(&path, source).unwrap();
+-    let text = read(&path).unwrap();
+-    assert_eq!(text.len, source.len());
+-    assert_eq!(
+-        text.occurrences.as_ref(),
+-        &[
+-            (String::from("日本語🍣"), Contextual),
+-            (String::from("日本語🍣"), Require),
+-            (String::from("jsx-only"), Import),
+-        ]
+-    );
+-    assert_eq!(text.edges.len(), text.occurrences.len());
+-    assert!(
+-        text.edges
+-            .iter()
+-            .all(|edge| edge.path.get().is_none() && edge.package.get().is_none())
+-    );
+-}
+-
+-#[test]
+-fn equal_length_restored_mtime_edits_and_read_errors_stay_fresh() {
+-    let root = tempfile::tempdir().unwrap();
+-    let path = root.path().join("source.ts");
+-    let old = "export * from 'old';\n";
+-    let new = "export * from 'new';\n";
+-    assert_eq!(old.len(), new.len());
+-    std::fs::write(&path, old).unwrap();
+-    let modified = std::fs::metadata(&path).unwrap().modified().unwrap();
+-    let first = read(&path).unwrap();
+-    std::fs::write(&path, new).unwrap();
+-    std::fs::File::options()
+-        .write(true)
+-        .open(&path)
+-        .unwrap()
+-        .set_modified(modified)
+-        .unwrap();
+-    assert_eq!(
+-        std::fs::metadata(&path).unwrap().modified().unwrap(),
+-        modified
+-    );
+-    let second = read(&path).unwrap();
+-    assert_eq!(
+-        first.occurrences.as_ref(),
+-        &[(String::from("old"), Contextual)]
+-    );
+-    assert_eq!(
+-        second.occurrences.as_ref(),
+-        &[(String::from("new"), Contextual)]
+-    );
+-    assert_eq!(first.len, second.len);
+-    std::fs::write(&path, [0xff, 0xfe]).unwrap();
+-    assert!(read(&path).is_none());
+-    std::fs::remove_file(path.clone()).unwrap();
+-    assert!(read(&path).is_none());
+-}

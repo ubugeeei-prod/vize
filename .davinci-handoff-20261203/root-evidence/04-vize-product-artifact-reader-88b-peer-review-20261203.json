@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "scope": "finite independent read-only SOURCE review of causal11-file child; no tests/build/native/network/Actions",
+  "head": "88b4894bd8d36e344844e6e9d5d0a40e4708890a",
+  "tree": "9bd690f78d56581ffce6878de8a98247a0f3c605",
+  "parent": "20a5b431abc5365d11535641980a05de2ba88f95",
+  "sourceVerdict": "CLEAR for bounded delta; runtime/admission remains unqualified pending required controls",
+  "changedImages": [
+    {
+      "path": ".github/workflows/pr-performance-observation.yml",
+      "bytes": 3461,
+      "sha256": "778ce7e6356bd4b67e578f94291877e942e53a43841232e41514d2f5aa5da320"
+    },
+    {
+      "path": ".product-artifact-reader/README.md",
+      "bytes": 9684,
+      "sha256": "cc2a1fa5f87238514e37a90e030071250d040e1a5fe9408246ed26af6b2909b4"
+    },
+    {
+      "path": ".product-artifact-reader/absolute-deadline.test.ts",
+      "bytes": 8268,
+      "sha256": "440d60d70c77b432085a06be91af2a2369d2c0ae9937a674102bf3b51d0c8e05"
+    },
+    {
+      "path": ".product-artifact-reader/archive.ts",
+      "bytes": 13336,
+      "sha256": "f49989da5647d8f49b511ae88aa4c47dcde4eb7cf85069d93d7d9f38d855a9d7"
+    },
+    {
+      "path": ".product-artifact-reader/elf.ts",
+      "bytes": 9905,
+      "sha256": "96a5d908ebea367014e99f84cf3a5b7224aadb97500bb154761125c8396a33ae"
+    },
+    {
+      "path": ".product-artifact-reader/fixtures.ts",
+      "bytes": 10316,
+      "sha256": "ca88e94b215091b325d22bbf5b65ef4b3e5d46612e10f2692ea940c09a0bb159"
+    },
+    {
+      "path": ".product-artifact-reader/reader-controls.test.ts",
+      "bytes": 18739,
+      "sha256": "6f3b8d43cd218cbd101d67849f66780449568d7d3b234f50b582779ffb76dbcc"
+    },
+    {
+      "path": ".product-artifact-reader/state.ts",
+      "bytes": 5321,
+      "sha256": "0969e281bc73c1d58ed524a76e57439b8ffb11775c2e2008bfb8a3e2f857f80f"
+    },
+    {
+      "path": ".product-artifact-reader/transport.ts",
+      "bytes": 7023,
+      "sha256": "1acf0a399346eda0ffd207d8923f98cf002050942e84221c7585c1dc79280d78"
+    },
+    {
+      "path": ".product-diagnostics/capture-process.ts",
+      "bytes": 6181,
+      "sha256": "6f21832aaa439026361b4de63e5846b70024e558d5ce16da9ad763bb02a4b50c"
+    },
+    {
+      "path": ".qualification/formatter-audit/verify-absolute-controls.ts",
+      "bytes": 1311,
+      "sha256": "7a91bfcc94e63e2408238db7d067a592d5535494679c5fa5537970e281f15727"
+    }
+  ],
+  "findingsResolved": [
+    "10/180s original absolute HTTP endpoints include descriptor preparation, redirects, body/fsync/final admission without renewal",
+    "readelf uses root-reviewed exact450 optionalabsolute capture helper, endpoint fixed beforeprep andsame30s cap",
+    "No complete ordinary.text is materialized; fullordinaryELF+section hashes and<=64KiB intersections compare actualstagedaux atcheckedphysicaloffset; exactlength/EOF/ZIPCRC andfinalZIPhash required",
+    "zero/negative/fractional/oversized FD progress refuses"
+  ],
+  "preserved": [
+    "all5fixedpolicies/digests/outcomes and29/60+34/65 manifest routes",
+    "all3virtual-address refusals andannotationAdmitted=false",
+    "944MiB total/oneZIP/oneELF/old13guard; original15 andseparate5guards beforedata",
+    "old20a/source/currentmain/performance/merge holds"
+  ],
+  "validationLimits": [
+    "final local13-control ENOSPC8pass5fail remains failure; no substitutedpass credited",
+    "15+5Linux actualcontrols unrun byreviewer; required affirmative hostedproof beforedata",
+    "notactualhistoricalELF inspection or exactsectionbyte transfer from3fe",
+    "no newdownload/build/native/performance/Actions permission from peerreview"
+  ]
+}

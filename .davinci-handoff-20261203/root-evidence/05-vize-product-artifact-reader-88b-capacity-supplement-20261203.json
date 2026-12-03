@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "source": "88b4894bd8d36e344844e6e9d5d0a40e4708890a",
+  "tree": "9bd690f78d56581ffce6878de8a98247a0f3c605",
+  "scope": "one unchanged-source inert-control verification after externally restored shared capacity; no artifact/product/backend/Rust/Linux process execution",
+  "capacityObservedBefore": {
+    "availableKiB": 1899004,
+    "previousAvailable": "117MiB"
+  },
+  "controls": {
+    "path": "/tmp/vize-product-artifact-reader-88b-controls-capacity-restored-20261203.tap",
+    "sha256": "5377ebbc96809a55419f660747ea69f7209c717d31307349afadd7a658cd8ad8",
+    "tests": 13,
+    "pass": 13,
+    "fail": 0,
+    "skip": 0,
+    "todo": 0,
+    "namedGuard": "PASS"
+  },
+  "retainedPriorFailure": {
+    "path": "/tmp/vize-product-artifact-reader-absolute-controls-final-20261203.tap",
+    "sha256": "9f6ef4801f5a296d5ec1e11793a234ef406a3c57e5c70c354c91cd3807c62abb",
+    "tests": 13,
+    "pass": 8,
+    "fail": 5,
+    "reason": "ENOSPC"
+  },
+  "originalSourceProof": {
+    "path": "/tmp/vize-product-artifact-reader-absolute-source-proof-20261203.json",
+    "sha256": "cf97b3b412fa4f7324c951d4cd2f0ce9a210519d81790daa3a6d6171599a6184",
+    "unchanged": true
+  },
+  "sourceChanged": false,
+  "limitsRaised": false,
+  "actualLinux15And5": "UNRUN; mandatory before any future approved hosted archive",
+  "readerNetworkOrDispatchAuthorized": false
+}

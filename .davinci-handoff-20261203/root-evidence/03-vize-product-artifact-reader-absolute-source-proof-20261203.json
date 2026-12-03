@@ -1,0 +1,242 @@
+{
+  "schema": 1,
+  "scope": "frozen source-only corrective reader; runtime qualification remains held",
+  "head": "88b4894bd8d36e344844e6e9d5d0a40e4708890a",
+  "tree": "9bd690f78d56581ffce6878de8a98247a0f3c605",
+  "parent": "20a5b431abc5365d11535641980a05de2ba88f95",
+  "parentTree": "8b4eb71d8ad2d6842916aa0351bb17cbb492a189",
+  "base": "12d1bbc3166e314522775e3af721cc6906a65125",
+  "fullDelta": {
+    "files": 24,
+    "bytes": 215680,
+    "sha256": "6fa8cfa62deaf9658303239d3c05c4a59fe93613a185d527bcc6f37d2f660d61"
+  },
+  "childImages": [
+    {
+      "path": ".github/workflows/pr-performance-observation.yml",
+      "bytes": 3461,
+      "sha256": "778ce7e6356bd4b67e578f94291877e942e53a43841232e41514d2f5aa5da320"
+    },
+    {
+      "path": ".product-artifact-reader/README.md",
+      "bytes": 9684,
+      "sha256": "cc2a1fa5f87238514e37a90e030071250d040e1a5fe9408246ed26af6b2909b4"
+    },
+    {
+      "path": ".product-artifact-reader/absolute-deadline.test.ts",
+      "bytes": 8268,
+      "sha256": "440d60d70c77b432085a06be91af2a2369d2c0ae9937a674102bf3b51d0c8e05"
+    },
+    {
+      "path": ".product-artifact-reader/archive.ts",
+      "bytes": 13336,
+      "sha256": "f49989da5647d8f49b511ae88aa4c47dcde4eb7cf85069d93d7d9f38d855a9d7"
+    },
+    {
+      "path": ".product-artifact-reader/elf.ts",
+      "bytes": 9905,
+      "sha256": "96a5d908ebea367014e99f84cf3a5b7224aadb97500bb154761125c8396a33ae"
+    },
+    {
+      "path": ".product-artifact-reader/fixtures.ts",
+      "bytes": 10316,
+      "sha256": "ca88e94b215091b325d22bbf5b65ef4b3e5d46612e10f2692ea940c09a0bb159"
+    },
+    {
+      "path": ".product-artifact-reader/reader-controls.test.ts",
+      "bytes": 18739,
+      "sha256": "6f3b8d43cd218cbd101d67849f66780449568d7d3b234f50b582779ffb76dbcc"
+    },
+    {
+      "path": ".product-artifact-reader/state.ts",
+      "bytes": 5321,
+      "sha256": "0969e281bc73c1d58ed524a76e57439b8ffb11775c2e2008bfb8a3e2f857f80f"
+    },
+    {
+      "path": ".product-artifact-reader/transport.ts",
+      "bytes": 7023,
+      "sha256": "1acf0a399346eda0ffd207d8923f98cf002050942e84221c7585c1dc79280d78"
+    },
+    {
+      "path": ".product-diagnostics/capture-process.ts",
+      "bytes": 6181,
+      "sha256": "6f21832aaa439026361b4de63e5846b70024e558d5ce16da9ad763bb02a4b50c"
+    },
+    {
+      "path": ".qualification/formatter-audit/verify-absolute-controls.ts",
+      "bytes": 1311,
+      "sha256": "7a91bfcc94e63e2408238db7d067a592d5535494679c5fa5537970e281f15727"
+    }
+  ],
+  "inverse": [
+    {
+      "from": "88b4894bd8d36e344844e6e9d5d0a40e4708890a",
+      "to": "20a5b431abc5365d11535641980a05de2ba88f95",
+      "tree": "8b4eb71d8ad2d6842916aa0351bb17cbb492a189",
+      "patchBytes": 56148,
+      "patchSha256": "dfba23ef17d8f957d1722363d32a3dbc53f081c9c6b9429b8e83f98c152058d4"
+    },
+    {
+      "from": "20a5b431abc5365d11535641980a05de2ba88f95",
+      "to": "1e23441018613e0b4b9008050e723aea9b8eae0f",
+      "tree": "2333821c51a175859514ab3d1ed9fce2ddb72441",
+      "patchBytes": 174595,
+      "patchSha256": "2b809b3432a8eb56add87fbf0a45e4724dda8335d75847873858d1852731e31c"
+    },
+    {
+      "from": "1e23441018613e0b4b9008050e723aea9b8eae0f",
+      "to": "12d1bbc3166e314522775e3af721cc6906a65125",
+      "tree": "828ce2781cda1867146a4c9aff0c618c84c404c6",
+      "patchBytes": 12770,
+      "patchSha256": "c4ab873aa2cb32cc5c39e8c59d200042e380d0a734a3ec0e8b7fc27d9abd70fb"
+    }
+  ],
+  "reusedSource": "4508508e94f49f332a20d2c8cca5f04489e2d026",
+  "reusedImages": [
+    {
+      "path": ".product-diagnostics/capture-process.ts",
+      "bytes": 6181,
+      "sha256": "6f21832aaa439026361b4de63e5846b70024e558d5ce16da9ad763bb02a4b50c"
+    },
+    {
+      "path": ".product-artifact-reader/absolute-deadline.test.ts",
+      "bytes": 8268,
+      "sha256": "440d60d70c77b432085a06be91af2a2369d2c0ae9937a674102bf3b51d0c8e05"
+    },
+    {
+      "path": ".qualification/formatter-audit/verify-absolute-controls.ts",
+      "bytes": 1311,
+      "sha256": "7a91bfcc94e63e2408238db7d067a592d5535494679c5fa5537970e281f15727"
+    }
+  ],
+  "oldKernelUnchanged": [
+    {
+      "path": ".product-diagnostics/README.md",
+      "bytes": 9987,
+      "sha256": "46a8e9db2302ccc4886099be2865dc77eddb99f9734686472ac5e464378e8dc0"
+    },
+    {
+      "path": ".product-diagnostics/codegen.json",
+      "bytes": 7785,
+      "sha256": "d98cf0202433bae9b1ea93b1b7adbcd8b2cd155eb244eddf223aee4e8541d1e7"
+    },
+    {
+      "path": ".product-diagnostics/common.ts",
+      "bytes": 6306,
+      "sha256": "05725f838c5a5defd993077ddd06f8d556d0a357ff6e599a34bad34f87cec481"
+    },
+    {
+      "path": ".product-diagnostics/contract.ts",
+      "bytes": 8405,
+      "sha256": "30a1b42a9a2fbe26c927817200b295e0d069603812bd3b1195235fb558234dbe"
+    },
+    {
+      "path": ".product-diagnostics/controls.test.ts",
+      "bytes": 15215,
+      "sha256": "6b2c8b19465bcec55478e9ac90e1dae07f4431096222cbcb418f0803fc19c37c"
+    },
+    {
+      "path": ".product-diagnostics/fx4.json",
+      "bytes": 20732,
+      "sha256": "85de19999097be01e0004bd40b230eb5ea03d7051c21b47ede1078405db6e710"
+    },
+    {
+      "path": ".product-diagnostics/package.ts",
+      "bytes": 442,
+      "sha256": "5c61cd760f788c8a3c66c0fc1fb874a59d734c4708931409f402b3602ec74947"
+    },
+    {
+      "path": ".product-diagnostics/process-fixture.ts",
+      "bytes": 1609,
+      "sha256": "d17131d363ff45b0389d3517c3baa14be08cc0634973aae15763204c47bed848"
+    },
+    {
+      "path": ".product-diagnostics/run-codegen.ts",
+      "bytes": 7916,
+      "sha256": "27896d7c49ffdf6388896f3537bda104ae1b0618536021a5eea7ee8e93e62b57"
+    },
+    {
+      "path": ".product-diagnostics/run-fx4.ts",
+      "bytes": 4068,
+      "sha256": "86d3f533b48da644cf2e7bfbf6f96347f9fc6301740b9f48cad65b668c9ba42c"
+    },
+    {
+      "path": ".product-diagnostics/stream-output.ts",
+      "bytes": 2897,
+      "sha256": "c3c2a7123b12cf4054cf1e12925ef4d1fab89892432074d4ee408e2b7170e929"
+    },
+    {
+      "path": ".product-diagnostics/tsconfig.json",
+      "bytes": 156,
+      "sha256": "0df5648ade2ee3847d5a63c280653e21f54e352aa70931f7db15c201f44117c5"
+    },
+    {
+      "path": ".product-diagnostics/verify-controls.ts",
+      "bytes": 1937,
+      "sha256": "ac9794a58a1150b093f9743c510e99587c2c0eef6e27a67e21b1d6768c7314cf"
+    }
+  ],
+  "locks": [
+    {
+      "path": "Cargo.lock",
+      "bytes": 133130,
+      "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941"
+    },
+    {
+      "path": "crates/vize_incremental/providers/graph/Cargo.lock",
+      "bytes": 47549,
+      "sha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282"
+    },
+    {
+      "path": "editors/zed/Cargo.lock",
+      "bytes": 20547,
+      "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726"
+    },
+    {
+      "path": "tests/formal/creusot/Cargo.lock",
+      "bytes": 7508,
+      "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
+    }
+  ],
+  "allFivePoliciesAnd29And34ManifestsAndCountsAndThreeVARefusalsUnchanged": true,
+  "caps": {
+    "zipMiB": 400,
+    "oneElfMiB": 448,
+    "unusedTextMiB": 32,
+    "protocolMiB": 64,
+    "totalMiB": 944,
+    "chunkBytes": 65536,
+    "zipAttemptSeconds": 180,
+    "metadataAttemptSeconds": 10,
+    "readelfSeconds": 30,
+    "workMinutes": 25,
+    "jobMinutes": 30,
+    "reserveMinutes": 5
+  },
+  "localVerification": {
+    "strictTypeScript": "PASS",
+    "format": "PASS",
+    "actionlint": "PASS",
+    "diff": "PASS",
+    "initialInert": {
+      "path": "/tmp/vize-product-artifact-reader-absolute-controls-initial-20261203.tap",
+      "sha256": "997748b8a335711f4309bad27c9227e2093b7d33eb75fd2a66e598e1cf2437c6",
+      "tests": 13,
+      "passed": 13,
+      "failed": 0,
+      "scope": "before final optional-helper/guard wiring; never substituted for final attempt"
+    },
+    "finalInert": {
+      "path": "/tmp/vize-product-artifact-reader-absolute-controls-final-20261203.tap",
+      "sha256": "9f6ef4801f5a296d5ec1e11793a234ef406a3c57e5c70c354c91cd3807c62abb",
+      "tests": 13,
+      "passed": 8,
+      "failed": 5,
+      "reason": "ENOSPC on tiny fixture writes; named guard correctly refused",
+      "state": "HOLD"
+    },
+    "linuxActual15And5": "UNRUN on Darwin; both exact guards mandatory before any hosted archive"
+  },
+  "newArtifactDownloadOrProductCompilerBackendOrRustInvocations": 0,
+  "old20aAndMacTransportFailuresAndPerformanceSizeHoldsRetained": true
+}

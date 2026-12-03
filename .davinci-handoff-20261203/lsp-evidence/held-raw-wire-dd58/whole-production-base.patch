@@ -1,0 +1,1653 @@
+diff --git a/tests/tooling/lsp-session-observation.test.ts b/tests/tooling/lsp-session-observation.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..6cf591d76c10ae2d5566412d3044a7009d3bb7ea
+--- /dev/null
++++ b/tests/tooling/lsp-session-observation.test.ts
+@@ -0,0 +1,348 @@
++/** Simulated streams/events only; these controls never spawn a product/native/OS child. */
++import assert from "node:assert/strict";
++import { EventEmitter } from "node:events";
++import {
++  spawn,
++  type ChildProcessWithoutNullStreams,
++  type SpawnOptionsWithoutStdio,
++} from "node:child_process";
++import { PassThrough } from "node:stream";
++import { test } from "node:test";
++import {
++  attachLspObservation as attachSourceObservation,
++  beforeObservedLspSpawn,
++  observeLspClientFrame,
++  sessionObservationFaults,
++  type LspSessionObservation,
++  type ObservableLspProcess,
++} from "./support/lsp/session-observation.ts";
++
++class SimulatedProcess extends EventEmitter implements ObservableLspProcess {
++  readonly pid = 12345;
++  readonly stdout = new PassThrough();
++  readonly stderr = new PassThrough();
++}
++function attachLspObservation(child: ObservableLspProcess, observer?: LspSessionObservation): void {
++  attachSourceObservation(child, observer, process.hrtime.bigint());
++}
++function observation(changes: Partial<LspSessionObservation> = {}): LspSessionObservation {
++  return {
++    beforeSpawn: () => {},
++    spawned: () => {},
++    client: () => {},
++    server: () => {},
++    stderr: () => {},
++    processError: () => {},
++    closed: () => {},
++    ...changes,
++  };
++}
++
++test("actual ChildProcess types fit the readonly observer input without a cast or child launch", () => {
++  const typed: (child: ChildProcessWithoutNullStreams, observer?: LspSessionObservation) => void =
++    attachSourceObservation;
++  assert.equal(typeof typed, "function");
++});
++test("evaluated all-pipe spawn options retain the original non-null stream return type without execution", () => {
++  const typed: (
++    command: string,
++    args: string[],
++    options: SpawnOptionsWithoutStdio,
++  ) => ChildProcessWithoutNullStreams = spawn;
++  assert.equal(typeof typed, "function");
++});
++
++test("absent observation leaves the existing streams and lifecycle listeners untouched", () => {
++  const child = new SimulatedProcess();
++  beforeObservedLspSpawn();
++  attachLspObservation(child);
++  observeLspClientFrame(child, "original");
++  assert.equal(child.listenerCount("close"), 0);
++  assert.equal(child.stdout.listenerCount("data"), 0);
++  assert.equal(child.stderr.listenerCount("data"), 0);
++});
++test("actual monotonic hook clocks and closed code/signal are exposed in event order", () => {
++  const rows: Array<{ stage: string; ns: bigint }> = [];
++  const observer = observation({
++    beforeSpawn: (ns) => {
++      rows.push({ stage: "before", ns });
++    },
++    spawned: (value) => {
++      assert.equal(value.pid, 12345);
++      rows.push({ stage: "spawn", ns: value.ns });
++    },
++    client: (_, ns) => {
++      rows.push({ stage: "client", ns });
++    },
++    server: (_, ns) => {
++      rows.push({ stage: "server", ns });
++    },
++    closed: (value) => {
++      assert.equal(value.code, 0);
++      assert.equal(value.signal, null);
++      rows.push({ stage: "close", ns: value.ns });
++    },
++  });
++  const child = new SimulatedProcess();
++  beforeObservedLspSpawn(observer);
++  attachLspObservation(child, observer);
++  observeLspClientFrame(child, "request");
++  child.stdout.emit("data", Buffer.from("response"));
++  child.emit("close", 0, null);
++  assert.deepEqual(
++    rows.map((row) => row.stage),
++    ["before", "spawn", "client", "server", "close"],
++  );
++  for (let index = 1; index < rows.length; index += 1)
++    assert(rows[index]!.ns >= rows[index - 1]!.ns);
++  assert.deepEqual(sessionObservationFaults(observer), []);
++});
++test("private server/stderr buffer copies protect every byte seen by original listeners", () => {
++  const child = new SimulatedProcess(),
++    observer = observation({
++      server: (bytes) => {
++        assert.equal(bytes.byteOffset, 0);
++        assert.equal(bytes.buffer.byteLength, bytes.byteLength);
++        new Uint8Array(bytes.buffer).fill(0);
++      },
++      stderr: (bytes) => {
++        assert.equal(bytes.byteOffset, 0);
++        assert.equal(bytes.buffer.byteLength, bytes.byteLength);
++        new Uint8Array(bytes.buffer).fill(0);
++      },
++    });
++  attachLspObservation(child, observer);
++  const actualServer: Buffer[] = [],
++    actualStderr: Buffer[] = [];
++  child.stdout.on("data", (bytes: Buffer) => actualServer.push(Buffer.from(bytes)));
++  child.stderr.on("data", (bytes: Buffer) => actualStderr.push(Buffer.from(bytes)));
++  const server = Buffer.from([0, 255, 239, 187, 191, 10]),
++    stderr = Buffer.from("original stderr\r\n");
++  child.stdout.emit("data", server);
++  child.stderr.emit("data", stderr);
++  assert.deepEqual(actualServer, [server]);
++  assert.deepEqual(actualStderr, [stderr]);
++  assert.equal(server[1], 255);
++  assert.deepEqual(sessionObservationFaults(observer), []);
++});
++test("client observation receives exact UTF8 bytes without mutation of the original string write", () => {
++  const child = new SimulatedProcess(),
++    rows: Buffer[] = [],
++    original = "Content-Length: 8\r\n\r\n雪\ud800",
++    observer = observation({
++      client: (bytes) => {
++        rows.push(Buffer.from(bytes));
++        assert.equal(bytes.byteOffset, 0);
++        assert.equal(bytes.buffer.byteLength, bytes.byteLength);
++        new Uint8Array(bytes.buffer).fill(0);
++      },
++    });
++  attachLspObservation(child, observer);
++  observeLspClientFrame(child, original);
++  assert.deepEqual(rows, [Buffer.from(original, "utf8")]);
++  assert(original.endsWith("雪\ud800"));
++  assert.deepEqual(sessionObservationFaults(observer), []);
++});
++test("spawn intent is supplied after pre-spawn callback work and retained separately from delivery", () => {
++  const child = new SimulatedProcess();
++  let callbackFinished = 0n,
++    recorded = 0n,
++    delivered = 0n;
++  const observer = observation({
++    beforeSpawn: () => {
++      callbackFinished = process.hrtime.bigint();
++    },
++    spawned: (value) => {
++      recorded = value.spawnIntentNs;
++      delivered = value.ns;
++    },
++  });
++  beforeObservedLspSpawn(observer);
++  const intent = process.hrtime.bigint();
++  attachSourceObservation(child, observer, intent);
++  assert.equal(recorded, intent);
++  assert(recorded >= callbackFinished);
++  assert(delivered >= intent);
++  assert.deepEqual(sessionObservationFaults(observer), []);
++});
++test("missing and future intent clocks fail observation without fabricating a timestamp", () => {
++  for (const intent of [undefined, process.hrtime.bigint() + 1000000000000n]) {
++    const child = new SimulatedProcess();
++    let delivered = false,
++      core = false;
++    const observer = observation({
++      spawned: () => {
++        delivered = true;
++      },
++    });
++    attachSourceObservation(child, observer, intent);
++    child.stdout.on("data", () => {
++      core = true;
++    });
++    child.stdout.emit("data", Buffer.from("original"));
++    assert.equal(delivered, false);
++    assert.equal(core, true);
++    assert.equal(sessionObservationFaults(observer)[0]!.stage, "spawned");
++  }
++});
++test("each exposed byte buffer has a distinct exact-size backing store", () => {
++  const stores: ArrayBufferLike[] = [],
++    child = new SimulatedProcess(),
++    observer = observation({
++      client: (bytes) => {
++        stores.push(bytes.buffer);
++      },
++      server: (bytes) => {
++        stores.push(bytes.buffer);
++      },
++      stderr: (bytes) => {
++        stores.push(bytes.buffer);
++      },
++    });
++  attachLspObservation(child, observer);
++  observeLspClientFrame(child, "one");
++  observeLspClientFrame(child, "two");
++  child.stdout.emit("data", Buffer.from("srv"));
++  child.stderr.emit("data", Buffer.from("err"));
++  assert.equal(new Set(stores).size, 4);
++  assert(stores.every((store) => store.byteLength === 3));
++});
++test("all synchronous observer failures retain identity while original events keep running", () => {
++  const error = new Error("observer failure"),
++    fail = () => {
++      throw error;
++    },
++    observer = observation({
++      beforeSpawn: fail,
++      spawned: fail,
++      client: fail,
++      server: fail,
++      stderr: fail,
++      processError: fail,
++      closed: fail,
++    });
++  const child = new SimulatedProcess(),
++    core: string[] = [];
++  beforeObservedLspSpawn(observer);
++  attachLspObservation(child, observer);
++  child.stdout.on("data", () => core.push("server"));
++  child.stderr.on("data", () => core.push("stderr"));
++  child.once("error", () => core.push("error"));
++  child.once("close", () => core.push("close"));
++  observeLspClientFrame(child, "request");
++  core.push("write");
++  child.stdout.emit("data", Buffer.from("server"));
++  child.stderr.emit("data", Buffer.from("stderr"));
++  child.emit("error", new Error("original error"));
++  child.emit("close", 1, "SIGTERM");
++  assert.deepEqual(core, ["write", "server", "stderr", "error", "close"]);
++  const faults = sessionObservationFaults(observer);
++  assert.equal(faults.length, 7);
++  for (const fault of faults) assert.equal(fault.firstError, error);
++});
++test("undefined thrown values stay present and repeated faults keep bounded per-stage metadata", () => {
++  const child = new SimulatedProcess(),
++    observer = observation({
++      client: () => {
++        throw undefined;
++      },
++    });
++  attachLspObservation(child, observer);
++  for (let index = 0; index < 1000; index += 1) observeLspClientFrame(child, "request");
++  const faults = sessionObservationFaults(observer);
++  assert.equal(faults.length, 1);
++  assert.equal(faults[0]!.occurrences, 1000);
++  assert(Object.hasOwn(faults[0]!, "firstError"));
++  assert.equal(faults[0]!.firstError, undefined);
++});
++test("observer identity snapshots are immutable and preserve the original native error", () => {
++  const error = new Error("original native error"),
++    child = new SimulatedProcess(),
++    observer = observation({
++      spawned: (value) => {
++        Object.assign(value, { pid: -1 });
++      },
++      processError: (value) => {
++        Object.assign(value, { message: "mutated" });
++      },
++    });
++  attachLspObservation(child, observer);
++  let original: Error | undefined;
++  child.once("error", (value: Error) => {
++    original = value;
++  });
++  child.emit("error", error);
++  assert.equal(original, error);
++  assert.equal(error.message, "original native error");
++  assert.equal(sessionObservationFaults(observer).length, 2);
++});
++test("duplicate attachment and cross-process reuse fail observation without extra listeners", () => {
++  const first = new SimulatedProcess(),
++    second = new SimulatedProcess(),
++    observer = observation();
++  attachLspObservation(first, observer);
++  const listeners = first.stdout.listenerCount("data");
++  attachLspObservation(first, observer);
++  attachLspObservation(second, observer);
++  assert.equal(first.stdout.listenerCount("data"), listeners);
++  assert.equal(second.stdout.listenerCount("data"), 0);
++  assert.equal(sessionObservationFaults(observer)[0]!.occurrences, 2);
++});
++test("fault snapshots cannot clear or overwrite the owner's retained original fault", () => {
++  const observer = observation({
++    beforeSpawn: () => {
++      throw new Error("retained");
++    },
++  });
++  beforeObservedLspSpawn(observer);
++  const first = sessionObservationFaults(observer);
++  assert.throws(() => Object.assign(first[0]!, { occurrences: 0 }));
++  first.slice().pop();
++  assert.equal(sessionObservationFaults(observer)[0]!.occurrences, 1);
++});
++test("asynchronous observer callbacks are refused immediately and their rejection is contained", async () => {
++  const child = new SimulatedProcess(),
++    observer = observation({
++      client: async () => {
++        throw new Error("async observer failure");
++      },
++    });
++  attachLspObservation(child, observer);
++  observeLspClientFrame(child, "original");
++  assert.equal(sessionObservationFaults(observer).length, 1);
++  await Promise.resolve();
++  await Promise.resolve();
++  assert.equal(sessionObservationFaults(observer)[0]!.occurrences, 2);
++});
++test("private non-UTF8 data stays literal and callback failure cannot change event delivery", () => {
++  const child = new SimulatedProcess(),
++    captured: Buffer[] = [],
++    observer = observation({
++      server: (bytes) => {
++        captured.push(bytes);
++        throw new Error("after capture");
++      },
++    });
++  attachLspObservation(child, observer);
++  const bytes = Buffer.from([255, 0, 128]),
++    seen: Buffer[] = [];
++  child.stdout.on("data", (value: Buffer) => seen.push(value));
++  child.stdout.emit("data", bytes);
++  assert.deepEqual(captured, [bytes]);
++  assert.deepEqual(seen, [bytes]);
++  assert.notEqual(captured[0], bytes);
++  assert.equal(sessionObservationFaults(observer)[0]!.stage, "server");
++});
++test("attempted writes after actual close remain observable until the original client settles", () => {
++  const child = new SimulatedProcess(),
++    bytes: Buffer[] = [],
++    observer = observation({
++      client: (value) => {
++        bytes.push(value);
++      },
++    });
++  attachLspObservation(child, observer);
++  child.emit("close", 0, null);
++  observeLspClientFrame(child, "late original attempted write");
++  assert.deepEqual(bytes, [Buffer.from("late original attempted write")]);
++});
+diff --git a/tests/tooling/lsp-session-raw-capture.test.ts b/tests/tooling/lsp-session-raw-capture.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..e53b788306676e9549b9079905748021222a2f38
+--- /dev/null
++++ b/tests/tooling/lsp-session-raw-capture.test.ts
+@@ -0,0 +1,572 @@
++import assert from "node:assert/strict";
++import { createHash } from "node:crypto";
++import { execFileSync } from "node:child_process";
++import { EventEmitter } from "node:events";
++import fs from "node:fs";
++import os from "node:os";
++import path from "node:path";
++import { PassThrough } from "node:stream";
++import test, { type TestContext } from "node:test";
++import { RawWireCapture, writeAll } from "./support/lsp/session-raw-capture.ts";
++import {
++  attachLspObservation,
++  beforeObservedLspSpawn,
++  observeLspClientFrame,
++  sessionObservationFaults,
++  type LspObservationFault,
++} from "./support/lsp/session-observation.ts";
++
++const sha = (bytes: Uint8Array): string => createHash("sha256").update(bytes).digest("hex");
++function root(t: TestContext): string {
++  const directory = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "lsp-raw-control-"));
++  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
++  return directory;
++}
++function capture(t: TestContext): RawWireCapture {
++  return new RawWireCapture(path.join(root(t), "raw"));
++}
++function start(value: RawWireCapture): void {
++  value.observation.beforeSpawn(1n);
++  value.observation.spawned({ pid: 123, ns: 3n, spawnIntentNs: 2n });
++}
++function close(value: RawWireCapture, ns = 20n, code: number | null = 0): void {
++  value.observation.closed({ pid: 123, ns, code, signal: null });
++}
++function seal(value: RawWireCapture, faults: readonly LspObservationFault[] = []) {
++  return value.seal(true, faults, Date.now() + 10_000);
++}
++function read(value: RawWireCapture, file: string): Buffer {
++  return fs.readFileSync(path.join(value.directory, file));
++}
++class Child extends EventEmitter {
++  readonly pid = 456;
++  readonly stdout = new PassThrough();
++  readonly stderr = new PassThrough();
++}
++
++test("partial FD writes preserve every byte and reject non-progress", () => {
++  const source = Buffer.from([0, 0xff, 0xc3, 0x28, 10]),
++    parts: Buffer[] = [];
++  writeAll(0, source, (_fd, bytes, offset, length) => {
++    const count = Math.min(2, length);
++    parts.push(Buffer.from(bytes.subarray(offset, offset + count)));
++    return count;
++  });
++  assert.deepEqual(Buffer.concat(parts), source);
++  for (const result of [0, -1, Number.NaN, 1.5, 6])
++    assert.throws(() => writeAll(0, source, () => result), /positive write progress/);
++});
++
++test("opaque bytes, empty chunks, clocks and nonzero status are retained without product admission", (t) => {
++  const value = capture(t);
++  start(value);
++  const a = Buffer.from([0xff, 0, 0xc3, 0x28]),
++    b = Buffer.from([10, 0xfe]);
++  value.observation.client(Buffer.from("frame"), 4n);
++  value.observation.server(a, 5n);
++  value.observation.server(Buffer.alloc(0), 6n);
++  value.observation.stderr(b, 7n);
++  close(value, 8n, 124);
++  const result = seal(value);
++  assert(result.rawCustodyComplete);
++  assert.equal(result.productOutcomeAdmitted, false);
++  assert.equal(result.qualification, false);
++  assert.equal(result.direct.code, 124);
++  assert.equal(result.direct.spawnIntentNs, "2");
++  assert.deepEqual(read(value, "server.bin"), a);
++  assert.deepEqual(read(value, "stderr.bin"), b);
++  assert.equal(result.chunkRows, 4);
++  const rows: unknown[] = read(value, "chunks.jsonl")
++    .toString("utf8")
++    .trim()
++    .split("\n")
++    .map((line) => JSON.parse(line) as unknown);
++  assert.deepEqual(rows, [
++    { sequence: 1, stream: "client", start: 0, end: 5, ns: "4" },
++    { sequence: 2, stream: "server", start: 0, end: 4, ns: "5" },
++    { sequence: 3, stream: "server", start: 4, end: 4, ns: "6" },
++    { sequence: 4, stream: "stderr", start: 0, end: 2, ns: "7" },
++  ]);
++});
++
++test("actual hook order writes raw bytes and direct status before original listeners; late client cleanup survives", (t) => {
++  const value = capture(t),
++    child = new Child();
++  beforeObservedLspSpawn(value.observation);
++  attachLspObservation(child, value.observation, process.hrtime.bigint());
++  const opaque = Buffer.from([0xff, 0, 0xfe]);
++  child.stdout.on("data", (bytes: Buffer) => assert.deepEqual(read(value, "server.bin"), bytes));
++  child.once("close", () => {
++    assert.equal(
++      (JSON.parse(read(value, "direct-status.json").toString("utf8")) as { code: number }).code,
++      7,
++    );
++    assert.throws(() => value.seal(false, [], Date.now() + 10_000), /audit must settle/);
++  });
++  observeLspClientFrame(child, "original request");
++  child.stdout.write(opaque);
++  child.emit("close", 7, null);
++  observeLspClientFrame(child, "original finally write after close");
++  const result = seal(value, sessionObservationFaults(value.observation));
++  assert(result.rawCustodyComplete);
++  assert.equal(result.direct.pid, child.pid);
++  assert.deepEqual(read(value, "server.bin"), opaque);
++  assert.equal(
++    read(value, "client.bin").toString("utf8"),
++    "original requestoriginal finally write after close",
++  );
++});
++
++test("raw FD recording has no original supplemental 16 MiB capture cap", (t) => {
++  const value = capture(t);
++  start(value);
++  const bytes = Buffer.alloc(16 * 1024 * 1024 + 17, 0xa5);
++  value.observation.server(bytes, 4n);
++  close(value);
++  const result = seal(value);
++  assert(result.rawCustodyComplete);
++  assert.equal(fs.statSync(path.join(value.directory, "server.bin")).size, bytes.length);
++  assert.equal(sha(read(value, "server.bin")), sha(bytes));
++});
++
++test("capture accepts genuinely short writes for both opaque bytes and chunk metadata", (t) => {
++  const value = new RawWireCapture(path.join(root(t), "raw"), (fd, bytes, offset, length) =>
++    fs.writeSync(fd, bytes, offset, Math.min(2, length)),
++  );
++  start(value);
++  value.observation.client(Buffer.from("abcdefg"), 4n);
++  close(value);
++  assert(seal(value).rawCustodyComplete);
++  assert.equal(read(value, "client.bin").toString("utf8"), "abcdefg");
++});
++
++test("raw write failure stays a capture refusal while the original hook caller proceeds", (t) => {
++  const value = new RawWireCapture(path.join(root(t), "raw"), () => 0),
++    child = new Child();
++  beforeObservedLspSpawn(value.observation);
++  attachLspObservation(child, value.observation, process.hrtime.bigint());
++  let originalProceeded = false;
++  observeLspClientFrame(child, "must be retained");
++  originalProceeded = true;
++  child.emit("close", 0, null);
++  const result = seal(value, sessionObservationFaults(value.observation));
++  assert(originalProceeded);
++  assert(!result.rawCustodyComplete);
++  assert(result.hookFaults.some((fault) => fault.stage === "client"));
++  assert(result.faults.some((fault) => fault.stage === "verify-client"));
++  assert.equal(fs.statSync(path.join(value.directory, "client.bin")).size, 0);
++  assert(fs.existsSync(path.join(value.directory, "direct-status.json")));
++});
++
++test("partial write followed by failure retains the actual prefix and refuses complete custody", (t) => {
++  let first = true;
++  const value = new RawWireCapture(path.join(root(t), "raw"), (fd, bytes, offset) => {
++    if (first) {
++      first = false;
++      return fs.writeSync(fd, bytes, offset, 2);
++    }
++    throw new Error("synthetic ENOSPC");
++  });
++  start(value);
++  assert.throws(() => value.observation.client(Buffer.from("abcdef"), 4n), /ENOSPC/);
++  close(value);
++  assert(!seal(value).rawCustodyComplete);
++  assert.equal(read(value, "client.bin").toString("utf8"), "ab");
++});
++
++for (const file of [
++  "client.bin",
++  "chunks.jsonl",
++  "intent.json",
++  "process-start.json",
++  "direct-status.json",
++]) {
++  test(`retained corruption of ${file} refuses custody and keeps the physical bytes`, (t) => {
++    const value = capture(t);
++    start(value);
++    value.observation.client(Buffer.from("frame"), 4n);
++    close(value);
++    fs.appendFileSync(path.join(value.directory, file), Buffer.from([0xff]));
++    assert(!seal(value).rawCustodyComplete);
++    assert.equal(read(value, file).at(-1), 0xff);
++  });
++}
++
++test("same-byte replacement of a stream cannot replace original FD identity", (t) => {
++  const value = capture(t);
++  start(value);
++  value.observation.server(Buffer.from("payload"), 4n);
++  close(value);
++  const file = path.join(value.directory, "server.bin"),
++    bytes = read(value, "server.bin");
++  fs.renameSync(file, file + ".original");
++  fs.writeFileSync(file, bytes);
++  const result = seal(value);
++  assert(!result.rawCustodyComplete);
++  assert(result.faults.some((fault) => fault.stage === "verify-server"));
++  assert.deepEqual(fs.readFileSync(file + ".original"), bytes);
++});
++
++test("raw file mode changes cannot silently alter capture custody", (t) => {
++  const value = capture(t);
++  start(value);
++  close(value);
++  fs.chmodSync(path.join(value.directory, "server.bin"), 0o640);
++  const result = seal(value);
++  assert(!result.rawCustodyComplete);
++  assert(result.faults.some((fault) => fault.stage === "verify-server"));
++});
++
++test("fresh directory and raw FD permissions are retained", (t) => {
++  const value = capture(t);
++  start(value);
++  close(value);
++  assert(seal(value).rawCustodyComplete);
++  assert.equal(fs.statSync(value.directory).mode & 0o777, 0o700);
++  for (const name of [
++    "client.bin",
++    "server.bin",
++    "stderr.bin",
++    "chunks.jsonl",
++    "direct-status.json",
++    "custody.json",
++  ])
++    assert.equal(fs.statSync(path.join(value.directory, name)).mode & 0o777, 0o600);
++});
++
++test("symlink substitution refuses raw custody without following the link", (t) => {
++  const value = capture(t);
++  start(value);
++  value.observation.stderr(Buffer.from("stderr"), 4n);
++  close(value);
++  const file = path.join(value.directory, "stderr.bin");
++  fs.renameSync(file, file + ".original");
++  fs.symlinkSync(file + ".original", file);
++  assert(!seal(value).rawCustodyComplete);
++  assert(fs.lstatSync(file).isSymbolicLink());
++});
++
++test("hash deadline exhaustion retains raw/status and fails without an unbounded stream read", (t) => {
++  const value = capture(t);
++  start(value);
++  value.observation.server(Buffer.from([0xff]), 4n);
++  close(value);
++  const result = value.seal(true, [], Date.now() - 1);
++  assert(!result.rawCustodyComplete);
++  for (const label of ["client", "server", "stderr", "chunks"])
++    assert(result.faults.some((fault) => fault.stage === `verify-${label}`));
++  assert.deepEqual(read(value, "server.bin"), Buffer.from([0xff]));
++  assert(fs.existsSync(path.join(value.directory, "direct-status.json")));
++});
++
++test("observer failure ledger independently refuses otherwise exact raw custody", (t) => {
++  const value = capture(t);
++  start(value);
++  close(value);
++  const result = seal(value, [
++    { stage: "client", firstError: new Error("hook failure"), occurrences: 1 },
++  ]);
++  assert(!result.rawCustodyComplete);
++  assert.equal(result.faults.length, 0);
++  assert.equal(result.hookFaults.length, 1);
++});
++
++test("premature seal leaves descriptors alive until actual close and original settlement", (t) => {
++  const value = capture(t);
++  start(value);
++  assert.throws(() => seal(value), /stdio-close/);
++  value.observation.server(Buffer.from("after premature seal"), 4n);
++  close(value);
++  assert.throws(() => value.seal(false, [], Date.now() + 10_000), /audit must settle/);
++  value.observation.client(Buffer.from("finally"), 21n);
++  assert(seal(value).rawCustodyComplete);
++  assert.throws(() => seal(value));
++});
++
++test("missing actual spawn and nonmonotonic/post-close pipe events cannot qualify", (t) => {
++  const missing = capture(t);
++  close(missing);
++  assert(!seal(missing).rawCustodyComplete);
++  const value = capture(t);
++  start(value);
++  value.observation.server(Buffer.from("ok"), 4n);
++  assert.throws(() => value.observation.client(Buffer.from("bad clock"), 3n), /monotonic/);
++  close(value);
++  assert.throws(() => value.observation.server(Buffer.from("bad late"), 21n), /stdio close/);
++  const result = seal(value);
++  assert(!result.rawCustodyComplete);
++  assert.equal(result.faults.length, 2);
++  assert.equal(read(value, "server.bin").toString("utf8"), "ok");
++});
++
++test("spawn failure evidence preserves primitive error and null PID/direct status without success credit", (t) => {
++  const value = capture(t);
++  value.observation.beforeSpawn(1n);
++  value.observation.spawned({ pid: null, ns: 3n, spawnIntentNs: 2n });
++  value.observation.processError({ name: "Error", message: "spawn ENOENT" }, 4n);
++  value.observation.closed({ pid: null, code: -2, signal: null, ns: 5n });
++  const result = seal(value);
++  assert(result.rawCustodyComplete);
++  assert.equal(result.direct.pid, null);
++  assert.equal(result.productOutcomeAdmitted, false);
++  assert.deepEqual(JSON.parse(read(value, "process-error.json").toString("utf8")) as unknown, {
++    name: "Error",
++    message: "spawn ENOENT",
++    ns: "4",
++  });
++});
++
++test("process-error corruption also refuses otherwise exact raw custody", (t) => {
++  const value = capture(t);
++  start(value);
++  value.observation.processError({ name: "Error", message: "original error" }, 4n);
++  close(value);
++  fs.appendFileSync(path.join(value.directory, "process-error.json"), "changed");
++  const result = seal(value);
++  assert(!result.rawCustodyComplete);
++  assert(!result.processErrorPersisted);
++});
++
++test("fresh physical directory is mandatory and original files are never overwritten", (t) => {
++  const parent = root(t),
++    existing = path.join(parent, "existing");
++  fs.mkdirSync(existing);
++  fs.writeFileSync(path.join(existing, "server.bin"), "original");
++  assert.throws(() => new RawWireCapture(existing), /fresh owned/);
++  assert.equal(fs.readFileSync(path.join(existing, "server.bin"), "utf8"), "original");
++  const link = path.join(parent, "link");
++  fs.symlinkSync(parent, link);
++  assert.throws(() => new RawWireCapture(path.join(link, "raw")), /physical parent/);
++});
++
++for (const file of ["server.bin", "direct-status.json"]) {
++  test(`FIFO substitution of ${file} refuses before a blocking content open`, (t) => {
++    const value = capture(t);
++    start(value);
++    value.observation.server(Buffer.from("original"), 4n);
++    close(value);
++    const target = path.join(value.directory, file);
++    fs.renameSync(target, target + ".original");
++    execFileSync("/usr/bin/mkfifo", [target], { timeout: 1000 });
++    assert(fs.lstatSync(target).isFIFO());
++    const result = seal(value);
++    assert(!result.rawCustodyComplete);
++    assert(fs.lstatSync(target).isFIFO());
++    assert(
++      result.faults.some(
++        (fault) =>
++          fault.stage === (file === "server.bin" ? "verify-server" : "verify-direct-status.json"),
++      ),
++    );
++  });
++  test(`FIFO raced in after ${file} pre-lstat is nonblocking and refused by post-open fstat`, (t) => {
++    const value = capture(t);
++    start(value);
++    value.observation.server(Buffer.from("original"), 4n);
++    close(value);
++    const target = path.join(value.directory, file),
++      actual = fs.openSync;
++    let substituted = false;
++    t.mock.method(fs, "openSync", (name: fs.PathLike, flags: fs.OpenMode, mode?: fs.Mode) => {
++      if (name === target && typeof flags === "number" && !substituted) {
++        substituted = true;
++        fs.renameSync(target, target + ".original");
++        execFileSync("/usr/bin/mkfifo", [target], { timeout: 1000 });
++        assert(
++          (flags & fs.constants.O_NONBLOCK) !== 0,
++          "raced FIFO open must not block the control itself",
++        );
++      }
++      return actual(name, flags, mode);
++    });
++    const result = seal(value);
++    assert(substituted);
++    assert(!result.rawCustodyComplete);
++    assert(fs.lstatSync(target).isFIFO());
++    assert(
++      result.faults.some(
++        (fault) =>
++          fault.stage === (file === "server.bin" ? "verify-server" : "verify-direct-status.json"),
++      ),
++    );
++  });
++}
++
++test("replaced ancestor refuses every content open and custody write through that namespace", (t) => {
++  const parent = root(t),
++    holder = path.join(parent, "holder");
++  fs.mkdirSync(holder);
++  const value = new RawWireCapture(path.join(holder, "raw"));
++  start(value);
++  close(value);
++  fs.renameSync(holder, holder + ".original");
++  fs.mkdirSync(holder + ".external");
++  fs.mkdirSync(path.join(holder + ".external", "raw"));
++  fs.symlinkSync(holder + ".external", holder);
++  let opens = 0;
++  const intercepted = t.mock.method(fs, "openSync", () => {
++    opens += 1;
++    throw new Error("forbidden refused-namespace content open");
++  });
++  const result = seal(value);
++  intercepted.mock.restore();
++  assert(!result.rawCustodyComplete);
++  assert(!result.custodyFilePersisted);
++  assert.equal(opens, 0);
++  assert.deepEqual(fs.readdirSync(path.join(holder + ".external", "raw")), []);
++  assert(fs.existsSync(path.join(holder + ".original", "raw", "direct-status.json")));
++});
++
++for (const stage of ["spawn", "error", "close"]) {
++  test(`callback ${stage} metadata refuses a replaced raw directory before creating external files`, (t) => {
++    const value = capture(t);
++    if (stage === "spawn") value.observation.beforeSpawn(1n);
++    else start(value);
++    const moved = value.directory + ".original",
++      outside = value.directory + ".external";
++    fs.renameSync(value.directory, moved);
++    fs.mkdirSync(outside);
++    fs.symlinkSync(outside, value.directory);
++    if (stage === "spawn")
++      assert.throws(
++        () => value.observation.spawned({ pid: 123, ns: 3n, spawnIntentNs: 2n }),
++        /physical directory identity/,
++      );
++    if (stage === "error")
++      assert.throws(
++        () => value.observation.processError({ name: "Error", message: "original" }, 4n),
++        /physical directory identity/,
++      );
++    assert.throws(() => close(value), /physical directory identity/);
++    value.observation.client(Buffer.from("original finally bytes"), 21n);
++    const result = seal(value);
++    assert(!result.rawCustodyComplete);
++    assert(!result.custodyFilePersisted);
++    assert.deepEqual(fs.readdirSync(outside), []);
++    assert.equal(fs.readFileSync(path.join(moved, "client.bin"), "utf8"), "original finally bytes");
++  });
++}
++
++test("callback refuses a symlinked ancestor even when the final directory inode is unchanged", (t) => {
++  const parent = root(t),
++    holder = path.join(parent, "holder");
++  fs.mkdirSync(holder);
++  const value = new RawWireCapture(path.join(holder, "raw"));
++  start(value);
++  fs.renameSync(holder, holder + ".moved");
++  fs.symlinkSync(holder + ".moved", holder);
++  assert.throws(() => close(value), /physical directory identity/);
++  assert(!seal(value).rawCustodyComplete);
++  assert(!fs.existsSync(path.join(holder + ".moved", "raw", "direct-status.json")));
++});
++
++/** A real read is performed first, then the deterministic clock advances at the selected IO boundary. */
++function afterRead(
++  t: TestContext,
++  effect: (fd: number, result: number, requested: number) => void,
++): void {
++  const actual = fs.readSync;
++  function intercepted(
++    fd: number,
++    buffer: NodeJS.ArrayBufferView,
++    offset: number,
++    length: number,
++    position: fs.ReadPosition | null,
++  ): number;
++  function intercepted(
++    fd: number,
++    buffer: NodeJS.ArrayBufferView,
++    options?: fs.ReadOptions,
++  ): number;
++  function intercepted(
++    fd: number,
++    buffer: NodeJS.ArrayBufferView,
++    offsetOrOptions?: number | fs.ReadOptions,
++    length?: number,
++    position?: fs.ReadPosition | null,
++  ): number {
++    const result =
++      typeof offsetOrOptions === "number"
++        ? actual(
++            fd,
++            buffer,
++            offsetOrOptions,
++            length ?? buffer.byteLength - offsetOrOptions,
++            position ?? null,
++          )
++        : actual(fd, buffer, offsetOrOptions);
++    effect(fd, result, length ?? buffer.byteLength);
++    return result;
++  }
++  t.mock.method(fs, "readSync", intercepted);
++}
++
++for (const target of ["direct-status.json", "chunks.jsonl"]) {
++  test(`deadline advancing at ${target} final EOF cannot return complete custody`, (t) => {
++    let now = 100;
++    const value = new RawWireCapture(path.join(root(t), "raw"), undefined, () => now);
++    start(value);
++    value.observation.server(Buffer.from("raw"), 4n);
++    close(value);
++    const inode = fs.statSync(path.join(value.directory, target), { bigint: true }).ino;
++    afterRead(t, (fd, result) => {
++      if (result === 0 && fs.fstatSync(fd, { bigint: true }).ino === inode) now = 200;
++    });
++    const result = value.seal(true, [], 200);
++    assert(!result.rawCustodyComplete);
++    assert(
++      result.faults.some(
++        (fault) =>
++          fault.stage ===
++          (target === "chunks.jsonl" ? "verify-chunks" : "verify-direct-status.json"),
++      ),
++    );
++    assert.equal(result.sealReturnedAtMs, 200);
++  });
++}
++
++test("deadline crossing during receipt persistence cannot leave a positive disk snapshot or returned admission", (t) => {
++  const directory = path.join(root(t), "raw");
++  const value = new RawWireCapture(directory, undefined, () =>
++    fs.existsSync(path.join(directory, "custody.json")) ? 200 : 100,
++  );
++  start(value);
++  close(value);
++  const result = value.seal(true, [], 200);
++  assert(!result.rawCustodyComplete);
++  assert(result.custodyFilePersisted);
++  assert(result.faults.some((fault) => fault.stage === "final-deadline"));
++  const disk: unknown = JSON.parse(read(value, "custody.json").toString("utf8"));
++  assert.equal((disk as { rawCustodyComplete: unknown }).rawCustodyComplete, false);
++});
++
++test("successful raw custody requires post-persistence return; disk snapshot remains nonadmitting", (t) => {
++  const value = capture(t);
++  start(value);
++  close(value);
++  const result = seal(value);
++  assert(result.rawCustodyComplete && result.custodyFilePersisted);
++  assert(
++    result.sealReturnedAtMs !== null && result.sealReturnedAtMs < result.verificationDeadlineMs,
++  );
++  const disk: unknown = JSON.parse(read(value, "custody.json").toString("utf8"));
++  assert.equal((disk as { rawCustodyComplete: unknown }).rawCustodyComplete, false);
++});
++
++test("metadata verification requests at most expected length plus one byte", (t) => {
++  const value = capture(t);
++  start(value);
++  close(value);
++  const file = path.join(value.directory, "direct-status.json"),
++    size = fs.statSync(file).size;
++  const inode = fs.statSync(file, { bigint: true }).ino;
++  let witnessed = false;
++  afterRead(t, (fd, _result, requested) => {
++    if (fs.fstatSync(fd, { bigint: true }).ino === inode) {
++      witnessed = true;
++      assert(requested <= size + 1);
++    }
++  });
++  assert(seal(value).rawCustodyComplete);
++  assert(witnessed);
++});
+diff --git a/tests/tooling/support/lsp/session-observation.ts b/tests/tooling/support/lsp/session-observation.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..dbc822d539ae16b5a65b4ac861c0b47838f4ca7f
+--- /dev/null
++++ b/tests/tooling/support/lsp/session-observation.ts
+@@ -0,0 +1,151 @@
++/** Passive test transport hooks; no additional process, request, wait or product authority. */
++import type { Readable } from "node:stream";
++
++export interface ObservableLspProcess {
++  readonly pid?: number | undefined;
++  readonly stdout: Readable;
++  readonly stderr: Readable;
++  once(
++    event: "close",
++    listener: (code: number | null, signal: NodeJS.Signals | null) => void,
++  ): unknown;
++  once(event: "error", listener: (error: Error) => void): unknown;
++}
++export interface LspSessionObservation {
++  readonly beforeSpawn: (ns: bigint) => void;
++  readonly spawned: (
++    identity: Readonly<{ pid: number | null; ns: bigint; spawnIntentNs: bigint }>,
++  ) => void;
++  readonly client: (bytes: Buffer, ns: bigint) => void;
++  readonly server: (bytes: Buffer, ns: bigint) => void;
++  readonly stderr: (bytes: Buffer, ns: bigint) => void;
++  readonly processError: (value: Readonly<{ name: string; message: string }>, ns: bigint) => void;
++  readonly closed: (
++    value: Readonly<{
++      pid: number | null;
++      code: number | null;
++      signal: NodeJS.Signals | null;
++      ns: bigint;
++    }>,
++  ) => void;
++}
++type Stage =
++  | "before-spawn"
++  | "spawned"
++  | "client"
++  | "server"
++  | "stderr"
++  | "process-error"
++  | "closed";
++export interface LspObservationFault {
++  readonly stage: Stage;
++  readonly firstError: unknown;
++  readonly occurrences: number;
++}
++type MutableFault = { stage: Stage; firstError: unknown; occurrences: number };
++const observations = new WeakMap<ObservableLspProcess, LspSessionObservation>();
++const owners = new WeakMap<LspSessionObservation, ObservableLspProcess>();
++const faults = new WeakMap<LspSessionObservation, Map<Stage, MutableFault>>();
++
++function recordFault(observation: LspSessionObservation, stage: Stage, error: unknown): void {
++  let rows = faults.get(observation);
++  if (!rows) {
++    rows = new Map();
++    faults.set(observation, rows);
++  }
++  const existing = rows.get(stage);
++  if (existing) existing.occurrences += 1;
++  else rows.set(stage, { stage, firstError: error, occurrences: 1 });
++}
++function observe(observation: LspSessionObservation, stage: Stage, action: () => unknown): void {
++  try {
++    const result = action();
++    if (
++      result instanceof Promise ||
++      (result !== null &&
++        typeof result === "object" &&
++        "then" in result &&
++        typeof result.then === "function")
++    ) {
++      recordFault(observation, stage, new Error("LSP observation callbacks must be synchronous"));
++      void Promise.resolve(result).catch((error: unknown) =>
++        recordFault(observation, stage, error),
++      );
++    }
++  } catch (error) {
++    recordFault(observation, stage, error);
++  }
++}
++/** At most seven fault records; synchronous throws retain the original first thrown value. */
++export function sessionObservationFaults(
++  observation: LspSessionObservation,
++): readonly LspObservationFault[] {
++  return [...(faults.get(observation)?.values() ?? [])].map((row) => Object.freeze({ ...row }));
++}
++export function beforeObservedLspSpawn(observation?: LspSessionObservation): void {
++  if (!observation) return;
++  const ns = process.hrtime.bigint();
++  observe(observation, "before-spawn", () => observation.beforeSpawn(ns));
++}
++/** Register before the original capture/parser listeners, without receiving stdin/kill authority. */
++export function attachLspObservation(
++  child: ObservableLspProcess,
++  observation?: LspSessionObservation,
++  spawnIntentNs?: bigint,
++): void {
++  if (!observation) return;
++  if (observations.has(child) || owners.has(observation)) {
++    recordFault(
++      observation,
++      "spawned",
++      new Error("one observer attachment per original LSP process and observer"),
++    );
++    return;
++  }
++  observations.set(child, observation);
++  owners.set(observation, child);
++  const ns = process.hrtime.bigint();
++  observe(observation, "spawned", () => {
++    if (typeof spawnIntentNs !== "bigint" || spawnIntentNs <= 0n || spawnIntentNs > ns)
++      throw new Error("actual pre-spawn intent clock required");
++    return observation.spawned(Object.freeze({ pid: child.pid ?? null, ns, spawnIntentNs }));
++  });
++  for (const stream of ["server", "stderr"] as const) {
++    const readable = stream === "server" ? child.stdout : child.stderr;
++    readable.on("data", (chunk: Buffer) => {
++      const ns = process.hrtime.bigint();
++      observe(observation, stream, () => {
++        if (!Buffer.isBuffer(chunk)) throw new Error("original raw LSP chunks must remain Buffers");
++        return observation[stream](privateBytes(chunk), ns);
++      });
++    });
++  }
++  child.once("error", (error) => {
++    const ns = process.hrtime.bigint();
++    observe(observation, "process-error", () =>
++      observation.processError(Object.freeze({ name: error.name, message: error.message }), ns),
++    );
++  });
++  child.once("close", (code, signal) => {
++    const ns = process.hrtime.bigint();
++    observe(observation, "closed", () =>
++      observation.closed(Object.freeze({ pid: child.pid ?? null, code, signal, ns })),
++    );
++  });
++}
++/** Copy the exact original UTF8 frame; observer mutation cannot change the following real write. */
++export function observeLspClientFrame(child: ObservableLspProcess, frame: string): void {
++  const observation = observations.get(child);
++  if (!observation) return;
++  const ns = process.hrtime.bigint();
++  observe(observation, "client", () =>
++    observation.client(privateBytes(Buffer.from(frame, "utf8")), ns),
++  );
++}
++
++/** An exposed .buffer must own only these bytes, never Node's pooled backing store. */
++function privateBytes(bytes: Uint8Array): Buffer {
++  const result = Buffer.from(new ArrayBuffer(bytes.byteLength));
++  result.set(bytes);
++  return result;
++}
+diff --git a/tests/tooling/support/lsp/session-process.ts b/tests/tooling/support/lsp/session-process.ts
+index 168eae14210ee44bd9d9a9412b253434ea0dbdad..c7525dbde43d6040bdb3c0d6e6ad798314d8050f 100644
+--- a/tests/tooling/support/lsp/session-process.ts
++++ b/tests/tooling/support/lsp/session-process.ts
+@@ -1,15 +1,26 @@
+ import assert from "node:assert/strict";
+-import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
++import {
++  spawn,
++  type ChildProcessWithoutNullStreams,
++  type SpawnOptionsWithoutStdio,
++} from "node:child_process";
+ import path from "node:path";
+ import { resolveVizeLaunchCommand, type VerifiedLspLaunch } from "./launch.ts";
+ import { root } from "./paths.ts";
+ import { verifyPublishedLaunch, type VerifiedPublishedLspLaunch } from "./published-launch.ts";
+ import { sourceLspRuntimeEnvironment } from "./runtime-environment.ts";
++import {
++  beforeObservedLspSpawn,
++  attachLspObservation,
++  observeLspClientFrame,
++  type LspSessionObservation,
++} from "./session-observation.ts";
+ 
+ export type BoundLspSession = {
+   repoRoot: string;
+   binary: string;
+   published?: PublishedSessionBinding;
++  observation?: LspSessionObservation;
+ };
+ 
+ export type PublishedSessionBinding = {
+@@ -30,7 +41,13 @@ const baselines = new WeakMap<ChildProcessWithoutNullStreams, BaselineObserver>(
+ export function spawnBoundLspSessionProcess(
+   binding: BoundLspSession,
+ ): ChildProcessWithoutNullStreams {
+-  return spawnLspSessionProcess(binding.repoRoot, true, binding.binary, binding.published);
++  return spawnLspSessionProcess(
++    binding.repoRoot,
++    true,
++    binding.binary,
++    binding.published,
++    binding.observation,
++  );
+ }
+ 
+ /** Reuse the existing launch and version probe; capture never starts another server. */
+@@ -39,6 +56,7 @@ export function spawnLspSessionProcess(
+   sourceRequired = process.env.VIZE_LSP_REQUIRE_SOURCE_BUILD === "1",
+   envBinary = process.env.VIZE_LSP_BIN,
+   published?: PublishedSessionBinding,
++  observation?: LspSessionObservation,
+ ): ChildProcessWithoutNullStreams {
+   let verified: VerifiedLspLaunch | VerifiedPublishedLspLaunch | undefined;
+   const resolveStarted = process.hrtime.bigint();
+@@ -76,11 +94,15 @@ export function spawnLspSessionProcess(
+     ? undefined
+     : newBaselineObserver(repoRoot, verified as VerifiedLspLaunch | undefined, resolveLaunchMs);
+   baseline?.beforeSpawn();
+-  const child = spawn(command, args, {
++  const options: SpawnOptionsWithoutStdio = {
+     cwd: repoRoot,
+     env: published ? process.env : sourceLspRuntimeEnvironment(repoRoot),
+     stdio: ["pipe", "pipe", "pipe"],
+-  });
++  };
++  beforeObservedLspSpawn(observation);
++  const spawnIntentNs = observation ? process.hrtime.bigint() : undefined;
++  const child = spawn(command, args, options);
++  attachLspObservation(child, observation, spawnIntentNs);
+   if (baseline) {
+     baselines.set(child, baseline);
+     baseline.attach(child);
+@@ -97,6 +119,7 @@ export function spawnLspSessionProcess(
+ 
+ /** The recorded bytes are exactly the existing client's single write, including batches. */
+ export function recordLspClientWire(child: ChildProcessWithoutNullStreams, frame: string): void {
++  observeLspClientFrame(child, frame);
+   captures.get(child)?.append("client", Buffer.from(frame, "utf8"));
+   baselines.get(child)?.append("client", Buffer.from(frame, "utf8"));
+ }
+diff --git a/tests/tooling/support/lsp/session-raw-capture.ts b/tests/tooling/support/lsp/session-raw-capture.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..af57d5ae61b8dfe443db9787ec17e441960be8ea
+--- /dev/null
++++ b/tests/tooling/support/lsp/session-raw-capture.ts
+@@ -0,0 +1,477 @@
++/** Driver-only opaque FD custody. No product decoding or outcome/qualification authority. */
++import assert from "node:assert/strict";
++import { createHash, type Hash } from "node:crypto";
++import fs from "node:fs";
++import path from "node:path";
++import type { LspObservationFault, LspSessionObservation } from "./session-observation.ts";
++
++type Stream = "client" | "server" | "stderr";
++type Label = Stream | "chunks";
++type Writer = (fd: number, bytes: Buffer, offset: number, length: number) => number;
++const streams: readonly Stream[] = ["client", "server", "stderr"];
++const labels: readonly Label[] = [...streams, "chunks"];
++const systemWrite: Writer = (fd, bytes, offset, length) => fs.writeSync(fd, bytes, offset, length);
++export function writeAll(fd: number, bytes: Buffer, writer: Writer = systemWrite): void {
++  let offset = 0;
++  while (offset < bytes.length) {
++    const written = writer(fd, bytes, offset, bytes.length - offset);
++    assert(
++      Number.isSafeInteger(written) && written > 0 && written <= bytes.length - offset,
++      "raw FD must make bounded positive write progress",
++    );
++    offset += written;
++  }
++}
++function durable(file: string, bytes: Buffer): void {
++  const fd = fs.openSync(file, "wx", 0o600);
++  try {
++    writeAll(fd, bytes);
++    fs.fsyncSync(fd);
++  } finally {
++    fs.closeSync(fd);
++  }
++}
++const json = (value: unknown): Buffer => Buffer.from(JSON.stringify(value) + "\n");
++interface Fault {
++  stage: string;
++  error: unknown;
++  count: number;
++}
++interface Count {
++  observed: number;
++  hash: Hash;
++}
++interface Identity {
++  dev: bigint;
++  ino: bigint;
++  mode: bigint;
++}
++interface DirectoryIdentity {
++  path: string;
++  identity: Identity;
++}
++function physicalDirectories(directory: string): DirectoryIdentity[] {
++  const names: string[] = [];
++  for (let current = directory; ; current = path.dirname(current)) {
++    names.unshift(current);
++    if (current === path.dirname(current)) break;
++  }
++  // Walk from the physical root: refuse each symlink before considering any descendant.
++  return names.map((name) => {
++    const identity = fs.lstatSync(name, { bigint: true });
++    assert(identity.isDirectory(), "physical directory ancestors required");
++    return { path: name, identity };
++  });
++}
++function sameIdentity(actual: Identity, expected: Identity): boolean {
++  return (
++    actual.dev === expected.dev && actual.ino === expected.ino && actual.mode === expected.mode
++  );
++}
++type Close = Parameters<LspSessionObservation["closed"]>[0];
++
++export class RawWireCapture {
++  readonly directory: string;
++  readonly observation: LspSessionObservation;
++  private readonly writer: Writer;
++  private readonly fds = new Map<Label, number>();
++  private readonly identities = new Map<Label, Identity>();
++  private readonly counts = new Map<Label, Count>();
++  private readonly faults = new Map<string, Fault>();
++  private readonly directories: readonly DirectoryIdentity[];
++  private readonly now: () => number;
++  private direct: Close | null = null;
++  private directBytes: Buffer | null = null;
++  private startBytes: Buffer | null = null;
++  private errorBytes: Buffer | null = null;
++  private readonly intentBytes: Buffer;
++  private prehook: bigint | null = null;
++  private intent: bigint | null = null;
++  private lastClock = -1n;
++  private sequence = 0;
++  private sealed = false;
++
++  /** Writer/clock injection is only for controls; the actual consumer must use both defaults. */
++  constructor(directory: string, writer: Writer = systemWrite, now: () => number = Date.now) {
++    this.writer = writer;
++    this.now = now;
++    this.directory = path.resolve(directory);
++    assert.equal(this.directory, directory);
++    assert.equal(
++      fs.realpathSync(path.dirname(directory)),
++      path.dirname(directory),
++      "physical parent required",
++    );
++    const ancestors = physicalDirectories(path.dirname(directory));
++    assert(!fs.existsSync(directory), "fresh owned raw directory required");
++    fs.mkdirSync(directory, { mode: 0o700 });
++    this.directories = [
++      ...ancestors,
++      { path: directory, identity: fs.lstatSync(directory, { bigint: true }) },
++    ];
++    this.intentBytes = json({
++      schema: "vize.lsp.raw-fd-intent.v1",
++      createdAtMs: Date.now(),
++      pid: process.pid,
++      streams,
++      meaning: "original attempted client writes and actual server/stderr chunks; no decoding",
++      qualification: false,
++    });
++    try {
++      for (const label of labels) {
++        const fd = fs.openSync(this.file(label), "wx", 0o600);
++        this.fds.set(label, fd);
++        this.identities.set(label, fs.fstatSync(fd, { bigint: true }));
++        this.counts.set(label, { observed: 0, hash: createHash("sha256") });
++      }
++      this.saveMetadata("intent.json", this.intentBytes);
++    } catch (error) {
++      for (const fd of this.fds.values()) {
++        try {
++          fs.closeSync(fd);
++        } catch {
++          /* Setup failed before any server admission. */
++        }
++      }
++      throw error;
++    }
++    this.observation = {
++      beforeSpawn: (ns) =>
++        this.guard("prehook", () => {
++          this.clock(ns);
++          assert.equal(this.prehook, null);
++          this.prehook = ns;
++        }),
++      spawned: (value) =>
++        this.guard("spawn", () => {
++          this.clock(value.ns);
++          assert(
++            this.prehook !== null &&
++              value.spawnIntentNs >= this.prehook &&
++              value.spawnIntentNs <= value.ns,
++          );
++          assert.equal(this.intent, null);
++          this.intent = value.spawnIntentNs;
++          this.startBytes = json({
++            pid: value.pid,
++            spawnIntentNs: value.spawnIntentNs.toString(),
++            callbackNs: value.ns.toString(),
++            prehookNs: this.prehook.toString(),
++          });
++          this.saveMetadata("process-start.json", this.startBytes);
++        }),
++      client: (bytes, ns) => this.guard("client", () => this.append("client", bytes, ns)),
++      server: (bytes, ns) => this.guard("server", () => this.append("server", bytes, ns)),
++      stderr: (bytes, ns) => this.guard("stderr", () => this.append("stderr", bytes, ns)),
++      processError: (value, ns) =>
++        this.guard("process-error", () => {
++          this.clock(ns);
++          this.errorBytes = json({ ...value, ns: ns.toString() });
++          this.saveMetadata("process-error.json", this.errorBytes);
++        }),
++      closed: (value) =>
++        this.guard("close", () => {
++          this.clock(value.ns);
++          assert.equal(this.direct, null);
++          this.direct = value;
++          this.directBytes = json({
++            pid: value.pid,
++            code: value.code,
++            signal: value.signal,
++            closeNs: value.ns.toString(),
++            spawnIntentNs: this.intent?.toString() ?? null,
++            countsAtClose: Object.fromEntries(
++              streams.map((stream) => [stream, this.counts.get(stream)?.observed]),
++            ),
++          });
++          // Original capture/parser close listeners run only after this synchronous FD write.
++          this.saveMetadata("direct-status.json", this.directBytes);
++        }),
++    };
++  }
++
++  private file(label: Label): string {
++    return path.join(this.directory, label === "chunks" ? "chunks.jsonl" : `${label}.bin`);
++  }
++  private assertOwnedDirectory(): void {
++    for (const entry of this.directories) {
++      const actual = fs.lstatSync(entry.path, { bigint: true });
++      assert(
++        actual.isDirectory() && sameIdentity(actual, entry.identity),
++        "owned physical directory identity required",
++      );
++    }
++  }
++  private saveMetadata(name: string, bytes: Buffer): void {
++    this.assertOwnedDirectory();
++    durable(path.join(this.directory, name), bytes);
++  }
++  private assertDeadline(deadlineMs: number): void {
++    const now = this.now();
++    assert(
++      Number.isSafeInteger(now) && now < deadlineMs,
++      "post-packet verification deadline exhausted",
++    );
++  }
++  private openRegular(file: string, expected?: Identity): number {
++    this.assertOwnedDirectory();
++    const before = fs.lstatSync(file, { bigint: true });
++    assert(
++      before.isFile() && (expected === undefined || sameIdentity(before, expected)),
++      "original regular file required",
++    );
++    // O_NONBLOCK prevents blocking on a FIFO raced in before the subsequent fstat refusal.
++    const fd = fs.openSync(
++      file,
++      fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK,
++    );
++    try {
++      const actual = fs.fstatSync(fd, { bigint: true });
++      assert(
++        actual.isFile() && sameIdentity(actual, before),
++        "unchanged regular file descriptor required",
++      );
++      return fd;
++    } catch (error) {
++      fs.closeSync(fd);
++      throw error;
++    }
++  }
++  private note(stage: string, error: unknown): void {
++    const prior = this.faults.get(stage);
++    if (prior) prior.count += 1;
++    else this.faults.set(stage, { stage, error, count: 1 });
++  }
++  private guard(stage: string, action: () => void): void {
++    try {
++      action();
++    } catch (error) {
++      this.note(stage, error);
++      throw error;
++    }
++  }
++  private clock(ns: bigint): void {
++    assert(!this.sealed, "cannot observe after original audit settlement/seal");
++    assert(ns >= 0n && ns >= this.lastClock, "monotonic original observation clock required");
++    this.lastClock = ns;
++  }
++  private writeObserved(label: Label, bytes: Buffer): void {
++    const count = this.counts.get(label),
++      fd = this.fds.get(label);
++    assert(count && fd !== undefined);
++    assert(Number.isSafeInteger(count.observed + bytes.length), "exact raw byte count required");
++    count.observed += bytes.length;
++    count.hash.update(bytes);
++    writeAll(fd, bytes, this.writer);
++  }
++  private append(stream: Stream, bytes: Buffer, ns: bigint): void {
++    this.clock(ns);
++    if (stream !== "client")
++      assert.equal(this.direct, null, "actual pipe data cannot follow stdio close");
++    const count = this.counts.get(stream);
++    assert(count);
++    const start = count.observed;
++    this.writeObserved(stream, bytes);
++    this.writeObserved(
++      "chunks",
++      json({ sequence: ++this.sequence, stream, start, end: count.observed, ns: ns.toString() }),
++    );
++  }
++
++  private retainedMetadata(name: string, expected: Buffer | null, deadlineMs: number): boolean {
++    try {
++      this.assertDeadline(deadlineMs);
++      assert(expected, `observed ${name} required`);
++      const fd = this.openRegular(path.join(this.directory, name));
++      try {
++        const stat = fs.fstatSync(fd);
++        assert(stat.isFile() && stat.size === expected.length);
++        const bytes = Buffer.alloc(expected.length + 1);
++        let offset = 0;
++        while (offset < bytes.length) {
++          this.assertDeadline(deadlineMs);
++          const length = fs.readSync(fd, bytes, offset, bytes.length - offset, null);
++          this.assertDeadline(deadlineMs);
++          if (length === 0) break;
++          offset += length;
++        }
++        assert.equal(offset, expected.length);
++        assert.deepEqual(bytes.subarray(0, offset), expected);
++        this.assertDeadline(deadlineMs);
++      } finally {
++        fs.closeSync(fd);
++      }
++      return true;
++    } catch (error) {
++      this.note(`verify-${name}`, error);
++      return false;
++    }
++  }
++
++  /** Caller must bind actual original audit/finally settlement and the SAME hook-module fault ledger. */
++  seal(originalSettled: boolean, hookFaults: readonly LspObservationFault[], deadlineMs: number) {
++    assert(originalSettled, "original audit must settle before FD closure");
++    assert(this.direct && this.directBytes, "actual direct stdio-close observation required");
++    assert(
++      Number.isSafeInteger(deadlineMs) && deadlineMs > 0,
++      "finite explicit post-packet deadline required",
++    );
++    assert(!this.sealed);
++    this.sealed = true;
++    for (const [label, fd] of this.fds) {
++      try {
++        fs.fsyncSync(fd);
++      } catch (error) {
++        this.note(`fsync-${label}`, error);
++      }
++      try {
++        fs.closeSync(fd);
++      } catch (error) {
++        this.note(`close-${label}`, error);
++      }
++    }
++    let directoryAdmitted = false;
++    try {
++      this.assertOwnedDirectory();
++      directoryAdmitted = true;
++    } catch (error) {
++      this.note("directory-identity", error);
++    }
++    // Refusal is terminal for every content open/write through this namespace.
++    const intentRetained =
++      directoryAdmitted && this.retainedMetadata("intent.json", this.intentBytes, deadlineMs);
++    const startRetained =
++      directoryAdmitted && this.retainedMetadata("process-start.json", this.startBytes, deadlineMs);
++    const statusRetained =
++      directoryAdmitted &&
++      this.retainedMetadata("direct-status.json", this.directBytes, deadlineMs);
++    const errorRetained =
++      directoryAdmitted &&
++      (this.errorBytes === null ||
++        this.retainedMetadata("process-error.json", this.errorBytes, deadlineMs));
++    const rows: Record<string, unknown> = {};
++    for (const label of labels) {
++      const count = this.counts.get(label),
++        identity = this.identities.get(label);
++      assert(count && identity);
++      const expected = count.hash.digest("hex"),
++        file = this.file(label);
++      if (!directoryAdmitted) {
++        rows[label] = {
++          file,
++          observedBytes: count.observed,
++          observedSha256: expected,
++          complete: false,
++          namespaceRefused: true,
++        };
++        continue;
++      }
++      try {
++        this.assertDeadline(deadlineMs);
++        const fd = this.openRegular(file, identity),
++          hash = createHash("sha256");
++        let actualBytes = 0;
++        try {
++          const buffer = Buffer.alloc(64 * 1024);
++          for (;;) {
++            this.assertDeadline(deadlineMs);
++            const length = fs.readSync(fd, buffer, 0, buffer.length, null);
++            this.assertDeadline(deadlineMs);
++            if (length === 0) break;
++            hash.update(buffer.subarray(0, length));
++            actualBytes += length;
++          }
++        } finally {
++          fs.closeSync(fd);
++        }
++        const actualSha = hash.digest("hex");
++        this.assertDeadline(deadlineMs);
++        rows[label] = {
++          file,
++          dev: identity.dev.toString(),
++          ino: identity.ino.toString(),
++          mode: identity.mode.toString(),
++          bytes: actualBytes,
++          sha256: actualSha,
++          observedBytes: count.observed,
++          observedSha256: expected,
++        };
++        assert.equal(actualBytes, count.observed);
++        assert.equal(actualSha, expected);
++      } catch (error) {
++        this.note(`verify-${label}`, error);
++        rows[label] ??= {
++          file,
++          observedBytes: count.observed,
++          observedSha256: expected,
++          complete: false,
++        };
++      }
++    }
++    const faultRows = () =>
++      [...this.faults.values()].map((fault) => ({
++        stage: fault.stage,
++        count: fault.count,
++        error:
++          fault.error instanceof Error
++            ? { name: fault.error.name, message: fault.error.message }
++            : { thrownType: typeof fault.error },
++      }));
++    const value = {
++      schema: "vize.lsp.raw-fd-custody.v2",
++      originalSettled,
++      intentPersisted: intentRetained,
++      processStartPersisted: startRetained,
++      directStatusPersisted: statusRetained,
++      processErrorPersisted: errorRetained,
++      direct: {
++        pid: this.direct.pid,
++        code: this.direct.code,
++        signal: this.direct.signal,
++        closeNs: this.direct.ns.toString(),
++        spawnIntentNs: this.intent?.toString() ?? null,
++      },
++      files: rows,
++      chunkRows: this.sequence,
++      faults: faultRows(),
++      hookFaults: hookFaults.map((fault) => ({
++        stage: fault.stage,
++        occurrences: fault.occurrences,
++      })),
++      // The disk snapshot never grants admission before its own persistence finishes.
++      rawCustodyComplete: false,
++      custodyFilePersisted: false,
++      sealReturnedAtMs: null as number | null,
++      verificationDeadlineMs: deadlineMs,
++      productOutcomeAdmitted: false,
++      qualification: false,
++    };
++    if (directoryAdmitted) {
++      try {
++        try {
++          this.assertDeadline(deadlineMs);
++        } catch (error) {
++          this.note("final-deadline", error);
++        }
++        this.saveMetadata("custody.json", json(value));
++        value.custodyFilePersisted = true;
++      } catch (error) {
++        this.note("custody-persistence", error);
++      }
++    }
++    const returnedAtMs = this.now();
++    value.sealReturnedAtMs = returnedAtMs;
++    if (!Number.isSafeInteger(returnedAtMs) || returnedAtMs >= deadlineMs)
++      this.note("final-deadline", new Error("post-packet verification deadline exhausted"));
++    value.faults = faultRows();
++    value.rawCustodyComplete =
++      value.custodyFilePersisted &&
++      intentRetained &&
++      startRetained &&
++      statusRetained &&
++      errorRetained &&
++      value.faults.length === 0 &&
++      hookFaults.length === 0;
++    return value;
++  }
++}

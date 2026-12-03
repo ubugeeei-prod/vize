@@ -1,0 +1,36 @@
+{
+  "sameBaselineBinary": true,
+  "baseSource": "96a067b03dae28c6ffdd7aec7d90b604a9a16219",
+  "candidateBRun": false,
+  "sameClientBytes": true,
+  "clientSha256": "eb66e8df984667ead973073d7cd1f908874496cd2f42cc5fb6a6405f5575de8b",
+  "clientRequests": 18,
+  "serverMessageCounts": [
+    29,
+    29
+  ],
+  "fullNotificationStreamsEqual": true,
+  "fullResponseStreamsEqual": true,
+  "fullPhasePacketsEqual": true,
+  "globalOrderedStreamsEqual": false,
+  "lcsUnmatchedA1": [
+    {
+      "index": 14,
+      "id": null,
+      "method": "textDocument/publishDiagnostics",
+      "version": 4,
+      "sha256": "e7c6b539fabce2688c32f5786a5030302daf10caa53ce01c41450b65f6ade190"
+    }
+  ],
+  "lcsUnmatchedA2": [
+    {
+      "index": 16,
+      "id": null,
+      "method": "textDocument/publishDiagnostics",
+      "version": 4,
+      "sha256": "e7c6b539fabce2688c32f5786a5030302daf10caa53ce01c41450b65f6ade190"
+    }
+  ],
+  "firstCause": "frozen global server-order gate rejects baseline A/A notification-vs-response interleaving; no candidate was admitted",
+  "normalizationOrOracleChanges": 0
+}

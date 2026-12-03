@@ -1,0 +1,243 @@
+{
+  "sourceCount": 39,
+  "uniqueWorkflowsRead": 163,
+  "sources": [
+    {
+      "lane": "original-workspace",
+      "sha": "3974e5cbbc21e573efa641463369811664cf4f74",
+      "tree": "2a5ca9c67485cd368943968edede278e9f9be063",
+      "ref": "refs/heads/handoff/davinci-20261203/original-workspace"
+    },
+    {
+      "lane": "central-ci",
+      "sha": "e508e947d46d959870693db54540aa40829c22ec",
+      "tree": "acd0be4d16f9d7fde9b1e9232e0176fc39cb53ee",
+      "ref": "refs/heads/handoff/davinci-20261203/central-ci"
+    },
+    {
+      "lane": "tsrx-driver",
+      "sha": "21f8eb177f5b6c68bb21147a98c02b2da5be9b32",
+      "tree": "8387a3e97c19da3e6ed798f769bbafcb0f86823c",
+      "ref": "refs/heads/handoff/davinci-20261203/tsrx-driver"
+    },
+    {
+      "lane": "tsrx-product",
+      "sha": "5194bd36ce3e19b2d42041028095b97b40ab7ee3",
+      "tree": "c51d73c7ad58ad9306724da6bd0ab92b1a981682",
+      "ref": "refs/heads/handoff/davinci-20261203/tsrx-product"
+    },
+    {
+      "lane": "tsrx-maps",
+      "sha": "94fcd7da9384be65e3a2047023ae03d849e6a65b",
+      "tree": "c0bf04f168cb9d5edf56d81671793ef4dd7e428b",
+      "ref": "refs/heads/handoff/davinci-20261203/tsrx-maps"
+    },
+    {
+      "lane": "tsrx-targets",
+      "sha": "bad0dab5a1389b0ea8d3db1f7a5d1a1fac3aae7b",
+      "tree": "0e44f9fc21f41bedfb78db581301bd820828c752",
+      "ref": "refs/heads/handoff/davinci-20261203/tsrx-targets"
+    },
+    {
+      "lane": "l3-product",
+      "sha": "5452bc76eb980a1c5ac56c2b1bd1979f071b3a1e",
+      "tree": "edc1530bc8cbaff54d98896c76e961eb98984725",
+      "ref": "refs/heads/handoff/davinci-20261203/l3-product"
+    },
+    {
+      "lane": "l3-performance-source",
+      "sha": "8c5b0d14acc046a855121e11e8613ad91953e477",
+      "tree": "d535ec2596d6c24278423a4bb852bd718da64d93",
+      "ref": "refs/heads/handoff/davinci-20261203/l3-performance-source"
+    },
+    {
+      "lane": "formatter-reader",
+      "sha": "0b300796cb253416b7928c2d3e6c60dc75ebd796",
+      "tree": "45abed56e2afdbaff808d1de00c247fb04793c6f",
+      "ref": "refs/heads/handoff/davinci-20261203/formatter-reader"
+    },
+    {
+      "lane": "artifact-reader",
+      "sha": "88b4894bd8d36e344844e6e9d5d0a40e4708890a",
+      "tree": "9bd690f78d56581ffce6878de8a98247a0f3c605",
+      "ref": "refs/heads/handoff/davinci-20261203/artifact-reader"
+    },
+    {
+      "lane": "css-upstream-controller",
+      "sha": "4543661d96c8d810c49316a2599ea43c748dd16b",
+      "tree": "b679400a79f0dce8d8ac765c8c17c8017c0af5cd",
+      "ref": "refs/heads/handoff/davinci-20261203/css-upstream-controller"
+    },
+    {
+      "lane": "jsx-callback",
+      "sha": "70bfeba225bca2c21b272f4d7dcb8d6595e07278",
+      "tree": "6f9a2ec31f93eb5ce511d1ae3ea262c1c192a2e7",
+      "ref": "refs/heads/handoff/davinci-20261203/jsx-callback"
+    },
+    {
+      "lane": "jsx-classic-harness",
+      "sha": "9e3a57569048fe291d135c8666977ddc41212544",
+      "tree": "38be055823a77459d3131876bec662bbbfb37837",
+      "ref": "refs/heads/handoff/davinci-20261203/jsx-classic-harness"
+    },
+    {
+      "lane": "patina-scoped",
+      "sha": "69c2bc217b28eef2756b456acc349bfc42358ddd",
+      "tree": "a25677cdc2c1d69550a3acff8a49c7f5d0d28fc3",
+      "ref": "refs/heads/handoff/davinci-20261203/patina-scoped"
+    },
+    {
+      "lane": "patina-controller",
+      "sha": "b9ce62a4d32186719091d168082676b9a4a11ea9",
+      "tree": "06134f640ab2a5117eed1ac91e288a8e48aeeeee",
+      "ref": "refs/heads/handoff/davinci-20261203/patina-controller"
+    },
+    {
+      "lane": "project-shipping-wip",
+      "sha": "2d237ca5ef2ce6623a4bd115617cc1a224312234",
+      "tree": "fb6bc8a19831b7183174150b90695c41412c3404",
+      "ref": "refs/heads/handoff/davinci-20261203/project-shipping-wip"
+    },
+    {
+      "lane": "project-correctness-budget-wip",
+      "sha": "7787b51c5e76fe6b86cc29ffe5cf5299400e0c98",
+      "tree": "325dbbecd924163cf92b4b58cb54ca337eb278a2",
+      "ref": "refs/heads/handoff/davinci-20261203/project-correctness-budget-wip"
+    },
+    {
+      "lane": "native-grouped",
+      "sha": "800927d4baeb51c7fbc337afb59e14398ef8d5b2",
+      "tree": "c324ebf432a64fd277c85252371872a5b045275e",
+      "ref": "refs/heads/handoff/davinci-20261203/native-grouped"
+    },
+    {
+      "lane": "native-compat",
+      "sha": "b5f1f9ac272843c7482c6bd697823bf759ca6111",
+      "tree": "98286bac0e7ba02ca83a80a1e416a4b85c0aaa92",
+      "ref": "refs/heads/handoff/davinci-20261203/native-compat"
+    },
+    {
+      "lane": "js-owned-source",
+      "sha": "9704ec4088b52dabbc0864afc951e95a10cb30e5",
+      "tree": "9255e7d2b0e375fb9a7e38e2ceecd4f148e65fa1",
+      "ref": "refs/heads/handoff/davinci-20261203/js-owned-source"
+    },
+    {
+      "lane": "normal-cli-observer",
+      "sha": "4c6ade4b6a70fc341794b4c75f0828dee4d49b2e",
+      "tree": "f3fb2bb60a0fd8a4c18f0d02c228a0625e264839",
+      "ref": "refs/heads/handoff/davinci-20261203/normal-cli-observer"
+    },
+    {
+      "lane": "js-controller",
+      "sha": "7042b6a72ee38f27ed289739e3c5a90e46b8059e",
+      "tree": "0d902dc47b7bccedb658cb60e7b3d3dec97f25fe",
+      "ref": "refs/heads/handoff/davinci-20261203/js-controller"
+    },
+    {
+      "lane": "canon-product",
+      "sha": "66fea92304b66af873932c0a77a2e8aa9cf7388f",
+      "tree": "3cdde321de6820a206f6eb3ac91f478705ffcf04",
+      "ref": "refs/heads/handoff/davinci-20261203/canon-product"
+    },
+    {
+      "lane": "canon-performance",
+      "sha": "c0f81e8fb96102a0cd2b13cb510807da8a80231c",
+      "tree": "5a7533e3c4fc288610b4654f9a8f565315e12ea4",
+      "ref": "refs/heads/handoff/davinci-20261203/canon-performance"
+    },
+    {
+      "lane": "lsp-wire",
+      "sha": "2b1e5ee9198a7f0910d52bcb5b5cdc9356f51f01",
+      "tree": "1bd023285b201f886974ae67ad2b99e87d5760be",
+      "ref": "refs/heads/handoff/davinci-20261203/lsp-wire"
+    },
+    {
+      "lane": "lsp-hooks",
+      "sha": "93b52c6641d0b9589621a71ba61d0df3ecfe5a11",
+      "tree": "44cfc91235ebb29af43a50f22ec9d882fdc7b887",
+      "ref": "refs/heads/handoff/davinci-20261203/lsp-hooks"
+    },
+    {
+      "lane": "lsp-uncached-source",
+      "sha": "33e2e9a06563117e7fa87d02cb034e7d44e333ac",
+      "tree": "9388eb74cca6b7b4123be279aedf9fdeaffc1651",
+      "ref": "refs/heads/handoff/davinci-20261203/lsp-uncached-source"
+    },
+    {
+      "lane": "patina-closed-file-wip",
+      "sha": "27da96d8c4d3a57808dbb3da93dfee795ea4bfee",
+      "tree": "cb65612ae1d22a2846d83c5d20deff53494be05f",
+      "ref": "refs/heads/handoff/davinci-20261203/patina-closed-file-wip"
+    },
+    {
+      "lane": "ci-role-source-only",
+      "sha": "4afe3259f73c32d5c272e587840cdf01a53e8fcd",
+      "tree": "1ce4a035cea42b4f9635e95c019371da33b3890d",
+      "ref": "refs/heads/handoff/davinci-20261203/ci-role-source-only"
+    },
+    {
+      "lane": "canon-correctness-controller",
+      "sha": "1bbdae94a2ebe62c14f77738c7326e1597a75889",
+      "tree": "39571bfa01c2a642d049224afd1b15085d8e3791",
+      "ref": "refs/heads/handoff/davinci-20261203/canon-correctness-controller"
+    },
+    {
+      "lane": "canon-goldens",
+      "sha": "9bd87f25f8827168960e0db5525622db0fabe478",
+      "tree": "8bb39efbe8dd8a7f1c015dabbd559e1a6224c669",
+      "ref": "refs/heads/handoff/davinci-20261203/canon-goldens"
+    },
+    {
+      "lane": "canon-guard-physical",
+      "sha": "2d7e2f0ff063d9825baa5dcfee7f354ed26f833f",
+      "tree": "8688abfc2cbc40187913b8aa7b1d9b9991c6f55a",
+      "ref": "refs/heads/handoff/davinci-20261203/canon-guard-physical"
+    },
+    {
+      "lane": "native-grouped-controller-wip",
+      "sha": "4508714e232609faffab82a0988d296e7b8f0d54",
+      "tree": "418a193fd1d95f980c2dcb35a9fc70b42a15ac02",
+      "ref": "refs/heads/handoff/davinci-20261203/native-grouped-controller-wip"
+    },
+    {
+      "lane": "native-performance-wip",
+      "sha": "ebed6763185afac540b4ee5dc918daff87fe32a8",
+      "tree": "9bb6a1ef48e39e2b73078e46cd72343c598ac393",
+      "ref": "refs/heads/handoff/davinci-20261203/native-performance-wip"
+    },
+    {
+      "lane": "jsx-controller-wip",
+      "sha": "1f12a21dce30a3f050a39fa7ad39b5f859360ac5",
+      "tree": "c330f4091c5f317727df73a7af1f724e8f1e08d3",
+      "ref": "refs/heads/handoff/davinci-20261203/jsx-controller-wip"
+    },
+    {
+      "lane": "jsx-main-composition",
+      "sha": "f1ca9a681503face108cc984af92d300e19bfd84",
+      "tree": "67b941e274cd5bc51486b748023f3533c330e117",
+      "ref": "refs/heads/handoff/davinci-20261203/jsx-main-composition"
+    },
+    {
+      "lane": "jsx-native-protocol",
+      "sha": "f57555d32585eb6804221621759c3bf0c194baee",
+      "tree": "58a5245cd1295073e7a21edf46530865955a223b",
+      "ref": "refs/heads/handoff/davinci-20261203/jsx-native-protocol"
+    },
+    {
+      "lane": "project-root-product",
+      "sha": "4d0477d96d4f9c60b5da05b9208220e9f49fe2f0",
+      "tree": "54fc672aab15a41ddff791d218f3829255e8e157",
+      "ref": "refs/heads/handoff/davinci-20261203/project-root-product"
+    },
+    {
+      "lane": "project-known-base-source",
+      "sha": "ab7383373a32a048d316dc971a4c104a4599f410",
+      "tree": "e138239c6a77c07a207d7d6bb6ee3b9281066bd5",
+      "ref": "refs/heads/handoff/davinci-20261203/project-known-base-source"
+    }
+  ],
+  "pushTriggerRisks": [],
+  "safeToBackup": true,
+  "additionalWorkflowAudit": "two project source refs checked independently with same no-backup-push-trigger requirement"
+}

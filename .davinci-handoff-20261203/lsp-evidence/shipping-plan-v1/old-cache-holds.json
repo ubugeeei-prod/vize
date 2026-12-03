@@ -1,0 +1,422 @@
+{
+  "schema": "vize.normal-wire.old-holds.v1",
+  "run": 46954109336,
+  "productBase": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+  "productHead": "38c52f3f94f087c11fc46e57ab7700bd198fea19",
+  "actualLibtestCarrierReceipts": {
+    "base": {
+      "variant": "base",
+      "source": "bdc545dd554a861e347f774ca4967e997b625c8f",
+      "tree": "74bf3ede19353ac30c1a756bd60b11b7bd961b22",
+      "repository": "/home/runner/_work/vize/vize/measurement-source",
+      "binary": "/home/runner/_work/vize/vize/route-frozen/base/route-profile",
+      "sha256": "61ee161c49fdbf29cf6715c0ad89602051a713a77f1abf59927af8cec7670d37",
+      "probeSha256": "41e48c0877472164cf28da73f98c90b3ebada16924670e4e96640ba26daddb0e",
+      "locks": [
+        [
+          "Cargo.lock",
+          "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941"
+        ],
+        [
+          "crates/vize_incremental/providers/graph/Cargo.lock",
+          "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282"
+        ],
+        [
+          "editors/zed/Cargo.lock",
+          "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726"
+        ],
+        [
+          "tests/external-consumers/armature-tokenizer/baseline/Cargo.lock",
+          "b08b8629d9f0c7cac572624e431cd3a5b2d4f7c861320fbff00191da6f90248f"
+        ],
+        [
+          "tests/formal/creusot/Cargo.lock",
+          "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
+        ]
+      ],
+      "target": "/home/runner/_work/vize/vize/route-targets/base",
+      "fresh": false,
+      "profile": {
+        "opt_level": "0",
+        "debuginfo": 0,
+        "debug_assertions": true,
+        "overflow_checks": true,
+        "test": true
+      },
+      "compiledTarget": {
+        "kind": [
+          "lib"
+        ],
+        "crate_types": [
+          "lib"
+        ],
+        "name": "vize_canon",
+        "src_path": "/home/runner/_work/vize/vize/measurement-source/crates/vize_canon/src/lib.rs",
+        "edition": "2024",
+        "doc": true,
+        "doctest": true,
+        "test": true
+      },
+      "original": "/home/runner/_work/vize/vize/route-targets/base/ci/build/vize_canon/acadef78848ea0f4/out/vize_canon-acadef78848ea0f4",
+      "buildMessagesSha256": "6e59bfc072bf618fdd459338ff1ad1d4f543ed751fab85b1b1fcee4a0cb0f638",
+      "emptyTarget": {
+        "repository": "/home/runner/_work/vize/vize/measurement-source",
+        "revision": "bdc545dd554a861e347f774ca4967e997b625c8f",
+        "tree": "74bf3ede19353ac30c1a756bd60b11b7bd961b22",
+        "probeSha256": "41e48c0877472164cf28da73f98c90b3ebada16924670e4e96640ba26daddb0e",
+        "locks": [
+          [
+            "Cargo.lock",
+            "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941"
+          ],
+          [
+            "crates/vize_incremental/providers/graph/Cargo.lock",
+            "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282"
+          ],
+          [
+            "editors/zed/Cargo.lock",
+            "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726"
+          ],
+          [
+            "tests/external-consumers/armature-tokenizer/baseline/Cargo.lock",
+            "b08b8629d9f0c7cac572624e431cd3a5b2d4f7c861320fbff00191da6f90248f"
+          ],
+          [
+            "tests/formal/creusot/Cargo.lock",
+            "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
+          ]
+        ],
+        "target": "/home/runner/_work/vize/vize/route-targets/base",
+        "device": 64768,
+        "inode": 9866195,
+        "empty": true
+      },
+      "mode": "0755",
+      "compilation": "cargo test --locked --profile ci -p vize_canon --lib --no-run --message-format=json"
+    },
+    "head": {
+      "variant": "candidate",
+      "source": "3c89522932170ce76223586d4e1b6065e91c3581",
+      "tree": "5514aaef8131265ffaff1e37d10550633d10659b",
+      "repository": "/home/runner/_work/vize/vize/measurement-source",
+      "binary": "/home/runner/_work/vize/vize/route-frozen/candidate/route-profile",
+      "sha256": "3dcca01af9af01e00f3085a47f7c5be9a57a88607855cd8e4267d229f3d0f7fe",
+      "probeSha256": "41e48c0877472164cf28da73f98c90b3ebada16924670e4e96640ba26daddb0e",
+      "locks": [
+        [
+          "Cargo.lock",
+          "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941"
+        ],
+        [
+          "crates/vize_incremental/providers/graph/Cargo.lock",
+          "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282"
+        ],
+        [
+          "editors/zed/Cargo.lock",
+          "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726"
+        ],
+        [
+          "tests/external-consumers/armature-tokenizer/baseline/Cargo.lock",
+          "b08b8629d9f0c7cac572624e431cd3a5b2d4f7c861320fbff00191da6f90248f"
+        ],
+        [
+          "tests/formal/creusot/Cargo.lock",
+          "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
+        ]
+      ],
+      "target": "/home/runner/_work/vize/vize/route-targets/candidate",
+      "fresh": false,
+      "profile": {
+        "opt_level": "0",
+        "debuginfo": 0,
+        "debug_assertions": true,
+        "overflow_checks": true,
+        "test": true
+      },
+      "compiledTarget": {
+        "kind": [
+          "lib"
+        ],
+        "crate_types": [
+          "lib"
+        ],
+        "name": "vize_canon",
+        "src_path": "/home/runner/_work/vize/vize/measurement-source/crates/vize_canon/src/lib.rs",
+        "edition": "2024",
+        "doc": true,
+        "doctest": true,
+        "test": true
+      },
+      "original": "/home/runner/_work/vize/vize/route-targets/candidate/ci/build/vize_canon/acadef78848ea0f4/out/vize_canon-acadef78848ea0f4",
+      "buildMessagesSha256": "8cc3203545a39bf9b49c80413d77397a4c3a26394a40a1cdff34e172d70d1bad",
+      "emptyTarget": {
+        "repository": "/home/runner/_work/vize/vize/measurement-source",
+        "revision": "3c89522932170ce76223586d4e1b6065e91c3581",
+        "tree": "5514aaef8131265ffaff1e37d10550633d10659b",
+        "probeSha256": "41e48c0877472164cf28da73f98c90b3ebada16924670e4e96640ba26daddb0e",
+        "locks": [
+          [
+            "Cargo.lock",
+            "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941"
+          ],
+          [
+            "crates/vize_incremental/providers/graph/Cargo.lock",
+            "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282"
+          ],
+          [
+            "editors/zed/Cargo.lock",
+            "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726"
+          ],
+          [
+            "tests/external-consumers/armature-tokenizer/baseline/Cargo.lock",
+            "b08b8629d9f0c7cac572624e431cd3a5b2d4f7c861320fbff00191da6f90248f"
+          ],
+          [
+            "tests/formal/creusot/Cargo.lock",
+            "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
+          ]
+        ],
+        "target": "/home/runner/_work/vize/vize/route-targets/candidate",
+        "device": 64768,
+        "inode": 10233250,
+        "empty": true
+      },
+      "mode": "0755",
+      "compilation": "cargo test --locked --profile ci -p vize_canon --lib --no-run --message-format=json"
+    }
+  },
+  "originalSummary": {
+    "path": "/tmp/vize-lsp-parser-storage-46954109336/retained-small/vize/vize/route-results/summary.json",
+    "sha256": "f0b00a5d2ed89e8c60205f15af63f3f29eee0e8650f680f17fe06ad2cf8e99e1"
+  },
+  "fixedTripletsPerWorkload": 81,
+  "allSamples": 1458,
+  "workloads": [
+    {
+      "workload": "runtime",
+      "fullPacketEqual": true,
+      "analyses": [
+        {
+          "metric": "elapsedNs",
+          "originalCalibrated": {
+            "median": 38472.5,
+            "low": 34365,
+            "high": 43107
+          },
+          "originalAA": {
+            "median": 1624,
+            "low": -7244,
+            "high": 5551
+          },
+          "positiveCandidateDeltas": 79,
+          "repeatableIncrease": true
+        },
+        {
+          "metric": "processHwmKiB",
+          "originalCalibrated": {
+            "median": -82,
+            "low": -132,
+            "high": -26
+          },
+          "originalAA": {
+            "median": 52,
+            "low": -76,
+            "high": 80
+          },
+          "positiveCandidateDeltas": 28,
+          "repeatableIncrease": false
+        }
+      ]
+    },
+    {
+      "workload": "seed",
+      "fullPacketEqual": true,
+      "analyses": [
+        {
+          "metric": "elapsedNs",
+          "originalCalibrated": {
+            "median": 178461.5,
+            "low": 140160,
+            "high": 213693.5
+          },
+          "originalAA": {
+            "median": -13716,
+            "low": -33092,
+            "high": 15269
+          },
+          "positiveCandidateDeltas": 75,
+          "repeatableIncrease": true
+        },
+        {
+          "metric": "processHwmKiB",
+          "originalCalibrated": {
+            "median": -70,
+            "low": -142,
+            "high": 20
+          },
+          "originalAA": {
+            "median": 116,
+            "low": 8,
+            "high": 140
+          },
+          "positiveCandidateDeltas": 34,
+          "repeatableIncrease": false
+        }
+      ]
+    },
+    {
+      "workload": "oversized",
+      "fullPacketEqual": true,
+      "analyses": [
+        {
+          "metric": "elapsedNs",
+          "originalCalibrated": {
+            "median": 159735.5,
+            "low": 120969.5,
+            "high": 209435.5
+          },
+          "originalAA": {
+            "median": 5862,
+            "low": -28955,
+            "high": 27894
+          },
+          "positiveCandidateDeltas": 75,
+          "repeatableIncrease": true
+        },
+        {
+          "metric": "processHwmKiB",
+          "originalCalibrated": {
+            "median": 144,
+            "low": 42,
+            "high": 350
+          },
+          "originalAA": {
+            "median": -68,
+            "low": -168,
+            "high": 4
+          },
+          "positiveCandidateDeltas": 55,
+          "repeatableIncrease": true
+        }
+      ]
+    },
+    {
+      "workload": "unique",
+      "fullPacketEqual": true,
+      "analyses": [
+        {
+          "metric": "elapsedNs",
+          "originalCalibrated": {
+            "median": 2208900,
+            "low": 1769059.5,
+            "high": 2900797.5
+          },
+          "originalAA": {
+            "median": -324443,
+            "low": -636582,
+            "high": 171383
+          },
+          "positiveCandidateDeltas": 75,
+          "repeatableIncrease": true
+        },
+        {
+          "metric": "processHwmKiB",
+          "originalCalibrated": {
+            "median": 596,
+            "low": 538,
+            "high": 664
+          },
+          "originalAA": {
+            "median": 4,
+            "low": -44,
+            "high": 100
+          },
+          "positiveCandidateDeltas": 81,
+          "repeatableIncrease": true
+        }
+      ]
+    },
+    {
+      "workload": "repeat",
+      "fullPacketEqual": true,
+      "analyses": [
+        {
+          "metric": "elapsedNs",
+          "originalCalibrated": {
+            "median": -239795424.5,
+            "low": -240956991,
+            "high": -239388209
+          },
+          "originalAA": {
+            "median": 335424,
+            "low": -351904,
+            "high": 1341199
+          },
+          "positiveCandidateDeltas": 0,
+          "repeatableIncrease": false
+        },
+        {
+          "metric": "processHwmKiB",
+          "originalCalibrated": {
+            "median": 526,
+            "low": 424,
+            "high": 598
+          },
+          "originalAA": {
+            "median": -16,
+            "low": -112,
+            "high": 16
+          },
+          "positiveCandidateDeltas": 79,
+          "repeatableIncrease": true
+        }
+      ]
+    },
+    {
+      "workload": "cap_miss",
+      "fullPacketEqual": true,
+      "analyses": [
+        {
+          "metric": "elapsedNs",
+          "originalCalibrated": {
+            "median": 45719468.5,
+            "low": 45250806.5,
+            "high": 46745058
+          },
+          "originalAA": {
+            "median": 242016,
+            "low": -673650,
+            "high": 682396
+          },
+          "positiveCandidateDeltas": 81,
+          "repeatableIncrease": true
+        },
+        {
+          "metric": "processHwmKiB",
+          "originalCalibrated": {
+            "median": 8622,
+            "low": 8560,
+            "high": 8690
+          },
+          "originalAA": {
+            "median": -4,
+            "low": -180,
+            "high": 176
+          },
+          "positiveCandidateDeltas": 81,
+          "repeatableIncrease": true
+        }
+      ]
+    }
+  ],
+  "heldCells": 9,
+  "unchanged": true,
+  "noTransferTo33": true,
+  "caveat": "Original calibrated B-mean(A1,A2) median/95%bootstrap and whole-libtest HWM remain historical. Test inventory/image differences confound cache attribution; runtime has0parses yet+38us. No HWM/cache-size claim, compensation by repeat win, retry or source33credit.",
+  "archive": {
+    "path": "/tmp/vize-lsp-parser-controls-46954109336.zip",
+    "sha256": "7e203e8f7d0d8c71fe834aab6d0bf5b25cfacd7fc71314acca9ce05c374af281",
+    "files": 6685,
+    "reconstruction": "/tmp/vize-lsp-parser-storage-46954109336/receipt.json"
+  }
+}

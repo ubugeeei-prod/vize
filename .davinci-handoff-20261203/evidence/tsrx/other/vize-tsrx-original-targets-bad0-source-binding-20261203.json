@@ -1,0 +1,433 @@
+{
+  "base": "5452bc76eb980a1c5ac56c2b1bd1979f071b3a1e",
+  "source": "bad0dab5a1389b0ea8d3db1f7a5d1a1fac3aae7b",
+  "tree": "0e44f9fc21f41bedfb78db581301bd820828c752",
+  "chain": [
+    "fed302dfe54a660eb483e4d8ec04085792304767",
+    "3e97daddec07a3a22b841f5350faae466a40f732",
+    "2d600942b9f030a5d760850d7ad2aa3f79d00353",
+    "1ac4ed4ce55ca5daa00050c888c99a67622b957f",
+    "57ff7c779a8b262a737992ccd7f03e3e7b2ed331",
+    "bad0dab5a1389b0ea8d3db1f7a5d1a1fac3aae7b"
+  ],
+  "fullIndexDiffSha256": "2b30f8ca4f0d50f1d9639bfba75fb6161449cc2350764a4f4aaddbb1ddb231f4",
+  "changed": [
+    {
+      "path": "davinci/vize_l1/src/markup/tsrx.rs",
+      "sha256": "3720c6c3b61fa18fffa3aa50aa940a85346856a6bdce4a79e77efe7372292fc9"
+    },
+    {
+      "path": "davinci/vize_l1/src/markup/tsrx/bindings.rs",
+      "sha256": "1b381e296e0c54181f4821bba788a9888b61e35e4e0a780e8cd39df3866689d0"
+    },
+    {
+      "path": "davinci/vize_l1/src/markup/tsrx/bindings/tests.rs",
+      "sha256": "3ae3c7aca500de876d7e4010b4b27e01f3fec6a9f173bf3d25a04541f115895f"
+    },
+    {
+      "path": "davinci/vize_l2/src/lang/tsrx.rs",
+      "sha256": "f4ac06ef34133668ad5c8c988e72b8657b564c6e1503a9bff5425079acc662a4"
+    },
+    {
+      "path": "davinci/vize_l2/src/lang/tsrx/original.rs",
+      "sha256": "70860a04091987bc4e5cfef040d3ac5ffd8414c34b7c4cb647219d6ff4d0ae92"
+    },
+    {
+      "path": "davinci/vize_l2/src/lang/tsrx/original/tests.rs",
+      "sha256": "e88314102539774618f258e36f70ef2f2baac37ad3522c9b9f2512546b1c13cf"
+    },
+    {
+      "path": "davinci/vize_l2/src/lib.rs",
+      "sha256": "31d1d3187b7795d4cce5537c4c527bef6b4c9f5cebf4bc8cf9b41ca7940740b4"
+    },
+    {
+      "path": "davinci/vize_l3/src/decision/ssr.rs",
+      "sha256": "faf05606f5acdf839b4361a9e5609f9aec96c81ea56ee21bd3ff579576f80ec4"
+    },
+    {
+      "path": "davinci/vize_l3/src/decision/ssr/prepared.rs",
+      "sha256": "b024acfabaf84baf79d90ffd7c04fb8eed52ecf4205de5271cc4aefdf17cf0df"
+    },
+    {
+      "path": "davinci/vize_l3/src/decision/ssr/prepared/tests.rs",
+      "sha256": "d33db683f9cdeb450b6032f3403f00f15b38b34ba9876feeb8a163671ca46754"
+    },
+    {
+      "path": "davinci/vize_l3/src/decision/vapor.rs",
+      "sha256": "f48ffe613a1f331669d36b228034ced50d1d529af402dea1d3e736657dbcc24f"
+    },
+    {
+      "path": "davinci/vize_l3/src/decision/vapor/prepared.rs",
+      "sha256": "4436c54526b267e60e1cc4dd153b881b2dc9ed082c46ac72a6cfa1a2e10db221"
+    },
+    {
+      "path": "davinci/vize_l3/src/decision/vapor/prepared/tests.rs",
+      "sha256": "9b4f56e56b0657995e3c2b3996e606ecfc8ff0d63687e2b2cd020409369f08d9"
+    },
+    {
+      "path": "davinci/vize_l4/src/lang/tsrx.rs",
+      "sha256": "2312cc8f5d63df4b7a638b6a7c092f06c69f3b24c809b891d4c7de80ffe427ae"
+    },
+    {
+      "path": "davinci/vize_l4/src/lang/tsrx/dom.rs",
+      "sha256": "e10ad5c4f63bdad8786213b15baff33938a9029997e917da8c02165b98d067d1"
+    },
+    {
+      "path": "davinci/vize_l4/src/lang/tsrx/targets.rs",
+      "sha256": "7876c919fe55c4ebc5aec5b819228d0f6b7425f3cbbc5d96396194c10e8047da"
+    },
+    {
+      "path": "davinci/vize_l4/src/lang/tsrx/tests.rs",
+      "sha256": "cd388407dd63805b21a7f749f813f015985f2c63bc190a8f3f7f8f6866d9bb85"
+    },
+    {
+      "path": "davinci/vize_l4/src/module.rs",
+      "sha256": "01dc23ac1c36e93fa9b03e9e008304d8dfc5a64dacc748e89366b237ae0f3c8a"
+    },
+    {
+      "path": "davinci/vize_l4/src/module/imports.rs",
+      "sha256": "6d3f64d92eee2f096ecb284bf1088c058c4548dc47cd7304a317f82bc0b91b8b"
+    },
+    {
+      "path": "davinci/vize_l4/src/targets/ssr.rs",
+      "sha256": "35911251f99c6940e65f0865adfc2dba10dc7ba6f7ed9e7bf740cf208ab5df81"
+    },
+    {
+      "path": "davinci/vize_l4/src/targets/vapor.rs",
+      "sha256": "cf801b382c9a8cc2a9c62b1d88695d5e4ddc532f4f7be1b534c57c5d5ed9db32"
+    },
+    {
+      "path": "davinci/vize_l4/tests/fixtures/tsrx-targets.json",
+      "sha256": "feb514de248960b5f6416df7a750baed1c9ebf17f2fba5601905bc7173fe7bf5"
+    },
+    {
+      "path": "davinci/vize_l4/tests/tsrx_targets.rs",
+      "sha256": "9b02e3fa2d9c83ae1f4b5c05c6d630b3f8cc82f7a51b7b693f0a5ab176d10f83"
+    },
+    {
+      "path": "docs/davinci/decisions/tsrx-original-targets-2026-12-03.md",
+      "sha256": "1320369f8b9348f25c2fce749299e1abd4855a9e3d319ecdda34a12fc97c6056"
+    },
+    {
+      "path": "tests/tooling/support/tsrx-targets-runtime.ts",
+      "sha256": "f43ecad5ab4fa156fbe341e36c920dd1b912c1116fad17b37a8398b86e1b959b"
+    },
+    {
+      "path": "tests/tooling/tsrx-targets-oracle.ts",
+      "sha256": "22d6ccfe2b24b76fd0c05565e184bcd6e426dac91737ef284a75a02d42fdca65"
+    }
+  ],
+  "locks": [
+    {
+      "path": "Cargo.lock",
+      "sha256": "620b9ea1b9aecb833f7ff3d2766fd60499662a8365463137eb6d6ebe5330f26e"
+    },
+    {
+      "path": "crates/vize_incremental/providers/graph/Cargo.lock",
+      "sha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282"
+    },
+    {
+      "path": "editors/vscode/pnpm-lock.yaml",
+      "sha256": "d222fbd1af4ca40653fb6866696fc7c7647448434e71bf06ba8014e2d447853f"
+    },
+    {
+      "path": "editors/zed/Cargo.lock",
+      "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726"
+    },
+    {
+      "path": "flake.lock",
+      "sha256": "ab48a608864f08ede00dbfdbf1cdcdbb6c2f17bc1bab2606c745e23d412dd37a"
+    },
+    {
+      "path": "npm/builder/babel/test/hosts/fixtures/babel7/package-lock.json",
+      "sha256": "9c0c2b54c31e9de7cd32e48b31cc373c0f8b19361ce2e5d5ac2346db768ef686"
+    },
+    {
+      "path": "npm/builder/babel/test/hosts/fixtures/babel8/package-lock.json",
+      "sha256": "33a658306eb6333c7fc26c1d9503a43b309c0b99a8f5ca21e2279e5a06f9221e"
+    },
+    {
+      "path": "npm/builder/babel/test/runtime/fixtures/vapor-rc11/package-lock.json",
+      "sha256": "2353ea3430fb25b92f1102d31e2e91d1f22e1bbf0f31e78ca16323b7706f12b6"
+    },
+    {
+      "path": "npm/builder/babel/test/runtime/fixtures/vapor-rc9/package-lock.json",
+      "sha256": "ec271e4225c629d237e52fd07ad45c6da8906455107adc65c1149e847e753f68"
+    },
+    {
+      "path": "npm/builder/babel/test/runtime/fixtures/vdom/package-lock.json",
+      "sha256": "9a9cef412dec260cba4f83a5b21df8a5180e380d0b3c30ccd8f2f4fc2da7af42"
+    },
+    {
+      "path": "npm/builder/vite/type-tests/plugin-vue/package-lock.json",
+      "sha256": "e818ccdc70a3c4e25924be74b10494da293841f6e361e3b27d386cfac2da3730"
+    },
+    {
+      "path": "npm/fresco-native/pnpm-lock.yaml",
+      "sha256": "eabcb5d873ad91199b9c11ce749d16eff78206b84b8790c1695366f9653c4732"
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "sha256": "8e9f959f88ed2282b9fbb22a38798dfad949f8e948a55d65a75ecec75fbdcb4d"
+    },
+    {
+      "path": "tests/_fixtures/_projects/lint-dependencies/naive-ui/pnpm-lock.yaml",
+      "sha256": "7f0f6e0d0c442e60ab7cca2f2ed15d0cb0089e08c6a13facd359725cd3f957c6"
+    },
+    {
+      "path": "tests/_fixtures/_projects/lint-dependencies/npmx.dev/pnpm-lock.yaml",
+      "sha256": "6cdfe35228adac418da3832edec9a3c3a82430202799fadb55d87e9466ed46c5"
+    },
+    {
+      "path": "tests/_fixtures/_projects/native-config-loader-vite7/package-lock.json",
+      "sha256": "1297c2475087882110122d70fa54c29f845357d01ffef7e141735b984d4d61c8"
+    },
+    {
+      "path": "tests/_fixtures/_projects/nuxt-critical-css-build/package-lock.json",
+      "sha256": "1b8dd3ebddbd3f8b8fce43a3c248414bce3930e0f5f30ae561f577376d15bc00"
+    },
+    {
+      "path": "tests/_fixtures/_projects/nuxt-dev-ssr-style/package-lock.json",
+      "sha256": "303503476b9efca14665fdbc2cffca7f9425a7ebdab92249c46e4d6abd7e56b6"
+    },
+    {
+      "path": "tests/_fixtures/_projects/nuxt-scoped-style-build/package-lock.json",
+      "sha256": "2ad36007836fe89240ab24f80c2ecbb968de662617a4b49d4b8b1aaaf85a2411"
+    },
+    {
+      "path": "tests/_fixtures/_projects/vitest-project-extends/package-lock.json",
+      "sha256": "6a973c9c26cb0168fa2ab496adc879edff7b19a3a9baf7c94cecde175d0dc266"
+    },
+    {
+      "path": "tests/_fixtures/_projects/vize-style-relative-imports-host/package-lock.json",
+      "sha256": "61356cd3b7bb78682a22bf131b34ff92135647c92a449e751dbc13010ec1c865"
+    },
+    {
+      "path": "tests/_fixtures/_projects/vue-router-define-page/package-lock.json",
+      "sha256": "8d0f3d6e4665a2ccdb12263f7ba100f95a93644eefd61ff58f809e5287592201"
+    },
+    {
+      "path": "tests/_fixtures/differential/typechecker/template-context-undefined-10667/public/pnpm-lock.yaml",
+      "sha256": "bdb14594d5bfc5a12c174995be721d221e99ec413e1042a869d82d2f76a4b4ff"
+    },
+    {
+      "path": "tests/_fixtures/differential/typechecker/zero-argument-slot-constructor-11013/real-project/provider/package-lock.json",
+      "sha256": "9ca03c3cb103e1ff8d0a8c633145a743a056f21c5a0be56fa633a19541ab5256"
+    },
+    {
+      "path": "tests/_fixtures/performance/lsp-dual-server/provider/pnpm-lock.yaml",
+      "sha256": "5f1dc87891310fdb752ccc562e8811b4da1ba96d5dc666b551efd4d92bff927e"
+    },
+    {
+      "path": "tests/external-consumers/armature-tokenizer/baseline/Cargo.lock",
+      "sha256": "b08b8629d9f0c7cac572624e431cd3a5b2d4f7c861320fbff00191da6f90248f"
+    },
+    {
+      "path": "tests/formal/creusot/Cargo.lock",
+      "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
+    },
+    {
+      "path": "tests/package-lock.json",
+      "sha256": "4555e4e6f2f7207860bba2a587e807b37e9cbc0c0dcc7c6a28f5df96ce31a689"
+    },
+    {
+      "path": "tools/benchmarks/fixtures/vue-benchmarks-current-typecheck-provider/package-lock.json",
+      "sha256": "50e9d7f7ea648ed7d5607473723ca85ad713b9984ddaa7e3099aa87453758922"
+    },
+    {
+      "path": "tools/benchmarks/nuxt-app/package-lock.json",
+      "sha256": "98030909804b61f79a05fc92422ce890d57358d1233f0c7c99745bd16ad8686f"
+    },
+    {
+      "path": "tools/benchmarks/results/portable-public-darwin/package-lock.json",
+      "sha256": "eda026de5cfabf5c0517910fb13122da88f1dfe790d7fe2b1b25c5816d2c2e20"
+    },
+    {
+      "path": "tools/benchmarks/results/portable-public-linux/package-lock.json",
+      "sha256": "eda026de5cfabf5c0517910fb13122da88f1dfe790d7fe2b1b25c5816d2c2e20"
+    },
+    {
+      "path": "tools/benchmarks/results/portable-public-win32/package-lock.json",
+      "sha256": "eda026de5cfabf5c0517910fb13122da88f1dfe790d7fe2b1b25c5816d2c2e20"
+    },
+    {
+      "path": "tools/benchmarks/typecheck-corpora/package-lock.json",
+      "sha256": "48b1ab8b87b31b4aa69900d9517a94ddcf6006ee8e08d749a65f2c05102d2da9"
+    },
+    {
+      "path": "tools/benchmarks/typecheck-hosts-tsrs-0.23/package-lock.json",
+      "sha256": "eb3a54fa09352c25a4cde0d81411e8540774bb28495b137a06f9c4cd7237cd6e"
+    },
+    {
+      "path": "tools/benchmarks/typecheck-hosts/package-lock.json",
+      "sha256": "a8079fa5b58f56ba91651d4cc258ffa79e78011d1d5d912032e9eed2cc1d9c4c"
+    },
+    {
+      "path": "tools/nix/creusot/flake.lock",
+      "sha256": "7ae5389b5217d75a9f3a1903534237b0732f378da7a7cd7acad44439c6fa8b4e"
+    },
+    {
+      "path": "tools/support/compat/nuxt/fixtures/live-edits/package-lock.json",
+      "sha256": "eaa13c08277a8f7a48ccf94168edcc17e5b18fa8902a9f1dbb233561524c0450"
+    },
+    {
+      "path": "tools/support/compat/nuxt/fixtures/nuxt-component-modes/package-lock.json",
+      "sha256": "78bae399196a4afb144e7419cde572c3ce6a552098c60a763d0df98d692ab69b"
+    },
+    {
+      "path": "tools/support/compat/nuxt/fixtures/nuxt2-bridge-module-build/package-lock.json",
+      "sha256": "bbfaac7751288c52026f2a066c7d3b88be520a6173a8940bd29156752d5ffb58"
+    },
+    {
+      "path": "tools/support/compat/nuxt/fixtures/nuxt2-module-build/package-lock.json",
+      "sha256": "57065f4a59570374a4a24d626ca895b6a0fd50cc9b1befa460785285e1237bab"
+    },
+    {
+      "path": "tools/support/compat/nuxt/fixtures/nuxt3-module-build/package-lock.json",
+      "sha256": "1a9f41b0dca1237fa994879b7dcd5a809b87fe65cc79cd70a918d1d0503b3a39"
+    },
+    {
+      "path": "tools/support/compat/nuxt/fixtures/nuxt5-dev-runtime/package-lock.json",
+      "sha256": "24350323b034f09c82e747aae7c5f0149e4b0799a92569e0099f4ab16e718442"
+    },
+    {
+      "path": "tools/support/compat/nuxt/fixtures/nuxt5-runtime-build/package-lock.json",
+      "sha256": "24350323b034f09c82e747aae7c5f0149e4b0799a92569e0099f4ab16e718442"
+    },
+    {
+      "path": "tools/support/compat/nuxt/fixtures/vite-relative-glob/package-lock.json",
+      "sha256": "58afc51c2d16e939f7511bd6fa5165b77cd4dd1c43db887494287736d4d0e9cd"
+    },
+    {
+      "path": "tools/support/compat/parcel/fixtures/host/package-lock.json",
+      "sha256": "15b26b255eb0c14772a9895c1c04b075407b4dc163721080477378b5f73fc30e"
+    },
+    {
+      "path": "tools/support/compat/vitest/fixtures/fs-module-cache/package-lock.json",
+      "sha256": "e3778992ebde25d0bceabaa750b8edd7c48b1636397d72219df3dec0c5147d5b"
+    },
+    {
+      "path": "tools/support/compat/void/fixtures/void-vue/package-lock.json",
+      "sha256": "143690b9e6156be78a7a776c87cb1f8a4230199c03bcb5aee185185f0f8a6033"
+    },
+    {
+      "path": "tools/support/compat/vuefes/fixtures/app-component-order/package-lock.json",
+      "sha256": "209e289eda162dc6e06b6bef3d0933b601ca612c4970bab7b558dffc90e5ea6a"
+    },
+    {
+      "path": "tools/support/compat/vuefes/fixtures/heading-cascade/package-lock.json",
+      "sha256": "e6f3d46e05371ad46280be21bebf2abaebd02db153a5763b2597ed0638522eb5"
+    }
+  ],
+  "lockInventorySha256": "f40bae952b87932a5cc807e909b39d509bf3c88236ca998538a2bc515c84756d",
+  "protectedFiles": [
+    {
+      "path": "davinci/vize_l3/src/decision/build.rs",
+      "sha256": "84f13a5b3f6b4877eaa681c0c0990579c4187974f5e719d22e880a12399bc4ad"
+    },
+    {
+      "path": "davinci/vize_l3/src/decision/ssr/build.rs",
+      "sha256": "fc0926bdd142624ce95172a106f94b37da500dea868597647a5fba78c9d5acfc"
+    },
+    {
+      "path": "davinci/vize_l3/src/decision/ssr/template.rs",
+      "sha256": "48e382dde31736327e47ae306c989f4d8b81cc557ed1fbd0b258cddbaf1ff4a0"
+    },
+    {
+      "path": "davinci/vize_l3/src/decision/ssr/file.rs",
+      "sha256": "b8070dbf36b5c5b2bf44c73d2ff6a568d4dc78a7655d35280ba635770fb6da47"
+    },
+    {
+      "path": "davinci/vize_l3/src/decision/ssr/scoped.rs",
+      "sha256": "37ee860f60031db6021b9486f8dce494bc6687c347fff8cafa9850045a2e0fb7"
+    },
+    {
+      "path": "davinci/vize_l3/src/decision/vapor/build.rs",
+      "sha256": "df6cd195d1f8d0cd91668567e18d58a1778ed7816afb3757d4b154220b38d694"
+    },
+    {
+      "path": "davinci/vize_l3/src/decision/vapor/template.rs",
+      "sha256": "09217ef4eef1c7591d6035c4a74108158fd1da29264ceb2ac9f3d4d347f567a1"
+    },
+    {
+      "path": "davinci/vize_l3/src/decision/vapor/file.rs",
+      "sha256": "b9fb6b22c1e04953629a3cdcda864831ffbe5b7888710cca57787cb124fef584"
+    },
+    {
+      "path": "davinci/vize_l4/src/lang/tsrx/names.rs",
+      "sha256": "ad7ffbc251c2d2d2efe244d1c2f4741a039bc5e4c5f135923bddce5dcf6e8fa2"
+    },
+    {
+      "path": "davinci/vize_l4/src/lang/tsrx/component.rs",
+      "sha256": "840a7e92f60416466158b9e15806e39ceae556113c1defc71323f31644b6e8c9"
+    },
+    {
+      "path": "davinci/vize_l4/src/lang/tsrx/props.rs",
+      "sha256": "595b7e5957feb695f0721149c3863034425ed83e84eb5cf3bb8d6c2711bdc99a"
+    },
+    {
+      "path": "davinci/vize_l4/src/lang/tsrx/scopes.rs",
+      "sha256": "8e914a6db228164931a784050a04bb506e05042cd2c7894c217c50512098f37d"
+    }
+  ],
+  "sourcePublicShapeControls": {
+    "CompileOptions": true,
+    "Compiled": true
+  },
+  "qualification": {
+    "formatting": "PASS explicit owned Rust files",
+    "strictTypeScript": "PASS two owning oracle TS files strict/noUnused TS6.0.3",
+    "diffCheck": "PASS",
+    "rustBuilds": 0,
+    "actualNativeCaptures": 0,
+    "runtimeObservations": 0,
+    "actionsDispatches": 0,
+    "performanceQualified": false
+  },
+  "authoredUnrun": {
+    "l1BindingTests": 13,
+    "l2l3OwnershipEffectTests": 9,
+    "borrowCompileFailExamples": 9,
+    "l4PublicIntegrationTests": 5,
+    "nativeModulePackets": 17,
+    "ssrModules": 9,
+    "vaporModules": 8,
+    "contexts": 3,
+    "runtimeMutationNegatives": 2,
+    "oldDomPacketsRequired": 18,
+    "bindingCollisionSubcases": 8,
+    "hostOnlyIdentitySubcases": 2
+  },
+  "limitations": [
+    "Existing static kernel eligibility only; dynamic families remain refused",
+    "Vapor3.6.0-rc.9 only; no latest-runtime claim",
+    "OriginalRegion type is publicly neutral but current private issuer is TSRX lower owner",
+    "Auxiliary original binding-AST traversal belowL2 is explicit and newtarget-only",
+    "No no-regression or completion verdict from source review"
+  ],
+  "mergeAuthorized": false,
+  "priorSource": "2d600942b9f030a5d760850d7ad2aa3f79d00353",
+  "priorSourceReceiptSha256": "0c81c871d2d232d56454372faf22e574bfbd67d10c59d3acede90b712286c4c1",
+  "causalFixes": [
+    "1ac oracle provider derives actualVue package owner; fatal decoding of retained traces/negative streams",
+    "57ff adds syntactic binding query while originalruntimeVisitJsfilters and8testbodies stayunchanged;5newsyntacticcontrolsUNRUN",
+    "bad0 consumes sourceintrinsicallyfromartifacts.module(); syntacticguardincludeserasedtype-importaliases; host-onlymodulescopyexactlywithouttargetbindings"
+  ],
+  "typeOnlyCollisionEvidence": {
+    "typescript": "6.0.3",
+    "finiteVirtualProgram": true,
+    "semanticDiagnosticCodes": [
+      2300,
+      2300
+    ],
+    "nativeProductRuns": 0
+  },
+  "independentAuthorityReview": {
+    "source": "2d600942b9f030a5d760850d7ad2aa3f79d00353",
+    "reviewer": "backend_unification",
+    "scope": "privateOriginalRegionissuer/Preparedtargetclosure/existingSFCpolicy/emitseams",
+    "clear": true,
+    "compiled": false
+  },
+  "finalComposedReviewPending": true
+}

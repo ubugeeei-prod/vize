@@ -1,0 +1,15 @@
+{
+  "command": [
+    "tar",
+    "-czf",
+    "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/cache-roots/773f178ad3391fbf842e0371ca6c11f4716d8311fb43778c2a2083f7cd3fdecb.tgz",
+    "-C",
+    "/private/var/folders/8k/gm2q62k57yb9h1kmw2kf2tzm0000gn/T",
+    "--",
+    "vize-observer-cache-bfa846af-6b98-4199-b7d1-ee87c3f80b41"
+  ],
+  "cwd": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG",
+  "phase": "archive",
+  "timeoutMs": 54996,
+  "qualified": false
+}

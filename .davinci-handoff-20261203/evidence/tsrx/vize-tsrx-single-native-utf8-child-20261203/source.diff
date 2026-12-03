@@ -1,0 +1,27 @@
+diff --git a/tests/tooling/tsrx-cli-protocol.test.ts b/tests/tooling/tsrx-cli-protocol.test.ts
+index 041bc567e47df2900b0466e6d0fe4f0528ff37bf..f5c2cb8ceda0e43a0bf88de48e90fef4071f01da 100644
+--- a/tests/tooling/tsrx-cli-protocol.test.ts
++++ b/tests/tooling/tsrx-cli-protocol.test.ts
+@@ -77,8 +77,7 @@ test("malformed native JSON UTF-8 refuses after every raw member and original ow
+           );
+           nativeCache(cache, dir);
+         }),
+-      (error: unknown) =>
+-        error instanceof AggregateError && error.errors.some((error) => error instanceof TypeError),
++      TypeError,
+     );
+     assert(existsSync(owned));
+     assert.deepEqual(
+diff --git a/tools/benchmarks/tsrx-owned-observer-plan.json b/tools/benchmarks/tsrx-owned-observer-plan.json
+index 9711a6f8306450c8e4e0f9fe4c345bc9f9525800..d1c2ab990f3573cc008a3bfc202b41f6105f4cdb 100644
+--- a/tools/benchmarks/tsrx-owned-observer-plan.json
++++ b/tools/benchmarks/tsrx-owned-observer-plan.json
+@@ -521,7 +521,7 @@
+     "tests/tooling/tsrx-build-capture.test.ts": "011cf55f61cc8e141a67f053abad777374dafb8b6d5d167a7a764c27e7bacad6",
+     "tests/tooling/tsrx-cache-lifecycle.test.ts": "fdc2e0d98997ba6dd0f50fa15e94a793c9d1e36adaaffb20e6c9fbb0091ae8d6",
+     "tests/tooling/tsrx-cli-lint-witness.test.ts": "98a62fe740fdb47ccd1fb36ad590789c626aaf82f1a0b388cfdda9ce2b8e94c9",
+-    "tests/tooling/tsrx-cli-protocol.test.ts": "663ac4f2cfce82bf275ff60e91a1a30e8059b480227f645823e65ccb6d0bf3e0",
++    "tests/tooling/tsrx-cli-protocol.test.ts": "2d24317e1481ba1f4515c091820c832b715e88e827d721d3da838f4839a3656b",
+     "tests/tooling/tsrx-native-cache-retention.test.ts": "716d2cbf7860a1ee4b40cdc861478ecb2bddb915f916171694359ab227585dec",
+     "tests/tooling/tsrx-native-context-fixture.ts": "b1db331927dda07fc9b21a2e18fa629461a45d68d633f7191398824000e68a1e",
+     "tests/tooling/tsrx-native-context.test.ts": "a772831e819e218a76d46b6746194b449129d1cc6ccc76ba19ba15420d3205f1",

@@ -1,0 +1,1018 @@
+diff --git a/performance/README.md b/performance/README.md
+new file mode 100644
+index 0000000..273f3f9
+--- /dev/null
++++ b/performance/README.md
+@@ -0,0 +1,127 @@
++# Prospective performance source; execution is not authorized
++
++This successor prepares an executable controller for the unchanged B629/C5452
++D/S/Q workload. It does not build a product, collect a performance sample, or
++enable the original launcher's null runtime gate. No push, workflow dispatch,
++performance run, host migration, native completion, or issue closure is implied.
++The exact prospective source must receive a whole-controller review before a
++separate, source-pinned activation can invoke it.
++
++The prerequisite is actual push run `47009615903`, attempt 1, workflow head
++`a8f8ea236958f9c89a6b8023c4805e803dc3eeb6`, payload commit
++`226f86faacadfc5c071100e8293f89080cf23f21`, subtree
++`161660e3d1a8047c7449add00d739c2ed398e00b`. Its seven jobs succeeded. The
++independent bounded audit authenticated all seven artifact ZIPs and streamed
++each of the twelve ELF members once, without extracting or executing them.
++It validated twelve actual Cargo JSON outputs and full graphs, 328 complete
++responses, 82 public product wires, and 164 per-source work witnesses. Uploaded
++join and independent validation agree. The raw first failures from the two
++earlier runs remain separate. Prerequisite scope is optimized build and public
++request correctness only, with zero measurement windows.
++
++`a8-final-audit.json` is the unmodified 85,212-byte report, SHA256
++`d9f33be00063cdf72b3cd9a69ca9c6da6172e1aabb9ee3e295b6577044319819`.
++`a8-artifacts-api.json` retains the actual artifact API response. The unmodified
++executable manifest remains `source-preparation/executable-manifest.json`, SHA256
++`af0e44139557093d981dee28de77e6817e7f889ba45e9f40595f3403fd5374fc`.
++The original source closure, feature selections, twelve build recipes, all
++locks, input/options, Rust adapters and schemas remain unchanged. Only the new
++`performance/` overlay is prepared here; original `tools/launcher.mts` remains
++blocked by its unchanged null gate.
++
++`protocol.json` and its closed parser bind the exact twelve authenticated ELF
++identities in manifest order, including native and instruction-feature builds,
++to six source/packet archives from that run. They total 207,116,232 image bytes.
++The six compressed archives total 453,406,595 bytes; the separate join archive
++is not an image source. There is no selection among runs, rebuild, fallback
++revision, alternate feature recipe, or retry. A1 and A2 use the same native B
++image as B. Future staging authenticates all six full archive sizes and SHA256
++digests before decoding any member. It selects only the twelve exact pinned
++`build/binaries/<recipe>` members, verifies full bytes, SHA256 and the recorded
++64-byte ELF header, and writes them exclusively under `binaries/<recipe>`.
++No whole archive, source inventory or old build target is unpacked. ZIP64,
++multi-disk, duplicate names, unbounded entries and substituted paths refuse.
++Staging itself has zero executable invocations. In this source preparation,
++only inert synthetic 128-byte buffers exercise the ZIP parser; no actual ELF
++member is read again.
++
++The prospective controller executes all 408 frozen invocations serially on one
++actual allowed logical CPU selected before the first request. The selection is
++the lowest allowed CPU, with no warm-up comparison or subsequent reselection.
++Packet order D, S, Q; the original seed, 31 adjacent B/C pairs and 31 adjacent
++same-B A1/A2 pairs per packet; and three allocation plus three instruction
++observations per side remain exact. Each invocation uses the original fixed
++guest path, cwd, ordered environment and taskset `--cpu-list` wrapper. Each
++instruction invocation uses the original Valgrind argv and libc dispatch
++settings. All twelve images must authenticate before the first invocation;
++the selected image is authenticated before and after each launch. Real
++Valgrind/taskset bytes and version, kernel, libc, CPU and affinity are recorded
++before measurement and checked again afterward. No host values are invented
++from the earlier build host, and no Rust or Cargo build occurs in this stage.
++
++Time spans the declared request, `black_box`, returned value destruction and
++explicit returned-resource release. Allocation and Ir windows end at the
++actual returned product, before wire construction, destruction and release.
++The timing wire comes from a separate genuine untimed return; it does not
++observe the already destroyed timed iterations. Work witnesses are separate
++untimed replays and retain their declared source/owner and identity scope.
++The compact query cells measure the declared 100,000-get batch and consumed
++tuples; owner construction is explicitly outside that window. Normal System
++allocation and the exact precompiled release profiles remain intact.
++
++The proposed controller budget is 150 minutes. Each child receives
++`min(15 minutes, remaining aggregate budget)`; neither deadline increases on a
++failure. A prospective 180-minute workflow reserves time for provisioning,
++termination, validation and raw upload. The exact activation and its step
++budgets remain subject to the final whole-controller review. Children use a
++detached process group and SIGKILL, with a two-second bounded cleanup/drain
++grace. Cleanup covers the observed group and descendants of these authenticated
++non-daemonizing workload images. It does not claim a general daemon/subreaper
++sandbox. No periodic process inspection occurs inside Rust measurement
++windows. Unresolved cleanup, held pipes, timeout, cap or nonzero exit refuses.
++The asynchronous parent may spool a completed cell's output while the guest
++starts another cell; guest CPU pinning does not prove exclusive host use.
++This is part of the prospective host-policy review, with no inferred noise
++correction or independence credit from A/A.
++
++Command intent is durable before launch. Actual stdout/stderr bytes and OS
++completion are durable before UTF8 conversion or JSON parsing. Each raw stream
++has the original 64 MiB capture cap and 16 MiB decode cap. Every complete
++Callgrind dump is retained and authenticated before decode, with the original
++16 MiB per-dump cap. A failed or over-cap prefix remains a failure; there is no
++replacement-text acceptance, cap raise, reroute, partial favorable packet or
++in-place retry. Each invocation's receipt is saved before owned guest dumps
++are removed. Validation consumes raw receipts lazily and uses the existing,
++source-pinned repository Callgrind parsers. The owning parser imports three
++relative modules; `parser_closure` pins all four authentic B629 files by size
++and SHA256, including those transitive imports. Their Git blob identities and
++import edges are retained in `parser-closure-source.json`. The controller checks
++the complete closure before import and again after the 408 launches, without
++rewriting the original a8 manifest. It requires the full 408-process
++census, all 82 lossless wires, all 164 stable source-work witnesses, all three
++exact counter repeats, every named positive Ir dump and one zero termination
++dump per instruction process.
++
++All candidate allocation calls, peak and retained live deltas and all actual
++instruction counts must not increase in any cell. Timing retains every integer
++batch pair and unreduced exact rational ratio. The rank-25 upper bound has
++tail `942649/2147483648` across the joint 82-cell family. Positive median and
++the exact slower sign tail at most `1/1640` detects regression. Independent
++A/A control uses ranks 6 and 26, error `412736/2147483648`, and can hold support
++without adjusting a B/C batch. There is no A/A subtraction, outlier deletion,
++selected retry, tolerance or cross-cell compensation. The estimand is the
++median paired batch ratio under independent stable-pair assumptions, rather
++than an assertion about every individual request. A/A does not establish
++independence or stationarity; uncertainty or control instability remains a
++hold, even with a favorable observed median.
++
++All ten SourceSnapshot Host holds remain exact. The actual public reports,
++Arc/cache/version/source identity and Superseded controls are retained, while
++internal pass counts stay typed unavailable. A separate TemplateDocument replay
++does not fill those unavailable fields. Metric success cannot grant host
++migration, native participation, issue closure, or broader query authority.
++
++Permitted source controls are strict TypeScript checking and pure Node tests.
++They execute no product, Rust/Cargo build, Valgrind workload or measurement and
++do not authenticate a future host. An exact prospective source tree, inverse,
++file/manifest/image/protocol closure and root review must precede any activation.
+diff --git a/performance/controller.mts b/performance/controller.mts
+new file mode 100644
+index 0000000..4f7c52c
+--- /dev/null
++++ b/performance/controller.mts
+@@ -0,0 +1,208 @@
++/** Default verify-only. Only a separately reviewed outer activation may call execution. */
++import { chmodSync, copyFileSync, existsSync, fsyncSync, lstatSync, mkdirSync, openSync, closeSync, readFileSync, readSync, readdirSync, realpathSync, unlinkSync } from "node:fs";
++import { dirname, isAbsolute, join, resolve } from "node:path";
++import { pathToFileURL } from "node:url";
++import { equal, fields, integer, parse, record, relativePath, requireThat, sha256, string } from "../tools/guards.mts";
++import { PARSER_PATH, PARSER_SHA256, parseManifest } from "../tools/manifest.mts";
++import { GUEST_CWD, INVOCATIONS, MAX_SINGLE_DUMP_BYTES, PROBE, SCHEDULE, guestArgv, guestEnvironment, side } from "../tools/plan.mts";
++import type { Invocation } from "../tools/plan.mts";
++import { validateReceiptStream } from "../tools/evidence.mts";
++import type { DumpReference, ExistingParsers } from "../tools/evidence.mts";
++import { parsePerformanceProtocol } from "./protocol.mts";
++import type { ImageIdentity } from "./protocol.mts";
++import { AGGREGATE_MS, CLEANUP_MS, COMMAND_MS, DECODE_STREAM_CAP, INSPECTION_ENV, RAW_STREAM_CAP, PerformanceBudget, fileIdentity, parseCpuList, realExecutable, requireSuccessfulOutcome, runBounded, saveDurable } from "./runtime.mts";
++import type { CommandOutcome } from "./runtime.mts";
++
++export interface PerformanceConfig { protocol: string; manifest: string; images_root: string; parser: string; output: string; cpu: number }
++interface IndexedFile { path: string; bytes: number; sha256: string }
++function physicalFile(path: string): string {
++  requireThat(isAbsolute(path), "absolute physical file path required"); const actual = realpathSync(path);
++  requireThat(lstatSync(actual).isFile() && !lstatSync(actual).isSymbolicLink(), "physical regular file required"); return actual;
++}
++function inside(root: string, path: string): string {
++  const full = resolve(root, relativePath(path, "owned relative file")); requireThat(full.startsWith(`${root}/`), "file escaped owning root");
++  requireThat(lstatSync(full).isFile() && !lstatSync(full).isSymbolicLink() && realpathSync(full).startsWith(`${root}/`), "file escaped physical owner"); return full;
++}
++function imageAt(root: string, image: ImageIdentity) {
++  const path = inside(root, image.relative_path), identity = fileIdentity(path), fd = openSync(path, "r"), header = Buffer.alloc(64);
++  try { requireThat(readSync(fd, header, 0, 64, 0) === 64, "complete actual ELF header required"); } finally { closeSync(fd); }
++  equal([identity.bytes, identity.sha256, header.toString("hex")], [image.bytes, image.sha256, image.header64_hex], "authenticated a8 physical image");
++  requireThat(header.subarray(0, 7).equals(Buffer.from([127, 69, 76, 70, 2, 1, 1])) && header.readUInt16LE(18) === 62, "actual a8 Linux x64 ELF64 LE image required");
++  return { path, ...identity };
++}
++export function invocationBuildId(invocation: Invocation): string {
++  return `${invocation.packet}-${side(invocation.label)}-${invocation.mode === "instruction" ? "instruction" : "native"}`;
++}
++export function pinnedArgv(invocation: Invocation, cpu: number): string[] {
++  integer(cpu, "same actual host CPU"); return ["/usr/bin/taskset", "--cpu-list", String(cpu), ...guestArgv(invocation.packet, invocation.mode)];
++}
++/** The caller supplies an actual realpath observation of the existing output parent. */
++export function validateOutputPath(authoredOutput: string, canonicalParent: string, immutableOwners: readonly string[]): string {
++  requireThat(isAbsolute(authoredOutput) && isAbsolute(canonicalParent) && resolve(canonicalParent) === canonicalParent, "absolute canonical output parent required");
++  const output = resolve(authoredOutput);
++  requireThat(output !== canonicalParent && dirname(output) === canonicalParent, "output parent traverses an alias or differs from actual canonical parent");
++  requireThat(!immutableOwners.some(owner => output === owner || output.startsWith(`${owner}/`)) && !output.startsWith(`${GUEST_CWD}/`) && output !== GUEST_CWD, "output must preserve all immutable input/parser/guest owners");
++  return output;
++}
++function checked(config: PerformanceConfig) {
++  fields(record(config), ["protocol", "manifest", "images_root", "parser", "output", "cpu"], "prospective performance config"); integer(config.cpu, "same actual host CPU");
++  const root = realpathSync(config.images_root); requireThat(isAbsolute(config.images_root) && lstatSync(root).isDirectory(), "actual staged image directory required");
++  const manifestPath = physicalFile(config.manifest), protocolPath = physicalFile(config.protocol), parser = physicalFile(config.parser);
++  const manifestRaw = readFileSync(manifestPath), protocolRaw = readFileSync(protocolPath), manifest = parseManifest(parse(manifestRaw.toString("utf8"))), protocol = parsePerformanceProtocol(parse(protocolRaw.toString("utf8")), manifest);
++  equal(sha256(manifestRaw), protocol.manifest_sha256, "exact a8 manifest bytes");
++  equal(protocol.deadlines, { controller_ms: AGGREGATE_MS, command_ms: COMMAND_MS, cleanup_grace_ms: CLEANUP_MS, workflow_ms: 10_800_000 }, "prospective frozen deadlines");
++  requireThat(parser.endsWith(`/${PARSER_PATH}`), "exact owning B629 Callgrind parser file required"); equal(fileIdentity(parser).sha256, PARSER_SHA256, "unchanged owning Callgrind parser");
++  const parserRoot = parser.slice(0, -(PARSER_PATH.length + 1));
++  for (const pin of protocol.parser_closure) equal(fileIdentity(inside(parserRoot, pin.path)), { bytes: pin.bytes, sha256: pin.sha256 }, "complete owning parser import closure");
++  equal(protocol.images.map(image => image.id), manifest.builds.map(build => build.id), "all12 actual images in full manifest order");
++  const images = protocol.images.map(image => ({ id: image.id, ...imageAt(root, image) }));
++  requireThat(isAbsolute(config.output), "absolute prospective output required");
++  const outputParent = realpathSync(dirname(resolve(config.output))), immutableOwners = [root, parserRoot, dirname(manifestPath), dirname(protocolPath)];
++  requireThat(lstatSync(outputParent).isDirectory() && !lstatSync(outputParent).isSymbolicLink(), "existing real output parent directory required");
++  if (protocolPath.endsWith("/performance/protocol.json")) immutableOwners.push(dirname(dirname(protocolPath)));
++  if (manifestPath.endsWith("/source-preparation/executable-manifest.json")) immutableOwners.push(dirname(dirname(manifestPath)));
++  const output = validateOutputPath(config.output, outputParent, immutableOwners);
++  return { root, manifest, protocol, parser, parserRoot, manifestPath, protocolPath, manifestRaw, protocolRaw, images, output, outputParent };
++}
++export function verifyProspectivePerformance(config: PerformanceConfig) {
++  const value = checked(config);
++  return { schema: "vize.l3-owner-prospective-performance-verification.v1", mode: "verify-only", manifest_sha256: value.protocol.manifest_sha256,
++    protocol_sha256: sha256(value.protocolRaw), staged_images: value.images.map(({ id, bytes, sha256 }) => ({ id, bytes, sha256 })),
++    planned_processes: INVOCATIONS.length, actual_product_processes: 0, performance_evidence: false };
++}
++function indexFile(root: string, path: string): IndexedFile { return { path, ...fileIdentity(inside(root, path)) }; }
++function readIndexed(root: string, pin: IndexedFile): Buffer {
++  const path = inside(root, pin.path); equal(fileIdentity(path), { bytes: pin.bytes, sha256: pin.sha256 }, "physical indexed raw file"); return readFileSync(path);
++}
++async function parsersFrom(path: string, output: string): Promise<ExistingParsers> {
++  equal(fileIdentity(path).sha256, PARSER_SHA256, "owning parser unchanged before import");
++  const imported: unknown = await import(pathToFileURL(path).href), exports = record(imported);
++  const fn = (name: string) => {
++    const callable = exports[name]; requireThat(typeof callable === "function", `owning parser export ${name} absent`);
++    return (input: string): unknown => { const value: unknown = Reflect.apply(callable, undefined, [input]); return value; };
++  };
++  return { parseCallgrind: fn("parseCallgrind"), parseIdentities: fn("parseIdentities"), readDump: (reference: DumpReference): unknown => {
++    requireThat(reference.bytes <= MAX_SINGLE_DUMP_BYTES, "single raw dump exceeds frozen decode cap; retained");
++    const raw = readIndexed(output, reference), text = raw.toString("utf8"); requireThat(Buffer.from(text).equals(raw), "raw Callgrind UTF8 refusal; retained"); return text;
++  } };
++}
++export function validateCpuAffinity(cpu: number, status: string) {
++  const matches = [...status.matchAll(/^Cpus_allowed_list:\s*([^\n]+)$/gm)];
++  requireThat(matches.length === 1, "one real Linux affinity record required"); const match = matches[0]; requireThat(match !== undefined, "actual affinity missing");
++  const allowed = parseCpuList(string(match[1]).trim()), lowest = allowed.reduce((a, b) => a < b ? a : b);
++  requireThat(cpu === lowest, "explicit CPU must equal lowest actual allowed CPU; no reselection"); return { cpu, allowed, proc_self_status: status };
++}
++function cpuAffinity(cpu: number) { return validateCpuAffinity(cpu, readFileSync("/proc/self/status", "utf8")); }
++export function cpuIdentity(cpu: number, cpuinfo: string): Record<string, string> {
++  const blocks = cpuinfo.trim().split(/\n\s*\n/u).map(block => {
++    const fields: Record<string, string> = {};
++    for (const line of block.split("\n")) { const colon = line.indexOf(":"); requireThat(colon > 0, "actual CPU field delimiter required"); const key = line.slice(0, colon).trim(); requireThat(!Object.hasOwn(fields, key), "duplicate actual CPU field"); fields[key] = line.slice(colon + 1).trim(); }
++    return fields;
++  });
++  const matches = blocks.filter(block => block.processor === String(cpu)); requireThat(matches.length === 1, "one actual selected CPU identity required"); const block = matches[0]; requireThat(block !== undefined, "actual selected CPU block absent");
++  const result: Record<string, string> = {};
++  for (const key of ["processor", "vendor_id", "cpu family", "model", "model name", "stepping", "microcode", "flags"]) result[key] = string(block[key], `actual CPU identity ${key}`);
++  return result;
++}
++async function observeHost(output: string, cpu: number, budget: PerformanceBudget, phase: "before" | "after") {
++  equal([process.platform, process.arch, process.version], ["linux", "x64", "v24.14.0"], "actual owning Linux x64 Node24.14.0 required");
++  const binaries = { node: realExecutable(realpathSync(process.execPath)), taskset: realExecutable("/usr/bin/taskset"), valgrind: realExecutable("/usr/bin/valgrind") };
++  const affinity = cpuAffinity(cpu), cpuinfo = readFileSync("/proc/cpuinfo", "utf8"), os_release = readFileSync("/etc/os-release", "utf8");
++  requireThat(cpuinfo.length > 0 && os_release.length > 0, "actual CPU and operating-system receipts required");
++  saveDurable(join(output, `host-${phase}-intent.json`), JSON.stringify({ binaries, affinity, cpuinfo, os_release, node: process.version, scope: "prospective actual host observations; no earlier host values substituted" }));
++  const inspect = async (name: string, argv: string[]) => {
++    const result = await runBounded({ argv, env: INSPECTION_ENV, cwd: GUEST_CWD, prefix: join(output, "raw", `host-${phase}-${name}`) }, budget); requireSuccessfulOutcome(result);
++    requireThat(result.stdout.length > 0 && result.stderr === "", `actual host ${name} stdout/stderr refusal`); return result.stdout;
++  };
++  const kernel = await inspect("kernel", ["/usr/bin/uname", "-srvmo"]), libc = await inspect("libc", ["/usr/bin/getconf", "GNU_LIBC_VERSION"]);
++  const taskset_version = await inspect("taskset-version", ["/usr/bin/taskset", "--version"]), valgrind_version = await inspect("valgrind-version", ["/usr/bin/valgrind", "--version"]);
++  requireThat(kernel.startsWith("Linux ") && /^glibc [0-9]+\.[0-9]+\n$/u.test(libc) && /^taskset from util-linux [^\n]+\n$/u.test(taskset_version)
++    && /^valgrind-[^\n]+\n$/u.test(valgrind_version), "actual Linux/libc/taskset/Valgrind versions required");
++  const host = { binaries, affinity, cpuinfo, cpu_identity: cpuIdentity(cpu, cpuinfo), os_release, kernel, libc, taskset_version, valgrind_version, node: process.version,
++    cleanup_scope: "detached process group and descendants observable at cleanup; authenticated non-daemonizing a8 workloads only; no subreaper guarantee" };
++  saveDurable(join(output, `host-${phase}.json`), JSON.stringify(host)); return host;
++}
++function retainedDumps(output: string, launch: number) {
++  const names = readdirSync(GUEST_CWD).filter(name => name !== "probe").sort(), directory = `raw/dumps/${String(launch).padStart(3, "0")}`;
++  if (names.length > 0) mkdirSync(join(output, directory), { recursive: true });
++  const dumps: { storage: string; name: string; path: string; bytes: number; sha256: string }[] = []; let refusal: string | null = null;
++  for (const name of names) {
++    const original = join(GUEST_CWD, name), stat = lstatSync(original);
++    if (!stat.isFile() || stat.isSymbolicLink()) { refusal = `unreviewed guest output kind ${name}; retained in owned guest directory`; continue; }
++    const path = `${directory}/${name}`, destination = join(output, path); copyFileSync(original, destination);
++    const fd = openSync(destination, "r"); try { fsyncSync(fd); } finally { closeSync(fd); }
++    const identity = fileIdentity(destination); equal(identity, fileIdentity(original), "complete raw guest output copy");
++    dumps.push({ storage: "indexed", name, path, ...identity });
++    if (!/^active\.callgrind(?:\.[1-9]\d*)?$/u.test(name)) refusal = `unlisted guest output ${name}; raw retained`;
++    if (identity.bytes > MAX_SINGLE_DUMP_BYTES) refusal = "single Callgrind dump exceeds frozen16MiB cap; full raw retained";
++  }
++  saveDurable(join(output, `dump-inventory-${String(launch).padStart(3, "0")}.json`), JSON.stringify({ names, dumps, refusal })); return { names, dumps, refusal };
++}
++/** This exported entry is the sole runtime seam; the CLI has no execution/approval option. */
++export async function executeProspectivePerformance(config: PerformanceConfig) {
++  const budget = new PerformanceBudget(), value = checked(config), { output, protocol, manifest } = value;
++  equal([process.platform, process.arch, process.version], ["linux", "x64", "v24.14.0"], "actual owning prospective host required");
++  requireThat(!existsSync(output) && !existsSync(GUEST_CWD), "fresh output/guest paths required; no retry, cleanup or reroute");
++  equal(realpathSync(dirname(output)), value.outputParent, "same canonical output parent immediately before first write");
++  mkdirSync(output); mkdirSync(GUEST_CWD); mkdirSync(join(output, "raw"));
++  saveDurable(join(output, "manifest.json"), value.manifestRaw); saveDurable(join(output, "protocol.json"), value.protocolRaw);
++  saveDurable(join(output, "method.json"), JSON.stringify({ controller_ms: AGGREGATE_MS, command_ms: COMMAND_MS, cleanup_grace_ms: CLEANUP_MS, raw_stream_cap: RAW_STREAM_CAP, decoded_stream_cap: DECODE_STREAM_CAP,
++    planned_processes: 408, builds: 0, network_commands: 0, replacement: "same fixed guest path; A1/A2 use exact B native image", measurement_scope: "unchanged frozen guest argv/env/System/features/windows" }));
++  const host = await observeHost(output, config.cpu, budget, "before"), parsers = await parsersFrom(value.parser, output), receipts: IndexedFile[] = [];
++  for (const [index, invocation] of INVOCATIONS.entries()) {
++    budget.timeout(); const id = invocationBuildId(invocation), image = protocol.images.find(item => item.id === id); requireThat(image !== undefined, "frozen invocation image missing");
++    const storedBefore = imageAt(value.root, image);
++    if (existsSync(PROBE)) { requireThat(lstatSync(PROBE).isFile() && !lstatSync(PROBE).isSymbolicLink(), "unexpected owned guest probe kind"); unlinkSync(PROBE); }
++    copyFileSync(storedBefore.path, PROBE); chmodSync(PROBE, 0o555); equal(fileIdentity(PROBE), { bytes: image.bytes, sha256: image.sha256 }, "fixed actual guest image before launch");
++    equal(readdirSync(GUEST_CWD), ["probe"], "no stale guest dumps or other workload");
++    equal(realExecutable("/usr/bin/taskset"), host.binaries.taskset, "same physical taskset before launch"); equal(realExecutable("/usr/bin/valgrind"), host.binaries.valgrind, "same physical Valgrind before launch"); equal(cpuAffinity(config.cpu).allowed, host.affinity.allowed, "same actual allowed CPU set before every launch");
++    const prefix = join(output, "raw", `measure-${String(index).padStart(3, "0")}`), argv = guestArgv(invocation.packet, invocation.mode), env = guestEnvironment(invocation.mode);
++    let actual: CommandOutcome | null = null, exception: string | null = null;
++    try { actual = await runBounded({ argv: pinnedArgv(invocation, config.cpu), env, cwd: GUEST_CWD, prefix }, budget); }
++    catch (error: unknown) { exception = String(error); }
++    const retained = retainedDumps(output, index);
++    let imageRefusal: string | null = null;
++    try { imageAt(value.root, image); equal(fileIdentity(PROBE), { bytes: image.bytes, sha256: image.sha256 }, "fixed actual guest image after launch"); }
++    catch (error: unknown) { imageRefusal = String(error); }
++    saveDurable(`${prefix}.images.json`, JSON.stringify({ build_id: id, before: storedBefore, expected: image, after_refusal: imageRefusal, exception }));
++    requireThat(actual !== null, `process launch exception: ${exception ?? "unknown"}; raw prefix and dumps retained`);
++    const receipt = { ...invocation, launch_index: index, build_id: id, source_sha: image.source, binary_sha256: image.sha256,
++      argv, env, cwd: GUEST_CWD, cpu: config.cpu, pid: actual.pid, started_ns: actual.started_ns, finished_ns: actual.finished_ns, status: actual.status,
++      capture_refusal: actual.capture_refusal ?? retained.refusal ?? imageRefusal, stdout: actual.stdout, stderr: actual.stderr, dumps: retained.dumps };
++    const path = `measurement-${String(index).padStart(3, "0")}.json`; saveDurable(join(output, path), JSON.stringify(receipt)); receipts.push(indexFile(output, path));
++    requireSuccessfulOutcome(actual); requireThat(receipt.capture_refusal === null, "actual raw/dump/image capture refusal; failed prefix and dumps retained");
++    for (const dump of retained.dumps) { equal(fileIdentity(join(GUEST_CWD, dump.name)), { bytes: dump.bytes, sha256: dump.sha256 }, "owned dump immutable before completed-copy removal"); unlinkSync(join(GUEST_CWD, dump.name)); }
++    requireThat(budget.remaining() >= 0, "prospective aggregate budget exceeded; raw retained");
++  }
++  const evidence = { schema: "vize.l3-owner-perf-evidence.v2", manifest_sha256: protocol.manifest_sha256, schedule: SCHEDULE };
++  saveDurable(join(output, "receipt-index.json"), JSON.stringify({ ...evidence, receipts }));
++  for (const image of protocol.images) imageAt(value.root, image);
++  equal(realExecutable("/usr/bin/taskset"), host.binaries.taskset, "same physical taskset after408 launches"); equal(realExecutable("/usr/bin/valgrind"), host.binaries.valgrind, "same physical Valgrind after408 launches");
++  equal(fileIdentity(value.parser).sha256, PARSER_SHA256, "same actual parser after408 launches");
++  for (const pin of protocol.parser_closure) equal(fileIdentity(inside(value.parserRoot, pin.path)), { bytes: pin.bytes, sha256: pin.sha256 }, "owning parser import closure unchanged after408 launches");
++  equal(fileIdentity(value.manifestPath), { bytes: value.manifestRaw.length, sha256: sha256(value.manifestRaw) }, "same immutable a8 manifest after408 launches");
++  equal(fileIdentity(value.protocolPath), { bytes: value.protocolRaw.length, sha256: sha256(value.protocolRaw) }, "same prospective protocol after408 launches");
++  const hostAfter = await observeHost(output, config.cpu, budget, "after");
++  equal([hostAfter.binaries, hostAfter.affinity.allowed, hostAfter.cpu_identity, hostAfter.kernel, hostAfter.libc, hostAfter.taskset_version, hostAfter.valgrind_version, hostAfter.node, hostAfter.os_release],
++    [host.binaries, host.affinity.allowed, host.cpu_identity, host.kernel, host.libc, host.taskset_version, host.valgrind_version, host.node, host.os_release], "same physical host/tool/kernel/libc/affinity identity before and after");
++  function* rawReceipts(): Generator<unknown> { for (const pin of receipts) yield parse(readIndexed(output, pin).toString("utf8"), "physical measurement receipt"); }
++  const result = validateReceiptStream(evidence, rawReceipts(), manifest, protocol.manifest_sha256, value.images, config.cpu, parsers);
++  saveDurable(join(output, "validation.json"), JSON.stringify(result)); requireThat(budget.remaining() >= 0, "prospective aggregate budget exceeded; raw retained");
++  requireThat(result.timing_status === "supports-no-increase-under-stated-assumptions", "timing inconclusive/regressed; all raw retained, no retry or adjustment");
++  return { output, performance_evidence: true, closure_evidence: false, timing_status: result.timing_status, host_scope_holds: protocol.host_scope_holds };
++}
++export function parseVerifyArguments(argv: readonly string[]): PerformanceConfig {
++  const values = new Map<string, string>(); let explicitVerify = false;
++  for (let index = 0; index < argv.length; index++) {
++    const key = string(argv[index]);
++    if (key === "--verify-only") { requireThat(!explicitVerify, "duplicate verify-only"); explicitVerify = true; continue; }
++    requireThat(["--protocol", "--manifest", "--images-root", "--parser", "--output", "--cpu"].includes(key) && !values.has(key), "verify-only CLI rejects unknown/execute/approval options");
++    const value = string(argv[++index]); values.set(key, value);
++  }
++  const path = (key: string) => { const value = string(values.get(key), `required ${key}`); requireThat(isAbsolute(value), "absolute verify-only path required"); return value; };
++  const cpuText = string(values.get("--cpu"), "explicit CPU required"); requireThat(/^(?:0|[1-9][0-9]*)$/u.test(cpuText), "closed explicit CPU integer required");
++  return { protocol: path("--protocol"), manifest: path("--manifest"), images_root: path("--images-root"), parser: path("--parser"), output: path("--output"), cpu: integer(Number(cpuText)) };
++}
++export function main(argv: readonly string[]): void { process.stdout.write(`${JSON.stringify(verifyProspectivePerformance(parseVerifyArguments(argv)))}\n`); }
++const entry = process.argv[1];
++if (entry !== undefined && import.meta.url === pathToFileURL(resolve(entry)).href) try { main(process.argv.slice(2)); } catch (error: unknown) { process.stderr.write(`${error instanceof Error ? error.stack ?? error.message : String(error)}\n`); process.exitCode = 1; }
+diff --git a/performance/controller.test.mts b/performance/controller.test.mts
+new file mode 100644
+index 0000000..78bc156
+--- /dev/null
++++ b/performance/controller.test.mts
+@@ -0,0 +1,60 @@
++/** Pure controller binding controls: no file verification, import of actual parser, or process. */
++import assert from "node:assert/strict";
++import test from "node:test";
++import { INVOCATIONS, SCHEDULE, guestArgv, guestEnvironment } from "../tools/plan.mts";
++import { cpuIdentity, invocationBuildId, parseVerifyArguments, pinnedArgv, validateCpuAffinity, validateOutputPath } from "./controller.mts";
++
++const args = ["--protocol", "/input/protocol.json", "--manifest", "/input/manifest.json", "--images-root", "/input/images", "--parser", "/input/parser.mjs", "--output", "/future/evidence", "--cpu", "2"];
++test("CLI defaults to verify-only and has no execution/approval/repetition/mode option", () => {
++  const expected = { protocol: "/input/protocol.json", manifest: "/input/manifest.json", images_root: "/input/images", parser: "/input/parser.mjs", output: "/future/evidence", cpu: 2 };
++  assert.deepEqual(parseVerifyArguments(args), expected); assert.deepEqual(parseVerifyArguments(["--verify-only", ...args]), expected);
++  for (const forbidden of ["--execute", "--approval", "--time", "--instruction", "--repeat", "--cpu"]) assert.throws(() => parseVerifyArguments([...args, forbidden, "1"]), /rejects/);
++  assert.throws(() => parseVerifyArguments([...args.slice(0, -1), "02"]), /CPU integer/);
++  assert.throws(() => parseVerifyArguments(["--verify-only", "--verify-only", ...args]), /duplicate/);
++});
++test("output ownership uses observed canonical parent and rejects alias traversal before writes", () => {
++  const owners = ["/immutable/parser-owner", "/immutable/images", "/immutable/driver"];
++  assert.equal(validateOutputPath("/safe/parent/new-output", "/safe/parent", owners), "/safe/parent/new-output");
++  for (const owner of owners) {
++    assert.throws(() => validateOutputPath("/tmp/alias/new-output", owner, owners), /alias|canonical parent/);
++    assert.throws(() => validateOutputPath(`${owner}/new-output`, owner, owners), /immutable/);
++  }
++  assert.throws(() => validateOutputPath("/tmp/l3-owner-perf/output", "/tmp/l3-owner-perf", owners), /guest/);
++  assert.throws(() => validateOutputPath("/safe/parent/new-output", "/safe/other", owners), /canonical parent/);
++});
++test("all408 frozen invocations map to exact12 feature images; A1/A2 share the B native image", () => {
++  assert.equal(INVOCATIONS.length, 408); assert.equal(SCHEDULE.length, 31);
++  const ids = new Set(INVOCATIONS.map(invocationBuildId)); assert.equal(ids.size, 12);
++  for (const invocation of INVOCATIONS) {
++    const id = invocationBuildId(invocation);
++    if (invocation.label === "A1" || invocation.label === "A2") assert.equal(id, `${invocation.packet}-B-native`);
++    assert.equal(id.endsWith("instruction"), invocation.mode === "instruction");
++  }
++  for (const packet of ["D", "S", "Q"]) {
++    const rows = INVOCATIONS.filter(row => row.packet === packet);
++    assert.equal(rows.filter(row => row.mode === "time").length, 124);
++    assert.equal(rows.filter(row => row.mode === "observe").length, 6);
++    assert.equal(rows.filter(row => row.mode === "instruction").length, 6);
++  }
++});
++test("taskset wrapper preserves every frozen guest argv and ordered environment", () => {
++  for (const invocation of INVOCATIONS) {
++    assert.deepEqual(pinnedArgv(invocation, 2), ["/usr/bin/taskset", "--cpu-list", "2", ...guestArgv(invocation.packet, invocation.mode)]);
++    const env = guestEnvironment(invocation.mode);
++    assert.deepEqual(Object.keys(env), invocation.mode === "instruction" ? ["PATH", "LANG", "LC_ALL", "VIZE_INSTRUCTION_COUNTS", "GLIBC_TUNABLES"] : ["PATH", "LANG", "LC_ALL"]);
++  }
++});
++test("CPU must be the actual lowest allowed before first request, never a favorable included CPU", () => {
++  const status = "Name:\tsynthetic\nVmRSS:\t123 kB\nCpus_allowed_list:\t2,4-6\n";
++  assert.deepEqual(validateCpuAffinity(2, status).allowed, [2, 4, 5, 6]);
++  assert.throws(() => validateCpuAffinity(4, status), /lowest actual/);
++  assert.throws(() => validateCpuAffinity(2, status.replace("2,4-6", "1-6")), /lowest actual/);
++  assert.throws(() => validateCpuAffinity(2, status + "Cpus_allowed_list:\t2\n"), /one real/);
++});
++test("CPU identity compares stable actual hardware fields while retaining dynamic raw source separately", () => {
++  const source = "processor : 2\nvendor_id : syntheticVendor\ncpu family : 25\nmodel : 1\nmodel name : syntheticCPU\nstepping : 1\nmicrocode : 0x1\nflags : one two\ncpu MHz : 1000.0\n";
++  assert.deepEqual(cpuIdentity(2, source), cpuIdentity(2, source.replace("1000.0", "2000.0")));
++  assert.notDeepEqual(cpuIdentity(2, source), cpuIdentity(2, source.replace("0x1", "0x2")));
++  assert.throws(() => cpuIdentity(3, source), /selected CPU/);
++  assert.throws(() => cpuIdentity(2, source.replace("vendor_id : syntheticVendor\n", "")), /identity vendor_id/);
++});
+diff --git a/performance/images.mts b/performance/images.mts
+new file mode 100644
+index 0000000..149099e
+--- /dev/null
++++ b/performance/images.mts
+@@ -0,0 +1,98 @@
++/** Future authenticated staging only. Never downloads, builds, or executes a product. */
++import { createHash } from "node:crypto";
++import { closeSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, readSync, realpathSync, writeFileSync } from "node:fs";
++import { dirname, isAbsolute, join, resolve } from "node:path";
++import { inflateRawSync } from "node:zlib";
++import { equal, requireThat, sha256, unique } from "../tools/guards.mts";
++import type { ImageIdentity, PerformanceProtocol } from "./protocol.mts";
++
++export interface ZipEntry { name: string; compressed: number; bytes: number; method: number; flags: number; local: number; central: number }
++const COMPRESSED_ARCHIVE_LIMIT = 100 * 1024 * 1024;
++const IMAGE_LIMIT = 32 * 1024 * 1024;
++function physicalDirectory(path: string): void {
++  requireThat(isAbsolute(path) && realpathSync(path) === path && lstatSync(path).isDirectory() && !lstatSync(path).isSymbolicLink(), "canonical physical staging directory required");
++}
++export function stagingOutputPath(output: string, archives: string, canonicalParent: string): string {
++  requireThat(isAbsolute(output), "absolute image output owner required"); const normalized = resolve(output);
++  equal(canonicalParent, dirname(normalized), "image output existing parent must be canonical; alias traversal refused");
++  requireThat(normalized !== archives && !normalized.startsWith(`${archives}/`), "image staging must not mutate immutable archives"); return normalized;
++}
++function take(fd: number, offset: number, length: number, size: number): Buffer {
++  requireThat(Number.isSafeInteger(offset) && Number.isSafeInteger(length) && offset >= 0 && length >= 0 && offset + length <= size, "ZIP read outside authenticated archive");
++  const bytes = Buffer.alloc(length); let done = 0;
++  while (done < length) { const count = readSync(fd, bytes, done, length - done, offset + done); requireThat(count > 0, "truncated ZIP physical read"); done += count; }
++  return bytes;
++}
++export function centralEntries(tail: Buffer, tailOffset: number, size: number, read: (offset: number, length: number) => Buffer): ZipEntry[] {
++  let end = -1;
++  for (let index = tail.length - 22; index >= 0; index--) {
++    if (tail.readUInt32LE(index) === 0x06054b50 && index + 22 + tail.readUInt16LE(index + 20) === tail.length) { end = index; break; }
++  }
++  requireThat(end >= 0, "complete ZIP end record required");
++  equal([tail.readUInt16LE(end + 4), tail.readUInt16LE(end + 6)], [0, 0], "single-disk archive");
++  const count = tail.readUInt16LE(end + 10), localCount = tail.readUInt16LE(end + 8);
++  requireThat(count === localCount && count > 0 && count < 65535, "bounded ordinary ZIP entry census");
++  const length = tail.readUInt32LE(end + 12), start = tail.readUInt32LE(end + 16);
++  requireThat(start + length === tailOffset + end && start + length <= size && length <= 4 * 1024 * 1024, "exact ordinary central directory bounds");
++  const central = read(start, length), entries: ZipEntry[] = []; let cursor = 0;
++  for (let ordinal = 0; ordinal < count; ordinal++) {
++    requireThat(cursor + 46 <= central.length && central.readUInt32LE(cursor) === 0x02014b50, "ZIP central record required");
++    const flags = central.readUInt16LE(cursor + 8), method = central.readUInt16LE(cursor + 10), compressed = central.readUInt32LE(cursor + 20), bytes = central.readUInt32LE(cursor + 24);
++    const nameLength = central.readUInt16LE(cursor + 28), extra = central.readUInt16LE(cursor + 30), comment = central.readUInt16LE(cursor + 32), local = central.readUInt32LE(cursor + 42);
++    requireThat(cursor + 46 + nameLength + extra + comment <= central.length && local < start, "bounded ZIP central member");
++    requireThat(central.readUInt16LE(cursor + 34) === 0 && compressed < 0xffffffff && bytes < 0xffffffff && local < 0xffffffff, "multi-disk/ZIP64 members unsupported");
++    const encoded = central.subarray(cursor + 46, cursor + 46 + nameLength), name = encoded.toString("utf8");
++    requireThat(Buffer.from(name).equals(encoded) && name.length > 0 && !name.includes("\0"), "lossless ZIP member name");
++    // No archive member name is used to construct a destination. Only exact pre-pinned ELF names are selected.
++    entries.push({ name, compressed, bytes, method, flags, local, central: start }); cursor += 46 + nameLength + extra + comment;
++  }
++  equal(cursor, central.length, "central directory complete consumption"); unique(entries.map((entry) => entry.name), "ZIP exact member names"); return entries;
++}
++export function imagePayload(entry: ZipEntry, image: ImageIdentity, read: (offset: number, length: number) => Buffer): Buffer {
++  equal([entry.name, entry.bytes], [image.member_path, image.bytes], "exact authenticated image member");
++  requireThat(entry.bytes <= IMAGE_LIMIT && entry.compressed <= COMPRESSED_ARCHIVE_LIMIT && (entry.method === 0 || entry.method === 8) && (entry.flags & 0x0001) === 0, "bounded unencrypted image compression");
++  const header = read(entry.local, 30); requireThat(header.readUInt32LE(0) === 0x04034b50, "ZIP local header required");
++  equal([header.readUInt16LE(6), header.readUInt16LE(8)], [entry.flags, entry.method], "local/central flags and compression");
++  const nameLength = header.readUInt16LE(26), extra = header.readUInt16LE(28), nameBytes = read(entry.local + 30, nameLength);
++  requireThat(nameBytes.equals(Buffer.from(entry.name)), "local/central exact name");
++  const start = entry.local + 30 + nameLength + extra;
++  requireThat(start + entry.compressed <= entry.central, "image overlaps central directory");
++  const compressed = read(start, entry.compressed), bytes = entry.method === 0 ? compressed : inflateRawSync(compressed, { maxOutputLength: image.bytes });
++  equal([bytes.length, sha256(bytes), bytes.subarray(0, 64).toString("hex")], [image.bytes, image.sha256, image.header64_hex], "actual full ELF64 bytes/header/source pin"); return bytes;
++}
++function archiveHash(path: string, expected: { bytes: number; sha256: string }): void {
++  requireThat(realpathSync(path) === path && lstatSync(path).isFile() && !lstatSync(path).isSymbolicLink(), "physical archive required");
++  equal(lstatSync(path).size, expected.bytes, "API-bound compressed archive size");
++  const fd = openSync(path, "r"), digest = createHash("sha256"), chunk = Buffer.alloc(1024 * 1024); let count = 0;
++  try { for (;;) { const size = readSync(fd, chunk, 0, chunk.length, null); if (size === 0) break; count += size; requireThat(count <= expected.bytes, "archive size grew during authentication"); digest.update(chunk.subarray(0, size)); } }
++  finally { closeSync(fd); }
++  equal([count, digest.digest("hex")], [expected.bytes, expected.sha256], "actual a8 API-bound compressed archive digest");
++}
++/** A root-reviewed activation may call this once. Caller must download each exact artifact ID once, with no fallback. */
++export function stageAuthenticatedImages(protocol: PerformanceProtocol, archivesRoot: string, output: string) {
++  physicalDirectory(archivesRoot); output = stagingOutputPath(output, archivesRoot, realpathSync(dirname(output)));
++  requireThat(!existsSync(output), "fresh image staging owner required; no overwrite/retry");
++  for (const artifact of protocol.artifacts) archiveHash(join(archivesRoot, `${artifact.id}.zip`), artifact);
++  // All six complete archive hashes pass before the first selected member is decoded or written.
++  mkdirSync(output); mkdirSync(join(output, "binaries"));
++  writeFileSync(join(output, "staging-intent.json"), `${JSON.stringify({ schema: "vize.l3-owner-a8-image-staging.v1", a8: protocol.a8, archives: protocol.artifacts, images: protocol.images, executable_invocations: 0 })}\n`, { flag: "wx" });
++  const staged: { id: string; bytes: number; sha256: string; artifact_id: number; member_path: string }[] = [];
++  for (const artifact of protocol.artifacts) {
++    const path = join(archivesRoot, `${artifact.id}.zip`), fd = openSync(path, "r");
++    try {
++      equal(lstatSync(path).size, artifact.bytes, "authenticated archive remains exact size");
++      const read = (offset: number, length: number) => take(fd, offset, length, artifact.bytes), tailLength = Math.min(artifact.bytes, 65_557);
++      const entries = centralEntries(read(artifact.bytes - tailLength, tailLength), artifact.bytes - tailLength, artifact.bytes, read);
++      for (const image of protocol.images.filter((entry) => entry.artifact_id === artifact.id)) {
++        const entry = entries.find((value) => value.name === image.member_path); requireThat(entry !== undefined, "authenticated source image absent from archive");
++        const bytes = imagePayload(entry, image, read), target = join(output, image.relative_path);
++        writeFileSync(target, bytes, { flag: "wx", mode: 0o555 }); equal(sha256(readFileSync(target)), image.sha256, "durable selected image bytes");
++        staged.push({ id: image.id, bytes: bytes.length, sha256: image.sha256, artifact_id: artifact.id, member_path: image.member_path });
++        writeFileSync(join(output, `${image.id}.staged.json`), `${JSON.stringify(staged[staged.length - 1])}\n`, { flag: "wx" });
++      }
++    } finally { closeSync(fd); }
++  }
++  equal(staged.length, 12, "all12 current source-specific images staged");
++  const result = { schema: "vize.l3-owner-a8-image-staging-complete.v1", a8: protocol.a8, images: staged, executable_invocations: 0 };
++  writeFileSync(join(output, "staging-complete.json"), `${JSON.stringify(result)}\n`, { flag: "wx" }); return result;
++}
+diff --git a/performance/images.test.mts b/performance/images.test.mts
+new file mode 100644
+index 0000000..e9c097d
+--- /dev/null
++++ b/performance/images.test.mts
+@@ -0,0 +1,51 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { deflateRawSync } from "node:zlib";
++import { sha256 } from "../tools/guards.mts";
++import { centralEntries, imagePayload, stagingOutputPath } from "./images.mts";
++import type { ImageIdentity } from "./protocol.mts";
++
++function archive(method = 8) {
++  const bytes = Buffer.alloc(128, 17); Buffer.from("7f454c46020101", "hex").copy(bytes); bytes[18] = 62; bytes[19] = 0;
++  const name = Buffer.from("build/binaries/D-B-native"), data = method === 8 ? deflateRawSync(bytes) : bytes;
++  const local = Buffer.alloc(30); local.writeUInt32LE(0x04034b50); local.writeUInt16LE(method, 8); local.writeUInt16LE(name.length, 26);
++  const prefix = Buffer.concat([local, name, data]), central = Buffer.alloc(46);
++  central.writeUInt32LE(0x02014b50); central.writeUInt16LE(method, 10); central.writeUInt32LE(data.length, 20); central.writeUInt32LE(bytes.length, 24); central.writeUInt16LE(name.length, 28);
++  const directory = Buffer.concat([central, name]), end = Buffer.alloc(22);
++  end.writeUInt32LE(0x06054b50); end.writeUInt16LE(1, 8); end.writeUInt16LE(1, 10); end.writeUInt32LE(directory.length, 12); end.writeUInt32LE(prefix.length, 16);
++  const zip = Buffer.concat([prefix, directory, end]);
++  const image: ImageIdentity = { id: "D-B-native", source: "6".repeat(40), relative_path: "binaries/D-B-native", bytes: bytes.length,
++    sha256: sha256(bytes), header64_hex: bytes.subarray(0, 64).toString("hex"), artifact_id: 1, member_path: name.toString() };
++  const read = (offset: number, length: number) => { assert.ok(offset >= 0 && length >= 0 && offset + length <= zip.length); return zip.subarray(offset, offset + length); };
++  return { zip, image, read, bytes, prefix, directory };
++}
++function first(value: ReturnType<typeof archive>) {
++  const entries = centralEntries(value.zip, 0, value.zip.length, value.read), entry = entries[0]; assert.ok(entry); return entry;
++}
++test("staging decodes only the exact pinned ELF member from stored and deflated ordinary ZIPs", () => {
++  for (const method of [0, 8]) { const value = archive(method); assert.deepEqual(imagePayload(first(value), value.image, value.read), value.bytes); }
++});
++test("central inventory requires full terminal record, complete census and exact directory boundaries", () => {
++  const truncated = archive(); truncated.zip.fill(0, truncated.zip.length - 22, truncated.zip.length - 18);
++  assert.throws(() => first(truncated), /end record/u);
++  const count = archive(); count.zip.writeUInt16LE(2, count.zip.length - 12); assert.throws(() => first(count), /census/u);
++  const boundary = archive(); boundary.zip.writeUInt32LE(boundary.prefix.length + 1, boundary.zip.length - 6); assert.throws(() => first(boundary), /bounds/u);
++});
++test("local and central names, flags, compression, and image bytes must all agree", () => {
++  const renamed = archive(); renamed.zip[30] = 88; assert.throws(() => imagePayload(first(renamed), renamed.image, renamed.read), /exact name/u);
++  const flags = archive(); flags.zip.writeUInt16LE(1, 6); assert.throws(() => imagePayload(first(flags), flags.image, flags.read), /flags/u);
++  const wrong = archive(); assert.throws(() => imagePayload(first(wrong), { ...wrong.image, sha256: "0".repeat(64) }, wrong.read), /full ELF64/u);
++  assert.throws(() => imagePayload(first(wrong), { ...wrong.image, member_path: "../probe" }, wrong.read), /exact authenticated/u);
++});
++test("ZIP64, multi-disk, encrypted and expansion-size substitutions are refused", () => {
++  const multi = archive(); multi.zip.writeUInt16LE(1, multi.zip.length - 18); assert.throws(() => first(multi), /single-disk/u);
++  const wide = archive(); wide.zip.writeUInt32LE(0xffffffff, wide.prefix.length + 20); assert.throws(() => first(wide), /ZIP64/u);
++  const encrypted = archive(); encrypted.zip.writeUInt16LE(1, encrypted.prefix.length + 8); assert.throws(() => imagePayload(first(encrypted), encrypted.image, encrypted.read), /unencrypted/u);
++  const expansion = archive(); const entry = first(expansion); assert.throws(() => imagePayload({ ...entry, bytes: 64 }, { ...expansion.image, bytes: 64 }, expansion.read));
++});
++test("fresh staging paths require a canonical existing parent outside immutable archives", () => {
++  assert.equal(stagingOutputPath("/tmp/new-images", "/immutable/archives", "/tmp"), "/tmp/new-images");
++  assert.throws(() => stagingOutputPath("/tmp/alias/new-images", "/immutable/archives", "/immutable/archives"), /alias traversal/u);
++  assert.throws(() => stagingOutputPath("/immutable/archives/new-images", "/immutable/archives", "/immutable/archives"), /must not mutate/u);
++  assert.throws(() => stagingOutputPath("relative/images", "/immutable/archives", "/tmp"), /absolute/u);
++});
+diff --git a/performance/protocol.mts b/performance/protocol.mts
+new file mode 100644
+index 0000000..f0b45df
+--- /dev/null
++++ b/performance/protocol.mts
+@@ -0,0 +1,98 @@
++/** Prospective source contract. Parsing this file grants no runtime authorization. */
++import { array, equal, fields, hash, integer, record, relativePath, requireThat, revision, string, unique } from "../tools/guards.mts";
++import { BASELINE, BASELINE_TREE, CANDIDATE, CANDIDATE_TREE, PACKETS, SCHEDULE_SHA256, SEED } from "../tools/plan.mts";
++import type { Manifest } from "../tools/manifest.mts";
++
++export const A8_RUN = 47009615903;
++export const A8_HEAD = "a8f8ea236958f9c89a6b8023c4805e803dc3eeb6";
++export const A8_PAYLOAD = "226f86faacadfc5c071100e8293f89080cf23f21";
++export const A8_TREE = "161660e3d1a8047c7449add00d739c2ed398e00b";
++export const A8_MANIFEST = "af0e44139557093d981dee28de77e6817e7f889ba45e9f40595f3403fd5374fc";
++export const A8_TOOLS = "37ad107a79acfcf0663b48ca877ed49d19960b7806bf7fd3730bcafcc7c6b3f5";
++export const A8_AUDIT = "d9f33be00063cdf72b3cd9a69ca9c6da6172e1aabb9ee3e295b6577044319819";
++export interface ImageIdentity {
++  id: string; source: string; relative_path: string; bytes: number; sha256: string;
++  header64_hex: string; artifact_id: number; member_path: string;
++}
++export interface ArtifactIdentity { id: number; name: string; bytes: number; sha256: string; run: number; workflow_head: string }
++export interface ParserFile { path: string; bytes: number; sha256: string }
++export interface PerformanceProtocol {
++  schema: string; manifest_sha256: string; tools_sha256: string;
++  images: readonly ImageIdentity[]; artifacts: readonly ArtifactIdentity[];
++  parser_closure: readonly ParserFile[];
++  host_scope_holds: readonly { id: string; reason: string | null }[];
++  a8: { run: number; attempt: number; workflow_head: string; payload_commit: string; payload_tree: string; audit_sha256: string };
++  deadlines: { controller_ms: number; command_ms: number; cleanup_grace_ms: number; workflow_ms: number };
++}
++export const PARSER_IMPORTS: readonly ParserFile[] = Object.freeze([
++  { path: "tools/benchmarks/scripts/instruction-counts-lib.mjs", bytes: 13868, sha256: "d706aad90a1ab3c26974c7001c8a1bd006258968a858be918f352fde126ab5e3" },
++  { path: "tools/benchmarks/scripts/instruction-methodology-transition.mjs", bytes: 6359, sha256: "93e870bddc19f48806c9631dd4789c0ba67f63ba5e761c9982174a2c3a85fb58" },
++  { path: "tools/support/compat/davinci/toml-lite.ts", bytes: 10231, sha256: "312ebfba658b54cd2e89243c8f647891a6fc0023de19c241ceb4f205f4e11dfe" },
++  { path: "tools/benchmarks/scripts/measurement-toolchain.ts", bytes: 720, sha256: "fe3006e7b23f49b5cc7313259903a44eb195538e7cea1bf2d2fc21c90827d555" },
++]);
++export const DEADLINES = Object.freeze({ controller_ms: 9_000_000, command_ms: 900_000, cleanup_grace_ms: 2_000, workflow_ms: 10_800_000 });
++export const CAPTURE = Object.freeze({ raw_stream_bytes: 67_108_864, decode_stream_bytes: 16_777_216, single_dump_bytes: 16_777_216,
++  kill_signal: "SIGKILL", launch: "detached-process-group", cleanup_scope: "observed-group-and-descendants-no-daemonization" });
++export const HOST = Object.freeze({ platform: "linux", arch: "x64", node: "24.14.0", runner: "ubuntu-24.04",
++  cpu: "one-actual-allowed-logical-cpu-held-for-all408", selection: "lowest-allowed-cpu-before-first-request",
++  kernel_libc_cpu_affinity_tools: "actual-before-and-after-receipts", valgrind: "/usr/bin/valgrind", taskset: "/usr/bin/taskset",
++  rust_or_cargo_builds: 0, tool_preparation: "before-all-measurements-no-runtime-install-or-retry" });
++export const STATISTICS = Object.freeze({ estimand: "median paired batch ratio under independent stable-pair assumptions",
++  BC_upper_rank: 25, BC_joint_cells: 82, BC_tail: "942649/2147483648", regression_sign_tail_max: "1/1640",
++  AA_lower_rank: 6, AA_upper_rank: 26, AA_two_sided_error: "412736/2147483648", outliers: "retain-all", offsets: "none",
++  AA: "hold-only-no-adjustment", uncertainty: "inconclusive-is-not-acceptance", independence: "assumption-not-established-by-AA" });
++export const WINDOWS = Object.freeze({ time: "declared-request+black_box+drop+release;fullwire-from-separate-untimed-return",
++  allocation: "actual-CountingAllocator<System>-start-through-return-before-wire-drop-release",
++  instructions: "actual-Callgrind-start-through-return-before-wire-drop-release",
++  lookup: "prepared-100000-get-batch+tuple-consumption-only;owner-construction-excluded",
++  work: "untimed-authentic-replay-retains-actual-route-and-identity-witnesses" });
++export const GATES = Object.freeze({ complete_response_wire: true, stable_work_within_source: true,
++  all_three_counter_repeats_exact: true, candidate_allocation_calls_peak_live_no_increase_every_cell: true,
++  candidate_Ir_no_increase_every_cell: true, BC_joint_upper_no_increase_every_cell: true,
++  AA_excludes_one_holds_support: true, timing_acceptance_is_scope_limited: true,
++  native_completion_credit: false, host_migration_credit: false, issue_closure_credit: false });
++
++export function parsePerformanceProtocol(input: unknown, manifest: Manifest): PerformanceProtocol {
++  const row = record(input);
++  fields(row, ["schema", "runtime_authorization", "a8", "manifest_sha256", "tools_sha256", "sources", "prerequisite", "artifacts", "images", "parser_closure", "schedule", "deadlines", "capture", "host", "statistics", "windows", "host_scope_holds", "gates"], "prospective performance protocol");
++  equal([row.schema, row.runtime_authorization, row.manifest_sha256, row.tools_sha256],
++    ["vize.l3-owner-prospective-performance.v1", null, A8_MANIFEST, A8_TOOLS], "prospective-only a8 closure");
++  const a8 = { run: A8_RUN, attempt: 1, workflow_head: A8_HEAD, payload_commit: A8_PAYLOAD, payload_tree: A8_TREE, audit_sha256: A8_AUDIT };
++  equal(row.a8, a8, "actual source-specific prerequisite");
++  equal(row.sources, { B: { commit: BASELINE, tree: BASELINE_TREE }, C: { commit: CANDIDATE, tree: CANDIDATE_TREE } }, "exact B629/C5452 sources");
++  equal(row.prerequisite, { jobs: 7, actual_builds: 12, validation_responses: 328, full_wires: 82, source_work_witnesses: 164, measurement_windows: 0 }, "bounded prerequisite credit");
++  equal(row.schedule, { seed: SEED, sha256: SCHEDULE_SHA256, packets: PACKETS, cells: 82, processes: 408,
++    per_packet: { BC_pairs: 31, AA_pairs: 31, allocation_repeats_per_side: 3, instruction_repeats_per_side: 3 } }, "unchanged frozen408 schedule");
++  equal(row.deadlines, DEADLINES, "prospective review-bound deadlines"); equal(row.capture, CAPTURE, "unchanged stream caps and cleanup scope");
++  equal(row.host, HOST, "prospective host selection"); equal(row.statistics, STATISTICS, "exact statistics and assumptions");
++  equal(row.windows, WINDOWS, "actual window boundaries"); equal(row.gates, GATES, "no regression and authority holds");
++  equal(row.parser_closure, PARSER_IMPORTS, "complete original B629 parser import closure");
++  const artifacts = array(row.artifacts).map((value): ArtifactIdentity => {
++    const item = record(value); fields(item, ["id", "name", "bytes", "sha256", "run", "workflow_head"], "actual source artifact");
++    const name = string(item.name); requireThat(/^l3-owner-preflight-47009615903-1-[DSQ]-[BC]$/u.test(name), "foreign prerequisite lane artifact");
++    equal([item.run, item.workflow_head], [A8_RUN, A8_HEAD], "archive actual run/head");
++    const bytes = integer(item.bytes, "compressed archive bytes", 1); requireThat(bytes <= 100 * 1024 * 1024, "unreviewed archive size");
++    return { id: integer(item.id, "artifact id", 1), name, bytes, sha256: hash(item.sha256), run: A8_RUN, workflow_head: A8_HEAD };
++  });
++  requireThat(artifacts.length === 6 && artifacts.reduce((sum, item) => sum + item.bytes, 0) <= 500 * 1024 * 1024, "exact bounded six-archive inventory");
++  unique(artifacts.map((item) => String(item.id)), "artifact IDs"); unique(artifacts.map((item) => item.name), "artifact lanes");
++  const images = array(row.images).map((value, index): ImageIdentity => {
++    const item = record(value); fields(item, ["id", "source", "relative_path", "bytes", "sha256", "header64_hex", "artifact_id", "member_path"], "authenticated normal-profile image");
++    const build = manifest.builds[index]; requireThat(build !== undefined, "extra image");
++    equal([item.id, item.source, item.relative_path, item.member_path], [build.id, build.expected_source, `binaries/${build.id}`, `build/binaries/${build.id}`], "full manifest-order image/source/attachment");
++    const artifactId = integer(item.artifact_id, "image artifact", 1), artifact = artifacts.find((entry) => entry.id === artifactId);
++    requireThat(artifact !== undefined && artifact.name.endsWith(`-${build.packet}-${build.side}`), "image foreign lane owner");
++    const header = string(item.header64_hex); requireThat(/^[a-f0-9]{128}$/u.test(header), "actual 64-byte ELF header");
++    requireThat(header.startsWith("7f454c46020101") && header.slice(36, 40) === "3e00", "actual ELF64 little-endian x86_64 image");
++    return { id: string(item.id), source: revision(item.source), relative_path: relativePath(item.relative_path, "image path"),
++      bytes: integer(item.bytes, "image bytes", 65), sha256: hash(item.sha256), header64_hex: header, artifact_id: artifactId, member_path: relativePath(item.member_path, "archive member") };
++  });
++  requireThat(images.length === 12 && manifest.builds.length === 12, "all12 authenticated native/instruction-feature images");
++  requireThat(images.reduce((sum, image) => sum + image.bytes, 0) <= 256 * 1024 * 1024, "bounded complete image set");
++  for (const artifact of artifacts) requireThat(images.filter((image) => image.artifact_id === artifact.id).length === 2, "two exact feature images per source lane");
++  const holds = manifest.cells.filter((cell) => cell.acceptance === "observational-hold").map((cell) => ({ id: cell.id, reason: cell.acceptance_hold_reason }));
++  requireThat(holds.length === 10 && holds.every((hold) => hold.id.startsWith("q.host.") && hold.reason !== null), "all10 actual Host holds required");
++  equal(row.host_scope_holds, holds, "no Host migration/native participation waiver");
++  return { schema: "vize.l3-owner-prospective-performance.v1", manifest_sha256: A8_MANIFEST, tools_sha256: A8_TOOLS,
++    images, artifacts, parser_closure: PARSER_IMPORTS, host_scope_holds: holds, a8, deadlines: DEADLINES };
++}
+diff --git a/performance/protocol.test.mts b/performance/protocol.test.mts
+new file mode 100644
+index 0000000..0a3f064
+--- /dev/null
++++ b/performance/protocol.test.mts
+@@ -0,0 +1,70 @@
++import assert from "node:assert/strict";
++import { readFileSync } from "node:fs";
++import { fileURLToPath } from "node:url";
++import { test } from "node:test";
++import { array, get, parse, record, sha256 } from "../tools/guards.mts";
++import { parseManifest } from "../tools/manifest.mts";
++import { A8_MANIFEST, parsePerformanceProtocol } from "./protocol.mts";
++
++const directory = fileURLToPath(new URL(".", import.meta.url));
++const manifestBytes = readFileSync(`${directory}../source-preparation/executable-manifest.json`);
++const manifest = parseManifest(parse(manifestBytes.toString("utf8")));
++const raw = readFileSync(`${directory}protocol.json`, "utf8");
++function edited(change: (row: Record<string, unknown>) => void): unknown {
++  const value = record(parse(raw)); change(value); return value;
++}
++
++test("actual a8 full82 protocol binds all12 image identities and all10 Host holds without runtime authority", () => {
++  assert.equal(sha256(manifestBytes), A8_MANIFEST);
++  const result = parsePerformanceProtocol(parse(raw), manifest);
++  assert.equal(result.images.length, 12); assert.equal(result.artifacts.length, 6);
++  assert.equal(result.host_scope_holds.length, 10); assert.equal(result.images.reduce((sum, image) => sum + image.bytes, 0), 207_116_232);
++});
++test("source proof cannot be replaced by a previous run, product revision, tool closure or runtime boolean", () => {
++  for (const change of [
++    (row: Record<string, unknown>) => { record(row.a8).run = 46999262386; },
++    (row: Record<string, unknown>) => { record(record(row.sources).C).commit = "0".repeat(40); },
++    (row: Record<string, unknown>) => { row.manifest_sha256 = "0".repeat(64); },
++    (row: Record<string, unknown>) => { row.tools_sha256 = "0".repeat(64); },
++    (row: Record<string, unknown>) => { row.runtime_authorization = true; },
++  ]) assert.throws(() => parsePerformanceProtocol(edited(change), manifest), /differs/u);
++});
++test("images require complete manifest order, actual owner, bounded counts and exact fixed destinations", () => {
++  for (const change of [
++    (row: Record<string, unknown>) => { array(row.images).reverse(); },
++    (row: Record<string, unknown>) => { array(row.images).pop(); },
++    (row: Record<string, unknown>) => { record(get(array(row.images), 0, "image")).source = "0".repeat(40); },
++    (row: Record<string, unknown>) => { record(get(array(row.images), 0, "image")).relative_path = "../probe"; },
++    (row: Record<string, unknown>) => { record(get(array(row.images), 0, "image")).artifact_id = 1; },
++    (row: Record<string, unknown>) => { record(get(array(row.images), 0, "image")).header64_hex = "0".repeat(128); },
++  ]) assert.throws(() => parsePerformanceProtocol(edited(change), manifest));
++});
++test("archives cannot come from another lane/run/head or become unbounded", () => {
++  for (const field of ["id", "name", "run", "workflow_head", "bytes"]) {
++    const value = edited((row) => {
++      const artifact = record(get(array(row.artifacts), 0, "archive"));
++      artifact[field] = field === "id" ? 1 : field === "bytes" ? 101 * 1024 * 1024 : field === "run" ? 46999262386 : "foreign";
++    });
++    assert.throws(() => parsePerformanceProtocol(value, manifest));
++  }
++});
++test("schedule, no-offset decision rules, measurement windows, deadlines and caps are closed", () => {
++  for (const change of [
++    (row: Record<string, unknown>) => { record(row.schedule).processes = 407; },
++    (row: Record<string, unknown>) => { record(row.statistics).offsets = "AA-subtraction"; },
++    (row: Record<string, unknown>) => { record(row.statistics).BC_upper_rank = 24; },
++    (row: Record<string, unknown>) => { record(row.windows).time = "return-only"; },
++    (row: Record<string, unknown>) => { record(row.deadlines).controller_ms = 9_000_001; },
++    (row: Record<string, unknown>) => { record(row.capture).kill_signal = "SIGTERM"; },
++    (row: Record<string, unknown>) => { record(row.host).selection = "fastest-observed"; },
++  ]) assert.throws(() => parsePerformanceProtocol(edited(change), manifest), /differs/u);
++});
++test("Host holds and scope-limited acceptance cannot disappear after good metrics", () => {
++  assert.throws(() => parsePerformanceProtocol(edited((row) => { row.host_scope_holds = []; }), manifest), /Host migration/u);
++  assert.throws(() => parsePerformanceProtocol(edited((row) => { record(row.gates).host_migration_credit = true; }), manifest), /authority holds/u);
++  assert.throws(() => parsePerformanceProtocol(edited((row) => { row.unknown = true; }), manifest), /missing\/unknown/u);
++});
++test("the original parser cannot import an unpinned or changed transitive module", () => {
++  assert.throws(() => parsePerformanceProtocol(edited((row) => { array(row.parser_closure).pop(); }), manifest), /parser import closure/u);
++  assert.throws(() => parsePerformanceProtocol(edited((row) => { record(get(array(row.parser_closure), 1, "dependency")).sha256 = "0".repeat(64); }), manifest), /parser import closure/u);
++});
+diff --git a/performance/runtime.mts b/performance/runtime.mts
+new file mode 100644
+index 0000000..111820c
+--- /dev/null
++++ b/performance/runtime.mts
+@@ -0,0 +1,184 @@
++/** Prospective performance execution only; importing this module launches nothing. */
++import { spawn } from "node:child_process";
++import { createHash } from "node:crypto";
++import { closeSync, fsyncSync, lstatSync, openSync, readFileSync, readSync, readdirSync, realpathSync, writeSync } from "node:fs";
++import { isAbsolute } from "node:path";
++import { integer, requireThat, string } from "../tools/guards.mts";
++
++export const AGGREGATE_MS = 9_000_000;
++export const COMMAND_MS = 900_000;
++export const CLEANUP_MS = 2_000;
++export const RAW_STREAM_CAP = 64 * 1024 * 1024;
++export const DECODE_STREAM_CAP = 16 * 1024 * 1024;
++export const INSPECTION_ENV = Object.freeze({ PATH: "/usr/bin:/bin", LANG: "C", LC_ALL: "C" });
++export class PerformanceBudget {
++  readonly start: bigint;
++  readonly clock: () => bigint;
++  constructor(clock: () => bigint = () => process.hrtime.bigint()) { this.clock = clock; this.start = clock(); }
++  remaining(): number { return AGGREGATE_MS - Number((this.clock() - this.start) / 1_000_000n); }
++  timeout(): number { const left = this.remaining(); requireThat(left > 0, "prospective aggregate deadline exhausted"); return Math.min(COMMAND_MS, left); }
++}
++/** Timers may be delayed by synchronous retention/cleanup; observed elapsed time is authoritative. */
++export function completionDeadlineRefusal(started: bigint, finished: bigint, timeoutMs: number, firstRefusal: string | null): string | null {
++  integer(timeoutMs, "actual command timeout", 1); requireThat(timeoutMs <= COMMAND_MS, "frozen command timeout limit required");
++  if (firstRefusal !== null) return firstRefusal;
++  if (finished < started) return "monotonic command clock reversed; raw failed prefix retained";
++  return finished - started > BigInt(timeoutMs) * 1_000_000n ? "frozen command deadline exceeded at completion; raw failed prefix retained" : null;
++}
++export class StreamCapture {
++  stdout = 0;
++  stderr = 0;
++  stdoutRetained = 0;
++  stderrRetained = 0;
++  refusal: string | null = null;
++  append(stream: "stdout" | "stderr", bytes: number): number {
++    integer(bytes, "raw chunk bytes"); this[stream] = integer(this[stream] + bytes, "observed raw bytes");
++    const retained = stream === "stdout" ? this.stdoutRetained : this.stderrRetained, accepted = Math.min(bytes, RAW_STREAM_CAP - retained);
++    if (stream === "stdout") this.stdoutRetained += accepted; else this.stderrRetained += accepted;
++    if (this[stream] > RAW_STREAM_CAP && this.refusal === null) this.refusal = `${stream} exceeded frozen 64MiB raw capture cap; captured bytes retained`;
++    return accepted;
++  }
++}
++export function decodeStreams(stdout: Buffer, stderr: Buffer) {
++  if (stdout.length > DECODE_STREAM_CAP || stderr.length > DECODE_STREAM_CAP) return { stdout: "", stderr: "", refusal: "frozen 16MiB decoded-stream cap exceeded; raw retained" };
++  const out = stdout.toString("utf8"), err = stderr.toString("utf8");
++  if (!Buffer.from(out).equals(stdout) || !Buffer.from(err).equals(stderr)) return { stdout: "", stderr: "", refusal: "invalid UTF8; raw retained" };
++  return { stdout: out, stderr: err, refusal: null };
++}
++function writeAll(fd: number, bytes: Uint8Array): void {
++  let at = 0; while (at < bytes.length) { const written = writeSync(fd, bytes, at, bytes.length - at); requireThat(written > 0, "raw file made no write progress"); at += written; }
++}
++export function saveDurable(path: string, value: string | Uint8Array): void {
++  const fd = openSync(path, "wx", 0o600); try { writeAll(fd, typeof value === "string" ? Buffer.from(value) : value); fsyncSync(fd); } finally { closeSync(fd); }
++}
++export function fileIdentity(path: string): { bytes: number; sha256: string } {
++  const before = lstatSync(path); requireThat(before.isFile() && !before.isSymbolicLink(), "physical regular file required");
++  const fd = openSync(path, "r"), hash = createHash("sha256"), buffer = Buffer.alloc(1024 * 1024); let bytes = 0;
++  try { for (;;) { const length = readSync(fd, buffer, 0, buffer.length, null); if (length === 0) break; bytes += length; hash.update(buffer.subarray(0, length)); } }
++  finally { closeSync(fd); }
++  const after = lstatSync(path); requireThat(before.dev === after.dev && before.ino === after.ino && before.size === bytes && after.size === bytes && before.mtimeMs === after.mtimeMs && before.ctimeMs === after.ctimeMs, "physical file changed while hashing");
++  return { bytes, sha256: hash.digest("hex") };
++}
++export function realExecutable(path: string) {
++  requireThat(isAbsolute(path), "absolute executable required"); const stat = lstatSync(path);
++  requireThat(stat.isFile() && !stat.isSymbolicLink() && (stat.mode & 0o111) !== 0 && realpathSync(path) === path, "real regular executable owner required");
++  const identity = fileIdentity(path), fd = openSync(path, "r"), header = Buffer.alloc(Math.min(identity.bytes, 64));
++  try { requireThat(readSync(fd, header, 0, header.length, 0) === header.length, "complete executable header required"); } finally { closeSync(fd); }
++  return { path, realpath: path, mode: stat.mode & 0o7777, ...identity, header_hex: header.toString("hex") };
++}
++export function parseCpuList(text: string): number[] {
++  requireThat(/^[0-9]+(?:-[0-9]+)?(?:,[0-9]+(?:-[0-9]+)?)*$/u.test(text), "closed actual CPU affinity list required");
++  const cpus: number[] = [], seen = new Set<number>();
++  for (const range of text.split(",")) {
++    const values = range.split("-"), first = Number(values[0]), last = values.length === 1 ? first : Number(values[1]);
++    integer(first); integer(last); requireThat(first <= last && last < 1_000_000, "bounded CPU range required");
++    for (let cpu = first; cpu <= last; cpu++) { requireThat(!seen.has(cpu), "duplicate actual CPU affinity"); seen.add(cpu); cpus.push(cpu); }
++  }
++  return cpus;
++}
++export interface ProcIdentity { pid: number; parent: number; group: number; start: string; state: string }
++export function parseProcStat(text: string): ProcIdentity {
++  const close = text.lastIndexOf(") "), open = text.indexOf(" ("); requireThat(open > 0 && close > open, "actual Linux proc stat delimiters");
++  const pid = Number(text.slice(0, open)), parts = text.slice(close + 2).trim().split(/\s+/u);
++  integer(pid, "proc PID", 1); const state = string(parts[0], "proc state"), parent = Number(parts[1]), group = Number(parts[2]), start = string(parts[19], "proc start ticks");
++  integer(parent); integer(group, "process group"); requireThat(/^[A-Za-z]$/u.test(state) && /^\d+$/u.test(start), "actual proc state/start required"); return { pid, parent, group, start, state };
++}
++export function descendantIdentities(rows: readonly ProcIdentity[], root: number): ProcIdentity[] {
++  integer(root, "leader PID", 1); const selected = new Set([root]);
++  for (;;) { const before = selected.size; for (const row of rows) if (row.group === root || selected.has(row.parent)) selected.add(row.pid); if (before === selected.size) break; }
++  return rows.filter(row => row.pid !== root && selected.has(row.pid) && row.state !== "Z" && row.state !== "X");
++}
++function errorCode(error: unknown): string | null { return typeof error === "object" && error !== null && "code" in error && typeof error.code === "string" ? error.code : null; }
++function currentProc(pid: number): ProcIdentity | null {
++  try { return parseProcStat(readFileSync(`/proc/${pid}/stat`, "utf8")); } catch (error: unknown) { if (errorCode(error) === "ENOENT" || errorCode(error) === "ESRCH") return null; throw error; }
++}
++function descendants(pid: number): ProcIdentity[] {
++  const rows: ProcIdentity[] = [];
++  for (const name of readdirSync("/proc")) if (/^[1-9][0-9]*$/u.test(name)) { const row = currentProc(Number(name)); if (row !== null) rows.push(row); }
++  return descendantIdentities(rows, pid);
++}
++interface KillReceipt { target: number; scope: "process-group" | "observed-descendant"; start: string | null; result: "sent" | "already-exited" | "identity-changed" | "failed"; error: string | null }
++function cleanup(pid: number): { receipts: KillReceipt[]; refusal: string | null } {
++  const targets = descendants(pid), receipts: KillReceipt[] = []; let refusal: string | null = null;
++  const send = (target: number, scope: KillReceipt["scope"], start: string | null) => {
++    try { process.kill(target, "SIGKILL"); receipts.push({ target, scope, start, result: "sent", error: null }); }
++    catch (error: unknown) { const gone = errorCode(error) === "ESRCH"; receipts.push({ target, scope, start, result: gone ? "already-exited" : "failed", error: gone ? null : String(error) }); if (!gone) refusal = "process-group/observed-descendant SIGKILL failed"; }
++  };
++  send(-pid, "process-group", null);
++  for (const target of targets) {
++    const current = currentProc(target.pid);
++    if (current === null || current.state === "Z" || current.state === "X") receipts.push({ target: target.pid, scope: "observed-descendant", start: target.start, result: "already-exited", error: null });
++    else if (current.start !== target.start) { receipts.push({ target: target.pid, scope: "observed-descendant", start: target.start, result: "identity-changed", error: null }); refusal = "descendant PID identity changed during cleanup"; }
++    else send(target.pid, "observed-descendant", target.start);
++  }
++  return { receipts, refusal };
++}
++export interface CommandSpec { argv: readonly string[]; env: Readonly<Record<string, string>>; cwd: string; prefix: string }
++export interface CommandOutcome {
++  argv: readonly string[]; env: Readonly<Record<string, string>>; cwd: string; pid: number | null; started_ns: string; finished_ns: string;
++  status: { code: number | null; signal: string | null; error: string | null }; capture_refusal: string | null;
++  stdout: string; stderr: string; timeout_ms: number; cleanup: KillReceipt[];
++}
++/** No synchronous child wait: hard kills target the detached group and observed descendants. */
++export async function runBounded(spec: CommandSpec, budget: PerformanceBudget): Promise<CommandOutcome> {
++  requireThat(spec.argv.length > 0 && isAbsolute(string(spec.argv[0])) && isAbsolute(spec.cwd) && isAbsolute(spec.prefix), "absolute command/cwd/raw prefix required");
++  const timeout = budget.timeout(), started = budget.clock(), remaining = budget.remaining();
++  saveDurable(`${spec.prefix}.intent.json`, JSON.stringify({ ...spec, timeout_ms: timeout, remaining_budget_ms: remaining, kill_signal: "SIGKILL", cleanup_grace_ms: CLEANUP_MS, detached: true, raw_stream_cap: RAW_STREAM_CAP, decoded_stream_cap: DECODE_STREAM_CAP }));
++  const out = openSync(`${spec.prefix}.stdout`, "wx", 0o600), err = openSync(`${spec.prefix}.stderr`, "wx", 0o600), capture = new StreamCapture();
++  const cleanups: KillReceipt[] = []; let pid: number | null = null, code: number | null = null, signal: string | null = null, failure: string | null = null;
++  await new Promise<void>((resolve) => {
++    let settled = false, stopped = false, grace: ReturnType<typeof setTimeout> | undefined;
++    let child: ReturnType<typeof spawn>;
++    try { child = spawn(string(spec.argv[0]), [...spec.argv.slice(1)], { env: spec.env, cwd: spec.cwd, detached: true, shell: false, stdio: ["ignore", "pipe", "pipe"] }); }
++    catch (error: unknown) { failure = String(error); capture.refusal = "synchronous child spawn refusal; raw prefix retained"; resolve(); return; }
++    pid = child.pid ?? null;
++    const finish = () => { if (!settled) { settled = true; clearTimeout(timer); if (grace !== undefined) clearTimeout(grace); resolve(); } };
++    const stop = (reason: string | null) => {
++      if (reason !== null && capture.refusal === null) capture.refusal = reason;
++      if (stopped) return; stopped = true;
++      if (pid !== null) try { const killed = cleanup(pid); cleanups.push(...killed.receipts); if (capture.refusal === null) capture.refusal = killed.refusal; } catch (error: unknown) { failure = `cleanup inspection failed: ${String(error)}`; }
++      if (grace === undefined) grace = setTimeout(() => { if (capture.refusal === null) capture.refusal = "child pipes did not close after bounded SIGKILL cleanup"; child.stdout?.destroy(); child.stderr?.destroy(); finish(); }, CLEANUP_MS);
++    };
++    const timer = setTimeout(() => stop("frozen command deadline exceeded; raw failed prefix retained"), timeout);
++    const chunk = (stream: "stdout" | "stderr", bytes: unknown) => {
++      if (settled) return;
++      if (!Buffer.isBuffer(bytes)) { failure = "unexpected non-buffer raw child stream"; stop(failure); return; }
++      try { const accepted = capture.append(stream, bytes.length); if (accepted > 0) writeAll(stream === "stdout" ? out : err, bytes.subarray(0, accepted)); if (capture.refusal !== null) stop(capture.refusal); }
++      catch (error: unknown) { failure = `raw stream retention failed: ${String(error)}`; stop(failure); }
++    };
++    child.stdout?.on("data", (bytes: unknown) => chunk("stdout", bytes)); child.stderr?.on("data", (bytes: unknown) => chunk("stderr", bytes));
++    child.stdout?.on("error", (error: unknown) => { failure = `stdout stream failed: ${String(error)}`; stop(failure); });
++    child.stderr?.on("error", (error: unknown) => { failure = `stderr stream failed: ${String(error)}`; stop(failure); });
++    child.on("error", (error: unknown) => { failure = String(error); stop("child spawn failed; raw prefix retained"); });
++    child.on("exit", (exitCode, exitSignal) => { code = exitCode; signal = exitSignal; stop(null); });
++    child.on("close", (exitCode, exitSignal) => { code = exitCode; signal = exitSignal; finish(); });
++  });
++  if (pid !== null) try {
++    const remaining = descendants(pid);
++    if (remaining.length > 0) { if (capture.refusal === null) capture.refusal = "observed descendants remain after SIGKILL cleanup"; cleanups.push(...cleanup(pid).receipts); }
++  } catch (error: unknown) { failure = `final cleanup inspection failed: ${String(error)}`; }
++  try { fsyncSync(out); fsyncSync(err); } finally { closeSync(out); closeSync(err); }
++  const stdoutIdentity = fileIdentity(`${spec.prefix}.stdout`), stderrIdentity = fileIdentity(`${spec.prefix}.stderr`);
++  const finished = budget.clock();
++  capture.refusal = completionDeadlineRefusal(started, finished, timeout, capture.refusal);
++  const raw = { ...spec, pid, started_ns: started.toString(), finished_ns: finished.toString(), status: { code, signal, error: failure },
++    timeout_ms: timeout, remaining_budget_ms: budget.remaining(), cleanup: cleanups, capture_refusal: capture.refusal,
++    observed_bytes: { stdout: capture.stdout, stderr: capture.stderr }, prefix_bytes: { stdout: capture.stdoutRetained, stderr: capture.stderrRetained },
++    truncation: capture.stdout > capture.stdoutRetained || capture.stderr > capture.stderrRetained,
++    stdout: stdoutIdentity, stderr: stderrIdentity };
++  saveDurable(`${spec.prefix}.completion.json`, JSON.stringify(raw));
++  // Raw buffers and OS completion are durable before any UTF8 conversion or JSON parsing.
++  const decoded = raw.stdout.bytes > DECODE_STREAM_CAP || raw.stderr.bytes > DECODE_STREAM_CAP
++    ? { stdout: "", stderr: "", refusal: "frozen 16MiB decoded-stream cap exceeded; raw retained" }
++    : decodeStreams(readFileSync(`${spec.prefix}.stdout`), readFileSync(`${spec.prefix}.stderr`));
++  const receipt: CommandOutcome = { argv: spec.argv, env: spec.env, cwd: spec.cwd, pid, started_ns: raw.started_ns, finished_ns: raw.finished_ns,
++    status: raw.status, timeout_ms: timeout, cleanup: cleanups, capture_refusal: capture.refusal ?? decoded.refusal, stdout: decoded.stdout, stderr: decoded.stderr };
++  saveDurable(`${spec.prefix}.receipt.json`, JSON.stringify(receipt)); return receipt;
++}
++export function requireSuccessfulOutcome(value: CommandOutcome): void {
++  requireThat(value.status.code === 0 && value.status.signal === null && value.status.error === null, "actual command failed; raw prefix and all dumps retained");
++  requireThat(value.capture_refusal === null && value.pid !== null, "capture/cleanup/actual PID refusal; raw retained"); integer(value.pid, "actual process PID", 1);
++  requireThat(/^\d+$/u.test(value.started_ns) && /^\d+$/u.test(value.finished_ns) && BigInt(value.finished_ns) > BigInt(value.started_ns), "actual monotonic process interval required");
++  const deadline = completionDeadlineRefusal(BigInt(value.started_ns), BigInt(value.finished_ns), value.timeout_ms, null);
++  requireThat(deadline === null, deadline ?? "command deadline refusal; raw retained");
++}
+diff --git a/performance/runtime.test.mts b/performance/runtime.test.mts
+new file mode 100644
+index 0000000..d21a66e
+--- /dev/null
++++ b/performance/runtime.test.mts
+@@ -0,0 +1,68 @@
++/** Pure data/clock controls. No filesystem, child, native binary or measurement is invoked. */
++import assert from "node:assert/strict";
++import test from "node:test";
++import { AGGREGATE_MS, CLEANUP_MS, COMMAND_MS, DECODE_STREAM_CAP, RAW_STREAM_CAP, PerformanceBudget, StreamCapture, completionDeadlineRefusal, decodeStreams, descendantIdentities, parseCpuList, parseProcStat, requireSuccessfulOutcome } from "./runtime.mts";
++import type { CommandOutcome, ProcIdentity } from "./runtime.mts";
++
++test("150min aggregate,15min command and2s drain are frozen with fake monotonic clock", () => {
++  let now = 0n; const budget = new PerformanceBudget(() => now);
++  assert.equal(AGGREGATE_MS, 9_000_000); assert.equal(COMMAND_MS, 900_000); assert.equal(CLEANUP_MS, 2_000);
++  assert.equal(budget.timeout(), 900_000); now = 8_950_000_000_000n; assert.equal(budget.timeout(), 50_000);
++  now = 9_000_000_000_000n; assert.throws(() => budget.timeout(), /deadline exhausted/);
++});
++test("fake-clock OS success after full or minremaining deadline refuses even if event-loop timer never ran", () => {
++  for (const elapsedBeforeStartMs of [0, AGGREGATE_MS - 50_000]) {
++    let now = 0n; const budget = new PerformanceBudget(() => now); now = BigInt(elapsedBeforeStartMs) * 1_000_000n;
++    const started = budget.clock(), timeout = budget.timeout(), atDeadline = started + BigInt(timeout) * 1_000_000n;
++    assert.equal(completionDeadlineRefusal(started, atDeadline, timeout, null), null);
++    now = atDeadline + 1n;
++    const original: CommandOutcome = { argv: ["/synthetic"], env: {}, cwd: "/synthetic", pid: 99, started_ns: started.toString(), finished_ns: budget.clock().toString(),
++      status: { code: 0, signal: null, error: null }, timeout_ms: timeout, cleanup: [], capture_refusal: null, stdout: "", stderr: "" };
++    const refusal = completionDeadlineRefusal(started, budget.clock(), timeout, null); assert.match(refusal ?? "", /deadline exceeded at completion/);
++    assert.throws(() => requireSuccessfulOutcome(original), /deadline exceeded at completion/);
++    assert.equal(original.status.code, 0); assert.equal(original.status.signal, null); assert.equal(original.status.error, null);
++    assert.equal(completionDeadlineRefusal(started, budget.clock(), timeout, "first raw capture refusal"), "first raw capture refusal");
++  }
++});
++test("raw stream caps are independent exact64MiB boundaries with durable-failure reason", () => {
++  const capture = new StreamCapture(); assert.equal(capture.append("stdout", RAW_STREAM_CAP - 2), RAW_STREAM_CAP - 2); capture.append("stderr", RAW_STREAM_CAP);
++  assert.equal(capture.refusal, null); assert.equal(capture.append("stdout", 3), 2); assert.match(capture.refusal ?? "", /stdout.*64MiB/);
++  assert.equal(capture.append("stdout", 1024), 0); assert.equal(capture.stdout, RAW_STREAM_CAP + 1025); assert.equal(capture.stderr, RAW_STREAM_CAP);
++  assert.equal(capture.stdoutRetained, RAW_STREAM_CAP); assert.equal(capture.stderrRetained, RAW_STREAM_CAP);
++  assert.throws(() => capture.append("stderr", -1), /safe integer/);
++});
++test("decode refuses invalid UTF8 or >16MiB before text conversion", () => {
++  assert.deepEqual(decodeStreams(Buffer.from("raw\n"), Buffer.alloc(0)), { stdout: "raw\n", stderr: "", refusal: null });
++  assert.match(decodeStreams(Buffer.from([255]), Buffer.alloc(0)).refusal ?? "", /UTF8/);
++  assert.match(decodeStreams(Buffer.alloc(DECODE_STREAM_CAP + 1), Buffer.alloc(0)).refusal ?? "", /16MiB/);
++});
++test("affinity is exact with no duplicate/unknown/descending syntax fallback", () => {
++  assert.deepEqual(parseCpuList("2,4-6,9"), [2, 4, 5, 6, 9]);
++  for (const value of ["", "2-1", "1,1", "0-2,2", "1 ", "all", "0-1000000"]) assert.throws(() => parseCpuList(value));
++});
++test("proc identity preserves parent/group/start across a command containing parentheses", () => {
++  const tail = ["S", "9", "123", ...Array.from({ length: 16 }, () => "0"), "31415", "0"];
++  const row = parseProcStat(`123 (odd ) executable (name)) ${tail.join(" ")}\n`);
++  assert.deepEqual(row, { pid: 123, parent: 9, group: 123, start: "31415", state: "S" });
++  const kernelTail = [...tail]; kernelTail[1] = "0"; kernelTail[2] = "0";
++  assert.equal(parseProcStat(`2 (kthreadd) ${kernelTail.join(" ")}\n`).group, 0);
++  assert.throws(() => parseProcStat("123 malformed"), /delimiters/);
++});
++test("cleanup selection includes orphaned group members and observed escaped descendants, excludes unrelated/zombies", () => {
++  const rows: ProcIdentity[] = [
++    { pid: 10, parent: 1, group: 10, start: "100", state: "S" },
++    { pid: 11, parent: 1, group: 10, start: "101", state: "S" },
++    { pid: 12, parent: 11, group: 12, start: "102", state: "S" },
++    { pid: 13, parent: 12, group: 13, start: "103", state: "S" },
++    { pid: 14, parent: 10, group: 10, start: "104", state: "Z" },
++    { pid: 90, parent: 1, group: 90, start: "105", state: "S" },
++  ];
++  assert.deepEqual(descendantIdentities(rows, 10).map(row => row.pid), [11, 12, 13]);
++});
++test("failed status/capture/missingPID never become a successful command", () => {
++  const original: CommandOutcome = { argv: ["/synthetic"], env: {}, cwd: "/synthetic", pid: 99, started_ns: "1", finished_ns: "2", status: { code: 0, signal: null, error: null }, timeout_ms: 100, cleanup: [], capture_refusal: null, stdout: "", stderr: "" };
++  requireSuccessfulOutcome(original);
++  assert.throws(() => requireSuccessfulOutcome({ ...original, status: { code: null, signal: "SIGKILL", error: null } }), /failed/);
++  assert.throws(() => requireSuccessfulOutcome({ ...original, capture_refusal: "deadline" }), /refusal/);
++  assert.throws(() => requireSuccessfulOutcome({ ...original, pid: null }), /PID/);
++});

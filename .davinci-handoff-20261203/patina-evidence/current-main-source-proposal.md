@@ -1,0 +1,19 @@
+Patina scoped borrowing: first failure and minimal current-main composition proposal
+
+This package is READ ONLY. No product/test source was changed, no current-main branch or commit was created, and no additional run/push is authorized by this proposal.
+
+Actual b9 run47022736188 failed full default Clippy. Authenticated raw audit separately proves actual normal-library compile/link/run positive, the intended single E0521 with actual primary range and11nonignored unit passes. Optional retained-tsrx compilation/Clippy is unreached; no overall/performance/native/adoption credit.
+
+Raw failure contains126diagnostic emissions:124lib-test +2existing authored-markup-budget integration diagnostics.125emissions occur in files byte-identical to16a,072and actualmain847. Our sole diagnostic is new scoped_tests.rs:45, field_reassign_with_default. Every error block, exact location/code/source hash and main comparison is in the immutable clippy-126-diagnostics.json under the stream audit. No diagnostic is discarded and no test target is narrowed.
+
+Minimal own correction proposed for review: replace the new Probe's Default-then-two-field-assign helper with a single MarkupRuleRequirements initializer containing the exact same is_multiple_of(2)/is_multiple_of(3) predicates and ..Default::default(). Do not change the four tests, their assertions/data/names, production population/callback paths or diagnostic formatter. This has NOT been edited yet.
+
+Fresh remote main is84748875ab04d3cf114faa33335ebf8f6f8e4150/treeadd7217ffd1c8beb386602e032ce8339d9984269. All six existing product preimage files are byte-identical to safe609; the seventh new scoped test file is absent in both. The canonical609→072seven-path patch applies cleanly to main in a private temporary index, prospective treebbec1dd9dbf848e11e86ff0eca1f813468942856. Reverse application recovers exact main tree. No worktree/ref was modified.
+
+Actual dependency repair PR14322 remains OPEN/DRAFT/UNMERGED at11fea29c3fbf279106a8231bc6148cb6389961f2, treefa73b9ccda3dec4235afc47e6fa5a51ac543f944. Its four active Cargo locks are byte-identical to safe609/16a/072, including pin-project-lite0.2.19. Main still has0.2.17 in all four. All77Cargo manifests, Patina feature table, workspace profiles/lints, Clippy configuration and Rust toolchain are byte-identical across072/main/current repair head. The frozen external-consumer baseline lock is not one of the four active contexts and is untouched.
+
+The same seven-path patch cleanly applies to the actual repair head in a private temporary index, prospective tree79d98271519081a9868df941cb91c33b996a6c71; inverse recovers exact repair-head tree. This is a prospective source-only composition, not evidence that the repair merged or that this new head ran. Wait for actual dependency integration/fresh parent before any integration PR/run; do not patch frozen source locks or import proof-driver source.
+
+Main's ordinary Clippy source commands use workspace/package default targets, plus explicit Maestro tests. They do not request Patina --lib --tests. Exact main command blobs/hashes are retained in main-clippy-scope.json. Green ordinary CI therefore does not close these125existing diagnostic emissions and cannot qualify the new product. The full b9 --lib --tests command remains unchanged.
+
+Next scope requires root review: one exact own-test initializer correction, the actual safe-current-main product composition, and a separately bounded coherent baseline test-policy repair for the125unchanged emissions, with complete diagnostic closure and preserved test names/ignore states/fixtures/assertions/failure branches. No bulk edits, new allows/expects, error suppression, profile/feature changes or scope narrowing have been made. Original b9 failure/source/data remain immutable. All original public-new and prospective scoped-production performance gates remain outstanding.

@@ -1,0 +1,832 @@
+﻿2026-12-02T23:55:14.6587002Z Current runner version: '2.338.2'
+2026-12-02T23:55:14.6615228Z ##[group]Runner Image Provisioner
+2026-12-02T23:55:14.6616419Z Hosted Compute Agent
+2026-12-02T23:55:14.6617228Z Version: 20261111.635
+2026-12-02T23:55:14.6618090Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-02T23:55:14.6619673Z Build Date: 2026-11-11T01:49:01Z
+2026-12-02T23:55:14.6620552Z Worker ID: {5f1b102d-0f05-4ebc-b343-c6c6bdffaa50}
+2026-12-02T23:55:14.6621597Z Region: eastus2
+2026-12-02T23:55:14.6622325Z Cloud: Azure
+2026-12-02T23:55:14.6623164Z ##[endgroup]
+2026-12-02T23:55:14.6624906Z ##[group]Operating System
+2026-12-02T23:55:14.6625834Z Ubuntu
+2026-12-02T23:55:14.6626471Z 24.04.5
+2026-12-02T23:55:14.6627246Z LTS
+2026-12-02T23:55:14.6627940Z ##[endgroup]
+2026-12-02T23:55:14.6628798Z ##[group]Runner Image
+2026-12-02T23:55:14.6629611Z Image: ubuntu-24.04
+2026-12-02T23:55:14.6630363Z Version: 20261122.23.1
+2026-12-02T23:55:14.6632001Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-02T23:55:14.6634091Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+2026-12-02T23:55:14.6635273Z ##[endgroup]
+2026-12-02T23:55:14.6636798Z ##[group]GITHUB_TOKEN Permissions
+2026-12-02T23:55:14.6639510Z Contents: read
+2026-12-02T23:55:14.6640217Z Metadata: read
+2026-12-02T23:55:14.6641026Z ##[endgroup]
+2026-12-02T23:55:14.6643864Z Secret source: Actions
+2026-12-02T23:55:14.6645072Z Cache mode: write
+2026-12-02T23:55:14.6645916Z Prepare workflow directory
+2026-12-02T23:55:14.7102026Z Prepare all required actions
+2026-12-02T23:55:14.7186124Z Getting action download info
+2026-12-02T23:55:15.1583930Z Download action repository 'actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd' (SHA:de0fac2e4500dabe0009e67214ff5f5447ce83dd)
+2026-12-02T23:55:15.2732281Z Download action repository 'actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38' (SHA:249970729cb0ef3589644e2896645e5dc5ba9c38)
+2026-12-02T23:55:15.3762446Z Download action repository 'dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0' (SHA:d1031067263f94b142dd6c0ce24c5eb9d02d52a0)
+2026-12-02T23:55:15.4677869Z Download action repository 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a' (SHA:043fb46d1a93c77aae656e7c1c64a875d1fc6a0a)
+2026-12-02T23:55:15.7310751Z Complete job name: Exact uncached source and route correctness
+2026-12-02T23:55:15.7982654Z ##[group]Run task_work_started=$(date +%s)
+2026-12-02T23:55:15.7983490Z [36;1mtask_work_started=$(date +%s)[0m
+2026-12-02T23:55:15.7984315Z [36;1mtask_artifact_root="$RUNNER_TEMP/uncached-occurrence-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"[0m
+2026-12-02T23:55:15.7985344Z [36;1mprintf 'VIZE_UNCACHED_ARTIFACT_ROOT=%s\n' "$task_artifact_root" >> "$GITHUB_ENV"[0m
+2026-12-02T23:55:15.7986357Z [36;1mprintf 'VIZE_UNCACHED_WORK_DEADLINE_EPOCH_SECONDS=%s\n' "$((task_work_started + 1800))" >> "$GITHUB_ENV"[0m
+2026-12-02T23:55:15.7987154Z [36;1mmkdir "$task_artifact_root"[0m
+2026-12-02T23:55:15.7988492Z [36;1mprintf '{"startedEpochSeconds":%s,"workDeadlineEpochSeconds":%s,"workSeconds":1800,"archiveSeconds":300,"jobMinutes":35}\n' "$task_work_started" "$((task_work_started + 1800))" > "$task_artifact_root/first-step.json"[0m
+2026-12-02T23:55:15.8035228Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-02T23:55:15.8036107Z env:
+2026-12-02T23:55:15.8036618Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-02T23:55:15.8037141Z   NODE_OPTIONS: 
+2026-12-02T23:55:15.8037543Z   CARGO_BUILD_JOBS: 2
+2026-12-02T23:55:15.8037946Z   CARGO_INCREMENTAL: 0
+2026-12-02T23:55:15.8038357Z   CARGO_TERM_COLOR: never
+2026-12-02T23:55:15.8038780Z ##[endgroup]
+2026-12-02T23:55:15.8408924Z ##[group]Run actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+2026-12-02T23:55:15.8409642Z with:
+2026-12-02T23:55:15.8410068Z   ref: 8590408a6aec1683eff9e89c65fecfb3f265d63d
+2026-12-02T23:55:15.8410593Z   path: driver
+2026-12-02T23:55:15.8410999Z   persist-credentials: false
+2026-12-02T23:55:15.8411475Z   repository: ubugeeei-prod/vize
+2026-12-02T23:55:15.8415452Z   token: ***
+2026-12-02T23:55:15.8415847Z   ssh-strict: true
+2026-12-02T23:55:15.8416252Z   ssh-user: git
+2026-12-02T23:55:15.8416668Z   clean: true
+2026-12-02T23:55:15.8417105Z   sparse-checkout-cone-mode: true
+2026-12-02T23:55:15.8417566Z   fetch-depth: 1
+2026-12-02T23:55:15.8417937Z   fetch-tags: false
+2026-12-02T23:55:15.8418326Z   show-progress: true
+2026-12-02T23:55:15.8418730Z   lfs: false
+2026-12-02T23:55:15.8419104Z   submodules: false
+2026-12-02T23:55:15.8419500Z   set-safe-directory: true
+2026-12-02T23:55:15.8420072Z env:
+2026-12-02T23:55:15.8420464Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-02T23:55:15.8421041Z   NODE_OPTIONS: 
+2026-12-02T23:55:15.8421430Z   CARGO_BUILD_JOBS: 2
+2026-12-02T23:55:15.8421835Z   CARGO_INCREMENTAL: 0
+2026-12-02T23:55:15.8422246Z   CARGO_TERM_COLOR: never
+2026-12-02T23:55:15.8423069Z   VIZE_UNCACHED_ARTIFACT_ROOT: /home/runner/work/_temp/uncached-occurrence-46998876066-1
+2026-12-02T23:55:15.8423967Z   VIZE_UNCACHED_WORK_DEADLINE_EPOCH_SECONDS: 1796257515
+2026-12-02T23:55:15.8424514Z ##[endgroup]
+2026-12-02T23:55:16.4917544Z Syncing repository: ubugeeei-prod/vize
+2026-12-02T23:55:16.4920572Z ##[group]Getting Git version info
+2026-12-02T23:55:16.4921972Z Working directory is '/home/runner/work/vize/vize/driver'
+2026-12-02T23:55:16.4924336Z [command]/usr/bin/git version
+2026-12-02T23:55:16.4985674Z git version 2.56.1
+2026-12-02T23:55:16.5008969Z ##[endgroup]
+2026-12-02T23:55:16.5023889Z Temporarily overriding HOME='/home/runner/work/_temp/7b9fc042-59b8-4564-80f0-b2fc49871a65' before making global git config changes
+2026-12-02T23:55:16.5030488Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-02T23:55:16.5033768Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/vize/vize/driver
+2026-12-02T23:55:16.5079249Z ##[group]Initializing the repository
+2026-12-02T23:55:16.5084076Z [command]/usr/bin/git init /home/runner/work/vize/vize/driver
+2026-12-02T23:55:16.6487544Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-02T23:55:16.6489698Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-02T23:55:16.6491618Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-02T23:55:16.6502277Z hint: call:
+2026-12-02T23:55:16.6503488Z hint:
+2026-12-02T23:55:16.6504593Z hint: 	git config --global init.defaultBranch <name>
+2026-12-02T23:55:16.6505871Z hint:
+2026-12-02T23:55:16.6507067Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-02T23:55:16.6509027Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-02T23:55:16.6510534Z hint:
+2026-12-02T23:55:16.6511382Z hint: 	git branch -m <name>
+2026-12-02T23:55:16.6512346Z hint:
+2026-12-02T23:55:16.6513705Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-02T23:55:16.6515696Z Initialized empty Git repository in /home/runner/work/vize/vize/driver/.git/
+2026-12-02T23:55:16.6520700Z [command]/usr/bin/git remote add origin https://github.com/ubugeeei-prod/vize
+2026-12-02T23:55:16.6728507Z ##[endgroup]
+2026-12-02T23:55:16.6730886Z ##[group]Disabling automatic garbage collection
+2026-12-02T23:55:16.6732801Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-02T23:55:16.6779714Z ##[endgroup]
+2026-12-02T23:55:16.6781689Z ##[group]Setting up auth
+2026-12-02T23:55:16.6783396Z Removing SSH command configuration
+2026-12-02T23:55:16.6786643Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T23:55:16.6839304Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-02T23:55:16.9164905Z Removing HTTP extra header
+2026-12-02T23:55:16.9171655Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T23:55:16.9214346Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-02T23:55:16.9434358Z Removing includeIf entries pointing to credentials config files
+2026-12-02T23:55:16.9440039Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-02T23:55:16.9483502Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-02T23:55:16.9716311Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-f7a3f9a3-5ded-47b2-92d3-341073faa9a5.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-02T23:55:16.9764148Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/vize/vize/driver/.git.path /home/runner/work/_temp/git-credentials-f7a3f9a3-5ded-47b2-92d3-341073faa9a5.config
+2026-12-02T23:55:16.9811691Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/vize/vize/driver/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-f7a3f9a3-5ded-47b2-92d3-341073faa9a5.config
+2026-12-02T23:55:16.9872007Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/driver/.git.path /github/runner_temp/git-credentials-f7a3f9a3-5ded-47b2-92d3-341073faa9a5.config
+2026-12-02T23:55:16.9915969Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/driver/.git/worktrees/*.path /github/runner_temp/git-credentials-f7a3f9a3-5ded-47b2-92d3-341073faa9a5.config
+2026-12-02T23:55:17.0098544Z ##[endgroup]
+2026-12-02T23:55:17.0100692Z ##[group]Fetching the repository
+2026-12-02T23:55:17.0108390Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 8590408a6aec1683eff9e89c65fecfb3f265d63d
+2026-12-02T23:55:28.6001165Z From https://github.com/ubugeeei-prod/vize
+2026-12-02T23:55:28.6001660Z  * branch              8590408a6aec1683eff9e89c65fecfb3f265d63d -> FETCH_HEAD
+2026-12-02T23:55:28.6010144Z [command]/usr/bin/git rev-parse --verify --quiet 8590408a6aec1683eff9e89c65fecfb3f265d63d^{object}
+2026-12-02T23:55:28.6045248Z 8590408a6aec1683eff9e89c65fecfb3f265d63d
+2026-12-02T23:55:28.6048964Z ##[endgroup]
+2026-12-02T23:55:28.6049604Z ##[group]Determining the checkout info
+2026-12-02T23:55:28.6050499Z ##[endgroup]
+2026-12-02T23:55:28.6054716Z [command]/usr/bin/git sparse-checkout disable
+2026-12-02T23:55:28.6113666Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-02T23:55:28.6150673Z ##[group]Checking out the ref
+2026-12-02T23:55:28.6154559Z [command]/usr/bin/git checkout --progress --force 8590408a6aec1683eff9e89c65fecfb3f265d63d
+2026-12-02T23:55:29.6755806Z Updating files:  26% (14283/53689)
+2026-12-02T23:55:29.7149236Z Updating files:  27% (14497/53689)
+2026-12-02T23:55:29.7328301Z Updating files:  28% (15033/53689)
+2026-12-02T23:55:29.7522719Z Updating files:  29% (15570/53689)
+2026-12-02T23:55:29.7801916Z Updating files:  30% (16107/53689)
+2026-12-02T23:55:29.8079980Z Updating files:  31% (16644/53689)
+2026-12-02T23:55:29.8351175Z Updating files:  32% (17181/53689)
+2026-12-02T23:55:29.8612029Z Updating files:  33% (17718/53689)
+2026-12-02T23:55:29.8904141Z Updating files:  34% (18255/53689)
+2026-12-02T23:55:29.9161787Z Updating files:  35% (18792/53689)
+2026-12-02T23:55:29.9368022Z Updating files:  36% (19329/53689)
+2026-12-02T23:55:29.9569069Z Updating files:  37% (19865/53689)
+2026-12-02T23:55:29.9785453Z Updating files:  38% (20402/53689)
+2026-12-02T23:55:30.0073859Z Updating files:  39% (20939/53689)
+2026-12-02T23:55:30.0409189Z Updating files:  40% (21476/53689)
+2026-12-02T23:55:30.0699507Z Updating files:  41% (22013/53689)
+2026-12-02T23:55:30.1081537Z Updating files:  42% (22550/53689)
+2026-12-02T23:55:30.1597554Z Updating files:  43% (23087/53689)
+2026-12-02T23:55:30.2631137Z Updating files:  44% (23624/53689)
+2026-12-02T23:55:30.3191820Z Updating files:  45% (24161/53689)
+2026-12-02T23:55:30.3445157Z Updating files:  46% (24697/53689)
+2026-12-02T23:55:30.3702509Z Updating files:  47% (25234/53689)
+2026-12-02T23:55:30.3938836Z Updating files:  48% (25771/53689)
+2026-12-02T23:55:30.4179136Z Updating files:  49% (26308/53689)
+2026-12-02T23:55:30.4409339Z Updating files:  50% (26845/53689)
+2026-12-02T23:55:30.4649910Z Updating files:  51% (27382/53689)
+2026-12-02T23:55:30.4885674Z Updating files:  52% (27919/53689)
+2026-12-02T23:55:30.5117790Z Updating files:  53% (28456/53689)
+2026-12-02T23:55:30.5346720Z Updating files:  54% (28993/53689)
+2026-12-02T23:55:30.5684248Z Updating files:  55% (29529/53689)
+2026-12-02T23:55:30.6179106Z Updating files:  56% (30066/53689)
+2026-12-02T23:55:30.6471692Z Updating files:  57% (30603/53689)
+2026-12-02T23:55:30.6641161Z Updating files:  58% (31140/53689)
+2026-12-02T23:55:30.6717759Z Updating files:  58% (31505/53689)
+2026-12-02T23:55:30.6982381Z Updating files:  59% (31677/53689)
+2026-12-02T23:55:30.7220096Z Updating files:  60% (32214/53689)
+2026-12-02T23:55:30.7670604Z Updating files:  61% (32751/53689)
+2026-12-02T23:55:30.8085057Z Updating files:  62% (33288/53689)
+2026-12-02T23:55:30.8379322Z Updating files:  63% (33825/53689)
+2026-12-02T23:55:30.8541825Z Updating files:  64% (34361/53689)
+2026-12-02T23:55:30.9054945Z Updating files:  65% (34898/53689)
+2026-12-02T23:55:30.9272708Z Updating files:  66% (35435/53689)
+2026-12-02T23:55:30.9505965Z Updating files:  67% (35972/53689)
+2026-12-02T23:55:30.9727634Z Updating files:  68% (36509/53689)
+2026-12-02T23:55:31.0207754Z Updating files:  69% (37046/53689)
+2026-12-02T23:55:31.0473591Z Updating files:  70% (37583/53689)
+2026-12-02T23:55:31.0771435Z Updating files:  71% (38120/53689)
+2026-12-02T23:55:31.0960610Z Updating files:  72% (38657/53689)
+2026-12-02T23:55:31.1185037Z Updating files:  73% (39193/53689)
+2026-12-02T23:55:31.1367254Z Updating files:  74% (39730/53689)
+2026-12-02T23:55:31.1578559Z Updating files:  75% (40267/53689)
+2026-12-02T23:55:31.1764539Z Updating files:  76% (40804/53689)
+2026-12-02T23:55:31.3421753Z Updating files:  77% (41341/53689)
+2026-12-02T23:55:31.3641021Z Updating files:  78% (41878/53689)
+2026-12-02T23:55:31.3861737Z Updating files:  79% (42415/53689)
+2026-12-02T23:55:31.4132462Z Updating files:  80% (42952/53689)
+2026-12-02T23:55:31.4339843Z Updating files:  81% (43489/53689)
+2026-12-02T23:55:31.4591563Z Updating files:  82% (44025/53689)
+2026-12-02T23:55:31.4994011Z Updating files:  83% (44562/53689)
+2026-12-02T23:55:31.5272022Z Updating files:  84% (45099/53689)
+2026-12-02T23:55:31.5567269Z Updating files:  85% (45636/53689)
+2026-12-02T23:55:31.5943907Z Updating files:  86% (46173/53689)
+2026-12-02T23:55:31.6195603Z Updating files:  87% (46710/53689)
+2026-12-02T23:55:31.6486353Z Updating files:  88% (47247/53689)
+2026-12-02T23:55:31.6641513Z Updating files:  89% (47784/53689)
+2026-12-02T23:55:31.6772127Z Updating files:  89% (48074/53689)
+2026-12-02T23:55:31.6978075Z Updating files:  90% (48321/53689)
+2026-12-02T23:55:31.7254744Z Updating files:  91% (48857/53689)
+2026-12-02T23:55:31.7532182Z Updating files:  92% (49394/53689)
+2026-12-02T23:55:31.7845680Z Updating files:  93% (49931/53689)
+2026-12-02T23:55:31.8052319Z Updating files:  94% (50468/53689)
+2026-12-02T23:55:31.8284675Z Updating files:  95% (51005/53689)
+2026-12-02T23:55:31.8502316Z Updating files:  96% (51542/53689)
+2026-12-02T23:55:31.8808348Z Updating files:  97% (52079/53689)
+2026-12-02T23:55:31.9221949Z Updating files:  98% (52616/53689)
+2026-12-02T23:55:31.9568646Z Updating files:  99% (53153/53689)
+2026-12-02T23:55:31.9569030Z Updating files: 100% (53689/53689)
+2026-12-02T23:55:31.9569337Z Updating files: 100% (53689/53689), done.
+2026-12-02T23:55:32.0094460Z Note: switching to '8590408a6aec1683eff9e89c65fecfb3f265d63d'.
+2026-12-02T23:55:32.0094795Z 
+2026-12-02T23:55:32.0094978Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-02T23:55:32.0095404Z changes and commit them, and you can discard any commits you make in this
+2026-12-02T23:55:32.0095806Z state without impacting any branches by switching back to a branch.
+2026-12-02T23:55:32.0096173Z 
+2026-12-02T23:55:32.0096333Z If you want to create a new branch to retain commits you create, you may
+2026-12-02T23:55:32.0096721Z do so (now or later) by using -c with the switch command. Example:
+2026-12-02T23:55:32.0097042Z 
+2026-12-02T23:55:32.0097145Z   git switch -c <new-branch-name>
+2026-12-02T23:55:32.0097296Z 
+2026-12-02T23:55:32.0097381Z Or undo this operation with:
+2026-12-02T23:55:32.0097521Z 
+2026-12-02T23:55:32.0097593Z   git switch -
+2026-12-02T23:55:32.0097707Z 
+2026-12-02T23:55:32.0097881Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-02T23:55:32.0098136Z 
+2026-12-02T23:55:32.0098307Z HEAD is now at 8590408a test(canon): bind occurrence equality lint correction
+2026-12-02T23:55:32.0200269Z ##[endgroup]
+2026-12-02T23:55:32.0250994Z [command]/usr/bin/git log -1 --format=%H
+2026-12-02T23:55:32.0283556Z 8590408a6aec1683eff9e89c65fecfb3f265d63d
+2026-12-02T23:55:32.0292175Z ##[group]Removing auth
+2026-12-02T23:55:32.0293141Z Removing SSH command configuration
+2026-12-02T23:55:32.0297683Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T23:55:32.0344331Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-02T23:55:32.0658686Z Removing HTTP extra header
+2026-12-02T23:55:32.0663389Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T23:55:32.0706043Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-02T23:55:32.1013923Z Removing includeIf entries pointing to credentials config files
+2026-12-02T23:55:32.1018860Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-02T23:55:32.1054543Z includeif.gitdir:/home/runner/work/vize/vize/driver/.git.path
+2026-12-02T23:55:32.1055175Z includeif.gitdir:/home/runner/work/vize/vize/driver/.git/worktrees/*.path
+2026-12-02T23:55:32.1055620Z includeif.gitdir:/github/workspace/driver/.git.path
+2026-12-02T23:55:32.1055969Z includeif.gitdir:/github/workspace/driver/.git/worktrees/*.path
+2026-12-02T23:55:32.1065531Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/vize/vize/driver/.git.path
+2026-12-02T23:55:32.1101012Z /home/runner/work/_temp/git-credentials-f7a3f9a3-5ded-47b2-92d3-341073faa9a5.config
+2026-12-02T23:55:32.1116050Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/vize/vize/driver/.git.path /home/runner/work/_temp/git-credentials-f7a3f9a3-5ded-47b2-92d3-341073faa9a5.config
+2026-12-02T23:55:32.1160123Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/vize/vize/driver/.git/worktrees/*.path
+2026-12-02T23:55:32.1190356Z /home/runner/work/_temp/git-credentials-f7a3f9a3-5ded-47b2-92d3-341073faa9a5.config
+2026-12-02T23:55:32.1200161Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/vize/vize/driver/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-f7a3f9a3-5ded-47b2-92d3-341073faa9a5.config
+2026-12-02T23:55:32.1251899Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/driver/.git.path
+2026-12-02T23:55:32.1282278Z /github/runner_temp/git-credentials-f7a3f9a3-5ded-47b2-92d3-341073faa9a5.config
+2026-12-02T23:55:32.1295407Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/driver/.git.path /github/runner_temp/git-credentials-f7a3f9a3-5ded-47b2-92d3-341073faa9a5.config
+2026-12-02T23:55:32.1337810Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/driver/.git/worktrees/*.path
+2026-12-02T23:55:32.1372274Z /github/runner_temp/git-credentials-f7a3f9a3-5ded-47b2-92d3-341073faa9a5.config
+2026-12-02T23:55:32.1379448Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/driver/.git/worktrees/*.path /github/runner_temp/git-credentials-f7a3f9a3-5ded-47b2-92d3-341073faa9a5.config
+2026-12-02T23:55:32.1418813Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-02T23:55:32.1727806Z Removing credentials config '/home/runner/work/_temp/git-credentials-f7a3f9a3-5ded-47b2-92d3-341073faa9a5.config'
+2026-12-02T23:55:32.1737701Z ##[endgroup]
+2026-12-02T23:55:32.1914044Z ##[group]Run actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+2026-12-02T23:55:32.1914360Z with:
+2026-12-02T23:55:32.1914565Z   ref: a1d4a8405e3fc414a9388b99297e89bd17ad6cbd
+2026-12-02T23:55:32.1914821Z   path: source
+2026-12-02T23:55:32.1915011Z   persist-credentials: false
+2026-12-02T23:55:32.1915233Z   repository: ubugeeei-prod/vize
+2026-12-02T23:55:32.1917306Z   token: ***
+2026-12-02T23:55:32.1917488Z   ssh-strict: true
+2026-12-02T23:55:32.1917684Z   ssh-user: git
+2026-12-02T23:55:32.1917848Z   clean: true
+2026-12-02T23:55:32.1918032Z   sparse-checkout-cone-mode: true
+2026-12-02T23:55:32.1918248Z   fetch-depth: 1
+2026-12-02T23:55:32.1918421Z   fetch-tags: false
+2026-12-02T23:55:32.1918599Z   show-progress: true
+2026-12-02T23:55:32.1918779Z   lfs: false
+2026-12-02T23:55:32.1918941Z   submodules: false
+2026-12-02T23:55:32.1919119Z   set-safe-directory: true
+2026-12-02T23:55:32.1919323Z env:
+2026-12-02T23:55:32.1919502Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-02T23:55:32.1919761Z   NODE_OPTIONS: 
+2026-12-02T23:55:32.1919938Z   CARGO_BUILD_JOBS: 2
+2026-12-02T23:55:32.1920124Z   CARGO_INCREMENTAL: 0
+2026-12-02T23:55:32.1920312Z   CARGO_TERM_COLOR: never
+2026-12-02T23:55:32.1920633Z   VIZE_UNCACHED_ARTIFACT_ROOT: /home/runner/work/_temp/uncached-occurrence-46998876066-1
+2026-12-02T23:55:32.1921020Z   VIZE_UNCACHED_WORK_DEADLINE_EPOCH_SECONDS: 1796257515
+2026-12-02T23:55:32.1921273Z ##[endgroup]
+2026-12-02T23:55:32.2624767Z Syncing repository: ubugeeei-prod/vize
+2026-12-02T23:55:32.2639439Z ##[group]Getting Git version info
+2026-12-02T23:55:32.2646785Z Working directory is '/home/runner/work/vize/vize/source'
+2026-12-02T23:55:32.2674648Z [command]/usr/bin/git version
+2026-12-02T23:55:32.2746107Z git version 2.56.1
+2026-12-02T23:55:32.2766704Z ##[endgroup]
+2026-12-02T23:55:32.2779462Z Temporarily overriding HOME='/home/runner/work/_temp/98e08410-3902-435c-9f45-416227f7ec89' before making global git config changes
+2026-12-02T23:55:32.2780214Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-02T23:55:32.2784907Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/vize/vize/source
+2026-12-02T23:55:32.2820472Z ##[group]Initializing the repository
+2026-12-02T23:55:32.2825264Z [command]/usr/bin/git init /home/runner/work/vize/vize/source
+2026-12-02T23:55:32.2902438Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-02T23:55:32.2903508Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-02T23:55:32.2905302Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-02T23:55:32.2905944Z hint: call:
+2026-12-02T23:55:32.2906328Z hint:
+2026-12-02T23:55:32.2906825Z hint: 	git config --global init.defaultBranch <name>
+2026-12-02T23:55:32.2908506Z hint:
+2026-12-02T23:55:32.2909060Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-02T23:55:32.2909869Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-02T23:55:32.2910512Z hint:
+2026-12-02T23:55:32.2910954Z hint: 	git branch -m <name>
+2026-12-02T23:55:32.2911380Z hint:
+2026-12-02T23:55:32.2911918Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-02T23:55:32.2912722Z Initialized empty Git repository in /home/runner/work/vize/vize/source/.git/
+2026-12-02T23:55:32.2915678Z [command]/usr/bin/git remote add origin https://github.com/ubugeeei-prod/vize
+2026-12-02T23:55:32.2960426Z ##[endgroup]
+2026-12-02T23:55:32.2960926Z ##[group]Disabling automatic garbage collection
+2026-12-02T23:55:32.2963664Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-02T23:55:32.2996483Z ##[endgroup]
+2026-12-02T23:55:32.2997154Z ##[group]Setting up auth
+2026-12-02T23:55:32.2997680Z Removing SSH command configuration
+2026-12-02T23:55:32.3007645Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T23:55:32.3050501Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-02T23:55:32.3276905Z Removing HTTP extra header
+2026-12-02T23:55:32.3285501Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T23:55:32.3320245Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-02T23:55:32.3561798Z Removing includeIf entries pointing to credentials config files
+2026-12-02T23:55:32.3570020Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-02T23:55:32.3611268Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-02T23:55:32.3833628Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-b45a3c29-6b4f-43e0-8c23-9ae76cf654c7.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-02T23:55:32.3885957Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/vize/vize/source/.git.path /home/runner/work/_temp/git-credentials-b45a3c29-6b4f-43e0-8c23-9ae76cf654c7.config
+2026-12-02T23:55:32.3933715Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/vize/vize/source/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-b45a3c29-6b4f-43e0-8c23-9ae76cf654c7.config
+2026-12-02T23:55:32.4505144Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/source/.git.path /github/runner_temp/git-credentials-b45a3c29-6b4f-43e0-8c23-9ae76cf654c7.config
+2026-12-02T23:55:32.4555298Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/source/.git/worktrees/*.path /github/runner_temp/git-credentials-b45a3c29-6b4f-43e0-8c23-9ae76cf654c7.config
+2026-12-02T23:55:32.4594491Z ##[endgroup]
+2026-12-02T23:55:32.4594857Z ##[group]Fetching the repository
+2026-12-02T23:55:32.4605754Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin a1d4a8405e3fc414a9388b99297e89bd17ad6cbd
+2026-12-02T23:55:43.8559519Z From https://github.com/ubugeeei-prod/vize
+2026-12-02T23:55:43.8560245Z  * branch              a1d4a8405e3fc414a9388b99297e89bd17ad6cbd -> FETCH_HEAD
+2026-12-02T23:55:43.8571176Z [command]/usr/bin/git rev-parse --verify --quiet a1d4a8405e3fc414a9388b99297e89bd17ad6cbd^{object}
+2026-12-02T23:55:43.8605682Z a1d4a8405e3fc414a9388b99297e89bd17ad6cbd
+2026-12-02T23:55:43.8609457Z ##[endgroup]
+2026-12-02T23:55:43.8609932Z ##[group]Determining the checkout info
+2026-12-02T23:55:43.8611005Z ##[endgroup]
+2026-12-02T23:55:43.8615403Z [command]/usr/bin/git sparse-checkout disable
+2026-12-02T23:55:43.8661830Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-02T23:55:43.8696188Z ##[group]Checking out the ref
+2026-12-02T23:55:43.8699518Z [command]/usr/bin/git checkout --progress --force a1d4a8405e3fc414a9388b99297e89bd17ad6cbd
+2026-12-02T23:55:44.9198087Z Updating files:  26% (14457/53681)
+2026-12-02T23:55:44.9588494Z Updating files:  27% (14494/53681)
+2026-12-02T23:55:44.9765610Z Updating files:  28% (15031/53681)
+2026-12-02T23:55:44.9957152Z Updating files:  29% (15568/53681)
+2026-12-02T23:55:45.0237693Z Updating files:  30% (16105/53681)
+2026-12-02T23:55:45.0524520Z Updating files:  31% (16642/53681)
+2026-12-02T23:55:45.0809413Z Updating files:  32% (17178/53681)
+2026-12-02T23:55:45.1078334Z Updating files:  33% (17715/53681)
+2026-12-02T23:55:45.1371495Z Updating files:  34% (18252/53681)
+2026-12-02T23:55:45.1649476Z Updating files:  35% (18789/53681)
+2026-12-02T23:55:45.1873453Z Updating files:  36% (19326/53681)
+2026-12-02T23:55:45.2079893Z Updating files:  37% (19862/53681)
+2026-12-02T23:55:45.2296553Z Updating files:  38% (20399/53681)
+2026-12-02T23:55:45.2589739Z Updating files:  39% (20936/53681)
+2026-12-02T23:55:45.2935740Z Updating files:  40% (21473/53681)
+2026-12-02T23:55:45.3230703Z Updating files:  41% (22010/53681)
+2026-12-02T23:55:45.3608815Z Updating files:  42% (22547/53681)
+2026-12-02T23:55:45.4123545Z Updating files:  43% (23083/53681)
+2026-12-02T23:55:45.4436007Z Updating files:  44% (23620/53681)
+2026-12-02T23:55:45.5451527Z Updating files:  45% (24157/53681)
+2026-12-02T23:55:45.5714564Z Updating files:  46% (24694/53681)
+2026-12-02T23:55:45.5979545Z Updating files:  47% (25231/53681)
+2026-12-02T23:55:45.6227490Z Updating files:  48% (25767/53681)
+2026-12-02T23:55:45.6483206Z Updating files:  49% (26304/53681)
+2026-12-02T23:55:45.6727761Z Updating files:  50% (26841/53681)
+2026-12-02T23:55:45.6979386Z Updating files:  51% (27378/53681)
+2026-12-02T23:55:45.7222771Z Updating files:  52% (27915/53681)
+2026-12-02T23:55:45.7461199Z Updating files:  53% (28451/53681)
+2026-12-02T23:55:45.7700162Z Updating files:  54% (28988/53681)
+2026-12-02T23:55:45.8044146Z Updating files:  55% (29525/53681)
+2026-12-02T23:55:45.8555329Z Updating files:  56% (30062/53681)
+2026-12-02T23:55:45.8856888Z Updating files:  57% (30599/53681)
+2026-12-02T23:55:45.9111066Z Updating files:  58% (31135/53681)
+2026-12-02T23:55:45.9179635Z Updating files:  59% (31672/53681)
+2026-12-02T23:55:45.9384720Z Updating files:  59% (31788/53681)
+2026-12-02T23:55:45.9625520Z Updating files:  60% (32209/53681)
+2026-12-02T23:55:46.0100029Z Updating files:  61% (32746/53681)
+2026-12-02T23:55:46.0544467Z Updating files:  62% (33283/53681)
+2026-12-02T23:55:46.0852159Z Updating files:  63% (33820/53681)
+2026-12-02T23:55:46.1023156Z Updating files:  64% (34356/53681)
+2026-12-02T23:55:46.1556718Z Updating files:  65% (34893/53681)
+2026-12-02T23:55:46.1819463Z Updating files:  66% (35430/53681)
+2026-12-02T23:55:46.2060604Z Updating files:  67% (35967/53681)
+2026-12-02T23:55:46.2289321Z Updating files:  68% (36504/53681)
+2026-12-02T23:55:46.2791160Z Updating files:  69% (37040/53681)
+2026-12-02T23:55:46.3067962Z Updating files:  70% (37577/53681)
+2026-12-02T23:55:46.3378600Z Updating files:  71% (38114/53681)
+2026-12-02T23:55:46.3581833Z Updating files:  72% (38651/53681)
+2026-12-02T23:55:46.3826879Z Updating files:  73% (39188/53681)
+2026-12-02T23:55:46.4017349Z Updating files:  74% (39724/53681)
+2026-12-02T23:55:46.4234570Z Updating files:  75% (40261/53681)
+2026-12-02T23:55:46.4425732Z Updating files:  76% (40798/53681)
+2026-12-02T23:55:46.4604237Z Updating files:  77% (41335/53681)
+2026-12-02T23:55:46.9181539Z Updating files:  78% (41872/53681)
+2026-12-02T23:55:46.9219150Z Updating files:  78% (42302/53681)
+2026-12-02T23:55:46.9455113Z Updating files:  79% (42408/53681)
+2026-12-02T23:55:46.9745700Z Updating files:  80% (42945/53681)
+2026-12-02T23:55:46.9965854Z Updating files:  81% (43482/53681)
+2026-12-02T23:55:47.0235557Z Updating files:  82% (44019/53681)
+2026-12-02T23:55:47.0668690Z Updating files:  83% (44556/53681)
+2026-12-02T23:55:47.0968703Z Updating files:  84% (45093/53681)
+2026-12-02T23:55:47.1286868Z Updating files:  85% (45629/53681)
+2026-12-02T23:55:47.1691473Z Updating files:  86% (46166/53681)
+2026-12-02T23:55:47.1963882Z Updating files:  87% (46703/53681)
+2026-12-02T23:55:47.2276124Z Updating files:  88% (47240/53681)
+2026-12-02T23:55:47.2578137Z Updating files:  89% (47777/53681)
+2026-12-02T23:55:47.2800721Z Updating files:  90% (48313/53681)
+2026-12-02T23:55:47.3098984Z Updating files:  91% (48850/53681)
+2026-12-02T23:55:47.3403109Z Updating files:  92% (49387/53681)
+2026-12-02T23:55:47.3737444Z Updating files:  93% (49924/53681)
+2026-12-02T23:55:47.3954805Z Updating files:  94% (50461/53681)
+2026-12-02T23:55:47.4202407Z Updating files:  95% (50997/53681)
+2026-12-02T23:55:47.4422207Z Updating files:  96% (51534/53681)
+2026-12-02T23:55:47.4735328Z Updating files:  97% (52071/53681)
+2026-12-02T23:55:47.5158667Z Updating files:  98% (52608/53681)
+2026-12-02T23:55:47.5540534Z Updating files:  99% (53145/53681)
+2026-12-02T23:55:47.5540854Z Updating files: 100% (53681/53681)
+2026-12-02T23:55:47.5541105Z Updating files: 100% (53681/53681), done.
+2026-12-02T23:55:47.6073169Z Note: switching to 'a1d4a8405e3fc414a9388b99297e89bd17ad6cbd'.
+2026-12-02T23:55:47.6073554Z 
+2026-12-02T23:55:47.6073820Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-02T23:55:47.6074439Z changes and commit them, and you can discard any commits you make in this
+2026-12-02T23:55:47.6074839Z state without impacting any branches by switching back to a branch.
+2026-12-02T23:55:47.6075065Z 
+2026-12-02T23:55:47.6075217Z If you want to create a new branch to retain commits you create, you may
+2026-12-02T23:55:47.6075615Z do so (now or later) by using -c with the switch command. Example:
+2026-12-02T23:55:47.6075827Z 
+2026-12-02T23:55:47.6075920Z   git switch -c <new-branch-name>
+2026-12-02T23:55:47.6076068Z 
+2026-12-02T23:55:47.6076162Z Or undo this operation with:
+2026-12-02T23:55:47.6076292Z 
+2026-12-02T23:55:47.6076373Z   git switch -
+2026-12-02T23:55:47.6076481Z 
+2026-12-02T23:55:47.6076667Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-02T23:55:47.6076931Z 
+2026-12-02T23:55:47.6077126Z HEAD is now at a1d4a840 fix(canon): compare owned specifiers without a redundant reference
+2026-12-02T23:55:47.6168499Z ##[endgroup]
+2026-12-02T23:55:47.6217659Z [command]/usr/bin/git log -1 --format=%H
+2026-12-02T23:55:47.6251154Z a1d4a8405e3fc414a9388b99297e89bd17ad6cbd
+2026-12-02T23:55:47.6259832Z ##[group]Removing auth
+2026-12-02T23:55:47.6260203Z Removing SSH command configuration
+2026-12-02T23:55:47.6264022Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-02T23:55:47.6303885Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-02T23:55:47.6622178Z Removing HTTP extra header
+2026-12-02T23:55:47.6626905Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-02T23:55:47.6668200Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-02T23:55:47.6983068Z Removing includeIf entries pointing to credentials config files
+2026-12-02T23:55:47.6987375Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-02T23:55:47.7021674Z includeif.gitdir:/home/runner/work/vize/vize/source/.git.path
+2026-12-02T23:55:47.7022365Z includeif.gitdir:/home/runner/work/vize/vize/source/.git/worktrees/*.path
+2026-12-02T23:55:47.7022803Z includeif.gitdir:/github/workspace/source/.git.path
+2026-12-02T23:55:47.7023296Z includeif.gitdir:/github/workspace/source/.git/worktrees/*.path
+2026-12-02T23:55:47.7030580Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/vize/vize/source/.git.path
+2026-12-02T23:55:47.7061021Z /home/runner/work/_temp/git-credentials-b45a3c29-6b4f-43e0-8c23-9ae76cf654c7.config
+2026-12-02T23:55:47.7071736Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/vize/vize/source/.git.path /home/runner/work/_temp/git-credentials-b45a3c29-6b4f-43e0-8c23-9ae76cf654c7.config
+2026-12-02T23:55:47.7113318Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/vize/vize/source/.git/worktrees/*.path
+2026-12-02T23:55:47.7144265Z /home/runner/work/_temp/git-credentials-b45a3c29-6b4f-43e0-8c23-9ae76cf654c7.config
+2026-12-02T23:55:47.7153866Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/vize/vize/source/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-b45a3c29-6b4f-43e0-8c23-9ae76cf654c7.config
+2026-12-02T23:55:47.7205343Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/source/.git.path
+2026-12-02T23:55:47.7237023Z /github/runner_temp/git-credentials-b45a3c29-6b4f-43e0-8c23-9ae76cf654c7.config
+2026-12-02T23:55:47.7249288Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/source/.git.path /github/runner_temp/git-credentials-b45a3c29-6b4f-43e0-8c23-9ae76cf654c7.config
+2026-12-02T23:55:47.7292703Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/source/.git/worktrees/*.path
+2026-12-02T23:55:47.7323616Z /github/runner_temp/git-credentials-b45a3c29-6b4f-43e0-8c23-9ae76cf654c7.config
+2026-12-02T23:55:47.7330621Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/source/.git/worktrees/*.path /github/runner_temp/git-credentials-b45a3c29-6b4f-43e0-8c23-9ae76cf654c7.config
+2026-12-02T23:55:47.7371809Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-02T23:55:47.7681614Z Removing credentials config '/home/runner/work/_temp/git-credentials-b45a3c29-6b4f-43e0-8c23-9ae76cf654c7.config'
+2026-12-02T23:55:47.7691746Z ##[endgroup]
+2026-12-02T23:55:47.7860146Z ##[group]Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+2026-12-02T23:55:47.7860587Z with:
+2026-12-02T23:55:47.7860771Z   node-version: 24.14.0
+2026-12-02T23:55:47.7860993Z   package-manager-cache: false
+2026-12-02T23:55:47.7861209Z   check-latest: false
+2026-12-02T23:55:47.7863425Z   token: ***
+2026-12-02T23:55:47.7863595Z env:
+2026-12-02T23:55:47.7863780Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-02T23:55:47.7864020Z   NODE_OPTIONS: 
+2026-12-02T23:55:47.7864203Z   CARGO_BUILD_JOBS: 2
+2026-12-02T23:55:47.7864422Z   CARGO_INCREMENTAL: 0
+2026-12-02T23:55:47.7864615Z   CARGO_TERM_COLOR: never
+2026-12-02T23:55:47.7864937Z   VIZE_UNCACHED_ARTIFACT_ROOT: /home/runner/work/_temp/uncached-occurrence-46998876066-1
+2026-12-02T23:55:47.7865338Z   VIZE_UNCACHED_WORK_DEADLINE_EPOCH_SECONDS: 1796257515
+2026-12-02T23:55:47.7865593Z ##[endgroup]
+2026-12-02T23:55:47.9077100Z Attempting to download 24.14.0...
+2026-12-02T23:55:48.5490375Z Acquiring 24.14.0 - x64 from https://github.com/actions/node-versions/releases/download/24.14.0-22380502845/node-24.14.0-linux-x64.tar.gz
+2026-12-02T23:55:49.7374674Z Extracting ...
+2026-12-02T23:55:49.7845080Z [command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/582ac6f7-95bf-491e-9030-a719f9e85841 -f /home/runner/work/_temp/2d55efc7-59af-4715-b5a7-6b29510d2d03
+2026-12-02T23:55:50.8694094Z Adding to the cache ...
+2026-12-02T23:55:53.7003061Z ##[group]Environment details
+2026-12-02T23:55:53.9053521Z node: v24.14.0
+2026-12-02T23:55:53.9053938Z npm: 11.9.0
+2026-12-02T23:55:53.9054240Z yarn: 1.22.22
+2026-12-02T23:55:53.9054877Z ##[endgroup]
+2026-12-02T23:55:53.9303923Z ##[group]Run dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+2026-12-02T23:55:53.9304268Z with:
+2026-12-02T23:55:53.9304441Z   toolchain: 1.100.0
+2026-12-02T23:55:53.9304640Z   components: rustfmt,clippy
+2026-12-02T23:55:53.9304840Z env:
+2026-12-02T23:55:53.9305019Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-02T23:55:53.9305249Z   NODE_OPTIONS: 
+2026-12-02T23:55:53.9305437Z   CARGO_BUILD_JOBS: 2
+2026-12-02T23:55:53.9305623Z   CARGO_INCREMENTAL: 0
+2026-12-02T23:55:53.9305814Z   CARGO_TERM_COLOR: never
+2026-12-02T23:55:53.9306138Z   VIZE_UNCACHED_ARTIFACT_ROOT: /home/runner/work/_temp/uncached-occurrence-46998876066-1
+2026-12-02T23:55:53.9306530Z   VIZE_UNCACHED_WORK_DEADLINE_EPOCH_SECONDS: 1796257515
+2026-12-02T23:55:53.9306786Z ##[endgroup]
+2026-12-02T23:55:53.9359284Z ##[start-action display=Parse toolchain version;id=__dtolnay_rust-toolchain.parse]
+2026-12-02T23:55:53.9394544Z ##[group]Run if [[ -z $toolchain ]]; then
+2026-12-02T23:55:53.9394904Z [36;1mif [[ -z $toolchain ]]; then[0m
+2026-12-02T23:55:53.9395339Z [36;1m  # GitHub does not enforce `required: true` inputs itself. https://github.com/actions/runner/issues/1070[0m
+2026-12-02T23:55:53.9395781Z [36;1m  echo "'toolchain' is a required input" >&2[0m
+2026-12-02T23:55:53.9396029Z [36;1m  exit 1[0m
+2026-12-02T23:55:53.9396304Z [36;1melif [[ $toolchain =~ ^stable' '[0-9]+' '(year|month|week|day)s?' 'ago$ ]]; then[0m
+2026-12-02T23:55:53.9396636Z [36;1m  if [[ Linux == macOS ]]; then[0m
+2026-12-02T23:55:53.9397057Z [36;1m    echo "toolchain=1.$((($(date -v-$(sed 's/stable \([0-9]*\) \(.\).*/\1\2/' <<< $toolchain) +%s)/60/60/24-16569)/7/6))" >> $GITHUB_OUTPUT[0m
+2026-12-02T23:55:53.9397481Z [36;1m  else[0m
+2026-12-02T23:55:53.9397828Z [36;1m    echo "toolchain=1.$((($(date --date "${toolchain#stable }" +%s)/60/60/24-16569)/7/6))" >> $GITHUB_OUTPUT[0m
+2026-12-02T23:55:53.9398213Z [36;1m  fi[0m
+2026-12-02T23:55:53.9398490Z [36;1melif [[ $toolchain =~ ^stable' 'minus' '[0-9]+' 'releases?$ ]]; then[0m
+2026-12-02T23:55:53.9398917Z [36;1m  echo "toolchain=1.$((($(date +%s)/60/60/24-16569)/7/6-${toolchain//[^0-9]/}))" >> $GITHUB_OUTPUT[0m
+2026-12-02T23:55:53.9399287Z [36;1melif [[ $toolchain =~ ^1\.[0-9]+$ ]]; then[0m
+2026-12-02T23:55:53.9399706Z [36;1m  echo "toolchain=1.$((i=${toolchain#1.}, c=($(date +%s)/60/60/24-16569)/7/6, i+9*i*(10*i<=c)+90*i*(100*i<=c)))" >> $GITHUB_OUTPUT[0m
+2026-12-02T23:55:53.9400098Z [36;1melse[0m
+2026-12-02T23:55:53.9400303Z [36;1m  echo "toolchain=$toolchain" >> $GITHUB_OUTPUT[0m
+2026-12-02T23:55:53.9400546Z [36;1mfi[0m
+2026-12-02T23:55:53.9442490Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-02T23:55:53.9442780Z env:
+2026-12-02T23:55:53.9443066Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-02T23:55:53.9443307Z   NODE_OPTIONS: 
+2026-12-02T23:55:53.9443483Z   CARGO_BUILD_JOBS: 2
+2026-12-02T23:55:53.9443674Z   CARGO_INCREMENTAL: 0
+2026-12-02T23:55:53.9443875Z   CARGO_TERM_COLOR: never
+2026-12-02T23:55:53.9444204Z   VIZE_UNCACHED_ARTIFACT_ROOT: /home/runner/work/_temp/uncached-occurrence-46998876066-1
+2026-12-02T23:55:53.9444607Z   VIZE_UNCACHED_WORK_DEADLINE_EPOCH_SECONDS: 1796257515
+2026-12-02T23:55:53.9444864Z   toolchain: 1.100.0
+2026-12-02T23:55:53.9445042Z ##[endgroup]
+2026-12-02T23:55:53.9528425Z ##[end-action id=__dtolnay_rust-toolchain.parse;outcome=success;conclusion=success;duration_ms=16]
+2026-12-02T23:55:53.9533687Z ##[start-action display=Construct rustup command line;id=__dtolnay_rust-toolchain.flags]
+2026-12-02T23:55:53.9549337Z ##[group]Run echo "targets=$(for t in ${targets//,/ }; do echo -n ' --target' $t; done)" >> $GITHUB_OUTPUT
+2026-12-02T23:55:53.9549846Z [36;1mecho "targets=$(for t in ${targets//,/ }; do echo -n ' --target' $t; done)" >> $GITHUB_OUTPUT[0m
+2026-12-02T23:55:53.9550352Z [36;1mecho "components=$(for c in ${components//,/ }; do echo -n ' --component' $c; done)" >> $GITHUB_OUTPUT[0m
+2026-12-02T23:55:53.9550765Z [36;1mecho "downgrade=" >> $GITHUB_OUTPUT[0m
+2026-12-02T23:55:53.9587065Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-02T23:55:53.9587351Z env:
+2026-12-02T23:55:53.9587544Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-02T23:55:53.9587784Z   NODE_OPTIONS: 
+2026-12-02T23:55:53.9587961Z   CARGO_BUILD_JOBS: 2
+2026-12-02T23:55:53.9588148Z   CARGO_INCREMENTAL: 0
+2026-12-02T23:55:53.9588347Z   CARGO_TERM_COLOR: never
+2026-12-02T23:55:53.9588679Z   VIZE_UNCACHED_ARTIFACT_ROOT: /home/runner/work/_temp/uncached-occurrence-46998876066-1
+2026-12-02T23:55:53.9589067Z   VIZE_UNCACHED_WORK_DEADLINE_EPOCH_SECONDS: 1796257515
+2026-12-02T23:55:53.9589319Z   targets: 
+2026-12-02T23:55:53.9589501Z   components: rustfmt,clippy
+2026-12-02T23:55:53.9589709Z ##[endgroup]
+2026-12-02T23:55:53.9661122Z ##[end-action id=__dtolnay_rust-toolchain.flags;outcome=success;conclusion=success;duration_ms=12]
+2026-12-02T23:55:53.9663120Z ##[start-action display=Set $CARGO_HOME;id=__dtolnay_rust-toolchain.__run]
+2026-12-02T23:55:53.9680277Z ##[group]Run echo CARGO_HOME=${CARGO_HOME:-"$HOME/.cargo"} >> $GITHUB_ENV
+2026-12-02T23:55:53.9680869Z [36;1mecho CARGO_HOME=${CARGO_HOME:-"$HOME/.cargo"} >> $GITHUB_ENV[0m
+2026-12-02T23:55:53.9719126Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-02T23:55:53.9719534Z env:
+2026-12-02T23:55:53.9719833Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-02T23:55:53.9720257Z   NODE_OPTIONS: 
+2026-12-02T23:55:53.9720598Z   CARGO_BUILD_JOBS: 2
+2026-12-02T23:55:53.9720989Z   CARGO_INCREMENTAL: 0
+2026-12-02T23:55:53.9721311Z   CARGO_TERM_COLOR: never
+2026-12-02T23:55:53.9721744Z   VIZE_UNCACHED_ARTIFACT_ROOT: /home/runner/work/_temp/uncached-occurrence-46998876066-1
+2026-12-02T23:55:53.9738311Z   VIZE_UNCACHED_WORK_DEADLINE_EPOCH_SECONDS: 1796257515
+2026-12-02T23:55:53.9738707Z ##[endgroup]
+2026-12-02T23:55:53.9805380Z ##[end-action id=__dtolnay_rust-toolchain.__run;outcome=success;conclusion=success;duration_ms=14]
+2026-12-02T23:55:53.9807232Z ##[start-action display=Install rustup if needed;id=__dtolnay_rust-toolchain.__run_2]
+2026-12-02T23:55:53.9828265Z ##[group]Run if ! command -v rustup &>/dev/null; then
+2026-12-02T23:55:53.9828604Z [36;1mif ! command -v rustup &>/dev/null; then[0m
+2026-12-02T23:55:53.9829216Z [36;1m  curl --proto '=https' --tlsv1.2 --retry 10 --retry-connrefused --location --silent --show-error --fail https://sh.rustup.rs | sh -s -- --default-toolchain none -y[0m
+2026-12-02T23:55:53.9829801Z [36;1m  echo "$CARGO_HOME/bin" >> $GITHUB_PATH[0m
+2026-12-02T23:55:53.9830045Z [36;1mfi[0m
+2026-12-02T23:55:53.9868033Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-02T23:55:53.9868316Z env:
+2026-12-02T23:55:53.9868507Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-02T23:55:53.9868744Z   NODE_OPTIONS: 
+2026-12-02T23:55:53.9868939Z   CARGO_BUILD_JOBS: 2
+2026-12-02T23:55:53.9869137Z   CARGO_INCREMENTAL: 0
+2026-12-02T23:55:53.9869325Z   CARGO_TERM_COLOR: never
+2026-12-02T23:55:53.9869655Z   VIZE_UNCACHED_ARTIFACT_ROOT: /home/runner/work/_temp/uncached-occurrence-46998876066-1
+2026-12-02T23:55:53.9870073Z   VIZE_UNCACHED_WORK_DEADLINE_EPOCH_SECONDS: 1796257515
+2026-12-02T23:55:53.9870336Z   CARGO_HOME: /home/runner/.cargo
+2026-12-02T23:55:53.9870551Z ##[endgroup]
+2026-12-02T23:55:53.9936864Z ##[end-action id=__dtolnay_rust-toolchain.__run_2;outcome=success;conclusion=success;duration_ms=12]
+2026-12-02T23:55:53.9938784Z ##[start-action display=Install rustup if needed on windows;id=__dtolnay_rust-toolchain.__run_3]
+2026-12-02T23:55:53.9944246Z ##[end-action id=__dtolnay_rust-toolchain.__run_3;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-02T23:55:53.9954397Z ##[start-action display=rustup toolchain install 1.100.0;id=__dtolnay_rust-toolchain.__run_4]
+2026-12-02T23:55:53.9970416Z ##[group]Run rustup toolchain install 1.100.0 --component rustfmt --component clippy --profile minimal --no-self-update
+2026-12-02T23:55:53.9971087Z [36;1mrustup toolchain install 1.100.0 --component rustfmt --component clippy --profile minimal --no-self-update[0m
+2026-12-02T23:55:54.0009561Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-02T23:55:54.0009852Z env:
+2026-12-02T23:55:54.0010043Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-02T23:55:54.0010280Z   NODE_OPTIONS: 
+2026-12-02T23:55:54.0010468Z   CARGO_BUILD_JOBS: 2
+2026-12-02T23:55:54.0010660Z   CARGO_INCREMENTAL: 0
+2026-12-02T23:55:54.0010852Z   CARGO_TERM_COLOR: never
+2026-12-02T23:55:54.0011179Z   VIZE_UNCACHED_ARTIFACT_ROOT: /home/runner/work/_temp/uncached-occurrence-46998876066-1
+2026-12-02T23:55:54.0011577Z   VIZE_UNCACHED_WORK_DEADLINE_EPOCH_SECONDS: 1796257515
+2026-12-02T23:55:54.0011871Z   CARGO_HOME: /home/runner/.cargo
+2026-12-02T23:55:54.0012099Z   RUSTUP_PERMIT_COPY_RENAME: 1
+2026-12-02T23:55:54.0012305Z ##[endgroup]
+2026-12-02T23:55:54.0399240Z info: syncing channel updates for 1.100.0-x86_64-unknown-linux-gnu
+2026-12-02T23:55:54.2304118Z info: latest update on 2026-11-12 for version 1.100.0 (0ef1bc386 2026-11-09)
+2026-12-02T23:55:54.2304880Z info: downloading 5 components
+2026-12-02T23:56:02.4970500Z 
+2026-12-02T23:56:02.5036989Z   1.100.0-x86_64-unknown-linux-gnu installed - rustc 1.100.0 (0ef1bc386 2026-11-09)
+2026-12-02T23:56:02.5037334Z 
+2026-12-02T23:56:02.5149129Z ##[end-action id=__dtolnay_rust-toolchain.__run_4;outcome=success;conclusion=success;duration_ms=8519]
+2026-12-02T23:56:02.5154684Z ##[start-action display=rustup default 1.100.0;id=__dtolnay_rust-toolchain.__run_5]
+2026-12-02T23:56:02.5171594Z ##[group]Run rustup default 1.100.0
+2026-12-02T23:56:02.5171872Z [36;1mrustup default 1.100.0[0m
+2026-12-02T23:56:02.5210195Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-02T23:56:02.5210492Z env:
+2026-12-02T23:56:02.5210697Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-02T23:56:02.5210956Z   NODE_OPTIONS: 
+2026-12-02T23:56:02.5211141Z   CARGO_BUILD_JOBS: 2
+2026-12-02T23:56:02.5211329Z   CARGO_INCREMENTAL: 0
+2026-12-02T23:56:02.5211524Z   CARGO_TERM_COLOR: never
+2026-12-02T23:56:02.5211861Z   VIZE_UNCACHED_ARTIFACT_ROOT: /home/runner/work/_temp/uncached-occurrence-46998876066-1
+2026-12-02T23:56:02.5212289Z   VIZE_UNCACHED_WORK_DEADLINE_EPOCH_SECONDS: 1796257515
+2026-12-02T23:56:02.5212568Z   CARGO_HOME: /home/runner/.cargo
+2026-12-02T23:56:02.5212792Z ##[endgroup]
+2026-12-02T23:56:02.5312139Z info: using existing install for 1.100.0-x86_64-unknown-linux-gnu
+2026-12-02T23:56:02.5317994Z info: default toolchain set to 1.100.0-x86_64-unknown-linux-gnu
+2026-12-02T23:56:02.5318258Z 
+2026-12-02T23:56:02.5379735Z   1.100.0-x86_64-unknown-linux-gnu unchanged - rustc 1.100.0 (0ef1bc386 2026-11-09)
+2026-12-02T23:56:02.5380043Z 
+2026-12-02T23:56:02.5397089Z ##[end-action id=__dtolnay_rust-toolchain.__run_5;outcome=success;conclusion=success;duration_ms=24]
+2026-12-02T23:56:02.5399396Z ##[start-action display=Create cachekey;id=__dtolnay_rust-toolchain.rustc-version]
+2026-12-02T23:56:02.5416485Z ##[group]Run DATE=$(rustc +1.100.0 --version --verbose | sed -ne 's/^commit-date: \(20[0-9][0-9]\)-\([01][0-9]\)-\([0-3][0-9]\)$/\1\2\3/p')
+2026-12-02T23:56:02.5417181Z [36;1mDATE=$(rustc +1.100.0 --version --verbose | sed -ne 's/^commit-date: \(20[0-9][0-9]\)-\([01][0-9]\)-\([0-3][0-9]\)$/\1\2\3/p')[0m
+2026-12-02T23:56:02.5417724Z [36;1mHASH=$(rustc +1.100.0 --version --verbose | sed -ne 's/^commit-hash: //p')[0m
+2026-12-02T23:56:02.5418137Z [36;1mecho "cachekey=$(echo $DATE$HASH | head -c12)" >> $GITHUB_OUTPUT[0m
+2026-12-02T23:56:02.5456690Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-02T23:56:02.5456977Z env:
+2026-12-02T23:56:02.5457170Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-02T23:56:02.5457414Z   NODE_OPTIONS: 
+2026-12-02T23:56:02.5457602Z   CARGO_BUILD_JOBS: 2
+2026-12-02T23:56:02.5457790Z   CARGO_INCREMENTAL: 0
+2026-12-02T23:56:02.5457992Z   CARGO_TERM_COLOR: never
+2026-12-02T23:56:02.5458322Z   VIZE_UNCACHED_ARTIFACT_ROOT: /home/runner/work/_temp/uncached-occurrence-46998876066-1
+2026-12-02T23:56:02.5458724Z   VIZE_UNCACHED_WORK_DEADLINE_EPOCH_SECONDS: 1796257515
+2026-12-02T23:56:02.5459005Z   CARGO_HOME: /home/runner/.cargo
+2026-12-02T23:56:02.5459219Z ##[endgroup]
+2026-12-02T23:56:02.5762375Z ##[end-action id=__dtolnay_rust-toolchain.rustc-version;outcome=success;conclusion=success;duration_ms=36]
+2026-12-02T23:56:02.5765111Z ##[start-action display=Disable incremental compilation;id=__dtolnay_rust-toolchain.__run_6]
+2026-12-02T23:56:02.5781159Z ##[group]Run if [ -z "${CARGO_INCREMENTAL+set}" ]; then
+2026-12-02T23:56:02.5781479Z [36;1mif [ -z "${CARGO_INCREMENTAL+set}" ]; then[0m
+2026-12-02T23:56:02.5781762Z [36;1m  echo CARGO_INCREMENTAL=0 >> $GITHUB_ENV[0m
+2026-12-02T23:56:02.5782009Z [36;1mfi[0m
+2026-12-02T23:56:02.5819962Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-02T23:56:02.5820254Z env:
+2026-12-02T23:56:02.5820453Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-02T23:56:02.5820698Z   NODE_OPTIONS: 
+2026-12-02T23:56:02.5820881Z   CARGO_BUILD_JOBS: 2
+2026-12-02T23:56:02.5821068Z   CARGO_INCREMENTAL: 0
+2026-12-02T23:56:02.5821259Z   CARGO_TERM_COLOR: never
+2026-12-02T23:56:02.5821758Z   VIZE_UNCACHED_ARTIFACT_ROOT: /home/runner/work/_temp/uncached-occurrence-46998876066-1
+2026-12-02T23:56:02.5822158Z   VIZE_UNCACHED_WORK_DEADLINE_EPOCH_SECONDS: 1796257515
+2026-12-02T23:56:02.5822430Z   CARGO_HOME: /home/runner/.cargo
+2026-12-02T23:56:02.5822636Z ##[endgroup]
+2026-12-02T23:56:02.5884663Z ##[end-action id=__dtolnay_rust-toolchain.__run_6;outcome=success;conclusion=success;duration_ms=11]
+2026-12-02T23:56:02.5886753Z ##[start-action display=Enable colors in Cargo output;id=__dtolnay_rust-toolchain.__run_7]
+2026-12-02T23:56:02.5901572Z ##[group]Run if [ -z "${CARGO_TERM_COLOR+set}" ]; then
+2026-12-02T23:56:02.5901888Z [36;1mif [ -z "${CARGO_TERM_COLOR+set}" ]; then[0m
+2026-12-02T23:56:02.5902179Z [36;1m  echo CARGO_TERM_COLOR=always >> $GITHUB_ENV[0m
+2026-12-02T23:56:02.5902427Z [36;1mfi[0m
+2026-12-02T23:56:02.5938108Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-02T23:56:02.5938400Z env:
+2026-12-02T23:56:02.5938598Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-02T23:56:02.5938856Z   NODE_OPTIONS: 
+2026-12-02T23:56:02.5939053Z   CARGO_BUILD_JOBS: 2
+2026-12-02T23:56:02.5939244Z   CARGO_INCREMENTAL: 0
+2026-12-02T23:56:02.5939437Z   CARGO_TERM_COLOR: never
+2026-12-02T23:56:02.5939773Z   VIZE_UNCACHED_ARTIFACT_ROOT: /home/runner/work/_temp/uncached-occurrence-46998876066-1
+2026-12-02T23:56:02.5940172Z   VIZE_UNCACHED_WORK_DEADLINE_EPOCH_SECONDS: 1796257515
+2026-12-02T23:56:02.5940448Z   CARGO_HOME: /home/runner/.cargo
+2026-12-02T23:56:02.5940664Z ##[endgroup]
+2026-12-02T23:56:02.6003643Z ##[end-action id=__dtolnay_rust-toolchain.__run_7;outcome=success;conclusion=success;duration_ms=11]
+2026-12-02T23:56:02.6005684Z ##[start-action display=Enable Cargo sparse registry;id=__dtolnay_rust-toolchain.__run_8]
+2026-12-02T23:56:02.6021967Z ##[group]Run # implemented in 1.66, stabilized in 1.68, made default in 1.70
+2026-12-02T23:56:02.6022413Z [36;1m# implemented in 1.66, stabilized in 1.68, made default in 1.70[0m
+2026-12-02T23:56:02.6023261Z [36;1mif [ -z "${CARGO_REGISTRIES_CRATES_IO_PROTOCOL+set}" -o -f "/home/runner/work/_temp"/.implicit_cargo_registries_crates_io_protocol ]; then[0m
+2026-12-02T23:56:02.6023865Z [36;1m  if rustc +1.100.0 --version --verbose | grep -q '^release: 1\.6[89]\.'; then[0m
+2026-12-02T23:56:02.6024324Z [36;1m    touch "/home/runner/work/_temp"/.implicit_cargo_registries_crates_io_protocol || true[0m
+2026-12-02T23:56:02.6024783Z [36;1m    echo CARGO_REGISTRIES_CRATES_IO_PROTOCOL=sparse >> $GITHUB_ENV[0m
+2026-12-02T23:56:02.6025198Z [36;1m  elif rustc +1.100.0 --version --verbose | grep -q '^release: 1\.6[67]\.'; then[0m
+2026-12-02T23:56:02.6025662Z [36;1m    touch "/home/runner/work/_temp"/.implicit_cargo_registries_crates_io_protocol || true[0m
+2026-12-02T23:56:02.6026104Z [36;1m    echo CARGO_REGISTRIES_CRATES_IO_PROTOCOL=git >> $GITHUB_ENV[0m
+2026-12-02T23:56:02.6026394Z [36;1m  fi[0m
+2026-12-02T23:56:02.6026571Z [36;1mfi[0m
+2026-12-02T23:56:02.6060841Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-02T23:56:02.6061134Z env:
+2026-12-02T23:56:02.6061483Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-02T23:56:02.6061722Z   NODE_OPTIONS: 
+2026-12-02T23:56:02.6061904Z   CARGO_BUILD_JOBS: 2
+2026-12-02T23:56:02.6062095Z   CARGO_INCREMENTAL: 0
+2026-12-02T23:56:02.6062285Z   CARGO_TERM_COLOR: never
+2026-12-02T23:56:02.6062611Z   VIZE_UNCACHED_ARTIFACT_ROOT: /home/runner/work/_temp/uncached-occurrence-46998876066-1
+2026-12-02T23:56:02.6063178Z   VIZE_UNCACHED_WORK_DEADLINE_EPOCH_SECONDS: 1796257515
+2026-12-02T23:56:02.6063454Z   CARGO_HOME: /home/runner/.cargo
+2026-12-02T23:56:02.6063670Z ##[endgroup]
+2026-12-02T23:56:02.6340282Z ##[end-action id=__dtolnay_rust-toolchain.__run_8;outcome=success;conclusion=success;duration_ms=33]
+2026-12-02T23:56:02.6342601Z ##[start-action display=Work around spurious network errors in curl 8.0;id=__dtolnay_rust-toolchain.__run_9]
+2026-12-02T23:56:02.6377292Z ##[group]Run # https://rust-lang.zulipchat.com/#narrow/stream/246057-t-cargo/topic/timeout.20investigation
+2026-12-02T23:56:02.6378075Z [36;1m# https://rust-lang.zulipchat.com/#narrow/stream/246057-t-cargo/topic/timeout.20investigation[0m
+2026-12-02T23:56:02.6378581Z [36;1mif rustc +1.100.0 --version --verbose | grep -q '^release: 1\.7[01]\.'; then[0m
+2026-12-02T23:56:02.6378963Z [36;1m  echo CARGO_HTTP_MULTIPLEXING=false >> $GITHUB_ENV[0m
+2026-12-02T23:56:02.6379226Z [36;1mfi[0m
+2026-12-02T23:56:02.6417283Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-02T23:56:02.6417572Z env:
+2026-12-02T23:56:02.6417770Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-02T23:56:02.6418003Z   NODE_OPTIONS: 
+2026-12-02T23:56:02.6418183Z   CARGO_BUILD_JOBS: 2
+2026-12-02T23:56:02.6418370Z   CARGO_INCREMENTAL: 0
+2026-12-02T23:56:02.6418555Z   CARGO_TERM_COLOR: never
+2026-12-02T23:56:02.6418894Z   VIZE_UNCACHED_ARTIFACT_ROOT: /home/runner/work/_temp/uncached-occurrence-46998876066-1
+2026-12-02T23:56:02.6419297Z   VIZE_UNCACHED_WORK_DEADLINE_EPOCH_SECONDS: 1796257515
+2026-12-02T23:56:02.6419578Z   CARGO_HOME: /home/runner/.cargo
+2026-12-02T23:56:02.6419798Z ##[endgroup]
+2026-12-02T23:56:02.6612082Z ##[end-action id=__dtolnay_rust-toolchain.__run_9;outcome=success;conclusion=success;duration_ms=26]
+2026-12-02T23:56:02.6616232Z ##[start-action display=rustc +1.100.0 --version --verbose;id=__dtolnay_rust-toolchain.__run_10]
+2026-12-02T23:56:02.6632454Z ##[group]Run rustc +1.100.0 --version --verbose
+2026-12-02T23:56:02.6632749Z [36;1mrustc +1.100.0 --version --verbose[0m
+2026-12-02T23:56:02.6670575Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-02T23:56:02.6670865Z env:
+2026-12-02T23:56:02.6671056Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-02T23:56:02.6671291Z   NODE_OPTIONS: 
+2026-12-02T23:56:02.6671471Z   CARGO_BUILD_JOBS: 2
+2026-12-02T23:56:02.6671660Z   CARGO_INCREMENTAL: 0
+2026-12-02T23:56:02.6671852Z   CARGO_TERM_COLOR: never
+2026-12-02T23:56:02.6672183Z   VIZE_UNCACHED_ARTIFACT_ROOT: /home/runner/work/_temp/uncached-occurrence-46998876066-1
+2026-12-02T23:56:02.6672600Z   VIZE_UNCACHED_WORK_DEADLINE_EPOCH_SECONDS: 1796257515
+2026-12-02T23:56:02.6673014Z   CARGO_HOME: /home/runner/.cargo
+2026-12-02T23:56:02.6673226Z ##[endgroup]
+2026-12-02T23:56:02.6828907Z rustc 1.100.0 (0ef1bc386 2026-11-09)
+2026-12-02T23:56:02.6829346Z binary: rustc
+2026-12-02T23:56:02.6829712Z commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+2026-12-02T23:56:02.6830017Z commit-date: 2026-11-09
+2026-12-02T23:56:02.6830258Z host: x86_64-unknown-linux-gnu
+2026-12-02T23:56:02.6830474Z release: 1.100.0
+2026-12-02T23:56:02.6830672Z LLVM version: 23.1.5
+2026-12-02T23:56:02.6843758Z ##[end-action id=__dtolnay_rust-toolchain.__run_10;outcome=success;conclusion=success;duration_ms=22]
+2026-12-02T23:56:02.6895073Z ##[group]Run node "$GITHUB_WORKSPACE/driver/tests/performance/support/uncached-occurrence-correctness.ts" "$GITHUB_WORKSPACE/source" "$RUNNER_TEMP/uncached-occurrence-target-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" "$VIZE_UNCACHED_ARTIFACT_ROOT/qualification"
+2026-12-02T23:56:02.6896551Z [36;1mnode "$GITHUB_WORKSPACE/driver/tests/performance/support/uncached-occurrence-correctness.ts" "$GITHUB_WORKSPACE/source" "$RUNNER_TEMP/uncached-occurrence-target-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" "$VIZE_UNCACHED_ARTIFACT_ROOT/qualification"[0m
+2026-12-02T23:56:02.6935589Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-02T23:56:02.6935874Z env:
+2026-12-02T23:56:02.6936070Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-02T23:56:02.6936310Z   NODE_OPTIONS: 
+2026-12-02T23:56:02.6936498Z   CARGO_BUILD_JOBS: 2
+2026-12-02T23:56:02.6936684Z   CARGO_INCREMENTAL: 0
+2026-12-02T23:56:02.6936875Z   CARGO_TERM_COLOR: never
+2026-12-02T23:56:02.6937257Z   VIZE_UNCACHED_ARTIFACT_ROOT: /home/runner/work/_temp/uncached-occurrence-46998876066-1
+2026-12-02T23:56:02.6937660Z   VIZE_UNCACHED_WORK_DEADLINE_EPOCH_SECONDS: 1796257515
+2026-12-02T23:56:02.6937931Z   CARGO_HOME: /home/runner/.cargo
+2026-12-02T23:56:02.6938145Z ##[endgroup]
+2026-12-03T00:00:07.0794017Z ##[group]Run actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+2026-12-03T00:00:07.0794628Z with:
+2026-12-03T00:00:07.0795015Z   name: uncached-occurrence-correctness-8590408a6aec1683eff9e89c65fecfb3f265d63d-46998876066-1
+2026-12-03T00:00:07.0795522Z   path: /home/runner/work/_temp/uncached-occurrence-46998876066-1
+2026-12-03T00:00:07.0795834Z   if-no-files-found: error
+2026-12-03T00:00:07.0796048Z   retention-days: 30
+2026-12-03T00:00:07.0796246Z   compression-level: 6
+2026-12-03T00:00:07.0796447Z   overwrite: false
+2026-12-03T00:00:07.0796662Z   include-hidden-files: false
+2026-12-03T00:00:07.0796879Z   archive: true
+2026-12-03T00:00:07.0797066Z env:
+2026-12-03T00:00:07.0797259Z   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+2026-12-03T00:00:07.0797505Z   NODE_OPTIONS: 
+2026-12-03T00:00:07.0797692Z   CARGO_BUILD_JOBS: 2
+2026-12-03T00:00:07.0797884Z   CARGO_INCREMENTAL: 0
+2026-12-03T00:00:07.0798083Z   CARGO_TERM_COLOR: never
+2026-12-03T00:00:07.0798465Z   VIZE_UNCACHED_ARTIFACT_ROOT: /home/runner/work/_temp/uncached-occurrence-46998876066-1
+2026-12-03T00:00:07.0798888Z   VIZE_UNCACHED_WORK_DEADLINE_EPOCH_SECONDS: 1796257515
+2026-12-03T00:00:07.0799168Z   CARGO_HOME: /home/runner/.cargo
+2026-12-03T00:00:07.0799396Z ##[endgroup]
+2026-12-03T00:00:07.2933809Z With the provided path, there will be 333 files uploaded
+2026-12-03T00:00:07.2934558Z Artifact name is valid!
+2026-12-03T00:00:07.2934938Z Root directory input is valid!
+2026-12-03T00:00:07.5218703Z Uploading artifact: uncached-occurrence-correctness-8590408a6aec1683eff9e89c65fecfb3f265d63d-46998876066-1.zip
+2026-12-03T00:00:07.5264341Z Beginning upload of artifact content to blob storage
+2026-12-03T00:00:08.4382121Z Uploaded bytes 8388608
+2026-12-03T00:00:09.3680520Z Uploaded bytes 16777216
+2026-12-03T00:00:10.3021237Z Uploaded bytes 25165824
+2026-12-03T00:00:10.9082440Z Uploaded bytes 30004973
+2026-12-03T00:00:10.9241312Z Finished uploading artifact content to blob storage!
+2026-12-03T00:00:10.9244161Z SHA256 digest of uploaded artifact is dfb657f9274400fe85cc334e3137f9b5088381a05773f90c92258a717a4eb1e5
+2026-12-03T00:00:10.9245952Z Finalizing artifact upload
+2026-12-03T00:00:11.3080691Z Artifact uncached-occurrence-correctness-8590408a6aec1683eff9e89c65fecfb3f265d63d-46998876066-1 successfully finalized. Artifact ID 15668258078
+2026-12-03T00:00:11.3081869Z Artifact uncached-occurrence-correctness-8590408a6aec1683eff9e89c65fecfb3f265d63d-46998876066-1 has been successfully uploaded! Final size is 30004973 bytes. Artifact ID is 15668258078
+2026-12-03T00:00:11.3085047Z Artifact download URL: https://github.com/ubugeeei-prod/vize/actions/runs/46998876066/artifacts/15668258078
+2026-12-03T00:00:11.3303501Z Post job cleanup.
+2026-12-03T00:00:11.4517625Z Post job cleanup.
+2026-12-03T00:00:11.5384092Z [command]/usr/bin/git version
+2026-12-03T00:00:11.5419416Z git version 2.56.1
+2026-12-03T00:00:11.5464595Z Temporarily overriding HOME='/home/runner/work/_temp/5a54921f-3ee8-4895-8ec1-7f27510f811c' before making global git config changes
+2026-12-03T00:00:11.5466011Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T00:00:11.5473993Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/vize/vize/source
+2026-12-03T00:00:11.5520648Z Removing SSH command configuration
+2026-12-03T00:00:11.5528076Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T00:00:11.5571415Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T00:00:11.5939500Z Removing HTTP extra header
+2026-12-03T00:00:11.5959734Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T00:00:11.6003222Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T00:00:11.6333192Z Removing includeIf entries pointing to credentials config files
+2026-12-03T00:00:11.6341698Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T00:00:11.6386297Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T00:00:11.6853621Z Post job cleanup.
+2026-12-03T00:00:11.7620361Z [command]/usr/bin/git version
+2026-12-03T00:00:11.7663571Z git version 2.56.1
+2026-12-03T00:00:11.7704349Z Temporarily overriding HOME='/home/runner/work/_temp/b7cce4cd-b45d-41c7-8748-4227851e49bf' before making global git config changes
+2026-12-03T00:00:11.7705245Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T00:00:11.7709945Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/vize/vize/driver
+2026-12-03T00:00:11.7753657Z Removing SSH command configuration
+2026-12-03T00:00:11.7773703Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T00:00:11.7794503Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T00:00:11.8190127Z Removing HTTP extra header
+2026-12-03T00:00:11.8190877Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T00:00:11.8235951Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T00:00:11.8578582Z Removing includeIf entries pointing to credentials config files
+2026-12-03T00:00:11.8585734Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T00:00:11.8631391Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T00:00:11.9087036Z Cleaning up orphan processes

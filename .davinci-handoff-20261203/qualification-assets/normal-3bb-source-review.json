@@ -1,0 +1,280 @@
+{
+  "schema": "vize.bounded-normal-observer-source-review.v1",
+  "head": "3bbf71dd4be5ddaa72c3be05db8b8504b615dd35",
+  "tree": "30db1c823b677efb142730f9882c310ec054a21a",
+  "base": "b9099baa472696ad83bdd06e0aef4ef31c54f53c",
+  "baseTree": "75296ea85a6c6b97f74052bd443c6feb03da261b",
+  "branch": "test/functional-props-bounded-preflight-20261203",
+  "clean": true,
+  "pushed": false,
+  "actionsDispatched": false,
+  "localRustExecuted": false,
+  "sourceOnly": true,
+  "actionSource": "a6457b67c08f458efe5c03cdeba19139266223d7",
+  "actionFiles": [
+    {
+      "file": ".github/actions/qualify-normal-observer/action.yml",
+      "sha256": "81c5013faff702a1449eb5c4b073307618c2f8e9fd948719837ce85b485f996a",
+      "bytes": 289
+    },
+    {
+      "file": ".github/actions/qualify-normal-observer/archive.ts",
+      "sha256": "14c652a4ff032fd1d95ce0379139214c31fdced3f2988fe98447a28c7aae2dd7",
+      "bytes": 10402
+    },
+    {
+      "file": ".github/actions/qualify-normal-observer/budget.ts",
+      "sha256": "124a41282120904423d6c96858686888e8e72ca10aa3411656ad85ec1de09867",
+      "bytes": 7560
+    },
+    {
+      "file": ".github/actions/qualify-normal-observer/command.ts",
+      "sha256": "417079ee7ec98a938e3213661d79fa8c57b25e74bcd512ed741299dc90fe0c90",
+      "bytes": 7298
+    },
+    {
+      "file": ".github/actions/qualify-normal-observer/main.mts",
+      "sha256": "1acbead13735f2d69a3efb85b248da81768b916b63c500824760c8039cd0fc22",
+      "bytes": 440
+    },
+    {
+      "file": ".github/actions/qualify-normal-observer/owned-process-group.ts",
+      "sha256": "91c654d1bc3a5c2f6113f9a46c6158cb21760dfc8b3def36680db15ba46a8123",
+      "bytes": 8380
+    },
+    {
+      "file": ".github/actions/qualify-normal-observer/package.json",
+      "sha256": "609158e6c5fbc237939fa3ddf7faab80ab690bdc0c8d584414a885130103c4e8",
+      "bytes": 42
+    },
+    {
+      "file": ".github/actions/qualify-normal-observer/readable-fallback.ts",
+      "sha256": "ad23922e58333628e93c7160bedce1435589b1d48f2da48f313a1560d8285cbd",
+      "bytes": 11702
+    }
+  ],
+  "paths": [
+    {
+      "file": ".github/actions/qualify-normal-observer/action.yml",
+      "sha256": "81c5013faff702a1449eb5c4b073307618c2f8e9fd948719837ce85b485f996a",
+      "bytes": 289,
+      "lines": 9
+    },
+    {
+      "file": ".github/actions/qualify-normal-observer/archive.ts",
+      "sha256": "14c652a4ff032fd1d95ce0379139214c31fdced3f2988fe98447a28c7aae2dd7",
+      "bytes": 10402,
+      "lines": 263
+    },
+    {
+      "file": ".github/actions/qualify-normal-observer/budget.ts",
+      "sha256": "124a41282120904423d6c96858686888e8e72ca10aa3411656ad85ec1de09867",
+      "bytes": 7560,
+      "lines": 198
+    },
+    {
+      "file": ".github/actions/qualify-normal-observer/command.ts",
+      "sha256": "417079ee7ec98a938e3213661d79fa8c57b25e74bcd512ed741299dc90fe0c90",
+      "bytes": 7298,
+      "lines": 194
+    },
+    {
+      "file": ".github/actions/qualify-normal-observer/main.mts",
+      "sha256": "1acbead13735f2d69a3efb85b248da81768b916b63c500824760c8039cd0fc22",
+      "bytes": 440,
+      "lines": 9
+    },
+    {
+      "file": ".github/actions/qualify-normal-observer/owned-process-group.ts",
+      "sha256": "91c654d1bc3a5c2f6113f9a46c6158cb21760dfc8b3def36680db15ba46a8123",
+      "bytes": 8380,
+      "lines": 250
+    },
+    {
+      "file": ".github/actions/qualify-normal-observer/package.json",
+      "sha256": "609158e6c5fbc237939fa3ddf7faab80ab690bdc0c8d584414a885130103c4e8",
+      "bytes": 42,
+      "lines": 4
+    },
+    {
+      "file": ".github/actions/qualify-normal-observer/readable-fallback.ts",
+      "sha256": "ad23922e58333628e93c7160bedce1435589b1d48f2da48f313a1560d8285cbd",
+      "bytes": 11702,
+      "lines": 335
+    },
+    {
+      "file": ".github/workflows/pr-performance-observation.yml",
+      "sha256": "0c1da5cd4a54da8e29e5684affaf017e5e238acc2e2343aa08c9a568fbc3ab3c",
+      "bytes": 16341,
+      "lines": 248
+    },
+    {
+      "file": ".qualification/functional-props/build-capture.ts",
+      "sha256": "03164d4a4ac6c7b084d101dc686a8f4290c19c7ae6b3f8f5c271b9158ad14b31",
+      "bytes": 9334,
+      "lines": 264
+    },
+    {
+      "file": ".qualification/functional-props/build-observer-evidence.ts",
+      "sha256": "95b0c51f78db5b86dcbde0b28d8f6ce54b5a82d3806e7c9e1848ae0574ee5363",
+      "bytes": 4117,
+      "lines": 90
+    },
+    {
+      "file": ".qualification/functional-props/build.ts",
+      "sha256": "7ae9d1c447ebcd009e7e4ee8ef70b02588318ce22a1cae7fb7978dd66e51a0a3",
+      "bytes": 11203,
+      "lines": 282
+    },
+    {
+      "file": ".qualification/functional-props/cache-capture.ts",
+      "sha256": "ddf0b624fc5108ca0b8bfa455eb757c06c620dc5cdeaf8f01b2ed6433d277283",
+      "bytes": 2296,
+      "lines": 63
+    },
+    {
+      "file": ".qualification/functional-props/cache-evidence.ts",
+      "sha256": "509bb7d00b0a3c028f9de16e89c690d4e7a4569de3cf9707cbb8df745637bec6",
+      "bytes": 6711,
+      "lines": 163
+    },
+    {
+      "file": ".qualification/functional-props/campaign.ts",
+      "sha256": "d4a991218fd3b1d0695a4dabf58bae9ca06554e095419d6a56ba45212220c286",
+      "bytes": 18471,
+      "lines": 462
+    },
+    {
+      "file": ".qualification/functional-props/invocation-retention.ts",
+      "sha256": "3b375582b33abda5c87141f88133cb068e5f90615659be24d3fcc47e3f161652",
+      "bytes": 2513,
+      "lines": 64
+    },
+    {
+      "file": ".qualification/functional-props/invocation.ts",
+      "sha256": "ca2a3ade6cac1470f91fb84052eb48659e12689c63f1e7801a93048cf3e0f879",
+      "bytes": 12663,
+      "lines": 354
+    },
+    {
+      "file": ".qualification/functional-props/native-source-evidence.ts",
+      "sha256": "4e43abe72742ceaa65456128b0cdc86e5b9def5a0550d3c1e7099388c420ad47",
+      "bytes": 7198,
+      "lines": 182
+    },
+    {
+      "file": ".qualification/functional-props/observer-step.ts",
+      "sha256": "32c5a7e21840e98eeff6eac00b85fed371c686deeb9dd382db1cd284d9f45776",
+      "bytes": 5800,
+      "lines": 172
+    },
+    {
+      "file": ".qualification/functional-props/observer.md",
+      "sha256": "7195828146b79212f86588c9753ffb681098399eb337105905f1bfdde31b76c4",
+      "bytes": 3963,
+      "lines": 56
+    },
+    {
+      "file": ".qualification/functional-props/observer.ts",
+      "sha256": "f31b14ac0cfb6a39103317025209341b5996ca6ba619251d60dcf4b7ac0bc8e8",
+      "bytes": 1227,
+      "lines": 24
+    },
+    {
+      "file": ".qualification/functional-props/provider.ts",
+      "sha256": "42fa5b1cba11fc041eee902ba57a1b0a9ccf59b0c8c20dd83f9c6b75bca280a0",
+      "bytes": 2194,
+      "lines": 60
+    },
+    {
+      "file": ".qualification/functional-props/runtime-probes.ts",
+      "sha256": "214a98e07c24ae0ece658cade3cf2956e66d5f5ccb71d11fd41572b12bae7049",
+      "bytes": 2078,
+      "lines": 53
+    },
+    {
+      "file": ".qualification/functional-props/source-poststate.ts",
+      "sha256": "06aea92008c26f4816451601382e3205282fde58634af8d0ac2da46bd592b7a8",
+      "bytes": 4304,
+      "lines": 107
+    },
+    {
+      "file": ".qualification/functional-props/test-guarded-build.ts",
+      "sha256": "c748d755a33b57daa6afadd903903454bbbc9594e12c529354a7594c51a339f8",
+      "bytes": 6094,
+      "lines": 157
+    },
+    {
+      "file": ".qualification/functional-props/test-observer-budget.ts",
+      "sha256": "833dd76e12ed87b9bf9ad268c69a0fcbd79a9591c74aebf8291391f04bc5db23",
+      "bytes": 18037,
+      "lines": 495
+    },
+    {
+      "file": ".qualification/functional-props/test-observer-custody.ts",
+      "sha256": "f7fda9a3217a3ca5ffe378a80ec4db8d892228989dab0398e075d0d4ee1b1347",
+      "bytes": 4512,
+      "lines": 109
+    },
+    {
+      "file": ".qualification/functional-props/test-observer-process.ts",
+      "sha256": "6fa0710c159bc98b12691ecbe86ba9c7af3b8d4682edd3814267382096997220",
+      "bytes": 6594,
+      "lines": 186
+    },
+    {
+      "file": ".qualification/tsconfig.json",
+      "sha256": "31153c35ea15d0bccef55930d5f04810f290597075e3dc258fc0874e1da8ea57",
+      "bytes": 316,
+      "lines": 10
+    }
+  ],
+  "fullDiffSha256": "9ebeb5361f87a564b3a0d937dc5cb6ba7cb27eefbfc35e1d102ca00c915036ea",
+  "inverse": {
+    "argv": [
+      "diff",
+      "--binary",
+      "--full-index",
+      "--no-ext-diff",
+      "--no-textconv",
+      "--diff-algorithm=myers",
+      "3bbf71dd4be5ddaa72c3be05db8b8504b615dd35",
+      "b9099baa472696ad83bdd06e0aef4ef31c54f53c"
+    ],
+    "sha256": "727d65fc95ec37e6152b3a1005826974c89066263c4d4a948eda48d970299e8f",
+    "tree": "75296ea85a6c6b97f74052bd443c6feb03da261b"
+  },
+  "sourceBindingsSha256": "bb5272c9a1bd60a4b3e85acc89da4962dbf76e1c49f3963a322264aed06e2c47",
+  "planSha256": "d015f71711435331af93c2ea138ff7f5995f263f76241842189b44bbaf0f1819",
+  "sources": {
+    "base": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+    "head": "95426bdfc4fc012a2da05240e58785731bc2a5e5"
+  },
+  "original41SourceBytesUnchanged": true,
+  "allInputsAuthoritiesAndNativeSemanticCoreUnchanged": true,
+  "original144OrderAndCargoRecipesRetained": true,
+  "rawComponentEvidence": [
+    {
+      "file": "/tmp/vize-normal-bounded-observer-review-20261203/final-original-41.tap",
+      "sha256": "79417ab863570b16b6de8c07397caaf3cc3441e0c3495a52b72cb19aa01ebe14",
+      "bytes": 10091,
+      "count": 41
+    },
+    {
+      "file": "/tmp/vize-normal-bounded-observer-review-20261203/final-observer-17.tap",
+      "sha256": "e72ba34d83c9944010319febaa1d75c50f5cb94ba4f2ff39cad9902e4341a56e",
+      "bytes": 4301,
+      "count": 17
+    }
+  ],
+  "strictTypescript": true,
+  "pinnedActionlint": true,
+  "normalPreflightRuns": 0,
+  "timingSamples": 0,
+  "performanceQualification": false,
+  "knownScope": {
+    "kernel": "trusted POSIX group; no deliberate setsid escape proof",
+    "componentRuntime": "actual local Node24 on macOS; not hosted bootstrap/Cargo/Corsa",
+    "invalidBudget": "unvalidated shared deadline refuses fallback traversal; explicit failure metadata and original roots remain, no complete upload claim"
+  }
+}

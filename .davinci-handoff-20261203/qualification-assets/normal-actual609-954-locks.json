@@ -1,0 +1,71 @@
+{
+  "schema": "vize.actual-normal-source-lock-authority.v1",
+  "rows": [
+    {
+      "role": "base",
+      "source": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+      "file": "Cargo.lock",
+      "blob": "228e54915eba3228858542a1a0ba7a5f0ae62864",
+      "bytes": 133130,
+      "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941"
+    },
+    {
+      "role": "base",
+      "source": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+      "file": "crates/vize_incremental/providers/graph/Cargo.lock",
+      "blob": "1ce456d357b27e463b392bbe0ff22357faad5c5b",
+      "bytes": 47549,
+      "sha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282"
+    },
+    {
+      "role": "base",
+      "source": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+      "file": "editors/zed/Cargo.lock",
+      "blob": "6de91c7321e7fe899907eca0fd25131e437cd14c",
+      "bytes": 20547,
+      "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726"
+    },
+    {
+      "role": "base",
+      "source": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+      "file": "tests/formal/creusot/Cargo.lock",
+      "blob": "a99732ebd84f25c9003379330a8ce402bf22e560",
+      "bytes": 7508,
+      "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
+    },
+    {
+      "role": "head",
+      "source": "95426bdfc4fc012a2da05240e58785731bc2a5e5",
+      "file": "Cargo.lock",
+      "blob": "228e54915eba3228858542a1a0ba7a5f0ae62864",
+      "bytes": 133130,
+      "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941"
+    },
+    {
+      "role": "head",
+      "source": "95426bdfc4fc012a2da05240e58785731bc2a5e5",
+      "file": "crates/vize_incremental/providers/graph/Cargo.lock",
+      "blob": "1ce456d357b27e463b392bbe0ff22357faad5c5b",
+      "bytes": 47549,
+      "sha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282"
+    },
+    {
+      "role": "head",
+      "source": "95426bdfc4fc012a2da05240e58785731bc2a5e5",
+      "file": "editors/zed/Cargo.lock",
+      "blob": "6de91c7321e7fe899907eca0fd25131e437cd14c",
+      "bytes": 20547,
+      "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726"
+    },
+    {
+      "role": "head",
+      "source": "95426bdfc4fc012a2da05240e58785731bc2a5e5",
+      "file": "tests/formal/creusot/Cargo.lock",
+      "blob": "a99732ebd84f25c9003379330a8ce402bf22e560",
+      "bytes": 7508,
+      "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
+    }
+  ],
+  "sourceOnly": true,
+  "localRust": false
+}

@@ -1,0 +1,658 @@
+TAP version 13
+# Subtest: real unreadable early member leaves later raw stdout/status in the configured supplemental upload tree
+ok 1 - real unreadable early member leaves later raw stdout/status in the configured supplemental upload tree
+  ---
+  duration_ms: 556.34425
+  type: 'test'
+  ...
+# Subtest: readable fallback records missing roots and refuses leaf/ancestor links while retaining a later readable sibling
+ok 2 - readable fallback records missing roots and refuses leaf/ancestor links while retaining a later readable sibling
+  ---
+  duration_ms: 33.784625
+  type: 'test'
+  ...
+# Subtest: expired readable recovery stops before new traversal or copies and preserves originals
+ok 3 - expired readable recovery stops before new traversal or copies and preserves originals
+  ---
+  duration_ms: 2.016208
+  type: 'test'
+  ...
+# Subtest: raw cache rescue preserves symlink membership and never removes the failed original root
+ok 4 - raw cache rescue preserves symlink membership and never removes the failed original root
+  ---
+  duration_ms: 496.751292
+  type: 'test'
+  ...
+# Subtest: one malformed ledger still rescues validated sibling roots and packages the original error
+ok 5 - one malformed ledger still rescues validated sibling roots and packages the original error
+  ---
+  duration_ms: 301.297875
+  type: 'test'
+  ...
+# Subtest: a failed canonical-copy destination cannot lose its original status or canonical image
+ok 6 - a failed canonical-copy destination cannot lose its original status or canonical image
+  ---
+  duration_ms: 157.741208
+  type: 'test'
+  ...
+# Subtest: a preexisting archive is never overwritten, while original roots stay physical
+ok 7 - a preexisting archive is never overwritten, while original roots stay physical
+  ---
+  duration_ms: 110.629833
+  type: 'test'
+  ...
+# Subtest: a failed first cache-root archive cannot prevent a sibling rescue
+ok 8 - a failed first cache-root archive cannot prevent a sibling rescue
+  ---
+  duration_ms: 154.339917
+  type: 'test'
+  ...
+# Subtest: a real final tar failure leaves regular per-root archives and original status available to upload
+ok 9 - a real final tar failure leaves regular per-root archives and original status available to upload
+  ---
+  duration_ms: 131.277792
+  type: 'test'
+  ...
+# Subtest: an exhausted archive window leaves original roots and records an incomplete package
+ok 10 - an exhausted archive window leaves original roots and records an incomplete package
+  ---
+  duration_ms: 5.822416
+  type: 'test'
+  ...
+# Subtest: successful marker and both raw streams are retained as unqualified custody
+ok 11 - successful marker and both raw streams are retained as unqualified custody
+  ---
+  duration_ms: 309.304167
+  type: 'test'
+  ...
+# Subtest: a failed writer still retains its marker, raw bytes and outcome before refusal
+ok 12 - a failed writer still retains its marker, raw bytes and outcome before refusal
+  ---
+  duration_ms: 233.937375
+  type: 'test'
+  ...
+# Subtest: exit zero without the canonical marker is refused after retaining streams/outcome
+ok 13 - exit zero without the canonical marker is refused after retaining streams/outcome
+  ---
+  duration_ms: 231.126958
+  type: 'test'
+  ...
+# Subtest: spawn failure retains a concrete outcome instead of losing the failure phase
+ok 14 - spawn failure retains a concrete outcome instead of losing the failure phase
+  ---
+  duration_ms: 158.46525
+  type: 'test'
+  ...
+# Subtest: binary-copy failure keeps the original direct status and executable intent
+ok 15 - binary-copy failure keeps the original direct status and executable intent
+  ---
+  duration_ms: 178.273916
+  type: 'test'
+  ...
+# Subtest: pending physical root and every supported path are ledgered without changing HOME
+ok 16 - pending physical root and every supported path are ledgered without changing HOME
+  ---
+  duration_ms: 46.507417
+  type: 'test'
+  ...
+# Subtest: a missing or premature callback admission cannot clean after later failure (false)
+ok 17 - a missing or premature callback admission cannot clean after later failure (false)
+  ---
+  duration_ms: 19.852625
+  type: 'test'
+  ...
+# Subtest: a missing or premature callback admission cannot clean after later failure (true)
+ok 18 - a missing or premature callback admission cannot clean after later failure (true)
+  ---
+  duration_ms: 50.438334
+  type: 'test'
+  ...
+# Subtest: nested warm owners both survive a failed whole-case admission
+ok 19 - nested warm owners both survive a failed whole-case admission
+  ---
+  duration_ms: 14.273625
+  type: 'test'
+  ...
+# Subtest: successful explicit callback admission cleans only after the callback returns
+ok 20 - successful explicit callback admission cleans only after the callback returns
+  ---
+  duration_ms: 64.354292
+  type: 'test'
+  ...
+# Subtest: failed ledger update leaves the prior pending root discoverable
+ok 21 - failed ledger update leaves the prior pending root discoverable
+  ---
+  duration_ms: 74.700417
+  type: 'test'
+  ...
+# Subtest: corrupted pending ledger refuses deletion, retains raw bytes and restores discovery
+ok 22 - corrupted pending ledger refuses deletion, retains raw bytes and restores discovery
+  ---
+  duration_ms: 26.949666
+  type: 'test'
+  ...
+# Subtest: one invalid ledger cannot hide validated sibling roots from rescue
+ok 23 - one invalid ledger cannot hide validated sibling roots from rescue
+  ---
+  duration_ms: 48.032042
+  type: 'test'
+  ...
+# Subtest: guardian missing terminal never signals a stale saved PID and retains original status
+ok 24 - guardian missing terminal never signals a stale saved PID and retains original status
+  ---
+  duration_ms: 127.411125
+  type: 'test'
+  ...
+# Subtest: guardian launcher timeout never signals a stale saved PID and retains original status
+ok 25 - guardian launcher timeout never signals a stale saved PID and retains original status
+  ---
+  duration_ms: 163.368667
+  type: 'test'
+  ...
+# Subtest: guardian corrupt terminal never signals a stale saved PID and retains original status
+ok 26 - guardian corrupt terminal never signals a stale saved PID and retains original status
+  ---
+  duration_ms: 115.966292
+  type: 'test'
+  ...
+# Subtest: configured witness requires all eight positive/fixed complete reports
+ok 27 - configured witness requires all eight positive/fixed complete reports
+  ---
+  duration_ms: 286.193333
+  type: 'test'
+  ...
+# Subtest: failure of the last witness cannot admit any earlier cache owner
+ok 28 - failure of the last witness cannot admit any earlier cache owner
+  ---
+  duration_ms: 248.611041
+  type: 'test'
+  ...
+# Subtest: zero diagnostic publication is refused
+ok 29 - zero diagnostic publication is refused
+  ---
+  duration_ms: 45.419875
+  type: 'test'
+  ...
+# Subtest: an extra diagnostic is refused
+ok 30 - an extra diagnostic is refused
+  ---
+  duration_ms: 21.73375
+  type: 'test'
+  ...
+# Subtest: wrong authored coordinate is refused
+ok 31 - wrong authored coordinate is refused
+  ---
+  duration_ms: 55.192542
+  type: 'test'
+  ...
+# Subtest: warning instead of explicitly configured error is refused
+ok 32 - warning instead of explicitly configured error is refused
+  ---
+  duration_ms: 101.29375
+  type: 'test'
+  ...
+# Subtest: clean exit on a positive witness is refused
+ok 33 - clean exit on a positive witness is refused
+  ---
+  duration_ms: 35.644583
+  type: 'test'
+  ...
+# Subtest: configuration/startup exit cannot stand in for publication
+ok 34 - configuration/startup exit cannot stand in for publication
+  ---
+  duration_ms: 22.758791
+  type: 'test'
+  ...
+# Subtest: a CLI source mutation is refused after retaining the changed bytes
+ok 35 - a CLI source mutation is refused after retaining the changed bytes
+  ---
+  duration_ms: 35.581875
+  type: 'test'
+  ...
+# Subtest: a CLI config mutation is refused after retaining the changed bytes
+ok 36 - a CLI config mutation is refused after retaining the changed bytes
+  ---
+  duration_ms: 71.324792
+  type: 'test'
+  ...
+# Subtest: a mutated invocation argument vector cannot acquire false publication credit
+ok 37 - a mutated invocation argument vector cannot acquire false publication credit
+  ---
+  duration_ms: 21.210375
+  type: 'test'
+  ...
+# Subtest: a complete clean public packet plus stderr Error refuses the original and owned gates
+ok 38 - a complete clean public packet plus stderr Error refuses the original and owned gates
+  ---
+  duration_ms: 3.164875
+  type: 'test'
+  ...
+# Subtest: owned stderr guard preserves every fatal marker and multiline case from the shared predicate
+ok 39 - owned stderr guard preserves every fatal marker and multiline case from the shared predicate
+  ---
+  duration_ms: 0.275834
+  type: 'test'
+  ...
+# Subtest: owned control guard preserves benign stderr and the original allowOne distinction
+ok 40 - owned control guard preserves benign stderr and the original allowOne distinction
+  ---
+  duration_ms: 0.124875
+  type: 'test'
+  ...
+# Subtest: owned control guard preserves original failed spawn signal and nonaccepted exit refusals
+ok 41 - owned control guard preserves original failed spawn signal and nonaccepted exit refusals
+  ---
+  duration_ms: 0.092125
+  type: 'test'
+  ...
+# Subtest: complete native context refuses required native buildinfo available only through an alias
+ok 42 - complete native context refuses required native buildinfo available only through an alias
+  ---
+  duration_ms: 124.816667
+  type: 'test'
+  ...
+# Subtest: complete native context refuses required paired receipt available only through an alias
+ok 43 - complete native context refuses required paired receipt available only through an alias
+  ---
+  duration_ms: 214.886833
+  type: 'test'
+  ...
+# Subtest: complete native context refuses required generated config available only through an alias
+ok 44 - complete native context refuses required generated config available only through an alias
+  ---
+  duration_ms: 106.958708
+  type: 'test'
+  ...
+# Subtest: complete native context refuses required generated root source available only through an alias
+ok 45 - complete native context refuses required generated root source available only through an alias
+  ---
+  duration_ms: 117.645042
+  type: 'test'
+  ...
+# Subtest: complete native context refuses required native directory available only through an alias
+ok 46 - complete native context refuses required native directory available only through an alias
+  ---
+  duration_ms: 70.419417
+  type: 'test'
+  ...
+# Subtest: complete native context refuses required generated project ancestor available only through an alias
+ok 47 - complete native context refuses required generated project ancestor available only through an alias
+  ---
+  duration_ms: 115.205583
+  type: 'test'
+  ...
+# Subtest: regular complete native context tolerates an unrelated link with target bytes excluded from coverage
+ok 48 - regular complete native context tolerates an unrelated link with target bytes excluded from coverage
+  ---
+  duration_ms: 61.612875
+  type: 'test'
+  ...
+# Subtest: malformed first native member cannot prevent raw siblings and auxiliary bytes from surviving
+ok 49 - malformed first native member cannot prevent raw siblings and auxiliary bytes from surviving
+  ---
+  duration_ms: 93.0575
+  type: 'test'
+  ...
+# Subtest: a first destination collision refuses admission but does not prevent sibling copies
+ok 50 - a first destination collision refuses admission but does not prevent sibling copies
+  ---
+  duration_ms: 113.550917
+  type: 'test'
+  ...
+# Subtest: a controlled source read failure still attempts its raw copy and every sibling
+ok 51 - a controlled source read failure still attempts its raw copy and every sibling
+  ---
+  duration_ms: 94.592292
+  type: 'test'
+  ...
+# Subtest: enumeration failure in the first supported root still retains other roots
+ok 52 - enumeration failure in the first supported root still retains other roots
+  ---
+  duration_ms: 31.90275
+  type: 'test'
+  ...
+# Subtest: symlink target membership is retained exactly without external bytes or native credit
+ok 53 - symlink target membership is retained exactly without external bytes or native credit
+  ---
+  duration_ms: 61.513875
+  type: 'test'
+  ...
+# Subtest: existing native schema still refuses version drift after raw retention
+ok 54 - existing native schema still refuses version drift after raw retention
+  ---
+  duration_ms: 37.293625
+  type: 'test'
+  ...
+# Subtest: existing native schema still refuses clean SDK shape after raw retention
+ok 55 - existing native schema still refuses clean SDK shape after raw retention
+  ---
+  duration_ms: 54.813958
+  type: 'test'
+  ...
+# Subtest: existing native schema still refuses missing file information after raw retention
+ok 56 - existing native schema still refuses missing file information after raw retention
+  ---
+  duration_ms: 39.1295
+  type: 'test'
+  ...
+# Subtest: complete strict snapshot alone never removes a root before explicit owner admission
+ok 57 - complete strict snapshot alone never removes a root before explicit owner admission
+  ---
+  duration_ms: 13.7965
+  type: 'test'
+  ...
+# Subtest: empty directory membership survives an otherwise successful raw snapshot
+ok 58 - empty directory membership survives an otherwise successful raw snapshot
+  ---
+  duration_ms: 14.630125
+  type: 'test'
+  ...
+# Subtest: byte-exact actual clean7.0.2 fixture keeps109 infos and opaque versions with complete replay context
+ok 59 - byte-exact actual clean7.0.2 fixture keeps109 infos and opaque versions with complete replay context
+  ---
+  duration_ms: 224.296458
+  type: 'test'
+  ...
+# Subtest: synthetic minimal legacy option envelope requires full public/config/root/receipt context
+ok 60 - synthetic minimal legacy option envelope requires full public/config/root/receipt context
+  ---
+  duration_ms: 175.751334
+  type: 'test'
+  ...
+# Subtest: byte-exact actual error7.0.2 fixture keeps121 infos and14 recorded diagnostic rows
+ok 61 - byte-exact actual error7.0.2 fixture keeps121 infos and14 recorded diagnostic rows
+  ---
+  duration_ms: 41.764666
+  type: 'test'
+  ...
+# Subtest: omitted semantic rows without complete context refuse after all raw source bytes survive
+ok 62 - omitted semantic rows without complete context refuse after all raw source bytes survive
+  ---
+  duration_ms: 93.491458
+  type: 'test'
+  ...
+# Subtest: native context refuses noCheck with raw members retained
+ok 63 - native context refuses noCheck with raw members retained
+  ---
+  duration_ms: 64.641917
+  type: 'test'
+  ...
+# Subtest: native context refuses checkPending with raw members retained
+ok 64 - native context refuses checkPending with raw members retained
+  ---
+  duration_ms: 134.32725
+  type: 'test'
+  ...
+# Subtest: native context refuses changed source set with raw members retained
+ok 65 - native context refuses changed source set with raw members retained
+  ---
+  duration_ms: 46.32
+  type: 'test'
+  ...
+# Subtest: native context refuses numeric UNCACHED semantic row with raw members retained
+ok 66 - native context refuses numeric UNCACHED semantic row with raw members retained
+  ---
+  duration_ms: 92.324167
+  type: 'test'
+  ...
+# Subtest: native context refuses clean errors flag with raw members retained
+ok 67 - native context refuses clean errors flag with raw members retained
+  ---
+  duration_ms: 45.237
+  type: 'test'
+  ...
+# Subtest: native context refuses clean semanticErrors flag with raw members retained
+ok 68 - native context refuses clean semanticErrors flag with raw members retained
+  ---
+  duration_ms: 24.996167
+  type: 'test'
+  ...
+# Subtest: native context refuses malformed pending flag with raw members retained
+ok 69 - native context refuses malformed pending flag with raw members retained
+  ---
+  duration_ms: 39.193375
+  type: 'test'
+  ...
+# Subtest: native context refuses duplicate semantic IDs with raw members retained
+ok 70 - native context refuses duplicate semantic IDs with raw members retained
+  ---
+  duration_ms: 49.530542
+  type: 'test'
+  ...
+# Subtest: native context refuses missing native fileInfo with raw members retained
+ok 71 - native context refuses missing native fileInfo with raw members retained
+  ---
+  duration_ms: 41.186
+  type: 'test'
+  ...
+# Subtest: native context refuses empty opaque native version with raw members retained
+ok 72 - native context refuses empty opaque native version with raw members retained
+  ---
+  duration_ms: 36.341792
+  type: 'test'
+  ...
+# Subtest: native context refuses duplicate native root with raw members retained
+ok 73 - native context refuses duplicate native root with raw members retained
+  ---
+  duration_ms: 36.862208
+  type: 'test'
+  ...
+# Subtest: native context refuses unreviewed native compiler option with raw members retained
+ok 74 - native context refuses unreviewed native compiler option with raw members retained
+  ---
+  duration_ms: 31.0785
+  type: 'test'
+  ...
+# Subtest: malformed native UTF8 refuses only after all original bytes are retained
+ok 75 - malformed native UTF8 refuses only after all original bytes are retained
+  ---
+  duration_ms: 11.821416
+  type: 'test'
+  ...
+# Subtest: duplicate native JSON keys refuse after raw custody rather than disappearing
+ok 76 - duplicate native JSON keys refuse after raw custody rather than disappearing
+  ---
+  duration_ms: 22.36
+  type: 'test'
+  ...
+# Subtest: complete checked context refuses a missing paired native receipt
+ok 77 - complete checked context refuses a missing paired native receipt
+  ---
+  duration_ms: 35.834791
+  type: 'test'
+  ...
+# Subtest: complete checked context refuses an unpaired foreign receipt
+ok 78 - complete checked context refuses an unpaired foreign receipt
+  ---
+  duration_ms: 29.032625
+  type: 'test'
+  ...
+# Subtest: complete checked context refuses absent retained generated source
+ok 79 - complete checked context refuses absent retained generated source
+  ---
+  duration_ms: 42.530375
+  type: 'test'
+  ...
+# Subtest: complete checked context refuses changed authored bytes
+ok 80 - complete checked context refuses changed authored bytes
+  ---
+  duration_ms: 14.366875
+  type: 'test'
+  ...
+# Subtest: complete checked context refuses a changed whole public program
+ok 81 - complete checked context refuses a changed whole public program
+  ---
+  duration_ms: 10.758459
+  type: 'test'
+  ...
+# Subtest: a clean native record cannot establish a public error packet
+ok 82 - a clean native record cannot establish a public error packet
+  ---
+  duration_ms: 10.381167
+  type: 'test'
+  ...
+# Subtest: minimal context refuses an authored config that redefines its expected envelope
+ok 83 - minimal context refuses an authored config that redefines its expected envelope
+  ---
+  duration_ms: 13.699667
+  type: 'test'
+  ...
+# Subtest: source mutation control retains actual changed config before refusing equality
+ok 84 - source mutation control retains actual changed config before refusing equality
+  ---
+  duration_ms: 11.331834
+  type: 'test'
+  ...
+# Subtest: fixed 35-minute job reserves seven archive and three upload minutes
+ok 85 - fixed 35-minute job reserves seven archive and three upload minutes
+  ---
+  duration_ms: 0.960666
+  type: 'test'
+  ...
+# Subtest: fixed 60-minute job reserves seven archive and three upload minutes
+ok 86 - fixed 60-minute job reserves seven archive and three upload minutes
+  ---
+  duration_ms: 0.088084
+  type: 'test'
+  ...
+# Subtest: repeated work phases shrink against one fixed anchor and cannot borrow archive time
+ok 87 - repeated work phases shrink against one fixed anchor and cannot borrow archive time
+  ---
+  duration_ms: 6.547
+  type: 'test'
+  ...
+# Subtest: archive refuses a missing or inverted upload reserve
+ok 88 - archive refuses a missing or inverted upload reserve
+  ---
+  duration_ms: 4.933292
+  type: 'test'
+  ...
+# Subtest: the archive child budget stops before its tighter outer step and cannot extend it
+ok 89 - the archive child budget stops before its tighter outer step and cannot extend it
+  ---
+  duration_ms: 0.244584
+  type: 'test'
+  ...
+# Subtest: setup status and arbitrary raw bytes survive before a nonzero phase is refused
+ok 90 - setup status and arbitrary raw bytes survive before a nonzero phase is refused
+  ---
+  duration_ms: 95.558584
+  type: 'test'
+  ...
+# Subtest: an exhausted work window cannot launch a new setup command
+ok 91 - an exhausted work window cannot launch a new setup command
+  ---
+  duration_ms: 1.509167
+  type: 'test'
+  ...
+# Subtest: fake elapsed time refuses a late first close before the relative execution timer fires
+ok 92 - fake elapsed time refuses a late first close before the relative execution timer fires
+  ---
+  duration_ms: 86.207709
+  type: 'test'
+  ...
+# Subtest: fake elapsed total deadline refuses finish while preserving the earlier native close clock
+ok 93 - fake elapsed total deadline refuses finish while preserving the earlier native close clock
+  ---
+  duration_ms: 60.214417
+  type: 'test'
+  ...
+# Subtest: actual blocked close hook cannot clear overdue total timers into a successful observation
+ok 94 - actual blocked close hook cannot clear overdue total timers into a successful observation
+  ---
+  duration_ms: 3165.990417
+  type: 'test'
+  ...
+# Subtest: owned process group clean close records direct outcome before confirmed finalization
+ok 95 - owned process group clean close records direct outcome before confirmed finalization
+  ---
+  duration_ms: 105.963208
+  type: 'test'
+  ...
+# Subtest: owned process group refuses exit-zero orphan and retains direct outcome before descendant finalization
+ok 96 - owned process group refuses exit-zero orphan and retains direct outcome before descendant finalization
+  ---
+  duration_ms: 233.506
+  type: 'test'
+  ...
+# Subtest: owned process group timeout kills same-group grandchild and retains partial streams
+ok 97 - owned process group timeout kills same-group grandchild and retains partial streams
+  ---
+  duration_ms: 1197.040917
+  type: 'test'
+  ...
+# Subtest: owned process group catches persistence-hook failure and still completes bounded finalization
+ok 98 - owned process group catches persistence-hook failure and still completes bounded finalization
+  ---
+  duration_ms: 146.443791
+  type: 'test'
+  ...
+# Subtest: guardian refuses orphaned payload even after kill while preserving immutable native outcome and raw bytes
+ok 99 - guardian refuses orphaned payload even after kill while preserving immutable native outcome and raw bytes
+  ---
+  duration_ms: 259.126583
+  type: 'test'
+  ...
+# Subtest: guardian restricts wrapper controls to explicit preflight payload and preserves the exact child environment
+ok 100 - guardian restricts wrapper controls to explicit preflight payload and preserves the exact child environment
+  ---
+  duration_ms: 349.957167
+  type: 'test'
+  ...
+# Subtest: complete raw rows retain malformed bytes and clean-shaped JSON without either schema gaining authority
+ok 101 - complete raw rows retain malformed bytes and clean-shaped JSON without either schema gaining authority
+  ---
+  duration_ms: 84.290958
+  type: 'test'
+  ...
+# Subtest: raw copy failure exposes only verified sibling rows while retaining the full failed inventory
+ok 102 - raw copy failure exposes only verified sibling rows while retaining the full failed inventory
+  ---
+  duration_ms: 36.709791
+  type: 'test'
+  ...
+# Subtest: raw directory and link inventory never turns an external target into a regular cache row
+ok 103 - raw directory and link inventory never turns an external target into a regular cache row
+  ---
+  duration_ms: 23.289
+  type: 'test'
+  ...
+# Subtest: raw read failure still copies that member and returns verified siblings in its typed failure
+ok 104 - raw read failure still copies that member and returns verified siblings in its typed failure
+  ---
+  duration_ms: 39.308334
+  type: 'test'
+  ...
+# Subtest: strict snapshot validation consumes the retained bytes without rereading or recopying originals
+ok 105 - strict snapshot validation consumes the retained bytes without rereading or recopying originals
+  ---
+  duration_ms: 17.872583
+  type: 'test'
+  ...
+# Subtest: raw IO and native validation failures both preserve and diagnose all copied siblings
+ok 106 - raw IO and native validation failures both preserve and diagnose all copied siblings
+  ---
+  duration_ms: 104.2935
+  type: 'test'
+  ...
+# Subtest: malformed GNU RSS retains immutable original exit and raw bytes before refusal
+ok 107 - malformed GNU RSS retains immutable original exit and raw bytes before refusal
+  ---
+  duration_ms: 260.901375
+  type: 'test'
+  ...
+# Subtest: expired fixed work budget refuses before launching or inventing a native outcome
+ok 108 - expired fixed work budget refuses before launching or inventing a native outcome
+  ---
+  duration_ms: 5.160708
+  type: 'test'
+  ...
+1..108
+# tests 108
+# suites 0
+# pass 108
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3616.622792

@@ -1,0 +1,4708 @@
+{
+  "schema": 1,
+  "scope": "inert existing-archive source/input investigation; no new performance observation",
+  "source": {
+    "zipSha256": "3fe234d7784cfd8b540222f8023c62552cd60f3666ef72d597bf67bd08820edd",
+    "indexSha256": "da4c851c2b1f5424f9d9fef20e842c5990217d7b2f8c7c04cbd354f88dba99b8",
+    "regularFiles": 41069,
+    "logicalBytes": 1199985427,
+    "completeEofAndCrc": true
+  },
+  "invocations": 1828,
+  "groups": [
+    {
+      "context": "check-1-advisory|fresh|base-control|0|base|prime|primary",
+      "calls": 2,
+      "before": {
+        "0": 2
+      },
+      "after": {
+        "1": 2
+      }
+    },
+    {
+      "context": "check-1-advisory|fresh|base-control|0|base|prime|format-authentication",
+      "calls": 2,
+      "before": {
+        "1": 2
+      },
+      "after": {
+        "1": 2
+      }
+    },
+    {
+      "context": "check-1-advisory|fresh|base-control|1|base|prime|primary",
+      "calls": 2,
+      "before": {
+        "0": 2
+      },
+      "after": {
+        "1": 2
+      }
+    },
+    {
+      "context": "check-1-advisory|fresh|base-control|1|base|prime|format-authentication",
+      "calls": 2,
+      "before": {
+        "1": 2
+      },
+      "after": {
+        "1": 2
+      }
+    },
+    {
+      "context": "check-1-advisory|fresh|base-control|0|base|rss|primary",
+      "calls": 12,
+      "before": {
+        "0": 12
+      },
+      "after": {
+        "1": 12
+      }
+    },
+    {
+      "context": "check-1-advisory|fresh|base-control|0|base|rss|format-authentication",
+      "calls": 12,
+      "before": {
+        "1": 12
+      },
+      "after": {
+        "1": 12
+      }
+    },
+    {
+      "context": "check-1-advisory|fresh|base-control|1|base|rss|primary",
+      "calls": 12,
+      "before": {
+        "0": 12
+      },
+      "after": {
+        "1": 12
+      }
+    },
+    {
+      "context": "check-1-advisory|fresh|base-control|1|base|rss|format-authentication",
+      "calls": 12,
+      "before": {
+        "1": 12
+      },
+      "after": {
+        "1": 12
+      }
+    },
+    {
+      "context": "check-1-advisory|fresh|base-control|0|base|timing|primary",
+      "calls": 24,
+      "before": {
+        "0": 24
+      },
+      "after": {
+        "1": 24
+      }
+    },
+    {
+      "context": "check-1-advisory|fresh|base-control|0|base|timing|format-authentication",
+      "calls": 24,
+      "before": {
+        "1": 24
+      },
+      "after": {
+        "1": 24
+      }
+    },
+    {
+      "context": "check-1-advisory|fresh|base-control|1|base|timing|primary",
+      "calls": 24,
+      "before": {
+        "0": 24
+      },
+      "after": {
+        "1": 24
+      }
+    },
+    {
+      "context": "check-1-advisory|fresh|base-control|1|base|timing|format-authentication",
+      "calls": 24,
+      "before": {
+        "1": 24
+      },
+      "after": {
+        "1": 24
+      }
+    },
+    {
+      "context": "check-1-advisory|fresh|candidate|0|base|prime|primary",
+      "calls": 2,
+      "before": {
+        "0": 2
+      },
+      "after": {
+        "1": 2
+      }
+    },
+    {
+      "context": "check-1-advisory|fresh|candidate|0|base|prime|format-authentication",
+      "calls": 2,
+      "before": {
+        "1": 2
+      },
+      "after": {
+        "1": 2
+      }
+    },
+    {
+      "context": "check-1-advisory|fresh|candidate|1|head|prime|primary",
+      "calls": 2,
+      "before": {
+        "0": 2
+      },
+      "after": {
+        "1": 2
+      }
+    },
+    {
+      "context": "check-1-advisory|fresh|candidate|1|head|prime|format-authentication",
+      "calls": 2,
+      "before": {
+        "1": 2
+      },
+      "after": {
+        "1": 2
+      }
+    },
+    {
+      "context": "check-1-advisory|fresh|candidate|0|base|rss|primary",
+      "calls": 12,
+      "before": {
+        "0": 12
+      },
+      "after": {
+        "1": 12
+      }
+    },
+    {
+      "context": "check-1-advisory|fresh|candidate|0|base|rss|format-authentication",
+      "calls": 12,
+      "before": {
+        "1": 12
+      },
+      "after": {
+        "1": 12
+      }
+    },
+    {
+      "context": "check-1-advisory|fresh|candidate|1|head|rss|primary",
+      "calls": 12,
+      "before": {
+        "0": 12
+      },
+      "after": {
+        "1": 12
+      }
+    },
+    {
+      "context": "check-1-advisory|fresh|candidate|1|head|rss|format-authentication",
+      "calls": 12,
+      "before": {
+        "1": 12
+      },
+      "after": {
+        "1": 12
+      }
+    },
+    {
+      "context": "check-1-advisory|fresh|candidate|0|base|timing|primary",
+      "calls": 24,
+      "before": {
+        "0": 24
+      },
+      "after": {
+        "1": 24
+      }
+    },
+    {
+      "context": "check-1-advisory|fresh|candidate|0|base|timing|format-authentication",
+      "calls": 24,
+      "before": {
+        "1": 24
+      },
+      "after": {
+        "1": 24
+      }
+    },
+    {
+      "context": "check-1-advisory|fresh|candidate|1|head|timing|primary",
+      "calls": 24,
+      "before": {
+        "0": 24
+      },
+      "after": {
+        "1": 24
+      }
+    },
+    {
+      "context": "check-1-advisory|fresh|candidate|1|head|timing|format-authentication",
+      "calls": 24,
+      "before": {
+        "1": 24
+      },
+      "after": {
+        "1": 24
+      }
+    },
+    {
+      "context": "check-1-advisory|fresh|head-control|0|head|prime|primary",
+      "calls": 2,
+      "before": {
+        "0": 2
+      },
+      "after": {
+        "1": 2
+      }
+    },
+    {
+      "context": "check-1-advisory|fresh|head-control|0|head|prime|format-authentication",
+      "calls": 2,
+      "before": {
+        "1": 2
+      },
+      "after": {
+        "1": 2
+      }
+    },
+    {
+      "context": "check-1-advisory|fresh|head-control|1|head|prime|primary",
+      "calls": 2,
+      "before": {
+        "0": 2
+      },
+      "after": {
+        "1": 2
+      }
+    },
+    {
+      "context": "check-1-advisory|fresh|head-control|1|head|prime|format-authentication",
+      "calls": 2,
+      "before": {
+        "1": 2
+      },
+      "after": {
+        "1": 2
+      }
+    },
+    {
+      "context": "check-1-advisory|fresh|head-control|0|head|rss|primary",
+      "calls": 12,
+      "before": {
+        "0": 12
+      },
+      "after": {
+        "1": 12
+      }
+    },
+    {
+      "context": "check-1-advisory|fresh|head-control|0|head|rss|format-authentication",
+      "calls": 12,
+      "before": {
+        "1": 12
+      },
+      "after": {
+        "1": 12
+      }
+    },
+    {
+      "context": "check-1-advisory|fresh|head-control|1|head|rss|primary",
+      "calls": 12,
+      "before": {
+        "0": 12
+      },
+      "after": {
+        "1": 12
+      }
+    },
+    {
+      "context": "check-1-advisory|fresh|head-control|1|head|rss|format-authentication",
+      "calls": 12,
+      "before": {
+        "1": 12
+      },
+      "after": {
+        "1": 12
+      }
+    },
+    {
+      "context": "check-1-advisory|fresh|head-control|0|head|timing|primary",
+      "calls": 24,
+      "before": {
+        "0": 24
+      },
+      "after": {
+        "1": 24
+      }
+    },
+    {
+      "context": "check-1-advisory|fresh|head-control|0|head|timing|format-authentication",
+      "calls": 24,
+      "before": {
+        "1": 24
+      },
+      "after": {
+        "1": 24
+      }
+    },
+    {
+      "context": "check-1-advisory|fresh|head-control|1|head|timing|primary",
+      "calls": 24,
+      "before": {
+        "0": 24
+      },
+      "after": {
+        "1": 24
+      }
+    },
+    {
+      "context": "check-1-advisory|fresh|head-control|1|head|timing|format-authentication",
+      "calls": 24,
+      "before": {
+        "1": 24
+      },
+      "after": {
+        "1": 24
+      }
+    },
+    {
+      "context": "check-1-advisory|primed|base-control|0|base|prime|primary",
+      "calls": 2,
+      "before": {
+        "0": 1,
+        "1": 1
+      },
+      "after": {
+        "1": 2
+      }
+    },
+    {
+      "context": "check-1-advisory|primed|base-control|0|base|prime|format-authentication",
+      "calls": 2,
+      "before": {
+        "1": 2
+      },
+      "after": {
+        "1": 2
+      }
+    },
+    {
+      "context": "check-1-advisory|primed|base-control|1|base|prime|primary",
+      "calls": 2,
+      "before": {
+        "0": 1,
+        "1": 1
+      },
+      "after": {
+        "1": 2
+      }
+    },
+    {
+      "context": "check-1-advisory|primed|base-control|1|base|prime|format-authentication",
+      "calls": 2,
+      "before": {
+        "1": 2
+      },
+      "after": {
+        "1": 2
+      }
+    },
+    {
+      "context": "check-1-advisory|primed|base-control|0|base|rss|primary",
+      "calls": 12,
+      "before": {
+        "1": 12
+      },
+      "after": {
+        "1": 12
+      }
+    },
+    {
+      "context": "check-1-advisory|primed|base-control|0|base|rss|format-authentication",
+      "calls": 12,
+      "before": {
+        "1": 12
+      },
+      "after": {
+        "1": 12
+      }
+    },
+    {
+      "context": "check-1-advisory|primed|base-control|1|base|rss|primary",
+      "calls": 12,
+      "before": {
+        "1": 12
+      },
+      "after": {
+        "1": 12
+      }
+    },
+    {
+      "context": "check-1-advisory|primed|base-control|1|base|rss|format-authentication",
+      "calls": 12,
+      "before": {
+        "1": 12
+      },
+      "after": {
+        "1": 12
+      }
+    },
+    {
+      "context": "check-1-advisory|primed|base-control|0|base|timing|primary",
+      "calls": 24,
+      "before": {
+        "1": 24
+      },
+      "after": {
+        "1": 24
+      }
+    },
+    {
+      "context": "check-1-advisory|primed|base-control|0|base|timing|format-authentication",
+      "calls": 24,
+      "before": {
+        "1": 24
+      },
+      "after": {
+        "1": 24
+      }
+    },
+    {
+      "context": "check-1-advisory|primed|base-control|1|base|timing|primary",
+      "calls": 24,
+      "before": {
+        "1": 24
+      },
+      "after": {
+        "1": 24
+      }
+    },
+    {
+      "context": "check-1-advisory|primed|base-control|1|base|timing|format-authentication",
+      "calls": 24,
+      "before": {
+        "1": 24
+      },
+      "after": {
+        "1": 24
+      }
+    },
+    {
+      "context": "check-1-advisory|primed|candidate|0|base|prime|primary",
+      "calls": 2,
+      "before": {
+        "0": 1,
+        "1": 1
+      },
+      "after": {
+        "1": 2
+      }
+    },
+    {
+      "context": "check-1-advisory|primed|candidate|0|base|prime|format-authentication",
+      "calls": 2,
+      "before": {
+        "1": 2
+      },
+      "after": {
+        "1": 2
+      }
+    },
+    {
+      "context": "check-1-advisory|primed|candidate|1|head|prime|primary",
+      "calls": 2,
+      "before": {
+        "0": 1,
+        "1": 1
+      },
+      "after": {
+        "1": 2
+      }
+    },
+    {
+      "context": "check-1-advisory|primed|candidate|1|head|prime|format-authentication",
+      "calls": 2,
+      "before": {
+        "1": 2
+      },
+      "after": {
+        "1": 2
+      }
+    },
+    {
+      "context": "check-1-advisory|primed|candidate|0|base|rss|primary",
+      "calls": 12,
+      "before": {
+        "1": 12
+      },
+      "after": {
+        "1": 12
+      }
+    },
+    {
+      "context": "check-1-advisory|primed|candidate|0|base|rss|format-authentication",
+      "calls": 12,
+      "before": {
+        "1": 12
+      },
+      "after": {
+        "1": 12
+      }
+    },
+    {
+      "context": "check-1-advisory|primed|candidate|1|head|rss|primary",
+      "calls": 12,
+      "before": {
+        "1": 12
+      },
+      "after": {
+        "1": 12
+      }
+    },
+    {
+      "context": "check-1-advisory|primed|candidate|1|head|rss|format-authentication",
+      "calls": 12,
+      "before": {
+        "1": 12
+      },
+      "after": {
+        "1": 12
+      }
+    },
+    {
+      "context": "check-1-advisory|primed|candidate|0|base|timing|primary",
+      "calls": 24,
+      "before": {
+        "1": 24
+      },
+      "after": {
+        "1": 24
+      }
+    },
+    {
+      "context": "check-1-advisory|primed|candidate|0|base|timing|format-authentication",
+      "calls": 24,
+      "before": {
+        "1": 24
+      },
+      "after": {
+        "1": 24
+      }
+    },
+    {
+      "context": "check-1-advisory|primed|candidate|1|head|timing|primary",
+      "calls": 24,
+      "before": {
+        "1": 24
+      },
+      "after": {
+        "1": 24
+      }
+    },
+    {
+      "context": "check-1-advisory|primed|candidate|1|head|timing|format-authentication",
+      "calls": 24,
+      "before": {
+        "1": 24
+      },
+      "after": {
+        "1": 24
+      }
+    },
+    {
+      "context": "check-1-advisory|primed|head-control|0|head|prime|primary",
+      "calls": 2,
+      "before": {
+        "0": 1,
+        "1": 1
+      },
+      "after": {
+        "1": 2
+      }
+    },
+    {
+      "context": "check-1-advisory|primed|head-control|0|head|prime|format-authentication",
+      "calls": 2,
+      "before": {
+        "1": 2
+      },
+      "after": {
+        "1": 2
+      }
+    },
+    {
+      "context": "check-1-advisory|primed|head-control|1|head|prime|primary",
+      "calls": 2,
+      "before": {
+        "0": 1,
+        "1": 1
+      },
+      "after": {
+        "1": 2
+      }
+    },
+    {
+      "context": "check-1-advisory|primed|head-control|1|head|prime|format-authentication",
+      "calls": 2,
+      "before": {
+        "1": 2
+      },
+      "after": {
+        "1": 2
+      }
+    },
+    {
+      "context": "check-1-advisory|primed|head-control|0|head|rss|primary",
+      "calls": 12,
+      "before": {
+        "1": 12
+      },
+      "after": {
+        "1": 12
+      }
+    },
+    {
+      "context": "check-1-advisory|primed|head-control|0|head|rss|format-authentication",
+      "calls": 12,
+      "before": {
+        "1": 12
+      },
+      "after": {
+        "1": 12
+      }
+    },
+    {
+      "context": "check-1-advisory|primed|head-control|1|head|rss|primary",
+      "calls": 12,
+      "before": {
+        "1": 12
+      },
+      "after": {
+        "1": 12
+      }
+    },
+    {
+      "context": "check-1-advisory|primed|head-control|1|head|rss|format-authentication",
+      "calls": 12,
+      "before": {
+        "1": 12
+      },
+      "after": {
+        "1": 12
+      }
+    },
+    {
+      "context": "check-1-advisory|primed|head-control|0|head|timing|primary",
+      "calls": 24,
+      "before": {
+        "1": 24
+      },
+      "after": {
+        "1": 24
+      }
+    },
+    {
+      "context": "check-1-advisory|primed|head-control|0|head|timing|format-authentication",
+      "calls": 24,
+      "before": {
+        "1": 24
+      },
+      "after": {
+        "1": 24
+      }
+    },
+    {
+      "context": "check-1-advisory|primed|head-control|1|head|timing|primary",
+      "calls": 24,
+      "before": {
+        "1": 24
+      },
+      "after": {
+        "1": 24
+      }
+    },
+    {
+      "context": "check-1-advisory|primed|head-control|1|head|timing|format-authentication",
+      "calls": 24,
+      "before": {
+        "1": 24
+      },
+      "after": {
+        "1": 24
+      }
+    },
+    {
+      "context": "check-1|fresh|base-control|0|base|prime|primary",
+      "calls": 2,
+      "before": {
+        "0": 2
+      },
+      "after": {
+        "1": 2
+      }
+    },
+    {
+      "context": "check-1|fresh|base-control|1|base|prime|primary",
+      "calls": 2,
+      "before": {
+        "0": 2
+      },
+      "after": {
+        "1": 2
+      }
+    },
+    {
+      "context": "check-1|fresh|base-control|0|base|rss|primary",
+      "calls": 12,
+      "before": {
+        "0": 12
+      },
+      "after": {
+        "1": 12
+      }
+    },
+    {
+      "context": "check-1|fresh|base-control|1|base|rss|primary",
+      "calls": 12,
+      "before": {
+        "0": 12
+      },
+      "after": {
+        "1": 12
+      }
+    },
+    {
+      "context": "check-1|fresh|base-control|0|base|timing|primary",
+      "calls": 24,
+      "before": {
+        "0": 24
+      },
+      "after": {
+        "1": 24
+      }
+    },
+    {
+      "context": "check-1|fresh|base-control|1|base|timing|primary",
+      "calls": 24,
+      "before": {
+        "0": 24
+      },
+      "after": {
+        "1": 24
+      }
+    },
+    {
+      "context": "check-1|fresh|candidate|0|base|prime|primary",
+      "calls": 2,
+      "before": {
+        "0": 2
+      },
+      "after": {
+        "1": 2
+      }
+    },
+    {
+      "context": "check-1|fresh|candidate|1|head|prime|primary",
+      "calls": 2,
+      "before": {
+        "0": 2
+      },
+      "after": {
+        "1": 2
+      }
+    },
+    {
+      "context": "check-1|fresh|candidate|0|base|rss|primary",
+      "calls": 12,
+      "before": {
+        "0": 12
+      },
+      "after": {
+        "1": 12
+      }
+    },
+    {
+      "context": "check-1|fresh|candidate|1|head|rss|primary",
+      "calls": 12,
+      "before": {
+        "0": 12
+      },
+      "after": {
+        "1": 12
+      }
+    },
+    {
+      "context": "check-1|fresh|candidate|0|base|timing|primary",
+      "calls": 24,
+      "before": {
+        "0": 24
+      },
+      "after": {
+        "1": 24
+      }
+    },
+    {
+      "context": "check-1|fresh|candidate|1|head|timing|primary",
+      "calls": 24,
+      "before": {
+        "0": 24
+      },
+      "after": {
+        "1": 24
+      }
+    },
+    {
+      "context": "check-1|fresh|head-control|0|head|prime|primary",
+      "calls": 2,
+      "before": {
+        "0": 2
+      },
+      "after": {
+        "1": 2
+      }
+    },
+    {
+      "context": "check-1|fresh|head-control|1|head|prime|primary",
+      "calls": 2,
+      "before": {
+        "0": 2
+      },
+      "after": {
+        "1": 2
+      }
+    },
+    {
+      "context": "check-1|fresh|head-control|0|head|rss|primary",
+      "calls": 12,
+      "before": {
+        "0": 12
+      },
+      "after": {
+        "1": 12
+      }
+    },
+    {
+      "context": "check-1|fresh|head-control|1|head|rss|primary",
+      "calls": 12,
+      "before": {
+        "0": 12
+      },
+      "after": {
+        "1": 12
+      }
+    },
+    {
+      "context": "check-1|fresh|head-control|0|head|timing|primary",
+      "calls": 24,
+      "before": {
+        "0": 24
+      },
+      "after": {
+        "1": 24
+      }
+    },
+    {
+      "context": "check-1|fresh|head-control|1|head|timing|primary",
+      "calls": 24,
+      "before": {
+        "0": 24
+      },
+      "after": {
+        "1": 24
+      }
+    },
+    {
+      "context": "check-1|primed|base-control|0|base|prime|primary",
+      "calls": 2,
+      "before": {
+        "0": 1,
+        "1": 1
+      },
+      "after": {
+        "1": 2
+      }
+    },
+    {
+      "context": "check-1|primed|base-control|1|base|prime|primary",
+      "calls": 2,
+      "before": {
+        "0": 1,
+        "1": 1
+      },
+      "after": {
+        "1": 2
+      }
+    },
+    {
+      "context": "check-1|primed|base-control|0|base|rss|primary",
+      "calls": 12,
+      "before": {
+        "1": 12
+      },
+      "after": {
+        "1": 12
+      }
+    },
+    {
+      "context": "check-1|primed|base-control|1|base|rss|primary",
+      "calls": 12,
+      "before": {
+        "1": 12
+      },
+      "after": {
+        "1": 12
+      }
+    },
+    {
+      "context": "check-1|primed|base-control|0|base|timing|primary",
+      "calls": 24,
+      "before": {
+        "1": 24
+      },
+      "after": {
+        "1": 24
+      }
+    },
+    {
+      "context": "check-1|primed|base-control|1|base|timing|primary",
+      "calls": 24,
+      "before": {
+        "1": 24
+      },
+      "after": {
+        "1": 24
+      }
+    },
+    {
+      "context": "check-1|primed|candidate|0|base|prime|primary",
+      "calls": 2,
+      "before": {
+        "0": 1,
+        "1": 1
+      },
+      "after": {
+        "1": 2
+      }
+    },
+    {
+      "context": "check-1|primed|candidate|1|head|prime|primary",
+      "calls": 2,
+      "before": {
+        "0": 1,
+        "1": 1
+      },
+      "after": {
+        "1": 2
+      }
+    },
+    {
+      "context": "check-1|primed|candidate|0|base|rss|primary",
+      "calls": 12,
+      "before": {
+        "1": 12
+      },
+      "after": {
+        "1": 12
+      }
+    },
+    {
+      "context": "check-1|primed|candidate|1|head|rss|primary",
+      "calls": 12,
+      "before": {
+        "1": 12
+      },
+      "after": {
+        "1": 12
+      }
+    },
+    {
+      "context": "check-1|primed|candidate|0|base|timing|primary",
+      "calls": 24,
+      "before": {
+        "1": 24
+      },
+      "after": {
+        "1": 24
+      }
+    },
+    {
+      "context": "check-1|primed|candidate|1|head|timing|primary",
+      "calls": 24,
+      "before": {
+        "1": 24
+      },
+      "after": {
+        "1": 24
+      }
+    },
+    {
+      "context": "check-1|primed|head-control|0|head|prime|primary",
+      "calls": 2,
+      "before": {
+        "0": 1,
+        "1": 1
+      },
+      "after": {
+        "1": 2
+      }
+    },
+    {
+      "context": "check-1|primed|head-control|1|head|prime|primary",
+      "calls": 2,
+      "before": {
+        "0": 1,
+        "1": 1
+      },
+      "after": {
+        "1": 2
+      }
+    },
+    {
+      "context": "check-1|primed|head-control|0|head|rss|primary",
+      "calls": 12,
+      "before": {
+        "1": 12
+      },
+      "after": {
+        "1": 12
+      }
+    },
+    {
+      "context": "check-1|primed|head-control|1|head|rss|primary",
+      "calls": 12,
+      "before": {
+        "1": 12
+      },
+      "after": {
+        "1": 12
+      }
+    },
+    {
+      "context": "check-1|primed|head-control|0|head|timing|primary",
+      "calls": 24,
+      "before": {
+        "1": 24
+      },
+      "after": {
+        "1": 24
+      }
+    },
+    {
+      "context": "check-1|primed|head-control|1|head|timing|primary",
+      "calls": 24,
+      "before": {
+        "1": 24
+      },
+      "after": {
+        "1": 24
+      }
+    },
+    {
+      "context": "check-1|probe|base-control|0|base|probe|primary",
+      "calls": 4,
+      "before": {
+        "0": 1,
+        "1": 3
+      },
+      "after": {
+        "1": 4
+      }
+    },
+    {
+      "context": "check-max|fresh|base-control|0|base|prime|primary",
+      "calls": 2,
+      "before": {
+        "0": 2
+      },
+      "after": {
+        "8": 2
+      }
+    },
+    {
+      "context": "check-max|fresh|base-control|1|base|prime|primary",
+      "calls": 2,
+      "before": {
+        "0": 2
+      },
+      "after": {
+        "8": 2
+      }
+    },
+    {
+      "context": "check-max|fresh|base-control|0|base|rss|primary",
+      "calls": 12,
+      "before": {
+        "0": 12
+      },
+      "after": {
+        "8": 12
+      }
+    },
+    {
+      "context": "check-max|fresh|base-control|1|base|rss|primary",
+      "calls": 12,
+      "before": {
+        "0": 12
+      },
+      "after": {
+        "8": 12
+      }
+    },
+    {
+      "context": "check-max|fresh|base-control|0|base|timing|primary",
+      "calls": 24,
+      "before": {
+        "0": 24
+      },
+      "after": {
+        "8": 24
+      }
+    },
+    {
+      "context": "check-max|fresh|base-control|1|base|timing|primary",
+      "calls": 24,
+      "before": {
+        "0": 24
+      },
+      "after": {
+        "8": 24
+      }
+    },
+    {
+      "context": "check-max|fresh|candidate|0|base|prime|primary",
+      "calls": 2,
+      "before": {
+        "0": 2
+      },
+      "after": {
+        "8": 2
+      }
+    },
+    {
+      "context": "check-max|fresh|candidate|1|head|prime|primary",
+      "calls": 2,
+      "before": {
+        "0": 2
+      },
+      "after": {
+        "8": 2
+      }
+    },
+    {
+      "context": "check-max|fresh|candidate|0|base|rss|primary",
+      "calls": 12,
+      "before": {
+        "0": 12
+      },
+      "after": {
+        "8": 12
+      }
+    },
+    {
+      "context": "check-max|fresh|candidate|1|head|rss|primary",
+      "calls": 12,
+      "before": {
+        "0": 12
+      },
+      "after": {
+        "8": 12
+      }
+    },
+    {
+      "context": "check-max|fresh|candidate|0|base|timing|primary",
+      "calls": 24,
+      "before": {
+        "0": 24
+      },
+      "after": {
+        "8": 24
+      }
+    },
+    {
+      "context": "check-max|fresh|candidate|1|head|timing|primary",
+      "calls": 24,
+      "before": {
+        "0": 24
+      },
+      "after": {
+        "8": 24
+      }
+    },
+    {
+      "context": "check-max|fresh|head-control|0|head|prime|primary",
+      "calls": 2,
+      "before": {
+        "0": 2
+      },
+      "after": {
+        "8": 2
+      }
+    },
+    {
+      "context": "check-max|fresh|head-control|1|head|prime|primary",
+      "calls": 2,
+      "before": {
+        "0": 2
+      },
+      "after": {
+        "8": 2
+      }
+    },
+    {
+      "context": "check-max|fresh|head-control|0|head|rss|primary",
+      "calls": 12,
+      "before": {
+        "0": 12
+      },
+      "after": {
+        "8": 12
+      }
+    },
+    {
+      "context": "check-max|fresh|head-control|1|head|rss|primary",
+      "calls": 12,
+      "before": {
+        "0": 12
+      },
+      "after": {
+        "8": 12
+      }
+    },
+    {
+      "context": "check-max|fresh|head-control|0|head|timing|primary",
+      "calls": 24,
+      "before": {
+        "0": 24
+      },
+      "after": {
+        "8": 24
+      }
+    },
+    {
+      "context": "check-max|fresh|head-control|1|head|timing|primary",
+      "calls": 24,
+      "before": {
+        "0": 24
+      },
+      "after": {
+        "8": 24
+      }
+    },
+    {
+      "context": "check-max|primed|base-control|0|base|prime|primary",
+      "calls": 2,
+      "before": {
+        "0": 1,
+        "8": 1
+      },
+      "after": {
+        "8": 2
+      }
+    },
+    {
+      "context": "check-max|primed|base-control|1|base|prime|primary",
+      "calls": 2,
+      "before": {
+        "0": 1,
+        "8": 1
+      },
+      "after": {
+        "8": 2
+      }
+    },
+    {
+      "context": "check-max|primed|base-control|0|base|rss|primary",
+      "calls": 12,
+      "before": {
+        "8": 12
+      },
+      "after": {
+        "8": 12
+      }
+    },
+    {
+      "context": "check-max|primed|base-control|1|base|rss|primary",
+      "calls": 12,
+      "before": {
+        "8": 12
+      },
+      "after": {
+        "8": 12
+      }
+    },
+    {
+      "context": "check-max|primed|base-control|0|base|timing|primary",
+      "calls": 24,
+      "before": {
+        "8": 24
+      },
+      "after": {
+        "8": 24
+      }
+    },
+    {
+      "context": "check-max|primed|base-control|1|base|timing|primary",
+      "calls": 24,
+      "before": {
+        "8": 24
+      },
+      "after": {
+        "8": 24
+      }
+    },
+    {
+      "context": "check-max|primed|candidate|0|base|prime|primary",
+      "calls": 2,
+      "before": {
+        "0": 1,
+        "8": 1
+      },
+      "after": {
+        "8": 2
+      }
+    },
+    {
+      "context": "check-max|primed|candidate|1|head|prime|primary",
+      "calls": 2,
+      "before": {
+        "0": 1,
+        "8": 1
+      },
+      "after": {
+        "8": 2
+      }
+    },
+    {
+      "context": "check-max|primed|candidate|0|base|rss|primary",
+      "calls": 12,
+      "before": {
+        "8": 12
+      },
+      "after": {
+        "8": 12
+      }
+    },
+    {
+      "context": "check-max|primed|candidate|1|head|rss|primary",
+      "calls": 12,
+      "before": {
+        "8": 12
+      },
+      "after": {
+        "8": 12
+      }
+    },
+    {
+      "context": "check-max|primed|candidate|0|base|timing|primary",
+      "calls": 24,
+      "before": {
+        "8": 24
+      },
+      "after": {
+        "8": 24
+      }
+    },
+    {
+      "context": "check-max|primed|candidate|1|head|timing|primary",
+      "calls": 24,
+      "before": {
+        "8": 24
+      },
+      "after": {
+        "8": 24
+      }
+    },
+    {
+      "context": "check-max|primed|head-control|0|head|prime|primary",
+      "calls": 2,
+      "before": {
+        "0": 1,
+        "8": 1
+      },
+      "after": {
+        "8": 2
+      }
+    },
+    {
+      "context": "check-max|primed|head-control|1|head|prime|primary",
+      "calls": 2,
+      "before": {
+        "0": 1,
+        "8": 1
+      },
+      "after": {
+        "8": 2
+      }
+    },
+    {
+      "context": "check-max|primed|head-control|0|head|rss|primary",
+      "calls": 12,
+      "before": {
+        "8": 12
+      },
+      "after": {
+        "8": 12
+      }
+    },
+    {
+      "context": "check-max|primed|head-control|1|head|rss|primary",
+      "calls": 12,
+      "before": {
+        "8": 12
+      },
+      "after": {
+        "8": 12
+      }
+    },
+    {
+      "context": "check-max|primed|head-control|0|head|timing|primary",
+      "calls": 24,
+      "before": {
+        "8": 24
+      },
+      "after": {
+        "8": 24
+      }
+    },
+    {
+      "context": "check-max|primed|head-control|1|head|timing|primary",
+      "calls": 24,
+      "before": {
+        "8": 24
+      },
+      "after": {
+        "8": 24
+      }
+    }
+  ],
+  "nativeStates": [
+    {
+      "name": "measurements/retained/blobs/sha256/0a0a88badc269d7a6f72d37090debab222f5c42f989238621dffd907e6cb4926",
+      "bytes": 108277,
+      "sha256": "0a0a88badc269d7a6f72d37090debab222f5c42f989238621dffd907e6cb4926",
+      "fields": [
+        "version",
+        "root",
+        "packageJsons",
+        "missingPackageJsons",
+        "fileNames",
+        "fileInfos",
+        "fileIdsList",
+        "options",
+        "referencedMap",
+        "semanticDiagnosticsPerFile",
+        "affectedFilesPendingEmit"
+      ],
+      "fileNames": 207,
+      "options": {
+        "jsx": 1,
+        "module": 99,
+        "noUncheckedSideEffectImports": false,
+        "skipLibCheck": true,
+        "strict": true,
+        "target": 99,
+        "tsBuildInfoFile": "./tsconfig.shard4.tsbuildinfo"
+      },
+      "uses": [
+        {
+          "context": "check-max|primed|base-control|0|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|base-control|0|base|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|base-control|0|base|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|base-control|0|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|base-control|0|base|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|base-control|0|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|timing|primary|after",
+          "count": 24
+        }
+      ]
+    },
+    {
+      "name": "measurements/retained/blobs/sha256/0f4efde82c7fdb3616fe4f0e35735868c909dba2a9c2caf4adc96ee234cfa271",
+      "bytes": 855660,
+      "sha256": "0f4efde82c7fdb3616fe4f0e35735868c909dba2a9c2caf4adc96ee234cfa271",
+      "fields": [
+        "version",
+        "root",
+        "packageJsons",
+        "missingPackageJsons",
+        "fileNames",
+        "fileInfos",
+        "fileIdsList",
+        "options",
+        "referencedMap",
+        "semanticDiagnosticsPerFile",
+        "affectedFilesPendingEmit"
+      ],
+      "fileNames": 1108,
+      "options": {
+        "jsx": 1,
+        "module": 99,
+        "noUncheckedSideEffectImports": false,
+        "skipLibCheck": true,
+        "strict": true,
+        "target": 99,
+        "tsBuildInfoFile": "./tsconfig.tsbuildinfo"
+      },
+      "uses": [
+        {
+          "context": "check-1|probe|base-control|0|base|probe|primary|after",
+          "count": 4
+        },
+        {
+          "context": "check-1|probe|base-control|0|base|probe|primary|before",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "name": "measurements/retained/blobs/sha256/1127ece05d7f7baa680cb3b2371399ab49cb0e26f126cad422b1d78a7d4dbfa6",
+      "bytes": 98228,
+      "sha256": "1127ece05d7f7baa680cb3b2371399ab49cb0e26f126cad422b1d78a7d4dbfa6",
+      "fields": [
+        "version",
+        "root",
+        "packageJsons",
+        "missingPackageJsons",
+        "fileNames",
+        "fileInfos",
+        "fileIdsList",
+        "options",
+        "referencedMap",
+        "semanticDiagnosticsPerFile",
+        "affectedFilesPendingEmit"
+      ],
+      "fileNames": 206,
+      "options": {
+        "jsx": 1,
+        "module": 99,
+        "noUncheckedSideEffectImports": false,
+        "skipLibCheck": true,
+        "strict": true,
+        "target": 99,
+        "tsBuildInfoFile": "./tsconfig.shard2.tsbuildinfo"
+      },
+      "uses": [
+        {
+          "context": "check-max|primed|base-control|0|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|base-control|0|base|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|base-control|0|base|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|base-control|0|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|base-control|0|base|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|base-control|0|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|timing|primary|after",
+          "count": 24
+        }
+      ]
+    },
+    {
+      "name": "measurements/retained/blobs/sha256/49c3850baa1174047ed275f58bcbb778ebb4514d059be8094baad093e51c922e",
+      "bytes": 107832,
+      "sha256": "49c3850baa1174047ed275f58bcbb778ebb4514d059be8094baad093e51c922e",
+      "fields": [
+        "version",
+        "root",
+        "packageJsons",
+        "missingPackageJsons",
+        "fileNames",
+        "fileInfos",
+        "fileIdsList",
+        "options",
+        "referencedMap",
+        "semanticDiagnosticsPerFile",
+        "affectedFilesPendingEmit"
+      ],
+      "fileNames": 208,
+      "options": {
+        "jsx": 1,
+        "module": 99,
+        "noUncheckedSideEffectImports": false,
+        "skipLibCheck": true,
+        "strict": true,
+        "target": 99,
+        "tsBuildInfoFile": "./tsconfig.shard3.tsbuildinfo"
+      },
+      "uses": [
+        {
+          "context": "check-max|primed|base-control|0|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|base-control|0|base|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|base-control|0|base|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|base-control|0|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|base-control|0|base|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|base-control|0|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|timing|primary|after",
+          "count": 24
+        }
+      ]
+    },
+    {
+      "name": "measurements/retained/blobs/sha256/607eb418c62047894921968df3aa7d414d2364a97ee0c3f5e040580aa9e5f8a2",
+      "bytes": 108169,
+      "sha256": "607eb418c62047894921968df3aa7d414d2364a97ee0c3f5e040580aa9e5f8a2",
+      "fields": [
+        "version",
+        "root",
+        "packageJsons",
+        "missingPackageJsons",
+        "fileNames",
+        "fileInfos",
+        "fileIdsList",
+        "options",
+        "referencedMap",
+        "semanticDiagnosticsPerFile",
+        "affectedFilesPendingEmit"
+      ],
+      "fileNames": 208,
+      "options": {
+        "jsx": 1,
+        "module": 99,
+        "noUncheckedSideEffectImports": false,
+        "skipLibCheck": true,
+        "strict": true,
+        "target": 99,
+        "tsBuildInfoFile": "./tsconfig.shard7.tsbuildinfo"
+      },
+      "uses": [
+        {
+          "context": "check-max|primed|base-control|0|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|base-control|0|base|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|base-control|0|base|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|base-control|0|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|base-control|0|base|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|base-control|0|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|timing|primary|after",
+          "count": 24
+        }
+      ]
+    },
+    {
+      "name": "measurements/retained/blobs/sha256/6660345b9bd3273c39f8048a7af9af4d372300d58a0c01b158c430a887247dd6",
+      "bytes": 856020,
+      "sha256": "6660345b9bd3273c39f8048a7af9af4d372300d58a0c01b158c430a887247dd6",
+      "fields": [
+        "version",
+        "root",
+        "packageJsons",
+        "missingPackageJsons",
+        "fileNames",
+        "fileInfos",
+        "fileIdsList",
+        "options",
+        "referencedMap",
+        "semanticDiagnosticsPerFile",
+        "affectedFilesPendingEmit"
+      ],
+      "fileNames": 1108,
+      "options": {
+        "jsx": 1,
+        "module": 99,
+        "noUncheckedSideEffectImports": false,
+        "skipLibCheck": true,
+        "strict": true,
+        "target": 99,
+        "tsBuildInfoFile": "./tsconfig.tsbuildinfo"
+      },
+      "uses": [
+        {
+          "context": "check-1-advisory|primed|base-control|0|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-1-advisory|primed|base-control|0|base|prime|format-authentication|before",
+          "count": 2
+        },
+        {
+          "context": "check-1-advisory|primed|base-control|0|base|prime|format-authentication|after",
+          "count": 2
+        },
+        {
+          "context": "check-1-advisory|primed|base-control|1|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-1-advisory|primed|base-control|1|base|prime|format-authentication|before",
+          "count": 2
+        },
+        {
+          "context": "check-1-advisory|primed|base-control|1|base|prime|format-authentication|after",
+          "count": 2
+        },
+        {
+          "context": "check-1-advisory|primed|base-control|0|base|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-1-advisory|primed|base-control|1|base|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-1-advisory|primed|base-control|0|base|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-1-advisory|primed|base-control|0|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-1-advisory|primed|base-control|0|base|rss|format-authentication|before",
+          "count": 12
+        },
+        {
+          "context": "check-1-advisory|primed|base-control|0|base|rss|format-authentication|after",
+          "count": 12
+        },
+        {
+          "context": "check-1-advisory|primed|base-control|1|base|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-1-advisory|primed|base-control|1|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-1-advisory|primed|base-control|1|base|rss|format-authentication|before",
+          "count": 12
+        },
+        {
+          "context": "check-1-advisory|primed|base-control|1|base|rss|format-authentication|after",
+          "count": 12
+        },
+        {
+          "context": "check-1-advisory|primed|base-control|0|base|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-1-advisory|primed|base-control|0|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-1-advisory|primed|base-control|0|base|timing|format-authentication|before",
+          "count": 24
+        },
+        {
+          "context": "check-1-advisory|primed|base-control|0|base|timing|format-authentication|after",
+          "count": 24
+        },
+        {
+          "context": "check-1-advisory|primed|base-control|1|base|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-1-advisory|primed|base-control|1|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-1-advisory|primed|base-control|1|base|timing|format-authentication|before",
+          "count": 24
+        },
+        {
+          "context": "check-1-advisory|primed|base-control|1|base|timing|format-authentication|after",
+          "count": 24
+        },
+        {
+          "context": "check-1-advisory|primed|candidate|0|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-1-advisory|primed|candidate|0|base|prime|format-authentication|before",
+          "count": 2
+        },
+        {
+          "context": "check-1-advisory|primed|candidate|0|base|prime|format-authentication|after",
+          "count": 2
+        },
+        {
+          "context": "check-1-advisory|primed|candidate|1|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-1-advisory|primed|candidate|1|head|prime|format-authentication|before",
+          "count": 2
+        },
+        {
+          "context": "check-1-advisory|primed|candidate|1|head|prime|format-authentication|after",
+          "count": 2
+        },
+        {
+          "context": "check-1-advisory|primed|candidate|0|base|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-1-advisory|primed|candidate|1|head|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-1-advisory|primed|candidate|0|base|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-1-advisory|primed|candidate|0|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-1-advisory|primed|candidate|0|base|rss|format-authentication|before",
+          "count": 12
+        },
+        {
+          "context": "check-1-advisory|primed|candidate|0|base|rss|format-authentication|after",
+          "count": 12
+        },
+        {
+          "context": "check-1-advisory|primed|candidate|1|head|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-1-advisory|primed|candidate|1|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-1-advisory|primed|candidate|1|head|rss|format-authentication|before",
+          "count": 12
+        },
+        {
+          "context": "check-1-advisory|primed|candidate|1|head|rss|format-authentication|after",
+          "count": 12
+        },
+        {
+          "context": "check-1-advisory|primed|candidate|0|base|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-1-advisory|primed|candidate|0|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-1-advisory|primed|candidate|0|base|timing|format-authentication|before",
+          "count": 24
+        },
+        {
+          "context": "check-1-advisory|primed|candidate|0|base|timing|format-authentication|after",
+          "count": 24
+        },
+        {
+          "context": "check-1-advisory|primed|candidate|1|head|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-1-advisory|primed|candidate|1|head|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-1-advisory|primed|candidate|1|head|timing|format-authentication|before",
+          "count": 24
+        },
+        {
+          "context": "check-1-advisory|primed|candidate|1|head|timing|format-authentication|after",
+          "count": 24
+        },
+        {
+          "context": "check-1-advisory|primed|head-control|0|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-1-advisory|primed|head-control|0|head|prime|format-authentication|before",
+          "count": 2
+        },
+        {
+          "context": "check-1-advisory|primed|head-control|0|head|prime|format-authentication|after",
+          "count": 2
+        },
+        {
+          "context": "check-1-advisory|primed|head-control|1|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-1-advisory|primed|head-control|1|head|prime|format-authentication|before",
+          "count": 2
+        },
+        {
+          "context": "check-1-advisory|primed|head-control|1|head|prime|format-authentication|after",
+          "count": 2
+        },
+        {
+          "context": "check-1-advisory|primed|head-control|0|head|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-1-advisory|primed|head-control|1|head|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-1-advisory|primed|head-control|0|head|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-1-advisory|primed|head-control|0|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-1-advisory|primed|head-control|0|head|rss|format-authentication|before",
+          "count": 12
+        },
+        {
+          "context": "check-1-advisory|primed|head-control|0|head|rss|format-authentication|after",
+          "count": 12
+        },
+        {
+          "context": "check-1-advisory|primed|head-control|1|head|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-1-advisory|primed|head-control|1|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-1-advisory|primed|head-control|1|head|rss|format-authentication|before",
+          "count": 12
+        },
+        {
+          "context": "check-1-advisory|primed|head-control|1|head|rss|format-authentication|after",
+          "count": 12
+        },
+        {
+          "context": "check-1-advisory|primed|head-control|0|head|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-1-advisory|primed|head-control|0|head|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-1-advisory|primed|head-control|0|head|timing|format-authentication|before",
+          "count": 24
+        },
+        {
+          "context": "check-1-advisory|primed|head-control|0|head|timing|format-authentication|after",
+          "count": 24
+        },
+        {
+          "context": "check-1-advisory|primed|head-control|1|head|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-1-advisory|primed|head-control|1|head|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-1-advisory|primed|head-control|1|head|timing|format-authentication|before",
+          "count": 24
+        },
+        {
+          "context": "check-1-advisory|primed|head-control|1|head|timing|format-authentication|after",
+          "count": 24
+        },
+        {
+          "context": "check-1|primed|base-control|0|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-1|primed|base-control|1|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-1|primed|base-control|0|base|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-1|primed|base-control|1|base|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-1|primed|base-control|0|base|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-1|primed|base-control|0|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-1|primed|base-control|1|base|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-1|primed|base-control|1|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-1|primed|base-control|0|base|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-1|primed|base-control|0|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-1|primed|base-control|1|base|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-1|primed|base-control|1|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-1|primed|candidate|0|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-1|primed|candidate|1|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-1|primed|candidate|0|base|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-1|primed|candidate|1|head|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-1|primed|candidate|0|base|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-1|primed|candidate|0|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-1|primed|candidate|1|head|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-1|primed|candidate|1|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-1|primed|candidate|0|base|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-1|primed|candidate|0|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-1|primed|candidate|1|head|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-1|primed|candidate|1|head|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-1|primed|head-control|0|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-1|primed|head-control|1|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-1|primed|head-control|0|head|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-1|primed|head-control|1|head|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-1|primed|head-control|0|head|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-1|primed|head-control|0|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-1|primed|head-control|1|head|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-1|primed|head-control|1|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-1|primed|head-control|0|head|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-1|primed|head-control|0|head|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-1|primed|head-control|1|head|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-1|primed|head-control|1|head|timing|primary|after",
+          "count": 24
+        }
+      ]
+    },
+    {
+      "name": "measurements/retained/blobs/sha256/6814c6a8223ebc5f111a11614480d1b5d6b19c16ce1bf21bb57b388ea3489487",
+      "bytes": 108797,
+      "sha256": "6814c6a8223ebc5f111a11614480d1b5d6b19c16ce1bf21bb57b388ea3489487",
+      "fields": [
+        "version",
+        "root",
+        "packageJsons",
+        "missingPackageJsons",
+        "fileNames",
+        "fileInfos",
+        "fileIdsList",
+        "options",
+        "referencedMap",
+        "semanticDiagnosticsPerFile",
+        "affectedFilesPendingEmit"
+      ],
+      "fileNames": 207,
+      "options": {
+        "jsx": 1,
+        "module": 99,
+        "noUncheckedSideEffectImports": false,
+        "skipLibCheck": true,
+        "strict": true,
+        "target": 99,
+        "tsBuildInfoFile": "./tsconfig.shard6.tsbuildinfo"
+      },
+      "uses": [
+        {
+          "context": "check-max|fresh|base-control|0|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|base-control|1|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|base-control|0|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|base-control|1|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|base-control|0|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|fresh|base-control|1|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|fresh|candidate|0|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|candidate|1|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|candidate|0|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|candidate|1|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|candidate|0|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|fresh|candidate|1|head|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|fresh|head-control|0|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|head-control|1|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|head-control|0|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|head-control|1|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|head-control|0|head|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|fresh|head-control|1|head|timing|primary|after",
+          "count": 24
+        }
+      ]
+    },
+    {
+      "name": "measurements/retained/blobs/sha256/6bba3ecc8166c9736926485d6da068be5b305db1ae7d083a8085ed2cf67921b6",
+      "bytes": 108352,
+      "sha256": "6bba3ecc8166c9736926485d6da068be5b305db1ae7d083a8085ed2cf67921b6",
+      "fields": [
+        "version",
+        "root",
+        "packageJsons",
+        "missingPackageJsons",
+        "fileNames",
+        "fileInfos",
+        "fileIdsList",
+        "options",
+        "referencedMap",
+        "semanticDiagnosticsPerFile",
+        "affectedFilesPendingEmit"
+      ],
+      "fileNames": 208,
+      "options": {
+        "jsx": 1,
+        "module": 99,
+        "noUncheckedSideEffectImports": false,
+        "skipLibCheck": true,
+        "strict": true,
+        "target": 99,
+        "tsBuildInfoFile": "./tsconfig.shard3.tsbuildinfo"
+      },
+      "uses": [
+        {
+          "context": "check-max|fresh|base-control|0|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|base-control|1|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|base-control|0|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|base-control|1|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|base-control|0|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|fresh|base-control|1|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|fresh|candidate|0|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|candidate|1|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|candidate|0|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|candidate|1|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|candidate|0|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|fresh|candidate|1|head|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|fresh|head-control|0|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|head-control|1|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|head-control|0|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|head-control|1|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|head-control|0|head|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|fresh|head-control|1|head|timing|primary|after",
+          "count": 24
+        }
+      ]
+    },
+    {
+      "name": "measurements/retained/blobs/sha256/6ca756eaa2b9cba218621fffe1b5b3f90ec4bc473faa76a59a54c82055ea1a6a",
+      "bytes": 101678,
+      "sha256": "6ca756eaa2b9cba218621fffe1b5b3f90ec4bc473faa76a59a54c82055ea1a6a",
+      "fields": [
+        "version",
+        "root",
+        "packageJsons",
+        "missingPackageJsons",
+        "fileNames",
+        "fileInfos",
+        "fileIdsList",
+        "options",
+        "referencedMap",
+        "semanticDiagnosticsPerFile",
+        "affectedFilesPendingEmit"
+      ],
+      "fileNames": 206,
+      "options": {
+        "jsx": 1,
+        "module": 99,
+        "noUncheckedSideEffectImports": false,
+        "skipLibCheck": true,
+        "strict": true,
+        "target": 99,
+        "tsBuildInfoFile": "./tsconfig.shard1.tsbuildinfo"
+      },
+      "uses": [
+        {
+          "context": "check-max|fresh|base-control|0|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|base-control|1|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|base-control|0|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|base-control|1|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|base-control|0|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|fresh|base-control|1|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|fresh|candidate|0|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|candidate|1|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|candidate|0|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|candidate|1|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|candidate|0|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|fresh|candidate|1|head|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|fresh|head-control|0|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|head-control|1|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|head-control|0|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|head-control|1|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|head-control|0|head|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|fresh|head-control|1|head|timing|primary|after",
+          "count": 24
+        }
+      ]
+    },
+    {
+      "name": "measurements/retained/blobs/sha256/817ec2ac39260a059db9c880a1e7fd24934c905b116182289e72a0b966131527",
+      "bytes": 856540,
+      "sha256": "817ec2ac39260a059db9c880a1e7fd24934c905b116182289e72a0b966131527",
+      "fields": [
+        "version",
+        "root",
+        "packageJsons",
+        "missingPackageJsons",
+        "fileNames",
+        "fileInfos",
+        "fileIdsList",
+        "options",
+        "referencedMap",
+        "semanticDiagnosticsPerFile",
+        "affectedFilesPendingEmit"
+      ],
+      "fileNames": 1108,
+      "options": {
+        "jsx": 1,
+        "module": 99,
+        "noUncheckedSideEffectImports": false,
+        "skipLibCheck": true,
+        "strict": true,
+        "target": 99,
+        "tsBuildInfoFile": "./tsconfig.tsbuildinfo"
+      },
+      "uses": [
+        {
+          "context": "check-1-advisory|fresh|base-control|0|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-1-advisory|fresh|base-control|0|base|prime|format-authentication|before",
+          "count": 2
+        },
+        {
+          "context": "check-1-advisory|fresh|base-control|0|base|prime|format-authentication|after",
+          "count": 2
+        },
+        {
+          "context": "check-1-advisory|fresh|base-control|1|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-1-advisory|fresh|base-control|1|base|prime|format-authentication|before",
+          "count": 2
+        },
+        {
+          "context": "check-1-advisory|fresh|base-control|1|base|prime|format-authentication|after",
+          "count": 2
+        },
+        {
+          "context": "check-1-advisory|fresh|base-control|0|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-1-advisory|fresh|base-control|0|base|rss|format-authentication|before",
+          "count": 12
+        },
+        {
+          "context": "check-1-advisory|fresh|base-control|0|base|rss|format-authentication|after",
+          "count": 12
+        },
+        {
+          "context": "check-1-advisory|fresh|base-control|1|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-1-advisory|fresh|base-control|1|base|rss|format-authentication|before",
+          "count": 12
+        },
+        {
+          "context": "check-1-advisory|fresh|base-control|1|base|rss|format-authentication|after",
+          "count": 12
+        },
+        {
+          "context": "check-1-advisory|fresh|base-control|0|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-1-advisory|fresh|base-control|0|base|timing|format-authentication|before",
+          "count": 24
+        },
+        {
+          "context": "check-1-advisory|fresh|base-control|0|base|timing|format-authentication|after",
+          "count": 24
+        },
+        {
+          "context": "check-1-advisory|fresh|base-control|1|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-1-advisory|fresh|base-control|1|base|timing|format-authentication|before",
+          "count": 24
+        },
+        {
+          "context": "check-1-advisory|fresh|base-control|1|base|timing|format-authentication|after",
+          "count": 24
+        },
+        {
+          "context": "check-1-advisory|fresh|candidate|0|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-1-advisory|fresh|candidate|0|base|prime|format-authentication|before",
+          "count": 2
+        },
+        {
+          "context": "check-1-advisory|fresh|candidate|0|base|prime|format-authentication|after",
+          "count": 2
+        },
+        {
+          "context": "check-1-advisory|fresh|candidate|1|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-1-advisory|fresh|candidate|1|head|prime|format-authentication|before",
+          "count": 2
+        },
+        {
+          "context": "check-1-advisory|fresh|candidate|1|head|prime|format-authentication|after",
+          "count": 2
+        },
+        {
+          "context": "check-1-advisory|fresh|candidate|0|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-1-advisory|fresh|candidate|0|base|rss|format-authentication|before",
+          "count": 12
+        },
+        {
+          "context": "check-1-advisory|fresh|candidate|0|base|rss|format-authentication|after",
+          "count": 12
+        },
+        {
+          "context": "check-1-advisory|fresh|candidate|1|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-1-advisory|fresh|candidate|1|head|rss|format-authentication|before",
+          "count": 12
+        },
+        {
+          "context": "check-1-advisory|fresh|candidate|1|head|rss|format-authentication|after",
+          "count": 12
+        },
+        {
+          "context": "check-1-advisory|fresh|candidate|0|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-1-advisory|fresh|candidate|0|base|timing|format-authentication|before",
+          "count": 24
+        },
+        {
+          "context": "check-1-advisory|fresh|candidate|0|base|timing|format-authentication|after",
+          "count": 24
+        },
+        {
+          "context": "check-1-advisory|fresh|candidate|1|head|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-1-advisory|fresh|candidate|1|head|timing|format-authentication|before",
+          "count": 24
+        },
+        {
+          "context": "check-1-advisory|fresh|candidate|1|head|timing|format-authentication|after",
+          "count": 24
+        },
+        {
+          "context": "check-1-advisory|fresh|head-control|0|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-1-advisory|fresh|head-control|0|head|prime|format-authentication|before",
+          "count": 2
+        },
+        {
+          "context": "check-1-advisory|fresh|head-control|0|head|prime|format-authentication|after",
+          "count": 2
+        },
+        {
+          "context": "check-1-advisory|fresh|head-control|1|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-1-advisory|fresh|head-control|1|head|prime|format-authentication|before",
+          "count": 2
+        },
+        {
+          "context": "check-1-advisory|fresh|head-control|1|head|prime|format-authentication|after",
+          "count": 2
+        },
+        {
+          "context": "check-1-advisory|fresh|head-control|0|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-1-advisory|fresh|head-control|0|head|rss|format-authentication|before",
+          "count": 12
+        },
+        {
+          "context": "check-1-advisory|fresh|head-control|0|head|rss|format-authentication|after",
+          "count": 12
+        },
+        {
+          "context": "check-1-advisory|fresh|head-control|1|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-1-advisory|fresh|head-control|1|head|rss|format-authentication|before",
+          "count": 12
+        },
+        {
+          "context": "check-1-advisory|fresh|head-control|1|head|rss|format-authentication|after",
+          "count": 12
+        },
+        {
+          "context": "check-1-advisory|fresh|head-control|0|head|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-1-advisory|fresh|head-control|0|head|timing|format-authentication|before",
+          "count": 24
+        },
+        {
+          "context": "check-1-advisory|fresh|head-control|0|head|timing|format-authentication|after",
+          "count": 24
+        },
+        {
+          "context": "check-1-advisory|fresh|head-control|1|head|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-1-advisory|fresh|head-control|1|head|timing|format-authentication|before",
+          "count": 24
+        },
+        {
+          "context": "check-1-advisory|fresh|head-control|1|head|timing|format-authentication|after",
+          "count": 24
+        },
+        {
+          "context": "check-1|fresh|base-control|0|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-1|fresh|base-control|1|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-1|fresh|base-control|0|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-1|fresh|base-control|1|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-1|fresh|base-control|0|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-1|fresh|base-control|1|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-1|fresh|candidate|0|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-1|fresh|candidate|1|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-1|fresh|candidate|0|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-1|fresh|candidate|1|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-1|fresh|candidate|0|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-1|fresh|candidate|1|head|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-1|fresh|head-control|0|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-1|fresh|head-control|1|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-1|fresh|head-control|0|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-1|fresh|head-control|1|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-1|fresh|head-control|0|head|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-1|fresh|head-control|1|head|timing|primary|after",
+          "count": 24
+        }
+      ]
+    },
+    {
+      "name": "measurements/retained/blobs/sha256/82d900d11844449b8c64de2b60e30c9246344d8946382c21d705f27c52d4d974",
+      "bytes": 108277,
+      "sha256": "82d900d11844449b8c64de2b60e30c9246344d8946382c21d705f27c52d4d974",
+      "fields": [
+        "version",
+        "root",
+        "packageJsons",
+        "missingPackageJsons",
+        "fileNames",
+        "fileInfos",
+        "fileIdsList",
+        "options",
+        "referencedMap",
+        "semanticDiagnosticsPerFile",
+        "affectedFilesPendingEmit"
+      ],
+      "fileNames": 207,
+      "options": {
+        "jsx": 1,
+        "module": 99,
+        "noUncheckedSideEffectImports": false,
+        "skipLibCheck": true,
+        "strict": true,
+        "target": 99,
+        "tsBuildInfoFile": "./tsconfig.shard6.tsbuildinfo"
+      },
+      "uses": [
+        {
+          "context": "check-max|primed|base-control|0|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|base-control|0|base|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|base-control|0|base|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|base-control|0|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|base-control|0|base|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|base-control|0|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|timing|primary|after",
+          "count": 24
+        }
+      ]
+    },
+    {
+      "name": "measurements/retained/blobs/sha256/8319ea7cc65a6a1d4248c4a85fc171891eb44266c1f3b1656bd1e35339f4b15c",
+      "bytes": 98748,
+      "sha256": "8319ea7cc65a6a1d4248c4a85fc171891eb44266c1f3b1656bd1e35339f4b15c",
+      "fields": [
+        "version",
+        "root",
+        "packageJsons",
+        "missingPackageJsons",
+        "fileNames",
+        "fileInfos",
+        "fileIdsList",
+        "options",
+        "referencedMap",
+        "semanticDiagnosticsPerFile",
+        "affectedFilesPendingEmit"
+      ],
+      "fileNames": 206,
+      "options": {
+        "jsx": 1,
+        "module": 99,
+        "noUncheckedSideEffectImports": false,
+        "skipLibCheck": true,
+        "strict": true,
+        "target": 99,
+        "tsBuildInfoFile": "./tsconfig.shard2.tsbuildinfo"
+      },
+      "uses": [
+        {
+          "context": "check-max|fresh|base-control|0|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|base-control|1|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|base-control|0|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|base-control|1|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|base-control|0|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|fresh|base-control|1|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|fresh|candidate|0|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|candidate|1|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|candidate|0|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|candidate|1|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|candidate|0|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|fresh|candidate|1|head|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|fresh|head-control|0|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|head-control|1|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|head-control|0|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|head-control|1|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|head-control|0|head|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|fresh|head-control|1|head|timing|primary|after",
+          "count": 24
+        }
+      ]
+    },
+    {
+      "name": "measurements/retained/blobs/sha256/8ce0642baa229c4df6cc0672898268cc31ead54cb662fb852fdfce79c0f63fdc",
+      "bytes": 108689,
+      "sha256": "8ce0642baa229c4df6cc0672898268cc31ead54cb662fb852fdfce79c0f63fdc",
+      "fields": [
+        "version",
+        "root",
+        "packageJsons",
+        "missingPackageJsons",
+        "fileNames",
+        "fileInfos",
+        "fileIdsList",
+        "options",
+        "referencedMap",
+        "semanticDiagnosticsPerFile",
+        "affectedFilesPendingEmit"
+      ],
+      "fileNames": 208,
+      "options": {
+        "jsx": 1,
+        "module": 99,
+        "noUncheckedSideEffectImports": false,
+        "skipLibCheck": true,
+        "strict": true,
+        "target": 99,
+        "tsBuildInfoFile": "./tsconfig.shard7.tsbuildinfo"
+      },
+      "uses": [
+        {
+          "context": "check-max|fresh|base-control|0|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|base-control|1|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|base-control|0|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|base-control|1|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|base-control|0|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|fresh|base-control|1|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|fresh|candidate|0|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|candidate|1|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|candidate|0|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|candidate|1|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|candidate|0|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|fresh|candidate|1|head|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|fresh|head-control|0|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|head-control|1|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|head-control|0|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|head-control|1|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|head-control|0|head|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|fresh|head-control|1|head|timing|primary|after",
+          "count": 24
+        }
+      ]
+    },
+    {
+      "name": "measurements/retained/blobs/sha256/a387b300facaf4a35fe0db40009ccdd7b7f89a65a0ed0fceb9f1489157066b34",
+      "bytes": 108797,
+      "sha256": "a387b300facaf4a35fe0db40009ccdd7b7f89a65a0ed0fceb9f1489157066b34",
+      "fields": [
+        "version",
+        "root",
+        "packageJsons",
+        "missingPackageJsons",
+        "fileNames",
+        "fileInfos",
+        "fileIdsList",
+        "options",
+        "referencedMap",
+        "semanticDiagnosticsPerFile",
+        "affectedFilesPendingEmit"
+      ],
+      "fileNames": 207,
+      "options": {
+        "jsx": 1,
+        "module": 99,
+        "noUncheckedSideEffectImports": false,
+        "skipLibCheck": true,
+        "strict": true,
+        "target": 99,
+        "tsBuildInfoFile": "./tsconfig.shard4.tsbuildinfo"
+      },
+      "uses": [
+        {
+          "context": "check-max|fresh|base-control|0|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|base-control|1|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|base-control|0|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|base-control|1|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|base-control|0|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|fresh|base-control|1|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|fresh|candidate|0|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|candidate|1|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|candidate|0|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|candidate|1|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|candidate|0|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|fresh|candidate|1|head|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|fresh|head-control|0|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|head-control|1|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|head-control|0|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|head-control|1|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|head-control|0|head|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|fresh|head-control|1|head|timing|primary|after",
+          "count": 24
+        }
+      ]
+    },
+    {
+      "name": "measurements/retained/blobs/sha256/bb9afb14970d6895635802450e463cb09a51f43f2c9d6a5b7285dd947c010a3b",
+      "bytes": 242520,
+      "sha256": "bb9afb14970d6895635802450e463cb09a51f43f2c9d6a5b7285dd947c010a3b",
+      "fields": [
+        "version",
+        "root",
+        "packageJsons",
+        "missingPackageJsons",
+        "fileNames",
+        "fileInfos",
+        "fileIdsList",
+        "options",
+        "referencedMap",
+        "semanticDiagnosticsPerFile",
+        "affectedFilesPendingEmit"
+      ],
+      "fileNames": 408,
+      "options": {
+        "jsx": 1,
+        "module": 99,
+        "noUncheckedSideEffectImports": false,
+        "skipLibCheck": true,
+        "strict": true,
+        "target": 99,
+        "tsBuildInfoFile": "./tsconfig.shard0.tsbuildinfo"
+      },
+      "uses": [
+        {
+          "context": "check-max|fresh|base-control|0|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|base-control|1|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|base-control|0|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|base-control|1|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|base-control|0|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|fresh|base-control|1|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|fresh|candidate|0|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|candidate|1|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|candidate|0|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|candidate|1|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|candidate|0|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|fresh|candidate|1|head|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|fresh|head-control|0|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|head-control|1|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|head-control|0|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|head-control|1|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|head-control|0|head|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|fresh|head-control|1|head|timing|primary|after",
+          "count": 24
+        }
+      ]
+    },
+    {
+      "name": "measurements/retained/blobs/sha256/c49c9b41a4b273f5d766a317f5bc566d67288f2c99c8a0a27c478c185ffa965e",
+      "bytes": 101158,
+      "sha256": "c49c9b41a4b273f5d766a317f5bc566d67288f2c99c8a0a27c478c185ffa965e",
+      "fields": [
+        "version",
+        "root",
+        "packageJsons",
+        "missingPackageJsons",
+        "fileNames",
+        "fileInfos",
+        "fileIdsList",
+        "options",
+        "referencedMap",
+        "semanticDiagnosticsPerFile",
+        "affectedFilesPendingEmit"
+      ],
+      "fileNames": 206,
+      "options": {
+        "jsx": 1,
+        "module": 99,
+        "noUncheckedSideEffectImports": false,
+        "skipLibCheck": true,
+        "strict": true,
+        "target": 99,
+        "tsBuildInfoFile": "./tsconfig.shard1.tsbuildinfo"
+      },
+      "uses": [
+        {
+          "context": "check-max|primed|base-control|0|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|base-control|0|base|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|base-control|0|base|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|base-control|0|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|base-control|0|base|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|base-control|0|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|timing|primary|after",
+          "count": 24
+        }
+      ]
+    },
+    {
+      "name": "measurements/retained/blobs/sha256/ca1826cb8a2115ebc13cd07f5d2f6f3bde58f03a2fbb2e5e9b3705f896c24957",
+      "bytes": 108277,
+      "sha256": "ca1826cb8a2115ebc13cd07f5d2f6f3bde58f03a2fbb2e5e9b3705f896c24957",
+      "fields": [
+        "version",
+        "root",
+        "packageJsons",
+        "missingPackageJsons",
+        "fileNames",
+        "fileInfos",
+        "fileIdsList",
+        "options",
+        "referencedMap",
+        "semanticDiagnosticsPerFile",
+        "affectedFilesPendingEmit"
+      ],
+      "fileNames": 207,
+      "options": {
+        "jsx": 1,
+        "module": 99,
+        "noUncheckedSideEffectImports": false,
+        "skipLibCheck": true,
+        "strict": true,
+        "target": 99,
+        "tsBuildInfoFile": "./tsconfig.shard5.tsbuildinfo"
+      },
+      "uses": [
+        {
+          "context": "check-max|primed|base-control|0|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|base-control|0|base|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|base-control|0|base|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|base-control|0|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|base-control|0|base|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|base-control|0|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|timing|primary|after",
+          "count": 24
+        }
+      ]
+    },
+    {
+      "name": "measurements/retained/blobs/sha256/e295a8f92af3ba7204349f034300e948cccb72fb2e71d6cf0c3f5a8bbed4758b",
+      "bytes": 242000,
+      "sha256": "e295a8f92af3ba7204349f034300e948cccb72fb2e71d6cf0c3f5a8bbed4758b",
+      "fields": [
+        "version",
+        "root",
+        "packageJsons",
+        "missingPackageJsons",
+        "fileNames",
+        "fileInfos",
+        "fileIdsList",
+        "options",
+        "referencedMap",
+        "semanticDiagnosticsPerFile",
+        "affectedFilesPendingEmit"
+      ],
+      "fileNames": 408,
+      "options": {
+        "jsx": 1,
+        "module": 99,
+        "noUncheckedSideEffectImports": false,
+        "skipLibCheck": true,
+        "strict": true,
+        "target": 99,
+        "tsBuildInfoFile": "./tsconfig.shard0.tsbuildinfo"
+      },
+      "uses": [
+        {
+          "context": "check-max|primed|base-control|0|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|base-control|0|base|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|base-control|0|base|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|base-control|0|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|base-control|0|base|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|base-control|0|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|base-control|1|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|candidate|0|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|candidate|1|head|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|prime|primary|before",
+          "count": 1
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|rss|primary|before",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|head-control|0|head|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|timing|primary|before",
+          "count": 24
+        },
+        {
+          "context": "check-max|primed|head-control|1|head|timing|primary|after",
+          "count": 24
+        }
+      ]
+    },
+    {
+      "name": "measurements/retained/blobs/sha256/ee10299877421d27c253d0c93638b96a58c946912831776109d4f3c2e06fe169",
+      "bytes": 108797,
+      "sha256": "ee10299877421d27c253d0c93638b96a58c946912831776109d4f3c2e06fe169",
+      "fields": [
+        "version",
+        "root",
+        "packageJsons",
+        "missingPackageJsons",
+        "fileNames",
+        "fileInfos",
+        "fileIdsList",
+        "options",
+        "referencedMap",
+        "semanticDiagnosticsPerFile",
+        "affectedFilesPendingEmit"
+      ],
+      "fileNames": 207,
+      "options": {
+        "jsx": 1,
+        "module": 99,
+        "noUncheckedSideEffectImports": false,
+        "skipLibCheck": true,
+        "strict": true,
+        "target": 99,
+        "tsBuildInfoFile": "./tsconfig.shard5.tsbuildinfo"
+      },
+      "uses": [
+        {
+          "context": "check-max|fresh|base-control|0|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|base-control|1|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|base-control|0|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|base-control|1|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|base-control|0|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|fresh|base-control|1|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|fresh|candidate|0|base|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|candidate|1|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|candidate|0|base|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|candidate|1|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|candidate|0|base|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|fresh|candidate|1|head|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|fresh|head-control|0|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|head-control|1|head|prime|primary|after",
+          "count": 2
+        },
+        {
+          "context": "check-max|fresh|head-control|0|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|head-control|1|head|rss|primary|after",
+          "count": 12
+        },
+        {
+          "context": "check-max|fresh|head-control|0|head|timing|primary|after",
+          "count": 24
+        },
+        {
+          "context": "check-max|fresh|head-control|1|head|timing|primary|after",
+          "count": 24
+        }
+      ]
+    }
+  ],
+  "generatedOrConfigurationNamedMembers": [
+    {
+      "name": "correctness-input/unpacked/control-evidence/protocol/tsconfig.json",
+      "bytes": 156,
+      "sha256": "0df5648ade2ee3847d5a63c280653e21f54e352aa70931f7db15c201f44117c5"
+    },
+    {
+      "name": "driver/tsconfig.json",
+      "bytes": 191,
+      "sha256": "3a6d8f1cd02a0fc74b539f8374d1b709ce7128aba0ba143e10ad9aebb21c8e4a"
+    },
+    {
+      "name": "preflight/check-1/base/check-gate-plants/componentProp/tsconfig.json",
+      "bytes": 411,
+      "sha256": "007a565fb5f55bcc4962451f3fcd73c74329cb5e0b37766e9adaf73f93ae1a2f"
+    },
+    {
+      "name": "preflight/check-1/base/check-gate-plants/script/tsconfig.json",
+      "bytes": 411,
+      "sha256": "007a565fb5f55bcc4962451f3fcd73c74329cb5e0b37766e9adaf73f93ae1a2f"
+    },
+    {
+      "name": "preflight/check-1/base/check-gate-plants/templateEvent/tsconfig.json",
+      "bytes": 411,
+      "sha256": "007a565fb5f55bcc4962451f3fcd73c74329cb5e0b37766e9adaf73f93ae1a2f"
+    },
+    {
+      "name": "preflight/check-1/base/check-gate-plants/templateProp/tsconfig.json",
+      "bytes": 411,
+      "sha256": "007a565fb5f55bcc4962451f3fcd73c74329cb5e0b37766e9adaf73f93ae1a2f"
+    },
+    {
+      "name": "preflight/check-1/base/full-corpus/tsconfig.json",
+      "bytes": 398,
+      "sha256": "9a0039370e5fcbb868a655c7cac0ef21d42140104385005f55691d4b127f5d75"
+    },
+    {
+      "name": "preflight/check-1/base/full-corpus-gate-plant/tsconfig.json",
+      "bytes": 426,
+      "sha256": "1dacf82fcba881ee7aa72ec476d54d334addf2c5ad3ef1bcc30113469a99d5f9"
+    },
+    {
+      "name": "preflight/check-1/head/check-gate-plants/componentProp/tsconfig.json",
+      "bytes": 411,
+      "sha256": "007a565fb5f55bcc4962451f3fcd73c74329cb5e0b37766e9adaf73f93ae1a2f"
+    },
+    {
+      "name": "preflight/check-1/head/check-gate-plants/script/tsconfig.json",
+      "bytes": 411,
+      "sha256": "007a565fb5f55bcc4962451f3fcd73c74329cb5e0b37766e9adaf73f93ae1a2f"
+    },
+    {
+      "name": "preflight/check-1/head/check-gate-plants/templateEvent/tsconfig.json",
+      "bytes": 411,
+      "sha256": "007a565fb5f55bcc4962451f3fcd73c74329cb5e0b37766e9adaf73f93ae1a2f"
+    },
+    {
+      "name": "preflight/check-1/head/check-gate-plants/templateProp/tsconfig.json",
+      "bytes": 411,
+      "sha256": "007a565fb5f55bcc4962451f3fcd73c74329cb5e0b37766e9adaf73f93ae1a2f"
+    },
+    {
+      "name": "preflight/check-1/head/full-corpus/tsconfig.json",
+      "bytes": 398,
+      "sha256": "9a0039370e5fcbb868a655c7cac0ef21d42140104385005f55691d4b127f5d75"
+    },
+    {
+      "name": "preflight/check-1/head/full-corpus-gate-plant/tsconfig.json",
+      "bytes": 426,
+      "sha256": "1dacf82fcba881ee7aa72ec476d54d334addf2c5ad3ef1bcc30113469a99d5f9"
+    },
+    {
+      "name": "preflight/check-1-advisory/base/check-gate-plants/componentProp/tsconfig.json",
+      "bytes": 411,
+      "sha256": "007a565fb5f55bcc4962451f3fcd73c74329cb5e0b37766e9adaf73f93ae1a2f"
+    },
+    {
+      "name": "preflight/check-1-advisory/base/check-gate-plants/script/tsconfig.json",
+      "bytes": 411,
+      "sha256": "007a565fb5f55bcc4962451f3fcd73c74329cb5e0b37766e9adaf73f93ae1a2f"
+    },
+    {
+      "name": "preflight/check-1-advisory/base/check-gate-plants/templateEvent/tsconfig.json",
+      "bytes": 411,
+      "sha256": "007a565fb5f55bcc4962451f3fcd73c74329cb5e0b37766e9adaf73f93ae1a2f"
+    },
+    {
+      "name": "preflight/check-1-advisory/base/check-gate-plants/templateProp/tsconfig.json",
+      "bytes": 411,
+      "sha256": "007a565fb5f55bcc4962451f3fcd73c74329cb5e0b37766e9adaf73f93ae1a2f"
+    },
+    {
+      "name": "preflight/check-1-advisory/base/full-corpus/tsconfig.json",
+      "bytes": 398,
+      "sha256": "9a0039370e5fcbb868a655c7cac0ef21d42140104385005f55691d4b127f5d75"
+    },
+    {
+      "name": "preflight/check-1-advisory/base/full-corpus-gate-plant/tsconfig.json",
+      "bytes": 426,
+      "sha256": "1dacf82fcba881ee7aa72ec476d54d334addf2c5ad3ef1bcc30113469a99d5f9"
+    },
+    {
+      "name": "preflight/check-1-advisory/head/check-gate-plants/componentProp/tsconfig.json",
+      "bytes": 411,
+      "sha256": "007a565fb5f55bcc4962451f3fcd73c74329cb5e0b37766e9adaf73f93ae1a2f"
+    },
+    {
+      "name": "preflight/check-1-advisory/head/check-gate-plants/script/tsconfig.json",
+      "bytes": 411,
+      "sha256": "007a565fb5f55bcc4962451f3fcd73c74329cb5e0b37766e9adaf73f93ae1a2f"
+    },
+    {
+      "name": "preflight/check-1-advisory/head/check-gate-plants/templateEvent/tsconfig.json",
+      "bytes": 411,
+      "sha256": "007a565fb5f55bcc4962451f3fcd73c74329cb5e0b37766e9adaf73f93ae1a2f"
+    },
+    {
+      "name": "preflight/check-1-advisory/head/check-gate-plants/templateProp/tsconfig.json",
+      "bytes": 411,
+      "sha256": "007a565fb5f55bcc4962451f3fcd73c74329cb5e0b37766e9adaf73f93ae1a2f"
+    },
+    {
+      "name": "preflight/check-1-advisory/head/full-corpus/tsconfig.json",
+      "bytes": 398,
+      "sha256": "9a0039370e5fcbb868a655c7cac0ef21d42140104385005f55691d4b127f5d75"
+    },
+    {
+      "name": "preflight/check-1-advisory/head/full-corpus-gate-plant/tsconfig.json",
+      "bytes": 426,
+      "sha256": "1dacf82fcba881ee7aa72ec476d54d334addf2c5ad3ef1bcc30113469a99d5f9"
+    },
+    {
+      "name": "preflight/check-max/base/check-gate-plants/componentProp/tsconfig.json",
+      "bytes": 411,
+      "sha256": "007a565fb5f55bcc4962451f3fcd73c74329cb5e0b37766e9adaf73f93ae1a2f"
+    },
+    {
+      "name": "preflight/check-max/base/check-gate-plants/script/tsconfig.json",
+      "bytes": 411,
+      "sha256": "007a565fb5f55bcc4962451f3fcd73c74329cb5e0b37766e9adaf73f93ae1a2f"
+    },
+    {
+      "name": "preflight/check-max/base/check-gate-plants/templateEvent/tsconfig.json",
+      "bytes": 411,
+      "sha256": "007a565fb5f55bcc4962451f3fcd73c74329cb5e0b37766e9adaf73f93ae1a2f"
+    },
+    {
+      "name": "preflight/check-max/base/check-gate-plants/templateProp/tsconfig.json",
+      "bytes": 411,
+      "sha256": "007a565fb5f55bcc4962451f3fcd73c74329cb5e0b37766e9adaf73f93ae1a2f"
+    },
+    {
+      "name": "preflight/check-max/base/full-corpus/tsconfig.json",
+      "bytes": 398,
+      "sha256": "9a0039370e5fcbb868a655c7cac0ef21d42140104385005f55691d4b127f5d75"
+    },
+    {
+      "name": "preflight/check-max/base/full-corpus-gate-plant/tsconfig.json",
+      "bytes": 426,
+      "sha256": "1dacf82fcba881ee7aa72ec476d54d334addf2c5ad3ef1bcc30113469a99d5f9"
+    },
+    {
+      "name": "preflight/check-max/head/check-gate-plants/componentProp/tsconfig.json",
+      "bytes": 411,
+      "sha256": "007a565fb5f55bcc4962451f3fcd73c74329cb5e0b37766e9adaf73f93ae1a2f"
+    },
+    {
+      "name": "preflight/check-max/head/check-gate-plants/script/tsconfig.json",
+      "bytes": 411,
+      "sha256": "007a565fb5f55bcc4962451f3fcd73c74329cb5e0b37766e9adaf73f93ae1a2f"
+    },
+    {
+      "name": "preflight/check-max/head/check-gate-plants/templateEvent/tsconfig.json",
+      "bytes": 411,
+      "sha256": "007a565fb5f55bcc4962451f3fcd73c74329cb5e0b37766e9adaf73f93ae1a2f"
+    },
+    {
+      "name": "preflight/check-max/head/check-gate-plants/templateProp/tsconfig.json",
+      "bytes": 411,
+      "sha256": "007a565fb5f55bcc4962451f3fcd73c74329cb5e0b37766e9adaf73f93ae1a2f"
+    },
+    {
+      "name": "preflight/check-max/head/full-corpus/tsconfig.json",
+      "bytes": 398,
+      "sha256": "9a0039370e5fcbb868a655c7cac0ef21d42140104385005f55691d4b127f5d75"
+    },
+    {
+      "name": "preflight/check-max/head/full-corpus-gate-plant/tsconfig.json",
+      "bytes": 426,
+      "sha256": "1dacf82fcba881ee7aa72ec476d54d334addf2c5ad3ef1bcc30113469a99d5f9"
+    }
+  ],
+  "limitations": [
+    "Native file-info versions are retained opaque values, not recomputed input-byte hashes.",
+    "Archive membership does not reconstruct cleaned materialized generated input bytes.",
+    "GNU outer maximum RSS cannot attribute memory to parent versus native children."
+  ]
+}

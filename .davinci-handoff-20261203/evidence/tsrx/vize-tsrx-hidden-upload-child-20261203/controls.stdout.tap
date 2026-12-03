@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: real unreadable early member leaves later raw stdout/status in the configured supplemental upload tree
+ok 1 - real unreadable early member leaves later raw stdout/status in the configured supplemental upload tree
+  ---
+  duration_ms: 153.36775
+  type: 'test'
+  ...
+# Subtest: readable fallback records missing roots and refuses leaf/ancestor links while retaining a later readable sibling
+ok 2 - readable fallback records missing roots and refuses leaf/ancestor links while retaining a later readable sibling
+  ---
+  duration_ms: 7.55275
+  type: 'test'
+  ...
+# Subtest: expired readable recovery stops before new traversal or copies and preserves originals
+ok 3 - expired readable recovery stops before new traversal or copies and preserves originals
+  ---
+  duration_ms: 0.795708
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 260.200041

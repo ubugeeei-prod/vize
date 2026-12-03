@@ -1,0 +1,714 @@
+{
+  "schema": 1,
+  "observedAtUtc": "2026-12-03T03:28:24.185Z",
+  "scope": "Final pre-push/read-only freeze verification; no Rust/native/Actions execution",
+  "driver": {
+    "head": "21f8eb177f5b6c68bb21147a98c02b2da5be9b32",
+    "tree": "8387a3e97c19da3e6ed798f769bbafcb0f86823c",
+    "branch": "test/tsrx-owned-observer-lifecycle-20261203",
+    "worktree": "/private/tmp/vize-davinci-tsrx-cli-driver-20261203",
+    "workflow": ".github/workflows/pr-performance-observation.yml",
+    "workflowSha256": "b84a5ff13b5431f9e25944a1006005e302454da018cab2cd5a27073c841ab178",
+    "plan": {
+      "path": "tools/benchmarks/tsrx-owned-observer-plan.json",
+      "sha256": "8622b90a4719e8e0952aa977e1b9a4dbb204047ddef0f9674a7921ff29dbbe66",
+      "basePlanSha256": "31cc4c70d0a85305400a362bf8baec5dcccd761ece165c8a000ab2305a45f29a"
+    }
+  },
+  "pair": {
+    "base": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+    "head": "5194bd36ce3e19b2d42041028095b97b40ab7ee3",
+    "source": {
+      "base": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+      "baseTree": "f3acb5eab85933160eafb049f044261ac3e4e519",
+      "head": "5194bd36ce3e19b2d42041028095b97b40ab7ee3",
+      "headTree": "c51d73c7ad58ad9306724da6bd0ab92b1a981682",
+      "reviewedProduct": "c8181ca219271e14c091061c7e6c513f425ede4e",
+      "productPaths": [
+        "crates/vize/src/commands/build/runner/compile/tsrx.rs",
+        "davinci/vize_l4/src/lang/tsrx/component.rs",
+        "davinci/vize_l4/src/lang/tsrx/dom.rs",
+        "davinci/vize_l4/src/lang/tsrx/names.rs",
+        "davinci/vize_l4/src/lang/tsrx/props.rs",
+        "davinci/vize_l4/src/lang/tsrx/tests.rs",
+        "davinci/vize_l4/src/targets/dom/artifact/vfor/host.rs",
+        "davinci/vize_l4/tests/tsrx_dom.rs",
+        "tests/_fixtures/tsrx/mount/empty-fragments.dom.ts",
+        "tests/_fixtures/tsrx/mount/empty-fragments.tsrx",
+        "tests/_fixtures/tsrx/mount/mount.json",
+        "tests/_fixtures/tsrx/reference.json"
+      ],
+      "productDiffSha256": "a3888429ab238c9cb64d5dc17b6322829c39ea22c6cec615ede044555fecd00d",
+      "locks": [
+        {
+          "path": "Cargo.lock",
+          "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941"
+        },
+        {
+          "path": "crates/vize_incremental/providers/graph/Cargo.lock",
+          "sha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282"
+        },
+        {
+          "path": "editors/vscode/pnpm-lock.yaml",
+          "sha256": "d222fbd1af4ca40653fb6866696fc7c7647448434e71bf06ba8014e2d447853f"
+        },
+        {
+          "path": "editors/zed/Cargo.lock",
+          "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726"
+        },
+        {
+          "path": "flake.lock",
+          "sha256": "ab48a608864f08ede00dbfdbf1cdcdbb6c2f17bc1bab2606c745e23d412dd37a"
+        },
+        {
+          "path": "npm/builder/babel/test/hosts/fixtures/babel7/package-lock.json",
+          "sha256": "9c0c2b54c31e9de7cd32e48b31cc373c0f8b19361ce2e5d5ac2346db768ef686"
+        },
+        {
+          "path": "npm/builder/babel/test/hosts/fixtures/babel8/package-lock.json",
+          "sha256": "33a658306eb6333c7fc26c1d9503a43b309c0b99a8f5ca21e2279e5a06f9221e"
+        },
+        {
+          "path": "npm/builder/babel/test/runtime/fixtures/vapor-rc11/package-lock.json",
+          "sha256": "2353ea3430fb25b92f1102d31e2e91d1f22e1bbf0f31e78ca16323b7706f12b6"
+        },
+        {
+          "path": "npm/builder/babel/test/runtime/fixtures/vapor-rc9/package-lock.json",
+          "sha256": "ec271e4225c629d237e52fd07ad45c6da8906455107adc65c1149e847e753f68"
+        },
+        {
+          "path": "npm/builder/babel/test/runtime/fixtures/vdom/package-lock.json",
+          "sha256": "9a9cef412dec260cba4f83a5b21df8a5180e380d0b3c30ccd8f2f4fc2da7af42"
+        },
+        {
+          "path": "npm/builder/vite/type-tests/plugin-vue/package-lock.json",
+          "sha256": "e818ccdc70a3c4e25924be74b10494da293841f6e361e3b27d386cfac2da3730"
+        },
+        {
+          "path": "npm/fresco-native/pnpm-lock.yaml",
+          "sha256": "eabcb5d873ad91199b9c11ce749d16eff78206b84b8790c1695366f9653c4732"
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "sha256": "8e9f959f88ed2282b9fbb22a38798dfad949f8e948a55d65a75ecec75fbdcb4d"
+        },
+        {
+          "path": "tests/_fixtures/_projects/lint-dependencies/naive-ui/pnpm-lock.yaml",
+          "sha256": "7f0f6e0d0c442e60ab7cca2f2ed15d0cb0089e08c6a13facd359725cd3f957c6"
+        },
+        {
+          "path": "tests/_fixtures/_projects/lint-dependencies/npmx.dev/pnpm-lock.yaml",
+          "sha256": "6cdfe35228adac418da3832edec9a3c3a82430202799fadb55d87e9466ed46c5"
+        },
+        {
+          "path": "tests/_fixtures/_projects/native-config-loader-vite7/package-lock.json",
+          "sha256": "1297c2475087882110122d70fa54c29f845357d01ffef7e141735b984d4d61c8"
+        },
+        {
+          "path": "tests/_fixtures/_projects/nuxt-critical-css-build/package-lock.json",
+          "sha256": "1b8dd3ebddbd3f8b8fce43a3c248414bce3930e0f5f30ae561f577376d15bc00"
+        },
+        {
+          "path": "tests/_fixtures/_projects/nuxt-dev-ssr-style/package-lock.json",
+          "sha256": "303503476b9efca14665fdbc2cffca7f9425a7ebdab92249c46e4d6abd7e56b6"
+        },
+        {
+          "path": "tests/_fixtures/_projects/nuxt-scoped-style-build/package-lock.json",
+          "sha256": "2ad36007836fe89240ab24f80c2ecbb968de662617a4b49d4b8b1aaaf85a2411"
+        },
+        {
+          "path": "tests/_fixtures/_projects/vitest-project-extends/package-lock.json",
+          "sha256": "6a973c9c26cb0168fa2ab496adc879edff7b19a3a9baf7c94cecde175d0dc266"
+        },
+        {
+          "path": "tests/_fixtures/_projects/vize-style-relative-imports-host/package-lock.json",
+          "sha256": "61356cd3b7bb78682a22bf131b34ff92135647c92a449e751dbc13010ec1c865"
+        },
+        {
+          "path": "tests/_fixtures/_projects/vue-router-define-page/package-lock.json",
+          "sha256": "8d0f3d6e4665a2ccdb12263f7ba100f95a93644eefd61ff58f809e5287592201"
+        },
+        {
+          "path": "tests/_fixtures/differential/typechecker/template-context-undefined-10667/public/pnpm-lock.yaml",
+          "sha256": "bdb14594d5bfc5a12c174995be721d221e99ec413e1042a869d82d2f76a4b4ff"
+        },
+        {
+          "path": "tests/_fixtures/differential/typechecker/zero-argument-slot-constructor-11013/real-project/provider/package-lock.json",
+          "sha256": "9ca03c3cb103e1ff8d0a8c633145a743a056f21c5a0be56fa633a19541ab5256"
+        },
+        {
+          "path": "tests/_fixtures/performance/lsp-dual-server/provider/pnpm-lock.yaml",
+          "sha256": "5f1dc87891310fdb752ccc562e8811b4da1ba96d5dc666b551efd4d92bff927e"
+        },
+        {
+          "path": "tests/external-consumers/armature-tokenizer/baseline/Cargo.lock",
+          "sha256": "b08b8629d9f0c7cac572624e431cd3a5b2d4f7c861320fbff00191da6f90248f"
+        },
+        {
+          "path": "tests/formal/creusot/Cargo.lock",
+          "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
+        },
+        {
+          "path": "tests/package-lock.json",
+          "sha256": "4555e4e6f2f7207860bba2a587e807b37e9cbc0c0dcc7c6a28f5df96ce31a689"
+        },
+        {
+          "path": "tools/benchmarks/fixtures/vue-benchmarks-current-typecheck-provider/package-lock.json",
+          "sha256": "50e9d7f7ea648ed7d5607473723ca85ad713b9984ddaa7e3099aa87453758922"
+        },
+        {
+          "path": "tools/benchmarks/nuxt-app/package-lock.json",
+          "sha256": "98030909804b61f79a05fc92422ce890d57358d1233f0c7c99745bd16ad8686f"
+        },
+        {
+          "path": "tools/benchmarks/results/portable-public-darwin/package-lock.json",
+          "sha256": "eda026de5cfabf5c0517910fb13122da88f1dfe790d7fe2b1b25c5816d2c2e20"
+        },
+        {
+          "path": "tools/benchmarks/results/portable-public-linux/package-lock.json",
+          "sha256": "eda026de5cfabf5c0517910fb13122da88f1dfe790d7fe2b1b25c5816d2c2e20"
+        },
+        {
+          "path": "tools/benchmarks/results/portable-public-win32/package-lock.json",
+          "sha256": "eda026de5cfabf5c0517910fb13122da88f1dfe790d7fe2b1b25c5816d2c2e20"
+        },
+        {
+          "path": "tools/benchmarks/typecheck-corpora/package-lock.json",
+          "sha256": "48b1ab8b87b31b4aa69900d9517a94ddcf6006ee8e08d749a65f2c05102d2da9"
+        },
+        {
+          "path": "tools/benchmarks/typecheck-hosts-tsrs-0.23/package-lock.json",
+          "sha256": "eb3a54fa09352c25a4cde0d81411e8540774bb28495b137a06f9c4cd7237cd6e"
+        },
+        {
+          "path": "tools/benchmarks/typecheck-hosts/package-lock.json",
+          "sha256": "a8079fa5b58f56ba91651d4cc258ffa79e78011d1d5d912032e9eed2cc1d9c4c"
+        },
+        {
+          "path": "tools/nix/creusot/flake.lock",
+          "sha256": "7ae5389b5217d75a9f3a1903534237b0732f378da7a7cd7acad44439c6fa8b4e"
+        },
+        {
+          "path": "tools/support/compat/nuxt/fixtures/live-edits/package-lock.json",
+          "sha256": "eaa13c08277a8f7a48ccf94168edcc17e5b18fa8902a9f1dbb233561524c0450"
+        },
+        {
+          "path": "tools/support/compat/nuxt/fixtures/nuxt-component-modes/package-lock.json",
+          "sha256": "78bae399196a4afb144e7419cde572c3ce6a552098c60a763d0df98d692ab69b"
+        },
+        {
+          "path": "tools/support/compat/nuxt/fixtures/nuxt2-bridge-module-build/package-lock.json",
+          "sha256": "bbfaac7751288c52026f2a066c7d3b88be520a6173a8940bd29156752d5ffb58"
+        },
+        {
+          "path": "tools/support/compat/nuxt/fixtures/nuxt2-module-build/package-lock.json",
+          "sha256": "57065f4a59570374a4a24d626ca895b6a0fd50cc9b1befa460785285e1237bab"
+        },
+        {
+          "path": "tools/support/compat/nuxt/fixtures/nuxt3-module-build/package-lock.json",
+          "sha256": "1a9f41b0dca1237fa994879b7dcd5a809b87fe65cc79cd70a918d1d0503b3a39"
+        },
+        {
+          "path": "tools/support/compat/nuxt/fixtures/nuxt5-dev-runtime/package-lock.json",
+          "sha256": "24350323b034f09c82e747aae7c5f0149e4b0799a92569e0099f4ab16e718442"
+        },
+        {
+          "path": "tools/support/compat/nuxt/fixtures/nuxt5-runtime-build/package-lock.json",
+          "sha256": "24350323b034f09c82e747aae7c5f0149e4b0799a92569e0099f4ab16e718442"
+        },
+        {
+          "path": "tools/support/compat/nuxt/fixtures/vite-relative-glob/package-lock.json",
+          "sha256": "58afc51c2d16e939f7511bd6fa5165b77cd4dd1c43db887494287736d4d0e9cd"
+        },
+        {
+          "path": "tools/support/compat/parcel/fixtures/host/package-lock.json",
+          "sha256": "15b26b255eb0c14772a9895c1c04b075407b4dc163721080477378b5f73fc30e"
+        },
+        {
+          "path": "tools/support/compat/vitest/fixtures/fs-module-cache/package-lock.json",
+          "sha256": "e3778992ebde25d0bceabaa750b8edd7c48b1636397d72219df3dec0c5147d5b"
+        },
+        {
+          "path": "tools/support/compat/void/fixtures/void-vue/package-lock.json",
+          "sha256": "143690b9e6156be78a7a776c87cb1f8a4230199c03bcb5aee185185f0f8a6033"
+        },
+        {
+          "path": "tools/support/compat/vuefes/fixtures/app-component-order/package-lock.json",
+          "sha256": "209e289eda162dc6e06b6bef3d0933b601ca612c4970bab7b558dffc90e5ea6a"
+        },
+        {
+          "path": "tools/support/compat/vuefes/fixtures/heading-cascade/package-lock.json",
+          "sha256": "e6f3d46e05371ad46280be21bebf2abaebd02db153a5763b2597ed0638522eb5"
+        }
+      ],
+      "productDiffRecipe": "git diff --binary --full-index base head",
+      "causalRepair": {
+        "parent": "9d1db133a8ad824e3f95d47a8d299ff65d2cbeb9",
+        "source": "b6bd0f8c220acd8588100eaced70e4cc577d70c5",
+        "tree": "fc7511239bcd2fceffa35cc140fdeffbf0851d1f",
+        "changedPath": "davinci/vize_l4/src/lang/tsrx/dom.rs",
+        "delta": "only prepared.into_iter() to prepared.drain(..)",
+        "oldHeld": true
+      },
+      "borrowedNamesRepair": {
+        "parent": "b6bd0f8c220acd8588100eaced70e4cc577d70c5",
+        "source": "5194bd36ce3e19b2d42041028095b97b40ab7ee3",
+        "tree": "c51d73c7ad58ad9306724da6bd0ab92b1a981682",
+        "changedPaths": [
+          "davinci/vize_l4/src/lang/tsrx/dom.rs",
+          "davinci/vize_l4/src/lang/tsrx/names.rs"
+        ],
+        "delta": "restore renders(Names,String); borrow retained reads→tags solely for final generated-name membership; free()/bindings()/program name traversal unchanged",
+        "independentSourceReviewSha256": "c2dff29c55338cebad2821bcb00247025ba8a2e5bc79aff42287875ae1a7489f",
+        "allocationExpectation": "removes source-level24byte retained free Vec from each render item and used Vec extension; actual5194 allocation/layout/performance UNQUALIFIED",
+        "oldHeld": true
+      }
+    },
+    "forwardSha256": "a3888429ab238c9cb64d5dc17b6322829c39ea22c6cec615ede044555fecd00d",
+    "inverseSha256": "7625ea065a09636dd58a3a784d73ca7b5c761aeeab7a762511df2aec4929dfdb",
+    "exactPathClosure": true,
+    "all50Locks": [
+      {
+        "path": "Cargo.lock",
+        "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941"
+      },
+      {
+        "path": "crates/vize_incremental/providers/graph/Cargo.lock",
+        "sha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282"
+      },
+      {
+        "path": "editors/vscode/pnpm-lock.yaml",
+        "sha256": "d222fbd1af4ca40653fb6866696fc7c7647448434e71bf06ba8014e2d447853f"
+      },
+      {
+        "path": "editors/zed/Cargo.lock",
+        "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726"
+      },
+      {
+        "path": "flake.lock",
+        "sha256": "ab48a608864f08ede00dbfdbf1cdcdbb6c2f17bc1bab2606c745e23d412dd37a"
+      },
+      {
+        "path": "npm/builder/babel/test/hosts/fixtures/babel7/package-lock.json",
+        "sha256": "9c0c2b54c31e9de7cd32e48b31cc373c0f8b19361ce2e5d5ac2346db768ef686"
+      },
+      {
+        "path": "npm/builder/babel/test/hosts/fixtures/babel8/package-lock.json",
+        "sha256": "33a658306eb6333c7fc26c1d9503a43b309c0b99a8f5ca21e2279e5a06f9221e"
+      },
+      {
+        "path": "npm/builder/babel/test/runtime/fixtures/vapor-rc11/package-lock.json",
+        "sha256": "2353ea3430fb25b92f1102d31e2e91d1f22e1bbf0f31e78ca16323b7706f12b6"
+      },
+      {
+        "path": "npm/builder/babel/test/runtime/fixtures/vapor-rc9/package-lock.json",
+        "sha256": "ec271e4225c629d237e52fd07ad45c6da8906455107adc65c1149e847e753f68"
+      },
+      {
+        "path": "npm/builder/babel/test/runtime/fixtures/vdom/package-lock.json",
+        "sha256": "9a9cef412dec260cba4f83a5b21df8a5180e380d0b3c30ccd8f2f4fc2da7af42"
+      },
+      {
+        "path": "npm/builder/vite/type-tests/plugin-vue/package-lock.json",
+        "sha256": "e818ccdc70a3c4e25924be74b10494da293841f6e361e3b27d386cfac2da3730"
+      },
+      {
+        "path": "npm/fresco-native/pnpm-lock.yaml",
+        "sha256": "eabcb5d873ad91199b9c11ce749d16eff78206b84b8790c1695366f9653c4732"
+      },
+      {
+        "path": "pnpm-lock.yaml",
+        "sha256": "8e9f959f88ed2282b9fbb22a38798dfad949f8e948a55d65a75ecec75fbdcb4d"
+      },
+      {
+        "path": "tests/_fixtures/_projects/lint-dependencies/naive-ui/pnpm-lock.yaml",
+        "sha256": "7f0f6e0d0c442e60ab7cca2f2ed15d0cb0089e08c6a13facd359725cd3f957c6"
+      },
+      {
+        "path": "tests/_fixtures/_projects/lint-dependencies/npmx.dev/pnpm-lock.yaml",
+        "sha256": "6cdfe35228adac418da3832edec9a3c3a82430202799fadb55d87e9466ed46c5"
+      },
+      {
+        "path": "tests/_fixtures/_projects/native-config-loader-vite7/package-lock.json",
+        "sha256": "1297c2475087882110122d70fa54c29f845357d01ffef7e141735b984d4d61c8"
+      },
+      {
+        "path": "tests/_fixtures/_projects/nuxt-critical-css-build/package-lock.json",
+        "sha256": "1b8dd3ebddbd3f8b8fce43a3c248414bce3930e0f5f30ae561f577376d15bc00"
+      },
+      {
+        "path": "tests/_fixtures/_projects/nuxt-dev-ssr-style/package-lock.json",
+        "sha256": "303503476b9efca14665fdbc2cffca7f9425a7ebdab92249c46e4d6abd7e56b6"
+      },
+      {
+        "path": "tests/_fixtures/_projects/nuxt-scoped-style-build/package-lock.json",
+        "sha256": "2ad36007836fe89240ab24f80c2ecbb968de662617a4b49d4b8b1aaaf85a2411"
+      },
+      {
+        "path": "tests/_fixtures/_projects/vitest-project-extends/package-lock.json",
+        "sha256": "6a973c9c26cb0168fa2ab496adc879edff7b19a3a9baf7c94cecde175d0dc266"
+      },
+      {
+        "path": "tests/_fixtures/_projects/vize-style-relative-imports-host/package-lock.json",
+        "sha256": "61356cd3b7bb78682a22bf131b34ff92135647c92a449e751dbc13010ec1c865"
+      },
+      {
+        "path": "tests/_fixtures/_projects/vue-router-define-page/package-lock.json",
+        "sha256": "8d0f3d6e4665a2ccdb12263f7ba100f95a93644eefd61ff58f809e5287592201"
+      },
+      {
+        "path": "tests/_fixtures/differential/typechecker/template-context-undefined-10667/public/pnpm-lock.yaml",
+        "sha256": "bdb14594d5bfc5a12c174995be721d221e99ec413e1042a869d82d2f76a4b4ff"
+      },
+      {
+        "path": "tests/_fixtures/differential/typechecker/zero-argument-slot-constructor-11013/real-project/provider/package-lock.json",
+        "sha256": "9ca03c3cb103e1ff8d0a8c633145a743a056f21c5a0be56fa633a19541ab5256"
+      },
+      {
+        "path": "tests/_fixtures/performance/lsp-dual-server/provider/pnpm-lock.yaml",
+        "sha256": "5f1dc87891310fdb752ccc562e8811b4da1ba96d5dc666b551efd4d92bff927e"
+      },
+      {
+        "path": "tests/external-consumers/armature-tokenizer/baseline/Cargo.lock",
+        "sha256": "b08b8629d9f0c7cac572624e431cd3a5b2d4f7c861320fbff00191da6f90248f"
+      },
+      {
+        "path": "tests/formal/creusot/Cargo.lock",
+        "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
+      },
+      {
+        "path": "tests/package-lock.json",
+        "sha256": "4555e4e6f2f7207860bba2a587e807b37e9cbc0c0dcc7c6a28f5df96ce31a689"
+      },
+      {
+        "path": "tools/benchmarks/fixtures/vue-benchmarks-current-typecheck-provider/package-lock.json",
+        "sha256": "50e9d7f7ea648ed7d5607473723ca85ad713b9984ddaa7e3099aa87453758922"
+      },
+      {
+        "path": "tools/benchmarks/nuxt-app/package-lock.json",
+        "sha256": "98030909804b61f79a05fc92422ce890d57358d1233f0c7c99745bd16ad8686f"
+      },
+      {
+        "path": "tools/benchmarks/results/portable-public-darwin/package-lock.json",
+        "sha256": "eda026de5cfabf5c0517910fb13122da88f1dfe790d7fe2b1b25c5816d2c2e20"
+      },
+      {
+        "path": "tools/benchmarks/results/portable-public-linux/package-lock.json",
+        "sha256": "eda026de5cfabf5c0517910fb13122da88f1dfe790d7fe2b1b25c5816d2c2e20"
+      },
+      {
+        "path": "tools/benchmarks/results/portable-public-win32/package-lock.json",
+        "sha256": "eda026de5cfabf5c0517910fb13122da88f1dfe790d7fe2b1b25c5816d2c2e20"
+      },
+      {
+        "path": "tools/benchmarks/typecheck-corpora/package-lock.json",
+        "sha256": "48b1ab8b87b31b4aa69900d9517a94ddcf6006ee8e08d749a65f2c05102d2da9"
+      },
+      {
+        "path": "tools/benchmarks/typecheck-hosts-tsrs-0.23/package-lock.json",
+        "sha256": "eb3a54fa09352c25a4cde0d81411e8540774bb28495b137a06f9c4cd7237cd6e"
+      },
+      {
+        "path": "tools/benchmarks/typecheck-hosts/package-lock.json",
+        "sha256": "a8079fa5b58f56ba91651d4cc258ffa79e78011d1d5d912032e9eed2cc1d9c4c"
+      },
+      {
+        "path": "tools/nix/creusot/flake.lock",
+        "sha256": "7ae5389b5217d75a9f3a1903534237b0732f378da7a7cd7acad44439c6fa8b4e"
+      },
+      {
+        "path": "tools/support/compat/nuxt/fixtures/live-edits/package-lock.json",
+        "sha256": "eaa13c08277a8f7a48ccf94168edcc17e5b18fa8902a9f1dbb233561524c0450"
+      },
+      {
+        "path": "tools/support/compat/nuxt/fixtures/nuxt-component-modes/package-lock.json",
+        "sha256": "78bae399196a4afb144e7419cde572c3ce6a552098c60a763d0df98d692ab69b"
+      },
+      {
+        "path": "tools/support/compat/nuxt/fixtures/nuxt2-bridge-module-build/package-lock.json",
+        "sha256": "bbfaac7751288c52026f2a066c7d3b88be520a6173a8940bd29156752d5ffb58"
+      },
+      {
+        "path": "tools/support/compat/nuxt/fixtures/nuxt2-module-build/package-lock.json",
+        "sha256": "57065f4a59570374a4a24d626ca895b6a0fd50cc9b1befa460785285e1237bab"
+      },
+      {
+        "path": "tools/support/compat/nuxt/fixtures/nuxt3-module-build/package-lock.json",
+        "sha256": "1a9f41b0dca1237fa994879b7dcd5a809b87fe65cc79cd70a918d1d0503b3a39"
+      },
+      {
+        "path": "tools/support/compat/nuxt/fixtures/nuxt5-dev-runtime/package-lock.json",
+        "sha256": "24350323b034f09c82e747aae7c5f0149e4b0799a92569e0099f4ab16e718442"
+      },
+      {
+        "path": "tools/support/compat/nuxt/fixtures/nuxt5-runtime-build/package-lock.json",
+        "sha256": "24350323b034f09c82e747aae7c5f0149e4b0799a92569e0099f4ab16e718442"
+      },
+      {
+        "path": "tools/support/compat/nuxt/fixtures/vite-relative-glob/package-lock.json",
+        "sha256": "58afc51c2d16e939f7511bd6fa5165b77cd4dd1c43db887494287736d4d0e9cd"
+      },
+      {
+        "path": "tools/support/compat/parcel/fixtures/host/package-lock.json",
+        "sha256": "15b26b255eb0c14772a9895c1c04b075407b4dc163721080477378b5f73fc30e"
+      },
+      {
+        "path": "tools/support/compat/vitest/fixtures/fs-module-cache/package-lock.json",
+        "sha256": "e3778992ebde25d0bceabaa750b8edd7c48b1636397d72219df3dec0c5147d5b"
+      },
+      {
+        "path": "tools/support/compat/void/fixtures/void-vue/package-lock.json",
+        "sha256": "143690b9e6156be78a7a776c87cb1f8a4230199c03bcb5aee185185f0f8a6033"
+      },
+      {
+        "path": "tools/support/compat/vuefes/fixtures/app-component-order/package-lock.json",
+        "sha256": "209e289eda162dc6e06b6bef3d0933b601ca612c4970bab7b558dffc90e5ea6a"
+      },
+      {
+        "path": "tools/support/compat/vuefes/fixtures/heading-cascade/package-lock.json",
+        "sha256": "e6f3d46e05371ad46280be21bebf2abaebd02db153a5763b2597ed0638522eb5"
+      }
+    ]
+  },
+  "closure": {
+    "recipes": 72,
+    "shared": 9,
+    "locks": 50,
+    "recipeFiles": {
+      ".github/workflows/pr-performance-observation.yml": "b84a5ff13b5431f9e25944a1006005e302454da018cab2cd5a27073c841ab178",
+      "tests/tooling/fixtures/tsrx-observer/native-cache-7.0.2/clean/.vize-buildinfo/tsconfig.receipt.tsbuildinfo.raw": "40da3cd18f1075ca27d2ea17ce5d42818a525b8967b1cf63194a305cbfc0c723",
+      "tests/tooling/fixtures/tsrx-observer/native-cache-7.0.2/clean/.vize-buildinfo/tsconfig.tsbuildinfo.raw": "e860eda8a17fda053ac7f1e7af3a77febef9d576b6ef8881b7ab749abe6db0fe",
+      "tests/tooling/fixtures/tsrx-observer/native-cache-7.0.2/clean/__vize_helpers.d.ts.raw": "2c0ae45a685c603319b324b5057b278ee216d12e5a5f366ff92c72b6e95409ca",
+      "tests/tooling/fixtures/tsrx-observer/native-cache-7.0.2/clean/__vize_vue_modules.d.ts.raw": "e14058b0c703cd7df25c2b88f9889f993bafb343f51e7f1942192242932d651a",
+      "tests/tooling/fixtures/tsrx-observer/native-cache-7.0.2/clean/full-packet.json.raw": "18d61e0b2660e6d69dd2f4047e157247379843078f84fe0a1640402e9a5d98cf",
+      "tests/tooling/fixtures/tsrx-observer/native-cache-7.0.2/clean/src/App.vue.ts.raw": "ef65bf3fc5147ff06517f88a40eca093522ab67d1d57e7fc17a6e8f28a2c7abc",
+      "tests/tooling/fixtures/tsrx-observer/native-cache-7.0.2/clean/src/libs.ts.raw": "1a03ac72d1bd04f1df514099135d7d5295e506835b092c5a5d6db38be0856ec1",
+      "tests/tooling/fixtures/tsrx-observer/native-cache-7.0.2/clean/tsconfig.json.raw": "1214eab2de44f438b743ff26c674ebaffa2b7ab66b4908fe25ca6a78040a37d9",
+      "tests/tooling/fixtures/tsrx-observer/native-cache-7.0.2/error/tsconfig.receipt.tsbuildinfo.raw": "6a2d0bfda8774d0afd03f06aab5234f2c1996d62af37698f0c7d496bbfb93302",
+      "tests/tooling/fixtures/tsrx-observer/native-cache-7.0.2/error/tsconfig.tsbuildinfo.raw": "e4698cdd948d5cea34a313a77b2e4a16f7293a273fc5136cae72d1c3b2868afd",
+      "tests/tooling/fixtures/tsrx-observer/native-cache-7.0.2/manifest.json": "914479f91c667f0528c75bcdc71add0c41c27e96439928ffdb50edb14708490c",
+      "tests/tooling/tsrx-archive-read-failure.test.ts": "c78ad59d62eb043071658f4846d5690d79ace62cb01c747ca42b257b2ddf1859",
+      "tests/tooling/tsrx-archive-rescue.test.ts": "5a7843be732cb104804aac6d4a0039a2d596ed4fa638226f9e67f4b42ab7ab69",
+      "tests/tooling/tsrx-build-capture.test.ts": "011cf55f61cc8e141a67f053abad777374dafb8b6d5d167a7a764c27e7bacad6",
+      "tests/tooling/tsrx-cache-lifecycle.test.ts": "fdc2e0d98997ba6dd0f50fa15e94a793c9d1e36adaaffb20e6c9fbb0091ae8d6",
+      "tests/tooling/tsrx-capture-fallback.test.ts": "057fd936ceb9988e22021162b0c678da4da9b02bd1097f37166adeef9a9c2b9a",
+      "tests/tooling/tsrx-cli-lint-witness.test.ts": "98a62fe740fdb47ccd1fb36ad590789c626aaf82f1a0b388cfdda9ce2b8e94c9",
+      "tests/tooling/tsrx-cli-protocol.test.ts": "2d24317e1481ba1f4515c091820c832b715e88e827d721d3da838f4839a3656b",
+      "tests/tooling/tsrx-control-outcome.test.ts": "477940244249d46876f1127b21f3b85677a30b023bb726b930a98222f76e7a56",
+      "tests/tooling/tsrx-native-alias-context.test.ts": "1e6e08acfe2104037534becfc45209ae9e64a9c1608d6e29576e744fa050e0b6",
+      "tests/tooling/tsrx-native-cache-retention.test.ts": "716d2cbf7860a1ee4b40cdc861478ecb2bddb915f916171694359ab227585dec",
+      "tests/tooling/tsrx-native-context-fixture.ts": "b1db331927dda07fc9b21a2e18fa629461a45d68d633f7191398824000e68a1e",
+      "tests/tooling/tsrx-native-context.test.ts": "a772831e819e218a76d46b6746194b449129d1cc6ccc76ba19ba15420d3205f1",
+      "tests/tooling/tsrx-observer-budget.test.ts": "4778449c36e906743c660c605c76fde7d1a00c1d3efdccc59f42d20ed53d4fce",
+      "tests/tooling/tsrx-owned-deadline.test.ts": "762fae514ca188ef451d53980840348f1fef00d16f405a4606e0595a74996b0a",
+      "tests/tooling/tsrx-owned-process-fixture.ts": "e7c0dc6354e3d40c83e65010db1586af67bae5110e588d9037d5036a7420f0bd",
+      "tests/tooling/tsrx-owned-process.test.ts": "087cf710a3a32bae02dc0ec525253fe39159ef4589c9845472efdb122e03945b",
+      "tests/tooling/tsrx-qualified-cli.test.ts": "deb742a0553d3c499bdb0a9fd827b3ffec61e94fb62c5dce52080484ce2dd01b",
+      "tests/tooling/tsrx-raw-cache-snapshot.test.ts": "2e60653ae8473799a6335980fcb0e3db4b8dfbb007ab9a87d07f7bbe6386c433",
+      "tests/tooling/tsrx-retained-capture.test.ts": "dc7f523827ab219d85ac190fc81ab42e7a97d865685a85218c5ba07ffaf378d0",
+      "tools/benchmarks/scripts/pr-performance-invocation-cache.ts": "6b3e9fb300ca007ce2cfdea501882f067129f1e7c495db8e06fe4d3fe9a3a3c9",
+      "tools/benchmarks/scripts/pr-performance-observation-evidence.ts": "6425b85ef4d79af2b30d6798ca74ff2aea7f5bf835924b95dd297e876833e0cb",
+      "tools/benchmarks/scripts/tsrx-allocation-profile.rs": "e604698b5b55a4b01514921d1ccc9f2e3fc9a45f26c9668e11a8ff19fdc04d89",
+      "tools/benchmarks/scripts/tsrx-allocation-profile.ts": "8c1e87946e3e79749bdbde8af8a24077681d321bfb76fdc0defa23818e90ae36",
+      "tools/benchmarks/scripts/tsrx-build-capture.ts": "48d59186616a3cbb218528d9a74dda97500ef99e32ac8800de0fc0ca68d27279",
+      "tools/benchmarks/scripts/tsrx-cli-build.ts": "2a128e4f272f5d5b6d84964cab916df8e36284f8ee9714908b1fcae62bf11ce0",
+      "tools/benchmarks/scripts/tsrx-cli-check-probe.ts": "1018b61e35748352340993cae0bfed6e524bdb6ce5f8f1c98b41630053f0dfe0",
+      "tools/benchmarks/scripts/tsrx-cli-invocation.ts": "5a6b2aaedcf71f2391dfb9a28cbc1bb1cad4d25905281cfbb9eb36f33157ba6a",
+      "tools/benchmarks/scripts/tsrx-cli-lint-witness.ts": "77566c43d12cdea6d3c3a64b34d1be0e5ced35e4595f035eb037740db1f7e6ef",
+      "tools/benchmarks/scripts/tsrx-cli-native-cache.ts": "456e713ccf57bbb1db620585dfcc298e7e9331772c6ba04af457f7c57c065a60",
+      "tools/benchmarks/scripts/tsrx-cli-packet.ts": "7c310ebc425be3930853f4347c66855f6d866bf455ce11aa20346fa279286147",
+      "tools/benchmarks/scripts/tsrx-cli-profile.ts": "6de5c972a5c34382ae26f093abeebf760f1886c2078a562d778beff2c412ab7e",
+      "tools/benchmarks/scripts/tsrx-cli-schema.ts": "902a83edbf52c4cdcb7d7b76448d301e671da25a533599b061407f8efa363735",
+      "tools/benchmarks/scripts/tsrx-cli-timing.ts": "4fcd87a6404da2e0bf3febe2844a51a3216f711c1905a53f9deee5cbf957db25",
+      "tools/benchmarks/scripts/tsrx-controller-preflight.ts": "2b543222ed49278e9c656ba2942b05668c284f6eef2abf7f59da323ee7140247",
+      "tools/benchmarks/scripts/tsrx-empty-profile.rs": "933489512ccc60d016e561c94e04072c013705b37a83817eff21e1a88757c9e0",
+      "tools/benchmarks/scripts/tsrx-empty-profile.ts": "8fd8522452606da443a4a576d8c4bc6ce1a0a1220c321dd4b2d7a983a400eae9",
+      "tools/benchmarks/scripts/tsrx-observation/archive-rescue.ts": "5e3e3cbed655e5dd419ff75ab8ea31c8d6c009f8970c0c279fdee360b3dbd009",
+      "tools/benchmarks/scripts/tsrx-observation/cache-lifecycle.ts": "8b032ccb1223a373fc97e12b917f1e1421614ab2933bc40013b303e1fe79ce80",
+      "tools/benchmarks/scripts/tsrx-observation/command.ts": "e3f38c4d7a23f562b6827eaab9203e78e1b4a3b8faedec1c12f512497815ee9f",
+      "tools/benchmarks/scripts/tsrx-observation/control-invocation.ts": "a3f3df36bc76fed9ddfa294d6d07e4540cb619eae2fc901c13811a3f53146c46",
+      "tools/benchmarks/scripts/tsrx-observation/control-outcome.ts": "fd890846273669b91a3fa14d524bd5af5d06d224cac47314731ed16f04876644",
+      "tools/benchmarks/scripts/tsrx-observation/control-source-context.ts": "61d9792728c3586411348bd3fbc9d1990fd6efe9c0beaf6eaa4f52377cdd5786",
+      "tools/benchmarks/scripts/tsrx-observation/native-checked-cache.ts": "1e2963ae0dea58f608e8f3a1353adf0caeb9c771c1a454e1c8b819abbd5e35bf",
+      "tools/benchmarks/scripts/tsrx-observation/native-context-protocol.ts": "6ba717caa9f51c9b1064ddb63921f22f689346e2707dffb17c119bd91626a13e",
+      "tools/benchmarks/scripts/tsrx-observation/native-semantic-state.ts": "d2481022c83e32feaebce10461a8a9a99d71c79d65b13b94a200ab7f4eda8e3c",
+      "tools/benchmarks/scripts/tsrx-observation/native-source-context.ts": "eb50830ac08d66b416cecd13677a98e47607816435de1dd6988a5a937d1ec402",
+      "tools/benchmarks/scripts/tsrx-observation/owned-process-group.ts": "4e5f4c56f72f1c34f6cc0ec08e53aab6fcee5fbd808d48644ac58d61eadcdf15",
+      "tools/benchmarks/scripts/tsrx-observation/phase-driver.ts": "dabd993b5a71d069ce73be0fed60cbe806bbd01382ef15cbf6ee5fbdbd5f7cec",
+      "tools/benchmarks/scripts/tsrx-observation/plan.ts": "66d0a6a1a001cc995e1fa330d4b148ac4efaa9cdbb257d8460f94aa9ca01cda1",
+      "tools/benchmarks/scripts/tsrx-observation/raw-bytes.ts": "dbf65705639915a35a460d3869c5ee32d1da3d00def5448de7011cef26d72579",
+      "tools/benchmarks/scripts/tsrx-observation/raw-cache-snapshot.ts": "bb9d8f914ca776cc2cfea137c36988d757d73f50ea03cc1ffc03e8ddb1d6eb1d",
+      "tools/benchmarks/scripts/tsrx-observation/readable-fallback.ts": "57b665a70b667022824fb2a9da8d1fd1fbcbc3c08113069d39edcda1f8a1b13b",
+      "tools/benchmarks/scripts/tsrx-observation/retained-process-capture.ts": "8cd20f70ae3bce1106fc2befcecd55416d11779465a8d63a2d1c57766e7f2284",
+      "tools/benchmarks/scripts/tsrx-observation/retained-process-guardian.ts": "6174c0d43e52cc589e49fd70b307a2d5545134b3981a68df21b739cb89bee1e9",
+      "tools/benchmarks/scripts/tsrx-observation/schema.ts": "1ccbae941ec024a6ee5865972d62620d2aa7073345f3365383a8cf1ac1d5c647",
+      "tools/benchmarks/scripts/tsrx-observation/work-budget.ts": "77bcc6768bcafb032f21bfc0a7940fcadeb161330f7b6997fffa677e46a975b3",
+      "tools/benchmarks/scripts/tsrx-owned-check-controls.ts": "c5693c1557718c58ab6a2399c08fbfc6c1f75a2419d4550471ee70210682a863",
+      "tools/benchmarks/scripts/tsrx-qualified-cli-parity.ts": "3302ecfce0fe9e52f31463088e23035225dd49193418a4a989420ecb0d8e25d1",
+      "tools/benchmarks/scripts/tsrx-qualified-correctness.ts": "03d9abb8ff37d2f672074cfb7349d7581ac597969126a2aa95de8e9e9d3d7e36",
+      "tools/benchmarks/tsrx-native-context-authority.json": "f3e5fc351d318dc575f48a900280c58cf9ae34a2fe8c3c0f6db47fd71361b738"
+    },
+    "sharedFiles": [
+      {
+        "path": "tools/benchmarks/scripts/pr-performance-build.test.ts",
+        "sha256": "893a495d7dcb1ae0f8719b93b8bac3dda0c79e5e54c49aa9cbeb4741c7a7eae5"
+      },
+      {
+        "path": "tools/benchmarks/scripts/pr-performance-build.ts",
+        "sha256": "79714d22e1295ccfe334d45546816733c4de12d447fe2dc18c472a8eecd5bbe6"
+      },
+      {
+        "path": "tools/benchmarks/scripts/pr-performance-invocation-cache.ts",
+        "sha256": "6b3e9fb300ca007ce2cfdea501882f067129f1e7c495db8e06fe4d3fe9a3a3c9"
+      },
+      {
+        "path": "tools/benchmarks/scripts/pr-performance-observation-binding.ts",
+        "sha256": "83483605334bde72afbc7851df30504bd74032f262630e327a6a1a1dee0f077a"
+      },
+      {
+        "path": "tools/benchmarks/scripts/pr-performance-observation-check.ts",
+        "sha256": "47ebd81909aa3b92ff5024f2108e5523b4599bcdcbb72483bba5d7e7e418bc95"
+      },
+      {
+        "path": "tools/benchmarks/scripts/pr-performance-observation-evidence.ts",
+        "sha256": "6425b85ef4d79af2b30d6798ca74ff2aea7f5bf835924b95dd297e876833e0cb"
+      },
+      {
+        "path": "tools/benchmarks/scripts/pr-performance-observation-report.ts",
+        "sha256": "f2f80f6804bae9dfa8cdfd0a25987c70dbc2ea35f17dd6ac24eac5013014bf9b"
+      },
+      {
+        "path": "tools/benchmarks/scripts/pr-performance-observation.test.ts",
+        "sha256": "21ea65651fc96b2eb5abc9f8fccdbe78f1aad681ccb078a02280fe5c2514abd5"
+      },
+      {
+        "path": "tools/benchmarks/scripts/pr-performance-observation.ts",
+        "sha256": "7fa35de473f5d71635ebd7fc840fe2a87b498305ef7f20548e609321664cfbf0"
+      }
+    ],
+    "scopeFullExplicit": true,
+    "full111HostedPreflightBeforeRust": true,
+    "zeroFailSkipCancelRequired": true
+  },
+  "preflight": [
+    {
+      "path": "tests/tooling/tsrx-cli-protocol.test.ts",
+      "tests": 3
+    },
+    {
+      "path": "tests/tooling/tsrx-cli-lint-witness.test.ts",
+      "tests": 11
+    },
+    {
+      "path": "tests/tooling/tsrx-build-capture.test.ts",
+      "tests": 5
+    },
+    {
+      "path": "tests/tooling/tsrx-native-cache-retention.test.ts",
+      "tests": 10
+    },
+    {
+      "path": "tests/tooling/tsrx-raw-cache-snapshot.test.ts",
+      "tests": 6
+    },
+    {
+      "path": "tests/tooling/tsrx-native-context.test.ts",
+      "tests": 26
+    },
+    {
+      "path": "tests/tooling/tsrx-native-alias-context.test.ts",
+      "tests": 7
+    },
+    {
+      "path": "tests/tooling/tsrx-control-outcome.test.ts",
+      "tests": 4
+    },
+    {
+      "path": "tests/tooling/tsrx-cache-lifecycle.test.ts",
+      "tests": 8
+    },
+    {
+      "path": "tests/tooling/tsrx-owned-process.test.ts",
+      "tests": 6
+    },
+    {
+      "path": "tests/tooling/tsrx-owned-deadline.test.ts",
+      "tests": 3
+    },
+    {
+      "path": "tests/tooling/tsrx-capture-fallback.test.ts",
+      "tests": 3
+    },
+    {
+      "path": "tests/tooling/tsrx-retained-capture.test.ts",
+      "tests": 2
+    },
+    {
+      "path": "tests/tooling/tsrx-observer-budget.test.ts",
+      "tests": 7
+    },
+    {
+      "path": "tests/tooling/tsrx-archive-rescue.test.ts",
+      "tests": 7
+    },
+    {
+      "path": "tests/tooling/tsrx-archive-read-failure.test.ts",
+      "tests": 3
+    }
+  ],
+  "remainingLinuxOnly": [
+    "malformed UTF-8 stdout refuses after both raw streams and physical roots survive",
+    "malformed UTF-8 stderr refuses after both raw streams and physical roots survive"
+  ],
+  "localProof": {
+    "combined108At21f8": true,
+    "nativeUtf8Tiny1At21f8": true,
+    "full111HostedUnrun": true
+  },
+  "latestMain": {
+    "sha": "84748875ab04d3cf114faa33335ebf8f6f8e4150",
+    "tree": "add7217ffd1c8beb386602e032ce8339d9984269",
+    "ancestry": {
+      "609a688ae09c01a52a3c2ffa22c2acef742691d1": {
+        "ancestorOfLatestMain": false,
+        "status": 1,
+        "mergeBase": "c5aea51235aa10aee944a1b73ed2fe2f603ee64d"
+      },
+      "5194bd36ce3e19b2d42041028095b97b40ab7ee3": {
+        "ancestorOfLatestMain": false,
+        "status": 1,
+        "mergeBase": "c5aea51235aa10aee944a1b73ed2fe2f603ee64d"
+      },
+      "21f8eb177f5b6c68bb21147a98c02b2da5be9b32": {
+        "ancestorOfLatestMain": false,
+        "status": 1,
+        "mergeBase": "c5aea51235aa10aee944a1b73ed2fe2f603ee64d"
+      }
+    },
+    "changedLockRows": [
+      {
+        "path": "Cargo.lock",
+        "pairedSha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
+        "latestMainSha256": "4745494b003738ea1a92f4489525f3f1bb491a04ee3b84efc62df12db54b6c5c"
+      },
+      {
+        "path": "crates/vize_incremental/providers/graph/Cargo.lock",
+        "pairedSha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282",
+        "latestMainSha256": "b69e1a5ae2c84f988e04af3177e9832152d623d8c24e178ccd250db49ab08f18"
+      },
+      {
+        "path": "editors/zed/Cargo.lock",
+        "pairedSha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
+        "latestMainSha256": "311d7c42c84dd2a8e740a867cc206b3aa9779bc04a63f29d551d6ec71495f761"
+      },
+      {
+        "path": "tests/formal/creusot/Cargo.lock",
+        "pairedSha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274",
+        "latestMainSha256": "8661845f79f0375f627d7182bf63e9d7cd21b01f8743a81f4ad8694f5d9fef93"
+      }
+    ],
+    "assumption": "Frozen609→5194 causal pair only. No implicit retarget/rebase/current-main readiness or central847 integration proof."
+  },
+  "historicalRecordsPreserved": true,
+  "authorization": "Root authorized ONE push and ONE explicitfull campaign AFTER final hash/inverse/publishedbranch guard; no repeated draw/native readiness/merge approval"
+}

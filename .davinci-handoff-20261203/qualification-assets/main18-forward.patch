@@ -1,0 +1,2089 @@
+diff --git a/davinci/vize_l1/src/embed/authored_program.rs b/davinci/vize_l1/src/embed/authored_program.rs
+index 6bd0ae09b3c24ede2ee2893fcd093c0480d09f2f..b42f67fef606b2f87439220df9277ff8b9853a42 100644
+--- a/davinci/vize_l1/src/embed/authored_program.rs
++++ b/davinci/vize_l1/src/embed/authored_program.rs
+@@ -105,3 +105,4 @@ mod tests {
+             .unwrap();
+     }
+ }
++pub mod declarations;
+diff --git a/davinci/vize_l1/src/embed/authored_program/declarations.rs b/davinci/vize_l1/src/embed/authored_program/declarations.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..4c97237e831b379e3863296ee30dfb7a0f7b100e
+--- /dev/null
++++ b/davinci/vize_l1/src/embed/authored_program/declarations.rs
+@@ -0,0 +1,222 @@
++//! Directly declared names of an original JS, TS, JSX or TSX Program.
++//!
++//! This demand reads statement heads and binding patterns. The containing
++//! source frame, parser grammar and diagnostics belong to the L1 owner.
++use super::AuthoredProgram;
++mod admitted;
++mod statement;
++pub use admitted::{AdmittedDeclarationError, AdmittedScriptDeclarations};
++use oxc_ast::ast::{
++    BindingIdentifier, Declaration, ExportDefaultDeclarationKind, ImportDeclarationSpecifier,
++    Program, Statement, TSModuleDeclarationName, VariableDeclarationKind,
++};
++pub use statement::DeclarationStatement;
++use vize_l0::{SourceBlock, Span};
++
++#[derive(Debug, Clone, Copy, PartialEq, Eq)]
++pub enum DeclarationSyntaxError {
++    Panicked,
++    Recovered,
++}
++
++#[derive(Debug, Clone, Copy, PartialEq, Eq)]
++pub enum DeclarationExport {
++    Local,
++    Named,
++    TypeOnly,
++    Default,
++}
++
++/// A declaration's authored form. A syntactic value import can resolve to a
++/// type in another module, so resolution remains a separate project demand.
++#[derive(Debug, Clone, Copy, PartialEq, Eq)]
++pub enum ScriptDeclarationKind {
++    Import { type_only: bool },
++    Variable(VariableDeclarationKind),
++    Function,
++    Class,
++    Enum,
++    TypeAlias,
++    Interface,
++    Namespace,
++    ImportEquals { type_only: bool },
++}
++
++#[derive(Debug, Clone, Copy, PartialEq, Eq)]
++pub struct ScriptDeclaration<'a> {
++    pub name: &'a str,
++    /// File-absolute byte range of the original identifier, including escapes.
++    pub span: Span,
++    pub kind: ScriptDeclarationKind,
++    pub export: DeclarationExport,
++}
++
++/// Borrow the original parser result for this block. Empty Programs have a
++/// complete empty declaration list. Parser recovery remains visible to callers.
++pub struct ScriptDeclarations<'p, 'a> {
++    original: &'p AuthoredProgram<'a>,
++}
++
++impl<'p, 'a> ScriptDeclarations<'p, 'a> {
++    pub fn new(original: &'p AuthoredProgram<'a>) -> Result<Self, DeclarationSyntaxError> {
++        let parsed = original.parsed();
++        if parsed.panicked {
++            return Err(DeclarationSyntaxError::Panicked);
++        }
++        if !parsed.diagnostics.is_empty() {
++            return Err(DeclarationSyntaxError::Recovered);
++        }
++        Ok(Self { original })
++    }
++
++    /// The original parser result and its requested grammar.
++    pub fn original(&self) -> &'p AuthoredProgram<'a> {
++        self.original
++    }
++
++    pub fn block(&self) -> SourceBlock<'a> {
++        self.original.block()
++    }
++
++    /// Visit declaration occurrences in authored order, including repeated
++    /// declarations that merge. Re-exports and names inside bodies introduce
++    /// no direct declaration. A consumer owns its deduplication policy.
++    pub fn visit(&self, mut report: impl FnMut(ScriptDeclaration<'a>)) {
++        self.visit_with_statements(&mut report, |_| {});
++    }
++
++    /// Attach a grammar-specific lowering to the same statement-head walk.
++    /// Declarations keep their authored ordering and original ranges.
++    pub fn visit_with_statements(
++        &self,
++        report: impl FnMut(ScriptDeclaration<'a>),
++        observe: impl FnMut(&'p Statement<'a>),
++    ) {
++        visit_program(
++            &self.original.parsed().program,
++            self.block().start(),
++            report,
++            observe,
++        );
++    }
++}
++
++/// Both views borrow their real owner; the statement/name traversal stays one.
++fn visit_program<'p, 'a>(
++    program: &'p Program<'a>,
++    start: u32,
++    mut report: impl FnMut(ScriptDeclaration<'a>),
++    mut observe: impl FnMut(&'p Statement<'a>),
++) {
++    let mut name = |id: &BindingIdentifier<'a>, kind, export| {
++        report(ScriptDeclaration {
++            name: id.name.as_str(),
++            span: Span::new(start + id.span.start, start + id.span.end),
++            kind,
++            export,
++        });
++    };
++    for statement in &program.body {
++        match statement {
++            Statement::ImportDeclaration(import) => {
++                for specifier in import.specifiers.iter().flatten() {
++                    let (id, type_only) = match specifier {
++                        ImportDeclarationSpecifier::ImportSpecifier(named) => {
++                            (&named.local, named.import_kind.is_type())
++                        }
++                        ImportDeclarationSpecifier::ImportDefaultSpecifier(default) => {
++                            (&default.local, false)
++                        }
++                        ImportDeclarationSpecifier::ImportNamespaceSpecifier(namespace) => {
++                            (&namespace.local, false)
++                        }
++                    };
++                    name(
++                        id,
++                        ScriptDeclarationKind::Import {
++                            type_only: import.import_kind.is_type() || type_only,
++                        },
++                        DeclarationExport::Local,
++                    );
++                }
++            }
++            Statement::ExportNamedDeclaration(named) => {
++                if let Some(decl) = &named.declaration {
++                    let export = if named.export_kind.is_type() {
++                        DeclarationExport::TypeOnly
++                    } else {
++                        DeclarationExport::Named
++                    };
++                    visit_declaration(decl, export, &mut name);
++                }
++            }
++            Statement::ExportDefaultDeclaration(default) => {
++                let declared = match &default.declaration {
++                    ExportDefaultDeclarationKind::FunctionDeclaration(function) => function
++                        .id
++                        .as_ref()
++                        .map(|id| (id, ScriptDeclarationKind::Function)),
++                    ExportDefaultDeclarationKind::ClassDeclaration(class) => class
++                        .id
++                        .as_ref()
++                        .map(|id| (id, ScriptDeclarationKind::Class)),
++                    ExportDefaultDeclarationKind::TSInterfaceDeclaration(interface) => {
++                        Some((&interface.id, ScriptDeclarationKind::Interface))
++                    }
++                    _ => None,
++                };
++                if let Some((id, kind)) = declared {
++                    name(id, kind, DeclarationExport::Default);
++                }
++            }
++            stmt => {
++                if let Some(decl) = stmt.as_declaration() {
++                    visit_declaration(decl, DeclarationExport::Local, &mut name);
++                }
++            }
++        }
++        observe(statement);
++    }
++}
++
++fn visit_declaration<'a>(
++    decl: &Declaration<'a>,
++    export: DeclarationExport,
++    name: &mut impl FnMut(&BindingIdentifier<'a>, ScriptDeclarationKind, DeclarationExport),
++) {
++    use ScriptDeclarationKind as Kind;
++    let declared = match decl {
++        Declaration::VariableDeclaration(variable) => {
++            for declarator in &variable.declarations {
++                // OXC implements BoundNames order, skipping holes, initializer
++                // expressions and property keys, and visiting each rest last.
++                declarator.id.all_binding_identifiers(&mut |id| {
++                    name(id, Kind::Variable(variable.kind), export);
++                    true
++                });
++            }
++            None
++        }
++        Declaration::FunctionDeclaration(function) => {
++            function.id.as_ref().map(|id| (id, Kind::Function))
++        }
++        Declaration::ClassDeclaration(class) => class.id.as_ref().map(|id| (id, Kind::Class)),
++        Declaration::TSEnumDeclaration(enumeration) => Some((&enumeration.id, Kind::Enum)),
++        Declaration::TSTypeAliasDeclaration(alias) => Some((&alias.id, Kind::TypeAlias)),
++        Declaration::TSInterfaceDeclaration(interface) => Some((&interface.id, Kind::Interface)),
++        Declaration::TSModuleDeclaration(module) => match &module.id {
++            TSModuleDeclarationName::Identifier(id) => Some((id, Kind::Namespace)),
++            TSModuleDeclarationName::StringLiteral(_) => None,
++        },
++        Declaration::TSImportEqualsDeclaration(import) => Some((
++            &import.id,
++            Kind::ImportEquals {
++                type_only: import.import_kind.is_type(),
++            },
++        )),
++        Declaration::TSGlobalDeclaration(_) => None,
++    };
++    if let Some((id, kind)) = declared {
++        name(id, kind, export);
++    }
++}
+diff --git a/davinci/vize_l1/src/embed/authored_program/declarations/admitted.rs b/davinci/vize_l1/src/embed/authored_program/declarations/admitted.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..6a3460210c0be4b90c6b026232873d10d3f3dda0
+--- /dev/null
++++ b/davinci/vize_l1/src/embed/authored_program/declarations/admitted.rs
+@@ -0,0 +1,136 @@
++//! Direct declarations borrowed from the actual retained compiler observation.
++
++use super::{ScriptDeclaration, visit_program};
++use crate::embed::{
++    Shape,
++    syntax::{EmbedHole, EmbedSyntax},
++};
++use oxc_ast::ast::{Program, Statement};
++use oxc_parser::{AdmittedProgram, ParseOptions};
++use vize_l0::SourceBlock;
++
++#[derive(Debug, Clone, Copy, PartialEq, Eq)]
++pub enum AdmittedDeclarationError {
++    NotProgram,
++    Hole(EmbedHole),
++    Diagnostics,
++    NotAdmitted,
++    DecodedSource,
++    ForeignSource,
++    Profile,
++    ParserOptions,
++}
++
++/// The actual source owner and parser admission stay borrowed together.
++/// A raw Program, replacement source or synthetic AuthoredProgram cannot mint
++/// this view. It carries syntax only, without semantic or checking-policy facts.
++///
++/// ```compile_fail,E0451
++/// use vize_l1::embed::authored_program::declarations::AdmittedScriptDeclarations;
++/// fn forge<'p, 'a>(original: &'p vize_l1::embed::syntax::EmbedSyntax<'a>,
++///     admitted: oxc_parser::AdmittedProgram<'p, 'a>, block: vize_l0::SourceBlock<'a>)
++///     -> AdmittedScriptDeclarations<'p, 'a> {
++///     AdmittedScriptDeclarations { original, admitted, block }
++/// }
++/// ```
++///
++/// The source owner cannot be dropped while its declaration view is live.
++/// ```compile_fail,E0505
++/// use vize_l0::SourceBlock;
++/// use vize_l1::embed::{syntax::EmbedSyntax, authored_program::declarations::AdmittedScriptDeclarations};
++/// fn discard<'a>(owner: EmbedSyntax<'a>, block: SourceBlock<'a>) {
++///     let view = AdmittedScriptDeclarations::new(&owner, block).unwrap();
++///     drop(owner);
++///     let _ = view.program();
++/// }
++/// ```
++///
++/// The short owner borrow cannot become an arena-lifetime Program reference.
++/// ```compile_fail
++/// use oxc_ast::ast::Program;
++/// use vize_l1::embed::authored_program::declarations::AdmittedScriptDeclarations;
++/// fn lengthen<'p, 'a>(view: AdmittedScriptDeclarations<'p, 'a>) -> &'a Program<'a> {
++///     view.program()
++/// }
++/// ```
++pub struct AdmittedScriptDeclarations<'p, 'a> {
++    original: &'p EmbedSyntax<'a>,
++    admitted: AdmittedProgram<'p, 'a>,
++    block: SourceBlock<'a>,
++}
++
++impl<'p, 'a> AdmittedScriptDeclarations<'p, 'a> {
++    pub fn new(
++        original: &'p EmbedSyntax<'a>,
++        block: SourceBlock<'a>,
++    ) -> Result<Self, AdmittedDeclarationError> {
++        if original.grammar().shape != Shape::Program {
++            return Err(AdmittedDeclarationError::NotProgram);
++        }
++        if let Some(hole) = original.hole() {
++            return Err(AdmittedDeclarationError::Hole(hole));
++        }
++        if original.diagnostics().next().is_some() {
++            return Err(AdmittedDeclarationError::Diagnostics);
++        }
++        let source = original.source();
++        if source.decode_map().is_some() {
++            return Err(AdmittedDeclarationError::DecodedSource);
++        }
++        if source.span() != block.span()
++            || !core::ptr::eq(source.text(), block.source())
++            || !core::ptr::eq(source.authored_root(), block.root_source())
++        {
++            return Err(AdmittedDeclarationError::ForeignSource);
++        }
++        let admitted = original
++            .admitted_program()
++            .ok_or(AdmittedDeclarationError::NotAdmitted)?;
++        if !core::ptr::eq(admitted.source(), block.source())
++            || !core::ptr::eq(admitted.program().source_text, block.source())
++        {
++            return Err(AdmittedDeclarationError::ForeignSource);
++        }
++        if admitted.source_type() != original.source_type() {
++            return Err(AdmittedDeclarationError::Profile);
++        }
++        if admitted.options() != ParseOptions::default() {
++            return Err(AdmittedDeclarationError::ParserOptions);
++        }
++        Ok(Self {
++            original,
++            admitted,
++            block,
++        })
++    }
++
++    #[must_use]
++    pub fn original(&self) -> &'p EmbedSyntax<'a> {
++        self.original
++    }
++
++    #[must_use]
++    pub fn program(&self) -> &'p Program<'a> {
++        self.admitted.program()
++    }
++
++    #[must_use]
++    pub fn block(&self) -> SourceBlock<'a> {
++        self.block
++    }
++
++    pub fn visit(&self, report: impl FnMut(ScriptDeclaration<'a>)) {
++        self.visit_with_statements(report, |_| {});
++    }
++
++    pub fn visit_with_statements(
++        &self,
++        report: impl FnMut(ScriptDeclaration<'a>),
++        observe: impl FnMut(&'p Statement<'a>),
++    ) {
++        visit_program(self.program(), self.block.start(), report, observe);
++    }
++}
++
++#[cfg(test)]
++mod tests;
+diff --git a/davinci/vize_l1/src/embed/authored_program/declarations/admitted/tests.rs b/davinci/vize_l1/src/embed/authored_program/declarations/admitted/tests.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..09293db18f88c9b60a42d1c8ced04625b02515b4
+--- /dev/null
++++ b/davinci/vize_l1/src/embed/authored_program/declarations/admitted/tests.rs
+@@ -0,0 +1,180 @@
++use super::{AdmittedDeclarationError as Error, AdmittedScriptDeclarations};
++use crate::embed::syntax::{
++    EmbedHole, ProgramGoal, ProgramOptions, parse_once, parse_program_once,
++};
++use crate::embed::{Embed, EmbedSource, Grammar, Lang, Shape, prepare_attribute_value};
++use vize_l0::{Allocator, SourceRoot, cstr};
++
++#[test]
++fn actual_program_comments_names_and_statement_order_keep_the_same_owner() {
++    let script = "import {ref as makeRef} from 'vue';\r\n/** @type {import('vue').Ref<never[]>} */ const rows=makeRef([]); const {key:[first,...tail]}=source; var same=0; var same=1; function fn(){const nested=0;} export class View {} export {rows as exposed};";
++    let source = cstr!("<!--🧪-->\r\n<script setup>{script}</script>");
++    let at = source.find(script).unwrap();
++    let block = SourceRoot::new(&source)
++        .unwrap()
++        .block(
++            source
++                .get(at..at + script.len())
++                .expect("admitted declaration fixture must retain exact UTF-8 script boundaries"),
++            at as u32,
++        )
++        .unwrap();
++    let arena = Allocator::default();
++    let original = parse_program_once(
++        &arena,
++        EmbedSource::authored(&source, block.span()).unwrap(),
++        ProgramOptions::module(Lang::Js),
++    );
++    let view = AdmittedScriptDeclarations::new(&original, block).unwrap();
++    assert!(core::ptr::eq(view.original(), &original));
++    assert!(core::ptr::eq(view.program(), original.program().unwrap()));
++    assert!(core::ptr::eq(view.block().root_source(), source.as_str()));
++    assert_eq!(view.original().comments().count(), 1);
++    assert_eq!(view.original().diagnostics().count(), 0);
++    let mut names = [
++        "makeRef", "rows", "first", "tail", "same", "same", "fn", "View",
++    ]
++    .into_iter();
++    let mut statements = view.program().body.iter();
++    view.visit_with_statements(
++        |row| {
++            assert_eq!(Some(row.name), names.next());
++            assert_eq!(row.span.slice(&source), row.name);
++        },
++        |statement| assert!(core::ptr::eq(statement, statements.next().unwrap())),
++    );
++    assert_eq!(names.next(), None);
++    assert!(statements.next().is_none());
++    assert_eq!(view.program().body.len(), 8);
++}
++
++#[test]
++fn declaration_transport_preserves_each_actual_compiler_profile() {
++    let source = "const rows = [];";
++    let block = SourceRoot::new(source).unwrap().whole_block();
++    let arena = Allocator::default();
++    for lang in [Lang::Js, Lang::Ts] {
++        for jsx in [false, true] {
++            for goal in [ProgramGoal::Module, ProgramGoal::Script] {
++                let options = ProgramOptions { lang, jsx, goal };
++                let original = parse_program_once(
++                    &arena,
++                    EmbedSource::authored(source, block.span()).unwrap(),
++                    options,
++                );
++                let view = AdmittedScriptDeclarations::new(&original, block).unwrap();
++                assert_eq!(view.original().source_type(), options.source_type());
++                let mut names = ["rows"].into_iter();
++                view.visit(|row| assert_eq!(Some(row.name), names.next()));
++                assert_eq!(names.next(), None);
++            }
++        }
++    }
++}
++
++#[test]
++fn equal_text_from_a_foreign_root_cannot_mint_original_admission() {
++    let source = "<script setup>/** @type {never[]} */ const rows=[];</script>";
++    let copied: vize_l0::String = source.into();
++    let body = source
++        .strip_prefix("<script setup>")
++        .unwrap()
++        .strip_suffix("</script>")
++        .unwrap();
++    let block = SourceRoot::new(source).unwrap().block(body, 14).unwrap();
++    let other_body = copied
++        .strip_prefix("<script setup>")
++        .unwrap()
++        .strip_suffix("</script>")
++        .unwrap();
++    let foreign = SourceRoot::new(&copied)
++        .unwrap()
++        .block(other_body, 14)
++        .unwrap();
++    assert_eq!(block, foreign);
++    let arena = Allocator::default();
++    let original = parse_program_once(
++        &arena,
++        EmbedSource::authored(source, block.span()).unwrap(),
++        ProgramOptions::module(Lang::Js),
++    );
++    assert_eq!(
++        AdmittedScriptDeclarations::new(&original, foreign).err(),
++        Some(Error::ForeignSource)
++    );
++    assert!(AdmittedScriptDeclarations::new(&original, block).is_ok());
++}
++
++#[test]
++fn decoded_attribute_programs_cannot_stand_in_for_verbatim_script_bytes() {
++    let source = "const rows = &#91;&#93;;";
++    let block = SourceRoot::new(source).unwrap().whole_block();
++    let arena = Allocator::default();
++    let decoded = prepare_attribute_value(&arena, source, block.span()).unwrap();
++    assert_eq!(decoded.text(), "const rows = [];");
++    let original = parse_program_once(&arena, decoded, ProgramOptions::module(Lang::Js));
++    assert!(original.admitted_program().is_some());
++    assert_eq!(
++        AdmittedScriptDeclarations::new(&original, block).err(),
++        Some(Error::DecodedSource)
++    );
++}
++
++#[test]
++fn an_expression_wrapper_cannot_supply_a_whole_script_program() {
++    let source = "rows";
++    let block = SourceRoot::new(source).unwrap().whole_block();
++    let arena = Allocator::default();
++    let original = parse_once(
++        &arena,
++        Embed {
++            source: EmbedSource::authored(source, block.span()).unwrap(),
++            grammar: Grammar {
++                shape: Shape::Expr,
++                lang: Lang::Js,
++            },
++        },
++    );
++    assert_eq!(
++        AdmittedScriptDeclarations::new(&original, block).err(),
++        Some(Error::NotProgram)
++    );
++    assert!(original.expression().is_some());
++}
++
++#[test]
++fn recovered_native_observations_remain_visible_without_declaration_admission() {
++    let source = "/* retained */ const earlier=1; const value=/x/uv;";
++    let block = SourceRoot::new(source).unwrap().whole_block();
++    let arena = Allocator::default();
++    let original = parse_program_once(
++        &arena,
++        EmbedSource::authored(source, block.span()).unwrap(),
++        ProgramOptions::module(Lang::Js),
++    );
++    assert_eq!(
++        AdmittedScriptDeclarations::new(&original, block).err(),
++        Some(Error::Hole(EmbedHole::Syntax))
++    );
++    assert_eq!(original.comments().count(), 1);
++    assert_eq!(original.diagnostics().count(), 1);
++    assert!(core::ptr::eq(original.source().text(), source));
++}
++
++#[test]
++fn original_flow_refusal_cannot_be_promoted_to_plain_javascript() {
++    let source = "/* @flow */ const value: string='value';";
++    let block = SourceRoot::new(source).unwrap().whole_block();
++    let arena = Allocator::default();
++    let original = parse_program_once(
++        &arena,
++        EmbedSource::authored(source, block.span()).unwrap(),
++        ProgramOptions::module(Lang::Js),
++    );
++    assert_eq!(
++        AdmittedScriptDeclarations::new(&original, block).err(),
++        Some(Error::Hole(EmbedHole::UnsupportedFlow))
++    );
++    assert_eq!(original.hole(), Some(EmbedHole::UnsupportedFlow));
++    assert_eq!(original.diagnostics().count(), 1);
++}
+diff --git a/davinci/vize_l1/src/embed/authored_program/declarations/statement.rs b/davinci/vize_l1/src/embed/authored_program/declarations/statement.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..876cf366f99cafa3b35f21673965a19c7e4f5927
+--- /dev/null
++++ b/davinci/vize_l1/src/embed/authored_program/declarations/statement.rs
+@@ -0,0 +1,155 @@
++//! Original declaration statements, including patterns that bind no names.
++use super::{
++    DeclarationExport, ScriptDeclaration, ScriptDeclarationKind as Kind, ScriptDeclarations,
++    visit_declaration,
++};
++use oxc_ast::ast::{Declaration, Statement};
++use oxc_span::GetSpan;
++use vize_l0::Span;
++
++/// An ordinary declaration, or a declaration under a named export. The span
++/// covers the complete statement. Nested declarations and re-exports do not
++/// introduce rows, and a statement may have zero or several binding names.
++pub struct DeclarationStatement<'p, 'a> {
++    declaration: &'p Declaration<'a>,
++    start: u32,
++    pub span: Span,
++    pub export: DeclarationExport,
++}
++
++impl<'a> DeclarationStatement<'_, 'a> {
++    /// Global augmentations have no declaration name or binding kind. A quoted
++    /// module augmentation has namespace form and no local binding identifier.
++    pub fn kind(&self) -> Option<Kind> {
++        Some(match self.declaration {
++            Declaration::VariableDeclaration(d) => Kind::Variable(d.kind),
++            Declaration::FunctionDeclaration(_) => Kind::Function,
++            Declaration::ClassDeclaration(_) => Kind::Class,
++            Declaration::TSEnumDeclaration(_) => Kind::Enum,
++            Declaration::TSTypeAliasDeclaration(_) => Kind::TypeAlias,
++            Declaration::TSInterfaceDeclaration(_) => Kind::Interface,
++            Declaration::TSModuleDeclaration(_) => Kind::Namespace,
++            Declaration::TSImportEqualsDeclaration(d) => Kind::ImportEquals {
++                type_only: d.import_kind.is_type(),
++            },
++            Declaration::TSGlobalDeclaration(_) => return None,
++        })
++    }
++
++    pub fn visit_names(&self, mut visit: impl FnMut(ScriptDeclaration<'a>)) {
++        visit_declaration(self.declaration, self.export, &mut |id, kind, export| {
++            visit(ScriptDeclaration {
++                name: id.name.as_str(),
++                span: Span::new(self.start + id.span.start, self.start + id.span.end),
++                kind,
++                export,
++            })
++        })
++    }
++}
++
++impl<'a> ScriptDeclarations<'_, 'a> {
++    /// Visit only direct unwrapped and named-export declarations. Readers
++    /// choose which statements need a descent into their binding patterns.
++    /// Default exports, import statements and export lists have distinct syntax.
++    pub fn visit_declaration_statements(
++        &self,
++        mut visit: impl FnMut(DeclarationStatement<'_, 'a>),
++    ) {
++        let start = self.block().start();
++        for stmt in &self.original().parsed().program.body {
++            let (declaration, export) = match stmt {
++                Statement::ExportNamedDeclaration(named) => {
++                    let Some(declaration) = named.declaration.as_ref() else {
++                        continue;
++                    };
++                    let export = if named.export_kind.is_type() {
++                        DeclarationExport::TypeOnly
++                    } else {
++                        DeclarationExport::Named
++                    };
++                    (declaration, export)
++                }
++                stmt => {
++                    let Some(declaration) = stmt.as_declaration() else {
++                        continue;
++                    };
++                    (declaration, DeclarationExport::Local)
++                }
++            };
++            let span = stmt.span();
++            visit(DeclarationStatement {
++                declaration,
++                start,
++                span: Span::new(start + span.start, start + span.end),
++                export,
++            });
++        }
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use crate::embed::authored_program::AuthoredProgram;
++    use oxc_ast::ast::VariableDeclarationKind;
++    use oxc_span::SourceType;
++    use vize_l0::{Allocator, SourceRoot};
++
++    #[test]
++    fn complete_statement_heads_precede_their_optional_original_names() {
++        let block = "const local=1; export const {}=object; export const { key: [first,,...rest] }=value; declare module 'extra' {} export { local as outside }; export default class Hidden {}";
++        let text = alloc::format!("<!--帧--><script lang='ts'>{block}</script>");
++        let offset = text.find(block).unwrap();
++        let frame = SourceRoot::new(&text)
++            .unwrap()
++            .block(&text[offset..offset + block.len()], offset as u32)
++            .unwrap();
++        let arena = Allocator::new();
++        let syntax = AuthoredProgram::parse(&arena, frame, SourceType::ts());
++        let query = ScriptDeclarations::new(&syntax).unwrap();
++        let var = Some(Kind::Variable(VariableDeclarationKind::Const));
++        let mut expected = [
++            (
++                "const local=1;",
++                DeclarationExport::Local,
++                var,
++                &["local"][..],
++            ),
++            (
++                "export const {}=object;",
++                DeclarationExport::Named,
++                var,
++                &[][..],
++            ),
++            (
++                "export const { key: [first,,...rest] }=value;",
++                DeclarationExport::Named,
++                var,
++                &["first", "rest"][..],
++            ),
++            (
++                "declare module 'extra' {}",
++                DeclarationExport::Local,
++                Some(Kind::Namespace),
++                &[][..],
++            ),
++        ]
++        .into_iter();
++        query.visit_declaration_statements(|group| {
++            let (source, export, kind, names) = expected.next().unwrap();
++            assert_eq!(
++                (group.span.slice(&text), group.export, group.kind()),
++                (source, export, kind)
++            );
++            let mut names = names.iter().copied();
++            group.visit_names(|row| {
++                assert_eq!(Some(row.name), names.next());
++                assert_eq!(row.span.slice(&text), row.name);
++                assert_eq!(row.export, group.export);
++            });
++            assert_eq!(names.next(), None);
++        });
++        assert_eq!(expected.next(), None);
++    }
++}
+diff --git a/davinci/vize_l1_to_l2/Cargo.toml b/davinci/vize_l1_to_l2/Cargo.toml
+index 97e175f762e0053375ea96f2421f459b35ef628e..c7394cc0cfb4255489222ebfec65f615c1fa42c4 100644
+--- a/davinci/vize_l1_to_l2/Cargo.toml
++++ b/davinci/vize_l1_to_l2/Cargo.toml
+@@ -22,6 +22,11 @@ autotests = false
+ metadata.vize.stability = "experimental"
+ 
+ [features]
++# Borrow an original JavaScript module for explicit context-preserving projections.
++original-javascript-context = [
++  "vize_l1/authored-script-queries",
++  "vize_l2/script-declaration-queries",
++]
+ component-text-condense = []
+ lexical-arrow-initializers = [
+   "vize_l1/retained-expressions",
+diff --git a/davinci/vize_l1_to_l2/src/lib.rs b/davinci/vize_l1_to_l2/src/lib.rs
+index 4b591f1adf6214d386c6776c91f117e1e0578de4..d098cbdc04166b385f77c3b612127bf98547ad6a 100644
+--- a/davinci/vize_l1_to_l2/src/lib.rs
++++ b/davinci/vize_l1_to_l2/src/lib.rs
+@@ -71,6 +71,8 @@ pub mod lower;
+ pub mod native;
+ pub mod native_file;
+ pub mod native_vue2;
++#[cfg(feature = "original-javascript-context")]
++pub mod original_script_context;
+ pub mod partial;
+ pub mod pass;
+ pub mod registry;
+diff --git a/davinci/vize_l1_to_l2/src/original_script_context.rs b/davinci/vize_l1_to_l2/src/original_script_context.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..f1f5106d0f038fc4fc13789c856796a7c418e2a8
+--- /dev/null
++++ b/davinci/vize_l1_to_l2/src/original_script_context.rs
+@@ -0,0 +1,110 @@
++//! Original JavaScript syntax for explicit context-preserving projections.
++//!
++//! Copying JavaScript into a TypeScript source changes JSDoc and initializer
++//! inference. This view retains the actual JavaScript Program, comments and
++//! source frame; it neither infers a type nor reparses generated text. Project
++//! checking policy, semantic validity and template exposure remain separate
++//! demands. No compiler or tooling default enables this view.
++
++use vize_l0::SourceBlock;
++use vize_l1::embed::authored_program::AuthoredProgram;
++use vize_l2::analysis::script_context::{ScriptContextBinding, ScriptContextSource};
++use vize_l2::query::script::{DeclarationSyntaxError, ScriptDeclarationKind, ScriptDeclarations};
++
++mod admitted;
++pub use admitted::{AdmittedJavaScriptContext, NativeScriptContextError};
++mod source;
++pub use source::{OriginalJavaScriptSetup, OriginalJavaScriptSetupError};
++
++/// Why an original script cannot provide the requested JavaScript context.
++#[derive(Debug, Clone, Copy, PartialEq, Eq)]
++pub enum ScriptContextError {
++    ForeignSource,
++    NonJavaScript,
++    NonModule,
++    Jsx,
++    Flow,
++    Panicked,
++    Recovered,
++}
++
++/// Borrow a clean original JavaScript module without granting type authority.
++/// Parser recovery and the original observation survive every refusal.
++pub struct OriginalJavaScriptContext<'p, 'a> {
++    declarations: ScriptDeclarations<'p, 'a>,
++}
++
++impl<'p, 'a> OriginalJavaScriptContext<'p, 'a> {
++    /// Match both source-frame identity and the requested/resolved grammar.
++    /// Equal text from a different authored root is not the same observation.
++    pub fn new(
++        original: &'p AuthoredProgram<'a>,
++        expected: SourceBlock<'a>,
++    ) -> Result<Self, ScriptContextError> {
++        let actual = original.block();
++        if actual.span() != expected.span()
++            || !core::ptr::eq(actual.source(), expected.source())
++            || !core::ptr::eq(actual.root_source(), expected.root_source())
++            || !core::ptr::eq(original.parsed().program.source_text, actual.source())
++        {
++            return Err(ScriptContextError::ForeignSource);
++        }
++        for grammar in [
++            original.source_type(),
++            original.parsed().program.source_type,
++        ] {
++            if !grammar.is_javascript() {
++                return Err(ScriptContextError::NonJavaScript);
++            }
++            if !grammar.is_module() {
++                return Err(ScriptContextError::NonModule);
++            }
++            if grammar.is_jsx() {
++                return Err(ScriptContextError::Jsx);
++            }
++        }
++        if original.parsed().is_flow_language {
++            return Err(ScriptContextError::Flow);
++        }
++        let declarations = ScriptDeclarations::new(original).map_err(|error| match error {
++            DeclarationSyntaxError::Panicked => ScriptContextError::Panicked,
++            DeclarationSyntaxError::Recovered => ScriptContextError::Recovered,
++        })?;
++        Ok(Self { declarations })
++    }
++
++    /// The same original AST, comments, diagnostics and parser profile.
++    #[must_use]
++    pub fn original(&self) -> &'p AuthoredProgram<'a> {
++        self.declarations.original()
++    }
++
++    #[must_use]
++    pub fn source(&self) -> ScriptContextSource<'a> {
++        ScriptContextSource {
++            block: self.declarations.block(),
++        }
++    }
++
++    /// Direct value-capable syntax in authored order; no nested names or
++    /// re-exports. Import resolution and duplicate-name policy stay external.
++    pub fn visit_bindings(&self, mut visit: impl FnMut(ScriptContextBinding<'a>)) {
++        self.declarations.visit(|row| {
++            if matches!(
++                row.kind,
++                ScriptDeclarationKind::Import { type_only: false }
++                    | ScriptDeclarationKind::Variable(_)
++                    | ScriptDeclarationKind::Function
++                    | ScriptDeclarationKind::Class
++            ) {
++                visit(ScriptContextBinding {
++                    name: row.name,
++                    span: row.span,
++                });
++            }
++        });
++    }
++}
++
++#[cfg(test)]
++mod tests;
+diff --git a/davinci/vize_l1_to_l2/src/original_script_context/admitted.rs b/davinci/vize_l1_to_l2/src/original_script_context/admitted.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..4a8012e82ad9534883955c8d2f59f3a0613e762b
+--- /dev/null
++++ b/davinci/vize_l1_to_l2/src/original_script_context/admitted.rs
+@@ -0,0 +1,163 @@
++//! Source-only JavaScript setup custody from the genuine whole native owner.
++
++use crate::native_file::{NativeScriptObservation, NativeSfc, NativeSfcObservation};
++use vize_l1::{
++    container::vue::ScriptRole,
++    embed::{
++        authored_program::declarations::{
++            AdmittedDeclarationError, AdmittedScriptDeclarations, ScriptDeclarationKind,
++        },
++        syntax::EmbedSyntax,
++    },
++};
++use vize_l2::{
++    analysis::script_context::{ScriptContextBinding, ScriptContextSource},
++    file::ScriptUnit,
++};
++
++#[derive(Debug, Clone, Copy, PartialEq, Eq)]
++pub enum NativeScriptContextError {
++    WholeSourceNotAdmitted,
++    MissingSetup,
++    Membership,
++    NonJavaScript,
++    NonModule,
++    Jsx,
++    Declaration(AdmittedDeclarationError),
++}
++
++/// Original whole source, actual setup syntax and its real File unit stay joined.
++/// This view does not grant setup exposure/emission eligibility, effective
++/// JSDoc types, initializer widening or project checking-policy authority.
++/// Unsupported/incomplete whole observations remain owning refusals.
++///
++/// ```compile_fail,E0451
++/// use vize_l1_to_l2::{native_file::{NativeSfc, NativeScriptObservation}, original_script_context::AdmittedJavaScriptContext};
++/// use vize_l1::embed::authored_program::declarations::AdmittedScriptDeclarations;
++/// fn forge<'p, 'a>(native: NativeSfc<'p, 'a>, selected: &'p NativeScriptObservation<'a>,
++///     declarations: AdmittedScriptDeclarations<'p, 'a>, unit: &'p vize_l2::file::ScriptUnit)
++///     -> AdmittedJavaScriptContext<'p, 'a> {
++///     AdmittedJavaScriptContext { native, selected, declarations, unit }
++/// }
++/// ```
++///
++/// The complete original observation stays alive for the returned context.
++/// ```compile_fail,E0515
++/// use vize_l1_to_l2::{native_file::NativeSfcObservation, original_script_context::AdmittedJavaScriptContext};
++/// fn escape<'a>(owner: NativeSfcObservation<'a>) -> AdmittedJavaScriptContext<'a, 'a> {
++///     AdmittedJavaScriptContext::from_observation(&owner).unwrap()
++/// }
++/// ```
++pub struct AdmittedJavaScriptContext<'p, 'a> {
++    native: NativeSfc<'p, 'a>,
++    selected: &'p NativeScriptObservation<'a>,
++    declarations: AdmittedScriptDeclarations<'p, 'a>,
++    unit: &'p ScriptUnit,
++}
++
++impl<'p, 'a> AdmittedJavaScriptContext<'p, 'a> {
++    /// The caller supplies the genuine observation, never a replacement parse,
++    /// source, selection, unit or File. Every refusal leaves it untouched.
++    pub fn from_observation(
++        owner: &'p NativeSfcObservation<'a>,
++    ) -> Result<Self, NativeScriptContextError> {
++        let native = owner
++            .admitted()
++            .ok_or(NativeScriptContextError::WholeSourceNotAdmitted)?;
++        let receipt = native
++            .file()
++            .setup()
++            .ok_or(NativeScriptContextError::MissingSetup)?;
++        let selected = owner
++            .scripts()
++            .iter()
++            .find(|script| script.role() == ScriptRole::Setup)
++            .ok_or(NativeScriptContextError::MissingSetup)?;
++        if selected.unit() != Some(receipt.unit()) || selected.block().span() != receipt.span() {
++            return Err(NativeScriptContextError::Membership);
++        }
++        let unit = native
++            .file()
++            .l2ir()
++            .units()
++            .iter()
++            .find(|unit| unit.id == receipt.unit())
++            .ok_or(NativeScriptContextError::Membership)?;
++        if unit.scope != receipt.scope()
++            || unit.span != receipt.span()
++            || unit.profile != receipt.profile()
++        {
++            return Err(NativeScriptContextError::Membership);
++        }
++        let original = selected
++            .syntax()
++            .ok_or(NativeScriptContextError::Membership)?;
++        let declarations = AdmittedScriptDeclarations::new(original, selected.block())
++            .map_err(NativeScriptContextError::Declaration)?;
++        for grammar in [original.source_type(), declarations.program().source_type] {
++            if !grammar.is_javascript() {
++                return Err(NativeScriptContextError::NonJavaScript);
++            }
++            if !grammar.is_module() {
++                return Err(NativeScriptContextError::NonModule);
++            }
++            if grammar.is_jsx() {
++                return Err(NativeScriptContextError::Jsx);
++            }
++        }
++        Ok(Self {
++            native,
++            selected,
++            declarations,
++            unit,
++        })
++    }
++
++    #[must_use]
++    pub fn observation(&self) -> &'p NativeSfcObservation<'a> {
++        self.native.observation()
++    }
++
++    #[must_use]
++    pub fn original(&self) -> &'p EmbedSyntax<'a> {
++        self.declarations.original()
++    }
++
++    #[must_use]
++    pub fn unit_record(&self) -> &'p ScriptUnit {
++        self.unit
++    }
++
++    #[must_use]
++    pub fn container_index(&self) -> usize {
++        self.selected.container_index()
++    }
++
++    #[must_use]
++    pub fn source(&self) -> ScriptContextSource<'a> {
++        ScriptContextSource {
++            block: self.declarations.block(),
++        }
++    }
++
++    /// Source syntax only. Imports and template exposure need separate queries.
++    pub fn visit_bindings(&self, mut visit: impl FnMut(ScriptContextBinding<'a>)) {
++        self.declarations.visit(|row| {
++            if matches!(
++                row.kind,
++                ScriptDeclarationKind::Import { type_only: false }
++                    | ScriptDeclarationKind::Variable(_)
++                    | ScriptDeclarationKind::Function
++                    | ScriptDeclarationKind::Class
++            ) {
++                visit(ScriptContextBinding {
++                    name: row.name,
++                    span: row.span,
++                });
++            }
++        });
++    }
++}
++
++#[cfg(test)]
++mod tests;
+diff --git a/davinci/vize_l1_to_l2/src/original_script_context/admitted/tests.rs b/davinci/vize_l1_to_l2/src/original_script_context/admitted/tests.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..7e4d90c0fb9f19d8c1893788058959ff12907793
+--- /dev/null
++++ b/davinci/vize_l1_to_l2/src/original_script_context/admitted/tests.rs
+@@ -0,0 +1,150 @@
++use super::{AdmittedJavaScriptContext, NativeScriptContextError as Error};
++use crate::native_file::lower_sfc_native;
++use vize_l0::{
++    Allocator,
++    config::{VueDialect, VueVersion},
++};
++use vize_l1::{
++    container::vue::{DescriptorOptions, ScriptRole},
++    markup::SurfaceParseOptions,
++};
++
++fn options() -> DescriptorOptions {
++    DescriptorOptions {
++        version: VueVersion::V3,
++        dialect: VueDialect::Vue,
++        template: SurfaceParseOptions::default(),
++    }
++}
++
++#[test]
++fn setup_context_borrows_the_actual_nonzero_file_unit_and_original_jsdoc() {
++    let source = "<!--🧪--><script>const outside=1;</script><script setup>/** @type {never[]} */ const rows=[];</script><template>{{ rows }}</template>";
++    let arena = Allocator::default();
++    let owner = lower_sfc_native(&arena, source, options());
++    let context = AdmittedJavaScriptContext::from_observation(&owner).unwrap();
++    let setup = owner
++        .scripts()
++        .iter()
++        .find(|script| script.role() == ScriptRole::Setup)
++        .unwrap();
++    let file = owner.file().unwrap();
++    let unit = file
++        .l2ir()
++        .units()
++        .iter()
++        .find(|unit| unit.id == file.setup().unwrap().unit())
++        .unwrap();
++    assert!(core::ptr::eq(context.observation(), &owner));
++    assert!(core::ptr::eq(context.original(), setup.syntax().unwrap()));
++    assert!(core::ptr::eq(context.unit_record(), unit));
++    assert_eq!(context.container_index(), 1);
++    assert_eq!(context.unit_record().id.index(), 1);
++    assert_eq!(context.source().block.span(), setup.block().span());
++    assert!(core::ptr::eq(context.source().block.root_source(), source));
++    assert_eq!(context.original().comments().count(), 1);
++    assert_eq!(context.original().diagnostics().count(), 0);
++    let mut names = ["rows"].into_iter();
++    context.visit_bindings(|binding| {
++        assert_eq!(Some(binding.name), names.next());
++        assert_eq!(binding.span.slice(source), binding.name);
++    });
++    assert_eq!(names.next(), None);
++}
++
++#[test]
++fn shared_source_bytes_do_not_merge_distinct_original_observations() {
++    let source = "<script setup>const rows=[];</script><template>{{ rows }}</template>";
++    let arena = Allocator::default();
++    let first = lower_sfc_native(&arena, source, options());
++    let second = lower_sfc_native(&arena, source, options());
++    let a = AdmittedJavaScriptContext::from_observation(&first).unwrap();
++    let b = AdmittedJavaScriptContext::from_observation(&second).unwrap();
++    assert!(!core::ptr::eq(a.observation(), b.observation()));
++    assert!(!core::ptr::eq(a.original(), b.original()));
++    assert!(!core::ptr::eq(a.unit_record(), b.unit_record()));
++    assert!(core::ptr::eq(
++        a.source().block.root_source(),
++        b.source().block.root_source()
++    ));
++}
++
++#[test]
++fn typescript_setup_is_not_reclassified_as_javascript() {
++    let source = "<script setup lang='ts'>const rows:string='value';</script><template>{{ rows }}</template>";
++    let arena = Allocator::default();
++    let owner = lower_sfc_native(&arena, source, options());
++    assert!(owner.admitted().is_some());
++    assert_eq!(
++        AdmittedJavaScriptContext::from_observation(&owner).err(),
++        Some(Error::NonJavaScript)
++    );
++    assert!(
++        owner.scripts()[0]
++            .syntax()
++            .unwrap()
++            .source_type()
++            .is_typescript()
++    );
++}
++
++#[test]
++fn ordinary_only_file_does_not_invent_a_setup_context() {
++    let source = "<script>const value=1;</script><template>{{ 1 }}</template>";
++    let arena = Allocator::default();
++    let owner = lower_sfc_native(&arena, source, options());
++    assert!(owner.admitted().is_some());
++    assert_eq!(
++        AdmittedJavaScriptContext::from_observation(&owner).err(),
++        Some(Error::MissingSetup)
++    );
++    assert_eq!(owner.scripts().len(), 1);
++    assert_eq!(owner.scripts()[0].role(), ScriptRole::Ordinary);
++}
++
++#[test]
++fn empty_or_invalid_whole_owners_keep_their_actual_refusals() {
++    let arena = Allocator::default();
++    for source in [
++        "<script setup></script><template></template>",
++        "<script setup>const value=;</script><template></template>",
++    ] {
++        let owner = lower_sfc_native(&arena, source, options());
++        assert_eq!(
++            AdmittedJavaScriptContext::from_observation(&owner).err(),
++            Some(Error::WholeSourceNotAdmitted)
++        );
++        assert!(owner.admitted().is_none());
++        assert_eq!(owner.l1ir().source(), source);
++    }
++}
++
++#[test]
++fn script_calls_keep_the_file_refusal_distinct_from_original_parser_admission() {
++    use vize_l1::embed::authored_program::declarations::AdmittedScriptDeclarations;
++    let arena = Allocator::default();
++    for (source, names) in [
++        (
++            "<script setup>import {ref} from 'vue'; const rows=ref([]);</script><template>{{ rows }}</template>",
++            ["ref", "rows"],
++        ),
++        (
++            "<script setup>/** @returns {never[]} */ function factory(){return [];} const rows=factory();</script><template>{{ rows }}</template>",
++            ["factory", "rows"],
++        ),
++    ] {
++        let owner = lower_sfc_native(&arena, source, options());
++        assert_eq!(
++            AdmittedJavaScriptContext::from_observation(&owner).err(),
++            Some(Error::WholeSourceNotAdmitted)
++        );
++        let selected = &owner.scripts()[0];
++        let original = selected.syntax().unwrap();
++        let syntax_only = AdmittedScriptDeclarations::new(original, selected.block()).unwrap();
++        assert!(core::ptr::eq(syntax_only.original(), original));
++        let mut expected = names.into_iter();
++        syntax_only.visit(|binding| assert_eq!(Some(binding.name), expected.next()));
++        assert_eq!(expected.next(), None);
++        assert!(owner.admitted().is_none());
++    }
++}
+diff --git a/davinci/vize_l1_to_l2/src/original_script_context/source.rs b/davinci/vize_l1_to_l2/src/original_script_context/source.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..46c60ae3d45bd4d07cc4317a3fa86c5d46196d7e
+--- /dev/null
++++ b/davinci/vize_l1_to_l2/src/original_script_context/source.rs
+@@ -0,0 +1,163 @@
++//! Original parser-source custody, independent of semantic File admission.
++
++use crate::native_file::NativeSfcObservation;
++use vize_l1::{
++    container::vue::ScriptRole,
++    embed::{
++        authored_program::declarations::{
++            AdmittedDeclarationError, AdmittedScriptDeclarations, ScriptDeclarationKind,
++        },
++        syntax::{EmbedSyntax, ProgramOptions},
++    },
++};
++use vize_l2::analysis::script_context::{ScriptContextBinding, ScriptContextSource};
++
++#[derive(Debug, Clone, Copy, PartialEq, Eq)]
++pub enum OriginalJavaScriptSetupError {
++    DescriptorNotAdmitted,
++    MissingSetup,
++    MissingObservation,
++    MissingSyntax,
++    Frame,
++    Profile,
++    NonJavaScript,
++    NonModule,
++    Jsx,
++    EmptySetup,
++    Declaration(AdmittedDeclarationError),
++}
++
++/// The original declared setup and its actual retained JavaScript observation.
++///
++/// This is source/checker-input provenance only. It provides no File, unit,
++/// scope, template exposure, emitted component, inferred type or checking policy.
++/// A semantic File refusal remains unchanged and cannot be promoted through
++/// this view. Neither a raw Program nor a replacement source/parse is supplied.
++///
++/// ```compile_fail,E0451
++/// use vize_l1_to_l2::{native_file::NativeSfcObservation, original_script_context::OriginalJavaScriptSetup};
++/// use vize_l1::embed::authored_program::declarations::AdmittedScriptDeclarations;
++/// fn forge<'p, 'a>(owner: &'p NativeSfcObservation<'a>, declarations: AdmittedScriptDeclarations<'p, 'a>)
++///     -> OriginalJavaScriptSetup<'p, 'a> {
++///     OriginalJavaScriptSetup { owner, declarations, container_index: 0 }
++/// }
++/// ```
++///
++/// An original syntax borrow cannot outlive the normally retained observation.
++/// ```compile_fail,E0515
++/// use vize_l1_to_l2::{native_file::NativeSfcObservation, original_script_context::OriginalJavaScriptSetup};
++/// fn escape<'a>(owner: NativeSfcObservation<'a>) -> OriginalJavaScriptSetup<'a, 'a> {
++///     OriginalJavaScriptSetup::from_observation(&owner).unwrap()
++/// }
++/// ```
++pub struct OriginalJavaScriptSetup<'p, 'a> {
++    owner: &'p NativeSfcObservation<'a>,
++    declarations: AdmittedScriptDeclarations<'p, 'a>,
++    container_index: usize,
++}
++
++impl<'p, 'a> OriginalJavaScriptSetup<'p, 'a> {
++    pub fn from_observation(
++        owner: &'p NativeSfcObservation<'a>,
++    ) -> Result<Self, OriginalJavaScriptSetupError> {
++        use OriginalJavaScriptSetupError as Error;
++        let descriptor = owner
++            .l1ir()
++            .admitted()
++            .map_err(|_| Error::DescriptorNotAdmitted)?;
++        let selected = descriptor.setup().ok_or(Error::MissingSetup)?;
++        let mut candidates = owner.scripts().iter().filter(|script| {
++            script.container_index() == selected.container_index()
++                && script.role() == ScriptRole::Setup
++        });
++        let actual = candidates.next().ok_or(Error::MissingObservation)?;
++        if candidates.next().is_some()
++            || actual.role() != selected.role()
++            || actual.lang() != selected.lang()
++        {
++            return Err(Error::Frame);
++        }
++        let block = selected.block();
++        if actual.block().span() != block.span()
++            || !core::ptr::eq(actual.block().source(), block.source())
++            || !core::ptr::eq(actual.block().root_source(), block.root_source())
++            || !core::ptr::eq(block.root_source(), owner.l1ir().source())
++        {
++            return Err(Error::Frame);
++        }
++        let original = actual.syntax().ok_or(Error::MissingSyntax)?;
++        if original.source_type() != ProgramOptions::module(selected.lang()).source_type() {
++            return Err(Error::Profile);
++        }
++        let declarations =
++            AdmittedScriptDeclarations::new(original, block).map_err(Error::Declaration)?;
++        let program = declarations.program();
++        for grammar in [original.source_type(), program.source_type] {
++            if !grammar.is_javascript() {
++                return Err(Error::NonJavaScript);
++            }
++            if !grammar.is_module() {
++                return Err(Error::NonModule);
++            }
++            if grammar.is_jsx() {
++                return Err(Error::Jsx);
++            }
++        }
++        if program.body.is_empty()
++            && program.comments.is_empty()
++            && program.directives.is_empty()
++            && program.hashbang.is_none()
++        {
++            return Err(Error::EmptySetup);
++        }
++        Ok(Self {
++            owner,
++            declarations,
++            container_index: selected.container_index(),
++        })
++    }
++
++    /// Identity of the actual retained source observation, including shared bytes.
++    #[must_use]
++    pub fn belongs_to(&self, owner: &NativeSfcObservation<'a>) -> bool {
++        core::ptr::eq(self.owner, owner)
++    }
++
++    #[must_use]
++    pub fn original(&self) -> &'p EmbedSyntax<'a> {
++        self.declarations.original()
++    }
++
++    #[must_use]
++    pub fn source(&self) -> ScriptContextSource<'a> {
++        ScriptContextSource {
++            block: self.declarations.block(),
++        }
++    }
++
++    /// The declared source block index, never a semantic ScriptUnitId.
++    #[must_use]
++    pub fn container_index(&self) -> usize {
++        self.container_index
++    }
++
++    pub fn visit_bindings(&self, mut visit: impl FnMut(ScriptContextBinding<'a>)) {
++        self.declarations.visit(|row| {
++            if matches!(
++                row.kind,
++                ScriptDeclarationKind::Import { type_only: false }
++                    | ScriptDeclarationKind::Variable(_)
++                    | ScriptDeclarationKind::Function
++                    | ScriptDeclarationKind::Class
++            ) {
++                visit(ScriptContextBinding {
++                    name: row.name,
++                    span: row.span,
++                });
++            }
++        });
++    }
++}
++
++#[cfg(test)]
++mod tests;
+diff --git a/davinci/vize_l1_to_l2/src/original_script_context/source/tests.rs b/davinci/vize_l1_to_l2/src/original_script_context/source/tests.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..1a21c049aae1acc1a56a7b8140df8284783b68f7
+--- /dev/null
++++ b/davinci/vize_l1_to_l2/src/original_script_context/source/tests.rs
+@@ -0,0 +1,119 @@
++use super::{OriginalJavaScriptSetup, OriginalJavaScriptSetupError as Error};
++use crate::{
++    native_file::lower_sfc_native,
++    original_script_context::{AdmittedJavaScriptContext, NativeScriptContextError},
++};
++use vize_l0::{
++    Allocator,
++    config::{VueDialect, VueVersion},
++};
++use vize_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
++
++fn options() -> DescriptorOptions {
++    DescriptorOptions {
++        version: VueVersion::V3,
++        dialect: VueDialect::Vue,
++        template: SurfaceParseOptions::default(),
++    }
++}
++
++#[test]
++fn original_ref_and_jsdoc_factory_sources_keep_the_file_refusal_without_reparsing() {
++    let arena = Allocator::default();
++    for (source, names, comments) in [
++        (
++            "<script setup>import {ref} from 'vue'; const rows=ref([]);</script><template>{{ rows }}</template>",
++            ["ref", "rows"],
++            0,
++        ),
++        (
++            "<script setup>/** @returns {never[]} */ function factory(){return [];} const rows=factory();</script><template>{{ rows }}</template>",
++            ["factory", "rows"],
++            1,
++        ),
++    ] {
++        let owner = lower_sfc_native(&arena, source, options());
++        assert_eq!(
++            AdmittedJavaScriptContext::from_observation(&owner).err(),
++            Some(NativeScriptContextError::WholeSourceNotAdmitted)
++        );
++        let context = OriginalJavaScriptSetup::from_observation(&owner).unwrap();
++        let actual = &owner.scripts()[0];
++        assert!(context.belongs_to(&owner));
++        assert!(core::ptr::eq(context.original(), actual.syntax().unwrap()));
++        assert_eq!(context.source().block.span(), actual.block().span());
++        assert!(core::ptr::eq(
++            context.source().block.source(),
++            actual.block().source()
++        ));
++        assert_eq!(context.original().comments().count(), comments);
++        let mut expected = names.into_iter();
++        context.visit_bindings(|binding| assert_eq!(Some(binding.name), expected.next()));
++        assert_eq!(expected.next(), None);
++        assert_eq!(
++            AdmittedJavaScriptContext::from_observation(&owner).err(),
++            Some(NativeScriptContextError::WholeSourceNotAdmitted)
++        );
++    }
++}
++
++#[test]
++fn shared_input_bytes_remain_attached_to_their_actual_observation() {
++    let source = "<script setup>const rows=[];</script><template>{{ rows }}</template>";
++    let arena = Allocator::default();
++    let first = lower_sfc_native(&arena, source, options());
++    let second = lower_sfc_native(&arena, source, options());
++    let context = OriginalJavaScriptSetup::from_observation(&first).unwrap();
++    assert!(context.belongs_to(&first));
++    assert!(!context.belongs_to(&second));
++    assert!(!core::ptr::eq(
++        context.original(),
++        second.scripts()[0].syntax().unwrap()
++    ));
++}
++
++#[test]
++fn typed_missing_and_empty_setup_sources_are_explicit_refusals() {
++    let arena = Allocator::default();
++    for (source, error) in [
++        (
++            "<script setup lang='ts'>const rows:never[]=[];</script><template>{{ rows }}</template>",
++            Error::NonJavaScript,
++        ),
++        (
++            "<script>const value=1;</script><template>{{ 1 }}</template>",
++            Error::MissingSetup,
++        ),
++        (
++            "<script setup></script><template></template>",
++            Error::EmptySetup,
++        ),
++        (
++            "<script setup>const rows=[];</script><template/>",
++            Error::DescriptorNotAdmitted,
++        ),
++    ] {
++        let owner = lower_sfc_native(&arena, source, options());
++        assert_eq!(
++            OriginalJavaScriptSetup::from_observation(&owner).err(),
++            Some(error)
++        );
++        assert_eq!(owner.l1ir().source(), source);
++    }
++}
++
++#[test]
++fn syntax_recovery_cannot_mint_a_source_context() {
++    let source = "<script setup>const earlier=1; const later=;</script><template></template>";
++    let arena = Allocator::default();
++    let owner = lower_sfc_native(&arena, source, options());
++    assert_eq!(
++        OriginalJavaScriptSetup::from_observation(&owner).err(),
++        Some(Error::Declaration(
++            vize_l1::embed::authored_program::declarations::AdmittedDeclarationError::Hole(
++                vize_l1::embed::syntax::EmbedHole::Syntax
++            )
++        ))
++    );
++    assert_eq!(owner.l1ir().source(), source);
++}
+diff --git a/davinci/vize_l1_to_l2/src/original_script_context/tests.rs b/davinci/vize_l1_to_l2/src/original_script_context/tests.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..09ba4894c56af5c7e5dacef167f9f3f3cb749967
+--- /dev/null
++++ b/davinci/vize_l1_to_l2/src/original_script_context/tests.rs
+@@ -0,0 +1,161 @@
++use super::{OriginalJavaScriptContext, ScriptContextError};
++use oxc_span::SourceType;
++use vize_l0::{Allocator, SourceRoot, cstr};
++use vize_l1::embed::authored_program::AuthoredProgram;
++
++#[test]
++fn original_jsdoc_module_and_global_binding_spans_survive_without_reparsing() {
++    let script = r#"import { ref as makeRef } from 'vue';
++/** @type {import('vue').Ref<never[]>} */
++const rows = makeRef([]);
++const { key: [first, ...tail] } = source;
++const \u0061 = 1;
++function local() { const nested = 1; }
++class View {}
++export { rows as exposed };
++"#;
++    let source = cstr!("<!--🧪-->\r\n<script setup>{script}</script>");
++    let offset = source.find(script).unwrap();
++    let block = SourceRoot::new(&source)
++        .unwrap()
++        .block(
++            source
++                .get(offset..offset + script.len())
++                .expect("original JavaScript fixture must retain exact UTF-8 script boundaries"),
++            offset as u32,
++        )
++        .unwrap();
++    let arena = Allocator::new();
++    let original = AuthoredProgram::parse(&arena, block, SourceType::mjs());
++    let context = OriginalJavaScriptContext::new(&original, block).unwrap();
++    assert!(core::ptr::eq(context.original(), &original));
++    assert!(core::ptr::eq(
++        &context.original().parsed().program,
++        &original.parsed().program
++    ));
++    assert_eq!(context.original().parsed().program.comments.len(), 1);
++    assert_eq!(context.source().block.span(), block.span());
++    assert!(core::ptr::eq(
++        context.source().block.source(),
++        block.source()
++    ));
++    let mut expected = [
++        ("makeRef", "makeRef"),
++        ("rows", "rows"),
++        ("first", "first"),
++        ("tail", "tail"),
++        ("a", r"\u0061"),
++        ("local", "local"),
++        ("View", "View"),
++    ]
++    .into_iter();
++    context.visit_bindings(|binding| {
++        assert_eq!(
++            Some((binding.name, binding.span.slice(&source))),
++            expected.next()
++        );
++        assert!(block.contains_block_span(binding.span));
++    });
++    assert_eq!(expected.next(), None);
++}
++
++#[test]
++fn equal_bytes_in_a_different_authored_root_cannot_supply_the_context() {
++    let source = "<script setup>/** @type {never[]} */ const rows = [];</script>";
++    let copied: vize_l0::String = source.into();
++    let body = source.strip_prefix("<script setup>").unwrap();
++    let body = body.strip_suffix("</script>").unwrap();
++    let block = SourceRoot::new(source).unwrap().block(body, 14).unwrap();
++    let copied_body = copied.strip_prefix("<script setup>").unwrap();
++    let copied_body = copied_body.strip_suffix("</script>").unwrap();
++    let foreign = SourceRoot::new(&copied)
++        .unwrap()
++        .block(copied_body, 14)
++        .unwrap();
++    assert_eq!(block, foreign);
++    assert!(!core::ptr::eq(block.root_source(), foreign.root_source()));
++    let arena = Allocator::new();
++    let original = AuthoredProgram::parse(&arena, block, SourceType::mjs());
++    assert_eq!(
++        OriginalJavaScriptContext::new(&original, foreign).err(),
++        Some(ScriptContextError::ForeignSource)
++    );
++    assert!(OriginalJavaScriptContext::new(&original, block).is_ok());
++}
++
++#[test]
++fn requested_ts_jsx_script_and_unambiguous_grammars_do_not_become_js_modules() {
++    let source = "export const rows = [];";
++    let block = SourceRoot::new(source).unwrap().whole_block();
++    let arena = Allocator::new();
++    for (grammar, error) in [
++        (SourceType::ts(), ScriptContextError::NonJavaScript),
++        (SourceType::jsx(), ScriptContextError::Jsx),
++        (SourceType::cjs(), ScriptContextError::NonModule),
++        (SourceType::unambiguous(), ScriptContextError::NonModule),
++    ] {
++        let original = AuthoredProgram::parse(&arena, block, grammar);
++        assert_eq!(
++            OriginalJavaScriptContext::new(&original, block).err(),
++            Some(error)
++        );
++    }
++}
++
++#[test]
++fn a_terminated_parse_cannot_publish_its_earlier_binding() {
++    let source = "const earlier = 1; const later = ;";
++    let block = SourceRoot::new(source).unwrap().whole_block();
++    let arena = Allocator::new();
++    let original = AuthoredProgram::parse(&arena, block, SourceType::mjs());
++    assert!(!original.parsed().diagnostics.is_empty());
++    let count = original.parsed().diagnostics.len();
++    assert!(original.parsed().panicked);
++    assert_eq!(
++        OriginalJavaScriptContext::new(&original, block).err(),
++        Some(ScriptContextError::Panicked)
++    );
++    assert_eq!(original.parsed().diagnostics.len(), count);
++    assert!(core::ptr::eq(original.block().source(), source));
++}
++
++#[test]
++fn nonfatal_parser_diagnostics_cannot_publish_recovered_bindings() {
++    let source = "const earlier = 1; const value = /x/uv;";
++    let block = SourceRoot::new(source).unwrap().whole_block();
++    let arena = Allocator::new();
++    let original = AuthoredProgram::parse(&arena, block, SourceType::mjs());
++    assert!(!original.parsed().panicked);
++    assert!(!original.parsed().diagnostics.is_empty());
++    assert_eq!(original.parsed().program.body.len(), 2);
++    assert_eq!(
++        OriginalJavaScriptContext::new(&original, block).err(),
++        Some(ScriptContextError::Recovered)
++    );
++    assert_eq!(original.parsed().program.body.len(), 2);
++}
++
++#[test]
++fn a_flow_reinterpretation_cannot_supply_plain_javascript_context() {
++    let source = "/* @flow */ const value: string = 'value';";
++    let block = SourceRoot::new(source).unwrap().whole_block();
++    let arena = Allocator::new();
++    let original = AuthoredProgram::parse(&arena, block, SourceType::mjs());
++    assert!(original.parsed().is_flow_language);
++    assert_eq!(
++        OriginalJavaScriptContext::new(&original, block).err(),
++        Some(ScriptContextError::Flow)
++    );
++    assert!(!original.parsed().diagnostics.is_empty());
++}
++
++#[test]
++fn a_clean_empty_js_module_has_a_complete_empty_name_list() {
++    let source = "/** @typedef {never[]} Rows */";
++    let block = SourceRoot::new(source).unwrap().whole_block();
++    let arena = Allocator::new();
++    let original = AuthoredProgram::parse(&arena, block, SourceType::mjs());
++    let context = OriginalJavaScriptContext::new(&original, block).unwrap();
++    context.visit_bindings(|_| panic!("a JSDoc type does not declare a value"));
++    assert_eq!(context.original().parsed().program.comments.len(), 1);
++}
+diff --git a/davinci/vize_l2/src/analysis.rs b/davinci/vize_l2/src/analysis.rs
+index ead36c602e6afc83bcae856b8c745a078cd20774..79c891ca682293ebbb81bca4db203203a81c0c00 100644
+--- a/davinci/vize_l2/src/analysis.rs
++++ b/davinci/vize_l2/src/analysis.rs
+@@ -6,6 +6,7 @@ pub mod fragment_facts;
+ pub mod if_facts;
+ pub mod model_facts;
+ pub mod pass_facts;
++pub mod script_context;
+ pub mod slot_facts;
+ pub mod static_facts;
+ pub mod template_complexity;
+diff --git a/davinci/vize_l2/src/analysis/script_context.rs b/davinci/vize_l2/src/analysis/script_context.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..6332028c408f69cfaf03ec4d3d5af409a3d5dc9f
+--- /dev/null
++++ b/davinci/vize_l2/src/analysis/script_context.rs
+@@ -0,0 +1,25 @@
++//! Borrowed source coordinates for a context-preserving script projection.
++//!
++//! These records carry no parser, checking-policy or inferred-type authority.
++//! A frontend retains its original Program beside them. In particular an
++//! unannotated declaration does not authorize widening its initializer's type.
++
++use vize_l0::{SourceBlock, Span};
++
++/// The complete authored root and the exact script slice inside that root.
++#[derive(Debug, Clone, Copy, PartialEq, Eq)]
++pub struct ScriptContextSource<'a> {
++    pub block: SourceBlock<'a>,
++}
++
++/// One direct syntactic value-name occurrence in the original script.
++///
++/// Imports still require project resolution. Repeated declarations remain
++/// separate occurrences. Neither a type nor a template-exposure policy is
++/// inferred from this name or from the absence of a TypeScript annotation.
++#[derive(Debug, Clone, Copy, PartialEq, Eq)]
++pub struct ScriptContextBinding<'a> {
++    pub name: &'a str,
++    /// File-absolute bytes of the authored identifier, including escapes.
++    pub span: Span,
++}
+diff --git a/davinci/vize_l2/src/query/script.rs b/davinci/vize_l2/src/query/script.rs
+index 6c4bfbc4849d23efd6188c700c02d8f1e44cc5fe..d27765a23e5e91f615baf97c3c72fc69c77f3266 100644
+--- a/davinci/vize_l2/src/query/script.rs
++++ b/davinci/vize_l2/src/query/script.rs
+@@ -1,202 +1,15 @@
+-//! Directly declared names of an original JS, TS, JSX or TSX Program.
++//! Direct declaration queries over the original L1 script syntax.
+ //!
+-//! This demand reads statement heads and binding patterns. The containing
+-//! source frame, parser grammar and diagnostics belong to the L1 owner.
+-use oxc_ast::ast::{
+-    BindingIdentifier, Declaration, ExportDefaultDeclarationKind, ImportDeclarationSpecifier,
+-    Statement, TSModuleDeclarationName, VariableDeclarationKind,
++//! Syntax traversal belongs to the grammar frontend. These exports preserve
++//! the established query surface while native lowering can observe the same
++//! declaration and statement walk below L2.
++pub use vize_l1::embed::authored_program::declarations::{
++    DeclarationExport, DeclarationStatement, DeclarationSyntaxError, ScriptDeclaration,
++    ScriptDeclarationKind, ScriptDeclarations,
+ };
+-use vize_l0::{SourceBlock, Span};
+-use vize_l1::embed::authored_program::AuthoredProgram;
+-
+-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+-pub enum DeclarationSyntaxError {
+-    Panicked,
+-    Recovered,
+-}
+-
+-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+-pub enum DeclarationExport {
+-    Local,
+-    Named,
+-    TypeOnly,
+-    Default,
+-}
+-
+-/// A declaration's authored form. A syntactic value import can resolve to a
+-/// type in another module, so resolution remains a separate project demand.
+-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+-pub enum ScriptDeclarationKind {
+-    Import { type_only: bool },
+-    Variable(VariableDeclarationKind),
+-    Function,
+-    Class,
+-    Enum,
+-    TypeAlias,
+-    Interface,
+-    Namespace,
+-    ImportEquals { type_only: bool },
+-}
+-
+-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+-pub struct ScriptDeclaration<'a> {
+-    pub name: &'a str,
+-    /// File-absolute byte range of the original identifier, including escapes.
+-    pub span: Span,
+-    pub kind: ScriptDeclarationKind,
+-    pub export: DeclarationExport,
+-}
+-
+-/// Borrow the original parser result for this block. Empty Programs have a
+-/// complete empty declaration list. Parser recovery remains visible to callers.
+-pub struct ScriptDeclarations<'p, 'a> {
+-    original: &'p AuthoredProgram<'a>,
+-}
+-
+-impl<'p, 'a> ScriptDeclarations<'p, 'a> {
+-    pub fn new(original: &'p AuthoredProgram<'a>) -> Result<Self, DeclarationSyntaxError> {
+-        let parsed = original.parsed();
+-        if parsed.panicked {
+-            return Err(DeclarationSyntaxError::Panicked);
+-        }
+-        if !parsed.diagnostics.is_empty() {
+-            return Err(DeclarationSyntaxError::Recovered);
+-        }
+-        Ok(Self { original })
+-    }
+-
+-    /// The original parser result and its requested grammar.
+-    pub fn original(&self) -> &'p AuthoredProgram<'a> {
+-        self.original
+-    }
+-
+-    pub fn block(&self) -> SourceBlock<'a> {
+-        self.original.block()
+-    }
+-
+-    /// Visit declaration occurrences in authored order, including repeated
+-    /// declarations that merge. Re-exports and names inside bodies introduce
+-    /// no direct declaration. A consumer owns its deduplication policy.
+-    pub fn visit(&self, mut report: impl FnMut(ScriptDeclaration<'a>)) {
+-        let start = self.block().start();
+-        let mut name = |id: &BindingIdentifier<'a>, kind, export| {
+-            report(ScriptDeclaration {
+-                name: id.name.as_str(),
+-                span: Span::new(start + id.span.start, start + id.span.end),
+-                kind,
+-                export,
+-            });
+-        };
+-        for statement in &self.original.parsed().program.body {
+-            match statement {
+-                Statement::ImportDeclaration(import) => {
+-                    for specifier in import.specifiers.iter().flatten() {
+-                        let (id, type_only) = match specifier {
+-                            ImportDeclarationSpecifier::ImportSpecifier(named) => {
+-                                (&named.local, named.import_kind.is_type())
+-                            }
+-                            ImportDeclarationSpecifier::ImportDefaultSpecifier(default) => {
+-                                (&default.local, false)
+-                            }
+-                            ImportDeclarationSpecifier::ImportNamespaceSpecifier(namespace) => {
+-                                (&namespace.local, false)
+-                            }
+-                        };
+-                        name(
+-                            id,
+-                            ScriptDeclarationKind::Import {
+-                                type_only: import.import_kind.is_type() || type_only,
+-                            },
+-                            DeclarationExport::Local,
+-                        );
+-                    }
+-                }
+-                Statement::ExportNamedDeclaration(named) => {
+-                    if let Some(decl) = &named.declaration {
+-                        let export = if named.export_kind.is_type() {
+-                            DeclarationExport::TypeOnly
+-                        } else {
+-                            DeclarationExport::Named
+-                        };
+-                        visit_declaration(decl, export, &mut name);
+-                    }
+-                }
+-                Statement::ExportDefaultDeclaration(default) => {
+-                    let declared = match &default.declaration {
+-                        ExportDefaultDeclarationKind::FunctionDeclaration(function) => function
+-                            .id
+-                            .as_ref()
+-                            .map(|id| (id, ScriptDeclarationKind::Function)),
+-                        ExportDefaultDeclarationKind::ClassDeclaration(class) => class
+-                            .id
+-                            .as_ref()
+-                            .map(|id| (id, ScriptDeclarationKind::Class)),
+-                        ExportDefaultDeclarationKind::TSInterfaceDeclaration(interface) => {
+-                            Some((&interface.id, ScriptDeclarationKind::Interface))
+-                        }
+-                        _ => None,
+-                    };
+-                    if let Some((id, kind)) = declared {
+-                        name(id, kind, DeclarationExport::Default);
+-                    }
+-                }
+-                stmt => {
+-                    if let Some(decl) = stmt.as_declaration() {
+-                        visit_declaration(decl, DeclarationExport::Local, &mut name);
+-                    }
+-                }
+-            }
+-        }
+-    }
+-}
+-
+-fn visit_declaration<'a>(
+-    decl: &Declaration<'a>,
+-    export: DeclarationExport,
+-    name: &mut impl FnMut(&BindingIdentifier<'a>, ScriptDeclarationKind, DeclarationExport),
+-) {
+-    use ScriptDeclarationKind as Kind;
+-    let declared = match decl {
+-        Declaration::VariableDeclaration(variable) => {
+-            for declarator in &variable.declarations {
+-                // OXC implements BoundNames order, skipping holes, initializer
+-                // expressions and property keys, and visiting each rest last.
+-                declarator.id.all_binding_identifiers(&mut |id| {
+-                    name(id, Kind::Variable(variable.kind), export);
+-                    true
+-                });
+-            }
+-            None
+-        }
+-        Declaration::FunctionDeclaration(function) => {
+-            function.id.as_ref().map(|id| (id, Kind::Function))
+-        }
+-        Declaration::ClassDeclaration(class) => class.id.as_ref().map(|id| (id, Kind::Class)),
+-        Declaration::TSEnumDeclaration(enumeration) => Some((&enumeration.id, Kind::Enum)),
+-        Declaration::TSTypeAliasDeclaration(alias) => Some((&alias.id, Kind::TypeAlias)),
+-        Declaration::TSInterfaceDeclaration(interface) => Some((&interface.id, Kind::Interface)),
+-        Declaration::TSModuleDeclaration(module) => match &module.id {
+-            TSModuleDeclarationName::Identifier(id) => Some((id, Kind::Namespace)),
+-            TSModuleDeclarationName::StringLiteral(_) => None,
+-        },
+-        Declaration::TSImportEqualsDeclaration(import) => Some((
+-            &import.id,
+-            Kind::ImportEquals {
+-                type_only: import.import_kind.is_type(),
+-            },
+-        )),
+-        Declaration::TSGlobalDeclaration(_) => None,
+-    };
+-    if let Some((id, kind)) = declared {
+-        name(id, kind, export);
+-    }
+-}
+ 
+ #[cfg(test)]
+ mod tests;
+ 
+-mod declaration;
+-pub use declaration::DeclarationStatement;
+-
+ #[cfg(feature = "literal-assignments")]
+ pub mod assignments;
+diff --git a/davinci/vize_l2/src/query/script/declaration.rs b/davinci/vize_l2/src/query/script/declaration.rs
+deleted file mode 100644
+index 27c5f951d4cd4bf04c77a757cd7d40e3056f4de3..0000000000000000000000000000000000000000
+--- a/davinci/vize_l2/src/query/script/declaration.rs
++++ /dev/null
+@@ -1,155 +0,0 @@
+-//! Original declaration statements, including patterns that bind no names.
+-use super::{
+-    DeclarationExport, ScriptDeclaration, ScriptDeclarationKind as Kind, ScriptDeclarations,
+-    visit_declaration,
+-};
+-use oxc_ast::ast::{Declaration, Statement};
+-use oxc_span::GetSpan;
+-use vize_l0::Span;
+-
+-/// An ordinary declaration, or a declaration under a named export. The span
+-/// covers the complete statement. Nested declarations and re-exports do not
+-/// introduce rows, and a statement may have zero or several binding names.
+-pub struct DeclarationStatement<'p, 'a> {
+-    declaration: &'p Declaration<'a>,
+-    start: u32,
+-    pub span: Span,
+-    pub export: DeclarationExport,
+-}
+-
+-impl<'a> DeclarationStatement<'_, 'a> {
+-    /// Global augmentations have no declaration name or binding kind. A quoted
+-    /// module augmentation has namespace form and no local binding identifier.
+-    pub fn kind(&self) -> Option<Kind> {
+-        Some(match self.declaration {
+-            Declaration::VariableDeclaration(d) => Kind::Variable(d.kind),
+-            Declaration::FunctionDeclaration(_) => Kind::Function,
+-            Declaration::ClassDeclaration(_) => Kind::Class,
+-            Declaration::TSEnumDeclaration(_) => Kind::Enum,
+-            Declaration::TSTypeAliasDeclaration(_) => Kind::TypeAlias,
+-            Declaration::TSInterfaceDeclaration(_) => Kind::Interface,
+-            Declaration::TSModuleDeclaration(_) => Kind::Namespace,
+-            Declaration::TSImportEqualsDeclaration(d) => Kind::ImportEquals {
+-                type_only: d.import_kind.is_type(),
+-            },
+-            Declaration::TSGlobalDeclaration(_) => return None,
+-        })
+-    }
+-
+-    pub fn visit_names(&self, mut visit: impl FnMut(ScriptDeclaration<'a>)) {
+-        visit_declaration(self.declaration, self.export, &mut |id, kind, export| {
+-            visit(ScriptDeclaration {
+-                name: id.name.as_str(),
+-                span: Span::new(self.start + id.span.start, self.start + id.span.end),
+-                kind,
+-                export,
+-            })
+-        })
+-    }
+-}
+-
+-impl<'a> ScriptDeclarations<'_, 'a> {
+-    /// Visit only direct unwrapped and named-export declarations. Readers
+-    /// choose which statements need a descent into their binding patterns.
+-    /// Default exports, import statements and export lists have distinct syntax.
+-    pub fn visit_declaration_statements(
+-        &self,
+-        mut visit: impl FnMut(DeclarationStatement<'_, 'a>),
+-    ) {
+-        let start = self.block().start();
+-        for stmt in &self.original().parsed().program.body {
+-            let (declaration, export) = match stmt {
+-                Statement::ExportNamedDeclaration(named) => {
+-                    let Some(declaration) = named.declaration.as_ref() else {
+-                        continue;
+-                    };
+-                    let export = if named.export_kind.is_type() {
+-                        DeclarationExport::TypeOnly
+-                    } else {
+-                        DeclarationExport::Named
+-                    };
+-                    (declaration, export)
+-                }
+-                stmt => {
+-                    let Some(declaration) = stmt.as_declaration() else {
+-                        continue;
+-                    };
+-                    (declaration, DeclarationExport::Local)
+-                }
+-            };
+-            let span = stmt.span();
+-            visit(DeclarationStatement {
+-                declaration,
+-                start,
+-                span: Span::new(start + span.start, start + span.end),
+-                export,
+-            });
+-        }
+-    }
+-}
+-
+-#[cfg(test)]
+-mod tests {
+-    use super::*;
+-    use oxc_ast::ast::VariableDeclarationKind;
+-    use oxc_span::SourceType;
+-    use vize_l0::{Allocator, SourceRoot};
+-    use vize_l1::embed::authored_program::AuthoredProgram;
+-
+-    #[test]
+-    fn complete_statement_heads_precede_their_optional_original_names() {
+-        let block = "const local=1; export const {}=object; export const { key: [first,,...rest] }=value; declare module 'extra' {} export { local as outside }; export default class Hidden {}";
+-        let text = alloc::format!("<!--帧--><script lang='ts'>{block}</script>");
+-        let offset = text.find(block).unwrap();
+-        let frame = SourceRoot::new(&text)
+-            .unwrap()
+-            .block(&text[offset..offset + block.len()], offset as u32)
+-            .unwrap();
+-        let arena = Allocator::new();
+-        let syntax = AuthoredProgram::parse(&arena, frame, SourceType::ts());
+-        let query = ScriptDeclarations::new(&syntax).unwrap();
+-        let var = Some(Kind::Variable(VariableDeclarationKind::Const));
+-        let mut expected = [
+-            (
+-                "const local=1;",
+-                DeclarationExport::Local,
+-                var,
+-                &["local"][..],
+-            ),
+-            (
+-                "export const {}=object;",
+-                DeclarationExport::Named,
+-                var,
+-                &[][..],
+-            ),
+-            (
+-                "export const { key: [first,,...rest] }=value;",
+-                DeclarationExport::Named,
+-                var,
+-                &["first", "rest"][..],
+-            ),
+-            (
+-                "declare module 'extra' {}",
+-                DeclarationExport::Local,
+-                Some(Kind::Namespace),
+-                &[][..],
+-            ),
+-        ]
+-        .into_iter();
+-        query.visit_declaration_statements(|group| {
+-            let (source, export, kind, names) = expected.next().unwrap();
+-            assert_eq!(
+-                (group.span.slice(&text), group.export, group.kind()),
+-                (source, export, kind)
+-            );
+-            let mut names = names.iter().copied();
+-            group.visit_names(|row| {
+-                assert_eq!(Some(row.name), names.next());
+-                assert_eq!(row.span.slice(&text), row.name);
+-                assert_eq!(row.export, group.export);
+-            });
+-            assert_eq!(names.next(), None);
+-        });
+-        assert_eq!(expected.next(), None);
+-    }
+-}
+diff --git a/davinci/vize_l2/src/query/script/tests.rs b/davinci/vize_l2/src/query/script/tests.rs
+index 92144f954949def900c985cf94d9ec4c4c38be6b..696faa78ec186907ce1d6342f34d5b13865c5620 100644
+--- a/davinci/vize_l2/src/query/script/tests.rs
++++ b/davinci/vize_l2/src/query/script/tests.rs
+@@ -1,7 +1,9 @@
+ use super::*;
+ use alloc::format;
++use oxc_ast::ast::VariableDeclarationKind;
+ use oxc_span::SourceType;
+ use vize_l0::{Allocator, SourceRoot};
++use vize_l1::embed::authored_program::AuthoredProgram;
+ 
+ #[test]
+ fn ordered_direct_names_keep_forms_raw_spans_and_declaration_merging() {

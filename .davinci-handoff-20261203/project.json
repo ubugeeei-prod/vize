@@ -1,0 +1,342 @@
+{
+  "schema": "vize.davinci.project-model.machine-handoff",
+  "version": 1,
+  "date": "2026-12-03",
+  "owner": "/root/project_model",
+  "state": "STOPPED_AT_USER_MACHINE_CHANGE",
+  "sourceOnly": true,
+  "ready": false,
+  "merged": false,
+  "issue6874Closed": false,
+  "autoMergeAuthorization": "User requested auto merge; root alone may enable after exact-source qualification/full CI/final review. All current WIPs remain held.",
+  "activation": {
+    "productCIStartedByTheseSnapshots": false,
+    "workflowDispatches": 0,
+    "pushedByProjectAgent": false,
+    "rootWillBackupToDedicatedNonTriggeringRefs": true
+  },
+  "latest": {
+    "shipping": {
+      "sha": "2d237ca5ef2ce6623a4bd115617cc1a224312234",
+      "tree": "fb6bc8a19831b7183174150b90695c41412c3404",
+      "branch": "ci/project-discovery-owned-prework-20261203",
+      "worktree": "/tmp/vize-project-discovery-guarded-20261203",
+      "status": "LOCAL_HANDOFF_ONLY_UNREVIEWED_HOLD",
+      "parent": "e3852fa44af96f0f6e0705e15564def591345e55",
+      "changedFiles": 19,
+      "trackedState": "committed; original evidence/ remains untracked and also packed portably",
+      "holds": [
+        "Whole source/peer/root review and final policy/custody assembly unfinished.",
+        "Current full guardian control attempt07 failed on actual Darwin EPERM at immutable first-close owned-PGID probe; later absence never overwrites the unknown. rawSealed=false/master joined=false retained.",
+        "No hosted Linux guardian/GNU control qualification; no shipping performance campaign authorized.",
+        "Prior f29 relative-admission diagnostic ratio1.231438151496493 remains unresolved; a later normal CLI pass cannot erase it."
+      ],
+      "lastSourceChecks": {
+        "metadataRepair": "Author strict/actionlint/diff passed before handoff snapshot;7resealed supervisor/status/nanos/cap/close/outcome mutants reject.",
+        "compatibility": "Author prework3positive15refusals2actors, direct5Darwin and integration6 passed; old55/scoped159/semantic12/reuse33/cache18/package15 source controls retained.",
+        "wholeSuite": "NOT CLEARED: attempt06 passed8actors20refusals before final fsync strengthening; attempt07 held on actual EPERM. No favorable rerun.",
+        "vue": "Exact final controls00476469… and immutable published manifest7a887cc9…; final05 controls4cases+3nonvacuous contrasts passed, full82 before/after installed files retained."
+      },
+      "contract": {
+        "normalSourceRefs": {
+          "base": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+          "head": "96a067b03dae28c6ffdd7aec7d90b604a9a16219"
+        },
+        "nativeCalls": 2176,
+        "measuredNativeCalls": 2106,
+        "untimedNativeCalls": 70,
+        "glibcNodeInspections": 2,
+        "uniqueCacheOwners": 2178,
+        "shippingWorkloads": 11,
+        "tripletsPerWorkload": 18,
+        "frozenScheduleRows": 27,
+        "oldKernelOutcomesRetained": 16,
+        "hardWorkReserveMinutes": [
+          90,
+          80,
+          10
+        ],
+        "guardianCleanupSeconds": 80,
+        "archiveUploadGuardsSeconds": 492,
+        "declaredMaximumReserveSeconds": 572
+      },
+      "receipts": [
+        "project-evidence/guardian-source-ready.json",
+        "project-evidence/guardian-metadata-repair.json",
+        "project-evidence/guardian-local-controls.tgz",
+        "project-evidence/guardian-independent-metadata-proofs.tgz",
+        "project-evidence/vue-final-raw-controls.tgz",
+        "project-evidence/review-package-e3852.json",
+        "project-evidence/review-package-e3852-closure-addendum.json"
+      ]
+    },
+    "correctnessBudget": {
+      "sha": "7787b51c5e76fe6b86cc29ffe5cf5299400e0c98",
+      "tree": "325dbbecd924163cf92b4b58cb54ca337eb278a2",
+      "branch": "ci/project-root-prework-budget-20261203",
+      "worktree": "/tmp/vize-project-roots-budgeted-20261203",
+      "status": "LOCAL_HANDOFF_ONLY_UNREVIEWED_INCOMPLETE_NOT_RUNNABLE",
+      "parent": "d25a48dfc64e6d51e6d657096d32a6459a3cc534",
+      "changedFiles": 1,
+      "delta": "Workflow +56 lines:2m anchor and e385-derived ROOT180/165+15 hash-bound bootstrap plus5 dynamic checkout/tool action caps.",
+      "checksRun": false,
+      "holds": [
+        "Manifest remains32 entries with the OLD workflow hash; intentionally stale and not runnable/qualified.",
+        "All host-command guard/timeout pairs unfinished.",
+        "Build/supervise cleanup-vs-upload dynamic step bounds unfinished; preserve their native owners unchanged.",
+        "Always-upload/fallback/bootstrap hash/source artifact wiring unfinished.",
+        "New pure guard controls, manifest33/prepare-count/protocol/custody refresh unfinished."
+      ],
+      "preserve": {
+        "hardWorkReserveMinutes": [
+          180,
+          165,
+          15
+        ],
+        "sourceRefs": {
+          "base": "96a067b03dae28c6ffdd7aec7d90b604a9a16219",
+          "head": "4d0477d96d4f9c60b5da05b9208220e9f49fe2f0"
+        },
+        "originalTestFilesPerSource": 8,
+        "layoutSessions": 21,
+        "requests": 414,
+        "selectedPublications": 132,
+        "codeActions": 162,
+        "enabledActions": 96,
+        "nullActions": 66,
+        "old8fBuildCommonDeadlinePacketImages": "unchanged"
+      },
+      "receipt": "project-evidence/correctness-budget-wip-7787.patch"
+    }
+  },
+  "otherRefsToPreserve": [
+    {
+      "sha": "d25a48dfc64e6d51e6d657096d32a6459a3cc534",
+      "tree": "ebdf3a4d8eb671cf3ea54c0c248f9b8309a53479",
+      "branch": "ci/project-root-causal-order-20261203",
+      "worktree": "/tmp/vize-project-roots-causal-20261203",
+      "status": "FROZEN_SOURCE_REVIEWED_NOT_DISPATCHED; inherited prework reserve gap requires child completion"
+    },
+    {
+      "sha": "8f752ca6840d091a40177429ff58112dff0b7892",
+      "tree": "896dfb4da9524d039f3ab1dd9f69d0e4574219a7",
+      "branch": "ci/project-root-fresh-roles-20261203",
+      "worktree": "/tmp/vize-project-roots-fresh-roles-20261203",
+      "status": "FROZEN_FAILED_RUN47005224731; candidate B0"
+    },
+    {
+      "sha": "e3852fa44af96f0f6e0705e15564def591345e55",
+      "tree": "372cda3c54fb1103287cbcc6abf907df8a09e6f1",
+      "branch": "ci/project-discovery-deadline-20261203",
+      "worktree": "/tmp/vize-project-discovery-budgeted-20261203",
+      "status": "FROZEN_SOURCE_HOLD;3actual guardian/wrapper findings, no run"
+    },
+    {
+      "sha": "ab7383373a32a048d316dc971a4c104a4599f410",
+      "tree": "e138239c6a77c07a207d7d6bb6ee3b9281066bd5",
+      "branch": "fix/project-admission-known-base-20261203",
+      "worktree": "/tmp/vize-project-admission-known-base-20261203",
+      "status": "SOURCE_ONLY_UNQUALIFIED; known-base source repair not composed into shipping candidate"
+    },
+    {
+      "sha": "4d0477d96d4f9c60b5da05b9208220e9f49fe2f0",
+      "tree": "54fc672aab15a41ddff791d218f3829255e8e157",
+      "branch": "refactor/shared-project-roots-safe-20261203",
+      "worktree": "/tmp/vize-project-roots-safe-20261203",
+      "status": "SOURCE_ONLY; Rust/original packet tests positive, new21layout equivalence incomplete"
+    },
+    {
+      "sha": "96a067b03dae28c6ffdd7aec7d90b604a9a16219",
+      "tree": "170e4ab7f9737c1cd8c7778becd974da43789064",
+      "branch": "refactor/project-discovery-safe-deps-20261203",
+      "worktree": "/tmp/vize-project-discovery-safe-20261203",
+      "status": "SAFE609-derived configured/discovery migration, performance hold"
+    },
+    {
+      "sha": "6a2a146153c61dcc8aeb12f8a1938272598d0800",
+      "tree": "a48d82d6ae2330cb8cd87dd366d685c788109f41",
+      "branch": "refactor/shared-project-discovery-20261203",
+      "worktree": "/tmp/vize-project-model-20261203",
+      "status": "FROZEN_PR14317; sparse compacted MetadataReadyFALSE"
+    },
+    {
+      "sha": "f29bab8a27b6fe46aaad318beffc1c8fd9db531f",
+      "tree": "2f5cd20e751da64f1650d9e60242ee0d746b2c6e",
+      "branch": null,
+      "worktree": null,
+      "status": "FROZEN_FAILED_RUN46953042604; official normal ELFs and16diagnostics preserved"
+    }
+  ],
+  "historical": {
+    "correctness470052": {
+      "result": "FAILURE",
+      "source": "8f752ca6840d091a40177429ff58112dff0b7892",
+      "firstCause": "A1/A2 global server response/publication interleaving before B. Two identical v4 publications require occurrence ordinal, not SHA/LCS origin.",
+      "artifactId": 15673696765,
+      "artifactBytes": 180787577,
+      "artifactSha256": "9a78efe6df78414df481115d452ca79d1ec37b9ab8c340cd5e012d0748890d64",
+      "artifactUrl": "https://api.github.com/repos/ubugeeei-prod/vize/actions/artifacts/15673696765/zip",
+      "positiveLimitedEvidence": "Actual fresh=false independent BASE/HEAD ci CLIs,13Rustcohorts (BASE13+120,HEAD13+123+3),16unchanged testcommands18TAPpasses/role,18native original sessions and8newA1/A2 sessions normalEOF.156requests60actions50selectedpubs36enabled24null. B0; no21session equivalence.",
+      "retentionHold": "EXACT6declared zero-byte.gc.lock artifact members missing due frozen8f upload omitting hidden files. Never reconstructed.",
+      "receipt": "project-evidence/attempt-47005224731-assessment.json"
+    },
+    "f2946953042604": {
+      "result": "FAILURE",
+      "firstCause": "Original empty-TypeScript baseline check exits2; original generic0/1 observer rejected it before shipping timing. Prospective exact4negative contracts repair only observers.",
+      "normalElfBytes": 68251736,
+      "baseElfSha256": "e00332293e26c220dfb04eace16d8f687f7c4c4c3889e53a6e1087f4df069cae",
+      "headElfSha256": "fcab8b01c5d2fd54ef8b84ca16ac37d5a0a26831958d84798fbec6ff7d4ec275",
+      "artifactId": 15657008244,
+      "artifactBytes": 61186729,
+      "artifactSha256": "c1b0a2c41af334378d2cfe29936a8733548897c5f8debb5e2108212ab3d1de72",
+      "artifactUrl": "https://api.github.com/repos/ubugeeei-prod/vize/actions/artifacts/15657008244/zip",
+      "shippingTimingSamples": 0,
+      "retainedKernelCases": 16,
+      "relativeAdmissionRatio": 1.231438151496493,
+      "relativeAdmissionInterval": [
+        1.1972896930904728,
+        1.2446533548119616
+      ],
+      "localOwnedExtractedElfCompression": "Losslessly gzipped after fresh officialZIP hash and fullgunzip byteproof; officialZIP/logs untouched. Restore helper and custody copied portably."
+    }
+  },
+  "restore": {
+    "metadataReadyForOriginal6a": false,
+    "compactionProof": "project-evidence/owned-source-6a-compaction-proof.tgz",
+    "restoreHelper": "project-evidence/restore-owned-source-6a.ts",
+    "policy": "Restore all53526original bytes/modes/symlinks/gitlink contents before metadataReadytrue. Never prune Gitobjects or discard raw ZIP/logs. ActiveWIPs were untouched by compaction."
+  },
+  "portableEvidence": [
+    {
+      "file": "project-evidence/attempt-47005224731-aa-order-assessment.json",
+      "bytes": 1084,
+      "sha256": "3f666ec6ffb7c8e02c61b9edfdab3c03e13387fa3d619cb0020b67493b4b2636"
+    },
+    {
+      "file": "project-evidence/attempt-47005224731-assessment.json",
+      "bytes": 131546,
+      "sha256": "6e536760bd2798a39897dd57bfe917cdef769a7a710cf29d9d7c64e297ae6bbc"
+    },
+    {
+      "file": "project-evidence/correctness-budget-wip-7787.patch",
+      "bytes": 6290,
+      "sha256": "5e743efd26983695aa1ee28be96ed5aab304c7efdc85b95116698fa6c6583226"
+    },
+    {
+      "file": "project-evidence/d25-local-controls-and-source-proof.tgz",
+      "bytes": 244949,
+      "sha256": "570012abd455045d00fbdc15fa6fde67280a611700e432932099e7353bfe8b13"
+    },
+    {
+      "file": "project-evidence/guardian-independent-metadata-proofs.tgz",
+      "bytes": 880467,
+      "sha256": "346178581380b71107000899b56891045423b77ebf3fc12b1f2a83550cd2be7b"
+    },
+    {
+      "file": "project-evidence/guardian-local-controls.tgz",
+      "bytes": 702458,
+      "sha256": "9119c55ac52f3f5d80cc43699daff8f66d802c9f7e6ab70e1e805a426e07c11d"
+    },
+    {
+      "file": "project-evidence/guardian-metadata-repair.json",
+      "bytes": 2789,
+      "sha256": "24ab18d6001bf90d42f36ea625f734117b22b7efef6e7147e86bb6c1ebfa5997"
+    },
+    {
+      "file": "project-evidence/guardian-source-ready.json",
+      "bytes": 586736,
+      "sha256": "13c31523a41cce48a07a96480d96d41e7b255fece03f0d6ee6c5a2e1f1d21ba4"
+    },
+    {
+      "file": "project-evidence/independent-source-review-d25.json",
+      "bytes": 1081,
+      "sha256": "69abf981e2350c33db5168316418e67e03cdf50318a0e974210bafe97a510ffe"
+    },
+    {
+      "file": "project-evidence/old-8f-small-raw.tgz",
+      "bytes": 1176350,
+      "sha256": "dd2b2e2ae6e2b457bf9f18204c983b235ff37f3914002e01641a0ec5d08058d4"
+    },
+    {
+      "file": "project-evidence/owned-elf-compression.json",
+      "bytes": 1682,
+      "sha256": "6b99b383c82cca7a154e4243cf3e6c7e0fa58172c296d09563b948cf0ff4abb5"
+    },
+    {
+      "file": "project-evidence/owned-source-6a-compaction-proof.tgz",
+      "bytes": 4529171,
+      "sha256": "82257a26146154d899c02b2a9761a0f0d41313dcc761da01bf498ca98b5cc976"
+    },
+    {
+      "file": "project-evidence/owned-source-compaction-6a-after.json",
+      "bytes": 1717,
+      "sha256": "46d77c70a31704e2cef067bc2009e1b112d936be69ca3c6c90559a6178facd9e"
+    },
+    {
+      "file": "project-evidence/owned-source-compaction-6a-metadata-readiness.json",
+      "bytes": 125,
+      "sha256": "2d75ec52873e255543e002ffe1e9dab15b3a429f3c46828c67bfb14d13900620"
+    },
+    {
+      "file": "project-evidence/project-state.md",
+      "bytes": 20323,
+      "sha256": "e9002ce6f11ea08e7c3caf32065eba3c3a0effd10c06eadc54774b326a36eed1"
+    },
+    {
+      "file": "project-evidence/restore-owned-elfs.ts",
+      "bytes": 1857,
+      "sha256": "dbdff3379d2f56d1b54f5cfda532c1ebc3f025abf09c3ed7dd1d1ee5f847ad0b"
+    },
+    {
+      "file": "project-evidence/restore-owned-source-6a.ts",
+      "bytes": 3123,
+      "sha256": "df0fbf61d32148fb9c79530493854492ce28d73c792f597e335ced81a7ae7d27"
+    },
+    {
+      "file": "project-evidence/review-package-d25.json",
+      "bytes": 12836,
+      "sha256": "9274bf1243ae2395f6a68696c90a562bfabdbca2a0bb1168a83a129c31f885e5"
+    },
+    {
+      "file": "project-evidence/review-package-e3852-closure-addendum.json",
+      "bytes": 637,
+      "sha256": "0cd2e80f5696faad197f61901198f239cdfc89971e3dbbe5e52ac241272e821f"
+    },
+    {
+      "file": "project-evidence/review-package-e3852.json",
+      "bytes": 25000,
+      "sha256": "116fcd0a18b7a026aadfc4f8c3bd832a097b1bdba0aa6a349ca79ca9e90be245"
+    },
+    {
+      "file": "project-evidence/shipping-wip-2d237.patch",
+      "bytes": 130110,
+      "sha256": "4925244f65dd0821267522e989c3cb3e5ca88b112d95925b79c8c28ef9b2b7ee"
+    },
+    {
+      "file": "project-evidence/vue-final-raw-controls.tgz",
+      "bytes": 1774453,
+      "sha256": "829f800936bfa2adb2bd22e7a9736bfd9efe4ef7dcea5d508da6415f3f69b9b2"
+    }
+  ],
+  "localRawRoots": [
+    "/tmp/vize-project-discovery-guarded-20261203/evidence",
+    "/tmp/vize-project-discovery-transactional-evidence",
+    "/tmp/vize-project-roots-correctness-evidence",
+    "/tmp/vize-project-roots-causal-evidence",
+    "/tmp/vize-project-discovery-link-controls-20261203-05-final",
+    "/tmp/vize-project-discovery-safe-evidence"
+  ],
+  "nextStepsOnExplicitResume": [
+    "Fetch root-created non-triggering handoff refs and verify exact source/tree hashes before editing; no implicit activation from this packet.",
+    "Finish correctness-budget WIP remaining guards/command andupload bounds,33manifest/prepare/protocol/purecontrols/sourcecustody while preserving d25/8f and original product/native owners. Require independentpeer+root exactreview before ONE Ubuntu/jobs2 full21session campaign.",
+    "Whole-read shipping19file snapshot and metadata repair, complete policy/closure/fullreference+4lock custody. Attempt07 remains honest unknown. Prepare separately reviewed Linux-only Node observer preflight; do not run product/performance until root authorizes after exact-source review.",
+    "Keep all4negative outcome contracts, whole original packet/oracle/2176counts/27x18schedules, actual nativecache witnesses and all16oldkernel outcomes. No favorable rerun, historical pooling, tolerance/golden change or source-packet projection.",
+    "Do not erase relative1.2314risk; separately qualify sourceab738 and eventual coherent main composition before readiness/merge. PR14317 and issue6874 must not be presented complete from these bounded slices."
+  ],
+  "stopped": {
+    "childStopped": true,
+    "noActiveOwnedExecSessions": true,
+    "noFurtherRunsAuthorized": true,
+    "reason": "User is changing machines and explicitly requested clean stop."
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "all_50_locks_sha256": "0441e160afae0feb81205f983498dcc71c78899ffbec406b8d2cee49ea3e4973",
+  "all_50_locks_unchanged": true,
+  "blockers": [],
+  "changed_files": [
+    {
+      "path": "davinci/vize_l4/src/lang/tsrx/dom.rs",
+      "sha256": "845b41cd910b3b76e1221d3763bde0f9eb8e8f66508707b851581b1dfbd10904"
+    },
+    {
+      "path": "davinci/vize_l4/src/lang/tsrx/names.rs",
+      "sha256": "7b44d7f3fc49a87f6624ca044e2a5bf61a9abc92724cf0fe7cb53aaedf7f04b7"
+    }
+  ],
+  "clean": true,
+  "created_utc": "2026-12-02T22:55:45.749692+00:00",
+  "diff_sha256": "aa882231faef9731a933c284421c3067f0e1e42a16eb70a50c3a33b3436f7483",
+  "exact_source_controls": {
+    "binding_table_builder_body_byte_identical_b6": true,
+    "bindings_body_sha256": "6cf7e9b4dd50aa9a4bbaade682086c06d587db03679e7954c5a70d3706da7ba6",
+    "free_body_byte_identical_b6": true,
+    "free_body_sha256": "df19bd9cd00099ca0685cf0743a93e327b9db3bc71967de283c5ffd976e5c260",
+    "of_program_body_byte_identical_b6": true,
+    "of_program_body_sha256": "e3cfbcd01fe0a6b438ecbce2790199f11550e7691a71b596d1902f056271fd5c",
+    "renders_type_shape": "(Names,String), matching original609 source tuple shape, not an actual519 layout measurement"
+  },
+  "parent": "b6bd0f8c220acd8588100eaced70e4cc577d70c5",
+  "parent_parent": "9d1db133a8ad824e3f95d47a8d299ff65d2cbeb9",
+  "review_findings": [
+    {
+      "area": "Membership equivalence",
+      "evidence": "free_names reads .reads read.name then .tags tag in the same sequence as unchanged free before stable dedup. Final predicate is pure generated-name/helper-alias membership, so duplicates and earlier short circuit do not change its Boolean or the fixed GeneratedName diagnostic/span.",
+      "result": "clear"
+    },
+    {
+      "area": "Binding semantics",
+      "evidence": "names.free still constructs the sole deduplicated Vec before bindings(&free,&component.props). BindingTable constructor still receives that order and owns String copies; no change to Props, shadow flags, BindingKind classification, alias selection, or body reprinting.",
+      "result": "clear"
+    },
+    {
+      "area": "Error/traversal order",
+      "evidence": "All existing admission/mismatched-region/missing-names/no-render/DOM/preamble refusals remain before membership. Names::of_program remains after every successful render and explicit drop(prepared). Final diagnostic shape remains GeneratedName at Span(0,0).",
+      "result": "clear"
+    },
+    {
+      "area": "Drop semantics",
+      "evidence": "Removing free from renders drops each local Vec after its render iteration rather than at final renders drop. It contains only borrowed str references with no user destructor. Prior retained Names/render owners and prepared-drain ownership are unchanged; earlier error returns only differ in freed heap-buffer timing.",
+      "result": "clear"
+    },
+    {
+      "area": "Iterator/lifetimes",
+      "evidence": "free_names yields arena/source-backed str with lifetime a while iterator itself borrows self for the enclosing .any evaluation. renders remains owned and immutably borrowed throughout; iterator and used.iter borrow end before later definition loop. No references escape and no unsafe code is added.",
+      "result": "clear"
+    },
+    {
+      "area": "Pure helpers",
+      "evidence": "RuntimeHelpers is a Copy bitset, .imports(self) is a fixed-order pure iterator over static helper/alias strings; repeated calls have no stateful side effects.",
+      "result": "clear"
+    }
+  ],
+  "risks_and_limits": [
+    "No Rust/codegen/runtime verification was run under the no-build hold.",
+    "Repeated raw reads now repeat the membership predicate; removing retained free vectors also changes heap lifetimes. Source semantics alone does not quantify instruction, allocation, wall or RSS behavior.",
+    "The earlier ELF96-to120-byte observation is not a measurement of519; restored tuple source shape does not prove actual compiled519 layout/performance.",
+    "No maps are composed into this product child. Frozen b6/9d source identities remain unchanged.",
+    "This receipt gives finite source-semantic clearance only, not performance acceptance, build readiness, merge or dispatch authorization."
+  ],
+  "scope": "Independent read-only semantic review of exact 2-file product successor; no edits, builds, Cargo, Rust compilation, Actions or dispatch.",
+  "source": "5194bd36ce3e19b2d42041028095b97b40ab7ee3",
+  "tree": "c51d73c7ad58ad9306724da6bd0ab92b1a981682",
+  "worktree": "/private/tmp/vize-davinci-tsrx-20261202"
+}

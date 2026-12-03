@@ -1,0 +1,15 @@
+{
+  "status": "prepared before terminal data; stream-only",
+  "run": 46998876066,
+  "source": "a1d4a8405e3fc414a9388b99297e89bd17ad6cbd",
+  "driver": "8590408a6aec1683eff9e89c65fecfb3f265d63d",
+  "expectedProcessesIfComplete": 36,
+  "requiredSourcePhases": [
+    "before",
+    "after-build",
+    "after"
+  ],
+  "finalDriverAndSummaryRequired": true,
+  "oldRunUnchanged": 46995792689,
+  "scope": "13+3 guards,8+21/9 allnamedzeroignored,fmt/libraryClippy plusfull source/locks/ELF final custody; no perfcredit"
+}

@@ -1,0 +1,813 @@
+{
+  "schema": "vize.davinci.ci.machine-handoff.v1",
+  "snapshotStartedAt": "2026-12-03T03:33:44.994135+00:00",
+  "snapshotAt": "2026-12-03T03:33:50.095149+00:00",
+  "userRequestedPause": true,
+  "repository": "https://github.com/ubugeeei-prod/vize",
+  "centralPr": {
+    "id": "PR_kwDOQvjuaM8AAAABTm6i9w",
+    "number": 14322,
+    "url": "https://github.com/ubugeeei-prod/vize/pull/14322",
+    "state": "OPEN",
+    "isDraft": true,
+    "headRefOid": "e508e947d46d959870693db54540aa40829c22ec",
+    "headRefName": "fix/pin-project-lite-yanked-release-20261203",
+    "baseRefName": "main",
+    "mergedAt": null,
+    "reviewDecision": "CHANGES_REQUESTED",
+    "autoMergeRequest": null,
+    "mergeQueueEntry": null,
+    "reviewThreads": {
+      "pageInfo": {
+        "hasNextPage": false
+      },
+      "nodes": [
+        {
+          "id": "PRRT_kwDOQvjuaM6-6_x4",
+          "isResolved": false,
+          "isOutdated": false,
+          "path": ".github/workflows/07-proofs-creusot.yml",
+          "line": 238
+        },
+        {
+          "id": "PRRT_kwDOQvjuaM6-6_x9",
+          "isResolved": false,
+          "isOutdated": false,
+          "path": ".github/workflows/07-proofs-creusot.yml",
+          "line": 245
+        },
+        {
+          "id": "PRRT_kwDOQvjuaM6-6_x-",
+          "isResolved": false,
+          "isOutdated": true,
+          "path": "tests/tooling/creusot-toolchain-workflow.test.ts",
+          "line": null
+        }
+      ]
+    }
+  },
+  "main": {
+    "oid": "84748875ab04d3cf114faa33335ebf8f6f8e4150",
+    "tree": {
+      "oid": "add7217ffd1c8beb386602e032ce8339d9984269"
+    }
+  },
+  "remoteRefs": {
+    "refs/heads/ci/compose-source-and-rust-reports-20261202": "9a163815c663030fb43a22198a93d5ed4b2129e3",
+    "refs/heads/fix/benchmark-observer-cache-isolation-20261203": "392b2e363fc3cbf3b3b5b45990d91963b9d6fc75",
+    "refs/heads/fix/oxlint-reference-source-prefix-20261202": "e55b5fdb64323a8816bb265e7a4d0ea124144fca",
+    "refs/heads/fix/pin-project-lite-yanked-release-20261203": "e508e947d46d959870693db54540aa40829c22ec",
+    "refs/heads/fix/source-cli-toolchain-preflight-20261202": "84ebd32d17410fbdcf58fae32c86632167bbe3fb",
+    "refs/heads/main": "84748875ab04d3cf114faa33335ebf8f6f8e4150",
+    "refs/heads/refactor/backend-native-decisions-20261202": "75df1bea1d96b089352d939cd939a293d3d09ee0"
+  },
+  "authoredSource": "e508e947d46d959870693db54540aa40829c22ec",
+  "sourceTree": "acd0be4d16f9d7fde9b1e9232e0176fc39cb53ee",
+  "physicalPrMergeSource": "88cf94b6010f888eec530c42547a3df52db98e09",
+  "allContextCounts": {
+    "IN_PROGRESS": 15,
+    "SUCCESS": 72,
+    "SKIPPED": 21,
+    "FAILURE": 6
+  },
+  "failedContexts": [
+    {
+      "name": "PR source checks / Affected tooling (rust-cache-docs-wasm-post + 30 files)",
+      "state": "FAILURE",
+      "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809455/job/143985826722"
+    },
+    {
+      "name": "PR source checks / Affected tooling (davinci-complexity-corpus + 31 files)",
+      "state": "FAILURE",
+      "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809455/job/143985826739"
+    },
+    {
+      "name": "PR source checks / Affected tooling (content-mapper-source-node22-workflow + 32 files)",
+      "state": "FAILURE",
+      "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809455/job/143985826726"
+    },
+    {
+      "name": "PR source checks / Affected tooling (focus-history-current-oracle + 31 files)",
+      "state": "FAILURE",
+      "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809455/job/143985826751"
+    },
+    {
+      "name": "PR source checks / Affected tooling (lsp-bind-style-code-actions + 33 files)",
+      "state": "FAILURE",
+      "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809455/job/143985826714"
+    },
+    {
+      "name": "check-js",
+      "state": "FAILURE",
+      "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809455/job/143984980464"
+    }
+  ],
+  "pendingContexts": [
+    {
+      "name": "Performance observations (optional)",
+      "state": "IN_PROGRESS",
+      "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809087/job/143984975757"
+    },
+    {
+      "name": "Native glibc floor - linux-x64-gnu",
+      "state": "IN_PROGRESS",
+      "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809075/job/143984976077"
+    },
+    {
+      "name": "Native glibc floor - linux-arm64-gnu",
+      "state": "IN_PROGRESS",
+      "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809075/job/143984976055"
+    },
+    {
+      "name": "CLI glibc floor - linux-x64-gnu",
+      "state": "IN_PROGRESS",
+      "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809075/job/143984976150"
+    },
+    {
+      "name": "CLI glibc floor - linux-arm64-gnu",
+      "state": "IN_PROGRESS",
+      "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809075/job/143984975767"
+    },
+    {
+      "name": "PR source checks / PR Rust workspace products / Rust tests (Type checker)",
+      "state": "IN_PROGRESS",
+      "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809455/job/143985214903"
+    },
+    {
+      "name": "PR source checks / PR Rust workspace products / Rust feature tests (bundler-blocks, graph-queries, scss-products)",
+      "state": "IN_PROGRESS",
+      "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809455/job/143985215070"
+    },
+    {
+      "name": "PR source checks / PR Rust workspace products / Rust feature tests (art-sources, component-listeners, diagnostic-positions, legacy-language-server)",
+      "state": "IN_PROGRESS",
+      "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809455/job/143985214973"
+    },
+    {
+      "name": "PR source checks / PR Rust workspace products / Rust feature tests (client-server-decisions, image-alt-rule-group, production-reach, resident-template-passes)",
+      "state": "IN_PROGRESS",
+      "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809455/job/143985215042"
+    },
+    {
+      "name": "PR source checks / PR Rust workspace products / Rust feature tests (cli-feature-sets, expression-queries, plugin-template-products, template-tool-projections)",
+      "state": "IN_PROGRESS",
+      "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809455/job/143985215066"
+    },
+    {
+      "name": "PR source checks / PR Rust workspace products / Rust feature tests (windows-project-paths)",
+      "state": "IN_PROGRESS",
+      "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809455/job/143985215061"
+    },
+    {
+      "name": "PR source checks / PR JS packages / PR JS package tests (builders)",
+      "state": "IN_PROGRESS",
+      "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809455/job/143985214852"
+    },
+    {
+      "name": "PR source checks / Affected tooling (tooling-test-selection + 6 files)",
+      "state": "IN_PROGRESS",
+      "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809455/job/143985826734"
+    },
+    {
+      "name": "PR source checks / Affected tooling (tooling-prose-selection + 48 files)",
+      "state": "IN_PROGRESS",
+      "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809455/job/143985826683"
+    },
+    {
+      "name": "PR source checks / Affected tooling (publish-npm-package-tarball + 32 files)",
+      "state": "IN_PROGRESS",
+      "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809455/job/143985826704"
+    }
+  ],
+  "runs": [
+    {
+      "id": 47027865775,
+      "name": "Title Policy",
+      "event": "pull_request_target",
+      "head_sha": "e508e947d46d959870693db54540aa40829c22ec",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027865775",
+      "created_at": "2026-12-03T03:28:03Z",
+      "updated_at": "2026-12-03T03:28:21Z"
+    },
+    {
+      "id": 47027809087,
+      "name": "PR performance observation",
+      "event": "pull_request",
+      "head_sha": "e508e947d46d959870693db54540aa40829c22ec",
+      "run_attempt": 1,
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809087",
+      "created_at": "2026-12-03T03:27:36Z",
+      "updated_at": "2026-12-03T03:27:43Z"
+    },
+    {
+      "id": 47027809373,
+      "name": "Level HTML content model",
+      "event": "pull_request",
+      "head_sha": "e508e947d46d959870693db54540aa40829c22ec",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809373",
+      "created_at": "2026-12-03T03:27:36Z",
+      "updated_at": "2026-12-03T03:29:02Z"
+    },
+    {
+      "id": 47027809075,
+      "name": "Release glibc floor",
+      "event": "pull_request",
+      "head_sha": "e508e947d46d959870693db54540aa40829c22ec",
+      "run_attempt": 1,
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809075",
+      "created_at": "2026-12-03T03:27:36Z",
+      "updated_at": "2026-12-03T03:27:49Z"
+    },
+    {
+      "id": 47027809126,
+      "name": "Zizmor",
+      "event": "pull_request",
+      "head_sha": "e508e947d46d959870693db54540aa40829c22ec",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809126",
+      "created_at": "2026-12-03T03:27:36Z",
+      "updated_at": "2026-12-03T03:28:29Z"
+    },
+    {
+      "id": 47027809074,
+      "name": "CSS engine forks",
+      "event": "pull_request",
+      "head_sha": "e508e947d46d959870693db54540aa40829c22ec",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809074",
+      "created_at": "2026-12-03T03:27:36Z",
+      "updated_at": "2026-12-03T03:30:02Z"
+    },
+    {
+      "id": 47027809104,
+      "name": "Native beta diagnostic DTO",
+      "event": "pull_request",
+      "head_sha": "e508e947d46d959870693db54540aa40829c22ec",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809104",
+      "created_at": "2026-12-03T03:27:36Z",
+      "updated_at": "2026-12-03T03:30:13Z"
+    },
+    {
+      "id": 47027809455,
+      "name": "Check pull_request @ 88cf94b6010f888eec530c42547a3df52db98e09",
+      "event": "pull_request",
+      "head_sha": "e508e947d46d959870693db54540aa40829c22ec",
+      "run_attempt": 1,
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809455",
+      "created_at": "2026-12-03T03:27:36Z",
+      "updated_at": "2026-12-03T03:30:44Z"
+    },
+    {
+      "id": 47027809045,
+      "name": "Release Zed host",
+      "event": "pull_request",
+      "head_sha": "e508e947d46d959870693db54540aa40829c22ec",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809045",
+      "created_at": "2026-12-03T03:27:36Z",
+      "updated_at": "2026-12-03T03:29:42Z"
+    },
+    {
+      "id": 47027809155,
+      "name": "Parcel transformer",
+      "event": "pull_request",
+      "head_sha": "e508e947d46d959870693db54540aa40829c22ec",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809155",
+      "created_at": "2026-12-03T03:27:36Z",
+      "updated_at": "2026-12-03T03:30:42Z"
+    },
+    {
+      "id": 47027808982,
+      "name": "Davinci Creusot",
+      "event": "pull_request",
+      "head_sha": "e508e947d46d959870693db54540aa40829c22ec",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027808982",
+      "created_at": "2026-12-03T03:27:36Z",
+      "updated_at": "2026-12-03T03:32:10Z"
+    },
+    {
+      "id": 47027806610,
+      "name": "Title Policy",
+      "event": "pull_request_target",
+      "head_sha": "e508e947d46d959870693db54540aa40829c22ec",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027806610",
+      "created_at": "2026-12-03T03:27:35Z",
+      "updated_at": "2026-12-03T03:27:51Z"
+    },
+    {
+      "id": 47027802246,
+      "name": "Code Quality: PR #14322",
+      "event": "dynamic",
+      "head_sha": "e508e947d46d959870693db54540aa40829c22ec",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027802246",
+      "created_at": "2026-12-03T03:27:33Z",
+      "updated_at": "2026-12-03T03:30:50Z"
+    }
+  ],
+  "importantJobs": {
+    "Check47027809455": {
+      "total": 79,
+      "jobs": [
+        {
+          "id": 143984980464,
+          "name": "check-js",
+          "status": "completed",
+          "conclusion": "failure",
+          "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809455/job/143984980464",
+          "startedAt": "2026-12-03T03:27:43Z",
+          "completedAt": "2026-12-03T03:28:11Z",
+          "activeOrFailedSteps": [
+            {
+              "name": "Check byte custody",
+              "status": "completed",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        {
+          "id": 143985214852,
+          "name": "PR source checks / PR JS packages / PR JS package tests (builders)",
+          "status": "in_progress",
+          "conclusion": null,
+          "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809455/job/143985214852",
+          "startedAt": "2026-12-03T03:29:45Z",
+          "completedAt": null,
+          "activeOrFailedSteps": [
+            {
+              "name": "Test JS package group",
+              "status": "in_progress",
+              "conclusion": null
+            }
+          ]
+        },
+        {
+          "id": 143985214903,
+          "name": "PR source checks / PR Rust workspace products / Rust tests (Type checker)",
+          "status": "in_progress",
+          "conclusion": null,
+          "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809455/job/143985214903",
+          "startedAt": "2026-12-03T03:28:15Z",
+          "completedAt": null,
+          "activeOrFailedSteps": [
+            {
+              "name": "Build and run the affected Rust test cohort",
+              "status": "in_progress",
+              "conclusion": null
+            }
+          ]
+        },
+        {
+          "id": 143985214973,
+          "name": "PR source checks / PR Rust workspace products / Rust feature tests (art-sources, component-listeners, diagnostic-positions, legacy-language-server)",
+          "status": "in_progress",
+          "conclusion": null,
+          "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809455/job/143985214973",
+          "startedAt": "2026-12-03T03:29:32Z",
+          "completedAt": null,
+          "activeOrFailedSteps": [
+            {
+              "name": "Run the feature rows",
+              "status": "in_progress",
+              "conclusion": null
+            }
+          ]
+        },
+        {
+          "id": 143985215042,
+          "name": "PR source checks / PR Rust workspace products / Rust feature tests (client-server-decisions, image-alt-rule-group, production-reach, resident-template-passes)",
+          "status": "in_progress",
+          "conclusion": null,
+          "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809455/job/143985215042",
+          "startedAt": "2026-12-03T03:29:10Z",
+          "completedAt": null,
+          "activeOrFailedSteps": [
+            {
+              "name": "Post Run ./.github/actions/setup-rust-sticky-cache",
+              "status": "in_progress",
+              "conclusion": null
+            }
+          ]
+        },
+        {
+          "id": 143985215061,
+          "name": "PR source checks / PR Rust workspace products / Rust feature tests (windows-project-paths)",
+          "status": "in_progress",
+          "conclusion": null,
+          "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809455/job/143985215061",
+          "startedAt": "2026-12-03T03:28:41Z",
+          "completedAt": null,
+          "activeOrFailedSteps": [
+            {
+              "name": "Run the feature rows",
+              "status": "in_progress",
+              "conclusion": null
+            }
+          ]
+        },
+        {
+          "id": 143985215066,
+          "name": "PR source checks / PR Rust workspace products / Rust feature tests (cli-feature-sets, expression-queries, plugin-template-products, template-tool-projections)",
+          "status": "in_progress",
+          "conclusion": null,
+          "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809455/job/143985215066",
+          "startedAt": "2026-12-03T03:29:04Z",
+          "completedAt": null,
+          "activeOrFailedSteps": [
+            {
+              "name": "Run the feature rows",
+              "status": "in_progress",
+              "conclusion": null
+            }
+          ]
+        },
+        {
+          "id": 143985215070,
+          "name": "PR source checks / PR Rust workspace products / Rust feature tests (bundler-blocks, graph-queries, scss-products)",
+          "status": "in_progress",
+          "conclusion": null,
+          "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809455/job/143985215070",
+          "startedAt": "2026-12-03T03:29:10Z",
+          "completedAt": null,
+          "activeOrFailedSteps": [
+            {
+              "name": "Run the feature rows",
+              "status": "in_progress",
+              "conclusion": null
+            }
+          ]
+        },
+        {
+          "id": 143985826683,
+          "name": "PR source checks / Affected tooling (tooling-prose-selection + 48 files)",
+          "status": "in_progress",
+          "conclusion": null,
+          "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809455/job/143985826683",
+          "startedAt": "2026-12-03T03:29:50Z",
+          "completedAt": null,
+          "activeOrFailedSteps": [
+            {
+              "name": "Run ./.github/actions/test-affected-tooling",
+              "status": "in_progress",
+              "conclusion": null
+            }
+          ]
+        },
+        {
+          "id": 143985826704,
+          "name": "PR source checks / Affected tooling (publish-npm-package-tarball + 32 files)",
+          "status": "in_progress",
+          "conclusion": null,
+          "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809455/job/143985826704",
+          "startedAt": "2026-12-03T03:30:43Z",
+          "completedAt": null,
+          "activeOrFailedSteps": [
+            {
+              "name": "Run ./.github/actions/test-affected-tooling",
+              "status": "in_progress",
+              "conclusion": null
+            }
+          ]
+        },
+        {
+          "id": 143985826714,
+          "name": "PR source checks / Affected tooling (lsp-bind-style-code-actions + 33 files)",
+          "status": "completed",
+          "conclusion": "failure",
+          "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809455/job/143985826714",
+          "startedAt": "2026-12-03T03:30:43Z",
+          "completedAt": "2026-12-03T03:32:47Z",
+          "activeOrFailedSteps": [
+            {
+              "name": "Run ./.github/actions/test-affected-tooling",
+              "status": "completed",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        {
+          "id": 143985826722,
+          "name": "PR source checks / Affected tooling (rust-cache-docs-wasm-post + 30 files)",
+          "status": "completed",
+          "conclusion": "failure",
+          "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809455/job/143985826722",
+          "startedAt": "2026-12-03T03:30:42Z",
+          "completedAt": "2026-12-03T03:32:57Z",
+          "activeOrFailedSteps": [
+            {
+              "name": "Run ./.github/actions/test-affected-tooling",
+              "status": "completed",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        {
+          "id": 143985826726,
+          "name": "PR source checks / Affected tooling (content-mapper-source-node22-workflow + 32 files)",
+          "status": "completed",
+          "conclusion": "failure",
+          "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809455/job/143985826726",
+          "startedAt": "2026-12-03T03:30:42Z",
+          "completedAt": "2026-12-03T03:33:00Z",
+          "activeOrFailedSteps": [
+            {
+              "name": "Run ./.github/actions/test-affected-tooling",
+              "status": "completed",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        {
+          "id": 143985826734,
+          "name": "PR source checks / Affected tooling (tooling-test-selection + 6 files)",
+          "status": "in_progress",
+          "conclusion": null,
+          "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809455/job/143985826734",
+          "startedAt": "2026-12-03T03:29:50Z",
+          "completedAt": null,
+          "activeOrFailedSteps": [
+            {
+              "name": "Run ./.github/actions/test-affected-tooling",
+              "status": "in_progress",
+              "conclusion": null
+            }
+          ]
+        },
+        {
+          "id": 143985826739,
+          "name": "PR source checks / Affected tooling (davinci-complexity-corpus + 31 files)",
+          "status": "completed",
+          "conclusion": "failure",
+          "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809455/job/143985826739",
+          "startedAt": "2026-12-03T03:30:43Z",
+          "completedAt": "2026-12-03T03:33:06Z",
+          "activeOrFailedSteps": [
+            {
+              "name": "Run ./.github/actions/test-affected-tooling",
+              "status": "completed",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        {
+          "id": 143985826751,
+          "name": "PR source checks / Affected tooling (focus-history-current-oracle + 31 files)",
+          "status": "completed",
+          "conclusion": "failure",
+          "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809455/job/143985826751",
+          "startedAt": "2026-12-03T03:30:42Z",
+          "completedAt": "2026-12-03T03:32:56Z",
+          "activeOrFailedSteps": [
+            {
+              "name": "Run ./.github/actions/test-affected-tooling",
+              "status": "completed",
+              "conclusion": "failure"
+            }
+          ]
+        }
+      ]
+    },
+    "Creusot47027808982": {
+      "total": 4,
+      "jobs": [
+        {
+          "id": 143984975400,
+          "name": "Prepare pinned Creusot toolchain",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027808982/job/143984975400",
+          "startedAt": "2026-12-03T03:27:42Z",
+          "completedAt": "2026-12-03T03:29:36Z",
+          "activeOrFailedSteps": []
+        },
+        {
+          "id": 143985823138,
+          "name": "Creusot proofs",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027808982/job/143985823138",
+          "startedAt": "2026-12-03T03:29:42Z",
+          "completedAt": "2026-12-03T03:32:09Z",
+          "activeOrFailedSteps": []
+        }
+      ]
+    },
+    "NativeDto47027809104": {
+      "total": 4,
+      "jobs": []
+    }
+  },
+  "reviews": [
+    {
+      "id": 6161919209,
+      "author": "coderabbitai[bot]",
+      "state": "CHANGES_REQUESTED",
+      "commit": "b1bcc720837c0016c04c7ba82df6e482a2791fec",
+      "submittedAt": "2026-12-03T01:06:45Z",
+      "url": "https://github.com/ubugeeei-prod/vize/pull/14322#pullrequestreview-6161919209"
+    }
+  ],
+  "activeHold": {
+    "reason": "User requested machine handoff/pause; e508 fresh CI includes a genuine byte-custody failure. No ready, auto, merge, retry or new edits until resume and causal source review.",
+    "firstFailure": {
+      "run": 47027809455,
+      "job": 143984980464,
+      "step": "Check byte custody",
+      "time": "2026-12-03T03:28:08Z",
+      "pinnedSources": 845,
+      "enforced": 488,
+      "changedEnforcedSources": [
+        "tests/tooling/support/native-beta-dto/historical-registered-unavailable-root-warning.ts",
+        "tests/tooling/support/native-beta-dto/native-completion-order.ts",
+        "tests/tooling/support/native-beta-dto/native-io.ts"
+      ],
+      "owner": "tools/support/compat/github/native-beta-dto-current-custody.ts",
+      "staleRows": 0,
+      "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809455/job/143984980464",
+      "localRawLog": "/tmp/vize-14322-e508-ci-watch-20261203/failure-143984980464.stdout"
+    },
+    "pinFixStarted": false,
+    "doNotRunSparseLedgerWrite": true,
+    "noOldGreenCredit": true,
+    "doNotAssumeAllFailuresSharePinCause": true
+  },
+  "actionsLeftRunning": true,
+  "remoteRunsCancelled": false,
+  "localReadOnlyWatcherStopped": [
+    40333
+  ],
+  "completedSourceWork": {
+    "nodeBootstrapPr14299": "MERGED; measured Rust PR path improvement17.1% (historical).",
+    "lockRepair": "All four live locks exactly safe609a688ae09c01a52a3c2ffa22c2acef742691d1; fresh four-context locked resolver/audit proof46934025055.",
+    "creusot": "Current source includes reviewed official same-commit Why3 API fetch, shell parentheses, mandatory same-run/attempt v5 Nix physical archive transport, original32CPU/120m build-only/30m full replay.",
+    "dto": "Published e508 narrowly classifies genuine historical non-SDK sibling warning during actual owned exit teardown; private original parse/owner/rejection arrays both stages; unknown/null/all qualificationfalse.57Node24/strongeststrict controls passed; no native/deletion credit."
+  },
+  "historicalEvidenceOnly": {
+    "lastSource11fea": "11fea29c3fbf279106a8231bc6148cb6389961f2",
+    "fullCheck": 47018232315,
+    "fullCreusot": 47018231748,
+    "producerJob": 143953052651,
+    "consumerJob": 143957235858,
+    "paths": 182,
+    "closureDigest": "0a68e20b70e968ccede1e0a428259da5ca6a5a83b947ed32fb334a26a63eb197",
+    "proofFiles": 352,
+    "protectedManifestSha256": "bc27b56a6acb770b284a287110bfe967da5002730b64ff9ff5d5ac0175a58af0",
+    "largeArchiveBytes": 1405172568,
+    "largeRawExportBytes": 3682890656,
+    "largeArchiveDownloadedLocally": false,
+    "consumerSmallMetadataZipSha256": "265fb28e9b596d8ac855134836d5216da28ad91d32e941d72184dd25d3a58e77",
+    "dtoOriginalFailure": {
+      "run": 47018231929,
+      "job": 143953054383,
+      "artifact": 15677073591,
+      "selectedRangesTotalBytes": 427186,
+      "wholeZipShaVerified": false,
+      "fullTraceReplayed": false
+    }
+  },
+  "heldPrsAfterCentralMerge": [
+    {
+      "number": 14310,
+      "url": "https://github.com/ubugeeei-prod/vize/pull/14310",
+      "state": "OPEN",
+      "isDraft": true,
+      "headRefOid": "9a163815c663030fb43a22198a93d5ed4b2129e3",
+      "headRefName": "ci/compose-source-and-rust-reports-20261202",
+      "autoMergeRequest": null,
+      "mergeQueueEntry": null
+    },
+    {
+      "number": 14298,
+      "url": "https://github.com/ubugeeei-prod/vize/pull/14298",
+      "state": "OPEN",
+      "isDraft": false,
+      "headRefOid": "75df1bea1d96b089352d939cd939a293d3d09ee0",
+      "headRefName": "refactor/backend-native-decisions-20261202",
+      "autoMergeRequest": null,
+      "mergeQueueEntry": null
+    },
+    {
+      "number": 14307,
+      "url": "https://github.com/ubugeeei-prod/vize/pull/14307",
+      "state": "OPEN",
+      "isDraft": false,
+      "headRefOid": "e55b5fdb64323a8816bb265e7a4d0ea124144fca",
+      "headRefName": "fix/oxlint-reference-source-prefix-20261202",
+      "autoMergeRequest": null,
+      "mergeQueueEntry": null
+    },
+    {
+      "number": 14309,
+      "url": "https://github.com/ubugeeei-prod/vize/pull/14309",
+      "state": "OPEN",
+      "isDraft": false,
+      "headRefOid": "84ebd32d17410fbdcf58fae32c86632167bbe3fb",
+      "headRefName": "fix/source-cli-toolchain-preflight-20261202",
+      "autoMergeRequest": null,
+      "mergeQueueEntry": null
+    },
+    {
+      "number": 14321,
+      "url": "https://github.com/ubugeeei-prod/vize/pull/14321",
+      "state": "OPEN",
+      "isDraft": true,
+      "headRefOid": "392b2e363fc3cbf3b3b5b45990d91963b9d6fc75",
+      "headRefName": "fix/benchmark-observer-cache-isolation-20261203",
+      "autoMergeRequest": null,
+      "mergeQueueEntry": null
+    }
+  ],
+  "unpublishedRoleFeature": {
+    "commit": "4afe3259f73c32d5c272e587840cdf01a53e8fcd",
+    "branch": "ci/integrate-qualified-retirement-source-20261203",
+    "remoteRef": null,
+    "worktree": "/tmp/vize-qualified-source-ci-20261203",
+    "status": "SOURCE ONLY; no hosted bootstrap/release/native/deletion/stability credit. Must recompose against actual safe main, preserve E4 flake+incoming fixtures and14309 fatal sourceCLI preflight, regenerate actual writer catalog+full DAG, independent review, ordinaryCI+bootstrap rehearsal before rollout. Historical2592/catalog is not current proof. Keep14310 separate.",
+    "needsPortableBackup": true,
+    "backupNotCreatedByThisStopStep": true
+  },
+  "importantLocalOnlyEvidencePaths": [
+    "/tmp/vize-creusot-transport-11fea-source-review-20261203",
+    "/tmp/vize-14322-production-creusot-47018231748-20261203",
+    "/tmp/vize-dto-e508-independent-review-20261203",
+    "/tmp/vize-dto-sibling-layout-source-proof-20261203",
+    "/tmp/vize-dto-bbef-owner-mint-review-20261203",
+    "/tmp/vize-dto-300-independent-review-20261203",
+    "/tmp/vize-dto-143953054383-first-range-20261203",
+    "/tmp/vize-dto-143953054383-terminal-range-20261203",
+    "/tmp/vize-dto-143953054383-endpoint-range-20261203",
+    "/tmp/vize-dto-143953054383-owner-range-20261203",
+    "/tmp/vize-dto-143953054383-owner-binding-range-20261203"
+  ],
+  "nextCommandsAfterExplicitResume": [
+    "gh pr view 14322 --repo ubugeeei-prod/vize --json headRefOid,isDraft,autoMergeRequest,reviewDecision,mergeStateStatus,statusCheckRollup",
+    "gh api repos/ubugeeei-prod/vize/actions/runs/47027809455",
+    "gh api repos/ubugeeei-prod/vize/actions/runs/47027808982",
+    "gh api repos/ubugeeei-prod/vize/actions/runs/47027809104",
+    "git fetch origin main fix/pin-project-lite-yanked-release-20261203",
+    "Verify actual protected main, authored/physical source, current attempts and all failed jobs; do not assume the five additional tooling failures share the byte-pin cause.",
+    "Inspect the three enforcing source pins in tools/support/compat/github/native-beta-dto-current-custody.ts and tools/config/byte-custody.tsv. Choose legitimate current-owner repin versus historical freeze. Preserve original e508 failure; no blanket ignore or sparse ledger write.",
+    "Prepare a minimal causal source child, full byte-custody/generator/strict controls and independent review before authorized single synchronize; require ALL new exact-head contexts plus latest review threads clear before ready/auto.",
+    "After actual central merge, compose PR14298/14307/14309/14321 from actual protected main and requalify every latest check before ordinary auto. Keep report PR14310 and source-role feature independent."
+  ],
+  "pointInTimeSnapshotNotQualification": true,
+  "otherFailedJobsUnattributedAtPause": [
+    {
+      "name": "PR source checks / Affected tooling (rust-cache-docs-wasm-post + 30 files)",
+      "state": "FAILURE",
+      "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809455/job/143985826722"
+    },
+    {
+      "name": "PR source checks / Affected tooling (davinci-complexity-corpus + 31 files)",
+      "state": "FAILURE",
+      "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809455/job/143985826739"
+    },
+    {
+      "name": "PR source checks / Affected tooling (content-mapper-source-node22-workflow + 32 files)",
+      "state": "FAILURE",
+      "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809455/job/143985826726"
+    },
+    {
+      "name": "PR source checks / Affected tooling (focus-history-current-oracle + 31 files)",
+      "state": "FAILURE",
+      "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809455/job/143985826751"
+    },
+    {
+      "name": "PR source checks / Affected tooling (lsp-bind-style-code-actions + 33 files)",
+      "state": "FAILURE",
+      "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809455/job/143985826714"
+    }
+  ]
+}

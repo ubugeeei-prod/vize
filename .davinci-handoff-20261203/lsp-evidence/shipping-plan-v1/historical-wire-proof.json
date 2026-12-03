@@ -1,0 +1,141 @@
+{
+  "schema": "vize.normal-wire.historical-attribution.v1",
+  "noCurrentPerformanceCredit": true,
+  "files": [
+    {
+      "path": "/tmp/vize-davinci-lsp-evidence-20261202/shard1/differential/lsp-sessions/17002-1-eqPlJV/client.bin",
+      "bytes": 16428,
+      "mode": "644",
+      "mtimeNs": "1796138796000000000",
+      "sha256": "83971ae61c2d845ce3c378927fae5519871b923811f3234517dfafee373e4e0a"
+    },
+    {
+      "path": "/tmp/vize-davinci-lsp-evidence-20261202/shard1/differential/lsp-sessions/17002-1-eqPlJV/server.bin",
+      "bytes": 55440,
+      "mode": "644",
+      "mtimeNs": "1796138796000000000",
+      "sha256": "66ad484912bdd6057b8da2861abb2dfa7396a06b156db8facb23c0becbc9d98d"
+    },
+    {
+      "path": "/tmp/vize-davinci-lsp-evidence-20261202/shard1/differential/lsp-sessions/17002-1-eqPlJV/observation.json",
+      "bytes": 3249,
+      "mode": "644",
+      "mtimeNs": "1796138796000000000",
+      "sha256": "4f02d7166558257e4ca40d6747a68a2adfc6ac7cddb49beb2ea25105f5db2011"
+    },
+    {
+      "path": "/tmp/vize-lsp-primevue-wire-46777307163/artifact.zip",
+      "bytes": 103993,
+      "mode": "644",
+      "mtimeNs": "1796260358834633369",
+      "sha256": "5b5cade7ad4c6781bbdbc1de1dfc3bdc1663aaeb93ff1c0bfa1a03cd5d1fa08f"
+    },
+    {
+      "path": "/tmp/vize-lsp-primevue-wire-46777307163/archive-manifest.json",
+      "bytes": 8013,
+      "mode": "644",
+      "mtimeNs": "1796260406263334096",
+      "sha256": "703bd2afc60da943fe75c84727908d4476678e60b6d85f1127c4a7dac353d818"
+    },
+    {
+      "path": "/tmp/vize-lsp-primevue-wire-46777307163/audit-prime.json",
+      "bytes": 119882,
+      "mode": "644",
+      "mtimeNs": "1796260406258332556",
+      "sha256": "2804ed32ecd0518d16518d92cdfdd3bae6470914b3e9221add156d5c5fa86213"
+    },
+    {
+      "path": "/tmp/vize-lsp-primevue-wire-46777307163/client.bin",
+      "bytes": 51716,
+      "mode": "644",
+      "mtimeNs": "1796260406257206992",
+      "sha256": "f13a1f9144b3ea984846f4acb5bf934c46832ece6f9c54f527a475e0c9e1d27d"
+    },
+    {
+      "path": "/tmp/vize-lsp-primevue-wire-46777307163/server.bin",
+      "bytes": 87945,
+      "mode": "644",
+      "mtimeNs": "1796260406257415321",
+      "sha256": "c47fd629aa99d2df11870171744d4f5832212431ecde6b3fb7bea59be2d43806"
+    },
+    {
+      "path": "/tmp/vize-lsp-primevue-wire-46777307163/observation.json",
+      "bytes": 3249,
+      "mode": "644",
+      "mtimeNs": "1796260406257676692",
+      "sha256": "0462c7462066f55bad0e73c91e84e87d2fcd2fc17b94f28cf235e8b0f51127d7"
+    },
+    {
+      "path": "/tmp/vize-lsp-trace32-46902246316/wire/differential/lsp-sessions/28491-1-IWXtug/client.bin",
+      "bytes": 28484,
+      "mode": "644",
+      "mtimeNs": "1796228662534237659",
+      "sha256": "af54b77a0498fc5a5d45ea53ed01e5a53020392eefd4ea25eeb1795ea0a28e80"
+    },
+    {
+      "path": "/tmp/vize-lsp-trace32-46902246316/wire/differential/lsp-sessions/28491-1-IWXtug/observation.json",
+      "bytes": 3255,
+      "mode": "644",
+      "mtimeNs": "1796228662534450284",
+      "sha256": "106920c36452ccaef4b61449a6a7fea0c3421de5778d83e8b309e1f65e21085b"
+    }
+  ],
+  "unchangedCallgraph": [
+    {
+      "path": "tests/tooling/support/real-project-lsp-audit.ts",
+      "oldDiagnosticSource": "25dafde2ef926d0903cd03581d9e3f9362045c50",
+      "baseEqualsOld": true,
+      "sha256": "818b574501c90c3c3833b1a6c39ad81355269002e63d420d9d0503972d95538b"
+    },
+    {
+      "path": "tests/tooling/support/real-project-lsp-authored-oracle-session.ts",
+      "oldDiagnosticSource": "25dafde2ef926d0903cd03581d9e3f9362045c50",
+      "baseEqualsOld": true,
+      "sha256": "a19e3c98923bb2ef75c3c9aaa48f378bccec5cc7befc5ff4a85e63e7972f019a"
+    },
+    {
+      "path": "tests/tooling/support/real-project-lsp-authored-oracle.ts",
+      "oldDiagnosticSource": "25dafde2ef926d0903cd03581d9e3f9362045c50",
+      "baseEqualsOld": true,
+      "sha256": "a5cd1743aa094f1202ead0d85e833570740820e8ef5d9c196b7e55323d53f624"
+    },
+    {
+      "path": "tests/tooling/support/real-project-lsp-authored-utils.ts",
+      "oldDiagnosticSource": "25dafde2ef926d0903cd03581d9e3f9362045c50",
+      "baseEqualsOld": true,
+      "sha256": "9a8351839e80f147cc7696d71f16a18715e044a8abcc241e27559b1c8b5f147f"
+    },
+    {
+      "path": "tests/tooling/support/real-project-lsp-file-lifecycle-utils.ts",
+      "oldDiagnosticSource": "25dafde2ef926d0903cd03581d9e3f9362045c50",
+      "baseEqualsOld": true,
+      "sha256": "f06158a5606b35dbdecd8da3050310ba3279d33b12c11e407f3a195a77495057"
+    },
+    {
+      "path": "tests/tooling/support/real-project-lsp-file-lifecycle.ts",
+      "oldDiagnosticSource": "25dafde2ef926d0903cd03581d9e3f9362045c50",
+      "baseEqualsOld": true,
+      "sha256": "00fe30f7354371dfa35bfd85cd519267fd93b0320d366262731d3796169f5b70"
+    },
+    {
+      "path": "tests/tooling/support/real-project-lsp-importer-overlay.ts",
+      "oldDiagnosticSource": "25dafde2ef926d0903cd03581d9e3f9362045c50",
+      "baseEqualsOld": true,
+      "sha256": "f7c3317dec506419feaf4afb0469a42e5d5ddd3816d0fdc50a702dfde93acac2"
+    },
+    {
+      "path": "tests/tooling/support/lsp/session.ts",
+      "oldDiagnosticSource": "25dafde2ef926d0903cd03581d9e3f9362045c50",
+      "baseEqualsOld": true,
+      "sha256": "17508539da9c3b5bdb8e2cf5b9c9df03aa8f0d4ff0fc4d6417a1fcd651ece0b4"
+    }
+  ],
+  "hoppscotchCritical": "first importer overlay definition; request10 after importer version3/copycreate",
+  "primevueCritical": "repaired dependency completion; request14 after dependency version4 and overlaycopydelete",
+  "successfulOldHoppscotch": {
+    "requests": 25,
+    "notifications": 27,
+    "clientMessages": 52
+  },
+  "currentPrimevueExecutionObserved": false
+}

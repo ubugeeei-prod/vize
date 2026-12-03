@@ -1,0 +1,11 @@
+
+running 1 test
+test markup::batch::tests::document_phase_is_cached_after_existing_metadata_without_rereading_traversal ... ok
+
+successes:
+
+successes:
+    markup::batch::tests::document_phase_is_cached_after_existing_metadata_without_rereading_traversal
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4949 filtered out; finished in 0.00s
+

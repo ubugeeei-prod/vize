@@ -1,0 +1,3162 @@
+diff --git a/.github/workflows/03-source-comparison.yml b/.github/workflows/03-source-comparison.yml
+index beca3cdff0b..906285bbd49 100644
+--- a/.github/workflows/03-source-comparison.yml
++++ b/.github/workflows/03-source-comparison.yml
+@@ -134,6 +134,7 @@ jobs:
+           node .qualification/prework.ts reuse-controls 120 node .qualification/reuse-controls.ts
+           node .qualification/prework.ts semantic-oracle-controls 120 node .qualification/semantic-oracle-controls.ts
+           node .qualification/prework.ts direct-capture-controls 120 node .qualification/direct-capture-controls.ts
++          node .qualification/prework.ts guardian-controls 120 node .qualification/guardian-controls.ts
+           node .qualification/prework.ts transactional-cache-controls 120 node .qualification/transactional-cache-controls.ts
+           node .qualification/prework.ts transactional-invoke-controls 120 node .qualification/transactional-invoke-controls.ts
+           node .qualification/prework.ts package-preserved-controls 120 node .qualification/package-preserved-controls.ts
+diff --git a/.qualification/direct-capture-controls.ts b/.qualification/direct-capture-controls.ts
+index ce3a1b49679..c6291d67052 100644
+--- a/.qualification/direct-capture-controls.ts
++++ b/.qualification/direct-capture-controls.ts
+@@ -7,7 +7,7 @@ import { pathToFileURL } from "node:url";
+ import { observationEnvironment } from "../tools/benchmarks/scripts/pr-performance-observation-evidence.ts";
+ import { captureDirect, assertCaptureComplete } from "./direct-capture.ts";
+ import { Budget, Lifetime } from "./shipping-budget.ts";
+-const root = path.resolve("evidence/direct-capture-controls");
++const root = path.resolve(process.argv[2] ?? "evidence/direct-capture-controls");
+ fs.mkdirSync(root, { recursive: true });
+ const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "vize-shipping-control-"));
+ const bytes = Buffer.from([0xff, 0, 0xfe, 10]);
+@@ -52,10 +52,10 @@ try {
+   assert.deepEqual(expired.stderr, Buffer.from([253]));
+   controls++;
+   const heartbeat = path.join(cwd, "heartbeat.txt");
+-  const descendant = `require('node:fs').appendFileSync(${JSON.stringify(heartbeat)},'start');setInterval(()=>require('node:fs').appendFileSync(${JSON.stringify(heartbeat)},'x'),20)`;
++  const descendant = `require('node:fs').appendFileSync(${JSON.stringify(heartbeat)},'start');process.send('ready');setInterval(()=>require('node:fs').appendFileSync(${JSON.stringify(heartbeat)},'x'),20)`;
+   const residual = await actor(
+     "residual-group",
+-    `import{spawn}from'node:child_process';const c=spawn(process.execPath,['-e',${JSON.stringify(descendant)}],{stdio:'ignore'});c.unref()`,
++    `import{spawn}from'node:child_process';const c=spawn(process.execPath,['-e',${JSON.stringify(descendant)}],{stdio:['ignore','ignore','ignore','ipc']});c.once('message',()=>{c.disconnect();c.unref()})`,
+   );
+   assert.throws(() => assertCaptureComplete(residual));
+   assert.equal(residual.child.status, 0);
+diff --git a/.qualification/direct-capture.ts b/.qualification/direct-capture.ts
+index fdfc077f550..ad6d8954e6e 100644
+--- a/.qualification/direct-capture.ts
++++ b/.qualification/direct-capture.ts
+@@ -1,257 +1,2 @@
+-/** Prospective raw-FD observer. Product bytes/argv are unchanged; no buffered relay. */
+-import assert from "node:assert/strict";
+-import { spawn } from "node:child_process";
+-import fs from "node:fs";
+-import path from "node:path";
+-import { lifetime, type Lifetime } from "./shipping-budget.ts";
+-import { sha } from "./types.ts";
+-
+-function save(file: string, value: unknown): void {
+-  fs.writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`);
+-}
+-export async function captureDirect(options: {
+-  binary: string;
+-  args: string[];
+-  cwd: string;
+-  env: NodeJS.ProcessEnv;
+-  directory: string;
+-  mode: "original-gnu" | "direct-native";
+-  owner?: Lifetime;
+-  capMs?: number;
+-  receiptEnv?: NodeJS.ProcessEnv;
+-  graceMs?: number;
+-}) {
+-  const owner = options.owner ?? lifetime();
+-  owner.assertOpen();
+-  fs.mkdirSync(options.directory, { recursive: true });
+-  const stdoutPath = path.join(options.directory, "stdout.bin");
+-  const stderrPath = path.join(options.directory, "stderr.bin");
+-  const stdoutFd = fs.openSync(stdoutPath, "wx");
+-  const stderrFd = fs.openSync(stderrPath, "wx");
+-  const rss = path.join(options.directory, "gnu-time.txt");
+-  const originalGnu = options.mode === "original-gnu";
+-  const executable = originalGnu ? "/usr/bin/time" : options.binary;
+-  const args = originalGnu
+-    ? [
+-        "-f",
+-        "%M",
+-        "-o",
+-        rss,
+-        "/usr/bin/timeout",
+-        "--foreground",
+-        "--signal=TERM",
+-        "--kill-after=2s",
+-        "120s",
+-        options.binary,
+-        ...options.args,
+-      ]
+-    : options.args;
+-  const capMs = owner.budget.childMs(options.capMs ?? (originalGnu ? 125000 : 120000));
+-  const startedAt = new Date().toISOString();
+-  const command = {
+-    executable: options.binary,
+-    args: options.args,
+-    cwd: options.cwd,
+-    env: options.receiptEnv ?? options.env,
+-  };
+-  save(path.join(options.directory, "started.json"), {
+-    command,
+-    controllerPid: process.pid,
+-    startedAt,
+-    pid: null,
+-    phase: "before-spawn",
+-    capMs,
+-    workDeadlineMs: owner.budget.workDeadlineMs,
+-    raw: {
+-      stdout: stdoutPath,
+-      stderr: stderrPath,
+-      mode: "direct inherited regular-file descriptors",
+-    },
+-  });
+-  let status: number | null = null;
+-  let signal: NodeJS.Signals | null = null;
+-  let error: string | null = null;
+-  let pid: number | undefined;
+-  let closed = false;
+-  let forced: string | null = null;
+-  let residualGroupAfterClose = false;
+-  let groupQuiescent = false;
+-  const cleanupErrors: string[] = [];
+-  let timer: NodeJS.Timeout | undefined;
+-  let outputTimer: NodeJS.Timeout | undefined;
+-  let unregister: (() => void) | undefined;
+-  // Same nominal measured boundary as the old invoke: immediately before launch
+-  // until actual launcher close. Cache capture, readback and parsing follow it.
+-  const start = process.hrtime.bigint();
+-  let stop = start;
+-  let terminate: ((reason: string) => Promise<void>) | undefined;
+-  try {
+-    const child = spawn(executable, args, {
+-      cwd: options.cwd,
+-      env: options.env,
+-      stdio: ["ignore", stdoutFd, stderrFd],
+-      detached: process.platform !== "win32",
+-    });
+-    pid = child.pid;
+-    const close = new Promise<void>((resolve) => {
+-      child.once("close", (code, receivedSignal) => {
+-        status = code;
+-        signal = receivedSignal;
+-        closed = true;
+-        stop = process.hrtime.bigint();
+-        resolve();
+-      });
+-    });
+-    child.once("error", (failure) => {
+-      error = failure.message;
+-    });
+-    const groupExists = (): boolean => {
+-      if (!pid) return false;
+-      if (process.platform === "win32") return !closed;
+-      try {
+-        process.kill(-pid, 0);
+-        return true;
+-      } catch (failure) {
+-        if (failure instanceof Error && "code" in failure && failure.code === "ESRCH") return false;
+-        throw failure;
+-      }
+-    };
+-    const quiescent = async (ms: number): Promise<boolean> => {
+-      const until = Date.now() + ms;
+-      do {
+-        if (closed && !groupExists()) return true;
+-        await new Promise<void>((resolve) => setTimeout(resolve, 10));
+-      } while (Date.now() < until);
+-      return closed && !groupExists();
+-    };
+-    const kill = (sent: NodeJS.Signals) => {
+-      if (!pid) return;
+-      try {
+-        if (process.platform === "win32") {
+-          if (!closed) child.kill(sent);
+-        } else process.kill(-pid, sent);
+-      } catch (failure) {
+-        if (!(failure instanceof Error && "code" in failure && failure.code === "ESRCH"))
+-          cleanupErrors.push(String(failure));
+-      }
+-    };
+-    let terminating: Promise<void> | undefined;
+-    terminate = (reason) => {
+-      forced ??= reason;
+-      terminating ??= (async () => {
+-        try {
+-          save(path.join(options.directory, "termination.json"), {
+-            reason: forced,
+-            pid: pid ?? null,
+-            at: Date.now(),
+-          });
+-        } catch (failure) {
+-          cleanupErrors.push(String(failure));
+-        }
+-        kill("SIGTERM");
+-        if (!(await quiescent(options.graceMs ?? 2000))) kill("SIGKILL");
+-        if (!(await quiescent(5000)))
+-          cleanupErrors.push("owned native process group did not become quiescent");
+-      })();
+-      return terminating;
+-    };
+-    unregister = owner.register(
+-      "shipping-native",
+-      { pid: pid ?? null, command, directory: options.directory },
+-      terminate,
+-    );
+-    save(path.join(options.directory, "started.json"), {
+-      command,
+-      controllerPid: process.pid,
+-      startedAt,
+-      pid: pid ?? null,
+-      phase: "spawned",
+-      capMs,
+-      workDeadlineMs: owner.budget.workDeadlineMs,
+-      raw: {
+-        stdout: stdoutPath,
+-        stderr: stderrPath,
+-        mode: "direct inherited regular-file descriptors",
+-      },
+-    });
+-    timer = setTimeout(() => {
+-      void owner.terminate("bounded owned native process-group deadline");
+-    }, capMs);
+-    outputTimer = setInterval(() => {
+-      try {
+-        if ([stdoutFd, stderrFd].some((fd) => fs.fstatSync(fd).size > 128 * 1024 * 1024))
+-          void owner.terminate("native raw stream exceeds original128MiB observation limit");
+-      } catch (failure) {
+-        cleanupErrors.push(String(failure));
+-        void owner.terminate("raw stream observation failed");
+-      }
+-    }, 50);
+-    await close;
+-    residualGroupAfterClose = groupExists();
+-    if (residualGroupAfterClose && !(await quiescent(250)))
+-      await owner.terminate("residual native process group after launcher close");
+-    await owner.settled();
+-    groupQuiescent = !groupExists();
+-  } catch (failure) {
+-    error = failure instanceof Error ? failure.message : String(failure);
+-    if (terminate) await terminate("raw-FD capture failure");
+-  } finally {
+-    clearTimeout(timer);
+-    clearInterval(outputTimer);
+-    await owner.settled();
+-    unregister?.();
+-    for (const fd of [stdoutFd, stderrFd]) {
+-      try {
+-        fs.fsyncSync(fd);
+-      } catch (failure) {
+-        cleanupErrors.push(String(failure));
+-      }
+-      try {
+-        fs.closeSync(fd);
+-      } catch (failure) {
+-        cleanupErrors.push(String(failure));
+-      }
+-    }
+-  }
+-  const childOutcome = { status, signal, error };
+-  // Actual native outcome for direct-native mode; measured mode honestly records
+-  // the unchanged GNU-time/timeout launcher's outcome, never an inferred signal.
+-  save(path.join(options.directory, "native-outcome.json"), {
+-    child: childOutcome,
+-    closed,
+-    forced,
+-    cleanupErrors,
+-    groupQuiescent,
+-    authority: originalGnu
+-      ? "GNU-time/foreground-timeout launcher outcome; native signal not reconstructed"
+-      : "actual directly spawned native child outcome",
+-  });
+-  const stdout = fs.readFileSync(stdoutPath),
+-    stderr = fs.readFileSync(stderrPath);
+-  const outcome = {
+-    startedAt,
+-    finishedAt: new Date().toISOString(),
+-    command,
+-    supervisor: { executable, args, timeoutMs: capMs, totalOwnedProcessGroup: true },
+-    pid: pid ?? null,
+-    child: childOutcome,
+-    nanos: Number(stop - start),
+-    forced,
+-    closed,
+-    residualGroupAfterClose,
+-    groupQuiescent,
+-    cleanupErrors,
+-    stdoutSha256: sha(stdout),
+-    stderrSha256: sha(stderr),
+-  };
+-  save(path.join(options.directory, "capture.json"), outcome);
+-  return { ...outcome, stdout, stderr, rss };
+-}
+-export function assertCaptureComplete(run: Awaited<ReturnType<typeof captureDirect>>): void {
+-  assert.equal(run.child.error, null);
+-  assert.equal(run.child.signal, null);
+-  assert.equal(run.forced, null);
+-  assert.equal(run.closed, true);
+-  assert.equal(run.groupQuiescent, true);
+-  assert.deepEqual(run.cleanupErrors, []);
+-}
++/** All original direct-capture callers require independent READY/GO custody. */
++export { captureDirect, assertCaptureComplete } from "./retained-process-capture.ts";
+diff --git a/.qualification/guardian-controls.ts b/.qualification/guardian-controls.ts
+new file mode 100644
+index 00000000000..aea92692c80
+--- /dev/null
++++ b/.qualification/guardian-controls.ts
+@@ -0,0 +1,584 @@
++/** Actual Node-only guardian actors. Every intentionally poisoned registry is isolated. */
++import assert from "node:assert/strict";
++import { spawn } from "node:child_process";
++import fs from "node:fs";
++import path from "node:path";
++import { randomUUID } from "node:crypto";
++import { fileURLToPath, pathToFileURL } from "node:url";
++import { Budget, Lifetime } from "./shipping-budget.ts";
++import { captureDirect, assertCaptureComplete } from "./direct-capture.ts";
++import { runPrework } from "./prework.ts";
++import {
++  createRegistry,
++  registerIntent,
++  inheritedRegistry,
++  sealAndJoin,
++  REGISTRY_PATH,
++  REGISTRY_TOKEN,
++} from "./guardian-registry.ts";
++import {
++  durable,
++  read,
++  object,
++  safeEnvironment,
++  GUARDIAN_SAFE_ENV_KEYS,
++  type Request,
++} from "./guardian-schema.ts";
++import { verifyGuardianCustody } from "./verify-guardian-custody.ts";
++import { probeOwnedGroup } from "./owned-process-group.ts";
++import { observationEnvironment } from "../tools/benchmarks/scripts/pr-performance-observation-evidence.ts";
++import { sha } from "./types.ts";
++import { SAFE_ENV_KEYS } from "./invoke.ts";
++
++const self = fileURLToPath(import.meta.url);
++const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
++async function until(test: () => boolean, ms = 5_000): Promise<void> {
++  const end = Date.now() + ms;
++  while (!test()) {
++    assert.ok(Date.now() < end, "Node fixture readiness expired");
++    await pause(10);
++  }
++}
++async function childClose(
++  child: ReturnType<typeof spawn>,
++): Promise<{ status: number | null; signal: NodeJS.Signals | null }> {
++  return new Promise((resolve, reject) => {
++    child.once("error", reject);
++    child.once("close", (status, signal) => resolve({ status, signal }));
++  });
++}
++function entries(root: string): string[] {
++  return fs.readdirSync(path.join(root, "entries"));
++}
++function capturePath(root: string, id: string): string {
++  const v = read(path.join(root, "entries", id, "intent.json"));
++  object(v);
++  assert.equal(typeof v.directory, "string");
++  return String(v.directory);
++}
++async function actor(mode: string, directory: string): Promise<void> {
++  const registry = inheritedRegistry();
++  assert.ok(registry);
++  const budget = Budget.control(20_000);
++  if (mode === "pending-intent") {
++    await registerIntent(
++      registry,
++      path.join(directory, "never-started"),
++      budget.anchor,
++      randomUUID(),
++    );
++    process.kill(process.pid, "SIGKILL");
++    return;
++  }
++  if (mode === "dead-lock-holder") {
++    const fd = fs.openSync(path.join(registry.root, "registry.lock"), "wx");
++    fs.writeFileSync(fd, JSON.stringify({ pid: process.pid, token: registry.token }));
++    fs.fsyncSync(fd);
++    process.kill(process.pid, "SIGKILL");
++    return;
++  }
++  const raw = path.join(directory, "inner-raw");
++  fs.mkdirSync(raw, { recursive: true });
++  if (mode === "death-before-go" || mode === "sealed-before-go") {
++    const id = randomUUID(),
++      registration = await registerIntent(registry, raw, budget.anchor, id);
++    const req: Request = {
++      version: 1,
++      id,
++      controllerPid: process.pid,
++      binary: process.execPath,
++      args: [
++        "-e",
++        `require('node:fs').writeFileSync(${JSON.stringify(path.join(directory, "forbidden-native-marker"))},'launched')`,
++      ],
++      cwd: process.cwd(),
++      directory: raw,
++      mode: "direct-native",
++      capMs: 5_000,
++      graceMs: 100,
++      receiptEnv: safeEnvironment(process.env),
++      anchor: { ...budget.anchor },
++      registration,
++      master: false,
++    };
++    const reqPath = path.join(raw, "guardian-request.json");
++    durable(reqPath, req);
++    const guardian = spawn(
++      process.execPath,
++      [fileURLToPath(new URL("./retained-process-guardian.ts", import.meta.url)), reqPath],
++      {
++        detached: true,
++        stdio: ["ignore", "ignore", "ignore", "ipc"],
++        env: safeEnvironment(process.env),
++      },
++    );
++    guardian.on("message", (message: unknown) => {
++      object(message);
++      if (message.type !== "ready") return;
++      if (mode === "death-before-go") process.kill(process.pid, "SIGKILL");
++      else {
++        durable(path.join(registry.root, "sealed.json"), {
++          version: 1,
++          token: registry.token,
++          authority: "isolated control seals before GO",
++        });
++        guardian.send({ type: "go", id, env: observationEnvironment(1) });
++      }
++    });
++    const outcome = await childClose(guardian);
++    durable(path.join(directory, "fixture-guardian-close.json"), outcome);
++    return;
++  }
++  assert.ok(mode === "blocked-controller" || mode === "dead-controller");
++  const heartbeat = path.join(directory, "heartbeat.bin"),
++    ready = path.join(directory, "native-ready");
++  const descendant = `const f=require('node:fs');f.appendFileSync(${JSON.stringify(heartbeat)},'start');process.send('ready');setInterval(()=>f.appendFileSync(${JSON.stringify(heartbeat)},'x'),20)`;
++  const payload = `const{spawn}=require('node:child_process');const c=spawn(process.execPath,['-e',${JSON.stringify(descendant)}],{stdio:['ignore','ignore','ignore','ipc']});c.once('message',()=>{require('node:fs').writeFileSync(${JSON.stringify(ready)},'ready');process.stdout.write(Buffer.from([255,0,254]));});setInterval(()=>{},1000)`;
++  const owner = new Lifetime(budget, path.join(directory, "inner-lifetime"), true);
++  const running = captureDirect({
++    binary: process.execPath,
++    args: ["-e", payload],
++    cwd: process.cwd(),
++    env: observationEnvironment(1),
++    directory: raw,
++    mode: "direct-native",
++    owner,
++    capMs: 1_000,
++    graceMs: 100,
++  });
++  // Handle rejection even when this deliberately doomed controller cannot resume.
++  void running.catch(() => {});
++  await until(() => fs.existsSync(ready));
++  durable(path.join(directory, "controller-at-native-ready.json"), { pid: process.pid, mode });
++  if (mode === "dead-controller") process.kill(process.pid, "SIGKILL");
++  else {
++    process.on("SIGTERM", () => {});
++    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0);
++  }
++}
++
++async function controls(out: string): Promise<void> {
++  assert.deepEqual(
++    GUARDIAN_SAFE_ENV_KEYS,
++    SAFE_ENV_KEYS,
++    "exact original safe receipt key authority",
++  );
++  assert.equal(fs.existsSync(out), false);
++  fs.mkdirSync(out, { recursive: true });
++  let actors = 0,
++    refusals = 0;
++  {
++    const directory = path.join(out, "short-lived-residual"),
++      owner = new Lifetime(Budget.control(10_000), path.join(directory, "lifetime"));
++    const descendant =
++      "process.on('SIGTERM',()=>{});process.send('ready');setTimeout(()=>process.exit(0),150)";
++    try {
++      const run = await captureDirect({
++        binary: process.execPath,
++        args: [
++          "-e",
++          `const{spawn}=require('node:child_process');const c=spawn(process.execPath,['-e',${JSON.stringify(descendant)}],{stdio:['ignore',1,2,'ipc']});c.once('message',()=>{c.disconnect();c.unref()})`,
++        ],
++        cwd: process.cwd(),
++        env: observationEnvironment(1),
++        directory: path.join(directory, "raw"),
++        mode: "direct-native",
++        owner,
++        capMs: 5_000,
++      });
++      assert.equal(run.child.status, 0);
++      assert.equal(run.residualGroupAfterClose, true);
++      assert.equal(run.groupQuiescent, true);
++      assert.throws(() => assertCaptureComplete(run));
++      durable(path.join(directory, "expected-refusal.json"), {
++        firstCloseResidual: true,
++        laterQuiescent: true,
++        refusalPreserved: true,
++        naturalChildExitDelayMs: 150,
++        authority: "Node-only causal actor, no timing/performance credit",
++      });
++      actors++;
++      refusals++;
++    } finally {
++      owner.dispose();
++    }
++  }
++  for (const mode of ["blocked-controller", "dead-controller", "death-before-go"]) {
++    const directory = path.join(out, mode),
++      owner = new Lifetime(Budget.control(15_000), path.join(directory, "outer-lifetime"));
++    let failure: unknown;
++    try {
++      await runPrework({
++        stage: mode,
++        command: process.execPath,
++        args: [self, "actor", mode, directory],
++        capMs: 3_000,
++        owner,
++        directory: path.join(directory, "outer-raw"),
++        env: observationEnvironment(1),
++        controlGraceMs: 100,
++      });
++    } catch (error) {
++      failure = error;
++      durable(path.join(directory, "expected-refusal.json"), { error: String(error) });
++    } finally {
++      owner.dispose();
++    }
++    assert.ok(failure, "forced/dead controller never qualifies");
++    refusals++;
++    const outer = read(path.join(directory, "outer-raw/terminal.json"));
++    object(outer);
++    object(outer.joined);
++    assert.equal(
++      outer.joined.complete,
++      true,
++      "independent master joins inner guardians despite driver death",
++    );
++    const roots = fs
++      .readdirSync(path.join(directory, "outer-raw"))
++      .filter((x) => x.startsWith("owned-launches-"));
++    assert.equal(roots.length, 1);
++    const root = path.join(directory, "outer-raw", roots[0]!);
++    assert.equal(entries(root).length, 2);
++    const innerId = entries(root).find((id) => capturePath(root, id).endsWith("inner-raw"));
++    assert.ok(innerId);
++    const proof = verifyGuardianCustody(capturePath(root, innerId), {
++      id: innerId,
++      token: String(readToken(root)),
++    });
++    assert.equal(proof.terminal.refused, true);
++    if (mode === "death-before-go") {
++      assert.equal(proof.terminal.launched, false);
++      assert.equal(proof.capture.pid, null);
++      assert.equal(fs.existsSync(path.join(directory, "forbidden-native-marker")), false);
++      assert.equal(fs.statSync(path.join(directory, "inner-raw/stdout.bin")).size, 0);
++    } else {
++      assert.deepEqual(
++        fs.readFileSync(path.join(directory, "inner-raw/stdout.bin")),
++        Buffer.from([255, 0, 254]),
++      );
++      assert.ok(proof.capture.pid);
++      assert.equal(probeOwnedGroup(proof.capture.pid), false);
++      const before = fs.readFileSync(path.join(directory, "heartbeat.bin"));
++      await pause(100);
++      assert.deepEqual(fs.readFileSync(path.join(directory, "heartbeat.bin")), before);
++    }
++    actors++;
++  }
++  for (const mode of ["pending-intent", "dead-lock-holder", "sealed-before-go"]) {
++    const directory = path.join(out, mode);
++    fs.mkdirSync(directory);
++    const registry = createRegistry(directory, Budget.control(15_000));
++    const child = spawn(process.execPath, [self, "actor", mode, directory], {
++      env: {
++        ...observationEnvironment(1),
++        [REGISTRY_PATH]: registry.root,
++        [REGISTRY_TOKEN]: registry.token,
++      },
++      stdio: "ignore",
++    });
++    const outcome = await childClose(child);
++    durable(path.join(directory, "controller-close.json"), outcome);
++    if (mode === "sealed-before-go") {
++      assert.equal(outcome.status, 0);
++      const id = entries(registry.root)[0];
++      assert.ok(id);
++      const proof = verifyGuardianCustody(capturePath(registry.root, id), {
++        id,
++        token: registry.token,
++      });
++      assert.equal(proof.terminal.refused, true);
++      assert.equal(proof.terminal.launched, false);
++      assert.equal(fs.existsSync(path.join(directory, "forbidden-native-marker")), false);
++      refusals++;
++    } else {
++      assert.equal(outcome.signal, "SIGKILL");
++      const joined = await sealAndJoin(registry, "isolated-control-master", Date.now() + 1_200);
++      assert.equal(joined.complete, false);
++      assert.ok(joined.errors.length);
++      assert.equal(
++        fs.existsSync(
++          mode === "dead-lock-holder"
++            ? path.join(registry.root, "registry.lock")
++            : path.join(registry.root, "entries", entries(registry.root)[0]!, "intent.json"),
++        ),
++        true,
++        "unknown ownership evidence retained",
++      );
++      refusals++;
++    }
++    actors++;
++  }
++  const directory = path.join(out, "retained-seals"),
++    budget = Budget.control(20_000),
++    registry = createRegistry(directory, budget),
++    owner = new Lifetime(budget, path.join(directory, "lifetime"));
++  const raw = path.join(directory, "raw");
++  try {
++    const env = { ...observationEnvironment(1), GH_TOKEN: "guardian-control-not-a-real-token" };
++    const run = await captureDirect({
++      binary: process.execPath,
++      args: ["-e", "process.stdout.write(Buffer.from([255,0]));process.exit(7)"],
++      cwd: process.cwd(),
++      env,
++      directory: raw,
++      mode: "direct-native",
++      owner,
++      capMs: 5_000,
++      registry,
++    });
++    assertCaptureComplete(run);
++    assert.equal(run.child.status, 7);
++    assert.deepEqual(run.stdout, Buffer.from([255, 0]));
++    const req = read(path.join(raw, "guardian-request.json"));
++    object(req);
++    assert.equal(JSON.stringify(req).includes(env.GH_TOKEN), false);
++    const id = entries(registry.root)[0];
++    assert.ok(id);
++    const variants: Array<{
++      name: string;
++      file: string;
++      resealCapture?: boolean;
++      mutate(bytes: Buffer): Buffer;
++    }> = [
++      {
++        name: "resealed-supervisor-argv",
++        file: "capture.json",
++        resealCapture: true,
++        mutate(bytes) {
++          const value: unknown = JSON.parse(bytes.toString());
++          object(value);
++          object(value.supervisor);
++          value.supervisor.executable = "/not-approved-supervisor";
++          value.supervisor.args = ["unapproved"];
++          return Buffer.from(JSON.stringify(value));
++        },
++      },
++      {
++        name: "resealed-native-status",
++        file: "capture.json",
++        resealCapture: true,
++        mutate(bytes) {
++          const value: unknown = JSON.parse(bytes.toString());
++          object(value);
++          object(value.child);
++          value.child.status = 0;
++          return Buffer.from(JSON.stringify(value));
++        },
++      },
++      {
++        name: "resealed-payload-clock",
++        file: "capture.json",
++        resealCapture: true,
++        mutate(bytes) {
++          const value: unknown = JSON.parse(bytes.toString());
++          object(value);
++          assert.equal(typeof value.nanos, "number");
++          value.nanos = Number(value.nanos) + 12345;
++          return Buffer.from(JSON.stringify(value));
++        },
++      },
++      {
++        name: "resealed-cap-over-request",
++        file: "capture.json",
++        resealCapture: true,
++        mutate(bytes) {
++          const value: unknown = JSON.parse(bytes.toString());
++          object(value);
++          object(value.supervisor);
++          value.supervisor.timeoutMs = Number(req.capMs) + 1;
++          return Buffer.from(JSON.stringify(value));
++        },
++      },
++      {
++        name: "recorded-remaining-cap-clamp",
++        file: "started.json",
++        mutate(bytes) {
++          const value: unknown = JSON.parse(bytes.toString());
++          object(value);
++          object(value.capSelection);
++          value.capSelection.observedNowMs = Number(value.capSelection.workDeadlineMs) - 1;
++          return Buffer.from(JSON.stringify(value));
++        },
++      },
++      {
++        name: "immutable-close-clock",
++        file: "direct-close.json",
++        mutate(bytes) {
++          const value: unknown = JSON.parse(bytes.toString());
++          object(value);
++          value.nanos = Number(value.nanos) + 12345;
++          return Buffer.from(JSON.stringify(value));
++        },
++      },
++      {
++        name: "native-outcome-context",
++        file: "native-outcome.json",
++        mutate(bytes) {
++          const value: unknown = JSON.parse(bytes.toString());
++          object(value);
++          object(value.child);
++          value.child.status = 0;
++          return Buffer.from(JSON.stringify(value));
++        },
++      },
++      {
++        name: "ready-token",
++        file: "ready.json",
++        mutate(bytes) {
++          const value: unknown = JSON.parse(bytes.toString());
++          object(value);
++          value.token = "wrong";
++          return Buffer.from(JSON.stringify(value));
++        },
++      },
++      {
++        name: "terminal-id",
++        file: "terminal.json",
++        mutate(bytes) {
++          const value: unknown = JSON.parse(bytes.toString());
++          object(value);
++          value.id = "wrong";
++          return Buffer.from(JSON.stringify(value));
++        },
++      },
++      {
++        name: "terminal-raw-length",
++        file: "terminal.json",
++        mutate(bytes) {
++          const value: unknown = JSON.parse(bytes.toString());
++          object(value);
++          object(value.streams);
++          object(value.streams.stdout);
++          value.streams.stdout.bytes = 3;
++          return Buffer.from(JSON.stringify(value));
++        },
++      },
++      {
++        name: "capture-hash",
++        file: "capture.json",
++        mutate(bytes) {
++          return Buffer.concat([bytes, Buffer.from("\n")]);
++        },
++      },
++      {
++        name: "raw-bytes",
++        file: "stdout.bin",
++        mutate(bytes) {
++          return Buffer.concat([bytes, Buffer.from([1])]);
++        },
++      },
++    ];
++    for (const variant of variants) {
++      const file = path.join(raw, variant.file),
++        original = fs.readFileSync(file),
++        changed = variant.mutate(original),
++        attempt = path.join(directory, "mutants", variant.name);
++      fs.mkdirSync(attempt, { recursive: true });
++      fs.writeFileSync(path.join(attempt, "original.bin"), original);
++      fs.writeFileSync(path.join(attempt, "changed.bin"), changed);
++      fs.writeFileSync(file, changed);
++      const terminalPath = path.join(raw, "terminal.json"),
++        originalTerminal = fs.readFileSync(terminalPath);
++      if (variant.resealCapture) {
++        const terminal: unknown = JSON.parse(originalTerminal.toString());
++        object(terminal);
++        terminal.captureSha256 = sha(changed);
++        const resealed = Buffer.from(JSON.stringify(terminal));
++        fs.writeFileSync(path.join(attempt, "original-terminal.bin"), originalTerminal);
++        fs.writeFileSync(path.join(attempt, "resealed-terminal.bin"), resealed);
++        fs.writeFileSync(terminalPath, resealed);
++      }
++      try {
++        assert.throws(() => verifyGuardianCustody(raw, { id, token: registry.token }));
++        durable(path.join(attempt, "refusal.json"), {
++          refused: true,
++          originalSha256: sha(original),
++          changedSha256: sha(changed),
++        });
++        refusals++;
++      } finally {
++        fs.writeFileSync(file, original);
++        if (variant.resealCapture) fs.writeFileSync(terminalPath, originalTerminal);
++      }
++    }
++    // Typed metadata scope contrast only: later capture failure must not be
++    // rewritten into the independently recorded native close-time error.
++    const contrast = path.join(directory, "post-close-error-custody-scope");
++    fs.mkdirSync(contrast);
++    const preserved = new Map(
++      ["capture.json", "native-outcome.json", "terminal.json"].map((name) => [
++        name,
++        fs.readFileSync(path.join(raw, name)),
++      ]),
++    );
++    try {
++      const capture: unknown = JSON.parse(preserved.get("capture.json")!.toString());
++      object(capture);
++      object(capture.child);
++      capture.child.error = "controlled later capture failure";
++      const outcome: unknown = JSON.parse(preserved.get("native-outcome.json")!.toString());
++      object(outcome);
++      outcome.child = capture.child;
++      const terminal: unknown = JSON.parse(preserved.get("terminal.json")!.toString());
++      object(terminal);
++      terminal.refused = true;
++      const changed = Buffer.from(JSON.stringify(capture));
++      terminal.captureSha256 = sha(changed);
++      fs.writeFileSync(path.join(raw, "capture.json"), changed);
++      fs.writeFileSync(path.join(raw, "native-outcome.json"), JSON.stringify(outcome));
++      fs.writeFileSync(path.join(raw, "terminal.json"), JSON.stringify(terminal));
++      const proof = verifyGuardianCustody(raw, { id, token: registry.token });
++      assert.equal(proof.terminal.refused, true);
++      assert.equal(proof.capture.child.error, "controlled later capture failure");
++      const directClose = read(path.join(raw, "direct-close.json"));
++      object(directClose);
++      object(directClose.child);
++      assert.equal(directClose.child.error, null);
++      for (const [name, original] of preserved) {
++        fs.writeFileSync(path.join(contrast, "original-" + name), original);
++        fs.copyFileSync(path.join(raw, name), path.join(contrast, "changed-" + name));
++      }
++      durable(path.join(contrast, "scope.json"), {
++        custodyOnly: true,
++        semanticRefusal: true,
++        syntheticMetadataContrast: true,
++        newNativeActors: 0,
++        authority: "scope test only; original runtime failure is not invented",
++      });
++    } finally {
++      for (const [name, bytes] of preserved) fs.writeFileSync(path.join(raw, name), bytes);
++    }
++    fs.appendFileSync(path.join(raw, "stdout.bin"), Buffer.from([1]));
++    const joined = await sealAndJoin(registry, "isolated-control-master", budget.hardDeadlineMs);
++    assert.equal(joined.complete, false);
++    assert.equal(fs.existsSync(path.join(raw, "stdout.bin")), true);
++    refusals++;
++    actors++;
++  } finally {
++    owner.dispose();
++  }
++  const summary = {
++    actualNodeActors: actors,
++    expectedRefusals: refusals,
++    allOriginalRawRetained: true,
++    unknownRegistriesIsolated: true,
++    productionCalls: 0,
++    productInvocations: 0,
++    rustBuilds: 0,
++  };
++  durable(path.join(out, "complete.json"), summary);
++  console.log(JSON.stringify(summary));
++}
++function readToken(root: string): string {
++  const value = read(path.join(root, "owner.json"));
++  object(value);
++  assert.equal(typeof value.token, "string");
++  return String(value.token);
++}
++if (process.argv[2] === "actor") {
++  const [mode, directory] = process.argv.slice(3);
++  assert.ok(mode && directory);
++  await actor(mode, directory);
++} else if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url)
++  await controls(path.resolve(process.argv[2] ?? "evidence/guardian-controls/full"));
+diff --git a/.qualification/guardian-payload.ts b/.qualification/guardian-payload.ts
+new file mode 100644
+index 00000000000..7a0b7d78a5d
+--- /dev/null
++++ b/.qualification/guardian-payload.ts
+@@ -0,0 +1,304 @@
++/** Prospective raw-FD observer. Product bytes/argv are unchanged; no buffered relay. */
++import assert from "node:assert/strict";
++import { spawn } from "node:child_process";
++import fs from "node:fs";
++import path from "node:path";
++import { lifetime, type Lifetime } from "./shipping-budget.ts";
++import { sha } from "./types.ts";
++import { CLOCK, durable } from "./guardian-schema.ts";
++import { probeOwnedGroup, signalOwnedGroup } from "./owned-process-group.ts";
++
++function save(file: string, value: unknown): void {
++  fs.writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`);
++}
++export async function capturePayload(options: {
++  binary: string;
++  args: string[];
++  cwd: string;
++  env: NodeJS.ProcessEnv;
++  directory: string;
++  mode: "original-gnu" | "direct-native";
++  owner?: Lifetime;
++  capMs?: number;
++  receiptEnv?: NodeJS.ProcessEnv;
++  graceMs?: number;
++  rawDescriptors?: { stdout: number; stderr: number };
++  onSpawn?: (pid: number) => void;
++}) {
++  const owner = options.owner ?? lifetime();
++  owner.assertOpen();
++  fs.mkdirSync(options.directory, { recursive: true });
++  const stdoutPath = path.join(options.directory, "stdout.bin");
++  const stderrPath = path.join(options.directory, "stderr.bin");
++  const stdoutFd = options.rawDescriptors?.stdout ?? fs.openSync(stdoutPath, "wx");
++  const stderrFd = options.rawDescriptors?.stderr ?? fs.openSync(stderrPath, "wx");
++  const rss = path.join(options.directory, "gnu-time.txt");
++  const originalGnu = options.mode === "original-gnu";
++  const executable = originalGnu ? "/usr/bin/time" : options.binary;
++  const args = originalGnu
++    ? [
++        "-f",
++        "%M",
++        "-o",
++        rss,
++        "/usr/bin/timeout",
++        "--foreground",
++        "--signal=TERM",
++        "--kill-after=2s",
++        "120s",
++        options.binary,
++        ...options.args,
++      ]
++    : options.args;
++  // Same Budget.childMs policy, retaining its one actual monotonic observation
++  // so custody can verify the clamp independently after controller death.
++  const capSelection = {
++    requestedCapMs: options.capMs ?? (originalGnu ? 125000 : 120000),
++    observedNowMs: owner.budget.nowMs(),
++    workDeadlineMs: owner.budget.workDeadlineMs,
++  };
++  const capMs = Math.min(
++    capSelection.requestedCapMs,
++    capSelection.workDeadlineMs - capSelection.observedNowMs,
++  );
++  assert.ok(capMs > 0, "shared work deadline exhausted before launch");
++  const supervisor = { executable, args, timeoutMs: capMs, totalOwnedProcessGroup: true };
++  const startedAt = new Date().toISOString();
++  const command = {
++    executable: options.binary,
++    args: options.args,
++    cwd: options.cwd,
++    env: options.receiptEnv ?? options.env,
++  };
++  durable(path.join(options.directory, "cap-selection.json"), {
++    command,
++    supervisor,
++    capSelection,
++    controllerPid: process.pid,
++    authority:
++      "pre-spawn original min(existing cap, observed remaining work) selection; outside native clock",
++  });
++  save(path.join(options.directory, "started.json"), {
++    command,
++    controllerPid: process.pid,
++    startedAt,
++    pid: null,
++    phase: "before-spawn",
++    capMs,
++    capSelection,
++    supervisor,
++    workDeadlineMs: owner.budget.workDeadlineMs,
++    raw: {
++      stdout: stdoutPath,
++      stderr: stderrPath,
++      mode: "direct inherited regular-file descriptors",
++    },
++  });
++  let status: number | null = null;
++  let signal: NodeJS.Signals | null = null;
++  let error: string | null = null;
++  let pid: number | undefined;
++  let closed = false;
++  let forced: string | null = null;
++  let residualGroupAfterClose = false;
++  let groupQuiescent = false;
++  const cleanupErrors: string[] = [];
++  let timer: NodeJS.Timeout | undefined;
++  let outputTimer: NodeJS.Timeout | undefined;
++  let unregister: (() => void) | undefined;
++  // Same nominal measured boundary as the old invoke: immediately before launch
++  // until actual launcher close. Cache capture, readback and parsing follow it.
++  const start = process.hrtime.bigint();
++  let stop = start;
++  let terminate: ((reason: string) => Promise<void>) | undefined;
++  let interrupted: (() => void) | undefined;
++  const interruption = new Promise<void>((resolve) => {
++    interrupted = resolve;
++  });
++  try {
++    const child = spawn(executable, args, {
++      cwd: options.cwd,
++      env: options.env,
++      stdio: ["ignore", stdoutFd, stderrFd],
++      detached: process.platform !== "win32",
++    });
++    pid = child.pid;
++    const close = new Promise<void>((resolve) => {
++      child.once("close", (code, receivedSignal) => {
++        // Ported 3fe boundary: take the immutable end clock at callback entry.
++        stop = process.hrtime.bigint();
++        status = code;
++        signal = receivedSignal;
++        closed = true;
++        try {
++          residualGroupAfterClose = groupExists();
++        } catch (failure) {
++          cleanupErrors.push(String(failure));
++          error ??= "owned group state unknown at direct close";
++        }
++        try {
++          durable(path.join(options.directory, "direct-close.json"), {
++            child: { status, signal, error },
++            pid: pid ?? null,
++            nanos: Number(stop - start),
++            closed,
++            residualGroupAfterClose,
++            clock: CLOCK,
++          });
++        } catch (failure) {
++          cleanupErrors.push(`direct-close persistence: ${String(failure)}`);
++        }
++        resolve();
++      });
++    });
++    child.once("error", (failure) => {
++      error = failure.message;
++    });
++    const groupExists = (): boolean => {
++      if (!pid) return false;
++      if (process.platform === "win32") return !closed;
++      return probeOwnedGroup(pid);
++    };
++    const quiescent = async (ms: number): Promise<boolean> => {
++      const until = Date.now() + ms;
++      do {
++        if (closed && !groupExists()) return true;
++        await new Promise<void>((resolve) => setTimeout(resolve, 10));
++      } while (Date.now() < until);
++      return closed && !groupExists();
++    };
++    const kill = (sent: NodeJS.Signals) => {
++      if (!pid) return;
++      try {
++        if (process.platform === "win32") {
++          if (!closed) child.kill(sent);
++        } else signalOwnedGroup(pid, sent);
++      } catch (failure) {
++        if (!(failure instanceof Error && "code" in failure && failure.code === "ESRCH"))
++          cleanupErrors.push(String(failure));
++      }
++    };
++    let terminating: Promise<void> | undefined;
++    terminate = (reason) => {
++      forced ??= reason;
++      terminating ??= (async () => {
++        try {
++          save(path.join(options.directory, "termination.json"), {
++            reason: forced,
++            pid: pid ?? null,
++            at: Date.now(),
++          });
++        } catch (failure) {
++          cleanupErrors.push(String(failure));
++        }
++        kill("SIGTERM");
++        if (!(await quiescent(options.graceMs ?? 2000))) kill("SIGKILL");
++        if (!(await quiescent(5000)))
++          cleanupErrors.push("owned native process group did not become quiescent");
++        interrupted?.();
++      })();
++      return terminating;
++    };
++    unregister = owner.register(
++      "shipping-native",
++      { pid: pid ?? null, command, directory: options.directory },
++      terminate,
++    );
++    if (pid !== undefined) options.onSpawn?.(pid);
++    save(path.join(options.directory, "started.json"), {
++      command,
++      controllerPid: process.pid,
++      startedAt,
++      pid: pid ?? null,
++      phase: "spawned",
++      capMs,
++      capSelection,
++      supervisor,
++      workDeadlineMs: owner.budget.workDeadlineMs,
++      raw: {
++        stdout: stdoutPath,
++        stderr: stderrPath,
++        mode: "direct inherited regular-file descriptors",
++      },
++    });
++    timer = setTimeout(() => {
++      void owner.terminate("bounded owned native process-group deadline");
++    }, capMs);
++    outputTimer = setInterval(() => {
++      try {
++        if ([stdoutFd, stderrFd].some((fd) => fs.fstatSync(fd).size > 128 * 1024 * 1024))
++          void owner.terminate("native raw stream exceeds original128MiB observation limit");
++      } catch (failure) {
++        cleanupErrors.push(String(failure));
++        void owner.terminate("raw stream observation failed");
++      }
++    }, 50);
++    await Promise.race([close, interruption]);
++    if (residualGroupAfterClose)
++      await owner.terminate("residual native process group after launcher close");
++    await owner.settled();
++    groupQuiescent = !groupExists();
++  } catch (failure) {
++    error = failure instanceof Error ? failure.message : String(failure);
++    if (terminate) await terminate("raw-FD capture failure");
++  } finally {
++    clearTimeout(timer);
++    clearInterval(outputTimer);
++    await owner.settled();
++    unregister?.();
++    for (const fd of [stdoutFd, stderrFd]) {
++      try {
++        fs.fsyncSync(fd);
++      } catch (failure) {
++        cleanupErrors.push(String(failure));
++      }
++      try {
++        fs.closeSync(fd);
++      } catch (failure) {
++        cleanupErrors.push(String(failure));
++      }
++    }
++  }
++  const childOutcome = { status, signal, error };
++  // Actual native outcome for direct-native mode; measured mode honestly records
++  // the unchanged GNU-time/timeout launcher's outcome, never an inferred signal.
++  durable(path.join(options.directory, "native-outcome.json"), {
++    child: childOutcome,
++    closed,
++    forced,
++    cleanupErrors,
++    groupQuiescent,
++    authority: originalGnu
++      ? "GNU-time/foreground-timeout launcher outcome; native signal not reconstructed"
++      : "actual directly spawned native child outcome",
++  });
++  const stdout = fs.readFileSync(stdoutPath),
++    stderr = fs.readFileSync(stderrPath);
++  const outcome = {
++    startedAt,
++    finishedAt: new Date().toISOString(),
++    command,
++    supervisor,
++    pid: pid ?? null,
++    child: childOutcome,
++    nanos: Number(stop - start),
++    forced,
++    closed,
++    residualGroupAfterClose,
++    groupQuiescent,
++    cleanupErrors,
++    stdoutSha256: sha(stdout),
++    stderrSha256: sha(stderr),
++  };
++  durable(path.join(options.directory, "capture.json"), outcome);
++  return { ...outcome, stdout, stderr, rss };
++}
++export function assertPayloadComplete(run: Awaited<ReturnType<typeof capturePayload>>): void {
++  assert.equal(run.child.error, null);
++  assert.equal(run.child.signal, null);
++  assert.equal(run.forced, null);
++  assert.equal(run.closed, true);
++  assert.equal(run.groupQuiescent, true);
++  assert.equal(run.residualGroupAfterClose, false);
++  assert.deepEqual(run.cleanupErrors, []);
++}
+diff --git a/.qualification/guardian-protocol.md b/.qualification/guardian-protocol.md
+new file mode 100644
+index 00000000000..a98a707b9d9
+--- /dev/null
++++ b/.qualification/guardian-protocol.md
+@@ -0,0 +1,29 @@
++# Prospective independent guardian custody
++
++This is an unrun source-only observer successor of exact e3852fa44af96f0f6e0705e15564def591345e55. Product609/96a, both retained f29 normal ELFs, all original source/fixtures/locks,2176 native calls, the two GLIBC inspections,27 schedule rows and all16 diagnostic outcomes remain unchanged. Relative admission1.231438151496493 remains an unresolved causal performance hold. No old attempt is repaired or removed, no kernel is rerun, and no product/performance/default/merge/issue-completion credit follows from Node controls. Root must review the exact child and independently authorize a campaign.
++
++The independently reviewed guardian design at3feac3de4fd045eb1d2427fccdd0b8aa730547fa supplies the dedicated native PGID, immutable first-close residual refusal and raw-FD custody principles. `guardian-provenance.json` pins the actual six reference files and unchanged authority closure. This child is an explicit adaptation, not a byte copy or inherited hosted clearance. In particular,3fe's full-environment JSON persistence and subtraction of a cleanup reserve from the native cap are not adopted. The distinct TSRX port and its unrun hosted controls confer no authority here.
++
++Every existing `captureDirect` call now reserves a durable unique intent before starting a detached independent Node guardian. The guardian opens the actual regular raw FDs before writing READY. Only a matching READY permits the controller to send GO; full effective payload environment travels only in GO IPC memory and the native spawn. Receipts retain the exact original12 safe keys plus the supported nonsecret physical Canon-cache root. A source control compares the copied safe-key sequence with unchanged `invoke.ts`. This avoids executing its cwd-relative source-contract imports before foreign-cwd controller custody exists. The guardian itself runs from its source checkout; the actual payload's executable, full argv, cwd and effective environment remain unchanged. Full host credentials are never serialized. HOME is preserved. The registry path/token are host-controller variables only; unchanged `observationEnvironment` reconstructs the actual native environment without them.
++
++The exact first-job GitHub anchor/tuple/boot/monotonic validation is preserved across observer processes. Only explicit host-control anchors adapt Darwin's PID-local fake boot witness; this grants no production authority. Native caps remain125000ms for GNU mode and120000ms for direct mode, each min(existing cap, remaining original work budget); no reserve is subtracted and no cap is raised. GNU argv remains time `-f %M -o` plus timeout `--foreground --signal=TERM --kill-after=2s 120s` and the unchanged normal ELF/argv. Direct-native mode invokes the unchanged ELF directly. Production outer prework TERM grace remains60s, direct-native grace2s; lower grace is permitted only for explicitly marked Node-control anchors.
++
++The native clock now lives in the independent guardian: start immediately before the actual payload spawn, stop as the first statement of the first direct-child close callback, before group probing or persistence. Guardian startup/READY/GO and final raw hashing/join are outside this clock; native PID custody/receipt work remains inside. This observer-location delta is explicit. No buffered relay is introduced: actual stdout/stderr inherit regular file descriptors. Cache observation/interpretation follows quiescence. A group present at direct close is always refused, even if it disappears within250ms; the original snapshot is immutable. Bounded TERM/KILL cleanup preserves the direct child status/signal/error, partial invalidUTF8, close witness and refusal before decoding. Missing close or unknown/live PGID never qualifies.
++
++Each prework stage creates a unique physical intent registry and starts its master inside the independent guardian, rather than relying on the potentially blocked or dead controller. Inner guardians register intent before launch, publish READY/GO/native-PID/terminal and observe registry abort independently. Driver close, disconnect or timeout seals future admission and joins every registered owner. A dead lock holder is not removed by PID guessing; bounded lock acquisition refuses and preserves it. Missing/pending intent, unknown guardian, incomplete seal or remaining native PGID refuses and preserves evidence. No stale-PID or filesystem-wide census is used.
++
++The guardian verifies the registered original controller/directory/anchor hash before READY/GO. The master independently reads actual regular raw files, checks stable lstat/physical paths, every byte length/SHA, request/READY/terminal ID/token/controller/guardian linkage, native-PID receipt, capture hash and anchor hash, and probes only the exact already-owned native PGID. Nested masters must also have complete joined inventories. A known intentional Node negative may have a complete custody seal while being semantically refused; this distinction does not admit it as native success. Every real native caller still requires `assertCaptureComplete` before outcome/UTF8/packet/cache cleanup. Unknown or unsealed ownership never receives custody credit. Registry records and both original/corrupted negative-control byte images are retained.
++
++An independent source review reproduced three metadata-only holes in the initial17-file handoff: after rehashing terminal.captureSha256, changed supervisor argv, exit7→0 and nanos+12345 were accepted. That original handoff and all failed controls remain immutable. This prospective repair checks the exact source-owned direct/GNU supervisor against request mode, complete argv/cwd/command and recorded cap. The same original cap policy is evaluated from one actual Budget.nowMs observation and retained in a separate fsynced pre-spawn cap-selection witness outside the HR clock, matching started/supervisor context and the exact min(requested cap, workDeadline−observedNow) result. A closed launched capture requires its fsynced first-close PID/status/signal/nanos/residual/CLOCK and complete final native-outcome context. First-close error remains separate from a later capture/cleanup error. Closed=false never invents a close and remains refused; complete failed raw custody supplies no positive functional credit. Final native-outcome/capture fsync occurs after the clock. The three independently found metadata mutants, cap/context contrasts and a clearly labeled synthetic later-error custody-only scope contrast are retained; none changes original native observations or executes a product.
++
++The local post-fsync full Node attempt07 remains a failure: Darwin's exact owned-PGID probe raised EPERM at direct close after controller SIGKILL. The later absent group cannot repair that immutable unknown observation; cleanupErrors/rawSealed=false/master.joined=false were correctly retained. No unknown probe is ignored and no favorable full-suite retry is used. Seven independently scoped metadata mutants on a context-only copy of a new authentic exit7 Node control are refused, with zero new actors; prework3positive/15refusal+2actors, direct5 and integration6 compatibility cases pass. These narrower checks do not clear the unresolved whole-suite failure or confer hosted Linux/GNU/runtime/performance authority.
++
++The original90m hard/80m work+10m reserve is unchanged. At work exhaustion the independent outer guardian retains the original60s TERM grace, up to5s group drain and at most15s registry join:80s maximum bounded cleanup. Archive remains at most120s and upload at most360s; two5s+1s guards yield572s in the600s reserve. Both packaging caps are recomputed from the original hard deadline; unknown/incomplete outcomes stay failures. No arbitrary wait extends native work. All registration/lifecycle/metadata and archive receipts are retained, including partial and failed controls.
++
++The original55 host controls stay byte-identical. Additional actual Node-only controls cover blocked controller, SIGKILLed controller with inherited-FD grandchild, heartbeat stop and exact PGID absence, death after READY before GO with empty raw files and no payload marker, genuine pending intent, dead lock owner, seal-before-GO, ID/token/length/hash/raw mutations and independent master verification. Intentionally pending/poisoned registries have separate explicit control roots and cannot poison the production stage registry. Existing signal/timeout/residual-group controls remain; residual readiness now uses actual IPC before the parent exits, without adding or retrying a product call. All failed control attempts remain available; no selected timing prefix or favorable rerun is pooled. The hosted Linux GNU branch remains unexecuted by local Darwin controls.
++
++# Published Vue payload versus installed wrapper custody
++
++The old whole-Mac-installation41-member immutable pin is not cross-host authority. `vue-published-payload.json` pins39 published members from the exact cached861978-byte tarball, SHA256d47222c7dfbed08acc194f2c593cef57d7890484fc00628bf378a9685d932caf and the exact owning pnpm-lock SHA512. All installed members, including generated `.bin/tsc` and `.bin/tsserver`, retain actual bytes/length/SHA before and after under provider-before/after actual-files; those complete inventories must agree. Generated wrapper bytes may differ across hosts and receive zero published/native authority. Immutable published members remain exact, unknown installed extras and published mutation refuse, and different-platform wrappers are admitted only in their separately retained actual-inventory scope. No package installation or tarball download is authorized by this source preparation.
++
++`semantic-check.ts`'s unchanged `tools/benchmarks/scripts/check-gate-plants.mjs` import is explicitly included in the authority closure, along with the unchanged original check/cache/evidence helpers and fixtures. All whole packet checks, four source-bound negative contracts and positive native-cache requirements remain unchanged. A/A measures noise and does not establish equivalence; no median subtraction, timing-pool reuse, tolerance change or old1.2314 omission is permitted.
+diff --git a/.qualification/guardian-provenance.json b/.qualification/guardian-provenance.json
+new file mode 100644
+index 00000000000..b0dcc791019
+--- /dev/null
++++ b/.qualification/guardian-provenance.json
+@@ -0,0 +1,177 @@
++{
++  "schema": "vize.shipping.guardian.source-provenance",
++  "version": 1,
++  "parent": "e3852fa44af96f0f6e0705e15564def591345e55",
++  "reference": "3feac3de4fd045eb1d2427fccdd0b8aa730547fa",
++  "referenceFiles": [
++    {
++      "file": ".qualification/retained-process-capture.ts",
++      "bytes": 12078,
++      "sha256": "a41372f13e6c99933b095872d061d892954c48d6fde48a7daa680423ac587cd6",
++      "gitBlob": "8b59ae85d2c73f5357cd46284a3d6555135ac917"
++    },
++    {
++      "file": ".qualification/retained-process-guardian.ts",
++      "bytes": 5332,
++      "sha256": "05b696f062520906d0934088fe4f88b82c30c4ef107f179748c155fcf30eb53b",
++      "gitBlob": "25a9204ff65e5e973ef6ce4d50c34505561423c2"
++    },
++    {
++      "file": ".qualification/owned-process-group.ts",
++      "bytes": 8380,
++      "sha256": "91c654d1bc3a5c2f6113f9a46c6158cb21760dfc8b3def36680db15ba46a8123",
++      "gitBlob": "53c5cef9ff717257a41b62a285a5d98cf9d30adc"
++    },
++    {
++      "file": ".qualification/verify-guardian-custody.ts",
++      "bytes": 9926,
++      "sha256": "f09fe56a8b73f2e5eb3b6947d011428997c62da3e5a037b5e617842eafc0c49a",
++      "gitBlob": "d04efaf1f10f8e3ad1425c7392d2e0e2b42aad1a"
++    },
++    {
++      "file": ".qualification/owned-process-group.test.ts",
++      "bytes": 10042,
++      "sha256": "c5b95c925baf09e1ba3fcd1f5443eaff62c49213fc4d135c5c9809915386b722",
++      "gitBlob": "3a093360cdef192a483283a49e906b6a06c97a96"
++    },
++    {
++      "file": ".qualification/retained-process-capture.test.ts",
++      "bytes": 9412,
++      "sha256": "09bebb077eb5e02000fd127a22573f28a640918eab266e83211b65034dc3fe67",
++      "gitBlob": "124faddc5ab379f849b78319e89a7a5214b249a2"
++    }
++  ],
++  "unchangedAuthority": [
++    {
++      "file": ".qualification/host-controls.ts",
++      "bytes": 7634,
++      "sha256": "86367a065da681126a225eb2dbba288ada9e6f9c2d836345918e98c7f4ca54a9",
++      "gitBlob": "442388d103d4fe93d0e2a0efca075ef216dd7db7",
++      "currentWitness": "actual-worktree-bytes"
++    },
++    {
++      "file": ".qualification/shipping-budget.ts",
++      "bytes": 9071,
++      "sha256": "ad163256d842cff43b19f9c14772b929322f125dbf0017334da47dc0e5324d24",
++      "gitBlob": "18ff4c2951f5ab7b1e96684820d980bc462d1651",
++      "currentWitness": "actual-worktree-bytes"
++    },
++    {
++      "file": ".qualification/invoke.ts",
++      "bytes": 9016,
++      "sha256": "cb3ef0c1013502fe7442809143f067938b53ec5665f7ef0ec2a77b5d512ae2c1",
++      "gitBlob": "ae23a0d1213e011bdb7cb7083e75c8565a8d31ad",
++      "currentWitness": "actual-worktree-bytes"
++    },
++    {
++      "file": ".qualification/transactional-invoke.ts",
++      "bytes": 6968,
++      "sha256": "52fb4785ef99ebb00c39fc722313822554ba9173124cc915d921f1c46ba8316e",
++      "gitBlob": "642f98790c1c0b4dbb84b21e050497e574279f0c",
++      "currentWitness": "actual-worktree-bytes"
++    },
++    {
++      "file": ".qualification/reuse-counts.ts",
++      "bytes": 4650,
++      "sha256": "f3b6981403ba6352c65fe1a922f5e0a5b6cd62efcf061e5dbd13546135ae28d4",
++      "gitBlob": "29f9fd5b8a0e3829fdd84dbf9b18b117263380f6",
++      "currentWitness": "actual-worktree-bytes"
++    },
++    {
++      "file": ".qualification/shipping-reuse-driver.ts",
++      "bytes": 8653,
++      "sha256": "657181e78d543ffbccb0283bed22ef14f4f9632f6d9e547eadbb838e9fc09b3f",
++      "gitBlob": "69839dbe4cd038c4de30db1ccf25079919b30154",
++      "currentWitness": "actual-worktree-bytes"
++    },
++    {
++      "file": ".qualification/semantic-check.ts",
++      "bytes": 9051,
++      "sha256": "9d167ac756001ea74c8ea3173c5f464846750c0a995731396102162bb09c6fcb",
++      "gitBlob": "ec9447649368c981934525491646a19124e3210b",
++      "currentWitness": "actual-worktree-bytes"
++    },
++    {
++      "file": "tools/benchmarks/scripts/check-gate-plants.mjs",
++      "bytes": 11546,
++      "sha256": "f06cd2381973567c97fa1cd5ef09c8a8be78d1ff01a070d2c42e29761bc9fd3b",
++      "gitBlob": "8d12343f7f71a50ee75b46b6f5a5d8e46afaddef",
++      "currentWitness": "actual-worktree-bytes"
++    },
++    {
++      "file": "tools/benchmarks/scripts/pr-performance-observation-check.ts",
++      "bytes": 7399,
++      "sha256": "47ebd81909aa3b92ff5024f2108e5523b4599bcdcbb72483bba5d7e7e418bc95",
++      "gitBlob": "4ab057aa087df771cc0a320508d2d13d3a3067ee",
++      "currentWitness": "actual-worktree-bytes"
++    },
++    {
++      "file": "tools/benchmarks/scripts/pr-performance-invocation-cache.ts",
++      "bytes": 1987,
++      "sha256": "6b3e9fb300ca007ce2cfdea501882f067129f1e7c495db8e06fe4d3fe9a3a3c9",
++      "gitBlob": "30b02974fe8d26f42c7ce6c423a054f33556c13b",
++      "currentWitness": "actual-worktree-bytes"
++    },
++    {
++      "file": "tools/benchmarks/scripts/pr-performance-observation-evidence.ts",
++      "bytes": 6932,
++      "sha256": "6425b85ef4d79af2b30d6798ca74ff2aea7f5bf835924b95dd297e876833e0cb",
++      "gitBlob": "7aeea1214090a84f7ae26e21bc50b400a3f51da3",
++      "currentWitness": "actual-worktree-bytes"
++    },
++    {
++      "file": "Cargo.lock",
++      "bytes": 133130,
++      "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
++      "gitBlob": "228e54915eba3228858542a1a0ba7a5f0ae62864",
++      "currentWitness": "sparse-excluded HEAD Git bytes; source-only"
++    },
++    {
++      "file": "crates/vize_incremental/providers/graph/Cargo.lock",
++      "bytes": 47549,
++      "sha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282",
++      "gitBlob": "1ce456d357b27e463b392bbe0ff22357faad5c5b",
++      "currentWitness": "sparse-excluded HEAD Git bytes; source-only"
++    },
++    {
++      "file": "editors/zed/Cargo.lock",
++      "bytes": 20547,
++      "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
++      "gitBlob": "6de91c7321e7fe899907eca0fd25131e437cd14c",
++      "currentWitness": "sparse-excluded HEAD Git bytes; source-only"
++    },
++    {
++      "file": "pnpm-lock.yaml",
++      "bytes": 1129394,
++      "sha256": "8e9f959f88ed2282b9fbb22a38798dfad949f8e948a55d65a75ecec75fbdcb4d",
++      "gitBlob": "7ea1151810f5a66626193dcc65b9d68b9e99c6e0",
++      "currentWitness": "actual-worktree-bytes"
++    },
++    {
++      "file": "tests/external-consumers/armature-tokenizer/baseline/Cargo.lock",
++      "bytes": 28774,
++      "sha256": "b08b8629d9f0c7cac572624e431cd3a5b2d4f7c861320fbff00191da6f90248f",
++      "gitBlob": "f415a8eef3e5bc9c43ea854b3fe1366e1f089946",
++      "currentWitness": "sparse-excluded HEAD Git bytes; source-only"
++    },
++    {
++      "file": "tests/formal/creusot/Cargo.lock",
++      "bytes": 7508,
++      "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274",
++      "gitBlob": "a99732ebd84f25c9003379330a8ce402bf22e560",
++      "currentWitness": "sparse-excluded HEAD Git bytes; source-only"
++    }
++  ],
++  "locks": [
++    "Cargo.lock",
++    "crates/vize_incremental/providers/graph/Cargo.lock",
++    "editors/zed/Cargo.lock",
++    "pnpm-lock.yaml",
++    "tests/external-consumers/armature-tokenizer/baseline/Cargo.lock",
++    "tests/formal/creusot/Cargo.lock"
++  ],
++  "adaptation": "READY/GO plus safe-environment-only receipts, fixed original native caps, independent prework-master registry/raw seals; source-only, no inherited hosted clearance",
++  "productInvocations": 0,
++  "rustBuilds": 0,
++  "ready": false
++}
+diff --git a/.qualification/guardian-registry.ts b/.qualification/guardian-registry.ts
+new file mode 100644
+index 00000000000..db5ff7458a2
+--- /dev/null
++++ b/.qualification/guardian-registry.ts
+@@ -0,0 +1,242 @@
++/** Owned intent/GO registry. Unknown reservations fail closed; no stale PID census. */
++import assert from "node:assert/strict";
++import fs from "node:fs";
++import path from "node:path";
++import { randomUUID } from "node:crypto";
++import {
++  durable,
++  read,
++  object,
++  guardianBudget,
++  type Registry,
++  type Registration,
++} from "./guardian-schema.ts";
++import { Budget } from "./shipping-budget.ts";
++import { sha } from "./types.ts";
++import { verifyGuardianCustody } from "./verify-guardian-custody.ts";
++export const REGISTRY_PATH = "VIZE_SHIPPING_OWNED_REGISTRY",
++  REGISTRY_TOKEN = "VIZE_SHIPPING_OWNED_REGISTRY_TOKEN";
++const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
++function checked(registry: Registry): void {
++  assert.ok(path.isAbsolute(registry.root) && fs.realpathSync(registry.root) === registry.root);
++  assert.ok(fs.lstatSync(registry.root).isDirectory());
++  const owner = read(path.join(registry.root, "owner.json"));
++  object(owner);
++  assert.equal(owner.token, registry.token);
++  assert.equal(owner.version, 1);
++  object(owner.anchor);
++  guardianBudget(owner.anchor);
++}
++async function locked<T>(registry: Registry, run: () => T): Promise<T> {
++  checked(registry);
++  const lock = path.join(registry.root, "registry.lock"),
++    until = Date.now() + 500;
++  let fd: number | undefined;
++  do {
++    try {
++      fd = fs.openSync(lock, "wx", 0o600);
++    } catch (error) {
++      if (!(error instanceof Error && "code" in error && error.code === "EEXIST")) throw error;
++    }
++    if (fd !== undefined) break;
++    await delay(10);
++  } while (Date.now() < until);
++  assert.ok(fd !== undefined, "owned registry lock unavailable; preserve unknown reservation");
++  try {
++    fs.writeFileSync(fd, JSON.stringify({ pid: process.pid, token: registry.token }));
++    fs.fsyncSync(fd);
++    return run();
++  } finally {
++    try {
++      const held = fs.fstatSync(fd),
++        actual = fs.lstatSync(lock);
++      assert.equal(held.ino, actual.ino);
++      assert.equal(held.dev, actual.dev);
++      fs.unlinkSync(lock);
++    } finally {
++      fs.closeSync(fd);
++    }
++  }
++}
++export function createRegistry(directory: string, budget: Budget): Registry {
++  fs.mkdirSync(directory, { recursive: true });
++  const root = fs.realpathSync(fs.mkdtempSync(path.join(directory, "owned-launches-"))),
++    result = { root, token: randomUUID() };
++  fs.mkdirSync(path.join(root, "entries"));
++  durable(path.join(root, "owner.json"), {
++    version: 1,
++    token: result.token,
++    creatorPid: process.pid,
++    anchor: budget.anchor,
++  });
++  return result;
++}
++export function inheritedRegistry(): Registry | undefined {
++  const root = process.env[REGISTRY_PATH],
++    token = process.env[REGISTRY_TOKEN];
++  if (root === undefined && token === undefined) return undefined;
++  assert.ok(root && token);
++  const result = { root, token };
++  checked(result);
++  return result;
++}
++export async function registerIntent(
++  registry: Registry,
++  directory: string,
++  anchor: Readonly<Record<string, unknown>>,
++  id: string,
++): Promise<Registration> {
++  return locked(registry, () => {
++    assert.equal(
++      fs.existsSync(path.join(registry.root, "sealed.json")),
++      false,
++      "registry sealed before reservation",
++    );
++    const owner = read(path.join(registry.root, "owner.json"));
++    object(owner);
++    if (anchor.mode === "github-job")
++      assert.deepEqual(anchor, owner.anchor, "same immutable job anchor");
++    const entry = path.join(registry.root, "entries", id);
++    fs.mkdirSync(entry);
++    durable(path.join(entry, "intent.json"), {
++      version: 1,
++      id,
++      token: registry.token,
++      directory,
++      controllerPid: process.pid,
++      anchorSha256: sha(JSON.stringify(anchor)),
++    });
++    return { registry, directory: entry, id };
++  });
++}
++export function verifyRegistration(entry: Registration): void {
++  checked(entry.registry);
++  assert.equal(path.dirname(entry.directory), path.join(entry.registry.root, "entries"));
++  assert.equal(path.basename(entry.directory), entry.id);
++  assert.equal(fs.realpathSync(entry.directory), entry.directory);
++  const intent = read(path.join(entry.directory, "intent.json"));
++  object(intent);
++  assert.equal(intent.id, entry.id);
++  assert.equal(intent.token, entry.registry.token);
++}
++export async function admitGo(entry: Registration): Promise<void> {
++  verifyRegistration(entry);
++  await locked(entry.registry, () => {
++    assert.equal(
++      fs.existsSync(path.join(entry.registry.root, "sealed.json")),
++      false,
++      "registry sealed before GO",
++    );
++    assert.equal(
++      fs.existsSync(path.join(entry.directory, "abort.json")),
++      false,
++      "registry aborted before GO",
++    );
++    durable(path.join(entry.directory, "go.json"), {
++      id: entry.id,
++      token: entry.registry.token,
++      guardianPid: process.pid,
++    });
++  });
++}
++export function registryAbort(entry: Registration): string | null {
++  const file = path.join(entry.directory, "abort.json");
++  if (!fs.existsSync(file)) return null;
++  const v = read(file);
++  object(v);
++  assert.equal(v.id, entry.id);
++  assert.equal(v.token, entry.registry.token);
++  assert.ok(typeof v.reason === "string");
++  return v.reason;
++}
++export async function sealAndJoin(
++  registry: Registry,
++  ownId: string,
++  hardDeadline: number,
++): Promise<{ complete: boolean; errors: string[]; entries: unknown[] }> {
++  const errors: string[] = [],
++    entries: unknown[] = [];
++  try {
++    await locked(registry, () =>
++      durable(path.join(registry.root, "sealed.json"), {
++        version: 1,
++        token: registry.token,
++        masterGuardianPid: process.pid,
++        ownId,
++      }),
++    );
++  } catch (error) {
++    errors.push(String(error));
++  }
++  const until = Math.min(hardDeadline - 1_000, Date.now() + 15_000),
++    known = fs.readdirSync(path.join(registry.root, "entries"));
++  for (const id of known) {
++    if (id === ownId) continue;
++    const directory = path.join(registry.root, "entries", id),
++      entry = { registry, directory, id };
++    try {
++      verifyRegistration(entry);
++      if (
++        !fs.existsSync(path.join(directory, "terminal.json")) &&
++        !fs.existsSync(path.join(directory, "abort.json"))
++      )
++        durable(path.join(directory, "abort.json"), {
++          id,
++          token: registry.token,
++          reason: "prework driver closed; join every owned guardian",
++        });
++    } catch (error) {
++      errors.push(String(error));
++    }
++  }
++  do {
++    const current = fs.readdirSync(path.join(registry.root, "entries"));
++    if (current.some((id) => !known.includes(id))) {
++      errors.push("reservation appeared after sealed snapshot");
++      break;
++    }
++    if (
++      known.every(
++        (id) =>
++          id === ownId || fs.existsSync(path.join(registry.root, "entries", id, "terminal.json")),
++      )
++    )
++      break;
++    await delay(10);
++  } while (Date.now() < until);
++  for (const id of known) {
++    if (id === ownId) continue;
++    try {
++      const directory = path.join(registry.root, "entries", id);
++      verifyRegistration({ registry, directory, id });
++      const terminal = read(path.join(directory, "terminal.json"));
++      object(terminal);
++      assert.equal(terminal.id, id);
++      assert.equal(terminal.token, registry.token);
++      assert.equal(terminal.groupQuiescent, true);
++      assert.equal(terminal.rawSealed, true);
++      // Intentional host negatives may refuse semantically. This join proves
++      // custody only; each real native caller still requires full admission.
++      const ready = read(path.join(directory, "ready.json"));
++      object(ready);
++      assert.equal(ready.version, 1);
++      assert.equal(ready.id, id);
++      assert.equal(ready.token, registry.token);
++      assert.equal(ready.guardianPid, terminal.guardianPid);
++      entries.push({ id, terminal });
++      const intent = read(path.join(directory, "intent.json"));
++      object(intent);
++      assert.ok(typeof intent.directory === "string");
++      const proof = verifyGuardianCustody(intent.directory, { id, token: registry.token });
++      assert.deepEqual(proof.terminal, terminal);
++      assert.deepEqual(proof.ready, ready);
++      assert.equal(intent.controllerPid, proof.request.controllerPid);
++      assert.equal(intent.anchorSha256, sha(JSON.stringify(proof.request.anchor)));
++    } catch (error) {
++      errors.push(`${id}: ${String(error)}`);
++    }
++  }
++  const result = { complete: errors.length === 0, errors, entries };
++  durable(path.join(registry.root, "joined.json"), result);
++  return result;
++}
+diff --git a/.qualification/guardian-result.ts b/.qualification/guardian-result.ts
+new file mode 100644
+index 00000000000..4dd32ba2fdb
+--- /dev/null
++++ b/.qualification/guardian-result.ts
+@@ -0,0 +1,55 @@
++/** Runtime guards for retained shipping outcomes; never assert a parsed value into a type. */
++import assert from "node:assert/strict";
++import { constants } from "node:os";
++import { object, strings, environment } from "./guardian-schema.ts";
++export type CaptureRecord = {
++  startedAt: string;
++  finishedAt: string;
++  command: { executable: string; args: string[]; cwd: string; env: NodeJS.ProcessEnv };
++  supervisor: {
++    executable: string;
++    args: string[];
++    timeoutMs: number;
++    totalOwnedProcessGroup: boolean;
++  };
++  pid: number | null;
++  child: { status: number | null; signal: NodeJS.Signals | null; error: string | null };
++  nanos: number;
++  forced: string | null;
++  closed: boolean;
++  residualGroupAfterClose: boolean;
++  groupQuiescent: boolean;
++  cleanupErrors: string[];
++  stdoutSha256: string;
++  stderrSha256: string;
++};
++export function captureRecord(v: unknown): asserts v is CaptureRecord {
++  object(v);
++  for (const k of ["startedAt", "finishedAt", "stdoutSha256", "stderrSha256"])
++    assert.equal(typeof v[k], "string");
++  for (const k of ["stdoutSha256", "stderrSha256"])
++    assert.ok(typeof v[k] === "string" && /^[a-f0-9]{64}$/.test(v[k]));
++  object(v.command);
++  assert.equal(typeof v.command.executable, "string");
++  assert.equal(typeof v.command.cwd, "string");
++  strings(v.command.args);
++  environment(v.command.env);
++  object(v.supervisor);
++  assert.equal(typeof v.supervisor.executable, "string");
++  strings(v.supervisor.args);
++  assert.ok(Number.isSafeInteger(v.supervisor.timeoutMs) && Number(v.supervisor.timeoutMs) > 0);
++  assert.equal(v.supervisor.totalOwnedProcessGroup, true);
++  assert.ok(v.pid === null || (Number.isSafeInteger(v.pid) && Number(v.pid) > 1));
++  object(v.child);
++  assert.ok(v.child.status === null || Number.isSafeInteger(v.child.status));
++  assert.ok(
++    v.child.signal === null ||
++      (typeof v.child.signal === "string" && Object.hasOwn(constants.signals, v.child.signal)),
++  );
++  assert.ok(v.child.error === null || typeof v.child.error === "string");
++  assert.ok(v.forced === null || typeof v.forced === "string");
++  assert.ok(Number.isSafeInteger(v.nanos) && Number(v.nanos) >= 0);
++  strings(v.cleanupErrors);
++  for (const k of ["closed", "residualGroupAfterClose", "groupQuiescent"])
++    assert.equal(typeof v[k], "boolean");
++}
+diff --git a/.qualification/guardian-schema.ts b/.qualification/guardian-schema.ts
+new file mode 100644
+index 00000000000..208daada11a
+--- /dev/null
++++ b/.qualification/guardian-schema.ts
+@@ -0,0 +1,116 @@
++/** Source-only adaptation of 3fe guardian custody; full payload env travels only in RAM. */
++import assert from "node:assert/strict";
++import fs from "node:fs";
++import path from "node:path";
++import { Budget, bootId } from "./shipping-budget.ts";
++// Exact frozen invoke.ts key order, independently compared by source controls.
++// Importing invoke.ts here would execute cwd-relative frozen contract readers
++// before a controller/guardian can retain raw bytes in a foreign cwd.
++export const GUARDIAN_SAFE_ENV_KEYS = [
++  "NO_COLOR",
++  "VIZE_BENCH",
++  "LC_ALL",
++  "LANG",
++  "PATH",
++  "HOME",
++  "TMPDIR",
++  "TMP",
++  "TEMP",
++  "XDG_CACHE_HOME",
++  "GOMAXPROCS",
++  "RAYON_NUM_THREADS",
++] as const;
++export function guardianBudget(anchor: Record<string, unknown>): Budget {
++  // Only explicit host controls use Darwin's PID-local fake boot witness.
++  // Production job anchors retain byte-exact boot/tuple validation.
++  return new Budget(anchor.mode === "host-control" ? { ...anchor, bootId: bootId() } : anchor);
++}
++export const CLOCK = {
++  id: "node-hrtime-before-payload-spawn-to-direct-close-v1",
++  source: "process.hrtime.bigint",
++  start: "immediately before payload spawn",
++  end: "entry to first direct-child close callback before probe/persistence",
++  guardianStartupExcluded: true,
++  finalizationExcluded: true,
++  pidCustodyInsideInterval: true,
++} as const;
++export type Registry = { root: string; token: string };
++export type Registration = { registry: Registry; directory: string; id: string };
++export type Request = {
++  version: 1;
++  id: string;
++  controllerPid: number;
++  binary: string;
++  args: string[];
++  cwd: string;
++  directory: string;
++  mode: "original-gnu" | "direct-native";
++  capMs: number;
++  graceMs: number;
++  receiptEnv: NodeJS.ProcessEnv;
++  anchor: Record<string, unknown>;
++  registration: Registration | null;
++  master: boolean;
++};
++export function object(v: unknown): asserts v is Record<string, unknown> {
++  assert.ok(v !== null && typeof v === "object" && !Array.isArray(v));
++}
++export function strings(v: unknown): asserts v is string[] {
++  assert.ok(Array.isArray(v) && v.every((x) => typeof x === "string"));
++}
++export function environment(v: unknown): asserts v is NodeJS.ProcessEnv {
++  object(v);
++  assert.ok(Object.values(v).every((x) => typeof x === "string"));
++}
++export function read(file: string): unknown {
++  return JSON.parse(fs.readFileSync(file, "utf8"));
++}
++export function durable(file: string, value: unknown, exclusive = true): void {
++  fs.mkdirSync(path.dirname(file), { recursive: true });
++  const fd = fs.openSync(file, exclusive ? "wx" : "w", 0o600);
++  try {
++    const bytes = Buffer.from(JSON.stringify(value, null, 2) + "\n");
++    let at = 0;
++    while (at < bytes.length) {
++      const n = fs.writeSync(fd, bytes.subarray(at));
++      assert.ok(n > 0 && n <= bytes.length - at);
++      at += n;
++    }
++    fs.fsyncSync(fd);
++  } finally {
++    fs.closeSync(fd);
++  }
++}
++export function safeEnvironment(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
++  const result: NodeJS.ProcessEnv = {};
++  // Supported physical cache root is non-secret invocation custody, like XDG/TMP.
++  for (const key of [...GUARDIAN_SAFE_ENV_KEYS, "VIZE_CANON_CACHE_ROOT"])
++    if (typeof env[key] === "string") result[key] = env[key];
++  return result;
++}
++export function registration(v: unknown): asserts v is Registration {
++  object(v);
++  object(v.registry);
++  assert.equal(typeof v.registry.root, "string");
++  assert.equal(typeof v.registry.token, "string");
++  assert.equal(typeof v.directory, "string");
++  assert.equal(typeof v.id, "string");
++}
++export function request(v: unknown): asserts v is Request {
++  object(v);
++  assert.equal(v.version, 1);
++  assert.ok(Number.isSafeInteger(v.controllerPid) && Number(v.controllerPid) > 1);
++  for (const k of ["id", "binary", "cwd", "directory"]) assert.equal(typeof v[k], "string");
++  strings(v.args);
++  environment(v.receiptEnv);
++  object(v.anchor);
++  assert.deepEqual(safeEnvironment(v.receiptEnv), v.receiptEnv);
++  assert.ok(v.mode === "direct-native" || v.mode === "original-gnu");
++  assert.ok(Number.isSafeInteger(v.capMs) && Number(v.capMs) > 0);
++  assert.ok(
++    Number.isSafeInteger(v.graceMs) && Number(v.graceMs) >= 0 && Number(v.graceMs) <= 60_000,
++  );
++  assert.equal(typeof v.master, "boolean");
++  if (v.registration !== null) registration(v.registration);
++  assert.ok(!v.master || v.registration !== null);
++}
+diff --git a/.qualification/owned-process-group.ts b/.qualification/owned-process-group.ts
+new file mode 100644
+index 00000000000..8d97d004e8d
+--- /dev/null
++++ b/.qualification/owned-process-group.ts
+@@ -0,0 +1,20 @@
++/** Narrow 3fe group-probe/kill port. Only the spawning guardian calls these owned-PGID operations. */
++import assert from "node:assert/strict";
++export function probeOwnedGroup(pid: number): boolean {
++  assert.ok(process.platform !== "win32" && Number.isSafeInteger(pid) && pid > 1);
++  try {
++    process.kill(-pid, 0);
++    return true;
++  } catch (error) {
++    if (error instanceof Error && "code" in error && error.code === "ESRCH") return false;
++    throw error;
++  }
++}
++export function signalOwnedGroup(pid: number, signal: NodeJS.Signals): void {
++  assert.ok(process.platform !== "win32" && Number.isSafeInteger(pid) && pid > 1);
++  try {
++    process.kill(-pid, signal);
++  } catch (error) {
++    if (!(error instanceof Error && "code" in error && error.code === "ESRCH")) throw error;
++  }
++}
+diff --git a/.qualification/prework.ts b/.qualification/prework.ts
+index 27025ccc38e..d54aa147d8a 100644
+--- a/.qualification/prework.ts
++++ b/.qualification/prework.ts
+@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
+ import { captureDirect, assertCaptureComplete } from "./direct-capture.ts";
+ import { lifetime, type Lifetime } from "./shipping-budget.ts";
+ import { SAFE_ENV_KEYS } from "./invoke.ts";
++import { createRegistry, REGISTRY_PATH, REGISTRY_TOKEN } from "./guardian-registry.ts";
+ 
+ export async function runPrework(options: {
+   stage: string;
+@@ -16,6 +17,8 @@ export async function runPrework(options: {
+   env?: NodeJS.ProcessEnv;
+   owner?: Lifetime;
+   directory?: string;
++  /** Node-only controls can bound their own cleanup; production remains60s. */
++  controlGraceMs?: number;
+ }) {
+   assert(/^[a-z0-9-]+$/u.test(options.stage));
+   assert(Number.isSafeInteger(options.capMs) && options.capMs > 0);
+@@ -24,8 +27,18 @@ export async function runPrework(options: {
+   for (const key of SAFE_ENV_KEYS) if (typeof env[key] === "string") receiptEnv[key] = env[key];
+   const owner = options.owner ?? lifetime();
+   owner.assertOpen();
++  if (options.controlGraceMs !== undefined) {
++    assert.equal(owner.budget.anchor.mode, "host-control");
++    assert.ok(
++      Number.isSafeInteger(options.controlGraceMs) &&
++        options.controlGraceMs >= 0 &&
++        options.controlGraceMs <= 60_000,
++    );
++  }
+   const directory = options.directory ?? path.resolve("evidence/prework", options.stage);
+   fs.mkdirSync(directory, { recursive: true });
++  const registry = createRegistry(directory, owner.budget);
++  const hostEnv = { ...env, [REGISTRY_PATH]: registry.root, [REGISTRY_TOKEN]: registry.token };
+   fs.writeFileSync(
+     path.join(directory, "scope.json"),
+     JSON.stringify(
+@@ -33,7 +46,8 @@ export async function runPrework(options: {
+         stage: options.stage,
+         authority:
+           "host watchdog only; no timing or native-call credit; real Vize calls are counted only by inner authenticated invocation receipts",
+-        childEnvironment: "unchanged full host environment; credentials omitted from receipt view",
++        childEnvironment:
++          "original host values preserved plus two host-only nonsecret registry fields; actual native payload environment unchanged; credentials omitted from receipt view",
+         receiptEnvironmentKeys: Object.keys(receiptEnv),
+         workDeadlineMs: owner.budget.workDeadlineMs,
+         hardDeadlineMs: owner.budget.hardDeadlineMs,
+@@ -46,13 +60,15 @@ export async function runPrework(options: {
+     binary: options.command,
+     args: options.args,
+     cwd: options.cwd ?? process.cwd(),
+-    env,
++    env: hostEnv,
+     receiptEnv,
+     directory,
+     mode: "direct-native",
+     owner,
+     capMs: options.capMs,
+-    graceMs: 60_000,
++    graceMs: options.controlGraceMs ?? 60_000,
++    registry,
++    registryMaster: true,
+   });
+   assertCaptureComplete(run);
+   assert.equal(run.child.status, 0, options.stage);
+diff --git a/.qualification/retained-process-capture.ts b/.qualification/retained-process-capture.ts
+new file mode 100644
+index 00000000000..dae948ed82b
+--- /dev/null
++++ b/.qualification/retained-process-capture.ts
+@@ -0,0 +1,285 @@
++/** READY/GO caller. Guardian startup/finalization are outside the payload clock. */
++import assert from "node:assert/strict";
++import { spawn } from "node:child_process";
++import fs from "node:fs";
++import path from "node:path";
++import { randomUUID } from "node:crypto";
++import { fileURLToPath } from "node:url";
++import { lifetime, type Lifetime } from "./shipping-budget.ts";
++import {
++  durable,
++  read,
++  object,
++  safeEnvironment,
++  CLOCK,
++  type Registry,
++  type Request,
++} from "./guardian-schema.ts";
++import { inheritedRegistry, registerIntent } from "./guardian-registry.ts";
++import { captureRecord } from "./guardian-result.ts";
++import { verifyGuardianCustody } from "./verify-guardian-custody.ts";
++import { sha } from "./types.ts";
++export async function captureDirect(options: {
++  binary: string;
++  args: string[];
++  cwd: string;
++  env: NodeJS.ProcessEnv;
++  directory: string;
++  mode: "original-gnu" | "direct-native";
++  owner?: Lifetime;
++  capMs?: number;
++  receiptEnv?: NodeJS.ProcessEnv;
++  graceMs?: number;
++  registry?: Registry;
++  registryMaster?: boolean;
++}) {
++  assert.ok(process.platform !== "win32", "guardian owned-group proof requires POSIX");
++  const owner = options.owner ?? lifetime();
++  owner.assertOpen();
++  const directory = path.resolve(options.directory),
++    id = randomUUID();
++  fs.mkdirSync(directory, { recursive: true });
++  const capMs = owner.budget.childMs(
++    options.capMs ?? (options.mode === "original-gnu" ? 125_000 : 120_000),
++  );
++  const registry = options.registry ?? inheritedRegistry(),
++    registration = registry
++      ? await registerIntent(registry, directory, owner.budget.anchor, id)
++      : null;
++  const request: Request = {
++    version: 1,
++    id,
++    controllerPid: process.pid,
++    binary: options.binary,
++    args: options.args,
++    cwd: options.cwd,
++    directory,
++    mode: options.mode,
++    capMs,
++    graceMs: options.graceMs ?? 2_000,
++    receiptEnv: safeEnvironment(options.receiptEnv ?? options.env),
++    anchor: { ...owner.budget.anchor },
++    registration,
++    master: options.registryMaster ?? false,
++  };
++  const requestPath = path.join(directory, "guardian-request.json");
++  durable(requestPath, request);
++  const guardianPath = fileURLToPath(new URL("./retained-process-guardian.ts", import.meta.url));
++  // Legacy frozen contract readers resolve their authority relative to the
++  // observer checkout. The actual payload retains options.cwd unchanged.
++  const guardianCwd = fileURLToPath(new URL("../", import.meta.url));
++  const env: NodeJS.ProcessEnv = {};
++  for (const key of [
++    "PATH",
++    "HOME",
++    "LANG",
++    "LC_ALL",
++    "GITHUB_RUN_ID",
++    "GITHUB_RUN_ATTEMPT",
++    "GITHUB_SHA",
++    "GITHUB_JOB",
++  ])
++    if (typeof process.env[key] === "string") env[key] = process.env[key];
++  const stdout = fs.openSync(path.join(directory, "guardian-stdout.bin"), "wx"),
++    stderr = fs.openSync(path.join(directory, "guardian-stderr.bin"), "wx");
++  durable(path.join(directory, "launch-intent.json"), {
++    version: 1,
++    id,
++    controllerPid: process.pid,
++    requestPath,
++    requestSha256: sha(fs.readFileSync(requestPath)),
++    guardian: {
++      executable: process.execPath,
++      args: [guardianPath, requestPath],
++      cwd: guardianCwd,
++      env,
++    },
++    nativeEnvironment: "exact effective environment sent only in GO IPC memory",
++    capMs,
++    clock: CLOCK,
++  });
++  let closed = false,
++    launcherStatus: number | null = null,
++    launcherSignal: NodeJS.Signals | null = null,
++    launchError: string | null = null,
++    go = false;
++  const child = spawn(process.execPath, [guardianPath, requestPath], {
++    cwd: guardianCwd,
++    env,
++    stdio: ["ignore", stdout, stderr, "ipc"],
++    detached: true,
++  });
++  const close = new Promise<void>((resolve) =>
++    child.once("close", (status, signal) => {
++      closed = true;
++      launcherStatus = status;
++      launcherSignal = signal;
++      resolve();
++    }),
++  );
++  child.once("error", (error) => {
++    launchError = error.message;
++  });
++  const sendAbort = async (reason: string) => {
++    if (child.connected)
++      child.send({ type: "abort", reason }, (error) => {
++        if (error) launchError ??= error.message;
++      });
++    const bound = Math.max(
++      1,
++      Math.min(
++        options.graceMs === 60_000 ? 80_000 : 20_000,
++        owner.budget.hardDeadlineMs - owner.budget.nowMs() - 1_000,
++      ),
++    );
++    let timer: NodeJS.Timeout | undefined;
++    await Promise.race([
++      close,
++      new Promise<void>((resolve) => {
++        timer = setTimeout(resolve, bound);
++      }),
++    ]);
++    clearTimeout(timer);
++    if (!closed) {
++      launchError ??= "guardian did not complete bounded cleanup; pending registry retained";
++      child.kill("SIGTERM");
++    }
++  };
++  const unregister = owner.register(
++    "independent-shipping-guardian",
++    { pid: child.pid ?? null, id, directory, registration },
++    sendAbort,
++  );
++  child.on("message", (value: unknown) => {
++    try {
++      object(value);
++      assert.equal(value.id, id);
++      if (value.type === "ready") {
++        assert.equal(value.guardianPid, child.pid);
++        assert.equal(go, false);
++        owner.assertOpen();
++        const ready = read(path.join(directory, "ready.json"));
++        object(ready);
++        assert.equal(ready.id, id);
++        assert.equal(ready.guardianPid, child.pid);
++        assert.equal(ready.requestSha256, sha(fs.readFileSync(requestPath)));
++        durable(path.join(directory, "parent-go.json"), {
++          version: 1,
++          id,
++          guardianPid: child.pid,
++          controllerPid: process.pid,
++        });
++        go = true;
++        // Full host environment stays in this IPC message and the actual spawn only.
++        child.send(
++          {
++            type: "go",
++            id,
++            env: Object.fromEntries(Object.entries(options.env).filter(([, v]) => v !== undefined)),
++          },
++          (error) => {
++            if (error) {
++              launchError ??= error.message;
++              void sendAbort("GO IPC delivery failed");
++            }
++          },
++        );
++      } else assert.equal(value.type, "terminal");
++    } catch (error) {
++      launchError ??= String(error);
++      void sendAbort("guardian handshake refused");
++    }
++  });
++  const totalMs = Math.max(
++    1,
++    Math.min(
++      capMs + (options.graceMs ?? 2_000) + 25_000,
++      owner.budget.hardDeadlineMs - owner.budget.nowMs() - 1_000,
++    ),
++  );
++  let total: NodeJS.Timeout | undefined;
++  try {
++    await Promise.race([
++      close,
++      new Promise<void>((resolve) => {
++        total = setTimeout(() => {
++          launchError ??= "bounded guardian lifecycle expired";
++          void sendAbort(launchError).finally(resolve);
++        }, totalMs);
++      }),
++    ]);
++    await owner.settled();
++  } finally {
++    clearTimeout(total);
++    unregister();
++    for (const fd of [stdout, stderr]) {
++      try {
++        fs.fsyncSync(fd);
++      } finally {
++        fs.closeSync(fd);
++      }
++    }
++    durable(path.join(directory, "guardian-launcher.json"), {
++      version: 1,
++      id,
++      pid: child.pid ?? null,
++      closed,
++      status: launcherStatus,
++      signal: launcherSignal,
++      error: launchError,
++      controllerReason: owner.reason,
++      go,
++      clock: CLOCK,
++    });
++  }
++  assert.ok(
++    closed && launchError === null && launcherSignal === null,
++    "guardian transport incomplete; original roots/registry preserved",
++  );
++  verifyGuardianCustody(directory, {
++    id,
++    token: registration?.registry.token ?? null,
++    guardianPid: child.pid,
++  });
++  const terminal = read(path.join(directory, "terminal.json"));
++  object(terminal);
++  assert.equal(terminal.id, id);
++  assert.equal(terminal.guardianPid, child.pid);
++  const retained = fs.readFileSync(path.join(directory, "capture.json"));
++  assert.equal(sha(retained), terminal.captureSha256);
++  const value: unknown = JSON.parse(retained.toString("utf8"));
++  captureRecord(value);
++  assert.deepEqual(value.command, {
++    executable: options.binary,
++    args: options.args,
++    cwd: options.cwd,
++    env: request.receiptEnv,
++  });
++  const rawOut = fs.readFileSync(path.join(directory, "stdout.bin")),
++    rawErr = fs.readFileSync(path.join(directory, "stderr.bin"));
++  assert.equal(sha(rawOut), value.stdoutSha256);
++  assert.equal(sha(rawErr), value.stderrSha256);
++  return {
++    ...value,
++    stdout: rawOut,
++    stderr: rawErr,
++    rss: path.join(directory, "gnu-time.txt"),
++    guardianClosed: closed,
++    guardianRefused: terminal.refused !== false || owner.reason !== null,
++    rawSealed: terminal.rawSealed === true,
++    guardianLauncherStatus: launcherStatus,
++  };
++}
++export function assertCaptureComplete(run: Awaited<ReturnType<typeof captureDirect>>): void {
++  assert.equal(run.child.error, null);
++  assert.equal(run.child.signal, null);
++  assert.equal(run.forced, null);
++  assert.equal(run.closed, true);
++  assert.equal(run.residualGroupAfterClose, false);
++  assert.equal(run.groupQuiescent, true);
++  assert.deepEqual(run.cleanupErrors, []);
++  assert.equal(run.guardianClosed, true);
++  assert.equal(run.guardianRefused, false);
++  assert.equal(run.rawSealed, true);
++  assert.equal(run.guardianLauncherStatus, 0);
++}
+diff --git a/.qualification/retained-process-guardian.ts b/.qualification/retained-process-guardian.ts
+new file mode 100644
+index 00000000000..02846bd746d
+--- /dev/null
++++ b/.qualification/retained-process-guardian.ts
+@@ -0,0 +1,300 @@
++/** Independent READY/GO guardian. Native env exists only in the received GO object and spawn call. */
++import assert from "node:assert/strict";
++import fs from "node:fs";
++import path from "node:path";
++import { fileURLToPath } from "node:url";
++import { Lifetime } from "./shipping-budget.ts";
++import { capturePayload } from "./guardian-payload.ts";
++import {
++  object,
++  environment,
++  request,
++  read,
++  durable,
++  guardianBudget,
++  CLOCK,
++} from "./guardian-schema.ts";
++import { admitGo, registryAbort, sealAndJoin, verifyRegistration } from "./guardian-registry.ts";
++import { captureRecord, type CaptureRecord } from "./guardian-result.ts";
++import { sha } from "./types.ts";
++
++async function main(): Promise<void> {
++  const file = process.argv[2];
++  assert.ok(file);
++  const parsed: unknown = read(file);
++  request(parsed);
++  const options = parsed;
++  assert.ok(process.send && process.platform !== "win32");
++  const owner = new Lifetime(
++    guardianBudget(options.anchor),
++    path.join(options.directory, "guardian-lifetime"),
++    true,
++  );
++  if (options.registration) {
++    verifyRegistration(options.registration);
++    const intent = read(path.join(options.registration.directory, "intent.json"));
++    object(intent);
++    assert.equal(options.registration.id, options.id);
++    assert.equal(intent.directory, options.directory);
++    assert.equal(intent.controllerPid, options.controllerPid);
++    assert.equal(
++      intent.anchorSha256,
++      sha(JSON.stringify(options.anchor)),
++      "original registered anchor before READY/GO",
++    );
++  }
++  const stdout = fs.openSync(path.join(options.directory, "stdout.bin"), "wx");
++  const stderr = fs.openSync(path.join(options.directory, "stderr.bin"), "wx");
++  let running = false,
++    finishing = false,
++    done = false,
++    called = false;
++  let result: CaptureRecord | undefined,
++    refusal: string | null = null;
++  const errors: string[] = [];
++  let nativePid: number | null = null;
++  let readyTimer: NodeJS.Timeout | undefined, poll: NodeJS.Timeout | undefined;
++  let complete: (() => void) | undefined;
++  const completed = new Promise<void>((resolve) => {
++    complete = resolve;
++  });
++  const publish = (name: string, data: unknown) => {
++    durable(path.join(options.directory, name), data);
++    if (options.registration) durable(path.join(options.registration.directory, name), data);
++  };
++  const abort = async (reason: string) => {
++    if (done) return;
++    refusal ??= reason;
++    await owner.terminate(reason);
++    if (!running) await finish();
++  };
++  async function finish(): Promise<void> {
++    if (finishing) return;
++    finishing = true;
++    clearTimeout(readyTimer);
++    clearInterval(poll);
++    if (!result) {
++      const rawCloseErrors: string[] = [];
++      for (const fd of [stdout, stderr]) {
++        try {
++          fs.fsyncSync(fd);
++        } catch (error) {
++          if (!(called && error instanceof Error && "code" in error && error.code === "EBADF"))
++            rawCloseErrors.push(String(error));
++        }
++        try {
++          fs.closeSync(fd);
++        } catch (error) {
++          if (!(called && error instanceof Error && "code" in error && error.code === "EBADF"))
++            rawCloseErrors.push(String(error));
++        }
++      }
++      errors.push(...rawCloseErrors);
++      const at = new Date().toISOString();
++      result = {
++        startedAt: at,
++        finishedAt: at,
++        command: {
++          executable: options.binary,
++          args: options.args,
++          cwd: options.cwd,
++          env: options.receiptEnv,
++        },
++        supervisor: {
++          executable: options.binary,
++          args: options.args,
++          timeoutMs: options.capMs,
++          totalOwnedProcessGroup: true,
++        },
++        pid: nativePid,
++        child: {
++          status: null,
++          signal: null,
++          error: refusal ?? "guardian did not produce a payload outcome",
++        },
++        nanos: 0,
++        forced: refusal ?? "guardian admission refused",
++        closed: false,
++        residualGroupAfterClose: false,
++        groupQuiescent: !called,
++        cleanupErrors: rawCloseErrors,
++        stdoutSha256: sha(fs.readFileSync(path.join(options.directory, "stdout.bin"))),
++        stderrSha256: sha(fs.readFileSync(path.join(options.directory, "stderr.bin"))),
++      };
++      durable(
++        path.join(options.directory, "native-outcome.json"),
++        {
++          child: result.child,
++          closed: false,
++          forced: result.forced,
++          cleanupErrors: result.cleanupErrors,
++          groupQuiescent: result.groupQuiescent,
++          authority: called
++            ? "unknown failed payload transport; no native credit"
++            : "GO not admitted; no native process launched",
++        },
++        false,
++      );
++      durable(path.join(options.directory, "capture.json"), result, false);
++    }
++    let joined: unknown = null;
++    if (options.master && options.registration) {
++      try {
++        const answer = await sealAndJoin(
++          options.registration.registry,
++          options.id,
++          owner.budget.hardDeadlineMs,
++        );
++        joined = answer;
++        if (!answer.complete) errors.push(...answer.errors);
++      } catch (error) {
++        errors.push(String(error));
++      }
++    }
++    // Admission/protocol refusal is separate from a complete owned raw seal.
++    // A known pre-GO refusal still proves no launch and closed empty raw FDs.
++    const rawSealed = result.groupQuiescent && result.cleanupErrors.length === 0;
++    const streams = Object.fromEntries(
++      ["stdout", "stderr"].map((name) => {
++        const file = path.join(options.directory, name + ".bin"),
++          bytes = fs.readFileSync(file);
++        return [name, { path: file, bytes: bytes.length, sha256: sha(bytes) }];
++      }),
++    );
++    const terminal = {
++      version: 1,
++      id: options.id,
++      token: options.registration?.registry.token ?? null,
++      guardianPid: process.pid,
++      controllerPid: options.controllerPid,
++      payloadPid: result.pid,
++      launched: called,
++      groupQuiescent: result.groupQuiescent,
++      rawSealed,
++      refused:
++        refusal !== null ||
++        owner.reason !== null ||
++        result.forced !== null ||
++        !result.closed ||
++        result.residualGroupAfterClose ||
++        result.cleanupErrors.length > 0 ||
++        errors.length > 0,
++      errors,
++      joined,
++      streams,
++      captureSha256: sha(fs.readFileSync(path.join(options.directory, "capture.json"))),
++      clock: CLOCK,
++    };
++    publish("terminal.json", terminal);
++    done = true;
++    owner.dispose();
++    process.exitCode = terminal.refused ? 2 : 0;
++    if (process.connected) {
++      process.send?.({ type: "terminal", id: options.id }, () => {
++        if (process.connected) process.disconnect?.();
++      });
++    }
++    complete?.();
++  }
++  process.once("disconnect", () => {
++    void abort("controller IPC disconnected");
++  });
++  process.on("message", (value: unknown) => {
++    void (async () => {
++      object(value);
++      if (value.type === "abort") {
++        assert.equal(typeof value.reason, "string");
++        await abort(typeof value.reason === "string" ? value.reason : "parent abort");
++        return;
++      }
++      assert.equal(value.type, "go");
++      assert.equal(value.id, options.id);
++      assert.equal(running, false);
++      assert.equal(finishing, false);
++      environment(value.env);
++      running = true;
++      clearTimeout(readyTimer);
++      if (options.registration) await admitGo(options.registration);
++      assert.ok(
++        process.connected && process.ppid === options.controllerPid,
++        "controller died before GO admission",
++      );
++      owner.assertOpen();
++      called = true;
++      try {
++        const payload = await capturePayload({
++          binary: options.binary,
++          args: options.args,
++          cwd: options.cwd,
++          env: value.env,
++          receiptEnv: options.receiptEnv,
++          directory: options.directory,
++          mode: options.mode,
++          owner,
++          capMs: options.capMs,
++          graceMs: options.graceMs,
++          rawDescriptors: { stdout, stderr },
++          onSpawn(pid) {
++            nativePid = pid;
++            publish("payload-spawn.json", {
++              version: 1,
++              id: options.id,
++              guardianPid: process.pid,
++              pid,
++              processGroupId: pid,
++              dedicated: true,
++            });
++          },
++        });
++        captureRecord(payload);
++        result = payload;
++      } catch (error) {
++        errors.push(String(error));
++        refusal ??= "guardian payload execution or retention failed";
++        await owner.terminate(refusal);
++      }
++      running = false;
++      await finish();
++    })().catch(async (error) => {
++      errors.push(String(error));
++      refusal ??= "guardian protocol or payload failure";
++      await owner.terminate(refusal);
++      if (!called) {
++        running = false;
++        await finish();
++      }
++    });
++  });
++  const ready = {
++    version: 1,
++    id: options.id,
++    token: options.registration?.registry.token ?? null,
++    guardianPid: process.pid,
++    controllerPid: options.controllerPid,
++    requestSha256: sha(fs.readFileSync(file)),
++    clock: CLOCK,
++  };
++  publish("ready.json", ready);
++  readyTimer = setTimeout(
++    () => {
++      void abort("guardian READY did not receive GO before bounded startup deadline");
++    },
++    Math.max(1, Math.min(5_000, owner.budget.remainingWorkMs())),
++  );
++  poll = setInterval(() => {
++    if (options.registration)
++      try {
++        const reason = registryAbort(options.registration);
++        if (reason) void abort(reason);
++      } catch (error) {
++        errors.push(String(error));
++        void abort("owned registry observation failed");
++      }
++  }, 25);
++  if (!process.connected || process.ppid !== options.controllerPid)
++    await abort("controller died before READY");
++  else process.send({ type: "ready", id: options.id, guardianPid: process.pid });
++  await completed;
++}
++if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url))
++  await main();
+diff --git a/.qualification/symlink-source-controls.ts b/.qualification/symlink-source-controls.ts
+index f74a3da13a1..08b9ba08615 100644
+--- a/.qualification/symlink-source-controls.ts
++++ b/.qualification/symlink-source-controls.ts
+@@ -16,6 +16,7 @@ import {
+ } from "./transactional-cache.ts";
+ import { packagePreservedOwners } from "./package-preserved.ts";
+ import { assertNativeWitnesses } from "./invoke.ts";
++import { object } from "./schema.ts";
+ 
+ const sha = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
+ const sourcePins = {
+@@ -68,6 +69,56 @@ function vueInventory(root: string): {
+   walk(root);
+   return { files, sha256: sha(Buffer.from(JSON.stringify(files))) };
+ }
++function publishedPayload(inventory: ReturnType<typeof vueInventory>) {
++  const manifestBytes = fs.readFileSync(new URL("./vue-published-payload.json", import.meta.url));
++  const manifest: unknown = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(manifestBytes));
++  assert(object(manifest));
++  assert.equal(manifest.schema, "vize.observer.immutable-vue-payload");
++  assert.equal(manifest.version, 1);
++  assert(object(manifest.source));
++  assert.equal(manifest.source.integrity, "sha512-Bkc/Qd6FuPh6YbXkxDNtxqVQ3r6O3+hzSZfR9OtL5R74x3pIpjB/Qovqf6ysq0Fs6AIMFpClUOo8JfhhiVW2ow==");
++  assert.equal(manifest.source.archiveSha256, "d47222c7dfbed08acc194f2c593cef57d7890484fc00628bf378a9685d932caf");
++  assert.equal(manifest.source.archiveBytes, 861978);
++  assert(Array.isArray(manifest.files));
++  const published = manifest.files.map((row: unknown) => {
++    assert(object(row));
++    assert(typeof row.path === "string" && row.path !== "" && !path.isAbsolute(row.path));
++    assert(row.path.split("/").every((part) => part !== ".." && part !== "." && part !== ""));
++    assert(typeof row.bytes === "number" && Number.isSafeInteger(row.bytes) && row.bytes >= 0);
++    assert(typeof row.sha256 === "string" && /^[a-f0-9]{64}$/u.test(row.sha256));
++    return { path: row.path, bytes: row.bytes, sha256: row.sha256 };
++  });
++  assert.equal(published.length, 39, "published archive membership, independent of installer shims");
++  assert.equal(new Set(published.map((row) => row.path)).size, published.length);
++  for (const row of published)
++    assert.deepEqual(inventory.files.find((actual) => actual.path === row.path), row);
++  const generatedPaths = ["node_modules/.bin/tsc", "node_modules/.bin/tsserver"];
++  assert.deepEqual(manifest.generatedInstallationPaths, generatedPaths);
++  const generated = inventory.files.filter((row) => !published.some((item) => item.path === row.path));
++  for (const row of generated) {
++    assert(generatedPaths.includes(row.path), "unexpected installed member is not published payload");
++    assert(row.bytes > 0, "actual installer wrapper bytes are retained without platform pins");
++  }
++  return {
++    manifestSha256: sha(manifestBytes),
++    source: manifest.source,
++    published,
++    generatedInstallationFiles: generated,
++    generatedBytesAuthority: "actual installation only; no published payload or native credit",
++  };
++}
++function retainProvider(root: string, inventory: ReturnType<typeof vueInventory>, destination: string) {
++  for (const row of inventory.files) {
++    const source = path.join(root, row.path), info = fs.lstatSync(source);
++    assert(info.isFile() && !info.isSymbolicLink());
++    const bytes = fs.readFileSync(source);
++    assert.equal(bytes.length, row.bytes);
++    assert.equal(sha(bytes), row.sha256);
++    write(path.join(destination, row.path), bytes);
++    assert.deepEqual(fs.readFileSync(path.join(destination, row.path)), bytes);
++  }
++  write(path.join(destination, "../inventory.json"), JSON.stringify(inventory, null, 2) + "\n");
++}
+ function adjacent(packageSource: string, name: string): string {
+   const direct = path.join(path.dirname(packageSource), name);
+   if (fs.existsSync(direct)) return direct;
+@@ -122,11 +173,40 @@ export async function runSymlinkSourceControls(options: {
+     namespace = path.join(path.dirname(vue), "@vue");
+   assert.equal(sha(fs.readFileSync(metadata)), providerPins.vue);
+   const providerBefore = vueInventory(vue);
+-  assert.equal(providerBefore.files.length, 41);
+-  assert.equal(
+-    providerBefore.sha256,
+-    "5b8a0885d0938839528e7294bb3eab46b249a7b6cf8e97e23b8017d7953060b8",
+-  );
++  const payloadProof = publishedPayload(providerBefore);
++  retainProvider(vue, providerBefore, path.join(out, "provider-before", "actual-files"));
++  const changedPublished = structuredClone(providerBefore);
++  const published = changedPublished.files.find((row) => row.path === "package.json");
++  assert(published);
++  published.sha256 = "0".repeat(64);
++  changedPublished.sha256 = sha(Buffer.from(JSON.stringify(changedPublished.files)));
++  assert.throws(() => publishedPayload(changedPublished), "changed published payload is refused");
++  const changedGenerated = structuredClone(providerBefore);
++  const generatedRows = changedGenerated.files.filter((entry) => entry.path.startsWith("node_modules/.bin/"));
++  if (generatedRows.length === 0) {
++    const synthetic = { path: "node_modules/.bin/tsc", bytes: 1, sha256: sha(Buffer.from("initial synthetic wrapper")) };
++    changedGenerated.files.push(synthetic);
++    generatedRows.push(synthetic);
++  }
++  assert(generatedRows.length > 0, "platform-wrapper contrast cannot be vacuous on a payload-only install");
++  const differentWrapper = Buffer.from("different platform generated wrapper");
++  for (const row of generatedRows) {
++    row.sha256 = sha(differentWrapper);
++    row.bytes = differentWrapper.length;
++  }
++  changedGenerated.sha256 = sha(Buffer.from(JSON.stringify(changedGenerated.files)));
++  assert.doesNotThrow(() => publishedPayload(changedGenerated));
++  const unknownGenerated = structuredClone(providerBefore);
++  unknownGenerated.files.push({ path: "unexpected-generated-file", bytes: 1, sha256: "0".repeat(64) });
++  unknownGenerated.sha256 = sha(Buffer.from(JSON.stringify(unknownGenerated.files)));
++  assert.throws(() => publishedPayload(unknownGenerated));
++  write(path.join(out, "installation-authority-contrasts.json"), JSON.stringify({
++    actualInstallationUnmodified: true,
++    syntheticClassificationInputsOnly: true,
++    changedPublished: { input: changedPublished, rejected: true },
++    changedGenerated: { input: changedGenerated, syntheticRawBase64: differentWrapper.toString("base64"), acceptedAsPublishedPayload: false, acceptedAsGeneratedInstallationOnly: true, changedRows: generatedRows.length },
++    unknownGenerated: { input: unknownGenerated, rejected: true },
++  }, null, 2) + "\n");
+   const dom = path.join(namespace, "runtime-dom"),
+     core = adjacent(dom, "runtime-core"),
+     reactivity = adjacent(core, "reactivity");
+@@ -243,7 +323,9 @@ export async function runSymlinkSourceControls(options: {
+     assert(fs.existsSync(root));
+     await releaseVerifiedTransactionalOwners([root]);
+     assert(!fs.existsSync(root));
+-    assert.deepEqual(vueInventory(vue), providerBefore);
++    const providerAfter = vueInventory(vue);
++    retainProvider(vue, providerAfter, path.join(out, "provider-after", "actual-files"));
++    assert.deepEqual(providerAfter, providerBefore);
+     results.push({
+       name: "genuine-pinned-Vue-source-derived-topology",
+       ordinaryLinks: links.length,
+@@ -385,6 +467,12 @@ export async function runSymlinkSourceControls(options: {
+           sourceProof,
+           providerProof,
+           providerInventory: providerBefore,
++          publishedPayload: payloadProof,
++          installationAuthorityControls: {
++            changedPublishedRefused: true,
++            changedPlatformWrapperAllowedWithFullRawCustody: true,
++            unexpectedInstalledMemberRefused: true,
++          },
+           cases: results.length,
+           results,
+           retainedRoots,
+diff --git a/.qualification/transactional-invoke-controls.ts b/.qualification/transactional-invoke-controls.ts
+index 489cc69e9cb..7b513cfb7ec 100644
+--- a/.qualification/transactional-invoke-controls.ts
++++ b/.qualification/transactional-invoke-controls.ts
+@@ -11,7 +11,7 @@ import {
+   preserveActiveTransactionalOwners,
+ } from "./transactional-cache.ts";
+ import { object } from "./schema.ts";
+-const root = path.resolve("evidence/integration-controls");
++const root = path.resolve(process.argv[2] ?? "evidence/integration-controls");
+ fs.mkdirSync(root, { recursive: true });
+ const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "vize-invocation-control-"));
+ const env = observationEnvironment(1);
+diff --git a/.qualification/tsconfig.json b/.qualification/tsconfig.json
+index ea14334f53b..017ecfcca56 100644
+--- a/.qualification/tsconfig.json
++++ b/.qualification/tsconfig.json
+@@ -42,7 +42,16 @@
+     "semantic-oracle-controls.ts",
+     "prework.ts",
+     "prework-controls.ts",
+-    "symlink-source-controls.ts"
++    "symlink-source-controls.ts",
++    "guardian-schema.ts",
++    "guardian-registry.ts",
++    "guardian-result.ts",
++    "guardian-payload.ts",
++    "owned-process-group.ts",
++    "retained-process-capture.ts",
++    "retained-process-guardian.ts",
++    "verify-guardian-custody.ts",
++    "guardian-controls.ts"
+   ],
+   "include": [],
+   "exclude": [],
+diff --git a/.qualification/verify-guardian-custody.ts b/.qualification/verify-guardian-custody.ts
+new file mode 100644
+index 00000000000..9b0d75ebfac
+--- /dev/null
++++ b/.qualification/verify-guardian-custody.ts
+@@ -0,0 +1,222 @@
++/** Verify retained raw seals independently even when the original controller died. */
++import assert from "node:assert/strict";
++import fs from "node:fs";
++import path from "node:path";
++import { object, request, safeEnvironment, CLOCK } from "./guardian-schema.ts";
++import { captureRecord } from "./guardian-result.ts";
++import { sha } from "./types.ts";
++import { probeOwnedGroup } from "./owned-process-group.ts";
++function retained(directory: string, name: string): Buffer {
++  assert.equal(path.basename(name), name);
++  const file = path.join(directory, name),
++    before = fs.lstatSync(file);
++  assert.ok(before.isFile() && !before.isSymbolicLink());
++  assert.ok(before.size <= 128 * 1024 * 1024);
++  assert.equal(fs.realpathSync(file), path.join(fs.realpathSync(directory), name));
++  const bytes = fs.readFileSync(file),
++    after = fs.lstatSync(file);
++  assert.deepEqual(
++    [after.dev, after.ino, after.size, after.mtimeMs, after.ctimeMs],
++    [before.dev, before.ino, before.size, before.mtimeMs, before.ctimeMs],
++  );
++  return bytes;
++}
++export function verifyGuardianCustody(
++  directory: string,
++  expected: { id: string; token: string | null; guardianPid?: number },
++) {
++  const parse = (name: string): unknown =>
++    JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(retained(directory, name)));
++  const req = parse("guardian-request.json");
++  request(req);
++  assert.equal(req.id, expected.id);
++  assert.equal(path.resolve(req.directory), path.resolve(directory));
++  assert.equal(req.registration?.registry.token ?? null, expected.token);
++  if (req.registration) {
++    assert.equal(req.registration.id, expected.id);
++    assert.equal(
++      req.registration.directory,
++      path.join(req.registration.registry.root, "entries", expected.id),
++    );
++  }
++  const ready = parse("ready.json"),
++    terminal = parse("terminal.json");
++  object(ready);
++  object(terminal);
++  for (const value of [ready, terminal]) {
++    assert.equal(value.version, 1);
++    assert.equal(value.id, expected.id);
++    assert.equal(value.token, expected.token);
++    assert.equal(value.controllerPid, req.controllerPid);
++    assert.deepEqual(value.clock, CLOCK);
++    assert.ok(Number.isSafeInteger(value.guardianPid) && Number(value.guardianPid) > 1);
++    if (expected.guardianPid !== undefined) assert.equal(value.guardianPid, expected.guardianPid);
++  }
++  assert.equal(ready.guardianPid, terminal.guardianPid);
++  assert.equal(ready.requestSha256, sha(retained(directory, "guardian-request.json")));
++  assert.equal(typeof terminal.refused, "boolean");
++  assert.equal(typeof terminal.launched, "boolean");
++  assert.equal(terminal.groupQuiescent, true);
++  assert.equal(terminal.rawSealed, true);
++  if (req.master) {
++    object(terminal.joined);
++    assert.equal(
++      terminal.joined.complete,
++      true,
++      "a nested master must have joined all of its registered owners",
++    );
++  }
++  object(terminal.streams);
++  const captureBytes = retained(directory, "capture.json");
++  assert.equal(terminal.captureSha256, sha(captureBytes));
++  const capture: unknown = JSON.parse(
++    new TextDecoder("utf-8", { fatal: true }).decode(captureBytes),
++  );
++  captureRecord(capture);
++  assert.equal(capture.groupQuiescent, true);
++  assert.equal(capture.pid, terminal.payloadPid);
++  assert.deepEqual(capture.command, {
++    executable: req.binary,
++    args: req.args,
++    cwd: req.cwd,
++    env: req.receiptEnv,
++  });
++  assert.deepEqual(safeEnvironment(capture.command.env), capture.command.env);
++  if (capture.pid !== null)
++    assert.equal(
++      probeOwnedGroup(capture.pid),
++      false,
++      "retained exact owned native PGID must remain quiescent",
++    );
++  for (const name of ["stdout", "stderr"]) {
++    const bytes = retained(directory, name + ".bin");
++    const row: unknown = terminal.streams[name];
++    object(row);
++    assert.deepEqual(row, {
++      path: path.join(req.directory, name + ".bin"),
++      bytes: bytes.length,
++      sha256: sha(bytes),
++    });
++    assert.equal(name === "stdout" ? capture.stdoutSha256 : capture.stderrSha256, sha(bytes));
++  }
++  if (terminal.launched) {
++    const spawn = parse("payload-spawn.json");
++    object(spawn);
++    assert.equal(spawn.id, req.id);
++    assert.equal(spawn.guardianPid, terminal.guardianPid);
++    assert.equal(spawn.pid, capture.pid);
++    assert.equal(spawn.processGroupId, capture.pid);
++    assert.equal(spawn.dedicated, true);
++    const started = parse("started.json");
++    object(started);
++    assert.equal(started.controllerPid, terminal.guardianPid);
++    assert.deepEqual(started.command, capture.command);
++    assert.equal(started.startedAt, capture.startedAt);
++    assert.ok(started.phase === "before-spawn" || started.phase === "spawned");
++    assert.equal(started.pid, started.phase === "spawned" ? capture.pid : null);
++    const capWitness = parse("cap-selection.json");
++    object(capWitness);
++    assert.equal(capWitness.controllerPid, terminal.guardianPid);
++    assert.deepEqual(capWitness.command, capture.command);
++    assert.deepEqual(capWitness.capSelection, started.capSelection);
++    assert.equal(
++      capWitness.authority,
++      "pre-spawn original min(existing cap, observed remaining work) selection; outside native clock",
++    );
++    object(started.capSelection);
++    const selection = started.capSelection;
++    for (const key of ["requestedCapMs", "observedNowMs", "workDeadlineMs"])
++      assert.ok(typeof selection[key] === "number" && Number.isSafeInteger(selection[key]));
++    assert.equal(selection.requestedCapMs, req.capMs);
++    assert.equal(selection.workDeadlineMs, req.anchor.workDeadlineMs);
++    assert.equal(started.workDeadlineMs, selection.workDeadlineMs);
++    assert.ok(typeof req.anchor.initialWallMs === "number");
++    assert.ok(Number(selection.observedNowMs) >= req.anchor.initialWallMs);
++    const selectedCap = Math.min(
++      req.capMs,
++      Number(selection.workDeadlineMs) - Number(selection.observedNowMs),
++    );
++    assert.ok(selectedCap > 0 && selectedCap <= req.capMs);
++    assert.equal(started.capMs, selectedCap);
++    const expectedSupervisor =
++      req.mode === "original-gnu"
++        ? {
++            executable: "/usr/bin/time",
++            args: [
++              "-f",
++              "%M",
++              "-o",
++              path.join(req.directory, "gnu-time.txt"),
++              "/usr/bin/timeout",
++              "--foreground",
++              "--signal=TERM",
++              "--kill-after=2s",
++              "120s",
++              req.binary,
++              ...req.args,
++            ],
++            timeoutMs: selectedCap,
++            totalOwnedProcessGroup: true,
++          }
++        : {
++            executable: req.binary,
++            args: req.args,
++            timeoutMs: selectedCap,
++            totalOwnedProcessGroup: true,
++          };
++    assert.deepEqual(started.supervisor, expectedSupervisor);
++    assert.deepEqual(capWitness.supervisor, expectedSupervisor);
++    assert.deepEqual(capture.supervisor, expectedSupervisor);
++    if (capture.closed) {
++      // First-close native observations are immutable, even when later capture
++      // or cleanup fails. Do not infer the native error from a later failure.
++      const close = parse("direct-close.json");
++      object(close);
++      object(close.child);
++      assert.equal(close.pid, capture.pid);
++      assert.equal(close.closed, true);
++      assert.equal(close.child.status, capture.child.status);
++      assert.equal(close.child.signal, capture.child.signal);
++      assert.ok(close.child.error === null || typeof close.child.error === "string");
++      assert.equal(close.nanos, capture.nanos);
++      assert.equal(close.residualGroupAfterClose, capture.residualGroupAfterClose);
++      assert.deepEqual(close.clock, CLOCK);
++    } else
++      assert.equal(
++        terminal.refused,
++        true,
++        "missing direct close has custody only, never positive admission",
++      );
++    assert.deepEqual(parse("native-outcome.json"), {
++      child: capture.child,
++      closed: capture.closed,
++      forced: capture.forced,
++      cleanupErrors: capture.cleanupErrors,
++      groupQuiescent: capture.groupQuiescent,
++      authority:
++        req.mode === "original-gnu"
++          ? "GNU-time/foreground-timeout launcher outcome; native signal not reconstructed"
++          : "actual directly spawned native child outcome",
++    });
++  } else {
++    assert.equal(capture.pid, null);
++    assert.equal(capture.closed, false);
++    assert.notEqual(terminal.refused, false);
++    assert.equal(capture.nanos, 0);
++    assert.deepEqual(capture.supervisor, {
++      executable: req.binary,
++      args: req.args,
++      timeoutMs: req.capMs,
++      totalOwnedProcessGroup: true,
++    });
++    assert.deepEqual(parse("native-outcome.json"), {
++      child: capture.child,
++      closed: false,
++      forced: capture.forced,
++      cleanupErrors: capture.cleanupErrors,
++      groupQuiescent: capture.groupQuiescent,
++      authority: "GO not admitted; no native process launched",
++    });
++  }
++  return { request: req, ready, terminal, capture };
++}
+diff --git a/.qualification/vue-published-payload.json b/.qualification/vue-published-payload.json
+new file mode 100644
+index 00000000000..1f281b18554
+--- /dev/null
++++ b/.qualification/vue-published-payload.json
+@@ -0,0 +1,212 @@
++{
++  "schema": "vize.observer.immutable-vue-payload",
++  "version": 1,
++  "source": {
++    "url": "https://registry.npmjs.org/vue/-/vue-3.6.0-beta.10.tgz",
++    "integrity": "sha512-Bkc/Qd6FuPh6YbXkxDNtxqVQ3r6O3+hzSZfR9OtL5R74x3pIpjB/Qovqf6ysq0Fs6AIMFpClUOo8JfhhiVW2ow==",
++    "archiveBytes": 861978,
++    "archiveSha256": "d47222c7dfbed08acc194f2c593cef57d7890484fc00628bf378a9685d932caf",
++    "authority": "actual cached published tarball matches exact owning pnpm-lock integrity; no installation-generated bytes"
++  },
++  "files": [
++    {
++      "path": "LICENSE",
++      "bytes": 1091,
++      "sha256": "1bb85cc9b13b81ef41c81c51866172fc345e0503c86726a6755b796590b70175"
++    },
++    {
++      "path": "README.md",
++      "bytes": 3771,
++      "sha256": "0ef009f755700df520539c26d6dbbfdcb34e03b0cc6f351ca7f34469cb71ace6"
++    },
++    {
++      "path": "compiler-sfc/index.browser.js",
++      "bytes": 46,
++      "sha256": "bcac58b9da93b9c20bab46751dc36ce1ecf6e209b2661681eb6d4e16750c9c6c"
++    },
++    {
++      "path": "compiler-sfc/index.browser.mjs",
++      "bytes": 34,
++      "sha256": "3feec212c0aeb91e5a6e62caaf9f128954590210f8c302910ea377c088f6b61a"
++    },
++    {
++      "path": "compiler-sfc/index.d.mts",
++      "bytes": 34,
++      "sha256": "3feec212c0aeb91e5a6e62caaf9f128954590210f8c302910ea377c088f6b61a"
++    },
++    {
++      "path": "compiler-sfc/index.d.ts",
++      "bytes": 34,
++      "sha256": "3feec212c0aeb91e5a6e62caaf9f128954590210f8c302910ea377c088f6b61a"
++    },
++    {
++      "path": "compiler-sfc/index.js",
++      "bytes": 75,
++      "sha256": "a2226c3eedb827ce90fabd18413c8b6d4008a99269f403f86f160b733c546970"
++    },
++    {
++      "path": "compiler-sfc/index.mjs",
++      "bytes": 61,
++      "sha256": "cc4731212a5542b09972f5f5b80072afa0387941242bd25d5d3a46d8bb920e38"
++    },
++    {
++      "path": "compiler-sfc/package.json",
++      "bytes": 50,
++      "sha256": "a83b1667cc1faa734ace9d48d68f5ee4666e8a09160dfc26ab4b9edc60a80c0f"
++    },
++    {
++      "path": "compiler-sfc/register-ts.js",
++      "bytes": 111,
++      "sha256": "4244727c942ef8afefa2969ea9e4179d885ffb53d91f962812fcb18a405a6ec9"
++    },
++    {
++      "path": "dist/vue.cjs.js",
++      "bytes": 3191,
++      "sha256": "31953fac800c63006fc4f07e03a143a86eddfcc211af5b6f1aa941147f7e8b0c"
++    },
++    {
++      "path": "dist/vue.cjs.prod.js",
++      "bytes": 2686,
++      "sha256": "b9ef705bffccfe32ca47a30753748128c7c610afef2c46f7d0d5725f4dd590c7"
++    },
++    {
++      "path": "dist/vue.d.mts",
++      "bytes": 507,
++      "sha256": "cbc939cd9351f7e21a265536da5d5a0ad132a555b43687e64819722761f4dfd0"
++    },
++    {
++      "path": "dist/vue.d.ts",
++      "bytes": 507,
++      "sha256": "cbc939cd9351f7e21a265536da5d5a0ad132a555b43687e64819722761f4dfd0"
++    },
++    {
++      "path": "dist/vue.esm-browser.js",
++      "bytes": 509039,
++      "sha256": "9a1edde4aba1768e0ad54518aaaab097ef76ac8d65dce58f04112bd149265140"
++    },
++    {
++      "path": "dist/vue.esm-browser.prod.js",
++      "bytes": 175945,
++      "sha256": "aa2fda6bfc87b48131205d9b9510774bac9f1ac5882206b6672e11515c9c9c98"
++    },
++    {
++      "path": "dist/vue.esm-bundler.js",
++      "bytes": 2237,
++      "sha256": "928e1fdafa0f312734f7da2f4945ea7350396de0ab13b67aac3dfbfdfa4a9c91"
++    },
++    {
++      "path": "dist/vue.global.js",
++      "bytes": 520349,
++      "sha256": "f470072332fba07a483079f069ef128993b70d7b728ef34396c0672bd1548e6e"
++    },
++    {
++      "path": "dist/vue.global.prod.js",
++      "bytes": 171689,
++      "sha256": "31a3f7aacf7bfff3b683f8fa986c6f0d1ad9fdde503d1e8e7934f0aa0cab11ad"
++    },
++    {
++      "path": "dist/vue.runtime-with-vapor.esm-browser.js",
++      "bytes": 552032,
++      "sha256": "70bc5603be293e9375cd6e859e3b401c1d49bfdb01698850bbb256dfbad0fa92"
++    },
++    {
++      "path": "dist/vue.runtime-with-vapor.esm-browser.prod.js",
++      "bytes": 189349,
++      "sha256": "4924bc13fbc503bcdbaa31c3f807c6bc231ddd3f160c9e9438193e454fa78620"
++    },
++    {
++      "path": "dist/vue.runtime.esm-browser.js",
++      "bytes": 362771,
++      "sha256": "685f71cc416b67459d4f7331436e6a2d15216435ca7d10a940190118a0cfe81d"
++    },
++    {
++      "path": "dist/vue.runtime.esm-browser.prod.js",
++      "bytes": 112875,
++      "sha256": "17930228ef440ec1fcef1a0f1036eaf99bee0160ce60abc965e20c71bd0436d8"
++    },
++    {
++      "path": "dist/vue.runtime.esm-bundler.js",
++      "bytes": 827,
++      "sha256": "a17b267c1df9d385a2dcff9fd8c7dd6b150cfc25ec68cdcec5f98e5588921f4c"
++    },
++    {
++      "path": "dist/vue.runtime.global.js",
++      "bytes": 376525,
++      "sha256": "e23a69bf86641a2719d77598962df85c6a40578d42e8cacc7a690b93eba7f580"
++    },
++    {
++      "path": "dist/vue.runtime.global.prod.js",
++      "bytes": 112424,
++      "sha256": "a96a829869a2efca7e0ef62c29e1482600e032c305f686a051ecac6fe91591d0"
++    },
++    {
++      "path": "index.js",
++      "bytes": 171,
++      "sha256": "a5287f6056bc5c2c569d318063ee043f55a0d323fa7262f64456d58fd574f928"
++    },
++    {
++      "path": "index.mjs",
++      "bytes": 27,
++      "sha256": "be2f35590bee45e69850d0d8d48f0b8c8f5c0ef0ecf8a7265ab12fb7add6584d"
++    },
++    {
++      "path": "jsx-runtime/index.d.ts",
++      "bytes": 859,
++      "sha256": "fabb9bfbf17766b41252ca4234d3b9bcead54493960abe8600b98bf6ac30ff20"
++    },
++    {
++      "path": "jsx-runtime/index.js",
++      "bytes": 303,
++      "sha256": "ecfc9a7d11e53cb941f553cae0db0ffebfd87f978ac6a764a1c3dbb421a8b88f"
++    },
++    {
++      "path": "jsx-runtime/index.mjs",
++      "bytes": 265,
++      "sha256": "815c8dded0137fc15ba8b58dce6d712d16ed3d73701cd1e2a26b56e4832f19a6"
++    },
++    {
++      "path": "jsx-runtime/package.json",
++      "bytes": 75,
++      "sha256": "87b52004c4020c95aeafaaa23f6e21765219547828e2c9f3a94cd9530dd4b614"
++    },
++    {
++      "path": "jsx.d.ts",
++      "bytes": 613,
++      "sha256": "eefbaf0e9b2c49e824ef97731ffb47cac6e2d63515a30ef4de6ea08ec995aaac"
++    },
++    {
++      "path": "package.json",
++      "bytes": 2881,
++      "sha256": "cee6c3f39c78ad85415fa0afbfd19fd3f9fdee0f04d92f1d33ce1fcc3ad757b9"
++    },
++    {
++      "path": "server-renderer/index.d.mts",
++      "bytes": 37,
++      "sha256": "ddf4fc11a9d155f1d58084838ad0eb640d38b6b7724fac14a1e782efaaa2966c"
++    },
++    {
++      "path": "server-renderer/index.d.ts",
++      "bytes": 37,
++      "sha256": "ddf4fc11a9d155f1d58084838ad0eb640d38b6b7724fac14a1e782efaaa2966c"
++    },
++    {
++      "path": "server-renderer/index.js",
++      "bytes": 49,
++      "sha256": "0e7735be4e65399d20d9ea65840a0cd0eef7f935fd1b224e6c45b576be12ac13"
++    },
++    {
++      "path": "server-renderer/index.mjs",
++      "bytes": 37,
++      "sha256": "ddf4fc11a9d155f1d58084838ad0eb640d38b6b7724fac14a1e782efaaa2966c"
++    },
++    {
++      "path": "server-renderer/package.json",
++      "bytes": 50,
++      "sha256": "a83b1667cc1faa734ace9d48d68f5ee4666e8a09160dfc26ab4b9edc60a80c0f"
++    }
++  ],
++  "generatedInstallationPaths": [
++    "node_modules/.bin/tsc",
++    "node_modules/.bin/tsserver"
++  ]
++}

@@ -1,0 +1,13 @@
+{
+  "qualified": false,
+  "packaged": false,
+  "archive": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/evidence.tgz",
+  "readableFallback": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback.json",
+  "errors": [
+    {
+      "operation": "package-evidence",
+      "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/evidence.tgz",
+      "error": "phase command failed; original raw/status retained\n\n1 !== 0\n"
+    }
+  ]
+}

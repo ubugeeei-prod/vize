@@ -1,0 +1,192 @@
+{
+  "schema": 2,
+  "scope": "SOURCE-ONLY causal audit-integrity repair and actual terminal identity freeze; no audit dispatch/large raw transport/product timing/runtime/native completion credit",
+  "head": "4508508e94f49f332a20d2c8cca5f04489e2d026",
+  "tree": "fef5f568da8d2e00efd5acb9160ae1eed5ba2620",
+  "parentHeld": "af23547f6c7c9521db47d43c536e270fe82646e8",
+  "originalMeasuredDriver": "85ee3033428e1b1e46d7708f28fe2ce9712ffdc0",
+  "clean": true,
+  "causalPaths": [
+    ".github/workflows/pr-performance-observation.yml",
+    ".product-artifact-reader/absolute-deadline.test.ts",
+    ".product-diagnostics/capture-process.ts",
+    ".qualification/formatter-audit/README.md",
+    ".qualification/formatter-audit/artifacts.json",
+    ".qualification/formatter-audit/launch.ts",
+    ".qualification/formatter-audit/metadata-sink.test.ts",
+    ".qualification/formatter-audit/metadata-sink.ts",
+    ".qualification/formatter-audit/prework.test.ts",
+    ".qualification/formatter-audit/prework.ts",
+    ".qualification/formatter-audit/raw.test.ts",
+    ".qualification/formatter-audit/raw.ts",
+    ".qualification/formatter-audit/transport.test.ts",
+    ".qualification/formatter-audit/transport.ts",
+    ".qualification/formatter-audit/verify-absolute-controls.test.ts",
+    ".qualification/formatter-audit/verify-absolute-controls.ts",
+    ".qualification/formatter-audit/worker.ts"
+  ],
+  "resolvedFindings": {
+    "metadata": "mandatory realFD sink persists unknownintent/safeHTTPstatus+fourheaderjournal and eachbounded rawchunk/fsync; actualbodyclosed/FDhashmatched beforeUTF8/JSONparse and metadataauthority checks; write/close/expiry uncertainties cannotqualify",
+    "deadline": "newOPTIONAL absoluteDeadlineMs captureProcess successor6f2183, not byteidentical12d; entry/FD/spawn guards and postspawn timers keep originalcutoff evenifspawnreturnedlate; no forced/late/unknown positive",
+    "prework": "actualten prework stepcaps sum19minutes with remaining guards under originalfirst25m; job30m/report5m; uploadstep5m; no renewedclock",
+    "warmup": "everyreceipt argv/statusmode nowboundto registered rawpathclass, includingall96normal--checkwarmups; consistentwrongwriteargv/status/cwd negative rejected"
+  },
+  "kernel": {
+    "newOptionalVariantSha256": "6f21832aaa439026361b4de63e5846b70024e558d5ce16da9ad763bb02a4b50c",
+    "priorSource": "12d1bbc3166e314522775e3af721cc6906a65125",
+    "default15TestAndGuardBytesIdentical": true,
+    "newAbsoluteLinuxControls": 5,
+    "exactFiveNameNoSkipGuard": true,
+    "actualLinuxExecuted": false
+  },
+  "localValidation": {
+    "node": "v25.8.1Darwin",
+    "typescript": "7.0.2",
+    "strictProjects": [
+      ".qualification/tsconfig.json",
+      ".product-diagnostics/tsconfig.json",
+      ".product-artifact-reader/tsconfig.json"
+    ],
+    "strictAllExit0": true,
+    "pureTests": 46,
+    "pass": 46,
+    "fail": 0,
+    "skip": 0,
+    "cancelled": 0,
+    "actionlint": "pinned1.7.12exit0",
+    "oxlint": "exit0",
+    "oxfmt": "26filescheckedexit0 withpreserveddefaultconfignotice"
+  },
+  "terminalArtifactContract": {
+    "sha256": "3db9ca432a621117481e7225c46711aeb285684d319dc39a73f9984ba45b4ee1",
+    "run": 47007638253,
+    "state": "completed/failure",
+    "artifactCount": 11,
+    "cohortCount": 0,
+    "actualMaximumZipBytes": 712800298,
+    "actualMaximumThreeNativeImagesBytes": 82360472,
+    "wholeMetadataGuardsAuthenticatedFromRetainedOfficialPlanningAPI": true,
+    "rawArchiveDownloads": 0,
+    "originalRawArtifacts": [
+      {
+        "id": 15678307412,
+        "name": "formatter-raw-F4",
+        "size_in_bytes": 707308532,
+        "digest": "sha256:9d2ec0e1c3d27bb2dc06969fbfa2ae9bde36390650f6995b6ddef76e97986bb3",
+        "created_at": "2026-12-03T02:14:58Z",
+        "expires_at": "2027-03-03T00:58:31Z",
+        "expired": false
+      },
+      {
+        "id": 15677809391,
+        "name": "formatter-raw-F5",
+        "size_in_bytes": 712800298,
+        "digest": "sha256:59767dfc29fd16ad7a1d01db05b7760346991158bc1a5de48dbf9eeb5f2faecc",
+        "created_at": "2026-12-03T02:14:59Z",
+        "expires_at": "2027-03-03T00:58:31Z",
+        "expired": false
+      }
+    ]
+  },
+  "fixedUnchanged": {
+    ".qualification/stats-family16/statistics.ts": "8b7e5db21f3d8bf746f9449918311a24e2e47ef66ebbdac0ff2408afb817f36e",
+    ".qualification/stats-family16/protocol-guards.ts": "124bea9d804c57b96b5d2c74a4dc79c2be117b4349116fc4c3ad623920d0c44e",
+    ".qualification/formatter-triplet-preregistration.md": "3ca6bab8bb2f8b7568413e346e2aca4cdc9349a966c1a4b7c3ea54ae96990391"
+  },
+  "dataScope": "609/F4/F5 only; notcurrentMAIN. Original9626incompleteprefixesneverpooled. Original85eebothdeadlineHOLD; nofamilyMC/subsetinference. Rawinnerauditsremainpendingseparaterootreview/authorization.",
+  "notPerformed": [
+    "sourcepush",
+    "auditworkflowdispatch",
+    "newreaderactualnetwork",
+    "largeMacarchivecopy",
+    "product/native/Rust/build/lottery/calibration/sample calls",
+    "completion/history/gate waiver or closure"
+  ],
+  "fileHashes": [
+    {
+      "path": ".github/workflows/pr-performance-observation.yml",
+      "bytes": 6096,
+      "sha256": "29951212f75e750fa5eb4b04e2bceb49ee79ad9190f74847b22ca912d97b848c"
+    },
+    {
+      "path": ".product-artifact-reader/absolute-deadline.test.ts",
+      "bytes": 8268,
+      "sha256": "440d60d70c77b432085a06be91af2a2369d2c0ae9937a674102bf3b51d0c8e05"
+    },
+    {
+      "path": ".product-diagnostics/capture-process.ts",
+      "bytes": 6181,
+      "sha256": "6f21832aaa439026361b4de63e5846b70024e558d5ce16da9ad763bb02a4b50c"
+    },
+    {
+      "path": ".qualification/formatter-audit/README.md",
+      "bytes": 3922,
+      "sha256": "2e4ccbc2575bfdfc55c77cdcf4dc0105a7c26dd3072c545b4fa3dc5d487b03c8"
+    },
+    {
+      "path": ".qualification/formatter-audit/artifacts.json",
+      "bytes": 4478,
+      "sha256": "3db9ca432a621117481e7225c46711aeb285684d319dc39a73f9984ba45b4ee1"
+    },
+    {
+      "path": ".qualification/formatter-audit/launch.ts",
+      "bytes": 2187,
+      "sha256": "273f798e7e87bae9f546e9b837979151cc6fc31611f261a96a52b887f81ddcca"
+    },
+    {
+      "path": ".qualification/formatter-audit/metadata-sink.test.ts",
+      "bytes": 9829,
+      "sha256": "7c0d5fd59b29f1190e18c8458fac1a35a144a86106cb69fe8ae5a8b6eb71da4a"
+    },
+    {
+      "path": ".qualification/formatter-audit/metadata-sink.ts",
+      "bytes": 16356,
+      "sha256": "bdf4e7e72ebc4cb8bfe38e5ae324a8f5d5a7f85b6e144edb5b3cda310f722eb8"
+    },
+    {
+      "path": ".qualification/formatter-audit/prework.test.ts",
+      "bytes": 1727,
+      "sha256": "4a45fced2e7e65f51f4eaf7aad9ce5919d1b019a61daf9b28dd3d44a605b5327"
+    },
+    {
+      "path": ".qualification/formatter-audit/prework.ts",
+      "bytes": 1252,
+      "sha256": "dc5a3999a2b2929915384d43d49d579cff4e5af5349f848f644b8c8dd017cacb"
+    },
+    {
+      "path": ".qualification/formatter-audit/raw.test.ts",
+      "bytes": 6223,
+      "sha256": "2082235beee7a46e7ce1701b4a7f4a12ceacd90a3aab6fdfd33601a26b94fcd3"
+    },
+    {
+      "path": ".qualification/formatter-audit/raw.ts",
+      "bytes": 28010,
+      "sha256": "7762bb3120dbcfe1197da5b9e926bb081f353228446a96db003b4d8ea6e740e7"
+    },
+    {
+      "path": ".qualification/formatter-audit/transport.test.ts",
+      "bytes": 23348,
+      "sha256": "73217d8fb413a510adfb36c45eb75a2e4e7dfbf3ec6ff434751055996105fb34"
+    },
+    {
+      "path": ".qualification/formatter-audit/transport.ts",
+      "bytes": 18311,
+      "sha256": "223542e752e39c0a2b9f423cd3a5ae335100e4d68cf84354391f7fbc6e1cb665"
+    },
+    {
+      "path": ".qualification/formatter-audit/verify-absolute-controls.test.ts",
+      "bytes": 1003,
+      "sha256": "13ac553eccdf8f104fba60fc2804ebf2fb6b97d10997c1e6808283e40b506e5f"
+    },
+    {
+      "path": ".qualification/formatter-audit/verify-absolute-controls.ts",
+      "bytes": 1311,
+      "sha256": "7a91bfcc94e63e2408238db7d067a592d5535494679c5fa5537970e281f15727"
+    },
+    {
+      "path": ".qualification/formatter-audit/worker.ts",
+      "bytes": 22316,
+      "sha256": "35917f499e6f763c87719376c6acc1a301d5903faa88f42990fc6fa3bcd6f96f"
+    }
+  ]
+}

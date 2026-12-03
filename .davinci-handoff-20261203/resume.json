@@ -1,0 +1,113 @@
+{
+  "schema": "vize.davinci.machine-handoff.v1",
+  "writtenAtUtc": "2026-12-03T03:40:00Z",
+  "status": "PAUSED_AT_USER_REQUEST",
+  "userRequest": "マシン変えるのでキリがいいところで終わってくれ",
+  "objectiveComplete": false,
+  "repository": "https://github.com/ubugeeei-prod/vize",
+  "nextMachine": {
+    "manifestBranch": "handoff/davinci-20261203-index",
+    "sourceBranchPrefix": "handoff/davinci-20261203/",
+    "commands": [
+      "git fetch origin handoff/davinci-20261203-index",
+      "git show origin/handoff/davinci-20261203-index:.davinci-handoff-20261203/resume.json",
+      "git fetch origin 'refs/heads/handoff/davinci-20261203/*:refs/remotes/origin/handoff/davinci-20261203/*'"
+    ],
+    "instructions": "Read this file, the individual lane JSONs and backup-results.json first. Make a separate checkout/worktree of the manifest branch to access copied evidence. Root historical checkpoint is background only. Backup refs preserve separate original commits and confer NO integration/qualification. Recheck actual main and live CI before resuming. User has paused work; no automatic restart."
+  },
+  "originalWorkspace": {
+    "path": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues",
+    "branch": "perf/css-authored-class-facts",
+    "head": "3974e5cbbc21e573efa641463369811664cf4f74",
+    "sourceEditsByRoot": false,
+    "handoffDirectoryOnlyAdded": true
+  },
+  "mainLastObserved": {
+    "sha": "84748875ab04d3cf114faa33335ebf8f6f8e4150",
+    "tree": "add7217ffd1c8beb386602e032ce8339d9984269",
+    "allFourActiveLocksPinProjectLite": "0.2.17",
+    "centralMerged": false
+  },
+  "central": {
+    "pr": 14322,
+    "url": "https://github.com/ubugeeei-prod/vize/pull/14322",
+    "head": "e508e947d46d959870693db54540aa40829c22ec",
+    "tree": "acd0be4d16f9d7fde9b1e9232e0176fc39cb53ee",
+    "state": "OPEN/DRAFT/dequeued/noauto; old review CHANGES_REQUESTED",
+    "checkRun": 47027809455,
+    "creusotRun": 47027808982,
+    "nativeDtoRun": 47027809104,
+    "snapshot": "See ci.json at03:33:50Z. 72SUCCESS/21SKIP/6FAIL/15pending then. Standalone Creusot and DTO report SUCCESS; no fresh artifact audit during pause. Check has genuine byte-custody failure plus five unattributed affected-tooling failures. Remote jobs continue; local observers stopped.",
+    "firstFailure": "3 enforcing source pins changed in tests/tooling/support/native-beta-dto/{historical-registered-unavailable-root-warning.ts,native-completion-order.ts,native-io.ts}; owner tools/support/compat/github/native-beta-dto-current-custody.ts. NO pin fix begun.",
+    "next": "Read all latest failed logs; prepare minimal legitimate owning-source repin/closure after full source review. Do not disable custody or blindly rewrite from sparse trees. Preserve all failed attempts. Require ALL fresh exact-head CI plus current reviews before auto-merge/protected queue. Recompose downstream from ACTUAL merged main."
+  },
+  "laneIndex": {
+    "ci": "ci.json",
+    "jsx": "jsx.json",
+    "native": "native.json",
+    "patina": "patina.json",
+    "matrix": "matrix.json",
+    "project": "project.json",
+    "qualification": "qualification.json",
+    "css": "css.json",
+    "lsp": "lsp.json",
+    "tsrx": "tsrx.json"
+  },
+  "extraLanes": {
+    "l3": {
+      "source": "5452bc76eb980a1c5ac56c2b1bd1979f071b3a1e",
+      "prospectiveSource": "8c5b0d14acc046a855121e11e8613ad91953e477",
+      "performanceExecuted": false,
+      "workflowNotPrepared": true,
+      "rootWholeSourceReviewPending": true,
+      "hostHolds": 10,
+      "localEvidence": "root-evidence/00-source.json and01-peer-review.md, historical checkpoint after0305; source8c includes actual a8 audit and protocol"
+    },
+    "formatter": {
+      "source": "0b300796cb253416b7928c2d3e6c60dc75ebd796",
+      "tree": "45abed56e2afdbaff808d1de00c247fb04793c6f",
+      "parent": "4508508e94f49f332a20d2c8cca5f04489e2d026",
+      "localPurePass": 47,
+      "linuxOld15New5Unrun": true,
+      "dispatch": false,
+      "rootReviewPending": true,
+      "oldActualRun": 47007638253,
+      "oldOutcome": "two70mcohorts timed out; zero usable cohorts; prospective audit only must remainHOLD and run no product/benchmark",
+      "contract": "3db9ca432a621117481e7225c46711aeb285684d319dc39a73f9984ba45b4ee1"
+    },
+    "artifactReader": {
+      "source": "88b4894bd8d36e344844e6e9d5d0a40e4708890a",
+      "tree": "9bd690f78d56581ffce6878de8a98247a0f3c605",
+      "localPurePass": 13,
+      "originalEnospcFailurePreserved": true,
+      "linuxOld15New5Unrun": true,
+      "dispatch": false,
+      "rootWholeReviewPending": true,
+      "scope": "Five frozen artifacts,944MiB ledger,one ZIP/one ELF; old three VA refusals remain. No product execution."
+    }
+  },
+  "latestRootDecisions": {
+    "dto": "Full eight-path e508 source/fixture/tests/provenance root+independent review clear; one guarded existingPR synchronization DONE and newCI started. New enforcing-pin failure now holds allmerge.",
+    "tsrx": "Full21f8 sixpath/hidden uploads/monotonic deadlines/stalePID fallback ROOT SOURCE CLEAR; one driver push DONE, NO dispatch POST/no runID. Prior full5194 campaign GO superseded by pause.111 hosted controls remainUNRUN. Original pair609→5194 only; actual847 integration/performance holds.",
+    "css": "ROOT read driver/capture/comparison/reference/metadata/workflow and oldcore; finalab26/454 tiny claim-doc/pin child independent/root finite review pending. No qualificationpush, noCI.",
+    "js": "Own4 helper lint fixes970 sourceonly;18path proposal721 is TREE ONLY, reconstruct canonical patches. All actual847 four locks.17.332baseline Clippy diagnostics not repaired. No sixthrun.",
+    "patina": "Own1 initializer lint correction69 sourceonly; b9 actual publicnormalcompile/link/run+11units passed, overall126Clippy emissions failed(125baseline+1now-sourcefixed-unrun). No rerun. CompleteTextFile27da WIP unresolvedtypedsemanticerror seam.",
+    "jsx": "Required old slot test removed in inherited6dd; must resolve semantic compatibility/restoration, no rename/waiver/new1598qualification.70bf/9e sourceonly, new1f controller intentionallyunready.",
+    "project": "Shipping2d WIP source-only; attempt07EPERM staysUNKNOWN. Budget7787 partial/manifeststale/intentionallynonrunnable. No Linux/nativequalification.",
+    "matrix": "Actual66 correctness19PASS; completec0 artifact integrity1888CLIauditPASS yet all12performancegatesHOLD. No favorable repeated66run. Sourcesindex/outputdedup ideas unimplemented.",
+    "lsp": "2b1+93 sourceonly;44localcontrols/finitepeer clear, rootreview/liveoutcomeledger/runner/semantic/cache/pair/workflow remain. No nativeperformanceclearance."
+  },
+  "resumeRules": [
+    "User explicitly authorized specialist orchestration, conventionalPRs, Actions validation and auto-merge for QUALIFIED work. No codex in PR titles.",
+    "No functional/performance regressions, ignored-test credit, threshold waivers or favorable retries. Source/correctness success is not overall qualification.",
+    "Keep exactsource/tree,canonicaldiff/inverse,allfouractiveCargo locks/fullmetadata/features,rawFD/status/signal/error before decoding,actualnativecache/receipt,ownedprocess completion andpostcompletion deadlines.",
+    "Public mutableParts/counts/pointers cannot mint closed/source/native authority; grammar/AST stays belowL2; preserve originalneutral/SSR/Vapor APIs and packets.",
+    "Retain genuine compile/link/run positives, actual test names/nonzero counts. Named Rustdoc compile-fails alone confer no exactRustJSON diagnostic/range proof.",
+    "Performance PRs require measured results. Actualmainchange requires recomposition and fresh wholeCI. No bypass/admin/forcepush.",
+    "Historical completion19/45 applies only to oldc5 source, not currentmain. Native30day history remains0/notstarted; no completionclaim.",
+    "Do not resume partially compacted source worktrees without full byte/mode/symlink/gitlink restoration and metadata readiness proof. Prefer fresh checkout onnewmachine.",
+    "Large originalZIP/ELF/raw archives stay outsideGit; individualJSONs pin official Actions artifacts/digests/retention. Re-download exactoriginals asneeded; do not inventmissingdata."
+  ],
+  "stoppingBoundary": "All specialists instructed stop. Preserve already-running remoteCI, start no new campaigns/edits. Handoff/sourcebackup only."
+}
+

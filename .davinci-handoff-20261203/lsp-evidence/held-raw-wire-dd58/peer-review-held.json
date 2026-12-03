@@ -1,0 +1,15 @@
+{
+  "reviewer": "reachable_parallel_review",
+  "source": "dd58c3cbf23d5cbe29f9469759f4613531b94673",
+  "wholeReadClosed": true,
+  "disposition": "HOLD",
+  "priorThreeBoundariesClosed": true,
+  "findings": ["same-inode overwrite or named path replacement after final read can leave matching old hashes while actual retained bytes differ"],
+  "noAdditionalConcreteFindingInFiniteWholeRead": true,
+  "sourceTreeBlobsPatchesAndWholeInverseAuthenticated": true,
+  "fourLocalStatusEightRawStreamsAnd37PassZeroSkipAuthenticated": true,
+  "executedTests": false,
+  "editsNetworkBuilds": false,
+  "fullRunnerImplemented": false,
+  "performanceQualified": false
+}

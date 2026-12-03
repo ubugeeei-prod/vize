@@ -1,0 +1,27 @@
+{
+  "ref": "d25a48dfc64e6d51e6d657096d32a6459a3cc534",
+  "reviewer": "project_model independent of author admission_causal",
+  "scope": [
+    "whole causal-journal.ts220lines",
+    "whole causal-order.ts285lines",
+    "whole causal-controls.ts481lines",
+    "all actual run/session-mirror/prepare/workflow/protocol deltas",
+    "all32manifest blobs and4historical completefixtures"
+  ],
+  "sourceReview": "no concrete blocker found in inspected slice; only same-phase following symbol response versus exactnewversion target publication inversion with both independent causal bounds",
+  "preserved": [
+    "whole clientbytes and typedID/reverseinventory",
+    "whole ordered response/notification/serverrequest streams plus every other pair",
+    "fullphasearrays and all5authored phases",
+    "source96a4d,8originaltests,21sessions414requests",
+    "prior8f failure0B and6unreconstructedmissinghiddenlocks"
+  ],
+  "executions": {
+    "product": 0,
+    "Rust": 0,
+    "metadata": 0,
+    "controlsRerun": 0
+  },
+  "runtimeQualification": false,
+  "rootApprovalStillRequired": true
+}

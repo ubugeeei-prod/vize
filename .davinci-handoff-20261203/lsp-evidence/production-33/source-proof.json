@@ -1,0 +1,137 @@
+{
+  "schema": "vize.uncached-current-main-source-composition.v1",
+  "status": "source-only; no build/push/dispatch",
+  "base": "84748875ab04d3cf114faa33335ebf8f6f8e4150",
+  "baseTree": "add7217ffd1c8beb386602e032ce8339d9984269",
+  "source": "33e2e9a06563117e7fa87d02cb034e7d44e333ac",
+  "tree": "9388eb74cca6b7b4123be279aedf9fdeaffc1651",
+  "parent": "84748875ab04d3cf114faa33335ebf8f6f8e4150",
+  "ref": "refs/heads/perf/lsp-uncached-main-20261203",
+  "originalBase": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+  "originalHead": "a1d4a8405e3fc414a9388b99297e89bd17ad6cbd",
+  "preimages": [
+    {
+      "path": "crates/vize_canon/src/batch/import_rewriter/collect.rs",
+      "old609Blob": "6b5b69d42026bde472021a725505cb57e5b5d921",
+      "main847Blob": "6b5b69d42026bde472021a725505cb57e5b5d921",
+      "overlap": false
+    },
+    {
+      "path": "crates/vize_canon/src/batch/import_rewriter/collect/tests.rs",
+      "old609Blob": null,
+      "main847Blob": null,
+      "overlap": false
+    },
+    {
+      "path": "crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources.rs",
+      "old609Blob": "0fc55f6ddd4e6d49d1d9c9a18508a41a3daf1278",
+      "main847Blob": "0fc55f6ddd4e6d49d1d9c9a18508a41a3daf1278",
+      "overlap": false
+    },
+    {
+      "path": "crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources/tests.rs",
+      "old609Blob": null,
+      "main847Blob": null,
+      "overlap": false
+    }
+  ],
+  "files": [
+    {
+      "path": "crates/vize_canon/src/batch/import_rewriter/collect.rs",
+      "blob": "f0a34d4783f23a6fbc072874f30c7a4b82cbdb29",
+      "sha256": "ffeb52571f40599c767dbd79bd801f3116ab8987667c060e7427c5ceb42ef46a",
+      "bytes": 13512,
+      "byteIdenticalToA1": true
+    },
+    {
+      "path": "crates/vize_canon/src/batch/import_rewriter/collect/tests.rs",
+      "blob": "49d8fd8940ee31927a58dc34772e8b078ab28893",
+      "sha256": "187c8a245521779e25d012ec0847470fdd40152b94fabaed902cb9e41250ec8d",
+      "bytes": 3068,
+      "byteIdenticalToA1": true
+    },
+    {
+      "path": "crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources.rs",
+      "blob": "ace075514e77a583d08a1573ca51c6cca2fa9da0",
+      "sha256": "266859263c6dd88a814efb8f492309aa13f18ef1443590a2291e3c785daddf06",
+      "bytes": 10128,
+      "byteIdenticalToA1": true
+    },
+    {
+      "path": "crates/vize_canon/src/batch/virtual_project/package_route_reachability/sources/tests.rs",
+      "blob": "324a11a4feb144317423a9903ee6659f8699162b",
+      "sha256": "995674986c1a844b379bc79f4a543fe29c0be1b296d9353bc9935622abcf6820",
+      "bytes": 2292,
+      "byteIdenticalToA1": true
+    }
+  ],
+  "locks": [
+    {
+      "path": "Cargo.lock",
+      "baseBlob": "5944584a037c57fde4790e75ca04e02438a485d3",
+      "candidateBlob": "5944584a037c57fde4790e75ca04e02438a485d3",
+      "sha256": "4745494b003738ea1a92f4489525f3f1bb491a04ee3b84efc62df12db54b6c5c",
+      "bytes": 133130,
+      "changedFrom609": true
+    },
+    {
+      "path": "crates/vize_incremental/providers/graph/Cargo.lock",
+      "baseBlob": "f99c2a345db7e538aa19a9d80048fa3a92edbaae",
+      "candidateBlob": "f99c2a345db7e538aa19a9d80048fa3a92edbaae",
+      "sha256": "b69e1a5ae2c84f988e04af3177e9832152d623d8c24e178ccd250db49ab08f18",
+      "bytes": 47549,
+      "changedFrom609": true
+    },
+    {
+      "path": "editors/zed/Cargo.lock",
+      "baseBlob": "fde97694f1f73552b2c0ad169a5d4cedfa1b6938",
+      "candidateBlob": "fde97694f1f73552b2c0ad169a5d4cedfa1b6938",
+      "sha256": "311d7c42c84dd2a8e740a867cc206b3aa9779bc04a63f29d551d6ec71495f761",
+      "bytes": 20547,
+      "changedFrom609": true
+    },
+    {
+      "path": "tests/external-consumers/armature-tokenizer/baseline/Cargo.lock",
+      "baseBlob": "f415a8eef3e5bc9c43ea854b3fe1366e1f089946",
+      "candidateBlob": "f415a8eef3e5bc9c43ea854b3fe1366e1f089946",
+      "sha256": "b08b8629d9f0c7cac572624e431cd3a5b2d4f7c861320fbff00191da6f90248f",
+      "bytes": 28774,
+      "changedFrom609": false
+    },
+    {
+      "path": "tests/formal/creusot/Cargo.lock",
+      "baseBlob": "cc433a9c2859af9df5885f9ac66ceb3b941e4eda",
+      "candidateBlob": "cc433a9c2859af9df5885f9ac66ceb3b941e4eda",
+      "sha256": "8661845f79f0375f627d7182bf63e9d7cd21b01f8743a81f4ad8694f5d9fef93",
+      "bytes": 7508,
+      "changedFrom609": true
+    }
+  ],
+  "existingControls": [
+    {
+      "path": "crates/vize_canon/src/batch/import_rewriter/facts.rs",
+      "blob": "48d3f732ede8bf09e613055c5d7ffc86301c7f93",
+      "sha256": "cca360fbbe2864494afbf6d9144764fe10edd0595ff2d377867773197b9d079c",
+      "changedFromMain": false,
+      "changedFrom609": false
+    },
+    {
+      "path": "crates/vize_canon/src/batch/import_rewriter_tests/modes.rs",
+      "blob": "0e50147f88fac38fef857d4fac2afd308f1f6426",
+      "sha256": "dba662d4f764ab143df64d9be219c895addfc3bae51899a01eab95d143f6388e",
+      "changedFromMain": false,
+      "changedFrom609": false
+    }
+  ],
+  "patchSha256": "7e7b70910c883616e1f721ef01f591be0985ae2187de8d384556d2197c2d7136",
+  "wholePatchByteIdenticalToOriginal609A1": true,
+  "inversePatchSha256": "e892ca27fd889130149bf88dfd957f8aee943e584f301f9e653f86c51cdf6aef",
+  "inverseRestoredEntireBaseTree": "add7217ffd1c8beb386602e032ce8339d9984269",
+  "authoredTests": 6,
+  "existingExactModeControls": 2,
+  "testBodyChangesFromA1": 0,
+  "dataLayoutOrFsOrCachePolicyChanges": false,
+  "actualMainPinProjectLite": "0.2.17 in4locks;609safe0.2.19 NOT copied; central dependency admission required",
+  "oldNineHoldsUnchanged": true,
+  "performanceQualified": false
+}

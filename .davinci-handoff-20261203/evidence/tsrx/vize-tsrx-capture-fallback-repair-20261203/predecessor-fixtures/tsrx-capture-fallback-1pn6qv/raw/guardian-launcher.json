@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "command": [
+    "/Users/ubugeeei/.vite-plus/js_runtime/node/24.14.0/bin/node",
+    "/private/tmp/vize-davinci-tsrx-cli-driver-20261203/tools/benchmarks/scripts/tsrx-observation/retained-process-guardian.ts",
+    "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-1pn6qv/raw/guardian-request.json"
+  ],
+  "environment": {
+    "LANG": "C",
+    "LC_ALL": "C",
+    "PATH": "/Users/ubugeeei/.nix-profile/bin:/nix/var/nix/profiles/default/bin:/Users/ubugeeei/.nix-profile/bin:/etc/profiles/per-user/ubugeeei/bin:/run/current-system/sw/bin:/nix/var/nix/profiles/default/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+    "HOME": "/Users/ubugeeei"
+  },
+  "observerTimeoutMs": 5000,
+  "parentElapsedNs": 1009708,
+  "status": 0,
+  "signal": null,
+  "error": null,
+  "stdoutFile": "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-1pn6qv/raw/guardian-stdout.bin",
+  "stderrFile": "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-1pn6qv/raw/guardian-stderr.bin",
+  "clock": {
+    "id": "tsrx-node-hrtime-before-payload-spawn-to-direct-close-v1",
+    "unit": "nanoseconds",
+    "source": "process.hrtime.bigint",
+    "start": "immediately before guardian payload spawn call",
+    "end": "entry to first direct-child close callback before group probe or persistence hook",
+    "excludes": [
+      "guardian startup",
+      "direct-close persistence hook",
+      "group finalization",
+      "raw-buffer reads",
+      "cache snapshots"
+    ],
+    "onSpawnHookInsideInterval": true
+  }
+}

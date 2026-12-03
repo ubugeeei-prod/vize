@@ -1,0 +1,59 @@
+{
+  "schema": "vize.lsp.raw-wire-source.v3",
+  "state": "SOURCE_ONLY_UNPUBLISHED_UNBUILT",
+  "parent": "dd58c3cbf23d5cbe29f9469759f4613531b94673",
+  "parentTree": "e14b8d8e734a14d7b55382041c53ee235241b41f",
+  "productionBase": "84748875ab04d3cf114faa33335ebf8f6f8e4150",
+  "source": "2b1e5ee9198a7f0910d52bcb5b5cdc9356f51f01",
+  "tree": "1bd023285b201f886974ae67ad2b99e87d5760be",
+  "ref": "refs/heads/test/lsp-raw-wire-stability-fix-20261203",
+  "files": [
+    {
+      "path": "tests/tooling/support/lsp/session-raw-capture.ts",
+      "bytes": 19365,
+      "sha256": "d87cbf680294a10e13cda2230fb51a07352e21b0033d1a8f314add38bc2377e1",
+      "newFile": false,
+      "parentSha256": "899b6694b736ce1c8d0149241c46f5dfc6e475e89280f947cf6edc01f055c665"
+    },
+    {
+      "path": "tests/tooling/lsp-session-raw-capture.test.ts",
+      "bytes": 26301,
+      "sha256": "131649b3c52545fe9d0784d1f58900d447d66199f69b824a6aeff0e5175e36c2",
+      "newFile": false,
+      "parentSha256": "fced1755ec76c74a238a5df6e3018df4266bf3171ab4769db962dfe7fcb80f59"
+    }
+  ],
+  "unchangedHookHelper": {
+    "path": "tests/tooling/support/lsp/session-observation.ts",
+    "sha256": "508d5ec5d0c6e6a7eb0007b341995b6af9ce3519952f37a37e9c6e2143f2b7ca"
+  },
+  "patchSha256": "08f2369af373b6432dcaa4cd9e180ebc553fd8d20d09c90979cffb01ed1d7c6c",
+  "inverseSha256": "d422c7ceee3cb7f77029a52f83a0e7436e9b9c330403c3df90ba41cc424e21ad",
+  "wholeProductionBasePatchSha256": "cad1e1114309125f7fc94a73ba64403628663b254cbc242a22e0189890494a6a",
+  "inverseRestoresEntireParentTree": "e14b8d8e734a14d7b55382041c53ee235241b41f",
+  "wholeProductionBasePaths": [
+    "tests/tooling/lsp-session-observation.test.ts",
+    "tests/tooling/lsp-session-raw-capture.test.ts",
+    "tests/tooling/support/lsp/session-observation.ts",
+    "tests/tooling/support/lsp/session-process.ts",
+    "tests/tooling/support/lsp/session-raw-capture.ts"
+  ],
+  "noRustConfigOrLockChanges": true,
+  "original93AndA95Unchanged": true,
+  "originalA087HeldAndUnchanged": true,
+  "originalDd58HeldAndUnchanged": true,
+  "correctedBoundaries": [
+    "pre-lstat regular identity; nonblocking nofollow open; post-fstat identity",
+    "physical ancestor/root gates before every content open and metadata creation; no content traversal after namespace refusal",
+    "bounded metadata reads; cooperative deadline checks after EOF/hash and receipt persistence; disk snapshot never admits",
+    "pre/post descriptor size/mtimeNs/ctimeNs plus named-path version; final retained versions and physical root revalidated after receipt persistence"
+  ],
+  "runtimeOverlayApplied": false,
+  "normalReleaseBuild": false,
+  "hostedProof": false,
+  "finalProductionSourcePair": null,
+  "fullSessionRunnerImplemented": false,
+  "rootGO": false,
+  "performanceQualified": false,
+  "mergeEligible": false
+}

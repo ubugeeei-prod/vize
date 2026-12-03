@@ -1,0 +1,3382 @@
+{
+  "scope": "NONMERGE bounded scoped Patina correctness only; no native/text adoption or performance/codegen acceptance",
+  "phase": "preflight",
+  "driver": "b9ce62a4d32186719091d168082676b9a4a11ea9",
+  "source": "072242bd3667a14222fa29b2bc9e3fe5187cd073",
+  "base": "16a3bd8173edcadf3d5ee1dafc941ee6b8b86b45",
+  "outcome": "passed",
+  "commands": [
+    {
+      "label": "preflight-source-head",
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 41,
+      "stderrBytes": 0,
+      "stdoutSha256": "3261c111fe55e88428a6aef46c7cd68990d795a737bdabf985aa34af5745273e",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266212750,
+      "finishedAtMs": 1796266212941,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3069,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3069,
+          "processGroup": 3076,
+          "guardianPid": 3076,
+          "childPid": 3083,
+          "startedAtMs": 1796266212829,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-source-tree",
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD^{tree}"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 41,
+      "stderrBytes": 0,
+      "stdoutSha256": "20a1be85ecc7c10b0d4edc2d8af056bf1a7734b784bc26472e445306e5f1a5d9",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266212941,
+      "finishedAtMs": 1796266213118,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3084,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3084,
+          "processGroup": 3091,
+          "guardianPid": 3091,
+          "childPid": 3098,
+          "startedAtMs": 1796266213016,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-base-tree",
+      "argv": [
+        "git",
+        "rev-parse",
+        "16a3bd8173edcadf3d5ee1dafc941ee6b8b86b45^{tree}"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 41,
+      "stderrBytes": 0,
+      "stdoutSha256": "b622f52307657502c0eadf3b504e2863a404422d48a70868879f5b029e0b1799",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266213119,
+      "finishedAtMs": 1796266213291,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3099,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3099,
+          "processGroup": 3106,
+          "guardianPid": 3106,
+          "childPid": 3113,
+          "startedAtMs": 1796266213194,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-source-ancestor",
+      "argv": [
+        "git",
+        "merge-base",
+        "--is-ancestor",
+        "16a3bd8173edcadf3d5ee1dafc941ee6b8b86b45",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 0,
+      "stderrBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266213292,
+      "finishedAtMs": 1796266213462,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3114,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3114,
+          "processGroup": 3121,
+          "guardianPid": 3121,
+          "childPid": 3128,
+          "startedAtMs": 1796266213362,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-source-clean-before",
+      "argv": [
+        "git",
+        "status",
+        "--porcelain=v1",
+        "--untracked-files=all"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 0,
+      "stderrBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266213463,
+      "finishedAtMs": 1796266214166,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3129,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3129,
+          "processGroup": 3136,
+          "guardianPid": 3136,
+          "childPid": 3143,
+          "startedAtMs": 1796266213533,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-source-paths",
+      "argv": [
+        "git",
+        "diff",
+        "--name-only",
+        "-z",
+        "16a3bd8173edcadf3d5ee1dafc941ee6b8b86b45",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 328,
+      "stderrBytes": 0,
+      "stdoutSha256": "fa0240bcba5244204df76728e3b0c57d991796559312932143e4fa8163f552e3",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266214167,
+      "finishedAtMs": 1796266214327,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3164,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3164,
+          "processGroup": 3171,
+          "guardianPid": 3171,
+          "childPid": 3178,
+          "startedAtMs": 1796266214235,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-source-file-0",
+      "argv": [
+        "git",
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_patina/src/linter/engine.rs"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 17932,
+      "stderrBytes": 0,
+      "stdoutSha256": "0ae08c5045cbdf87259c50e73b58bcfbea6152d2f390f7cb876d3950247a86a4",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266214327,
+      "finishedAtMs": 1796266214491,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3179,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3179,
+          "processGroup": 3186,
+          "guardianPid": 3186,
+          "childPid": 3193,
+          "startedAtMs": 1796266214397,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-source-file-1",
+      "argv": [
+        "git",
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_patina/src/linter/engine/markup.rs"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 3931,
+      "stderrBytes": 0,
+      "stdoutSha256": "9a341d9dcb8dbdbb676b36b0112f1c407460e354981c9697775597e974a22399",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266214493,
+      "finishedAtMs": 1796266214670,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3194,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3194,
+          "processGroup": 3201,
+          "guardianPid": 3201,
+          "childPid": 3208,
+          "startedAtMs": 1796266214573,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-source-file-2",
+      "argv": [
+        "git",
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_patina/src/linter/engine/sfc/facade.rs"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 7459,
+      "stderrBytes": 0,
+      "stdoutSha256": "ad70442800c6ad261657c75e4a98d43a401507ac006d96614149613a2d693908",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266214671,
+      "finishedAtMs": 1796266214845,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3209,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3209,
+          "processGroup": 3216,
+          "guardianPid": 3216,
+          "childPid": 3223,
+          "startedAtMs": 1796266214744,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-source-file-3",
+      "argv": [
+        "git",
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_patina/src/linter/engine/tsrx.rs"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 6243,
+      "stderrBytes": 0,
+      "stdoutSha256": "2ff363323a1318aeeab0fde8fba7e12a0d4ac6908ae1ec3fe8c79b2a394cd702",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266214846,
+      "finishedAtMs": 1796266215018,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3224,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3224,
+          "processGroup": 3231,
+          "guardianPid": 3231,
+          "childPid": 3238,
+          "startedAtMs": 1796266214921,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-source-file-4",
+      "argv": [
+        "git",
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_patina/src/linter/engine/tsrx/prepared.rs"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 2552,
+      "stderrBytes": 0,
+      "stdoutSha256": "43ae39b44c74072d454f4a0aa756c523cc3c5fedc2f9b7856fc4155de241a339",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266215019,
+      "finishedAtMs": 1796266215203,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3239,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3239,
+          "processGroup": 3246,
+          "guardianPid": 3246,
+          "childPid": 3253,
+          "startedAtMs": 1796266215101,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-source-file-5",
+      "argv": [
+        "git",
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_patina/src/markup/batch.rs"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 19385,
+      "stderrBytes": 0,
+      "stdoutSha256": "93003e30c0cdce9cc9662da276ac18317354c15d64f898f4611765b81b561aa9",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266215204,
+      "finishedAtMs": 1796266215381,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3254,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3254,
+          "processGroup": 3261,
+          "guardianPid": 3261,
+          "childPid": 3268,
+          "startedAtMs": 1796266215279,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-source-file-6",
+      "argv": [
+        "git",
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_patina/src/markup/batch/scoped_tests.rs"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 10764,
+      "stderrBytes": 0,
+      "stdoutSha256": "ab7dd7207a8685910fea61dc9ab78cc90289800d46753f9e572564a19b9b7560",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266215382,
+      "finishedAtMs": 1796266215554,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3269,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3269,
+          "processGroup": 3276,
+          "guardianPid": 3276,
+          "childPid": 3283,
+          "startedAtMs": 1796266215454,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-preserved-base-0",
+      "argv": [
+        "git",
+        "show",
+        "16a3bd8173edcadf3d5ee1dafc941ee6b8b86b45:crates/vize_patina/benches/davinci_markup.rs"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 5832,
+      "stderrBytes": 0,
+      "stdoutSha256": "6de42fc9028151ff90f6d7ca462f9cbf3fce24ccab16c8ea4a8a3c1f728a8d1d",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266215555,
+      "finishedAtMs": 1796266215733,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3284,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3284,
+          "processGroup": 3291,
+          "guardianPid": 3291,
+          "childPid": 3298,
+          "startedAtMs": 1796266215631,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-preserved-head-0",
+      "argv": [
+        "git",
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_patina/benches/davinci_markup.rs"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 5832,
+      "stderrBytes": 0,
+      "stdoutSha256": "6de42fc9028151ff90f6d7ca462f9cbf3fce24ccab16c8ea4a8a3c1f728a8d1d",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266215733,
+      "finishedAtMs": 1796266215910,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3299,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3299,
+          "processGroup": 3306,
+          "guardianPid": 3306,
+          "childPid": 3313,
+          "startedAtMs": 1796266215808,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-preserved-base-1",
+      "argv": [
+        "git",
+        "show",
+        "16a3bd8173edcadf3d5ee1dafc941ee6b8b86b45:tools/benchmarks/crates/davinci_harness/src/stage.rs"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 8703,
+      "stderrBytes": 0,
+      "stdoutSha256": "cd8820e1da5feabb7841f12095dfd82d635f34024947ffc6db4787f236288c93",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266215910,
+      "finishedAtMs": 1796266216082,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3314,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3314,
+          "processGroup": 3321,
+          "guardianPid": 3321,
+          "childPid": 3328,
+          "startedAtMs": 1796266215985,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-preserved-head-1",
+      "argv": [
+        "git",
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:tools/benchmarks/crates/davinci_harness/src/stage.rs"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 8703,
+      "stderrBytes": 0,
+      "stdoutSha256": "cd8820e1da5feabb7841f12095dfd82d635f34024947ffc6db4787f236288c93",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266216083,
+      "finishedAtMs": 1796266216264,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3329,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3329,
+          "processGroup": 3336,
+          "guardianPid": 3336,
+          "childPid": 3343,
+          "startedAtMs": 1796266216159,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-preserved-base-2",
+      "argv": [
+        "git",
+        "show",
+        "16a3bd8173edcadf3d5ee1dafc941ee6b8b86b45:tools/benchmarks/crates/davinci_harness/src/instruction.rs"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 7722,
+      "stderrBytes": 0,
+      "stdoutSha256": "ce7b36fae50dc5415cd4b7251d7feb671574dbf3ddf8eb2bcf0cd279465fc3de",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266216265,
+      "finishedAtMs": 1796266216444,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3344,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3344,
+          "processGroup": 3351,
+          "guardianPid": 3351,
+          "childPid": 3358,
+          "startedAtMs": 1796266216343,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-preserved-head-2",
+      "argv": [
+        "git",
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:tools/benchmarks/crates/davinci_harness/src/instruction.rs"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 7722,
+      "stderrBytes": 0,
+      "stdoutSha256": "ce7b36fae50dc5415cd4b7251d7feb671574dbf3ddf8eb2bcf0cd279465fc3de",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266216445,
+      "finishedAtMs": 1796266216614,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3359,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3359,
+          "processGroup": 3366,
+          "guardianPid": 3366,
+          "childPid": 3373,
+          "startedAtMs": 1796266216518,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-preserved-base-3",
+      "argv": [
+        "git",
+        "show",
+        "16a3bd8173edcadf3d5ee1dafc941ee6b8b86b45:tools/benchmarks/crates/davinci_harness/src/lib.rs"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 8169,
+      "stderrBytes": 0,
+      "stdoutSha256": "3a46e92f844fa48c7fb953a815b3da09bae1525bebbc6ed3a67bbb714d45215d",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266216615,
+      "finishedAtMs": 1796266216787,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3374,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3374,
+          "processGroup": 3381,
+          "guardianPid": 3381,
+          "childPid": 3388,
+          "startedAtMs": 1796266216688,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-preserved-head-3",
+      "argv": [
+        "git",
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:tools/benchmarks/crates/davinci_harness/src/lib.rs"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 8169,
+      "stderrBytes": 0,
+      "stdoutSha256": "3a46e92f844fa48c7fb953a815b3da09bae1525bebbc6ed3a67bbb714d45215d",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266216787,
+      "finishedAtMs": 1796266216958,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3389,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3389,
+          "processGroup": 3396,
+          "guardianPid": 3396,
+          "childPid": 3403,
+          "startedAtMs": 1796266216863,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-preserved-base-4",
+      "argv": [
+        "git",
+        "show",
+        "16a3bd8173edcadf3d5ee1dafc941ee6b8b86b45:tools/benchmarks/scripts/instruction-counts-lib.mjs"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 13868,
+      "stderrBytes": 0,
+      "stdoutSha256": "d706aad90a1ab3c26974c7001c8a1bd006258968a858be918f352fde126ab5e3",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266216959,
+      "finishedAtMs": 1796266217130,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3404,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3404,
+          "processGroup": 3411,
+          "guardianPid": 3411,
+          "childPid": 3418,
+          "startedAtMs": 1796266217034,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-preserved-head-4",
+      "argv": [
+        "git",
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:tools/benchmarks/scripts/instruction-counts-lib.mjs"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 13868,
+      "stderrBytes": 0,
+      "stdoutSha256": "d706aad90a1ab3c26974c7001c8a1bd006258968a858be918f352fde126ab5e3",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266217131,
+      "finishedAtMs": 1796266217301,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3419,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3419,
+          "processGroup": 3426,
+          "guardianPid": 3426,
+          "childPid": 3433,
+          "startedAtMs": 1796266217204,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-preserved-base-5",
+      "argv": [
+        "git",
+        "show",
+        "16a3bd8173edcadf3d5ee1dafc941ee6b8b86b45:tests/tooling/level-instruction-counts.test.mjs"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 13771,
+      "stderrBytes": 0,
+      "stdoutSha256": "a546cd72475046397be3f9dc449557aa54929a478bc9fe0ce8a0f4fecd163dbd",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266217303,
+      "finishedAtMs": 1796266217476,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3434,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3434,
+          "processGroup": 3441,
+          "guardianPid": 3441,
+          "childPid": 3448,
+          "startedAtMs": 1796266217380,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-preserved-head-5",
+      "argv": [
+        "git",
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:tests/tooling/level-instruction-counts.test.mjs"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 13771,
+      "stderrBytes": 0,
+      "stdoutSha256": "a546cd72475046397be3f9dc449557aa54929a478bc9fe0ce8a0f4fecd163dbd",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266217476,
+      "finishedAtMs": 1796266217646,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3449,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3449,
+          "processGroup": 3456,
+          "guardianPid": 3456,
+          "childPid": 3463,
+          "startedAtMs": 1796266217551,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-preserved-base-6",
+      "argv": [
+        "git",
+        "show",
+        "16a3bd8173edcadf3d5ee1dafc941ee6b8b86b45:crates/vize_patina/src/linter/engine/sfc/facade/tests/callback_order.rs"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 7395,
+      "stderrBytes": 0,
+      "stdoutSha256": "2bda58c9e3a9a2f8e6b86e3b0535d0595fc21458ba519000ae19c5f71bbfbcc1",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266217647,
+      "finishedAtMs": 1796266217821,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3464,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3464,
+          "processGroup": 3471,
+          "guardianPid": 3471,
+          "childPid": 3478,
+          "startedAtMs": 1796266217725,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-preserved-head-6",
+      "argv": [
+        "git",
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_patina/src/linter/engine/sfc/facade/tests/callback_order.rs"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 7395,
+      "stderrBytes": 0,
+      "stdoutSha256": "2bda58c9e3a9a2f8e6b86e3b0535d0595fc21458ba519000ae19c5f71bbfbcc1",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266217822,
+      "finishedAtMs": 1796266218012,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3479,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3479,
+          "processGroup": 3486,
+          "guardianPid": 3486,
+          "childPid": 3493,
+          "startedAtMs": 1796266217901,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-base-entries",
+      "argv": [
+        "git",
+        "ls-tree",
+        "-r",
+        "-z",
+        "16a3bd8173edcadf3d5ee1dafc941ee6b8b86b45"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 6771164,
+      "stderrBytes": 0,
+      "stdoutSha256": "4a3ebe3be735fc4daed03af7f47b17e2b531348da09ee9c0c8f9d74d56c5de95",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266218013,
+      "finishedAtMs": 1796266218258,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3494,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3494,
+          "processGroup": 3501,
+          "guardianPid": 3501,
+          "childPid": 3508,
+          "startedAtMs": 1796266218089,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-head-entries",
+      "argv": [
+        "git",
+        "ls-tree",
+        "-r",
+        "-z",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 6771269,
+      "stderrBytes": 0,
+      "stdoutSha256": "7420589f94b4af29832ea7fb28bb5df47f2a8a8faaaf0728215c5f81872b0957",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266218310,
+      "finishedAtMs": 1796266218554,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3509,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3509,
+          "processGroup": 3516,
+          "guardianPid": 3516,
+          "childPid": 3523,
+          "startedAtMs": 1796266218379,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-source-patch",
+      "argv": [
+        "git",
+        "diff",
+        "--binary",
+        "--full-index",
+        "--no-renames",
+        "--no-ext-diff",
+        "--no-textconv",
+        "--diff-algorithm=myers",
+        "16a3bd8173edcadf3d5ee1dafc941ee6b8b86b45",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 22356,
+      "stderrBytes": 0,
+      "stdoutSha256": "dc5d3d0598c67d4c72ce924ac70eda18cd28bf97bc98fe171835acd364acc048",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266218652,
+      "finishedAtMs": 1796266218818,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3524,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3524,
+          "processGroup": 3531,
+          "guardianPid": 3531,
+          "childPid": 3538,
+          "startedAtMs": 1796266218723,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-inverse-read",
+      "argv": [
+        "git",
+        "read-tree",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 0,
+      "stderrBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266218820,
+      "finishedAtMs": 1796266219108,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3539,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3539,
+          "processGroup": 3546,
+          "guardianPid": 3546,
+          "childPid": 3553,
+          "startedAtMs": 1796266218898,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-inverse-apply",
+      "argv": [
+        "git",
+        "apply",
+        "--cached",
+        "--reverse",
+        "--binary",
+        "/home/runner/work/vize/vize/patina-scoped-correctness/preflight-source.patch"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 0,
+      "stderrBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266219109,
+      "finishedAtMs": 1796266219336,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3554,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3554,
+          "processGroup": 3561,
+          "guardianPid": 3561,
+          "childPid": 3568,
+          "startedAtMs": 1796266219180,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-inverse-tree",
+      "argv": [
+        "git",
+        "write-tree"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 41,
+      "stderrBytes": 0,
+      "stdoutSha256": "b622f52307657502c0eadf3b504e2863a404422d48a70868879f5b029e0b1799",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266219337,
+      "finishedAtMs": 1796266219559,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3569,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3569,
+          "processGroup": 3576,
+          "guardianPid": 3576,
+          "childPid": 3583,
+          "startedAtMs": 1796266219409,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-unit-source-0",
+      "argv": [
+        "git",
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_patina/src/markup/batch.rs"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 19385,
+      "stderrBytes": 0,
+      "stdoutSha256": "93003e30c0cdce9cc9662da276ac18317354c15d64f898f4611765b81b561aa9",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266219574,
+      "finishedAtMs": 1796266219749,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3584,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3584,
+          "processGroup": 3591,
+          "guardianPid": 3591,
+          "childPid": 3598,
+          "startedAtMs": 1796266219645,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-unit-source-4",
+      "argv": [
+        "git",
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_patina/src/linter/engine/sfc/facade/tests/callback_order.rs"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 7395,
+      "stderrBytes": 0,
+      "stdoutSha256": "2bda58c9e3a9a2f8e6b86e3b0535d0595fc21458ba519000ae19c5f71bbfbcc1",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266219751,
+      "finishedAtMs": 1796266219925,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3599,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3599,
+          "processGroup": 3606,
+          "guardianPid": 3606,
+          "childPid": 3613,
+          "startedAtMs": 1796266219826,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-unit-source-7",
+      "argv": [
+        "git",
+        "show",
+        "072242bd3667a14222fa29b2bc9e3fe5187cd073:crates/vize_patina/src/markup/batch/scoped_tests.rs"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 10764,
+      "stderrBytes": 0,
+      "stdoutSha256": "ab7dd7207a8685910fea61dc9ab78cc90289800d46753f9e572564a19b9b7560",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266219927,
+      "finishedAtMs": 1796266220099,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3614,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3614,
+          "processGroup": 3621,
+          "guardianPid": 3621,
+          "childPid": 3628,
+          "startedAtMs": 1796266220005,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-driver-head",
+      "argv": [
+        "git",
+        "-C",
+        "/home/runner/work/vize/vize",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 41,
+      "stderrBytes": 0,
+      "stdoutSha256": "69d1a4f985478bbf1fd42e3b67ac39cba422fde5049ecd181c52a2402241d125",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266220101,
+      "finishedAtMs": 1796266220275,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3629,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3629,
+          "processGroup": 3636,
+          "guardianPid": 3636,
+          "childPid": 3643,
+          "startedAtMs": 1796266220179,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-driver-file-0",
+      "argv": [
+        "git",
+        "-C",
+        "/home/runner/work/vize/vize",
+        "show",
+        "b9ce62a4d32186719091d168082676b9a4a11ea9:tools/benchmarks/scripts/patina-scoped-correctness.ts"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 23993,
+      "stderrBytes": 0,
+      "stdoutSha256": "a3f1c60e7d8426f2b24412a913f2bd3fc5471a0dd9d8f98672e1c5eb12dc12a3",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266220277,
+      "finishedAtMs": 1796266220449,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3644,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3644,
+          "processGroup": 3651,
+          "guardianPid": 3651,
+          "childPid": 3658,
+          "startedAtMs": 1796266220353,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-driver-file-1",
+      "argv": [
+        "git",
+        "-C",
+        "/home/runner/work/vize/vize",
+        "show",
+        "b9ce62a4d32186719091d168082676b9a4a11ea9:tools/benchmarks/scripts/patina-scoped-correctness-contracts.json"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 7088,
+      "stderrBytes": 0,
+      "stdoutSha256": "dd129195c14151256ff77f5712b4de69cc3d2667dba3626d28c1e172228679e9",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266220450,
+      "finishedAtMs": 1796266220627,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3659,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3659,
+          "processGroup": 3666,
+          "guardianPid": 3666,
+          "childPid": 3673,
+          "startedAtMs": 1796266220528,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-driver-file-2",
+      "argv": [
+        "git",
+        "-C",
+        "/home/runner/work/vize/vize",
+        "show",
+        "b9ce62a4d32186719091d168082676b9a4a11ea9:tools/benchmarks/scripts/patina-scoped-correctness-tsconfig.json"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 386,
+      "stderrBytes": 0,
+      "stdoutSha256": "eda63f3a75aa722a43bdcd7fbd8ee1c5a72fbaaab5d434d4fa69e0875c1a32b1",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266220628,
+      "finishedAtMs": 1796266220816,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3674,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3674,
+          "processGroup": 3681,
+          "guardianPid": 3681,
+          "childPid": 3688,
+          "startedAtMs": 1796266220708,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-driver-file-3",
+      "argv": [
+        "git",
+        "-C",
+        "/home/runner/work/vize/vize",
+        "show",
+        "b9ce62a4d32186719091d168082676b9a4a11ea9:tools/benchmarks/scripts/patina-scoped-budget.ts"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 1767,
+      "stderrBytes": 0,
+      "stdoutSha256": "039c73b94f6ece8c0079edb9ca28d381ae7424e41e06f2e64b68541d404f840a",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266220824,
+      "finishedAtMs": 1796266221001,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3689,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3689,
+          "processGroup": 3696,
+          "guardianPid": 3696,
+          "childPid": 3703,
+          "startedAtMs": 1796266220904,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-driver-file-4",
+      "argv": [
+        "git",
+        "-C",
+        "/home/runner/work/vize/vize",
+        "show",
+        "b9ce62a4d32186719091d168082676b9a4a11ea9:tools/benchmarks/scripts/patina-scoped-budget.test.ts"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 3233,
+      "stderrBytes": 0,
+      "stdoutSha256": "aff94f2e4309da18a9ae3a7de7e9107c414164bbe132f63e5fe79ed5c23955db",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266221002,
+      "finishedAtMs": 1796266221176,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3704,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3704,
+          "processGroup": 3711,
+          "guardianPid": 3711,
+          "childPid": 3718,
+          "startedAtMs": 1796266221080,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-driver-file-5",
+      "argv": [
+        "git",
+        "-C",
+        "/home/runner/work/vize/vize",
+        "show",
+        "b9ce62a4d32186719091d168082676b9a4a11ea9:tools/benchmarks/scripts/l2-text-custody.ts"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 38635,
+      "stderrBytes": 0,
+      "stdoutSha256": "388c5a5d3a55234a4abe5633133975a99b38f4a8924a444fceb5a6500a0d73e7",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266221177,
+      "finishedAtMs": 1796266221348,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3719,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3719,
+          "processGroup": 3726,
+          "guardianPid": 3726,
+          "childPid": 3733,
+          "startedAtMs": 1796266221253,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-driver-file-6",
+      "argv": [
+        "git",
+        "-C",
+        "/home/runner/work/vize/vize",
+        "show",
+        "b9ce62a4d32186719091d168082676b9a4a11ea9:tools/benchmarks/scripts/l2-text-custody-contracts.json"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 25821,
+      "stderrBytes": 0,
+      "stdoutSha256": "3409ac13cf21c78da98ba8d058904a097af8aa624992ad6d3db27659953951df",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266221350,
+      "finishedAtMs": 1796266221527,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3734,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3734,
+          "processGroup": 3741,
+          "guardianPid": 3741,
+          "childPid": 3748,
+          "startedAtMs": 1796266221435,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-driver-file-7",
+      "argv": [
+        "git",
+        "-C",
+        "/home/runner/work/vize/vize",
+        "show",
+        "b9ce62a4d32186719091d168082676b9a4a11ea9:tools/benchmarks/scripts/fixtures/l2-closed-header-private-0ac-rust-1.100.jsonl"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 8225,
+      "stderrBytes": 0,
+      "stdoutSha256": "eae834a0fbea3cec8fa30387784028f03f1e0e400cd45d232f5b9108e8f2854d",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266221528,
+      "finishedAtMs": 1796266221702,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3749,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3749,
+          "processGroup": 3756,
+          "guardianPid": 3756,
+          "childPid": 3763,
+          "startedAtMs": 1796266221607,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-driver-file-8",
+      "argv": [
+        "git",
+        "-C",
+        "/home/runner/work/vize/vize",
+        "show",
+        "b9ce62a4d32186719091d168082676b9a4a11ea9:tools/benchmarks/scripts/patina-command.ts"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 11438,
+      "stderrBytes": 0,
+      "stdoutSha256": "a39b9f19dd25cde871436108bf939a694e163527fcd65a5b6f28b192743a09da",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266221704,
+      "finishedAtMs": 1796266221881,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3764,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3764,
+          "processGroup": 3771,
+          "guardianPid": 3771,
+          "childPid": 3778,
+          "startedAtMs": 1796266221781,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-driver-file-9",
+      "argv": [
+        "git",
+        "-C",
+        "/home/runner/work/vize/vize",
+        "show",
+        "b9ce62a4d32186719091d168082676b9a4a11ea9:tools/benchmarks/scripts/patina-command-worker.ts"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 5946,
+      "stderrBytes": 0,
+      "stdoutSha256": "e794c16f1d77a88ed3aec59cfdeab6ff1b3e3317fafb510379211f3b76170837",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266221883,
+      "finishedAtMs": 1796266222060,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3779,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3779,
+          "processGroup": 3786,
+          "guardianPid": 3786,
+          "childPid": 3793,
+          "startedAtMs": 1796266221961,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-driver-file-10",
+      "argv": [
+        "git",
+        "-C",
+        "/home/runner/work/vize/vize",
+        "show",
+        "b9ce62a4d32186719091d168082676b9a4a11ea9:tools/benchmarks/scripts/patina-command-child.ts"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 2589,
+      "stderrBytes": 0,
+      "stdoutSha256": "c7248e5097cafae1d664d272b78b25b686d7c337fecbe7cb7ed138686dcfba19",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266222061,
+      "finishedAtMs": 1796266222226,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3794,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3794,
+          "processGroup": 3801,
+          "guardianPid": 3801,
+          "childPid": 3808,
+          "startedAtMs": 1796266222131,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-driver-file-11",
+      "argv": [
+        "git",
+        "-C",
+        "/home/runner/work/vize/vize",
+        "show",
+        "b9ce62a4d32186719091d168082676b9a4a11ea9:tools/benchmarks/scripts/patina-command.test.ts"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 16522,
+      "stderrBytes": 0,
+      "stdoutSha256": "5fb833b24fbe0ab3ccd5004248c9f1f659880fc6730aa7da221cf78bb162d8f3",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266222227,
+      "finishedAtMs": 1796266222404,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3809,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3809,
+          "processGroup": 3817,
+          "guardianPid": 3817,
+          "childPid": 3824,
+          "startedAtMs": 1796266222306,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-driver-file-12",
+      "argv": [
+        "git",
+        "-C",
+        "/home/runner/work/vize/vize",
+        "show",
+        "b9ce62a4d32186719091d168082676b9a4a11ea9:tools/benchmarks/scripts/patina-profile-support.ts"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 10886,
+      "stderrBytes": 0,
+      "stdoutSha256": "467634b10b635e6272c9c2961be90efb51b09d306e71e359a83ecbaac2b79973",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266222405,
+      "finishedAtMs": 1796266222580,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3825,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3825,
+          "processGroup": 3832,
+          "guardianPid": 3832,
+          "childPid": 3839,
+          "startedAtMs": 1796266222482,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-driver-file-13",
+      "argv": [
+        "git",
+        "-C",
+        "/home/runner/work/vize/vize",
+        "show",
+        "b9ce62a4d32186719091d168082676b9a4a11ea9:tools/benchmarks/scripts/patina-profile-support.test.ts"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 5076,
+      "stderrBytes": 0,
+      "stdoutSha256": "278d041c86cc0944e05b587e00416818ae31137e54d14e7821aaa36555c9d05c",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266222581,
+      "finishedAtMs": 1796266222756,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3840,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3840,
+          "processGroup": 3847,
+          "guardianPid": 3847,
+          "childPid": 3854,
+          "startedAtMs": 1796266222658,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-driver-file-14",
+      "argv": [
+        "git",
+        "-C",
+        "/home/runner/work/vize/vize",
+        "show",
+        "b9ce62a4d32186719091d168082676b9a4a11ea9:tools/benchmarks/scripts/l2-text-custody-tsconfig.json"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 728,
+      "stderrBytes": 0,
+      "stdoutSha256": "9a5c77565b10b0950455ddaeee11d31af5c60dcec02b213c69579741ded1a4fa",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266222757,
+      "finishedAtMs": 1796266222933,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3855,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3855,
+          "processGroup": 3862,
+          "guardianPid": 3862,
+          "childPid": 3869,
+          "startedAtMs": 1796266222841,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-driver-file-15",
+      "argv": [
+        "git",
+        "-C",
+        "/home/runner/work/vize/vize",
+        "show",
+        "b9ce62a4d32186719091d168082676b9a4a11ea9:.github/workflows/patina-entity-correctness.yml"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 5762,
+      "stderrBytes": 0,
+      "stdoutSha256": "bcd8b2f22415d222fcfa1eb5f78bff7a307317bb3a517ef11052db5881702429",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266222935,
+      "finishedAtMs": 1796266223108,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3870,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3870,
+          "processGroup": 3877,
+          "guardianPid": 3877,
+          "childPid": 3884,
+          "startedAtMs": 1796266223011,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    },
+    {
+      "label": "preflight-driver-file-16",
+      "argv": [
+        "git",
+        "-C",
+        "/home/runner/work/vize/vize",
+        "show",
+        "b9ce62a4d32186719091d168082676b9a4a11ea9:.github/actions/qualify-patina-observers/action.yml"
+      ],
+      "cwd": "/home/runner/work/vize/vize/head",
+      "status": 0,
+      "signal": null,
+      "error": null,
+      "stdoutBytes": 1196,
+      "stderrBytes": 0,
+      "stdoutSha256": "b21bf899cffc59aa28cbf7625dffc98df3a3c4af384d684f4f17f090225a608a",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "state": "completed",
+      "startedAtMs": 1796266223110,
+      "finishedAtMs": 1796266223279,
+      "deadlineAtMs": 1796268009000,
+      "timedOut": false,
+      "watchdog": {
+        "pid": 3885,
+        "status": 0,
+        "signal": null,
+        "error": null,
+        "metadata": {
+          "state": "completed",
+          "watchdogPid": 3885,
+          "processGroup": 3892,
+          "guardianPid": 3892,
+          "childPid": 3899,
+          "startedAtMs": 1796266223181,
+          "deadlineAtMs": 1796268009000,
+          "killGraceMs": 2000,
+          "timedOut": false,
+          "residualDescendants": false,
+          "outputsStable": true,
+          "childStatus": 0,
+          "childSignal": null,
+          "error": null,
+          "guardianStatus": 0,
+          "guardianSignal": null,
+          "cleanupSignals": []
+        },
+        "groupCleanupAttempted": false
+      }
+    }
+  ],
+  "failures": [],
+  "budget": {
+    "startedSeconds": 1796266149,
+    "deadlineAtMs": 1796268009000,
+    "workMinutes": 31,
+    "originalJobMinutes": 40,
+    "reservedCleanupAndArtifactMinutes": 9
+  },
+  "sourceProof": {
+    "tree": "96a6fa3f879353f6888f64b4906e88d53f61452c",
+    "changed": [
+      "crates/vize_patina/src/linter/engine.rs",
+      "crates/vize_patina/src/linter/engine/markup.rs",
+      "crates/vize_patina/src/linter/engine/sfc/facade.rs",
+      "crates/vize_patina/src/linter/engine/tsrx.rs",
+      "crates/vize_patina/src/linter/engine/tsrx/prepared.rs",
+      "crates/vize_patina/src/markup/batch.rs",
+      "crates/vize_patina/src/markup/batch/scoped_tests.rs"
+    ],
+    "sourceFiles": [
+      {
+        "path": "crates/vize_patina/src/linter/engine.rs",
+        "sha256": "0ae08c5045cbdf87259c50e73b58bcfbea6152d2f390f7cb876d3950247a86a4"
+      },
+      {
+        "path": "crates/vize_patina/src/linter/engine/markup.rs",
+        "sha256": "9a341d9dcb8dbdbb676b36b0112f1c407460e354981c9697775597e974a22399"
+      },
+      {
+        "path": "crates/vize_patina/src/linter/engine/sfc/facade.rs",
+        "sha256": "ad70442800c6ad261657c75e4a98d43a401507ac006d96614149613a2d693908"
+      },
+      {
+        "path": "crates/vize_patina/src/linter/engine/tsrx.rs",
+        "sha256": "2ff363323a1318aeeab0fde8fba7e12a0d4ac6908ae1ec3fe8c79b2a394cd702"
+      },
+      {
+        "path": "crates/vize_patina/src/linter/engine/tsrx/prepared.rs",
+        "sha256": "43ae39b44c74072d454f4a0aa756c523cc3c5fedc2f9b7856fc4155de241a339"
+      },
+      {
+        "path": "crates/vize_patina/src/markup/batch.rs",
+        "sha256": "93003e30c0cdce9cc9662da276ac18317354c15d64f898f4611765b81b561aa9"
+      },
+      {
+        "path": "crates/vize_patina/src/markup/batch/scoped_tests.rs",
+        "sha256": "ab7dd7207a8685910fea61dc9ab78cc90289800d46753f9e572564a19b9b7560"
+      }
+    ],
+    "preserved": [
+      {
+        "path": "crates/vize_patina/benches/davinci_markup.rs",
+        "sha256": "6de42fc9028151ff90f6d7ca462f9cbf3fce24ccab16c8ea4a8a3c1f728a8d1d"
+      },
+      {
+        "path": "tools/benchmarks/crates/davinci_harness/src/stage.rs",
+        "sha256": "cd8820e1da5feabb7841f12095dfd82d635f34024947ffc6db4787f236288c93"
+      },
+      {
+        "path": "tools/benchmarks/crates/davinci_harness/src/instruction.rs",
+        "sha256": "ce7b36fae50dc5415cd4b7251d7feb671574dbf3ddf8eb2bcf0cd279465fc3de"
+      },
+      {
+        "path": "tools/benchmarks/crates/davinci_harness/src/lib.rs",
+        "sha256": "3a46e92f844fa48c7fb953a815b3da09bae1525bebbc6ed3a67bbb714d45215d"
+      },
+      {
+        "path": "tools/benchmarks/scripts/instruction-counts-lib.mjs",
+        "sha256": "d706aad90a1ab3c26974c7001c8a1bd006258968a858be918f352fde126ab5e3"
+      },
+      {
+        "path": "tests/tooling/level-instruction-counts.test.mjs",
+        "sha256": "a546cd72475046397be3f9dc449557aa54929a478bc9fe0ce8a0f4fecd163dbd"
+      },
+      {
+        "path": "crates/vize_patina/src/linter/engine/sfc/facade/tests/callback_order.rs",
+        "sha256": "2bda58c9e3a9a2f8e6b86e3b0535d0595fc21458ba519000ae19c5f71bbfbcc1"
+      }
+    ],
+    "locks": [
+      {
+        "path": "Cargo.lock",
+        "blob": "228e54915eba3228858542a1a0ba7a5f0ae62864"
+      },
+      {
+        "path": "crates/vize_incremental/providers/graph/Cargo.lock",
+        "blob": "1ce456d357b27e463b392bbe0ff22357faad5c5b"
+      },
+      {
+        "path": "editors/vscode/pnpm-lock.yaml",
+        "blob": "21f5676328943cd823953b2d27c2d515f6acd627"
+      },
+      {
+        "path": "editors/zed/Cargo.lock",
+        "blob": "6de91c7321e7fe899907eca0fd25131e437cd14c"
+      },
+      {
+        "path": "npm/builder/babel/test/hosts/fixtures/babel7/package-lock.json",
+        "blob": "0355a7c5b023620d82164a954526bf027a0477bd"
+      },
+      {
+        "path": "npm/builder/babel/test/hosts/fixtures/babel8/package-lock.json",
+        "blob": "0fa57552c5a83b413f1b324b5790a8137c1cf576"
+      },
+      {
+        "path": "npm/builder/babel/test/runtime/fixtures/vapor-rc11/package-lock.json",
+        "blob": "81951681a2e58887198a02bedf5129b67bea5225"
+      },
+      {
+        "path": "npm/builder/babel/test/runtime/fixtures/vapor-rc9/package-lock.json",
+        "blob": "ca4908254cbce80c9d8134574e60a9c03eb498cf"
+      },
+      {
+        "path": "npm/builder/babel/test/runtime/fixtures/vdom/package-lock.json",
+        "blob": "4a062b048d951ae105fa41b545db346daf6fe6de"
+      },
+      {
+        "path": "npm/builder/vite/type-tests/plugin-vue/package-lock.json",
+        "blob": "617361166a023f0b886c386d51fb7171af4655c2"
+      },
+      {
+        "path": "npm/fresco-native/pnpm-lock.yaml",
+        "blob": "8aba9228ddb247fc7011f6b952fb305c4ca30eae"
+      },
+      {
+        "path": "pnpm-lock.yaml",
+        "blob": "7ea1151810f5a66626193dcc65b9d68b9e99c6e0"
+      },
+      {
+        "path": "tests/_fixtures/_projects/lint-dependencies/naive-ui/pnpm-lock.yaml",
+        "blob": "e5f13ed0bbca3540decdc20a6ca9c4c96c39b710"
+      },
+      {
+        "path": "tests/_fixtures/_projects/lint-dependencies/npmx.dev/pnpm-lock.yaml",
+        "blob": "29aaa0b1e1d4a3c8b10c49c0ef3fc0ae02fd0eab"
+      },
+      {
+        "path": "tests/_fixtures/_projects/native-config-loader-vite7/package-lock.json",
+        "blob": "12db890a318667decb8a9a7e3c4f135aa12e7427"
+      },
+      {
+        "path": "tests/_fixtures/_projects/nuxt-critical-css-build/package-lock.json",
+        "blob": "59321cdf41271b3a5fce3d46ac4aa9df7815936a"
+      },
+      {
+        "path": "tests/_fixtures/_projects/nuxt-dev-ssr-style/package-lock.json",
+        "blob": "9894018dde66b132a1329c466a67ab20b7f7a67e"
+      },
+      {
+        "path": "tests/_fixtures/_projects/nuxt-scoped-style-build/package-lock.json",
+        "blob": "c28253d5120f6d8847537c2d4683932748c9e50d"
+      },
+      {
+        "path": "tests/_fixtures/_projects/vitest-project-extends/package-lock.json",
+        "blob": "35b504c3c8c2f161e43c927519bda4a8ea9b1557"
+      },
+      {
+        "path": "tests/_fixtures/_projects/vize-style-relative-imports-host/package-lock.json",
+        "blob": "0d57b52793a9fcf1d391bc06b032d3b6ca10be42"
+      },
+      {
+        "path": "tests/_fixtures/_projects/vue-router-define-page/package-lock.json",
+        "blob": "f9876d3be2f66465b2757f679e6ac6038b3935df"
+      },
+      {
+        "path": "tests/_fixtures/differential/typechecker/template-context-undefined-10667/public/pnpm-lock.yaml",
+        "blob": "0c80b63bf3bd4f5532a398bf9f1c8177f1cf234f"
+      },
+      {
+        "path": "tests/_fixtures/differential/typechecker/zero-argument-slot-constructor-11013/real-project/provider/package-lock.json",
+        "blob": "4db9e2139d4ae948f4a3dc881e671124dfea0252"
+      },
+      {
+        "path": "tests/_fixtures/performance/lsp-dual-server/provider/pnpm-lock.yaml",
+        "blob": "8cf72c57f8a330c5c4ff2cd5607d63e69a3ae79f"
+      },
+      {
+        "path": "tests/external-consumers/armature-tokenizer/baseline/Cargo.lock",
+        "blob": "f415a8eef3e5bc9c43ea854b3fe1366e1f089946"
+      },
+      {
+        "path": "tests/formal/creusot/Cargo.lock",
+        "blob": "a99732ebd84f25c9003379330a8ce402bf22e560"
+      },
+      {
+        "path": "tests/package-lock.json",
+        "blob": "c895cef9dd701cda516d92923de51c44e7fca8ae"
+      },
+      {
+        "path": "tools/benchmarks/fixtures/vue-benchmarks-current-typecheck-provider/package-lock.json",
+        "blob": "5d19e9c00a09e29c6a529219bcf3cdff988d2d1f"
+      },
+      {
+        "path": "tools/benchmarks/nuxt-app/package-lock.json",
+        "blob": "0e68764da88ae140f760e26d59e4b1b36d6071c4"
+      },
+      {
+        "path": "tools/benchmarks/results/portable-public-darwin/package-lock.json",
+        "blob": "8c4ed926200fea7efd56b9737715bdc8559815ac"
+      },
+      {
+        "path": "tools/benchmarks/results/portable-public-linux/package-lock.json",
+        "blob": "8c4ed926200fea7efd56b9737715bdc8559815ac"
+      },
+      {
+        "path": "tools/benchmarks/results/portable-public-win32/package-lock.json",
+        "blob": "8c4ed926200fea7efd56b9737715bdc8559815ac"
+      },
+      {
+        "path": "tools/benchmarks/typecheck-corpora/package-lock.json",
+        "blob": "40721407b5eb45a58ff2bdd00841ad1f09f1260e"
+      },
+      {
+        "path": "tools/benchmarks/typecheck-hosts-tsrs-0.23/package-lock.json",
+        "blob": "8258f7a41dc8d5a7170baf3a9add83ef9347b9a6"
+      },
+      {
+        "path": "tools/benchmarks/typecheck-hosts/package-lock.json",
+        "blob": "9d15173c70f926bbae1f343404d51eac559205a1"
+      },
+      {
+        "path": "tools/support/compat/nuxt/fixtures/live-edits/package-lock.json",
+        "blob": "dd07b49ec764679b8e039a324d0bcfe4f7359652"
+      },
+      {
+        "path": "tools/support/compat/nuxt/fixtures/nuxt-component-modes/package-lock.json",
+        "blob": "e720b6af535e3cc05ce06171cf76a48d2efda88d"
+      },
+      {
+        "path": "tools/support/compat/nuxt/fixtures/nuxt2-bridge-module-build/package-lock.json",
+        "blob": "001341b0d856cc1d01b08438db2689212ade0986"
+      },
+      {
+        "path": "tools/support/compat/nuxt/fixtures/nuxt2-module-build/package-lock.json",
+        "blob": "95ff9e6abf6c679106c2d3e825b77cf04134781b"
+      },
+      {
+        "path": "tools/support/compat/nuxt/fixtures/nuxt3-module-build/package-lock.json",
+        "blob": "4ae4dcbda9f2c72d93a99bb8c7e97bee0335d63c"
+      },
+      {
+        "path": "tools/support/compat/nuxt/fixtures/nuxt5-dev-runtime/package-lock.json",
+        "blob": "28333202cfb10419d1d17d308da59e046c905995"
+      },
+      {
+        "path": "tools/support/compat/nuxt/fixtures/nuxt5-runtime-build/package-lock.json",
+        "blob": "28333202cfb10419d1d17d308da59e046c905995"
+      },
+      {
+        "path": "tools/support/compat/nuxt/fixtures/vite-relative-glob/package-lock.json",
+        "blob": "06218592b7d6852f3dc6feaed3a9ac4b67d3d406"
+      },
+      {
+        "path": "tools/support/compat/parcel/fixtures/host/package-lock.json",
+        "blob": "6546b27b46d04ed58f85cf24d136e01b900e4ae1"
+      },
+      {
+        "path": "tools/support/compat/vitest/fixtures/fs-module-cache/package-lock.json",
+        "blob": "a129239aed86528c69d9099d1e8c7797680101b6"
+      },
+      {
+        "path": "tools/support/compat/void/fixtures/void-vue/package-lock.json",
+        "blob": "3687b00442f8f075941f28db4433d3594e0c68d9"
+      },
+      {
+        "path": "tools/support/compat/vuefes/fixtures/app-component-order/package-lock.json",
+        "blob": "281791acc405c6feffe157f7e8cbc6a91459a40f"
+      },
+      {
+        "path": "tools/support/compat/vuefes/fixtures/heading-cascade/package-lock.json",
+        "blob": "d035e7efe5f534ca397452ed5c3730c46b3632c9"
+      }
+    ],
+    "manifests": [
+      {
+        "path": "Cargo.toml",
+        "blob": "5756852ed8e17cfc39b85cbac4ba3bcb70a03859"
+      },
+      {
+        "path": "crates/vize/Cargo.toml",
+        "blob": "e9477aac20607e38a7f8688959430b9d9a63872f"
+      },
+      {
+        "path": "crates/vize_armature/Cargo.toml",
+        "blob": "684e4b0f2005bafd725f5576c071bf6241228b64"
+      },
+      {
+        "path": "crates/vize_atelier_core/Cargo.toml",
+        "blob": "e3f7b7b0fb99968640b983acd787cd1506bcf0d9"
+      },
+      {
+        "path": "crates/vize_atelier_dom/Cargo.toml",
+        "blob": "1d0a5a352420f0f4bd87eda07d39cd8f250a5a0b"
+      },
+      {
+        "path": "crates/vize_atelier_jsx/Cargo.toml",
+        "blob": "4ef19f1513467d4ff2b1885e175d5d59b3030840"
+      },
+      {
+        "path": "crates/vize_atelier_sfc/Cargo.toml",
+        "blob": "391f79ba95b77966d835e9c9adb23a2f91a467f6"
+      },
+      {
+        "path": "crates/vize_atelier_ssr/Cargo.toml",
+        "blob": "114a82e5f8e71e5f8130d14673c1fb042f219e79"
+      },
+      {
+        "path": "crates/vize_atelier_vapor/Cargo.toml",
+        "blob": "010d3c0047d178a9946e56c5c289e51c2b2129cc"
+      },
+      {
+        "path": "crates/vize_canon/Cargo.toml",
+        "blob": "4ccf6e82e0fc88ef4800f9ed0063f843e199ed1b"
+      },
+      {
+        "path": "crates/vize_carton/Cargo.toml",
+        "blob": "773c61fded61290d7b7b372f1d89b611b3aec21c"
+      },
+      {
+        "path": "crates/vize_croquis/Cargo.toml",
+        "blob": "cbaebc5b04718737a2c686f14ec420eaa6697a19"
+      },
+      {
+        "path": "crates/vize_croquis_cf/Cargo.toml",
+        "blob": "e0be7e15e281409f42ebd38d3ff46168da6b952b"
+      },
+      {
+        "path": "crates/vize_curator/Cargo.toml",
+        "blob": "55517e73c6b6ff08cd3a62b170c0bc3b0d4567f8"
+      },
+      {
+        "path": "crates/vize_doctor/Cargo.toml",
+        "blob": "e5916d2f6a107c3108559e9d6a693ba0e4a8e078"
+      },
+      {
+        "path": "crates/vize_fresco/Cargo.toml",
+        "blob": "6766830ca2cab2e75e36e772f2ba0af622bcb55e"
+      },
+      {
+        "path": "crates/vize_glyph/Cargo.toml",
+        "blob": "8eeec375c69d80cba4bd9e7ae8096977cc01e760"
+      },
+      {
+        "path": "crates/vize_incremental/Cargo.toml",
+        "blob": "3cca35e8990c14dabfeddeda88e0eaa2988b4c61"
+      },
+      {
+        "path": "crates/vize_incremental/providers/graph/Cargo.toml",
+        "blob": "160902c673dd67fa1a4331accd4f57ac22896f69"
+      },
+      {
+        "path": "crates/vize_maestro/Cargo.toml",
+        "blob": "aa9c8552a008511b3ed99ce1e9be45c5ad3119f5"
+      },
+      {
+        "path": "crates/vize_marquette/Cargo.toml",
+        "blob": "8f3323d1c26c3c2ed6acbc14f3687143c842069a"
+      },
+      {
+        "path": "crates/vize_musea/Cargo.toml",
+        "blob": "7a22e7b0796dc613926f4303c8425800edc12eab"
+      },
+      {
+        "path": "crates/vize_patina/Cargo.toml",
+        "blob": "d459d27e7ab363f927c1770ef9625121ecd6d2c8"
+      },
+      {
+        "path": "crates/vize_relief/Cargo.toml",
+        "blob": "ec0ca2e2f33f971b5770b1822fb5c2ff61c67734"
+      },
+      {
+        "path": "crates/vize_vitrine/Cargo.toml",
+        "blob": "d3e5b93b86c876ea00ee0c60e843c03ebdcc0d6a"
+      },
+      {
+        "path": "davinci/vize_l0/Cargo.toml",
+        "blob": "9372c093618a1231f9a9ce8897f9d53fa6f2720c"
+      },
+      {
+        "path": "davinci/vize_l0_derive/Cargo.toml",
+        "blob": "acf913a00f8e470c47da510deba92ed716a26c90"
+      },
+      {
+        "path": "davinci/vize_l1/Cargo.toml",
+        "blob": "51346251a742ba50d0bf67ae6597dd30e0959e18"
+      },
+      {
+        "path": "davinci/vize_l1_to_l2/Cargo.toml",
+        "blob": "97e175f762e0053375ea96f2421f459b35ef628e"
+      },
+      {
+        "path": "davinci/vize_l2/Cargo.toml",
+        "blob": "7d6dfd0991634650ba86ded07c0394f03ac21e77"
+      },
+      {
+        "path": "davinci/vize_l2_to_l3/Cargo.toml",
+        "blob": "6bf557a4e6b3e73df6d65ac7cf5fe3b6d8cd4246"
+      },
+      {
+        "path": "davinci/vize_l3/Cargo.toml",
+        "blob": "0d6397b70e60803cc74735c6bf392e095b06cd65"
+      },
+      {
+        "path": "davinci/vize_l4/Cargo.toml",
+        "blob": "65cde91901e4064c61e9e3862ce5bf201da35d64"
+      },
+      {
+        "path": "editors/zed/Cargo.toml",
+        "blob": "327bace1462287ca584f3f5788e2378ebb8b3de1"
+      },
+      {
+        "path": "examples/poc-angular/Cargo.toml",
+        "blob": "b767de6494010a7317f18560ac2cdb4e3a14ed02"
+      },
+      {
+        "path": "examples/poc-astro/Cargo.toml",
+        "blob": "5e771a8a450ec5ded2ea62e95aadbaf0a5253bd0"
+      },
+      {
+        "path": "examples/poc-coffeescript/Cargo.toml",
+        "blob": "c0e543c93f61a2d271a515d9a310d2e188a840e3"
+      },
+      {
+        "path": "examples/poc-moonbit/Cargo.toml",
+        "blob": "4a22c41787db9814fe3fb8eaa07ce5964ac7a302"
+      },
+      {
+        "path": "examples/poc-python/Cargo.toml",
+        "blob": "04dbd959ac2c7e89026ed8bf456f92115cd1aedb"
+      },
+      {
+        "path": "examples/poc-solid/Cargo.toml",
+        "blob": "8e78216a46afa62010ca12383ee707bd63db23d0"
+      },
+      {
+        "path": "examples/poc-support/Cargo.toml",
+        "blob": "03890063e100f06fe88a9f5db7fe4a0c1abcb13a"
+      },
+      {
+        "path": "examples/poc-svelte/Cargo.toml",
+        "blob": "759ee2c7a3bf7d2f2b9a2944b0ae9cb37a82b96d"
+      },
+      {
+        "path": "npm/builder/parcel-native/Cargo.toml",
+        "blob": "61b784e69d7b3b54e687bce4ccfa2614df54fb5e"
+      },
+      {
+        "path": "tests/davinci_test_support/Cargo.toml",
+        "blob": "9355e231d9212561521e329d8dc2a003821ac635"
+      },
+      {
+        "path": "tests/external-consumers/armature-tokenizer/Cargo.toml",
+        "blob": "b8b245355fc173b0422cb4b48e76e687d76b8cfe"
+      },
+      {
+        "path": "tests/external-consumers/armature-tokenizer/baseline/Cargo.toml",
+        "blob": "0d22f010cae6c8a36a08adb7e55c7a5636ceca9a"
+      },
+      {
+        "path": "tests/formal/creusot/Cargo.toml",
+        "blob": "04d2cb92121351c08d973a9db369687c935023e7"
+      },
+      {
+        "path": "tests/formal/creusot/assignability/Cargo.toml",
+        "blob": "70a86904ac71aa254b0a5f4628b31290fb4c6e7e"
+      },
+      {
+        "path": "tests/formal/creusot/content-model/Cargo.toml",
+        "blob": "cc422cd58a30f5124b831d6a4971b31019de2c44"
+      },
+      {
+        "path": "tests/formal/creusot/coordinates/Cargo.toml",
+        "blob": "4a5e47a3e57d5430938521a0de4de17566f57c6f"
+      },
+      {
+        "path": "tests/formal/creusot/editor-projection/Cargo.toml",
+        "blob": "3a9cc21a6643e60e0d9e41811e2c3073c936ed79"
+      },
+      {
+        "path": "tests/formal/creusot/fusion/Cargo.toml",
+        "blob": "69336a9bdaf2f90b3534973193d4af883603a0d3"
+      },
+      {
+        "path": "tests/formal/creusot/glyph-line-breaks/Cargo.toml",
+        "blob": "ec317460154b06d646734e8a76be8e2a16dbc6c8"
+      },
+      {
+        "path": "tests/formal/creusot/graph/Cargo.toml",
+        "blob": "f5b1783c687abff3847ead407060e49c0239353a"
+      },
+      {
+        "path": "tests/formal/creusot/js-escape-gate/Cargo.toml",
+        "blob": "d7e0243b53c14df5ada25a406e6afce89bcbae35"
+      },
+      {
+        "path": "tests/formal/creusot/lattice/Cargo.toml",
+        "blob": "d2ecbf0f4e18ed2a55fbe701828b85a87fbe76c6"
+      },
+      {
+        "path": "tests/formal/creusot/line-index/Cargo.toml",
+        "blob": "7e4fd81ce9c10ed45c85289b83fdc48bcd989695"
+      },
+      {
+        "path": "tests/formal/creusot/recovery-positions/Cargo.toml",
+        "blob": "60c2cc013fa1b17c5774003cd4df83fae9e2390e"
+      },
+      {
+        "path": "tests/formal/creusot/recovery/Cargo.toml",
+        "blob": "0ea9834b834cc734a51446f6f08b23211c9df122"
+      },
+      {
+        "path": "tests/formal/creusot/reference/Cargo.toml",
+        "blob": "f36f3ca8ed7ee9868a703c4195e66e5067da6d1e"
+      },
+      {
+        "path": "tests/formal/creusot/scope-chain/Cargo.toml",
+        "blob": "c89eb2729b8071a3691162b523f27566a258755d"
+      },
+      {
+        "path": "tests/formal/creusot/source-map/Cargo.toml",
+        "blob": "c63b02b5bd3f8fdb6c7bcba42d08c7051ac4e627"
+      },
+      {
+        "path": "tests/formal/creusot/style-header/Cargo.toml",
+        "blob": "3531783a997ac1de2b4c7a313083e8a82dcaedd7"
+      },
+      {
+        "path": "tests/formal/creusot/template-labels/Cargo.toml",
+        "blob": "b05b10754943379af7044ea08e0b34bfa129ba84"
+      },
+      {
+        "path": "tests/formal/creusot/unicode/Cargo.toml",
+        "blob": "eb90a266d99b61d3c8ae70fe16e492cb867475b5"
+      },
+      {
+        "path": "tests/formal/creusot/utf8/Cargo.toml",
+        "blob": "12461905669569365e53e2fde70905cbe5b554d5"
+      },
+      {
+        "path": "tests/fuzz/Cargo.toml",
+        "blob": "91fdc073b99e44ef3fe983c3a92e67198bcb65fd"
+      },
+      {
+        "path": "tests/vize_test_runner/Cargo.toml",
+        "blob": "b38f5721fa246683388a78c71df6c5f70f6b4211"
+      },
+      {
+        "path": "tools/benchmarks/crates/davinci_harness/Cargo.toml",
+        "blob": "eff668a55debf8cbf85f72b1d58d1a402b65952b"
+      },
+      {
+        "path": "tools/benchmarks/crates/vize/Cargo.toml",
+        "blob": "66740f26302eba9ebb5827f3813c9c1779223852"
+      },
+      {
+        "path": "tools/support/Cargo.toml",
+        "blob": "5c289d3e28bdc1fd8dfbcef683d146d53e536156"
+      },
+      {
+        "path": "upstream/forks/lightningcss/Cargo.toml",
+        "blob": "3d712a9b21fd0b0290ce1ce5a69ecbc3929ebb77"
+      },
+      {
+        "path": "upstream/forks/oxc_formatter/Cargo.toml",
+        "blob": "7f5735c44c0cceea22f182b26913daaba4c1fd43"
+      },
+      {
+        "path": "upstream/forks/oxc_parser/Cargo.toml",
+        "blob": "4097a47c0db3b92e17ae15af266c392304c6da41"
+      },
+      {
+        "path": "upstream/forks/oxc_parser_compat/Cargo.toml",
+        "blob": "d18f3d87075dde415d176edfa35c24fbead1a602"
+      },
+      {
+        "path": "upstream/forks/oxlint_html_renderer186/Cargo.toml",
+        "blob": "0e703e437805a3b8e5a94896c2835688495b05f7"
+      },
+      {
+        "path": "upstream/forks/parcel_sourcemap/Cargo.toml",
+        "blob": "4566609451e4fde64a59376bfc360b533f4a4540"
+      }
+    ],
+    "inverse": {
+      "index": "/home/runner/work/vize/vize/patina-scoped-correctness/preflight-inverse-94Rafq/index",
+      "recovered": "40d30b12d40370c328a9ff6886019a7c80d53fb1",
+      "sha256": "e30fd0888a60ff7ef36000ea0bf1d4d9f428296e91e836f03699b2579b7282f5",
+      "patchSha256": "dc5d3d0598c67d4c72ce924ac70eda18cd28bf97bc98fe171835acd364acc048"
+    }
+  },
+  "contracts": {
+    "planSha256": "dd129195c14151256ff77f5712b4de69cc3d2667dba3626d28c1e172228679e9",
+    "units": [
+      {
+        "name": "markup::batch::tests::document_phase_is_cached_after_existing_metadata_without_rereading_traversal",
+        "path": "crates/vize_patina/src/markup/batch.rs",
+        "sourceSha256": "93003e30c0cdce9cc9662da276ac18317354c15d64f898f4611765b81b561aa9",
+        "bodySha256": "a7168d17e2807f75e9876c60a4746ca2dbeeafef79ff92652685734c64eaa5d4",
+        "attributes": [
+          "#[test]"
+        ],
+        "ignored": false
+      },
+      {
+        "name": "markup::batch::tests::non_document_metadata_never_requests_a_jsx_template_phase",
+        "path": "crates/vize_patina/src/markup/batch.rs",
+        "sourceSha256": "93003e30c0cdce9cc9662da276ac18317354c15d64f898f4611765b81b561aa9",
+        "bodySha256": "f9e80ae13ec51636321d766eac8d219ad78bee742095730282a23aea6b2dfb81",
+        "attributes": [
+          "#[test]"
+        ],
+        "ignored": false
+      },
+      {
+        "name": "markup::batch::tests::listener_requirements_append_one_getter_read_and_are_cached_for_both_traversals",
+        "path": "crates/vize_patina/src/markup/batch.rs",
+        "sourceSha256": "93003e30c0cdce9cc9662da276ac18317354c15d64f898f4611765b81b561aa9",
+        "bodySha256": "f80d48b6ebef58b56ff93ae7514cb490235b4aef79b613dd591e949d97ecc675",
+        "attributes": [
+          "#[test]"
+        ],
+        "ignored": false
+      },
+      {
+        "name": "markup::batch::tests::an_explicit_requirement_packet_cannot_enable_the_template_phase_for_full_traversal",
+        "path": "crates/vize_patina/src/markup/batch.rs",
+        "sourceSha256": "93003e30c0cdce9cc9662da276ac18317354c15d64f898f4611765b81b561aa9",
+        "bodySha256": "4ac2d382bcbdc07fe79a05262e0dfea4434b7f08eb750b83a69f0c0a5138e042",
+        "attributes": [
+          "#[test]"
+        ],
+        "ignored": false
+      },
+      {
+        "name": "linter::engine::sfc::facade::tests::callback_order::callback_order_preserves_real_phases_configured_rank_and_nested_exit",
+        "path": "crates/vize_patina/src/linter/engine/sfc/facade/tests/callback_order.rs",
+        "sourceSha256": "2bda58c9e3a9a2f8e6b86e3b0535d0595fc21458ba519000ae19c5f71bbfbcc1",
+        "bodySha256": "e1e0195f5b78aee9d0dd2fcfae4bdc3e5361fef79d3ad8d9fc22c24f1cf41884",
+        "attributes": [
+          "#[test]"
+        ],
+        "ignored": false
+      },
+      {
+        "name": "linter::engine::sfc::facade::tests::callback_order::callback_order_retains_all_unsuppressed_complete_diagnostics",
+        "path": "crates/vize_patina/src/linter/engine/sfc/facade/tests/callback_order.rs",
+        "sourceSha256": "2bda58c9e3a9a2f8e6b86e3b0535d0595fc21458ba519000ae19c5f71bbfbcc1",
+        "bodySha256": "d23bbc0007b60bd9a058dcbbc9adf7e5614e7d330039a17c18337d7c397e790f",
+        "attributes": [
+          "#[test]"
+        ],
+        "ignored": false
+      },
+      {
+        "name": "linter::engine::sfc::facade::tests::callback_order::callback_order_preserves_comment_producers_between_real_visits",
+        "path": "crates/vize_patina/src/linter/engine/sfc/facade/tests/callback_order.rs",
+        "sourceSha256": "2bda58c9e3a9a2f8e6b86e3b0535d0595fc21458ba519000ae19c5f71bbfbcc1",
+        "bodySha256": "69e401d2508544a6c12e325a11433ba7b75e6e9fd02e69127fd173f4bca31c59",
+        "attributes": [
+          "#[test]"
+        ],
+        "ignored": false
+      },
+      {
+        "name": "markup::batch::scoped_tests::scoped_population_keeps_every_traversal_rank_and_reads_metadata_once",
+        "path": "crates/vize_patina/src/markup/batch/scoped_tests.rs",
+        "sourceSha256": "ab7dd7207a8685910fea61dc9ab78cc90289800d46753f9e572564a19b9b7560",
+        "bodySha256": "f7b60cb1f9c3ddb0e02abae4b5e854293a1992382774d77bdcd6688492a784ce",
+        "attributes": [
+          "#[test]"
+        ],
+        "ignored": false
+      },
+      {
+        "name": "markup::batch::scoped_tests::scoped_population_preserves_custom_rule_spills_without_a_fixed_rule_limit",
+        "path": "crates/vize_patina/src/markup/batch/scoped_tests.rs",
+        "sourceSha256": "ab7dd7207a8685910fea61dc9ab78cc90289800d46753f9e572564a19b9b7560",
+        "bodySha256": "e0ee26e71e3cbf732197c783cf36b5b54e0476adb9525c07ddf99f8d9d9b3dda",
+        "attributes": [
+          "#[test]"
+        ],
+        "ignored": false
+      },
+      {
+        "name": "markup::batch::scoped_tests::scoped_document_walk_keeps_full_result_fields_and_public_json",
+        "path": "crates/vize_patina/src/markup/batch/scoped_tests.rs",
+        "sourceSha256": "ab7dd7207a8685910fea61dc9ab78cc90289800d46753f9e572564a19b9b7560",
+        "bodySha256": "dc6d6bfc2c626d66f626802dddc2ea49fa0322baacd771c299fb0253e09fa44a",
+        "attributes": [
+          "#[test]"
+        ],
+        "ignored": false
+      },
+      {
+        "name": "markup::batch::scoped_tests::scoped_empty_batch_calls_once_and_can_return_an_owned_result",
+        "path": "crates/vize_patina/src/markup/batch/scoped_tests.rs",
+        "sourceSha256": "ab7dd7207a8685910fea61dc9ab78cc90289800d46753f9e572564a19b9b7560",
+        "bodySha256": "953e838ff6341457a81b04ccbad204f2a09c40c3764bc16fcc26954114a07be7",
+        "attributes": [
+          "#[test]"
+        ],
+        "ignored": false
+      }
+    ],
+    "positiveSha256": "0f322a0c2b438c652ab7203f89da736e19c8b5b0063bceb52f4a04d509b5cf19",
+    "negativeSha256": "32cec2bb4cc9e5e52e38f56b3da3c72476c9eccb5d4a399c101859bc8ce51540",
+    "expectedCode": "E0521",
+    "noIgnoredCredit": true
+  },
+  "driverFiles": [
+    {
+      "path": "tools/benchmarks/scripts/patina-scoped-correctness.ts",
+      "sha256": "a3f1c60e7d8426f2b24412a913f2bd3fc5471a0dd9d8f98672e1c5eb12dc12a3"
+    },
+    {
+      "path": "tools/benchmarks/scripts/patina-scoped-correctness-contracts.json",
+      "sha256": "dd129195c14151256ff77f5712b4de69cc3d2667dba3626d28c1e172228679e9"
+    },
+    {
+      "path": "tools/benchmarks/scripts/patina-scoped-correctness-tsconfig.json",
+      "sha256": "eda63f3a75aa722a43bdcd7fbd8ee1c5a72fbaaab5d434d4fa69e0875c1a32b1"
+    },
+    {
+      "path": "tools/benchmarks/scripts/patina-scoped-budget.ts",
+      "sha256": "039c73b94f6ece8c0079edb9ca28d381ae7424e41e06f2e64b68541d404f840a"
+    },
+    {
+      "path": "tools/benchmarks/scripts/patina-scoped-budget.test.ts",
+      "sha256": "aff94f2e4309da18a9ae3a7de7e9107c414164bbe132f63e5fe79ed5c23955db"
+    },
+    {
+      "path": "tools/benchmarks/scripts/l2-text-custody.ts",
+      "sha256": "388c5a5d3a55234a4abe5633133975a99b38f4a8924a444fceb5a6500a0d73e7"
+    },
+    {
+      "path": "tools/benchmarks/scripts/l2-text-custody-contracts.json",
+      "sha256": "3409ac13cf21c78da98ba8d058904a097af8aa624992ad6d3db27659953951df"
+    },
+    {
+      "path": "tools/benchmarks/scripts/fixtures/l2-closed-header-private-0ac-rust-1.100.jsonl",
+      "sha256": "eae834a0fbea3cec8fa30387784028f03f1e0e400cd45d232f5b9108e8f2854d"
+    },
+    {
+      "path": "tools/benchmarks/scripts/patina-command.ts",
+      "sha256": "a39b9f19dd25cde871436108bf939a694e163527fcd65a5b6f28b192743a09da"
+    },
+    {
+      "path": "tools/benchmarks/scripts/patina-command-worker.ts",
+      "sha256": "e794c16f1d77a88ed3aec59cfdeab6ff1b3e3317fafb510379211f3b76170837"
+    },
+    {
+      "path": "tools/benchmarks/scripts/patina-command-child.ts",
+      "sha256": "c7248e5097cafae1d664d272b78b25b686d7c337fecbe7cb7ed138686dcfba19"
+    },
+    {
+      "path": "tools/benchmarks/scripts/patina-command.test.ts",
+      "sha256": "5fb833b24fbe0ab3ccd5004248c9f1f659880fc6730aa7da221cf78bb162d8f3"
+    },
+    {
+      "path": "tools/benchmarks/scripts/patina-profile-support.ts",
+      "sha256": "467634b10b635e6272c9c2961be90efb51b09d306e71e359a83ecbaac2b79973"
+    },
+    {
+      "path": "tools/benchmarks/scripts/patina-profile-support.test.ts",
+      "sha256": "278d041c86cc0944e05b587e00416818ae31137e54d14e7821aaa36555c9d05c"
+    },
+    {
+      "path": "tools/benchmarks/scripts/l2-text-custody-tsconfig.json",
+      "sha256": "9a5c77565b10b0950455ddaeee11d31af5c60dcec02b213c69579741ded1a4fa"
+    },
+    {
+      "path": ".github/workflows/patina-entity-correctness.yml",
+      "sha256": "bcd8b2f22415d222fcfa1eb5f78bff7a307317bb3a517ef11052db5881702429"
+    },
+    {
+      "path": ".github/actions/qualify-patina-observers/action.yml",
+      "sha256": "b21bf899cffc59aa28cbf7625dffc98df3a3c4af384d684f4f17f090225a608a"
+    }
+  ]
+}

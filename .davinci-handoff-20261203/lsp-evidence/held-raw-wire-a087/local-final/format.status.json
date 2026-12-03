@@ -1,0 +1,23 @@
+{
+  "command": {
+    "name": "format",
+    "executable": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/node_modules/.bin/oxfmt",
+    "argv": [
+      "--check",
+      "/private/tmp/vize-lsp-raw-wire-adapter-20261203/raw-wire.ts",
+      "/private/tmp/vize-lsp-raw-wire-adapter-20261203/raw-wire.test.ts",
+      "/private/tmp/vize-lsp-raw-wire-adapter-20261203/compose-raw.ts",
+      "/private/tmp/vize-lsp-raw-wire-adapter-20261203/validate-local.ts",
+      "/private/tmp/vize-lsp-raw-wire-adapter-20261203/source/tests/tooling/support/lsp/session-observation.ts",
+      "/private/tmp/vize-lsp-raw-wire-adapter-20261203/source/tests/tooling/support/lsp/session-raw-capture.ts",
+      "/private/tmp/vize-lsp-raw-wire-adapter-20261203/source/tests/tooling/lsp-session-raw-capture.test.ts",
+      "/private/tmp/vize-lsp-raw-wire-adapter-20261203/tsconfig.json"
+    ],
+    "cwd": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues"
+  },
+  "startedAtMs": 1796267550705,
+  "finishedAtMs": 1796267550828,
+  "status": 0,
+  "signal": null,
+  "error": null
+}

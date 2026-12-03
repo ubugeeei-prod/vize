@@ -1,0 +1,539 @@
+{
+  "source": "84748875ab04d3cf114faa33335ebf8f6f8e4150",
+  "registryPath": "tests/_fixtures/vue-ecosystem-fixtures.json",
+  "registrySha256": "bbbf7b840a668322d2e40aca5a2f831407af737e888731b36bff15b735864237",
+  "entireOriginalProjectRows": [
+    {
+      "id": "hoppscotch",
+      "displayName": "Hoppscotch",
+      "kind": "application",
+      "fixturePath": "tests/_fixtures/_git/hoppscotch",
+      "repository": "https://github.com/hoppscotch/hoppscotch",
+      "revision": "1acb8a3a7581e4db32ba0d529170c4669a2e1053",
+      "license": {
+        "spdx": "MIT",
+        "files": [
+          "LICENSE"
+        ]
+      },
+      "vueGlobs": [
+        "packages/**/*.vue"
+      ],
+      "tsconfig": "packages/hoppscotch-common/tsconfig.json",
+      "coverage": [
+        "compiler",
+        "linter",
+        "typechecker",
+        "formatter",
+        "syntax-highlighter",
+        "lsp"
+      ],
+      "diff": "e2e-vrt",
+      "typecheckPerformance": {
+        "enabled": true,
+        "compareTo": "vue-tsc",
+        "packageManager": "pnpm",
+        "packageManagerVersion": "10.34.2",
+        "lockfile": "pnpm-lock.yaml",
+        "baseline": {
+          "inputOverlays": [
+            {
+              "source": "tests/_fixtures/typecheck-inputs/hoppscotch/backend-schema.gql",
+              "target": "gql-gen/backend-schema.gql",
+              "sha256": "cf6f69051eb11b7e6031522511b975da9073edc2299b94d5e19c13f72286e142"
+            }
+          ],
+          "tsconfig": "packages/hoppscotch-common/tsconfig.json",
+          "prepare": [
+            [
+              "pnpm",
+              "--filter",
+              "@hoppscotch/common",
+              "run",
+              "gql-codegen"
+            ],
+            [
+              "pnpm",
+              "--filter",
+              "@hoppscotch/codemirror-lang-graphql",
+              "prepare"
+            ],
+            [
+              "pnpm",
+              "--filter",
+              "@hoppscotch/data",
+              "run",
+              "build:code"
+            ],
+            [
+              "pnpm",
+              "--filter",
+              "@hoppscotch/data",
+              "run",
+              "build:decl"
+            ],
+            [
+              "pnpm",
+              "--filter",
+              "@hoppscotch/js-sandbox",
+              "build"
+            ],
+            [
+              "pnpm",
+              "--filter",
+              "@hoppscotch/kernel",
+              "run",
+              "build:code"
+            ],
+            [
+              "pnpm",
+              "--filter",
+              "@hoppscotch/kernel",
+              "run",
+              "build:decl"
+            ]
+          ],
+          "excludedInputs": [
+            {
+              "path": "packages/hoppscotch-common/src/types/post-request.d.ts",
+              "reason": "Imported with ?raw as Monaco editor text; the pinned upstream bytes contain an unmatched namespace close and are not a Vize-requested program input.",
+              "sha256": "fdb91805ae8d684329e03af828f49d2b1d29f88ac3c906a33016fdc4d000d9ab"
+            }
+          ]
+        },
+        "hangTimeoutMs": 2400000,
+        "corpusGlobs": [
+          "packages/hoppscotch-common/src/**/*.vue"
+        ],
+        "maxFalsePositiveRatio": 0.05,
+        "maxFalseNegativeRatio": 0.05
+      },
+      "lspAuthoredOracle": {
+        "templateBinding": {
+          "file": "packages/hoppscotch-common/src/components/app/Markdown.vue",
+          "symbol": "classes",
+          "usageAnchor": ":class=\"classes\"",
+          "declarationAnchor": "const classes = computed(() => {",
+          "hoverContains": [
+            "const classes: string"
+          ],
+          "renameTo": "__vizeRenamedClasses"
+        },
+        "componentBoundary": {
+          "importerFile": "packages/hoppscotch-common/src/components/graphql/Directives.vue",
+          "componentFile": "packages/hoppscotch-common/src/components/graphql/ExplorerSection.vue",
+          "tagName": "ExplorerSection",
+          "tagAnchor": "<ExplorerSection ",
+          "completionItemCount": 37,
+          "completionItems": [
+            {
+              "label": "v-if",
+              "rank": 0
+            },
+            {
+              "label": "v-else-if",
+              "rank": 1
+            },
+            {
+              "label": "v-else",
+              "rank": 2
+            },
+            {
+              "label": "v-for",
+              "rank": 3
+            },
+            {
+              "label": "v-on",
+              "rank": 4
+            },
+            {
+              "label": "v-bind",
+              "rank": 5
+            },
+            {
+              "label": "v-model",
+              "rank": 6
+            },
+            {
+              "label": "v-slot",
+              "rank": 7
+            },
+            {
+              "label": "v-show",
+              "rank": 8
+            },
+            {
+              "label": "v-pre",
+              "rank": 9
+            },
+            {
+              "label": "v-once",
+              "rank": 10
+            },
+            {
+              "label": "v-memo",
+              "rank": 11
+            },
+            {
+              "label": "v-cloak",
+              "rank": 12
+            },
+            {
+              "label": "v-text",
+              "rank": 13
+            },
+            {
+              "label": "v-html",
+              "rank": 14
+            },
+            {
+              "label": "@",
+              "rank": 15
+            },
+            {
+              "label": ":",
+              "rank": 16
+            },
+            {
+              "label": "#",
+              "rank": 17
+            },
+            {
+              "label": "@click",
+              "rank": 18
+            },
+            {
+              "label": "@input",
+              "rank": 19
+            },
+            {
+              "label": "@change",
+              "rank": 20
+            },
+            {
+              "label": "@submit",
+              "rank": 21
+            },
+            {
+              "label": "@keydown",
+              "rank": 22
+            },
+            {
+              "label": "@keyup",
+              "rank": 23
+            },
+            {
+              "label": "@focus",
+              "rank": 24
+            },
+            {
+              "label": "@blur",
+              "rank": 25
+            },
+            {
+              "label": "@mouseenter",
+              "rank": 26
+            },
+            {
+              "label": "@mouseleave",
+              "rank": 27
+            },
+            {
+              "label": "id",
+              "rank": 28
+            },
+            {
+              "label": "class",
+              "rank": 29
+            },
+            {
+              "label": "style",
+              "rank": 30
+            },
+            {
+              "label": "role",
+              "rank": 31
+            },
+            {
+              "label": "tabindex",
+              "rank": 32
+            },
+            {
+              "label": "aria-label",
+              "rank": 33
+            },
+            {
+              "label": "ref",
+              "rank": 34
+            },
+            {
+              "label": "key",
+              "rank": 35
+            },
+            {
+              "label": "title",
+              "rank": 36
+            }
+          ],
+          "dependencyEdit": {
+            "anchor": "  title: ExplorerSectionTitle\n",
+            "replacement": "  title: ExplorerSectionTitle\n  vizeOracleProbe?: boolean\n",
+            "completionLabel": "vize-oracle-probe"
+          }
+        },
+        "fileLifecycle": {
+          "copiedFile": "packages/hoppscotch-common/src/components/graphql/$OracleExplorerSection.vue",
+          "renamedFile": "packages/hoppscotch-common/src/components/graphql/$OracleRenamedExplorerSection.vue",
+          "originalImportSpecifier": "./ExplorerSection.vue",
+          "copiedImportSpecifier": "./$OracleExplorerSection.vue",
+          "renamedImportSpecifier": "./$OracleRenamedExplorerSection.vue",
+          "requireDeletedImportDiagnostic": false,
+          "markerInsertionAnchor": "<script setup lang=\"ts\">\n",
+          "markerSymbol": "__vizeHoppscotchExplorerSectionMarker__"
+        }
+      }
+    },
+    {
+      "id": "primevue-showcase",
+      "displayName": "PrimeVue Showcase",
+      "kind": "component-library",
+      "fixturePath": "tests/_fixtures/_git/primevue",
+      "repository": "https://github.com/primefaces/primevue",
+      "revision": "d4374cb7c1267f35eba7cee5d0a266f50ca8ec84",
+      "license": {
+        "spdx": "MIT",
+        "files": [
+          "LICENSE.md"
+        ]
+      },
+      "vueGlobs": [
+        "apps/showcase/**/*.vue"
+      ],
+      "tsconfig": "apps/showcase/tsconfig.json",
+      "coverage": [
+        "compiler",
+        "linter",
+        "typechecker",
+        "formatter",
+        "syntax-highlighter",
+        "lsp"
+      ],
+      "diff": "curator-compare",
+      "lspAuthoredOracle": {
+        "templateBinding": {
+          "file": "apps/showcase/components/doc/DocCopyMarkdown.vue",
+          "symbol": "menuItems",
+          "usageAnchor": ":model=\"menuItems\"",
+          "declarationAnchor": "menuItems: [",
+          "hoverContains": [
+            "menuItems"
+          ],
+          "renameTo": "__vizePrimeVueShowcaseMenuItems"
+        },
+        "componentBoundary": {
+          "importerFile": "apps/showcase/components/doc/DocComponent.vue",
+          "componentFile": "apps/showcase/components/doc/DocCopyMarkdown.vue",
+          "tagName": "DocCopyMarkdown",
+          "tagAnchor": "                            <DocCopyMarkdown ",
+          "completionItemCount": 39,
+          "completionItems": [
+            {
+              "label": "v-if",
+              "rank": 0
+            },
+            {
+              "label": "v-else-if",
+              "rank": 1
+            },
+            {
+              "label": "v-else",
+              "rank": 2
+            },
+            {
+              "label": "v-for",
+              "rank": 3
+            },
+            {
+              "label": "v-on",
+              "rank": 4
+            },
+            {
+              "label": "v-bind",
+              "rank": 5
+            },
+            {
+              "label": "v-model",
+              "rank": 6
+            },
+            {
+              "label": "v-slot",
+              "rank": 7
+            },
+            {
+              "label": "v-show",
+              "rank": 8
+            },
+            {
+              "label": "v-pre",
+              "rank": 9
+            },
+            {
+              "label": "v-once",
+              "rank": 10
+            },
+            {
+              "label": "v-memo",
+              "rank": 11
+            },
+            {
+              "label": "v-cloak",
+              "rank": 12
+            },
+            {
+              "label": "v-text",
+              "rank": 13
+            },
+            {
+              "label": "v-html",
+              "rank": 14
+            },
+            {
+              "label": "@",
+              "rank": 15
+            },
+            {
+              "label": ":",
+              "rank": 16
+            },
+            {
+              "label": "#",
+              "rank": 17
+            },
+            {
+              "label": "@click",
+              "rank": 18
+            },
+            {
+              "label": "@input",
+              "rank": 19
+            },
+            {
+              "label": "@change",
+              "rank": 20
+            },
+            {
+              "label": "@submit",
+              "rank": 21
+            },
+            {
+              "label": "@keydown",
+              "rank": 22
+            },
+            {
+              "label": "@keyup",
+              "rank": 23
+            },
+            {
+              "label": "@focus",
+              "rank": 24
+            },
+            {
+              "label": "@blur",
+              "rank": 25
+            },
+            {
+              "label": "@mouseenter",
+              "rank": 26
+            },
+            {
+              "label": "@mouseleave",
+              "rank": 27
+            },
+            {
+              "label": "id",
+              "rank": 28
+            },
+            {
+              "label": "class",
+              "rank": 29
+            },
+            {
+              "label": "style",
+              "rank": 30
+            },
+            {
+              "label": "title",
+              "rank": 31
+            },
+            {
+              "label": "role",
+              "rank": 32
+            },
+            {
+              "label": "tabindex",
+              "rank": 33
+            },
+            {
+              "label": "aria-label",
+              "rank": 34
+            },
+            {
+              "label": "ref",
+              "rank": 35
+            },
+            {
+              "label": "key",
+              "rank": 36
+            },
+            {
+              "label": "doc-type",
+              "rank": 37
+            },
+            {
+              "label": "component-name",
+              "rank": 38
+            }
+          ],
+          "dependencyEdit": {
+            "anchor": "        docType: {\n            type: String,\n            default: 'component'\n        }\n",
+            "replacement": "        docType: {\n            type: String,\n            default: 'component'\n        },\n        vizeOracleProbe: {\n            type: Boolean,\n            default: false\n        }\n",
+            "completionLabel": "vize-oracle-probe"
+          }
+        },
+        "fileLifecycle": {
+          "copiedFile": "apps/showcase/components/doc/$OracleDocCopyMarkdown.vue",
+          "renamedFile": "apps/showcase/components/doc/$OracleRenamedDocCopyMarkdown.vue",
+          "originalImportSpecifier": "./DocCopyMarkdown.vue",
+          "copiedImportSpecifier": "./$OracleDocCopyMarkdown.vue",
+          "renamedImportSpecifier": "./$OracleRenamedDocCopyMarkdown.vue",
+          "markerInsertionAnchor": "<script>\n",
+          "markerSymbol": "__vizePrimeVueShowcaseFileLifecycleMarker__"
+        }
+      },
+      "typecheckPerformance": {
+        "enabled": true,
+        "compareTo": "vue-tsc",
+        "packageManager": "pnpm",
+        "packageManagerVersion": "9.6.0",
+        "lockfile": "pnpm-lock.yaml",
+        "baseline": {
+          "tsconfig": "apps/showcase/.nuxt/tsconfig.json",
+          "prepare": [
+            "pnpm",
+            "--filter",
+            "showcase",
+            "exec",
+            "nuxt",
+            "prepare"
+          ]
+        },
+        "hangTimeoutMs": 2400000,
+        "corpusGlobs": [
+          "apps/showcase/**/*.vue"
+        ],
+        "maxFalsePositiveRatio": 0.05,
+        "maxFalseNegativeRatio": 0.05
+      }
+    }
+  ]
+}

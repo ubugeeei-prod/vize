@@ -1,0 +1,148 @@
+TAP version 13
+# Subtest: partial FD writes preserve every byte and reject non-progress
+ok 1 - partial FD writes preserve every byte and reject non-progress
+  ---
+  duration_ms: 2.8565
+  type: 'test'
+  ...
+# Subtest: opaque bytes, empty chunks, clocks and nonzero status are retained without product admission
+ok 2 - opaque bytes, empty chunks, clocks and nonzero status are retained without product admission
+  ---
+  duration_ms: 56.689291
+  type: 'test'
+  ...
+# Subtest: actual hook order writes raw bytes and direct status before original listeners; late client cleanup survives
+ok 3 - actual hook order writes raw bytes and direct status before original listeners; late client cleanup survives
+  ---
+  duration_ms: 34.5875
+  type: 'test'
+  ...
+# Subtest: raw FD recording has no original supplemental 16 MiB capture cap
+ok 4 - raw FD recording has no original supplemental 16 MiB capture cap
+  ---
+  duration_ms: 80.907292
+  type: 'test'
+  ...
+# Subtest: capture accepts genuinely short writes for both opaque bytes and chunk metadata
+ok 5 - capture accepts genuinely short writes for both opaque bytes and chunk metadata
+  ---
+  duration_ms: 35.869416
+  type: 'test'
+  ...
+# Subtest: raw write failure stays a capture refusal while the original hook caller proceeds
+ok 6 - raw write failure stays a capture refusal while the original hook caller proceeds
+  ---
+  duration_ms: 21.954958
+  type: 'test'
+  ...
+# Subtest: partial write followed by failure retains the actual prefix and refuses complete custody
+ok 7 - partial write followed by failure retains the actual prefix and refuses complete custody
+  ---
+  duration_ms: 27.046208
+  type: 'test'
+  ...
+# Subtest: retained corruption of client.bin refuses custody and keeps the physical bytes
+ok 8 - retained corruption of client.bin refuses custody and keeps the physical bytes
+  ---
+  duration_ms: 31.933625
+  type: 'test'
+  ...
+# Subtest: retained corruption of chunks.jsonl refuses custody and keeps the physical bytes
+ok 9 - retained corruption of chunks.jsonl refuses custody and keeps the physical bytes
+  ---
+  duration_ms: 31.011417
+  type: 'test'
+  ...
+# Subtest: retained corruption of intent.json refuses custody and keeps the physical bytes
+ok 10 - retained corruption of intent.json refuses custody and keeps the physical bytes
+  ---
+  duration_ms: 37.908167
+  type: 'test'
+  ...
+# Subtest: retained corruption of process-start.json refuses custody and keeps the physical bytes
+ok 11 - retained corruption of process-start.json refuses custody and keeps the physical bytes
+  ---
+  duration_ms: 30.769042
+  type: 'test'
+  ...
+# Subtest: retained corruption of direct-status.json refuses custody and keeps the physical bytes
+ok 12 - retained corruption of direct-status.json refuses custody and keeps the physical bytes
+  ---
+  duration_ms: 29.178959
+  type: 'test'
+  ...
+# Subtest: same-byte replacement of a stream cannot replace original FD identity
+ok 13 - same-byte replacement of a stream cannot replace original FD identity
+  ---
+  duration_ms: 36.799708
+  type: 'test'
+  ...
+# Subtest: raw file mode changes cannot silently alter capture custody
+ok 14 - raw file mode changes cannot silently alter capture custody
+  ---
+  duration_ms: 26.030542
+  type: 'test'
+  ...
+# Subtest: fresh directory and raw FD permissions are retained
+ok 15 - fresh directory and raw FD permissions are retained
+  ---
+  duration_ms: 21.987292
+  type: 'test'
+  ...
+# Subtest: symlink substitution refuses raw custody without following the link
+ok 16 - symlink substitution refuses raw custody without following the link
+  ---
+  duration_ms: 34.942917
+  type: 'test'
+  ...
+# Subtest: hash deadline exhaustion retains raw/status and fails without an unbounded stream read
+ok 17 - hash deadline exhaustion retains raw/status and fails without an unbounded stream read
+  ---
+  duration_ms: 31.003083
+  type: 'test'
+  ...
+# Subtest: observer failure ledger independently refuses otherwise exact raw custody
+ok 18 - observer failure ledger independently refuses otherwise exact raw custody
+  ---
+  duration_ms: 21.939375
+  type: 'test'
+  ...
+# Subtest: premature seal leaves descriptors alive until actual close and original settlement
+ok 19 - premature seal leaves descriptors alive until actual close and original settlement
+  ---
+  duration_ms: 35.129125
+  type: 'test'
+  ...
+# Subtest: missing actual spawn and nonmonotonic/post-close pipe events cannot qualify
+ok 20 - missing actual spawn and nonmonotonic/post-close pipe events cannot qualify
+  ---
+  duration_ms: 47.887542
+  type: 'test'
+  ...
+# Subtest: spawn failure evidence preserves primitive error and null PID/direct status without success credit
+ok 21 - spawn failure evidence preserves primitive error and null PID/direct status without success credit
+  ---
+  duration_ms: 27.129583
+  type: 'test'
+  ...
+# Subtest: process-error corruption also refuses otherwise exact raw custody
+ok 22 - process-error corruption also refuses otherwise exact raw custody
+  ---
+  duration_ms: 29.919875
+  type: 'test'
+  ...
+# Subtest: fresh physical directory is mandatory and original files are never overwritten
+ok 23 - fresh physical directory is mandatory and original files are never overwritten
+  ---
+  duration_ms: 1.562708
+  type: 'test'
+  ...
+1..23
+# tests 23
+# suites 0
+# pass 23
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 915.646958

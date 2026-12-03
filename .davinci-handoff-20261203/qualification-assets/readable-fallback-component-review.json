@@ -1,0 +1,219 @@
+{
+  "schema": "vize.readable-fallback-component-review.v1",
+  "worktree": "/private/tmp/vize-functional-props-safe-campaign-driver-20261203",
+  "api": "retainReadableFallback(roots:string[],base:string,destination:string,deadlineMs:number):ReadableFallback",
+  "owned": [
+    {
+      "file": ".github/actions/qualify-normal-observer/readable-fallback.ts",
+      "sha256": "ad23922e58333628e93c7160bedce1435589b1d48f2da48f313a1560d8285cbd",
+      "lines": 335
+    },
+    {
+      "file": ".qualification/functional-props/test-observer-budget.ts",
+      "sha256": "833dd76e12ed87b9bf9ad268c69a0fcbd79a9591c74aebf8291391f04bc5db23",
+      "lines": 495
+    }
+  ],
+  "contextSha256": {
+    ".github/actions/qualify-normal-observer/readable-fallback.ts": "ad23922e58333628e93c7160bedce1435589b1d48f2da48f313a1560d8285cbd",
+    ".qualification/functional-props/test-observer-budget.ts": "833dd76e12ed87b9bf9ad268c69a0fcbd79a9591c74aebf8291391f04bc5db23",
+    ".github/actions/qualify-normal-observer/budget.ts": "3ed643d57f90eb0701e1862ad10ce8c0643ac19f2a32ba297f0ac6313ecee80d",
+    ".github/actions/qualify-normal-observer/archive.ts": "8d16584d456e9689096238744f2a36f2f9fca61e38687e23f97e3a449f727cc3",
+    ".github/actions/qualify-normal-observer/command.ts": "b8bbc317472a0ffc5ac1ada6061e7397bd228af5232ec3b1cbad3c3921c1505d",
+    ".github/actions/qualify-normal-observer/owned-process-group.ts": "91c654d1bc3a5c2f6113f9a46c6158cb21760dfc8b3def36680db15ba46a8123"
+  },
+  "sourceStableAcrossFinalChecks": true,
+  "strictTypeScript": true,
+  "format": true,
+  "testNames": [
+    "component budget rejects foreign run profile source owner and every altered deadline",
+    "component creation ledger requires exact selected path type and one fresh transition",
+    "physical strict tar keeps complete bytes original roots and explicit never-created omissions",
+    "missing created root is refused by real tar while readable partial data and failures survive",
+    "corrupt or foreign archive ledger refuses before admission and retains readable original data",
+    "physical read denial refuses strict custody without hiding later readable archive members",
+    "missing tar retains raw launch status failure metadata and all original readable roots"
+  ],
+  "tests": 7,
+  "pass": 7,
+  "fail": 0,
+  "skip": 0,
+  "cancel": 0,
+  "rawControlRoot": "/tmp/vize-normal-readable-fallback-final-controls-20261203",
+  "fallbackManifests": [
+    {
+      "file": "/tmp/vize-normal-readable-fallback-final-controls-20261203/budget-extra-key-lJkfC5/safe-functional-upload/readable-fallback.json",
+      "sha256": "4dc2f76e474f3aad7005c08bc0a00b09d5c0a56af0c3de4664b91e28fd2f4cd6",
+      "files": 3,
+      "attempts": 75,
+      "deadlineExhausted": false
+    },
+    {
+      "file": "/tmp/vize-normal-readable-fallback-final-controls-20261203/budget-foreign-path-SZ9Z3H/safe-functional-upload/readable-fallback.json",
+      "sha256": "751950ccbd482f7c532cdfb987b969babbab0b87625c556e4475551b427c7cdf",
+      "files": 3,
+      "attempts": 75,
+      "deadlineExhausted": false
+    },
+    {
+      "file": "/tmp/vize-normal-readable-fallback-final-controls-20261203/budget-invalid-json-QQul4M/safe-functional-upload/readable-fallback.json",
+      "sha256": "bca085cfe1ceeaef98f356a28dfccc307c15d8383b719a76e47b55b5f7173aee",
+      "files": 3,
+      "attempts": 75,
+      "deadlineExhausted": false
+    },
+    {
+      "file": "/tmp/vize-normal-readable-fallback-final-controls-20261203/budget-missing-created-h03eLk/safe-functional-upload/readable-fallback.json",
+      "sha256": "b00f80744b8e2b6309a544481529c31a393a40ae6d1a321bb6b913bdc36e72f0",
+      "files": 3,
+      "attempts": 75,
+      "deadlineExhausted": false
+    },
+    {
+      "file": "/tmp/vize-normal-readable-fallback-final-controls-20261203/budget-missing-tar-Vp07zN/safe-functional-upload/readable-fallback.json",
+      "sha256": "185649cc82d2a72622c1a240685213481c9f960b30d07e3f1a9451db10e06a7a",
+      "files": 3,
+      "attempts": 75,
+      "deadlineExhausted": false
+    },
+    {
+      "file": "/tmp/vize-normal-readable-fallback-final-controls-20261203/budget-read-denial-Ouxxdn/safe-functional-upload/readable-fallback.json",
+      "sha256": "904056587ee024edadb334f6d77f279dd8f068accb04e427a983449838c8a508",
+      "files": 3,
+      "attempts": 80,
+      "deadlineExhausted": false
+    }
+  ],
+  "allRetainedFilesIndependentlyHashed": [
+    {
+      "path": "/private/tmp/vize-normal-readable-fallback-final-controls-20261203/budget-extra-key-lJkfC5/safe-functional-upload/readable-fallback/safe-functional-observer-budget/budget.json",
+      "bytes": 2099,
+      "sha256": "2d3fe317f8b134c8808950bfc15ea6217bf96e447bb22c9135e78cfa88bb775b",
+      "complete": true
+    },
+    {
+      "path": "/private/tmp/vize-normal-readable-fallback-final-controls-20261203/budget-extra-key-lJkfC5/safe-functional-upload/readable-fallback/safe-functional-observer-budget/creation-ledger.json",
+      "bytes": 611,
+      "sha256": "28dd348b1d1b984adb39c02accf1e1e837d143452889533dfb31c677d9859da3",
+      "complete": true
+    },
+    {
+      "path": "/private/tmp/vize-normal-readable-fallback-final-controls-20261203/budget-extra-key-lJkfC5/safe-functional-upload/readable-fallback/safe-functional-build-evidence/readable.txt",
+      "bytes": 37,
+      "sha256": "9c75f311b2de74e71674270b6b3b5324100b49e71a26375a351f7c23e563b23f",
+      "complete": true
+    },
+    {
+      "path": "/private/tmp/vize-normal-readable-fallback-final-controls-20261203/budget-foreign-path-SZ9Z3H/safe-functional-upload/readable-fallback/safe-functional-observer-budget/budget.json",
+      "bytes": 2114,
+      "sha256": "462da7435420fe887b51c6fc069853a1bd58f800ff9a2d150e033b02dae28b60",
+      "complete": true
+    },
+    {
+      "path": "/private/tmp/vize-normal-readable-fallback-final-controls-20261203/budget-foreign-path-SZ9Z3H/safe-functional-upload/readable-fallback/safe-functional-observer-budget/creation-ledger.json",
+      "bytes": 564,
+      "sha256": "47e0c1909311532c5559b2aece1a88a0d6fdf0c9fb40fa5be668608a60dc3024",
+      "complete": true
+    },
+    {
+      "path": "/private/tmp/vize-normal-readable-fallback-final-controls-20261203/budget-foreign-path-SZ9Z3H/safe-functional-upload/readable-fallback/safe-functional-build-evidence/readable.txt",
+      "bytes": 37,
+      "sha256": "9c75f311b2de74e71674270b6b3b5324100b49e71a26375a351f7c23e563b23f",
+      "complete": true
+    },
+    {
+      "path": "/private/tmp/vize-normal-readable-fallback-final-controls-20261203/budget-invalid-json-QQul4M/safe-functional-upload/readable-fallback/safe-functional-observer-budget/budget.json",
+      "bytes": 2114,
+      "sha256": "1b3280e05c7440fc22119b302a8c3d3e29b5027dfdc80db257854e1e026cf8fc",
+      "complete": true
+    },
+    {
+      "path": "/private/tmp/vize-normal-readable-fallback-final-controls-20261203/budget-invalid-json-QQul4M/safe-functional-upload/readable-fallback/safe-functional-observer-budget/creation-ledger.json",
+      "bytes": 9,
+      "sha256": "69cb18c1151284aa03aa4e6840be1940f366267b30a7e9a64330cd76c68d8bb4",
+      "complete": true
+    },
+    {
+      "path": "/private/tmp/vize-normal-readable-fallback-final-controls-20261203/budget-invalid-json-QQul4M/safe-functional-upload/readable-fallback/safe-functional-build-evidence/readable.txt",
+      "bytes": 37,
+      "sha256": "9c75f311b2de74e71674270b6b3b5324100b49e71a26375a351f7c23e563b23f",
+      "complete": true
+    },
+    {
+      "path": "/private/tmp/vize-normal-readable-fallback-final-controls-20261203/budget-missing-created-h03eLk/safe-functional-upload/readable-fallback/safe-functional-observer-budget/budget.json",
+      "bytes": 2129,
+      "sha256": "f5993437c183b9b8157e22b4dd1ee9e00103df67d68157631762788c323f9c4e",
+      "complete": true
+    },
+    {
+      "path": "/private/tmp/vize-normal-readable-fallback-final-controls-20261203/budget-missing-created-h03eLk/safe-functional-upload/readable-fallback/safe-functional-observer-budget/creation-ledger.json",
+      "bytes": 564,
+      "sha256": "763463d85f5c09f1732db85963e3915269fab6d6e58bc4b4f2c7c54ceb370898",
+      "complete": true
+    },
+    {
+      "path": "/private/tmp/vize-normal-readable-fallback-final-controls-20261203/budget-missing-created-h03eLk/safe-functional-upload/readable-fallback/safe-functional-build-evidence/readable.txt",
+      "bytes": 37,
+      "sha256": "9c75f311b2de74e71674270b6b3b5324100b49e71a26375a351f7c23e563b23f",
+      "complete": true
+    },
+    {
+      "path": "/private/tmp/vize-normal-readable-fallback-final-controls-20261203/budget-missing-tar-Vp07zN/safe-functional-upload/readable-fallback/safe-functional-observer-budget/budget.json",
+      "bytes": 2109,
+      "sha256": "5cc9c8b0c2712516a20726362bf5b552d4b1d524c623d095299b7a51d17566bf",
+      "complete": true
+    },
+    {
+      "path": "/private/tmp/vize-normal-readable-fallback-final-controls-20261203/budget-missing-tar-Vp07zN/safe-functional-upload/readable-fallback/safe-functional-observer-budget/creation-ledger.json",
+      "bytes": 553,
+      "sha256": "e4c15a777786fae2a3fc9be222439515a74d0ecd724d28533cf48c36dff91d9c",
+      "complete": true
+    },
+    {
+      "path": "/private/tmp/vize-normal-readable-fallback-final-controls-20261203/budget-missing-tar-Vp07zN/safe-functional-upload/readable-fallback/safe-functional-build-evidence/readable.txt",
+      "bytes": 37,
+      "sha256": "9c75f311b2de74e71674270b6b3b5324100b49e71a26375a351f7c23e563b23f",
+      "complete": true
+    },
+    {
+      "path": "/private/tmp/vize-normal-readable-fallback-final-controls-20261203/budget-read-denial-Ouxxdn/safe-functional-upload/readable-fallback/safe-functional-observer-budget/budget.json",
+      "bytes": 2109,
+      "sha256": "bc5cae81a6e765c2ba51cdd6593351d10cf649f1ab58b2cc31247707a13b4708",
+      "complete": true
+    },
+    {
+      "path": "/private/tmp/vize-normal-readable-fallback-final-controls-20261203/budget-read-denial-Ouxxdn/safe-functional-upload/readable-fallback/safe-functional-observer-budget/creation-ledger.json",
+      "bytes": 553,
+      "sha256": "44d0a8b29f5b487ba0a5c4db29ce8180fbb8b0c8e170382693a8c7e2cbe43d05",
+      "complete": true
+    },
+    {
+      "path": "/private/tmp/vize-normal-readable-fallback-final-controls-20261203/budget-read-denial-Ouxxdn/safe-functional-upload/readable-fallback/safe-functional-build-evidence/readable.txt",
+      "bytes": 37,
+      "sha256": "9c75f311b2de74e71674270b6b3b5324100b49e71a26375a351f7c23e563b23f",
+      "complete": true
+    }
+  ],
+  "oldFailedSource": {
+    "file": "/tmp/vize-normal-observer-budget-review-20261203/failed-source-0eb9fc1.ts",
+    "sha256": "0eb9fc1b0ac1384a9e89c1e14f033ea4b4567c04e9c0726ebe092ee5a49332e5"
+  },
+  "oldFailureReceipt": {
+    "file": "/tmp/vize-normal-observer-budget-review-20261203/receipt.json",
+    "sha256": "7f071bc3675f64b3b14211ba8dddf7cf4434286b8f78eedbc87d24f175285d5b",
+    "oldFiveAndSixPassRunsUnchanged": true
+  },
+  "causalDistinction": "Strict tar failure remains a refusal. Later readable bytes are independently retained in a fresh raw fallback tree; BSD partial tar is not assumed to contain them. Every fallback manifest is incomplete/unqualified.",
+  "limits": {
+    "componentOnly": true,
+    "initializeBudgetInvoked": false,
+    "nativeBootstrap": false,
+    "corsa": false,
+    "rust": false,
+    "normalPreflight": false,
+    "performance": false,
+    "actions": false,
+    "committed": false,
+    "pushed": false
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "scope": "Source-only test expectation correction; whole executable review pending; no native/compiler/ELF/push/dispatch/performance credit",
+  "source": {
+    "head": "383d0956f7e6e2b3e54221424adfe47d66969965",
+    "tree": "82a62b7786cce47a00517d442401cc28c2581a93",
+    "parent": "2befb5952401231a872aab824c47ad0401b5866e",
+    "changed": [
+      "tests/tooling/tsrx-cli-protocol.test.ts",
+      "tools/benchmarks/tsrx-owned-observer-plan.json"
+    ],
+    "diffSha256": "6ef95f45b7add4189e96b5cee9bdfcc185c8cf28986f5c564f608327cbe3e644",
+    "worktree": "/private/tmp/vize-davinci-tsrx-cli-driver-20261203"
+  },
+  "change": "Exactly one native validation failure preserves the original TypeError. Only test expectation and its prospective plan pin changed; production propagation remains unchanged.",
+  "plan": {
+    "path": "tools/benchmarks/tsrx-owned-observer-plan.json",
+    "sha256": "3ec28b6ba1ff6020c27bb8fcf4e55b5b68dc824687b63597dfd617e9371b744c",
+    "basePlanSha256": "31cc4c70d0a85305400a362bf8baec5dcccd761ece165c8a000ab2305a45f29a"
+  },
+  "validation": {
+    "node": "v24.14.0",
+    "target": {
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "skip": 0,
+      "cancelled": 0,
+      "scope": "platform-independent tiny marker-only native JSON UTF8 control on Mac; malformed+valid sibling retained before refusal"
+    },
+    "local88": {
+      "tests": 88,
+      "pass": 88,
+      "fail": 0,
+      "skip": 0,
+      "cancelled": 0
+    },
+    "strictTs6": "same complete18-entry strict/noUnused source closure passed",
+    "format": "oxfmt check1file passed",
+    "diffCheck": 0,
+    "fullHostedLinux91": "UNRUN; two Linux raw-stream cases remain unexecuted; old2bef targeted failure remains immutable"
+  },
+  "physicalMarkerCacheRootsPreserved": [
+    "/private/var/folders/8k/gm2q62k57yb9h1kmw2kf2tzm0000gn/T/vize-observer-cache-3f290025-b4ad-4e22-9978-27457aaad878"
+  ],
+  "evidence": [
+    {
+      "path": "/tmp/vize-tsrx-single-native-utf8-child-20261203/target.stdout.tap",
+      "bytes": 359,
+      "sha256": "0b3417ae731be57e0c567681ee41a35e34d5c0b551edda1ca67b62d7477f76e0"
+    },
+    {
+      "path": "/tmp/vize-tsrx-single-native-utf8-child-20261203/target.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/vize-tsrx-single-native-utf8-child-20261203/local88.stdout.tap",
+      "bytes": 19724,
+      "sha256": "414365f896d80c8a9091994feb4f67472e43f0841b2ca3bd93ec5b8b8655293f"
+    },
+    {
+      "path": "/tmp/vize-tsrx-single-native-utf8-child-20261203/local88.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/vize-tsrx-single-native-utf8-child-20261203/strict.json",
+      "bytes": 1646,
+      "sha256": "e3d3c707304fd6c9fd66af93484ee50733a33264e77980f29b26a17718fb9f8f"
+    },
+    {
+      "path": "/tmp/vize-tsrx-single-native-utf8-child-20261203/strict.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/vize-tsrx-single-native-utf8-child-20261203/strict.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "priorFailure": {
+    "receipt": "/tmp/vize-tsrx-whole-source-review-2bef-20261203/native-utf8-single-error.json",
+    "sha256": "572d03db65bf5c7686a2c4ce80b4faf3a28fe907b9b4adea835aa06bf26bd488",
+    "targetResult": "0/1 expected reproduction at2bef, not erased or reranked"
+  }
+}

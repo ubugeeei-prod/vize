@@ -1,0 +1,11 @@
+{
+  "command": [
+    "/Users/ubugeeei/.vite-plus/js_runtime/node/24.14.0/bin/node",
+    "--input-type=module"
+  ],
+  "exitCode": 0,
+  "programSha256": "843bdaec4c2e266c552584b39d2abe5ba518a7146141810141c090b8b26ac598",
+  "stdoutSha256": "71770383dee10444a274a5d669099f016a236cc425ad7ae40f3df25cc712d547",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "scope": "tiny synthetic cache/controller control only; no compiler/native or actual Vue execution"
+}

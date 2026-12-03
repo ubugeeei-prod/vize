@@ -1,0 +1,1601 @@
+[1m[33mwarning[0m[1m: unused workspace dependency `corsa_runtime`[0m
+   [1m[94m--> [0mCargo.toml:253:1
+    [1m[94m|[0m
+[1m[94m253[0m [1m[94m|[0m corsa_runtime = { package = "corsa_runtime", version = "=2.0.0-beta.5" }
+    [1m[94m|[0m [1m[33m^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mnote[0m: `cargo::unused_workspace_dependencies` is set to `warn` by default
+[1m[96mhelp[0m: consider removing the workspace dependency `corsa_runtime`
+[1m[33mwarning[0m[1m: unused workspace dependency `vize_marquette`[0m
+  [1m[94m--> [0mCargo.toml:80:1
+   [1m[94m|[0m
+[1m[94m80[0m [1m[94m|[0m vize_marquette = { path = "crates/vize_marquette", version = "=0.474.0" }
+   [1m[94m|[0m [1m[33m^^^^^^^^^^^^^^[0m
+   [1m[94m|[0m
+[1m[96mhelp[0m: consider removing the workspace dependency `vize_marquette`
+[1m[33mwarning[0m[1m: unused workspace dependency `vize_vitrine`[0m
+  [1m[94m--> [0mCargo.toml:86:1
+   [1m[94m|[0m
+[1m[94m86[0m [1m[94m|[0m vize_vitrine = { path = "crates/vize_vitrine", default-features = false }
+   [1m[94m|[0m [1m[33m^^^^^^^^^^^^[0m
+   [1m[94m|[0m
+[1m[96mhelp[0m: consider removing the workspace dependency `vize_vitrine`
+[1m[33mwarning[0m: workspace (manifest) generated 3 warnings
+[1m[33mwarning[0m[1m: missing `[lints]` to inherit `[workspace.lints]`[0m
+  [1m[94m--> [0mupstream/forks/oxc_parser/Cargo.toml
+   [1m[94m= [0m[1mnote[0m: `cargo::missing_lints_inheritance` is set to `warn` by default
+[1m[96mhelp[0m: to inherit `workspace.lints, add:
+   [1m[94m|[0m
+[1m[94m65[0m [92m~ [0m# All supporting OXC crates remain at the official pinned revision.
+[1m[94m66[0m [92m+ [lints][0m
+[1m[94m67[0m [92m+ workspace = true[0m
+   [1m[94m|[0m
+[1m[96mhelp[0m: to clarify your intent to not inherit, add:
+   [1m[94m|[0m
+[1m[94m65[0m [92m~ [0m# All supporting OXC crates remain at the official pinned revision.
+[1m[94m66[0m [92m+ [lints][0m
+   [1m[94m|[0m
+[1m[33mwarning[0m: `vize_oxc_parser` (manifest) generated 1 warning
+[1m[33mwarning[0m[1m: missing `[lints]` to inherit `[workspace.lints]`[0m
+  [1m[94m--> [0mupstream/forks/oxlint_html_renderer186/Cargo.toml
+   [1m[94m= [0m[1mnote[0m: `cargo::missing_lints_inheritance` is set to `warn` by default
+[1m[96mhelp[0m: to inherit `workspace.lints, add:
+   [1m[94m|[0m
+[1m[94m17[0m [92m~ [0municode-segmentation.workspace = true
+[1m[94m18[0m [92m+ [lints][0m
+[1m[94m19[0m [92m+ workspace = true[0m
+   [1m[94m|[0m
+[1m[96mhelp[0m: to clarify your intent to not inherit, add:
+   [1m[94m|[0m
+[1m[94m17[0m [92m~ [0municode-segmentation.workspace = true
+[1m[94m18[0m [92m+ [lints][0m
+   [1m[94m|[0m
+[1m[33mwarning[0m: `oxlint_html_renderer186` (manifest) generated 1 warning
+[1m[33mwarning[0m[1m: missing `[lints]` to inherit `[workspace.lints]`[0m
+  [1m[94m--> [0mupstream/forks/parcel_sourcemap/Cargo.toml
+   [1m[94m= [0m[1mnote[0m: `cargo::missing_lints_inheritance` is set to `warn` by default
+[1m[96mhelp[0m: to inherit `workspace.lints, add:
+   [1m[94m|[0m
+[1m[94m41[0m [92m~ [0mjson = ["serde", "serde_json", "base64-simd", "data-url"]
+[1m[94m42[0m [92m+ [lints][0m
+[1m[94m43[0m [92m+ workspace = true[0m
+   [1m[94m|[0m
+[1m[96mhelp[0m: to clarify your intent to not inherit, add:
+   [1m[94m|[0m
+[1m[94m41[0m [92m~ [0mjson = ["serde", "serde_json", "base64-simd", "data-url"]
+[1m[94m42[0m [92m+ [lints][0m
+   [1m[94m|[0m
+[1m[33mwarning[0m: `vize_parcel_sourcemap` (manifest) generated 1 warning
+[1m[33mwarning[0m[1m: missing `[lints]` to inherit `[workspace.lints]`[0m
+   [1m[94m--> [0mupstream/forks/lightningcss/Cargo.toml
+    [1m[94m= [0m[1mnote[0m: `cargo::missing_lints_inheritance` is set to `warn` by default
+[1m[96mhelp[0m: to inherit `workspace.lints, add:
+    [1m[94m|[0m
+[1m[94m212[0m [92m~ [0mpath = "tests/vize_scope_nesting.rs"
+[1m[94m213[0m [92m+ [lints][0m
+[1m[94m214[0m [92m+ workspace = true[0m
+    [1m[94m|[0m
+[1m[96mhelp[0m: to clarify your intent to not inherit, add:
+    [1m[94m|[0m
+[1m[94m212[0m [92m~ [0mpath = "tests/vize_scope_nesting.rs"
+[1m[94m213[0m [92m+ [lints][0m
+    [1m[94m|[0m
+[1m[33mwarning[0m: `vize_lightningcss` (manifest) generated 1 warning
+[1m[33mwarning[0m[1m: missing `[lints]` to inherit `[workspace.lints]`[0m
+  [1m[94m--> [0mupstream/forks/oxc_formatter/Cargo.toml
+   [1m[94m= [0m[1mnote[0m: `cargo::missing_lints_inheritance` is set to `warn` by default
+[1m[96mhelp[0m: to inherit `workspace.lints, add:
+   [1m[94m|[0m
+[1m[94m45[0m [92m~ [0mdetect_code_removal = ["dep:oxc_semantic"]
+[1m[94m46[0m [92m+ [lints][0m
+[1m[94m47[0m [92m+ workspace = true[0m
+   [1m[94m|[0m
+[1m[96mhelp[0m: to clarify your intent to not inherit, add:
+   [1m[94m|[0m
+[1m[94m45[0m [92m~ [0mdetect_code_removal = ["dep:oxc_semantic"]
+[1m[94m46[0m [92m+ [lints][0m
+   [1m[94m|[0m
+[1m[33mwarning[0m: `vize_oxc_formatter` (manifest) generated 1 warning
+[1m[33mwarning[0m: patch `oxc_parser v0.142.0 (/home/runner/work/vize/vize/head/upstream/forks/oxc_parser_compat)` was not used in the crate graph
+[1m[96mhelp[0m: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+[1m[92m    Checking[0m serde_core v1.0.229
+[1m[92m    Checking[0m cfg-if v1.0.5
+[1m[92m    Checking[0m memchr v2.8.3
+[1m[92m    Checking[0m itoa v1.0.18
+[1m[92m    Checking[0m zmij v1.0.23
+[1m[92m    Checking[0m rustc-hash v2.1.3
+[1m[92m    Checking[0m siphasher v1.0.4
+[1m[92m    Checking[0m thiserror v2.0.21
+[1m[92m    Checking[0m libc v0.2.190
+[1m[92m    Checking[0m allocator-api2 v0.2.21
+[1m[92m    Checking[0m serde v1.0.229
+[1m[92m    Checking[0m hashbrown v0.17.1
+[1m[92m    Checking[0m smallvec v1.16.3
+[1m[92m    Checking[0m castaway v0.2.4
+[1m[92m    Checking[0m static_assertions v1.1.0
+[1m[92m    Checking[0m compact_str v0.10.0
+[1m[92m    Checking[0m str_indices v0.4.4
+[1m[92m    Checking[0m ropey v1.6.1
+[1m[92m    Checking[0m dragonbox_ecma v0.1.12
+[1m[92m    Checking[0m bitflags v2.13.2
+[1m[92m    Checking[0m unicode-width v0.2.2
+[1m[92m    Checking[0m oxc_data_structures v0.142.0 (https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1f)
+[1m[92m    Checking[0m smawk v0.3.3
+[1m[92m    Checking[0m unicode-linebreak v0.1.5
+[1m[92m    Checking[0m oxc_estree v0.142.0 (https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1f)
+[1m[92m    Checking[0m phf_shared v0.14.0
+[1m[92m    Checking[0m textwrap v0.16.2
+[1m[92m    Checking[0m owo-colors v4.4.0
+[1m[92m    Checking[0m unicode-segmentation v1.13.3
+[1m[92m    Checking[0m phf v0.14.0
+[1m[92m    Checking[0m oxc_allocator v0.142.0 (https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1f)
+[1m[92m    Checking[0m oxc-miette v3.0.1
+[1m[92m    Checking[0m oxc_str v0.142.0 (https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1f)
+[1m[92m    Checking[0m cow-utils v0.1.3
+[1m[92m    Checking[0m serde_json v1.0.154
+[1m[92m    Checking[0m oxc_span v0.142.0 (https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1f)
+[1m[92m    Checking[0m nonmax v0.5.5
+[1m[92m    Checking[0m unicode-id-start v1.5.0
+[1m[92m    Checking[0m oxc_index v5.0.0
+[1m[92m    Checking[0m num-traits v0.2.19
+[1m[92m    Checking[0m oxc_syntax v0.142.0 (https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1f)
+[1m[92m    Checking[0m percent-encoding v2.3.2
+[1m[92m    Checking[0m oxc_diagnostics v0.142.0 (https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1f)
+[1m[92m    Checking[0m once_cell v1.21.4
+[1m[92m    Checking[0m oxc_regular_expression v0.142.0 (https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1f)
+[1m[92m    Checking[0m cobs v0.3.0
+[1m[92m    Checking[0m adler2 v2.0.1
+[1m[92m    Checking[0m miniz_oxide v0.9.1
+[1m[92m    Checking[0m postcard v1.1.3
+[1m[92m    Checking[0m oxc_ast v0.142.0 (https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1f)
+[1m[92m    Checking[0m phf_shared v0.13.1
+[1m[92m    Checking[0m phf v0.13.1
+[1m[92m    Checking[0m oxc-browserslist v3.0.13
+[1m[92m    Checking[0m num-integer v0.1.47
+[1m[92m    Checking[0m simdutf8 v0.1.5
+[1m[92m    Checking[0m num-bigint v0.5.1
+[1m[92m    Checking[0m oxc_compat v0.142.0 (https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1f)
+[1m[92m    Checking[0m psm v0.1.32
+[1m[92m    Checking[0m stacker v0.1.25
+[1m[92m    Checking[0m either v1.19.0
+[1m[92m   Compiling[0m vize_l0_derive v0.474.0 (/home/runner/work/vize/vize/head/davinci/vize_l0_derive)
+[1m[92m    Checking[0m dtoa v1.0.11
+[1m[92m    Checking[0m xxhash-rust v0.8.19
+[1m[92m    Checking[0m vize_l0 v0.474.0 (/home/runner/work/vize/vize/head/davinci/vize_l0)
+[1m[92m    Checking[0m oxc_ecmascript v0.142.0 (https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1f)
+[1m[92m    Checking[0m oxc_ast_visit v0.142.0 (https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1f)
+[1m[92m    Checking[0m dtoa-short v0.3.5
+[1m[92m    Checking[0m vize_oxc_parser v0.474.0 (/home/runner/work/vize/vize/head/upstream/forks/oxc_parser)
+[1m[92m    Checking[0m cssparser v0.37.0
+[1m[92m    Checking[0m scopeguard v1.2.0
+[1m[92m    Checking[0m lock_api v0.4.14
+[1m[92m    Checking[0m parking_lot_core v0.9.12
+[1m[92m    Checking[0m crossbeam-utils v0.8.23
+[1m[92m    Checking[0m htmlize v1.1.0
+[1m[92m    Checking[0m typenum v1.20.1
+[1m[92m    Checking[0m vize_l1 v0.474.0 (/home/runner/work/vize/vize/head/davinci/vize_l1)
+[1m[92m    Checking[0m hybrid-array v0.4.15
+[1m[92m    Checking[0m base64 v0.23.1
+[1m[92m    Checking[0m itertools v0.15.0
+[1m[92m    Checking[0m equivalent v1.0.2
+[1m[92m    Checking[0m self_cell v1.3.0
+[1m[92m    Checking[0m linux-raw-sys v0.12.1
+[1m[92m    Checking[0m oxc_semantic v0.142.0 (https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1f)
+[1m[92m    Checking[0m rustix v1.1.6
+[1m[92m    Checking[0m indexmap v2.14.2
+[1m[92m    Checking[0m getrandom v0.4.3
+[1m[92m    Checking[0m crypto-common v0.2.2
+[1m[92m    Checking[0m block-buffer v0.12.1
+[1m[92m    Checking[0m aho-corasick v1.1.5
+[1m[92m    Checking[0m fastrand v2.5.0
+[1m[92m    Checking[0m regex-syntax v0.8.11
+[1m[92m    Checking[0m const-oid v0.10.2
+[1m[92m    Checking[0m digest v0.11.3
+[1m[92m    Checking[0m tempfile v3.27.0
+[1m[92m    Checking[0m vize_l2 v0.474.0 (/home/runner/work/vize/vize/head/davinci/vize_l2)
+[1m[92m    Checking[0m regex-automata v0.4.18
+[1m[92m    Checking[0m cpufeatures v0.3.1
+[1m[92m    Checking[0m hashbrown v0.14.5
+[1m[92m    Checking[0m sha2 v0.11.1
+[1m[92m    Checking[0m which v8.0.6
+[1m[92m    Checking[0m vsimd v0.8.0
+[1m[92m    Checking[0m escape-simd v0.1.0
+[1m[92m    Checking[0m outref v0.5.2
+[1m[92m    Checking[0m json-escape-simd v3.1.2
+[1m[92m    Checking[0m base64-simd v0.8.0
+[1m[92m    Checking[0m vize_carton v0.474.0 (/home/runner/work/vize/vize/head/crates/vize_carton)
+[1m[92m    Checking[0m vize_l3 v0.474.0 (/home/runner/work/vize/vize/head/davinci/vize_l3)
+[1m[92m    Checking[0m regex v1.13.1
+[1m[92m    Checking[0m log v0.4.34
+[1m[92m    Checking[0m vize_relief v0.474.0 (/home/runner/work/vize/vize/head/crates/vize_relief)
+[1m[92m    Checking[0m oxc_sourcemap v8.1.2
+[1m[92m    Checking[0m oxc_traverse v0.142.0 (https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1f)
+[1m[92m    Checking[0m hmac-sha1-compact v1.1.8
+[1m[92m    Checking[0m zerocopy v0.8.63
+[1m[92m    Checking[0m oxc_transformer v0.142.0 (https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1f)
+[1m[92m    Checking[0m vize_armature v0.474.0 (/home/runner/work/vize/vize/head/crates/vize_armature)
+[1m[92m    Checking[0m oxc_codegen v0.142.0 (https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1f)
+[1m[92m    Checking[0m crossbeam-epoch v0.9.21
+[1m[92m    Checking[0m dashmap v6.2.1
+[1m[92m    Checking[0m index_vec v0.1.4
+[1m[92m    Checking[0m thin-vec v0.2.21
+[1m[92m    Checking[0m ptr_meta v0.3.2
+[1m[92m    Checking[0m crossbeam-deque v0.8.8
+[1m[92m    Checking[0m vize_croquis v0.474.0 (/home/runner/work/vize/vize/head/crates/vize_croquis)
+[1m[92m    Checking[0m memoffset v0.9.1
+[1m[92m    Checking[0m vize_l1_to_l2 v0.474.0 (/home/runner/work/vize/vize/head/davinci/vize_l1_to_l2)
+[1m[92m    Checking[0m bitflags v1.3.2
+[1m[92m    Checking[0m fluent-uri v0.1.4
+[1m[92m    Checking[0m vize_l4 v0.474.0 (/home/runner/work/vize/vize/head/davinci/vize_l4)
+[1m[92m    Checking[0m vize_atelier_core v0.474.0 (/home/runner/work/vize/vize/head/crates/vize_atelier_core)
+[1m[92m    Checking[0m rayon-core v1.13.0
+[1m[92m    Checking[0m rancor v0.1.3
+[1m[92m    Checking[0m corsa_core v2.0.0-beta.5
+[1m[92m    Checking[0m parking_lot v0.12.5
+[1m[92m    Checking[0m corsa_runtime v2.0.0-beta.5
+[1m[92m    Checking[0m lsp-types v0.97.0
+[1m[92m    Checking[0m corsa_jsonrpc v2.0.0-beta.5
+[1m[92m    Checking[0m bytecheck v0.8.3
+[1m[92m    Checking[0m rayon v1.12.0
+[1m[92m    Checking[0m vize_l2_to_l3 v0.474.0 (/home/runner/work/vize/vize/head/davinci/vize_l2_to_l3)
+[1m[92m    Checking[0m futures-sink v0.3.34
+[1m[92m    Checking[0m pin-project-lite v0.2.19
+[1m[92m    Checking[0m futures-core v0.3.34
+[1m[92m    Checking[0m outref v0.1.0
+[1m[92m    Checking[0m simd-abstraction v0.7.1
+[1m[92m    Checking[0m futures-channel v0.3.34
+[1m[92m    Checking[0m munge v0.4.7
+[1m[92m    Checking[0m rend v0.5.4
+[1m[92m    Checking[0m phf_shared v0.11.3
+[1m[92m    Checking[0m futures-io v0.3.34
+[1m[92m    Checking[0m slab v0.4.12
+[1m[92m    Checking[0m same-file v1.0.6
+[1m[92m    Checking[0m matches v0.1.10
+[1m[92m    Checking[0m futures-task v0.3.34
+[1m[92m    Checking[0m futures-util v0.3.34
+[1m[92m    Checking[0m corsa_client v2.0.0-beta.5
+[1m[92m    Checking[0m corsa_lsp v2.0.0-beta.5
+[1m[92m    Checking[0m data-url v0.1.1
+[1m[92m    Checking[0m walkdir v2.5.0
+[1m[92m    Checking[0m rkyv v0.8.18
+[1m[92m    Checking[0m phf v0.11.3
+[1m[92m    Checking[0m getrandom v0.3.4
+[1m[92m    Checking[0m base64-simd v0.7.0
+[1m[92m    Checking[0m vize_atelier_vapor v0.474.0 (/home/runner/work/vize/vize/head/crates/vize_atelier_vapor)
+[1m[92m    Checking[0m vize_atelier_ssr v0.474.0 (/home/runner/work/vize/vize/head/crates/vize_atelier_ssr)
+[1m[92m    Checking[0m vize_atelier_dom v0.474.0 (/home/runner/work/vize/vize/head/crates/vize_atelier_dom)
+[1m[92m    Checking[0m half v2.7.1
+[1m[92m    Checking[0m plotters-backend v0.3.7
+[1m[92m    Checking[0m anstyle v1.0.14
+[1m[92m    Checking[0m clap_lex v1.1.1
+[1m[92m    Checking[0m precomputed-hash v0.1.1
+[1m[92m    Checking[0m ciborium-io v0.2.2
+[1m[92m    Checking[0m vlq v0.5.1
+[1m[92m    Checking[0m option-ext v0.2.0
+[1m[92m    Checking[0m vize_atelier_sfc v0.474.0 (/home/runner/work/vize/vize/head/crates/vize_atelier_sfc)
+[1m[92m    Checking[0m dirs-sys v0.5.0
+[1m[92m    Checking[0m vize_parcel_sourcemap v0.474.0 (/home/runner/work/vize/vize/head/upstream/forks/parcel_sourcemap)
+[1m[92m    Checking[0m ciborium-ll v0.2.2
+[1m[92m    Checking[0m parcel_selectors v0.28.3
+[1m[92m    Checking[0m clap_builder v4.6.7
+[1m[92m    Checking[0m plotters-svg v0.3.7
+[1m[92m    Checking[0m ahash v0.8.12
+[1m[92m    Checking[0m corsa_orchestrator v2.0.0-beta.5
+[1m[92m    Checking[0m futures-executor v0.3.34
+[1m[92m    Checking[0m dashmap v5.5.3
+[1m[92m    Checking[0m cssparser-color v0.5.0
+[1m[92m    Checking[0m itertools v0.13.0
+[1m[92m    Checking[0m itertools v0.10.5
+[1m[92m    Checking[0m tracing-core v0.1.36
+[1m[92m    Checking[0m serde-content v0.1.2
+[1m[92m    Checking[0m lazy_static v1.5.1
+[1m[92m    Checking[0m cast v0.3.0
+[1m[92m    Checking[0m winnow v1.0.4
+[1m[92m    Checking[0m unicode-id v0.3.7
+[1m[92m    Checking[0m const-str v1.1.0
+[1m[92m    Checking[0m arrayvec v0.7.8
+[1m[92m    Checking[0m pathdiff v0.2.3
+[1m[92m    Checking[0m data-encoding v2.11.1
+[1m[92m    Checking[0m toml_parser v1.1.5+spec-1.1.0
+[1m[92m    Checking[0m vize_lightningcss v0.474.0 (/home/runner/work/vize/vize/head/upstream/forks/lightningcss)
+[1m[92m    Checking[0m fast-glob v1.1.2
+[1m[92m    Checking[0m markdown v1.0.0
+[1m[92m    Checking[0m criterion-plot v0.8.2
+[1m[92m    Checking[0m tracing v0.1.44
+[1m[92m    Checking[0m vize_atelier_jsx v0.474.0 (/home/runner/work/vize/vize/head/crates/vize_atelier_jsx)
+[1m[92m    Checking[0m futures v0.3.34
+[1m[92m    Checking[0m corsa v2.0.0-beta.5
+[1m[92m    Checking[0m alloca v0.4.0
+[1m[92m    Checking[0m libmimalloc-sys v0.1.49
+[1m[92m    Checking[0m plotters v0.3.7
+[1m[92m    Checking[0m clap v4.6.7
+[1m[92m    Checking[0m ciborium v0.2.2
+[1m[92m    Checking[0m dirs v6.0.0
+[1m[92m    Checking[0m oxc_jsdoc v0.142.0 (https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1f)
+[1m[92m    Checking[0m tinytemplate v1.2.1
+[1m[92m    Checking[0m oxc_formatter_core v0.60.0 (https://github.com/oxc-project/oxc?rev=fc702c1fa9f0412d06ec6908b58cd395b826cf7f#fc702c1f)
+[1m[92m    Checking[0m toml_datetime v1.1.2+spec-1.1.0
+[1m[92m    Checking[0m serde_spanned v1.1.2
+[1m[92m    Checking[0m page_size v0.6.0
+[1m[92m    Checking[0m bstr v1.13.1
+[1m[92m    Checking[0m oorandom v11.1.5
+[1m[92m    Checking[0m regex-lite v0.1.9
+[1m[92m    Checking[0m natord v1.0.9
+[1m[92m    Checking[0m nodejs-built-in-modules v1.0.0
+[1m[92m    Checking[0m toml_writer v1.1.3+spec-1.1.0
+[1m[92m    Checking[0m anes v0.1.6
+[1m[92m    Checking[0m criterion v0.8.2
+[1m[92m    Checking[0m toml_edit v0.25.17+spec-1.1.0
+[1m[92m    Checking[0m vize_oxc_formatter v0.474.0 (/home/runner/work/vize/vize/head/upstream/forks/oxc_formatter)
+[1m[92m    Checking[0m davinci_test_support v0.474.0 (/home/runner/work/vize/vize/head/tests/davinci_test_support)
+[1m[92m    Checking[0m globset v0.4.20
+[1m[92m    Checking[0m vize_canon v0.474.0 (/home/runner/work/vize/vize/head/crates/vize_canon)
+[1m[92m    Checking[0m mimalloc v0.1.52
+[1m[92m    Checking[0m console v0.16.6
+[1m[92m    Checking[0m similar v2.7.0
+[1m[92m    Checking[0m insta v1.49.0
+[1m[92m    Checking[0m davinci_harness v0.474.0 (/home/runner/work/vize/vize/head/tools/benchmarks/crates/davinci_harness)
+[1m[92m    Checking[0m vize_glyph v0.474.0 (/home/runner/work/vize/vize/head/crates/vize_glyph)
+[1m[92m    Checking[0m vize_patina v0.474.0 (/home/runner/work/vize/vize/head/crates/vize_patina)
+[1m[91merror[0m[1m: #[allow] attribute found[0m
+  [1m[94m--> [0mcrates/vize_patina/src/native/sfc/tests/ownership.rs:58:7
+   [1m[94m|[0m
+[1m[94m58[0m [1m[94m|[0m     #[allow(deprecated)]
+   [1m[94m|[0m       [1m[91m^^^^^[0m [1m[91mhelp: replace it with: `expect`[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#allow_attributes
+   [1m[94m= [0m[1mnote[0m: requested on the command line with `-D clippy::allow-attributes`
+
+[1m[91merror[0m[1m: `allow` attribute without specifying a reason[0m
+  [1m[94m--> [0mcrates/vize_patina/src/native/sfc/tests/ownership.rs:58:5
+   [1m[94m|[0m
+[1m[94m58[0m [1m[94m|[0m     #[allow(deprecated)]
+   [1m[94m|[0m     [1m[91m^^^^^^^^^^^^^^^^^^^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mhelp[0m: try adding a reason at the end with `, reason = ".."`
+   [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#allow_attributes_without_reason
+   [1m[94m= [0m[1mnote[0m: requested on the command line with `-D clippy::allow-attributes-without-reason`
+
+[1m[91merror[0m[1m: use of a disallowed macro `std::format`[0m
+   [1m[94m--> [0mcrates/vize_patina/tests/davinci_authored_markup_budget.rs:159:18
+    [1m[94m|[0m
+[1m[94m159[0m [1m[94m|[0m     let source = format!("<main>{}</main>", LINT_SECTION.repeat(96));
+    [1m[94m|[0m                  [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mnote[0m: Use cstr!() for owned strings, append!() for buffer writes, or appends!() for concatenation
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#disallowed_macros
+    [1m[94m= [0m[1mnote[0m: `-D clippy::disallowed-macros` implied by `-D warnings`
+    [1m[94m= [0m[1mhelp[0m: to override `-D warnings` add `#[allow(clippy::disallowed_macros)]`
+
+[1m[91merror[0m[1m: used `expect()` on an `Option` value[0m
+   [1m[94m--> [0mcrates/vize_patina/tests/davinci_authored_markup_budget.rs:163:17
+    [1m[94m|[0m
+[1m[94m163[0m [1m[94m|[0m     let calls = metrics.expect("counting allocator installed").calls;
+    [1m[94m|[0m                 [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mnote[0m: if this value is `None`, it will panic
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#expect_used
+    [1m[94m= [0m[1mnote[0m: requested on the command line with `-D clippy::expect-used`
+
+[1m[91merror[0m: could not compile `vize_patina` (test "davinci_authored_markup_budget") due to 2 previous errors
+[1m[33mwarning[0m: build failed, waiting for other jobs to finish...
+[1m[91merror[0m[1m: unreachable pattern[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/vue/no_deprecated_html_element_is/native/tests/support.rs:130:9
+    [1m[94m|[0m
+[1m[94m130[0m [1m[94m|[0m         _ => panic!("unprovided test locale"),
+    [1m[94m|[0m         [1m[91m^[0m [1m[91mno value can reach this[0m
+    [1m[94m|[0m
+[1m[92mnote[0m: multiple earlier patterns match some of the same values
+   [1m[94m--> [0mcrates/vize_patina/src/rules/vue/no_deprecated_html_element_is/native/tests/support.rs:130:9
+    [1m[94m|[0m
+[1m[94m118[0m [1m[94m|[0m         Locale::En => (
+    [1m[94m|[0m         [1m[94m----------[0m [1m[94mmatches some of the same values[0m
+[1m[94m...[0m
+[1m[94m122[0m [1m[94m|[0m         Locale::Ja => (
+    [1m[94m|[0m         [1m[94m----------[0m [1m[94mmatches some of the same values[0m
+[1m[94m...[0m
+[1m[94m126[0m [1m[94m|[0m         Locale::Zh => (
+    [1m[94m|[0m         [1m[94m----------[0m [1m[94mmatches some of the same values[0m
+[1m[94m...[0m
+[1m[94m130[0m [1m[94m|[0m         _ => panic!("unprovided test locale"),
+    [1m[94m|[0m         [1m[92m^[0m [1m[92mcollectively making this unreachable[0m
+    [1m[94m= [0m[1mnote[0m: `-D unreachable-patterns` implied by `-D warnings`
+    [1m[94m= [0m[1mhelp[0m: to override `-D warnings` add `#[allow(unreachable_patterns)]`
+
+[1m[91merror[0m[1m: unreachable pattern[0m
+  [1m[94m--> [0mcrates/vize_patina/src/rules/vue/no_deprecated_slot_scope_attribute/native/tests/support.rs:57:9
+   [1m[94m|[0m
+[1m[94m57[0m [1m[94m|[0m         _ => panic!("unprovided test locale"),
+   [1m[94m|[0m         [1m[91m^[0m [1m[91mno value can reach this[0m
+   [1m[94m|[0m
+[1m[92mnote[0m: multiple earlier patterns match some of the same values
+  [1m[94m--> [0mcrates/vize_patina/src/rules/vue/no_deprecated_slot_scope_attribute/native/tests/support.rs:57:9
+   [1m[94m|[0m
+[1m[94m48[0m [1m[94m|[0m         Locale::En => (MESSAGE, HELP),
+   [1m[94m|[0m         [1m[94m----------[0m [1m[94mmatches some of the same values[0m
+[1m[94m49[0m [1m[94m|[0m         Locale::Ja => (
+   [1m[94m|[0m         [1m[94m----------[0m [1m[94mmatches some of the same values[0m
+[1m[94m...[0m
+[1m[94m53[0m [1m[94m|[0m         Locale::Zh => (
+   [1m[94m|[0m         [1m[94m----------[0m [1m[94mmatches some of the same values[0m
+[1m[94m...[0m
+[1m[94m57[0m [1m[94m|[0m         _ => panic!("unprovided test locale"),
+   [1m[94m|[0m         [1m[92m^[0m [1m[92mcollectively making this unreachable[0m
+
+[1m[91merror[0m[1m: function `write_file` is never used[0m
+   [1m[94m--> [0mcrates/vize_patina/src/linter/corsa_session/paths.rs:418:8
+    [1m[94m|[0m
+[1m[94m418[0m [1m[94m|[0m     fn write_file(path: &Path) {
+    [1m[94m|[0m        [1m[91m^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mnote[0m: `-D dead-code` implied by `-D warnings`
+    [1m[94m= [0m[1mhelp[0m: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+  [1m[94m--> [0mcrates/vize_patina/src/linter/config_rule_options/component_name_casing.rs:42:17
+   [1m[94m|[0m
+[1m[94m42[0m [1m[94m|[0m                 source[diagnostic.start as usize + 1..diagnostic.end as usize].to_owned(),
+   [1m[94m|[0m                 [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+   [1m[94m= [0m[1mnote[0m: requested on the command line with `-D clippy::string-slice`
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+  [1m[94m--> [0mcrates/vize_patina/src/linter/config_rule_options/v_bind_style/tests.rs:39:27
+   [1m[94m|[0m
+[1m[94m39[0m [1m[94m|[0m             let before = &source[..diagnostic.start as usize];
+   [1m[94m|[0m                           [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: unnecessary use of `clone` to create a slice from a reference[0m
+   [1m[94m--> [0mcrates/vize_patina/src/linter/config_rule_options/v_bind_style/tests.rs:180:9
+    [1m[94m|[0m
+[1m[94m180[0m [1m[94m|[0m         assert_eq!(rules(&linter, REPORTED), [shorthand_wanted.clone()]);
+    [1m[94m|[0m         [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#cloned_ref_to_slice_refs
+    [1m[94m= [0m[1mnote[0m: `-D clippy::cloned-ref-to-slice-refs` implied by `-D warnings`
+    [1m[94m= [0m[1mhelp[0m: to override `-D warnings` add `#[allow(clippy::cloned_ref_to_slice_refs)]`
+
+[1m[91merror[0m[1m: unnecessary use of `clone` to create a slice from a reference[0m
+   [1m[94m--> [0mcrates/vize_patina/src/linter/config_rule_options/v_bind_style/tests.rs:204:9
+    [1m[94m|[0m
+[1m[94m204[0m [1m[94m|[0m         assert_eq!(rules(&off, REPORTED), [shorthand_wanted.clone()]);
+    [1m[94m|[0m         [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#cloned_ref_to_slice_refs
+
+[1m[91merror[0m[1m: unnecessary use of `clone` to create a slice from a reference[0m
+   [1m[94m--> [0mcrates/vize_patina/src/linter/config_rule_options/v_bind_style/tests.rs:207:9
+    [1m[94m|[0m
+[1m[94m207[0m [1m[94m|[0m         assert_eq!(rules(&alone, REPORTED), [shorthand_wanted.clone()]);
+    [1m[94m|[0m         [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#cloned_ref_to_slice_refs
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/linter/config_rule_options.rs:374:14
+    [1m[94m|[0m
+[1m[94m374[0m [1m[94m|[0m             &source[result.diagnostics[0].start as usize..result.diagnostics[0].end as usize],
+    [1m[94m|[0m              [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/linter/corsa_session/boolean/nodes.rs:278:13
+    [1m[94m|[0m
+[1m[94m278[0m [1m[94m|[0m             SOURCE[..start].encode_utf16().count() as u32,
+    [1m[94m|[0m             [1m[91m^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/linter/corsa_session/boolean/nodes.rs:279:13
+    [1m[94m|[0m
+[1m[94m279[0m [1m[94m|[0m             SOURCE[..start + expression.len()].encode_utf16().count() as u32,
+    [1m[94m|[0m             [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: very complex type used. Consider factoring parts into `type` definitions[0m
+  [1m[94m--> [0mcrates/vize_patina/src/linter/corsa_session/paths/store/compiler_options_tests.rs:27:16
+   [1m[94m|[0m
+[1m[94m27[0m [1m[94m|[0m     let cases: &[(&str, &[(&str, &str)], Option<bool>)] = &[
+   [1m[94m|[0m                [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#type_complexity
+   [1m[94m= [0m[1mnote[0m: `-D clippy::type-complexity` implied by `-D warnings`
+   [1m[94m= [0m[1mhelp[0m: to override `-D warnings` add `#[allow(clippy::type_complexity)]`
+
+[1m[91merror[0m[1m: indexing may panic[0m
+  [1m[94m--> [0mcrates/vize_patina/src/linter/corsa_session/paths.rs:50:28
+   [1m[94m|[0m
+[1m[94m50[0m [1m[94m|[0m     if bytes.len() >= 2 && bytes[0].is_ascii_uppercase() && bytes[1] == b':' {
+   [1m[94m|[0m                            [1m[91m^^^^^^^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mhelp[0m: consider using `.get(n)` or `.get_mut(n)` instead
+   [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#indexing_slicing
+   [1m[94m= [0m[1mnote[0m: requested on the command line with `-D clippy::indexing-slicing`
+
+[1m[91merror[0m[1m: indexing may panic[0m
+  [1m[94m--> [0mcrates/vize_patina/src/linter/corsa_session/paths.rs:50:61
+   [1m[94m|[0m
+[1m[94m50[0m [1m[94m|[0m     if bytes.len() >= 2 && bytes[0].is_ascii_uppercase() && bytes[1] == b':' {
+   [1m[94m|[0m                                                             [1m[91m^^^^^^^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mhelp[0m: consider using `.get(n)` or `.get_mut(n)` instead
+   [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#indexing_slicing
+
+[1m[91merror[0m[1m: indexing may panic[0m
+  [1m[94m--> [0mcrates/vize_patina/src/linter/corsa_session/paths.rs:52:36
+   [1m[94m|[0m
+[1m[94m52[0m [1m[94m|[0m         normalized.push(char::from(bytes[0].to_ascii_lowercase()));
+   [1m[94m|[0m                                    [1m[91m^^^^^^^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mhelp[0m: consider using `.get(n)` or `.get_mut(n)` instead
+   [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#indexing_slicing
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+  [1m[94m--> [0mcrates/vize_patina/src/linter/corsa_session/paths.rs:53:30
+   [1m[94m|[0m
+[1m[94m53[0m [1m[94m|[0m         normalized.push_str(&path[1..]);
+   [1m[94m|[0m                              [1m[91m^^^^^^^^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/linter/corsa_session/probe/signature_owner_tests.rs:182:20
+    [1m[94m|[0m
+[1m[94m182[0m [1m[94m|[0m     let position = source[..source.find("probe =").unwrap()]
+    [1m[94m|[0m                    [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: called `.get().unwrap()` on a HashMap[0m
+  [1m[94m--> [0mcrates/vize_patina/src/linter/corsa_session/session/tests/batch.rs:83:17
+   [1m[94m|[0m
+[1m[94m83[0m [1m[94m|[0m [1m[91m/[0m                 session
+[1m[94m84[0m [1m[94m|[0m [1m[91m|[0m                     .opened_documents
+[1m[94m85[0m [1m[94m|[0m [1m[91m|[0m                     .get(filenames.first().unwrap().as_str())
+[1m[94m86[0m [1m[94m|[0m [1m[91m|[0m                     .unwrap()
+   [1m[94m|[0m [1m[91m|_____________________________^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#get_unwrap
+   [1m[94m= [0m[1mnote[0m: requested on the command line with `-D clippy::get-unwrap`
+[1m[96mhelp[0m: using `[]` is clearer and more concise
+   [1m[94m|[0m
+[1m[94m83[0m [92m~ [0m                [92msession[0m
+[1m[94m84[0m [92m+                     .opened_documents[filenames.first().unwrap().as_str()][0m
+   [1m[94m|[0m
+
+[1m[91merror[0m[1m: called `.get_mut().unwrap()` on a Vec[0m
+  [1m[94m--> [0mcrates/vize_patina/src/linter/corsa_session/session/tests/batch.rs:94:25
+   [1m[94m|[0m
+[1m[94m94[0m [1m[94m|[0m             let third = edited.get_mut(2).unwrap();
+   [1m[94m|[0m                         [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#get_unwrap
+[1m[96mhelp[0m: using `[]` is clearer and more concise
+   [1m[94m|[0m
+[1m[94m94[0m [91m- [0m            let third = [91medited.get_mut(2).unwrap()[0m;
+[1m[94m94[0m [92m+ [0m            let third = [92m&mut edited[2][0m;
+   [1m[94m|[0m
+
+[1m[91merror[0m[1m: this method chain can be written more clearly with `if .. else ..`[0m
+   [1m[94m--> [0mcrates/vize_patina/src/linter/corsa_session/vue_dependencies/tests.rs:250:22
+    [1m[94m|[0m
+[1m[94m250[0m [1m[94m|[0m           let import = (index > 0)
+    [1m[94m|[0m [1m[91m ______________________^[0m
+[1m[94m251[0m [1m[94m|[0m [1m[91m|[0m             .then(|| cstr!("import Item{} from './Item{}.vue';\n", index - 1, index - 1))
+[1m[94m252[0m [1m[94m|[0m [1m[91m|[0m             .unwrap_or_default();
+    [1m[94m|[0m [1m[91m|________________________________^[0m [1m[91mhelp: try: `if index > 0 { cstr!("import Item{} from './Item{}.vue';\n", index - 1, index - 1) } else { Default::default() }`[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#obfuscated_if_else
+    [1m[94m= [0m[1mnote[0m: `-D clippy::obfuscated-if-else` implied by `-D warnings`
+    [1m[94m= [0m[1mhelp[0m: to override `-D warnings` add `#[allow(clippy::obfuscated_if_else)]`
+
+[1m[91merror[0m[1m: this method chain can be written more clearly with `if .. else ..`[0m
+   [1m[94m--> [0mcrates/vize_patina/src/linter/corsa_session/vue_dependencies/tests.rs:268:22
+    [1m[94m|[0m
+[1m[94m268[0m [1m[94m|[0m           let import = (index > 0)
+    [1m[94m|[0m [1m[91m ______________________^[0m
+[1m[94m269[0m [1m[94m|[0m [1m[91m|[0m             .then(|| cstr!("import Item{} from './Item{}.vue';\n", index - 1, index - 1))
+[1m[94m270[0m [1m[94m|[0m [1m[91m|[0m             .unwrap_or_default();
+    [1m[94m|[0m [1m[91m|________________________________^[0m [1m[91mhelp: try: `if index > 0 { cstr!("import Item{} from './Item{}.vue';\n", index - 1, index - 1) } else { Default::default() }`[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#obfuscated_if_else
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/linter/engine/parse_diagnostics/tests.rs:337:18
+    [1m[94m|[0m
+[1m[94m337[0m [1m[94m|[0m                 &source[diagnostic.start as usize..diagnostic.end as usize]
+    [1m[94m|[0m                  [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/linter/engine/sfc/art.rs:248:25
+    [1m[94m|[0m
+[1m[94m248[0m [1m[94m|[0m         let fragment = &original[start..start + "<div/>".len()];
+    [1m[94m|[0m                         [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/linter/native_type_aware/template_queries/tests.rs:361:26
+    [1m[94m|[0m
+[1m[94m361[0m [1m[94m|[0m         let line_start = document.content[..offset]
+    [1m[94m|[0m                          [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/linter/native_type_aware/template_queries/tests.rs:364:24
+    [1m[94m|[0m
+[1m[94m364[0m [1m[94m|[0m         let line_end = document.content[offset..]
+    [1m[94m|[0m                        [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/linter/native_type_aware/template_queries/tests.rs:368:13
+    [1m[94m|[0m
+[1m[94m368[0m [1m[94m|[0m             document.content[line_start..line_end].trim_start(),
+    [1m[94m|[0m             [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: for loop over a single element[0m
+  [1m[94m--> [0mcrates/vize_patina/src/linter/native_type_aware/tests/typescript_jsdoc_callee.rs:28:5
+   [1m[94m|[0m
+[1m[94m28[0m [1m[94m|[0m [1m[91m/[0m     for (source, filename, expected) in
+[1m[94m29[0m [1m[94m|[0m [1m[91m|[0m         [(JSDOC, "JsDocCall.vue", &[(9, 1, "type/no-unsafe-call")][..])]
+[1m[94m30[0m [1m[94m|[0m [1m[91m|[0m     {
+[1m[94m31[0m [1m[94m|[0m [1m[91m|[0m         let result = lint_sfc_with_corsa(&linter, source, filename);
+[1m[94m...[0m  [1m[91m|[0m
+[1m[94m41[0m [1m[94m|[0m [1m[91m|[0m         assert_eq!(actual, expected, "{filename}");
+[1m[94m42[0m [1m[94m|[0m [1m[91m|[0m     }
+   [1m[94m|[0m [1m[91m|_____^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#single_element_loop
+   [1m[94m= [0m[1mnote[0m: `-D clippy::single-element-loop` implied by `-D warnings`
+   [1m[94m= [0m[1mhelp[0m: to override `-D warnings` add `#[allow(clippy::single_element_loop)]`
+[1m[96mhelp[0m: try
+   [1m[94m|[0m
+[1m[94m28[0m [92m~ [0m    [92m{[0m
+[1m[94m29[0m [92m+         let (source, filename, expected) = (JSDOC, "JsDocCall.vue", &[(9, 1, "type/no-unsafe-call")][..]);[0m
+[1m[94m30[0m [92m+         let result = lint_sfc_with_corsa(&linter, source, filename);[0m
+[1m[94m31[0m [92m+         let actual: Vec<_> = result[0m
+[1m[94m32[0m [92m+             .diagnostics[0m
+[1m[94m33[0m [92m+             .iter()[0m
+[1m[94m34[0m [92m+             .filter(|diagnostic| RULES.contains(&diagnostic.rule_name))[0m
+[1m[94m35[0m [92m+             .map(|diagnostic| {[0m
+[1m[94m36[0m [92m+                 let (line, column) = line_column(source, diagnostic.start);[0m
+[1m[94m37[0m [92m+                 (line, column, diagnostic.rule_name)[0m
+[1m[94m38[0m [92m+             })[0m
+[1m[94m39[0m [92m+             .collect();[0m
+[1m[94m40[0m [92m+         assert_eq!(actual, expected, "{filename}");[0m
+[1m[94m41[0m [92m+     }[0m
+   [1m[94m|[0m
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+  [1m[94m--> [0mcrates/vize_patina/src/linter/native_type_aware/tests/typescript_parity/upstream_872_no_unsafe_return_12996.rs:76:23
+   [1m[94m|[0m
+[1m[94m76[0m [1m[94m|[0m         let newline = source[offset..].find('\n').expect("oracle line");
+   [1m[94m|[0m                       [1m[91m^^^^^^^^^^^^^^^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/linter/native_type_aware/tests/typescript_parity/upstream_872_no_unsafe_return_12996.rs:186:18
+    [1m[94m|[0m
+[1m[94m186[0m [1m[94m|[0m                 &source[diagnostic.start as usize..diagnostic.end as usize],
+    [1m[94m|[0m                  [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: useless conversion to the same type: `&str`[0m
+   [1m[94m--> [0mcrates/vize_patina/src/linter/script_rules/sfc.rs:466:21
+    [1m[94m|[0m
+[1m[94m466[0m [1m[94m|[0m             .insert(META.name.into(), Box::new(ScriptOnly));
+    [1m[94m|[0m                     [1m[91m^^^^^^^^^^^^^^^^[0m [1m[91mhelp: consider removing `.into()`: `META.name`[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#useless_conversion
+    [1m[94m= [0m[1mnote[0m: `-D clippy::useless-conversion` implied by `-D warnings`
+    [1m[94m= [0m[1mhelp[0m: to override `-D warnings` add `#[allow(clippy::useless_conversion)]`
+
+[1m[91merror[0m[1m: usage of the `unreachable!` macro[0m
+  [1m[94m--> [0mcrates/vize_patina/src/linter/tests/relief_parity/mixed_document_phase.rs:93:22
+   [1m[94m|[0m
+[1m[94m93[0m [1m[94m|[0m                 _ => unreachable!(),
+   [1m[94m|[0m                      [1m[91m^^^^^^^^^^^^^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#unreachable
+   [1m[94m= [0m[1mnote[0m: requested on the command line with `-D clippy::unreachable`
+
+[1m[91merror[0m[1m: field assignment outside of initializer for an instance created with Default::default()[0m
+  [1m[94m--> [0mcrates/vize_patina/src/markup/batch/scoped_tests.rs:45:9
+   [1m[94m|[0m
+[1m[94m45[0m [1m[94m|[0m         requirements.original_element_syntax = self.index.is_multiple_of(2);
+   [1m[94m|[0m         [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+   [1m[94m|[0m
+[1m[92mnote[0m: consider initializing the variable with `markup::rule::MarkupRuleRequirements { original_element_syntax: self.index.is_multiple_of(2), original_listener_syntax: self.index.is_multiple_of(3), ..Default::default() }` and removing relevant reassignments
+  [1m[94m--> [0mcrates/vize_patina/src/markup/batch/scoped_tests.rs:44:9
+   [1m[94m|[0m
+[1m[94m44[0m [1m[94m|[0m         let mut requirements = MarkupRuleRequirements::default();
+   [1m[94m|[0m         [1m[92m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+   [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#field_reassign_with_default
+   [1m[94m= [0m[1mnote[0m: `-D clippy::field-reassign-with-default` implied by `-D warnings`
+   [1m[94m= [0m[1mhelp[0m: to override `-D warnings` add `#[allow(clippy::field_reassign_with_default)]`
+
+[1m[91merror[0m[1m: used `panic!()` or assertion in a function that returns `Result`[0m
+   [1m[94m--> [0mcrates/vize_patina/src/native/sfc/tests/ownership.rs:189:5
+    [1m[94m|[0m
+[1m[94m189[0m [1m[94m|[0m [1m[91m/[0m     fn run_on_setup<'a>(
+[1m[94m190[0m [1m[94m|[0m [1m[91m|[0m         &self,
+[1m[94m191[0m [1m[94m|[0m [1m[91m|[0m         context: &mut NativeSfcLintContext<'_, 'a>,
+[1m[94m192[0m [1m[94m|[0m [1m[91m|[0m         setup: &NativeSfcSetup<'_, 'a>,
+[1m[94m...[0m   [1m[91m|[0m
+[1m[94m198[0m [1m[94m|[0m [1m[91m|[0m         Ok(())
+[1m[94m199[0m [1m[94m|[0m [1m[91m|[0m     }
+    [1m[94m|[0m [1m[91m|_____^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: `panic!()` or assertions should not be used in a function that returns `Result` as `Result` is expected to return an error instead of crashing
+[1m[92mnote[0m: return Err() instead of panicking
+   [1m[94m--> [0mcrates/vize_patina/src/native/sfc/tests/ownership.rs:196:13
+    [1m[94m|[0m
+[1m[94m196[0m [1m[94m|[0m             panic!("pending original SFC output unwound");
+    [1m[94m|[0m             [1m[92m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#panic_in_result_fn
+    [1m[94m= [0m[1mnote[0m: requested on the command line with `-D clippy::panic-in-result-fn`
+
+[1m[91merror[0m[1m: unnecessary use of `clone` to create a slice from a reference[0m
+   [1m[94m--> [0mcrates/vize_patina/src/native/sfc/tests/ownership.rs:230:5
+    [1m[94m|[0m
+[1m[94m230[0m [1m[94m|[0m     assert_eq!(*events.lock().unwrap(), [event.clone()]);
+    [1m[94m|[0m     [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#cloned_ref_to_slice_refs
+
+[1m[91merror[0m[1m: used `panic!()` or assertion in a function that returns `Result`[0m
+   [1m[94m--> [0mcrates/vize_patina/src/native/sfc/tests/support.rs:58:5
+    [1m[94m|[0m
+[1m[94m 58[0m [1m[94m|[0m [1m[91m/[0m     fn run_on_setup<'a>(
+[1m[94m 59[0m [1m[94m|[0m [1m[91m|[0m         &self,
+[1m[94m 60[0m [1m[94m|[0m [1m[91m|[0m         context: &mut NativeSfcLintContext<'_, 'a>,
+[1m[94m 61[0m [1m[94m|[0m [1m[91m|[0m         setup: &NativeSfcSetup<'_, 'a>,
+[1m[94m...[0m   [1m[91m|[0m
+[1m[94m101[0m [1m[94m|[0m [1m[91m|[0m         Ok(())
+[1m[94m102[0m [1m[94m|[0m [1m[91m|[0m     }
+    [1m[94m|[0m [1m[91m|_____^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: `panic!()` or assertions should not be used in a function that returns `Result` as `Result` is expected to return an error instead of crashing
+[1m[92mnote[0m: return Err() instead of panicking
+   [1m[94m--> [0mcrates/vize_patina/src/native/sfc/tests/support.rs:63:9
+    [1m[94m|[0m
+[1m[94m 63[0m [1m[94m|[0m           assert!(core::ptr::eq(context.owner(), setup.owner()));
+    [1m[94m|[0m           [1m[92m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1m[94m 64[0m [1m[94m|[0m [1m[92m/[0m         assert!(core::ptr::eq(
+[1m[94m 65[0m [1m[94m|[0m [1m[92m|[0m             setup.semantic().exposure().l2ir(),
+[1m[94m 66[0m [1m[94m|[0m [1m[92m|[0m             context.owner().l2ir()
+[1m[94m 67[0m [1m[94m|[0m [1m[92m|[0m         ));
+    [1m[94m|[0m [1m[92m|__________^[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#panic_in_result_fn
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/native/sfc/tests/support.rs:151:27
+    [1m[94m|[0m
+[1m[94m151[0m [1m[94m|[0m     let start = (opener + source[opener..].find('>').unwrap() + 1) as u32;
+    [1m[94m|[0m                           [1m[91m^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: this function has too many arguments (8/7)[0m
+   [1m[94m--> [0mcrates/vize_patina/src/native/sfc/tests/support.rs:160:1
+    [1m[94m|[0m
+[1m[94m160[0m [1m[94m|[0m [1m[91m/[0m pub fn expected_event(
+[1m[94m161[0m [1m[94m|[0m [1m[91m|[0m     source: &str,
+[1m[94m162[0m [1m[94m|[0m [1m[91m|[0m     file: &str,
+[1m[94m163[0m [1m[94m|[0m [1m[91m|[0m     meta: &ScriptRuleMeta,
+[1m[94m...[0m   [1m[91m|[0m
+[1m[94m168[0m [1m[94m|[0m [1m[91m|[0m     vapor: Option<bool>,
+[1m[94m169[0m [1m[94m|[0m [1m[91m|[0m ) -> serde_json::Value {
+    [1m[94m|[0m [1m[91m|______________________^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#too_many_arguments
+    [1m[94m= [0m[1mnote[0m: `-D clippy::too-many-arguments` implied by `-D warnings`
+    [1m[94m= [0m[1mhelp[0m: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/native/sfc/tests/support.rs:175:11
+    [1m[94m|[0m
+[1m[94m175[0m [1m[94m|[0m         + source[script.start as usize..script.end as usize]
+    [1m[94m|[0m           [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+  [1m[94m--> [0mcrates/vize_patina/src/native/template/context/tests/option.rs:64:31
+   [1m[94m|[0m
+[1m[94m64[0m [1m[94m|[0m                     let end = source[8..].find('>').unwrap() + 9;
+   [1m[94m|[0m                               [1m[91m^^^^^^^^^^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+ [1m[94m--> [0mcrates/vize_patina/src/output/tests/documentation.rs:8:17
+  [1m[94m|[0m
+[1m[94m8[0m [1m[94m|[0m         rest = &rest[start + 2..];
+  [1m[94m|[0m                 [1m[91m^^^^^^^^^^^^^^^^^[0m
+  [1m[94m|[0m
+  [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+  [1m[94m--> [0mcrates/vize_patina/src/output/tests/documentation.rs:12:19
+   [1m[94m|[0m
+[1m[94m12[0m [1m[94m|[0m         let id = &rest[..id_end];
+   [1m[94m|[0m                   [1m[91m^^^^^^^^^^^^^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+  [1m[94m--> [0mcrates/vize_patina/src/output/tests/documentation.rs:13:17
+   [1m[94m|[0m
+[1m[94m13[0m [1m[94m|[0m         rest = &rest[id_end + 5..];
+   [1m[94m|[0m                 [1m[91m^^^^^^^^^^^^^^^^^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+  [1m[94m--> [0mcrates/vize_patina/src/output/tests/documentation.rs:17:25
+   [1m[94m|[0m
+[1m[94m17[0m [1m[94m|[0m         let relative = &rest[..path_end];
+   [1m[94m|[0m                         [1m[91m^^^^^^^^^^^^^^^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+  [1m[94m--> [0mcrates/vize_patina/src/output/tests/documentation.rs:18:17
+   [1m[94m|[0m
+[1m[94m18[0m [1m[94m|[0m         rest = &rest[path_end + 1..];
+   [1m[94m|[0m                 [1m[91m^^^^^^^^^^^^^^^^^^^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/plugin_batch/production/tests.rs:194:21
+    [1m[94m|[0m
+[1m[94m194[0m [1m[94m|[0m         let start = source[source.find("<script").unwrap()..]
+    [1m[94m|[0m                     [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: called `.get().unwrap()` on a HashMap[0m
+   [1m[94m--> [0mcrates/vize_patina/src/plugin_batch/production/tests.rs:208:15
+    [1m[94m|[0m
+[1m[94m208[0m [1m[94m|[0m       let raw = analysis
+    [1m[94m|[0m [1m[91m _______________^[0m
+[1m[94m209[0m [1m[94m|[0m [1m[91m|[0m         .context
+[1m[94m210[0m [1m[94m|[0m [1m[91m|[0m         .croquis
+[1m[94m211[0m [1m[94m|[0m [1m[91m|[0m         .binding_spans
+[1m[94m212[0m [1m[94m|[0m [1m[91m|[0m         .get("unused")
+[1m[94m213[0m [1m[94m|[0m [1m[91m|[0m         .unwrap();
+    [1m[94m|[0m [1m[91m|_________________^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#get_unwrap
+[1m[96mhelp[0m: using `[]` is clearer and more concise
+    [1m[94m|[0m
+[1m[94m208[0m [92m~ [0m    let raw = [92m&analysis[0m
+[1m[94m209[0m [92m+         .context[0m
+[1m[94m210[0m [92m+         .croquis[0m
+[1m[94m211[0m [92m~         .binding_spans["unused"][0m;
+    [1m[94m|[0m
+
+[1m[91merror[0m[1m: usage of the `unreachable!` macro[0m
+   [1m[94m--> [0mcrates/vize_patina/src/preset/default_correctness_tests.rs:283:22
+    [1m[94m|[0m
+[1m[94m283[0m [1m[94m|[0m                 _ => unreachable!(),
+    [1m[94m|[0m                      [1m[91m^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#unreachable
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/a11y/role_img_has_name.rs:143:17
+    [1m[94m|[0m
+[1m[94m143[0m [1m[94m|[0m                 source[..diagnostic.start as usize]
+    [1m[94m|[0m                 [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: usage of the `unreachable!` macro[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/a11y/interactive_supports_focus_tests.rs:131:26
+    [1m[94m|[0m
+[1m[94m131[0m [1m[94m|[0m                     _ => unreachable!(),
+    [1m[94m|[0m                          [1m[91m^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#unreachable
+
+[1m[91merror[0m[1m: used `assert_eq!` with a literal bool[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/css/no_display_none/template_targets.rs:316:9
+    [1m[94m|[0m
+[1m[94m316[0m [1m[94m|[0m         assert_eq!(targets.unknown_classes, false);
+    [1m[94m|[0m         [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#bool_assert_comparison
+    [1m[94m= [0m[1mnote[0m: `-D clippy::bool-assert-comparison` implied by `-D warnings`
+    [1m[94m= [0m[1mhelp[0m: to override `-D warnings` add `#[allow(clippy::bool_assert_comparison)]`
+[1m[96mhelp[0m: replace it with `assert!(..)`
+    [1m[94m|[0m
+[1m[94m316[0m [91m- [0m        [91massert_eq[0m!(targets.unknown_classes[91m, false[0m);
+[1m[94m316[0m [92m+ [0m        [92massert[0m!([92m![0mtargets.unknown_classes);
+    [1m[94m|[0m
+
+[1m[91merror[0m[1m: used `assert_eq!` with a literal bool[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/css/no_display_none/template_targets.rs:317:9
+    [1m[94m|[0m
+[1m[94m317[0m [1m[94m|[0m         assert_eq!(targets.unknown_ids, false);
+    [1m[94m|[0m         [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#bool_assert_comparison
+[1m[96mhelp[0m: replace it with `assert!(..)`
+    [1m[94m|[0m
+[1m[94m317[0m [91m- [0m        [91massert_eq[0m!(targets.unknown_ids[91m, false[0m);
+[1m[94m317[0m [92m+ [0m        [92massert[0m!([92m![0mtargets.unknown_ids);
+    [1m[94m|[0m
+
+[1m[91merror[0m[1m: used `assert_eq!` with a literal bool[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/css/no_display_none/template_targets.rs:318:9
+    [1m[94m|[0m
+[1m[94m318[0m [1m[94m|[0m         assert_eq!(targets.unknown_tags, false);
+    [1m[94m|[0m         [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#bool_assert_comparison
+[1m[96mhelp[0m: replace it with `assert!(..)`
+    [1m[94m|[0m
+[1m[94m318[0m [91m- [0m        [91massert_eq[0m!(targets.unknown_tags[91m, false[0m);
+[1m[94m318[0m [92m+ [0m        [92massert[0m!([92m![0mtargets.unknown_tags);
+    [1m[94m|[0m
+
+[1m[91merror[0m[1m: used `assert_eq!` with a literal bool[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/css/no_display_none/template_targets.rs:327:9
+    [1m[94m|[0m
+[1m[94m327[0m [1m[94m|[0m         assert_eq!(targets.unknown_classes, false);
+    [1m[94m|[0m         [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#bool_assert_comparison
+[1m[96mhelp[0m: replace it with `assert!(..)`
+    [1m[94m|[0m
+[1m[94m327[0m [91m- [0m        [91massert_eq[0m!(targets.unknown_classes[91m, false[0m);
+[1m[94m327[0m [92m+ [0m        [92massert[0m!([92m![0mtargets.unknown_classes);
+    [1m[94m|[0m
+
+[1m[91merror[0m[1m: used `assert_eq!` with a literal bool[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/css/no_display_none/template_targets.rs:328:9
+    [1m[94m|[0m
+[1m[94m328[0m [1m[94m|[0m         assert_eq!(targets.unknown_ids, false);
+    [1m[94m|[0m         [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#bool_assert_comparison
+[1m[96mhelp[0m: replace it with `assert!(..)`
+    [1m[94m|[0m
+[1m[94m328[0m [91m- [0m        [91massert_eq[0m!(targets.unknown_ids[91m, false[0m);
+[1m[94m328[0m [92m+ [0m        [92massert[0m!([92m![0mtargets.unknown_ids);
+    [1m[94m|[0m
+
+[1m[91merror[0m[1m: used `assert_eq!` with a literal bool[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/css/no_display_none/template_targets.rs:329:9
+    [1m[94m|[0m
+[1m[94m329[0m [1m[94m|[0m         assert_eq!(targets.unknown_tags, false);
+    [1m[94m|[0m         [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#bool_assert_comparison
+[1m[96mhelp[0m: replace it with `assert!(..)`
+    [1m[94m|[0m
+[1m[94m329[0m [91m- [0m        [91massert_eq[0m!(targets.unknown_tags[91m, false[0m);
+[1m[94m329[0m [92m+ [0m        [92massert[0m!([92m![0mtargets.unknown_tags);
+    [1m[94m|[0m
+
+[1m[91merror[0m[1m: used `assert_eq!` with a literal bool[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/css/no_display_none/template_targets.rs:343:13
+    [1m[94m|[0m
+[1m[94m343[0m [1m[94m|[0m             assert_eq!(targets.unknown_classes, true, "{source}");
+    [1m[94m|[0m             [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#bool_assert_comparison
+[1m[96mhelp[0m: replace it with `assert!(..)`
+    [1m[94m|[0m
+[1m[94m343[0m [91m- [0m            [91massert_eq[0m!(targets.unknown_classes[91m, true[0m, "{source}");
+[1m[94m343[0m [92m+ [0m            [92massert[0m!(targets.unknown_classes, "{source}");
+    [1m[94m|[0m
+
+[1m[91merror[0m[1m: used `assert_eq!` with a literal bool[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/css/no_display_none/template_targets.rs:344:13
+    [1m[94m|[0m
+[1m[94m344[0m [1m[94m|[0m             assert_eq!(targets.unknown_ids, true, "{source}");
+    [1m[94m|[0m             [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#bool_assert_comparison
+[1m[96mhelp[0m: replace it with `assert!(..)`
+    [1m[94m|[0m
+[1m[94m344[0m [91m- [0m            [91massert_eq[0m!(targets.unknown_ids[91m, true[0m, "{source}");
+[1m[94m344[0m [92m+ [0m            [92massert[0m!(targets.unknown_ids, "{source}");
+    [1m[94m|[0m
+
+[1m[91merror[0m[1m: used `assert_eq!` with a literal bool[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/css/no_display_none/template_targets.rs:345:13
+    [1m[94m|[0m
+[1m[94m345[0m [1m[94m|[0m             assert_eq!(targets.unknown_tags, true, "{source}");
+    [1m[94m|[0m             [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#bool_assert_comparison
+[1m[96mhelp[0m: replace it with `assert!(..)`
+    [1m[94m|[0m
+[1m[94m345[0m [91m- [0m            [91massert_eq[0m!(targets.unknown_tags[91m, true[0m, "{source}");
+[1m[94m345[0m [92m+ [0m            [92massert[0m!(targets.unknown_tags, "{source}");
+    [1m[94m|[0m
+
+[1m[91merror[0m[1m: used `assert_eq!` with a literal bool[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/css/no_display_none/template_targets.rs:352:9
+    [1m[94m|[0m
+[1m[94m352[0m [1m[94m|[0m         assert_eq!(targets.unknown_classes, true);
+    [1m[94m|[0m         [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#bool_assert_comparison
+[1m[96mhelp[0m: replace it with `assert!(..)`
+    [1m[94m|[0m
+[1m[94m352[0m [91m- [0m        [91massert_eq[0m!(targets.unknown_classes[91m, true[0m);
+[1m[94m352[0m [92m+ [0m        [92massert[0m!(targets.unknown_classes);
+    [1m[94m|[0m
+
+[1m[91merror[0m[1m: used `assert_eq!` with a literal bool[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/css/no_display_none/template_targets.rs:353:9
+    [1m[94m|[0m
+[1m[94m353[0m [1m[94m|[0m         assert_eq!(targets.unknown_ids, true);
+    [1m[94m|[0m         [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#bool_assert_comparison
+[1m[96mhelp[0m: replace it with `assert!(..)`
+    [1m[94m|[0m
+[1m[94m353[0m [91m- [0m        [91massert_eq[0m!(targets.unknown_ids[91m, true[0m);
+[1m[94m353[0m [92m+ [0m        [92massert[0m!(targets.unknown_ids);
+    [1m[94m|[0m
+
+[1m[91merror[0m[1m: used `assert_eq!` with a literal bool[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/css/no_display_none/template_targets.rs:354:9
+    [1m[94m|[0m
+[1m[94m354[0m [1m[94m|[0m         assert_eq!(targets.unknown_tags, false);
+    [1m[94m|[0m         [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#bool_assert_comparison
+[1m[96mhelp[0m: replace it with `assert!(..)`
+    [1m[94m|[0m
+[1m[94m354[0m [91m- [0m        [91massert_eq[0m!(targets.unknown_tags[91m, false[0m);
+[1m[94m354[0m [92m+ [0m        [92massert[0m!([92m![0mtargets.unknown_tags);
+    [1m[94m|[0m
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/css/prefer_logical_properties.rs:157:32
+    [1m[94m|[0m
+[1m[94m157[0m [1m[94m|[0m             .map(|diagnostic| &scss[diagnostic.start as usize..diagnostic.end as usize])
+    [1m[94m|[0m                                [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/css/prefer_logical_properties.rs:172:32
+    [1m[94m|[0m
+[1m[94m172[0m [1m[94m|[0m             .map(|diagnostic| &scss[diagnostic.start as usize..diagnostic.end as usize])
+    [1m[94m|[0m                                [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/css/prefer_slotted.rs:323:32
+    [1m[94m|[0m
+[1m[94m323[0m [1m[94m|[0m             .map(|diagnostic| &source[diagnostic.start as usize..diagnostic.end as usize])
+    [1m[94m|[0m                                [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/css/prefer_slotted.rs:337:32
+    [1m[94m|[0m
+[1m[94m337[0m [1m[94m|[0m             .map(|diagnostic| &scss[diagnostic.start as usize..diagnostic.end as usize])
+    [1m[94m|[0m                                [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/css/prefer_slotted.rs:388:32
+    [1m[94m|[0m
+[1m[94m388[0m [1m[94m|[0m             .map(|diagnostic| &source[diagnostic.start as usize..diagnostic.end as usize])
+    [1m[94m|[0m                                [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/css/prefer_slotted.rs:407:32
+    [1m[94m|[0m
+[1m[94m407[0m [1m[94m|[0m             .map(|diagnostic| &source[diagnostic.start as usize..diagnostic.end as usize])
+    [1m[94m|[0m                                [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/css/value_tokens.rs:163:35
+    [1m[94m|[0m
+[1m[94m163[0m [1m[94m|[0m             .map(|&(start, end)| &source[start..end])
+    [1m[94m|[0m                                   [1m[91m^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+  [1m[94m--> [0mcrates/vize_patina/src/rules/ecosystem/tailwind/no_duplicate_classes/tests.rs:17:28
+   [1m[94m|[0m
+[1m[94m17[0m [1m[94m|[0m         .map(|diagnostic| &source[diagnostic.start as usize..diagnostic.end as usize])
+   [1m[94m|[0m                            [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+  [1m[94m--> [0mcrates/vize_patina/src/rules/ecosystem/tailwind/no_unnecessary_whitespace/tests.rs:20:18
+   [1m[94m|[0m
+[1m[94m20[0m [1m[94m|[0m                 &source[diagnostic.start as usize..diagnostic.end as usize],
+   [1m[94m|[0m                  [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: used `expect()` on a `Result` value[0m
+  [1m[94m--> [0mcrates/vize_patina/src/rules/ecosystem/tailwind/test_support.rs:78:20
+   [1m[94m|[0m
+[1m[94m78[0m [1m[94m|[0m         let root = tempfile::tempdir().expect("temp project");
+   [1m[94m|[0m                    [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mnote[0m: if this value is an `Err`, it will panic
+   [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#expect_used
+   [1m[94m= [0m[1mnote[0m: requested on the command line with `-D clippy::expect-used`
+
+[1m[91merror[0m[1m: used `expect()` on a `Result` value[0m
+  [1m[94m--> [0mcrates/vize_patina/src/rules/ecosystem/tailwind/test_support.rs:80:9
+   [1m[94m|[0m
+[1m[94m80[0m [1m[94m|[0m         std::fs::create_dir_all(src.join("components")).expect("src");
+   [1m[94m|[0m         [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mnote[0m: if this value is an `Err`, it will panic
+   [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#expect_used
+
+[1m[91merror[0m[1m: used `expect()` on a `Result` value[0m
+  [1m[94m--> [0mcrates/vize_patina/src/rules/ecosystem/tailwind/test_support.rs:82:9
+   [1m[94m|[0m
+[1m[94m82[0m [1m[94m|[0m         std::fs::write(&entry, "@import \"tailwindcss\";\n").expect("entry");
+   [1m[94m|[0m         [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mnote[0m: if this value is an `Err`, it will panic
+   [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#expect_used
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/ecosystem/tailwind/test_support.rs:124:18
+    [1m[94m|[0m
+[1m[94m124[0m [1m[94m|[0m                 &source[diagnostic.start as usize..diagnostic.end as usize],
+    [1m[94m|[0m                  [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+  [1m[94m--> [0mcrates/vize_patina/src/rules/opinionated/a11y/placeholder_label_option/native/tests.rs:93:23
+   [1m[94m|[0m
+[1m[94m93[0m [1m[94m|[0m         u32::try_from(source[start as usize..].find('>').unwrap() + start as usize + 1).unwrap();
+   [1m[94m|[0m                       [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/opinionated/vue/no_unused_refs/tests.rs:242:10
+    [1m[94m|[0m
+[1m[94m242[0m [1m[94m|[0m         &sfc[diagnostic.start as usize..diagnostic.end as usize],
+    [1m[94m|[0m          [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/opinionated/vue/require_component_registration/tests.rs:440:10
+    [1m[94m|[0m
+[1m[94m440[0m [1m[94m|[0m         &sfc[diagnostic.start as usize..diagnostic.end as usize],
+    [1m[94m|[0m          [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/opinionated/vue/require_component_registration/tests.rs:468:28
+    [1m[94m|[0m
+[1m[94m468[0m [1m[94m|[0m         .map(|diagnostic| &sfc[diagnostic.start as usize..diagnostic.end as usize])
+    [1m[94m|[0m                            [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/opinionated/vue/require_component_registration/tests.rs:494:28
+    [1m[94m|[0m
+[1m[94m494[0m [1m[94m|[0m         .map(|diagnostic| &sfc[diagnostic.start as usize..diagnostic.end as usize])
+    [1m[94m|[0m                            [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: for loop over a single element[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/script/consistent_type_imports/tests/template_uses.rs:158:5
+    [1m[94m|[0m
+[1m[94m158[0m [1m[94m|[0m [1m[91m/[0m     for source in [
+[1m[94m159[0m [1m[94m|[0m [1m[91m|[0m         "<script setup lang=\"ts\">\nimport { Foo } from './foo';\ndefineProps<{ item: Foo }>();\n</script>\n<template src=\"./vi[1m[94m...[0m
+[1m[94m160[0m [1m[94m|[0m [1m[91m|[0m     ] {
+[1m[94m161[0m [1m[94m|[0m [1m[91m|[0m         assert_eq!(vue(source), nothing(), "{source}");
+[1m[94m162[0m [1m[94m|[0m [1m[91m|[0m     }
+    [1m[94m|[0m [1m[91m|_____^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#single_element_loop
+[1m[96mhelp[0m: try
+    [1m[94m|[0m
+[1m[94m158[0m [92m~ [0m    [92m{[0m
+[1m[94m159[0m [92m+         let source = "<script setup lang=\"ts\">\nimport { Foo } from './foo';\ndefineProps<{ item: Foo }>();\n</script>\n<template src=\"./view.html\" />\n";[0m
+[1m[94m160[0m [92m+         assert_eq!(vue(source), nothing(), "{source}");[0m
+[1m[94m161[0m [92m+     }[0m
+    [1m[94m|[0m
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/script/no_async_in_computed.rs:387:14
+    [1m[94m|[0m
+[1m[94m387[0m [1m[94m|[0m             &source[diagnostic.start as usize..diagnostic.end as usize],
+    [1m[94m|[0m              [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/script/no_boolean_default/tests.rs:271:10
+    [1m[94m|[0m
+[1m[94m271[0m [1m[94m|[0m         &source[diagnostic.start as usize..diagnostic.end as usize],
+    [1m[94m|[0m          [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/script/no_deprecated_delete_set.rs:297:14
+    [1m[94m|[0m
+[1m[94m297[0m [1m[94m|[0m             &source[diagnostic.start as usize..diagnostic.end as usize],
+    [1m[94m|[0m              [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/script/no_reserved_keys.rs:415:32
+    [1m[94m|[0m
+[1m[94m415[0m [1m[94m|[0m             .map(|diagnostic| &array[diagnostic.start as usize..diagnostic.end as usize])
+    [1m[94m|[0m                                [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/script/no_reserved_keys.rs:426:32
+    [1m[94m|[0m
+[1m[94m426[0m [1m[94m|[0m             .map(|diagnostic| &object[diagnostic.start as usize..diagnostic.end as usize])
+    [1m[94m|[0m                                [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/script/no_side_effects_in_computed/tests.rs:330:10
+    [1m[94m|[0m
+[1m[94m330[0m [1m[94m|[0m         &source[diagnostic.start as usize..diagnostic.end as usize],
+    [1m[94m|[0m          [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: this expression creates a reference which is immediately dereferenced by the compiler[0m
+  [1m[94m--> [0mcrates/vize_patina/src/rules/script/nuxt_config_keys_order/comment_tests.rs:22:18
+   [1m[94m|[0m
+[1m[94m22[0m [1m[94m|[0m     assert!(lint(&expected).diagnostics.is_empty());
+   [1m[94m|[0m                  [1m[91m^^^^^^^^^[0m [1m[91mhelp: change this to: `expected`[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_borrow
+   [1m[94m= [0m[1mnote[0m: `-D clippy::needless-borrow` implied by `-D warnings`
+   [1m[94m= [0m[1mhelp[0m: to override `-D warnings` add `#[allow(clippy::needless_borrow)]`
+
+[1m[91merror[0m[1m: this expression creates a reference which is immediately dereferenced by the compiler[0m
+  [1m[94m--> [0mcrates/vize_patina/src/rules/script/nuxt_config_keys_order/comment_tests.rs:38:18
+   [1m[94m|[0m
+[1m[94m38[0m [1m[94m|[0m     assert!(lint(&expected).diagnostics.is_empty());
+   [1m[94m|[0m                  [1m[91m^^^^^^^^^[0m [1m[91mhelp: change this to: `expected`[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_borrow
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/script/props_emits/no_required_prop_with_default/tests.rs:148:10
+    [1m[94m|[0m
+[1m[94m148[0m [1m[94m|[0m         &source[diagnostics[0].start as usize..diagnostics[0].end as usize],
+    [1m[94m|[0m          [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/script/props_emits/no_reserved_props/tests.rs:223:17
+    [1m[94m|[0m
+[1m[94m223[0m [1m[94m|[0m     let text = &source[diagnostic.start as usize..diagnostic.end as usize];
+    [1m[94m|[0m                 [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/script/props_emits/require_default_prop/tests.rs:190:10
+    [1m[94m|[0m
+[1m[94m190[0m [1m[94m|[0m         &source[diagnostic.start as usize..diagnostic.end as usize],
+    [1m[94m|[0m          [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/script/props_emits/require_default_prop/tests.rs:209:10
+    [1m[94m|[0m
+[1m[94m209[0m [1m[94m|[0m         &source[diagnostic.start as usize..diagnostic.end as usize],
+    [1m[94m|[0m          [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/script/props_emits/require_default_prop/tests.rs:243:10
+    [1m[94m|[0m
+[1m[94m243[0m [1m[94m|[0m         &wrapper[diagnostic.start as usize..diagnostic.end as usize],
+    [1m[94m|[0m          [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/script/props_emits/require_default_prop/tests.rs:278:10
+    [1m[94m|[0m
+[1m[94m278[0m [1m[94m|[0m         &source[diagnostic.start as usize..diagnostic.end as usize],
+    [1m[94m|[0m          [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/script/props_emits/require_default_prop/tests.rs:307:10
+    [1m[94m|[0m
+[1m[94m307[0m [1m[94m|[0m         &source[diagnostic.start as usize..diagnostic.end as usize],
+    [1m[94m|[0m          [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/script/props_emits/require_default_prop/tests.rs:343:10
+    [1m[94m|[0m
+[1m[94m343[0m [1m[94m|[0m         &missing[result.diagnostics[0].start as usize..result.diagnostics[0].end as usize],
+    [1m[94m|[0m          [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/script/props_emits/require_default_prop/tests.rs:365:10
+    [1m[94m|[0m
+[1m[94m365[0m [1m[94m|[0m         &source[diagnostic.start as usize..diagnostic.end as usize],
+    [1m[94m|[0m          [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/script/props_emits/require_prop_types/tests.rs:239:10
+    [1m[94m|[0m
+[1m[94m239[0m [1m[94m|[0m         &source[diagnostic.start as usize..diagnostic.end as usize],
+    [1m[94m|[0m          [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+  [1m[94m--> [0mcrates/vize_patina/src/rules/script/props_emits/require_valid_default_prop/tests/setup.rs:19:17
+   [1m[94m|[0m
+[1m[94m19[0m [1m[94m|[0m                 sfc[diagnostic.start as usize..diagnostic.end as usize].to_string(),
+   [1m[94m|[0m                 [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+  [1m[94m--> [0mcrates/vize_patina/src/rules/script/require_define_component/tests.rs:78:10
+   [1m[94m|[0m
+[1m[94m78[0m [1m[94m|[0m         &source[result.diagnostics[0].start as usize..result.diagnostics[0].end as usize],
+   [1m[94m|[0m          [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/script/require_prop_type_constructor/tests.rs:227:32
+    [1m[94m|[0m
+[1m[94m227[0m [1m[94m|[0m             .map(|diagnostic| &source[diagnostic.start as usize..diagnostic.end as usize])
+    [1m[94m|[0m                                [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/script/require_render_return.rs:142:14
+    [1m[94m|[0m
+[1m[94m142[0m [1m[94m|[0m             &source[diagnostic.start as usize..diagnostic.end as usize],
+    [1m[94m|[0m              [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/script/require_symbol_provide.rs:169:14
+    [1m[94m|[0m
+[1m[94m169[0m [1m[94m|[0m             &source[diagnostic.start as usize..diagnostic.end as usize],
+    [1m[94m|[0m              [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/ssr/no_browser_globals_in_ssr/script_scope_tests.rs:206:37
+    [1m[94m|[0m
+[1m[94m206[0m [1m[94m|[0m             content: Cow::Borrowed(&source[start..end]),
+    [1m[94m|[0m                                     [1m[91m^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+  [1m[94m--> [0mcrates/vize_patina/src/rules/ssr/no_browser_globals_in_ssr/script_tests.rs:60:10
+   [1m[94m|[0m
+[1m[94m60[0m [1m[94m|[0m         &BAD[bad.diagnostics[0].start as usize..bad.diagnostics[0].end as usize],
+   [1m[94m|[0m          [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/ssr/no_browser_globals_in_ssr/script_tests.rs:244:10
+    [1m[94m|[0m
+[1m[94m244[0m [1m[94m|[0m         &source[diagnostic.start as usize..diagnostic.end as usize],
+    [1m[94m|[0m          [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+  [1m[94m--> [0mcrates/vize_patina/src/rules/vue/attribute_hyphenation/ignore_tags_tests.rs:51:22
+   [1m[94m|[0m
+[1m[94m51[0m [1m[94m|[0m         .map(|item| &source[item.start as usize..item.end as usize])
+   [1m[94m|[0m                      [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: the following explicit lifetimes could be elided: 's[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/vue/compatibility_sfc/tests.rs:201:13
+    [1m[94m|[0m
+[1m[94m201[0m [1m[94m|[0m fn reported<'s>(rule: Box<dyn Rule>, source: &'s str) -> Vec<&'s str> {
+    [1m[94m|[0m             [1m[91m^^[0m                                [1m[91m^^[0m              [1m[91m^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_lifetimes
+    [1m[94m= [0m[1mnote[0m: `-D clippy::needless-lifetimes` implied by `-D warnings`
+    [1m[94m= [0m[1mhelp[0m: to override `-D warnings` add `#[allow(clippy::needless_lifetimes)]`
+[1m[96mhelp[0m: elide the lifetimes
+    [1m[94m|[0m
+[1m[94m201[0m [91m- [0mfn reported[91m<'s>[0m(rule: Box<dyn Rule>, source: &[91m's [0mstr) -> Vec<&[91m's [0mstr> {
+[1m[94m201[0m [92m+ [0mfn reported(rule: Box<dyn Rule>, source: &str) -> Vec<&str> {
+    [1m[94m|[0m
+
+[1m[91merror[0m[1m: unnecessary use of `clone` to create a slice from a reference[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/vue/compatibility_template/restricted/tests.rs:249:9
+    [1m[94m|[0m
+[1m[94m249[0m [1m[94m|[0m         assert_eq!(found("VElement[name='div']", &template), [template.clone()]);
+    [1m[94m|[0m         [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#cloned_ref_to_slice_refs
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+  [1m[94m--> [0mcrates/vize_patina/src/rules/vue/compatibility_template/tests/empty_pattern.rs:81:19
+   [1m[94m|[0m
+[1m[94m81[0m [1m[94m|[0m     let prefix = &source[..diagnostic.start as usize];
+   [1m[94m|[0m                   [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+  [1m[94m--> [0mcrates/vize_patina/src/rules/vue/compatibility_template/tests/empty_pattern.rs:85:10
+   [1m[94m|[0m
+[1m[94m85[0m [1m[94m|[0m         &source[diagnostic.start as usize..diagnostic.end as usize],
+   [1m[94m|[0m          [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: the following explicit lifetimes could be elided: 'a[0m
+  [1m[94m--> [0mcrates/vize_patina/src/rules/vue/compatibility_template/tests.rs:25:13
+   [1m[94m|[0m
+[1m[94m25[0m [1m[94m|[0m fn reported<'a>(rule: Box<dyn Rule>, template: &'a str) -> Vec<&'a str> {
+   [1m[94m|[0m             [1m[91m^^[0m                                  [1m[91m^^[0m              [1m[91m^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_lifetimes
+[1m[96mhelp[0m: elide the lifetimes
+   [1m[94m|[0m
+[1m[94m25[0m [91m- [0mfn reported[91m<'a>[0m(rule: Box<dyn Rule>, template: &[91m'a [0mstr) -> Vec<&[91m'a [0mstr> {
+[1m[94m25[0m [92m+ [0mfn reported(rule: Box<dyn Rule>, template: &str) -> Vec<&str> {
+   [1m[94m|[0m
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/vue/no_child_content.rs:181:14
+    [1m[94m|[0m
+[1m[94m181[0m [1m[94m|[0m             &source[diagnostic.start as usize..diagnostic.end as usize],
+    [1m[94m|[0m              [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+  [1m[94m--> [0mcrates/vize_patina/src/rules/vue/no_deprecated_slot_scope_attribute/native/tests.rs:76:32
+   [1m[94m|[0m
+[1m[94m76[0m [1m[94m|[0m             .filter(|(at, _)| !source[..*at].ends_with("data-note='"))
+   [1m[94m|[0m                                [1m[91m^^^^^^^^^^^^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: usage of the `unreachable!` macro[0m
+  [1m[94m--> [0mcrates/vize_patina/src/rules/vue/no_deprecated_v_on_native_modifier/native/tests/ordering.rs:16:30
+   [1m[94m|[0m
+[1m[94m16[0m [1m[94m|[0m         Order::NativeOnly => unreachable!(),
+   [1m[94m|[0m                              [1m[91m^^^^^^^^^^^^^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#unreachable
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/vue/no_unused_vars/tests.rs:123:10
+    [1m[94m|[0m
+[1m[94m123[0m [1m[94m|[0m         &source[findings[0].start as usize..findings[0].end as usize],
+    [1m[94m|[0m          [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/vue/valid_v_else.rs:235:14
+    [1m[94m|[0m
+[1m[94m235[0m [1m[94m|[0m             &source[diagnostic.start as usize..diagnostic.end as usize],
+    [1m[94m|[0m              [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: usage of the `unreachable!` macro[0m
+  [1m[94m--> [0mcrates/vize_patina/src/rules/vue/valid_v_on/native/tests/support.rs:59:18
+   [1m[94m|[0m
+[1m[94m59[0m [1m[94m|[0m             _ => unreachable!(),
+   [1m[94m|[0m                  [1m[91m^^^^^^^^^^^^^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#unreachable
+
+[1m[91merror[0m[1m: indexing into a string may panic if the index is within a UTF-8 character[0m
+  [1m[94m--> [0mcrates/vize_patina/src/rules/vue/valid_v_slot/location_tests.rs:43:14
+   [1m[94m|[0m
+[1m[94m43[0m [1m[94m|[0m             &source[diagnostic.start as usize..diagnostic.end as usize],
+   [1m[94m|[0m              [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+
+[1m[91merror[0m[1m: useless use of `format!`[0m
+  [1m[94m--> [0mcrates/vize_patina/src/rules/vue/block_lang/tests.rs:31:14
+   [1m[94m|[0m
+[1m[94m31[0m [1m[94m|[0m         vec![format!("0:The 'lang' attribute of '<script>' is missing.")]
+   [1m[94m|[0m              [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m [1m[91mhelp: consider using `.to_string()`: `"0:The 'lang' attribute of '<script>' is missing.".to_string()`[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#useless_format
+   [1m[94m= [0m[1mnote[0m: `-D clippy::useless-format` implied by `-D warnings`
+   [1m[94m= [0m[1mhelp[0m: to override `-D warnings` add `#[allow(clippy::useless_format)]`
+
+[1m[91merror[0m[1m: this lint expectation is unfulfilled[0m
+   [1m[94m--> [0mcrates/vize_patina/src/rules/script/props_emits/prefer_define_emits_binding.rs:126:10
+    [1m[94m|[0m
+[1m[94m126[0m [1m[94m|[0m #[expect(clippy::string_slice, reason = "tests assert authored byte ranges")]
+    [1m[94m|[0m          [1m[91m^^^^^^^^^^^^^^^^^^^^[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mnote[0m: tests assert authored byte ranges
+    [1m[94m= [0m[1mnote[0m: `-D unfulfilled-lint-expectations` implied by `-D warnings`
+    [1m[94m= [0m[1mhelp[0m: to override `-D warnings` add `#[allow(unfulfilled_lint_expectations)]`
+
+[1m[91merror[0m[1m: this lint expectation is unfulfilled[0m
+  [1m[94m--> [0mcrates/vize_patina/src/rules/vue/no_deprecated_v_on_number_modifiers/native/tests/support.rs:45:5
+   [1m[94m|[0m
+[1m[94m45[0m [1m[94m|[0m     dead_code,
+   [1m[94m|[0m     [1m[91m^^^^^^^^^[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mnote[0m: every independent fix application is retained in complete Debug custody
+
+[1m[91merror[0m: could not compile `vize_patina` (lib test) due to 124 previous errors

@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: guardian missing terminal never signals a stale saved PID and retains original status
+ok 1 - guardian missing terminal never signals a stale saved PID and retains original status
+  ---
+  duration_ms: 61.175375
+  type: 'test'
+  ...
+# Subtest: guardian launcher timeout never signals a stale saved PID and retains original status
+ok 2 - guardian launcher timeout never signals a stale saved PID and retains original status
+  ---
+  duration_ms: 57.87125
+  type: 'test'
+  ...
+# Subtest: guardian corrupt terminal never signals a stale saved PID and retains original status
+ok 3 - guardian corrupt terminal never signals a stale saved PID and retains original status
+  ---
+  duration_ms: 60.901375
+  type: 'test'
+  ...
+# Subtest: malformed GNU RSS retains immutable original exit and raw bytes before refusal
+ok 4 - malformed GNU RSS retains immutable original exit and raw bytes before refusal
+  ---
+  duration_ms: 178.621625
+  type: 'test'
+  ...
+# Subtest: expired fixed work budget refuses before launching or inventing a native outcome
+ok 5 - expired fixed work budget refuses before launching or inventing a native outcome
+  ---
+  duration_ms: 0.693458
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 276.53175

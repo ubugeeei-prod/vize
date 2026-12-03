@@ -1,0 +1,223 @@
+{
+  "run": 46944621401,
+  "artifact": 15657955612,
+  "sourcePair": [
+    "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+    "9d1db133a8ad824e3f95d47a8d299ff65d2cbeb9"
+  ],
+  "driver": "93d95e5fbf49f57e73efa56b772f8d2c02d53cf1",
+  "scope": "library actual ZIP binary streams /Cargo artifact/complete packet custody; normal CLI still running",
+  "archiveSha256": "9043e87de0b9c4da830d2211380bd30878a3ea2c102a66790a603493d3afc1a8",
+  "profiles": [
+    {
+      "profile": "ci-opt",
+      "binaries": [
+        {
+          "side": "base",
+          "sha256": "db667ab489b3c11b628d9824b9d4951e01a7ed7b4e2d6a6ed988a6da51e98600",
+          "bytes": 6922912,
+          "cargoTarget": {
+            "kind": [
+              "example"
+            ],
+            "crate_types": [
+              "bin"
+            ],
+            "name": "tsrx_empty_profile",
+            "src_path": "/home/runner/_work/vize/vize/base/davinci/vize_l4/examples/tsrx_empty_profile.rs",
+            "edition": "2024",
+            "doc": false,
+            "doctest": false,
+            "test": false
+          },
+          "features": [
+            "typescript"
+          ],
+          "profile": {
+            "opt_level": "3",
+            "debuginfo": 0,
+            "debug_assertions": false,
+            "overflow_checks": false,
+            "test": false
+          },
+          "executable": "/home/runner/_work/vize/vize/targets/base/ci-opt/examples/tsrx_empty_profile"
+        },
+        {
+          "side": "head",
+          "sha256": "4029b340a4cd21b13b4c232df85256dcc3557000e1cafdd55787d3ce7bed0a0d",
+          "bytes": 6887912,
+          "cargoTarget": {
+            "kind": [
+              "example"
+            ],
+            "crate_types": [
+              "bin"
+            ],
+            "name": "tsrx_empty_profile",
+            "src_path": "/home/runner/_work/vize/vize/head/davinci/vize_l4/examples/tsrx_empty_profile.rs",
+            "edition": "2024",
+            "doc": false,
+            "doctest": false,
+            "test": false
+          },
+          "features": [
+            "typescript"
+          ],
+          "profile": {
+            "opt_level": "3",
+            "debuginfo": 0,
+            "debug_assertions": false,
+            "overflow_checks": false,
+            "test": false
+          },
+          "executable": "/home/runner/_work/vize/vize/targets/head/ci-opt/examples/tsrx_empty_profile"
+        }
+      ],
+      "packets": [
+        {
+          "lane": "all",
+          "sha256": "cfefe28a7db7d4ec0025be2b55572934f47c0a2e20d4e7f24864718eed0b0416",
+          "bytes": 33133,
+          "exactBytes": true
+        },
+        {
+          "lane": "no-props",
+          "sha256": "ae590249e41a98b6dc54f61a15818630a94391cb1518ce73441d3b5d8d14d150",
+          "bytes": 355,
+          "exactBytes": true
+        },
+        {
+          "lane": "unused-props",
+          "sha256": "bff6c41abc3695d48d6ead1cdc213acf41d6c815b60efb985113c97c212bbd04",
+          "bytes": 360,
+          "exactBytes": true
+        }
+      ],
+      "wallPairsPerLane": {
+        "all": 9,
+        "empty": 9,
+        "no-props": 9,
+        "unused-props": 9,
+        "all-aa": 9,
+        "empty-aa": 9,
+        "no-props-aa": 9,
+        "unused-props-aa": 9
+      },
+      "IrPairsPerLane": {
+        "all": 3,
+        "empty": 3,
+        "no-props": 3,
+        "unused-props": 3,
+        "all-aa": 3,
+        "empty-aa": 3,
+        "no-props-aa": 3,
+        "unused-props-aa": 3
+      }
+    },
+    {
+      "profile": "release",
+      "binaries": [
+        {
+          "side": "base",
+          "sha256": "f798c57283e48297a2f9963770e90f228abb2f889f66309b88421cfca3507320",
+          "bytes": 5557472,
+          "cargoTarget": {
+            "kind": [
+              "example"
+            ],
+            "crate_types": [
+              "bin"
+            ],
+            "name": "tsrx_empty_profile",
+            "src_path": "/home/runner/_work/vize/vize/base/davinci/vize_l4/examples/tsrx_empty_profile.rs",
+            "edition": "2024",
+            "doc": false,
+            "doctest": false,
+            "test": false
+          },
+          "features": [
+            "typescript"
+          ],
+          "profile": {
+            "opt_level": "3",
+            "debuginfo": 0,
+            "debug_assertions": false,
+            "overflow_checks": false,
+            "test": false
+          },
+          "executable": "/home/runner/_work/vize/vize/targets/base/release/examples/tsrx_empty_profile"
+        },
+        {
+          "side": "head",
+          "sha256": "252ec8b2bd3aa85264e22882dd2dd17bbe530276ebfffbbf3fa5777cfeb96642",
+          "bytes": 5560576,
+          "cargoTarget": {
+            "kind": [
+              "example"
+            ],
+            "crate_types": [
+              "bin"
+            ],
+            "name": "tsrx_empty_profile",
+            "src_path": "/home/runner/_work/vize/vize/head/davinci/vize_l4/examples/tsrx_empty_profile.rs",
+            "edition": "2024",
+            "doc": false,
+            "doctest": false,
+            "test": false
+          },
+          "features": [
+            "typescript"
+          ],
+          "profile": {
+            "opt_level": "3",
+            "debuginfo": 0,
+            "debug_assertions": false,
+            "overflow_checks": false,
+            "test": false
+          },
+          "executable": "/home/runner/_work/vize/vize/targets/head/release/examples/tsrx_empty_profile"
+        }
+      ],
+      "packets": [
+        {
+          "lane": "all",
+          "sha256": "cfefe28a7db7d4ec0025be2b55572934f47c0a2e20d4e7f24864718eed0b0416",
+          "bytes": 33133,
+          "exactBytes": true
+        },
+        {
+          "lane": "no-props",
+          "sha256": "ae590249e41a98b6dc54f61a15818630a94391cb1518ce73441d3b5d8d14d150",
+          "bytes": 355,
+          "exactBytes": true
+        },
+        {
+          "lane": "unused-props",
+          "sha256": "bff6c41abc3695d48d6ead1cdc213acf41d6c815b60efb985113c97c212bbd04",
+          "bytes": 360,
+          "exactBytes": true
+        }
+      ],
+      "wallPairsPerLane": {
+        "all": 9,
+        "empty": 9,
+        "no-props": 9,
+        "unused-props": 9,
+        "all-aa": 9,
+        "empty-aa": 9,
+        "no-props-aa": 9,
+        "unused-props-aa": 9
+      },
+      "IrPairsPerLane": {
+        "all": 3,
+        "empty": 3,
+        "no-props": 3,
+        "unused-props": 3,
+        "all-aa": 3,
+        "empty-aa": 3,
+        "no-props-aa": 3,
+        "unused-props-aa": 3
+      }
+    }
+  ]
+}

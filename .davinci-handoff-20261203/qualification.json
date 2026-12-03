@@ -1,0 +1,785 @@
+{
+  "schema": "vize.davinci.qualification-machine-change-handoff.v1",
+  "frozenAtUtc": "2026-12-03 03:32:28 UTC",
+  "owner": "/root/qualification_repair",
+  "status": "STOPPED_FOR_USER_MACHINE_CHANGE",
+  "activeQualificationRuns": [],
+  "newWorkRequiresExplicitResume": true,
+  "qualificationComplete": false,
+  "performanceQualified": false,
+  "localRustBuilds": false,
+  "commits": {
+    "main847": {
+      "head": "84748875ab04d3cf114faa33335ebf8f6f8e4150",
+      "tree": "add7217ffd1c8beb386602e032ce8339d9984269"
+    },
+    "de46": {
+      "head": "de46a57b25f796c1b494ec12f0011c130f19c954",
+      "tree": "690f5adef2ca50a1a10f1eeb1be70fc913b0d94b"
+    },
+    "original3b": {
+      "head": "3b551e342945928d30eefa600089b880e593c1d1",
+      "tree": "14e95781669b5b647f26ce83f1b1fe351657b329"
+    },
+    "u": {
+      "head": "6dc3813cb5555d05734e9f2548983d6aaae03d12",
+      "tree": "eea42d159366b24c3565acf7b97e64a898712c8a"
+    },
+    "corrected970": {
+      "head": "9704ec4088b52dabbc0864afc951e95a10cb30e5",
+      "tree": "9255e7d2b0e375fb9a7e38e2ceecd4f148e65fa1"
+    },
+    "jsDriver7042": {
+      "head": "7042b6a72ee38f27ed289739e3c5a90e46b8059e",
+      "tree": "0d902dc47b7bccedb658cb60e7b3d3dec97f25fe"
+    },
+    "normalOriginal3bb": {
+      "head": "3bbf71dd4be5ddaa72c3be05db8b8504b615dd35",
+      "tree": "30db1c823b677efb142730f9882c310ec054a21a"
+    },
+    "normalCausal4c6": {
+      "head": "4c6ade4b6a70fc341794b4c75f0828dee4d49b2e",
+      "tree": "f3fb2bb60a0fd8a4c18f0d02c228a0625e264839"
+    },
+    "normalAction1005": {
+      "head": "1005f91a29e1596d234693c50c902775d3d99d06",
+      "tree": "3e7d0056e65303c44ddef6d849b8d1360eb0ea59"
+    },
+    "normalBase609": {
+      "head": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+      "tree": "f3acb5eab85933160eafb049f044261ac3e4e519"
+    },
+    "normalHead954": {
+      "head": "95426bdfc4fc012a2da05240e58785731bc2a5e5",
+      "tree": "245a010434968ffe431bb5320655fbec19b6ca41"
+    },
+    "reference2a": {
+      "head": "2a867084e78146f1a654f83def93e5913a97fbdd",
+      "tree": "b689e636c64ec19af16133b28e70a6ebaa2dc7f9"
+    }
+  },
+  "worktrees": [
+    {
+      "role": "jsDriver",
+      "path": "/tmp/vize-checkjs-source-qualification-20261203",
+      "head": "7042b6a72ee38f27ed289739e3c5a90e46b8059e",
+      "tree": "0d902dc47b7bccedb658cb60e7b3d3dec97f25fe",
+      "branch": "ci/checkjs-source-qualification-20261203",
+      "uncommittedStatus": "",
+      "ignoredLocalToolSymlinksAreNotSource": true
+    },
+    {
+      "role": "correctedJsSource",
+      "path": "/tmp/vize-checkjs-admitted-context-20261203",
+      "head": "9704ec4088b52dabbc0864afc951e95a10cb30e5",
+      "tree": "9255e7d2b0e375fb9a7e38e2ceecd4f148e65fa1",
+      "branch": "fix/js-context-test-fixture-boundaries-20261203",
+      "uncommittedStatus": "",
+      "ignoredLocalToolSymlinksAreNotSource": true
+    },
+    {
+      "role": "normalReviewedHold",
+      "path": "/tmp/vize-functional-props-safe-campaign-driver-20261203",
+      "head": "3bbf71dd4be5ddaa72c3be05db8b8504b615dd35",
+      "tree": "30db1c823b677efb142730f9882c310ec054a21a",
+      "branch": "test/functional-props-bounded-preflight-20261203",
+      "uncommittedStatus": "",
+      "ignoredLocalToolSymlinksAreNotSource": true
+    },
+    {
+      "role": "normalCausalChild",
+      "path": "/tmp/vize-functional-props-observer-causal-20261203",
+      "head": "4c6ade4b6a70fc341794b4c75f0828dee4d49b2e",
+      "tree": "f3fb2bb60a0fd8a4c18f0d02c228a0625e264839",
+      "branch": "test/functional-props-observer-causal-20261203",
+      "uncommittedStatus": "",
+      "ignoredLocalToolSymlinksAreNotSource": true
+    }
+  ],
+  "backupInstructions": {
+    "rootOwnsRemoteBackup": true,
+    "useDedicatedNontriggeringRefs": true,
+    "doNotPushOriginalAllowedCiBranch": true,
+    "unpublishedCommitsNeedingReachability": [
+      "9704ec4088b52dabbc0864afc951e95a10cb30e5",
+      "4c6ade4b6a70fc341794b4c75f0828dee4d49b2e"
+    ],
+    "alreadyPublishedJsDriver": "7042b6a72ee38f27ed289739e3c5a90e46b8059e",
+    "alsoPreserveExternalNormalSources": [
+      "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+      "95426bdfc4fc012a2da05240e58785731bc2a5e5",
+      "2a867084e78146f1a654f83def93e5913a97fbdd"
+    ],
+    "treeOnlyProposalMustUseCanonicalPatchAssets": true
+  },
+  "correctedOwnHelperFixes": {
+    "source": {
+      "head": "9704ec4088b52dabbc0864afc951e95a10cb30e5",
+      "tree": "9255e7d2b0e375fb9a7e38e2ceecd4f148e65fa1"
+    },
+    "parent": {
+      "head": "6dc3813cb5555d05734e9f2548983d6aaae03d12",
+      "tree": "eea42d159366b24c3565acf7b97e64a898712c8a"
+    },
+    "paths": 2,
+    "only": "cstr same literals plus source.get(exact range).expect specific UTF8 fixture boundary",
+    "testNames": 14,
+    "assertionMacros": 56,
+    "remainingUSourcePathsUnchanged": 14,
+    "allFourULocksUnchanged": true,
+    "staticRustfmtDiffInverseOnly": true,
+    "notClippyOrRuntimeQualified": true
+  },
+  "main18Proposal": {
+    "tree": "721c92200cfdd92fe525616cb7366592e4d45ec5",
+    "commit": null,
+    "ref": null,
+    "temporaryIndexOnly": true,
+    "distinctPathCount": 18,
+    "defaultRenameDisplay": "17 rows because main L2 declaration.rs is recognized as R099 moved L1 statement.rs; canonical patches explicitly use --no-renames and cover18 paths",
+    "base": {
+      "head": "84748875ab04d3cf114faa33335ebf8f6f8e4150",
+      "tree": "add7217ffd1c8beb386602e032ce8339d9984269"
+    },
+    "reviewed": false,
+    "adopted": false,
+    "pathCount": 18,
+    "forward": {
+      "path": "/tmp/vize-checkjs-main18-proposal-20261203/main-to-proposal.patch",
+      "sha256": "516082441a83333540a3efeebdeb4d75dc0b341871e6ffab47b29806a44e86d8",
+      "bytes": 82552
+    },
+    "inverse": {
+      "path": "/tmp/vize-checkjs-main18-proposal-20261203/proposal-to-main.patch",
+      "sha256": "322286528a748c3634bd5b397e88adbf46806fd7f48282300691ed992cba4f61",
+      "bytes": 82592
+    },
+    "sourceAssets": [
+      {
+        "file": ".davinci-handoff-20261203/qualification-assets/main18-proposal.json",
+        "source": "/tmp/vize-checkjs-main18-proposal-20261203/proposal.json",
+        "bytes": 19014,
+        "sha256": "193e4c921ba30475569ebffb56b152a659d5a11c5d35bf7f37af8078fd2f7d37"
+      },
+      {
+        "file": ".davinci-handoff-20261203/qualification-assets/main18-forward.patch",
+        "source": "/tmp/vize-checkjs-main18-proposal-20261203/main-to-proposal.patch",
+        "bytes": 82552,
+        "sha256": "516082441a83333540a3efeebdeb4d75dc0b341871e6ffab47b29806a44e86d8"
+      },
+      {
+        "file": ".davinci-handoff-20261203/qualification-assets/main18-inverse.patch",
+        "source": "/tmp/vize-checkjs-main18-proposal-20261203/proposal-to-main.patch",
+        "bytes": 82592,
+        "sha256": "322286528a748c3634bd5b397e88adbf46806fd7f48282300691ed992cba4f61"
+      },
+      {
+        "file": ".davinci-handoff-20261203/qualification-assets/main18-name-status.txt",
+        "source": "/tmp/vize-checkjs-main18-proposal-20261203/name-status.txt",
+        "bytes": 991,
+        "sha256": "ca5f80e8cbe8261ddc6c7de7d23509f031f2aaca00062961b279003b16764313"
+      }
+    ],
+    "canonicalNoRenames": true,
+    "sourceWorkingTreeOrDefaultIndexOrRefsChanged": false,
+    "dependencyHold": "actual847 ALL four locks pin-project-lite0.2.17; after actual14322 merge re-pin actualmain.19; do not copy Ulocks or apply as product yet",
+    "scope": "13 corrected JS source paths +5 owning declaration-only prerequisites; no effect graph/sharedProgram/serde; no three unrelated S/T/U baseline style fixes"
+  },
+  "lockMetadata": [
+    {
+      "role": "main",
+      "ref": "84748875ab04d3cf114faa33335ebf8f6f8e4150",
+      "file": "Cargo.lock",
+      "exists": true,
+      "blob": "5944584a037c57fde4790e75ca04e02438a485d3",
+      "bytes": 133130,
+      "sha256": "4745494b003738ea1a92f4489525f3f1bb491a04ee3b84efc62df12db54b6c5c",
+      "lines": 5759,
+      "pinProjectLite": [
+        "0.2.17"
+      ]
+    },
+    {
+      "role": "main",
+      "ref": "84748875ab04d3cf114faa33335ebf8f6f8e4150",
+      "file": "crates/vize_incremental/providers/graph/Cargo.lock",
+      "exists": true,
+      "blob": "f99c2a345db7e538aa19a9d80048fa3a92edbaae",
+      "bytes": 47549,
+      "sha256": "b69e1a5ae2c84f988e04af3177e9832152d623d8c24e178ccd250db49ab08f18",
+      "lines": 1952,
+      "pinProjectLite": [
+        "0.2.17"
+      ]
+    },
+    {
+      "role": "main",
+      "ref": "84748875ab04d3cf114faa33335ebf8f6f8e4150",
+      "file": "editors/zed/Cargo.lock",
+      "exists": true,
+      "blob": "fde97694f1f73552b2c0ad169a5d4cedfa1b6938",
+      "bytes": 20547,
+      "sha256": "311d7c42c84dd2a8e740a867cc206b3aa9779bc04a63f29d551d6ec71495f761",
+      "lines": 817,
+      "pinProjectLite": [
+        "0.2.17"
+      ]
+    },
+    {
+      "role": "main",
+      "ref": "84748875ab04d3cf114faa33335ebf8f6f8e4150",
+      "file": "tests/formal/creusot/Cargo.lock",
+      "exists": true,
+      "blob": "cc433a9c2859af9df5885f9ac66ceb3b941e4eda",
+      "bytes": 7508,
+      "sha256": "8661845f79f0375f627d7182bf63e9d7cd21b01f8743a81f4ad8694f5d9fef93",
+      "lines": 355,
+      "pinProjectLite": [
+        "0.2.17"
+      ]
+    },
+    {
+      "role": "de46",
+      "ref": "de46a57b25f796c1b494ec12f0011c130f19c954",
+      "file": "Cargo.lock",
+      "exists": true,
+      "blob": "228e54915eba3228858542a1a0ba7a5f0ae62864",
+      "bytes": 133130,
+      "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
+      "lines": 5759,
+      "pinProjectLite": [
+        "0.2.19"
+      ]
+    },
+    {
+      "role": "de46",
+      "ref": "de46a57b25f796c1b494ec12f0011c130f19c954",
+      "file": "crates/vize_incremental/providers/graph/Cargo.lock",
+      "exists": true,
+      "blob": "8d38a3b16eaa75c592fd61b4134c0936602332ea",
+      "bytes": 47577,
+      "sha256": "bdb491981cca8de76aec50b5d5226e8168bff0800ee3af9e596b971bedb487ff",
+      "lines": 1954,
+      "pinProjectLite": [
+        "0.2.19"
+      ]
+    },
+    {
+      "role": "de46",
+      "ref": "de46a57b25f796c1b494ec12f0011c130f19c954",
+      "file": "editors/zed/Cargo.lock",
+      "exists": true,
+      "blob": "6de91c7321e7fe899907eca0fd25131e437cd14c",
+      "bytes": 20547,
+      "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
+      "lines": 817,
+      "pinProjectLite": [
+        "0.2.19"
+      ]
+    },
+    {
+      "role": "de46",
+      "ref": "de46a57b25f796c1b494ec12f0011c130f19c954",
+      "file": "tests/formal/creusot/Cargo.lock",
+      "exists": true,
+      "blob": "a99732ebd84f25c9003379330a8ce402bf22e560",
+      "bytes": 7508,
+      "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274",
+      "lines": 355,
+      "pinProjectLite": [
+        "0.2.19"
+      ]
+    },
+    {
+      "role": "original",
+      "ref": "3b551e342945928d30eefa600089b880e593c1d1",
+      "file": "Cargo.lock",
+      "exists": true,
+      "blob": "228e54915eba3228858542a1a0ba7a5f0ae62864",
+      "bytes": 133130,
+      "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
+      "lines": 5759,
+      "pinProjectLite": [
+        "0.2.19"
+      ]
+    },
+    {
+      "role": "original",
+      "ref": "3b551e342945928d30eefa600089b880e593c1d1",
+      "file": "crates/vize_incremental/providers/graph/Cargo.lock",
+      "exists": true,
+      "blob": "8d38a3b16eaa75c592fd61b4134c0936602332ea",
+      "bytes": 47577,
+      "sha256": "bdb491981cca8de76aec50b5d5226e8168bff0800ee3af9e596b971bedb487ff",
+      "lines": 1954,
+      "pinProjectLite": [
+        "0.2.19"
+      ]
+    },
+    {
+      "role": "original",
+      "ref": "3b551e342945928d30eefa600089b880e593c1d1",
+      "file": "editors/zed/Cargo.lock",
+      "exists": true,
+      "blob": "6de91c7321e7fe899907eca0fd25131e437cd14c",
+      "bytes": 20547,
+      "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
+      "lines": 817,
+      "pinProjectLite": [
+        "0.2.19"
+      ]
+    },
+    {
+      "role": "original",
+      "ref": "3b551e342945928d30eefa600089b880e593c1d1",
+      "file": "tests/formal/creusot/Cargo.lock",
+      "exists": true,
+      "blob": "a99732ebd84f25c9003379330a8ce402bf22e560",
+      "bytes": 7508,
+      "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274",
+      "lines": 355,
+      "pinProjectLite": [
+        "0.2.19"
+      ]
+    },
+    {
+      "role": "u",
+      "ref": "6dc3813cb5555d05734e9f2548983d6aaae03d12",
+      "file": "Cargo.lock",
+      "exists": true,
+      "blob": "228e54915eba3228858542a1a0ba7a5f0ae62864",
+      "bytes": 133130,
+      "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
+      "lines": 5759,
+      "pinProjectLite": [
+        "0.2.19"
+      ]
+    },
+    {
+      "role": "u",
+      "ref": "6dc3813cb5555d05734e9f2548983d6aaae03d12",
+      "file": "crates/vize_incremental/providers/graph/Cargo.lock",
+      "exists": true,
+      "blob": "8d38a3b16eaa75c592fd61b4134c0936602332ea",
+      "bytes": 47577,
+      "sha256": "bdb491981cca8de76aec50b5d5226e8168bff0800ee3af9e596b971bedb487ff",
+      "lines": 1954,
+      "pinProjectLite": [
+        "0.2.19"
+      ]
+    },
+    {
+      "role": "u",
+      "ref": "6dc3813cb5555d05734e9f2548983d6aaae03d12",
+      "file": "editors/zed/Cargo.lock",
+      "exists": true,
+      "blob": "6de91c7321e7fe899907eca0fd25131e437cd14c",
+      "bytes": 20547,
+      "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
+      "lines": 817,
+      "pinProjectLite": [
+        "0.2.19"
+      ]
+    },
+    {
+      "role": "u",
+      "ref": "6dc3813cb5555d05734e9f2548983d6aaae03d12",
+      "file": "tests/formal/creusot/Cargo.lock",
+      "exists": true,
+      "blob": "a99732ebd84f25c9003379330a8ce402bf22e560",
+      "bytes": 7508,
+      "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274",
+      "lines": 355,
+      "pinProjectLite": [
+        "0.2.19"
+      ]
+    }
+  ],
+  "normalActualLockMetadata": {
+    "schema": "vize.actual-normal-source-lock-authority.v1",
+    "rows": [
+      {
+        "role": "base",
+        "source": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+        "file": "Cargo.lock",
+        "blob": "228e54915eba3228858542a1a0ba7a5f0ae62864",
+        "bytes": 133130,
+        "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941"
+      },
+      {
+        "role": "base",
+        "source": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+        "file": "crates/vize_incremental/providers/graph/Cargo.lock",
+        "blob": "1ce456d357b27e463b392bbe0ff22357faad5c5b",
+        "bytes": 47549,
+        "sha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282"
+      },
+      {
+        "role": "base",
+        "source": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+        "file": "editors/zed/Cargo.lock",
+        "blob": "6de91c7321e7fe899907eca0fd25131e437cd14c",
+        "bytes": 20547,
+        "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726"
+      },
+      {
+        "role": "base",
+        "source": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+        "file": "tests/formal/creusot/Cargo.lock",
+        "blob": "a99732ebd84f25c9003379330a8ce402bf22e560",
+        "bytes": 7508,
+        "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
+      },
+      {
+        "role": "head",
+        "source": "95426bdfc4fc012a2da05240e58785731bc2a5e5",
+        "file": "Cargo.lock",
+        "blob": "228e54915eba3228858542a1a0ba7a5f0ae62864",
+        "bytes": 133130,
+        "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941"
+      },
+      {
+        "role": "head",
+        "source": "95426bdfc4fc012a2da05240e58785731bc2a5e5",
+        "file": "crates/vize_incremental/providers/graph/Cargo.lock",
+        "blob": "1ce456d357b27e463b392bbe0ff22357faad5c5b",
+        "bytes": 47549,
+        "sha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282"
+      },
+      {
+        "role": "head",
+        "source": "95426bdfc4fc012a2da05240e58785731bc2a5e5",
+        "file": "editors/zed/Cargo.lock",
+        "blob": "6de91c7321e7fe899907eca0fd25131e437cd14c",
+        "bytes": 20547,
+        "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726"
+      },
+      {
+        "role": "head",
+        "source": "95426bdfc4fc012a2da05240e58785731bc2a5e5",
+        "file": "tests/formal/creusot/Cargo.lock",
+        "blob": "a99732ebd84f25c9003379330a8ce402bf22e560",
+        "bytes": 7508,
+        "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
+      }
+    ],
+    "sourceOnly": true,
+    "localRust": false
+  },
+  "strictClippy": {
+    "lastSource": {
+      "head": "6dc3813cb5555d05734e9f2548983d6aaae03d12",
+      "tree": "eea42d159366b24c3565acf7b97e64a898712c8a"
+    },
+    "driver": {
+      "head": "7042b6a72ee38f27ed289739e3c5a90e46b8059e",
+      "tree": "0d902dc47b7bccedb658cb60e7b3d3dec97f25fe"
+    },
+    "total": 336,
+    "files": 124,
+    "baselineUnchangedDe46": {
+      "diagnostics": 332,
+      "files": 122
+    },
+    "introducedOwnHelpers": {
+      "diagnostics": 4,
+      "files": 2,
+      "fixSource": {
+        "head": "9704ec4088b52dabbc0864afc951e95a10cb30e5",
+        "tree": "9255e7d2b0e375fb9a7e38e2ceecd4f148e65fa1"
+      },
+      "status": "SOURCE_FIXED_ONLY_NOT_EXECUTED"
+    },
+    "allFiveFailuresRemainFailed": true,
+    "runs": [
+      {
+        "run": 47004680147,
+        "driver": "d1bf0b64c579141b5658e21708ee68635fe279a7",
+        "artifact": 15671605910,
+        "sha256": "4af59d563ed3ba578943b6c7d7f3b2e6612209f1e0ee62dc36cc565f93113a0e",
+        "cause": "missing Clippy component",
+        "conclusion": "FAILURE",
+        "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47004680147",
+        "runtime27Executed": 0,
+        "linkedPositive7Executed": 0,
+        "negative7Executed": 0,
+        "retried": false
+      },
+      {
+        "run": 47007171476,
+        "driver": "a0820f26792ac8df60cd9f36750ead8c819922b1",
+        "artifact": 15672537155,
+        "sha256": "f45dd61c7b87c24807a4a99f8d91dac5a8842fd503aacf3f25008edf4d8d2751",
+        "cause": "baseline surface tuple type complexity",
+        "conclusion": "FAILURE",
+        "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47007171476",
+        "runtime27Executed": 0,
+        "linkedPositive7Executed": 0,
+        "negative7Executed": 0,
+        "retried": false
+      },
+      {
+        "run": 47013579000,
+        "driver": "e5ff14b4e505c9846d7606e6b53a9b0bcd68ae70",
+        "artifact": 15675863062,
+        "sha256": "c00720ce8dc3b75383848354e98e34ea6275328fd8d5c8c7f5123d145f0a24f3",
+        "cause": "baseline directive UTF8 slicing",
+        "conclusion": "FAILURE",
+        "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47013579000",
+        "runtime27Executed": 0,
+        "linkedPositive7Executed": 0,
+        "negative7Executed": 0,
+        "retried": false
+      },
+      {
+        "run": 47016727648,
+        "driver": "29cd0eabd6525f5fd443cdf70fe836e696014659",
+        "artifact": 15678385392,
+        "sha256": "d6cbd0e573dd6006c571b8ed215bb2dec4b1afd59489701a03cb4954674637ae",
+        "cause": "nine baseline form-feed test conventions",
+        "conclusion": "FAILURE",
+        "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47016727648",
+        "runtime27Executed": 0,
+        "linkedPositive7Executed": 0,
+        "negative7Executed": 0,
+        "retried": false
+      },
+      {
+        "run": 47023638617,
+        "job": 143971160360,
+        "driver": "7042b6a72ee38f27ed289739e3c5a90e46b8059e",
+        "artifact": 15679609079,
+        "sha256": "09a5426ae777f945166ab5be6d4657403adc1a9c177d057892a756ed863fc215",
+        "cause": "keep-going strict Clippy336 diagnostics/124 files",
+        "conclusion": "FAILURE",
+        "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47023638617",
+        "runtime27Executed": 0,
+        "linkedPositive7Executed": 0,
+        "negative7Executed": 0,
+        "retried": false
+      }
+    ],
+    "rawInventory": {
+      "file": ".davinci-handoff-20261203/qualification-assets/fifth-clippy-inventory.json",
+      "source": "/tmp/vize-checkjs-keep-going-inventory-20261203/inventory.json",
+      "bytes": 149330,
+      "sha256": "248a2b42cf2666c5b2e76c3f0507584e5ea9e8fee4904bdb153cec63389ac392"
+    },
+    "noDroppedDenialsTargetsOrBudgets": true,
+    "doNotBulkEdit122BaselineFiles": true
+  },
+  "normalObserver": {
+    "source": {
+      "head": "4c6ade4b6a70fc341794b4c75f0828dee4d49b2e",
+      "tree": "f3fb2bb60a0fd8a4c18f0d02c228a0625e264839"
+    },
+    "baseHoldSource": {
+      "head": "3bbf71dd4be5ddaa72c3be05db8b8504b615dd35",
+      "tree": "30db1c823b677efb142730f9882c310ec054a21a"
+    },
+    "actionSource": {
+      "head": "1005f91a29e1596d234693c50c902775d3d99d06",
+      "tree": "3e7d0056e65303c44ddef6d849b8d1360eb0ea59"
+    },
+    "reviewStatus": "causal child frozen; whole parent/peer review still required;3bbf had4-source HOLD",
+    "acceptedSourceFindings": [
+      "early expected ELF retention before any admission with original error precedence",
+      "remove late stalePID signaling; unknown stays failure/partial, no parent-death cleanup guarantee",
+      "preserve inner GNU work/2s grace, separate3s outer startup envelope inside47m",
+      "correct actual609/954 graph0e8634 with independent8tuple lock control"
+    ],
+    "componentBoundary": "exact component raw subtree archived as data, not process authority; native capture forbidden there",
+    "localControls": {
+      "original41": {
+        "pass": 41,
+        "fail": 0,
+        "skip": 0
+      },
+      "observer22": {
+        "pass": 21,
+        "fail": 0,
+        "skip": 1
+      },
+      "linuxGnuControl": "UNEXECUTED on macOS; hosted must pass22/22,0skip"
+    },
+    "kernelSha256": "91c654d1bc3a5c2f6113f9a46c6158cb21760dfc8b3def36680db15ba46a8123",
+    "sourceBindingsSha256": "bb5272c9a1bd60a4b3e85acc89da4962dbf76e1c49f3963a322264aed06e2c47",
+    "plannedRowsPerProfile": 144,
+    "profiles": [
+      "ci-opt",
+      "release"
+    ],
+    "timingEnabled": false,
+    "hostedRunsOnCausalSource": 0,
+    "sourceCompilerSdkOraclesUnchanged": true,
+    "sourceRecipesAndCompilerEnvironmentAstEqual": true,
+    "neverClaimedNativeOrPerformanceQualification": true
+  },
+  "originalOraclePointers": {
+    "directory": "/tmp/vize-checkjs-original-program-oracle-20261203",
+    "physicalReportedRows": 46,
+    "originalCases": {
+      "coreOff": 16,
+      "coreOn": 34,
+      "successorOff": 8,
+      "successorOn": 20
+    },
+    "actual609Baseline": {
+      "coreOff": 16,
+      "coreOn": 38,
+      "successorOff": 8,
+      "successorOn": 28
+    },
+    "parity": false,
+    "baselineNativeCaptureRun": 46966739945,
+    "baselineNativeArtifact": 15653385968,
+    "baselineNativeZipSha256": "c32d9dbb3608144ab866be30e0ae7b9c8a24b938a7930bf539b047294752e001",
+    "custodyReceiptDoesNotFixCheckJs": true,
+    "noGlobalNeverArrayWidening": true,
+    "noCanonDefaultActivation": true
+  },
+  "nextStepsAfterExplicitResume": [
+    "Restore frozen commits from root nontriggering backup refs and verify all tree/patch/asset SHA values; do not replay any failed run.",
+    "Wait for actual14322 merge, read actual newmain and all four real .19 lock bytes; re-pin/review the18-path source proposal without effect graph or baseline bulk patches. MainCIgreen is not new-product qualification.",
+    "Keep strictClippy --lib --tests --keep-going -Dwarnings/features/budgets and all original27+7LINK/RUN-before7negative requirements; qualify actual composed source, preserve old336/fiveFAIL records.",
+    "Finish whole parent/peer source review of normal4c6/action1005 before any push/Actions. LinuxGNU124/TERM control must execute with22PASS0skip before Cargo; local skip grants no host credit.",
+    "Only root-approved bounded both-profile144-row untimed preflight, complete packets/programs/cache/source/SDK18 witnesses. No source/oracle/normal recipe/budget changes or timing claim without review.",
+    "After actual functional+SDK/native packets qualify, independently freeze full packet authorities and run fair normalCLI/Corsa cost comparison with cold/fairwarm/samebinary controls; no performance regressions or premature auto merge.",
+    "Original-JS ownership feature remains off; real two-Program/checkJs adoption still needs both full on/off oracle families, all authored/template diagnostics and performance. No initializer-only/global never[] widening."
+  ],
+  "holds": [
+    "USER_MACHINE_CHANGE_STOP",
+    "CENTRAL_UI_AND_MERGE_HOLD",
+    "NO_NEW_PUSH_RUN_OR_BUILD",
+    "NO_LOCAL_RUST_COMPILATION",
+    "NO_PARSER_CRASH_PAYLOAD_14251_WORK"
+  ],
+  "assets": [
+    {
+      "file": ".davinci-handoff-20261203/qualification-assets/main18-proposal.json",
+      "source": "/tmp/vize-checkjs-main18-proposal-20261203/proposal.json",
+      "bytes": 19014,
+      "sha256": "193e4c921ba30475569ebffb56b152a659d5a11c5d35bf7f37af8078fd2f7d37"
+    },
+    {
+      "file": ".davinci-handoff-20261203/qualification-assets/main18-forward.patch",
+      "source": "/tmp/vize-checkjs-main18-proposal-20261203/main-to-proposal.patch",
+      "bytes": 82552,
+      "sha256": "516082441a83333540a3efeebdeb4d75dc0b341871e6ffab47b29806a44e86d8"
+    },
+    {
+      "file": ".davinci-handoff-20261203/qualification-assets/main18-inverse.patch",
+      "source": "/tmp/vize-checkjs-main18-proposal-20261203/proposal-to-main.patch",
+      "bytes": 82592,
+      "sha256": "322286528a748c3634bd5b397e88adbf46806fd7f48282300691ed992cba4f61"
+    },
+    {
+      "file": ".davinci-handoff-20261203/qualification-assets/main18-name-status.txt",
+      "source": "/tmp/vize-checkjs-main18-proposal-20261203/name-status.txt",
+      "bytes": 991,
+      "sha256": "ca5f80e8cbe8261ddc6c7de7d23509f031f2aaca00062961b279003b16764313"
+    },
+    {
+      "file": ".davinci-handoff-20261203/qualification-assets/main-api-review.json",
+      "source": "/tmp/vize-checkjs-main-api-review-20261203/receipt.json",
+      "bytes": 31876,
+      "sha256": "401a571b9d885e7795668ccacec8b4b808e3d29696c62862d940611b02461380"
+    },
+    {
+      "file": ".davinci-handoff-20261203/qualification-assets/main-u-metadata.json",
+      "source": "/tmp/vize-checkjs-current-main-proposal-20261203/metadata.json",
+      "bytes": 23538,
+      "sha256": "4690a49f72cfd5cf8a0a0eb142e82121abe4899eddd90f8d843a4e416fdef297"
+    },
+    {
+      "file": ".davinci-handoff-20261203/qualification-assets/own-four-helper-fixes.json",
+      "source": "/tmp/vize-checkjs-own-fixture-review-20261203/freeze.json",
+      "bytes": 9214,
+      "sha256": "1659453a322ee54c070ef92cac377b96970e40eb90a02da7a7735314fb243c4c"
+    },
+    {
+      "file": ".davinci-handoff-20261203/qualification-assets/fifth-clippy-inventory.json",
+      "source": "/tmp/vize-checkjs-keep-going-inventory-20261203/inventory.json",
+      "bytes": 149330,
+      "sha256": "248a2b42cf2666c5b2e76c3f0507584e5ea9e8fee4904bdb153cec63389ac392"
+    },
+    {
+      "file": ".davinci-handoff-20261203/qualification-assets/fifth-clippy-stderr.raw",
+      "source": "/tmp/vize-checkjs-keep-going-inventory-20261203/strict-clippy.stderr.raw",
+      "bytes": 218228,
+      "sha256": "9d6591ab0301e18a61e8fca1d2779d23ed7bb54e05ebad83acacf76ea5939613"
+    },
+    {
+      "file": ".davinci-handoff-20261203/qualification-assets/fifth-clippy-status.json",
+      "source": "/tmp/vize-checkjs-keep-going-inventory-20261203/strict-clippy.status.json",
+      "bytes": 93,
+      "sha256": "a7c2993e3e030c028ba9d15b897927a8d157b20da0939ee616bfee177235a762"
+    },
+    {
+      "file": ".davinci-handoff-20261203/qualification-assets/fifth-source-after.json",
+      "source": "/tmp/vize-checkjs-keep-going-inventory-20261203/source-after.json",
+      "bytes": 1399,
+      "sha256": "649ca17f0799be6b9c8c3a89ba3f12f1d7c10eba727d94bdb5416af9973d4eae"
+    },
+    {
+      "file": ".davinci-handoff-20261203/qualification-assets/normal-3bb-source-review.json",
+      "source": "/tmp/vize-normal-bounded-observer-review-20261203/source-receipt.json",
+      "bytes": 9916,
+      "sha256": "2bb8c65fd3deb06b8736788b08b684bdb67019a4ba44ca2a546e63eaf6a21378"
+    },
+    {
+      "file": ".davinci-handoff-20261203/qualification-assets/normal-4c6-source-review.json",
+      "source": "/tmp/vize-normal-causal-child-review-20261203/source-receipt.json",
+      "bytes": 7015,
+      "sha256": "d52d13e0e86647780f071f233de47da97dc435790e8da752ead63e0a3c403057"
+    },
+    {
+      "file": ".davinci-handoff-20261203/qualification-assets/normal-4c6-forward.patch",
+      "source": "/tmp/vize-normal-causal-child-review-20261203/full-source.diff",
+      "bytes": 65299,
+      "sha256": "76775eab6ddba743fb4fffeead2c5ac6d488cb0621d55eb5ea994dd8acb3b668"
+    },
+    {
+      "file": ".davinci-handoff-20261203/qualification-assets/normal-4c6-inverse.patch",
+      "source": "/tmp/vize-normal-causal-child-review-20261203/inverse.patch",
+      "bytes": 65266,
+      "sha256": "adf9b2026e691e583fab7bf4954fedf3b869bfa76992580db21d4c3370f481a9"
+    },
+    {
+      "file": ".davinci-handoff-20261203/qualification-assets/normal-actual609-954-locks.json",
+      "source": "/tmp/vize-normal-bounded-observer-review-20261203/actual609-954-four-lock-authority.json",
+      "bytes": 2556,
+      "sha256": "57008684157232792a2a8e3c5eda06002f60651e2417625813f1ecf55d4ffe9c"
+    },
+    {
+      "file": ".davinci-handoff-20261203/qualification-assets/normal-local-original41.tap",
+      "source": "/tmp/vize-normal-causal-child-review-20261203/original-41.tap",
+      "bytes": 10099,
+      "sha256": "b8c15b5b496468f643eaade0500c6fc5573724e7de1867eb2cc1ce85e996c8f4"
+    },
+    {
+      "file": ".davinci-handoff-20261203/qualification-assets/normal-local-observer22.tap",
+      "source": "/tmp/vize-normal-causal-child-review-20261203/observer-22-local.tap",
+      "bytes": 5594,
+      "sha256": "6a14f6dd6a3475eaaaba1074e5dad38bd5c7f18d6a853d9a9487bf6b8ccbc4da"
+    },
+    {
+      "file": ".davinci-handoff-20261203/qualification-assets/normal-pinned-actionlint.json",
+      "source": "/tmp/vize-normal-causal-child-review-20261203/actionlint.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "file": ".davinci-handoff-20261203/qualification-assets/observed-product-component-review.json",
+      "source": "/tmp/vize-observed-build-product-review-20261203/receipt.json",
+      "bytes": 19931,
+      "sha256": "5a0399886a684f2276542bb2c59091cef8fc106d40e313683945c1264d5682c4"
+    },
+    {
+      "file": ".davinci-handoff-20261203/qualification-assets/readable-fallback-component-review.json",
+      "source": "/tmp/vize-normal-readable-fallback-review-20261203/receipt.json",
+      "bytes": 11429,
+      "sha256": "f091feb516dff50a85d80e816b52510e194fc52027b7bf2af0005180c2c33508"
+    }
+  ]
+}

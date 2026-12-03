@@ -1,0 +1,75 @@
+{
+  "scope": "SOURCE ONLY own test-helper initializer repair; old b9 failure preserved and no new Rust/CI/runtime/performance credit",
+  "base": "072242bd3667a14222fa29b2bc9e3fe5187cd073",
+  "baseTree": "96a6fa3f879353f6888f64b4906e88d53f61452c",
+  "head": "69c2bc217b28eef2756b456acc349bfc42358ddd",
+  "tree": "a25677cdc2c1d69550a3acff8a49c7f5d0d28fc3",
+  "changedPaths": [
+    "crates/vize_patina/src/markup/batch/scoped_tests.rs"
+  ],
+  "beforeSha256": "ab7dd7207a8685910fea61dc9ab78cc90289800d46753f9e572564a19b9b7560",
+  "afterSha256": "44592c5bb890d0cb58e0234b76271b33ba294fa32ebb6ec921e4b4c083b5988a",
+  "patchSha256": "9072c1e16237885bc5e623f69bd6b41e84ec12992040218734baf7b6f1eac858",
+  "inverse": "96a6fa3f879353f6888f64b4906e88d53f61452c",
+  "locks": 48,
+  "manifests": 77,
+  "activeCargoContexts": [
+    {
+      "path": "Cargo.lock",
+      "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941"
+    },
+    {
+      "path": "crates/vize_incremental/providers/graph/Cargo.lock",
+      "sha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282"
+    },
+    {
+      "path": "editors/zed/Cargo.lock",
+      "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726"
+    },
+    {
+      "path": "tests/formal/creusot/Cargo.lock",
+      "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
+    }
+  ],
+  "tests": [
+    {
+      "name": "scoped_population_keeps_every_traversal_rank_and_reads_metadata_once",
+      "ignored": false,
+      "bodySha256": "f7b60cb1f9c3ddb0e02abae4b5e854293a1992382774d77bdcd6688492a784ce",
+      "attributes": [
+        "#[test]"
+      ]
+    },
+    {
+      "name": "scoped_population_preserves_custom_rule_spills_without_a_fixed_rule_limit",
+      "ignored": false,
+      "bodySha256": "e0ee26e71e3cbf732197c783cf36b5b54e0476adb9525c07ddf99f8d9d9b3dda",
+      "attributes": [
+        "#[test]"
+      ]
+    },
+    {
+      "name": "scoped_document_walk_keeps_full_result_fields_and_public_json",
+      "ignored": false,
+      "bodySha256": "dc6d6bfc2c626d66f626802dddc2ea49fa0322baacd771c299fb0253e09fa44a",
+      "attributes": [
+        "#[test]"
+      ]
+    },
+    {
+      "name": "scoped_empty_batch_calls_once_and_can_return_an_owned_result",
+      "ignored": false,
+      "bodySha256": "953e838ff6341457a81b04ccbad204f2a09c40c3764bc16fcc26954114a07be7",
+      "attributes": [
+        "#[test]"
+      ]
+    }
+  ],
+  "all4TestBodiesAndLiteralsIdentical": true,
+  "productionUnchanged": true,
+  "actualLint": "field_reassign_with_default",
+  "unchangedBaselineDiagnostics": 125,
+  "noPush": true,
+  "noBuild": true,
+  "noDispatch": true
+}

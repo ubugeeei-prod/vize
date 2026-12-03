@@ -1,0 +1,2 @@
+tar: Can't open `a-unreadable.bin': Permission denied
+tar: Error exit delayed from previous errors.

@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "qualified": false,
+  "admission": "HOLD",
+  "ownership": "UNKNOWN",
+  "signalAttempted": false,
+  "spawnedPath": "/tmp/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99496L/raw/payload-spawn.json",
+  "guardianResultPath": "/tmp/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99496L/raw/guardian-group-result.json",
+  "nativeOutcomePath": "/tmp/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99496L/raw/native-outcome.json",
+  "refusal": "Unexpected token '�', \"�\u0000{\" is not valid JSON"
+}

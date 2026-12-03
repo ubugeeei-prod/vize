@@ -1,0 +1,36 @@
+{
+  "schema": "vize.lsp-private-transport-source-validation.v1",
+  "node": {
+    "version": "v25.8.1",
+    "executable": "/opt/homebrew/Cellar/node/25.8.1_1/bin/node",
+    "platform": "darwin",
+    "arch": "arm64"
+  },
+  "strictNativeTypeScript": {
+    "version": "7.0.2",
+    "exit": 0,
+    "scope": [
+      "session-observation.ts",
+      "session-observation.test.ts",
+      "compose-hook.ts"
+    ],
+    "fullSessionProcessDependencyGraphChecked": false
+  },
+  "localSimulatedControls": {
+    "tests": 17,
+    "passed": 17,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "actualLspOrNativeOrOSChildrenSpawnedByTests": 0
+  },
+  "denyWarningsLint": 0,
+  "formatWrite": 0,
+  "productRustBuilds": 0,
+  "productExecutions": 0,
+  "actionsDispatches": 0,
+  "pushes": 0,
+  "sourceComposition": "bounded Git metadata only; separate index, no checkout",
+  "qualification": false,
+  "rootGO": false
+}

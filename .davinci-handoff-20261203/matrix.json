@@ -1,0 +1,707 @@
+{
+  "schema": 1,
+  "owner": "/root/matrix_correctness",
+  "savedAt": "2026-12-03T03:34:08.580Z",
+  "reason": "User changing machines; root requested clean stop. No active investigation, build, backend, measurement or Actions dispatch remains in this lane.",
+  "status": {
+    "productCorrectness": "PASS only for exact66 source and actual focused19 named tests",
+    "performance": "HOLD: all12 registered rational zero-margin upper bounds exceed1",
+    "interpretation": "Failure to establish non-regression is not proof of12 regressions. Candidate wall paired medians are below1; RSS medians and AA/HH remain descriptive and unadjusted.",
+    "pullRequest": {
+      "number": 14300,
+      "url": "https://github.com/ubugeeei-prod/vize/pull/14300",
+      "stateAtLastOwnerObservation": "DRAFT/HOLD; never readied or auto-merged by this lane"
+    },
+    "noPermissionFor": [
+      "new Rust/native/backend execution",
+      "new builds or measurements",
+      "reruns/retries/sample extensions",
+      "threshold changes or AA offsets",
+      "PR ready/merge based on these campaigns"
+    ]
+  },
+  "repository": "https://github.com/ubugeeei-prod/vize",
+  "source": {
+    "base": {
+      "sha": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+      "tree": "f3acb5eab85933160eafb049f044261ac3e4e519",
+      "lockPolicy": "All4 locks pin-project-lite0.2.19; unchanged through candidate and controllers"
+    },
+    "originalFeature": {
+      "sha": "34043e0bed37a741b54ab9c6c4935a14d013777b",
+      "tree": "c6e915a319e6957c804eadc352011268f260b18a"
+    },
+    "retainedRowGate": {
+      "sha": "f4c8e7ab395a932c95359210d0cc10292ac828c2",
+      "tree": "d102a15809251e93c5c9ccc224e43c346ab77bb3"
+    },
+    "goldenCheckpoint": "9bd87f25f8827168960e0db5525622db0fabe478",
+    "candidate": {
+      "sha": "66fea92304b66af873932c0a77a2e8aa9cf7388f",
+      "tree": "3cdde321de6820a206f6eb3ac91f478705ffcf04",
+      "branch": "perf/canon-key-branch-context-20261203",
+      "worktree": "/tmp/vize-canon-key-branch-context-20261203",
+      "cleanVerifiedAtHandoff": true,
+      "change": "Moves dynamic component-key context rewriting from every native-property statement into the actual ComponentKey branch. Three complete golden bodies were frozen in9bd before production move. Storage, import/constructor policy and diagnostic mappings remain f4.",
+      "f4To66Patch": {
+        "bytes": 8300,
+        "sha256": "8194b4641e175bbcfea15fc443e7fd166ea5cceb285badf9931e1a96cfd957a5",
+        "files": 3
+      },
+      "sourceProofLocal": "/tmp/vize-canon-key-branch-context-source-proof-20261203.json"
+    }
+  },
+  "correctness": {
+    "controller": {
+      "sha": "1bbdae94a2ebe62c14f77738c7326e1597a75889",
+      "tree": "39571bfa01c2a642d049224afd1b15085d8e3791",
+      "branch": "test/canon-key-branch-context-correctness-20261203",
+      "composedCheckpoint": "b0ad2367314554bf833cb92031d42d19af3b412a"
+    },
+    "run": {
+      "id": 47014511575,
+      "jobId": 143940514644,
+      "attempt": 1,
+      "conclusion": "success",
+      "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47014511575"
+    },
+    "artifact": {
+      "id": 15675263828,
+      "bytes": 36844577,
+      "sha256": "04416c32dadfe4f1a89878f270c9dbc904d6379baa6634f9e8516824681ba30b"
+    },
+    "source": "66fea92304b66af873932c0a77a2e8aa9cf7388f",
+    "runtime": "Ubuntu24/Rust1.100/jobs2/profileci opt0/assertions+overflow true/debug0/default+native; actual Corsa7.0.2 and Vue3.6.0-beta.10 mandatory; old16 tests plus3 whole-statement/name-anchor controls;19 unique exact one-pass results,0ignored",
+    "audit": {
+      "conclusion": "PASS",
+      "members": 165,
+      "regularFiles": 123,
+      "logicalFileBytes": 169190532,
+      "testElfBytes": 143716277,
+      "testElfSha256": "ee7237debc5d0f69a65d178cef7c372e7dbac2e34a4886b586c989915f834e05",
+      "manifestRows": 29,
+      "distinctSourceImages": 17,
+      "processRecords": 23
+    },
+    "localAssessment": "/tmp/vize-canon-key-branch-context-1bb-evidence-20261203/independent-assessment.json",
+    "localAssessmentSha256": "a388ff6591a01669942da055113464723616fd471040ec7f5291e958cb6fba64",
+    "limitations": [
+      "Focused correctness only; no current-main/whole-CI/reka/performance/merge credit",
+      "Inherited571d observer uses direct-child capture and nonfatal historical decoding; this bounded scope was explicit, not retroactively strengthened"
+    ]
+  },
+  "performance": {
+    "controller": {
+      "sha": "c0f81e8fb96102a0cd2b13cb510807da8a80231c",
+      "tree": "5a7533e3c4fc288610b4654f9a8f565315e12ea4",
+      "branch": "test/canon-key-branch-context-decision-20261203",
+      "worktree": "/tmp/vize-canon-key-branch-context-decision-20261203",
+      "cleanVerifiedAtHandoff": true,
+      "parentFrozenObserver": "3feac3de4fd045eb1d2427fccdd0b8aa730547fa"
+    },
+    "run": {
+      "id": 47017630440,
+      "jobId": 143951023294,
+      "attempt": 1,
+      "conclusion": "failure solely registered12-endpoint decision",
+      "packagingAndUpload": "success",
+      "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47017630440"
+    },
+    "artifact": {
+      "id": 15680567515,
+      "bytes": 341570037,
+      "sha256": "3fe234d7784cfd8b540222f8023c62552cd60f3666ef72d597bf67bd08820edd",
+      "tgzEntry": "cache-campaign-evidence.tgz",
+      "tgzBytes": 355483834,
+      "tgzSha256": "06a2149e7946a613b1e080da633dad739fda726c20bcc62da70c4ff4adf2d591"
+    },
+    "schedule": {
+      "cliCalls": 1888,
+      "measurementRows": 1828,
+      "primary": 1372,
+      "primaryWall": 864,
+      "primaryRss": 432,
+      "primaryPrimes": 72,
+      "primaryRelocation": 4,
+      "sameCacheAdvisoryJsonAuthentication": 456,
+      "preflight": 60,
+      "extraBackendVersion": 1,
+      "cases": 18,
+      "metricSeries": 36,
+      "primaryCandidateEndpoints": 12
+    },
+    "recipe": "Normal default CLI features; separate fresh base/head targets; Rust1.100 ci-opt thinLTO/codegen16/strip symbols;80min shared work/90min job/10min archive reserve. Prospective3fe clock payloadspawn→directclose includes PID fsync; no historical offset/subtraction.",
+    "sourcePair": [
+      "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+      "66fea92304b66af873932c0a77a2e8aa9cf7388f"
+    ],
+    "actualElfs": {
+      "base": {
+        "bytes": 82360344,
+        "sha256": "c2aae0f172aa9b8aa50ac0af37770e115164f9a84109404755b0c209185d0308",
+        "textBytes": 64721035,
+        "textVirtualAddress": 16174432,
+        "textOffset": 16170336
+      },
+      "head": {
+        "bytes": 82388504,
+        "sha256": "047aa98f3d555e762e52c15f9ec96cb099204ed44835a371639d2b619c54e69c",
+        "textBytes": 64737959,
+        "textVirtualAddress": 16185232,
+        "textOffset": 16181136
+      },
+      "corsa": {
+        "bytes": 24101026,
+        "sha256": "4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4",
+        "version": "7.0.2"
+      },
+      "limits": "Normal ELFs have32sections, no.symtab/privateDWARF. No guessed ABI/layout/stack claim or auxiliary symbol transfer."
+    },
+    "allCandidateUpperBounds": [
+      {
+        "lane": "check-1",
+        "mode": "fresh",
+        "wall": [
+          "2843595183",
+          "2795904859"
+        ],
+        "rss": [
+          "1011380224",
+          "891031552"
+        ]
+      },
+      {
+        "lane": "check-1",
+        "mode": "primed",
+        "wall": [
+          "911397632",
+          "906467654"
+        ],
+        "rss": [
+          "384397312",
+          "380559360"
+        ]
+      },
+      {
+        "lane": "check-max",
+        "mode": "fresh",
+        "wall": [
+          "830636245",
+          "819409198"
+        ],
+        "rss": [
+          "364118016",
+          "328859648"
+        ]
+      },
+      {
+        "lane": "check-max",
+        "mode": "primed",
+        "wall": [
+          "252186974",
+          "245719561"
+        ],
+        "rss": [
+          "165806080",
+          "163840000"
+        ]
+      },
+      {
+        "lane": "check-1-advisory",
+        "mode": "fresh",
+        "wall": [
+          "916111380",
+          "913110449"
+        ],
+        "rss": [
+          "997040128",
+          "939085824"
+        ]
+      },
+      {
+        "lane": "check-1-advisory",
+        "mode": "primed",
+        "wall": [
+          "514089513",
+          "509499622"
+        ],
+        "rss": [
+          "391118848",
+          "382291968"
+        ]
+      }
+    ],
+    "statistics": "BigInt rational comparisons; wall19th of24, RSS11th of12; fixed family12 zero-margin upper bounds must all<=1. Conditional independent-observation/common-median-sign model; exchangeability or balanced order alone does not establish independence. No AA/HH adjustment, rerun, sample extension or tolerance.",
+    "fullAudit": {
+      "conclusion": "PASS integrity; HOLD performance",
+      "regularTarBodies": 41069,
+      "logicalFileBytes": 1199985427,
+      "rawMeasurementRows": 1828,
+      "beforeAfterManifests": 3656,
+      "copiedProtocolImages": 78,
+      "correctnessConsumer": "all19 actual named results and source/ELF/provider bytes PASS",
+      "publicPacket": "complete1001files/700errors/0warnings/allprograms/options/duplicates retained;60preflight and4relocation PASS"
+    },
+    "localEvidence": "/tmp/vize-canon-key-c0-retained-evidence-20261203",
+    "localAssessment": "/tmp/vize-canon-key-c0-retained-evidence-20261203/independent-assessment.json",
+    "localAssessmentSha256": "36274fff50a5197868a8375bcff3d7a22929b4c351bf1f5924fb7fd1cd19da6b",
+    "fullFractionsAndControls": [
+      "/tmp/vize-canon-key-c0-retained-evidence-20261203/all-12-candidate-bounds.md",
+      "/tmp/vize-canon-key-c0-retained-evidence-20261203/all-36-metric-series.csv",
+      "/tmp/vize-canon-key-c0-retained-evidence-20261203/selected/decision.json"
+    ]
+  },
+  "nativeInputInvestigation": {
+    "activity": "READ-ONLY existing archive and owning source only; terminal, no native/compiler/product execution or new observation",
+    "inventoryLocal": "/tmp/vize-canon-key-c0-retained-evidence-20261203/source-inputs/inventory.json",
+    "custodyLocal": "/tmp/vize-canon-key-c0-retained-evidence-20261203/source-inputs/custody.json",
+    "retainedAdditionalBytes": 4772458,
+    "reconstruction": "All19 complete JSON state bodies are content-addressed members of the original remote artifact; do not transfer extra raw copies to new machine. Reconstruct selectively from the original ZIP using full member SHA, complete TAR/GZIP EOF and ZIP CRC.",
+    "nativeStates": [
+      {
+        "artifactMember": "measurements/retained/blobs/sha256/0a0a88badc269d7a6f72d37090debab222f5c42f989238621dffd907e6cb4926",
+        "bytes": 108277,
+        "sha256": "0a0a88badc269d7a6f72d37090debab222f5c42f989238621dffd907e6cb4926",
+        "fileNames": 207,
+        "tsBuildInfoFile": "./tsconfig.shard4.tsbuildinfo",
+        "lanes": [
+          "check-max"
+        ],
+        "modes": [
+          "primed"
+        ],
+        "roles": [
+          "base",
+          "head"
+        ]
+      },
+      {
+        "artifactMember": "measurements/retained/blobs/sha256/0f4efde82c7fdb3616fe4f0e35735868c909dba2a9c2caf4adc96ee234cfa271",
+        "bytes": 855660,
+        "sha256": "0f4efde82c7fdb3616fe4f0e35735868c909dba2a9c2caf4adc96ee234cfa271",
+        "fileNames": 1108,
+        "tsBuildInfoFile": "./tsconfig.tsbuildinfo",
+        "lanes": [
+          "check-1"
+        ],
+        "modes": [
+          "probe"
+        ],
+        "roles": [
+          "base"
+        ]
+      },
+      {
+        "artifactMember": "measurements/retained/blobs/sha256/1127ece05d7f7baa680cb3b2371399ab49cb0e26f126cad422b1d78a7d4dbfa6",
+        "bytes": 98228,
+        "sha256": "1127ece05d7f7baa680cb3b2371399ab49cb0e26f126cad422b1d78a7d4dbfa6",
+        "fileNames": 206,
+        "tsBuildInfoFile": "./tsconfig.shard2.tsbuildinfo",
+        "lanes": [
+          "check-max"
+        ],
+        "modes": [
+          "primed"
+        ],
+        "roles": [
+          "base",
+          "head"
+        ]
+      },
+      {
+        "artifactMember": "measurements/retained/blobs/sha256/49c3850baa1174047ed275f58bcbb778ebb4514d059be8094baad093e51c922e",
+        "bytes": 107832,
+        "sha256": "49c3850baa1174047ed275f58bcbb778ebb4514d059be8094baad093e51c922e",
+        "fileNames": 208,
+        "tsBuildInfoFile": "./tsconfig.shard3.tsbuildinfo",
+        "lanes": [
+          "check-max"
+        ],
+        "modes": [
+          "primed"
+        ],
+        "roles": [
+          "base",
+          "head"
+        ]
+      },
+      {
+        "artifactMember": "measurements/retained/blobs/sha256/607eb418c62047894921968df3aa7d414d2364a97ee0c3f5e040580aa9e5f8a2",
+        "bytes": 108169,
+        "sha256": "607eb418c62047894921968df3aa7d414d2364a97ee0c3f5e040580aa9e5f8a2",
+        "fileNames": 208,
+        "tsBuildInfoFile": "./tsconfig.shard7.tsbuildinfo",
+        "lanes": [
+          "check-max"
+        ],
+        "modes": [
+          "primed"
+        ],
+        "roles": [
+          "base",
+          "head"
+        ]
+      },
+      {
+        "artifactMember": "measurements/retained/blobs/sha256/6660345b9bd3273c39f8048a7af9af4d372300d58a0c01b158c430a887247dd6",
+        "bytes": 856020,
+        "sha256": "6660345b9bd3273c39f8048a7af9af4d372300d58a0c01b158c430a887247dd6",
+        "fileNames": 1108,
+        "tsBuildInfoFile": "./tsconfig.tsbuildinfo",
+        "lanes": [
+          "check-1-advisory",
+          "check-1"
+        ],
+        "modes": [
+          "primed"
+        ],
+        "roles": [
+          "base",
+          "head"
+        ]
+      },
+      {
+        "artifactMember": "measurements/retained/blobs/sha256/6814c6a8223ebc5f111a11614480d1b5d6b19c16ce1bf21bb57b388ea3489487",
+        "bytes": 108797,
+        "sha256": "6814c6a8223ebc5f111a11614480d1b5d6b19c16ce1bf21bb57b388ea3489487",
+        "fileNames": 207,
+        "tsBuildInfoFile": "./tsconfig.shard6.tsbuildinfo",
+        "lanes": [
+          "check-max"
+        ],
+        "modes": [
+          "fresh"
+        ],
+        "roles": [
+          "base",
+          "head"
+        ]
+      },
+      {
+        "artifactMember": "measurements/retained/blobs/sha256/6bba3ecc8166c9736926485d6da068be5b305db1ae7d083a8085ed2cf67921b6",
+        "bytes": 108352,
+        "sha256": "6bba3ecc8166c9736926485d6da068be5b305db1ae7d083a8085ed2cf67921b6",
+        "fileNames": 208,
+        "tsBuildInfoFile": "./tsconfig.shard3.tsbuildinfo",
+        "lanes": [
+          "check-max"
+        ],
+        "modes": [
+          "fresh"
+        ],
+        "roles": [
+          "base",
+          "head"
+        ]
+      },
+      {
+        "artifactMember": "measurements/retained/blobs/sha256/6ca756eaa2b9cba218621fffe1b5b3f90ec4bc473faa76a59a54c82055ea1a6a",
+        "bytes": 101678,
+        "sha256": "6ca756eaa2b9cba218621fffe1b5b3f90ec4bc473faa76a59a54c82055ea1a6a",
+        "fileNames": 206,
+        "tsBuildInfoFile": "./tsconfig.shard1.tsbuildinfo",
+        "lanes": [
+          "check-max"
+        ],
+        "modes": [
+          "fresh"
+        ],
+        "roles": [
+          "base",
+          "head"
+        ]
+      },
+      {
+        "artifactMember": "measurements/retained/blobs/sha256/817ec2ac39260a059db9c880a1e7fd24934c905b116182289e72a0b966131527",
+        "bytes": 856540,
+        "sha256": "817ec2ac39260a059db9c880a1e7fd24934c905b116182289e72a0b966131527",
+        "fileNames": 1108,
+        "tsBuildInfoFile": "./tsconfig.tsbuildinfo",
+        "lanes": [
+          "check-1-advisory",
+          "check-1"
+        ],
+        "modes": [
+          "fresh"
+        ],
+        "roles": [
+          "base",
+          "head"
+        ]
+      },
+      {
+        "artifactMember": "measurements/retained/blobs/sha256/82d900d11844449b8c64de2b60e30c9246344d8946382c21d705f27c52d4d974",
+        "bytes": 108277,
+        "sha256": "82d900d11844449b8c64de2b60e30c9246344d8946382c21d705f27c52d4d974",
+        "fileNames": 207,
+        "tsBuildInfoFile": "./tsconfig.shard6.tsbuildinfo",
+        "lanes": [
+          "check-max"
+        ],
+        "modes": [
+          "primed"
+        ],
+        "roles": [
+          "base",
+          "head"
+        ]
+      },
+      {
+        "artifactMember": "measurements/retained/blobs/sha256/8319ea7cc65a6a1d4248c4a85fc171891eb44266c1f3b1656bd1e35339f4b15c",
+        "bytes": 98748,
+        "sha256": "8319ea7cc65a6a1d4248c4a85fc171891eb44266c1f3b1656bd1e35339f4b15c",
+        "fileNames": 206,
+        "tsBuildInfoFile": "./tsconfig.shard2.tsbuildinfo",
+        "lanes": [
+          "check-max"
+        ],
+        "modes": [
+          "fresh"
+        ],
+        "roles": [
+          "base",
+          "head"
+        ]
+      },
+      {
+        "artifactMember": "measurements/retained/blobs/sha256/8ce0642baa229c4df6cc0672898268cc31ead54cb662fb852fdfce79c0f63fdc",
+        "bytes": 108689,
+        "sha256": "8ce0642baa229c4df6cc0672898268cc31ead54cb662fb852fdfce79c0f63fdc",
+        "fileNames": 208,
+        "tsBuildInfoFile": "./tsconfig.shard7.tsbuildinfo",
+        "lanes": [
+          "check-max"
+        ],
+        "modes": [
+          "fresh"
+        ],
+        "roles": [
+          "base",
+          "head"
+        ]
+      },
+      {
+        "artifactMember": "measurements/retained/blobs/sha256/a387b300facaf4a35fe0db40009ccdd7b7f89a65a0ed0fceb9f1489157066b34",
+        "bytes": 108797,
+        "sha256": "a387b300facaf4a35fe0db40009ccdd7b7f89a65a0ed0fceb9f1489157066b34",
+        "fileNames": 207,
+        "tsBuildInfoFile": "./tsconfig.shard4.tsbuildinfo",
+        "lanes": [
+          "check-max"
+        ],
+        "modes": [
+          "fresh"
+        ],
+        "roles": [
+          "base",
+          "head"
+        ]
+      },
+      {
+        "artifactMember": "measurements/retained/blobs/sha256/bb9afb14970d6895635802450e463cb09a51f43f2c9d6a5b7285dd947c010a3b",
+        "bytes": 242520,
+        "sha256": "bb9afb14970d6895635802450e463cb09a51f43f2c9d6a5b7285dd947c010a3b",
+        "fileNames": 408,
+        "tsBuildInfoFile": "./tsconfig.shard0.tsbuildinfo",
+        "lanes": [
+          "check-max"
+        ],
+        "modes": [
+          "fresh"
+        ],
+        "roles": [
+          "base",
+          "head"
+        ]
+      },
+      {
+        "artifactMember": "measurements/retained/blobs/sha256/c49c9b41a4b273f5d766a317f5bc566d67288f2c99c8a0a27c478c185ffa965e",
+        "bytes": 101158,
+        "sha256": "c49c9b41a4b273f5d766a317f5bc566d67288f2c99c8a0a27c478c185ffa965e",
+        "fileNames": 206,
+        "tsBuildInfoFile": "./tsconfig.shard1.tsbuildinfo",
+        "lanes": [
+          "check-max"
+        ],
+        "modes": [
+          "primed"
+        ],
+        "roles": [
+          "base",
+          "head"
+        ]
+      },
+      {
+        "artifactMember": "measurements/retained/blobs/sha256/ca1826cb8a2115ebc13cd07f5d2f6f3bde58f03a2fbb2e5e9b3705f896c24957",
+        "bytes": 108277,
+        "sha256": "ca1826cb8a2115ebc13cd07f5d2f6f3bde58f03a2fbb2e5e9b3705f896c24957",
+        "fileNames": 207,
+        "tsBuildInfoFile": "./tsconfig.shard5.tsbuildinfo",
+        "lanes": [
+          "check-max"
+        ],
+        "modes": [
+          "primed"
+        ],
+        "roles": [
+          "base",
+          "head"
+        ]
+      },
+      {
+        "artifactMember": "measurements/retained/blobs/sha256/e295a8f92af3ba7204349f034300e948cccb72fb2e71d6cf0c3f5a8bbed4758b",
+        "bytes": 242000,
+        "sha256": "e295a8f92af3ba7204349f034300e948cccb72fb2e71d6cf0c3f5a8bbed4758b",
+        "fileNames": 408,
+        "tsBuildInfoFile": "./tsconfig.shard0.tsbuildinfo",
+        "lanes": [
+          "check-max"
+        ],
+        "modes": [
+          "primed"
+        ],
+        "roles": [
+          "base",
+          "head"
+        ]
+      },
+      {
+        "artifactMember": "measurements/retained/blobs/sha256/ee10299877421d27c253d0c93638b96a58c946912831776109d4f3c2e06fe169",
+        "bytes": 108797,
+        "sha256": "ee10299877421d27c253d0c93638b96a58c946912831776109d4f3c2e06fe169",
+        "fileNames": 207,
+        "tsBuildInfoFile": "./tsconfig.shard5.tsbuildinfo",
+        "lanes": [
+          "check-max"
+        ],
+        "modes": [
+          "fresh"
+        ],
+        "roles": [
+          "base",
+          "head"
+        ]
+      }
+    ],
+    "findings": [
+      "Ordinary18states each have both base and head uses. Within the same fresh/primed mode complete state bytes are identical609/66, including fileNames/fileInfos/options/diagnostics.19th state is relocation-only.",
+      "Single program has1108 fileNames. Eight max shard counts are408,206,206,208,207,207,207,208; union1108,107paths in all8 plus1001paths owned once,1857 total file entries.",
+      "Unsharded fresh-versus-primed state differences are packageJsons/missingPackageJsons and11 package-relative fileName spellings due cache-root depth; fileInfos/options/semantic fields compare equal.",
+      "Both source executors already inject GOGC=200 for Corsa when GOGC/GOMEMLIMIT absent. Campaign whitelist omits both, so this existing policy applies. It is not a newly identified regression or causal explanation.",
+      "Normal CLI uses MiMalloc and existing disabled eager arena commit. Profiling feature wraps the allocator, so such a build cannot be called unchanged normal CLI."
+    ],
+    "limits": [
+      "Native fileInfo versions are opaque retained values, not recomputed input-content proof.",
+      "Cleaned materialized generated source/config bytes were not archived by this campaign; fileNames or versions cannot reconstruct them.",
+      "GNU outer maxRSS does not attribute the observed value to Rust parent versus Corsa children. Identical recorded native states do not prove identical peak memory.",
+      "No causal GC/heap/ABI/layout conclusion established."
+    ]
+  },
+  "sourceOnlyIdeas": [
+    {
+      "status": "UNIMPLEMENTED; root review required before edits/execution",
+      "name": "Share lazy generated augmentation classification within one immutable check",
+      "owningPaths": [
+        "crates/vize_canon/src/batch/executor/cli/build_info_receipt/augmentations.rs",
+        "crates/vize_canon/src/batch/executor/cli/build_info_receipt.rs",
+        "crates/vize_canon/src/batch/executor/cli/run.rs"
+      ],
+      "observedSourceMechanism": "Every cold shard calls Sources::new, sorts all virtual files, normalizes/allocates generated path keys and scans declare-module/global content, even though the shard program contains a subset.",
+      "possibleChange": "Per-check lazy immutable generated index shared across scoped shard threads under the existing MaterializeLock; directory remains per receipt. No global/epoch-crossing memo. Preserve sorted collision behavior, path normalization, installed-file reads, augmentation/global invalidation and unchanged-warm early return.",
+      "requiredControls": "Complete output/receipt equality for cold and warm, multiple shard directories, declaration/global additions/removals/edits, normalized-key collisions, changing project between checks; unchanged warm must not initialize index.",
+      "interpretation": "Concrete duplicate work; cost and RSS contribution unmeasured. Does not explain all12 HOLD or necessarily help single-program lanes."
+    },
+    {
+      "status": "UNIMPLEMENTED; root review required before edits/execution",
+      "name": "Avoid duplicate JSON file objects before final dedup",
+      "owningPaths": [
+        "crates/vize/src/commands/check/runner/output/json.rs"
+      ],
+      "observedSourceMechanism": "emit_json first allocates objects and clones diagnostic strings for checker.virtual_files, then again for reported_files; stable sort/dedup happens after both collections have been allocated.",
+      "possibleChange": "Dedup by the exact final display-path key before allocating duplicate objects/messages, preserving first virtual-file precedence, final sort, fileCount, program/options and the separate nonreported diagnostic append.",
+      "requiredControls": "Freeze full old packet before implementation; cover overlapping virtual/reported files, show_virtual_ts precedence, cross-program/display-key collisions, reported-only/nonreported diagnostics and duplicate message preservation.",
+      "interpretation": "Genuine avoidable work, not measured RSS cause or performance clearance. Do not alter diagnostic ownership/canonicalization."
+    },
+    {
+      "status": "UNIMPLEMENTED; root review required before edits/execution",
+      "name": "Skip unused diagnostic text rendering for quiet default output",
+      "owningPaths": [
+        "crates/vize/src/commands/check/runner/output.rs",
+        "crates/vize/src/commands/check/runner/diagnostics.rs"
+      ],
+      "observedSourceMechanism": "Quiet/default still renders full diagnostics and source contexts before print_text omits all diagnostic rows. JSON continues to need its full diagnostics/source contexts.",
+      "possibleChange": "Gate only unused rendering for quiet nonJSON output while preserving counts, severity/suppression policy, declaration behavior, profile handling and exact quiet summary/status.",
+      "requiredControls": "Exact quiet full packets/status for errors, warnings/max-warnings, zero diagnostics, declaration failures and profile behavior; JSON/verbose/nonquiet frozen outputs unchanged.",
+      "interpretation": "Separate bounded optimization idea; no measured cost or causal peak-RSS claim."
+    }
+  ],
+  "historicalHolds": [
+    {
+      "source": "7f5e8fd0008479c1d6f56e0b9912d866fd72df68",
+      "observationRun": 46912894237,
+      "result": "Original+31.2% advisory candidate remains visible. Shared-cache repeat/switch confounded; no retroactive erasure by different GO1/JSON recipe."
+    },
+    {
+      "controller": "b909d288f35835e01f92fefe0634d02fca411127",
+      "run": 46941082128,
+      "result": "Pre-Rust/time Git-abbrev failure preserved"
+    },
+    {
+      "controller": "2d7e2f0ff063d9825baa5dcfee7f354ed26f833f",
+      "run": 46943155025,
+      "result": "916call campaign success is not qualification; actual ELF/build-info bytes missing. Preserve limitation; never rerun old source solely to fill gap.",
+      "artifact": {
+        "id": 15643005857,
+        "bytes": 9396504,
+        "sha256": "e1e9872619f7936c3e6e51bc9dd71a3e8620060db14153bbaa01f44dd583e2d2"
+      }
+    },
+    {
+      "controller": "3feac3de4fd045eb1d2427fccdd0b8aa730547fa",
+      "tree": "5d9fc88404a28c6c54d443f57e5ad8d6eaf57237",
+      "run": 46997111847,
+      "result": "Actual609→f4 first1888campaign all12 HOLD; raw/actual ELF/native cache bytes/full audit preserved",
+      "artifact": {
+        "id": 15670124836,
+        "bytes": 341490739,
+        "sha256": "fbeb76ae883c24b5ec4cb779d419841489cb6c4011551d6c734c11563fdf87cb"
+      }
+    }
+  ],
+  "importantValidationSuppliers": {
+    "originalCorrectness": {
+      "controller": "571d54a4150f3c998d346c169a7d862a19aa9442",
+      "tree": "2b8cb6020c5d4a603f33b60e2989eae238bf3773",
+      "run": 46977933414,
+      "artifact": 15658685492,
+      "zipSha256": "9ced20749e592e89bdc317835d5a9d6e99f1266cbc4490d1d1b8e12ad5eaf78f",
+      "result": "16exact tests PASS for f4"
+    },
+    "originalSharedObserver": "392b2e363fc3cbf3b3b5b45990d91963b9d6fc75",
+    "reviewedInertTarHelper": {
+      "commit": "1e23441018613e0b4b9008050e723aea9b8eae0f",
+      "path": "tools/benchmarks/scripts/cold-evidence-tar.ts",
+      "sha256": "747c8a59897998c1186ca07f71ba791456f4ad7a7818678747f3b6f9b9c7136e"
+    }
+  },
+  "requiredSourceBackups": [
+    "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+    "34043e0bed37a741b54ab9c6c4935a14d013777b",
+    "f4c8e7ab395a932c95359210d0cc10292ac828c2",
+    "9bd87f25f8827168960e0db5525622db0fabe478",
+    "66fea92304b66af873932c0a77a2e8aa9cf7388f",
+    "1bbdae94a2ebe62c14f77738c7326e1597a75889",
+    "c0f81e8fb96102a0cd2b13cb510807da8a80231c",
+    "3feac3de4fd045eb1d2427fccdd0b8aa730547fa",
+    "571d54a4150f3c998d346c169a7d862a19aa9442",
+    "2d7e2f0ff063d9825baa5dcfee7f354ed26f833f"
+  ],
+  "nextMachine": [
+    "Fetch root's nontriggering backup refs and verify exact source/controller trees and4locks; do not infer currentmain state from historical qualification.",
+    "Download only original official remote artifact ZIPs as needed; verify whole SHA before bounded streaming/full-EOF/CRC/member-hash analysis. No giant local raw transfer or standalone TGZ/ELF copies.",
+    "Preserve all prior runs/decisions and19-state inventory. No retry of66, oldf4, old340 to obtain favorable data.",
+    "Root reviews a meaningful new causal source-only optimization or separately registered diagnostic ownership/heap design before any edits/build/execution. Existing ideas remain UNIMPLEMENTED.",
+    "Any future source candidate needs frozen pre-change meaningful full-output tests, exact inverse/4lock/source proof, focused real correctness, and root-reviewed prospective normalCLI decision package before one campaign.",
+    "Sparse historical worktrees are not full source: restore full tree plus receipt before Cargo metadata/build. Do not copy local caches/raw or mutate frozen source/observer/statistics."
+  ]
+}

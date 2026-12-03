@@ -1,0 +1,13 @@
+{
+  "reviewer": "reachable_parallel_review",
+  "source": "a08787e7f2c056fe5ad4e9248cff8fac72797f02",
+  "wholeReadClosed": true,
+  "disposition": "HOLD",
+  "findings": ["blocking FIFO open before type check", "refused directory namespace still permits content reads/writes including callback metadata", "deadline crossing during final verification/receipt may still report complete"],
+  "sourceTreeBlobsPatchesAndWholeInverseAuthenticated": true,
+  "fourLocalStatusEightRawStreamsAnd23PassZeroSkipAuthenticated": true,
+  "executedTests": false,
+  "editsNetworkBuilds": false,
+  "fullRunnerImplemented": false,
+  "performanceQualified": false
+}

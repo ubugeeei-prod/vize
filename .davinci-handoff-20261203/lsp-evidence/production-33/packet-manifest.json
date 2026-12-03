@@ -1,0 +1,35 @@
+{
+  "source": "33e2e9a06563117e7fa87d02cb034e7d44e333ac",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 2832,
+      "sha256": "5363b3a0010ad5ef973b74cbb294de15a90b58a557d1c9bea329899f1051f417"
+    },
+    {
+      "path": "delta.patch",
+      "bytes": 9058,
+      "sha256": "7e7b70910c883616e1f721ef01f591be0985ae2187de8d384556d2197c2d7136"
+    },
+    {
+      "path": "inverse.patch",
+      "bytes": 9066,
+      "sha256": "e892ca27fd889130149bf88dfd957f8aee943e584f301f9e653f86c51cdf6aef"
+    },
+    {
+      "path": "original-609-a1.patch",
+      "bytes": 9058,
+      "sha256": "7e7b70910c883616e1f721ef01f591be0985ae2187de8d384556d2197c2d7136"
+    },
+    {
+      "path": "peer-review.json",
+      "bytes": 457,
+      "sha256": "3f98f6e80d04f43f6a092382ccb2d32789a977200b0e85e6d91fa849761cea4e"
+    },
+    {
+      "path": "source-proof.json",
+      "bytes": 5558,
+      "sha256": "e79e1eb2f37d0369315eb7755bcabc3f571d61c5ed6205f2b2ad7a778bf177e1"
+    }
+  ]
+}

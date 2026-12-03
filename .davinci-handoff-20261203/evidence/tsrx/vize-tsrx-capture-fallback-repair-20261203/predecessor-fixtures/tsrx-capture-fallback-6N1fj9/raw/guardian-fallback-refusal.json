@@ -1,0 +1,10 @@
+{
+  "rescue": {
+    "pid": 55356,
+    "killAttempted": true,
+    "confirmed": true,
+    "error": null,
+    "boundMs": 2000
+  },
+  "refusal": "guardian did not finish; direct payload clock cannot be admitted"
+}

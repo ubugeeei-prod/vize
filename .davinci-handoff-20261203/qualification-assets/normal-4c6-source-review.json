@@ -1,0 +1,181 @@
+{
+  "schema": "vize.normal-observer-four-causal-fixes-source-review.v1",
+  "head": "4c6ade4b6a70fc341794b4c75f0828dee4d49b2e",
+  "tree": "f3fb2bb60a0fd8a4c18f0d02c228a0625e264839",
+  "base": "3bbf71dd4be5ddaa72c3be05db8b8504b615dd35",
+  "baseTree": "30db1c823b677efb142730f9882c310ec054a21a",
+  "branch": "test/functional-props-observer-causal-20261203",
+  "clean": true,
+  "pushed": false,
+  "actions": false,
+  "localCargo": false,
+  "localRust": false,
+  "sourceOnly": true,
+  "actionSource": "1005f91a29e1596d234693c50c902775d3d99d06",
+  "actionFiles": [
+    {
+      "file": ".github/actions/qualify-normal-observer/action.yml",
+      "sha256": "81c5013faff702a1449eb5c4b073307618c2f8e9fd948719837ce85b485f996a"
+    },
+    {
+      "file": ".github/actions/qualify-normal-observer/archive.ts",
+      "sha256": "f8d31412a2a1ad520066133eca9f6fbd10f7cc448376e3553f4b80c37b847dbe"
+    },
+    {
+      "file": ".github/actions/qualify-normal-observer/budget.ts",
+      "sha256": "eb49a2a252c89a3506d2a4074df61119424f8052bc86855b9892863e393ad14e"
+    },
+    {
+      "file": ".github/actions/qualify-normal-observer/command.ts",
+      "sha256": "417079ee7ec98a938e3213661d79fa8c57b25e74bcd512ed741299dc90fe0c90"
+    },
+    {
+      "file": ".github/actions/qualify-normal-observer/main.mts",
+      "sha256": "1acbead13735f2d69a3efb85b248da81768b916b63c500824760c8039cd0fc22"
+    },
+    {
+      "file": ".github/actions/qualify-normal-observer/owned-process-group.ts",
+      "sha256": "91c654d1bc3a5c2f6113f9a46c6158cb21760dfc8b3def36680db15ba46a8123"
+    },
+    {
+      "file": ".github/actions/qualify-normal-observer/package.json",
+      "sha256": "609158e6c5fbc237939fa3ddf7faab80ab690bdc0c8d584414a885130103c4e8"
+    },
+    {
+      "file": ".github/actions/qualify-normal-observer/readable-fallback.ts",
+      "sha256": "ad23922e58333628e93c7160bedce1435589b1d48f2da48f313a1560d8285cbd"
+    }
+  ],
+  "paths": [
+    {
+      "file": ".github/actions/qualify-normal-observer/archive.ts",
+      "sha256": "f8d31412a2a1ad520066133eca9f6fbd10f7cc448376e3553f4b80c37b847dbe",
+      "lines": 291
+    },
+    {
+      "file": ".github/actions/qualify-normal-observer/budget.ts",
+      "sha256": "eb49a2a252c89a3506d2a4074df61119424f8052bc86855b9892863e393ad14e",
+      "lines": 200
+    },
+    {
+      "file": ".github/workflows/pr-performance-observation.yml",
+      "sha256": "634536714290d422958fe164b3c5517c9c802ca0d08a238150e340e6293803a4",
+      "lines": 248
+    },
+    {
+      "file": ".qualification/functional-props/build-capture.ts",
+      "sha256": "aa8a1767d0565203293972051fc7d5c2b48ec47ee4ddd7f9427e05ae9a9d2380",
+      "lines": 324
+    },
+    {
+      "file": ".qualification/functional-props/build-observer-evidence.ts",
+      "sha256": "0f58a9161af390b77765a013c563dea0b2dca441ce31339fceccd7c9e109d46f",
+      "lines": 139
+    },
+    {
+      "file": ".qualification/functional-props/build.ts",
+      "sha256": "6ace09a09973cf8dbc80f9c262f09929f0096cd5743d400b365696458162dc15",
+      "lines": 319
+    },
+    {
+      "file": ".qualification/functional-props/invocation-supervisor.ts",
+      "sha256": "080ec22c8f3fa7f09c608f3e950a73257eb7bcfdebbf5fa91b5500ee429b3264",
+      "lines": 37
+    },
+    {
+      "file": ".qualification/functional-props/invocation.ts",
+      "sha256": "eb46b68f28431a02aeddc781620bfa02fec5bffa3cbf132013db22d4c3e595d5",
+      "lines": 351
+    },
+    {
+      "file": ".qualification/functional-props/observed-build-product.ts",
+      "sha256": "b2d2d695d62af9490bc710ec4a7f770f4337893c8803b6f6e5f69b8be3d6b224",
+      "lines": 320
+    },
+    {
+      "file": ".qualification/functional-props/observer-step.ts",
+      "sha256": "320bb74e7dc44188ce48a707729ccd483f4b700805f12a1fee6fd4df86248cee",
+      "lines": 174
+    },
+    {
+      "file": ".qualification/functional-props/observer.md",
+      "sha256": "fecb67be33eaa980eab1b419c969e114358bbdd367cdf8db3279cb70f1cc78cf",
+      "lines": 72
+    },
+    {
+      "file": ".qualification/functional-props/observer.ts",
+      "sha256": "3acaedf7be24807566944868b13ec68e5a85eb8707e69c38fac241ee0836990e",
+      "lines": 37
+    },
+    {
+      "file": ".qualification/functional-props/source-poststate.ts",
+      "sha256": "a04788670d3b72e54dd556cff5c2e15a1e8c6034c032b16cc63f35fefcf475db",
+      "lines": 107
+    },
+    {
+      "file": ".qualification/functional-props/test-observed-build-product.ts",
+      "sha256": "3b42e0d64b6de969b74d1ee7281923a09c200dafa31437419064315cda07bdfb",
+      "lines": 271
+    },
+    {
+      "file": ".qualification/functional-props/test-observer-causal.ts",
+      "sha256": "7a4d74604308424a7efb3505f60527892b12540b5bb3d37355313db0d83ed46b",
+      "lines": 278
+    }
+  ],
+  "fullDiffSha256": "76775eab6ddba743fb4fffeead2c5ac6d488cb0621d55eb5ea994dd8acb3b668",
+  "inverse": {
+    "target": "3bbf71dd4be5ddaa72c3be05db8b8504b615dd35",
+    "sha256": "adf9b2026e691e583fab7bf4954fedf3b869bfa76992580db21d4c3370f481a9",
+    "tree": "30db1c823b677efb142730f9882c310ec054a21a"
+  },
+  "fourReviewedFixes": [
+    "closed expected candidate bytes/mode/hash before any admission; original error precedence",
+    "no late archive signaling; unknown ownership is failure/partial with raw roots",
+    "original inner work/2s grace; separate3s outer startup envelope inside unchanged47m",
+    "actual609/954 four-lock identities; independent8tuple source control"
+  ],
+  "additionalNecessaryBoundary": "exact component evidence archived as data, native capture forbidden there; product intent separately named",
+  "unchangedOriginal58SourceFiles": true,
+  "unchangedPlanInputsAuthoritiesSemanticCoreBindings": true,
+  "sourceBindingsSha256": "bb5272c9a1bd60a4b3e85acc89da4962dbf76e1c49f3963a322264aed06e2c47",
+  "cargoRecipeAstNodes": {
+    "args": "4515fcffa3db484061eeb8617917bc12cf3f477aa5f22bcd9ff54a7c78da2a7a",
+    "childEnv": "4e515efa6412222e28a498e6af3dc56fc73ea043629021b84f38e868db30d8b5",
+    "target": "fb94dff3d6e285118bf72199936ac94987d1aa5d7d21f522d04dcdd88afc7f73"
+  },
+  "kernelByteIdentical": true,
+  "localChecks": [
+    {
+      "file": "/tmp/vize-normal-causal-child-review-20261203/original-41.tap",
+      "sha256": "b8c15b5b496468f643eaade0500c6fc5573724e7de1867eb2cc1ce85e996c8f4",
+      "total": 41,
+      "pass": 41,
+      "skip": 0
+    },
+    {
+      "file": "/tmp/vize-normal-causal-child-review-20261203/observer-22-local.tap",
+      "sha256": "6a14f6dd6a3475eaaaba1074e5dad38bd5c7f18d6a853d9a9487bf6b8ccbc4da",
+      "total": 22,
+      "pass": 21,
+      "skip": 1
+    }
+  ],
+  "strictTS": true,
+  "pinnedActionlint": true,
+  "actionlintConfigWasMissingOnlyFromSparseCheckout": true,
+  "unchangedActionlintConfigSha256": "d75cf11443503cd6fb5e29367675c03699b1537edf928a9ae13a75ca7b82aba7",
+  "linuxGnuControl": {
+    "local": "explicitly skipped onmacOS; unexecuted",
+    "requiredHosted": {
+      "tests": 22,
+      "pass": 22,
+      "skipped": 0,
+      "fail": 0
+    },
+    "actualHostedCredit": false
+  },
+  "performanceQualified": false,
+  "normalPreflightQualified": false,
+  "timedSamples": 0
+}

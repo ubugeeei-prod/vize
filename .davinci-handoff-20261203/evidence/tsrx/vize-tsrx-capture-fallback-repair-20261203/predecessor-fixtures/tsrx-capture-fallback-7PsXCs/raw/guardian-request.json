@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "payloadKind": "original-cli",
+  "phase": "synthetic corrupt terminal",
+  "command": [
+    "/Users/ubugeeei/.vite-plus/js_runtime/node/24.14.0/bin/node",
+    "-e",
+    "throw new Error(\"must not launch\")"
+  ],
+  "supervisor": [
+    "/Users/ubugeeei/.vite-plus/js_runtime/node/24.14.0/bin/node"
+  ],
+  "cwd": "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-7PsXCs",
+  "env": {},
+  "stdoutFile": "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-7PsXCs/raw/stdout.bin",
+  "stderrFile": "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-7PsXCs/raw/stderr.bin",
+  "rssFile": null,
+  "nativeOutcomePath": "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-7PsXCs/raw/native-outcome.json",
+  "groupResultPath": "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-7PsXCs/raw/guardian-group-result.json",
+  "spawnedPath": "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-7PsXCs/raw/payload-spawn.json",
+  "payloadBudgetMs": 3750,
+  "parentObserverMs": 5000,
+  "workDeadlineMs": 1796266553412
+}

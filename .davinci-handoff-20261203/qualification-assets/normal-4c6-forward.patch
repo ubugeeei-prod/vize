@@ -1,0 +1,1542 @@
+diff --git a/.github/actions/qualify-normal-observer/archive.ts b/.github/actions/qualify-normal-observer/archive.ts
+index 0f17eee942feb4177098152b58fd09d0bfd11f59..63270028d3a4e49515f305c66dc7e6cf73b5253c 100644
+--- a/.github/actions/qualify-normal-observer/archive.ts
++++ b/.github/actions/qualify-normal-observer/archive.ts
+@@ -3,9 +3,16 @@ import assert from "node:assert/strict";
+ import fs from "node:fs";
+ import path from "node:path";
+ import { captureCommand, requireTransport } from "./command.ts";
+-import { digest, durableJson, fixedRoots, object, plain, readBudget } from "./budget.ts";
++import {
++  componentEvidenceRoot,
++  digest,
++  durableJson,
++  fixedRoots,
++  object,
++  plain,
++  readBudget,
++} from "./budget.ts";
+ import type { ObserverBudget } from "./budget.ts";
+-import { killAndConfirmProcessGroup } from "./owned-process-group.ts";
+ import { retainReadableFallback } from "./readable-fallback.ts";
+ interface Member {
+   path: string;
+@@ -41,10 +48,25 @@ function snapshot(roots: string[], base: string, issues: string[], deadline: num
+   for (const root of roots) visit(root);
+   return members.sort((a, b) => a.path.localeCompare(b.path));
+ }
+-function settleRecordedGroups(roots: string[], issues: string[], deadline: number): unknown[] {
++function inspectRecordedGroups(
++  roots: string[],
++  issues: string[],
++  deadline: number,
++  componentRoot: string,
++): unknown[] {
+   const results: unknown[] = [];
+   let exhausted = false;
+   const visit = (directory: string): void => {
++    if (directory === componentRoot) {
++      results.push({
++        directory,
++        componentEvidenceOnly: true,
++        groupAuthority: false,
++        reason:
++          "exact source-owned component inputs; all bytes archived without production group authority",
++      });
++      return;
++    }
+     if (Date.now() >= deadline) {
+       if (!exhausted)
+         issues.push("owned-group capture deadline exhausted; unknown completions remain refused");
+@@ -85,15 +107,16 @@ function settleRecordedGroups(roots: string[], issues: string[], deadline: numbe
+           const spawned = object(
+             JSON.parse(plain(path.join(directory, "spawn.json")).toString("utf8")) as unknown,
+           );
+-          assert.ok(
+-            typeof spawned.pid === "number" && Number.isSafeInteger(spawned.pid) && spawned.pid > 1,
+-          );
+-          const remaining = deadline - Date.now();
+-          assert.ok(remaining >= 20, "group rescue must fit remaining capture allocation");
+-          const rescue = killAndConfirmProcessGroup(spawned.pid, Math.min(2000, remaining));
+-          results.push({ directory, terminalConfirmed: false, rescue });
+-          if (!rescue.confirmed || rescue.error !== null)
+-            issues.push(`${directory}: owned group rescue unconfirmed`);
++          // An old PID cannot establish current ownership. Only the live kernel
++          // may signal its genuine child group; late collection never signals.
++          results.push({
++            directory,
++            terminalConfirmed: false,
++            spawned,
++            lateSignalAttempted: false,
++            completion: "unknown; raw intent/spawn/direct/group bytes retained",
++          });
++          issues.push(`${directory}: missing/corrupt terminal ownership; late signaling refused`);
+         } catch (error: unknown) {
+           issues.push(`${directory}: unknown owned launch completion: ${String(error)}`);
+         }
+@@ -151,7 +174,12 @@ export async function finalizeArchive(expectedRef: string): Promise<void> {
+           issues.push(`${label}: unexpected/missing created path; not omitted`);
+       }
+     }
+-    const groups = settleRecordedGroups(eligible, issues, budget.captureDeadlineMs);
++    const groups = inspectRecordedGroups(
++      eligible,
++      issues,
++      budget.captureDeadlineMs,
++      componentEvidenceRoot(budget),
++    );
+     const before = snapshot(eligible, base, issues, budget.captureDeadlineMs);
+     durableJson(path.join(roots.upload, "archive-inputs.json"), {
+       eligible,
+diff --git a/.github/actions/qualify-normal-observer/budget.ts b/.github/actions/qualify-normal-observer/budget.ts
+index 09c6c9bfae68835d869f7d7f6cbf83e54620c860..98596779e3a111a87f041bc561a19e9cd7ae43ed 100644
+--- a/.github/actions/qualify-normal-observer/budget.ts
++++ b/.github/actions/qualify-normal-observer/budget.ts
+@@ -66,6 +66,8 @@ export interface ObserverBudget {
+   node: { version: string; executable: string; sha256: string };
+   roots: ReturnType<typeof fixedRoots>;
+ }
++export const componentEvidenceRoot = (budget: ObserverBudget): string =>
++  path.join(budget.roots.build, "workflow-steps", "controls", "physical-controls");
+ function ownerFiles(): Record<string, string> {
+   return Object.fromEntries(
+     fs
+diff --git a/.github/workflows/pr-performance-observation.yml b/.github/workflows/pr-performance-observation.yml
+index efd88fdefe9a44e96ec9c2b7971253fd16758159..bcd346abad9f02686a0034d55e5af4644cf006ea 100644
+--- a/.github/workflows/pr-performance-observation.yml
++++ b/.github/workflows/pr-performance-observation.yml
+@@ -186,7 +186,7 @@ jobs:
+       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+     steps:
+       - name: Establish the absolute work and final custody deadline before checkout
+-        uses: ubugeeei-prod/vize/.github/actions/qualify-normal-observer@a6457b67c08f458efe5c03cdeba19139266223d7
++        uses: ubugeeei-prod/vize/.github/actions/qualify-normal-observer@1005f91a29e1596d234693c50c902775d3d99d06
+         timeout-minutes: 2
+         with: { phase: initialize }
+       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+@@ -217,7 +217,7 @@ jobs:
+       - name: Provision the unchanged pinned tools and provider
+         timeout-minutes: 6
+         run: node .qualification/functional-props/observer-step.ts tooling
+-      - name: Require strict TypeScript and the exact original41 plus separate17 observer controls
++      - name: Require strict TypeScript and the exact original41 plus separate22 observer controls
+         timeout-minutes: 4
+         run: node .qualification/functional-props/observer-step.ts controls
+       - name: Admit only exact reviewed source Cargo configuration
+@@ -239,7 +239,7 @@ jobs:
+       - name: Confirm owned groups and retain strict archive or explicit readable failure evidence
+         id: archive
+         if: always()
+-        uses: ubugeeei-prod/vize/.github/actions/qualify-normal-observer@a6457b67c08f458efe5c03cdeba19139266223d7
++        uses: ubugeeei-prod/vize/.github/actions/qualify-normal-observer@1005f91a29e1596d234693c50c902775d3d99d06
+         timeout-minutes: 3
+         with: { phase: finalize }
+       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+diff --git a/.qualification/functional-props/build-capture.ts b/.qualification/functional-props/build-capture.ts
+index f7db2e6a2904c09d08bee7663ea2d262650eaffb..987bfa3c098ae050c7dfa4742bcec200921e2b37 100644
+--- a/.qualification/functional-props/build-capture.ts
++++ b/.qualification/functional-props/build-capture.ts
+@@ -138,6 +138,7 @@ export interface GuardedBuildCapture {
+   stderr: Buffer;
+   outcome: CommandCapture;
+   processReceipt: { path: string; sha256: string };
++  observationFailure?: { error: unknown };
+ }
+ 
+ /** Both raw streams and the exact terminal/group outcome precede every refusal. */
+@@ -189,6 +190,56 @@ export function admitGuardedCapture(
+   };
+ }
+ 
++export type CapturedBuildCommand =
++  | { ok: true; outcome: CommandCapture }
++  | { ok: false; error: unknown };
++export type BuildObservation = () => void | Promise<void>;
++
++/** A failed observation is secondary to the original capture/admission refusal. */
++export async function admitObservedCapture(
++  captured: CapturedBuildCommand,
++  cwd: string,
++  prefix: string,
++  observe?: BuildObservation,
++): Promise<GuardedBuildCapture> {
++  let observation: { ok: true } | { ok: false; error: unknown } = { ok: true };
++  try {
++    await observe?.();
++  } catch (error: unknown) {
++    observation = { ok: false, error };
++  }
++  const retainSecondary = (primaryError: unknown, primaryPresent: boolean): void => {
++    if (observation.ok) return;
++    try {
++      save(prefix + ".observation-error.json", {
++        primaryPresent,
++        callerAdmissionPending: !primaryPresent,
++        primaryError: primaryPresent ? String(primaryError) : null,
++        observationError: String(observation.error),
++        productAdmission: false,
++      });
++    } catch {
++      /* A secondary evidence-write failure cannot replace the original refusal. */
++    }
++  };
++  if (!captured.ok) {
++    retainSecondary(captured.error, true);
++    throw captured.error;
++  }
++  let admitted: GuardedBuildCapture;
++  try {
++    admitted = admitGuardedCapture(captured.outcome, cwd, prefix);
++  } catch (error: unknown) {
++    retainSecondary(error, true);
++    throw error;
++  }
++  if (!observation.ok) {
++    retainSecondary(undefined, false);
++    return { ...admitted, observationFailure: { error: observation.error } };
++  }
++  return admitted;
++}
++
+ /** Production never uses buffered spawnSync for Cargo or native build metadata. */
+ export async function guardedCapture(
+   command: [string, ...string[]],
+@@ -197,19 +248,28 @@ export async function guardedCapture(
+   prefix: string,
+   budget: ObserverBudget,
+   maximumMs: 60000 | 1800000,
++  observe?: BuildObservation,
+ ): Promise<GuardedBuildCapture> {
+-  const outcome = await captureNativeCommand({
+-    command,
+-    cwd,
+-    env: environment,
+-    rawDirectory: prefix + ".guardian",
+-    stdoutFile: prefix + ".jsonl",
+-    stderrFile: prefix + ".stderr",
+-    budget,
+-    phase: "work",
+-    maximumPayloadMs: guardedPayloadMs(budget, maximumMs),
+-  });
+-  return admitGuardedCapture(outcome, cwd, prefix);
++  let captured: CapturedBuildCommand;
++  try {
++    captured = {
++      ok: true,
++      outcome: await captureNativeCommand({
++        command,
++        cwd,
++        env: environment,
++        rawDirectory: prefix + ".guardian",
++        stdoutFile: prefix + ".jsonl",
++        stderrFile: prefix + ".stderr",
++        budget,
++        phase: "work",
++        maximumPayloadMs: guardedPayloadMs(budget, maximumMs),
++      }),
++    };
++  } catch (error: unknown) {
++    captured = { ok: false, error };
++  }
++  return await admitObservedCapture(captured, cwd, prefix, observe);
+ }
+ 
+ /** Legacy lightweight fixture API; production uses guardedCapture. */
+diff --git a/.qualification/functional-props/build-observer-evidence.ts b/.qualification/functional-props/build-observer-evidence.ts
+index 6a52d89f96d4ad5d0718605ca7cab7a56d2ba38e..b78f2f8bda36fc841bd0b8a618357750a962590c 100644
+--- a/.qualification/functional-props/build-observer-evidence.ts
++++ b/.qualification/functional-props/build-observer-evidence.ts
+@@ -7,6 +7,10 @@ import { ROOT, object, readJson, roles, sha, string } from "./protocol.ts";
+ import type { Profile } from "./protocol.ts";
+ 
+ export function verifyBuildObserver(build: Record<string, unknown>, profile: Profile): void {
++  assert.equal(
++    build.observedBuildProductDriverSha256,
++    sha(fs.readFileSync(path.join(ROOT, "observed-build-product.ts"))),
++  );
+   const budget = observerBudget(),
+     directory = path.join(budget.roots.build, profile),
+     context = object(build.observerContext),
+@@ -33,6 +37,51 @@ export function verifyBuildObserver(build: Record<string, unknown>, profile: Pro
+   for (const role of roles) {
+     const value = object(object(build.roles)[role]);
+     assert.deepEqual(value.observerContext, context);
++    const product = object(value.observedBuildProduct),
++      observedFile = path.join(directory, `build-${role}-candidate/observation.json`),
++      candidateFile = path.join(directory, `build-${role}-candidate/candidate.bytes`);
++    assert.equal(product.path, observedFile);
++    assert.equal(product.sha256, sha(fs.readFileSync(observedFile)));
++    assert.equal(product.candidatePath, candidateFile);
++    assert.equal(
++      product.expectedPath,
++      path.join(
++        string(value.targetDir),
++        profile === "release" ? "x86_64-unknown-linux-gnu/release/vize" : "ci-opt/vize",
++      ),
++    );
++    const observed = object(readJson(observedFile)),
++      original = object(observed.original),
++      candidate = object(observed.candidate),
++      retained = fs.lstatSync(candidateFile),
++      binary = fs.lstatSync(string(value.binary)),
++      bytes = fs.readFileSync(candidateFile);
++    assert.equal(observed.schema, "vize.observed-build-product.v1");
++    assert.equal(observed.state, "retained");
++    assert.equal(observed.expectedPath, product.expectedPath);
++    assert.equal(observed.candidatePath, candidateFile);
++    assert.equal(observed.retentionDeadlineMs, budget.captureDeadlineMs);
++    assert.equal(observed.failure, null);
++    for (const admission of ["compilerAdmission", "abiAdmission", "productAdmission"]) {
++      assert.equal(product[admission], false);
++      assert.equal(observed[admission], false);
++    }
++    assert.ok(
++      retained.isFile() &&
++        !retained.isSymbolicLink() &&
++        binary.isFile() &&
++        !binary.isSymbolicLink(),
++    );
++    assert.equal(candidate.fsynced, true);
++    assert.equal(candidate.bytes, bytes.length);
++    assert.equal(candidate.sha256, sha(bytes));
++    assert.equal(candidate.bytes, value.binaryBytes);
++    assert.equal(candidate.sha256, value.binarySha256);
++    assert.equal(candidate.mode, original.mode);
++    assert.equal(retained.mode, candidate.mode);
++    assert.equal(binary.mode, retained.mode);
++    assert.equal(binary.dev, retained.dev);
++    assert.equal(binary.ino, retained.ino);
+     const commands = object(value.guardedCommands),
+       expected =
+         profile === "release"
+diff --git a/.qualification/functional-props/build.ts b/.qualification/functional-props/build.ts
+index ee031975890237bdcac0aefb94ac68c7bb90e6ae..e4c56de58d33282c3cbf60b9925b681af027bfca 100644
+--- a/.qualification/functional-props/build.ts
++++ b/.qualification/functional-props/build.ts
+@@ -8,6 +8,12 @@ import { fileURLToPath } from "node:url";
+ import { prepareBuildEnvironment } from "./build-environment.ts";
+ import { admitCargoOutput, guardedCapture, mainCompilerInvocation } from "./build-capture.ts";
+ import { OBSERVER_ACTION_SOURCE, observerBudget } from "./observer.ts";
++import {
++  prepareObservedBuildProduct,
++  retainObservedBuildProduct,
++  linkObservedBuildProduct,
++} from "./observed-build-product.ts";
++import type { ObservedBuildProduct } from "./observed-build-product.ts";
+ import { readSourceBindings } from "./source-bindings.ts";
+ import { readSdkSnapshot } from "./sdk-provider.ts";
+ import {
+@@ -132,6 +138,22 @@ export async function main(): Promise<void> {
+       CARGO_TARGET_DIR: target,
+       VIZE_RELEASE_VERSION: version,
+     };
++    const product = prepareObservedBuildProduct(
++      target,
++      profile,
++      path.join(out, `build-${role}-candidate`),
++    );
++    save(path.join(product.directory, "source-context.json"), {
++      role,
++      sourceSha: expected,
++      profile,
++      target,
++      sourceBindingsSha256: bindings.sha256,
++      compilerAdmission: false,
++      abiAdmission: false,
++      productAdmission: false,
++    });
++    const observation: { result: ObservedBuildProduct | null } = { result: null };
+     const build = await guardedCapture(
+       ["cargo", ...args],
+       source,
+@@ -139,6 +161,9 @@ export async function main(): Promise<void> {
+       path.join(out, `build-${role}`),
+       budget,
+       1800000,
++      () => {
++        observation.result = retainObservedBuildProduct(product, budget.captureDeadlineMs);
++      },
+     );
+     const records = admitCargoOutput(build.stdout, build.stderr);
+     const guardedCommands: Record<string, unknown> = {
+@@ -185,6 +210,7 @@ export async function main(): Promise<void> {
+         profile === "release" ? "x86_64-unknown-linux-gnu/release/vize" : "ci-opt/vize",
+       ),
+     );
++    assert.equal(executable, product.expectedPath);
+     const glibcCommand = ["tools/ci/commands/github/verify-glibc-symbols.ts", executable];
+     const glibc =
+       profile === "release"
+@@ -196,7 +222,8 @@ export async function main(): Promise<void> {
+           }
+         : null;
+     const binary = path.join(out, `${role}-vize`);
+-    fs.copyFileSync(executable, binary);
++    if (build.observationFailure) throw build.observationFailure.error;
++    linkObservedBuildProduct(product, observation.result, binary);
+     assert.equal(run("git", ["rev-parse", "HEAD"], source), expected);
+     assert.equal(run("git", ["status", "--porcelain", "--untracked-files=no"], source), "");
+     const cargoConfig = path.join(os.homedir(), ".cargo/config.toml");
+@@ -217,6 +244,15 @@ export async function main(): Promise<void> {
+       releaseVersionAuthority: "npm/cli/package.json (both source sides equal)",
+       command: ["cargo", ...args],
+       cargoArtifact: artifact,
++      observedBuildProduct: {
++        path: product.receiptPath,
++        sha256: digest(product.receiptPath),
++        expectedPath: product.expectedPath,
++        candidatePath: product.candidatePath,
++        compilerAdmission: false,
++        abiAdmission: false,
++        productAdmission: false,
++      },
+       mainCompilerInvocation: compilerInvocation,
+       rustc: await metadata("rustc", "rustc", ["-Vv"]),
+       cargo: await metadata("cargo", "cargo", ["--version"]),
+@@ -273,6 +309,7 @@ export async function main(): Promise<void> {
+     sourceBindingsDriverSha256: digest(path.join(ROOT, "source-bindings.ts")),
+     buildDriverSha256: digest(path.join(ROOT, "build.ts")),
+     buildCaptureDriverSha256: digest(path.join(ROOT, "build-capture.ts")),
++    observedBuildProductDriverSha256: digest(path.join(ROOT, "observed-build-product.ts")),
+     buildEnvironmentDriverSha256: digest(path.join(ROOT, "build-environment.ts")),
+     observerContext,
+     roles: receipts,
+diff --git a/.qualification/functional-props/invocation-supervisor.ts b/.qualification/functional-props/invocation-supervisor.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..9c1f6b88585d37fe0a7e877467445016467ee5f1
+--- /dev/null
++++ b/.qualification/functional-props/invocation-supervisor.ts
+@@ -0,0 +1,37 @@
++/** Original GNU work/TERM/grace policy, with a separate outer observer envelope. */
++import assert from "node:assert/strict";
++export interface SupervisorEnvelope {
++  workTimeoutSeconds: number;
++  nativeKillGraceSeconds: 2;
++  observerStartupSeconds: 3;
++  observerMaximumPayloadMs: number;
++  outerInterruptionIsObservationHold: true;
++}
++export function nativeSupervisor(
++  command: [string, ...string[]],
++  workTimeoutSeconds: number,
++): {
++  command: [string, ...string[]];
++  envelope: SupervisorEnvelope;
++} {
++  assert.ok(Number.isSafeInteger(workTimeoutSeconds) && workTimeoutSeconds > 0);
++  const envelope: SupervisorEnvelope = {
++    workTimeoutSeconds,
++    nativeKillGraceSeconds: 2,
++    observerStartupSeconds: 3,
++    observerMaximumPayloadMs: (workTimeoutSeconds + 2 + 3) * 1000,
++    outerInterruptionIsObservationHold: true,
++  };
++  assert.ok(Number.isSafeInteger(envelope.observerMaximumPayloadMs));
++  return {
++    command: [
++      "/usr/bin/timeout",
++      "--foreground",
++      "--signal=TERM",
++      "--kill-after=2s",
++      `${workTimeoutSeconds}s`,
++      ...command,
++    ],
++    envelope,
++  };
++}
+diff --git a/.qualification/functional-props/invocation.ts b/.qualification/functional-props/invocation.ts
+index 015903a12825d6cfd81be673f5ab074761b4beee..2cbae9e5bde52c4f7f98190818d5cae19eb65783 100644
+--- a/.qualification/functional-props/invocation.ts
++++ b/.qualification/functional-props/invocation.ts
+@@ -14,6 +14,7 @@ import { verifySdkDiagnosticLaw } from "./sdk-oracle.ts";
+ import { retainNativeCache, validateNativeCache } from "./cache-evidence.ts";
+ import { retainInvocationFiles } from "./invocation-retention.ts";
+ import { captureNativeCommand, observerBudget } from "./observer.ts";
++import { nativeSupervisor } from "./invocation-supervisor.ts";
+ import { requireTransport } from "../../.github/actions/qualify-normal-observer/command.ts";
+ import type { CommandCapture } from "../../.github/actions/qualify-normal-observer/command.ts";
+ type ProcessResult = Pick<
+@@ -145,17 +146,11 @@ export async function measureInvocation(
+   ];
+   if (lane === "check-1") args.push("--servers", "1");
+   const cpus = lane === "check-1" ? [state.affinity[0]!] : state.affinity;
+-  let supervisor = [
+-    "/usr/bin/timeout",
+-    "--foreground",
+-    "--signal=TERM",
+-    "--kill-after=2s",
+-    `${state.plan.timeoutSeconds}s`,
+-    "/usr/bin/taskset",
+-    "-c",
+-    cpus.join(","),
+-    ...args,
+-  ];
++  const supervised = nativeSupervisor(
++    ["/usr/bin/taskset", "-c", cpus.join(","), ...args],
++    state.plan.timeoutSeconds,
++  );
++  let supervisor: string[] = supervised.command;
+   const isolationBefore = inspectSdkIsolation(
+     project,
+     state.plan.workloads[id]!.expectedCheckedFiles,
+@@ -197,7 +192,7 @@ export async function measureInvocation(
+       stderrFile: path.join(raw, "stderr.txt"),
+       budget: observerBudget(),
+       phase: "work",
+-      maximumPayloadMs: state.plan.timeoutSeconds * 1000,
++      maximumPayloadMs: supervised.envelope.observerMaximumPayloadMs,
+     });
+   } catch (error: unknown) {
+     observerError = error;
+@@ -220,6 +215,7 @@ export async function measureInvocation(
+       elapsedNs,
+       command: args,
+       supervisor,
++      observerTimeoutEnvelope: supervised.envelope,
+       environment: childEnv,
+       project,
+       cacheRoot: root,
+@@ -283,6 +279,7 @@ export async function measureInvocation(
+     elapsedNs,
+     command: args,
+     supervisor,
++    observerTimeoutEnvelope: supervised.envelope,
+     environment: childEnv,
+     project,
+     cacheRoot: root,
+diff --git a/.qualification/functional-props/observed-build-product.ts b/.qualification/functional-props/observed-build-product.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..3db32cd84c4d97adafeb8a98ae2e60b76eb38ef9
+--- /dev/null
++++ b/.qualification/functional-props/observed-build-product.ts
+@@ -0,0 +1,320 @@
++/** File custody at a closed recipe path never grants compiler, ABI or product admission. */
++import assert from "node:assert/strict";
++import fs from "node:fs";
++import path from "node:path";
++import { createHash } from "node:crypto";
++
++export interface ExpectedBuildProduct {
++  target: string;
++  profile: "ci-opt" | "release";
++  expectedPath: string;
++  directory: string;
++  candidatePath: string;
++  receiptPath: string;
++}
++interface FileIdentity {
++  bytes: number;
++  mode: number;
++  dev: number;
++  ino: number;
++  mtimeMs: number;
++  ctimeMs: number;
++}
++export interface ObservedBuildProduct {
++  schema: "vize.observed-build-product.v1";
++  expectedPath: string;
++  candidatePath: string;
++  receiptPath: string;
++  retentionDeadlineMs: number;
++  state: "absent" | "retained" | "read-refused" | "refused" | "partial";
++  original: FileIdentity | null;
++  candidate: {
++    bytes: number;
++    mode: number | null;
++    identity: FileIdentity | null;
++    sha256: string;
++    fsynced: boolean;
++  } | null;
++  failure: { operation: string; error: string; code: string | null } | null;
++  compilerAdmission: false;
++  abiAdmission: false;
++  productAdmission: false;
++}
++function identity(stat: fs.Stats): FileIdentity {
++  return {
++    bytes: stat.size,
++    mode: stat.mode,
++    dev: stat.dev,
++    ino: stat.ino,
++    mtimeMs: stat.mtimeMs,
++    ctimeMs: stat.ctimeMs,
++  };
++}
++function exclusiveJson(file: string, value: unknown): void {
++  const fd = fs.openSync(file, "wx", 0o600);
++  try {
++    fs.writeFileSync(fd, JSON.stringify(value, null, 2) + "\n");
++    fs.fsyncSync(fd);
++  } finally {
++    fs.closeSync(fd);
++  }
++}
++function requireTime(deadline: number): void {
++  assert.ok(
++    Number.isSafeInteger(deadline) && Date.now() < deadline,
++    "build product retention deadline exhausted",
++  );
++}
++function closedPath(target: string, profile: "ci-opt" | "release"): string {
++  assert.ok(path.isAbsolute(target) && path.resolve(target) === target);
++  assert.ok(profile === "ci-opt" || profile === "release");
++  return path.join(
++    target,
++    profile === "release" ? "x86_64-unknown-linux-gnu/release/vize" : "ci-opt/vize",
++  );
++}
++function check(spec: ExpectedBuildProduct): void {
++  assert.equal(spec.expectedPath, closedPath(spec.target, spec.profile));
++  assert.equal(spec.candidatePath, path.join(spec.directory, "candidate.bytes"));
++  assert.equal(spec.receiptPath, path.join(spec.directory, "observation.json"));
++}
++export function prepareObservedBuildProduct(
++  target: string,
++  profile: "ci-opt" | "release",
++  directory: string,
++): ExpectedBuildProduct {
++  assert.ok(path.isAbsolute(directory) && path.resolve(directory) === directory);
++  assert.ok(!fs.existsSync(directory), "fresh archived candidate directory required");
++  const spec = {
++    target,
++    profile,
++    expectedPath: closedPath(target, profile),
++    directory,
++    candidatePath: path.join(directory, "candidate.bytes"),
++    receiptPath: path.join(directory, "observation.json"),
++  };
++  assert.ok(
++    !spec.expectedPath.startsWith(directory + path.sep) && !directory.startsWith(target + path.sep),
++  );
++  fs.mkdirSync(directory, { mode: 0o700 });
++  exclusiveJson(path.join(directory, "product-intent.json"), {
++    ...spec,
++    expectedPathAuthority: "closed role target/profile recipe before launch",
++    compilerAdmission: false,
++    abiAdmission: false,
++    productAdmission: false,
++  });
++  return spec;
++}
++/** Absent/refused/partial states remain archived observations, never fallback product acceptance. */
++export function retainObservedBuildProduct(
++  spec: ExpectedBuildProduct,
++  retentionDeadlineMs: number,
++): ObservedBuildProduct {
++  check(spec);
++  const result: ObservedBuildProduct = {
++    schema: "vize.observed-build-product.v1",
++    expectedPath: spec.expectedPath,
++    candidatePath: spec.candidatePath,
++    receiptPath: spec.receiptPath,
++    retentionDeadlineMs,
++    state: "refused",
++    original: null,
++    candidate: null,
++    failure: null,
++    compilerAdmission: false,
++    abiAdmission: false,
++    productAdmission: false,
++  };
++  let source: number | null = null,
++    output: number | null = null,
++    bytes = 0,
++    synced = false;
++  let operation = "stat",
++    eof = false;
++  const hash = createHash("sha256");
++  try {
++    requireTime(retentionDeadlineMs);
++    const before = fs.lstatSync(spec.expectedPath);
++    result.original = identity(before);
++    assert.ok(
++      before.isFile() && !before.isSymbolicLink(),
++      "expected product must be a physical regular file",
++    );
++    operation = "read-open";
++    source = fs.openSync(spec.expectedPath, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW);
++    assert.deepEqual(
++      identity(fs.fstatSync(source)),
++      result.original,
++      "same expected product at no-follow open",
++    );
++    operation = "write-open";
++    output = fs.openSync(spec.candidatePath, "wx", 0o600);
++    const buffer = Buffer.alloc(64 * 1024);
++    while (true) {
++      requireTime(retentionDeadlineMs);
++      operation = "read";
++      const size = fs.readSync(source, buffer, 0, buffer.length, null);
++      if (size === 0) {
++        eof = true;
++        break;
++      }
++      let offset = 0;
++      while (offset < size) {
++        requireTime(retentionDeadlineMs);
++        operation = "write";
++        const written = fs.writeSync(output, buffer, offset, size - offset);
++        assert.ok(written > 0);
++        hash.update(buffer.subarray(offset, offset + written));
++        offset += written;
++        bytes += written;
++      }
++    }
++    requireTime(retentionDeadlineMs);
++    operation = "identity";
++    assert.deepEqual(
++      identity(fs.fstatSync(source)),
++      result.original,
++      "expected product changed while retaining bytes",
++    );
++    assert.deepEqual(
++      identity(fs.lstatSync(spec.expectedPath)),
++      result.original,
++      "expected path changed while retaining bytes",
++    );
++    assert.equal(bytes, before.size);
++    fs.fchmodSync(output, before.mode & 0o7777);
++    result.state = "retained";
++  } catch (error: unknown) {
++    const code =
++      error instanceof Error && "code" in error && typeof error.code === "string"
++        ? error.code
++        : null;
++    result.state =
++      operation === "stat" && code === "ENOENT"
++        ? "absent"
++        : output !== null
++          ? "partial"
++          : operation === "read-open"
++            ? "read-refused"
++            : "refused";
++    result.failure = { operation, error: String(error), code };
++  } finally {
++    if (output !== null) {
++      try {
++        fs.fsyncSync(output);
++        synced = true;
++      } catch (error: unknown) {
++        result.state = "partial";
++        result.failure ??= { operation: "fsync", error: String(error), code: null };
++      }
++      let retainedIdentity: FileIdentity | null = null;
++      try {
++        retainedIdentity = identity(fs.fstatSync(output));
++        assert.equal(retainedIdentity.bytes, bytes);
++      } catch (error: unknown) {
++        result.state = "partial";
++        result.failure ??= { operation: "output-identity", error: String(error), code: null };
++      }
++      result.candidate = {
++        bytes,
++        mode: retainedIdentity?.mode ?? null,
++        identity: retainedIdentity,
++        sha256: hash.digest("hex"),
++        fsynced: synced,
++      };
++      try {
++        fs.closeSync(output);
++      } catch (error: unknown) {
++        result.state = "partial";
++        result.failure ??= { operation: "close", error: String(error), code: null };
++      }
++    }
++    if (source !== null)
++      try {
++        fs.closeSync(source);
++      } catch (error: unknown) {
++        result.state = "partial";
++        result.failure ??= { operation: "source-close", error: String(error), code: null };
++      }
++  }
++  if (result.state === "retained") {
++    if (
++      !eof ||
++      !result.original ||
++      !result.candidate?.fsynced ||
++      result.candidate.bytes !== result.original.bytes ||
++      result.candidate.mode !== result.original.mode ||
++      Date.now() >= retentionDeadlineMs
++    ) {
++      result.state = "partial";
++      result.failure ??= {
++        operation: "retained-identity/deadline",
++        error: "complete stable durable candidate not established within retention deadline",
++        code: null,
++      };
++    }
++  }
++  exclusiveJson(spec.receiptPath, result);
++  return result;
++}
++function fileHash(file: string, retentionDeadlineMs: number): string {
++  const hash = createHash("sha256"),
++    fd = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW);
++  try {
++    const buffer = Buffer.alloc(64 * 1024);
++    while (true) {
++      requireTime(retentionDeadlineMs);
++      const size = fs.readSync(fd, buffer, 0, buffer.length, null);
++      if (size === 0) break;
++      hash.update(buffer.subarray(0, size));
++    }
++  } finally {
++    fs.closeSync(fd);
++  }
++  return hash.digest("hex");
++}
++/** Caller must first finish every original compiler/profile/glibc admission gate. */
++export function linkObservedBuildProduct(
++  spec: ExpectedBuildProduct,
++  observed: ObservedBuildProduct | null,
++  binary: string,
++): void {
++  check(spec);
++  assert.ok(observed !== null && observed.state === "retained");
++  assert.equal(observed.expectedPath, spec.expectedPath);
++  assert.equal(observed.candidatePath, spec.candidatePath);
++  assert.ok(observed.original && observed.candidate && observed.candidate.fsynced);
++  assert.equal(observed.candidate.mode, observed.original.mode);
++  const original = fs.lstatSync(spec.expectedPath),
++    retained = fs.lstatSync(spec.candidatePath);
++  assert.ok(
++    original.isFile() &&
++      retained.isFile() &&
++      !original.isSymbolicLink() &&
++      !retained.isSymbolicLink(),
++  );
++  assert.deepEqual(
++    [original.dev, original.ino, original.size, original.mode],
++    [observed.original.dev, observed.original.ino, observed.original.bytes, observed.original.mode],
++  );
++  assert.deepEqual(
++    [retained.size, retained.mode],
++    [observed.candidate.bytes, observed.original.mode],
++  );
++  assert.equal(
++    fileHash(spec.expectedPath, observed.retentionDeadlineMs),
++    observed.candidate.sha256,
++  );
++  assert.equal(
++    fileHash(spec.candidatePath, observed.retentionDeadlineMs),
++    observed.candidate.sha256,
++  );
++  fs.linkSync(spec.candidatePath, binary);
++  const linked = fs.lstatSync(binary);
++  assert.deepEqual(
++    [linked.dev, linked.ino, linked.size, linked.mode],
++    [retained.dev, retained.ino, retained.size, retained.mode],
++  );
++  assert.equal(fileHash(binary, observed.retentionDeadlineMs), observed.candidate.sha256);
++}
+diff --git a/.qualification/functional-props/observer-step.ts b/.qualification/functional-props/observer-step.ts
+index 2ecacaa87668d06967e866a2489fb885cd124651..3646c80b18f02b801f151b72ec9236901e54bc5f 100644
+--- a/.qualification/functional-props/observer-step.ts
++++ b/.qualification/functional-props/observer-step.ts
+@@ -29,6 +29,8 @@ const observerControls = [
+   "test-observer-custody.ts",
+   "test-observer-process.ts",
+   "test-observer-budget.ts",
++  "test-observed-build-product.ts",
++  "test-observer-causal.ts",
+ ];
+ export async function step(mode: string): Promise<void> {
+   assert.ok(
+@@ -88,10 +90,10 @@ export async function step(mode: string): Promise<void> {
+     );
+     for (const [label, files, count] of [
+       ["original-41", originalControls, 41],
+-      ["observer-17", observerControls, 17],
++      ["observer-22", observerControls, 22],
+     ] as const) {
+       const environment = { ...childEnv };
+-      if (label === "observer-17") {
++      if (label === "observer-22") {
+         environment.NORMAL_OBSERVER_CONTROL_ROOT = path.join(directory, "physical-controls");
+         fs.mkdirSync(environment.NORMAL_OBSERVER_CONTROL_ROOT);
+       }
+diff --git a/.qualification/functional-props/observer.md b/.qualification/functional-props/observer.md
+index 44620ebe1bf0553ce1f0ec0218d29de6e463b7a3..3a62471e635b8a2e89b023848ac91d46b65d0dbc 100644
+--- a/.qualification/functional-props/observer.md
++++ b/.qualification/functional-props/observer.md
+@@ -6,7 +6,7 @@ oracles, Cargo profiles, normal allocator/features and 144-row preflight order s
+ There is no new hosted execution or performance qualification from these source changes.
+ 
+ The first step uses the pinned repository Node24 action at
+-`a6457b67c08f458efe5c03cdeba19139266223d7`, before checkout or repository tools. It records
++`1005f91a29e1596d234693c50c902775d3d99d06`, before checkout or repository tools. It records
+ the actual action files, executable bytes, run/attempt/profile/driver and absolute deadlines.
+ The same action revision finalizes evidence. Its recorded Node executable remains available
+ for final source capture even when provider setup fails. Work entries retain the original
+@@ -19,9 +19,12 @@ payload must fit its entire declared window and group drain before that deadline
+ explicit step caps too. Infrastructure before the first action executes gives no payload
+ qualification.
+ 
+-The original six-file 41-test closure stays byte-identical. A separate four-file 17-test
+-closure contains three synthetic build-adapter controls, three real cache-read refusals,
+-four physical Node/POSIX process controls and seven budget/archive component controls.
++The original six-file 41-test closure stays byte-identical. The previous four-file 17-test
++observer closure stays byte-identical too. Two new files add two synthetic candidate-byte
++controls and three causal controls, making a separate six-file 22-test observer closure.
++The causal controls cover actual unrelated live process ownership, all four locks from both
++exact normal source trees, and real Linux GNU124/TERM cleanup. The last control is explicitly
++unexecuted on local macOS; the hosted Linux closure requires zero skips.
+ Both TAP closures require their exact count, all passes and zero failures, cancellations or
+ skips. Local component controls grant no hosted bootstrap, Cargo, Corsa or native-cache
+ qualification.
+@@ -33,6 +36,14 @@ admission or payload parsing. The owned POSIX kernel is byte-identical to review
+ `91c654d1bc3a5c2f6113f9a46c6158cb21760dfc8b3def36680db15ba46a8123`).
+ A live or unknown group at direct close refuses even after successful forced cleanup. This
+ is a trusted-payload process-group contract, with no deliberate setsid-escape proof.
++Late collection never signals a recorded PID: a missing or corrupt terminal is unknown and
++fails without claiming late cleanup or parent-death termination. The exact fixed component
++evidence subtree is archived as data and cannot supply native process authority.
++
++The original inner GNU work timeout and two-second TERM cleanup stay unchanged. Only the
++outer observer adds a separately declared three-second startup envelope plus that native
++cleanup interval. The complete outer window must still fit the same absolute work deadline;
++outer interruption is an observation HOLD and cannot establish a product timeout.
+ 
+ Checking keeps HOME and the existing per-side/lane/cache root protocol. Native receipts,
+ buildinfo and generated inputs receive complete discovery/read attempts before cache or
+@@ -41,6 +52,11 @@ the original cache root. Before using either binary, the campaign reauthenticate
+ actual build context, raw streams, command receipts and group outcomes. Final source
+ capture attempts both source identities/status/diff and all four raw lock files per side,
+ including after an earlier process or Git refusal.
++The closed expected build path is observed before transport, Cargo JSON, compiler, profile
++or glibc admission can refuse. Candidate bytes/mode/hash or explicit absent/refused states
++are archived without compiler/ABI/product credit. Existing gates remain mandatory before
++hardlinking the retained bytes to the original executable path. Observation failure never
++hides an actual capture/transport or later original Cargo/profile/glibc refusal.
+ 
+ Strict tar creation, stderr, source stability and complete member inventory remain gates.
+ Only an explicitly never-created path in the initial creation ledger may be omitted.
+diff --git a/.qualification/functional-props/observer.ts b/.qualification/functional-props/observer.ts
+index 4678d9bfc497d081aaa41145a06bda83c29ec23c..6fbf70ad17f7076e9c5f624bc17dd9d1c8eb1fa8 100644
+--- a/.qualification/functional-props/observer.ts
++++ b/.qualification/functional-props/observer.ts
+@@ -1,6 +1,10 @@
+ /** Untimed source observation uses the source-reviewed async kernel directly. */
+ import assert from "node:assert/strict";
+-import { readBudget } from "../../.github/actions/qualify-normal-observer/budget.ts";
++import path from "node:path";
++import {
++  componentEvidenceRoot,
++  readBudget,
++} from "../../.github/actions/qualify-normal-observer/budget.ts";
+ import type { ObserverBudget } from "../../.github/actions/qualify-normal-observer/budget.ts";
+ import { captureCommand } from "../../.github/actions/qualify-normal-observer/command.ts";
+ import type {
+@@ -8,14 +12,23 @@ import type {
+   CommandOptions,
+ } from "../../.github/actions/qualify-normal-observer/command.ts";
+ 
+-export const OBSERVER_ACTION_SOURCE = "a6457b67c08f458efe5c03cdeba19139266223d7";
++export const OBSERVER_ACTION_SOURCE = "1005f91a29e1596d234693c50c902775d3d99d06";
+ export function observerBudget(): ObserverBudget {
+   assert.match(OBSERVER_ACTION_SOURCE, /^[a-f0-9]{40}$/u, "observer source proposal is not frozen");
+   return readBudget(OBSERVER_ACTION_SOURCE);
+ }
++export function assertProductionEvidencePath(budget: ObserverBudget, directory: string): void {
++  const components = componentEvidenceRoot(budget),
++    raw = path.resolve(directory);
++  assert.ok(
++    raw !== components && !raw.startsWith(components + path.sep),
++    "component fixture data cannot supply native process authority",
++  );
++}
+ export async function captureNativeCommand(options: CommandOptions): Promise<CommandCapture> {
+   assert.equal(options.phase, "work");
+   assert.deepEqual(options.budget, observerBudget(), "actual shared observer budget required");
++  assertProductionEvidencePath(options.budget, options.rawDirectory);
+   assert.ok(
+     !Object.keys(options.env).some((key) => key.startsWith("NORMAL_QUALIFICATION_")),
+     "observer control variables cannot enter a payload",
+diff --git a/.qualification/functional-props/source-poststate.ts b/.qualification/functional-props/source-poststate.ts
+index b522f2c4c347a354ec079ec460f45d3880102636..d7b1e3be5ad70b0ae8c171100cb6baca3b398ae2 100644
+--- a/.qualification/functional-props/source-poststate.ts
++++ b/.qualification/functional-props/source-poststate.ts
+@@ -10,10 +10,10 @@ import {
+ import { observerBudget } from "./observer.ts";
+ import { env, fatalUtf8, save, sha } from "./protocol.ts";
+ 
+-const locks = {
++export const NORMAL_SOURCE_LOCKS = {
+   "Cargo.lock": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
+   "crates/vize_incremental/providers/graph/Cargo.lock":
+-    "bdb491981cca8de76aec50b5d5226e8168bff0800ee3af9e596b971bedb487ff",
++    "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282",
+   "editors/zed/Cargo.lock": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
+   "tests/formal/creusot/Cargo.lock":
+     "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274",
+@@ -63,7 +63,7 @@ export async function sourcePoststate(): Promise<void> {
+         "HEAD",
+       ]);
+     const rows: unknown[] = [];
+-    for (const [file, expectedSha256] of Object.entries(locks)) {
++    for (const [file, expectedSha256] of Object.entries(NORMAL_SOURCE_LOCKS)) {
+       const original = path.join(source, file),
+         copy = path.join(output, file.replaceAll("/", "-") + ".raw");
+       try {
+diff --git a/.qualification/functional-props/test-observed-build-product.ts b/.qualification/functional-props/test-observed-build-product.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..59c7d10ffbbd7092925954b68c1f0b6a395e675e
+--- /dev/null
++++ b/.qualification/functional-props/test-observed-build-product.ts
+@@ -0,0 +1,271 @@
++/** Synthetic byte candidates and terminal records only; nothing is compiled, executed or admitted as an image. */
++import assert from "node:assert/strict";
++import fs from "node:fs";
++import os from "node:os";
++import path from "node:path";
++import { test } from "node:test";
++import type { CommandCapture } from "../../.github/actions/qualify-normal-observer/command.ts";
++import { admitCargoOutput, admitObservedCapture, mainCompilerInvocation } from "./build-capture.ts";
++import {
++  prepareObservedBuildProduct,
++  retainObservedBuildProduct,
++  linkObservedBuildProduct,
++} from "./observed-build-product.ts";
++import { object, readJson, sha } from "./protocol.ts";
++const synthetic = Buffer.from("SYNTHETIC BYTE CANDIDATE: never compiled or executed\n");
++async function fixture(run: (root: string) => void | Promise<void>): Promise<void> {
++  const kept = process.env.NORMAL_OBSERVER_CONTROL_ROOT;
++  if (kept) fs.mkdirSync(kept, { recursive: true });
++  const root = fs.realpathSync(
++    fs.mkdtempSync(path.join(kept ?? os.tmpdir(), "observed-product-component-")),
++  );
++  let passed = false;
++  try {
++    await run(root);
++    passed = true;
++  } finally {
++    if (!kept && passed) fs.rmSync(root, { recursive: true });
++  }
++}
++function prepare(root: string, label: string, profile: "ci-opt" | "release" = "ci-opt") {
++  const directory = path.join(root, "archived");
++  fs.mkdirSync(directory, { recursive: true });
++  return prepareObservedBuildProduct(
++    path.join(root, "target-" + label),
++    profile,
++    path.join(directory, label),
++  );
++}
++function writeCandidate(file: string): void {
++  fs.mkdirSync(path.dirname(file), { recursive: true });
++  fs.writeFileSync(file, synthetic);
++  fs.chmodSync(file, 0o751);
++}
++function outcome(prefix: string, status: number, stdout: string): CommandCapture {
++  const direct = {
++    status,
++    signal: null,
++    error: null,
++    nativeError: null,
++    directClosed: true,
++    pid: 12345,
++    elapsedNs: 1000,
++    clockId: "node-hrtime-before-payload-spawn-to-direct-close-v1" as const,
++    residualAtClose: false,
++  };
++  fs.writeFileSync(prefix + ".jsonl", stdout);
++  fs.writeFileSync(prefix + ".stderr", "");
++  fs.mkdirSync(prefix + ".guardian");
++  fs.writeFileSync(
++    path.join(prefix + ".guardian", "direct-status.json"),
++    JSON.stringify({ ...direct, syntheticNotLaunched: true }),
++  );
++  return {
++    command: ["synthetic-command-not-launched"],
++    rawDirectory: prefix + ".guardian",
++    stdoutFile: prefix + ".jsonl",
++    stderrFile: prefix + ".stderr",
++    direct,
++    group: {
++      ...direct,
++      timeoutMs: 62000,
++      executionTimeoutMs: 60000,
++      cleanupReserveMs: 2000,
++      finalization: { residualAtClose: false, confirmed: true, killAttempted: false, error: null },
++      hookErrors: { onSpawn: null, onDirectClose: null },
++    },
++    captureIssues: [],
++    completedAtMs: 1000,
++  };
++}
++
++test("closed expected candidates retain synthetic bytes modes absence and read refusals without image admission", async () => {
++  await fixture((root) => {
++    for (const profile of ["ci-opt", "release"] as const) {
++      const spec = prepare(root, profile, profile);
++      assert.equal(
++        spec.expectedPath,
++        path.join(
++          spec.target,
++          profile === "release" ? "x86_64-unknown-linux-gnu/release/vize" : "ci-opt/vize",
++        ),
++      );
++      assert.ok(fs.existsSync(path.join(spec.directory, "product-intent.json")));
++      writeCandidate(spec.expectedPath);
++      const observed = retainObservedBuildProduct(spec, Date.now() + 10000);
++      assert.equal(observed.state, "retained");
++      assert.deepEqual(fs.readFileSync(spec.candidatePath), synthetic);
++      assert.ok(observed.candidate);
++      assert.equal(observed.candidate?.sha256, sha(synthetic));
++      assert.equal(observed.candidate.bytes, synthetic.length);
++      assert.equal(observed.candidate.mode, fs.statSync(spec.expectedPath).mode);
++      assert.equal(observed.compilerAdmission, false);
++      assert.equal(observed.abiAdmission, false);
++      assert.equal(observed.productAdmission, false);
++      const linked = path.join(root, "archived", profile + "-accepted-file");
++      linkObservedBuildProduct(spec, observed, linked);
++      assert.equal(fs.statSync(linked).ino, fs.statSync(spec.candidatePath).ino);
++      assert.equal(fs.statSync(linked).dev, fs.statSync(spec.candidatePath).dev);
++      assert.deepEqual(fs.readFileSync(linked), synthetic);
++      fs.chmodSync(spec.expectedPath, 0o700);
++      assert.throws(() => linkObservedBuildProduct(spec, observed, linked + "-mode-changed"));
++      fs.chmodSync(spec.expectedPath, 0o751);
++      fs.writeFileSync(spec.expectedPath, Buffer.alloc(synthetic.length, 0x78));
++      assert.throws(() => linkObservedBuildProduct(spec, observed, linked + "-changed"));
++      assert.deepEqual(fs.readFileSync(spec.candidatePath), synthetic);
++    }
++    const missing = prepare(root, "absent"),
++      absent = retainObservedBuildProduct(missing, Date.now() + 10000);
++    assert.equal(absent.state, "absent");
++    assert.equal(absent.failure?.code, "ENOENT");
++    assert.equal(absent.candidate, null);
++    assert.equal(object(readJson(missing.receiptPath)).state, "absent");
++    const symlink = prepare(root, "symlink"),
++      outside = path.join(root, "outside.bytes");
++    fs.writeFileSync(outside, synthetic);
++    fs.mkdirSync(path.dirname(symlink.expectedPath), { recursive: true });
++    fs.symlinkSync(outside, symlink.expectedPath);
++    const refused = retainObservedBuildProduct(symlink, Date.now() + 10000);
++    assert.equal(refused.state, "refused");
++    assert.equal(refused.candidate, null);
++    assert.equal(fs.existsSync(symlink.candidatePath), false);
++    const unreadable = prepare(root, "read-refused");
++    writeCandidate(unreadable.expectedPath);
++    assert.notEqual(
++      process.getuid?.(),
++      0,
++      "actual read refusal requires the unprivileged component runner",
++    );
++    fs.chmodSync(unreadable.expectedPath, 0);
++    try {
++      assert.throws(() => fs.readFileSync(unreadable.expectedPath));
++      const denied = retainObservedBuildProduct(unreadable, Date.now() + 10000);
++      assert.equal(denied.state, "read-refused");
++      assert.equal(denied.candidate, null);
++      assert.equal(denied.failure?.operation, "read-open");
++      assert.equal(object(readJson(unreadable.receiptPath)).state, "read-refused");
++    } finally {
++      fs.chmodSync(unreadable.expectedPath, 0o751);
++    }
++    const expired = prepare(root, "expired");
++    writeCandidate(expired.expectedPath);
++    const late = retainObservedBuildProduct(expired, Date.now() - 1);
++    assert.equal(late.state, "refused");
++    assert.match(late.failure?.error ?? "", /retention deadline exhausted/u);
++    assert.equal(late.candidate, null);
++    assert.deepEqual(fs.readFileSync(expired.expectedPath), synthetic);
++  });
++});
++
++test("candidate observation precedes original refusals and defers secondary observation errors until caller admission", async () => {
++  for (const gate of [
++    "nonzero",
++    "transport",
++    "cargo-json",
++    "compiler",
++    "profile",
++    "glibc",
++    "observer",
++    "observation-only",
++  ] as const) {
++    await fixture(async (root) => {
++      const spec = prepare(root, gate);
++      writeCandidate(spec.expectedPath);
++      const prefix = path.join(root, "capture");
++      const actual = outcome(
++        prefix,
++        gate === "nonzero" ? 1 : 0,
++        gate === "cargo-json" ? "not JSON" : '{"reason":"build-finished","success":true}\n',
++      );
++      if (gate === "transport") {
++        assert.ok(actual.group);
++        actual.group.error = "synthetic transport refusal";
++      }
++      const primary = new Error("synthetic original observer refusal"),
++        secondary = new Error("synthetic observation receipt refusal");
++      let calls = 0;
++      const observe = (): void => {
++        calls++;
++        assert.ok(fs.existsSync(actual.stdoutFile) && fs.existsSync(actual.stderrFile));
++        assert.ok(fs.existsSync(path.join(actual.rawDirectory, "direct-status.json")));
++        assert.equal(
++          fs.existsSync(prefix + ".process.json"),
++          false,
++          "observation must precede transport admission",
++        );
++        retainObservedBuildProduct(spec, Date.now() + 10000);
++        throw secondary;
++      };
++      if (gate === "observer") {
++        await assert.rejects(
++          admitObservedCapture({ ok: false, error: primary }, root, prefix, observe),
++          (error: unknown) => error === primary,
++        );
++        assert.equal(
++          object(readJson(prefix + ".observation-error.json")).primaryError,
++          String(primary),
++        );
++      } else if (gate === "nonzero") {
++        await assert.rejects(
++          admitObservedCapture({ ok: true, outcome: actual }, root, prefix, observe),
++          (error: unknown) =>
++            error instanceof assert.AssertionError && error.actual === 1 && error.expected === 0,
++        );
++        assert.equal(object(readJson(prefix + ".observation-error.json")).primaryPresent, true);
++      } else if (gate === "transport") {
++        await assert.rejects(
++          admitObservedCapture({ ok: true, outcome: actual }, root, prefix, observe),
++          (error: unknown) =>
++            error instanceof assert.AssertionError &&
++            error.actual === "synthetic transport refusal" &&
++            error.expected === null,
++        );
++        assert.equal(object(readJson(prefix + ".observation-error.json")).primaryPresent, true);
++      } else {
++        const captured = await admitObservedCapture(
++          { ok: true, outcome: actual },
++          root,
++          prefix,
++          observe,
++        );
++        assert.equal(captured.observationFailure?.error, secondary);
++        assert.equal(
++          object(readJson(prefix + ".observation-error.json")).callerAdmissionPending,
++          true,
++        );
++        if (gate === "cargo-json")
++          assert.throws(() => admitCargoOutput(captured.stdout, captured.stderr));
++        else if (gate === "compiler") assert.throws(() => mainCompilerInvocation("", "ci-opt"));
++        else if (gate === "profile") {
++          const badProfile =
++            "Running `/toolchain/rustc --crate-name vize crates/vize/src/main.rs --crate-type bin -C opt-level=3 -C lto=fat -C codegen-units=16 --cfg 'feature=\"default\"' --cfg 'feature=\"glyph\"' --cfg 'feature=\"maestro\"'`";
++          assert.throws(() => mainCompilerInvocation(badProfile, "ci-opt"));
++        } else if (gate === "glibc") {
++          const verifierFailure = new Error("synthetic later glibc refusal; no verifier executed");
++          assert.throws(
++            () => {
++              throw verifierFailure;
++            },
++            (error: unknown) => error === verifierFailure,
++          );
++        } else
++          assert.throws(
++            () => {
++              throw captured.observationFailure?.error;
++            },
++            (error: unknown) => error === secondary,
++          );
++      }
++      assert.equal(calls, 1);
++      assert.deepEqual(fs.readFileSync(spec.candidatePath), synthetic);
++      const record = object(readJson(spec.receiptPath));
++      assert.equal(record.productAdmission, false);
++      assert.equal(object(record.candidate).sha256, sha(synthetic));
++      assert.equal(fs.existsSync(path.join(root, "archived", "accepted-product")), false);
++      assert.equal(
++        object(readJson(prefix + ".observation-error.json")).observationError,
++        String(secondary),
++      );
++    });
++  }
++});
+diff --git a/.qualification/functional-props/test-observer-causal.ts b/.qualification/functional-props/test-observer-causal.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..c91ab77e75dbecb940d6f7249012938ab90d35ed
+--- /dev/null
++++ b/.qualification/functional-props/test-observer-causal.ts
+@@ -0,0 +1,278 @@
++/** Causal source/physical controls only; no compiled CLI, bootstrap or Corsa credit. */
++import assert from "node:assert/strict";
++import { spawn, execFileSync } from "node:child_process";
++import { once } from "node:events";
++import fs from "node:fs";
++import os from "node:os";
++import path from "node:path";
++import { test } from "node:test";
++import { setTimeout as delay } from "node:timers/promises";
++import { finalizeArchive } from "../../.github/actions/qualify-normal-observer/archive.ts";
++import {
++  actionRoot,
++  componentEvidenceRoot,
++  digest,
++  fixedRoots,
++  plain,
++} from "../../.github/actions/qualify-normal-observer/budget.ts";
++import type { ObserverBudget } from "../../.github/actions/qualify-normal-observer/budget.ts";
++import {
++  captureCommand,
++  requireTransport,
++} from "../../.github/actions/qualify-normal-observer/command.ts";
++import { nativeSupervisor } from "./invocation-supervisor.ts";
++import { NORMAL_SOURCE_LOCKS } from "./source-poststate.ts";
++import { assertProductionEvidencePath } from "./observer.ts";
++import { array, object, readJson, sha } from "./protocol.ts";
++
++const ref = "1".repeat(40),
++  driver = "2".repeat(40);
++function write(file: string, value: unknown): void {
++  fs.writeFileSync(file, JSON.stringify(value, null, 2) + "\n");
++}
++async function component(
++  label: string,
++  run: (budget: ObserverBudget, root: string) => Promise<void>,
++): Promise<void> {
++  const retained = process.env.NORMAL_OBSERVER_CONTROL_ROOT;
++  if (retained) fs.mkdirSync(retained, { recursive: true });
++  const root = fs.realpathSync(
++    fs.mkdtempSync(path.join(retained ?? os.tmpdir(), `causal-${label}-`)),
++  );
++  const values = {
++    RUNNER_TEMP: root,
++    BENCH_PROFILE: "ci-opt",
++    GITHUB_RUN_ID: "causal-component-only",
++    GITHUB_RUN_ATTEMPT: "1",
++    NORMAL_QUALIFICATION_DRIVER_SHA: driver,
++    GITHUB_OUTPUT: path.join(root, "output.raw"),
++  };
++  const saved = new Map(Object.keys(values).map((key) => [key, process.env[key]]));
++  let passed = false;
++  try {
++    Object.assign(process.env, values);
++    const roots = fixedRoots(),
++      start = Date.now() - 1000;
++    fs.mkdirSync(roots.budget);
++    fs.mkdirSync(roots.build);
++    const budget: ObserverBudget = {
++      schema: 1,
++      startedAtMs: start,
++      workDeadlineMs: start + 47 * 60000,
++      captureDeadlineMs: start + 49 * 60000,
++      archiveDeadlineMs: start + 52 * 60000,
++      uploadDeadlineMs: start + 57 * 60000,
++      run: values.GITHUB_RUN_ID,
++      attempt: "1",
++      profile: "ci-opt",
++      driverSha: driver,
++      actionRef: ref,
++      actionRepository: "ubugeeei-prod/vize",
++      roots,
++      ownerFiles: Object.fromEntries(
++        fs
++          .readdirSync(actionRoot)
++          .sort()
++          .map((file) => [file, digest(plain(path.join(actionRoot, file)))]),
++      ),
++      node: {
++        version: "v24.14.0",
++        executable: process.execPath,
++        sha256: sha(Buffer.from("component metadata only")),
++      },
++    };
++    write(path.join(roots.budget, "budget.json"), budget);
++    write(path.join(roots.budget, "creation-ledger.json"), {
++      build: { path: roots.build, created: true },
++      preflight: { path: roots.preflight, created: false },
++      policy: { path: roots.policy, created: false },
++    });
++    write(path.join(root, "scope.json"), {
++      fixtureOnly: true,
++      initializedBudget: false,
++      hosted: false,
++      nativeCli: false,
++    });
++    await run(budget, root);
++    passed = true;
++  } finally {
++    for (const [key, value] of saved) {
++      if (value === undefined) delete process.env[key];
++      else process.env[key] = value;
++    }
++    if (passed && !retained) fs.rmSync(root, { recursive: true });
++  }
++}
++
++test(
++  "late missing or corrupt terminal never signals an unrelated live control group",
++  { timeout: 15000 },
++  async () => {
++    for (const state of ["missing", "corrupt", "unconfirmed"])
++      await component(state, async (budget, root) => {
++        const ready = path.join(root, "ready.raw");
++        const child = spawn(
++          process.execPath,
++          [
++            "-e",
++            "require('node:fs').writeFileSync(process.argv[1],String(process.pid));setTimeout(()=>{},60000)",
++            ready,
++          ],
++          {
++            detached: true,
++            stdio: "ignore",
++            env: { HOME: process.env.HOME, PATH: process.env.PATH },
++          },
++        );
++        try {
++          await once(child, "spawn");
++          assert.ok(child.pid);
++          for (let attempt = 0; !fs.existsSync(ready) && attempt < 100; attempt++) await delay(10);
++          assert.equal(fs.readFileSync(ready, "utf8"), String(child.pid));
++          const directory = path.join(budget.roots.build, "unknown-launch");
++          fs.mkdirSync(directory);
++          write(path.join(directory, "intent.json"), {
++            componentOnly: true,
++            command: ["not-an-owned-production-launch"],
++          });
++          write(path.join(directory, "spawn.json"), { pid: child.pid, componentOnly: true });
++          if (state === "corrupt")
++            fs.writeFileSync(path.join(directory, "group-status.json"), "{bad");
++          if (state === "unconfirmed")
++            write(path.join(directory, "group-status.json"), {
++              finalization: { confirmed: false },
++            });
++          await assert.rejects(finalizeArchive(ref));
++          await delay(25);
++          assert.equal(child.exitCode, null);
++          assert.equal(child.signalCode, null);
++          process.kill(child.pid, 0);
++          const inputs = object(readJson(path.join(budget.roots.upload, "archive-inputs.json")));
++          assert.ok(
++            array(inputs.groups).some((value) => {
++              const row = object(value);
++              return (
++                row.directory === directory &&
++                row.lateSignalAttempted === false &&
++                row.terminalConfirmed === false
++              );
++            }),
++          );
++          assert.equal(
++            object(readJson(path.join(budget.roots.upload, "archive-failure.json"))).complete,
++            false,
++          );
++          assert.deepEqual(
++            fs.readFileSync(path.join(directory, "spawn.json")),
++            fs.readFileSync(
++              path.join(
++                budget.roots.upload,
++                "readable-fallback",
++                path.basename(budget.roots.build),
++                "unknown-launch/spawn.json",
++              ),
++            ),
++          );
++        } finally {
++          if (child.exitCode === null && child.signalCode === null) {
++            const close = once(child, "close");
++            child.kill("SIGKILL");
++            await close;
++          }
++        }
++      });
++    await component("component-data-boundary", async (budget) => {
++      const directory = componentEvidenceRoot(budget);
++      fs.mkdirSync(directory, { recursive: true });
++      const intent = path.join(directory, "intent.json"),
++        bytes = Buffer.from("ordinary component input; not a launch\n");
++      fs.writeFileSync(intent, bytes);
++      write(path.join(directory, "spawn.json"), { componentOnly: true });
++      assert.throws(() => assertProductionEvidencePath(budget, directory));
++      assert.throws(() => assertProductionEvidencePath(budget, path.join(directory, "native")));
++      assertProductionEvidencePath(budget, path.join(budget.roots.build, "actual-production-call"));
++      await finalizeArchive(ref);
++      const inputs = object(readJson(path.join(budget.roots.upload, "archive-inputs.json")));
++      assert.ok(
++        array(inputs.groups).some((value) => {
++          const row = object(value);
++          return (
++            row.directory === directory &&
++            row.componentEvidenceOnly === true &&
++            row.groupAuthority === false
++          );
++        }),
++      );
++      assert.ok(
++        array(inputs.before).some((value) => {
++          const row = object(value);
++          return row.sha256 === sha(bytes) && row.bytes === bytes.length;
++        }),
++      );
++      assert.equal(
++        object(readJson(path.join(budget.roots.upload, "archive-status.json"))).complete,
++        true,
++      );
++      assert.deepEqual(fs.readFileSync(intent), bytes);
++    });
++  },
++);
++
++test("both exact normal source trees authenticate every final lock pin independently", () => {
++  const roles = {
++    base: "609a688ae09c01a52a3c2ffa22c2acef742691d1",
++    head: "95426bdfc4fc012a2da05240e58785731bc2a5e5",
++  };
++  for (const [role, source] of Object.entries(roles)) {
++    const cwd = process.env.SOURCE_PAIR_ROOT
++      ? path.join(process.env.SOURCE_PAIR_ROOT, role)
++      : process.cwd();
++    if (process.env.SOURCE_PAIR_ROOT)
++      assert.equal(
++        execFileSync("git", ["rev-parse", "HEAD"], { cwd, encoding: "utf8" }).trim(),
++        source,
++      );
++    for (const [file, expected] of Object.entries(NORMAL_SOURCE_LOCKS))
++      assert.equal(
++        sha(execFileSync("git", ["show", `${source}:${file}`], { cwd })),
++        expected,
++        `${role}/${file}`,
++      );
++  }
++});
++
++test(
++  "Linux GNU timeout preserves real124 and TERM cleanup before the outer observer bound",
++  { skip: process.platform !== "linux", timeout: 12000 },
++  async () => {
++    await component("gnu-envelope", async (budget, root) => {
++      const script =
++        "process.on('SIGTERM',()=>{process.stdout.write('term\\n');setTimeout(()=>{process.stdout.write('clean\\n');process.exit(0)},500)});process.stdout.write('ready\\n');setInterval(()=>{},1000)";
++      const invocation = nativeSupervisor([process.execPath, "-e", script], 1);
++      assert.deepEqual(invocation.command.slice(0, 5), [
++        "/usr/bin/timeout",
++        "--foreground",
++        "--signal=TERM",
++        "--kill-after=2s",
++        "1s",
++      ]);
++      assert.equal(invocation.envelope.observerMaximumPayloadMs, 6000);
++      assert.equal(invocation.envelope.outerInterruptionIsObservationHold, true);
++      const outcome = await captureCommand({
++        command: invocation.command,
++        cwd: root,
++        env: { HOME: process.env.HOME, PATH: process.env.PATH },
++        budget,
++        phase: "work",
++        maximumPayloadMs: invocation.envelope.observerMaximumPayloadMs,
++        rawDirectory: path.join(budget.roots.build, "gnu"),
++      });
++      requireTransport(outcome);
++      assert.equal(outcome.direct.status, 124);
++      assert.equal(outcome.direct.signal, null);
++      assert.equal(outcome.group.finalization.killAttempted, false);
++      assert.equal(fs.readFileSync(outcome.stdoutFile, "utf8"), "ready\nterm\nclean\n");
++      assert.equal(fs.readFileSync(outcome.stderrFile).length, 0);
++    });
++  },
++);

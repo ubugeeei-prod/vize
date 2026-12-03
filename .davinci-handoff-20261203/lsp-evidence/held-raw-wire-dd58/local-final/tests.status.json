@@ -1,0 +1,18 @@
+{
+  "command": {
+    "name": "tests",
+    "executable": "/opt/homebrew/Cellar/node/25.8.1_1/bin/node",
+    "argv": [
+      "--test",
+      "--test-isolation=none",
+      "--test-reporter=tap",
+      "source/tests/tooling/lsp-session-raw-capture.test.ts"
+    ],
+    "cwd": "/private/tmp/vize-lsp-raw-wire-boundary-fix-20261203"
+  },
+  "startedAtMs": 1796268180176,
+  "finishedAtMs": 1796268181511,
+  "status": 0,
+  "signal": null,
+  "error": null
+}

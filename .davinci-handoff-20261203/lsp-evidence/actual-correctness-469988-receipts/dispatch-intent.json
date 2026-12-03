@@ -1,0 +1,16 @@
+{
+  "expectedSource": "a1d4a8405e3fc414a9388b99297e89bd17ad6cbd",
+  "expectedDriver": "8590408a6aec1683eff9e89c65fecfb3f265d63d",
+  "args": [
+    "workflow",
+    "run",
+    "check.yml",
+    "--repo",
+    "ubugeeei-prod/vize",
+    "--ref",
+    "test/lsp-uncached-op-ref-correctness-20261203"
+  ],
+  "started": "2026-12-02T23:55:06.863Z",
+  "scope": "ONE corrected campaign after actualop_ref audit;35/30/5,13+3,8exact+21/9,zeroignore,fmt/productionClippy; no performance/default/realstage",
+  "oldFailedRun": 46995792689
+}

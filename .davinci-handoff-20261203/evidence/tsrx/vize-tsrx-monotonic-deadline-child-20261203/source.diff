@@ -1,0 +1,583 @@
+diff --git a/tests/tooling/tsrx-capture-fallback.test.ts b/tests/tooling/tsrx-capture-fallback.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..19b8584f616d64dd8e324e79dbaa295a5a21a11d
+--- /dev/null
++++ b/tests/tooling/tsrx-capture-fallback.test.ts
+@@ -0,0 +1,131 @@
++/** Synthetic guardian faults prove refusal only; no native or performance qualification. */
++import assert from "node:assert/strict";
++import childProcess from "node:child_process";
++import { once } from "node:events";
++import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
++import { syncBuiltinESMExports } from "node:module";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++import { test } from "node:test";
++import {
++  captureProcessWithFiles,
++  RetainedProcessCaptureFailure,
++} from "../../tools/benchmarks/scripts/tsrx-observation/retained-process-capture.ts";
++
++for (const fault of ["missing terminal", "launcher timeout", "corrupt terminal"] as const) {
++  test(`guardian ${fault} never signals a stale saved PID and retains original status`, async (t) => {
++    const evidence = process.env.TSRX_CAPTURE_FALLBACK_EVIDENCE;
++    if (evidence) mkdirSync(evidence, { recursive: true });
++    const root = mkdtempSync(join(evidence ?? tmpdir(), "tsrx-capture-fallback-")),
++      raw = join(root, "raw"),
++      original = Buffer.from(
++        '{"schema":1,"status":7,"signal":null,"error":null,"directClosed":true,"qualified":false}\n',
++      ),
++      stdout = Buffer.from([0xff, 0, 97]),
++      stderr = Buffer.from([0xfe, 0, 98]),
++      terminal = Buffer.from([0xff, 0, 123]);
++    const unrelated = childProcess.spawn(
++      process.execPath,
++      [
++        "-e",
++        'process.send("ready");process.on("message",()=>process.send("alive"));setInterval(()=>{},1000)',
++      ],
++      { detached: true, stdio: ["ignore", "ignore", "ignore", "ipc"] },
++    );
++    const closed = once(unrelated, "close"),
++      previous = process.env.TSRX_OBSERVER_WORK_DEADLINE_MS;
++    let restore = (): void => {};
++    try {
++      assert.equal((await once(unrelated, "message"))[0], "ready");
++      assert(unrelated.pid && unrelated.pid > 1);
++      process.env.TSRX_OBSERVER_WORK_DEADLINE_MS = previous ?? String(Date.now() + 60_000);
++      const signalAttempts: Array<{ pid: number; signal: string | number | undefined }> = [];
++      const kill = t.mock.method(process, "kill", (pid: number, signal?: string | number) => {
++        signalAttempts.push({ pid, signal });
++        throw Object.assign(new Error("safe fixture: no process signal permitted"), {
++          code: "ESRCH",
++        });
++      });
++      const launcher = t.mock.method(
++        childProcess,
++        "spawnSync",
++        (): childProcess.SpawnSyncReturns<Buffer> => {
++          writeFileSync(join(raw, "payload-spawn.json"), JSON.stringify({ pid: unrelated.pid }));
++          writeFileSync(join(raw, "native-outcome.json"), original);
++          writeFileSync(join(raw, "stdout.bin"), stdout);
++          writeFileSync(join(raw, "stderr.bin"), stderr);
++          if (fault === "corrupt terminal")
++            writeFileSync(join(raw, "guardian-group-result.json"), terminal);
++          return {
++            pid: 123,
++            status: fault === "launcher timeout" ? null : 0,
++            signal: fault === "launcher timeout" ? "SIGKILL" : null,
++            error:
++              fault === "launcher timeout"
++                ? Object.assign(new Error("synthetic guardian ETIMEDOUT"), { code: "ETIMEDOUT" })
++                : undefined,
++            output: [null, Buffer.alloc(0), Buffer.alloc(0)],
++            stdout: Buffer.alloc(0),
++            stderr: Buffer.alloc(0),
++          };
++        },
++      );
++      syncBuiltinESMExports();
++      restore = () => {
++        launcher.mock.restore();
++        kill.mock.restore();
++        syncBuiltinESMExports();
++      };
++      assert.throws(
++        () =>
++          captureProcessWithFiles({
++            command: [process.execPath, "-e", 'throw new Error("must not launch")'],
++            supervisor: [process.execPath],
++            cwd: root,
++            env: {},
++            rawDir: raw,
++            stdoutFile: join(raw, "stdout.bin"),
++            stderrFile: join(raw, "stderr.bin"),
++            observerTimeoutMs: 5000,
++            phase: `synthetic ${fault}`,
++          }),
++        RetainedProcessCaptureFailure,
++      );
++      assert.deepEqual(signalAttempts, [], "saved PID must authorize neither signals nor probes");
++      const alive = once(unrelated, "message");
++      unrelated.send("ping");
++      assert.equal((await alive)[0], "alive");
++      assert.equal(unrelated.killed, false);
++      assert.deepEqual(readFileSync(join(raw, "native-outcome.json")), original);
++      assert.deepEqual(readFileSync(join(raw, "stdout.bin")), stdout);
++      assert.deepEqual(readFileSync(join(raw, "stderr.bin")), stderr);
++      assert.equal(
++        JSON.parse(readFileSync(join(raw, "payload-spawn.json"), "utf8")).pid,
++        unrelated.pid,
++      );
++      assert.equal(existsSync(join(raw, "process-capture.json")), false);
++      if (fault === "corrupt terminal")
++        assert.deepEqual(readFileSync(join(raw, "guardian-group-result.json")), terminal);
++      const launch = JSON.parse(readFileSync(join(raw, "guardian-launcher.json"), "utf8"));
++      assert.equal(launch.status, fault === "launcher timeout" ? null : 0);
++      assert.equal(launch.signal, fault === "launcher timeout" ? "SIGKILL" : null);
++      assert.equal(
++        launch.error,
++        fault === "launcher timeout" ? "synthetic guardian ETIMEDOUT" : null,
++      );
++      const refusal = JSON.parse(readFileSync(join(raw, "guardian-fallback-refusal.json"), "utf8"));
++      assert.equal(refusal.qualified, false);
++      assert.equal(refusal.admission, "HOLD");
++      assert.equal(refusal.ownership, "UNKNOWN");
++      assert.equal(refusal.signalAttempted, false);
++      assert(existsSync(raw), "unadmitted raw root remains physical");
++    } finally {
++      restore();
++      if (previous === undefined) delete process.env.TSRX_OBSERVER_WORK_DEADLINE_MS;
++      else process.env.TSRX_OBSERVER_WORK_DEADLINE_MS = previous;
++      unrelated.kill("SIGTERM");
++      await closed;
++      if (!evidence) rmSync(root, { recursive: true, force: true });
++    }
++  });
++}
+diff --git a/tests/tooling/tsrx-owned-deadline.test.ts b/tests/tooling/tsrx-owned-deadline.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..03b13d8bb882801dc44de14daa9e81517d52204c
+--- /dev/null
++++ b/tests/tooling/tsrx-owned-deadline.test.ts
+@@ -0,0 +1,165 @@
++/** Monotonic deadline fault controls only; raw native outcome and elapsed clock remain unchanged. */
++import assert from "node:assert/strict";
++import fs from "node:fs";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++import { test } from "node:test";
++import {
++  runOwnedProcess,
++  type DirectProcessOutcome,
++} from "../../tools/benchmarks/scripts/tsrx-observation/owned-process-group.ts";
++import { requireGuardianAdmission } from "../../tools/benchmarks/scripts/tsrx-observation/retained-process-capture.ts";
++
++function fixture() {
++  const evidence = process.env.TSRX_OWNED_DEADLINE_EVIDENCE;
++  if (evidence) fs.mkdirSync(evidence, { recursive: true });
++  const root = fs.mkdtempSync(join(evidence ?? tmpdir(), "tsrx-elapsed-deadline-"));
++  const stdout = join(root, "stdout.bin"),
++    stderr = join(root, "stderr.bin");
++  const stdoutFd = fs.openSync(stdout, "wx"),
++    stderrFd = fs.openSync(stderr, "wx");
++  return {
++    root,
++    stdout,
++    stderr,
++    stdoutFd,
++    stderrFd,
++    cleanup() {
++      fs.closeSync(stdoutFd);
++      fs.closeSync(stderrFd);
++      if (!evidence) fs.rmSync(root, { recursive: true, force: true });
++    },
++  };
++}
++const command =
++  "process.stdout.write(Buffer.from([255,0,65]));process.stderr.write(Buffer.from([254,0,66]));";
++function assertNative(direct: Readonly<DirectProcessOutcome> | undefined) {
++  assert(direct);
++  assert.equal(direct.status, 0);
++  assert.equal(direct.signal, null);
++  assert.equal(direct.nativeError, null);
++  assert.equal(direct.directClosed, true);
++  assert.equal(direct.residualAtClose, false);
++}
++test("fake elapsed time refuses a late first close before the relative execution timer fires", async (t) => {
++  const f = fixture();
++  let clock = 0n,
++    direct: Readonly<DirectProcessOutcome> | undefined;
++  const mock = t.mock.method(process.hrtime, "bigint", () => clock);
++  try {
++    const result = await runOwnedProcess(process.execPath, ["-e", command], {
++      cwd: f.root,
++      env: {},
++      timeoutMs: 1000,
++      stdoutFd: f.stdoutFd,
++      stderrFd: f.stderrFd,
++      onSpawn() {
++        clock = 900_000_000n;
++      },
++      onDirectClose(outcome) {
++        direct = outcome;
++        fs.writeFileSync(join(f.root, "direct.json"), JSON.stringify(outcome), { flag: "wx" });
++      },
++    });
++    fs.writeFileSync(join(f.root, "group.json"), JSON.stringify(result));
++    assertNative(direct);
++    assert.equal(result.executionTimeoutMs, 750);
++    assert.equal(result.elapsedNs, 900_000_000);
++    assert.equal(result.elapsedNs, direct!.elapsedNs);
++    assert.match(direct!.error ?? "", /ETIMEDOUT.*monotonic.*execution/u);
++    assert.match(result.error ?? "", /ETIMEDOUT.*monotonic.*execution/u);
++    assert.equal(
++      result.finalization.killAttempted,
++      false,
++      "an absent group must not receive a late signal",
++    );
++    assert.throws(() => requireGuardianAdmission(0, result), /payload transport refused/u);
++    assert.deepEqual(fs.readFileSync(f.stdout), Buffer.from([255, 0, 65]));
++    assert.deepEqual(fs.readFileSync(f.stderr), Buffer.from([254, 0, 66]));
++  } finally {
++    mock.mock.restore();
++    f.cleanup();
++  }
++});
++test("fake elapsed total deadline refuses finish while preserving the earlier native close clock", async (t) => {
++  const f = fixture();
++  let clock = 0n,
++    direct: Readonly<DirectProcessOutcome> | undefined;
++  const mock = t.mock.method(process.hrtime, "bigint", () => clock);
++  try {
++    const result = await runOwnedProcess(process.execPath, ["-e", command], {
++      cwd: f.root,
++      env: {},
++      timeoutMs: 1000,
++      stdoutFd: f.stdoutFd,
++      stderrFd: f.stderrFd,
++      onSpawn() {
++        clock = 100_000_000n;
++      },
++      onDirectClose(outcome) {
++        direct = outcome;
++        fs.writeFileSync(join(f.root, "direct.json"), JSON.stringify(outcome), { flag: "wx" });
++        clock = 1_000_000_000n;
++      },
++    });
++    fs.writeFileSync(join(f.root, "group.json"), JSON.stringify(result));
++    assertNative(direct);
++    assert.equal(direct!.error, null);
++    assert.equal(result.elapsedNs, 100_000_000);
++    assert.equal(result.elapsedNs, direct!.elapsedNs);
++    assert.match(result.error ?? "", /ETIMEDOUT.*monotonic.*total/u);
++    assert.equal(result.status, 0);
++    assert.equal(result.signal, null);
++    assert.equal(result.nativeError, null);
++    assert.equal(result.finalization.confirmed, true);
++    assert.throws(() => requireGuardianAdmission(0, result), /payload transport refused/u);
++  } finally {
++    mock.mock.restore();
++    f.cleanup();
++  }
++});
++test("actual blocked close hook cannot clear overdue total timers into a successful observation", async (t) => {
++  const f = fixture();
++  let direct: Readonly<DirectProcessOutcome> | undefined;
++  const latePidCalls: Parameters<typeof process.kill>[] = [];
++  const started = process.hrtime.bigint();
++  try {
++    const result = await runOwnedProcess(process.execPath, ["-e", command], {
++      cwd: f.root,
++      env: {},
++      timeoutMs: 3000,
++      stdoutFd: f.stdoutFd,
++      stderrFd: f.stderrFd,
++      onDirectClose(outcome) {
++        direct = outcome;
++        fs.writeFileSync(join(f.root, "direct.json"), JSON.stringify(outcome), { flag: "wx" });
++        t.mock.method(process, "kill", (...args: Parameters<typeof process.kill>) => {
++          latePidCalls.push(args);
++          throw new Error("post-ABSENT PID reuse probe or signal refused by control");
++        });
++        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 3100);
++      },
++    });
++    const elapsed = Number(process.hrtime.bigint() - started);
++    fs.writeFileSync(
++      join(f.root, "group.json"),
++      JSON.stringify({ result, controlElapsedNs: elapsed }),
++    );
++    assertNative(direct);
++    assert.equal(direct!.error, null);
++    assert(elapsed >= 3_000_000_000);
++    assert(result.elapsedNs !== null && result.elapsedNs < result.executionTimeoutMs * 1e6);
++    assert.equal(result.elapsedNs, direct!.elapsedNs);
++    assert.equal(result.status, 0);
++    assert.equal(result.signal, null);
++    assert.equal(result.nativeError, null);
++    assert.match(result.error ?? "", /ETIMEDOUT.*monotonic.*total/u);
++    assert.deepEqual(latePidCalls, [], "confirmed absence must never be re-probed after the hook");
++    assert.throws(() => requireGuardianAdmission(0, result), /payload transport refused/u);
++    assert.deepEqual(fs.readFileSync(f.stdout), Buffer.from([255, 0, 65]));
++    assert.deepEqual(fs.readFileSync(f.stderr), Buffer.from([254, 0, 66]));
++  } finally {
++    t.mock.restoreAll();
++    f.cleanup();
++  }
++});
+diff --git a/tools/benchmarks/scripts/tsrx-controller-preflight.ts b/tools/benchmarks/scripts/tsrx-controller-preflight.ts
+index e6a0ecbdda10540e604e1ac7663a5f3e55ac7d0c..cb573b9820772ad7b3406745695cf79a9a240c4e 100644
+--- a/tools/benchmarks/scripts/tsrx-controller-preflight.ts
++++ b/tools/benchmarks/scripts/tsrx-controller-preflight.ts
+@@ -23,6 +23,8 @@ const args = [
+   "tests/tooling/tsrx-control-outcome.test.ts",
+   "tests/tooling/tsrx-cache-lifecycle.test.ts",
+   "tests/tooling/tsrx-owned-process.test.ts",
++  "tests/tooling/tsrx-owned-deadline.test.ts",
++  "tests/tooling/tsrx-capture-fallback.test.ts",
+   "tests/tooling/tsrx-retained-capture.test.ts",
+   "tests/tooling/tsrx-observer-budget.test.ts",
+   "tests/tooling/tsrx-archive-rescue.test.ts",
+@@ -53,8 +55,8 @@ assert.equal(child.error, null);
+ assert.equal(child.signal, null);
+ assert.equal(child.status, 0);
+ const stdout = fatalUtf8(child.stdout);
+-assert.match(stdout, /^# tests 105$/mu);
+-assert.match(stdout, /^# pass 105$/mu);
++assert.match(stdout, /^# tests 111$/mu);
++assert.match(stdout, /^# pass 111$/mu);
+ for (const field of ["fail", "cancelled", "skipped"])
+   assert.match(stdout, new RegExp(`^# ${field} 0$`, "mu"));
+ process.stdout.write(stdout);
+diff --git a/tools/benchmarks/scripts/tsrx-observation/owned-process-group.ts b/tools/benchmarks/scripts/tsrx-observation/owned-process-group.ts
+index 238e1cf09f44ed665e78400782d70b9f6ea11b93..7ea593ca16a5e472e3c257d07c8d990a15f15095 100644
+--- a/tools/benchmarks/scripts/tsrx-observation/owned-process-group.ts
++++ b/tools/benchmarks/scripts/tsrx-observation/owned-process-group.ts
+@@ -96,6 +96,8 @@ export async function runOwnedProcess(
+     }
+     function finish(): void {
+       if (settled) return;
++      if (process.hrtime.bigint() - start >= BigInt(options.timeoutMs) * 1_000_000n)
++        error ??= "ETIMEDOUT: monotonic elapsed reached owned process total deadline";
+       settled = true;
+       clearTimeout(executionTimer);
+       clearTimeout(totalTimer);
+@@ -161,6 +163,8 @@ export async function runOwnedProcess(
+       elapsedNs = Number(end - start);
+       status = code;
+       signal = caughtSignal;
++      if (end - start >= BigInt(executionTimeoutMs) * 1_000_000n)
++        error ??= "ETIMEDOUT: monotonic elapsed reached payload execution deadline";
+       clearTimeout(executionTimer);
+       // Read-only signal-zero probe captures initial membership; it is not a /proc census.
+       const initial = probe();
+@@ -185,6 +189,11 @@ export async function runOwnedProcess(
+         hookErrors.onDirectClose = message(caught);
+         error ??= `direct-close persistence hook failed: ${hookErrors.onDirectClose}`;
+       }
++      if (initial === "absent") {
++        finalization.confirmed = true;
++        finish();
++        return;
++      }
+       // Finalization never borrows the payload's unused execution time.
+       finalizationTimer = setTimeout(() => {
+         error ??= "ETIMEDOUT: owned process group exceeded cleanup reserve";
+@@ -192,7 +201,7 @@ export async function runOwnedProcess(
+         finalization.confirmed = probe() === "absent";
+         finish();
+       }, cleanupReserveMs);
+-      if (initial !== "absent" || error || hookErrors.onDirectClose) kill();
++      kill();
+       drain();
+     });
+     if (child.pid)
+@@ -205,46 +214,3 @@ export async function runOwnedProcess(
+       }
+   });
+ }
+-
+-export function killAndConfirmProcessGroup(
+-  pid: number,
+-  boundMs = 2000,
+-): {
+-  pid: number;
+-  killAttempted: boolean;
+-  confirmed: boolean;
+-  error: string | null;
+-  boundMs: number;
+-} {
+-  assert(Number.isSafeInteger(pid) && pid > 1);
+-  assert(Number.isSafeInteger(boundMs) && boundMs >= 0);
+-  const result = {
+-    pid,
+-    killAttempted: true,
+-    confirmed: false,
+-    error: null as string | null,
+-    boundMs,
+-  };
+-  try {
+-    process.kill(-pid, "SIGKILL");
+-  } catch (caught: unknown) {
+-    if (!(caught instanceof Error && "code" in caught && caught.code === "ESRCH"))
+-      result.error = message(caught);
+-  }
+-  const end = process.hrtime.bigint() + BigInt(boundMs) * 1000000n;
+-  const wait = new Int32Array(new SharedArrayBuffer(4));
+-  do {
+-    try {
+-      process.kill(-pid, 0);
+-    } catch (caught: unknown) {
+-      if (caught instanceof Error && "code" in caught && caught.code === "ESRCH") {
+-        result.confirmed = true;
+-        return result;
+-      }
+-      result.error ??= message(caught);
+-      return result;
+-    }
+-    if (process.hrtime.bigint() >= end) return result;
+-    Atomics.wait(wait, 0, 0, 10);
+-  } while (true);
+-}
+diff --git a/tools/benchmarks/scripts/tsrx-observation/retained-process-capture.ts b/tools/benchmarks/scripts/tsrx-observation/retained-process-capture.ts
+index 8033a1e8f627339ff291515efd836db16de3f6e4..e54b60d0cdd46549175f03804e4d9b4ee3147c5f 100644
+--- a/tools/benchmarks/scripts/tsrx-observation/retained-process-capture.ts
++++ b/tools/benchmarks/scripts/tsrx-observation/retained-process-capture.ts
+@@ -16,11 +16,7 @@ import { fileURLToPath } from "node:url";
+ import { parseGnuTime } from "../pr-performance-observation-evidence.ts";
+ import { object, sha } from "./schema.ts";
+ import { requireLaunchBudget, workDeadlineMs } from "./work-budget.ts";
+-import {
+-  killAndConfirmProcessGroup,
+-  PAYLOAD_CLOCK_ID,
+-  type GroupResult,
+-} from "./owned-process-group.ts";
++import { PAYLOAD_CLOCK_ID, type GroupResult } from "./owned-process-group.ts";
+ import { PAYLOAD_CLOCK, type GuardianRequest } from "./retained-process-guardian.ts";
+ import { strictUtf8 } from "./raw-bytes.ts";
+ 
+@@ -234,26 +230,39 @@ export function captureProcessWithFiles(options: CaptureProcessOptions): Capture
+     } catch (caught: unknown) {
+       launcherPersistenceError = caught;
+     }
+-    // A launcher-receipt IO failure must never skip rescue of a possibly live payload.
+-    if (child.error || child.signal || !existsSync(guardianResultPath)) {
+-      let rescue: unknown = { confirmed: false, error: "owned payload group identity unavailable" };
+-      if (existsSync(spawnedPath)) {
+-        const spawned: unknown = JSON.parse(readFileSync(spawnedPath, "utf8"));
+-        object(spawned, "spawn identity");
+-        assert(typeof spawned.pid === "number");
+-        rescue = killAndConfirmProcessGroup(spawned.pid, 2000);
++    stage = "group-finalization-admission";
++    let group: GroupResult & { directClosed: true; elapsedNs: number };
++    try {
++      assert(!child.error && !child.signal, child.error?.message ?? "guardian did not finish");
++      assert(existsSync(guardianResultPath), "guardian did not finish a group result");
++      if (launcherPersistenceError) throw launcherPersistenceError;
++      for (const fd of descriptors) fsyncSync(fd);
++      const terminal = groupResult(guardianResultPath, payloadBudgetMs);
++      requireGuardianAdmission(child.status, terminal);
++      group = terminal;
++    } catch (error: unknown) {
++      // A saved PID is historical data, never proof of live ownership after guardian return.
++      // Only the guardian's live ChildProcess may authorize its independent group drain.
++      try {
++        save(join(options.rawDir, "guardian-fallback-refusal.json"), {
++          schema: 1,
++          qualified: false,
++          admission: "HOLD",
++          ownership: "UNKNOWN",
++          signalAttempted: false,
++          spawnedPath,
++          guardianResultPath,
++          nativeOutcomePath,
++          refusal: error instanceof Error ? error.message : String(error),
++        });
++      } catch (persistence: unknown) {
++        throw new AggregateError(
++          [error, persistence],
++          "guardian admission and refusal persistence failed",
++        );
+       }
+-      save(join(options.rawDir, "guardian-fallback-refusal.json"), {
+-        rescue,
+-        refusal: "guardian did not finish; direct payload clock cannot be admitted",
+-      });
+-      assert.fail(child.error?.message ?? "guardian did not finish a group result");
++      throw error;
+     }
+-    if (launcherPersistenceError) throw launcherPersistenceError;
+-    for (const fd of descriptors) fsyncSync(fd);
+-    stage = "group-finalization-admission";
+-    const group = groupResult(guardianResultPath, payloadBudgetMs);
+-    requireGuardianAdmission(child.status, group);
+     stage = "read-retained-raw-buffers";
+     for (const path of [
+       options.stdoutFile,
+diff --git a/tools/benchmarks/tsrx-owned-observer-plan.json b/tools/benchmarks/tsrx-owned-observer-plan.json
+index d28ed67b255325c9be742a280bb26b81132933a3..23d10ebba8e06ee388bd7ec6ee5db236163e7127 100644
+--- a/tools/benchmarks/tsrx-owned-observer-plan.json
++++ b/tools/benchmarks/tsrx-owned-observer-plan.json
+@@ -437,11 +437,12 @@
+       "archive": "bounded inside separate archive and optional tighter outer-step end; no unadmitted root deletion; all original outcome records remain immutable",
+       "unwrappedExternalCommands": "Provider install, apt, local base git fetch and retired-language control use owned phase driver. Product controllers bound each child to same first-step deadline; no outer shorter Nodecontroller timeout.",
+       "finalTarRecoveryReserveMs": 30000,
+-      "readableRecovery": "Root-approved30s reserve INSIDE unchanged archive window, shortening ONLY finaltar bound. On original strict packaging failure, copy actual readable bytes into configured uploaded tsrx-archive-evidence/readable-fallback with per-member attempts/SHA/prefix/refusal manifest. Aggregate alwayspartial/unqualified, original failure+status+roots retained; no archive/upload/job extension or product clock change."
++      "readableRecovery": "Root-approved30s reserve INSIDE unchanged archive window, shortening ONLY finaltar bound. On original strict packaging failure, copy actual readable bytes into configured uploaded tsrx-archive-evidence/readable-fallback with per-member attempts/SHA/prefix/refusal manifest. Aggregate alwayspartial/unqualified, original failure+status+roots retained; no archive/upload/job extension or product clock change.",
++      "monotonicAcceptance": "Firstdirectclose compares the same captured end-start against fixed execution bound; finish compares actual monotonic elapsed against total bound BEFORE clearing timers. Late eventloop/spawn/FS-hook outcomes refuse even nativeexit0; preserve nativeStatus/signal/nativeError/direct elapsed, no overhead subtraction/origin/cap change. OnceinitialABSENT isconfirmed, afterthehook finish directly under totalguard; no laternumericPIDprobe/signal or cleanup timer can adopt a reusedgroup."
+     },
+     "controllerControls": {
+-      "expectedTests": 105,
+-      "expectedPass": 105,
++      "expectedTests": 111,
++      "expectedPass": 111,
+       "fail": 0,
+       "skip": 0,
+       "cancel": 0,
+@@ -454,10 +455,12 @@
+       "groupControls": 6,
+       "rssDeadlineControls": 2,
+       "budgetArchiveControls": 14,
+-      "localProof": "PinnedNode24.14.0 final combined local102/102,0fail/skip/cancel; original platform-independent native UTF8 case1/1 separately at383d with unchanged test/dependency bytes. Full105-control hosted Linux suite UNRUN; two Linux raw-stream cases remain unexecuted. Original91 names and all fault/status/native fields preserved;14 additive controls only. No native/product/performance qualification.",
++      "localProof": "PinnedNode24.14.0 final composed local108/108 plus platform-independent native UTF8 control1/1,all0fail/skip/cancel. Full111-control hosted Linux suite UNRUN; two Linux raw-stream controls remain unexecuted. Original105 names/fields/gates preserved with6 additive controls only. Oldbb53 elapsed and PIDfallback0/3 repros and preliminary pre-ABSENT-fix108 logs retained, not relabelled.",
+       "nativeAliasContextControls": 7,
+       "originalOutcomeGateControls": 4,
+-      "archiveReadableRecoveryControls": 3
++      "archiveReadableRecoveryControls": 3,
++      "monotonicDeadlineControls": 3,
++      "stalePidFallbackControls": 3
+     },
+     "reference": {
+       "source": "3feac3de4fd045eb1d2427fccdd0b8aa730547fa",
+@@ -471,7 +474,8 @@
+       "proofLimits": "Exact actual clean/error metadata replay is separate from explicitly synthetic authored/minimal projection controls. Neither is a new original-binary/native/schema/latency qualification; actual hosted full controls remain unrun.",
+       "originalOutcomeGate": "Restore the BYTE-IDENTICAL shared invocationSucceeded status/signal/error/fatal-stderr predicate in an owned narrow guard, after all raw custody/fatalUTF8 but before public/native interpretation. Fullcleanpacket plus Error: stderr remains refused; no shared transport/finally cleanup reused.",
+       "aliasCoverage": "Declared program authority requires actual matching REGULAR native+receipt+retained generated config/root context. Required witnesses available solely through leaf/directory/project aliases refuse. Unrelated aliases may coexist; retain exact link targets without following or assigning target bytes native coverage. Healthy Vue/Vite provider links remain accepted."
+-    }
++    },
++    "parentFallback": "After synchronous guardian return, savedPID/terminal files are historical bytes and confer no live signal/probe authority. Missing/error/corrupt/unadmitted terminal produces explicitUNKNOWN/HOLD/signalAttempted:false withraw/native/statusroots preserved. Delete unused PID-only killAndConfirm helper; the independent guardian keeps its existing actual live ChildProcess group drain. No new identity framework and no claim of cleanup when ownership is unknown."
+   },
+   "immutableSharedFiles": [
+     {
+@@ -528,6 +532,7 @@
+     "tests/tooling/tsrx-archive-rescue.test.ts": "5a7843be732cb104804aac6d4a0039a2d596ed4fa638226f9e67f4b42ab7ab69",
+     "tests/tooling/tsrx-build-capture.test.ts": "011cf55f61cc8e141a67f053abad777374dafb8b6d5d167a7a764c27e7bacad6",
+     "tests/tooling/tsrx-cache-lifecycle.test.ts": "fdc2e0d98997ba6dd0f50fa15e94a793c9d1e36adaaffb20e6c9fbb0091ae8d6",
++    "tests/tooling/tsrx-capture-fallback.test.ts": "057fd936ceb9988e22021162b0c678da4da9b02bd1097f37166adeef9a9c2b9a",
+     "tests/tooling/tsrx-cli-lint-witness.test.ts": "98a62fe740fdb47ccd1fb36ad590789c626aaf82f1a0b388cfdda9ce2b8e94c9",
+     "tests/tooling/tsrx-cli-protocol.test.ts": "2d24317e1481ba1f4515c091820c832b715e88e827d721d3da838f4839a3656b",
+     "tests/tooling/tsrx-control-outcome.test.ts": "477940244249d46876f1127b21f3b85677a30b023bb726b930a98222f76e7a56",
+@@ -536,6 +541,7 @@
+     "tests/tooling/tsrx-native-context-fixture.ts": "b1db331927dda07fc9b21a2e18fa629461a45d68d633f7191398824000e68a1e",
+     "tests/tooling/tsrx-native-context.test.ts": "a772831e819e218a76d46b6746194b449129d1cc6ccc76ba19ba15420d3205f1",
+     "tests/tooling/tsrx-observer-budget.test.ts": "4778449c36e906743c660c605c76fde7d1a00c1d3efdccc59f42d20ed53d4fce",
++    "tests/tooling/tsrx-owned-deadline.test.ts": "762fae514ca188ef451d53980840348f1fef00d16f405a4606e0595a74996b0a",
+     "tests/tooling/tsrx-owned-process-fixture.ts": "e7c0dc6354e3d40c83e65010db1586af67bae5110e588d9037d5036a7420f0bd",
+     "tests/tooling/tsrx-owned-process.test.ts": "087cf710a3a32bae02dc0ec525253fe39159ef4589c9845472efdb122e03945b",
+     "tests/tooling/tsrx-qualified-cli.test.ts": "deb742a0553d3c499bdb0a9fd827b3ffec61e94fb62c5dce52080484ce2dd01b",
+@@ -555,7 +561,7 @@
+     "tools/benchmarks/scripts/tsrx-cli-profile.ts": "6de5c972a5c34382ae26f093abeebf760f1886c2078a562d778beff2c412ab7e",
+     "tools/benchmarks/scripts/tsrx-cli-schema.ts": "902a83edbf52c4cdcb7d7b76448d301e671da25a533599b061407f8efa363735",
+     "tools/benchmarks/scripts/tsrx-cli-timing.ts": "4fcd87a6404da2e0bf3febe2844a51a3216f711c1905a53f9deee5cbf957db25",
+-    "tools/benchmarks/scripts/tsrx-controller-preflight.ts": "7089b4e5793cb4812bdcf580ca914d43347010d507329a3e57e6d3d064b5e086",
++    "tools/benchmarks/scripts/tsrx-controller-preflight.ts": "2b543222ed49278e9c656ba2942b05668c284f6eef2abf7f59da323ee7140247",
+     "tools/benchmarks/scripts/tsrx-empty-profile.rs": "933489512ccc60d016e561c94e04072c013705b37a83817eff21e1a88757c9e0",
+     "tools/benchmarks/scripts/tsrx-empty-profile.ts": "8fd8522452606da443a4a576d8c4bc6ce1a0a1220c321dd4b2d7a983a400eae9",
+     "tools/benchmarks/scripts/tsrx-observation/archive-rescue.ts": "5e3e3cbed655e5dd419ff75ab8ea31c8d6c009f8970c0c279fdee360b3dbd009",
+@@ -568,13 +574,13 @@
+     "tools/benchmarks/scripts/tsrx-observation/native-context-protocol.ts": "6ba717caa9f51c9b1064ddb63921f22f689346e2707dffb17c119bd91626a13e",
+     "tools/benchmarks/scripts/tsrx-observation/native-semantic-state.ts": "d2481022c83e32feaebce10461a8a9a99d71c79d65b13b94a200ab7f4eda8e3c",
+     "tools/benchmarks/scripts/tsrx-observation/native-source-context.ts": "eb50830ac08d66b416cecd13677a98e47607816435de1dd6988a5a937d1ec402",
+-    "tools/benchmarks/scripts/tsrx-observation/owned-process-group.ts": "3c8213265afacc7a930b19a4b92c7e0319fa3c494805c54aa7699b9beafc4335",
++    "tools/benchmarks/scripts/tsrx-observation/owned-process-group.ts": "4e5f4c56f72f1c34f6cc0ec08e53aab6fcee5fbd808d48644ac58d61eadcdf15",
+     "tools/benchmarks/scripts/tsrx-observation/phase-driver.ts": "dabd993b5a71d069ce73be0fed60cbe806bbd01382ef15cbf6ee5fbdbd5f7cec",
+     "tools/benchmarks/scripts/tsrx-observation/plan.ts": "66d0a6a1a001cc995e1fa330d4b148ac4efaa9cdbb257d8460f94aa9ca01cda1",
+     "tools/benchmarks/scripts/tsrx-observation/raw-bytes.ts": "dbf65705639915a35a460d3869c5ee32d1da3d00def5448de7011cef26d72579",
+     "tools/benchmarks/scripts/tsrx-observation/raw-cache-snapshot.ts": "bb9d8f914ca776cc2cfea137c36988d757d73f50ea03cc1ffc03e8ddb1d6eb1d",
+     "tools/benchmarks/scripts/tsrx-observation/readable-fallback.ts": "57b665a70b667022824fb2a9da8d1fd1fbcbc3c08113069d39edcda1f8a1b13b",
+-    "tools/benchmarks/scripts/tsrx-observation/retained-process-capture.ts": "486aedf3b86e470b28ce95038a42efd6e73e274cf0997f184d0aaf1c6a2ba66d",
++    "tools/benchmarks/scripts/tsrx-observation/retained-process-capture.ts": "8cd20f70ae3bce1106fc2befcecd55416d11779465a8d63a2d1c57766e7f2284",
+     "tools/benchmarks/scripts/tsrx-observation/retained-process-guardian.ts": "6174c0d43e52cc589e49fd70b307a2d5545134b3981a68df21b739cb89bee1e9",
+     "tools/benchmarks/scripts/tsrx-observation/schema.ts": "1ccbae941ec024a6ee5865972d62620d2aa7073345f3365383a8cf1ac1d5c647",
+     "tools/benchmarks/scripts/tsrx-observation/work-budget.ts": "77bcc6768bcafb032f21bfc0a7940fcadeb161330f7b6997fffa677e46a975b3",

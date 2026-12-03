@@ -1,0 +1,40 @@
+✖ malformed native JSON UTF-8 refuses after every raw member and original owner survive (8.151958ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 122.824084
+
+✖ failing tests:
+
+test at tests/tooling/tsrx-cli-protocol.test.ts:60:1
+✖ malformed native JSON UTF-8 refuses after every raw member and original owner survive (8.151958ms)
+  AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false
+  
+  Caught error:
+  
+  TypeError: The encoded data was not valid for encoding utf-8
+      at TestContext.<anonymous> (file:///private/tmp/vize-davinci-tsrx-cli-driver-20261203/tests/tooling/tsrx-cli-protocol.test.ts:69:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: TypeError: The encoded data was not valid for encoding utf-8
+        at TextDecoder.decode (node:internal/encoding:494:28)
+        at fatalUtf8 (file:///private/tmp/vize-davinci-tsrx-cli-driver-20261203/tools/benchmarks/scripts/tsrx-cli-schema.ts:8:69)
+        at validateNativeSnapshot (file:///private/tmp/vize-davinci-tsrx-cli-driver-20261203/tools/benchmarks/scripts/tsrx-cli-native-cache.ts:47:41)
+        at nativeCache (file:///private/tmp/vize-davinci-tsrx-cli-driver-20261203/tools/benchmarks/scripts/tsrx-cli-native-cache.ts:30:10)
+        at file:///private/tmp/vize-davinci-tsrx-cli-driver-20261203/tests/tooling/tsrx-cli-protocol.test.ts:78:11
+        at withRetainedObservationCache (file:///private/tmp/vize-davinci-tsrx-cli-driver-20261203/tools/benchmarks/scripts/tsrx-observation/cache-lifecycle.ts:126:20)
+        at file:///private/tmp/vize-davinci-tsrx-cli-driver-20261203/tests/tooling/tsrx-cli-protocol.test.ts:71:9
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (file:///private/tmp/vize-davinci-tsrx-cli-driver-20261203/tests/tooling/tsrx-cli-protocol.test.ts:69:12),
+    operator: 'throws',
+    diff: 'simple'
+  }

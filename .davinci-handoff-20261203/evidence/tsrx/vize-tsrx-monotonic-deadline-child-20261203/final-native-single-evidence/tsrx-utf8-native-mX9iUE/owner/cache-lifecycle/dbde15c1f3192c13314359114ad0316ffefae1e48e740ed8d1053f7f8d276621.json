@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "policy": "tsrx-explicit-admission-supported-roots-v1",
+  "root": "/private/var/folders/8k/gm2q62k57yb9h1kmw2kf2tzm0000gn/T/vize-observer-cache-1675ab49-244e-459c-a9f9-3590acf50ffa",
+  "parent": "/private/var/folders/8k/gm2q62k57yb9h1kmw2kf2tzm0000gn/T",
+  "ownerPhysical": "/private/tmp/vize-tsrx-monotonic-deadline-child-20261203/final-native-single-evidence/tsrx-utf8-native-mX9iUE/owner",
+  "cwdPhysical": "/private/tmp/vize-davinci-tsrx-cli-driver-20261203",
+  "env": {
+    "VIZE_CANON_CACHE_ROOT": "/private/var/folders/8k/gm2q62k57yb9h1kmw2kf2tzm0000gn/T/vize-observer-cache-1675ab49-244e-459c-a9f9-3590acf50ffa/canon",
+    "XDG_CACHE_HOME": "/private/var/folders/8k/gm2q62k57yb9h1kmw2kf2tzm0000gn/T/vize-observer-cache-1675ab49-244e-459c-a9f9-3590acf50ffa/xdg",
+    "TMPDIR": "/private/var/folders/8k/gm2q62k57yb9h1kmw2kf2tzm0000gn/T/vize-observer-cache-1675ab49-244e-459c-a9f9-3590acf50ffa/tmp",
+    "TMP": "/private/var/folders/8k/gm2q62k57yb9h1kmw2kf2tzm0000gn/T/vize-observer-cache-1675ab49-244e-459c-a9f9-3590acf50ffa/tmp",
+    "TEMP": "/private/var/folders/8k/gm2q62k57yb9h1kmw2kf2tzm0000gn/T/vize-observer-cache-1675ab49-244e-459c-a9f9-3590acf50ffa/tmp"
+  },
+  "state": "preserved",
+  "error": "The encoded data was not valid for encoding utf-8"
+}

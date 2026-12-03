@@ -1,0 +1,142 @@
+TAP version 13
+# Subtest: guarded build adapters retain nonzero, residual, terminal and missing-stream outcomes before refusal
+ok 1 - guarded build adapters retain nonzero, residual, terminal and missing-stream outcomes before refusal
+  ---
+  duration_ms: 57.992208
+  type: 'test'
+  ...
+# Subtest: guarded successful status and all raw bytes precede exact UTF8 and every-line Cargo admission
+ok 2 - guarded successful status and all raw bytes precede exact UTF8 and every-line Cargo admission
+  ---
+  duration_ms: 86.200916
+  type: 'test'
+  ...
+# Subtest: guarded build windows retain the shared deadline reserve and metadata or Cargo caps
+ok 3 - guarded build windows retain the shared deadline reserve and metadata or Cargo caps
+  ---
+  duration_ms: 0.46975
+  type: 'test'
+  ...
+# Subtest: closed expected candidates retain synthetic bytes modes absence and read refusals without image admission
+ok 4 - closed expected candidates retain synthetic bytes modes absence and read refusals without image admission
+  ---
+  duration_ms: 159.204916
+  type: 'test'
+  ...
+# Subtest: candidate observation precedes original refusals and defers secondary observation errors until caller admission
+ok 5 - candidate observation precedes original refusals and defers secondary observation errors until caller admission
+  ---
+  duration_ms: 382.42825
+  type: 'test'
+  ...
+# Subtest: component budget rejects foreign run profile source owner and every altered deadline
+ok 6 - component budget rejects foreign run profile source owner and every altered deadline
+  ---
+  duration_ms: 99.442292
+  type: 'test'
+  ...
+# Subtest: component creation ledger requires exact selected path type and one fresh transition
+ok 7 - component creation ledger requires exact selected path type and one fresh transition
+  ---
+  duration_ms: 92.697917
+  type: 'test'
+  ...
+# Subtest: physical strict tar keeps complete bytes original roots and explicit never-created omissions
+ok 8 - physical strict tar keeps complete bytes original roots and explicit never-created omissions
+  ---
+  duration_ms: 300.459958
+  type: 'test'
+  ...
+# Subtest: missing created root is refused by real tar while readable partial data and failures survive
+ok 9 - missing created root is refused by real tar while readable partial data and failures survive
+  ---
+  duration_ms: 254.162375
+  type: 'test'
+  ...
+# Subtest: corrupt or foreign archive ledger refuses before admission and retains readable original data
+ok 10 - corrupt or foreign archive ledger refuses before admission and retains readable original data
+  ---
+  duration_ms: 98.355292
+  type: 'test'
+  ...
+# Subtest: physical read denial refuses strict custody without hiding later readable archive members
+ok 11 - physical read denial refuses strict custody without hiding later readable archive members
+  ---
+  duration_ms: 156.277542
+  type: 'test'
+  ...
+# Subtest: missing tar retains raw launch status failure metadata and all original readable roots
+ok 12 - missing tar retains raw launch status failure metadata and all original readable roots
+  ---
+  duration_ms: 89.788416
+  type: 'test'
+  ...
+# Subtest: late missing or corrupt terminal never signals an unrelated live control group
+ok 13 - late missing or corrupt terminal never signals an unrelated live control group
+  ---
+  duration_ms: 1181.007542
+  type: 'test'
+  ...
+# Subtest: both exact normal source trees authenticate every final lock pin independently
+ok 14 - both exact normal source trees authenticate every final lock pin independently
+  ---
+  duration_ms: 163.50825
+  type: 'test'
+  ...
+# Subtest: Linux GNU timeout preserves real124 and TERM cleanup before the outer observer bound
+ok 15 - Linux GNU timeout preserves real124 and TERM cleanup before the outer observer bound # SKIP
+  ---
+  duration_ms: 0.097292
+  type: 'test'
+  ...
+# Subtest: unreadable first native member does not skip later native pairs or their generated sources
+ok 16 - unreadable first native member does not skip later native pairs or their generated sources
+  ---
+  duration_ms: 43.973959
+  type: 'test'
+  ...
+# Subtest: unreadable generated source does not skip later source bytes or any native member
+ok 17 - unreadable generated source does not skip later source bytes or any native member
+  ---
+  duration_ms: 45.567416
+  type: 'test'
+  ...
+# Subtest: unreadable native directory keeps its discovery refusal and still captures its known source root
+ok 18 - unreadable native directory keeps its discovery refusal and still captures its known source root
+  ---
+  duration_ms: 39.36925
+  type: 'test'
+  ...
+# Subtest: direct FD bytes and actual status survive before a fatal payload decode
+ok 19 - direct FD bytes and actual status survive before a fatal payload decode
+  ---
+  duration_ms: 112.705917
+  type: 'test'
+  ...
+# Subtest: owned transport preserves a real payload exit one without inventing payload success
+ok 20 - owned transport preserves a real payload exit one without inventing payload success
+  ---
+  duration_ms: 108.977541
+  type: 'test'
+  ...
+# Subtest: direct zero with a live owned grandchild is refused even after forced cleanup
+ok 21 - direct zero with a live owned grandchild is refused even after forced cleanup
+  ---
+  duration_ms: 130.713417
+  type: 'test'
+  ...
+# Subtest: bounded payload timeout retains partial raw stdout and a refused actual terminal
+ok 22 - bounded payload timeout retains partial raw stdout and a refused actual terminal
+  ---
+  duration_ms: 3062.715667
+  type: 'test'
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 3531.911417

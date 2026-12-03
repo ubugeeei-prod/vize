@@ -1,0 +1,56 @@
+{
+  "schema": "vize.uncached-correctness-raw-audit.v1",
+  "runId": 46998876066,
+  "scope": "archive/stream-only; no extraction, execution or qualification waiver",
+  "artifact": {
+    "id": 15668258078,
+    "zipBytes": 30004973,
+    "sha256": "dfb657f9274400fe85cc334e3137f9b5088381a05773f90c92258a717a4eb1e5",
+    "files": 333,
+    "rawBytes": 147604082,
+    "fileManifestSha256": "589f0348d3efeb0f715fe002092100cbc22e01716979d597a054064d4f2dd45c"
+  },
+  "rawStreams": 72,
+  "elf": {
+    "bytes": 145889520,
+    "sha256": "9ad3a8913c6038c006c7dd8d954092ecca64a847e03057cf176570402d6441db",
+    "mode": "0o100755",
+    "crc32": "fd90118d",
+    "zipTimestamp": [
+      2026,
+      12,
+      2,
+      23,
+      59,
+      2
+    ]
+  },
+  "host": {
+    "declaredRunner": "ubuntu-24.04",
+    "availableParallelism": 4,
+    "logicalCpus": 4,
+    "models": [
+      "AMD EPYC 9V74 80-Core Processor"
+    ],
+    "kernel": "7.0.0-1020-azure",
+    "totalMemoryBytes": 16760320000
+  },
+  "integrityAuditPassed": true,
+  "campaignConclusion": "success",
+  "cause": null,
+  "controllerGuardPositives": 13,
+  "actualLinuxGroupPositives": 3,
+  "rustNamedPositives": 38,
+  "rustUniqueNames": 36,
+  "fmtPassed": true,
+  "libraryClippyPassed": true,
+  "sourceBeforeAndAfterBuildVerified": true,
+  "sourceAfterClippyVerified": true,
+  "archivedElfAfterAllChecksMatchesInitial": true,
+  "finalControllerChecksCompleted": true,
+  "focusedCorrectnessQualified": true,
+  "fullProductQualification": false,
+  "performanceQualified": false,
+  "oldNineHoldsUnchanged": true
+}
+audit checks: 986

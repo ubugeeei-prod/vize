@@ -1,0 +1,12 @@
+tsrx-cli-evidence/
+tsrx-cli-evidence/.vize-buildinfo/
+tsrx-cli-evidence/owner/
+tsrx-cli-evidence/z-later-stdout.bin
+tsrx-cli-evidence/z-later-status.json
+tsrx-archive-evidence/
+tsrx-archive-evidence/first-step-budget.bin
+tsrx-archive-evidence/archive-intent.json
+tsrx-archive-evidence/rescue-summary.json
+tsrx-archive-evidence/cache-roots/
+tsrx-archive-evidence/cache-roots/773f178ad3391fbf842e0371ca6c11f4716d8311fb43778c2a2083f7cd3fdecb.tgz.origin.json
+tsrx-archive-evidence/cache-roots/773f178ad3391fbf842e0371ca6c11f4716d8311fb43778c2a2083f7cd3fdecb.tgz

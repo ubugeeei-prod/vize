@@ -1,0 +1,35 @@
+{
+  "schema": "vize.normal-wire.source-only-peer-review.v1",
+  "reviewer": "reachable_parallel_review",
+  "readOnly": true,
+  "scope": "Pure protocol/schedule/statistical/build-contract/wire-reader source only; no runtime qualification",
+  "closedFindings": [
+    "Directional-family overclaim avoided; only10upper bounds, rank2descriptive",
+    "Pairadjacency/period/order and immutable literal reader enforced",
+    "Target-specific Cargo flags/linkers/incremental and observer env names refused",
+    "Copied/renamed exactworkspace URI/delete phases bound",
+    "Dirty dependency/importer replacement bytes exact",
+    "Incremental ranges/extra selectedparams refused",
+    "Originalnull-oracle polling/counts modeled without new retry"
+  ],
+  "independentlyVerified": {
+    "assignmentRows": 144,
+    "comparisonPeriodOrderCells": 18,
+    "assignmentSha256": "f8b3a2fc149a687c368dbbbfe2ec18e1d1017c6ae6ba001246a02f044ba86cbf",
+    "historicalFiles": 11,
+    "historicalBytes": 481654,
+    "upperTail": "13/4096",
+    "familyUpperUnion": "130/4096",
+    "capacity": "6×696s+25m+5m+4m=103m36 within110mwork;10marchive separate"
+  },
+  "remainingGates": [
+    "Actualmergedcentral14322/finallegitimate sourcepair",
+    "Passive rawFD runtimeadapter and ownedgroup controls",
+    "Completeoriginal-outcome/poll-ledger/fullsemantic comparator",
+    "Physical input/cache/link/native-witness readers",
+    "Frozenrunner/Pkl-YAML/full executable rootreview"
+  ],
+  "noNewConcretePureSourceBlocker": true,
+  "rootGO": false,
+  "performanceQualified": false
+}

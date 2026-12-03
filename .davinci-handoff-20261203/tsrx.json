@@ -1,0 +1,2129 @@
+{
+  "schema": 1,
+  "createdAtUtc": "2026-12-03T03:38:23.424Z",
+  "stopReason": "USER machine-change stop at clean checkpoint; no new dispatch, source work, Rust, or CI waiting",
+  "state": {
+    "pushCount": 1,
+    "driverPublished": true,
+    "dispatchAttempted": false,
+    "dispatchPostSent": false,
+    "unknownPost": false,
+    "runIds": [],
+    "workflowDispatchRunsObserved": [],
+    "pushRunsObserved": [],
+    "sourceWorktreesClean": true
+  },
+  "repository": {
+    "repo": "ubugeeei-prod/vize",
+    "workspace": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues",
+    "latestMain": "84748875ab04d3cf114faa33335ebf8f6f8e4150",
+    "central847IntegrationHeld": true
+  },
+  "driver": {
+    "sha": "21f8eb177f5b6c68bb21147a98c02b2da5be9b32",
+    "tree": "8387a3e97c19da3e6ed798f769bbafcb0f86823c",
+    "worktree": "/tmp/vize-davinci-tsrx-cli-driver-20261203",
+    "branch": "test/tsrx-owned-observer-lifecycle-20261203",
+    "publishedRef": "refs/heads/test/tsrx-owned-observer-lifecycle-20261203",
+    "remoteVerified": true,
+    "workflow": ".github/workflows/pr-performance-observation.yml",
+    "workflowSha256": "b84a5ff13b5431f9e25944a1006005e302454da018cab2cd5a27073c841ab178",
+    "plan": {
+      "path": "tools/benchmarks/tsrx-owned-observer-plan.json",
+      "sha256": "8622b90a4719e8e0952aa977e1b9a4dbb204047ddef0f9674a7921ff29dbbe66",
+      "basePlanSha256": "31cc4c70d0a85305400a362bf8baec5dcccd761ece165c8a000ab2305a45f29a"
+    },
+    "rootSourceClear": true,
+    "previousRootFullCampaignAuthorizationSupersededByUserStop": true
+  },
+  "pair": {
+    "base": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+    "baseTree": "f3acb5eab85933160eafb049f044261ac3e4e519",
+    "head": "5194bd36ce3e19b2d42041028095b97b40ab7ee3",
+    "headTree": "c51d73c7ad58ad9306724da6bd0ab92b1a981682",
+    "worktree": "/tmp/vize-davinci-tsrx-20261202",
+    "branch": "perf/tsrx-borrow-render-names-20261203",
+    "forwardSha256": "a3888429ab238c9cb64d5dc17b6322829c39ea22c6cec615ede044555fecd00d",
+    "inverseSha256": "7625ea065a09636dd58a3a784d73ca7b5c761aeeab7a762511df2aec4929dfdb",
+    "paths": [
+      "crates/vize/src/commands/build/runner/compile/tsrx.rs",
+      "davinci/vize_l4/src/lang/tsrx/component.rs",
+      "davinci/vize_l4/src/lang/tsrx/dom.rs",
+      "davinci/vize_l4/src/lang/tsrx/names.rs",
+      "davinci/vize_l4/src/lang/tsrx/props.rs",
+      "davinci/vize_l4/src/lang/tsrx/tests.rs",
+      "davinci/vize_l4/src/targets/dom/artifact/vfor/host.rs",
+      "davinci/vize_l4/tests/tsrx_dom.rs",
+      "tests/_fixtures/tsrx/mount/empty-fragments.dom.ts",
+      "tests/_fixtures/tsrx/mount/empty-fragments.tsrx",
+      "tests/_fixtures/tsrx/mount/mount.json",
+      "tests/_fixtures/tsrx/reference.json"
+    ],
+    "all50Locks": [
+      {
+        "path": "Cargo.lock",
+        "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941"
+      },
+      {
+        "path": "crates/vize_incremental/providers/graph/Cargo.lock",
+        "sha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282"
+      },
+      {
+        "path": "editors/vscode/pnpm-lock.yaml",
+        "sha256": "d222fbd1af4ca40653fb6866696fc7c7647448434e71bf06ba8014e2d447853f"
+      },
+      {
+        "path": "editors/zed/Cargo.lock",
+        "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726"
+      },
+      {
+        "path": "flake.lock",
+        "sha256": "ab48a608864f08ede00dbfdbf1cdcdbb6c2f17bc1bab2606c745e23d412dd37a"
+      },
+      {
+        "path": "npm/builder/babel/test/hosts/fixtures/babel7/package-lock.json",
+        "sha256": "9c0c2b54c31e9de7cd32e48b31cc373c0f8b19361ce2e5d5ac2346db768ef686"
+      },
+      {
+        "path": "npm/builder/babel/test/hosts/fixtures/babel8/package-lock.json",
+        "sha256": "33a658306eb6333c7fc26c1d9503a43b309c0b99a8f5ca21e2279e5a06f9221e"
+      },
+      {
+        "path": "npm/builder/babel/test/runtime/fixtures/vapor-rc11/package-lock.json",
+        "sha256": "2353ea3430fb25b92f1102d31e2e91d1f22e1bbf0f31e78ca16323b7706f12b6"
+      },
+      {
+        "path": "npm/builder/babel/test/runtime/fixtures/vapor-rc9/package-lock.json",
+        "sha256": "ec271e4225c629d237e52fd07ad45c6da8906455107adc65c1149e847e753f68"
+      },
+      {
+        "path": "npm/builder/babel/test/runtime/fixtures/vdom/package-lock.json",
+        "sha256": "9a9cef412dec260cba4f83a5b21df8a5180e380d0b3c30ccd8f2f4fc2da7af42"
+      },
+      {
+        "path": "npm/builder/vite/type-tests/plugin-vue/package-lock.json",
+        "sha256": "e818ccdc70a3c4e25924be74b10494da293841f6e361e3b27d386cfac2da3730"
+      },
+      {
+        "path": "npm/fresco-native/pnpm-lock.yaml",
+        "sha256": "eabcb5d873ad91199b9c11ce749d16eff78206b84b8790c1695366f9653c4732"
+      },
+      {
+        "path": "pnpm-lock.yaml",
+        "sha256": "8e9f959f88ed2282b9fbb22a38798dfad949f8e948a55d65a75ecec75fbdcb4d"
+      },
+      {
+        "path": "tests/_fixtures/_projects/lint-dependencies/naive-ui/pnpm-lock.yaml",
+        "sha256": "7f0f6e0d0c442e60ab7cca2f2ed15d0cb0089e08c6a13facd359725cd3f957c6"
+      },
+      {
+        "path": "tests/_fixtures/_projects/lint-dependencies/npmx.dev/pnpm-lock.yaml",
+        "sha256": "6cdfe35228adac418da3832edec9a3c3a82430202799fadb55d87e9466ed46c5"
+      },
+      {
+        "path": "tests/_fixtures/_projects/native-config-loader-vite7/package-lock.json",
+        "sha256": "1297c2475087882110122d70fa54c29f845357d01ffef7e141735b984d4d61c8"
+      },
+      {
+        "path": "tests/_fixtures/_projects/nuxt-critical-css-build/package-lock.json",
+        "sha256": "1b8dd3ebddbd3f8b8fce43a3c248414bce3930e0f5f30ae561f577376d15bc00"
+      },
+      {
+        "path": "tests/_fixtures/_projects/nuxt-dev-ssr-style/package-lock.json",
+        "sha256": "303503476b9efca14665fdbc2cffca7f9425a7ebdab92249c46e4d6abd7e56b6"
+      },
+      {
+        "path": "tests/_fixtures/_projects/nuxt-scoped-style-build/package-lock.json",
+        "sha256": "2ad36007836fe89240ab24f80c2ecbb968de662617a4b49d4b8b1aaaf85a2411"
+      },
+      {
+        "path": "tests/_fixtures/_projects/vitest-project-extends/package-lock.json",
+        "sha256": "6a973c9c26cb0168fa2ab496adc879edff7b19a3a9baf7c94cecde175d0dc266"
+      },
+      {
+        "path": "tests/_fixtures/_projects/vize-style-relative-imports-host/package-lock.json",
+        "sha256": "61356cd3b7bb78682a22bf131b34ff92135647c92a449e751dbc13010ec1c865"
+      },
+      {
+        "path": "tests/_fixtures/_projects/vue-router-define-page/package-lock.json",
+        "sha256": "8d0f3d6e4665a2ccdb12263f7ba100f95a93644eefd61ff58f809e5287592201"
+      },
+      {
+        "path": "tests/_fixtures/differential/typechecker/template-context-undefined-10667/public/pnpm-lock.yaml",
+        "sha256": "bdb14594d5bfc5a12c174995be721d221e99ec413e1042a869d82d2f76a4b4ff"
+      },
+      {
+        "path": "tests/_fixtures/differential/typechecker/zero-argument-slot-constructor-11013/real-project/provider/package-lock.json",
+        "sha256": "9ca03c3cb103e1ff8d0a8c633145a743a056f21c5a0be56fa633a19541ab5256"
+      },
+      {
+        "path": "tests/_fixtures/performance/lsp-dual-server/provider/pnpm-lock.yaml",
+        "sha256": "5f1dc87891310fdb752ccc562e8811b4da1ba96d5dc666b551efd4d92bff927e"
+      },
+      {
+        "path": "tests/external-consumers/armature-tokenizer/baseline/Cargo.lock",
+        "sha256": "b08b8629d9f0c7cac572624e431cd3a5b2d4f7c861320fbff00191da6f90248f"
+      },
+      {
+        "path": "tests/formal/creusot/Cargo.lock",
+        "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
+      },
+      {
+        "path": "tests/package-lock.json",
+        "sha256": "4555e4e6f2f7207860bba2a587e807b37e9cbc0c0dcc7c6a28f5df96ce31a689"
+      },
+      {
+        "path": "tools/benchmarks/fixtures/vue-benchmarks-current-typecheck-provider/package-lock.json",
+        "sha256": "50e9d7f7ea648ed7d5607473723ca85ad713b9984ddaa7e3099aa87453758922"
+      },
+      {
+        "path": "tools/benchmarks/nuxt-app/package-lock.json",
+        "sha256": "98030909804b61f79a05fc92422ce890d57358d1233f0c7c99745bd16ad8686f"
+      },
+      {
+        "path": "tools/benchmarks/results/portable-public-darwin/package-lock.json",
+        "sha256": "eda026de5cfabf5c0517910fb13122da88f1dfe790d7fe2b1b25c5816d2c2e20"
+      },
+      {
+        "path": "tools/benchmarks/results/portable-public-linux/package-lock.json",
+        "sha256": "eda026de5cfabf5c0517910fb13122da88f1dfe790d7fe2b1b25c5816d2c2e20"
+      },
+      {
+        "path": "tools/benchmarks/results/portable-public-win32/package-lock.json",
+        "sha256": "eda026de5cfabf5c0517910fb13122da88f1dfe790d7fe2b1b25c5816d2c2e20"
+      },
+      {
+        "path": "tools/benchmarks/typecheck-corpora/package-lock.json",
+        "sha256": "48b1ab8b87b31b4aa69900d9517a94ddcf6006ee8e08d749a65f2c05102d2da9"
+      },
+      {
+        "path": "tools/benchmarks/typecheck-hosts-tsrs-0.23/package-lock.json",
+        "sha256": "eb3a54fa09352c25a4cde0d81411e8540774bb28495b137a06f9c4cd7237cd6e"
+      },
+      {
+        "path": "tools/benchmarks/typecheck-hosts/package-lock.json",
+        "sha256": "a8079fa5b58f56ba91651d4cc258ffa79e78011d1d5d912032e9eed2cc1d9c4c"
+      },
+      {
+        "path": "tools/nix/creusot/flake.lock",
+        "sha256": "7ae5389b5217d75a9f3a1903534237b0732f378da7a7cd7acad44439c6fa8b4e"
+      },
+      {
+        "path": "tools/support/compat/nuxt/fixtures/live-edits/package-lock.json",
+        "sha256": "eaa13c08277a8f7a48ccf94168edcc17e5b18fa8902a9f1dbb233561524c0450"
+      },
+      {
+        "path": "tools/support/compat/nuxt/fixtures/nuxt-component-modes/package-lock.json",
+        "sha256": "78bae399196a4afb144e7419cde572c3ce6a552098c60a763d0df98d692ab69b"
+      },
+      {
+        "path": "tools/support/compat/nuxt/fixtures/nuxt2-bridge-module-build/package-lock.json",
+        "sha256": "bbfaac7751288c52026f2a066c7d3b88be520a6173a8940bd29156752d5ffb58"
+      },
+      {
+        "path": "tools/support/compat/nuxt/fixtures/nuxt2-module-build/package-lock.json",
+        "sha256": "57065f4a59570374a4a24d626ca895b6a0fd50cc9b1befa460785285e1237bab"
+      },
+      {
+        "path": "tools/support/compat/nuxt/fixtures/nuxt3-module-build/package-lock.json",
+        "sha256": "1a9f41b0dca1237fa994879b7dcd5a809b87fe65cc79cd70a918d1d0503b3a39"
+      },
+      {
+        "path": "tools/support/compat/nuxt/fixtures/nuxt5-dev-runtime/package-lock.json",
+        "sha256": "24350323b034f09c82e747aae7c5f0149e4b0799a92569e0099f4ab16e718442"
+      },
+      {
+        "path": "tools/support/compat/nuxt/fixtures/nuxt5-runtime-build/package-lock.json",
+        "sha256": "24350323b034f09c82e747aae7c5f0149e4b0799a92569e0099f4ab16e718442"
+      },
+      {
+        "path": "tools/support/compat/nuxt/fixtures/vite-relative-glob/package-lock.json",
+        "sha256": "58afc51c2d16e939f7511bd6fa5165b77cd4dd1c43db887494287736d4d0e9cd"
+      },
+      {
+        "path": "tools/support/compat/parcel/fixtures/host/package-lock.json",
+        "sha256": "15b26b255eb0c14772a9895c1c04b075407b4dc163721080477378b5f73fc30e"
+      },
+      {
+        "path": "tools/support/compat/vitest/fixtures/fs-module-cache/package-lock.json",
+        "sha256": "e3778992ebde25d0bceabaa750b8edd7c48b1636397d72219df3dec0c5147d5b"
+      },
+      {
+        "path": "tools/support/compat/void/fixtures/void-vue/package-lock.json",
+        "sha256": "143690b9e6156be78a7a776c87cb1f8a4230199c03bcb5aee185185f0f8a6033"
+      },
+      {
+        "path": "tools/support/compat/vuefes/fixtures/app-component-order/package-lock.json",
+        "sha256": "209e289eda162dc6e06b6bef3d0933b601ca612c4970bab7b558dffc90e5ea6a"
+      },
+      {
+        "path": "tools/support/compat/vuefes/fixtures/heading-cascade/package-lock.json",
+        "sha256": "e6f3d46e05371ad46280be21bebf2abaebd02db153a5763b2597ed0638522eb5"
+      }
+    ],
+    "notCurrentMainComparison": true,
+    "latestMainDifferentLocks": [
+      {
+        "path": "Cargo.lock",
+        "pairedSha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
+        "latestMainSha256": "4745494b003738ea1a92f4489525f3f1bb491a04ee3b84efc62df12db54b6c5c"
+      },
+      {
+        "path": "crates/vize_incremental/providers/graph/Cargo.lock",
+        "pairedSha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282",
+        "latestMainSha256": "b69e1a5ae2c84f988e04af3177e9832152d623d8c24e178ccd250db49ab08f18"
+      },
+      {
+        "path": "editors/zed/Cargo.lock",
+        "pairedSha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
+        "latestMainSha256": "311d7c42c84dd2a8e740a867cc206b3aa9779bc04a63f29d551d6ec71495f761"
+      },
+      {
+        "path": "tests/formal/creusot/Cargo.lock",
+        "pairedSha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274",
+        "latestMainSha256": "8661845f79f0375f627d7182bf63e9d7cd21b01f8743a81f4ad8694f5d9fef93"
+      }
+    ]
+  },
+  "sourceBackups": {
+    "owner": "ROOT publishes each ORIGINAL commit to a separate dedicated handoff ref; TSRX owner made NO synthetic merge/extra ancestry/ref/push",
+    "prefix": "refs/heads/handoff/davinci-20261203/",
+    "rootPublishVerificationPending": true,
+    "sources": [
+      {
+        "name": "tsrx-product",
+        "sha": "5194bd36ce3e19b2d42041028095b97b40ab7ee3",
+        "tree": "c51d73c7ad58ad9306724da6bd0ab92b1a981682"
+      },
+      {
+        "name": "tsrx-maps",
+        "sha": "94fcd7da9384be65e3a2047023ae03d849e6a65b",
+        "tree": "c0bf04f168cb9d5edf56d81671793ef4dd7e428b",
+        "worktree": "/tmp/vize-tsrx-map-validation-20261203",
+        "branch": "test/tsrx-map-fulfilled-lint-expectations-20261203"
+      },
+      {
+        "name": "tsrx-targets",
+        "sha": "bad0dab5a1389b0ea8d3db1f7a5d1a1fac3aae7b",
+        "tree": "0e44f9fc21f41bedfb78db581301bd820828c752",
+        "worktree": "/tmp/vize-tsrx-targets-20261203",
+        "branch": "feat/tsrx-ssr-vapor-regions-20261203"
+      }
+    ],
+    "critical": "These three source tips had no normal remote branch and5194 is NOT an ancestor of publisheddriver21f8. Verify ROOT source backup refs before any resumed checkout/campaign."
+  },
+  "qualification": {
+    "local108": {
+      "pass": 108,
+      "fail": 0,
+      "skip": 0,
+      "cancel": 0
+    },
+    "nativeUtf8Tiny1": {
+      "pass": 1,
+      "fail": 0,
+      "skip": 0,
+      "cancel": 0
+    },
+    "strictTs6Entries23": true,
+    "hosted111": {
+      "executed": 0,
+      "required111BeforeAnyRust": true,
+      "zeroFailSkipCancel": true,
+      "files": [
+        {
+          "path": "tests/tooling/tsrx-cli-protocol.test.ts",
+          "tests": 3
+        },
+        {
+          "path": "tests/tooling/tsrx-cli-lint-witness.test.ts",
+          "tests": 11
+        },
+        {
+          "path": "tests/tooling/tsrx-build-capture.test.ts",
+          "tests": 5
+        },
+        {
+          "path": "tests/tooling/tsrx-native-cache-retention.test.ts",
+          "tests": 10
+        },
+        {
+          "path": "tests/tooling/tsrx-raw-cache-snapshot.test.ts",
+          "tests": 6
+        },
+        {
+          "path": "tests/tooling/tsrx-native-context.test.ts",
+          "tests": 26
+        },
+        {
+          "path": "tests/tooling/tsrx-native-alias-context.test.ts",
+          "tests": 7
+        },
+        {
+          "path": "tests/tooling/tsrx-control-outcome.test.ts",
+          "tests": 4
+        },
+        {
+          "path": "tests/tooling/tsrx-cache-lifecycle.test.ts",
+          "tests": 8
+        },
+        {
+          "path": "tests/tooling/tsrx-owned-process.test.ts",
+          "tests": 6
+        },
+        {
+          "path": "tests/tooling/tsrx-owned-deadline.test.ts",
+          "tests": 3
+        },
+        {
+          "path": "tests/tooling/tsrx-capture-fallback.test.ts",
+          "tests": 3
+        },
+        {
+          "path": "tests/tooling/tsrx-retained-capture.test.ts",
+          "tests": 2
+        },
+        {
+          "path": "tests/tooling/tsrx-observer-budget.test.ts",
+          "tests": 7
+        },
+        {
+          "path": "tests/tooling/tsrx-archive-rescue.test.ts",
+          "tests": 7
+        },
+        {
+          "path": "tests/tooling/tsrx-archive-read-failure.test.ts",
+          "tests": 3
+        }
+      ],
+      "remainingLinuxOnly": [
+        "malformed UTF-8 stdout refuses after both raw streams and physical roots survive",
+        "malformed UTF-8 stderr refuses after both raw streams and physical roots survive"
+      ]
+    },
+    "recipes72": true,
+    "shared9Unchanged": true,
+    "locks50Unchanged": true,
+    "old31ccSha256": "31cc4c70d0a85305400a362bf8baec5dcccd761ece165c8a000ab2305a45f29a",
+    "noAutomaticNoRegressionVerdict": true
+  },
+  "holds": [
+    {
+      "source": "9d1db133a8ad824e3f95d47a8d299ff65d2cbeb9",
+      "reason": "ci-opt no-propsIr1.0288035385657932 / unused1.0207141335179994 withAA1; release/wall cannot offset."
+    },
+    {
+      "source": "db637a8d1389b2ecba496c53e1e59c5b4332505c",
+      "reason": "Original no-param instruction and advisorycompile1.041–1.082 increases held."
+    },
+    {
+      "source": "5194bd36ce3e19b2d42041028095b97b40ab7ee3",
+      "reason": "Causal96Btuple/borrow repair SOURCE-CLEAR only; hosted product correctness/Ir/alloc/normalCLI unqualified."
+    },
+    {
+      "source": "94fcd7da9384be65e3a2047023ae03d849e6a65b",
+      "reason": "Maps63 finite controls/source review pass; Rust/native/4realbuilders/publishing/perf unqualified.45expandedbaseline builderpackage TSC diagnostics failed/unwaived."
+    },
+    {
+      "source": "bad0dab5a1389b0ea8d3db1f7a5d1a1fac3aae7b",
+      "reason": "Genuine-original-region SSR/Vapor SOURCE-ONLY:13L1+9L2/L3+9borrowdocs+5L4 tests and17captureoracles authoredUNRUN. No runtime/default/completion credit."
+    },
+    {
+      "source": "84748875ab04d3cf114faa33335ebf8f6f8e4150",
+      "reason": "CentralUI/ordinarymerge/integration hold;609→5194 is separate causal pair and main has4different locks."
+    }
+  ],
+  "originalPr": {
+    "url": "https://github.com/ubugeeei-prod/vize/pull/14295",
+    "recordedHead": "db637a8d1389b2ecba496c53e1e59c5b4332505c",
+    "draft": true,
+    "autoMergeEnabled": false,
+    "untouched": true
+  },
+  "historicalRun": {
+    "id": 46944621401,
+    "url": "https://github.com/ubugeeei-prod/vize/actions/runs/46944621401",
+    "driver": "93d95e5fbf49f57e73efa56b772f8d2c02d53cf1",
+    "head": "9d1db133a8ad824e3f95d47a8d299ff65d2cbeb9",
+    "conclusion": "failure",
+    "library": {
+      "job": 143689172160,
+      "artifact": 15657955612,
+      "archive": {
+        "source": "/tmp/vize-tsrx-library-46944621401.zip",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/original-46944621401/vize-tsrx-library-46944621401.zip",
+        "bytes": 14266901,
+        "sha256": "9043e87de0b9c4da830d2211380bd30878a3ea2c102a66790a603493d3afc1a8"
+      },
+      "note": "Collector green; exact Ir regressions/vectors retained, not no-regression acceptance."
+    },
+    "ciOptCli": {
+      "job": 143798326023,
+      "artifact": 15656277515,
+      "timings": 0,
+      "reason": "Old malformed Invalid.vue lint publication witness failed at BASEexit0."
+    },
+    "releaseCli": {
+      "job": 143798326088,
+      "artifact": 15657292289,
+      "timings": 0,
+      "reason": "cargo zigbuild --version metadata command failed; head never built."
+    }
+  },
+  "evidence": {
+    "retainedDirectory": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx",
+    "copied": [
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/corrected/tsrx-elapsed-deadline-44pkPg/direct.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/corrected/tsrx-elapsed-deadline-44pkPg/direct.json",
+        "bytes": 205,
+        "sha256": "cdd83a52e36a303666194dc4ec5d6a0bf8daf9f69bbc49d60a7b08668cb38d73"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/corrected/tsrx-elapsed-deadline-44pkPg/group.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/corrected/tsrx-elapsed-deadline-44pkPg/group.json",
+        "bytes": 477,
+        "sha256": "3d1e95d97a490a478130e7cd9434f2c2ee3050ffd8bc3355a8836f666b565fd3"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/corrected/tsrx-elapsed-deadline-44pkPg/stderr.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/corrected/tsrx-elapsed-deadline-44pkPg/stderr.bin",
+        "bytes": 3,
+        "sha256": "cd9d2ac2731e30784395ac998220c63a0113103b099ea1eb4149d7f0d94950de"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/corrected/tsrx-elapsed-deadline-44pkPg/stdout.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/corrected/tsrx-elapsed-deadline-44pkPg/stdout.bin",
+        "bytes": 3,
+        "sha256": "0fa3e62511779f0398b77cad37b3cc4763bb96253b91fcd61500f8a979ad9920"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/corrected/tsrx-elapsed-deadline-OOeOJQ/direct.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/corrected/tsrx-elapsed-deadline-OOeOJQ/direct.json",
+        "bytes": 204,
+        "sha256": "e9c3b228084747ef88f27144068ac2e6031e7db12ea7c14bee138d053a532b8e"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/corrected/tsrx-elapsed-deadline-OOeOJQ/group.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/corrected/tsrx-elapsed-deadline-OOeOJQ/group.json",
+        "bytes": 518,
+        "sha256": "7961eb55dfb56cadcaa9e5891d57629ea4e4045e15bddbcb623dda132936be21"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/corrected/tsrx-elapsed-deadline-OOeOJQ/stderr.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/corrected/tsrx-elapsed-deadline-OOeOJQ/stderr.bin",
+        "bytes": 3,
+        "sha256": "cd9d2ac2731e30784395ac998220c63a0113103b099ea1eb4149d7f0d94950de"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/corrected/tsrx-elapsed-deadline-OOeOJQ/stdout.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/corrected/tsrx-elapsed-deadline-OOeOJQ/stdout.bin",
+        "bytes": 3,
+        "sha256": "0fa3e62511779f0398b77cad37b3cc4763bb96253b91fcd61500f8a979ad9920"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/corrected/tsrx-elapsed-deadline-jOj7Xh/direct.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/corrected/tsrx-elapsed-deadline-jOj7Xh/direct.json",
+        "bytes": 266,
+        "sha256": "dc7692cb78e8dc6dfae2b2bc2ec43253bd4f4b76e7c45690884768e13eecc908"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/corrected/tsrx-elapsed-deadline-jOj7Xh/group.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/corrected/tsrx-elapsed-deadline-jOj7Xh/group.json",
+        "bytes": 475,
+        "sha256": "2cde773737185d4c25580b16d0a9a75cf5a4666d94b0add0654d46547e726f92"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/corrected/tsrx-elapsed-deadline-jOj7Xh/stderr.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/corrected/tsrx-elapsed-deadline-jOj7Xh/stderr.bin",
+        "bytes": 3,
+        "sha256": "cd9d2ac2731e30784395ac998220c63a0113103b099ea1eb4149d7f0d94950de"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/corrected/tsrx-elapsed-deadline-jOj7Xh/stdout.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/corrected/tsrx-elapsed-deadline-jOj7Xh/stdout.bin",
+        "bytes": 3,
+        "sha256": "0fa3e62511779f0398b77cad37b3cc4763bb96253b91fcd61500f8a979ad9920"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/corrected.stderr",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/corrected.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/corrected.stdout.tap",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/corrected.stdout.tap",
+        "bytes": 867,
+        "sha256": "dcc4af54b1209367f8e683e241150516cfbdaf81fa593a86fc59964cac4e0695"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/final-local108.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/final-local108.json",
+        "bytes": 955,
+        "sha256": "32f6e3b03d38b94719c62ca7d6ab28cc3308e3e293a4691b4bc657b1455e7e1c"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/final-local108.stderr",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/final-local108.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/final-local108.stdout.tap",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/final-local108.stdout.tap",
+        "bytes": 24828,
+        "sha256": "29c7c6fe7bb74727d5987ac5ec9bdb4d933f41e0f54f66c7f9fe7636ace2af04"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/final-native-single-evidence/tsrx-utf8-native-mX9iUE/VIZE_CANON_CACHE_ROOT/00.receipt.tsbuildinfo",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/final-native-single-evidence/tsrx-utf8-native-mX9iUE/VIZE_CANON_CACHE_ROOT/00.receipt.tsbuildinfo",
+        "bytes": 11,
+        "sha256": "d37c911bf9c4b9be6ea47525b0eb3681a6c6b8a25c0b77cddfb3db48321e2287"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/final-native-single-evidence/tsrx-utf8-native-mX9iUE/VIZE_CANON_CACHE_ROOT/01.receipt.tsbuildinfo",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/final-native-single-evidence/tsrx-utf8-native-mX9iUE/VIZE_CANON_CACHE_ROOT/01.receipt.tsbuildinfo",
+        "bytes": 32,
+        "sha256": "c46f0be4f529c5698c026c2b4e0af53d4755e950b5a8b7e9366fccac6a171490"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/final-native-single-evidence/tsrx-utf8-native-mX9iUE/native-cache-retention.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/final-native-single-evidence/tsrx-utf8-native-mX9iUE/native-cache-retention.json",
+        "bytes": 847,
+        "sha256": "e5136711155dd1f98b43df74486217e7280ffc6eaef74a3580ced2c45cf6aaea"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/final-native-single-evidence/tsrx-utf8-native-mX9iUE/owner/cache-lifecycle/dbde15c1f3192c13314359114ad0316ffefae1e48e740ed8d1053f7f8d276621.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/final-native-single-evidence/tsrx-utf8-native-mX9iUE/owner/cache-lifecycle/dbde15c1f3192c13314359114ad0316ffefae1e48e740ed8d1053f7f8d276621.json",
+        "bytes": 1282,
+        "sha256": "54000cf2270acfd7568911d430c5ad91fb91c9264dcdc9dc2178cfb73107c7ef"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/final-native-single-evidence/tsrx-utf8-native-mX9iUE/raw-cache-snapshot.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/final-native-single-evidence/tsrx-utf8-native-mX9iUE/raw-cache-snapshot.json",
+        "bytes": 4023,
+        "sha256": "ee07ed8391f248dad7c468a1813ed89862a32170b166902528ebc2a9641efb6c"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/final-native-single.stderr",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/final-native-single.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/final-native-single.stdout.tap",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/final-native-single.stdout.tap",
+        "bytes": 359,
+        "sha256": "993cc8f4a02284523edb3dad915984e5995d6b0d40edb42cab68dd27bef05745"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/final-strict.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/final-strict.json",
+        "bytes": 1785,
+        "sha256": "6979c641c96dffd7b1803e1408fac48104d33cce44ea369d147eebccea3ae277"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/final-strict.stderr",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/final-strict.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/final-strict.stdout",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/final-strict.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/local108.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/local108.json",
+        "bytes": 955,
+        "sha256": "32f6e3b03d38b94719c62ca7d6ab28cc3308e3e293a4691b4bc657b1455e7e1c"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/local108.stderr",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/local108.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/local108.stdout.tap",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/local108.stdout.tap",
+        "bytes": 24844,
+        "sha256": "3728c39fb269aca16be2e5668956241a2d88f93a0e72d13e2251085eb01bdb9b"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/names.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/names.json",
+        "bytes": 704,
+        "sha256": "394e0dc52d659546cbbb5455e4477d14b37fa9942718ab01e147156eff590cf9"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/native-single-evidence/tsrx-utf8-native-rFxVA5/VIZE_CANON_CACHE_ROOT/00.receipt.tsbuildinfo",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/native-single-evidence/tsrx-utf8-native-rFxVA5/VIZE_CANON_CACHE_ROOT/00.receipt.tsbuildinfo",
+        "bytes": 11,
+        "sha256": "d37c911bf9c4b9be6ea47525b0eb3681a6c6b8a25c0b77cddfb3db48321e2287"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/native-single-evidence/tsrx-utf8-native-rFxVA5/VIZE_CANON_CACHE_ROOT/01.receipt.tsbuildinfo",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/native-single-evidence/tsrx-utf8-native-rFxVA5/VIZE_CANON_CACHE_ROOT/01.receipt.tsbuildinfo",
+        "bytes": 32,
+        "sha256": "c46f0be4f529c5698c026c2b4e0af53d4755e950b5a8b7e9366fccac6a171490"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/native-single-evidence/tsrx-utf8-native-rFxVA5/native-cache-retention.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/native-single-evidence/tsrx-utf8-native-rFxVA5/native-cache-retention.json",
+        "bytes": 841,
+        "sha256": "be4a2bdc78303b4d3c8bbba7c57f68800841ab867c9bd7907af32a993a4f8af2"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/native-single-evidence/tsrx-utf8-native-rFxVA5/owner/cache-lifecycle/61b4d94b566ba3631e6663efb601e36875a8b82535ee808fe084222049cc395a.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/native-single-evidence/tsrx-utf8-native-rFxVA5/owner/cache-lifecycle/61b4d94b566ba3631e6663efb601e36875a8b82535ee808fe084222049cc395a.json",
+        "bytes": 1276,
+        "sha256": "43b36b2a1d23eff2175fc0d0da83fcdc39a85aa59294833102f1600eabcec539"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/native-single-evidence/tsrx-utf8-native-rFxVA5/raw-cache-snapshot.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/native-single-evidence/tsrx-utf8-native-rFxVA5/raw-cache-snapshot.json",
+        "bytes": 3981,
+        "sha256": "164484d51ee7d987d083ca8ccdcef08747b789b1c847b1151089155a230016aa"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/native-single.stderr",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/native-single.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/native-single.stdout.tap",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/native-single.stdout.tap",
+        "bytes": 358,
+        "sha256": "08869bc42b4f337cc9b24aec282f616b7df8f713d4b281863c3811d0dda893c8"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/old-bb53/tsrx-elapsed-deadline-V1Q0H0/direct.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/old-bb53/tsrx-elapsed-deadline-V1Q0H0/direct.json",
+        "bytes": 204,
+        "sha256": "d78f7b13fa9f9b66d80b0eb6c99d5ee860e231fe2e4bd5efa9ab0f66a8f6782f"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/old-bb53/tsrx-elapsed-deadline-V1Q0H0/group.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/old-bb53/tsrx-elapsed-deadline-V1Q0H0/group.json",
+        "bytes": 455,
+        "sha256": "2a675de38d527339e3d5be54abdaf3b05e1be464122958e8251a1906e12d2720"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/old-bb53/tsrx-elapsed-deadline-V1Q0H0/stderr.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/old-bb53/tsrx-elapsed-deadline-V1Q0H0/stderr.bin",
+        "bytes": 3,
+        "sha256": "cd9d2ac2731e30784395ac998220c63a0113103b099ea1eb4149d7f0d94950de"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/old-bb53/tsrx-elapsed-deadline-V1Q0H0/stdout.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/old-bb53/tsrx-elapsed-deadline-V1Q0H0/stdout.bin",
+        "bytes": 3,
+        "sha256": "0fa3e62511779f0398b77cad37b3cc4763bb96253b91fcd61500f8a979ad9920"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/old-bb53/tsrx-elapsed-deadline-gngDRs/direct.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/old-bb53/tsrx-elapsed-deadline-gngDRs/direct.json",
+        "bytes": 205,
+        "sha256": "1c05e0c2b90077eaa7e822c471ab25b19916449ed378e2530087cb6027a785a5"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/old-bb53/tsrx-elapsed-deadline-gngDRs/group.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/old-bb53/tsrx-elapsed-deadline-gngDRs/group.json",
+        "bytes": 414,
+        "sha256": "d4b2cc1491fa8b25d217adb496d896ae1919be66db19c809f1d423618b5607b8"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/old-bb53/tsrx-elapsed-deadline-gngDRs/stderr.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/old-bb53/tsrx-elapsed-deadline-gngDRs/stderr.bin",
+        "bytes": 3,
+        "sha256": "cd9d2ac2731e30784395ac998220c63a0113103b099ea1eb4149d7f0d94950de"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/old-bb53/tsrx-elapsed-deadline-gngDRs/stdout.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/old-bb53/tsrx-elapsed-deadline-gngDRs/stdout.bin",
+        "bytes": 3,
+        "sha256": "0fa3e62511779f0398b77cad37b3cc4763bb96253b91fcd61500f8a979ad9920"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/old-bb53/tsrx-elapsed-deadline-zbyYFX/direct.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/old-bb53/tsrx-elapsed-deadline-zbyYFX/direct.json",
+        "bytes": 205,
+        "sha256": "258b95bbe883dce31f0066f0b6bd9926cb2a3c14f6a89885c51ad9e42a8b8010"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/old-bb53/tsrx-elapsed-deadline-zbyYFX/group.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/old-bb53/tsrx-elapsed-deadline-zbyYFX/group.json",
+        "bytes": 414,
+        "sha256": "7bf7cd68e260f16d9639c18a2f4af648b1617bc184c052b5582b55c2062ad226"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/old-bb53/tsrx-elapsed-deadline-zbyYFX/stderr.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/old-bb53/tsrx-elapsed-deadline-zbyYFX/stderr.bin",
+        "bytes": 3,
+        "sha256": "cd9d2ac2731e30784395ac998220c63a0113103b099ea1eb4149d7f0d94950de"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/old-bb53/tsrx-elapsed-deadline-zbyYFX/stdout.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/old-bb53/tsrx-elapsed-deadline-zbyYFX/stdout.bin",
+        "bytes": 3,
+        "sha256": "0fa3e62511779f0398b77cad37b3cc4763bb96253b91fcd61500f8a979ad9920"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/old-bb53.stderr",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/old-bb53.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/old-bb53.stdout.tap",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/old-bb53.stdout.tap",
+        "bytes": 3052,
+        "sha256": "4d43f3f451a8fb08c6cba04e9eeedb88bcb13f7ea110b1a6d2b1cb50c8cf1374"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/receipt.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/receipt.json",
+        "bytes": 39317,
+        "sha256": "e7f0a620b2c0a52daaaa2ebe4cdbc5eeb26ad8719159c3099bd23ec36097fba9"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/source.diff",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/source.diff",
+        "bytes": 31764,
+        "sha256": "2e89cba4f6601acf80ad1e9249c57f78b106e0d7e73f835cfda01fee0f29d028"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/strict.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/strict.json",
+        "bytes": 1785,
+        "sha256": "6979c641c96dffd7b1803e1408fac48104d33cce44ea369d147eebccea3ae277"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/strict.stderr",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/strict.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-monotonic-deadline-child-20261203/strict.stdout",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-monotonic-deadline-child-20261203/strict.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/committed-21f8-readonly-reconciliation.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/committed-21f8-readonly-reconciliation.json",
+        "bytes": 3886,
+        "sha256": "7fb919dee6b182b5e21d0d74b4a5d5d8b44d3c11661f764fd01cbffe07dc1a6f"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-MzWSvv/raw/guardian-fallback-refusal.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-MzWSvv/raw/guardian-fallback-refusal.json",
+        "bytes": 589,
+        "sha256": "4b793a8ae9efa4e032a200391071cfae440fa09c6474f8d855e150739e8ee289"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-MzWSvv/raw/guardian-launcher.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-MzWSvv/raw/guardian-launcher.json",
+        "bytes": 1636,
+        "sha256": "4ef2ecb5033cb05b47a6a03fecfeec70cabfbf5ff95a436ee8a014e4955859f0"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-MzWSvv/raw/guardian-request.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-MzWSvv/raw/guardian-request.json",
+        "bytes": 1223,
+        "sha256": "cf87fa6a13a0ff6a1d15b6a3533ea7df709a7186630f1cf0e3a3788697900dcd"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-MzWSvv/raw/guardian-stderr.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-MzWSvv/raw/guardian-stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-MzWSvv/raw/guardian-stdout.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-MzWSvv/raw/guardian-stdout.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-MzWSvv/raw/launch-intent.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-MzWSvv/raw/launch-intent.json",
+        "bytes": 2474,
+        "sha256": "1af18717d951bec1867ccb2723c6a0d9e40ad4840771363eebfa9bbec9c925c0"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-MzWSvv/raw/native-outcome.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-MzWSvv/raw/native-outcome.json",
+        "bytes": 89,
+        "sha256": "bd2a09641f3e4f25ff87f39516eeb050cdbc0e27a83eb930be556d102e6c753e"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-MzWSvv/raw/payload-spawn.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-MzWSvv/raw/payload-spawn.json",
+        "bytes": 13,
+        "sha256": "737840dfc97b5b081fc8d6133ed4fae5d55e10d1eed0fb57ac607c2575605c87"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-MzWSvv/raw/stderr.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-MzWSvv/raw/stderr.bin",
+        "bytes": 3,
+        "sha256": "aefc86b6ea655db8a9d47686df9556122d994caa60d7de52b60f17ca07ef3d67"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-MzWSvv/raw/stdout.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-MzWSvv/raw/stdout.bin",
+        "bytes": 3,
+        "sha256": "f9789675a25a87605b0d60387568e25cda7b568653ecdc42e9248588dc70acd5"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-Vi89f4/raw/guardian-fallback-refusal.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-Vi89f4/raw/guardian-fallback-refusal.json",
+        "bytes": 599,
+        "sha256": "9dc3111a8c2279d86eabdeb40e837fd754fff6358b3143149133b7f6e20622de"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-Vi89f4/raw/guardian-launcher.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-Vi89f4/raw/guardian-launcher.json",
+        "bytes": 1602,
+        "sha256": "402c1d6ae5d3b4bad8bb29f3ae35c67347157cc0fd862c7d045c04c2a438e122"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-Vi89f4/raw/guardian-request.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-Vi89f4/raw/guardian-request.json",
+        "bytes": 1223,
+        "sha256": "03c6c5b7190236b78f4d9b44b131503e99feb33f94152646312acfc5099c34a5"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-Vi89f4/raw/guardian-stderr.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-Vi89f4/raw/guardian-stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-Vi89f4/raw/guardian-stdout.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-Vi89f4/raw/guardian-stdout.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-Vi89f4/raw/launch-intent.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-Vi89f4/raw/launch-intent.json",
+        "bytes": 2474,
+        "sha256": "046ee405d3f8ce612503a7e62adf0f9446d8484ad37503abf0af46032a5c598d"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-Vi89f4/raw/native-outcome.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-Vi89f4/raw/native-outcome.json",
+        "bytes": 89,
+        "sha256": "bd2a09641f3e4f25ff87f39516eeb050cdbc0e27a83eb930be556d102e6c753e"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-Vi89f4/raw/payload-spawn.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-Vi89f4/raw/payload-spawn.json",
+        "bytes": 13,
+        "sha256": "d40785857d9d44056e9b8f34fd922bc8539a5f4a8e5e6881bd9ce85e98e4f241"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-Vi89f4/raw/stderr.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-Vi89f4/raw/stderr.bin",
+        "bytes": 3,
+        "sha256": "aefc86b6ea655db8a9d47686df9556122d994caa60d7de52b60f17ca07ef3d67"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-Vi89f4/raw/stdout.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-Vi89f4/raw/stdout.bin",
+        "bytes": 3,
+        "sha256": "f9789675a25a87605b0d60387568e25cda7b568653ecdc42e9248588dc70acd5"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-tTSqgb/raw/guardian-fallback-refusal.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-tTSqgb/raw/guardian-fallback-refusal.json",
+        "bytes": 617,
+        "sha256": "4fb43eee7bd7ed65ad64800c56cfe3f0883a79ac99fe269dbd1b7057d0871bfe"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-tTSqgb/raw/guardian-group-result.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-tTSqgb/raw/guardian-group-result.json",
+        "bytes": 3,
+        "sha256": "b63c6c748b070064da9afd864dfb43bf94fdfccc16e8e168f420551eeda3416f"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-tTSqgb/raw/guardian-launcher.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-tTSqgb/raw/guardian-launcher.json",
+        "bytes": 1602,
+        "sha256": "79bcef51ba5d7f9ffff201a568455ebce95f48b7dda85d908d3bb7acda97a214"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-tTSqgb/raw/guardian-request.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-tTSqgb/raw/guardian-request.json",
+        "bytes": 1223,
+        "sha256": "46a08428d47a23adacbd1c3742da97a0644c00583b6e78e268809af009f73642"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-tTSqgb/raw/guardian-stderr.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-tTSqgb/raw/guardian-stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-tTSqgb/raw/guardian-stdout.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-tTSqgb/raw/guardian-stdout.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-tTSqgb/raw/launch-intent.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-tTSqgb/raw/launch-intent.json",
+        "bytes": 2474,
+        "sha256": "eceef3887c8653e101082ca43c0d9da7c8727a01eea80b618f863739531ee3fd"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-tTSqgb/raw/native-outcome.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-tTSqgb/raw/native-outcome.json",
+        "bytes": 89,
+        "sha256": "bd2a09641f3e4f25ff87f39516eeb050cdbc0e27a83eb930be556d102e6c753e"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-tTSqgb/raw/payload-spawn.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-tTSqgb/raw/payload-spawn.json",
+        "bytes": 13,
+        "sha256": "a2a4151f071ffa8a47dc75b0156e3c38287bcd31109c985f5beffad8ebe1e49a"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-tTSqgb/raw/stderr.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-tTSqgb/raw/stderr.bin",
+        "bytes": 3,
+        "sha256": "aefc86b6ea655db8a9d47686df9556122d994caa60d7de52b60f17ca07ef3d67"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-tTSqgb/raw/stdout.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/final-fixtures/tsrx-capture-fallback-tTSqgb/raw/stdout.bin",
+        "bytes": 3,
+        "sha256": "f9789675a25a87605b0d60387568e25cda7b568653ecdc42e9248588dc70acd5"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final.stderr",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/final.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/final.stdout.tap",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/final.stdout.tap",
+        "bytes": 845,
+        "sha256": "ae8c7c9e6d2b3732df553851717e1caed887070f694b2ea4ee410e50b2840d0c"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/kernel-delta-readonly-review.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/kernel-delta-readonly-review.json",
+        "bytes": 1951,
+        "sha256": "6cfae4d2bf4c3ed7029fa4dfb7ca18caf2d22e09492d0e9189a8835b2d532f04"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-1pn6qv/raw/guardian-fallback-refusal.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-1pn6qv/raw/guardian-fallback-refusal.json",
+        "bytes": 210,
+        "sha256": "cc205c58e705b373f8d28685d64d977bae1b2470ac540fe4bbd3fc28b26f24c9"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-1pn6qv/raw/guardian-launcher.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-1pn6qv/raw/guardian-launcher.json",
+        "bytes": 1621,
+        "sha256": "2ec48a571f2023db768067b9c3ba08cd776e629112ac96b7355f6cfb7f6dcee5"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-1pn6qv/raw/guardian-request.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-1pn6qv/raw/guardian-request.json",
+        "bytes": 1259,
+        "sha256": "b4196aa0852cd75365dfc143f4a39e118062df9529c6f574788b729abee55c44"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-1pn6qv/raw/guardian-stderr.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-1pn6qv/raw/guardian-stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-1pn6qv/raw/guardian-stdout.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-1pn6qv/raw/guardian-stdout.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-1pn6qv/raw/launch-intent.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-1pn6qv/raw/launch-intent.json",
+        "bytes": 2516,
+        "sha256": "b7b7098cf020e4d0b97e8d1dbe68065b5b395e5395df9a4b10cb89f4a68e9e7f"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-1pn6qv/raw/native-outcome.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-1pn6qv/raw/native-outcome.json",
+        "bytes": 89,
+        "sha256": "bd2a09641f3e4f25ff87f39516eeb050cdbc0e27a83eb930be556d102e6c753e"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-1pn6qv/raw/payload-spawn.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-1pn6qv/raw/payload-spawn.json",
+        "bytes": 13,
+        "sha256": "cd316bd6b2e975100d4899c5fa5248a0b4349da00bfc6f9453d7434f6df20474"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-1pn6qv/raw/stderr.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-1pn6qv/raw/stderr.bin",
+        "bytes": 3,
+        "sha256": "aefc86b6ea655db8a9d47686df9556122d994caa60d7de52b60f17ca07ef3d67"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-1pn6qv/raw/stdout.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-1pn6qv/raw/stdout.bin",
+        "bytes": 3,
+        "sha256": "f9789675a25a87605b0d60387568e25cda7b568653ecdc42e9248588dc70acd5"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-6N1fj9/raw/guardian-fallback-refusal.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-6N1fj9/raw/guardian-fallback-refusal.json",
+        "bytes": 210,
+        "sha256": "39cbb2177ff9a2a1259222495c7996bc32bf2484307c9502023d0272aa71feec"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-6N1fj9/raw/guardian-launcher.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-6N1fj9/raw/guardian-launcher.json",
+        "bytes": 1654,
+        "sha256": "a88cfb475bd52a8143e70dae19b0aed832ba0f8db33bb8e30e76846489f29b91"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-6N1fj9/raw/guardian-request.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-6N1fj9/raw/guardian-request.json",
+        "bytes": 1259,
+        "sha256": "47789618914d6e1e472461dc57c0f0d37303dfc60d2d0ad6dac20f666ba29ff9"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-6N1fj9/raw/guardian-stderr.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-6N1fj9/raw/guardian-stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-6N1fj9/raw/guardian-stdout.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-6N1fj9/raw/guardian-stdout.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-6N1fj9/raw/launch-intent.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-6N1fj9/raw/launch-intent.json",
+        "bytes": 2516,
+        "sha256": "56487f16e607d2d3d7c1e92408a1d52ccc5dbce707e3c6e92cca5c577d6aa3c4"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-6N1fj9/raw/native-outcome.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-6N1fj9/raw/native-outcome.json",
+        "bytes": 89,
+        "sha256": "bd2a09641f3e4f25ff87f39516eeb050cdbc0e27a83eb930be556d102e6c753e"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-6N1fj9/raw/payload-spawn.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-6N1fj9/raw/payload-spawn.json",
+        "bytes": 13,
+        "sha256": "d3e2253182147383a026e6a483f134a888087a583b06fce800531d08674eb8e0"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-6N1fj9/raw/stderr.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-6N1fj9/raw/stderr.bin",
+        "bytes": 3,
+        "sha256": "aefc86b6ea655db8a9d47686df9556122d994caa60d7de52b60f17ca07ef3d67"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-6N1fj9/raw/stdout.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-6N1fj9/raw/stdout.bin",
+        "bytes": 3,
+        "sha256": "f9789675a25a87605b0d60387568e25cda7b568653ecdc42e9248588dc70acd5"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-7PsXCs/raw/guardian-group-result.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-7PsXCs/raw/guardian-group-result.json",
+        "bytes": 3,
+        "sha256": "b63c6c748b070064da9afd864dfb43bf94fdfccc16e8e168f420551eeda3416f"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-7PsXCs/raw/guardian-launcher.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-7PsXCs/raw/guardian-launcher.json",
+        "bytes": 1620,
+        "sha256": "c08be10c94767135a65d258f76bd9b031d898d13c19b2aef30133349c1dc090b"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-7PsXCs/raw/guardian-request.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-7PsXCs/raw/guardian-request.json",
+        "bytes": 1259,
+        "sha256": "da4aea754049d3634d63393e098212c5269e2d26e159ae80d0fcc2df69b59507"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-7PsXCs/raw/guardian-stderr.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-7PsXCs/raw/guardian-stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-7PsXCs/raw/guardian-stdout.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-7PsXCs/raw/guardian-stdout.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-7PsXCs/raw/launch-intent.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-7PsXCs/raw/launch-intent.json",
+        "bytes": 2516,
+        "sha256": "f5a872485d8d1d592084fca0fccb7350b28b82080349f4f04601f3bb215bca18"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-7PsXCs/raw/native-outcome.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-7PsXCs/raw/native-outcome.json",
+        "bytes": 89,
+        "sha256": "bd2a09641f3e4f25ff87f39516eeb050cdbc0e27a83eb930be556d102e6c753e"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-7PsXCs/raw/payload-spawn.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-7PsXCs/raw/payload-spawn.json",
+        "bytes": 13,
+        "sha256": "ea4bc383423fdf975ed8336971a08fa4d4d084d76e51346205e93a07a1797959"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-7PsXCs/raw/stderr.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-7PsXCs/raw/stderr.bin",
+        "bytes": 3,
+        "sha256": "aefc86b6ea655db8a9d47686df9556122d994caa60d7de52b60f17ca07ef3d67"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-7PsXCs/raw/stdout.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/predecessor-fixtures/tsrx-capture-fallback-7PsXCs/raw/stdout.bin",
+        "bytes": 3,
+        "sha256": "f9789675a25a87605b0d60387568e25cda7b568653ecdc42e9248588dc70acd5"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor.stderr",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/predecessor.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/predecessor.stdout.tap",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/predecessor.stdout.tap",
+        "bytes": 3542,
+        "sha256": "6e06e0878254f4a40e5c19ddbfd28b7564ab7e8e88a3d8c2fd00f5024126e807"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/receipt.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/receipt.json",
+        "bytes": 15493,
+        "sha256": "e5f18a6c664d5dea9157dab1a03c74708efdaab545f107dc154e53674400236b"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/reconcile-21f8.mjs",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/reconcile-21f8.mjs",
+        "bytes": 7306,
+        "sha256": "24fdf73fa831bea31fb44d6b8b8e84f5a5b4b9f84144fbaec622a4d3441e9206"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99496L/raw/guardian-fallback-refusal.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99496L/raw/guardian-fallback-refusal.json",
+        "bytes": 626,
+        "sha256": "48006c6abf823c83f38f22ba0a83e782ed0ebe9131ebdd534fc0ed524dd9ad7c"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99496L/raw/guardian-group-result.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99496L/raw/guardian-group-result.json",
+        "bytes": 3,
+        "sha256": "b63c6c748b070064da9afd864dfb43bf94fdfccc16e8e168f420551eeda3416f"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99496L/raw/guardian-launcher.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99496L/raw/guardian-launcher.json",
+        "bytes": 1611,
+        "sha256": "f92fe41782d7b205845498d176553424a6ba134757217440d0dcba5f0604cf05"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99496L/raw/guardian-request.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99496L/raw/guardian-request.json",
+        "bytes": 1241,
+        "sha256": "a508c84cdf8a81ea3246ec4a84b7cfaf9a910dab2b62b5cf8cedbca7734c55c4"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99496L/raw/guardian-stderr.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99496L/raw/guardian-stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99496L/raw/guardian-stdout.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99496L/raw/guardian-stdout.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99496L/raw/launch-intent.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99496L/raw/launch-intent.json",
+        "bytes": 2495,
+        "sha256": "da047392749c0b478105154f4976b40b67008099f4dc40df43b71b18dea23d33"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99496L/raw/native-outcome.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99496L/raw/native-outcome.json",
+        "bytes": 89,
+        "sha256": "bd2a09641f3e4f25ff87f39516eeb050cdbc0e27a83eb930be556d102e6c753e"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99496L/raw/payload-spawn.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99496L/raw/payload-spawn.json",
+        "bytes": 13,
+        "sha256": "d4fc19fc5daf2cdca9ef5b5955d9bd86d5a356a8f14abcee983758fb523ddfab"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99496L/raw/stderr.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99496L/raw/stderr.bin",
+        "bytes": 3,
+        "sha256": "aefc86b6ea655db8a9d47686df9556122d994caa60d7de52b60f17ca07ef3d67"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99496L/raw/stdout.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99496L/raw/stdout.bin",
+        "bytes": 3,
+        "sha256": "f9789675a25a87605b0d60387568e25cda7b568653ecdc42e9248588dc70acd5"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99x9yY/raw/guardian-fallback-refusal.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99x9yY/raw/guardian-fallback-refusal.json",
+        "bytes": 598,
+        "sha256": "edc231f81b15d7996e6399c78982aab1718f69b7d395bcc8dc21b1ed67469748"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99x9yY/raw/guardian-launcher.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99x9yY/raw/guardian-launcher.json",
+        "bytes": 1645,
+        "sha256": "724ffb684719a56d4d9348fd8bb0d60dbbf58dae18961d6b4a5b8d9253842341"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99x9yY/raw/guardian-request.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99x9yY/raw/guardian-request.json",
+        "bytes": 1241,
+        "sha256": "98188f49ed40de965222a8c630427c8bde611e7444db1065937a2bc2c3c0fc76"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99x9yY/raw/guardian-stderr.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99x9yY/raw/guardian-stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99x9yY/raw/guardian-stdout.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99x9yY/raw/guardian-stdout.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99x9yY/raw/launch-intent.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99x9yY/raw/launch-intent.json",
+        "bytes": 2495,
+        "sha256": "f03c5a5a8d92a7e2e81aedc9b0f9a7f75ea4ed087e5697fa100ec0833e46abcd"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99x9yY/raw/native-outcome.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99x9yY/raw/native-outcome.json",
+        "bytes": 89,
+        "sha256": "bd2a09641f3e4f25ff87f39516eeb050cdbc0e27a83eb930be556d102e6c753e"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99x9yY/raw/payload-spawn.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99x9yY/raw/payload-spawn.json",
+        "bytes": 13,
+        "sha256": "286d1939500888ba4501a4d9219f5d423cadd4541991555f46e5ef781a8d54ee"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99x9yY/raw/stderr.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99x9yY/raw/stderr.bin",
+        "bytes": 3,
+        "sha256": "aefc86b6ea655db8a9d47686df9556122d994caa60d7de52b60f17ca07ef3d67"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99x9yY/raw/stdout.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-99x9yY/raw/stdout.bin",
+        "bytes": 3,
+        "sha256": "f9789675a25a87605b0d60387568e25cda7b568653ecdc42e9248588dc70acd5"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-SADuA5/raw/guardian-fallback-refusal.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-SADuA5/raw/guardian-fallback-refusal.json",
+        "bytes": 608,
+        "sha256": "53f2fdf141299610e0f98571099e9a47c627f416580ec7f062dfb0a85c4da50a"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-SADuA5/raw/guardian-launcher.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-SADuA5/raw/guardian-launcher.json",
+        "bytes": 1611,
+        "sha256": "f956b10961d2936fc6257f16c89b7826ee642f08b2efa6f9070cedb15fb61a8d"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-SADuA5/raw/guardian-request.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-SADuA5/raw/guardian-request.json",
+        "bytes": 1241,
+        "sha256": "9be258cdcce53167264996ed127bd3fd0427e5192dfdaa2a49f99b11b090939b"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-SADuA5/raw/guardian-stderr.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-SADuA5/raw/guardian-stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-SADuA5/raw/guardian-stdout.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-SADuA5/raw/guardian-stdout.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-SADuA5/raw/launch-intent.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-SADuA5/raw/launch-intent.json",
+        "bytes": 2495,
+        "sha256": "1eecd4a05d9cba2bbccc3976b367d9245ac8ed1ddb30ae9ad408e95d12b45394"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-SADuA5/raw/native-outcome.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-SADuA5/raw/native-outcome.json",
+        "bytes": 89,
+        "sha256": "bd2a09641f3e4f25ff87f39516eeb050cdbc0e27a83eb930be556d102e6c753e"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-SADuA5/raw/payload-spawn.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-SADuA5/raw/payload-spawn.json",
+        "bytes": 13,
+        "sha256": "21250d8c01e02c6475f3553b8d9931d3d7bc0a26905d5e535b0c802498751ce4"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-SADuA5/raw/stderr.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-SADuA5/raw/stderr.bin",
+        "bytes": 3,
+        "sha256": "aefc86b6ea655db8a9d47686df9556122d994caa60d7de52b60f17ca07ef3d67"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-SADuA5/raw/stdout.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/repaired-fixtures/tsrx-capture-fallback-SADuA5/raw/stdout.bin",
+        "bytes": 3,
+        "sha256": "f9789675a25a87605b0d60387568e25cda7b568653ecdc42e9248588dc70acd5"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/repaired.stderr",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/repaired.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/repaired.stdout.tap",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/repaired.stdout.tap",
+        "bytes": 1303,
+        "sha256": "7947523d6fe8f39fd5629db1a5476f57bdd1e2a596c3254e93992645f7172018"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/strict-final.log",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/strict-final.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-capture-fallback-repair-20261203/strict.log",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-capture-fallback-repair-20261203/strict.log",
+        "bytes": 227,
+        "sha256": "7ae664d8f33e278fa8813965be3a1eec21a8b8b3969a092b0a4eaeb7952ce623"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/controls.stderr",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/controls.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/controls.stdout.tap",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/controls.stdout.tap",
+        "bytes": 932,
+        "sha256": "f3ebcba72efaa4391c17f33e37b044352206e941a05242410ee8f7267058b013"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-1p6m6W/budget.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-1p6m6W/budget.json",
+        "bytes": 44,
+        "sha256": "2ecb1a9edd7fe5390106fe3e5ac3285cd27b826fed2387163e83a2e43aca460b"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-1p6m6W/external/secret",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-1p6m6W/external/secret",
+        "bytes": 14,
+        "sha256": "d4a7bc5d4647cf39b8dc662f4d6575ddbfc5ad2c252db628917759641aefdf41"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-1p6m6W/recovered/tsrx-cli-evidence/z-readable",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-1p6m6W/recovered/tsrx-cli-evidence/z-readable",
+        "bytes": 16,
+        "sha256": "ae17a35a4c41bd9aebd3ee303ab85eba31d6370d1434e49a3de841fe2782f313"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-1p6m6W/tsrx-cli-evidence/z-readable",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-1p6m6W/tsrx-cli-evidence/z-readable",
+        "bytes": 16,
+        "sha256": "ae17a35a4c41bd9aebd3ee303ab85eba31d6370d1434e49a3de841fe2782f313"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-i9QaGz/budget.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-i9QaGz/budget.json",
+        "bytes": 44,
+        "sha256": "69b71038ddfe14234a8df81672a9ed6e9a312f09dda612a58fd088491d6a4d85"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-i9QaGz/tsrx-cli-evidence/raw-status.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-i9QaGz/tsrx-cli-evidence/raw-status.json",
+        "bytes": 12,
+        "sha256": "1eaca4b978c7d712c3f7bb4a26bda7a7e4d8d8de7ba20386d1ff856f9562c323"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/budget.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/budget.json",
+        "bytes": 44,
+        "sha256": "439d085f62bf4a4b9e24cff6944ac597875a6013b5ec4e9c39f954cd6cd8f3ea"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/evidence.tgz",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/evidence.tgz",
+        "bytes": 2603,
+        "sha256": "f6927b8a2bc2da125cf2fadf5053e01e1e67f1b51e65b125c07c39733b6f4f15"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/archive-intent.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/archive-intent.json",
+        "bytes": 490,
+        "sha256": "b94e1c22c1fd37bdcf4cca77859a358ea9c57152453792bb585c331d7ced52b5"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/cache-roots/773f178ad3391fbf842e0371ca6c11f4716d8311fb43778c2a2083f7cd3fdecb.tgz",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/cache-roots/773f178ad3391fbf842e0371ca6c11f4716d8311fb43778c2a2083f7cd3fdecb.tgz",
+        "bytes": 681,
+        "sha256": "83642b3da6abc2e91c44228821ed602ef771148a0d738c77a8fb5ef905cdde76"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/cache-roots/773f178ad3391fbf842e0371ca6c11f4716d8311fb43778c2a2083f7cd3fdecb.tgz.origin.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/cache-roots/773f178ad3391fbf842e0371ca6c11f4716d8311fb43778c2a2083f7cd3fdecb.tgz.origin.json",
+        "bytes": 503,
+        "sha256": "58b52983e0ef144de694d8418726dc82cf660d5f99ec79b7995d38eaf93421f0"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/commands/00000/group.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/commands/00000/group.json",
+        "bytes": 517,
+        "sha256": "2a8af369bab29c44b138cae3e951190b50bc41667cd1e42679b32a6092fc063d"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/commands/00000/intent.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/commands/00000/intent.json",
+        "bytes": 569,
+        "sha256": "b3763427cee63f400bc9b94bd7584972010cc46043aaa6e89e85d6ca0daff470"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/commands/00000/outcome.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/commands/00000/outcome.json",
+        "bytes": 808,
+        "sha256": "2e76dc1fb233b716d54337019f2aa95f5e171f1969a243b9bd5ca4ecc832d920"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/commands/00000/spawn.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/commands/00000/spawn.json",
+        "bytes": 46,
+        "sha256": "f89531ddd1a5a9efd2011e2d116d301cc428a538fd61ce3bffe714ff84ba897b"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/commands/00000/stderr.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/commands/00000/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/commands/00000/stdout.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/commands/00000/stdout.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/commands/00001/group.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/commands/00001/group.json",
+        "bytes": 517,
+        "sha256": "0535e3b22c6acb44e7c0c0124b485b7724fb31624ccf65dc649937a43fbbdcac"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/commands/00001/intent.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/commands/00001/intent.json",
+        "bytes": 443,
+        "sha256": "91b54b5d377690374ed7c499a2d953b590b534420949c6c5cb336af7619c312c"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/commands/00001/outcome.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/commands/00001/outcome.json",
+        "bytes": 682,
+        "sha256": "da5ccd29a93dbb3de2ee5b7a7cdf925e6486f2641cfd033d16e1feb8edfe0a73"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/commands/00001/spawn.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/commands/00001/spawn.json",
+        "bytes": 46,
+        "sha256": "898eeb47efc3dd60e67d9f0e9c891f4e4bfc86a96b95ef1a4b97faf3b765d92b"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/commands/00001/stderr.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/commands/00001/stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/commands/00001/stdout.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/commands/00001/stdout.bin",
+        "bytes": 263,
+        "sha256": "3de266eae8d2f3ee3745cf921a9870b4bb990df5475b76b10f523d70bee951d5"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/commands/00002/group.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/commands/00002/group.json",
+        "bytes": 517,
+        "sha256": "2babab03cfc5a7b25527bed22ea0030f06012b428afe7ea3166b36caff1ff249"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/commands/00002/intent.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/commands/00002/intent.json",
+        "bytes": 443,
+        "sha256": "b316d88e2f4314d57bcc82af3179df736992431fab6cdc4ae17669d492290524"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/commands/00002/outcome.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/commands/00002/outcome.json",
+        "bytes": 682,
+        "sha256": "2f921497079a254e3914261b8e29ca45382cf67843d2bd207287c123f1d94457"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/commands/00002/spawn.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/commands/00002/spawn.json",
+        "bytes": 46,
+        "sha256": "4c4516e30f5c966fb26393a29c006476784de7b7f9aa63e0f0688d7a6f0df5eb"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/commands/00002/stderr.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/commands/00002/stderr.bin",
+        "bytes": 100,
+        "sha256": "fd6ec292f5aead3a8d8af816dd3b4b8f369e473ebfa4cef03e5cce54c9202e7b"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/commands/00002/stdout.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/commands/00002/stdout.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/control-partial-list.stderr.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/control-partial-list.stderr.bin",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/control-partial-list.stdout.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/control-partial-list.stdout.bin",
+        "bytes": 558,
+        "sha256": "79290f2b03e24d61ea4d97bed93e046d5a5c1bef0b38a6bc4589719f324c23a8"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/control-result.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/control-result.json",
+        "bytes": 847,
+        "sha256": "7072495f26d8673b1f202b9991092e749202b3ee350000f52d6ee4c7fbf21b5e"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/first-step-budget.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/first-step-budget.bin",
+        "bytes": 44,
+        "sha256": "439d085f62bf4a4b9e24cff6944ac597875a6013b5ec4e9c39f954cd6cd8f3ea"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/package-result.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/package-result.json",
+        "bytes": 608,
+        "sha256": "712422f0cf04cf2ebf0804682cf782aedbd1139e482f98bec439ade267c1bcbb"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence/.vize-buildinfo/native-raw.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence/.vize-buildinfo/native-raw.bin",
+        "bytes": 4,
+        "sha256": "f8c9750ee41d76a6dc25fa2219c40a4f55430e35798a8c55be86e3ddf831f4aa"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence/owner/cache-lifecycle/773f178ad3391fbf842e0371ca6c11f4716d8311fb43778c2a2083f7cd3fdecb.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence/owner/cache-lifecycle/773f178ad3391fbf842e0371ca6c11f4716d8311fb43778c2a2083f7cd3fdecb.json",
+        "bytes": 1278,
+        "sha256": "460cee0ff02376c305b2115e414033af5923b9bc41c1f71e8bc3e32e59d6721a"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence/z-later-status.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence/z-later-status.json",
+        "bytes": 31,
+        "sha256": "e94eb48692e963a3bb44a54a1dc6b11b27a47b86f4ba3491247f9f323d796166"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence/z-later-stdout.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence/z-later-stdout.bin",
+        "bytes": 3,
+        "sha256": "0fa3e62511779f0398b77cad37b3cc4763bb96253b91fcd61500f8a979ad9920"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback.json",
+        "bytes": 41331,
+        "sha256": "04026b87ac00ad4b5b41fc8dd96e31d4a4f66249596c4b7363621018e5732ab2"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/rescue-summary.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/rescue-summary.json",
+        "bytes": 228,
+        "sha256": "f86d7389b200ec6542ce160c248e23fd30914182a2924301fac494ebd1bca9e3"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/strict-package-failure.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/strict-package-failure.json",
+        "bytes": 281,
+        "sha256": "7b9f6bcba8b44b54677fc4c694def761dac051bebcb232832039296b7f616349"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/.vize-buildinfo/native-raw.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/.vize-buildinfo/native-raw.bin",
+        "bytes": 4,
+        "sha256": "f8c9750ee41d76a6dc25fa2219c40a4f55430e35798a8c55be86e3ddf831f4aa"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/owner/cache-lifecycle/773f178ad3391fbf842e0371ca6c11f4716d8311fb43778c2a2083f7cd3fdecb.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/owner/cache-lifecycle/773f178ad3391fbf842e0371ca6c11f4716d8311fb43778c2a2083f7cd3fdecb.json",
+        "bytes": 1278,
+        "sha256": "460cee0ff02376c305b2115e414033af5923b9bc41c1f71e8bc3e32e59d6721a"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/z-later-status.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/z-later-status.json",
+        "bytes": 31,
+        "sha256": "e94eb48692e963a3bb44a54a1dc6b11b27a47b86f4ba3491247f9f323d796166"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/z-later-stdout.bin",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/z-later-stdout.bin",
+        "bytes": 3,
+        "sha256": "0fa3e62511779f0398b77cad37b3cc4763bb96253b91fcd61500f8a979ad9920"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/pinned-upload-artifact-action.yml",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/pinned-upload-artifact-action.yml",
+        "bytes": 3603,
+        "sha256": "c5979822866a72362e609844b6ebe77d4b7e759af68cc1c2c425dcf51481fab4"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/receipt.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/receipt.json",
+        "bytes": 4723,
+        "sha256": "74bc04e7eefefe688286fa166f442d00f815b7eac170f6c50c7fa10528a71dad"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/source.diff",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/source.diff",
+        "bytes": 6359,
+        "sha256": "af4e6f8cca2cefa198c12aee0bb07393ca08f4be9d2797c59e8a5d457bb6026d"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/strict.log",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/strict.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-outcome-archive-alias-child-20261203/local102.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-outcome-archive-alias-child-20261203/local102.json",
+        "bytes": 855,
+        "sha256": "2089de09a106bf0d3c9061917068a93378c6bd6147627eccdc02136a32ea649e"
+      },
+      {
+        "source": "/tmp/vize-tsrx-outcome-archive-alias-child-20261203/local102.stderr",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-outcome-archive-alias-child-20261203/local102.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-outcome-archive-alias-child-20261203/local102.stdout.tap",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-outcome-archive-alias-child-20261203/local102.stdout.tap",
+        "bytes": 23345,
+        "sha256": "746d92d4e7f5d2f42d98fae2a2f76a9b982cdb4d57278074d32970cb72fbc817"
+      },
+      {
+        "source": "/tmp/vize-tsrx-outcome-archive-alias-child-20261203/names.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-outcome-archive-alias-child-20261203/names.json",
+        "bytes": 1539,
+        "sha256": "93d8ce2bf0ac69349777efa119c50121f265c00e46b166ad801c473585bebaa5"
+      },
+      {
+        "source": "/tmp/vize-tsrx-outcome-archive-alias-child-20261203/receipt.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-outcome-archive-alias-child-20261203/receipt.json",
+        "bytes": 37943,
+        "sha256": "4dd61253456532b7221eec0642ad92369b71119ad7b0ba2af98292a4fe808846"
+      },
+      {
+        "source": "/tmp/vize-tsrx-outcome-archive-alias-child-20261203/source.diff",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-outcome-archive-alias-child-20261203/source.diff",
+        "bytes": 49159,
+        "sha256": "fb550e3a8987bf0884a9d828ff0f46eaacbd0cfc37c252e87f7c312da0cb9780"
+      },
+      {
+        "source": "/tmp/vize-tsrx-outcome-archive-alias-child-20261203/strict.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-outcome-archive-alias-child-20261203/strict.json",
+        "bytes": 1685,
+        "sha256": "9b3c22e39852fa958dd34d81fc3c8729876be103e8c5cfde6e058f95a312f3cc"
+      },
+      {
+        "source": "/tmp/vize-tsrx-outcome-archive-alias-child-20261203/strict.stderr",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-outcome-archive-alias-child-20261203/strict.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-outcome-archive-alias-child-20261203/strict.stdout",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-outcome-archive-alias-child-20261203/strict.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-single-native-utf8-child-20261203/evidence/tsrx-utf8-native-e2SVke/VIZE_CANON_CACHE_ROOT/00.receipt.tsbuildinfo",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-single-native-utf8-child-20261203/evidence/tsrx-utf8-native-e2SVke/VIZE_CANON_CACHE_ROOT/00.receipt.tsbuildinfo",
+        "bytes": 11,
+        "sha256": "d37c911bf9c4b9be6ea47525b0eb3681a6c6b8a25c0b77cddfb3db48321e2287"
+      },
+      {
+        "source": "/tmp/vize-tsrx-single-native-utf8-child-20261203/evidence/tsrx-utf8-native-e2SVke/VIZE_CANON_CACHE_ROOT/01.receipt.tsbuildinfo",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-single-native-utf8-child-20261203/evidence/tsrx-utf8-native-e2SVke/VIZE_CANON_CACHE_ROOT/01.receipt.tsbuildinfo",
+        "bytes": 32,
+        "sha256": "c46f0be4f529c5698c026c2b4e0af53d4755e950b5a8b7e9366fccac6a171490"
+      },
+      {
+        "source": "/tmp/vize-tsrx-single-native-utf8-child-20261203/evidence/tsrx-utf8-native-e2SVke/native-cache-retention.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-single-native-utf8-child-20261203/evidence/tsrx-utf8-native-e2SVke/native-cache-retention.json",
+        "bytes": 827,
+        "sha256": "2fe7f25e6c104ace062c8443b2e9c2e4d05ba35e19f47f02dd8bfdae6b38d530"
+      },
+      {
+        "source": "/tmp/vize-tsrx-single-native-utf8-child-20261203/evidence/tsrx-utf8-native-e2SVke/owner/cache-lifecycle/3a68d65b536a478f968b1bfd81b4e2f5a658c30ea37786eee4a469e25683833b.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-single-native-utf8-child-20261203/evidence/tsrx-utf8-native-e2SVke/owner/cache-lifecycle/3a68d65b536a478f968b1bfd81b4e2f5a658c30ea37786eee4a469e25683833b.json",
+        "bytes": 1262,
+        "sha256": "81b2b1c215e1638d9f57d88bf7a4fabdf4800c18529198a14ba922868bc3be3b"
+      },
+      {
+        "source": "/tmp/vize-tsrx-single-native-utf8-child-20261203/evidence/tsrx-utf8-native-e2SVke/raw-cache-snapshot.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-single-native-utf8-child-20261203/evidence/tsrx-utf8-native-e2SVke/raw-cache-snapshot.json",
+        "bytes": 3883,
+        "sha256": "1b1ee03d98e8bc0203332e246ce839819a902578d1094de7fb8d6a29485762bb"
+      },
+      {
+        "source": "/tmp/vize-tsrx-single-native-utf8-child-20261203/local88.stderr",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-single-native-utf8-child-20261203/local88.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-single-native-utf8-child-20261203/local88.stdout.tap",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-single-native-utf8-child-20261203/local88.stdout.tap",
+        "bytes": 19724,
+        "sha256": "414365f896d80c8a9091994feb4f67472e43f0841b2ca3bd93ec5b8b8655293f"
+      },
+      {
+        "source": "/tmp/vize-tsrx-single-native-utf8-child-20261203/receipt.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-single-native-utf8-child-20261203/receipt.json",
+        "bytes": 3594,
+        "sha256": "b27a01c9bd5536b82d36d6a6594466b1ebf1fd92093cadefbed1ea5eb12ed8c9"
+      },
+      {
+        "source": "/tmp/vize-tsrx-single-native-utf8-child-20261203/source.diff",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-single-native-utf8-child-20261203/source.diff",
+        "bytes": 1939,
+        "sha256": "6ef95f45b7add4189e96b5cee9bdfcc185c8cf28986f5c564f608327cbe3e644"
+      },
+      {
+        "source": "/tmp/vize-tsrx-single-native-utf8-child-20261203/strict.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-single-native-utf8-child-20261203/strict.json",
+        "bytes": 1646,
+        "sha256": "e3d3c707304fd6c9fd66af93484ee50733a33264e77980f29b26a17718fb9f8f"
+      },
+      {
+        "source": "/tmp/vize-tsrx-single-native-utf8-child-20261203/strict.stderr",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-single-native-utf8-child-20261203/strict.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-single-native-utf8-child-20261203/strict.stdout",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-single-native-utf8-child-20261203/strict.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-single-native-utf8-child-20261203/target.stderr",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-single-native-utf8-child-20261203/target.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-single-native-utf8-child-20261203/target.stdout.tap",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-single-native-utf8-child-20261203/target.stdout.tap",
+        "bytes": 359,
+        "sha256": "0b3417ae731be57e0c567681ee41a35e34d5c0b551edda1ca67b62d7477f76e0"
+      },
+      {
+        "source": "/tmp/vize-tsrx-whole-source-review-2bef-20261203/native-utf8-single-error.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-whole-source-review-2bef-20261203/native-utf8-single-error.json",
+        "bytes": 574,
+        "sha256": "572d03db65bf5c7686a2c4ce80b4faf3a28fe907b9b4adea835aa06bf26bd488"
+      },
+      {
+        "source": "/tmp/vize-tsrx-whole-source-review-2bef-20261203/native-utf8-single-error.stderr.log",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-whole-source-review-2bef-20261203/native-utf8-single-error.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-whole-source-review-2bef-20261203/native-utf8-single-error.stdout.log",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-whole-source-review-2bef-20261203/native-utf8-single-error.stdout.log",
+        "bytes": 2261,
+        "sha256": "d992ce9e9f3ed68f113f4ed711b9a059cbc130ca80fc9093f6b76002bc180aea"
+      },
+      {
+        "source": "/tmp/vize-tsrx-whole-source-review-2bef-20261203/source-closure-checks.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-whole-source-review-2bef-20261203/source-closure-checks.json",
+        "bytes": 17760,
+        "sha256": "23f5e7aa1dd23fe5073382bd4357bc07824f3c567f58b80478c757449ff2b2d6"
+      },
+      {
+        "source": "/tmp/vize-tsrx-whole-source-review-2bef-20261203/symlink-policy-control.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-whole-source-review-2bef-20261203/symlink-policy-control.json",
+        "bytes": 495,
+        "sha256": "c653c05588bc4f137f5585961e852816c76b3b569f04f5da6a08ecbc20bb23f4"
+      },
+      {
+        "source": "/tmp/vize-tsrx-whole-source-review-2bef-20261203/symlink-policy-control.stderr.log",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-whole-source-review-2bef-20261203/symlink-policy-control.stderr.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-whole-source-review-2bef-20261203/symlink-policy-control.stdout.log",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-whole-source-review-2bef-20261203/symlink-policy-control.stdout.log",
+        "bytes": 217,
+        "sha256": "71770383dee10444a274a5d669099f016a236cc425ad7ae40f3df25cc712d547"
+      },
+      {
+        "source": "/tmp/vize-tsrx-whole-source-review-2bef-20261203/whole-review.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-whole-source-review-2bef-20261203/whole-review.json",
+        "bytes": 18254,
+        "sha256": "643e141382c77b9fbfd3ea9b6cfdecb3efa3c83e77850ff5294390402f625add"
+      },
+      {
+        "source": "/tmp/vize-tsrx-nonauthored-final-delta-review-20261203/55e-checks.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-nonauthored-final-delta-review-20261203/55e-checks.json",
+        "bytes": 1241,
+        "sha256": "fe459bd27ab2f260c70104f359de05b6f2d110f805d7140e3dbc9ac8a51233ea"
+      },
+      {
+        "source": "/tmp/vize-tsrx-nonauthored-final-delta-review-20261203/bb53-closure-checks.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-nonauthored-final-delta-review-20261203/bb53-closure-checks.json",
+        "bytes": 19296,
+        "sha256": "f2cf64ca94a218af691b400482fc1318d164fc39ffd8b357e1e2bb39486238f1"
+      },
+      {
+        "source": "/tmp/vize-tsrx-nonauthored-final-delta-review-20261203/receipt.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-nonauthored-final-delta-review-20261203/receipt.json",
+        "bytes": 24333,
+        "sha256": "f942b181492c417eb787363d7db4a84ae57ccb91518fcfaa84fe185ed17c44d6"
+      },
+      {
+        "source": "/tmp/vize-tsrx-21f8-one-full-campaign-20261203/push-intent.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-21f8-one-full-campaign-20261203/push-intent.json",
+        "bytes": 255,
+        "sha256": "28afd35349633731a74ad214326fe12ce1c835b514e514db8aae101c0bc70f7e"
+      },
+      {
+        "source": "/tmp/vize-tsrx-21f8-one-full-campaign-20261203/push-result.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-21f8-one-full-campaign-20261203/push-result.json",
+        "bytes": 234,
+        "sha256": "ed1dc6b7fd14b59c1918d3cc9ffba48ff35f3848f180658d2fcfdfc991925e15"
+      },
+      {
+        "source": "/tmp/vize-tsrx-21f8-one-full-campaign-20261203/push.stderr",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-21f8-one-full-campaign-20261203/push.stderr",
+        "bytes": 395,
+        "sha256": "11015d236bf480539c4edd4412e00938ede23aa89273234df88044383408e158"
+      },
+      {
+        "source": "/tmp/vize-tsrx-21f8-one-full-campaign-20261203/push.stdout",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-21f8-one-full-campaign-20261203/push.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-46944621401-cli-ci-opt-job.log",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/original-46944621401/vize-tsrx-46944621401-cli-ci-opt-job.log",
+        "bytes": 107470,
+        "sha256": "fe43d199c563a24fe5fee95554a6d86b4ef7b88af7615e731644af07dfd44871"
+      },
+      {
+        "source": "/tmp/vize-tsrx-46944621401-cli-release-job.log",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/original-46944621401/vize-tsrx-46944621401-cli-release-job.log",
+        "bytes": 106699,
+        "sha256": "0a25ea8dad3bb4268ea890aa978e10cd4946e0e23e75d973c413f79d6a171edd"
+      },
+      {
+        "source": "/tmp/vize-tsrx-46944621401-final-status.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/original-46944621401/vize-tsrx-46944621401-final-status.json",
+        "bytes": 14189,
+        "sha256": "73ec2dfc1761d237fb68d7a35dc1d8cc31433f74bc1c4048aca81c60fdc2a575"
+      },
+      {
+        "source": "/tmp/vize-tsrx-46944621401-functional-report.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/original-46944621401/vize-tsrx-46944621401-functional-report.json",
+        "bytes": 29790,
+        "sha256": "3aa5121a4ed59a1f9d1d760a4ba3b3be1d72e197c04d90180a3691d0c98d106f"
+      },
+      {
+        "source": "/tmp/vize-tsrx-46944621401-library-job.log",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/original-46944621401/vize-tsrx-46944621401-library-job.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "source": "/tmp/vize-tsrx-ciopt-base-collect-46944621401.asm",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/original-46944621401/vize-tsrx-ciopt-base-collect-46944621401.asm",
+        "bytes": 8168,
+        "sha256": "179dfe7e39c63520d55f2ced962edcf98b894752798d9985a1b94a7c4d2fcedc"
+      },
+      {
+        "source": "/tmp/vize-tsrx-ciopt-base-module-46944621401.asm",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/original-46944621401/vize-tsrx-ciopt-base-module-46944621401.asm",
+        "bytes": 121786,
+        "sha256": "1e7a7484ab324dc3ca4d91c53266faadf05d2aa577e0b655820929cced3878d8"
+      },
+      {
+        "source": "/tmp/vize-tsrx-ciopt-disassembly-46944621401.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/original-46944621401/vize-tsrx-ciopt-disassembly-46944621401.json",
+        "bytes": 739,
+        "sha256": "f366f6829e7bac03c5c2af2d9a77864532b351a5d83ea6126cd5f855afe50717"
+      },
+      {
+        "source": "/tmp/vize-tsrx-ciopt-head-collect-46944621401.asm",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/original-46944621401/vize-tsrx-ciopt-head-collect-46944621401.asm",
+        "bytes": 8347,
+        "sha256": "d51cbb072d6b7b8a3af3e1ffb2655571fccbe829c366f737fda0e8e8fbd664a4"
+      },
+      {
+        "source": "/tmp/vize-tsrx-ciopt-head-module-46944621401.asm",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/original-46944621401/vize-tsrx-ciopt-head-module-46944621401.asm",
+        "bytes": 125369,
+        "sha256": "22c75e3fc87a1594297ff4f7111ca8e8820c4db505c81dd2f716f192c4df824a"
+      },
+      {
+        "source": "/tmp/vize-tsrx-full-46944621401-initial-status.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/original-46944621401/vize-tsrx-full-46944621401-initial-status.json",
+        "bytes": 12359,
+        "sha256": "70c5656f36561923412e757841891801993478b30a21545662dac0185a306b28"
+      },
+      {
+        "source": "/tmp/vize-tsrx-full-46944621401-queued-1922-status.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/original-46944621401/vize-tsrx-full-46944621401-queued-1922-status.json",
+        "bytes": 12359,
+        "sha256": "70c5656f36561923412e757841891801993478b30a21545662dac0185a306b28"
+      },
+      {
+        "source": "/tmp/vize-tsrx-library-46944621401-ci-opt-report.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/original-46944621401/vize-tsrx-library-46944621401-ci-opt-report.json",
+        "bytes": 62061,
+        "sha256": "b74a64ea4062653d9f68bbe7aa58f713424b15d16c1f8553dd968b37ace577d4"
+      },
+      {
+        "source": "/tmp/vize-tsrx-library-46944621401-custody-audit.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/original-46944621401/vize-tsrx-library-46944621401-custody-audit.json",
+        "bytes": 6496,
+        "sha256": "d25ba2b4fe0656a7b5222fc03cd7789a721daea2dc1156bd57144b9d55ba2e9c"
+      },
+      {
+        "source": "/tmp/vize-tsrx-library-46944621401-release-report.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/original-46944621401/vize-tsrx-library-46944621401-release-report.json",
+        "bytes": 62052,
+        "sha256": "2c682f65d826b478e0a1da507f69b73ac1d0ce71558dc55dd874cd6a6cecc27b"
+      },
+      {
+        "source": "/tmp/vize-tsrx-library-46944621401-summary.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/original-46944621401/vize-tsrx-library-46944621401-summary.json",
+        "bytes": 11226,
+        "sha256": "06fd60bccdf8f648d8faa776b9514bca81918971069a4204bad6d1e2e25fdcd9"
+      },
+      {
+        "source": "/tmp/vize-tsrx-library-46944621401.zip",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/original-46944621401/vize-tsrx-library-46944621401.zip",
+        "bytes": 14266901,
+        "sha256": "9043e87de0b9c4da830d2211380bd30878a3ea2c102a66790a603493d3afc1a8"
+      },
+      {
+        "source": "/tmp/vize-tsrx-21f8-final-prepush-freeze-20261203.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/other/vize-tsrx-21f8-final-prepush-freeze-20261203.json",
+        "bytes": 37593,
+        "sha256": "4090742adf992284f465a7eba4a126861bbcfb8cf4654e55d262c7bd8f07d9f7"
+      },
+      {
+        "source": "/tmp/vize-tsrx-product-review-5194-20261203/receipt.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/other/vize-tsrx-product-review-5194-20261203/receipt.json",
+        "bytes": 4545,
+        "sha256": "c2dff29c55338cebad2821bcb00247025ba8a2e5bc79aff42287875ae1a7489f"
+      },
+      {
+        "source": "/tmp/vize-tsrx-original-targets-bad0-source-binding-20261203.json",
+        "retained": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/other/vize-tsrx-original-targets-bad0-source-binding-20261203.json",
+        "bytes": 17569,
+        "sha256": "f9aaad87fa03ed77a76c6381f2ed26dbcd8dd7e06fc54ef4133cb14035bfb25f"
+      }
+    ],
+    "omitted": [
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-1p6m6W/tsrx-cli-evidence/a-leaf-link",
+        "reason": "nonregular; not followed"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-1p6m6W/tsrx-cli-evidence/b-ancestor-link",
+        "reason": "nonregular; not followed"
+      },
+      {
+        "source": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/a-unreadable.bin",
+        "target": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/.davinci-handoff-20261203/evidence/tsrx/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/a-unreadable.bin",
+        "reason": "Error: EACCES: permission denied, open '/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-cli-evidence/a-unreadable.bin'",
+        "interpretation": "Intentionally unreadable fixture/original preserved; no fabricated content and readable siblings still copied"
+      }
+    ],
+    "totalRetainedBytes": 15556932,
+    "intentionallyUnreadableFixtureFilesNotModified": true,
+    "allReadableSiblingsAttempted": true,
+    "allLateClockAndStalePidFailuresPreserved": true
+  },
+  "nextCommands": {
+    "requiresUserResumeFirst": true,
+    "readOnly": [
+      "git ls-remote origin refs/heads/test/tsrx-owned-observer-lifecycle-20261203 \"refs/heads/handoff/davinci-20261203/*\"",
+      "git fetch origin refs/heads/test/tsrx-owned-observer-lifecycle-20261203:refs/remotes/origin/test/tsrx-owned-observer-lifecycle-20261203",
+      "git worktree add --detach /tmp/vize-tsrx-resume 21f8eb177f5b6c68bb21147a98c02b2da5be9b32",
+      "Fetch ROOT original-source backup refs; verify5194 and all72recipes/9shared/50locks; no retarget to847."
+    ],
+    "futureExplicitFullOnlyAfterUserResumeAndRootReview": "gh workflow run pr-performance-observation.yml --repo ubugeeei-prod/vize --ref test/tsrx-owned-observer-lifecycle-20261203 -f base_sha=609a688ae09c01a52a3c2ffa22c2acef742691d1 -f head_sha=5194bd36ce3e19b2d42041028095b97b40ab7ee3 -f scope=full",
+    "after": "Identify exactlyONEworkflow_dispatch run; preserve unknownPOST/no retry.111/0skip preflight BEFORE Rust.35minlibrary gates60minci-opt/release. Mandatory allraw/archive/hiddenupload; fullvectors+samebinary+Ir/alloc/normalCLI proof. No threshold/profile waiver, no automatic no-regression/readiness/mainmerge."
+  }
+}

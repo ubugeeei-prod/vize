@@ -1,0 +1,75 @@
+{
+  "retrievedAt": "2026-12-03T02:38:09.285022+00:00",
+  "authoredSource": "11fea29c3fbf279106a8231bc6148cb6389961f2",
+  "physicalContext": {
+    "source": "c584f985cbb06968586c39af1b328bc2888e2a8c",
+    "sourceTree": "fa73b9ccda3dec4235afc47e6fa5a51ac543f944",
+    "repository": "ubugeeei-prod/vize",
+    "event": "pull_request",
+    "ref": "refs/pull/14322/merge",
+    "workflowRef": "ubugeeei-prod/vize/.github/workflows/07-proofs-creusot.yml@refs/pull/14322/merge",
+    "workflowSha": "c584f985cbb06968586c39af1b328bc2888e2a8c",
+    "runId": "47018231748",
+    "runAttempt": "1"
+  },
+  "run": 47018231748,
+  "attempt": 1,
+  "producerJob": 143953052651,
+  "consumerJob": 143957235858,
+  "producerStarted": "2026-12-03T02:15:33Z",
+  "producerCompleted": "2026-12-03T02:24:43Z",
+  "consumerStarted": "2026-12-03T02:24:49Z",
+  "consumerCompleted": "2026-12-03T02:27:58Z",
+  "steps": {
+    "Download the exact same-run toolchain custody metadata": {
+      "name": "Download the exact same-run toolchain custody metadata",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 8,
+      "started_at": "2026-12-03T02:25:15Z",
+      "completed_at": "2026-12-03T02:26:28Z"
+    },
+    "Verify the restored physical toolchain closure": {
+      "name": "Verify the restored physical toolchain closure",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 9,
+      "started_at": "2026-12-03T02:26:28Z",
+      "completed_at": "2026-12-03T02:27:09Z"
+    },
+    "Build the pinned toolchain": {
+      "name": "Build the pinned toolchain",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 10,
+      "started_at": "2026-12-03T02:27:09Z",
+      "completed_at": "2026-12-03T02:27:10Z"
+    },
+    "Replay the proofs": {
+      "name": "Replay the proofs",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 11,
+      "started_at": "2026-12-03T02:27:10Z",
+      "completed_at": "2026-12-03T02:27:51Z"
+    }
+  },
+  "protectedManifestSha256": "bc27b56a6acb770b284a287110bfe967da5002730b64ff9ff5d5ac0175a58af0",
+  "physicalPathsVerified": 182,
+  "closureSha256": "0a68e20b70e968ccede1e0a428259da5ca6a5a83b947ed32fb334a26a63eb197",
+  "transport": {
+    "format": "nix-store-export-gzip",
+    "file": "toolchain-closure.nar.gz",
+    "archiveSha256": "5acdee6214080e114418c2a3ce67430964c1bdd2302cfaf80b51ddbf3504225a",
+    "archiveBytes": 1405172568,
+    "narSha256": "1c28adb84f2d21fc6e2fa6084d7bcbb26bcd1b517b8b3dd0e9758e91751a414b",
+    "narBytes": 3682890656
+  },
+  "actualExportStatus": true,
+  "actualImportStatus": true,
+  "fullReplayFiles": 352,
+  "wholeSmallConsumerMetadataZipShaVerified": true,
+  "largeProducerZipShaVerifiedLocally": false,
+  "largeClosurePayloadDownloadedLocally": false,
+  "noNativeDeletionStabilityCredit": true
+}

@@ -1,0 +1,29 @@
+{
+  "source": "55e1824af3508423af117c9acd293ae39bdd47ec",
+  "tree": "f7e7274d8dd8c7f7d39481aaff5894cc2fa02ae4",
+  "predicateBodyByteIdentical": true,
+  "rawBeforeDecodeBeforeGuardBeforeAdmission": true,
+  "old91TestFilesByteIdentical": [
+    "tests/tooling/tsrx-cli-protocol.test.ts",
+    "tests/tooling/tsrx-cli-lint-witness.test.ts",
+    "tests/tooling/tsrx-build-capture.test.ts",
+    "tests/tooling/tsrx-native-cache-retention.test.ts",
+    "tests/tooling/tsrx-raw-cache-snapshot.test.ts",
+    "tests/tooling/tsrx-native-context.test.ts",
+    "tests/tooling/tsrx-cache-lifecycle.test.ts",
+    "tests/tooling/tsrx-owned-process.test.ts",
+    "tests/tooling/tsrx-retained-capture.test.ts",
+    "tests/tooling/tsrx-observer-budget.test.ts",
+    "tests/tooling/tsrx-archive-rescue.test.ts"
+  ],
+  "originalTestEntryOrderPreserved": true,
+  "addedTestEntries": [
+    "tests/tooling/tsrx-archive-read-failure.test.ts",
+    "tests/tooling/tsrx-control-outcome.test.ts",
+    "tests/tooling/tsrx-native-alias-context.test.ts"
+  ],
+  "controllerTests": 105,
+  "recipeHashesVerified": 70,
+  "unchangedHistoricalPolicyAndWorkloads": true,
+  "scope": "non-authored delta only; archive author work reserved for root read; no execution controls run"
+}

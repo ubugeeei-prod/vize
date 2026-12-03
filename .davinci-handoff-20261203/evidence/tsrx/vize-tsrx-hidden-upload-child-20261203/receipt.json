@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "scope": "Root-authorized minimal source-only hidden artifact custody correction; independent peer/root closure pending; NO native/build/push/dispatch/performance credit",
+  "source": {
+    "head": "bb53d7d632132fc75cd7abf7e767d30ebaa9239f",
+    "tree": "2388434f620ace3e0fabb9adf548748f2ff6c379",
+    "parent": "55e1824af3508423af117c9acd293ae39bdd47ec",
+    "worktree": "/private/tmp/vize-davinci-tsrx-cli-driver-20261203",
+    "changedPaths": [
+      ".github/workflows/pr-performance-observation.yml",
+      "tests/tooling/tsrx-archive-read-failure.test.ts",
+      "tools/benchmarks/tsrx-owned-observer-plan.json"
+    ],
+    "diffSha256": "af4e6f8cca2cefa198c12aee0bb07393ca08f4be9d2797c59e8a5d457bb6026d"
+  },
+  "plan": {
+    "path": "tools/benchmarks/tsrx-owned-observer-plan.json",
+    "sha256": "6d6f1e77de34bc00b9760f0783d7f4eb5a3b23d605fcc8c2e6cc8f875b887f6d",
+    "basePlanSha256": "31cc4c70d0a85305400a362bf8baec5dcccd761ece165c8a000ab2305a45f29a"
+  },
+  "behavior": "Both existing artifact steps opt into hidden files within unchanged fixed tgz/tsrx-archive-evidence paths. Real unreadable-member control retains invalidUTF8 hidden raw bytes beneath .vize-buildinfo inside uploadowner; original tarFAIL/partial/HOLD/physicalroots unchanged.",
+  "unchanged": {
+    "all105NamesAndEntryOrder": true,
+    "hosted105Unrun": true,
+    "original91NamesAndFields": true,
+    "product5194And50Locks": true,
+    "all9SharedFiles": true,
+    "firstStepJobWorkArchiveUploadCaps": true,
+    "productClocks": true,
+    "original55e102ControlProofPreserved": true
+  },
+  "validation": {
+    "node": "v24.14.0",
+    "changedExistingControls": {
+      "tests": 3,
+      "pass": 3,
+      "fail": 0,
+      "skip": 0,
+      "cancel": 0
+    },
+    "strictTs6": {
+      "status": 0,
+      "strict": true,
+      "noUnused": true
+    },
+    "formatCheck": 0,
+    "diffCheck": 0,
+    "wholeWorkflowParsedEqualTo55eExceptBothIncludeHiddenTrue": true,
+    "actualHostedUploadNotExecuted": true
+  },
+  "primaryAuthority": {
+    "url": "https://github.com/actions/upload-artifact/blob/043fb46d1a93c77aae656e7c1c64a875d1fc6a0a/action.yml",
+    "path": "/tmp/vize-tsrx-hidden-upload-child-20261203/pinned-upload-artifact-action.yml",
+    "sha256": "c5979822866a72362e609844b6ebe77d4b7e759af68cc1c2c425dcf51481fab4",
+    "defaultIncludeHiddenFiles": false
+  },
+  "fixtures": [
+    {
+      "owner": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence",
+      "result": {
+        "syntheticControllerOnly": true,
+        "native": false,
+        "qualification": false,
+        "packaged": false,
+        "strictErrors": [
+          {
+            "operation": "package-evidence",
+            "path": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/evidence.tgz",
+            "error": "phase command failed; original raw/status retained\n\n1 !== 0\n"
+          }
+        ],
+        "originalRoot": "/private/var/folders/8k/gm2q62k57yb9h1kmw2kf2tzm0000gn/T/vize-observer-cache-bfa846af-6b98-4199-b7d1-ee87c3f80b41",
+        "partialTarListedLaterStatus": true,
+        "recoveredStdoutSha256": "0fa3e62511779f0398b77cad37b3cc4763bb96253b91fcd61500f8a979ad9920",
+        "recoveredStatusSha256": "e94eb48692e963a3bb44a54a1dc6b11b27a47b86f4ba3491247f9f323d796166",
+        "recoveredHiddenRawSha256": "f8c9750ee41d76a6dc25fa2219c40a4f55430e35798a8c55be86e3ddf831f4aa"
+      },
+      "resultSha256": "7072495f26d8673b1f202b9991092e749202b3ee350000f52d6ee4c7fbf21b5e",
+      "hidden": {
+        "path": "/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/tsrx-archive-evidence/readable-fallback/tsrx-cli-evidence/.vize-buildinfo/native-raw.bin",
+        "bytes": 4,
+        "sha256": "f8c9750ee41d76a6dc25fa2219c40a4f55430e35798a8c55be86e3ddf831f4aa"
+      },
+      "originalCachePhysical": true
+    }
+  ],
+  "evidence": [
+    {
+      "path": "/tmp/vize-tsrx-hidden-upload-child-20261203/controls.stdout.tap",
+      "sha256": "f3ebcba72efaa4391c17f33e37b044352206e941a05242410ee8f7267058b013",
+      "bytes": 932
+    },
+    {
+      "path": "/tmp/vize-tsrx-hidden-upload-child-20261203/controls.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/tmp/vize-tsrx-hidden-upload-child-20261203/strict.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  ],
+  "prior55eReceipt": {
+    "path": "/tmp/vize-tsrx-outcome-archive-alias-child-20261203/receipt.json",
+    "sha256": "4dd61253456532b7221eec0642ad92369b71119ad7b0ba2af98292a4fe808846"
+  }
+}

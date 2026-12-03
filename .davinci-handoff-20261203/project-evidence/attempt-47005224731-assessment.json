@@ -1,0 +1,2713 @@
+{
+  "run": 47005224731,
+  "job": 143908424603,
+  "head": "8f752ca6840d091a40177429ff58112dff0b7892",
+  "conclusion": "failure",
+  "artifact": {
+    "id": 15673696765,
+    "zipBytes": 180787577,
+    "zipSha256": "9a78efe6df78414df481115d452ca79d1ec37b9ab8c340cd5e012d0748890d64",
+    "entries": 1094,
+    "smallFiles": 1091,
+    "smallBytes": 9279910,
+    "elfBytesInflatedToDisk": 0
+  },
+  "elves": [
+    {
+      "file": "vize/vize/root-evidence/binaries/base-vize",
+      "bytes": 321427800,
+      "sha256": "e8b06f29eed5f29b77a264ddc7d4f0d44187bdd3c597e384811d7b5d7283f6ed",
+      "streamedOnly": true,
+      "executed": false
+    },
+    {
+      "file": "vize/vize/root-evidence/binaries/head-vize",
+      "bytes": 321440272,
+      "sha256": "0a8b68e720a76391d28f3451fa420f0d862ad3291468326fce206628a91f76d4",
+      "streamedOnly": true,
+      "executed": false
+    },
+    {
+      "file": "_temp/project-root-correctness-targets/head/ci/vize",
+      "bytes": 321440272,
+      "sha256": "0a8b68e720a76391d28f3451fa420f0d862ad3291468326fce206628a91f76d4",
+      "streamedOnly": true,
+      "executed": false
+    }
+  ],
+  "rust": [
+    {
+      "role": "base",
+      "label": "base-rust-0",
+      "count": 3,
+      "names": [
+        "config::project::discovery::tests::discovery_preserves_non_utf8_paths_without_normalization",
+        "config::project::discovery::tests::discovery_retains_symlink_spelling_and_observes_retargets_and_dangling_candidates",
+        "config::project::discovery::tests::discovery_preserves_command_and_session_policies_across_live_topology_changes"
+      ],
+      "launcher": {
+        "role": "base",
+        "revision": "96a067b03dae28c6ffdd7aec7d90b604a9a16219",
+        "crate": "vize_carton",
+        "filter": "config::project::discovery::tests::",
+        "executable": "/home/runner/work/_temp/project-root-correctness-targets/base/ci/build/vize_carton/a22dde55c231251f/out/vize_carton-a22dde55c231251f",
+        "bytes": 30749424,
+        "sha256": "b2c1bd0cabb99a8c4bbb5e4da530faf496b2d4f29302daa9152fc345180a6602",
+        "target": "/home/runner/work/_temp/project-root-correctness-targets/base",
+        "stderrSha256": "31754d4685daab7ba6dec43bb328e41a21d1fb2b468d899be3678978ff62c98f"
+      },
+      "stdoutSha256": "59ac1a6c5cffa1f2494cdfdc06cb34c303fb1c12b037cd0f31c02c122474510c"
+    },
+    {
+      "role": "base",
+      "label": "base-rust-1",
+      "count": 3,
+      "names": [
+        "config::project::tests::absolute_and_unrooted_paths_keep_their_identity",
+        "config::project::tests::configured_tsconfig_uses_config_directory",
+        "config::project::tests::explicit_tsconfig_uses_invocation_root"
+      ],
+      "launcher": {
+        "role": "base",
+        "revision": "96a067b03dae28c6ffdd7aec7d90b604a9a16219",
+        "crate": "vize_carton",
+        "filter": "config::project::tests::",
+        "executable": "/home/runner/work/_temp/project-root-correctness-targets/base/ci/build/vize_carton/a22dde55c231251f/out/vize_carton-a22dde55c231251f",
+        "bytes": 30749424,
+        "sha256": "b2c1bd0cabb99a8c4bbb5e4da530faf496b2d4f29302daa9152fc345180a6602",
+        "target": "/home/runner/work/_temp/project-root-correctness-targets/base",
+        "stderrSha256": "7523f765ef69cf5dc3db18c466d3f32d7209e43d07037bb1b53a39fdb44a68e8"
+      },
+      "stdoutSha256": "2dec820fe9b4d6f0f3a165a7d94baf4732d082784f0572f14860d4e1b264ba0e"
+    },
+    {
+      "role": "base",
+      "label": "base-rust-2",
+      "count": 3,
+      "names": [
+        "commands::check::runner::resolve::config::tests::discovers_jsconfig_from_default_cwd_and_plain_javascript_inputs",
+        "commands::check::runner::resolve::config::tests::nearest_package_jsconfig_precedes_an_ancestor_tsconfig",
+        "commands::check::runner::resolve::config::tests::same_directory_tsconfig_precedence_preserves_explicit_jsconfig_selection"
+      ],
+      "launcher": {
+        "role": "base",
+        "revision": "96a067b03dae28c6ffdd7aec7d90b604a9a16219",
+        "crate": "vize",
+        "filter": "commands::check::runner::resolve::config::tests::",
+        "executable": "/home/runner/work/_temp/project-root-correctness-targets/base/ci/build/vize/b322c66cf362b138/out/vize-b322c66cf362b138",
+        "bytes": 260650160,
+        "sha256": "89fb40e085e5168ae37735bb47032b6f9f10bd1902f4bcefa969add8d266379e",
+        "target": "/home/runner/work/_temp/project-root-correctness-targets/base",
+        "stderrSha256": "2cc5603c1e3734f7cd73743a104e37741886df2788055eebf49bd451e76c012a"
+      },
+      "stdoutSha256": "349560aef0748e47bdbc6fdfff11bc8ad7a5dc20cbdc18b9770ca0e19786a9b5"
+    },
+    {
+      "role": "base",
+      "label": "base-rust-3",
+      "count": 1,
+      "names": [
+        "corsa_session_cache::lifecycle::tests::the_nearest_tsconfig_at_or_under_the_project_root_keys_the_session"
+      ],
+      "launcher": {
+        "role": "base",
+        "revision": "96a067b03dae28c6ffdd7aec7d90b604a9a16219",
+        "crate": "vize_canon",
+        "filter": "the_nearest_tsconfig_at_or_under_the_project_root_keys_the_session",
+        "executable": "/home/runner/work/_temp/project-root-correctness-targets/base/ci/build/vize_canon/0b7ba3a231aeaadc/out/vize_canon-0b7ba3a231aeaadc",
+        "bytes": 145872104,
+        "sha256": "b2d838d2a8035ba221aa5f357f47440ec03db999a3ea543264972edae5c2d65a",
+        "target": "/home/runner/work/_temp/project-root-correctness-targets/base",
+        "stderrSha256": "18fe7a2e796b717c970e339cbac3af515e3cb2a02bbbfa7a8aa2a3c809b38371"
+      },
+      "stdoutSha256": "d9c957ebada9d2a8ae4106681a60d15ef507c360a55259e1dcfc552d91af0326"
+    },
+    {
+      "role": "base",
+      "label": "base-rust-4",
+      "count": 3,
+      "names": [
+        "server::state::config::project::tests::configuration_without_source_stays_relative_to_admission_directory",
+        "server::state::config::project::tests::configured_project_uses_source_directory_and_preserves_explicit_owner_precedence",
+        "server::state::config::project::tests::conventional_project_precedence_and_inferred_ownership_stay_unchanged"
+      ],
+      "launcher": {
+        "role": "base",
+        "revision": "96a067b03dae28c6ffdd7aec7d90b604a9a16219",
+        "crate": "vize_maestro",
+        "filter": "server::state::config::project::tests::",
+        "executable": "/home/runner/work/_temp/project-root-correctness-targets/base/ci/build/vize_maestro/6f5004773cdf27e5/out/vize_maestro-6f5004773cdf27e5",
+        "bytes": 267768856,
+        "sha256": "801216cf89f53d2b98f90c77146304e98ca9764582594dacd19f91a39f1e28d0",
+        "target": "/home/runner/work/_temp/project-root-correctness-targets/base",
+        "stderrSha256": "1d4937ddbd69a76cb5305ee54d324b6609984200bd9d1f9b62fc6cd1c802b07e"
+      },
+      "stdoutSha256": "06a2d1f963110b1a0c9da0b925d0f211dde3bcecf76e16a03a28ec545c3f4ecd"
+    },
+    {
+      "role": "base",
+      "label": "base-rust-5",
+      "count": 120,
+      "names": [
+        "server::state::project_contexts::async_tests::concurrent_async_targets_reuse_one_config_generation_without_starting_corsa",
+        "server::state::project_contexts::async_tests::document_selection_terminates_after_the_primary_owner_is_shut_down",
+        "server::state::project_contexts::async_tests::canceled_pending_initializer_has_no_registry_or_owner_cycle_after_shutdown",
+        "server::state::project_contexts::closed::tests::absent_false_and_invalid_options_keep_the_original_warm_context",
+        "server::state::project_contexts::closed::tests::busy_registry_and_pending_reload_preserve_entries_without_waiting",
+        "server::state::project_contexts::async_tests::queued_config_work_stays_bounded_and_all_jobs_finish",
+        "server::state::project_contexts::closed::tests::detached_state_keeps_its_bridge_and_reopen_version_one_cannot_revive_old_stamps",
+        "server::state::project_contexts::closed::tests::every_open_document_protects_all_children_and_primary_remains_owned",
+        "server::state::project_contexts::closed::tests::the_retained_navigation_source_retirement_aborts_and_drops_its_waiter",
+        "server::state::project_contexts::config_dependencies::explicit_vite_dialect_wins_over_the_tsconfig_target",
+        "server::state::project_contexts::config_dependencies::imported_helper_refreshes_its_owner_and_preserves_sibling_and_open_buffer",
+        "server::state::project_contexts::config_dependencies::inherited_tsconfig_target_refreshes_from_a_nonstandard_config_name",
+        "server::state::project_contexts::config_dependencies::unrelated_javascript_does_not_reinitialize_project_configuration",
+        "server::state::project_contexts::closed::tests::cancelled_configuration_initialization_drains_into_a_detached_old_owner",
+        "server::state::project_contexts::config_post_read_tests::common_repair_baseline_never_overwrites_a_later_canon_consumed_revision",
+        "server::state::project_contexts::config_post_read_tests::shared_post_read_keeps_earliest_common_revision_and_each_owners_specific_inputs",
+        "server::state::project_contexts::config_post_read_tests::shared_post_read_retains_symlink_route_changes_between_owners",
+        "server::state::project_contexts::config_post_read_tests::shared_vite_baseline_preserves_full_key_compiler_graphs_and_failed_repair",
+        "server::state::project_contexts::config_reload_tests::a_reload_notice_names_a_symlinked_change_once",
+        "server::state::project_contexts::config_dependencies::vite_source_root_uses_the_existing_typescript_project",
+        "server::state::project_contexts::config_reload_tests::config_reload_recovery_tests::canceled_awaiter_keeps_root_admission_owned_by_the_running_worker",
+        "server::state::project_contexts::config_reload_tests::config_helper_that_is_also_a_sibling_source_import_still_invalidates_that_importer",
+        "server::state::project_contexts::config_reload_tests::config_reload_recovery_tests::first_failed_admission_observations_route_external_base_creation_to_primary_and_nested_owners",
+        "server::state::project_contexts::config_reload_tests::config_reload_recovery_tests::idle_new_package_markers_do_not_import_or_initialize_that_package",
+        "server::state::project_contexts::config_reload_tests::config_reload_recovery_tests::newly_introduced_malformed_inherited_bases_recover_without_config_edit",
+        "server::state::project_contexts::config_reload_tests::config_reload_recovery_tests::queued_or_unavailable_worker_after_workspace_removal_does_not_retain_retry_metadata",
+        "server::state::project_contexts::config_reload_tests::config_reload_recovery_tests::failed_incidental_retry_keeps_shared_tsconfig_included_global_source_events_ordinary",
+        "server::state::project_contexts::config_reload_tests::deleting_root_vite_config_can_select_defaults",
+        "server::state::project_contexts::config_reload_tests::inherited_base_failure_is_checked_even_with_explicit_vite_vue_dialect",
+        "server::state::project_contexts::config_reload_tests::config_reload_recovery_tests::unavailable_worker_retains_known_configuration_events_and_pending_retry",
+        "server::state::project_contexts::config_reload_tests::lazy_native_owner_retains_admitted_compiler_authority_after_inherited_config_corruption",
+        "server::state::project_contexts::config_reload_tests::missing_and_invalid_imported_helpers_keep_owner_settings_and_recover_without_source_edit",
+        "server::state::project_contexts::config_reload_tests::prepared_snapshot_is_used_once_and_remains_watchable_before_lazy_initialization",
+        "server::state::project_contexts::current::tests::continuation_union_keeps_common_disjoint_absent_and_conflicting_inputs_in_both_orders",
+        "server::state::project_contexts::current::tests::initial_api_entry_keeps_all_diagnostic_providers_off_even_when_native_typecheck_is_enabled",
+        "server::state::project_contexts::current::tests::initial_continuation_rechecks_physical_and_queue_identity_after_its_first_read",
+        "server::state::project_contexts::current::tests::primary_replacement_is_lazy_unique_and_respects_explicit_options",
+        "server::state::project_contexts::freshness_tests::a_known_input_edit_after_confirmation_preparation_still_replaces_the_owner",
+        "server::state::project_contexts::freshness_tests::failed_boundary_retains_owner_without_repeated_errors_and_repairs_new_external_dependency",
+        "server::state::project_contexts::freshness_tests::incomplete_failed_package_resolution_retries_after_a_save_or_watch_event_without_repeating_notification",
+        "server::state::project_contexts::config_reload_tests::newly_introduced_missing_or_malformed_imports_recover_on_creation_or_change",
+        "server::state::project_contexts::freshness_tests::known_path_membership_matches_original_vec_with_absence_duplicates_and_new_paths",
+        "server::state::project_contexts::freshness_tests::ordinary_boundary_reloads_inherited_options_and_preserves_sibling_and_unsaved_source",
+        "server::state::project_contexts::freshness_tests::incomplete_resolution_retries_once_per_save_or_watch_event_without_claiming_changes",
+        "server::state::project_contexts::freshness_tests::unknown_failure_identity_keeps_strict_full_error_comparison",
+        "server::state::project_contexts::freshness_tests::vite_factory_runs_once_per_attempt_and_stable_or_failed_boundaries_do_not_evaluate_again",
+        "server::state::project_contexts::freshness_tests::workspace_watch_union_preserves_per_root_dependencies_and_failed_observations",
+        "server::state::project_contexts::lock_order_tests::authored_and_physical_dependency_markers_both_refuse_retirement",
+        "server::state::project_contexts::lock_order_tests::cached_route_releases_its_shard_before_waiting_for_contexts",
+        "server::state::project_contexts::lock_order_tests::config_reload_admission_tests::cached_document_dispatch_awaits_only_its_own_active_configuration_reload",
+        "server::state::project_contexts::freshness_tests::retry_notices_distinguish_new_failures_from_physical_changes",
+        "server::state::project_contexts::lock_order_tests::config_reload_admission_tests::removed_secondary_workspace_cannot_install_a_prepared_new_marker_owner",
+        "server::state::project_contexts::lock_order_tests::config_reload_admission_tests::same_root_async_waiters_do_not_consume_workers_needed_by_an_unrelated_sibling",
+        "server::state::project_contexts::lock_order_tests::config_reload_admission_tests::serialized_config_reload_rechecks_latest_disk_after_an_older_preparation",
+        "server::state::project_contexts::lock_order_tests::config_reload_admission_tests::shutdown_between_preparation_and_installation_never_recreates_primary_owner",
+        "server::state::project_contexts::lock_order_tests::config_watcher_releases_contexts_before_waiting_for_a_route_shard",
+        "server::state::project_contexts::lock_order_tests::generated_and_dependency_markers_do_not_retire_ordinary_nested_owners",
+        "server::state::project_contexts::lock_order_tests::registered_workspaces_named_after_generated_directories_observe_their_own_configuration",
+        "server::state::project_contexts::navigation::tests::cached_navigation_and_in_flight_arcs_do_not_keep_the_root_or_child_alive",
+        "server::state::project_contexts::navigation::tests::context_navigation_admits_only_its_exact_initialized_state",
+        "server::state::project_contexts::paths::tests::config_watch_alias_retires_the_open_authored_uri_owner",
+        "server::state::project_contexts::paths::tests::existing_files_remain_readable_file_paths_after_identity_normalization",
+        "server::state::project_contexts::paths::tests::nested_vite_config_stays_in_the_ancestor_typescript_project",
+        "server::state::project_contexts::paths::tests::package_vite_config_stays_owner_under_workspace_tsconfig",
+        "server::state::project_contexts::paths::tests::physical_aliases_and_missing_buffers_share_the_registered_project_boundary",
+        "server::state::project_contexts::pool::tests::canceled_shared_admission_never_retains_the_queue_lock",
+        "server::state::project_contexts::pool::tests::full_queue_requires_real_wake_and_repoll_before_a_job_is_admitted",
+        "server::state::project_contexts::lock_order_tests::config_reload_admission_tests::dependency_event_during_preparation_queues_against_the_new_graph",
+        "server::state::project_contexts::reference_tests::explicit_vite_vue_version_overrides_each_referenced_target",
+        "server::state::project_contexts::reference_tests::invalid_solution_target_does_not_override_valid_source_projects_or_vite_policy",
+        "server::state::project_contexts::reference_tests::leaf_target_changes_retire_only_its_owner_and_reproject_the_latest_buffer",
+        "server::state::project_contexts::reference_tests::initialized_vite_source_root_keeps_package_reference_ownership",
+        "server::state::project_contexts::reference_tests::reference_reload_tests::failed_reference_retry_preserves_source_import_authority_for_a_sibling_marker",
+        "server::state::project_contexts::reference_tests::reference_membership_changes_move_dirty_sources_to_their_new_owners",
+        "server::state::project_contexts::reference_tests::reference_reload_tests::invalid_leaf_reload_keeps_the_last_valid_dialect_until_the_config_is_fixed",
+        "server::state::project_contexts::reference_tests::reference_reload_tests::typescript_only_references_select_the_same_checker_and_editor_project",
+        "server::state::project_contexts::reference_tests::reference_reload_tests::unavailable_reload_worker_retains_retry_only_for_affected_reference_keys",
+        "server::state::project_contexts::reference_tests::reference_reload_tests::invalid_vite_reload_keeps_the_last_valid_policy_until_the_config_is_fixed",
+        "server::state::project_contexts::reference_tests::same_directory_references_isolate_dialects_and_reuse_the_effective_project",
+        "server::state::project_contexts::reference_tests::source_outside_a_single_tsconfig_uses_an_inferred_project",
+        "server::state::project_contexts::registry::closed_tests::closed_detach_post_initialization_never_explicitly_clears_a_held_bridge",
+        "server::state::project_contexts::registry::closed_tests::closed_initialization_after_final_shutdown_uses_full_retirement",
+        "server::state::project_contexts::registry::closed_tests::ordinary_retirement_after_initialization_still_clears_the_old_bridge",
+        "server::state::project_contexts::root_discovery::linux::tests::each_lookup_observes_renames_symlinks_and_replaced_directories",
+        "server::state::project_contexts::root_discovery::linux::tests::missing_and_non_directory_paths_use_the_existing_fallback",
+        "server::state::project_contexts::reference_tests::referenced_owners_reuse_the_already_evaluated_vite_snapshot",
+        "server::state::project_contexts::root_discovery::linux::tests::queue_overflow_invalidates_every_directory_generation",
+        "server::state::project_contexts::root_discovery::linux::tests::records_preserve_names_dot_filtering_and_type_independence",
+        "server::state::project_contexts::root_discovery::linux::tests::truncated_and_malformed_records_fail_without_out_of_bounds_reads",
+        "server::state::project_contexts::root_discovery::tests::arbitrary_unannounced_marker_membership_stays_fresh",
+        "server::state::project_contexts::root_discovery::tests::byte_prefilters_do_not_admit_non_utf8_markers",
+        "server::state::project_contexts::root_discovery::tests::marker_names_keep_the_complete_authored_policy",
+        "server::state::project_contexts::root_discovery::tests::restored_directory_mtime_cannot_hide_new_marker_membership",
+        "server::state::project_contexts::root_discovery::tests::stable_directory_generations_reuse_marker_membership_and_mutations_rescan",
+        "server::state::project_contexts::shutdown::tests::absent_owner_is_not_made_ready_by_a_failed_stop_attempt",
+        "server::state::project_contexts::shutdown::tests::already_initialized_owner_keeps_original_join_without_pending_stop",
+        "server::state::project_contexts::shutdown::tests::genuinely_pending_owner_is_fenced_and_never_added_to_outer_wait",
+        "server::state::project_contexts::shutdown::tests::publication_between_first_observation_and_pending_stop_is_joined",
+        "server::state::project_contexts::root_discovery::linux::tests::native_scans_match_standard_enumeration_across_multiple_kernel_batches",
+        "server::state::project_contexts::tests::capabilities_do_not_instantiate_unused_package_contexts",
+        "server::state::project_contexts::tests::closest_package_owns_configuration_and_reuses_its_context",
+        "server::state::project_contexts::tests::commented_reference_manifests_advertise_the_union_without_loading_projects",
+        "server::state::project_contexts::tests::compiled_code_session_is_shared_by_app_owners_and_outlives_the_root",
+        "server::state::project_contexts::tests::a_pending_config_import_never_locks_siblings_or_admits_a_retired_generation",
+        "server::state::project_contexts::tests::initialization_options_override_each_project_and_capability_union",
+        "server::state::project_contexts::tests::configuration_change_retires_only_the_affected_cached_project",
+        "server::state::project_contexts::tests::malformed_workspace_config_keeps_the_complete_historical_feature_defaults",
+        "server::state::project_contexts::tests::initializing_multiple_editor_folders_does_not_import_unused_packages",
+        "server::state::project_contexts::tests::package_without_a_local_config_inherits_the_workspace_tsconfig",
+        "server::state::project_contexts::tests::package_without_a_local_config_uses_the_owning_workspace_reference",
+        "server::state::project_contexts::tests::pnpm_workspaces_advertise_nested_providers_without_eager_initialization",
+        "server::state::project_contexts::tests::retired_initialization_cells_never_admit_old_native_owners",
+        "server::state::project_contexts::tests::removing_a_config_reloads_project_defaults_without_sibling_policy",
+        "server::state::project_contexts::tests::reverse_importer_discovery_crosses_initialized_package_owners",
+        "server::state::project_contexts::tests::tsconfig_files_inside_source_folders_select_the_nearest_owner",
+        "server::state::project_contexts::tests::vite_package_policy_uses_project_defaults_and_explicit_options_still_win",
+        "server::state::project_contexts::tests::vite_source_root_honors_host_projected_checker_paths",
+        "server::state::project_contexts::topology_tests::rejected_changed_input_baselines_confirm_now_stable_initial_and_reload_revisions",
+        "server::state::project_contexts::topology_tests::nested_vite_and_tsconfig_markers_create_repair_and_delete_without_watch_notifications",
+        "server::state::project_contexts::topology_tests::watched_marker_transfers_to_checked_full_key_without_reloading_or_retiring_siblings"
+      ],
+      "launcher": {
+        "role": "base",
+        "revision": "96a067b03dae28c6ffdd7aec7d90b604a9a16219",
+        "crate": "vize_maestro",
+        "filter": "server::state::project_contexts::",
+        "executable": "/home/runner/work/_temp/project-root-correctness-targets/base/ci/build/vize_maestro/6f5004773cdf27e5/out/vize_maestro-6f5004773cdf27e5",
+        "bytes": 267768856,
+        "sha256": "801216cf89f53d2b98f90c77146304e98ca9764582594dacd19f91a39f1e28d0",
+        "target": "/home/runner/work/_temp/project-root-correctness-targets/base",
+        "stderrSha256": "a620fafe66fe9bb97f98b68e7c38b302d6f95e10c9d9007307b48d2feabf317e"
+      },
+      "stdoutSha256": "749d9285062d59c1b6c9c0bbee60d19d4ee286f945007e9601adc322f55f429b"
+    },
+    {
+      "role": "head",
+      "label": "head-rust-0",
+      "count": 3,
+      "names": [
+        "config::project::discovery::tests::discovery_preserves_non_utf8_paths_without_normalization",
+        "config::project::discovery::tests::discovery_retains_symlink_spelling_and_observes_retargets_and_dangling_candidates",
+        "config::project::discovery::tests::discovery_preserves_command_and_session_policies_across_live_topology_changes"
+      ],
+      "launcher": {
+        "role": "head",
+        "revision": "4d0477d96d4f9c60b5da05b9208220e9f49fe2f0",
+        "crate": "vize_carton",
+        "filter": "config::project::discovery::tests::",
+        "executable": "/home/runner/work/_temp/project-root-correctness-targets/head/ci/build/vize_carton/a22dde55c231251f/out/vize_carton-a22dde55c231251f",
+        "bytes": 30795752,
+        "sha256": "c2f94ccff4e08c2ebd6229fc3a415b736e9a28178cb3bf75ca46a371055a9e56",
+        "target": "/home/runner/work/_temp/project-root-correctness-targets/head",
+        "stderrSha256": "2833536a42b017762ddae5b40d82a97c0b038f49cfccef73f853294bbcd5d88c"
+      },
+      "stdoutSha256": "c80c79d0083ec41c44799ed9f010feb6990e1df3edd3f3a4ae868c0150c53999"
+    },
+    {
+      "role": "head",
+      "label": "head-rust-1",
+      "count": 3,
+      "names": [
+        "config::project::tests::absolute_and_unrooted_paths_keep_their_identity",
+        "config::project::tests::configured_tsconfig_uses_config_directory",
+        "config::project::tests::explicit_tsconfig_uses_invocation_root"
+      ],
+      "launcher": {
+        "role": "head",
+        "revision": "4d0477d96d4f9c60b5da05b9208220e9f49fe2f0",
+        "crate": "vize_carton",
+        "filter": "config::project::tests::",
+        "executable": "/home/runner/work/_temp/project-root-correctness-targets/head/ci/build/vize_carton/a22dde55c231251f/out/vize_carton-a22dde55c231251f",
+        "bytes": 30795752,
+        "sha256": "c2f94ccff4e08c2ebd6229fc3a415b736e9a28178cb3bf75ca46a371055a9e56",
+        "target": "/home/runner/work/_temp/project-root-correctness-targets/head",
+        "stderrSha256": "88c120c82c0027d66fd1847f8c9941b65fb810a663b0de7fad4e149418e857d2"
+      },
+      "stdoutSha256": "e9373650a8811c16f0faf9188a0e07d2af840616a7a8ddba821cbcfa98448bc3"
+    },
+    {
+      "role": "head",
+      "label": "head-rust-2",
+      "count": 3,
+      "names": [
+        "commands::check::runner::resolve::config::tests::discovers_jsconfig_from_default_cwd_and_plain_javascript_inputs",
+        "commands::check::runner::resolve::config::tests::nearest_package_jsconfig_precedes_an_ancestor_tsconfig",
+        "commands::check::runner::resolve::config::tests::same_directory_tsconfig_precedence_preserves_explicit_jsconfig_selection"
+      ],
+      "launcher": {
+        "role": "head",
+        "revision": "4d0477d96d4f9c60b5da05b9208220e9f49fe2f0",
+        "crate": "vize",
+        "filter": "commands::check::runner::resolve::config::tests::",
+        "executable": "/home/runner/work/_temp/project-root-correctness-targets/head/ci/build/vize/b322c66cf362b138/out/vize-b322c66cf362b138",
+        "bytes": 260653432,
+        "sha256": "22fc80fce04abae0a416ae92e98cb38290c8cdc0a0602d57e5cb67ddcd4d7da4",
+        "target": "/home/runner/work/_temp/project-root-correctness-targets/head",
+        "stderrSha256": "85fcac2abd74f4df9c1952ce3e43295df7ea865eff1ff8095090ea32e09c2b9f"
+      },
+      "stdoutSha256": "349560aef0748e47bdbc6fdfff11bc8ad7a5dc20cbdc18b9770ca0e19786a9b5"
+    },
+    {
+      "role": "head",
+      "label": "head-rust-3",
+      "count": 1,
+      "names": [
+        "corsa_session_cache::lifecycle::tests::the_nearest_tsconfig_at_or_under_the_project_root_keys_the_session"
+      ],
+      "launcher": {
+        "role": "head",
+        "revision": "4d0477d96d4f9c60b5da05b9208220e9f49fe2f0",
+        "crate": "vize_canon",
+        "filter": "the_nearest_tsconfig_at_or_under_the_project_root_keys_the_session",
+        "executable": "/home/runner/work/_temp/project-root-correctness-targets/head/ci/build/vize_canon/0b7ba3a231aeaadc/out/vize_canon-0b7ba3a231aeaadc",
+        "bytes": 145875624,
+        "sha256": "12eb5d6cfab7b33d3381b4681a9906e1173f35c4e4391dd13b619feaef115104",
+        "target": "/home/runner/work/_temp/project-root-correctness-targets/head",
+        "stderrSha256": "3a8b4dc08b94af84a9fc61fa9a1f57666596fc27a39150702dbfa32a7e3f1b33"
+      },
+      "stdoutSha256": "d9c957ebada9d2a8ae4106681a60d15ef507c360a55259e1dcfc552d91af0326"
+    },
+    {
+      "role": "head",
+      "label": "head-rust-4",
+      "count": 3,
+      "names": [
+        "server::state::config::project::tests::configuration_without_source_stays_relative_to_admission_directory",
+        "server::state::config::project::tests::configured_project_uses_source_directory_and_preserves_explicit_owner_precedence",
+        "server::state::config::project::tests::conventional_project_precedence_and_inferred_ownership_stay_unchanged"
+      ],
+      "launcher": {
+        "role": "head",
+        "revision": "4d0477d96d4f9c60b5da05b9208220e9f49fe2f0",
+        "crate": "vize_maestro",
+        "filter": "server::state::config::project::tests::",
+        "executable": "/home/runner/work/_temp/project-root-correctness-targets/head/ci/build/vize_maestro/6f5004773cdf27e5/out/vize_maestro-6f5004773cdf27e5",
+        "bytes": 267805664,
+        "sha256": "241975ec9cfa606c652dfb80f6b01fa3f79c18729691268fe8b86aa5d1c17ea7",
+        "target": "/home/runner/work/_temp/project-root-correctness-targets/head",
+        "stderrSha256": "cd3749f94dc264270d92c11982fa129dc3d89ad53628304b540c770bf2690373"
+      },
+      "stdoutSha256": "cf9ce65443ae1156471cf11f787f0938270e0cc04eecebd9335e2412e7884a79"
+    },
+    {
+      "role": "head",
+      "label": "head-rust-5",
+      "count": 123,
+      "names": [
+        "server::state::project_contexts::async_tests::concurrent_async_targets_reuse_one_config_generation_without_starting_corsa",
+        "server::state::project_contexts::async_tests::document_selection_terminates_after_the_primary_owner_is_shut_down",
+        "server::state::project_contexts::async_tests::canceled_pending_initializer_has_no_registry_or_owner_cycle_after_shutdown",
+        "server::state::project_contexts::closed::tests::absent_false_and_invalid_options_keep_the_original_warm_context",
+        "server::state::project_contexts::closed::tests::busy_registry_and_pending_reload_preserve_entries_without_waiting",
+        "server::state::project_contexts::async_tests::queued_config_work_stays_bounded_and_all_jobs_finish",
+        "server::state::project_contexts::closed::tests::detached_state_keeps_its_bridge_and_reopen_version_one_cannot_revive_old_stamps",
+        "server::state::project_contexts::closed::tests::every_open_document_protects_all_children_and_primary_remains_owned",
+        "server::state::project_contexts::closed::tests::the_retained_navigation_source_retirement_aborts_and_drops_its_waiter",
+        "server::state::project_contexts::config_dependencies::explicit_vite_dialect_wins_over_the_tsconfig_target",
+        "server::state::project_contexts::config_dependencies::imported_helper_refreshes_its_owner_and_preserves_sibling_and_open_buffer",
+        "server::state::project_contexts::config_dependencies::inherited_tsconfig_target_refreshes_from_a_nonstandard_config_name",
+        "server::state::project_contexts::config_dependencies::unrelated_javascript_does_not_reinitialize_project_configuration",
+        "server::state::project_contexts::closed::tests::cancelled_configuration_initialization_drains_into_a_detached_old_owner",
+        "server::state::project_contexts::config_post_read_tests::common_repair_baseline_never_overwrites_a_later_canon_consumed_revision",
+        "server::state::project_contexts::config_post_read_tests::shared_post_read_keeps_earliest_common_revision_and_each_owners_specific_inputs",
+        "server::state::project_contexts::config_post_read_tests::shared_post_read_retains_symlink_route_changes_between_owners",
+        "server::state::project_contexts::config_post_read_tests::shared_vite_baseline_preserves_full_key_compiler_graphs_and_failed_repair",
+        "server::state::project_contexts::config_reload_tests::a_reload_notice_names_a_symlinked_change_once",
+        "server::state::project_contexts::config_dependencies::vite_source_root_uses_the_existing_typescript_project",
+        "server::state::project_contexts::config_reload_tests::config_reload_recovery_tests::canceled_awaiter_keeps_root_admission_owned_by_the_running_worker",
+        "server::state::project_contexts::config_reload_tests::config_helper_that_is_also_a_sibling_source_import_still_invalidates_that_importer",
+        "server::state::project_contexts::config_reload_tests::config_reload_recovery_tests::first_failed_admission_observations_route_external_base_creation_to_primary_and_nested_owners",
+        "server::state::project_contexts::config_reload_tests::config_reload_recovery_tests::idle_new_package_markers_do_not_import_or_initialize_that_package",
+        "server::state::project_contexts::config_reload_tests::config_reload_recovery_tests::newly_introduced_malformed_inherited_bases_recover_without_config_edit",
+        "server::state::project_contexts::config_reload_tests::config_reload_recovery_tests::failed_incidental_retry_keeps_shared_tsconfig_included_global_source_events_ordinary",
+        "server::state::project_contexts::config_reload_tests::config_reload_recovery_tests::queued_or_unavailable_worker_after_workspace_removal_does_not_retain_retry_metadata",
+        "server::state::project_contexts::config_reload_tests::deleting_root_vite_config_can_select_defaults",
+        "server::state::project_contexts::config_reload_tests::inherited_base_failure_is_checked_even_with_explicit_vite_vue_dialect",
+        "server::state::project_contexts::config_reload_tests::lazy_native_owner_retains_admitted_compiler_authority_after_inherited_config_corruption",
+        "server::state::project_contexts::config_reload_tests::config_reload_recovery_tests::unavailable_worker_retains_known_configuration_events_and_pending_retry",
+        "server::state::project_contexts::config_reload_tests::missing_and_invalid_imported_helpers_keep_owner_settings_and_recover_without_source_edit",
+        "server::state::project_contexts::config_reload_tests::prepared_snapshot_is_used_once_and_remains_watchable_before_lazy_initialization",
+        "server::state::project_contexts::current::tests::continuation_union_keeps_common_disjoint_absent_and_conflicting_inputs_in_both_orders",
+        "server::state::project_contexts::current::tests::initial_api_entry_keeps_all_diagnostic_providers_off_even_when_native_typecheck_is_enabled",
+        "server::state::project_contexts::current::tests::initial_continuation_rechecks_physical_and_queue_identity_after_its_first_read",
+        "server::state::project_contexts::current::tests::primary_replacement_is_lazy_unique_and_respects_explicit_options",
+        "server::state::project_contexts::freshness_tests::a_known_input_edit_after_confirmation_preparation_still_replaces_the_owner",
+        "server::state::project_contexts::freshness_tests::failed_boundary_retains_owner_without_repeated_errors_and_repairs_new_external_dependency",
+        "server::state::project_contexts::freshness_tests::incomplete_failed_package_resolution_retries_after_a_save_or_watch_event_without_repeating_notification",
+        "server::state::project_contexts::config_reload_tests::newly_introduced_missing_or_malformed_imports_recover_on_creation_or_change",
+        "server::state::project_contexts::freshness_tests::known_path_membership_matches_original_vec_with_absence_duplicates_and_new_paths",
+        "server::state::project_contexts::freshness_tests::ordinary_boundary_reloads_inherited_options_and_preserves_sibling_and_unsaved_source",
+        "server::state::project_contexts::freshness_tests::incomplete_resolution_retries_once_per_save_or_watch_event_without_claiming_changes",
+        "server::state::project_contexts::freshness_tests::unknown_failure_identity_keeps_strict_full_error_comparison",
+        "server::state::project_contexts::freshness_tests::vite_factory_runs_once_per_attempt_and_stable_or_failed_boundaries_do_not_evaluate_again",
+        "server::state::project_contexts::freshness_tests::workspace_watch_union_preserves_per_root_dependencies_and_failed_observations",
+        "server::state::project_contexts::lock_order_tests::authored_and_physical_dependency_markers_both_refuse_retirement",
+        "server::state::project_contexts::lock_order_tests::cached_route_releases_its_shard_before_waiting_for_contexts",
+        "server::state::project_contexts::freshness_tests::retry_notices_distinguish_new_failures_from_physical_changes",
+        "server::state::project_contexts::lock_order_tests::config_reload_admission_tests::cached_document_dispatch_awaits_only_its_own_active_configuration_reload",
+        "server::state::project_contexts::lock_order_tests::config_reload_admission_tests::removed_secondary_workspace_cannot_install_a_prepared_new_marker_owner",
+        "server::state::project_contexts::lock_order_tests::config_reload_admission_tests::same_root_async_waiters_do_not_consume_workers_needed_by_an_unrelated_sibling",
+        "server::state::project_contexts::lock_order_tests::config_reload_admission_tests::serialized_config_reload_rechecks_latest_disk_after_an_older_preparation",
+        "server::state::project_contexts::lock_order_tests::config_reload_admission_tests::shutdown_between_preparation_and_installation_never_recreates_primary_owner",
+        "server::state::project_contexts::lock_order_tests::config_watcher_releases_contexts_before_waiting_for_a_route_shard",
+        "server::state::project_contexts::lock_order_tests::generated_and_dependency_markers_do_not_retire_ordinary_nested_owners",
+        "server::state::project_contexts::lock_order_tests::registered_workspaces_named_after_generated_directories_observe_their_own_configuration",
+        "server::state::project_contexts::navigation::tests::cached_navigation_and_in_flight_arcs_do_not_keep_the_root_or_child_alive",
+        "server::state::project_contexts::navigation::tests::context_navigation_admits_only_its_exact_initialized_state",
+        "server::state::project_contexts::paths::tests::config_watch_alias_retires_the_open_authored_uri_owner",
+        "server::state::project_contexts::paths::tests::existing_files_remain_readable_file_paths_after_identity_normalization",
+        "server::state::project_contexts::paths::tests::nested_vite_config_stays_in_the_ancestor_typescript_project",
+        "server::state::project_contexts::paths::tests::package_vite_config_stays_owner_under_workspace_tsconfig",
+        "server::state::project_contexts::paths::tests::physical_aliases_and_missing_buffers_share_the_registered_project_boundary",
+        "server::state::project_contexts::pool::tests::canceled_shared_admission_never_retains_the_queue_lock",
+        "server::state::project_contexts::pool::tests::full_queue_requires_real_wake_and_repoll_before_a_job_is_admitted",
+        "server::state::project_contexts::lock_order_tests::config_reload_admission_tests::dependency_event_during_preparation_queues_against_the_new_graph",
+        "server::state::project_contexts::reference_tests::explicit_vite_vue_version_overrides_each_referenced_target",
+        "server::state::project_contexts::reference_tests::invalid_solution_target_does_not_override_valid_source_projects_or_vite_policy",
+        "server::state::project_contexts::reference_tests::leaf_target_changes_retire_only_its_owner_and_reproject_the_latest_buffer",
+        "server::state::project_contexts::reference_tests::initialized_vite_source_root_keeps_package_reference_ownership",
+        "server::state::project_contexts::reference_tests::reference_reload_tests::failed_reference_retry_preserves_source_import_authority_for_a_sibling_marker",
+        "server::state::project_contexts::reference_tests::reference_membership_changes_move_dirty_sources_to_their_new_owners",
+        "server::state::project_contexts::reference_tests::reference_reload_tests::invalid_leaf_reload_keeps_the_last_valid_dialect_until_the_config_is_fixed",
+        "server::state::project_contexts::reference_tests::reference_reload_tests::typescript_only_references_select_the_same_checker_and_editor_project",
+        "server::state::project_contexts::reference_tests::reference_reload_tests::unavailable_reload_worker_retains_retry_only_for_affected_reference_keys",
+        "server::state::project_contexts::reference_tests::reference_reload_tests::invalid_vite_reload_keeps_the_last_valid_policy_until_the_config_is_fixed",
+        "server::state::project_contexts::reference_tests::same_directory_references_isolate_dialects_and_reuse_the_effective_project",
+        "server::state::project_contexts::reference_tests::source_outside_a_single_tsconfig_uses_an_inferred_project",
+        "server::state::project_contexts::registry::closed_tests::closed_detach_post_initialization_never_explicitly_clears_a_held_bridge",
+        "server::state::project_contexts::registry::closed_tests::closed_initialization_after_final_shutdown_uses_full_retirement",
+        "server::state::project_contexts::registry::closed_tests::ordinary_retirement_after_initialization_still_clears_the_old_bridge",
+        "server::state::project_contexts::root_discovery::linux::tests::each_lookup_observes_renames_symlinks_and_replaced_directories",
+        "server::state::project_contexts::reference_tests::referenced_owners_reuse_the_already_evaluated_vite_snapshot",
+        "server::state::project_contexts::root_discovery::linux::tests::missing_and_non_directory_paths_use_the_existing_fallback",
+        "server::state::project_contexts::root_discovery::linux::tests::queue_overflow_invalidates_every_directory_generation",
+        "server::state::project_contexts::root_discovery::linux::tests::records_preserve_names_dot_filtering_and_type_independence",
+        "server::state::project_contexts::root_discovery::linux::tests::truncated_and_malformed_records_fail_without_out_of_bounds_reads",
+        "server::state::project_contexts::root_discovery::tests::arbitrary_unannounced_marker_membership_stays_fresh",
+        "server::state::project_contexts::root_discovery::tests::arbitration::original_cached_and_uncached_packets_survive_unannounced_marker_lifecycle",
+        "server::state::project_contexts::root_discovery::tests::arbitration::original_packets_keep_alias_spelling_and_dangling_marker_names",
+        "server::state::project_contexts::root_discovery::tests::arbitration::original_packets_keep_parentless_outside_missing_and_nondirectory_inputs",
+        "server::state::project_contexts::root_discovery::tests::byte_prefilters_do_not_admit_non_utf8_markers",
+        "server::state::project_contexts::root_discovery::tests::marker_names_keep_the_complete_authored_policy",
+        "server::state::project_contexts::root_discovery::tests::restored_directory_mtime_cannot_hide_new_marker_membership",
+        "server::state::project_contexts::root_discovery::tests::stable_directory_generations_reuse_marker_membership_and_mutations_rescan",
+        "server::state::project_contexts::shutdown::tests::absent_owner_is_not_made_ready_by_a_failed_stop_attempt",
+        "server::state::project_contexts::shutdown::tests::already_initialized_owner_keeps_original_join_without_pending_stop",
+        "server::state::project_contexts::shutdown::tests::genuinely_pending_owner_is_fenced_and_never_added_to_outer_wait",
+        "server::state::project_contexts::shutdown::tests::publication_between_first_observation_and_pending_stop_is_joined",
+        "server::state::project_contexts::root_discovery::linux::tests::native_scans_match_standard_enumeration_across_multiple_kernel_batches",
+        "server::state::project_contexts::tests::capabilities_do_not_instantiate_unused_package_contexts",
+        "server::state::project_contexts::tests::closest_package_owns_configuration_and_reuses_its_context",
+        "server::state::project_contexts::tests::commented_reference_manifests_advertise_the_union_without_loading_projects",
+        "server::state::project_contexts::tests::a_pending_config_import_never_locks_siblings_or_admits_a_retired_generation",
+        "server::state::project_contexts::tests::compiled_code_session_is_shared_by_app_owners_and_outlives_the_root",
+        "server::state::project_contexts::tests::initialization_options_override_each_project_and_capability_union",
+        "server::state::project_contexts::tests::configuration_change_retires_only_the_affected_cached_project",
+        "server::state::project_contexts::tests::malformed_workspace_config_keeps_the_complete_historical_feature_defaults",
+        "server::state::project_contexts::tests::package_without_a_local_config_inherits_the_workspace_tsconfig",
+        "server::state::project_contexts::tests::initializing_multiple_editor_folders_does_not_import_unused_packages",
+        "server::state::project_contexts::tests::pnpm_workspaces_advertise_nested_providers_without_eager_initialization",
+        "server::state::project_contexts::tests::package_without_a_local_config_uses_the_owning_workspace_reference",
+        "server::state::project_contexts::tests::retired_initialization_cells_never_admit_old_native_owners",
+        "server::state::project_contexts::tests::removing_a_config_reloads_project_defaults_without_sibling_policy",
+        "server::state::project_contexts::tests::reverse_importer_discovery_crosses_initialized_package_owners",
+        "server::state::project_contexts::tests::tsconfig_files_inside_source_folders_select_the_nearest_owner",
+        "server::state::project_contexts::tests::vite_package_policy_uses_project_defaults_and_explicit_options_still_win",
+        "server::state::project_contexts::tests::vite_source_root_honors_host_projected_checker_paths",
+        "server::state::project_contexts::topology_tests::rejected_changed_input_baselines_confirm_now_stable_initial_and_reload_revisions",
+        "server::state::project_contexts::topology_tests::nested_vite_and_tsconfig_markers_create_repair_and_delete_without_watch_notifications",
+        "server::state::project_contexts::topology_tests::watched_marker_transfers_to_checked_full_key_without_reloading_or_retiring_siblings"
+      ],
+      "launcher": {
+        "role": "head",
+        "revision": "4d0477d96d4f9c60b5da05b9208220e9f49fe2f0",
+        "crate": "vize_maestro",
+        "filter": "server::state::project_contexts::",
+        "executable": "/home/runner/work/_temp/project-root-correctness-targets/head/ci/build/vize_maestro/6f5004773cdf27e5/out/vize_maestro-6f5004773cdf27e5",
+        "bytes": 267805664,
+        "sha256": "241975ec9cfa606c652dfb80f6b01fa3f79c18729691268fe8b86aa5d1c17ea7",
+        "target": "/home/runner/work/_temp/project-root-correctness-targets/head",
+        "stderrSha256": "ca4f868211c29f36b04161508ba35abc4aeb5dd4105ac67fb3fe2cc45f35fc87"
+      },
+      "stdoutSha256": "1889d5923428727fe04b62b2b5aeb4e0fcb18de4a6d606af7869905fdbcdbf8d"
+    },
+    {
+      "role": "head",
+      "label": "head-boundary-laws",
+      "count": 3,
+      "names": [
+        "config::project::boundary::tests::a_source_without_a_parent_still_observes_the_workspace_once",
+        "config::project::boundary::tests::conventional_configuration_payload_and_trace_keep_their_distinct_policy",
+        "config::project::boundary::tests::every_four_directory_marker_state_preserves_root_and_observation_order"
+      ],
+      "launcher": {
+        "role": "head",
+        "revision": "4d0477d96d4f9c60b5da05b9208220e9f49fe2f0",
+        "executable": "/home/runner/work/_temp/project-root-correctness-targets/head/ci/build/vize_carton/a22dde55c231251f/out/vize_carton-a22dde55c231251f",
+        "bytes": 30795752,
+        "sha256": "c2f94ccff4e08c2ebd6229fc3a415b736e9a28178cb3bf75ca46a371055a9e56",
+        "target": "/home/runner/work/_temp/project-root-correctness-targets/head",
+        "stderrSha256": "88c120c82c0027d66fd1847f8c9941b65fb810a663b0de7fad4e149418e857d2"
+      },
+      "stdoutSha256": "fb665fadb98257e8f9a2afeedfcaef51ed194a694adb4812a1f2839fbb4c6336"
+    }
+  ],
+  "addedHeadContextNames": [
+    "server::state::project_contexts::root_discovery::tests::arbitration::original_cached_and_uncached_packets_survive_unannounced_marker_lifecycle",
+    "server::state::project_contexts::root_discovery::tests::arbitration::original_packets_keep_alias_spelling_and_dangling_marker_names",
+    "server::state::project_contexts::root_discovery::tests::arbitration::original_packets_keep_parentless_outside_missing_and_nondirectory_inputs"
+  ],
+  "originalTestCommands": [
+    {
+      "name": "base-original-lsp-code-action-diagnostics",
+      "pass": 2,
+      "stdoutSha256": "01d214791180dd8a2ad4e9f4613a0328bf97419b67b988553b44c537664e613f"
+    },
+    {
+      "name": "base-original-lsp-code-action-utf16-fix-history",
+      "pass": 1,
+      "stdoutSha256": "68b1be0f6f9d2532f893cfc4108b3629afa4eb0aa162e800536d390aef66a1c2"
+    },
+    {
+      "name": "base-original-lsp-config-bundle-repair",
+      "pass": 1,
+      "stdoutSha256": "753f2c06fd54814de872c3c5e1843f3b95f2216695e0d781df45b99e3939b542"
+    },
+    {
+      "name": "base-original-lsp-editor-feature-routing",
+      "pass": 1,
+      "stdoutSha256": "2a9fcc4bf5d32b065e591be1b3e1f33d315d4c7a40ab9b2f649f7e1944706ba1"
+    },
+    {
+      "name": "base-original-lsp-multi-root-workspace",
+      "pass": 5,
+      "stdoutSha256": "705da722ad51bba7730a2cf4308406a8f59d9ed5dd7e2737496a10d0c9fbd8d5"
+    },
+    {
+      "name": "base-original-lsp-native-code-actions",
+      "pass": 6,
+      "stdoutSha256": "4a9179de71ad058cd570d578989c8830ed41d50b08498aa1a8f4e2af1d88026c"
+    },
+    {
+      "name": "base-original-lsp-watched-refresh",
+      "pass": 1,
+      "stdoutSha256": "92372ec479202864b895fe3e2aff1f96c083f400486353f74a5598416adad39a"
+    },
+    {
+      "name": "base-original-lsp-workspace-tsconfig-inheritance",
+      "pass": 1,
+      "stdoutSha256": "bf95b5026178b269bf58f059458ab828ac3d33becb95df9a80051b36f798d606"
+    },
+    {
+      "name": "head-original-lsp-code-action-diagnostics",
+      "pass": 2,
+      "stdoutSha256": "4e0e96b579c9a241bc578787256ec8da0928e5d2cf71bb3dc0c6e6f034389ee0"
+    },
+    {
+      "name": "head-original-lsp-code-action-utf16-fix-history",
+      "pass": 1,
+      "stdoutSha256": "d0cfc01ea116b0eca5c25e3c5fc1cb488065c6bf4e18c9d4c6c62e873961d25a"
+    },
+    {
+      "name": "head-original-lsp-config-bundle-repair",
+      "pass": 1,
+      "stdoutSha256": "c3b6fdc72b96a790d0778d49aa7b3c5bb70aecfa11c1d3f24c64833728bda004"
+    },
+    {
+      "name": "head-original-lsp-editor-feature-routing",
+      "pass": 1,
+      "stdoutSha256": "84b3a49abe337bf8c92a990bd6b13413672f1946217a7705327bd18b782e05dc"
+    },
+    {
+      "name": "head-original-lsp-multi-root-workspace",
+      "pass": 5,
+      "stdoutSha256": "44732468fe6c93f5b8ef3d8d937fdbf7bc08c067dd4235ade97e63764a3a1308"
+    },
+    {
+      "name": "head-original-lsp-native-code-actions",
+      "pass": 6,
+      "stdoutSha256": "97db23b6564619f0fc9c7d9334955aef720cd57501e37e93732d13ea16a52ba3"
+    },
+    {
+      "name": "head-original-lsp-watched-refresh",
+      "pass": 1,
+      "stdoutSha256": "38bbdd23c34ca7ef22834bd280143a047b3c83f2a252e3f106180124eb24af12"
+    },
+    {
+      "name": "head-original-lsp-workspace-tsconfig-inheritance",
+      "pass": 1,
+      "stdoutSha256": "c5733ca28bc81b06a8b3e3b7d6e6aea92a4b0557600add4e24a6d0c8d941e530"
+    }
+  ],
+  "originalTests": [
+    {
+      "dir": "original-sessions/base/lsp-code-action-diagnostics/113407-1-1r6DMi",
+      "role": "base",
+      "source": "96a067b03dae28c6ffdd7aec7d90b604a9a16219",
+      "binarySha256": "e8b06f29eed5f29b77a264ddc7d4f0d44187bdd3c597e384811d7b5d7283f6ed",
+      "streams": {
+        "client": {
+          "bytes": 24194,
+          "sha256": "7289cc3e7650dd52989b65e16b86edd928340dc67a34652fb6ed03059e1c7c5e"
+        },
+        "server": {
+          "bytes": 24360,
+          "sha256": "8f11354ee7bb8c1398391cca02d15a70db3683f807b02dc57ca8b77653621269"
+        },
+        "stderr": {
+          "bytes": 27614,
+          "sha256": "2c8c6fb34bdf82994d2eaea7d6d105c79fd41829a4125664ef237d93ffce1cdb"
+        }
+      },
+      "clientPackets": 38,
+      "serverPackets": 37,
+      "requests": 27,
+      "test": "lsp-code-action-diagnostics",
+      "pass": 2,
+      "stdoutSha256": "01d214791180dd8a2ad4e9f4613a0328bf97419b67b988553b44c537664e613f"
+    },
+    {
+      "dir": "original-sessions/base/lsp-code-action-utf16-fix-history/113382-1-ThaxFd",
+      "role": "base",
+      "source": "96a067b03dae28c6ffdd7aec7d90b604a9a16219",
+      "binarySha256": "e8b06f29eed5f29b77a264ddc7d4f0d44187bdd3c597e384811d7b5d7283f6ed",
+      "streams": {
+        "client": {
+          "bytes": 1647,
+          "sha256": "141daf7726efe09bb28d475198e53e8a243bef7e704ac8ef48ffb318f631ee19"
+        },
+        "server": {
+          "bytes": 4848,
+          "sha256": "898b970a70b38ca4dc0d60cbc6136f13848e92758a149238adc10dbe48024a2f"
+        },
+        "stderr": {
+          "bytes": 4395,
+          "sha256": "e991b9e3d217011d9b2f57f5c0c2a1f61e8bcf8ba058588e394ea2a5b4e980ab"
+        }
+      },
+      "clientPackets": 6,
+      "serverPackets": 5,
+      "requests": 3,
+      "test": "lsp-code-action-utf16-fix-history",
+      "pass": 1,
+      "stdoutSha256": "68b1be0f6f9d2532f893cfc4108b3629afa4eb0aa162e800536d390aef66a1c2"
+    },
+    {
+      "dir": "original-sessions/base/lsp-editor-feature-routing/113601-1-mlmJCO",
+      "role": "base",
+      "source": "96a067b03dae28c6ffdd7aec7d90b604a9a16219",
+      "binarySha256": "e8b06f29eed5f29b77a264ddc7d4f0d44187bdd3c597e384811d7b5d7283f6ed",
+      "streams": {
+        "client": {
+          "bytes": 11379,
+          "sha256": "d1f943a1501c7f73e95a3c3f4adc4db5b270420bd054cc3afc4f7ca24c3fd38e"
+        },
+        "server": {
+          "bytes": 2765,
+          "sha256": "d0d3f97f67b8077934215ceddef82fb59f0f6d85204cf3bec97a72c82a752e62"
+        },
+        "stderr": {
+          "bytes": 4433,
+          "sha256": "f817369fa1f17e02f83843efc4d07f98341459822d321aa919fe7ed8b05946ba"
+        }
+      },
+      "clientPackets": 37,
+      "serverPackets": 36,
+      "requests": 34,
+      "test": "lsp-editor-feature-routing",
+      "pass": 1,
+      "stdoutSha256": "2a9fcc4bf5d32b065e591be1b3e1f33d315d4c7a40ab9b2f649f7e1944706ba1"
+    },
+    {
+      "dir": "original-sessions/base/lsp-multi-root-workspace/113631-1-pXlV8n",
+      "role": "base",
+      "source": "96a067b03dae28c6ffdd7aec7d90b604a9a16219",
+      "binarySha256": "e8b06f29eed5f29b77a264ddc7d4f0d44187bdd3c597e384811d7b5d7283f6ed",
+      "streams": {
+        "client": {
+          "bytes": 3528,
+          "sha256": "aa4feeb6f1de36425ee2cb5b663cfed7dd7507a075331adde379574d91fa2e94"
+        },
+        "server": {
+          "bytes": 7239,
+          "sha256": "3fc8c88a621a8455d2dd9a36197b343f5c57e939f6263469c18f02992d4d7712"
+        },
+        "stderr": {
+          "bytes": 17990,
+          "sha256": "284e63dfb311a120062534f720717f8cfe256918ebc1de61ed29fd74977aaf9b"
+        }
+      },
+      "clientPackets": 12,
+      "serverPackets": 11,
+      "requests": 6,
+      "test": "lsp-multi-root-workspace",
+      "pass": 5,
+      "stdoutSha256": "705da722ad51bba7730a2cf4308406a8f59d9ed5dd7e2737496a10d0c9fbd8d5"
+    },
+    {
+      "dir": "original-sessions/base/lsp-multi-root-workspace/113631-2-iBURF8",
+      "role": "base",
+      "source": "96a067b03dae28c6ffdd7aec7d90b604a9a16219",
+      "binarySha256": "e8b06f29eed5f29b77a264ddc7d4f0d44187bdd3c597e384811d7b5d7283f6ed",
+      "streams": {
+        "client": {
+          "bytes": 1601,
+          "sha256": "d1d1ad9a7b481770195f790fe3b9b1cca221c622e519bd65bfe8f34a358e937b"
+        },
+        "server": {
+          "bytes": 3920,
+          "sha256": "2b7c51b2be7af3151de83f55b8bc4be4daef9e44a5202f8fa13eabdedddcbab7"
+        },
+        "stderr": {
+          "bytes": 10198,
+          "sha256": "ed2e7e47b5d172440cbcca8a46333433a074d3d164675424a743c5cdd068248d"
+        }
+      },
+      "clientPackets": 6,
+      "serverPackets": 5,
+      "requests": 2,
+      "test": "lsp-multi-root-workspace",
+      "pass": 5,
+      "stdoutSha256": "705da722ad51bba7730a2cf4308406a8f59d9ed5dd7e2737496a10d0c9fbd8d5"
+    },
+    {
+      "dir": "original-sessions/base/lsp-native-code-actions/113434-1-PuKAW2",
+      "role": "base",
+      "source": "96a067b03dae28c6ffdd7aec7d90b604a9a16219",
+      "binarySha256": "e8b06f29eed5f29b77a264ddc7d4f0d44187bdd3c597e384811d7b5d7283f6ed",
+      "streams": {
+        "client": {
+          "bytes": 19792,
+          "sha256": "8a67e349f54d38a91a0cb17c5c91c1e260d08ba47c6f3e785510551f7d03980e"
+        },
+        "server": {
+          "bytes": 19855,
+          "sha256": "c9f042428ef051c969de8aa57b45495f65a464aa97c6493ccce1d8912c847490"
+        },
+        "stderr": {
+          "bytes": 63350,
+          "sha256": "8c77b8fcc1066fcbaf701e238e678bec9659b6485a68104d7cddf2765285221a"
+        }
+      },
+      "clientPackets": 59,
+      "serverPackets": 53,
+      "requests": 37,
+      "test": "lsp-native-code-actions",
+      "pass": 6,
+      "stdoutSha256": "4a9179de71ad058cd570d578989c8830ed41d50b08498aa1a8f4e2af1d88026c"
+    },
+    {
+      "dir": "original-sessions/base/lsp-watched-refresh/113758-1-1s0yTN",
+      "role": "base",
+      "source": "96a067b03dae28c6ffdd7aec7d90b604a9a16219",
+      "binarySha256": "e8b06f29eed5f29b77a264ddc7d4f0d44187bdd3c597e384811d7b5d7283f6ed",
+      "streams": {
+        "client": {
+          "bytes": 3916,
+          "sha256": "0fb5f71578c5f31cf252ebf832d53f5046653d9c0e07ec2b071c40c9f2a6f426"
+        },
+        "server": {
+          "bytes": 6948,
+          "sha256": "5aff5e05433c57355fa542eb2ffa158a044375b2930a357532523afb5c98d78d"
+        },
+        "stderr": {
+          "bytes": 45966,
+          "sha256": "2027eae9e6ccd435eb40a8716c336b10384dc7485d4f1c550b2d35f16c717534"
+        }
+      },
+      "clientPackets": 15,
+      "serverPackets": 14,
+      "requests": 2,
+      "test": "lsp-watched-refresh",
+      "pass": 1,
+      "stdoutSha256": "92372ec479202864b895fe3e2aff1f96c083f400486353f74a5598416adad39a"
+    },
+    {
+      "dir": "original-sessions/base/lsp-workspace-tsconfig-inheritance/113708-1-BlayNC",
+      "role": "base",
+      "source": "96a067b03dae28c6ffdd7aec7d90b604a9a16219",
+      "binarySha256": "e8b06f29eed5f29b77a264ddc7d4f0d44187bdd3c597e384811d7b5d7283f6ed",
+      "streams": {
+        "client": {
+          "bytes": 1393,
+          "sha256": "d8fe6008268bc282850762ddcc1252ffe03be4b6c2202e00b9d3055644b2e61c"
+        },
+        "server": {
+          "bytes": 3540,
+          "sha256": "c4fbbfb55647806bcbe97b06a9794760dc9127e5c296bb10d81e6c0a7395c902"
+        },
+        "stderr": {
+          "bytes": 6872,
+          "sha256": "fad58cd4eec7a4dfb2485ff8d78acc7ffc9e7142fdf4bec501e5161acc2a5360"
+        }
+      },
+      "clientPackets": 6,
+      "serverPackets": 5,
+      "requests": 3,
+      "test": "lsp-workspace-tsconfig-inheritance",
+      "pass": 1,
+      "stdoutSha256": "bf95b5026178b269bf58f059458ab828ac3d33becb95df9a80051b36f798d606"
+    },
+    {
+      "dir": "original-sessions/head/lsp-code-action-diagnostics/114163-1-QznmQ7",
+      "role": "head",
+      "source": "4d0477d96d4f9c60b5da05b9208220e9f49fe2f0",
+      "binarySha256": "0a8b68e720a76391d28f3451fa420f0d862ad3291468326fce206628a91f76d4",
+      "streams": {
+        "client": {
+          "bytes": 24194,
+          "sha256": "5fd9bcc28daae57578a2100047dc31a8c65be237593d8516d0fae12dc1122fd0"
+        },
+        "server": {
+          "bytes": 24360,
+          "sha256": "9802caeb788216cc1e1acab755057692d39cc0af14b1baa23527c041c5d727ae"
+        },
+        "stderr": {
+          "bytes": 27614,
+          "sha256": "e3dd4cdeb0a999c09b0c091563dc81f8ff4ba21655d285b1fe75d5d3196c308c"
+        }
+      },
+      "clientPackets": 38,
+      "serverPackets": 37,
+      "requests": 27,
+      "test": "lsp-code-action-diagnostics",
+      "pass": 2,
+      "stdoutSha256": "4e0e96b579c9a241bc578787256ec8da0928e5d2cf71bb3dc0c6e6f034389ee0"
+    },
+    {
+      "dir": "original-sessions/head/lsp-code-action-utf16-fix-history/114139-1-VPKGMh",
+      "role": "head",
+      "source": "4d0477d96d4f9c60b5da05b9208220e9f49fe2f0",
+      "binarySha256": "0a8b68e720a76391d28f3451fa420f0d862ad3291468326fce206628a91f76d4",
+      "streams": {
+        "client": {
+          "bytes": 1647,
+          "sha256": "826dbb25a5759c504b0a42b82afe9cc95f414b4e831dfb8384c67f3c75c35e65"
+        },
+        "server": {
+          "bytes": 4848,
+          "sha256": "d127197ceb8898bbc3396d20a18b5543232f10456734b29bced1517ba78f6ccb"
+        },
+        "stderr": {
+          "bytes": 4395,
+          "sha256": "c391c31a427212596c75f3c94284545bb3bfc027171261072318caaa94243001"
+        }
+      },
+      "clientPackets": 6,
+      "serverPackets": 5,
+      "requests": 3,
+      "test": "lsp-code-action-utf16-fix-history",
+      "pass": 1,
+      "stdoutSha256": "d0cfc01ea116b0eca5c25e3c5fc1cb488065c6bf4e18c9d4c6c62e873961d25a"
+    },
+    {
+      "dir": "original-sessions/head/lsp-editor-feature-routing/114358-1-ICOB13",
+      "role": "head",
+      "source": "4d0477d96d4f9c60b5da05b9208220e9f49fe2f0",
+      "binarySha256": "0a8b68e720a76391d28f3451fa420f0d862ad3291468326fce206628a91f76d4",
+      "streams": {
+        "client": {
+          "bytes": 11379,
+          "sha256": "4c6ebd98da47887cdd56581f5c4b28e989c2221f3f6c7b01315dbaa32aeee903"
+        },
+        "server": {
+          "bytes": 2765,
+          "sha256": "fe561bd2bc1b5a54d47d894f8286a0f6f1f49cf00f31fba46b6129c1280bf486"
+        },
+        "stderr": {
+          "bytes": 4433,
+          "sha256": "be51cc98e319d5a17e3865874928ca827d0cfe1b881b5f99a4b4802a665a2965"
+        }
+      },
+      "clientPackets": 37,
+      "serverPackets": 36,
+      "requests": 34,
+      "test": "lsp-editor-feature-routing",
+      "pass": 1,
+      "stdoutSha256": "84b3a49abe337bf8c92a990bd6b13413672f1946217a7705327bd18b782e05dc"
+    },
+    {
+      "dir": "original-sessions/head/lsp-multi-root-workspace/114388-1-sZGQBj",
+      "role": "head",
+      "source": "4d0477d96d4f9c60b5da05b9208220e9f49fe2f0",
+      "binarySha256": "0a8b68e720a76391d28f3451fa420f0d862ad3291468326fce206628a91f76d4",
+      "streams": {
+        "client": {
+          "bytes": 3528,
+          "sha256": "92d73b4f11d5c57a0a0eb26b8d4b5065aa757d8d36ea8a3689c8a8c7091e5807"
+        },
+        "server": {
+          "bytes": 7239,
+          "sha256": "860ba81da9edaef6570b87f2dbbe50f072e9c625a0a680138ba5ac2f3e503cba"
+        },
+        "stderr": {
+          "bytes": 17990,
+          "sha256": "4d396f760e333477e6666470b7a71fbb968903d1c72dfccdd8b6e3e7d49d7a1d"
+        }
+      },
+      "clientPackets": 12,
+      "serverPackets": 11,
+      "requests": 6,
+      "test": "lsp-multi-root-workspace",
+      "pass": 5,
+      "stdoutSha256": "44732468fe6c93f5b8ef3d8d937fdbf7bc08c067dd4235ade97e63764a3a1308"
+    },
+    {
+      "dir": "original-sessions/head/lsp-multi-root-workspace/114388-2-Y6bAFF",
+      "role": "head",
+      "source": "4d0477d96d4f9c60b5da05b9208220e9f49fe2f0",
+      "binarySha256": "0a8b68e720a76391d28f3451fa420f0d862ad3291468326fce206628a91f76d4",
+      "streams": {
+        "client": {
+          "bytes": 1601,
+          "sha256": "2fb74471f332d24874baf36208f7f1d52fa4a3aa75ebff7b360337f410a5991e"
+        },
+        "server": {
+          "bytes": 3920,
+          "sha256": "2f72bfa8758dc23d9c0126105da14ac44720051c29e41dcde022cb3f3bf2cd82"
+        },
+        "stderr": {
+          "bytes": 10198,
+          "sha256": "4d75902d38a70d7908bbd505b8ad01abc73ca7ead65f1da10a79550884e8ad05"
+        }
+      },
+      "clientPackets": 6,
+      "serverPackets": 5,
+      "requests": 2,
+      "test": "lsp-multi-root-workspace",
+      "pass": 5,
+      "stdoutSha256": "44732468fe6c93f5b8ef3d8d937fdbf7bc08c067dd4235ade97e63764a3a1308"
+    },
+    {
+      "dir": "original-sessions/head/lsp-native-code-actions/114190-1-0sPFMR",
+      "role": "head",
+      "source": "4d0477d96d4f9c60b5da05b9208220e9f49fe2f0",
+      "binarySha256": "0a8b68e720a76391d28f3451fa420f0d862ad3291468326fce206628a91f76d4",
+      "streams": {
+        "client": {
+          "bytes": 19792,
+          "sha256": "4a4156dee12c8f7c0568ef7f7eb9191da0a92d83a37489594cbf9aef8398a65a"
+        },
+        "server": {
+          "bytes": 19855,
+          "sha256": "0e393836e443bfc7d799afd221d0208def9d094a2987bc81784dbbbd88cb7d46"
+        },
+        "stderr": {
+          "bytes": 63349,
+          "sha256": "6c7fdc1c2467daaf7a60b568ebb5ffc85085d4364c07982752cc5fc5839b2e18"
+        }
+      },
+      "clientPackets": 59,
+      "serverPackets": 53,
+      "requests": 37,
+      "test": "lsp-native-code-actions",
+      "pass": 6,
+      "stdoutSha256": "97db23b6564619f0fc9c7d9334955aef720cd57501e37e93732d13ea16a52ba3"
+    },
+    {
+      "dir": "original-sessions/head/lsp-watched-refresh/114517-1-Mp6eL2",
+      "role": "head",
+      "source": "4d0477d96d4f9c60b5da05b9208220e9f49fe2f0",
+      "binarySha256": "0a8b68e720a76391d28f3451fa420f0d862ad3291468326fce206628a91f76d4",
+      "streams": {
+        "client": {
+          "bytes": 3916,
+          "sha256": "69858c308fbdce2b19ffcac478a90697a51c41949511861a18435084d5ae395e"
+        },
+        "server": {
+          "bytes": 6948,
+          "sha256": "08c0b196dd3b4c8bf8ec7d21ee18ff9c5d3dc4f871a35840ec9c7eb9726f4de7"
+        },
+        "stderr": {
+          "bytes": 45966,
+          "sha256": "7bf38598d1dba3c28eef95e83d772205253b0e4a84e2c8bf659d83013b33a52f"
+        }
+      },
+      "clientPackets": 15,
+      "serverPackets": 14,
+      "requests": 2,
+      "test": "lsp-watched-refresh",
+      "pass": 1,
+      "stdoutSha256": "38bbdd23c34ca7ef22834bd280143a047b3c83f2a252e3f106180124eb24af12"
+    },
+    {
+      "dir": "original-sessions/head/lsp-workspace-tsconfig-inheritance/114467-1-8HIvUx",
+      "role": "head",
+      "source": "4d0477d96d4f9c60b5da05b9208220e9f49fe2f0",
+      "binarySha256": "0a8b68e720a76391d28f3451fa420f0d862ad3291468326fce206628a91f76d4",
+      "streams": {
+        "client": {
+          "bytes": 1393,
+          "sha256": "908c136b3ea762fa8798fc701be88a17ee200aff64809288828e7bbdc008409b"
+        },
+        "server": {
+          "bytes": 3540,
+          "sha256": "307cc31cb5cf77389f801310881293fff5176b35550a43138a6476f3f89028ea"
+        },
+        "stderr": {
+          "bytes": 6872,
+          "sha256": "1e15f0869541861cd2c2409189c3bee27e6f0959b5533ee21d002cf4339eb979"
+        }
+      },
+      "clientPackets": 6,
+      "serverPackets": 5,
+      "requests": 3,
+      "test": "lsp-workspace-tsconfig-inheritance",
+      "pass": 1,
+      "stdoutSha256": "c5733ca28bc81b06a8b3e3b7d6e6aea92a4b0557600add4e24a6d0c8d941e530"
+    },
+    {
+      "dir": "../base/target/differential/config-bundle-repair/observation.json",
+      "role": "base",
+      "source": "96a067b03dae28c6ffdd7aec7d90b604a9a16219",
+      "binarySha256": "e8b06f29eed5f29b77a264ddc7d4f0d44187bdd3c597e384811d7b5d7283f6ed",
+      "streams": {
+        "client": {
+          "bytes": 2571,
+          "sha256": "fb754f5dae912468616b77a7dbf70d15680d3f0333ccdd703710da9a2e4d84dd"
+        },
+        "server": {
+          "bytes": 4952,
+          "sha256": "7eefec94aa1e45e9e3cb1ef5405541f74bc070b8c552fd39009d1b150b3ba0ab"
+        },
+        "stderr": {
+          "bytes": 28738,
+          "sha256": "c37b9469395f3b4ba2f8fb69bea70e380140073cbf67bf7440259333296f93ea"
+        }
+      },
+      "clientPackets": 12,
+      "serverPackets": 11,
+      "requests": 8,
+      "test": "lsp-config-bundle-repair",
+      "pass": 1,
+      "stdoutSha256": "753f2c06fd54814de872c3c5e1843f3b95f2216695e0d781df45b99e3939b542"
+    },
+    {
+      "dir": "../head/target/differential/config-bundle-repair/observation.json",
+      "role": "head",
+      "source": "4d0477d96d4f9c60b5da05b9208220e9f49fe2f0",
+      "binarySha256": "0a8b68e720a76391d28f3451fa420f0d862ad3291468326fce206628a91f76d4",
+      "streams": {
+        "client": {
+          "bytes": 2571,
+          "sha256": "d62c8d37baafc63fb2e193e80295ddd40f2fc471bbf02ce2c5183e186dd9bf10"
+        },
+        "server": {
+          "bytes": 4952,
+          "sha256": "1d07d2da499127e8a17afb514ff582bd04d2872bf1697543ae813b10514910de"
+        },
+        "stderr": {
+          "bytes": 28738,
+          "sha256": "a0976aaa41e6d36270599a79b838aa7de018935d2385a50cbbcc19c07c3bdefc"
+        }
+      },
+      "clientPackets": 12,
+      "serverPackets": 11,
+      "requests": 8,
+      "test": "lsp-config-bundle-repair",
+      "pass": 1,
+      "stdoutSha256": "c3b6fdc72b96a790d0778d49aa7b3c5bb70aecfa11c1d3f24c64833728bda004"
+    }
+  ],
+  "originalNativeMirrors": 18,
+  "layoutSessions": [
+    {
+      "dir": "sessions/A1-authored-alias/113369-5-h5AzIN",
+      "role": "base",
+      "source": "96a067b03dae28c6ffdd7aec7d90b604a9a16219",
+      "binarySha256": "e8b06f29eed5f29b77a264ddc7d4f0d44187bdd3c597e384811d7b5d7283f6ed",
+      "streams": {
+        "client": {
+          "bytes": 9721,
+          "sha256": "2249bdddb15e2266c94e1094ecd74796b95da02c8c19258c27d2d771380e4739"
+        },
+        "server": {
+          "bytes": 18526,
+          "sha256": "3db5985c4a2cb4b6b79ad8b1549402345e54839a479fa3ce6234dd165b3f9f75"
+        },
+        "stderr": {
+          "bytes": 45334,
+          "sha256": "93a2a2896130cc9273901339a6b99bcf4c29cebb1cd415941e4d499769b96d8a"
+        }
+      },
+      "clientPackets": 30,
+      "serverPackets": 29,
+      "requests": 18,
+      "name": "A1-authored-alias",
+      "phaseNames": [
+        "didOpen",
+        "initial",
+        "marker-changed",
+        "marker-repaired",
+        "policy-flipped",
+        "policy-repaired"
+      ],
+      "selectedPublications": 6,
+      "phasePacketSha256": "31eef73183d0f10091c427d08366886b0ecf193c4b26bf78a320eb2655ea78d3"
+    },
+    {
+      "dir": "sessions/A1-generated-typescript/113369-4-SFq3Di",
+      "role": "base",
+      "source": "96a067b03dae28c6ffdd7aec7d90b604a9a16219",
+      "binarySha256": "e8b06f29eed5f29b77a264ddc7d4f0d44187bdd3c597e384811d7b5d7283f6ed",
+      "streams": {
+        "client": {
+          "bytes": 10233,
+          "sha256": "7434de8bfb93f10fbd905f944a6603f8e7f610a497cd62262a1ade884b09398c"
+        },
+        "server": {
+          "bytes": 21162,
+          "sha256": "d6816046ce4a799c7fc1171499bc901fe8500b595324d14530b977f0ce121831"
+        },
+        "stderr": {
+          "bytes": 45969,
+          "sha256": "613452de95d46975859bef9c776093df1b462dc81e90203cb9c413600dda1d3c"
+        }
+      },
+      "clientPackets": 30,
+      "serverPackets": 29,
+      "requests": 18,
+      "name": "A1-generated-typescript",
+      "phaseNames": [
+        "didOpen",
+        "initial",
+        "marker-changed",
+        "marker-repaired",
+        "policy-flipped",
+        "policy-repaired"
+      ],
+      "selectedPublications": 6,
+      "phasePacketSha256": "955faf6241ed1effe31d7b9ddd6604269403b4b76152a03fd6030ee68a80cc6d"
+    },
+    {
+      "dir": "sessions/A1-multi-root-a-b/113369-6-6fjR75",
+      "role": "base",
+      "source": "96a067b03dae28c6ffdd7aec7d90b604a9a16219",
+      "binarySha256": "e8b06f29eed5f29b77a264ddc7d4f0d44187bdd3c597e384811d7b5d7283f6ed",
+      "streams": {
+        "client": {
+          "bytes": 13708,
+          "sha256": "3ce2f1e354e7e39884c5282288128adb9743fcf2b3c73a0b183ec33467aa6e79"
+        },
+        "server": {
+          "bytes": 27109,
+          "sha256": "60520ebf3e1d8a0d1e81184781ddb636bf1512b3754e0972a850cb3f05ed41aa"
+        },
+        "stderr": {
+          "bytes": 47292,
+          "sha256": "94e61578f4c243113c8ed399243c9d0b7ece16bc63b909333ec2e289d9abe17c"
+        }
+      },
+      "clientPackets": 37,
+      "serverPackets": 36,
+      "requests": 24,
+      "name": "A1-multi-root-a-b",
+      "phaseNames": [
+        "didOpen",
+        "initial",
+        "marker-changed",
+        "marker-repaired",
+        "policy-flipped",
+        "policy-repaired"
+      ],
+      "selectedPublications": 7,
+      "phasePacketSha256": "c6f09caa0bd4d2ea7d6fe6fd8f36aa9d390f58b5a9f2cb89f20d8b3b5d772fbb"
+    },
+    {
+      "dir": "sessions/A1-multi-root-b-a/113369-7-MnCE2K",
+      "role": "base",
+      "source": "96a067b03dae28c6ffdd7aec7d90b604a9a16219",
+      "binarySha256": "e8b06f29eed5f29b77a264ddc7d4f0d44187bdd3c597e384811d7b5d7283f6ed",
+      "streams": {
+        "client": {
+          "bytes": 13708,
+          "sha256": "e7ba309ffa35483aec76177f340fe8a26d7768411947a8cf380789e5fdd5188d"
+        },
+        "server": {
+          "bytes": 27109,
+          "sha256": "dc66a0ca32ca27caff573e4df8ca0c672fa472110036cb09d9f1c0d487d102da"
+        },
+        "stderr": {
+          "bytes": 47438,
+          "sha256": "ed2f50f7afa36d22329d92585e9bcd7c92ea34ca2bc1fac6b209c0f43d9cdde0"
+        }
+      },
+      "clientPackets": 37,
+      "serverPackets": 36,
+      "requests": 24,
+      "name": "A1-multi-root-b-a",
+      "phaseNames": [
+        "didOpen",
+        "initial",
+        "marker-changed",
+        "marker-repaired",
+        "policy-flipped",
+        "policy-repaired"
+      ],
+      "selectedPublications": 7,
+      "phasePacketSha256": "ed55688754866678e95c085948d18b412ea716e97ba249866e1f271db60fc83c"
+    },
+    {
+      "dir": "sessions/A1-nearer-vite-no-package/113369-2-2aZTot",
+      "role": "base",
+      "source": "96a067b03dae28c6ffdd7aec7d90b604a9a16219",
+      "binarySha256": "e8b06f29eed5f29b77a264ddc7d4f0d44187bdd3c597e384811d7b5d7283f6ed",
+      "streams": {
+        "client": {
+          "bytes": 9929,
+          "sha256": "ae9b7919c1383cf6c91ef7fa7c012a535f06e343d9d4cd097921119aced409ba"
+        },
+        "server": {
+          "bytes": 21198,
+          "sha256": "5756bb1728c6ff8042dc0fcbf11076069355d2e2a8263cf69b5b907a20d7c9b5"
+        },
+        "stderr": {
+          "bytes": 43495,
+          "sha256": "c9430b344736b73f01cda9dc0c538be33e5d521054fe75465c400f19497e7c43"
+        }
+      },
+      "clientPackets": 30,
+      "serverPackets": 29,
+      "requests": 18,
+      "name": "A1-nearer-vite-no-package",
+      "phaseNames": [
+        "didOpen",
+        "initial",
+        "marker-changed",
+        "marker-repaired",
+        "policy-flipped",
+        "policy-repaired"
+      ],
+      "selectedPublications": 6,
+      "phasePacketSha256": "1dc70829fdf34dbfd5bb5aeb48b03b4b84fcb55e2bef944c70a5f1170ba801c0"
+    },
+    {
+      "dir": "sessions/A1-package-vite-exception/113369-3-VNYmO3",
+      "role": "base",
+      "source": "96a067b03dae28c6ffdd7aec7d90b604a9a16219",
+      "binarySha256": "e8b06f29eed5f29b77a264ddc7d4f0d44187bdd3c597e384811d7b5d7283f6ed",
+      "streams": {
+        "client": {
+          "bytes": 9945,
+          "sha256": "2080030fe81f130e4428fecf9557f69dc6b340e37a603f1ae9ffa4a810ce2ed9"
+        },
+        "server": {
+          "bytes": 18638,
+          "sha256": "53cf204cb01eb260510d24fa7f18551d22c37acaca02052defcaa2e7802e8128"
+        },
+        "stderr": {
+          "bytes": 46158,
+          "sha256": "d40f43e065b4d2828b81bbda96108faaff783375c434e391ecb54aa26680291e"
+        }
+      },
+      "clientPackets": 30,
+      "serverPackets": 29,
+      "requests": 18,
+      "name": "A1-package-vite-exception",
+      "phaseNames": [
+        "didOpen",
+        "initial",
+        "marker-changed",
+        "marker-repaired",
+        "policy-flipped",
+        "policy-repaired"
+      ],
+      "selectedPublications": 6,
+      "phasePacketSha256": "84cd7df52198e6b2f565c3735d682ce6b612aa0ed45d2b53990a7f512b40ffb8"
+    },
+    {
+      "dir": "sessions/A1-workspace-typescript/113369-1-aDm3jf",
+      "role": "base",
+      "source": "96a067b03dae28c6ffdd7aec7d90b604a9a16219",
+      "binarySha256": "e8b06f29eed5f29b77a264ddc7d4f0d44187bdd3c597e384811d7b5d7283f6ed",
+      "streams": {
+        "client": {
+          "bytes": 10145,
+          "sha256": "eb66e8df984667ead973073d7cd1f908874496cd2f42cc5fb6a6405f5575de8b"
+        },
+        "server": {
+          "bytes": 21162,
+          "sha256": "31deb4c7abef67a64d26c75cd1179068166f075174e26262984cd3de6c6b5950"
+        },
+        "stderr": {
+          "bytes": 43198,
+          "sha256": "8ee588f7ffd28cbb1fed9ceb8ad3ebdee42cbdaa370f7c9ff4eeb8a3f9254146"
+        }
+      },
+      "clientPackets": 30,
+      "serverPackets": 29,
+      "requests": 18,
+      "name": "A1-workspace-typescript",
+      "phaseNames": [
+        "didOpen",
+        "initial",
+        "marker-changed",
+        "marker-repaired",
+        "policy-flipped",
+        "policy-repaired"
+      ],
+      "selectedPublications": 6,
+      "phasePacketSha256": "97e6e30c6af7b125c26311e75092b63525302a336add2d379a2d7da3ef8d7555"
+    },
+    {
+      "dir": "sessions/A2-workspace-typescript/113369-8-Y2d89F",
+      "role": "base",
+      "source": "96a067b03dae28c6ffdd7aec7d90b604a9a16219",
+      "binarySha256": "e8b06f29eed5f29b77a264ddc7d4f0d44187bdd3c597e384811d7b5d7283f6ed",
+      "streams": {
+        "client": {
+          "bytes": 10145,
+          "sha256": "eb66e8df984667ead973073d7cd1f908874496cd2f42cc5fb6a6405f5575de8b"
+        },
+        "server": {
+          "bytes": 21162,
+          "sha256": "a1c275b0ae7b392c60cfe31b3098d2c633217d52456e99998bb5f739b0d32ac0"
+        },
+        "stderr": {
+          "bytes": 43198,
+          "sha256": "d9a8b0231597895ed0e899f8ca0cef567acd23f8d4c6d6ed55024742279adc3c"
+        }
+      },
+      "clientPackets": 30,
+      "serverPackets": 29,
+      "requests": 18,
+      "name": "A2-workspace-typescript",
+      "phaseNames": [
+        "didOpen",
+        "initial",
+        "marker-changed",
+        "marker-repaired",
+        "policy-flipped",
+        "policy-repaired"
+      ],
+      "selectedPublications": 6,
+      "phasePacketSha256": "97e6e30c6af7b125c26311e75092b63525302a336add2d379a2d7da3ef8d7555"
+    }
+  ],
+  "counts": {
+    "sessions": 8,
+    "selectedPublications": 50,
+    "actionRequests": 60,
+    "requests": 156,
+    "enabled": 36,
+    "nulls": 24,
+    "candidateLayoutSessions": 0
+  },
+  "caches": [
+    {
+      "name": "A1-authored-alias",
+      "files": 7,
+      "cleanup": {
+        "root": "/tmp/vize-root-correctness-cache-Ycqps4",
+        "removed": true,
+        "preserved": false,
+        "completeReceipt": true,
+        "originalRunError": null,
+        "captureErrors": [],
+        "cleanupErrors": [],
+        "terminated": null,
+        "filesAttempted": 7,
+        "files": [
+          {
+            "path": "canon/canon/projects/971405b09c1d8482607a536482e28f89e8036fca2f6803f99fe1f4761b72a6d2.active.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "canon/canon/projects/b0e45ae49eb694b9df410806e86de164cf417a554ddafcc3f067ff7ed87a3734.active.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "canon/canon/projects.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/config-runtime-v1/catalog.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/config-runtime-v1/ed9bb70d511531bb964d85c6657a404d4450a15d3c24d9ff2081b6a3a3890b7e.lease",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/config-runtime-v1/ed9bb70d511531bb964d85c6657a404d4450a15d3c24d9ff2081b6a3a3890b7e.mjs",
+            "state": "copied-verified",
+            "bytes": 120792,
+            "sha256": "ed9bb70d511531bb964d85c6657a404d4450a15d3c24d9ff2081b6a3a3890b7e"
+          },
+          {
+            "path": "xdg/vize/logs/lsp.log",
+            "state": "copied-verified",
+            "bytes": 45334,
+            "sha256": "93a2a2896130cc9273901339a6b99bcf4c29cebb1cd415941e4d499769b96d8a"
+          }
+        ],
+        "homePreserved": true
+      }
+    },
+    {
+      "name": "A1-generated-typescript",
+      "files": 8,
+      "cleanup": {
+        "root": "/tmp/vize-root-correctness-cache-NQA2sE",
+        "removed": true,
+        "preserved": false,
+        "completeReceipt": true,
+        "originalRunError": null,
+        "captureErrors": [],
+        "cleanupErrors": [],
+        "terminated": null,
+        "filesAttempted": 8,
+        "files": [
+          {
+            "path": "canon/canon/projects/0e32c4506bc3d1267f572d17bb874acbe3a5754d21a5a80cfb000d8f6165bc5b.active.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "canon/canon/projects/800705b5cd7e141c3725be279881aec43a74ccbb0c755f4514f3747ed40a893b.active.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "canon/canon/projects/ee5a340d26a964b36998f0a5172732039acdd9b607addd6f9bf8f2ca037973e2.active.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "canon/canon/projects.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/config-runtime-v1/catalog.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/config-runtime-v1/ed9bb70d511531bb964d85c6657a404d4450a15d3c24d9ff2081b6a3a3890b7e.lease",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/config-runtime-v1/ed9bb70d511531bb964d85c6657a404d4450a15d3c24d9ff2081b6a3a3890b7e.mjs",
+            "state": "copied-verified",
+            "bytes": 120792,
+            "sha256": "ed9bb70d511531bb964d85c6657a404d4450a15d3c24d9ff2081b6a3a3890b7e"
+          },
+          {
+            "path": "xdg/vize/logs/lsp.log",
+            "state": "copied-verified",
+            "bytes": 45969,
+            "sha256": "613452de95d46975859bef9c776093df1b462dc81e90203cb9c413600dda1d3c"
+          }
+        ],
+        "homePreserved": true
+      }
+    },
+    {
+      "name": "A1-multi-root-a-b",
+      "files": 8,
+      "cleanup": {
+        "root": "/tmp/vize-root-correctness-cache-PJyfcN",
+        "removed": true,
+        "preserved": false,
+        "completeReceipt": true,
+        "originalRunError": null,
+        "captureErrors": [],
+        "cleanupErrors": [],
+        "terminated": null,
+        "filesAttempted": 8,
+        "files": [
+          {
+            "path": "canon/canon/projects/4f718338fece4dc3b2c7fb646aa605243a8e67f27973fcbdd0a41761025be9a3.active.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "canon/canon/projects/562cd8516905fa2409191e5579f31bb99cbf522b29313643ea5e1d661206038e.active.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "canon/canon/projects/57ac3689f92728251bd5cf57af471aed6bd8054e2709ef8d410be09fb8dc46c6.active.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "canon/canon/projects.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/config-runtime-v1/catalog.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/config-runtime-v1/ed9bb70d511531bb964d85c6657a404d4450a15d3c24d9ff2081b6a3a3890b7e.lease",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/config-runtime-v1/ed9bb70d511531bb964d85c6657a404d4450a15d3c24d9ff2081b6a3a3890b7e.mjs",
+            "state": "copied-verified",
+            "bytes": 120792,
+            "sha256": "ed9bb70d511531bb964d85c6657a404d4450a15d3c24d9ff2081b6a3a3890b7e"
+          },
+          {
+            "path": "xdg/vize/logs/lsp.log",
+            "state": "copied-verified",
+            "bytes": 47292,
+            "sha256": "94e61578f4c243113c8ed399243c9d0b7ece16bc63b909333ec2e289d9abe17c"
+          }
+        ],
+        "homePreserved": true
+      }
+    },
+    {
+      "name": "A1-multi-root-b-a",
+      "files": 8,
+      "cleanup": {
+        "root": "/tmp/vize-root-correctness-cache-UJeWRK",
+        "removed": true,
+        "preserved": false,
+        "completeReceipt": true,
+        "originalRunError": null,
+        "captureErrors": [],
+        "cleanupErrors": [],
+        "terminated": null,
+        "filesAttempted": 8,
+        "files": [
+          {
+            "path": "canon/canon/projects/0375096f3d491f181d2d42fc0727bccdf15c4aa5b5db142cce3f04368e613980.active.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "canon/canon/projects/2356e77e347c0f2669132db004df3b79e897f25effc6209698f842edb41351ee.active.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "canon/canon/projects/dfad42bec79cd8499c14e64a82f1c55db7fb9faa96a853f9998715e2310feafa.active.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "canon/canon/projects.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/config-runtime-v1/catalog.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/config-runtime-v1/ed9bb70d511531bb964d85c6657a404d4450a15d3c24d9ff2081b6a3a3890b7e.lease",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/config-runtime-v1/ed9bb70d511531bb964d85c6657a404d4450a15d3c24d9ff2081b6a3a3890b7e.mjs",
+            "state": "copied-verified",
+            "bytes": 120792,
+            "sha256": "ed9bb70d511531bb964d85c6657a404d4450a15d3c24d9ff2081b6a3a3890b7e"
+          },
+          {
+            "path": "xdg/vize/logs/lsp.log",
+            "state": "copied-verified",
+            "bytes": 47438,
+            "sha256": "ed2f50f7afa36d22329d92585e9bcd7c92ea34ca2bc1fac6b209c0f43d9cdde0"
+          }
+        ],
+        "homePreserved": true
+      }
+    },
+    {
+      "name": "A1-nearer-vite-no-package",
+      "files": 7,
+      "cleanup": {
+        "root": "/tmp/vize-root-correctness-cache-vkkPav",
+        "removed": true,
+        "preserved": false,
+        "completeReceipt": true,
+        "originalRunError": null,
+        "captureErrors": [],
+        "cleanupErrors": [],
+        "terminated": null,
+        "filesAttempted": 7,
+        "files": [
+          {
+            "path": "canon/canon/projects/254d4f71c10ae5a6dd9dd038dfa9b056c9834ed68fcc03bf3049da3609c4ea06.active.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "canon/canon/projects/9a00a87b127546e5fbb8d49f0e7702a815b497034df94310162e726c50969fcd.active.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "canon/canon/projects.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/config-runtime-v1/catalog.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/config-runtime-v1/ed9bb70d511531bb964d85c6657a404d4450a15d3c24d9ff2081b6a3a3890b7e.lease",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/config-runtime-v1/ed9bb70d511531bb964d85c6657a404d4450a15d3c24d9ff2081b6a3a3890b7e.mjs",
+            "state": "copied-verified",
+            "bytes": 120792,
+            "sha256": "ed9bb70d511531bb964d85c6657a404d4450a15d3c24d9ff2081b6a3a3890b7e"
+          },
+          {
+            "path": "xdg/vize/logs/lsp.log",
+            "state": "copied-verified",
+            "bytes": 43495,
+            "sha256": "c9430b344736b73f01cda9dc0c538be33e5d521054fe75465c400f19497e7c43"
+          }
+        ],
+        "homePreserved": true
+      }
+    },
+    {
+      "name": "A1-package-vite-exception",
+      "files": 7,
+      "cleanup": {
+        "root": "/tmp/vize-root-correctness-cache-Ot7i4A",
+        "removed": true,
+        "preserved": false,
+        "completeReceipt": true,
+        "originalRunError": null,
+        "captureErrors": [],
+        "cleanupErrors": [],
+        "terminated": null,
+        "filesAttempted": 7,
+        "files": [
+          {
+            "path": "canon/canon/projects/2badb74f9bc11db5c7ba6e518beee1bc4836e2047ff19dacc2b2d689b22c4086.active.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "canon/canon/projects/3c026ff8142d478bfc2864403276f284eec2206a1cb8b986e24fa9960b643edb.active.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "canon/canon/projects.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/config-runtime-v1/catalog.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/config-runtime-v1/ed9bb70d511531bb964d85c6657a404d4450a15d3c24d9ff2081b6a3a3890b7e.lease",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/config-runtime-v1/ed9bb70d511531bb964d85c6657a404d4450a15d3c24d9ff2081b6a3a3890b7e.mjs",
+            "state": "copied-verified",
+            "bytes": 120792,
+            "sha256": "ed9bb70d511531bb964d85c6657a404d4450a15d3c24d9ff2081b6a3a3890b7e"
+          },
+          {
+            "path": "xdg/vize/logs/lsp.log",
+            "state": "copied-verified",
+            "bytes": 46158,
+            "sha256": "d40f43e065b4d2828b81bbda96108faaff783375c434e391ecb54aa26680291e"
+          }
+        ],
+        "homePreserved": true
+      }
+    },
+    {
+      "name": "A1-workspace-typescript",
+      "files": 7,
+      "cleanup": {
+        "root": "/tmp/vize-root-correctness-cache-8eelYN",
+        "removed": true,
+        "preserved": false,
+        "completeReceipt": true,
+        "originalRunError": null,
+        "captureErrors": [],
+        "cleanupErrors": [],
+        "terminated": null,
+        "filesAttempted": 7,
+        "files": [
+          {
+            "path": "canon/canon/projects/45546a9b5bc719b8fed7ebfc4a57ce00a86992cac1b8e382a148ed22cff428c6.active.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "canon/canon/projects/c6839298f198ffdb1a9ffe1954fcc7aaf0ee599797facf74f7bf3856a4ac339c.active.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "canon/canon/projects.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/config-runtime-v1/catalog.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/config-runtime-v1/ed9bb70d511531bb964d85c6657a404d4450a15d3c24d9ff2081b6a3a3890b7e.lease",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/config-runtime-v1/ed9bb70d511531bb964d85c6657a404d4450a15d3c24d9ff2081b6a3a3890b7e.mjs",
+            "state": "copied-verified",
+            "bytes": 120792,
+            "sha256": "ed9bb70d511531bb964d85c6657a404d4450a15d3c24d9ff2081b6a3a3890b7e"
+          },
+          {
+            "path": "xdg/vize/logs/lsp.log",
+            "state": "copied-verified",
+            "bytes": 43198,
+            "sha256": "8ee588f7ffd28cbb1fed9ceb8ad3ebdee42cbdaa370f7c9ff4eeb8a3f9254146"
+          }
+        ],
+        "homePreserved": true
+      }
+    },
+    {
+      "name": "A2-workspace-typescript",
+      "files": 7,
+      "cleanup": {
+        "root": "/tmp/vize-root-correctness-cache-1WizB6",
+        "removed": true,
+        "preserved": false,
+        "completeReceipt": true,
+        "originalRunError": null,
+        "captureErrors": [],
+        "cleanupErrors": [],
+        "terminated": null,
+        "filesAttempted": 7,
+        "files": [
+          {
+            "path": "canon/canon/projects/45546a9b5bc719b8fed7ebfc4a57ce00a86992cac1b8e382a148ed22cff428c6.active.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "canon/canon/projects/c6839298f198ffdb1a9ffe1954fcc7aaf0ee599797facf74f7bf3856a4ac339c.active.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "canon/canon/projects.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/config-runtime-v1/catalog.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/config-runtime-v1/ed9bb70d511531bb964d85c6657a404d4450a15d3c24d9ff2081b6a3a3890b7e.lease",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/config-runtime-v1/ed9bb70d511531bb964d85c6657a404d4450a15d3c24d9ff2081b6a3a3890b7e.mjs",
+            "state": "copied-verified",
+            "bytes": 120792,
+            "sha256": "ed9bb70d511531bb964d85c6657a404d4450a15d3c24d9ff2081b6a3a3890b7e"
+          },
+          {
+            "path": "xdg/vize/logs/lsp.log",
+            "state": "copied-verified",
+            "bytes": 43198,
+            "sha256": "d9a8b0231597895ed0e899f8ca0cef567acd23f8d4c6d6ed55024742279adc3c"
+          }
+        ],
+        "homePreserved": true
+      }
+    },
+    {
+      "name": "base-original-lsp-code-action-diagnostics",
+      "files": 3,
+      "cleanup": {
+        "root": "/tmp/vize-root-correctness-cache-3PUOfI",
+        "removed": true,
+        "preserved": false,
+        "completeReceipt": true,
+        "originalRunError": null,
+        "captureErrors": [],
+        "cleanupErrors": [],
+        "terminated": null,
+        "filesAttempted": 3,
+        "files": [
+          {
+            "path": "canon/canon/projects/df2f7b5ce2d9dbb00d14868b69da103548e8b8d12f6079c0798a75b64ae0ac4c.active.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "canon/canon/projects.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/logs/lsp.log",
+            "state": "copied-verified",
+            "bytes": 27614,
+            "sha256": "2c8c6fb34bdf82994d2eaea7d6d105c79fd41829a4125664ef237d93ffce1cdb"
+          }
+        ],
+        "homePreserved": true
+      }
+    },
+    {
+      "name": "base-original-lsp-code-action-utf16-fix-history",
+      "files": 3,
+      "cleanup": {
+        "root": "/tmp/vize-root-correctness-cache-sDvIAd",
+        "removed": true,
+        "preserved": false,
+        "completeReceipt": true,
+        "originalRunError": null,
+        "captureErrors": [],
+        "cleanupErrors": [],
+        "terminated": null,
+        "filesAttempted": 3,
+        "files": [
+          {
+            "path": "canon/canon/projects/90a1b11039648ff704c9b726ceffd454e2041557ca0a24d5407af2cafc4ec688.active.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "canon/canon/projects.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/logs/lsp.log",
+            "state": "copied-verified",
+            "bytes": 4395,
+            "sha256": "e991b9e3d217011d9b2f57f5c0c2a1f61e8bcf8ba058588e394ea2a5b4e980ab"
+          }
+        ],
+        "homePreserved": true
+      }
+    },
+    {
+      "name": "base-original-lsp-config-bundle-repair",
+      "files": 6,
+      "cleanup": {
+        "root": "/tmp/vize-root-correctness-cache-AHLbXQ",
+        "removed": true,
+        "preserved": false,
+        "completeReceipt": true,
+        "originalRunError": null,
+        "captureErrors": [],
+        "cleanupErrors": [],
+        "terminated": null,
+        "filesAttempted": 6,
+        "files": [
+          {
+            "path": "canon/canon/projects/9495ae1ac2c72ef46e8a475fc6b249f1de7a91b22aad86d86a7bbc6afcec32c5.active.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "canon/canon/projects.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/config-runtime-v1/catalog.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/config-runtime-v1/ed9bb70d511531bb964d85c6657a404d4450a15d3c24d9ff2081b6a3a3890b7e.lease",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/config-runtime-v1/ed9bb70d511531bb964d85c6657a404d4450a15d3c24d9ff2081b6a3a3890b7e.mjs",
+            "state": "copied-verified",
+            "bytes": 120792,
+            "sha256": "ed9bb70d511531bb964d85c6657a404d4450a15d3c24d9ff2081b6a3a3890b7e"
+          },
+          {
+            "path": "xdg/vize/logs/lsp.log",
+            "state": "copied-verified",
+            "bytes": 18155,
+            "sha256": "7b466c4799b7bb61a0485a13b2b0829745089e611342319e0df1c6721554f437"
+          }
+        ],
+        "homePreserved": true
+      }
+    },
+    {
+      "name": "base-original-lsp-editor-feature-routing",
+      "files": 3,
+      "cleanup": {
+        "root": "/tmp/vize-root-correctness-cache-i7lH1R",
+        "removed": true,
+        "preserved": false,
+        "completeReceipt": true,
+        "originalRunError": null,
+        "captureErrors": [],
+        "cleanupErrors": [],
+        "terminated": null,
+        "filesAttempted": 3,
+        "files": [
+          {
+            "path": "canon/canon/projects/d9b1565c0e4dce31704d8a730eec868f1133578b24d5d316c9d7ab0029fb6fa2.active.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "canon/canon/projects.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/logs/lsp.log",
+            "state": "copied-verified",
+            "bytes": 4433,
+            "sha256": "f817369fa1f17e02f83843efc4d07f98341459822d321aa919fe7ed8b05946ba"
+          }
+        ],
+        "homePreserved": true
+      }
+    },
+    {
+      "name": "base-original-lsp-multi-root-workspace",
+      "files": 9,
+      "cleanup": {
+        "root": "/tmp/vize-root-correctness-cache-24CQT1",
+        "removed": true,
+        "preserved": false,
+        "completeReceipt": true,
+        "originalRunError": null,
+        "captureErrors": [],
+        "cleanupErrors": [],
+        "terminated": null,
+        "filesAttempted": 9,
+        "files": [
+          {
+            "path": "canon/canon/projects/0e8ead807ee6db8f657b17141230925f0f86885d57f5e9e051a80d3665115d4e.active.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "canon/canon/projects/3d9be2b1c8ff77d473785f23c4d1f7d51f825ae5f5395c71054042af7fc39ca2.active.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "canon/canon/projects/89331fcc96f5349b3bb7477efd72402b601d65699d27088ff90121fc2721e479.active.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "canon/canon/projects/bae41831f90d17228beb36fe3de647878958137ad268b00aa9a966643ed183be.active.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "canon/canon/projects.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/config-runtime-v1/catalog.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/config-runtime-v1/ed9bb70d511531bb964d85c6657a404d4450a15d3c24d9ff2081b6a3a3890b7e.lease",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/config-runtime-v1/ed9bb70d511531bb964d85c6657a404d4450a15d3c24d9ff2081b6a3a3890b7e.mjs",
+            "state": "copied-verified",
+            "bytes": 120792,
+            "sha256": "ed9bb70d511531bb964d85c6657a404d4450a15d3c24d9ff2081b6a3a3890b7e"
+          },
+          {
+            "path": "xdg/vize/logs/lsp.log",
+            "state": "copied-verified",
+            "bytes": 28188,
+            "sha256": "b1e9a2b8aed7a68ad74ed4fe0af9970096295d9126dff028b24ce05b234f83c3"
+          }
+        ],
+        "homePreserved": true
+      }
+    },
+    {
+      "name": "base-original-lsp-native-code-actions",
+      "files": 4,
+      "cleanup": {
+        "root": "/tmp/vize-root-correctness-cache-FJhsJb",
+        "removed": true,
+        "preserved": false,
+        "completeReceipt": true,
+        "originalRunError": null,
+        "captureErrors": [],
+        "cleanupErrors": [],
+        "terminated": null,
+        "filesAttempted": 4,
+        "files": [
+          {
+            "path": "canon/canon/projects/0c5ab5a3f6ca5879a615ddbd13842ea393c5b74d751d5e3c7578914800f01f9c.active.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "canon/canon/projects.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "tmp/vize-canon/editor/sessions/.gc.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/logs/lsp.log",
+            "state": "copied-verified",
+            "bytes": 63350,
+            "sha256": "8c77b8fcc1066fcbaf701e238e678bec9659b6485a68104d7cddf2765285221a"
+          }
+        ],
+        "homePreserved": true
+      }
+    },
+    {
+      "name": "base-original-lsp-watched-refresh",
+      "files": 7,
+      "cleanup": {
+        "root": "/tmp/vize-root-correctness-cache-ozq3xQ",
+        "removed": true,
+        "preserved": false,
+        "completeReceipt": true,
+        "originalRunError": null,
+        "captureErrors": [],
+        "cleanupErrors": [],
+        "terminated": null,
+        "filesAttempted": 7,
+        "files": [
+          {
+            "path": "canon/canon/projects/d76d3c210d78055b180fa4b93f2463a06dcfe910b08dbac1a93271d518877558.active.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "canon/canon/projects.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "tmp/vize-canon/editor/sessions/.gc.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/config-runtime-v1/catalog.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/config-runtime-v1/ed9bb70d511531bb964d85c6657a404d4450a15d3c24d9ff2081b6a3a3890b7e.lease",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/config-runtime-v1/ed9bb70d511531bb964d85c6657a404d4450a15d3c24d9ff2081b6a3a3890b7e.mjs",
+            "state": "copied-verified",
+            "bytes": 120792,
+            "sha256": "ed9bb70d511531bb964d85c6657a404d4450a15d3c24d9ff2081b6a3a3890b7e"
+          },
+          {
+            "path": "xdg/vize/logs/lsp.log",
+            "state": "copied-verified",
+            "bytes": 45966,
+            "sha256": "2027eae9e6ccd435eb40a8716c336b10384dc7485d4f1c550b2d35f16c717534"
+          }
+        ],
+        "homePreserved": true
+      }
+    },
+    {
+      "name": "base-original-lsp-workspace-tsconfig-inheritance",
+      "files": 4,
+      "cleanup": {
+        "root": "/tmp/vize-root-correctness-cache-nCYJaJ",
+        "removed": true,
+        "preserved": false,
+        "completeReceipt": true,
+        "originalRunError": null,
+        "captureErrors": [],
+        "cleanupErrors": [],
+        "terminated": null,
+        "filesAttempted": 4,
+        "files": [
+          {
+            "path": "canon/canon/projects/6d8bd9749c5f0355a53ba58f7b26f33c5ae4e6cb6c7b4bc0d299709c6b3dc78f.active.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "canon/canon/projects.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "tmp/vize-canon/editor/sessions/.gc.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/logs/lsp.log",
+            "state": "copied-verified",
+            "bytes": 6872,
+            "sha256": "fad58cd4eec7a4dfb2485ff8d78acc7ffc9e7142fdf4bec501e5161acc2a5360"
+          }
+        ],
+        "homePreserved": true
+      }
+    },
+    {
+      "name": "head-original-lsp-code-action-diagnostics",
+      "files": 3,
+      "cleanup": {
+        "root": "/tmp/vize-root-correctness-cache-ve2ne1",
+        "removed": true,
+        "preserved": false,
+        "completeReceipt": true,
+        "originalRunError": null,
+        "captureErrors": [],
+        "cleanupErrors": [],
+        "terminated": null,
+        "filesAttempted": 3,
+        "files": [
+          {
+            "path": "canon/canon/projects/9fcdc1ec4a371e6c71161429cd468680e96244ab62d92794740c93556915d7f9.active.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "canon/canon/projects.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/logs/lsp.log",
+            "state": "copied-verified",
+            "bytes": 27614,
+            "sha256": "e3dd4cdeb0a999c09b0c091563dc81f8ff4ba21655d285b1fe75d5d3196c308c"
+          }
+        ],
+        "homePreserved": true
+      }
+    },
+    {
+      "name": "head-original-lsp-code-action-utf16-fix-history",
+      "files": 3,
+      "cleanup": {
+        "root": "/tmp/vize-root-correctness-cache-fzt8fI",
+        "removed": true,
+        "preserved": false,
+        "completeReceipt": true,
+        "originalRunError": null,
+        "captureErrors": [],
+        "cleanupErrors": [],
+        "terminated": null,
+        "filesAttempted": 3,
+        "files": [
+          {
+            "path": "canon/canon/projects/f842ec230dcd8d77cc8a70ff286af071bd51406987e88f42bd8dcf3fccc8b89e.active.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "canon/canon/projects.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/logs/lsp.log",
+            "state": "copied-verified",
+            "bytes": 4395,
+            "sha256": "c391c31a427212596c75f3c94284545bb3bfc027171261072318caaa94243001"
+          }
+        ],
+        "homePreserved": true
+      }
+    },
+    {
+      "name": "head-original-lsp-config-bundle-repair",
+      "files": 6,
+      "cleanup": {
+        "root": "/tmp/vize-root-correctness-cache-YQ1MC3",
+        "removed": true,
+        "preserved": false,
+        "completeReceipt": true,
+        "originalRunError": null,
+        "captureErrors": [],
+        "cleanupErrors": [],
+        "terminated": null,
+        "filesAttempted": 6,
+        "files": [
+          {
+            "path": "canon/canon/projects/7e906f34fa42108aebb52ca067e57879946d8d9256e3d8dbcce0fc6b60c50861.active.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "canon/canon/projects.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/config-runtime-v1/catalog.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/config-runtime-v1/ed9bb70d511531bb964d85c6657a404d4450a15d3c24d9ff2081b6a3a3890b7e.lease",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/config-runtime-v1/ed9bb70d511531bb964d85c6657a404d4450a15d3c24d9ff2081b6a3a3890b7e.mjs",
+            "state": "copied-verified",
+            "bytes": 120792,
+            "sha256": "ed9bb70d511531bb964d85c6657a404d4450a15d3c24d9ff2081b6a3a3890b7e"
+          },
+          {
+            "path": "xdg/vize/logs/lsp.log",
+            "state": "copied-verified",
+            "bytes": 18155,
+            "sha256": "8752b2d48ef9cddcdaa83552019c6f15d80a184b7e3d9605ca2ea20661981439"
+          }
+        ],
+        "homePreserved": true
+      }
+    },
+    {
+      "name": "head-original-lsp-editor-feature-routing",
+      "files": 3,
+      "cleanup": {
+        "root": "/tmp/vize-root-correctness-cache-jSLd1t",
+        "removed": true,
+        "preserved": false,
+        "completeReceipt": true,
+        "originalRunError": null,
+        "captureErrors": [],
+        "cleanupErrors": [],
+        "terminated": null,
+        "filesAttempted": 3,
+        "files": [
+          {
+            "path": "canon/canon/projects/624ef59424af521fb16a9fd70c8ec529b8ce6aeb53801a5480166e3349681636.active.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "canon/canon/projects.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/logs/lsp.log",
+            "state": "copied-verified",
+            "bytes": 4433,
+            "sha256": "be51cc98e319d5a17e3865874928ca827d0cfe1b881b5f99a4b4802a665a2965"
+          }
+        ],
+        "homePreserved": true
+      }
+    },
+    {
+      "name": "head-original-lsp-multi-root-workspace",
+      "files": 9,
+      "cleanup": {
+        "root": "/tmp/vize-root-correctness-cache-3YsE7Q",
+        "removed": true,
+        "preserved": false,
+        "completeReceipt": true,
+        "originalRunError": null,
+        "captureErrors": [],
+        "cleanupErrors": [],
+        "terminated": null,
+        "filesAttempted": 9,
+        "files": [
+          {
+            "path": "canon/canon/projects/50fdff6ae4604c677ec90779dee9467c78f07033557bf577ac080d179e68444f.active.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "canon/canon/projects/8f538fb10632067f3b29ebdd3f8abcbcb454c4791d511edc4e5ba6910b011f69.active.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "canon/canon/projects/b9a39abd8f25d73a6440e88d8db5b6a4d47bf7e121ad05e4096157eca1269d81.active.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "canon/canon/projects/c2c3d579eca2bf8d9ac981dccf3bfa9e3737630bf0fed6f870afb9859dabdfe3.active.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "canon/canon/projects.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/config-runtime-v1/catalog.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/config-runtime-v1/ed9bb70d511531bb964d85c6657a404d4450a15d3c24d9ff2081b6a3a3890b7e.lease",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/config-runtime-v1/ed9bb70d511531bb964d85c6657a404d4450a15d3c24d9ff2081b6a3a3890b7e.mjs",
+            "state": "copied-verified",
+            "bytes": 120792,
+            "sha256": "ed9bb70d511531bb964d85c6657a404d4450a15d3c24d9ff2081b6a3a3890b7e"
+          },
+          {
+            "path": "xdg/vize/logs/lsp.log",
+            "state": "copied-verified",
+            "bytes": 28188,
+            "sha256": "5ea410cfea0578ce3fc63e91c9597ed203016af43f76c8007789de4558f99875"
+          }
+        ],
+        "homePreserved": true
+      }
+    },
+    {
+      "name": "head-original-lsp-native-code-actions",
+      "files": 4,
+      "cleanup": {
+        "root": "/tmp/vize-root-correctness-cache-qq1hBh",
+        "removed": true,
+        "preserved": false,
+        "completeReceipt": true,
+        "originalRunError": null,
+        "captureErrors": [],
+        "cleanupErrors": [],
+        "terminated": null,
+        "filesAttempted": 4,
+        "files": [
+          {
+            "path": "canon/canon/projects/6a97dfccdb08ba47cb0aad0a42c5c5c73399f51d0bfaacb962c348653881dc77.active.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "canon/canon/projects.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "tmp/vize-canon/editor/sessions/.gc.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/logs/lsp.log",
+            "state": "copied-verified",
+            "bytes": 63349,
+            "sha256": "6c7fdc1c2467daaf7a60b568ebb5ffc85085d4364c07982752cc5fc5839b2e18"
+          }
+        ],
+        "homePreserved": true
+      }
+    },
+    {
+      "name": "head-original-lsp-watched-refresh",
+      "files": 7,
+      "cleanup": {
+        "root": "/tmp/vize-root-correctness-cache-DdVfzR",
+        "removed": true,
+        "preserved": false,
+        "completeReceipt": true,
+        "originalRunError": null,
+        "captureErrors": [],
+        "cleanupErrors": [],
+        "terminated": null,
+        "filesAttempted": 7,
+        "files": [
+          {
+            "path": "canon/canon/projects/ac0c75209ad016b79bfb45150fa34a1ea5e6d20337180072c2e27ba2bc5f7c97.active.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "canon/canon/projects.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "tmp/vize-canon/editor/sessions/.gc.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/config-runtime-v1/catalog.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/config-runtime-v1/ed9bb70d511531bb964d85c6657a404d4450a15d3c24d9ff2081b6a3a3890b7e.lease",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/config-runtime-v1/ed9bb70d511531bb964d85c6657a404d4450a15d3c24d9ff2081b6a3a3890b7e.mjs",
+            "state": "copied-verified",
+            "bytes": 120792,
+            "sha256": "ed9bb70d511531bb964d85c6657a404d4450a15d3c24d9ff2081b6a3a3890b7e"
+          },
+          {
+            "path": "xdg/vize/logs/lsp.log",
+            "state": "copied-verified",
+            "bytes": 45966,
+            "sha256": "7bf38598d1dba3c28eef95e83d772205253b0e4a84e2c8bf659d83013b33a52f"
+          }
+        ],
+        "homePreserved": true
+      }
+    },
+    {
+      "name": "head-original-lsp-workspace-tsconfig-inheritance",
+      "files": 4,
+      "cleanup": {
+        "root": "/tmp/vize-root-correctness-cache-0EQw0p",
+        "removed": true,
+        "preserved": false,
+        "completeReceipt": true,
+        "originalRunError": null,
+        "captureErrors": [],
+        "cleanupErrors": [],
+        "terminated": null,
+        "filesAttempted": 4,
+        "files": [
+          {
+            "path": "canon/canon/projects/4d3e31ea536a489320c231a6ec6537240266e31c50914257e505c4d972953872.active.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "canon/canon/projects.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "tmp/vize-canon/editor/sessions/.gc.lock",
+            "state": "copied-verified",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "xdg/vize/logs/lsp.log",
+            "state": "copied-verified",
+            "bytes": 6872,
+            "sha256": "1e15f0869541861cd2c2409189c3bee27e6f0959b5533ee21d002cf4339eb979"
+          }
+        ],
+        "homePreserved": true
+      }
+    }
+  ],
+  "missingCacheMembers": [
+    {
+      "owner": "base-original-lsp-native-code-actions",
+      "path": "tmp/vize-canon/editor/sessions/.gc.lock",
+      "declaredBytes": 0,
+      "declaredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "not present in authenticated artifact; frozen workflow omits include-hidden-files"
+    },
+    {
+      "owner": "base-original-lsp-watched-refresh",
+      "path": "tmp/vize-canon/editor/sessions/.gc.lock",
+      "declaredBytes": 0,
+      "declaredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "not present in authenticated artifact; frozen workflow omits include-hidden-files"
+    },
+    {
+      "owner": "base-original-lsp-workspace-tsconfig-inheritance",
+      "path": "tmp/vize-canon/editor/sessions/.gc.lock",
+      "declaredBytes": 0,
+      "declaredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "not present in authenticated artifact; frozen workflow omits include-hidden-files"
+    },
+    {
+      "owner": "head-original-lsp-native-code-actions",
+      "path": "tmp/vize-canon/editor/sessions/.gc.lock",
+      "declaredBytes": 0,
+      "declaredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "not present in authenticated artifact; frozen workflow omits include-hidden-files"
+    },
+    {
+      "owner": "head-original-lsp-watched-refresh",
+      "path": "tmp/vize-canon/editor/sessions/.gc.lock",
+      "declaredBytes": 0,
+      "declaredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "not present in authenticated artifact; frozen workflow omits include-hidden-files"
+    },
+    {
+      "owner": "head-original-lsp-workspace-tsconfig-inheritance",
+      "path": "tmp/vize-canon/editor/sessions/.gc.lock",
+      "declaredBytes": 0,
+      "declaredSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "not present in authenticated artifact; frozen workflow omits include-hidden-files"
+    }
+  ],
+  "completeCacheCustody": false,
+  "firstFailure": {
+    "error": "AssertionError: A2/workspace-typescript complete ordered original server packets\n+ actual - expected\n... Skipped lines\n\n  [\n    {\n      id: 1,\n      jsonrpc: '2.0',\n      result: {\n...\n    {\n-     jsonrpc: '2.0',\n-     method: 'textDocument/publishDiagnostics',\n-     params: {\n-       diagnostics: [\n-         {\n-           code: 'vue/no-multi-spaces',\n-           codeDescription: {\n-             href: 'https://eslint.vuejs.org/rules/no-multi-spaces.html'\n-           },\n-           message: 'Multiple consecutive spaces',\n-           range: {\n-             end: {\n-               character: 19,\n-               line: 1\n-             },\n-             start: {\n-               character: 17,\n-               line: 1\n-             }\n-           },\n-           severity: 2,\n-           source: 'vize/lint'\n-         },\n-         {\n-           code: 'vue/attribute-order',\n-           codeDescription: {\n-             href: 'https://eslint.vuejs.org/rules/attribute-order.html'\n-           },\n-           message: 'Attribute should be placed in correct order\\n' +\n-             '\\n' +\n-             'Help: Reorder attributes to follow the recommended order',\n-           range: {\n-             end: {\n-               character: 30,\n-               line: 1\n-             },\n-             start: {\n-               character: 19,\n-               line: 1\n-             }\n-           },\n-           severity: 2,\n-           source: 'vize/lint'\n-         }\n-       ],\n-       uri: 'file:///home/runner/work/_temp/project-root-correctness-fixtures/workspace-typescript/actual/package/src/CodeActionUtf16.vue',\n-       version: 4\n-     }\n-   },\n-   {\n      id: 10,\n      jsonrpc: '2.0',\n      result: [\n        {\n          children: [\n...\n    {\n+     jsonrpc: '2.0',\n+     method: 'textDocument/publishDiagnostics',\n+     params: {\n+       diagnostics: [\n+         {\n+           code: 'vue/no-multi-spaces',\n+           codeDescription: {\n+             href: 'https://eslint.vuejs.org/rules/no-multi-spaces.html'\n+           },\n+           message: 'Multiple consecutive spaces',\n+           range: {\n+             end: {\n+               character: 19,\n+               line: 1\n+             },\n+             start: {\n+               character: 17,\n+               line: 1\n+             }\n+           },\n+           severity: 2,\n+           source: 'vize/lint'\n+         },\n+         {\n+           code: 'vue/attribute-order',\n+           codeDescription: {\n+             href: 'https://eslint.vuejs.org/rules/attribute-order.html'\n+           },\n+           message: 'Attribute should be placed in correct order\\n' +\n+             '\\n' +\n+             'Help: Reorder attributes to follow the recommended order',\n+           range: {\n+             end: {\n+               character: 30,\n+               line: 1\n+             },\n+             start: {\n+               character: 19,\n+               line: 1\n+             }\n+           },\n+           severity: 2,\n+           source: 'vize/lint'\n+         }\n+       ],\n+       uri: 'file:///home/runner/work/_temp/project-root-correctness-fixtures/workspace-typescript/actual/package/src/CodeActionUtf16.vue',\n+       version: 4\n+     }\n+   },\n+   {\n      id: 11,\n      jsonrpc: '2.0',\n      result: [\n        {\n          diagnostics: [\n",
+    "success": false
+  },
+  "normalCompilerBuildFreshFlags": "actual Cargo JSON fresh=false for both independent roles",
+  "qualification": {
+    "all21LayoutSessions": false,
+    "candidatePacketEquivalence": false,
+    "performance": false,
+    "sourceRegressionEstablished": false
+  },
+  "retries": 0,
+  "oracleChanges": 0,
+  "aaInterleavingInterpretation": "Use notification ordinal, not identical-packet hash occurrence. Two identical version4 publication objects exist. Exact response and notification stream equality is descriptive only; old global comparison correctly failed its frozen contract."
+}

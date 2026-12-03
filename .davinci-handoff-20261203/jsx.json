@@ -1,0 +1,313 @@
+{
+  "schema": "vize.davinci.machine-handoff.jsx/v1",
+  "writtenAtUtc": "2026-12-03T03:36:18.489925+00:00",
+  "owner": "/root/jsx_compiler",
+  "stopReason": "USER requested clean stop for machine change",
+  "status": "STOPPED; all new work/build/runtime/runs stopped. Resume only from authenticated handoff.",
+  "refs": {
+    "historicalQualifiedSource": {
+      "sha": "d8440544139f004a86b546d6c86c96e1b2a6e188",
+      "tree": "7bd030b5712162655166485dcbb89e22a286d0a3",
+      "localBranch": "fix/render-expression-projection-features-20261203",
+      "worktree": "/tmp/vize-render-expr-compile-repair-20261203",
+      "status": "historical correctness accepted only on its own source/context",
+      "suggestedNontriggeringBackupRef": "refs/heads/handoff/davinci-jsx-historicalqualifiedsource-20261203",
+      "remoteVerifiedDuringStop": false
+    },
+    "historicalSuccessfulController": {
+      "sha": "92aa5ece954b30ae1160ccdcc041fee22149e3a9",
+      "tree": "89b1fa0c4ffb79e5dac3b141c3944e6a7e6fd02a",
+      "localBranch": "ci/jsx-render-expression-repair-correctness-20261203",
+      "worktree": "/tmp/vize-jsx-correctness-host-successor-20261203",
+      "status": "immutable successful old controller; no new callback admission",
+      "suggestedNontriggeringBackupRef": "refs/heads/handoff/davinci-jsx-historicalsuccessfulcontroller-20261203",
+      "remoteVerifiedDuringStop": false
+    },
+    "mainComposition": {
+      "sha": "f1ca9a681503face108cc984af92d300e19bfd84",
+      "tree": "67b941e274cd5bc51486b748023f3533c330e117",
+      "localBranch": "feat/jsx-render-expression-main-composition-20261203",
+      "worktree": "/tmp/vize-jsx-main-composition-20261203",
+      "status": "SOURCE ONLY on historical847 base; not built or main-qualified",
+      "suggestedNontriggeringBackupRef": "refs/heads/handoff/davinci-jsx-maincomposition-20261203",
+      "remoteVerifiedDuringStop": false,
+      "base": {
+        "sha": "84748875ab04d3cf114faa33335ebf8f6f8e4150",
+        "tree": "add7217ffd1c8beb386602e032ce8339d9984269",
+        "historicalBaseNotCurrentOriginClaim": true
+      }
+    },
+    "callbackFix": {
+      "sha": "70bfeba225bca2c21b272f4d7dcb8d6595e07278",
+      "tree": "6f9a2ec31f93eb5ce511d1ae3ea262c1c192a2e7",
+      "localBranch": "fix/jsx-native-map-callback-ownership-20261203",
+      "worktree": "/tmp/vize-jsx-quoted-cooking-20261203",
+      "status": "SOURCE ONLY;12Rust units authored, unexecuted",
+      "suggestedNontriggeringBackupRef": "refs/heads/handoff/davinci-jsx-callbackfix-20261203",
+      "remoteVerifiedDuringStop": false
+    },
+    "classicHarness": {
+      "sha": "9e3a57569048fe291d135c8666977ddc41212544",
+      "tree": "38be055823a77459d3131876bec662bbbfb37837",
+      "localBranch": "test/jsx-classic-map-actual-runtime-20261203",
+      "worktree": "/tmp/vize-jsx-quoted-cooking-20261203",
+      "status": "SOURCE ONLY child70bf;128 phases EXPECTED not observed",
+      "suggestedNontriggeringBackupRef": "refs/heads/handoff/davinci-jsx-classicharness-20261203",
+      "remoteVerifiedDuringStop": false
+    },
+    "nativeProtocol": {
+      "sha": "f57555d32585eb6804221621759c3bf0c194baee",
+      "tree": "58a5245cd1295073e7a21edf46530865955a223b",
+      "localBranch": "docs/jsx-native-ab-protocol-20261203",
+      "worktree": "/tmp/vize-davinci-render-expr-l4-20261202",
+      "status": "SOURCE ONLY owner/protocol/cache witness; no performance/admission",
+      "suggestedNontriggeringBackupRef": "refs/heads/handoff/davinci-jsx-nativeprotocol-20261203",
+      "remoteVerifiedDuringStop": false
+    },
+    "callbackControllerWip": {
+      "sha": "1f12a21dce30a3f050a39fa7ad39b5f859360ac5",
+      "tree": "c330f4091c5f317727df73a7af1f724e8f1e08d3",
+      "localBranch": "ci/jsx-callback-correctness-20261203",
+      "worktree": "/tmp/vize-jsx-callback-correctness-20261203",
+      "status": "UNREVIEWED/HOLD machine-change WIP; NOT repinned or runnable for callbacks",
+      "suggestedNontriggeringBackupRef": "refs/heads/handoff/davinci-jsx-callbackcontrollerwip-20261203",
+      "remoteVerifiedDuringStop": false
+    }
+  },
+  "wipController": {
+    "unreviewed": true,
+    "hold": true,
+    "parent": "92aa5ece954b30ae1160ccdcc041fee22149e3a9",
+    "actualExistingDriverStillPinnedTo": "d8440544139f004a86b546d6c86c96e1b2a6e188",
+    "intendedSourceOnlyCandidate": "9e3a57569048fe291d135c8666977ddc41212544",
+    "doNotRun": "Existing driver/contract/plan/workflow are UNMODIFIED old d844 recipe; new scripts/data not integrated.",
+    "saved": [
+      "exact old35payload IDs, oldplan, oldinventory",
+      "full authenticated historical1560positive+6UNEXECUTED names",
+      "43canonical source-evolution steps859to70bf, all4locks unchanged; harness step NOT appended",
+      "draft80actual normalNAPI packet capture+rawsyntax+lossless sidecar",
+      "draft same-origin monotonic prework/archive caps+6AUTHORED guard tests"
+    ],
+    "sourceOnlyChecks": "New3TS files strictTS6.0.3 zero diagnostics. No new guard actors/product/runtime/Rust executed.",
+    "notFinished": [
+      "candidate census decision and registration",
+      "source pin/tree/fourlocks/44th harness inverse integration",
+      "new Rust selector/12name guards",
+      "80packet capture+32workers wiring and exact payload census",
+      "Pkl/YAML regeneration/actionlint/full source closure and independent peer/root review"
+    ]
+  },
+  "unresolvedRequiredTest": {
+    "name": "framework::vue::jsx::slots_tests::component_children_are_control_flow_or_slot_templates",
+    "path": "davinci/vize_l1_to_l2/src/framework/vue/jsx/slots_tests.rs",
+    "causalCommit": "6dd90ebee88feffeea9f68dc8453e427a787a59a",
+    "state": "STILL REQUIRED; removed/split in inherited623. No semantic-successor/restoration decision accepted.",
+    "notCosmetic": "Old L2 op/scope assertions replaced by DirectValue/retained function/property hosts;8Child and4Attribute refusals promoted,5Attribute refusals retained.",
+    "forbidden": [
+      "do not silently rename/rebless/drop/ignore oldname",
+      "do not count source-declared additions as actual Cargo discovery or executed positives",
+      "NO1598CREDIT"
+    ]
+  },
+  "censusSourceFactsOnly": {
+    "historicalRequiredPositive": 1560,
+    "historicalUnexecuted": 6,
+    "old14groups": {
+      "l1-to-l2-lib": {
+        "addedDeclarations": 19,
+        "removedDeclarations": 1,
+        "callbackSubset": 8
+      },
+      "l2-to-l3-lib": {
+        "addedDeclarations": 16,
+        "removedDeclarations": 0
+      },
+      "other12": "same declared names"
+    },
+    "atelierCallbackFocus": 4,
+    "otherAtelierAddedOutsideFocus": 20,
+    "newIgnoreDeclarations": 0,
+    "rawAttributeDiff": "141 added literal #[test] lines across54files,0removed attribute lines; rawline metric NOT discovery or test count.",
+    "existingBodyEdits": "5L1toL2,2L2,1op-family plus3Atelier; exact old/new body hashes in review-map.",
+    "actualCandidateCargoList": false,
+    "actualCandidateRustTests": false,
+    "no1598Credit": true
+  },
+  "actualHarness": {
+    "sourceOnly": true,
+    "publicPacketsPlanned": 80,
+    "modeWorkersPlanned": 32,
+    "phasesExpected": 128,
+    "phasesObservedFromCandidate": 0,
+    "cli": "node tests/tooling/jsx-vapor-oracle/classic-map-scope.ts <actual80.json> <fresh-output-dir> <SAME-first-step-workDeadlineNs>",
+    "strictAll16": true,
+    "broaderKnownFailuresNeverExcluded": true,
+    "oldTraceSeam": "optional fourth phase callback and additive per-mode export; old exports/captures unchanged, exact inverse supplied"
+  },
+  "historicalQualifiedRun": {
+    "run": 47000965672,
+    "job": 143893180737,
+    "source": "d8440544139f004a86b546d6c86c96e1b2a6e188",
+    "controller": "92aa5ece954b30ae1160ccdcc041fee22149e3a9",
+    "terminal": "SUCCESS",
+    "scope": "historical source/context only; does NOT qualify70bf/9e/f1ca/newcontroller",
+    "counts": {
+      "payloads": 35,
+      "rustPositive": 1560,
+      "historicalUnexecuted": 6,
+      "sourceControls": 38,
+      "oldOracle": 167,
+      "compilerModules": 36,
+      "nativeRenderPackets": 44,
+      "renderRoutes": 44,
+      "phasesPerRenderRoute": 5,
+      "originalAdmission": 20,
+      "admissionExact": 14,
+      "admissionFatalSuppressed": 4,
+      "admissionPromoted": 2
+    },
+    "artifact": {
+      "id": 15670197893,
+      "path": "/tmp/vize-jsx-render-repair-correctness-47000965672/artifact15670197893.zip",
+      "bytes": 68677878,
+      "sha256": "01ba0c4a55090a620fc3d915f587adb98cf427b55e768200c23e14ea0d24ced6"
+    },
+    "auditRoot": "/tmp/vize-jsx-render-repair-correctness-47000965672",
+    "previousFailed008EvidenceMustRetain": "/tmp/vize-jsx-render-repair-correctness-46993192840"
+  },
+  "nativeProspectiveProtocol": {
+    "sourceHead": "f57555d32585eb6804221621759c3bf0c194baee",
+    "proposal17": "da3da53d984018325023958b225cb4f6a690fe64",
+    "hold": true,
+    "old17Immutable": true,
+    "actualPerformanceData": false,
+    "beforeAnyCombinedCandidateData": [
+      "add necessary ordinary NONsensitive classic-map AST-scan and sensitive whole-host rows",
+      "cover ordinary route no-added-allocation claim with real proof; not zero publicNAPI allocations",
+      "preserve original15rows/callcounts and recompute all endpoint multiplicity prospectively",
+      "freeze final safe actualsource/fourlocks/toolchain/provider/loadedimage/fullpackets/cache/ownedgroups/statistics"
+    ],
+    "noKernelRewrite": "original3fe75files+shared6 preserved byte-exact; prior3fe run failed stats and supplies no perf credit"
+  },
+  "evidence": [
+    {
+      "path": "/tmp/vize-jsx-main-composition-owner-proof.json",
+      "expectedSha256": "fa2acb61e3fa08587891c535fb2cabb5a7040fb5fa497197a78ccf5c9899540a",
+      "exists": true,
+      "bytes": 89890,
+      "sha256": "fa2acb61e3fa08587891c535fb2cabb5a7040fb5fa497197a78ccf5c9899540a"
+    },
+    {
+      "path": "/tmp/vize-jsx-native-callback-policy-20261203/independent-full-source-proof.json",
+      "expectedSha256": "b50122cc2cc0498abfa7fb0d9fee360002ef50d1362848760e180ef6227eeeca",
+      "exists": true,
+      "bytes": 2557,
+      "sha256": "b50122cc2cc0498abfa7fb0d9fee360002ef50d1362848760e180ef6227eeeca"
+    },
+    {
+      "path": "/tmp/vize-jsx-classic-actual-harness-20261203/source-receipt.json",
+      "expectedSha256": "f3fed75676fabc6bba82655c30e1712e2a33a502d1be913ba3297ef54eba6c6d",
+      "exists": true,
+      "bytes": 4783,
+      "sha256": "f3fed75676fabc6bba82655c30e1712e2a33a502d1be913ba3297ef54eba6c6d"
+    },
+    {
+      "path": "/tmp/vize-jsx-70bf-source-census-20261203/receipt.json",
+      "expectedSha256": "29e614ac727728c478057096e474202962601847a02b2d5bf266dfbe8f4ad1f9",
+      "exists": true,
+      "bytes": 9512,
+      "sha256": "29e614ac727728c478057096e474202962601847a02b2d5bf266dfbe8f4ad1f9"
+    },
+    {
+      "path": "/tmp/vize-jsx-70bf-source-census-20261203/review-map.json",
+      "expectedSha256": "31d68524fdf0287c4b6342da9189f2a3d6fad42f27869c3890cef8c8483fde8d",
+      "exists": true,
+      "bytes": 6556427,
+      "sha256": "31d68524fdf0287c4b6342da9189f2a3d6fad42f27869c3890cef8c8483fde8d"
+    },
+    {
+      "path": "/tmp/vize-jsx-70bf-source-census-20261203/historical-slot-name-removal/receipt.json",
+      "expectedSha256": "8c014b6262d4c1b27f2387839a9f7bb6a60b85f83761456eb6549ec5a1132a91",
+      "exists": true,
+      "bytes": 10371,
+      "sha256": "8c014b6262d4c1b27f2387839a9f7bb6a60b85f83761456eb6549ec5a1132a91"
+    },
+    {
+      "path": "/tmp/vize-jsx-cache-witness-source-20261203/final/receipt.json",
+      "expectedSha256": "2d2f736538498f3c479555ec13e880dc533b89e3bc7253996bb7b40a9835a8e2",
+      "exists": true,
+      "bytes": 3545,
+      "sha256": "2d2f736538498f3c479555ec13e880dc533b89e3bc7253996bb7b40a9835a8e2"
+    },
+    {
+      "path": "/tmp/vize-jsx-cache-witness-source-20261203/final/parent-independent-source-review.json",
+      "expectedSha256": "6e0bd2aeb5c89d7b1cf5a6f606edbc08b6a30fc1e57615229a46ec97af39b013",
+      "exists": true,
+      "bytes": 1931,
+      "sha256": "6e0bd2aeb5c89d7b1cf5a6f606edbc08b6a30fc1e57615229a46ec97af39b013"
+    },
+    {
+      "path": "/tmp/vize-patina-scoped-b9-preflight-20261203/jsx-independent-source-review.json",
+      "expectedSha256": "c79c4db8f631fafb78cbc2a117fa141a3e2031300d51e89694bafd0833f03207",
+      "exists": true,
+      "bytes": 3619,
+      "sha256": "c79c4db8f631fafb78cbc2a117fa141a3e2031300d51e89694bafd0833f03207"
+    },
+    {
+      "path": "/tmp/vize-project-discovery-transactional-evidence/jsx-independent-review-e3852.json",
+      "expectedSha256": "3ab5f6196afbc57c114aaead361d669a41121d54feec8955ce9ad9e3a1950981",
+      "exists": true,
+      "bytes": 3222,
+      "sha256": "3ab5f6196afbc57c114aaead361d669a41121d54feec8955ce9ad9e3a1950981"
+    }
+  ],
+  "additionalEvidenceRoots": [
+    "/tmp/vize-native-release-capture-source-20261203",
+    "/tmp/vize-native-ab-17-endpoint-source-20261203",
+    "/tmp/vize-jsx-cache-witness-source-20261203",
+    "/tmp/vize-jsx-native-callback-policy-20261203",
+    "/tmp/vize-jsx-classic-actual-harness-20261203",
+    "/tmp/vize-jsx-70bf-source-census-20261203"
+  ],
+  "oldImageRetention": {
+    "doNotRevisitDeletedImage": true,
+    "oldStandalone563MBImageRemovedOnlyAfterAuthenticatedLosslessRetention": true,
+    "retainedArchive": "/tmp/vize-jsx-baseline-640a99-artifact-15640147428.zip",
+    "archiveSha256": "d0a47ab69331392bef88062f80cf81799ec7cfdf44b768f0b436fe23968d6286",
+    "recoveryCustody": "/tmp/vize-jsx-baseline-640a99-lossless-custody",
+    "doNotInflateWithoutHeadroom": true
+  },
+  "sparseCopies": {
+    "historicalF4": "/tmp/vize-davinci-jsx-20261202",
+    "historical755": "/tmp/vize-davinci-render-expr-ir-20261202",
+    "mainComposition": "/tmp/vize-jsx-main-composition-20261203",
+    "newController": "/tmp/vize-jsx-callback-correctness-20261203",
+    "mustRestoreBeforeFullMetadataBuild": "git sparse-checkout disable, then authenticate ALL restored physical source bytes/status/tree before full Cargo metadata or builds. Do not infer full-source evidence from sparse manifests/entries.",
+    "historicalCleanupReceipts": [
+      "/tmp/vize-davinci-jsx-20261202-sparse-custody-before.json",
+      "/tmp/vize-davinci-jsx-20261202-sparse-custody-after.json",
+      "/tmp/vize-davinci-render-expr-ir-20261202-sparse-custody-before.json",
+      "/tmp/vize-davinci-render-expr-ir-20261202-sparse-custody-after.json"
+    ]
+  },
+  "nextStepsOnResume": [
+    "Verify restored Git refs/trees, all raw/evidence hashes and remote backup custody; no automatic runs.",
+    "Resolve required historical slot test plus existing-body changes with explicit authenticated semantic decision.",
+    "Complete source-only callback controller, exact actual-list guards/full names and all35oldpayloads plus additions; preserve historicalUNEXECUTED semantics.",
+    "Append9e (and any reviewed successor) source inverse/fourlocks, integrate80public/128strict actual harness, source controls/type files and bounded prework.",
+    "Regenerate owningPkl/YAML; whole controller closure/pinnedactionlint/independentpeer/root freeze before ANY build/push/dispatch GO.",
+    "Keep typed callback/directeval/custommethod/species/holes open; no global neutral/SSR/Vapor/default or completion credit.",
+    "Only later prepare expanded NAPI prospectus before any combined-candidate measurements; preserve da3/f575 and originalraw."
+  ],
+  "children": {
+    "render_expr_ir": "completed; stop message sent; no active task",
+    "render_expr_l4": "completed; stop message sent; no active task"
+  },
+  "duringStop": {
+    "newBuilds": 0,
+    "newRuns": 0,
+    "newCI": 0,
+    "pushesByThisAgent": 0,
+    "onlySafeSnapshotCommitAndHandoff": true
+  }
+}

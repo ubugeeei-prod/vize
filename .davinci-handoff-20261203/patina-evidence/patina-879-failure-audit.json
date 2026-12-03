@@ -1,0 +1,280 @@
+{
+  "run": 47001961172,
+  "job": 143896744165,
+  "conclusion": "failure",
+  "driver": "879b1367f916a1361ae1fd9c36bfcfa5f260c8a0",
+  "source": "16a3bd8173edcadf3d5ee1dafc941ee6b8b86b45",
+  "base": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+  "artifact": 15670899955,
+  "artifactSha256": "783f0600992073d73aa9c26c5f587fb5eb61652e86a8f2d2ed8b13dabc1b7f9b",
+  "archiveMembers": 1852,
+  "commandsAndRawHashesReconciled": 132,
+  "rawBuffers": 264,
+  "retainedPayloadHashes": 991,
+  "metadataBytesRetained": 3441284,
+  "largePayloadsExtracted": false,
+  "normalProcesses": 24,
+  "normalReports": 48,
+  "originalRawSamplesReconciled": 2880,
+  "exactAllocationCeilingsUnchanged": true,
+  "normalIndependentTwinsMatch": true,
+  "callbackControls": [
+    "markup::batch::tests::document_phase_is_cached_after_existing_metadata_without_rereading_traversal",
+    "markup::batch::tests::non_document_metadata_never_requests_a_jsx_template_phase",
+    "markup::batch::tests::listener_requirements_append_one_getter_read_and_are_cached_for_both_traversals",
+    "markup::batch::tests::an_explicit_requirement_packet_cannot_enable_the_template_phase_for_full_traversal",
+    "linter::engine::sfc::facade::tests::callback_order::callback_order_preserves_real_phases_configured_rank_and_nested_exit",
+    "linter::engine::sfc::facade::tests::callback_order::callback_order_retains_all_unsuppressed_complete_diagnostics",
+    "linter::engine::sfc::facade::tests::callback_order::callback_order_preserves_comment_producers_between_real_visits"
+  ],
+  "metrics": [
+    {
+      "bench": "patina_jsx_markup_one_root",
+      "ratios": {
+        "paired": 0.9918603789111586,
+        "twinPaired": 0.991177244531126,
+        "combined": 0.9923996553558734,
+        "baseAA": 1.0010872673863411,
+        "headAA": 1.003447017712796
+      },
+      "allSixPairedRatios": [
+        0.9991596638655462,
+        1.017911751856706,
+        1.027002700270027,
+        0.9329140461215933,
+        0.984561093956771,
+        0.9731868131868132
+      ],
+      "allSixTwinRatios": [
+        0.9974137931034482,
+        0.9823899371069182,
+        0.9802659802659802,
+        1.0079505300353357,
+        0.9884547069271759,
+        0.9938997821350762
+      ],
+      "rssByRole": {
+        "base": [
+          30167040,
+          30310400,
+          30453760,
+          30289920,
+          30404608,
+          30285824
+        ],
+        "head": [
+          30171136,
+          30220288,
+          30199808,
+          30437376,
+          30318592,
+          30527488
+        ],
+        "base-twin": [
+          30601216,
+          30494720,
+          30334976,
+          30150656,
+          30298112,
+          30404608
+        ],
+        "head-twin": [
+          30457856,
+          30347264,
+          30146560,
+          30244864,
+          30244864,
+          30515200
+        ]
+      },
+      "allocByRole": {
+        "base": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "head": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "base-twin": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "head-twin": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "bench": "patina_s2_markup_one_root",
+      "ratios": {
+        "paired": 0.9936373303174324,
+        "twinPaired": 0.9799191013005015,
+        "combined": 0.984163046907229,
+        "baseAA": 1.0050798087531385,
+        "headAA": 1.0038661070652815
+      },
+      "allSixPairedRatios": [
+        1.0177398160315374,
+        0.9797956867196368,
+        1.0067899789276515,
+        0.993529003928819,
+        0.9937456567060459,
+        0.9750572082379863
+      ],
+      "allSixTwinRatios": [
+        0.9485592315901814,
+        0.9582509338606899,
+        1.0185098406747892,
+        0.9842249657064472,
+        0.9774785233341072,
+        0.9823596792668957
+      ],
+      "rssByRole": {
+        "base": [
+          30298112,
+          30572544,
+          30584832,
+          30420992,
+          30666752,
+          30547968
+        ],
+        "head": [
+          30171136,
+          30220288,
+          30330880,
+          30699520,
+          30318592,
+          30658560
+        ],
+        "base-twin": [
+          30732288,
+          30494720,
+          30466048,
+          30150656,
+          30429184,
+          30535680
+        ],
+        "head-twin": [
+          30720000,
+          30347264,
+          30146560,
+          30638080,
+          30244864,
+          30515200
+        ]
+      },
+      "allocByRole": {
+        "base": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "head": [
+          7,
+          7,
+          7,
+          7,
+          7,
+          7
+        ],
+        "base-twin": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "head-twin": [
+          7,
+          7,
+          7,
+          7,
+          7,
+          7
+        ]
+      }
+    }
+  ],
+  "assembly": {
+    "base": {
+      "path": "base-constructor-and-callers.asm",
+      "sha256": "56821784c609cd5558ccd4029ae08e10ed6260d2c6b3724dc49115daafa16379",
+      "returnCopyBytes": 904,
+      "frameBytes": 920,
+      "constructorCallInstructions": 6,
+      "copyElided": false
+    },
+    "head": {
+      "path": "head-constructor-and-callers.asm",
+      "sha256": "301c112b27b4f86baf8f218c6414b890cfaf1ed57a5165ab62b04bffeab0ca78",
+      "returnCopyBytes": 968,
+      "frameBytes": 984,
+      "constructorCallInstructions": 6,
+      "copyElided": false
+    }
+  },
+  "instruction": {
+    "actualExecutions": 1,
+    "admittedExecutions": 0,
+    "completedPairs": 0,
+    "headExecution": false,
+    "dumps": [
+      {
+        "name": "base-0.callgrind.34418",
+        "pid": 34418,
+        "part": 3,
+        "trigger": "Program termination",
+        "totals": 0,
+        "timerange": "Basic block 22181 - 22182"
+      },
+      {
+        "name": "base-0.callgrind.34418.1",
+        "pid": 34418,
+        "part": 1,
+        "trigger": "Client Request: patina_jsx_markup_one_root",
+        "totals": 36937,
+        "timerange": "Basic block 0 - 7533"
+      },
+      {
+        "name": "base-0.callgrind.34418.2",
+        "pid": 34418,
+        "part": 2,
+        "trigger": "Client Request: patina_s2_markup_one_root",
+        "totals": 74537,
+        "timerange": "Basic block 7533 - 22181"
+      },
+      {
+        "name": "base-0.callgrind.34419",
+        "pid": 34419,
+        "part": 1,
+        "trigger": "Program termination",
+        "totals": 0,
+        "timerange": "Basic block 0 - 0"
+      }
+    ],
+    "failure": "Two zero-only termination dumps with distinct PIDs; original exactly-one guard rejected. Extra zero child precedes missing gnuplot setup diagnostic. Causal source attribution still separate from measurement acceptance."
+  },
+  "limits": "Normal metrics are descriptive partial evidence. Job remains failed; no full instruction, copy-elision, wall/RSS or final performance acceptance. Do not choose a favorable rerun or relax zero/97/allocation gates."
+}

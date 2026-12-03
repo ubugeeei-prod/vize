@@ -1,0 +1,20 @@
+diff --git a/crates/vize_patina/src/markup/batch/scoped_tests.rs b/crates/vize_patina/src/markup/batch/scoped_tests.rs
+index d89c28c83f0a5aed7426e82ed79d7f96dbd95d9d..3e3f5a0ae4654792b1d257eaec194d7f7610d6fa 100644
+--- a/crates/vize_patina/src/markup/batch/scoped_tests.rs
++++ b/crates/vize_patina/src/markup/batch/scoped_tests.rs
+@@ -41,10 +41,11 @@ impl MarkupRule for Probe {
+     fn markup_requirements(&self, traversal: MarkupTraversal) -> MarkupRuleRequirements {
+         self.reads.borrow_mut().push("requirements");
+         assert_eq!(traversal, self.initial);
+-        let mut requirements = MarkupRuleRequirements::default();
+-        requirements.original_element_syntax = self.index.is_multiple_of(2);
+-        requirements.original_listener_syntax = self.index.is_multiple_of(3);
+-        requirements
++        MarkupRuleRequirements {
++            original_element_syntax: self.index.is_multiple_of(2),
++            original_listener_syntax: self.index.is_multiple_of(3),
++            ..MarkupRuleRequirements::default()
++        }
+     }
+ }
+ 

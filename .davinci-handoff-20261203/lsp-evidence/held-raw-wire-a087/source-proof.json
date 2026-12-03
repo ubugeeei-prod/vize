@@ -1,0 +1,49 @@
+{
+  "schema": "vize.lsp.raw-wire-source.v1",
+  "state": "SOURCE_ONLY_UNPUBLISHED_UNBUILT",
+  "parent": "93b52c6641d0b9589621a71ba61d0df3ecfe5a11",
+  "parentTree": "44cfc91235ebb29af43a50f22ec9d882fdc7b887",
+  "productionBase": "84748875ab04d3cf114faa33335ebf8f6f8e4150",
+  "source": "a08787e7f2c056fe5ad4e9248cff8fac72797f02",
+  "tree": "88303bab7558812c3dc55cc591ca2804c3cee1f4",
+  "ref": "refs/heads/test/lsp-raw-wire-custody-20261203",
+  "files": [
+    {
+      "path": "tests/tooling/support/lsp/session-raw-capture.ts",
+      "bytes": 13077,
+      "sha256": "edaf20284e28ed50062605f9eff6cd613086344a21970e985a746ad1d39c1325",
+      "newFile": true
+    },
+    {
+      "path": "tests/tooling/lsp-session-raw-capture.test.ts",
+      "bytes": 13419,
+      "sha256": "c9507024ae3a5929444471f72d75be05c8635b793d004b284e46686f9ac16458",
+      "newFile": true
+    }
+  ],
+  "unchangedHookHelper": {
+    "path": "tests/tooling/support/lsp/session-observation.ts",
+    "sha256": "508d5ec5d0c6e6a7eb0007b341995b6af9ce3519952f37a37e9c6e2143f2b7ca"
+  },
+  "patchSha256": "227b7197e3343e2387f8f8ff49dac0aac70618f1ac3ea821187db780dafea1c5",
+  "inverseSha256": "25c36f13cff8ecf89878a5fb54ac47f524131262d5053dbbac088f58a722e249",
+  "wholeProductionBasePatchSha256": "b41a5b2d7ad43bcb28bdaaa5391cb50ef53d3cc7fa81f952ac55b8f35759ebd6",
+  "inverseRestoresEntireParentTree": "44cfc91235ebb29af43a50f22ec9d882fdc7b887",
+  "wholeProductionBasePaths": [
+    "tests/tooling/lsp-session-observation.test.ts",
+    "tests/tooling/lsp-session-raw-capture.test.ts",
+    "tests/tooling/support/lsp/session-observation.ts",
+    "tests/tooling/support/lsp/session-process.ts",
+    "tests/tooling/support/lsp/session-raw-capture.ts"
+  ],
+  "noRustConfigOrLockChanges": true,
+  "original93AndA95Unchanged": true,
+  "runtimeOverlayApplied": false,
+  "normalReleaseBuild": false,
+  "hostedProof": false,
+  "finalProductionSourcePair": null,
+  "fullSessionRunnerImplemented": false,
+  "rootGO": false,
+  "performanceQualified": false,
+  "mergeEligible": false
+}

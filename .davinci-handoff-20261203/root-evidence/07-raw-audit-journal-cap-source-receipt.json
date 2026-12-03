@@ -1,0 +1,138 @@
+{
+  "schema": 1,
+  "scope": "SOURCE-ONLY journal amplification repair; no push/dispatch/network/product/native/Rust/measurement",
+  "head": "0b300796cb253416b7928c2d3e6c60dc75ebd796",
+  "tree": "45abed56e2afdbaff808d1de00c247fb04793c6f",
+  "parentHeld": "4508508e94f49f332a20d2c8cca5f04489e2d026",
+  "clean": true,
+  "finding": "One incoming metadata chunk generated one full fsynced JSONL state without a disk cap; legal highly segmented responses could exceed the existing64MiB protocol allowance.",
+  "repair": {
+    "journalBytesPerFixedLabel": 262144,
+    "journalLabels": 3,
+    "totalJournalReservationBytes": 786432,
+    "maxEventsPerLabel": 256,
+    "admission": "Entire JSONL record reserved before first write; failed/partial reservations never reclaimed. Maximum reservation deducted from64MiB protocol ledger before any metadata HTTP/write.",
+    "refusal": "Journal limit is explicit, all later appends refused; actual raw prefix fsynced/closed/hash-verified and incomplete. Journal failures do not invent a raw write failure. No final/complete or hard-kill outcome claimed."
+  },
+  "control": {
+    "newTest": "one-byte metadata segmentation reaches a pre-write journal cap and preserves an incomplete actual raw prefix",
+    "bodyBytes": 2097152,
+    "fakeFetchOnly": true,
+    "realTemporaryFDs": true,
+    "noLaterEndpoint": true,
+    "noExtraWriteAfterCap": true,
+    "rawPrefixBytesAndShaVerified": true,
+    "syntheticTestDeadlineMs": 30000,
+    "unchangedActualWorkDeadlineMinutes": 25
+  },
+  "validation": {
+    "node": "v25.8.1Darwin",
+    "typescript": "7.0.2 native executable",
+    "strictExit": 0,
+    "pureTests": 47,
+    "pass": 47,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "oxlintExit": 0,
+    "formatExit": 0,
+    "linuxDefault15AndAbsolute5Executed": false,
+    "earlierCommandMistakes": "Bare node absent; then attempted to run native tsc through node. Both command failures retained separately; corrected exact node/native tsc commands pass, not product/compiler evidence."
+  },
+  "files": [
+    {
+      "path": ".qualification/formatter-audit/README.md",
+      "bytes": 4244,
+      "sha256": "bbf430c3b9e6a01ccbf0ec3ff1491e7287132a14f47969ec1924f016b03629de"
+    },
+    {
+      "path": ".qualification/formatter-audit/metadata-sink.ts",
+      "bytes": 17507,
+      "sha256": "0c6b90623b68069b92a940e515c5f4e9b73b59e30d445206a0c9ac4cbd0f77b0"
+    },
+    {
+      "path": ".qualification/formatter-audit/transport.test.ts",
+      "bytes": 26014,
+      "sha256": "68678de2c64033ad5b9a97ff6a1c41bb5a469eee7e9a685b5a5c3b602e8ff74d"
+    },
+    {
+      "path": ".qualification/formatter-audit/worker.ts",
+      "bytes": 22618,
+      "sha256": "8d5e3ded990e9c6e281eab8a51af5ecec33ed60ea5f384796dcb36d35598879f"
+    }
+  ],
+  "frozenUnchanged": [
+    {
+      "path": ".qualification/formatter-audit/artifacts.json",
+      "bytes": 4478,
+      "sha256": "3db9ca432a621117481e7225c46711aeb285684d319dc39a73f9984ba45b4ee1"
+    },
+    {
+      "path": ".qualification/formatter-triplet-preregistration.md",
+      "bytes": 12133,
+      "sha256": "3ca6bab8bb2f8b7568413e346e2aca4cdc9349a966c1a4b7c3ea54ae96990391"
+    },
+    {
+      "path": ".qualification/stats-family16/statistics.ts",
+      "bytes": 28329,
+      "sha256": "8b7e5db21f3d8bf746f9449918311a24e2e47ef66ebbdac0ff2408afb817f36e"
+    },
+    {
+      "path": ".qualification/stats-family16/protocol-guards.ts",
+      "bytes": 19935,
+      "sha256": "124bea9d804c57b96b5d2c74a4dc79c2be117b4349116fc4c3ad623920d0c44e"
+    },
+    {
+      "path": ".product-diagnostics/capture-process.ts",
+      "bytes": 6181,
+      "sha256": "6f21832aaa439026361b4de63e5846b70024e558d5ce16da9ad763bb02a4b50c"
+    },
+    {
+      "path": ".product-artifact-reader/absolute-deadline.test.ts",
+      "bytes": 8268,
+      "sha256": "440d60d70c77b432085a06be91af2a2369d2c0ae9937a674102bf3b51d0c8e05"
+    },
+    {
+      "path": ".github/workflows/pr-performance-observation.yml",
+      "bytes": 6096,
+      "sha256": "29951212f75e750fa5eb4b04e2bceb49ee79ad9190f74847b22ca912d97b848c"
+    }
+  ],
+  "logs": [
+    {
+      "name": "journal-cap-final-controls.tap",
+      "bytes": 12343,
+      "sha256": "27f9c51b7ffcb1740c1d4f8819825196b8ce1fe1a62a2e9cab76354b5cda4b0e"
+    },
+    {
+      "name": "journal-cap-final-strict.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "journal-cap-final-strict.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "journal-cap-oxlint.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "journal-cap-oxlint.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "journal-cap-final-format.stdout",
+      "bytes": 45,
+      "sha256": "b43e89580a577dd63d3eb5dd1e269dc7c33a502e7911a519028ee34301536da8"
+    },
+    {
+      "name": "journal-cap-final-format.stderr",
+      "bytes": 91,
+      "sha256": "01f25de219844d53f81b996d6b73e782203533bfc6eba81e44b98acc0039ad42"
+    }
+  ]
+}

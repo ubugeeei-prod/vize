@@ -1,0 +1,168 @@
+{
+  "schema": "vize.davinci.machine-change.native.v1",
+  "checkpoint": "2026-12-03 user-requested machine-change clean stop",
+  "owner": "/root/native_script_query",
+  "status": "STOPPED; no new source work, metadata, builds, pushes, dispatches or repairs authorized by this handoff",
+  "originalWorkspace": {
+    "path": "/Users/ubugeeei/orca/workspaces/vize/davinci-issues",
+    "branch": "perf/css-authored-class-facts",
+    "policy": "User branch/history untouched; only this requested handoff file was added. Root owns shared handoff directory and backup refs."
+  },
+  "frozenRefs": {
+    "safeBaseline": {
+      "head": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+      "tree": "f3acb5eab85933160eafb049f044261ac3e4e519"
+    },
+    "effectCorrectnessSource": {
+      "head": "de46a57b25f796c1b494ec12f0011c130f19c954",
+      "tree": "690f5adef2ca50a1a10f1eeb1be70fc913b0d94b",
+      "correctnessRun": 46968936050,
+      "scope": "Bounded compiler-first effects/declarations/parse custody correctness; no performance or full native closure credit"
+    },
+    "typeCustodyCorrectnessSource": {
+      "head": "9e1eeef944c1f6d918819597cf3f886419b1dd88",
+      "tree": "0e754c7af3bc757f018d4b14ec00745d35338657",
+      "driver": "16747ed589c023bbba653533008617c3f9da32bc",
+      "correctnessRun": 47001149367,
+      "scope": "Actual59 baseline/71 candidate tests plus complete old48/cache/manual-world observation equality; later native graph excluded"
+    },
+    "originalSnapshotGraphSource": {
+      "path": "/tmp/vize-native-type-snapshot-20261203",
+      "branch": "refactor/native-type-snapshot-origins-20261203",
+      "head": "800927d4baeb51c7fbc337afb59e14398ef8d5b2",
+      "tree": "c324ebf432a64fd277c85252371872a5b045275e",
+      "uncommittedChanges": false,
+      "sourceReview": "Root read production and15 graph tests plus retained carrier; a215 per-hop lexical refusal independently cleared.800 adds existing-name wide-cap control only.",
+      "runtimeQualification": "UNRUN",
+      "defaultActivation": false,
+      "performanceQualification": false
+    },
+    "groupedCorrectnessControllerWip": {
+      "path": "/tmp/vize-native-type-graph-correctness-20261203",
+      "branch": "ci/qualify-native-type-original-snapshot-20261203",
+      "head": "4508714e232609faffab82a0988d296e7b8f0d54",
+      "tree": "418a193fd1d95f980c2dcb35a9fc70b42a15ac02",
+      "parent": "16747ed589c023bbba653533008617c3f9da32bc",
+      "uncommittedChanges": false,
+      "authority": "LOCAL HANDOFF ONLY; UNREVIEWED, INCOMPLETE, NOT RUNNABLE, NEVER DISPATCH",
+      "plannedSource": "800927d4baeb51c7fbc337afb59e14398ef8d5b2",
+      "plannedCounts": {"baselineTests": 59, "candidateTests": 116, "sourceWorldsPerLane": 8, "perCaseRawFilesPerLane": 168, "nativeOriginalPrograms": 531, "nativeCachedDependencies": 521, "moduleLimitMarkers": 9},
+      "limitations": [
+        "runner integration unfinished: additional Rust overlays, three observer argv, raw checkpoint/custody capture, feature metadata and comparison replay are not fully wired",
+        "protocol.json and generated workflow still retain old9e/71 source bindings; verify-plan must fail until legitimate full rebind",
+        "existing evidence.test.ts still expects old71 candidate tests; no whole-controller strict/control pass",
+        "new source-world Rust files only rustfmt syntax checked; NO Rust compile or execution",
+        "new exact source-world count expectations and complete packets have no actual Rust observations yet",
+        "no independent whole-controller review, pinned actionlint/final workflow check, source freeze authorization or Actions dispatch"
+      ]
+    },
+    "compatibilityParserMove": {
+      "path": "/tmp/vize-native-type-compatibility-20261203",
+      "branch": "refactor/lowerer-type-query-compatibility-20261203",
+      "head": "b5f1f9ac272843c7482c6bd697823bf759ca6111",
+      "tree": "98286bac0e7ba02ca83a80a1e416a4b85c0aaa92",
+      "uncommittedChanges": false,
+      "scope": "Separate source-only move of actual old props/emits grammar belowL2; three TypeResolver methods restored byte-exact on Croquis facade",
+      "brokenPredecessor": "88e4b3e9464c0c5cac0accfea7dcc040ce4a3d01",
+      "qualification": "SOURCE CLEARED ONLY; Rust/API/runtime/default cost/performance UNQUALIFIED; excluded from800/grouped campaign"
+    },
+    "effectPerformanceDraft": {
+      "path": "/tmp/vize-native-script-performance-20261203",
+      "branch": "test/native-script-performance-protocol-20261203",
+      "head": "ebed6763185afac540b4ee5dc918daff87fe32a8",
+      "tree": "9bb6a1ef48e39e2b73078e46cd72343c598ac393",
+      "parent": "f55e8e061fffb013d6a0ead9ad4e90b58b503eee",
+      "uncommittedChanges": false,
+      "authority": "LOCAL HANDOFF ONLY; six-file UNREVIEWED INCOMPLETE source preparation",
+      "sources": ["609a688ae09c01a52a3c2ffa22c2acef742691d1", "de46a57b25f796c1b494ec12f0011c130f19c954"],
+      "plan": "125 cells:25 fixtures including0/1/4/8/9/16/64 direct calls and nonreactive/shadow cases x5 paths; actual full compile/public/cache, allocation/live/peak and named instruction windows",
+      "remaining": "launcher/raw supervision/CargoJSON and all exact feature graphs/runtime identities/control tests/workflow/protocol/source freeze/root review",
+      "performanceBuildsOrMeasurements": false,
+      "scopeLimit": "de46 ONLY; cannot qualify later moved TypeWorld lookup/default costs"
+    },
+    "dtoPublishedSource": {
+      "path": "/tmp/vize-dto-sibling-exit-source-20261203",
+      "branch": "fix/ci-historical-sibling-exit-window-20261203",
+      "head": "e508e947d46d959870693db54540aa40829c22ec",
+      "tree": "acd0be4d16f9d7fde9b1e9232e0176fc39cb53ee",
+      "uncommittedChanges": false,
+      "publication": "Root/CI owner published ONCE to PR14322 after exact root GO; agent did not push or dispatch",
+      "pullRequest": "https://github.com/ubugeeei-prod/vize/pull/14322",
+      "prState": "DRAFT, dequeued, no auto-merge at checkpoint",
+      "sourceValidation": "Independent strongest Node24.14/TS6.0.3 strict both entry files0 diagnostics;57 adjacent tests/0skip including28 real parsed rejection-array pre/post-owner mutations; source-only clearance",
+      "freshCiRuns": {"nativeDto": 47027809104, "wholeCheck": 47027809455, "productionCreusot": 47027808982},
+      "freshFailure": {
+        "run": 47027809455,
+        "job": 143984980464,
+        "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47027809455/job/143984980464",
+        "step": "Check byte custody",
+        "atUtc": "2026-12-03T03:28:08Z",
+        "cause": "Three enforced byte pins changed for registered warning/completion order/native IO;845pins,488enforced,3changed,0stale",
+        "owner": "tools/support/compat/github/native-beta-dto-current-custody.ts",
+        "log": "/tmp/vize-14322-e508-ci-watch-20261203/failure-143984980464.stdout:488",
+        "repairStarted": false,
+        "ledgerWriteStarted": false,
+        "qualification": "FAIL; no waiver/ready/merge/native pass inferred"
+      },
+      "ciMonitoringOwner": "/root/ci_redesign; see .davinci-handoff-20261203/ci.json for snapshot; no new wait/dispatch/retry requested"
+    }
+  },
+  "physicalSourceAndMetadataHold": {
+    "candidate800": {
+      "headAndTreeUnchanged": true,
+      "originalPhysicalState": "Noncone sparse patterns *.rs, Cargo.toml, Cargo.lock and /.cargo/config.toml; README absent",
+      "newGuard": "Source preparation guard stopped candidate selected metadata BEFORE Cargo when README absent; original failed attempt retained",
+      "restoration": "git sparse-checkout disable restored full committed physical800 tree at identical head/tree; README10549B present; clean",
+      "approximateDiskKiB": 689112,
+      "freshFullSelectedMetadata": "/tmp/vize-native-type-selected-feature-proof-full-20261203/receipt.json",
+      "selectedMetadataResult": "Actual609 and800 full locked root resolver497/497/pin0.2.19; exact selected owner feature graphs captured; all four physical lock bytes unchanged",
+      "fourContextsAfterFullRestore": "HOLD/UNRUN: graph203, Zed86 and Creusot44 were NOT rerun after this README/full-physical restoration. Previous full resolver receipts remain immutable, not retroactively physical README custody.",
+      "oldGuardFailure": "/tmp/vize-native-type-selected-feature-proof-20261203"
+    },
+    "newReadOnlyBaseline": {
+      "path": "/tmp/vize-native-type-graph-metadata-base-20261203",
+      "head": "609a688ae09c01a52a3c2ffa22c2acef742691d1",
+      "state": "Full physical committed tree, metadata-only, no builds; no cleanup after clean stop",
+      "approximateDiskKiB": 688804
+    },
+    "candidateLocks": {
+      "Cargo.lock": "9267ca6e86f728b225846ed624fedc00bbf7c212dbd1854431448c9cd4847a05",
+      "crates/vize_incremental/providers/graph/Cargo.lock": "362ea01ad7948be25ff8abd1fe0af15e9ead6aeccf11612b4b82f1c2f396b5ab",
+      "editors/zed/Cargo.lock": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
+      "tests/formal/creusot/Cargo.lock": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
+    },
+    "creusot": {"rev": "65349025c67e69fcd7479f1f420fa5904f69bc27", "wrapperSha256": "b4bdf19b4c3abbdeb51a3b22bdce58d2e517bdc78f01349fcb2497d5c0bdb2e6", "local": "/private/tmp/vize-native-script-creusot-65349025", "patch": "patch.crates-io.creusot-std.path=<checkout>/creusot-std"},
+    "rule": "No --no-deps; full resolver counts497/203/86/44 and pinned Creusot wrapper. Any future metadata must restore complete physical source/README/fixture custody first. No local Rust builds."
+  },
+  "evidence": {
+    "greenEffect": {"run": 46968936050, "root": "/tmp/vize-native-script-fourth-campaign-46968936050", "fullStreamBytes": 1322825, "fullStreamSha256": "458ed819028dcb842c4f2d3df2cde9c50345db192e2bf0f2f8e0ee439ed53927", "counts": "21B/25C exact tests;48cases/54Programs/143decls/43edges/4diagnostics/8cachegroups/23snapshots/43compilepasses/3compilefailures"},
+    "greenTypeCustody": {"run": 47001149367, "root": "/tmp/vize-native-type-campaign-47001149367", "receipts": ["baseline-reaudit.json", "candidate-reaudit.json", "local-comparison-replay.json"], "fullStreamBytes": 1409749, "fullStreamSha256": "af6636ce37b8f29cb0c29b3302f5bfce427dd9d1c260678c5d1a13313c93fc6d", "counts": "59B/71C;3 actual Linux group controls each lane;48cases/8cache/23snaps/8manualworlds/64lookups/32imports/64props/24events;4fullmetadata contexts each lane"},
+    "greenTypeOfficialZips": [
+      {"artifact": 15670745717, "sha256": "0c3d0d6ca0fc530dc5620ae641606a178d11afe0774cf093c696fa37ba717b58", "bytes": 7867},
+      {"artifact": 15669943961, "sha256": "e79d189d113c0af11de4c4214313505f4429e8debfc40aca56440355cdd651e7", "bytes": 720},
+      {"artifact": 15669868745, "sha256": "38b4183fdd9b05ef367504e92cfcbd3084e2fbbd26157591f71990b4228cea4a", "bytes": 17681208},
+      {"artifact": 15668938526, "sha256": "c69f6c4039941ab90f36323d16ed90513236747fc08155957137ea58cb0231bc", "bytes": 7865},
+      {"artifact": 15668738767, "sha256": "afd14a596e950dbe690080756b739f8f14d4e703462b1d8f313f15fa54776c04", "bytes": 17678339}
+    ],
+    "typeZipRoot": "/tmp/vize-native-type-campaign-zips-20261203/<artifact>/artifact.zip",
+    "binaryCustody": "All8 extracted historical type observer executables were losslessly gzip-compressed after original binary receipt SHA, full official ZIP digest and exact gunzip round-trip verification. Originals remain recoverable; raw streams/full ZIPs untouched. Each lane has observer.compression.json. Restore helper /tmp/vize-native-script-restore-observer.ts; do not assume a plain executable exists.",
+    "failedCampaignsPreserved": [46961770548, 46964004993, 46966559864, 46986344422, 46989811571, 46994487010],
+    "graphSource": ["/tmp/vize-native-type-sfc-source-custody-20261203/receipt.json", "/tmp/vize-native-type-graph-source-custody-20261203/receipt.json", "/tmp/vize-native-type-graph-lexical-review-20261203.json", "/tmp/vize-native-type-cap-metadata-20261203/receipt.json", "/tmp/vize-native-type-grouped-test-inventory-20261203/receipt.json", "/tmp/vize-native-type-selected-feature-proof-full-20261203/receipt.json"],
+    "compatibilitySource": ["/tmp/vize-native-type-compatibility-owner-fix-custody-20261203/receipt.json", "/tmp/vize-native-type-compatibility-owner-fix-metadata-20261203/receipt.json", "/tmp/vize-native-type-compatibility-tail-peer-review-20261203.json"],
+    "dtoSource": {"proof": "/tmp/vize-dto-sibling-layout-source-proof-20261203/receipt.json", "fullPatchSha256": "1bed05a6555578d01ebea02a4e7a16c5d89d183964356b299b3b26a079fe48fd", "inverseTree": "fa73b9ccda3dec4235afc47e6fa5a51ac543f944", "strictAnd57Controls": "/tmp/vize-dto-sibling-layout-validation-20261203/receipt.json", "independentReview": "/tmp/vize-dto-e508-independent-review-20261203/source-review.json", "typeOnlyEmittedJsByteIdentity": "/tmp/vize-dto-sibling-type-only-validation-20261203/receipt.json"},
+    "dtoOldFailure": {"run": 47018231929, "job": 143953054383, "artifact": 15677073591, "source": "13fa41356d075047a229f580014b637d3bbeb57f", "controller": "11fea29c3fbf279106a8231bc6148cb6389961f2", "endpointAudit": "/tmp/vize-dto-143953054383-source-endpoint-audit-20261203/receipt.json", "ownerAudit": "/tmp/vize-dto-143953054383-source-owner-audit-20261203/receipt.json", "cause": "Owned sibling warning entry12647 occurs4us after exit_group REQUEST entry12646, before actual own/initiator thread exits; unknown32B result stays?. Old narrow warning-before-request assertion fails.", "subsetLimits": "Only427186 HTTP range bytes fetched; selected raw members/maps match hosted merged-receipt SHA/size. Full official239MBZIP digest and full1.05GB merged trace were NOT locally verified/replayed. No ELF downloaded."},
+    "dtoRawSubsetRoots": ["/tmp/vize-dto-143953054383-first-range-20261203", "/tmp/vize-dto-143953054383-terminal-range-20261203", "/tmp/vize-dto-143953054383-endpoint-range-20261203", "/tmp/vize-dto-143953054383-owner-range-20261203", "/tmp/vize-dto-143953054383-owner-binding-range-20261203"],
+    "dtoUnsafePredecessors": {"bbef7c9338891fdea060c999d98b2ff194398441": "/tmp/vize-dto-bbef-owner-mint-review-20261203/receipt.json", "300efee0c07fa04380c61aa8a1add66fbfbe09be": "/tmp/vize-dto-300-independent-review-20261203/failed-write-premint.mjs", "note": "Both prior SOURCE clearances/HOLDs were withdrawn where applicable; retain counterexamples. e508 includes both causal fixes and exact test split."},
+    "historicalSparsity": ["/tmp/vize-native-historical-sparsity-20261203/receipt.json", "/tmp/vize-native-historical-query-sparsity-20261203/receipt.json"],
+    "backupWarning": "Most receipts/raw ZIPs above are local /tmp data, not committed source. Preserve/transfer them explicitly or reacquire exact official artifact IDs/digests while available; source Git refs alone do not carry raw runtime evidence."
+  },
+  "nextStepsAfterUserResumes": [
+    "Read root and ci.json handoffs first. Do not resume runs or repair byte pins merely because work restarts; preserve exact e508 first failure and review owning pin authority/source delta before any correction.",
+    "Verify all refs/trees/working status and external current CI before acting. Root owns integration, ready/merge/release and each heavy dispatch. No duplicate push, run, retry, sort, tolerance, waiver or golden rewrite.",
+    "Restore full physical800 source and all README/fixture custody; re-establish all four full locked metadata contexts plus exact selected feature graphs/pin19 using pinned Creusot patch. Current source-prep selected root metadata alone is not that complete gate.",
+    "Resume grouped450 draft as UNREVIEWED source work. Finish exact3 overlays/observer argv, raw168 checkpoints, actual separate owner/cache witnesses, source/bin/streams/poststate, full feature graphs, protocol/workflow/source rebind and comparison replay. Keep59B/116C original test names, old48/cache8/snap23/manual8 and complete8 source packets. Get whole root/independent review before any build/dispatch.",
+    "Keep b5 compatibility parser move separate until its own actual compile/API/full-row correctness campaign. Never claim native completeness from mutable facade rows or compatibility reexports.",
+    "Keep ebed performance draft limited to609/de46. Freeze adapters/allocator/fixtures/schedule/feature graphs/runtime identity/decision family and complete raw launcher before root review. No measurements or performance claims currently exist.",
+    "Continue actual native props/emits/import/type-world work only belowL2 with original Program/source/profile/frame/snapshot authority, typed unsupported/recovery/missing/ambiguous/cycle/cap refusals and immutable native carriers; no concat/reparse/native credit from legacy-derived facts/default activation."
+  ]
+}

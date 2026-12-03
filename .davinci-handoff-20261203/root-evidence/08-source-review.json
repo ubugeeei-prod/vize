@@ -1,0 +1,40 @@
+{
+  "source": "e508e947d46d959870693db54540aa40829c22ec",
+  "tree": "acd0be4d16f9d7fde9b1e9232e0176fc39cb53ee",
+  "base": "11fea29c3fbf279106a8231bc6148cb6389961f2",
+  "changedPaths": [
+    "tests/tooling/native-beta-sibling-exit-provenance.test.ts",
+    "tests/tooling/native-beta-sibling-exit-warning.test.ts",
+    "tests/tooling/support/native-beta-dto/historical-registered-unavailable-root-warning.ts",
+    "tests/tooling/support/native-beta-dto/native-completion-order.ts",
+    "tests/tooling/support/native-beta-dto/native-exit-warning-window.ts",
+    "tests/tooling/support/native-beta-dto/native-io.ts",
+    "tests/tooling/support/native-beta-dto/stable-watcher-boundary.ts",
+    "tests/tooling/support/native-beta-sibling-exit-warning-fixture.ts"
+  ],
+  "allCumulativeSourceRead": true,
+  "criticalBlobsUnchanged": [
+    "Cargo.lock",
+    "crates/vize_incremental/providers/graph/Cargo.lock",
+    "editors/zed/Cargo.lock",
+    "tests/formal/creusot/Cargo.lock",
+    "tools/nix/creusot/flake.nix",
+    "tools/nix/creusot/flake.lock",
+    ".github/workflows/07-proofs-creusot.yml",
+    "tools/ci/workflows/07-proofs-creusot/workflow.pkl",
+    "tools/ci/commands/creusot-toolchain-custody.ts",
+    "tools/ci/commands/creusot-toolchain-transport.ts",
+    "tools/ci/commands/creusot-metadata-capture.ts"
+  ],
+  "semanticFixAt6f4Preserved": true,
+  "originalBbefMapForgeRejected": true,
+  "original300ErrorDropRejected": true,
+  "independentNode24Controls": 57,
+  "strongestStrictDiagnostics": 0,
+  "movedCasesExactSha256": "9c8cfe0ed01669054bb66284cda6630ccabe5a3ba0f40a539688a836eb3703fa",
+  "oldBeforeAndSdkPathsUnchanged": true,
+  "newVariantUnknownAndAllQualificationFalse": true,
+  "disposition": "bounded SOURCE CLEAR; root final source review and all fresh latest CI required",
+  "publishedByReviewer": false,
+  "liveNativeCredit": false
+}

@@ -1,0 +1,12 @@
+{
+  "source": "33e2e9a06563117e7fa87d02cb034e7d44e333ac",
+  "parent": "84748875ab04d3cf114faa33335ebf8f6f8e4150",
+  "sourceOnly": true,
+  "result": "no source blocker",
+  "wholeInverseIndependentlyRecovered": "add7217ffd1c8beb386602e032ce8339d9984269",
+  "all4PreimagesAndResultsVerified": true,
+  "all6TestsPlus2ControlsUnchanged": true,
+  "all5ActualMainLocksPreserved": true,
+  "dependencyAdmissionRequired": true,
+  "noExecutionOrQualification": true
+}

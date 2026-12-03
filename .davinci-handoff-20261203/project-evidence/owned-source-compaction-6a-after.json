@@ -1,0 +1,32 @@
+{
+  "head": "6a2a146153c61dcc8aeb12f8a1938272598d0800",
+  "tree": "a48d82d6ae2330cb8cd87dd366d685c788109f41",
+  "branch": "refs/heads/refactor/shared-project-discovery-20261203",
+  "target": "/tmp/vize-project-model-20261203",
+  "metadataReady": false,
+  "fullRestoreByteProofRequiredBeforeMetadata": true,
+  "authenticatedTrackedFiles": 53526,
+  "physicalPreservedFiles": 40895,
+  "removedAuthenticatedTrackedFiles": 12631,
+  "removedLogicalBytes": 76608900,
+  "removedStoredGitBlobsVerified": 12631,
+  "gitlinkFixtureDirectoriesPreserved": 152,
+  "recreatedEmptyGitlinkDirectories": [
+    "upstream/oxc",
+    "upstream/tsrs",
+    "upstream/typescript"
+  ],
+  "requiredPreservedMembersByteVerified": true,
+  "originalHeadTreeBranchUnchanged": true,
+  "noRefMutationCommandsExecuted": true,
+  "globalRefSetHashBefore": "a2aa11e94691b0f8e58d8fb9ee18505788218827cb903181ab627a123754e9a8",
+  "globalRefSetHashAfter": "1fa68f16938a450919bb83cf55f2e4d2799e29099567a50972f1a35e613c6d5a",
+  "globalRefSetUnchanged": false,
+  "untrackedIgnoredFilesRemoved": 0,
+  "activeGuardedOrD25Touched": false,
+  "beforeDf": "Filesystem   1024-blocks      Used Available Capacity  iused   ifree %iused  Mounted on\n/dev/disk3s5   971350180 857109636    565592   100% 25313887 5655920   82%   /System/Volumes/Data\n",
+  "beforeDu": "688796\t/tmp/vize-project-model-20261203\n",
+  "afterDf": "Filesystem   1024-blocks      Used Available Capacity  iused    ifree %iused  Mounted on\n/dev/disk3s5   971350180 855776120   1899104   100% 25280298 18991040   57%   /System/Volumes/Data\n",
+  "afterDu": "586720\t/tmp/vize-project-model-20261203\n",
+  "beforeReceiptSha256": "9ecdc4fcb498f8a31b2b8edabc54e434ee6990c7c2eae2de89cab7c74e2c7730"
+}

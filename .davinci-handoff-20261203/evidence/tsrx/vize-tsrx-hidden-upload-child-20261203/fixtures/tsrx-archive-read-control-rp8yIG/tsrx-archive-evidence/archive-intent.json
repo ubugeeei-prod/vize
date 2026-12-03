@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "qualified": false,
+  "archive": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/evidence.tgz",
+  "workspace": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG",
+  "inputNames": [
+    "tsrx-cli-evidence"
+  ],
+  "archiveDeadlineMs": 1796264864718,
+  "jobDeadlineMs": 1796265044718,
+  "interpretation": "raw rescue never admits a failed source, process, packet or native cache"
+}

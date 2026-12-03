@@ -1,0 +1,73 @@
+{
+  "schema": "vize.shipping.guardian.metadata-repair-handoff",
+  "version": 1,
+  "head": "e3852fa44af96f0f6e0705e15564def591345e55",
+  "committed": false,
+  "activated": false,
+  "originalHandoff": {
+    "path": "/tmp/vize-project-discovery-guardian-source-ready-20261203.json",
+    "sha256": "13c31523a41cce48a07a96480d96d41e7b255fece03f0d6ee6c5a2e1f1d21ba4"
+  },
+  "changes": [
+    {
+      "file": ".qualification/guardian-controls.ts",
+      "beforeSha256": "714188bab8e899012aef78101847356c3a169074c4fa8218e91953ba300fb208",
+      "afterSha256": "68203d646f421cab144f7b0c0230c075661cff53bef4d3c65bd373511d40349d",
+      "beforeBytes": 16179,
+      "afterBytes": 21851
+    },
+    {
+      "file": ".qualification/guardian-payload.ts",
+      "beforeSha256": "d6b2d6116f2422c2cc3f6b749dfece6be59487a49dc62a1e09d9f11edf3001e4",
+      "afterSha256": "0df5561905a787db4890997c75a9c2558d0e604dc69b4244349f1499d883f514",
+      "beforeBytes": 9590,
+      "afterBytes": 10423
+    },
+    {
+      "file": ".qualification/guardian-protocol.md",
+      "beforeSha256": "ab0bac96ce339c18b9d4782923460ca91528c884586394488e2b6dce9e3e208b",
+      "afterSha256": "d012cc89f18db3585776c8ac228fd8a7411dc7288b13ac1f73aa5d88803b5608",
+      "beforeBytes": 8158,
+      "afterBytes": 10183
+    },
+    {
+      "file": ".qualification/verify-guardian-custody.ts",
+      "beforeSha256": "9d93475fc3179fc38230cefd2f7ec22a672d337fc477bafac8508162e5be2c4c",
+      "afterSha256": "d311565b5e80fac606823df6685b4ab1e4c1de0a84869b5334ace49bdca1cf3c",
+      "beforeBytes": 4558,
+      "afterBytes": 8966
+    }
+  ],
+  "parent2Untouched": true,
+  "checks": {
+    "strict": "PASS",
+    "actionlint": "PASS",
+    "diff": "PASS",
+    "metadataMutants": {
+      "path": "/tmp/vize-project-discovery-transactional-evidence/guardian-metadata-independent-mutants-fixed/result.json",
+      "sha256": "925edacb422f4322e511d5d3496dafb50431e239f66a6cf7c2c0112e9368194e",
+      "refused": 7,
+      "newActors": 0
+    },
+    "compatibility": {
+      "prework": "PASS3positive15refusals2actors",
+      "direct": "PASS5Darwin",
+      "integration": "PASS6"
+    },
+    "actualClampedWitness": {
+      "requestedCapMs": 393,
+      "selectedCapMs": 233,
+      "source": "evidence/prework-controls-attempt-03-metadata/blocked-sync/raw/cap-selection.json"
+    }
+  },
+  "fullSuite": {
+    "cleared": false,
+    "attempt06": "PASS8actors20refusals before fsync witness strengthening",
+    "attempt07": "FAIL actual Darwin PGID probe EPERM at first close; unknown refused, no retry",
+    "rawCapture": "evidence/guardian-controls/attempt-07-durable-context/dead-controller/inner-raw/capture.json",
+    "sha256": "f4e63fd2eaed28850176d2cd8b262d820026a74906739ddf02cf313aeac51ef5"
+  },
+  "productCalls": 0,
+  "rustBuilds": 0,
+  "noDispatch": true
+}

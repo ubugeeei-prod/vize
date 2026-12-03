@@ -1,0 +1,24 @@
+{
+  "command": [
+    "tar",
+    "-czf",
+    "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG/evidence.tgz",
+    "--exclude=tsrx-archive-evidence/commands",
+    "--",
+    "tsrx-cli-evidence",
+    "tsrx-archive-evidence"
+  ],
+  "cwd": "/private/tmp/vize-tsrx-hidden-upload-child-20261203/fixtures/tsrx-archive-read-control-rp8yIG",
+  "phase": "archive",
+  "timeoutMs": 29915,
+  "qualified": false,
+  "status": 1,
+  "signal": null,
+  "error": null,
+  "nativeError": null,
+  "directClosed": true,
+  "pid": 98887,
+  "elapsedNs": 15137083,
+  "clockId": "tsrx-node-hrtime-before-payload-spawn-to-direct-close-v1",
+  "residualAtClose": false
+}

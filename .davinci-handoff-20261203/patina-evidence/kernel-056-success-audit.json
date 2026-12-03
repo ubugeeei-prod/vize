@@ -1,0 +1,184 @@
+{
+  "run": 47001956798,
+  "job": 143896732008,
+  "artifact": 15669929963,
+  "artifactSha256": "925facd64bb8bcb902ad8ba9c26d3d8ce6d3d72d14f65919cb87f0ec086e64e7",
+  "driver": "056464dc4dc4c9a85a0f96a162c851b0f7e67888",
+  "source": "0ac919354085e686c71c6c08a63b145704e8ad24",
+  "sourceTree": "00bfcef394ee2311ec503e40483968ca3f5c57d2",
+  "actualUnits": 52,
+  "semanticUnits": 13,
+  "existingPrimitiveUnits": 39,
+  "positiveCompiledAndExecuted": true,
+  "positiveSha256": "f4158d219b9da08d02b0c774585fd8c65b8855160bb77331b5776c8b3239e433",
+  "negativeContracts": [
+    {
+      "id": "raw-attribute-bypass",
+      "codes": [
+        "E0308"
+      ],
+      "actualPrimaryRanges": [
+        {
+          "start": 312,
+          "end": 315,
+          "line": 7
+        }
+      ],
+      "mandatoryPrivateOwnerMacro": false
+    },
+    {
+      "id": "ordinary-cannot-restore-view",
+      "codes": [
+        "E0599"
+      ],
+      "actualPrimaryRanges": [
+        {
+          "start": 289,
+          "end": 293,
+          "line": 7
+        }
+      ],
+      "mandatoryPrivateOwnerMacro": false
+    },
+    {
+      "id": "complete-borrow-is-immutable",
+      "codes": [
+        "E0596"
+      ],
+      "actualPrimaryRanges": [
+        {
+          "start": 188,
+          "end": 218,
+          "line": 6
+        }
+      ],
+      "mandatoryPrivateOwnerMacro": false
+    },
+    {
+      "id": "retained-slot-cannot-outlive-conversion",
+      "codes": [
+        "E0505"
+      ],
+      "actualPrimaryRanges": [
+        {
+          "start": 530,
+          "end": 538,
+          "line": 11
+        }
+      ],
+      "mandatoryPrivateOwnerMacro": false
+    },
+    {
+      "id": "retained-slot-cannot-survive-replacement",
+      "codes": [
+        "E0506"
+      ],
+      "actualPrimaryRanges": [
+        {
+          "start": 522,
+          "end": 530,
+          "line": 11
+        }
+      ],
+      "mandatoryPrivateOwnerMacro": false
+    },
+    {
+      "id": "finish-refuses-arbitrary-parts",
+      "codes": [
+        "E0061"
+      ],
+      "actualPrimaryRanges": [
+        {
+          "start": 299,
+          "end": 305,
+          "line": 6
+        }
+      ],
+      "mandatoryPrivateOwnerMacro": false
+    },
+    {
+      "id": "closed-header-cannot-be-forged",
+      "codes": [
+        "E0451"
+      ],
+      "actualPrimaryRanges": [
+        {
+          "start": 96,
+          "end": 102,
+          "line": 3
+        }
+      ],
+      "mandatoryPrivateOwnerMacro": true
+    },
+    {
+      "id": "observed-owner-is-immutable",
+      "codes": [
+        "E0596"
+      ],
+      "actualPrimaryRanges": [
+        {
+          "start": 357,
+          "end": 393,
+          "line": 10
+        }
+      ],
+      "mandatoryPrivateOwnerMacro": false
+    },
+    {
+      "id": "observed-borrow-cannot-escape",
+      "codes": [
+        "E0521"
+      ],
+      "actualPrimaryRanges": [
+        {
+          "start": 382,
+          "end": 409,
+          "line": 11
+        }
+      ],
+      "mandatoryPrivateOwnerMacro": false
+    },
+    {
+      "id": "rooted-slot-cannot-be-forged",
+      "codes": [
+        "E0451"
+      ],
+      "actualPrimaryRanges": [
+        {
+          "start": 331,
+          "end": 335,
+          "line": 7
+        },
+        {
+          "start": 354,
+          "end": 360,
+          "line": 7
+        }
+      ],
+      "mandatoryPrivateOwnerMacro": false
+    }
+  ],
+  "unitBinary": {
+    "sha256": "8368db8ca2081b1f58dc507bda06b2d42fa40b2b9457f1c53e778a1480b67202",
+    "elfClass": 64,
+    "architecture": "x86_64"
+  },
+  "normalDependencyArtifacts": 98,
+  "normalDependencyOutputs": 185,
+  "normalDependencySearchDirectories": 99,
+  "commandsAndStatusesReconciled": 137,
+  "rawBuffersHashed": 274,
+  "archiveMembersAuthenticated": 909,
+  "retainedPayloadsHashed": 189,
+  "metadataBytesRetained": 2803448,
+  "largePayloadsExtracted": false,
+  "locks": 48,
+  "manifests": 77,
+  "inverse": "f3acb5eab85933160eafb049f044261ac3e4e519",
+  "localAuditCorrection": "An initial local metadata-only check duplicated already-qualified plan names; corrected to use the original full names. No source/campaign/data changed.",
+  "priorFailedRunsRemainFailed": [
+    46991822828,
+    46995559289
+  ],
+  "noSourceFactoryOrNativeOrPerformanceCredit": true
+}
