@@ -1,0 +1,25 @@
+import { ssrRenderList as _ssrRenderList } from "@vue/server-renderer"
+
+
+function ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {
+  _push(`<!--[-->`)
+  _ssrRenderList($props.orders, (order, index) => {
+    _push(`<p>x</p>`)
+  })
+  _push(`<!--]-->`)
+}
+
+export default {
+  __name: 'Layout',
+  props: {
+    orders: { type: Array, required: true }
+  },
+  ssrRender: ssrRender,
+  setup(__props, { expose: __expose }) {
+  __expose();
+
+
+return {}
+}
+
+}

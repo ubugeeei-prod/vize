@@ -45,7 +45,7 @@ impl<'a> Parser<'a> {
         FrozenElements<'a>,
     ) {
         self.frozen_elements = Some(Vec::new_in(&self.allocator));
-        let (root, errors, frozen, _) = self.parse_inner();
+        let (root, errors, frozen, _, _) = self.parse_inner();
         (root, errors, frozen)
     }
 
@@ -61,7 +61,7 @@ impl<'a> Parser<'a> {
         FrozenElements<'a>,
     ) {
         self.v_pre_elements = Some(Vec::new_in(&self.allocator));
-        let (root, errors, frozen, _) = self.parse_inner();
+        let (root, errors, frozen, _, _) = self.parse_inner();
         (root, errors, frozen)
     }
 
@@ -91,6 +91,7 @@ impl<'a> Parser<'a> {
         std::vec::Vec<CompilerError>,
         FrozenElements<'a>,
         Option<super::TemplateSyntaxFacts<'a>>,
+        Option<super::ClosingTagCapture>,
     ) {
         let source = self.source;
         let syntax = self
@@ -103,8 +104,15 @@ impl<'a> Parser<'a> {
             .or_else(|| self.v_pre_elements.take())
             .map(Vec::into_arena_slice)
             .unwrap_or(&[]);
+        let closing_tags = self.component_closing_tags.take();
         let (root, errors) = self.into_result();
-        (root, errors, FrozenElements::new(source, spans), syntax)
+        (
+            root,
+            errors,
+            FrozenElements::new(source, spans),
+            syntax,
+            closing_tags,
+        )
     }
 }
 

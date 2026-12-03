@@ -1,0 +1,112 @@
+{
+  "schema": "vize.publicInstancePropsDiagnostics.v1",
+  "sourceHead": "e3562683a2a13c1dcaa8103d670e9023f6fc2249",
+  "observedRun": 47027792986,
+  "files": [
+    {
+      "path": "crates/vize_canon/src/batch/type_checker/tests/recent_issues/component_render_h_props.rs",
+      "before": {
+        "bytes": 5016,
+        "sha256": "3dc52119196571b9d9b7dc7cf69e699f8071891f6f014b696b779f2a8e4ccbb4"
+      },
+      "after": {
+        "bytes": 4487,
+        "sha256": "20ecfc0444175807b605bb7a4e8656b4709a7f1faf80112a60d7ce9299a859a1"
+      },
+      "diagnosticCount": 2,
+      "hunks": [
+        {
+          "before": "\"4:35:error No overload matches this call.\\nThe last overload gave the following error.\\nArgument of type '{}' is not assignable to parameter of type 'VNodeProps & { __v_isVNode?: undefined; [Symbol.iterator]?: undefined; } & Record<string, any> & { $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<...>; } & ComponentCustomProperties & Pick<...>'.\\nType '{}' is missing the following properties from type '{ $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<InternalSlots>; }': $props, $emit, $slots\"",
+          "after": "\"4:35:error No overload matches this call.\\nThe last overload gave the following error.\\nArgument of type '{}' is not assignable to parameter of type 'VNodeProps & { __v_isVNode?: undefined; [Symbol.iterator]?: undefined; } & Record<string, any> & { $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<...>; } & Readonly<...> & ComponentCustomProperties & Pick<...>'.\\nType '{}' is missing the following properties from type '{ $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<InternalSlots>; }': $props, $emit, $slots\"",
+          "code": 2769,
+          "beforePosition": "4:35",
+          "afterPosition": "4:35"
+        },
+        {
+          "before": "\"5:33:error No overload matches this call.\\nThe last overload gave the following error.\\nArgument of type '{ count: string; }' is not assignable to parameter of type 'VNodeProps & { __v_isVNode?: undefined; [Symbol.iterator]?: undefined; } & Record<string, any> & { $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<...>; } & ComponentCustomProperties & Pick<...>'.\\nType '{ count: string; }' is missing the following properties from type '{ $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<InternalSlots>; }': $props, $emit, $slots\"",
+          "after": "\"5:35:error No overload matches this call.\\nThe last overload gave the following error.\\nType 'string' is not assignable to type 'number'.\"",
+          "code": 2769,
+          "beforePosition": "5:33",
+          "afterPosition": "5:35"
+        }
+      ]
+    },
+    {
+      "path": "crates/vize_canon/src/batch/type_checker/tests/recent_issues/component_function_ref_instance.rs",
+      "before": {
+        "bytes": 2946,
+        "sha256": "10cb16fa352549596719b9e383f3305ae47425514279284a2d479bacf9f33c06"
+      },
+      "after": {
+        "bytes": 2946,
+        "sha256": "9d10fd71ef7430e408ec655eaaec9be527837ce2461daba8ae2bb5cb0586ee54"
+      },
+      "diagnosticCount": 3,
+      "hunks": [
+        {
+          "before": "\"11:30:error Property 'missing' does not exist on type '{ $: ComponentInternalInstance; $data: {}; $props: Partial<{}> & Omit<{} & VNodeProps & AllowedComponentProps & ComponentCustomProps, never>; ... 11 more ...; $watch<T extends string | ((...args: any) => any)>(source: T, cb: ..., options?: WatchOptions<...> | undefined): WatchStopHandle; } & ... 8 more ... & Pick<...>'.\"",
+          "after": "\"11:30:error Property 'missing' does not exist on type '{ $: ComponentInternalInstance; $data: {}; $props: Partial<{}> & Omit<{} & VNodeProps & AllowedComponentProps & ComponentCustomProps, never>; ... 11 more ...; $watch<T extends string | ((...args: any) => any)>(source: T, cb: ..., options?: WatchOptions<...> | undefined): WatchStopHandle; } & ... 9 more ... & Pick<...>'.\"",
+          "code": 2339,
+          "beforePosition": "11:30",
+          "afterPosition": "11:30"
+        }
+      ]
+    },
+    {
+      "path": "crates/vize_canon/src/batch/type_checker/tests/recent_issues/component_function_ref_contract.rs",
+      "before": {
+        "bytes": 7567,
+        "sha256": "8dea993875438caa50b1d19d230a981e22c710945bc0c36a3decd5f5e63da334"
+      },
+      "after": {
+        "bytes": 7183,
+        "sha256": "6d613a5ba4faadb3f6baa9885ca8c986623edf436373761fe9c794660f1d10b8"
+      },
+      "diagnosticCount": 10,
+      "hunks": [
+        {
+          "before": "\"12:11:error Type '(el: number) => void' is not assignable to type '__Emits_0_prop_ref'.\\nTypes of parameters 'el' and 'ref' are incompatible.\\nType '({ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \\\"placed\\\", id: number) => void; $slots: $Slots; } & ComponentCustomProperties & Pick<...> & $ShallowUnwrapRef<...> & $ComponentRefEmit) | null' is not assignable to type 'number'.\\nType 'null' is not assignable to type 'number'.\"",
+          "after": "\"12:11:error Type '(el: number) => void' is not assignable to type '__Emits_0_prop_ref'.\\nTypes of parameters 'el' and 'ref' are incompatible.\\nType '({ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \\\"placed\\\", id: number) => void; $slots: $Slots; } & ... 4 more ... & $ComponentRefEmit) | null' is not assignable to type 'number'.\\nType 'null' is not assignable to type 'number'.\"",
+          "code": 2322,
+          "beforePosition": "12:11",
+          "afterPosition": "12:11"
+        },
+        {
+          "before": "\"13:11:error Type '(el: HTMLElement | null) => void' is not assignable to type '__Emits_0_prop_ref'.\\nTypes of parameters 'el' and 'ref' are incompatible.\\nType '({ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \\\"placed\\\", id: number) => void; $slots: $Slots; } & ComponentCustomProperties & Pick<...> & $ShallowUnwrapRef<...> & $ComponentRefEmit) | null' is not assignable to type 'HTMLElement | null'.\\nType '{ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \\\"placed\\\", id: number) => void; $slots: $Slots; } & ComponentCustomProperties & Pick<...> & $ShallowUnwrapRef<...> & $ComponentRefEmit' is not assignable to type 'HTMLElement | null'.\\nType '{ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \\\"placed\\\", id: number) => void; $slots: $Slots; } & ComponentCustomProperties & Pick<...> & $ShallowUnwrapRef<...> & $ComponentRefEmit' is missing the following properties from type 'HTMLElement': accessKey, accessKeyLabel, autocapitalize, autocorrect, and 317 more.\"",
+          "after": "\"13:11:error Type '(el: HTMLElement | null) => void' is not assignable to type '__Emits_0_prop_ref'.\\nTypes of parameters 'el' and 'ref' are incompatible.\\nType '({ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \\\"placed\\\", id: number) => void; $slots: $Slots; } & ... 4 more ... & $ComponentRefEmit) | null' is not assignable to type 'HTMLElement | null'.\\nType '{ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \\\"placed\\\", id: number) => void; $slots: $Slots; } & ... 4 more ... & $ComponentRefEmit' is not assignable to type 'HTMLElement | null'.\\nType '{ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \\\"placed\\\", id: number) => void; $slots: $Slots; } & ... 4 more ... & $ComponentRefEmit' is missing the following properties from type 'HTMLElement': accessKey, accessKeyLabel, autocapitalize, autocorrect, and 317 more.\"",
+          "code": 2322,
+          "beforePosition": "13:11",
+          "afterPosition": "13:11"
+        },
+        {
+          "before": "\"14:11:error Type '(el: Element | ComponentPublicInstance) => void' is not assignable to type '__Emits_0_prop_ref'.\\nTypes of parameters 'el' and 'ref' are incompatible.\\nType '({ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \\\"placed\\\", id: number) => void; $slots: $Slots; } & ComponentCustomProperties & Pick<...> & $ShallowUnwrapRef<...> & $ComponentRefEmit) | null' is not assignable to type 'Element | ComponentPublicInstance'.\\nType 'null' is not assignable to type 'Element | ComponentPublicInstance'.\"",
+          "after": "\"14:11:error Type '(el: Element | ComponentPublicInstance) => void' is not assignable to type '__Emits_0_prop_ref'.\\nTypes of parameters 'el' and 'ref' are incompatible.\\nType '({ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \\\"placed\\\", id: number) => void; $slots: $Slots; } & ... 4 more ... & $ComponentRefEmit) | null' is not assignable to type 'Element | ComponentPublicInstance'.\\nType 'null' is not assignable to type 'Element | ComponentPublicInstance'.\"",
+          "code": 2322,
+          "beforePosition": "14:11",
+          "afterPosition": "14:11"
+        },
+        {
+          "before": "\"15:11:error Type '(el: ({ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \\\"placed\\\", id: number) => void; $slots: $Slots; } & ComponentCustomProperties & Pick<...> & $ShallowUnwrapRef<...> & $ComponentRefEmit) | null, refs: number) => void' is not assignable to type '__Emits_0_prop_ref'.\\nTypes of parameters 'refs' and 'refs' are incompatible.\\nType 'Record<string, any>' is not assignable to type 'number'.\"",
+          "after": "\"15:11:error Type '(el: ({ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \\\"placed\\\", id: number) => void; $slots: $Slots; } & ... 4 more ... & $ComponentRefEmit) | null, refs: number) => void' is not assignable to type '__Emits_0_prop_ref'.\\nTypes of parameters 'refs' and 'refs' are incompatible.\\nType 'Record<string, any>' is not assignable to type 'number'.\"",
+          "code": 2322,
+          "beforePosition": "15:11",
+          "afterPosition": "15:11"
+        },
+        {
+          "before": "\"17:30:error Property 'missing' does not exist on type '{ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \\\"placed\\\", id: number) => void; $slots: $Slots; } & ComponentCustomProperties & Pick<...> & $ShallowUnwrapRef<...> & $ComponentRefEmit'.\"",
+          "after": "\"17:30:error Property 'missing' does not exist on type '{ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \\\"placed\\\", id: number) => void; $slots: $Slots; } & ... 4 more ... & $ComponentRefEmit'.\"",
+          "code": 2339,
+          "beforePosition": "17:30",
+          "afterPosition": "17:30"
+        },
+        {
+          "before": "\"16:34:error Argument of type '({ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \\\"placed\\\", id: number) => void; $slots: $Slots; } & ComponentCustomProperties & Pick<...> & $ShallowUnwrapRef<...> & $ComponentRefEmit) | null' is not assignable to parameter of type 'number'.\\nType 'null' is not assignable to type 'number'.\"",
+          "after": "\"16:34:error Argument of type '({ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \\\"placed\\\", id: number) => void; $slots: $Slots; } & ... 4 more ... & $ComponentRefEmit) | null' is not assignable to parameter of type 'number'.\\nType 'null' is not assignable to type 'number'.\"",
+          "code": 2345,
+          "beforePosition": "16:34",
+          "afterPosition": "16:34"
+        }
+      ]
+    }
+  ]
+}

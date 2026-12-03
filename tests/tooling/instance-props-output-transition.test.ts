@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { readPublicPropsPredecessor } from "./support/public-instance-props-snapshot.ts";
 import {
   beforeAuthoredOptionsMetadata,
   beforeSharedInstanceProps,
@@ -36,13 +37,9 @@ test("historical byte restoration refuses a changed constructor selection or ali
 });
 
 test("Options metadata restores the full captured predecessor without touching authored types", () => {
-  const snapshot = readFileSync(
-    new URL(
-      "../../crates/vize_canon/src/batch/virtual_project/snapshots/vize_canon__batch__virtual_project__tests__register_vue_file_rewrites_options_api_export_default.snap",
-      import.meta.url,
-    ),
-    "utf8",
-  );
+  const snapshot = readPublicPropsPredecessor(
+    "crates/vize_canon/src/batch/virtual_project/snapshots/vize_canon__batch__virtual_project__tests__register_vue_file_rewrites_options_api_export_default.snap",
+  ).toString("utf8");
   const source = snapshot.slice(snapshot.indexOf("\n---\n") + 5);
   const predecessor = readFileSync(
     new URL("../_fixtures/tooling/instance-props-sharing/previous-options.ts.txt", import.meta.url),

@@ -1,0 +1,111 @@
+{
+  "schema": "vize.rust-report-runtime-qualification",
+  "source": "4a5515f110d01f8a7638e657203c3e0c924112a3",
+  "driver": "5936499f1a95e8e42a9fcca79edbc456d87287e6",
+  "run": 46890616412,
+  "runner": "ubuntu-24.04",
+  "gateSha256": {
+    "tools/support/compat/github/require-rust-tier.ts": "596f847f199e394e0874e112ccfc8382fcda46cbf82a4afafcd4e326d4b2594b",
+    "tools/support/compat/github/require-needs-success.ts": "d544208c90a0e8110ca33d8a31f82abc428b95df3d3e2e06c2c424459a1381fe"
+  },
+  "samples": [
+    {
+      "runtime": "node",
+      "repetition": 1,
+      "bootstrapMs": 4850.2744140625,
+      "node": "v24.14.0",
+      "packets": 42,
+      "packetSha256": "c51f9d9a90420f101a8288590cce2dcd8d7b5bc96ce28113e0c2562ebb41a9f1",
+      "observationSha256": "cd34b8467dc71eb3f3282639c8cf631fe3be0686e12dc4a1f1a438e179f72942"
+    },
+    {
+      "runtime": "node",
+      "repetition": 2,
+      "bootstrapMs": 4254.65673828125,
+      "node": "v24.14.0",
+      "packets": 42,
+      "packetSha256": "c51f9d9a90420f101a8288590cce2dcd8d7b5bc96ce28113e0c2562ebb41a9f1",
+      "observationSha256": "cdb40a844bb3ede15d8eddec1b1091b7e84a442bded545de62cfad27dc092d12"
+    },
+    {
+      "runtime": "node",
+      "repetition": 3,
+      "bootstrapMs": 4294.7197265625,
+      "node": "v24.14.0",
+      "packets": 42,
+      "packetSha256": "c51f9d9a90420f101a8288590cce2dcd8d7b5bc96ce28113e0c2562ebb41a9f1",
+      "observationSha256": "02903907d0522580f1d6a0adb3d1c1590aac872bb8717b3c9d71696f7a08a581"
+    },
+    {
+      "runtime": "vite-plus",
+      "repetition": 1,
+      "bootstrapMs": 5146.82470703125,
+      "node": "v24.14.0",
+      "packets": 42,
+      "packetSha256": "c51f9d9a90420f101a8288590cce2dcd8d7b5bc96ce28113e0c2562ebb41a9f1",
+      "observationSha256": "1a649be6c3c9d61be5de273d3118913c8cc254f747ed7eb63673057bc0b00d63"
+    },
+    {
+      "runtime": "vite-plus",
+      "repetition": 2,
+      "bootstrapMs": 7122.77783203125,
+      "node": "v24.14.0",
+      "packets": 42,
+      "packetSha256": "c51f9d9a90420f101a8288590cce2dcd8d7b5bc96ce28113e0c2562ebb41a9f1",
+      "observationSha256": "5a2e237745a3ed99e92036800219834cc95199d730db2bf30a4ccc512753776d"
+    },
+    {
+      "runtime": "vite-plus",
+      "repetition": 3,
+      "bootstrapMs": 5181.801513671875,
+      "node": "v24.14.0",
+      "packets": 42,
+      "packetSha256": "c51f9d9a90420f101a8288590cce2dcd8d7b5bc96ce28113e0c2562ebb41a9f1",
+      "observationSha256": "bd8c0a8bcd85d33c8a03477a65b2965105eb458135369b15b90406acffa8050f"
+    }
+  ],
+  "artifacts": [
+    {
+      "digest": "sha256:f130e0f2b9218547797320db32f0fbdccc1394709f1abbedf30445097e6383da",
+      "id": 15609430999,
+      "name": "report-runtime-node-1",
+      "size_in_bytes": 2059
+    },
+    {
+      "digest": "sha256:4f5d8b8db0523216043a9998f1ff7b47db893a6d816ab941daf604cdb56376aa",
+      "id": 15609356032,
+      "name": "report-runtime-vite-plus-3",
+      "size_in_bytes": 2063
+    },
+    {
+      "digest": "sha256:160e2822ff02eccf565ef65578a1b6b4bfc0eb32099202696634b991f73baa75",
+      "id": 15609330967,
+      "name": "report-runtime-vite-plus-1",
+      "size_in_bytes": 2061
+    },
+    {
+      "digest": "sha256:fe6184bc7ebddb33da9e9085adca8b8f1efc8acf380fc09262b03f0ea00fcfb8",
+      "id": 15609016310,
+      "name": "report-runtime-qualification-summary",
+      "size_in_bytes": 506
+    },
+    {
+      "digest": "sha256:1dc78296ed8e9403fc6bbb02ecf5d8d9d7c6b6573d284ec182bd4c8e44d44626",
+      "id": 15608678942,
+      "name": "report-runtime-node-3",
+      "size_in_bytes": 2056
+    },
+    {
+      "digest": "sha256:1cce3feab271542554be57be1de01a73d637ccba0dbe90eebed80a616a9dd42a",
+      "id": 15608559044,
+      "name": "report-runtime-vite-plus-2",
+      "size_in_bytes": 2061
+    },
+    {
+      "digest": "sha256:7a982fc612d05a3ae8af37dd045831c33297290842d74cf94c5e8e398da98524",
+      "id": 15607434108,
+      "name": "report-runtime-node-2",
+      "size_in_bytes": 2061
+    }
+  ]
+}
