@@ -47,6 +47,8 @@ impl ProviderDiagnostic {
         self.stack.as_deref()
     }
     /// Provider-specific documented position/extract fields, without rebasing.
+    /// Native undefined array slots and nonfinite optional values are retained
+    /// as explicit `$native` tags, rather than omitted or coerced to JSON numbers.
     pub fn fields(&self) -> &Value {
         &self.fields
     }

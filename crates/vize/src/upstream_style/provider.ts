@@ -55,6 +55,13 @@ function call(value: unknown, name: string, args: unknown[]): unknown {
 function optionalString(value: unknown): string | null {
   return value === undefined || value === null ? null : string(value);
 }
+function diagnosticValue(value: unknown): Json {
+  if (value === undefined) return { $native: "undefined" };
+  if (typeof value === "number" && !Number.isFinite(value))
+    return { $native: "non-finite", value: String(value) };
+  if (Array.isArray(value)) return Array.from(value, (entry: unknown) => diagnosticValue(entry));
+  return json(value);
+}
 function strings(value: unknown): string[] {
   if (!Array.isArray(value)) throw new Error("Expected a string array");
   return value.map((entry: unknown) => string(entry));
@@ -80,6 +87,12 @@ function point(value: unknown): Json {
   return output;
 }
 function diagnostic(error: unknown): Json {
+  const text = String(error);
+  const stack = optionalString(property(error, "stack"));
+  // Preserve native diagnostics before any structured-field refusal. These
+  // private per-request streams are retained by the version-owned outcome.
+  process.stderr.write(text + "\n");
+  if (stack !== null && stack !== text) process.stderr.write(stack + "\n");
   const fields: Record<string, Json> = {};
   for (const name of [
     "type",
@@ -87,6 +100,8 @@ function diagnostic(error: unknown): Json {
     "line",
     "column",
     "index",
+    "callLine",
+    "callExtract",
     "extract",
     "sassMessage",
     "sassStack",
@@ -94,7 +109,11 @@ function diagnostic(error: unknown): Json {
     "input",
   ]) {
     const field = property(error, name);
-    if (field !== undefined) fields[name] = json(field);
+    const ownOrInherited =
+      error !== null &&
+      (typeof error === "object" || typeof error === "function") &&
+      Reflect.has(error, name);
+    if (field !== undefined || ownOrInherited) fields[name] = diagnosticValue(field);
   }
   const span = property(error, "span");
   if (span !== undefined && span !== null) {
@@ -107,10 +126,10 @@ function diagnostic(error: unknown): Json {
     };
   }
   return {
-    text: String(error),
+    text,
     message: optionalString(property(error, "message")),
     name: optionalString(property(error, "name")),
-    stack: optionalString(property(error, "stack")),
+    stack,
     fields,
   };
 }
