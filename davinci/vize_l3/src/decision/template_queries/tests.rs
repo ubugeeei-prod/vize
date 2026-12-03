@@ -4,11 +4,15 @@
     clippy::indexing_slicing,
     reason = "directed parity fixtures require complete rows and original page positions"
 )]
+extern crate std;
+
 use super::*;
+use alloc::{format, vec};
 use vize_l0::{
     Allocator, String,
     pass::{
-        NoObserver, PassEvent, PassObserver, Pipeline, RecordedRemark, Remark, run_grouped_pipeline,
+        NoObserver, PassEvent, PassObserver, Pipeline, Remark, observer::RecordedRemark,
+        run_grouped_pipeline,
     },
 };
 use vize_l1::markup::parse;
