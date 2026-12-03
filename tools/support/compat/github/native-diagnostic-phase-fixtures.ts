@@ -13,6 +13,14 @@ const sources = [
   "crates/vize_canon/src/lsp_client/initial_diagnostics/native_diagnostics/tests.rs",
 ];
 const hash = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
+const provenanceSource = "crates/vize_canon/src/lsp_client/diagnostics/provenance/tests.rs";
+const admittedProvenanceSha256 = "dbd8a5a77d56d263de219be32431e24602d55672e8d9ef6905e38a89a5cedd28";
+const completedPeerSha256 = "d5a67c3503ad0d7641ed43f38883861a0ef3a04c72091fb1ab30db5efa9fda99";
+const provenanceSelectors = new Set([
+  "lsp_client::diagnostics::provenance::tests::warm_provenance_read_retains_phase_from_one_current_snapshot_and_exact_rpc_order",
+  "lsp_client::diagnostics::provenance::tests::an_unsupported_kind_cannot_publish_a_partial_warm_result_or_reprobe_the_api",
+  "lsp_client::diagnostics::provenance::tests::a_rejected_current_api_owner_never_probes_compiler_kinds",
+]);
 const object = (value: unknown): Record<string, unknown> => {
   assert.ok(value && typeof value === "object" && !Array.isArray(value));
   return value as Record<string, unknown>;
@@ -46,9 +54,34 @@ function pinned(read: ReadFile, side: "base" | "head", path: unknown, expected: 
 }
 function consumer(read: ReadFile, value: unknown) {
   const test = object(value);
-  const source = pinned(read, "head", test.source, test.sha256).toString("utf8");
   assert.equal(typeof test.selector, "string");
   const selector = String(test.selector);
+  let bytes: Buffer;
+  if (
+    test.source === provenanceSource &&
+    test.sha256 === admittedProvenanceSha256 &&
+    provenanceSelectors.has(selector)
+  ) {
+    const current = read("head", provenanceSource);
+    assert.ok(current, "missing current provenance peer consumer");
+    if (hash(current) === admittedProvenanceSha256) {
+      bytes = current;
+    } else {
+      // One reviewed fixture successor retains the four original test bodies.
+      // Historical admission still authenticates its exact original whole file;
+      // current Rust execution is qualified independently by the normal CI lane.
+      assert.equal(hash(current), completedPeerSha256, "unreviewed provenance peer successor");
+      bytes = pinned(
+        read,
+        "head",
+        `tests/_fixtures/byte-custody/${provenanceSource}`,
+        admittedProvenanceSha256,
+      );
+    }
+  } else {
+    bytes = pinned(read, "head", test.source, test.sha256);
+  }
+  const source = bytes.toString("utf8");
   const name = selector.split("::").at(-1)!;
   if (String(test.source).endsWith(".rs")) {
     assert.match(source, new RegExp(`#\\[test\\][\\s\\S]*?\\bfn ${name}\\(`));

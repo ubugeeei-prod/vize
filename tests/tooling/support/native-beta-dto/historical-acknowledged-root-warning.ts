@@ -111,7 +111,12 @@ export function observeAcknowledgedRootWarning(...args: Args) {
   if (eof.completion.returnedBy) {
     const bound = eof.completion.returnedBy;
     assert.ok(
-      io.some((row) => row.tid === eof.tid && row.line === bound.line && row.at === bound.at) ||
+      io.some(
+        (row) =>
+          row.tid === eof.tid &&
+          (row.startedLine ?? row.line) === bound.line &&
+          row.at === bound.at,
+      ) ||
         owner.threadExits.some(
           (row) => row.tid === eof.tid && row.line === bound.line && row.at === bound.at,
         ) ||

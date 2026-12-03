@@ -9,20 +9,138 @@ use corsa::{
 };
 use serde_json::{Value, json};
 use std::{
-    io::{BufReader, BufWriter},
+    io::{BufRead, BufReader, BufWriter, Cursor, Write},
     os::unix::net::UnixListener,
+    sync::mpsc,
     thread,
+    time::Duration,
 };
 
 const URI: &str = "file:///workspace/a%20%23.ts";
 const FILE: &str = "/workspace/a #.ts";
 const SNAPSHOT: &str = "n0000000000000001";
 const PROJECT: &str = "p./workspace/tsconfig.json";
+const PEER_TIMEOUT: Duration = Duration::from_secs(10);
+
+#[derive(Debug)]
+enum PeerExitReason {
+    ReleaseAcknowledged,
+    ReadFailed(corsa::CorsaError),
+    WriteFailed(corsa::CorsaError),
+    AcknowledgmentFailed(mpsc::RecvTimeoutError),
+    ReleaseFailed,
+}
+
+impl std::fmt::Display for PeerExitReason {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::ReleaseAcknowledged => f.write_str("snapshot release completed and acknowledged"),
+            Self::ReadFailed(error) => write!(f, "unexpected framed-peer read failure: {error}"),
+            Self::WriteFailed(error) => write!(f, "unexpected framed-peer write failure: {error}"),
+            Self::AcknowledgmentFailed(error) => {
+                write!(
+                    f,
+                    "snapshot release completion was not acknowledged: {error}"
+                )
+            }
+            Self::ReleaseFailed => f.write_str("client acknowledged a failed snapshot release"),
+        }
+    }
+}
+
+#[derive(Debug)]
+struct PeerExit {
+    observed: Vec<Value>,
+    reason: PeerExitReason,
+}
+
+fn fixture() -> Value {
+    serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/_fixtures/differential/typechecker/native-diagnostic-phase-11626/framed-input.json"
+    )))
+    .unwrap()
+}
+
+fn serve_peer(
+    reader: &mut impl BufRead,
+    writer: &mut impl Write,
+    fixture: &Value,
+    unsupported: Option<&'static str>,
+    release_complete: &mpsc::Receiver<bool>,
+) -> PeerExit {
+    let mut observed = Vec::new();
+    loop {
+        let bytes = match read_frame(reader) {
+            Ok(bytes) => bytes,
+            Err(error) => {
+                return PeerExit {
+                    observed,
+                    reason: PeerExitReason::ReadFailed(error),
+                };
+            }
+        };
+        let message: RawMessage = serde_json::from_slice(&bytes).unwrap();
+        let method = message.method.as_deref().unwrap();
+        let params = message.params.clone().unwrap_or(Value::Null);
+        observed.push(serde_json::to_value(&message).unwrap());
+        let refused = unsupported == Some(method)
+            || matches!(method, "getDiagnosticsForFile" | "getDiagnosticsForProject");
+        let response = if refused {
+            serde_json::to_vec(&json!({"jsonrpc":"2.0","id":message.id,
+                "error":{"code":-32601,"message":"method not found"}}))
+            .unwrap()
+        } else {
+            let response = match method {
+                "initialize" => {
+                    json!({"useCaseSensitiveFileNames":true,"currentDirectory":"/workspace"})
+                }
+                "updateSnapshot" => json!({"snapshot":SNAPSHOT,"projects":[{
+                    "id":PROJECT,"configFileName":"/workspace/tsconfig.json",
+                    "compilerOptions":{},"rootFiles":[FILE]
+                }],"changes":{"changedProjects":{},"removedProjects":[]}}),
+                "getSyntacticDiagnostics" | "getSuggestionDiagnostics" => json!([]),
+                "getSemanticDiagnostics" => fixture["warmSemantic"].clone(),
+                "getSourceFile" => json!({"data":fixture["encodedSnapshotSource"]}),
+                "release" => Value::Null,
+                _ => panic!("unexpected normal provenance RPC {method}"),
+            };
+            if method.starts_with("get") {
+                assert_eq!(params["snapshot"], SNAPSHOT);
+                assert_eq!(params["project"], PROJECT);
+                if method != "getDiagnosticsForProject" {
+                    assert_eq!(params["file"], FILE);
+                }
+            }
+            serde_json::to_vec(&RawMessage::response(message.id.unwrap(), response)).unwrap()
+        };
+        if let Err(error) = write_frame(writer, &response) {
+            return PeerExit {
+                observed,
+                reason: PeerExitReason::WriteFailed(error),
+            };
+        }
+        if refused {
+            continue;
+        }
+        if method == "release" {
+            // A snapshot release is not a connection shutdown. Keep the fixture
+            // alive until its caller has observed the real release result.
+            let reason = match release_complete.recv_timeout(PEER_TIMEOUT) {
+                Ok(true) => PeerExitReason::ReleaseAcknowledged,
+                Ok(false) => PeerExitReason::ReleaseFailed,
+                Err(error) => PeerExitReason::AcknowledgmentFailed(error),
+            };
+            return PeerExit { observed, reason };
+        }
+    }
+}
 
 struct Peer {
     _root: tempfile::TempDir,
     api: ApiClient,
-    thread: thread::JoinHandle<Vec<Value>>,
+    release_complete: mpsc::SyncSender<bool>,
+    thread: thread::JoinHandle<PeerExit>,
 }
 
 impl Peer {
@@ -34,72 +152,25 @@ impl Peer {
         let root = tempfile::tempdir().unwrap();
         let pipe = root.path().join("normal-read.sock");
         let listener = UnixListener::bind(&pipe).unwrap();
-        let fixture: Value = serde_json::from_str(include_str!(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../tests/_fixtures/differential/typechecker/native-diagnostic-phase-11626/framed-input.json"
-        )))
-        .unwrap();
+        let fixture = fixture();
+        let (release_complete, release_ack) = mpsc::sync_channel(1);
         let worker = thread::spawn(move || {
             let (stream, _) = listener.accept().unwrap();
-            stream
-                .set_read_timeout(Some(std::time::Duration::from_secs(10)))
-                .unwrap();
+            stream.set_read_timeout(Some(PEER_TIMEOUT)).unwrap();
             let mut reader = BufReader::new(stream.try_clone().unwrap());
             let mut writer = BufWriter::new(stream);
-            let mut observed = Vec::new();
-            while let Ok(bytes) = read_frame(&mut reader) {
-                let message: RawMessage = serde_json::from_slice(&bytes).unwrap();
-                let method = message.method.as_deref().unwrap();
-                let params = message.params.clone().unwrap_or(Value::Null);
-                observed.push(serde_json::to_value(&message).unwrap());
-                if unsupported == Some(method) {
-                    let response = json!({"jsonrpc":"2.0","id":message.id,
-                        "error":{"code":-32601,"message":"method not found"}});
-                    write_frame(&mut writer, &serde_json::to_vec(&response).unwrap()).unwrap();
-                    continue;
-                }
-                let response = match method {
-                    "initialize" => {
-                        json!({"useCaseSensitiveFileNames":true,"currentDirectory":"/workspace"})
-                    }
-                    "updateSnapshot" => json!({"snapshot":SNAPSHOT,"projects":[{
-                        "id":PROJECT,"configFileName":"/workspace/tsconfig.json",
-                        "compilerOptions":{},"rootFiles":[FILE]
-                    }],"changes":{"changedProjects":{},"removedProjects":[]}}),
-                    "getDiagnosticsForFile" | "getDiagnosticsForProject" => {
-                        let response = json!({"jsonrpc":"2.0","id":message.id,
-                            "error":{"code":-32601,"message":"method not found"}});
-                        write_frame(&mut writer, &serde_json::to_vec(&response).unwrap()).unwrap();
-                        continue;
-                    }
-                    "getSyntacticDiagnostics" | "getSuggestionDiagnostics" => json!([]),
-                    "getSemanticDiagnostics" => fixture["warmSemantic"].clone(),
-                    "getSourceFile" => json!({"data":fixture["encodedSnapshotSource"]}),
-                    "release" => Value::Null,
-                    _ => panic!("unexpected normal provenance RPC {method}"),
-                };
-                if method.starts_with("get") {
-                    assert_eq!(params["snapshot"], SNAPSHOT);
-                    assert_eq!(params["project"], PROJECT);
-                    if method != "getDiagnosticsForProject" {
-                        assert_eq!(params["file"], FILE);
-                    }
-                }
-                write_frame(
-                    &mut writer,
-                    &serde_json::to_vec(&RawMessage::response(message.id.unwrap(), response))
-                        .unwrap(),
-                )
-                .unwrap();
-                if method == "release" {
-                    break;
-                }
-            }
-            observed
+            serve_peer(
+                &mut reader,
+                &mut writer,
+                &fixture,
+                unsupported,
+                &release_ack,
+            )
         });
         Self {
             _root: root,
             api: block_on(ApiClient::connect_pipe(&pipe)).unwrap(),
+            release_complete,
             thread: worker,
         }
     }
@@ -119,10 +190,21 @@ impl Peer {
 
     fn finish(self, client: &mut CorsaProjectClient) -> Vec<Value> {
         let session = client.project_session_for_test().take().unwrap();
-        block_on(session.snapshot().release()).unwrap();
+        let released = block_on(session.snapshot().release());
+        let acknowledged = self.release_complete.send(released.is_ok());
         drop(session);
-        block_on(self.api.close()).unwrap();
-        self.thread.join().unwrap()
+        let closed = block_on(self.api.close());
+        let peer = self.thread.join().unwrap();
+        assert!(
+            released.is_ok()
+                && acknowledged.is_ok()
+                && closed.is_ok()
+                && matches!(&peer.reason, PeerExitReason::ReleaseAcknowledged),
+            "snapshot_release={released:?}; acknowledgment={acknowledged:?}; client_close={closed:?}; peer_exit={}; complete_rpc_history={:#?}",
+            peer.reason,
+            peer.observed,
+        );
+        peer.observed
     }
 }
 
@@ -240,4 +322,75 @@ fn an_unsupported_kind_cannot_publish_a_partial_warm_result_or_reprobe_the_api()
             "release",
         ]
     );
+}
+
+fn request_frames(requests: &[Value]) -> Vec<u8> {
+    let mut bytes = Vec::new();
+    for request in requests {
+        write_frame(&mut bytes, &serde_json::to_vec(request).unwrap()).unwrap();
+    }
+    bytes
+}
+
+#[test]
+fn peer_release_completion_requires_the_actual_client_acknowledgment() {
+    let requests = vec![
+        json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}),
+        json!({"jsonrpc":"2.0","id":2,"method":"updateSnapshot",
+            "params":{"openProject":"/workspace/tsconfig.json"}}),
+        json!({"jsonrpc":"2.0","id":3,"method":"release",
+            "params":{"snapshot":SNAPSHOT}}),
+    ];
+    for acknowledgment in [None, Some(false), Some(true)] {
+        let (complete, received) = mpsc::sync_channel(1);
+        if let Some(acknowledgment) = acknowledgment {
+            complete.send(acknowledgment).unwrap();
+        }
+        drop(complete);
+        let mut replies = Vec::new();
+        let peer = serve_peer(
+            &mut Cursor::new(request_frames(&requests)),
+            &mut replies,
+            &fixture(),
+            None,
+            &received,
+        );
+        assert_eq!(peer.observed, requests);
+        match acknowledgment {
+            None => assert!(matches!(
+                peer.reason,
+                PeerExitReason::AcknowledgmentFailed(mpsc::RecvTimeoutError::Disconnected)
+            )),
+            Some(false) => assert!(matches!(peer.reason, PeerExitReason::ReleaseFailed)),
+            Some(true) => assert!(matches!(peer.reason, PeerExitReason::ReleaseAcknowledged)),
+        }
+        let mut replies = Cursor::new(replies);
+        for id in 1..=3 {
+            let reply: Value = serde_json::from_slice(&read_frame(&mut replies).unwrap()).unwrap();
+            assert_eq!(reply["id"], id);
+            if id == 3 {
+                assert_eq!(reply, json!({"jsonrpc":"2.0","id":3,"result":null}));
+            }
+        }
+        assert!(read_frame(&mut replies).is_err());
+    }
+}
+
+#[test]
+fn an_unexpected_peer_read_failure_retains_the_complete_prior_rpc_history() {
+    let requests = vec![
+        json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}),
+        json!({"jsonrpc":"2.0","id":2,"method":"updateSnapshot",
+            "params":{"openProject":"/workspace/tsconfig.json"}}),
+    ];
+    let (_complete, received) = mpsc::sync_channel(1);
+    let peer = serve_peer(
+        &mut Cursor::new(request_frames(&requests)),
+        &mut Vec::new(),
+        &fixture(),
+        None,
+        &received,
+    );
+    assert_eq!(peer.observed, requests);
+    assert!(matches!(peer.reason, PeerExitReason::ReadFailed(_)));
 }
