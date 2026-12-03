@@ -44,13 +44,20 @@ enum Packet {
     Editor(Result<LiteralEditorProducts, LiteralProductError>),
 }
 
-fn script(count: usize, mixed: bool) -> String {
+fn script(count: usize, mixed: bool, mismatches: bool) -> String {
     let mut text = String::new();
     if mixed {
         text.push_str("import type { Other } from './unresolved';\r\n");
     }
     for index in 0..count {
-        writeln!(text, "let 雪{index}: number = true;").unwrap();
+        let (annotation, literal) = if mismatches {
+            [("number", "true"), ("string", "0x2a"), ("boolean", "'🧪'")][index % 3]
+        } else {
+            let annotations = ["boolean", "number", "string"];
+            let literals = ["false", "0x2a", "'🧪'"];
+            (annotations[(index / 3) % 3], literals[index % 3])
+        };
+        writeln!(text, "let 雪{index}: {annotation} = {literal};").unwrap();
         if mixed && index % 4 == 0 {
             writeln!(text, "const outside{index} = <Panel />;").unwrap();
         }
@@ -67,7 +74,7 @@ fn fixtures() -> Vec<Fixture> {
                     "direct-{}-{count}",
                     if mixed { "mixed" } else { "supported" }
                 ),
-                source: script(count, mixed),
+                source: script(count, mixed, false),
                 count,
                 mixed,
                 role: None,
@@ -83,7 +90,7 @@ fn fixtures() -> Vec<Fixture> {
                 id: format!("editor-{name}-{count}"),
                 source: format!(
                     "\r\n<script{attribute} lang=ts>\r\n{}</script>\r\n",
-                    script(count, false)
+                    script(count, false, true)
                 ),
                 count,
                 mixed: false,

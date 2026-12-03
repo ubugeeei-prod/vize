@@ -83,7 +83,7 @@ jobs:
         timeout-minutes: 2
         run: . ./driver/.github/scripts/workflows/level-instruction-counts/install-callgrind-and-matching-client-request-headers.sh
       - name: Run actual controls, fresh builds and all fixed observations
-        run: node driver/.github/qualification/literal-initializer/runner.ts
+        run: node driver/.github/qualification/literal-initializer/controller.ts
       - name: Archive raw evidence and copied binaries without build targets
         if: always()
         timeout-minutes: 4
@@ -92,7 +92,12 @@ jobs:
             mkdir -p "$LITERAL_OUTPUT"
             echo 'setup did not reach the observer; no positive measurement evidence' > "$LITERAL_OUTPUT/setup-incomplete.txt"
           fi
+          literal_archive_status=0
+          if [ -f driver/.github/qualification/literal-initializer/archive-hashes.ts ]; then
+            node driver/.github/qualification/literal-initializer/archive-hashes.ts || literal_archive_status=$?
+          fi
           tar --exclude='./targets' -czf "$RUNNER_TEMP/literal-initializer-evidence.tgz" -C "$LITERAL_OUTPUT" .
+          exit "$literal_archive_status"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         timeout-minutes: 1

@@ -10,7 +10,7 @@ import { buildArgs, example, features, guest, ids, locks, orders, ownerFiles, pa
 const here = dirname(fileURLToPath(import.meta.url));
 export function childEnvironment(input: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   const result: NodeJS.ProcessEnv = {};
-  for (const key of ["HOME", "PATH", "TMPDIR", "LANG", "LC_ALL", "CI", "CARGO_HOME", "RUSTUP_HOME", "RUSTUP_TOOLCHAIN", "RUSTC", "CARGO_BUILD_JOBS", "CARGO_INCREMENTAL", "CARGO_TARGET_DIR", "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER", "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS", "RUSTFLAGS", "CARGO_ENCODED_RUSTFLAGS", "RUSTC_WRAPPER", "RUSTC_WORKSPACE_WRAPPER", "SOURCE_DATE_EPOCH", "CC", "CXX", "CFLAGS", "CXXFLAGS", "CPPFLAGS", "LDFLAGS", "GIT_INDEX_FILE", "VIZE_INSTRUCTION_COUNTS", "MIMALLOC_RESERVE_OS_MEMORY", "MIMALLOC_PURGE_DELAY", "MIMALLOC_VERBOSE", "GLIBC_TUNABLES", "NATIVE_SCRIPT_BUDGET_CONTROLS_DIRECTORY", "NATIVE_SCRIPT_WORK_DEADLINE_EPOCH_SECONDS"]) {
+  for (const key of ["HOME", "PATH", "TMPDIR", "LANG", "LC_ALL", "CI", "CARGO_HOME", "RUSTUP_HOME", "RUSTUP_TOOLCHAIN", "RUSTC", "CARGO_BUILD_JOBS", "CARGO_INCREMENTAL", "CARGO_TARGET_DIR", "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER", "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS", "RUSTFLAGS", "CARGO_ENCODED_RUSTFLAGS", "RUSTC_WRAPPER", "RUSTC_WORKSPACE_WRAPPER", "SOURCE_DATE_EPOCH", "CC", "CXX", "CFLAGS", "CXXFLAGS", "CPPFLAGS", "LDFLAGS", "GIT_INDEX_FILE", "VIZE_INSTRUCTION_COUNTS", "MIMALLOC_RESERVE_OS_MEMORY", "MIMALLOC_PURGE_DELAY", "MIMALLOC_VERBOSE", "GLIBC_TUNABLES", "NATIVE_SCRIPT_BUDGET_CONTROLS_DIRECTORY", "NATIVE_SCRIPT_WORK_DEADLINE_EPOCH_SECONDS", "LITERAL_CONTROLLER_CONTROL_DIRECTORY"]) {
     const value = input[key]; if (value !== undefined) result[key] = value;
   }
   return result;
@@ -95,11 +95,12 @@ async function main(): Promise<void> {
   assert.equal(git("driver-clean", ["status", "--porcelain=v1"], driver), "");
   writeJson(join(output, "driver-identity.json"), { sha: required("LITERAL_DRIVER_SHA"), tree: git("driver-tree", ["rev-parse", "HEAD^{tree}"], driver), nodeExecutable: process.execPath, nodeSha256: sha(readFileSync(process.execPath)), nodeVersion: process.version, protocolSha256: sha(readFileSync(join(output, "protocol.json"))) });
   const driverSource = join(output, "driver-source"); mkdirSync(driverSource);
-  for (const name of ["observer.rs", "protocol.ts", "evidence.ts", "evidence.test.ts", "runner.ts", "budget.ts", "budget-fixture.ts", "budget.test.ts"]) copyFileSync(join(here, name), join(driverSource, name));
+  for (const name of ["observer.rs", "protocol.ts", "evidence.ts", "evidence.test.ts", "runner.ts", "budget.ts", "budget-fixture.ts", "budget.test.ts", "controller.ts", "controller-fixture.ts", "controller.test.ts", "archive-hashes.ts"]) copyFileSync(join(here, name), join(driverSource, name));
   copyFileSync(parserPath, join(driverSource, "instruction-counts-lib.mjs"));
   const controls = join(output, "actual-linux-controls");
   const tests = (result: Command, count: number) => { const text = decode(result.stdout); for (const [label, expected] of [["tests", count], ["pass", count], ["fail", 0], ["cancelled", 0], ["skipped", 0], ["todo", 0]] as const) assert.match(text, new RegExp(`^# ${label} ${expected}$`, "m")); };
   tests(run("linux-controls", process.execPath, ["--test", "--test-reporter=tap", join(here, "budget.test.ts")], driver, { ...inherited, NATIVE_SCRIPT_BUDGET_CONTROLS_DIRECTORY: controls }), 3);
+  tests(run("whole-controller-control", process.execPath, ["--test", "--test-reporter=tap", join(here, "controller.test.ts")], driver, { ...inherited, LITERAL_CONTROLLER_CONTROL_DIRECTORY: join(output, "actual-whole-controller-control") }), 1);
   tests(run("pure-controls", process.execPath, ["--test", "--test-reporter=tap", join(here, "evidence.test.ts")]), 12);
   const rustc = decode(run("rustc-path", "rustup", ["which", "--toolchain", "1.100.0", "rustc"]).stdout).trim();
   const cargo = decode(run("cargo-path", "rustup", ["which", "--toolchain", "1.100.0", "cargo"]).stdout).trim();

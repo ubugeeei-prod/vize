@@ -11,10 +11,14 @@ export const locks = [
   ["tests/formal/creusot/Cargo.lock", "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"],
 ] as const;
 export const ownerFiles = [
-  ["observer.rs", "ff29e646fdab283afa7fe0ac58ca325030f65c08735ae2859d45933141ab444e"],
+  ["observer.rs", "254b76f5f0b942761eac42f8f58fb25570c43e4baafa12455fe1bb6ded830fb1"],
   ["budget.ts", "cf4219cd0e3a7dc0c616561733ad75e95407466ec27214ad7dfd66c42617566c"],
   ["budget-fixture.ts", "70bf03ed54189caef9537a33db20bcc7aecb55cbe151d8a445d9dbdc6a069d6e"],
   ["budget.test.ts", "307a8ad5629372366535a3a8422dab716d301d3f4800eb504618b0f04586796f"],
+  ["controller.ts", "d4938506f1214ddb3b5f6be38d752481a6f3dcfe5a0e3f0e8441278443f2ae89"],
+  ["controller-fixture.ts", "11c5e6f1bf8bc11208473eaf5141065c5cbb7a5d27d5e4afaccd3cfa24c4b1c8"],
+  ["controller.test.ts", "e1965e53e53590c89b9a4adb0af5e58a2a1d222d2e1f9cea82a059fc65fbe366"],
+  ["archive-hashes.ts", "cf4ff08687e6bf75b43b440827e2be019de2713300582c328ec194bd054eb382"],
 ] as const;
 export const parserSha256 = "d706aad90a1ab3c26974c7001c8a1bd006258968a858be918f352fde126ab5e3";
 export const counts = [0, 1, 4, 8, 9, 16, 64] as const;
@@ -34,6 +38,7 @@ export const protocol = {
   profile: "release", features, buildArgs, allocator: "actual counting mimalloc",
   allocatorProtocol: "counting-mimalloc-reserve128m-preinit64m-purgeoff-v1",
   observerKinds: { direct: "original Program retained outside window; constructor, prove, independent check and owned rows inside", editor: "actual document open, snapshot capture, Vue descriptor, prepare and publish; full owned editor packet" },
+  primitiveCoverage: "direct cycles all9 annotation/literal pairs; editors cycle number←boolean/string←number/boolean←string mismatches",
   cases: ids, caseCount: 20, orders, repeats: 3, modes: ["allocations", "instructions"],
   commandCount: 12, namedInstructionWindows: 120, nativeAllocationPackets: 120,
   zeroTerminationDumps: 6, packetCount: 240,
@@ -41,6 +46,7 @@ export const protocol = {
   decision: "all complete packets equal; every candidate allocation/live/peak and Ir no greater than its paired baseline; all three Ir repeats exact per source; no tolerance, discarded sample, retry, minimum or average",
   guest, buildSourceDateEpoch: "1795532544", rust: "1.100.0", node: "24.14.0",
   budgetReuse: "8a15781296b725703de6f5c0931f89635aa9f62e; actual three Linux controls required anew before Cargo",
-  actualLinuxControls: 3, pureEvidenceControls: 12,
+  actualLinuxControls: 3, actualWholeControllerControls: 1, pureEvidenceControls: 12,
+  wholeController: "same first-step absolute thirty-minute deadline wraps all Node processing; raw FD streams and owned-group finalization retained before five-minute archive",
   defaultActivation: false, wholeNativeScriptCompletion: false,
 } as const;

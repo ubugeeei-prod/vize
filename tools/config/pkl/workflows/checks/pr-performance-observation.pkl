@@ -115,7 +115,7 @@ jobs {
       }
       new Dynamic {
         name = "Run actual controls, fresh builds and all fixed observations"
-        run = "node driver/.github/qualification/literal-initializer/runner.ts"
+        run = "node driver/.github/qualification/literal-initializer/controller.ts"
       }
       new Dynamic {
         name = "Archive raw evidence and copied binaries without build targets"
@@ -126,7 +126,12 @@ jobs {
             mkdir -p "$LITERAL_OUTPUT"
             echo 'setup did not reach the observer; no positive measurement evidence' > "$LITERAL_OUTPUT/setup-incomplete.txt"
           fi
+          literal_archive_status=0
+          if [ -f driver/.github/qualification/literal-initializer/archive-hashes.ts ]; then
+            node driver/.github/qualification/literal-initializer/archive-hashes.ts || literal_archive_status=$?
+          fi
           tar --exclude='./targets' -czf "$RUNNER_TEMP/literal-initializer-evidence.tgz" -C "$LITERAL_OUTPUT" .
+          exit "$literal_archive_status"
           """
       }
       new Dynamic {
