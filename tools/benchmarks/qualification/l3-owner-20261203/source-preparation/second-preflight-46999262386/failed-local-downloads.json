@@ -1,0 +1,20 @@
+[
+  {
+    "name": "l3-owner-preflight-46999262386-1-D-B.zip",
+    "bytes": 1183744,
+    "sha256": "733f7739b62b89dabf29b080bed891a215bdd995c361a4f3e125a167f118b7ae",
+    "scope": "failed local download due storage pressure; unauthenticated not used as evidence"
+  },
+  {
+    "name": "l3-owner-preflight-46999262386-1-D-C.zip",
+    "bytes": 532480,
+    "sha256": "a6c044f8b8400eaf15d729cc10e12883e3ce0ca8baf2688b8f5daef6548a65b7",
+    "scope": "failed local download due storage pressure; unauthenticated not used as evidence"
+  },
+  {
+    "name": "l3-owner-preflight-46999262386-1-Q-B.zip",
+    "bytes": 782336,
+    "sha256": "3074a985d78c2e428345ff686d438368a2f44ccaae862610608b21fbf5aa3e58",
+    "scope": "failed local download due storage pressure; unauthenticated not used as evidence"
+  }
+]

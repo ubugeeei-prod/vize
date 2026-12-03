@@ -107,3 +107,43 @@ instruction ELFs or validation. S-C failed with22 adapter-only compile errors:
 Required rest patterns preserve all95 pinned public fields and the wire/schema.
 The join refused missing complete lane evidence. No partial result grants full
 build success, Host10 migration authority or performance acceptance.
+
+## Second preserved failure and static acquisition successor
+
+Exact hosted sourceb5d195dc/capsulec3ae6eb ran once as46999262386. D-B/D-C/Q-B
+completed successfully; S-B/S-C failed in the untimed map control; Q-C failed
+before metadata projection on an HTTP403 while acquiring the unchanged OXC Git
+revision. The final join refused missing S-B lane evidence. One bounded audit
+authenticated all7 ZIP archives,8 actual ELFs and238 raw commands. It accepted
+only148 responses/62 unique cells/74 source work witnesses, including D12 full
+wire parity across4 binaries. Failed S prefixes and earlier Q-C data receive no
+acceptance. Host10 migration, all12/full328, closure and performance remain held.
+The small audit/index receipts are retained in second-preflight-46999262386;
+all original raw archives remain preserved separately without duplicate unpacking.
+
+The next Rust change is only the untimed mapped SFC control: a fresh options
+value enables nested template compiler source_map together with the existing
+top-level codegen source_map. Both B629 and C5452 public entry implementations
+require these two flags. The actual-map assertion remains mandatory. All82
+measured options/inputs, public wire/work schemas, product source and recipes
+remain unchanged.
+
+Static Git acquisition is confined to the build/metadata preflight wrapper.
+The common performance build helper and all guest environments are unchanged.
+Every recipe explicitly selects CLI Git, disables system/global Git config,
+and preserves the parent HOME's exact presence/value, including absence/empty.
+The controller observes the actual first-PATH regular /usr/bin/git ELF and raw
+version before any metadata request, saves a binary/HOME intent before a version
+failure, and requires unchanged binary identity at lane completion. Internal
+lane-index-v2 pins before/after acquisition receipts; the read-only join checks
+raw Git command custody and reconstructs the Cargo environment from that lane's
+captured HOME, never from the join host's HOME. Product validation schemas and
+all12/328/82/164 requirements are unchanged. The existing35min/15min budgets,
+first-failure retention and fatal refusals remain; no fallback/retry is added.
+
+The static transport is documented by Cargo but is not yet executed here, and
+does not establish that CLI resolves the403. The55 passing local pure controls
+are Node26.13 source-control evidence only, with the authentic historical262-row
+fixture explicitly supplied and zero skips. Hosted execution does not run these
+pure test files: it requires actual Cargo/ELF/public-response receipts instead.
+New source identities and root review remain mandatory before another run.

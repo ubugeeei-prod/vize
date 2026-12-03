@@ -1,0 +1,156 @@
+{
+  "schema": "vize.l3-owner-sfc-map-control-mechanical-proposal.v1",
+  "scope": "external source-only proposal; no frozen capsule/product modifications, no Rust build/replay or performance authority",
+  "actual_run": 46999262386,
+  "source_capsule": "c3ae6ebc86d4bd06b7bd4f1d6d71518bccb3c599",
+  "adapter": {
+    "path": "src/shipping.rs",
+    "sha256": "d6b60ad523e0fc804aa1c1eadaabb2d41a5e98f50015362664034cb9e652daa8",
+    "factory_lines": [
+      80,
+      86
+    ],
+    "control_lines": [
+      338,
+      350
+    ]
+  },
+  "owning_law": {
+    "path": "crates/vize_atelier_sfc/src/compile_template.rs",
+    "lines": [
+      168,
+      172
+    ],
+    "revisions": {
+      "B": "629c8e3d20d6f05a47d3c4cb882a39546f8ba95f",
+      "C": "5452bc76eb980a1c5ac56c2b1bd1979f071b3a1e"
+    },
+    "full_file_sha256": {
+      "B": "3c6f9f51577f2a084ee66ab89bbc40f5809499c01237a6d3b519e49eead100c3",
+      "C": "3c6f9f51577f2a084ee66ab89bbc40f5809499c01237a6d3b519e49eead100c3"
+    },
+    "baseline_candidate_source_equal": true,
+    "expression": "codegen_options.source_map && options.compiler_options.as_ref().is_some_and(|compiler| compiler.source_map)"
+  },
+  "first_failures": [
+    {
+      "side": "B",
+      "completion": {
+        "argv": [
+          "/tmp/l3-owner-correctness/probe",
+          "S",
+          "validate"
+        ],
+        "env": {
+          "PATH": "/usr/bin:/bin",
+          "LANG": "C",
+          "LC_ALL": "C"
+        },
+        "cwd": "/tmp/l3-owner-correctness",
+        "status": {
+          "code": 101,
+          "signal": null,
+          "error": null
+        },
+        "pid": 6411,
+        "timeout_ms": 900000,
+        "kill_signal": "SIGKILL",
+        "remaining_budget_ms": 1642057,
+        "stdout": {
+          "bytes": 749575,
+          "sha256": "e2dce57f38783f7e08e4278dc159ccde57ce2ee91eff4faf8de85cdff30f2920"
+        },
+        "stderr": {
+          "bytes": 189,
+          "sha256": "8480cbc038811354b832f57a31a4f653956ca22484b80e63cd656b9a414d4386"
+        }
+      },
+      "actual_row_ids": [
+        "header",
+        "s.dom.small.hoist-true",
+        "s.dom.small.hoist-false",
+        "s.dom.static-wide64.hoist-true",
+        "s.dom.static-wide64.hoist-false",
+        "s.dom.control.hoist-true",
+        "s.dom.control.hoist-false",
+        "s.dom.slots.hoist-true",
+        "s.dom.slots.hoist-false",
+        "s.dom.foreign.hoist-true",
+        "s.dom.foreign.hoist-false",
+        "s.dom.dynamic-text.hoist-true",
+        "s.dom.dynamic-text.hoist-false"
+      ],
+      "no_sfc_validation_row_emitted": true
+    },
+    {
+      "side": "C",
+      "completion": {
+        "argv": [
+          "/tmp/l3-owner-correctness/probe",
+          "S",
+          "validate"
+        ],
+        "env": {
+          "PATH": "/usr/bin:/bin",
+          "LANG": "C",
+          "LC_ALL": "C"
+        },
+        "cwd": "/tmp/l3-owner-correctness",
+        "status": {
+          "code": 101,
+          "signal": null,
+          "error": null
+        },
+        "pid": 6167,
+        "timeout_ms": 900000,
+        "kill_signal": "SIGKILL",
+        "remaining_budget_ms": 1745254,
+        "stdout": {
+          "bytes": 749575,
+          "sha256": "e2dce57f38783f7e08e4278dc159ccde57ce2ee91eff4faf8de85cdff30f2920"
+        },
+        "stderr": {
+          "bytes": 189,
+          "sha256": "310148939edb3ab97f8c4be453fc1291b72cb79ecdb2b52534e6c88c98b8f882"
+        }
+      },
+      "actual_row_ids": [
+        "header",
+        "s.dom.small.hoist-true",
+        "s.dom.small.hoist-false",
+        "s.dom.static-wide64.hoist-true",
+        "s.dom.static-wide64.hoist-false",
+        "s.dom.control.hoist-true",
+        "s.dom.control.hoist-false",
+        "s.dom.slots.hoist-true",
+        "s.dom.slots.hoist-false",
+        "s.dom.foreign.hoist-true",
+        "s.dom.foreign.hoist-false",
+        "s.dom.dynamic-text.hoist-true",
+        "s.dom.dynamic-text.hoist-false"
+      ],
+      "no_sfc_validation_row_emitted": true
+    }
+  ],
+  "change_scope": {
+    "fresh_local_mapped_control_options_only": true,
+    "nested_dom_source_map": true,
+    "outer_codegen_source_map_still_true": true,
+    "required_actual_map_assertion_retained": true,
+    "measured_factory_options_unchanged": true,
+    "all82_cells_unchanged": true,
+    "wire_or_work_schema_changes": false,
+    "recipe_timeout_count_changes": false,
+    "existing_map_control_boolean_means_actual_both_flags_after_fix": true,
+    "existing_nullable_map_shape_retained_with_runtime_some_assertion": true
+  },
+  "proposal_only": true,
+  "rust_built": false,
+  "proposal": {
+    "patch": "/tmp/vize-l3-build-preflight-repair-live-20261203/sfc-map-control-proposal.patch",
+    "patch_sha256": "39529b5cf08e722b39f1f502f33edbea131c4387b2a27db4aac23372f4448610",
+    "proposed_source_sha256": "2cf997a34055e2f1208956d474a7cfbb9c9d1db1fb13764914a6dd1eb8b9c6de",
+    "rustfmt_parsed": true,
+    "built": false
+  }
+}

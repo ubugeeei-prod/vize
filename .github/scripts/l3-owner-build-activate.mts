@@ -6,7 +6,7 @@ import{createHash}from'node:crypto';
 import{fileURLToPath,pathToFileURL}from'node:url';
 interface SourcePin{commit:string;tree:string;manifest_sha256:string;tools_sha256:string}
 // Filled with real successor identities only after its independent source freeze.
-const REVIEWED_SOURCE:SourcePin|null={commit:'c3ae6ebc86d4bd06b7bd4f1d6d71518bccb3c599',tree:'395c147d46185973a48d5f05599b39b54685215a',manifest_sha256:'945adc35585a076ecdfe2691c0a3284b6f1a50f423f3ba5b7bac1f380d62cc6e',tools_sha256:'72d0a2187eb268cb289bfb34af746a6bd5a334c7ca51ac22790efdee871ebcc4'};
+const REVIEWED_SOURCE:SourcePin|null={commit:'226f86faacadfc5c071100e8293f89080cf23f21',tree:'161660e3d1a8047c7449add00d739c2ed398e00b',manifest_sha256:'af0e44139557093d981dee28de77e6817e7f889ba45e9f40595f3403fd5374fc',tools_sha256:'37ad107a79acfcf0663b48ca877ed49d19960b7806bf7fd3730bcafcc7c6b3f5'};
 const PAYLOAD='tools/benchmarks/qualification/l3-owner-20261203';
 function need(value:unknown,message:string):asserts value{if(!value)throw new Error(message);}
 function text(value:unknown,label:string):string{need(typeof value==='string'&&value.length>0,label);return value;}
@@ -15,7 +15,7 @@ const digest=(bytes:Uint8Array):string=>createHash('sha256').update(bytes).diges
 function reviewed():SourcePin{need(REVIEWED_SOURCE!==null,'source successor has not been frozen; no execution authority');return REVIEWED_SOURCE;}
 export async function main(args:readonly string[]):Promise<void>{
  need(process.platform==='linux'&&process.arch==='x64'&&process.version==='v24.14.0','actual Linux x64/owning Node24.14.0 required');
- need(process.env.GITHUB_REPOSITORY==='ubugeeei-prod/vize'&&process.env.GITHUB_REF==='refs/heads/test/l3-owner-build-preflight-repair-20261203','only exact reviewed repository/branch');
+ need(process.env.GITHUB_REPOSITORY==='ubugeeei-prod/vize'&&process.env.GITHUB_REF==='refs/heads/test/l3-owner-build-preflight-git-20261203','only exact reviewed repository/branch');
  need(process.env.GITHUB_EVENT_NAME==='push'||process.env.GITHUB_EVENT_NAME==='workflow_dispatch','unlisted activation event');
  need(args.length===5&&args[3]==='--output'&&typeof args[4]==='string'&&isAbsolute(args[4]),'closed lane/combine argv');
  const pin=reviewed(),repo=realpathSync(text(process.env.GITHUB_WORKSPACE,'actual workspace')),temp=realpathSync(text(process.env.RUNNER_TEMP,'actual temp'));

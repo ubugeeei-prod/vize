@@ -1,0 +1,99 @@
+{
+  "schema": "vize.l3-owner-terminal-accepted-subset.v1",
+  "source": "frozen actual b5d195dc169328a7401dce98620016d03260cafb only",
+  "pure_parser_validation": true,
+  "actual_cargo_json_and_full_graphs_parsed": 8,
+  "accepted_lanes": [
+    {
+      "schema": "vize.l3-owner-build-preflight-lane-validation.v1",
+      "packet": "D",
+      "side": "B",
+      "partial_only": true,
+      "performance_evidence": false,
+      "measurement_windows": 0,
+      "build_count": 2,
+      "validation_rows": 24,
+      "unique_cells": 12,
+      "host_scope_holds": []
+    },
+    {
+      "schema": "vize.l3-owner-build-preflight-lane-validation.v1",
+      "packet": "D",
+      "side": "C",
+      "partial_only": true,
+      "performance_evidence": false,
+      "measurement_windows": 0,
+      "build_count": 2,
+      "validation_rows": 24,
+      "unique_cells": 12,
+      "host_scope_holds": []
+    },
+    {
+      "schema": "vize.l3-owner-build-preflight-lane-validation.v1",
+      "packet": "Q",
+      "side": "B",
+      "partial_only": true,
+      "performance_evidence": false,
+      "measurement_windows": 0,
+      "build_count": 2,
+      "validation_rows": 100,
+      "unique_cells": 50,
+      "host_scope_holds": [
+        {
+          "id": "q.host.small.fresh-document",
+          "reason": "SourceSnapshot public entry hardcodes NoObserver; genuine host reports/Arc/current/version and exclusive owning source path are recorded, but actual internal pass counts remain unavailable; no host migration acceptance credit."
+        },
+        {
+          "id": "q.host.small.same-Arc",
+          "reason": "SourceSnapshot public entry hardcodes NoObserver; genuine host reports/Arc/current/version and exclusive owning source path are recorded, but actual internal pass counts remain unavailable; no host migration acceptance credit."
+        },
+        {
+          "id": "q.host.small.prefix-only",
+          "reason": "SourceSnapshot public entry hardcodes NoObserver; genuine host reports/Arc/current/version and exclusive owning source path are recorded, but actual internal pass counts remain unavailable; no host migration acceptance credit."
+        },
+        {
+          "id": "q.host.small.body-edit",
+          "reason": "SourceSnapshot public entry hardcodes NoObserver; genuine host reports/Arc/current/version and exclusive owning source path are recorded, but actual internal pass counts remain unavailable; no host migration acceptance credit."
+        },
+        {
+          "id": "q.host.small.lifecycle",
+          "reason": "SourceSnapshot public entry hardcodes NoObserver; genuine host reports/Arc/current/version and exclusive owning source path are recorded, but actual internal pass counts remain unavailable; no host migration acceptance credit."
+        },
+        {
+          "id": "q.host.width64.fresh-document",
+          "reason": "SourceSnapshot public entry hardcodes NoObserver; genuine host reports/Arc/current/version and exclusive owning source path are recorded, but actual internal pass counts remain unavailable; no host migration acceptance credit."
+        },
+        {
+          "id": "q.host.width64.same-Arc",
+          "reason": "SourceSnapshot public entry hardcodes NoObserver; genuine host reports/Arc/current/version and exclusive owning source path are recorded, but actual internal pass counts remain unavailable; no host migration acceptance credit."
+        },
+        {
+          "id": "q.host.width64.prefix-only",
+          "reason": "SourceSnapshot public entry hardcodes NoObserver; genuine host reports/Arc/current/version and exclusive owning source path are recorded, but actual internal pass counts remain unavailable; no host migration acceptance credit."
+        },
+        {
+          "id": "q.host.width64.body-edit",
+          "reason": "SourceSnapshot public entry hardcodes NoObserver; genuine host reports/Arc/current/version and exclusive owning source path are recorded, but actual internal pass counts remain unavailable; no host migration acceptance credit."
+        },
+        {
+          "id": "q.host.width64.lifecycle",
+          "reason": "SourceSnapshot public entry hardcodes NoObserver; genuine host reports/Arc/current/version and exclusive owning source path are recorded, but actual internal pass counts remain unavailable; no host migration acceptance credit."
+        }
+      ]
+    }
+  ],
+  "accepted_rows": 148,
+  "unique_cells": 62,
+  "source_work_witnesses": 74,
+  "D_full_wire_parity": {
+    "cells": 12,
+    "binaries": 4,
+    "all_equal": true
+  },
+  "host_scope_holds": 10,
+  "failed_S_partial_rows_credited": 0,
+  "QC_rows_credited": 0,
+  "full328_or_all12_credit": false,
+  "performance_evidence": false,
+  "closure_evidence": false
+}
