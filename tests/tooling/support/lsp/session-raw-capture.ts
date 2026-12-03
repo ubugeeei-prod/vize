@@ -46,6 +46,29 @@ interface Identity {
   ino: bigint;
   mode: bigint;
 }
+interface FileVersion extends Identity {
+  size: bigint;
+  mtimeNs: bigint;
+  ctimeNs: bigint;
+}
+function sameVersion(actual: FileVersion, expected: FileVersion): boolean {
+  return (
+    sameIdentity(actual, expected) &&
+    actual.size === expected.size &&
+    actual.mtimeNs === expected.mtimeNs &&
+    actual.ctimeNs === expected.ctimeNs
+  );
+}
+function versionReceipt(value: FileVersion) {
+  return {
+    dev: value.dev.toString(),
+    ino: value.ino.toString(),
+    mode: value.mode.toString(),
+    size: value.size.toString(),
+    mtimeNs: value.mtimeNs.toString(),
+    ctimeNs: value.ctimeNs.toString(),
+  };
+}
 interface DirectoryIdentity {
   path: string;
   identity: Identity;
@@ -78,6 +101,7 @@ export class RawWireCapture {
   private readonly identities = new Map<Label, Identity>();
   private readonly counts = new Map<Label, Count>();
   private readonly faults = new Map<string, Fault>();
+  private readonly verifiedVersions = new Map<string, FileVersion>();
   private readonly directories: readonly DirectoryIdentity[];
   private readonly now: () => number;
   private direct: Close | null = null;
@@ -237,6 +261,27 @@ export class RawWireCapture {
       throw error;
     }
   }
+  private verifyStableRead(
+    file: string,
+    fd: number,
+    before: FileVersion,
+    deadlineMs: number,
+  ): void {
+    this.assertDeadline(deadlineMs);
+    const after = fs.fstatSync(fd, { bigint: true });
+    assert(
+      after.isFile() && sameVersion(after, before),
+      "retained descriptor changed during verification",
+    );
+    this.assertOwnedDirectory();
+    const named = fs.lstatSync(file, { bigint: true });
+    assert(
+      named.isFile() && sameVersion(named, after),
+      "retained named path changed during verification",
+    );
+    this.assertDeadline(deadlineMs);
+    this.verifiedVersions.set(file, named);
+  }
   private note(stage: string, error: unknown): void {
     const prior = this.faults.get(stage);
     if (prior) prior.count += 1;
@@ -282,10 +327,11 @@ export class RawWireCapture {
     try {
       this.assertDeadline(deadlineMs);
       assert(expected, `observed ${name} required`);
-      const fd = this.openRegular(path.join(this.directory, name));
+      const file = path.join(this.directory, name),
+        fd = this.openRegular(file);
       try {
-        const stat = fs.fstatSync(fd);
-        assert(stat.isFile() && stat.size === expected.length);
+        const stat = fs.fstatSync(fd, { bigint: true });
+        assert(stat.isFile() && stat.size === BigInt(expected.length));
         const bytes = Buffer.alloc(expected.length + 1);
         let offset = 0;
         while (offset < bytes.length) {
@@ -297,6 +343,7 @@ export class RawWireCapture {
         }
         assert.equal(offset, expected.length);
         assert.deepEqual(bytes.subarray(0, offset), expected);
+        this.verifyStableRead(file, fd, stat, deadlineMs);
         this.assertDeadline(deadlineMs);
       } finally {
         fs.closeSync(fd);
@@ -368,10 +415,11 @@ export class RawWireCapture {
       }
       try {
         this.assertDeadline(deadlineMs);
-        const fd = this.openRegular(file, identity),
-          hash = createHash("sha256");
+        const hash = createHash("sha256"),
+          fd = this.openRegular(file, identity);
         let actualBytes = 0;
         try {
+          const before = fs.fstatSync(fd, { bigint: true });
           const buffer = Buffer.alloc(64 * 1024);
           for (;;) {
             this.assertDeadline(deadlineMs);
@@ -381,6 +429,7 @@ export class RawWireCapture {
             hash.update(buffer.subarray(0, length));
             actualBytes += length;
           }
+          this.verifyStableRead(file, fd, before, deadlineMs);
         } finally {
           fs.closeSync(fd);
         }
@@ -432,6 +481,10 @@ export class RawWireCapture {
         spawnIntentNs: this.intent?.toString() ?? null,
       },
       files: rows,
+      verifiedVersions: [...this.verifiedVersions].map(([file, version]) => ({
+        file,
+        ...versionReceipt(version),
+      })),
       chunkRows: this.sequence,
       faults: faultRows(),
       hookFaults: hookFaults.map((fault) => ({
@@ -457,6 +510,25 @@ export class RawWireCapture {
         value.custodyFilePersisted = true;
       } catch (error) {
         this.note("custody-persistence", error);
+      }
+    }
+    if (directoryAdmitted) {
+      try {
+        this.assertDeadline(deadlineMs);
+        this.assertOwnedDirectory();
+        for (const [file, expected] of this.verifiedVersions) {
+          this.assertDeadline(deadlineMs);
+          const actual = fs.lstatSync(file, { bigint: true });
+          assert(
+            actual.isFile() && sameVersion(actual, expected),
+            "retained file version changed after verification",
+          );
+          this.assertDeadline(deadlineMs);
+        }
+        this.assertOwnedDirectory();
+        this.assertDeadline(deadlineMs);
+      } catch (error) {
+        this.note("final-retained-stability", error);
       }
     }
     const returnedAtMs = this.now();

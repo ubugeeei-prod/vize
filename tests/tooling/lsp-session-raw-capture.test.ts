@@ -570,3 +570,113 @@ test("metadata verification requests at most expected length plus one byte", (t)
   assert(seal(value).rawCustodyComplete);
   assert(witnessed);
 });
+
+for (const target of ["server.bin", "direct-status.json"]) {
+  for (const mutation of ["same-inode overwrite", "same-byte path replacement"]) {
+    test(`${target} ${mutation} immediately after EOF cannot leave complete retained-byte custody`, (t) => {
+      const value = capture(t);
+      start(value);
+      value.observation.server(Buffer.from("original bytes"), 4n);
+      close(value);
+      const file = path.join(value.directory, target),
+        original = fs.readFileSync(file),
+        inode = fs.statSync(file, { bigint: true }).ino;
+      let changed = false;
+      afterRead(t, (fd, result) => {
+        if (!changed && result === 0 && fs.fstatSync(fd, { bigint: true }).ino === inode) {
+          changed = true;
+          if (mutation === "same-inode overwrite") {
+            fs.writeFileSync(file, Buffer.alloc(original.length, 0x5a));
+            fs.utimesSync(file, 1, 1);
+            assert.equal(fs.statSync(file, { bigint: true }).ino, inode);
+          } else {
+            fs.renameSync(file, file + ".original");
+            fs.writeFileSync(file, original);
+            assert.notEqual(fs.statSync(file, { bigint: true }).ino, inode);
+          }
+        }
+      });
+      const result = seal(value);
+      assert(changed);
+      assert(!result.rawCustodyComplete);
+      assert(
+        result.faults.some(
+          (fault) =>
+            fault.stage ===
+            (target === "server.bin" ? "verify-server" : "verify-direct-status.json"),
+        ),
+      );
+      assert.deepEqual(
+        fs.readFileSync(file),
+        mutation === "same-inode overwrite" ? Buffer.alloc(original.length, 0x5a) : original,
+      );
+    });
+  }
+}
+
+test("a previously verified stream changing during a later file read refuses final custody", (t) => {
+  const value = capture(t);
+  start(value);
+  value.observation.server(Buffer.from("original bytes"), 4n);
+  close(value);
+  const chunks = path.join(value.directory, "chunks.jsonl"),
+    server = path.join(value.directory, "server.bin");
+  const inode = fs.statSync(chunks, { bigint: true }).ino;
+  let changed = false;
+  afterRead(t, (fd, result) => {
+    if (!changed && result === 0 && fs.fstatSync(fd, { bigint: true }).ino === inode) {
+      changed = true;
+      fs.writeFileSync(server, "different byte");
+      fs.utimesSync(server, 1, 1);
+    }
+  });
+  const result = seal(value);
+  assert(changed);
+  assert(!result.rawCustodyComplete);
+  assert(result.faults.some((fault) => fault.stage === "final-retained-stability"));
+  assert.equal(fs.readFileSync(server, "utf8"), "different byte");
+});
+
+test("metadata changed during receipt persistence refuses final retained-version admission", (t) => {
+  const value = capture(t);
+  start(value);
+  close(value);
+  const actual = fs.fsyncSync;
+  let changed = false;
+  t.mock.method(fs, "fsyncSync", (fd: number) => {
+    actual(fd);
+    if (!changed && fs.existsSync(path.join(value.directory, "custody.json"))) {
+      changed = true;
+      fs.writeFileSync(path.join(value.directory, "intent.json"), "changed after verification");
+    }
+  });
+  const result = seal(value);
+  assert(changed);
+  assert(!result.rawCustodyComplete);
+  assert(result.faults.some((fault) => fault.stage === "final-retained-stability"));
+});
+
+test("directory replacement during receipt persistence refuses before final named-content probes", (t) => {
+  const value = capture(t);
+  start(value);
+  close(value);
+  const actual = fs.fsyncSync,
+    moved = value.directory + ".moved",
+    outside = value.directory + ".outside";
+  let changed = false;
+  t.mock.method(fs, "fsyncSync", (fd: number) => {
+    actual(fd);
+    if (!changed && fs.existsSync(path.join(value.directory, "custody.json"))) {
+      changed = true;
+      fs.renameSync(value.directory, moved);
+      fs.mkdirSync(outside);
+      fs.symlinkSync(outside, value.directory);
+    }
+  });
+  const result = seal(value);
+  assert(changed);
+  assert(!result.rawCustodyComplete);
+  assert(result.faults.some((fault) => fault.stage === "final-retained-stability"));
+  assert.deepEqual(fs.readdirSync(outside), []);
+  assert(fs.existsSync(path.join(moved, "custody.json")));
+});
