@@ -1,8 +1,9 @@
 {
   "version": 1,
   "base": "ec062b5343ba8ce917b3c621124f6516ae05a0cb",
-  "head": "8cd66154e5cff35af7ae4200b406ac95d0d8052e",
+  "head": "9e36a590ae0b843ecd26238bd8bb244f46176020",
   "sourceTestCheckpoint": "2efdc7dc23c8d052274170553158067796106478",
+  "testOnlyControlCorrection": "9e36a590ae0b843ecd26238bd8bb244f46176020 pins legitimate nonquiet progress and strengthens the whole warning packet; runtime unchanged8cd. First8cd CI failures and automatic observation47176647127 remain retained, not pooled into this one prospective supplement.",
   "scope": "Prospective current-main quiet nonJSON rendering change; all old66/c0 HOLD results remain unchanged.",
   "observer": "Unmodified current-main collectObservation and its per-invocation supported-cache-root helper/build recipes.",
   "corpora": {
