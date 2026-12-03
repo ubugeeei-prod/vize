@@ -122,8 +122,8 @@ export const postAckDependencies = [
   ],
   [
     "tests/tooling/support/native-beta-dto/historical-acknowledged-root-warning.ts",
-    "99f116f7d53ae6f524fa08028f8f9bd7360ee3fffd13459a36743b4361143683",
-    "63bb08baff56e3b4f49197903ccf9036ae96491ad6e29f1d775305e48b7c523e",
+    "e5e0b350b4ee534f7fa45ee1c94c1c8542fa70ec821c1296a5744e2024d450c6",
+    "3090e498cdca2ced53601fb231e4f2cc1b4d251f05ac16a025722d0d5195ab98",
   ],
   [
     "tests/tooling/support/native-beta-dto/historical-completed-root-warning.ts",
