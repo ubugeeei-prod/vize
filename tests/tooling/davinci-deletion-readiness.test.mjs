@@ -8,6 +8,7 @@ import {
   deletionDialects,
   deletionProducts,
 } from "../differential/deletion-readiness.mjs";
+import { observedSourcePacks } from "../differential/deletion-source-scope.ts";
 
 const candidateSha = "c".repeat(40);
 const policySha = "a".repeat(64);
@@ -92,6 +93,7 @@ function checkpoint(day, sourceRevision, tiers) {
     policySha256: policySha,
     registrySha256: registrySha,
     runs: Object.fromEntries(tiers.map((tier, index) => [tier, index + 1])),
+    runAttempts: Object.fromEntries(tiers.map((tier) => [tier, 1])),
     tiers: Object.fromEntries(
       tiers.map((tier) => [
         tier,
@@ -104,7 +106,7 @@ function checkpoint(day, sourceRevision, tiers) {
 }
 
 function completeEvidence() {
-  return {
+  return withCanonicalScopes({
     policy: {
       minimumStableDays: 7,
       maximumGapDays: 7,
@@ -125,7 +127,27 @@ function completeEvidence() {
     registrySha256: registrySha,
     adapters,
     verifyRun: (runId) => Number.isSafeInteger(runId) && runId > 0,
-  };
+  });
+}
+
+function withCanonicalScopes(evidence) {
+  const catalogs = new Map();
+  for (const snapshot of [evidence.candidate, ...evidence.history]) {
+    for (const tier of Object.keys(snapshot.tiers)) {
+      catalogs.set(`${snapshot.sourceRevision}/${tier}`, {
+        schema: "vize.deletion-source-scope",
+        version: 1,
+        sourceRevision: snapshot.sourceRevision,
+        tier,
+        runId: snapshot.runs[tier],
+        runAttempt: snapshot.runAttempts?.[tier],
+        packs: observedSourcePacks(snapshot, tier),
+      });
+    }
+  }
+  evidence.verifySourceScope = (snapshot, tier) =>
+    structuredClone(catalogs.get(`${snapshot.sourceRevision}/${tier}`));
+  return evidence;
 }
 
 const codes = (evidence) =>
@@ -166,6 +188,151 @@ void test("missing, forged and fallback evidence never gets native deletion cred
   const untrusted = completeEvidence();
   untrusted.history[0].runs.T2 = 0;
   assert(codes(untrusted).has("run-provenance"));
+});
+
+function splitEvidencePacks(evidence) {
+  for (const snapshot of [evidence.candidate, ...evidence.history]) {
+    for (const products of Object.values(snapshot.tiers)) {
+      for (const [product, entry] of Object.entries(products)) {
+        const middle = Math.ceil(entry.loaded.cases.length / 2);
+        products[product] = {
+          packs: Object.fromEntries(
+            ["first", "second"].map((name, index) => {
+              const cases = entry.loaded.cases.slice(index * middle, (index + 1) * middle);
+              const ids = new Set(cases.map((fixture) => fixture.id));
+              return [
+                name,
+                {
+                  loaded: { ...entry.loaded, cases },
+                  report: {
+                    ...entry.report,
+                    rows: entry.report.rows.filter((row) => ids.has(row.id)),
+                    summary: { plannedCases: cases.length },
+                  },
+                },
+              ];
+            }),
+          ),
+        };
+      }
+    }
+  }
+  return withCanonicalScopes(evidence);
+}
+
+void test("all packs are verified independently while tier coverage spans their union", () => {
+  const evidence = splitEvidencePacks(completeEvidence());
+  assert.deepEqual(assessDeletionReadiness(evidence), { ready: true, blockers: [] });
+
+  const fallback = splitEvidencePacks(completeEvidence());
+  fallback.candidate.tiers.T1.compiler.packs.second.report.rows[0].native.provenance.contributions[0].fallback = true;
+  assert(codes(fallback).has("non-native"));
+  assert(
+    assessDeletionReadiness(fallback).blockers.some((blocker) =>
+      blocker.detail.includes("/compiler/second/"),
+    ),
+  );
+
+  const missing = splitEvidencePacks(completeEvidence());
+  delete missing.history[0].tiers.T2.lsp.packs.second;
+  assert(codes(missing).has("missing-project"));
+  delete missing.candidate.tiers.T1.compiler.packs.second;
+  assert(codes(missing).has("missing-dialect"));
+
+  const receipt = splitEvidencePacks(completeEvidence());
+  receipt.adapters = {
+    ...receipt.adapters,
+    compiler: {
+      ...receipt.adapters.compiler,
+      verifyBuildReceipt: (report) => report.rows[0].native.observation.executed === true,
+    },
+  };
+  receipt.candidate.tiers.T1.compiler.packs.second.report.rows[0].native.observation.executed = false;
+  assert(
+    codes(receipt).has("build-receipt"),
+    "a valid first pack cannot authorize the second pack",
+  );
+});
+
+void test("checkpoint source run attempts reach the existing provenance verifier", () => {
+  const evidence = completeEvidence();
+  evidence.candidate.runAttempts = { T1: 2, T2: 3 };
+  evidence.verifyRun = (_id, tier, _sha, _day, attempt) =>
+    tier !== "T1" || attempt === undefined || attempt === 1;
+  assert(codes(evidence).has("run-provenance"));
+  const legacy = completeEvidence();
+  delete legacy.history[0].runAttempts;
+  assert(
+    codes(legacy).has("run-provenance"),
+    "legacy layout without an original attempt never earns stability credit",
+  );
+});
+
+void test("only stability observations require scheduled source executions", () => {
+  const evidence = completeEvidence(),
+    checks = [];
+  evidence.verifyRun = (...args) => {
+    checks.push(args);
+    return true;
+  };
+  assert.equal(assessDeletionReadiness(evidence).ready, true);
+  assert.deepEqual(
+    checks.map(([id, tier, , , , scheduledOnly]) => [id, tier, scheduledOnly]),
+    [
+      [1, "T1", false],
+      [2, "T2", false],
+      [1, "T2", true],
+      [1, "T2", true],
+    ],
+  );
+});
+
+void test("canonical scope is required independently of native product verifiers", () => {
+  const complete = completeEvidence();
+  complete.policy.minimumStableDays = 30;
+  complete.history = [
+    "2026-08-17",
+    "2026-08-24",
+    "2026-08-31",
+    "2026-09-07",
+    "2026-09-14",
+    "2026-09-21",
+  ].map((day, index) => checkpoint(day, String(index + 1).repeat(40), ["T2"]));
+  withCanonicalScopes(complete);
+  assert.equal(assessDeletionReadiness(complete).ready, true);
+  complete.candidate.claimedCanonicalScope = complete.verifySourceScope(complete.candidate, "T1");
+  delete complete.verifySourceScope;
+  const result = assessDeletionReadiness(complete);
+  assert.equal(result.ready, false);
+  assert.deepEqual(
+    result.blockers.map((blocker) => blocker.code),
+    ["source-scope"],
+  );
+});
+
+void test("a wholly missing canonical pack blocks even when every tier label remains covered", () => {
+  const evidence = completeEvidence();
+  const original = evidence.candidate.tiers.T1.compiler;
+  evidence.candidate.tiers.T1.compiler = {
+    packs: { first: original, second: structuredClone(original) },
+  };
+  withCanonicalScopes(evidence);
+  assert.equal(assessDeletionReadiness(evidence).ready, true);
+  delete evidence.candidate.tiers.T1.compiler.packs.second;
+  const result = assessDeletionReadiness(evidence);
+  assert.equal(result.ready, false);
+  assert(
+    result.blockers.some(
+      (blocker) =>
+        blocker.code === "source-scope" &&
+        blocker.detail.includes("missing canonical pack compiler/second"),
+    ),
+  );
+  assert(
+    !result.blockers.some((blocker) =>
+      ["missing-target", "missing-dialect", "missing-project"].includes(blocker.code),
+    ),
+  );
 });
 
 void test("scope and stability cannot pass on reduced plans or selective projects", () => {
@@ -264,7 +431,8 @@ void test("current repository state is explicitly blocked without native product
       assert.doesNotMatch(output, /target-policy/);
       assert.doesNotMatch(output, /span at least null days/);
       assert.match(output, /observations must span at least 30 days/);
-      assert.match(output, /deletion readiness failed: 9 blocker\(s\)/);
+      assert.match(output, /Trusted canonical full-source pack catalog verifier/);
+      assert.match(output, /deletion readiness failed: 10 blocker\(s\)/);
       return true;
     },
   );
