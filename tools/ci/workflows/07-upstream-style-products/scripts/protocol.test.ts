@@ -319,3 +319,25 @@ await test("final retention preserves values and original errors and refuses dir
   );
   await assert.rejects(withFinalSource(async () => value, source, blocked, context));
 });
+await test("original valueless attribute spans keep the owning scanner's separator bytes", () => {
+  for (const fixture of input) {
+    const expected = object(expectedInput(fixture), "whole expected original input");
+    const attrs = array(expected.attrs, "all original attrs");
+    const scoped = object(attrs.at(1), "original valueless attribute");
+    const span = array(scoped.span, "original whole attribute span");
+    const [start, end] = span;
+    assert(typeof start === "number" && typeof end === "number");
+    assert.equal(scoped.value, null);
+    assert.equal(decode(Buffer.from(fixture.source).subarray(start, end)), "scoped ");
+    assert.equal(end, array(object(attrs.at(2), "following module").span, "following span").at(0));
+  }
+  const packet = object(syntheticCapture(), "source-only control");
+  const first = object(array(packet.rows, "all source rows").at(0), "first row");
+  const attrs = array(object(first.input, "input").attrs, "all attrs");
+  const scoped = object(attrs.at(1), "scoped attribute");
+  const span = array(scoped.span, "span");
+  const end = span.at(1);
+  assert(typeof end === "number");
+  span[1] = end - 1;
+  assert.throws(() => compareNative(packet, input, references, providers));
+});

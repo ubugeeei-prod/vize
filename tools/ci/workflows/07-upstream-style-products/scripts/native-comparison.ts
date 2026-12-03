@@ -34,7 +34,9 @@ export function expectedInput(row: Case): Json {
   assert.equal(source.subarray(end, end + 8).toString("utf8"), "</style>");
   const attrs = [
     ["lang", row.rawLanguage, `lang='${row.rawLanguage}'`],
-    ["scoped", null, "scoped"],
+    // The owning open-boundary scanner consumes ASCII whitespace before it
+    // decides that an attribute has no '='. Preserve that original geometry.
+    ["scoped", null, "scoped "],
     ["module", "theme", "module='theme'"],
   ].map(([name, value, token]) => {
     assert(name !== undefined && token !== undefined && token !== null);
