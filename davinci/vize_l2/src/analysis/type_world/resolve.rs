@@ -69,6 +69,14 @@ impl<W: TypeModules + ?Sized> Resolver<'_, W> {
         if scope.unsupported_declarations.contains(name) {
             return self.unknown(module, name, UnknownTypeReason::UnsupportedDeclaration);
         }
+        let binding = if scope.declarations.contains_key(name) {
+            name
+        } else {
+            name.split_once('.').map_or(name, |(binding, _)| binding)
+        };
+        if let Some(reason) = self.world.lexical_refusal(module, binding) {
+            return self.unknown(module, name, reason);
+        }
         if scope.declarations.contains_key(name) {
             return TypeLookup::Found(TypeDeclarationId {
                 module: CompactString::new(module),

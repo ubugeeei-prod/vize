@@ -481,3 +481,5 @@ fn module_cap_uses_the_same_follow_order_and_retains_a_typed_incomplete_boundary
 }
 
 use super::path_key;
+
+mod lexical;

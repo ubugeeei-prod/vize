@@ -6,7 +6,7 @@ use vize_l0::Span;
 use vize_l2::analysis::{
     type_contracts::{
         ContractText, ScopedTypeEvents, ScopedTypeProperties, TypeContractInput, TypeContractWorld,
-        TypeDeclarationContract, TypeDeclarationSyntax, TypeScopeBinding,
+        TypeDeclarationContract, TypeDeclarationSyntax, TypeScopeBinding, TypeScopeBindingKind,
         resolve_declaration_events, resolve_declaration_properties,
     },
     type_world::{
@@ -170,6 +170,26 @@ impl TypeModules for NativeTypeWorld<'_, '_, '_, '_> {
                 .get(identity)
                 .map(|dependency| dependency.rows.as_ref())
         }
+    }
+    fn lexical_refusal(&self, identity: &str, binding: &str) -> Option<UnknownTypeReason> {
+        let mut count = 0;
+        let mut unsupported = false;
+        self.each_block(identity, |block| {
+            for original in block
+                .bindings
+                .iter()
+                .filter(|original| original.name == binding)
+            {
+                count += 1;
+                unsupported |= !matches!(
+                    original.kind,
+                    TypeScopeBindingKind::Alias
+                        | TypeScopeBindingKind::Interface
+                        | TypeScopeBindingKind::Import { .. }
+                );
+            }
+        });
+        (count > 1 || unsupported).then_some(UnknownTypeReason::UnsupportedDeclaration)
     }
 }
 impl TypeContractWorld for NativeTypeWorld<'_, '_, '_, '_> {

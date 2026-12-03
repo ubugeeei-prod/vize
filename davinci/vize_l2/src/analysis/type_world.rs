@@ -11,6 +11,13 @@ use vize_l0::{CompactString, FxHashMap, FxHashSet};
 /// carrier or turn externally mutable rows into native observations.
 pub trait TypeModules {
     fn module(&self, identity: &str) -> Option<&TypeModule>;
+    /// Optional neutral lexical-scope evidence. The compatibility facade keeps
+    /// its established row-only behavior through this provided default. A
+    /// retained native owner can refuse an original binding collision before
+    /// resolution follows an import or selects a local declaration.
+    fn lexical_refusal(&self, _identity: &str, _binding: &str) -> Option<UnknownTypeReason> {
+        None
+    }
 }
 
 #[derive(Debug, Clone, Default)]
