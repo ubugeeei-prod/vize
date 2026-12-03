@@ -32,9 +32,9 @@ export function controlledImageClosure(options: {
         "new reproducible producer input; not the original observation recipe or recovered original ELF proof",
     },
     original: {
-      advisoryRun: 47181380186,
-      checkMaxRatio: 1.0612150773460638,
-      firstImageRun: 47190206414,
+      advisoryRun: 47186348304,
+      checkOneThreadRatio: 1.1037052238037106,
+      firstImageRun: 47192141055,
       bothFailuresRetained: true,
     },
     comparisons: { A1_A2_whole: aa, A1_B_whole: ab },
@@ -50,7 +50,7 @@ export function controlledImageClosure(options: {
   });
   writeFileSync(
     join(options.out, "summary.md"),
-    `## Controlled A1/A2/B normal CLI images\n\n${report.outcome}\n\nA1/A2 ${CONTROL_BASE}; B ${CONTROL_HEAD}. A/A whole equality ${aa}; A/B whole equality ${ab}.\n\nSame actual source/target lexical paths with fresh retained target epochs. SOURCE_DATE_EPOCH=${CONTROL_EPOCH} is a NEW controlled input, not the original recipe. All images/receipts retained; baked allocator date/time verified. Zero timing or product invocations; no masks or path remapping. Original +6.1215% candidate and image difference remain retained.\n`,
+    `## Controlled A1/A2/B normal CLI images\n\n${report.outcome}\n\nA1/A2 ${CONTROL_BASE}; B ${CONTROL_HEAD}. A/A whole equality ${aa}; A/B whole equality ${ab}.\n\nSame actual source/target lexical paths with fresh retained target epochs. SOURCE_DATE_EPOCH=${CONTROL_EPOCH} is a NEW controlled input, not the original recipe. All images/receipts retained; baked allocator date/time verified. Zero timing or product invocations; no masks or path remapping. Original check (1T) +10.3705% candidate and image difference remain retained.\n`,
     { flag: "wx" },
   );
   console.log(

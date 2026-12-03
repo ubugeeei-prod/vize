@@ -19,7 +19,7 @@ import {
 import { bytesHash, elfImage } from "./pr-performance-image-elf.ts";
 
 export const CONTROL_BASE = "ec062b5343ba8ce917b3c621124f6516ae05a0cb";
-export const CONTROL_HEAD = "e88637f704a2d23572437db166c4cbb4a6690016";
+export const CONTROL_HEAD = "7472da9b664c5419f50a061c45b8a754598b7b72";
 export const CONTROL_EPOCH = "1796311800";
 export const CONTROL_ROLES = ["base", "control", "head"] as const;
 const revision = (role: string) => (role === "head" ? CONTROL_HEAD : CONTROL_BASE);
@@ -263,7 +263,7 @@ export function validateControlledImages() {
     assert.equal(
       receipt.treeSha,
       role === "head"
-        ? "d66bb9690495f31dbef36c2cd8e0924f659de7ac"
+        ? "6136f6c7019e893fda0ed6cbea2772d4ffd99723"
         : "a7e0b7a399d5a09a0af354ac6f5a958b99b2f391",
     );
     assert.equal(receipt.sourceRoot, p.source);
