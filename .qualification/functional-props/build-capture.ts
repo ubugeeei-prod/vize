@@ -138,6 +138,7 @@ export interface GuardedBuildCapture {
   stderr: Buffer;
   outcome: CommandCapture;
   processReceipt: { path: string; sha256: string };
+  observationFailure?: { error: unknown };
 }
 
 /** Both raw streams and the exact terminal/group outcome precede every refusal. */
@@ -189,6 +190,56 @@ export function admitGuardedCapture(
   };
 }
 
+export type CapturedBuildCommand =
+  | { ok: true; outcome: CommandCapture }
+  | { ok: false; error: unknown };
+export type BuildObservation = () => void | Promise<void>;
+
+/** A failed observation is secondary to the original capture/admission refusal. */
+export async function admitObservedCapture(
+  captured: CapturedBuildCommand,
+  cwd: string,
+  prefix: string,
+  observe?: BuildObservation,
+): Promise<GuardedBuildCapture> {
+  let observation: { ok: true } | { ok: false; error: unknown } = { ok: true };
+  try {
+    await observe?.();
+  } catch (error: unknown) {
+    observation = { ok: false, error };
+  }
+  const retainSecondary = (primaryError: unknown, primaryPresent: boolean): void => {
+    if (observation.ok) return;
+    try {
+      save(prefix + ".observation-error.json", {
+        primaryPresent,
+        callerAdmissionPending: !primaryPresent,
+        primaryError: primaryPresent ? String(primaryError) : null,
+        observationError: String(observation.error),
+        productAdmission: false,
+      });
+    } catch {
+      /* A secondary evidence-write failure cannot replace the original refusal. */
+    }
+  };
+  if (!captured.ok) {
+    retainSecondary(captured.error, true);
+    throw captured.error;
+  }
+  let admitted: GuardedBuildCapture;
+  try {
+    admitted = admitGuardedCapture(captured.outcome, cwd, prefix);
+  } catch (error: unknown) {
+    retainSecondary(error, true);
+    throw error;
+  }
+  if (!observation.ok) {
+    retainSecondary(undefined, false);
+    return { ...admitted, observationFailure: { error: observation.error } };
+  }
+  return admitted;
+}
+
 /** Production never uses buffered spawnSync for Cargo or native build metadata. */
 export async function guardedCapture(
   command: [string, ...string[]],
@@ -197,19 +248,28 @@ export async function guardedCapture(
   prefix: string,
   budget: ObserverBudget,
   maximumMs: 60000 | 1800000,
+  observe?: BuildObservation,
 ): Promise<GuardedBuildCapture> {
-  const outcome = await captureNativeCommand({
-    command,
-    cwd,
-    env: environment,
-    rawDirectory: prefix + ".guardian",
-    stdoutFile: prefix + ".jsonl",
-    stderrFile: prefix + ".stderr",
-    budget,
-    phase: "work",
-    maximumPayloadMs: guardedPayloadMs(budget, maximumMs),
-  });
-  return admitGuardedCapture(outcome, cwd, prefix);
+  let captured: CapturedBuildCommand;
+  try {
+    captured = {
+      ok: true,
+      outcome: await captureNativeCommand({
+        command,
+        cwd,
+        env: environment,
+        rawDirectory: prefix + ".guardian",
+        stdoutFile: prefix + ".jsonl",
+        stderrFile: prefix + ".stderr",
+        budget,
+        phase: "work",
+        maximumPayloadMs: guardedPayloadMs(budget, maximumMs),
+      }),
+    };
+  } catch (error: unknown) {
+    captured = { ok: false, error };
+  }
+  return await admitObservedCapture(captured, cwd, prefix, observe);
 }
 
 /** Legacy lightweight fixture API; production uses guardedCapture. */

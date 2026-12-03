@@ -7,6 +7,10 @@ import { ROOT, object, readJson, roles, sha, string } from "./protocol.ts";
 import type { Profile } from "./protocol.ts";
 
 export function verifyBuildObserver(build: Record<string, unknown>, profile: Profile): void {
+  assert.equal(
+    build.observedBuildProductDriverSha256,
+    sha(fs.readFileSync(path.join(ROOT, "observed-build-product.ts"))),
+  );
   const budget = observerBudget(),
     directory = path.join(budget.roots.build, profile),
     context = object(build.observerContext),
@@ -33,6 +37,51 @@ export function verifyBuildObserver(build: Record<string, unknown>, profile: Pro
   for (const role of roles) {
     const value = object(object(build.roles)[role]);
     assert.deepEqual(value.observerContext, context);
+    const product = object(value.observedBuildProduct),
+      observedFile = path.join(directory, `build-${role}-candidate/observation.json`),
+      candidateFile = path.join(directory, `build-${role}-candidate/candidate.bytes`);
+    assert.equal(product.path, observedFile);
+    assert.equal(product.sha256, sha(fs.readFileSync(observedFile)));
+    assert.equal(product.candidatePath, candidateFile);
+    assert.equal(
+      product.expectedPath,
+      path.join(
+        string(value.targetDir),
+        profile === "release" ? "x86_64-unknown-linux-gnu/release/vize" : "ci-opt/vize",
+      ),
+    );
+    const observed = object(readJson(observedFile)),
+      original = object(observed.original),
+      candidate = object(observed.candidate),
+      retained = fs.lstatSync(candidateFile),
+      binary = fs.lstatSync(string(value.binary)),
+      bytes = fs.readFileSync(candidateFile);
+    assert.equal(observed.schema, "vize.observed-build-product.v1");
+    assert.equal(observed.state, "retained");
+    assert.equal(observed.expectedPath, product.expectedPath);
+    assert.equal(observed.candidatePath, candidateFile);
+    assert.equal(observed.retentionDeadlineMs, budget.captureDeadlineMs);
+    assert.equal(observed.failure, null);
+    for (const admission of ["compilerAdmission", "abiAdmission", "productAdmission"]) {
+      assert.equal(product[admission], false);
+      assert.equal(observed[admission], false);
+    }
+    assert.ok(
+      retained.isFile() &&
+        !retained.isSymbolicLink() &&
+        binary.isFile() &&
+        !binary.isSymbolicLink(),
+    );
+    assert.equal(candidate.fsynced, true);
+    assert.equal(candidate.bytes, bytes.length);
+    assert.equal(candidate.sha256, sha(bytes));
+    assert.equal(candidate.bytes, value.binaryBytes);
+    assert.equal(candidate.sha256, value.binarySha256);
+    assert.equal(candidate.mode, original.mode);
+    assert.equal(retained.mode, candidate.mode);
+    assert.equal(binary.mode, retained.mode);
+    assert.equal(binary.dev, retained.dev);
+    assert.equal(binary.ino, retained.ino);
     const commands = object(value.guardedCommands),
       expected =
         profile === "release"

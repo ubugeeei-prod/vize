@@ -29,6 +29,8 @@ const observerControls = [
   "test-observer-custody.ts",
   "test-observer-process.ts",
   "test-observer-budget.ts",
+  "test-observed-build-product.ts",
+  "test-observer-causal.ts",
 ];
 export async function step(mode: string): Promise<void> {
   assert.ok(
@@ -88,10 +90,10 @@ export async function step(mode: string): Promise<void> {
     );
     for (const [label, files, count] of [
       ["original-41", originalControls, 41],
-      ["observer-17", observerControls, 17],
+      ["observer-22", observerControls, 22],
     ] as const) {
       const environment = { ...childEnv };
-      if (label === "observer-17") {
+      if (label === "observer-22") {
         environment.NORMAL_OBSERVER_CONTROL_ROOT = path.join(directory, "physical-controls");
         fs.mkdirSync(environment.NORMAL_OBSERVER_CONTROL_ROOT);
       }

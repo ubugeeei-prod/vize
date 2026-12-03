@@ -8,6 +8,12 @@ import { fileURLToPath } from "node:url";
 import { prepareBuildEnvironment } from "./build-environment.ts";
 import { admitCargoOutput, guardedCapture, mainCompilerInvocation } from "./build-capture.ts";
 import { OBSERVER_ACTION_SOURCE, observerBudget } from "./observer.ts";
+import {
+  prepareObservedBuildProduct,
+  retainObservedBuildProduct,
+  linkObservedBuildProduct,
+} from "./observed-build-product.ts";
+import type { ObservedBuildProduct } from "./observed-build-product.ts";
 import { readSourceBindings } from "./source-bindings.ts";
 import { readSdkSnapshot } from "./sdk-provider.ts";
 import {
@@ -132,6 +138,22 @@ export async function main(): Promise<void> {
       CARGO_TARGET_DIR: target,
       VIZE_RELEASE_VERSION: version,
     };
+    const product = prepareObservedBuildProduct(
+      target,
+      profile,
+      path.join(out, `build-${role}-candidate`),
+    );
+    save(path.join(product.directory, "source-context.json"), {
+      role,
+      sourceSha: expected,
+      profile,
+      target,
+      sourceBindingsSha256: bindings.sha256,
+      compilerAdmission: false,
+      abiAdmission: false,
+      productAdmission: false,
+    });
+    const observation: { result: ObservedBuildProduct | null } = { result: null };
     const build = await guardedCapture(
       ["cargo", ...args],
       source,
@@ -139,6 +161,9 @@ export async function main(): Promise<void> {
       path.join(out, `build-${role}`),
       budget,
       1800000,
+      () => {
+        observation.result = retainObservedBuildProduct(product, budget.captureDeadlineMs);
+      },
     );
     const records = admitCargoOutput(build.stdout, build.stderr);
     const guardedCommands: Record<string, unknown> = {
@@ -185,6 +210,7 @@ export async function main(): Promise<void> {
         profile === "release" ? "x86_64-unknown-linux-gnu/release/vize" : "ci-opt/vize",
       ),
     );
+    assert.equal(executable, product.expectedPath);
     const glibcCommand = ["tools/ci/commands/github/verify-glibc-symbols.ts", executable];
     const glibc =
       profile === "release"
@@ -196,7 +222,8 @@ export async function main(): Promise<void> {
           }
         : null;
     const binary = path.join(out, `${role}-vize`);
-    fs.copyFileSync(executable, binary);
+    if (build.observationFailure) throw build.observationFailure.error;
+    linkObservedBuildProduct(product, observation.result, binary);
     assert.equal(run("git", ["rev-parse", "HEAD"], source), expected);
     assert.equal(run("git", ["status", "--porcelain", "--untracked-files=no"], source), "");
     const cargoConfig = path.join(os.homedir(), ".cargo/config.toml");
@@ -217,6 +244,15 @@ export async function main(): Promise<void> {
       releaseVersionAuthority: "npm/cli/package.json (both source sides equal)",
       command: ["cargo", ...args],
       cargoArtifact: artifact,
+      observedBuildProduct: {
+        path: product.receiptPath,
+        sha256: digest(product.receiptPath),
+        expectedPath: product.expectedPath,
+        candidatePath: product.candidatePath,
+        compilerAdmission: false,
+        abiAdmission: false,
+        productAdmission: false,
+      },
       mainCompilerInvocation: compilerInvocation,
       rustc: await metadata("rustc", "rustc", ["-Vv"]),
       cargo: await metadata("cargo", "cargo", ["--version"]),
@@ -273,6 +309,7 @@ export async function main(): Promise<void> {
     sourceBindingsDriverSha256: digest(path.join(ROOT, "source-bindings.ts")),
     buildDriverSha256: digest(path.join(ROOT, "build.ts")),
     buildCaptureDriverSha256: digest(path.join(ROOT, "build-capture.ts")),
+    observedBuildProductDriverSha256: digest(path.join(ROOT, "observed-build-product.ts")),
     buildEnvironmentDriverSha256: digest(path.join(ROOT, "build-environment.ts")),
     observerContext,
     roles: receipts,

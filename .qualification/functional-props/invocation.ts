@@ -14,6 +14,7 @@ import { verifySdkDiagnosticLaw } from "./sdk-oracle.ts";
 import { retainNativeCache, validateNativeCache } from "./cache-evidence.ts";
 import { retainInvocationFiles } from "./invocation-retention.ts";
 import { captureNativeCommand, observerBudget } from "./observer.ts";
+import { nativeSupervisor } from "./invocation-supervisor.ts";
 import { requireTransport } from "../../.github/actions/qualify-normal-observer/command.ts";
 import type { CommandCapture } from "../../.github/actions/qualify-normal-observer/command.ts";
 type ProcessResult = Pick<
@@ -145,17 +146,11 @@ export async function measureInvocation(
   ];
   if (lane === "check-1") args.push("--servers", "1");
   const cpus = lane === "check-1" ? [state.affinity[0]!] : state.affinity;
-  let supervisor = [
-    "/usr/bin/timeout",
-    "--foreground",
-    "--signal=TERM",
-    "--kill-after=2s",
-    `${state.plan.timeoutSeconds}s`,
-    "/usr/bin/taskset",
-    "-c",
-    cpus.join(","),
-    ...args,
-  ];
+  const supervised = nativeSupervisor(
+    ["/usr/bin/taskset", "-c", cpus.join(","), ...args],
+    state.plan.timeoutSeconds,
+  );
+  let supervisor: string[] = supervised.command;
   const isolationBefore = inspectSdkIsolation(
     project,
     state.plan.workloads[id]!.expectedCheckedFiles,
@@ -197,7 +192,7 @@ export async function measureInvocation(
       stderrFile: path.join(raw, "stderr.txt"),
       budget: observerBudget(),
       phase: "work",
-      maximumPayloadMs: state.plan.timeoutSeconds * 1000,
+      maximumPayloadMs: supervised.envelope.observerMaximumPayloadMs,
     });
   } catch (error: unknown) {
     observerError = error;
@@ -220,6 +215,7 @@ export async function measureInvocation(
       elapsedNs,
       command: args,
       supervisor,
+      observerTimeoutEnvelope: supervised.envelope,
       environment: childEnv,
       project,
       cacheRoot: root,
@@ -283,6 +279,7 @@ export async function measureInvocation(
     elapsedNs,
     command: args,
     supervisor,
+    observerTimeoutEnvelope: supervised.envelope,
     environment: childEnv,
     project,
     cacheRoot: root,

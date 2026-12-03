@@ -186,7 +186,7 @@ jobs:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
     steps:
       - name: Establish the absolute work and final custody deadline before checkout
-        uses: ubugeeei-prod/vize/.github/actions/qualify-normal-observer@a6457b67c08f458efe5c03cdeba19139266223d7
+        uses: ubugeeei-prod/vize/.github/actions/qualify-normal-observer@1005f91a29e1596d234693c50c902775d3d99d06
         timeout-minutes: 2
         with: { phase: initialize }
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
@@ -217,7 +217,7 @@ jobs:
       - name: Provision the unchanged pinned tools and provider
         timeout-minutes: 6
         run: node .qualification/functional-props/observer-step.ts tooling
-      - name: Require strict TypeScript and the exact original41 plus separate17 observer controls
+      - name: Require strict TypeScript and the exact original41 plus separate22 observer controls
         timeout-minutes: 4
         run: node .qualification/functional-props/observer-step.ts controls
       - name: Admit only exact reviewed source Cargo configuration
@@ -239,7 +239,7 @@ jobs:
       - name: Confirm owned groups and retain strict archive or explicit readable failure evidence
         id: archive
         if: always()
-        uses: ubugeeei-prod/vize/.github/actions/qualify-normal-observer@a6457b67c08f458efe5c03cdeba19139266223d7
+        uses: ubugeeei-prod/vize/.github/actions/qualify-normal-observer@1005f91a29e1596d234693c50c902775d3d99d06
         timeout-minutes: 3
         with: { phase: finalize }
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
