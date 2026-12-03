@@ -112,6 +112,23 @@ jobs {
         }
       }
       new Dynamic {
+        name = "Archive native walk evidence without following fixture symlinks"
+        `if` = "${{ always() && matrix.lane == 'contracts' }}"
+        run = #"if [ -d target/differential/canonical-native-walk-failures ]; then tar -czf "$RUNNER_TEMP/canonical-native-walk-failures.tgz" target/differential/canonical-native-walk-failures; fi"#
+      }
+      new Dynamic {
+        name = "Retain the first native walk failure before fixture cleanup"
+        `if` = "${{ always() && matrix.lane == 'contracts' }}"
+        uses = ci.uploadArtifact
+        with {
+          name = "canonical-native-walk-failure-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}"
+          path = "${{ runner.temp }}/canonical-native-walk-failures.tgz"
+          `include-hidden-files` = true
+          `if-no-files-found` = "warn"
+          `retention-days` = 7
+        }
+      }
+      new Dynamic {
         name = "Materialize affected Rust plan"
         run = ci.workflowScript("materialize-affected-rust-plan.sh")
       }

@@ -6,6 +6,7 @@ import { join, posix } from "node:path";
 import { test } from "node:test";
 import fs from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
+import { nativeWalkCommand, retainNativeWalkFailure } from "./support/canonical-native-walk-failure.mjs";
 import { gitObjectId } from "../../tools/support/compat/github/canonical-corpus-inventory.mjs";
 import {
   cycleOwner,
@@ -266,16 +267,23 @@ await test("unchanged original Rust, physical bytes and independent logical Git 
   const temporary = mkdtempSync(join(tmpdir(), "canonical-native-walk-"));
   const root = join(temporary, "shape");
   mkdirSync(root);
+  const evidence = { label: "original-kernel-boundary", temporary, root, vectors: [], commands: [] };
   try {
     const { nodes, children } = fixture(root);
+    Object.assign(evidence, { nodes, children });
     const source = readFileSync("tests/tooling/fixtures/canonical_corpus_collector_original.rs");
     const { body, harness } = collectorHarness(source);
     assert.equal(Buffer.byteLength(body), 778, "The original function body is not rewritten");
     writeFileSync(join(temporary, "original.rs"), harness);
     const binary = join(temporary, "original");
-    execFileSync("rustc", ["--edition=2024", join(temporary, "original.rs"), "-o", binary]);
-    const native = parseNativeVector(execFileSync(binary, [root]));
-    const physical = collectNativePhysical(root, nodes, children);
+    const compile = ["--edition=2024", join(temporary, "original.rs"), "-o", binary];
+    evidence.commands.push({ executable: "rustc", args: compile });
+    nativeWalkCommand("rustc", compile, join(temporary, "original-compile"));
+    evidence.commands.push({ executable: binary, args: [root] });
+    const vector = nativeWalkCommand(binary, [root], join(temporary, "original-run"));
+    evidence.vectors.push({ name: "original-native-vector", bytes: vector });
+    const native = parseNativeVector(vector);
+    const physical = collectNativePhysical(root, nodes, children, (raw) => (evidence.raw = raw));
     const committed = walkCommittedGraph(nodes, children, physical.boundary).files;
     assert.deepEqual(
       native,
@@ -312,6 +320,13 @@ await test("unchanged original Rust, physical bytes and independent logical Git 
     const wrongBlob = structuredClone(nodes);
     wrongBlob.get(cycleOwner.path).id = "b".repeat(40);
     assert.throws(() => validateLogicalGraph(wrongBlob, children), /directory cycle/);
+    if (process.env.VIZE_NATIVE_WALK_DIAGNOSTIC_EVIDENCE === "1") retainNativeWalkFailure(evidence, null);
+  } catch (error) {
+    try { retainNativeWalkFailure(evidence, error); }
+    catch (captureError) {
+      throw new AggregateError([error, captureError], "native walk failure evidence could not be retained", { cause: error });
+    }
+    throw error;
   } finally {
     rmSync(temporary, { recursive: true, force: true });
   }
@@ -321,8 +336,10 @@ await test("current fail-closed Rust collector qualifies finite routes while ret
   const temporary = mkdtempSync(join(tmpdir(), "canonical-current-native-walk-"));
   const root = join(temporary, "shape");
   mkdirSync(root);
+  const evidence = { label: "current-finite-kernel-boundary", temporary, root, vectors: [], commands: [] };
   try {
     const { nodes, children } = fixture(root);
+    Object.assign(evidence, { nodes, children });
     const versions = [
       readFileSync("tests/tooling/fixtures/canonical_corpus_collector_original.rs"),
       readFileSync("tests/davinci_test_support/src/corpus.rs"),
@@ -332,10 +349,15 @@ await test("current fail-closed Rust collector qualifies finite routes while ret
       const input = join(temporary, `collector-${index}.rs`);
       const binary = join(temporary, `collector-${index}`);
       writeFileSync(input, harness);
-      execFileSync("rustc", ["--edition=2024", input, "-o", binary]);
-      return execFileSync(binary, [root]);
+      const compile = ["--edition=2024", input, "-o", binary];
+      evidence.commands.push({ executable: "rustc", args: compile });
+      nativeWalkCommand("rustc", compile, join(temporary, `collector-${index}-compile`));
+      evidence.commands.push({ executable: binary, args: [root] });
+      const vector = nativeWalkCommand(binary, [root], join(temporary, `collector-${index}-run`));
+      evidence.vectors.push({ name: index === 0 ? "original-native-vector" : "current-native-vector", bytes: vector });
+      return vector;
     });
-    const physical = collectNativePhysical(root, nodes, children);
+    const physical = collectNativePhysical(root, nodes, children, (raw) => (evidence.raw = raw));
     assert.deepEqual(
       vectors[0],
       Buffer.from(physical.files.map(([path]) => `${path}\0`).join("")),
@@ -412,6 +434,13 @@ await test("current fail-closed Rust collector qualifies finite routes while ret
         return true;
       },
     );
+    if (process.env.VIZE_NATIVE_WALK_DIAGNOSTIC_EVIDENCE === "1") retainNativeWalkFailure(evidence, null);
+  } catch (error) {
+    try { retainNativeWalkFailure(evidence, error); }
+    catch (captureError) {
+      throw new AggregateError([error, captureError], "native walk failure evidence could not be retained", { cause: error });
+    }
+    throw error;
   } finally {
     rmSync(temporary, { recursive: true, force: true });
   }

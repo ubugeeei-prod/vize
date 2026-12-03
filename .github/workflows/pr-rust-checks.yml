@@ -82,6 +82,19 @@ jobs:
           include-hidden-files: true
           if-no-files-found: warn
           retention-days: 7
+      - name: Archive native walk evidence without following fixture symlinks
+        if: ${{ always() && matrix.lane == 'contracts' }}
+        run: >-
+          if [ -d target/differential/canonical-native-walk-failures ]; then tar -czf "$RUNNER_TEMP/canonical-native-walk-failures.tgz" target/differential/canonical-native-walk-failures; fi
+      - name: Retain the first native walk failure before fixture cleanup
+        if: ${{ always() && matrix.lane == 'contracts' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: canonical-native-walk-failure-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
+          path: ${{ runner.temp }}/canonical-native-walk-failures.tgz
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 7
       - name: Materialize affected Rust plan
         run: . "${{ env.VIZE_CI_FILES }}/materialize-affected-rust-plan.sh"
       - name: Select Clippy and doctest runtime envelope
