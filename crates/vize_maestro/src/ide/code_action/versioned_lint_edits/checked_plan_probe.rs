@@ -127,6 +127,29 @@ fn digest(bytes: &[u8]) -> std::string::String {
 }
 
 #[test]
+#[ignore = "run and authenticate before the product counter payload"]
+fn allocator_and_instruction_controls() {
+    let count_instructions = instruction::requested();
+    instruction::initialize();
+    require_actual_allocator_hooks();
+    if count_instructions {
+        let id = "versioned-lint-workspace-edit/instruction-positive";
+        instruction::record(
+            id,
+            "crates/vize_maestro/src/ide/code_action/versioned_lint_edits/checked_plan_probe.rs",
+            "known real instruction-positive; not a product measurement",
+        );
+        let observed = instruction::measure(id, || {
+            black_box([1_u64; 64])
+                .into_iter()
+                .map(|value| black_box(value).wrapping_mul(3))
+                .sum::<u64>()
+        });
+        assert_eq!(observed, 192);
+    }
+}
+
+#[test]
 #[ignore = "source-bound same-private-API counters; run alone with --test-threads=1"]
 fn whole_workspace_edit_cost() {
     let count_instructions = instruction::requested();
