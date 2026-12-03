@@ -1,0 +1,275 @@
+{
+  "schema": "vize.l3-owner-source-index-audit.v1",
+  "snapshots": [
+    {
+      "lane": "Q/B",
+      "snapshots": [
+        {
+          "snapshot": "Q-B-instruction.source-after.json",
+          "side": "B",
+          "entries": 53686,
+          "gitlinks": 152,
+          "head_tree_status_index_exact": true
+        },
+        {
+          "snapshot": "Q-B-instruction.source-after.json",
+          "side": "C",
+          "entries": 53704,
+          "gitlinks": 152,
+          "head_tree_status_index_exact": true
+        },
+        {
+          "snapshot": "Q-B-native.source-after.json",
+          "side": "B",
+          "entries": 53686,
+          "gitlinks": 152,
+          "head_tree_status_index_exact": true
+        },
+        {
+          "snapshot": "Q-B-native.source-after.json",
+          "side": "C",
+          "entries": 53704,
+          "gitlinks": 152,
+          "head_tree_status_index_exact": true
+        },
+        {
+          "snapshot": "source-after.json",
+          "side": "B",
+          "entries": 53686,
+          "gitlinks": 152,
+          "head_tree_status_index_exact": true
+        },
+        {
+          "snapshot": "source-after.json",
+          "side": "C",
+          "entries": 53704,
+          "gitlinks": 152,
+          "head_tree_status_index_exact": true
+        },
+        {
+          "snapshot": "source-before.json",
+          "side": "B",
+          "entries": 53686,
+          "gitlinks": 152,
+          "head_tree_status_index_exact": true
+        },
+        {
+          "snapshot": "source-before.json",
+          "side": "C",
+          "entries": 53704,
+          "gitlinks": 152,
+          "head_tree_status_index_exact": true
+        }
+      ]
+    },
+    {
+      "lane": "D/B",
+      "snapshots": [
+        {
+          "snapshot": "D-B-instruction.source-after.json",
+          "side": "B",
+          "entries": 53686,
+          "gitlinks": 152,
+          "head_tree_status_index_exact": true
+        },
+        {
+          "snapshot": "D-B-instruction.source-after.json",
+          "side": "C",
+          "entries": 53704,
+          "gitlinks": 152,
+          "head_tree_status_index_exact": true
+        },
+        {
+          "snapshot": "D-B-native.source-after.json",
+          "side": "B",
+          "entries": 53686,
+          "gitlinks": 152,
+          "head_tree_status_index_exact": true
+        },
+        {
+          "snapshot": "D-B-native.source-after.json",
+          "side": "C",
+          "entries": 53704,
+          "gitlinks": 152,
+          "head_tree_status_index_exact": true
+        },
+        {
+          "snapshot": "source-after.json",
+          "side": "B",
+          "entries": 53686,
+          "gitlinks": 152,
+          "head_tree_status_index_exact": true
+        },
+        {
+          "snapshot": "source-after.json",
+          "side": "C",
+          "entries": 53704,
+          "gitlinks": 152,
+          "head_tree_status_index_exact": true
+        },
+        {
+          "snapshot": "source-before.json",
+          "side": "B",
+          "entries": 53686,
+          "gitlinks": 152,
+          "head_tree_status_index_exact": true
+        },
+        {
+          "snapshot": "source-before.json",
+          "side": "C",
+          "entries": 53704,
+          "gitlinks": 152,
+          "head_tree_status_index_exact": true
+        }
+      ]
+    },
+    {
+      "lane": "D/C",
+      "snapshots": [
+        {
+          "snapshot": "D-C-instruction.source-after.json",
+          "side": "B",
+          "entries": 53686,
+          "gitlinks": 152,
+          "head_tree_status_index_exact": true
+        },
+        {
+          "snapshot": "D-C-instruction.source-after.json",
+          "side": "C",
+          "entries": 53704,
+          "gitlinks": 152,
+          "head_tree_status_index_exact": true
+        },
+        {
+          "snapshot": "D-C-native.source-after.json",
+          "side": "B",
+          "entries": 53686,
+          "gitlinks": 152,
+          "head_tree_status_index_exact": true
+        },
+        {
+          "snapshot": "D-C-native.source-after.json",
+          "side": "C",
+          "entries": 53704,
+          "gitlinks": 152,
+          "head_tree_status_index_exact": true
+        },
+        {
+          "snapshot": "source-after.json",
+          "side": "B",
+          "entries": 53686,
+          "gitlinks": 152,
+          "head_tree_status_index_exact": true
+        },
+        {
+          "snapshot": "source-after.json",
+          "side": "C",
+          "entries": 53704,
+          "gitlinks": 152,
+          "head_tree_status_index_exact": true
+        },
+        {
+          "snapshot": "source-before.json",
+          "side": "B",
+          "entries": 53686,
+          "gitlinks": 152,
+          "head_tree_status_index_exact": true
+        },
+        {
+          "snapshot": "source-before.json",
+          "side": "C",
+          "entries": 53704,
+          "gitlinks": 152,
+          "head_tree_status_index_exact": true
+        }
+      ]
+    },
+    {
+      "lane": "Q/C",
+      "snapshots": [
+        {
+          "snapshot": "source-before.json",
+          "side": "B",
+          "entries": 53686,
+          "gitlinks": 152,
+          "head_tree_status_index_exact": true
+        },
+        {
+          "snapshot": "source-before.json",
+          "side": "C",
+          "entries": 53704,
+          "gitlinks": 152,
+          "head_tree_status_index_exact": true
+        }
+      ]
+    },
+    {
+      "lane": "S/C",
+      "snapshots": [
+        {
+          "snapshot": "source-before.json",
+          "side": "B",
+          "entries": 53686,
+          "gitlinks": 152,
+          "head_tree_status_index_exact": true
+        },
+        {
+          "snapshot": "source-before.json",
+          "side": "C",
+          "entries": 53704,
+          "gitlinks": 152,
+          "head_tree_status_index_exact": true
+        }
+      ]
+    },
+    {
+      "lane": "S/B",
+      "snapshots": [
+        {
+          "snapshot": "source-before.json",
+          "side": "B",
+          "entries": 53686,
+          "gitlinks": 152,
+          "head_tree_status_index_exact": true
+        },
+        {
+          "snapshot": "source-before.json",
+          "side": "C",
+          "entries": 53704,
+          "gitlinks": 152,
+          "head_tree_status_index_exact": true
+        }
+      ]
+    }
+  ],
+  "failures_exactly_expected": [
+    {
+      "lane": "Q/C",
+      "command": "Q-C-native-metadata",
+      "status": {
+        "code": 101,
+        "signal": null,
+        "error": null
+      }
+    },
+    {
+      "lane": "S/C",
+      "command": "S-C-native-validate",
+      "status": {
+        "code": 101,
+        "signal": null,
+        "error": null
+      }
+    },
+    {
+      "lane": "S/B",
+      "command": "S-B-native-validate",
+      "status": {
+        "code": 101,
+        "signal": null,
+        "error": null
+      }
+    }
+  ],
+  "ELF_streams_reopened": 0
+}
