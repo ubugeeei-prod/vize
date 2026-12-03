@@ -16,84 +16,67 @@ import {
   sha,
   record,
 } from "./common.ts";
+import {
+  createRoleTargets,
+  assertEmptyRoleTarget,
+  retainAttemptedCli,
+  attestNormalCli,
+  assertRetainedCli,
+  removeCompletedBaseTarget,
+  attestTestLauncher,
+} from "./build-custody.ts";
 
 assert.equal(process.platform, "linux");
 assert.equal(process.env.CARGO_BUILD_JOBS, "2");
 assert.equal(process.env.RUST_TEST_THREADS, "2");
 assert.equal(process.env.RUSTUP_TOOLCHAIN, "1.100.0");
-assert.equal(process.env.RUSTFLAGS, undefined);
-assert.equal(process.env.CARGO_ENCODED_RUSTFLAGS, undefined);
-assert.equal(process.env.VIZE_RELEASE_VERSION, undefined);
-assert.equal(process.env.VIZE_BUILD_PROFILE, undefined);
-const target = path.join(process.env.RUNNER_TEMP ?? ROOT, "project-root-correctness-target");
-assert.ok(!fs.existsSync(target), "one new correctness-only Cargo target");
-const env = { ...process.env, CARGO_TARGET_DIR: target, CARGO_INCREMENTAL: "0" };
+for (const key of [
+  "RUSTFLAGS",
+  "CARGO_ENCODED_RUSTFLAGS",
+  "VIZE_RELEASE_VERSION",
+  "VIZE_BUILD_PROFILE",
+  "RUSTC",
+  "RUSTC_WRAPPER",
+  "RUSTC_WORKSPACE_WRAPPER",
+  "CARGO_TARGET_DIR",
+])
+  assert.equal(process.env[key], undefined, `normal correctness compiler environment ${key}`);
+const targets = createRoleTargets(
+  path.join(process.env.RUNNER_TEMP ?? ROOT, "project-root-correctness-targets"),
+);
+const args = ["build", "--locked", "--profile", "ci", "-p", "vize", "--message-format=json"];
 save(path.join(EVIDENCE, "build-plan.json"), {
   sources: { base: BASE, head: HEAD },
   recipe: RECIPE,
-  actualArgs: ["build", "--locked", "--profile", "ci", "-p", "vize"],
-  transport: "one shared fresh Cargo target, byte-exact separate source-local CLI copies",
+  actualArgs: args,
+  targets,
+  transport:
+    "independently new/empty per-role targets; BASE normal CLI and cohorts before HEAD; original source-local CLI copies",
+  observerOnlyDelta:
+    "Cargo JSON messages; actual fresh=false/role source/default feature/executable custody before tests",
+  baseBulkLifecycle:
+    "delete only owned BASE bulk after complete role custody/tests and verified retained copies; HEAD still independently empty",
   jobs: 2,
   rustTestThreads: 2,
   performanceQualification: false,
 });
-
-for (const [role, revision] of [
-  ["base", BASE],
-  ["head", HEAD],
-] as const) {
-  const source = sourceRoot(role);
+function snapshot(source: string, revision: string): unknown {
   clean(source, revision);
-  await captured(
-    "cargo",
-    ["build", "--locked", "--profile", "ci", "-p", "vize"],
-    source,
-    `${role}-normal-build`,
-    env,
-  );
-  const built = path.join(target, "ci/vize");
-  const bytes = fs.readFileSync(built);
-  const local = path.join(source, "target/ci/vize");
-  const retained = path.join(EVIDENCE, "binaries", `${role}-vize`);
-  fs.mkdirSync(path.dirname(local), { recursive: true });
-  fs.mkdirSync(path.dirname(retained), { recursive: true });
-  fs.writeFileSync(local, bytes, { mode: 0o555 });
-  fs.writeFileSync(retained, bytes, { mode: 0o555 });
-  save(path.join(EVIDENCE, "binaries", `${role}-copy.json`), {
+  return {
     revision,
     tree: git(source, "rev-parse", "HEAD^{tree}"),
-    built,
-    local,
-    retained,
-    bytes: bytes.length,
-    sha256: sha(bytes),
-    recipe: RECIPE,
-  });
-  // Keep the actual original receipt producer and source-bound launch contract.
-  const module: unknown = await import(
-    pathToFileURL(path.join(source, "tests/differential/build-receipt.ts")).href
-  );
-  record(module);
-  assert.ok(typeof module.writeBuildReceipt === "function");
-  const receiptPath: unknown = Reflect.apply(module.writeBuildReceipt, undefined, [source]);
-  assert.equal(typeof receiptPath, "string");
-  assert.equal(sha(fs.readFileSync(local)), sha(bytes));
-  fs.copyFileSync(
-    `${local}.differential-build.json`,
-    path.join(EVIDENCE, "binaries", `${role}-build-receipt.json`),
-  );
-  clean(source, revision);
-  console.log(
-    JSON.stringify({
-      milestone: "normal CLI retained before tests",
-      role,
-      revision,
-      sha256: sha(bytes),
-      bytes: bytes.length,
-    }),
-  );
+    physical: fs.realpathSync(source),
+    files: Object.fromEntries(
+      [
+        "Cargo.toml",
+        "crates/vize/Cargo.toml",
+        "crates/vize/src/main.rs",
+        ".cargo/config.toml",
+        "rust-toolchain.toml",
+      ].map((file) => [file, sha(fs.readFileSync(path.join(source, file)))]),
+    ),
+  };
 }
-
 const cohorts = [
   ["vize_carton", "config::project::discovery::tests::", 3],
   ["vize_carton", "config::project::tests::", 3],
@@ -103,11 +86,83 @@ const cohorts = [
   ["vize_maestro", "server::state::project_contexts::", null],
 ] as const;
 const projectContextCounts = new Map<string, number>();
+const completedRoles: unknown[] = [];
 for (const [role, revision] of [
   ["base", BASE],
   ["head", HEAD],
 ] as const) {
-  const source = sourceRoot(role);
+  const source = sourceRoot(role),
+    target = targets[role];
+  assertEmptyRoleTarget(targets, role);
+  const before = snapshot(source, revision);
+  const env = { ...process.env, CARGO_TARGET_DIR: target, CARGO_INCREMENTAL: "0" };
+  save(path.join(EVIDENCE, `${role}-target-empty.json`), {
+    role,
+    revision,
+    target,
+    physical: fs.realpathSync(target),
+    entries: fs.readdirSync(target),
+    source: before,
+  });
+  await captured("rustc", ["-Vv"], source, `${role}-compiler-before`, env);
+  let buildOutcome: { ok: true } | { ok: false; error: unknown };
+  try {
+    await captured("cargo", args, source, `${role}-normal-build`, env);
+    buildOutcome = { ok: true };
+  } catch (error) {
+    buildOutcome = { ok: false, error };
+  }
+  // First action after Cargo completion: preserve real attempted binary bytes,
+  // before interpreting JSON or invoking the original receipt producer.
+  let attempted: ReturnType<typeof retainAttemptedCli> | undefined;
+  try {
+    if (fs.existsSync(path.join(target, "ci/vize")))
+      attempted = retainAttemptedCli({ role, revision, source, target, evidence: EVIDENCE });
+  } catch (error) {
+    if (!buildOutcome.ok)
+      throw new AggregateError(
+        [buildOutcome.error, error],
+        "original Cargo failure and attempted-CLI retention failure",
+        { cause: buildOutcome.error },
+      );
+    throw error;
+  }
+  if (!buildOutcome.ok) throw buildOutcome.error;
+  assert(attempted, "successful normal build produced actual role CLI");
+  const custody = attestNormalCli(
+    attempted,
+    path.join(EVIDENCE, "commands", `${role}-normal-build`, "stdout.bin"),
+  );
+  save(path.join(EVIDENCE, "binaries", `${role}-cargo-custody.json`), custody);
+  // Keep the actual original receipt producer and source-bound launch contract.
+  const module: unknown = await import(
+    pathToFileURL(path.join(source, "tests/differential/build-receipt.ts")).href
+  );
+  record(module);
+  assert.ok(typeof module.writeBuildReceipt === "function");
+  const receiptPath: unknown = Reflect.apply(module.writeBuildReceipt, undefined, [source]);
+  assert.equal(typeof receiptPath, "string");
+  assertRetainedCli(custody);
+  fs.copyFileSync(
+    `${custody.local}.differential-build.json`,
+    path.join(EVIDENCE, "binaries", `${role}-build-receipt.json`),
+  );
+  save(path.join(EVIDENCE, "binaries", `${role}-copy.json`), {
+    ...custody,
+    tree: git(source, "rev-parse", "HEAD^{tree}"),
+    recipe: RECIPE,
+  });
+  clean(source, revision);
+  console.log(
+    JSON.stringify({
+      milestone: "normal CLI retained and Cargo custody verified before tests",
+      role,
+      revision,
+      sha256: custody.sha256,
+      bytes: custody.bytes,
+    }),
+  );
+  const testLaunchers: unknown[] = [];
   for (const [index, [crate, filter, count]] of cohorts.entries()) {
     const label = `${role}-rust-${index}`;
     await captured(
@@ -118,6 +173,18 @@ for (const [role, revision] of [
       env,
     );
     const output = fs.readFileSync(path.join(EVIDENCE, "commands", label, "stdout.bin"), "utf8");
+    const launcher = attestTestLauncher(
+      target,
+      path.join(EVIDENCE, "commands", label, "stderr.bin"),
+    );
+    save(path.join(EVIDENCE, "test-launchers", `${label}.json`), {
+      role,
+      revision,
+      crate,
+      filter,
+      ...launcher,
+    });
+    testLaunchers.push({ label, ...launcher });
     if (count !== null)
       assert.ok(output.includes(`test result: ok. ${count} passed; 0 failed; 0 ignored;`), label);
     else {
@@ -159,9 +226,63 @@ for (const [role, revision] of [
       path.join(EVIDENCE, "commands/head-boundary-laws/stdout.bin"),
       "utf8",
     );
+    const launcher = attestTestLauncher(
+      target,
+      path.join(EVIDENCE, "commands/head-boundary-laws/stderr.bin"),
+    );
+    save(path.join(EVIDENCE, "test-launchers/head-boundary-laws.json"), {
+      role,
+      revision,
+      ...launcher,
+    });
+    testLaunchers.push({ label: "head-boundary-laws", ...launcher });
     assert.ok(output.includes("test result: ok. 3 passed; 0 failed; 0 ignored;"));
   }
-  clean(source, revision);
+  const after = snapshot(source, revision);
+  assert.deepEqual(
+    after,
+    before,
+    "role source unchanged through its normal build and complete tests",
+  );
+  await captured("rustc", ["-Vv"], source, `${role}-compiler-after`, env);
+  const compilerBefore = fs.readFileSync(
+    path.join(EVIDENCE, "commands", `${role}-compiler-before/stdout.bin`),
+  );
+  const compilerAfter = fs.readFileSync(
+    path.join(EVIDENCE, "commands", `${role}-compiler-after/stdout.bin`),
+  );
+  assert.deepEqual(compilerAfter, compilerBefore);
+  assertRetainedCli(custody);
+  const completed = {
+    role,
+    revision,
+    sourceBefore: before,
+    sourceAfter: after,
+    compilerSha256: sha(compilerBefore),
+    target,
+    cli: custody,
+    cohorts: cohorts.map(([crate, filter, count]) => ({ crate, filter, count })),
+    projectContextCount: projectContextCounts.get(role),
+    testLaunchers,
+    boundaryLaws: role === "head" ? 3 : 0,
+    sourceAndActualCliVerifiedAfterTests: true,
+    performanceQualification: false,
+  };
+  save(path.join(EVIDENCE, `${role}-role-complete.json`), completed);
+  completedRoles.push(completed);
+  if (role === "base") {
+    removeCompletedBaseTarget(targets, custody);
+    save(path.join(EVIDENCE, "base-private-bulk-cleanup.json"), {
+      target,
+      removed: !fs.existsSync(target),
+      retainedLocal: custody.local,
+      retainedArtifact: custody.retained,
+      sha256: custody.sha256,
+      headTarget: targets.head,
+      headStillEmpty: fs.readdirSync(targets.head),
+      sourceAndReceiptsRetained: true,
+    });
+  }
 }
 const originalContextCount = projectContextCounts.get("base");
 assert.ok(originalContextCount !== undefined);
@@ -175,6 +296,8 @@ save(path.join(EVIDENCE, "rust-complete.json"), {
   cohorts,
   boundaryLaws: 3,
   projectContextCounts: Object.fromEntries(projectContextCounts),
+  completedRoles,
+  independentlyFreshRoleTargets: targets,
   actualNormalBinariesRetainedBeforeTests: true,
   performanceQualification: false,
 });

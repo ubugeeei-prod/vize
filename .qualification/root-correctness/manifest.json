@@ -25,13 +25,23 @@
   "files": [
     {
       "path": ".github/workflows/03-source-comparison.yml",
-      "bytes": 6381,
-      "sha256": "903ce4481b2757cff8dd5e60e594ed00b0e912141392f3740d23737e3b90f580"
+      "bytes": 6537,
+      "sha256": "a80b48db098776d4e1137499e17b5fbce6f9a573854963086d2c0457b7286e98"
+    },
+    {
+      "path": ".qualification/root-correctness/build-custody-controls.ts",
+      "bytes": 8606,
+      "sha256": "6f061a1f13d267a155ef611a066891db1a3560221780893487b2c4f9311d34c1"
+    },
+    {
+      "path": ".qualification/root-correctness/build-custody.ts",
+      "bytes": 10014,
+      "sha256": "fe99c341cd0c80380c2effacfe3e5951437cfd6f503e62d81329520587dea6bb"
     },
     {
       "path": ".qualification/root-correctness/build.ts",
-      "bytes": 6094,
-      "sha256": "172f7a311162573472d0de43a4b37c57d384f1fc83b210bcceba655b68b74d1c"
+      "bytes": 10295,
+      "sha256": "a921748a709bdb26935961b94995e478ef22c1b97222dda486a84b1b6eb7c15f"
     },
     {
       "path": ".qualification/root-correctness/cache.ts",
@@ -96,12 +106,12 @@
     {
       "path": ".qualification/root-correctness/prepare.ts",
       "bytes": 6345,
-      "sha256": "f2a2368e7d59d76dee35d4a52a1ed437f17f7db8fb434cf96a502e1dad3b91a3"
+      "sha256": "636a0cff8f7a4f58fd538f84fdc6f9b13b2984280afbad540d1070d4cb25604c"
     },
     {
       "path": ".qualification/root-correctness/protocol.md",
-      "bytes": 14768,
-      "sha256": "4baedee163823c4d8bed345d022e12246ebff22bcd68f0f9ec952cbc3e49ee28"
+      "bytes": 16704,
+      "sha256": "d665e3d39c1eb9a1a9d5cbbc24c465bb8fc0ecf6407726daf808f96c884a95fd"
     },
     {
       "path": ".qualification/root-correctness/run.ts",
@@ -129,7 +139,7 @@
       "sha256": "c5408774e4609cf2498decc7c72a1c8fd309b5fcde376cdf954a7c002f2d2b08"
     }
   ],
-  "priorObserver": "8a47796f27ff8415ae5c2fe1979e624ba778d9dc",
+  "priorObserver": "2099a2f2c00f42730be5819adbac492f85866250",
   "observerControls": {
     "negativeCases": 55,
     "fixtureStates": 35,
@@ -143,6 +153,15 @@
     "passive native byte mirrors and original-client EOF flush",
     "transactional complete cache capture preserving failure roots and original causes",
     "join cleanup registered during pending settlement",
-    "retry actual short writes and reconcile final file lengths"
-  ]
+    "retry actual short writes and reconcile final file lengths",
+    "independently empty per-role Cargo targets and actual fresh=false CLI/source/default-feature/copy custody before role tests"
+  ],
+  "buildCustodyControls": {
+    "positiveNormalArtifacts": 2,
+    "negativeCases": 19,
+    "productExecutions": 0,
+    "rustBuilds": 0,
+    "rustMetadataCalls": 0,
+    "positiveTestLauncherWitness": 1
+  }
 }

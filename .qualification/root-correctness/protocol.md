@@ -7,13 +7,15 @@ This package is unrun product qualification. No new Rust build, product invocati
 - Original: `96a067b03dae28c6ffdd7aec7d90b604a9a16219` (tree170e4ab7f9737c1cd8c7778becd974da43789064).
 - Candidate: `4d0477d96d4f9c60b5da05b9208220e9f49fe2f0` (tree54fc672aab15a41ddff791d218f3829255e8e157). Runtime and Rust test blobs are exactly a0c762a1665bd4d7cf67bf9bed219fa78a5554b7;4d adds only the reviewed initialization-policy paragraph.
 - Both retain all four609 repaired locks. Prepare validates the31 protected files,8 original packet tests and4 locks against the original custody receipt; the four UTF16 oracle files are among those31 files. Entire tests/tools/.cargo Git trees must match across the two sources.
-- One `ubuntu-24.04` job, Rust1.100.0, Node24.14.0, `CARGO_BUILD_JOBS=2`, `RUST_TEST_THREADS=2`, no profiling/custom Rust flags or release-version override. One new shared external Cargo target is a correctness-only disk choice; no build or launch duration is measured.
-- Build both normal `cargo build --locked --profile ci -p vize` CLIs before Rust tests. Copy/hash each actual executable immediately into its own source's ordinary target/ci/vize and the artifact before loading metadata or writing the unchanged original build receipt. No source or parser overlay, feature flag, alternative executable or fallback launch is permitted.
+- One `ubuntu-24.04` job, Rust1.100.0, Node24.14.0, `CARGO_BUILD_JOBS=2`, `RUST_TEST_THREADS=2`, no profiling/custom Rust flags or release-version override. A new external parent owns physically distinct, nonsymlink, initially empty BASE/HEAD targets; each role is rechecked empty immediately before use. No build or launch duration is measured.
+- Build the normal BASE `cargo build --locked --profile ci -p vize --message-format=json` CLI, retain its bytes, verify actual Cargo custody, and run all unchanged BASE cohorts before starting HEAD. HEAD then uses its independently still-empty target for its own normal CLI and unchanged cohorts. JSON reporting is an observer transport change. The actual CLI compiler-artifact must be fresh=false, name the exact role source main/manifest and default features derived from that manifest, and name the executable inside that unique role target. Copy/hash the actual attempted executable into the artifact and its own source's ordinary target/ci/vize immediately after Cargo completion, before metadata interpretation; preliminary copies remain explicitly unverified on proof failure. Only after successful proof may the unchanged original build receipt producer run. Preserve source/compiler/raw Cargo/stdout/stderr/copy receipts before switching roles. After BASE tests and all custody checks succeed, delete only its private bulk target to bound disk, keeping both retained CLIs and receipts and rechecking HEAD empty. No source or parser overlay, feature flag, alternative executable or fallback launch is permitted.
 - Install the frozen root tooling filter. Vue3.6.0-beta.10 retains the existing provider package SHA cee6c3f39c78ad85415fa0afbfd19fd3f9fdee0f04d92f1d33ce1fcc3ad757b9; actual Linux Corsa7.0.2 retains binary SHA4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4. Source clients and config evaluation use these same physical providers. Record actual compiler identity, source trees, four locks, executable bytes, source receipts and stream hashes.
 
 ## Rust and original editor gates
 
 Run the original13 focused discovery/model/CLI/Canon/Maestro-config tests in both sources with exact3/3/3/1/3 counts. Run the entire existing Maestro project-context module, including physical/authored paths, native marker/getdents/inotify generations, restored-mtime/symlink rules, current owners, registry/topology/config reload/references and lock-order admission. Require no ignored tests, more than100 original project-context tests, and candidate count exactly original+3 with all three new paired-cache host lifecycle tests named. Run the candidate's3 boundary-law tests. No earlier std-only test supplies new runtime credit.
+
+Each retained Cargo test stderr must name one real `Running unittests` executable physically inside the same role's private target. Preserve that executable's path/byte length/hash and raw stderr hash before any BASE bulk cleanup. This custody assertion adds no test invocation and does not rewrite the original test stdout/stderr or expected counts.
 
 Run all8 unchanged original editor packet test files separately in both sources, including the original UTF16 anchor with its exact initialization and expected response. Require TAP success with nonzero pass count, zero failures and zero skips. Preserve every source capture and original differential output. Every available original source capture must reconcile all complete client requests with exactly one response, untruncated framed bytes, original source/CLI receipt, successful shutdown response, exit0/no signal/no process error and actual process-close state. The original LspWire config-repair test independently requires its existing finish/EOF contract; its complete original observation is retained as well.
 
@@ -21,15 +23,15 @@ Run all8 unchanged original editor packet test files separately in both sources,
 
 Each layout is recreated at the same physical RUNNER_TEMP/project-root-correctness-fixtures location for A1, A2 and B, within one Node process. This preserves authored document URIs, request ids and initialize processId without any comparison normalization.
 
-| Layout | Initial target owner/action policy | Marker change | Marker repair |
-| --- | --- | --- | --- |
-| workspace-typescript | workspace / on | create nearer package+Vite off | remove that package+Vite |
-| nearer-vite-no-package | workspace / on | add nearer package beside existing Vite off | remove package |
-| package-vite-exception | nearer package+Vite / off | remove nearer package | restore package |
-| generated-typescript | source directory with generated Unicode TS marker+Vite / on | remove both source-level markers, selecting package off | restore both |
-| authored-alias | authored symlink's package+Vite / off | remove nearer package through the alias event | restore package |
-| multi-root-a-b | root B / off, independent root A on | create source-level package+Vite on in B | remove both |
-| multi-root-b-a | same owners, registered folder order reversed | same B mutation | same repair |
+| Layout                 | Initial target owner/action policy                          | Marker change                                           | Marker repair            |
+| ---------------------- | ----------------------------------------------------------- | ------------------------------------------------------- | ------------------------ |
+| workspace-typescript   | workspace / on                                              | create nearer package+Vite off                          | remove that package+Vite |
+| nearer-vite-no-package | workspace / on                                              | add nearer package beside existing Vite off             | remove package           |
+| package-vite-exception | nearer package+Vite / off                                   | remove nearer package                                   | restore package          |
+| generated-typescript   | source directory with generated Unicode TS marker+Vite / on | remove both source-level markers, selecting package off | restore both             |
+| authored-alias         | authored symlink's package+Vite / off                       | remove nearer package through the alias event           | restore package          |
+| multi-root-a-b         | root B / off, independent root A on                         | create source-level package+Vite on in B                | remove both              |
+| multi-root-b-a         | same owners, registered folder order reversed               | same B mutation                                         | same repair              |
 
 The generated-TypeScript layout deliberately removes both markers: removing only TS correctly retains the source-level Vite owner under the historical package exception. Its source-level Vite policy makes an incorrectly selected package observable even in the initial generated-TS case. The host-only fixture controls independently transcribe the old loop over actual fixture names and verify all35 declared marker/policy states; that transcription is not Rust or filesystem-cache qualification.
 

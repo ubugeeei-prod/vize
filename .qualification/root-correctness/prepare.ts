@@ -23,7 +23,7 @@ record(manifest);
 assert.equal(manifest.base, BASE);
 assert.equal(manifest.head, HEAD);
 assert.ok(Array.isArray(manifest.files));
-assert.equal(manifest.files.length, 21);
+assert.equal(manifest.files.length, 23);
 const manifestPaths: string[] = [];
 for (const row of manifest.files) {
   record(row);

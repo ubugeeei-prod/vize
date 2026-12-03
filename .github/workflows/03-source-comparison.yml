@@ -91,6 +91,7 @@ jobs:
       - name: Require negative observer controls and exact source/oracle custody before Rust builds
         run: |
           node .qualification/root-correctness/host-controls.ts
+          node .qualification/root-correctness/build-custody-controls.ts
           node .qualification/root-correctness/prepare.ts
       - name: Build and retain both normal source CLIs, then require all selected Rust correctness cohorts
         run: node .qualification/root-correctness/build.ts
@@ -105,6 +106,7 @@ jobs:
             base/target/differential/
             head/target/differential/
             ${{ runner.temp }}/project-root-budget*.json
-            ${{ runner.temp }}/project-root-correctness-target/ci/vize
+            ${{ runner.temp }}/project-root-correctness-targets/base/ci/vize
+            ${{ runner.temp }}/project-root-correctness-targets/head/ci/vize
           if-no-files-found: error
           retention-days: 90
