@@ -13,6 +13,7 @@ import {
 } from "../../tools/support/compat/content-mapper/vnode-function-props-transition.ts";
 import { beforeComponentListenerKeysIn } from "../../tools/support/compat/content-mapper/component-listener-keys-transition.ts";
 import { beforeInstalledWrapperProps } from "../../tools/support/compat/content-mapper/installed-wrapper-props-transition.ts";
+import { beforeVNodeFunctionPropsContext } from "../../tools/support/compat/content-mapper/vnode-function-props-context-transition.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const read = (file: string) =>
@@ -48,9 +49,12 @@ test("all three SDK entries add only callable props and invert to the complete o
       alias(oldSdk, "$IsLibraryGenericExport").text,
       `${file} retains its original library/context predicate`,
     );
-    const added = alias(text, "$UsesCallableProps");
-    const library = alias(text, "$IsLibraryGenericExport");
-    const withoutAdded = text.slice(0, library.node.end) + text.slice(added.node.end);
+    let withoutAdded = text;
+    for (const name of ["$UsesCallableProps", "$CallablePropsResolver", "$PropsResolverFor"]) {
+      const added = alias(text, name);
+      assert.equal(withoutAdded.split("\n" + added.text).length, 2, name);
+      withoutAdded = withoutAdded.replace("\n" + added.text, "");
+    }
     const restored = withoutAdded.replace(current.text, oldChecker);
     assert.equal(restored, oldSdk, `${file} full inverse, including every unrelated declaration`);
   }
@@ -85,20 +89,22 @@ test("a public library/context predicate cannot be widened by this family", asyn
   await assert.rejects(vnodeFunctionPropsExports(root, pending), /library\/context predicate/u);
 });
 
-test("an unknown or duplicate callable-props alias cannot be accepted", async () => {
+test("unknown or duplicate callable-props and context aliases cannot be accepted", async () => {
   const generated = await vnodeFunctionPropsExports(root, original());
   const file = entries[0]!;
   const current = generated.get(file)!;
-  const callable = alias(current, "$UsesCallableProps").text;
-  const wrong = new Map(generated);
-  wrong.set(file, current.replace(callable, "export type $UsesCallableProps<C> = true;"));
-  await assert.rejects(vnodeFunctionPropsExports(root, wrong), /callable props/u);
-  const duplicate = new Map(generated);
-  duplicate.set(file, current + "\n" + callable + "\n");
-  await assert.rejects(vnodeFunctionPropsExports(root, duplicate), /unique \$UsesCallableProps/u);
+  for (const name of ["$UsesCallableProps", "$CallablePropsResolver", "$PropsResolverFor"]) {
+    const owned = alias(current, name).text;
+    const wrong = new Map(generated);
+    wrong.set(file, current.replace(owned, `export type ${name} = true;`));
+    await assert.rejects(vnodeFunctionPropsExports(root, wrong), /callable props/u);
+    const duplicate = new Map(generated);
+    duplicate.set(file, current + "\n" + owned + "\n");
+    await assert.rejects(vnodeFunctionPropsExports(root, duplicate), /unique /u);
+  }
 });
 
-test("the complete SDK ABI changes only the native predicate import and three declaration images", async () => {
+test("the complete SDK ABI changes only the native props imports and three declaration images", async () => {
   const generated = await vnodeFunctionPropsExports(root, original());
   const [file, text] = contentMapperHelperAbi(root, generated);
   assert.equal(file, "crates/vize/src/commands/content_mapper/helper-abi.json");
@@ -108,8 +114,13 @@ test("the complete SDK ABI changes only the native predicate import and three de
   expected.consumers = asArray(expected.consumers)
     .map((value) => {
       const name = asString(value);
-      return name === "$IsLibraryGenericExport" ? "$UsesCallableProps" : name;
+      return name === "$IsLibraryGenericExport"
+        ? "$UsesCallableProps"
+        : name === "$PropsResolver"
+          ? "$PropsResolverFor"
+          : name;
     })
+    .concat("$CallablePropsResolver")
     .sort();
   const hashes = new Map(
     [...generated].map(([entry, contents]) => [entry.replace("npm/cli/", ""), sha(contents)]),
@@ -137,7 +148,7 @@ test("all six current source images invert exactly and unknown images stay unrec
   for (const value of asArray(transition.files)) {
     const entry = asRecord(value),
       file = asString(entry.path);
-    const current = read(file),
+    const current = beforeVNodeFunctionPropsContext(file, read(file)),
       previous = read(asString(entry.beforeImage));
     assert.deepEqual(identity(current), entry.after, file);
     assert.deepEqual(identity(previous), entry.before, file);
