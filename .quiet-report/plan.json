@@ -1,10 +1,10 @@
 {
   "version": 2,
-  "base": "ec062b5343ba8ce917b3c621124f6516ae05a0cb",
-  "head": "84f03df9ad7b9658a1b8e0e0588f9ff3b9be4ce9",
+  "base": "2217833dea32907f4b4fe933bd62c6dd01ea0648",
+  "head": "1a25b2f99ddc82c441a246e5af05a9f20a9ce8a7",
   "sourceTestCheckpoint": "2efdc7dc23c8d052274170553158067796106478",
   "testOnlyControlCorrection": "9e36a590ae0b843ecd26238bd8bb244f46176020 pins legitimate nonquiet progress and strengthens the whole warning packet; runtime unchanged8cd. First8cd CI failures and automatic observation47176647127 remain retained, not pooled into this one prospective supplement.",
-  "scope": "Prospective new-source count-only quiet nonJSON change; all old66/c0 HOLD results remain unchanged.",
+  "scope": "Prospective current-main221 composition of the new-source count-only quiet nonJSON change; all prior HOLD results stay immutable.",
   "priorProspectiveFailure": "Run47182544871 at9ea1/source9e36 remains FAIL/HOLD: its JS-only clean fixture yielded1000 main.ts TS2307 imports; affected diagnostic max lane pairedmedian+5.9626%, singleRSS+9.9148%. Its entire112calls/raw/ELFs/ZIP1b1f27fd remain separate and are not pooled/replaced. New source84f additionally removes accepted-diagnostic cloning/storage and two counting scans on quiet paths; no attribution of prior noise to those operations.",
   "observer": "Unmodified current-main collectObservation and its per-invocation supported-cache-root helper/build recipes.",
   "corpora": {
@@ -19,11 +19,35 @@
     "order": "AB for even pair indices, BA for odd; sequential, no overlapping base/head calls",
     "rssSamplesPerSide": 1
   },
-  "primaryCalls": { "wall": 96, "warmup": 8, "rss": 8, "total": 112 },
+  "primaryCalls": {
+    "wall": 96,
+    "warmup": 8,
+    "rss": 8,
+    "total": 112
+  },
   "cleanPreflightAdmission": "Parse unknown JSON and require exact top-level keys, the existing complete diagnostic/count validator, one actual program array/object with root+tsconfig+object compilerOptions, and string arrays with exact unique1000SFC+main membership in both files and program.files. Five inert positive/refusal controls execute in the existing workflow control step, including the prior1000-import-error packet and malformed length-shaped programs/files. Guard and control source images are retained beside the plan.",
   "independentControls": "Two additional clean full-json preflight controls (base/head, servers1, same existing runObservation/fresh roots) must pass zero counts, full1001-file coverage, complete program and exact side parity before any supplementary timing; they are outside the112primarycalls. Unchanged collector then runs baseline-full plus four invalid/repair classes plus full-corpus plant for each side/lane/corpus. Supplement additionally compares entire raw baseline JSON including programs/options, authenticates every quiet summary/status, and requires exact fixed primary sample counts.",
   "environment": "Unchanged observationEnvironment; HOME preserved, GOMAXPROCS inherited8, RAYON1/max per original lane, NO_COLOR/VIZE_BENCH/locale unchanged. Every invocation starts with fresh independent Canon/XDG/TMP roots; no claimed OS-page-cache flush or cold500ms qualification.",
   "interpretation": "Existing paired-median estimator and unchanged5% advisory hint; this collector remains measurements-only. Report all4cells/complete vectors plus separate one-sample RSS honestly. No hidden confirmation run, AA correction, favorable repeat, sample extension, historic offset or pooled old data. Any diagnostic/status/input/custody mismatch fails; material regression candidates hold the product for investigation.",
   "retention": "All outputs, status/environment/cache receipts, complete public packets and normal build recipes are archived by the existing workflow; source delta/plan additionally copied. Existing observer limitations (buffered UTF8, advisory-only, one RSS sample, caches outside supported roots) are explicit and are not retroactively strengthened.",
-  "workflow": "One prospective workflow_dispatch on a validation-only ref derived from the existing workflow, with fixed source inputs; original whole-CLI collector unchanged. Normal PR CI/observer still required independently. Validation-only files are not part of the product PR."
+  "workflow": "One prospective workflow_dispatch on a validation-only ref derived from the existing workflow, with fixed source inputs; original whole-CLI collector unchanged. Normal PR CI/observer still required independently. Validation-only files are not part of the product PR.",
+  "sourceComposition": {
+    "base": "2217833dea32907f4b4fe933bd62c6dd01ea0648",
+    "baseTree": "95377e43842f2df79ebc414cb9effa43c123b7ab",
+    "head": "1a25b2f99ddc82c441a246e5af05a9f20a9ce8a7",
+    "headTree": "8dbd97fd16d6af6c001fd5b2fbc6a60fcdf32b74",
+    "parents": [
+      "84f03df9ad7b9658a1b8e0e0588f9ff3b9be4ce9",
+      "2217833dea32907f4b4fe933bd62c6dd01ea0648"
+    ],
+    "sourceDeltaPaths": [
+      "crates/vize/src/commands/check/runner/output.rs",
+      "crates/vize/tests/check_cli.rs",
+      "crates/vize/tests/check_cli/quiet_output.rs"
+    ],
+    "deltaSha256": "2cbb09b495bc85f33638f46f536c0889758d1424d358ba077af2bc0d3a3a9ec9",
+    "inverseTree": "95377e43842f2df79ebc414cb9effa43c123b7ab",
+    "quietSourceImagesIdentical84f": true,
+    "limit": "One ordinary main composition; old84f/native/failed112 evidence remains separate. Later main movement is handled by protected queue integration."
+  }
 }
