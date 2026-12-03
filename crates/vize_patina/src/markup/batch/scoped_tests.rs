@@ -1,10 +1,13 @@
 use super::{MarkupRule, MarkupRules, MarkupTraversal, RankedMarkupRule};
 use crate::context::LintContext;
+use crate::diagnostic::{Fix, LintDiagnostic, TextEdit};
 use crate::ir::TemplateSyntax;
+use crate::linter::LintResult;
 use crate::markup::{LintL2Template, MarkupContext, MarkupDocument, MarkupRuleRequirements};
+use crate::output::{OutputFormat, format_results};
 use crate::rule::RuleRegistry;
 use std::cell::{Cell, RefCell};
-use vize_l0::Allocator;
+use vize_l0::{Allocator, String};
 
 struct Probe {
     index: usize,
@@ -151,6 +154,27 @@ fn scoped_population_preserves_custom_rule_spills_without_a_fixed_rule_limit() {
     assert_eq!(probe.reads.borrow().len(), 80 * 3);
 }
 
+struct RichPacket;
+
+impl MarkupRule for RichPacket {
+    fn name(&self) -> &'static str {
+        "test/full-packet"
+    }
+
+    fn traversal(&self) -> MarkupTraversal {
+        MarkupTraversal::Document
+    }
+
+    fn enter_document(&self, ctx: &mut MarkupContext<'_, '_>, _: &MarkupDocument) {
+        ctx.lint().report(
+            LintDiagnostic::warn("test/full-packet", "rename element", 1, 4)
+                .with_help("Use a span: 関連項目 & details")
+                .with_label("related element", 1, 4)
+                .with_fix(Fix::new("rename tag", TextEdit::replace(1, 4, "span"))),
+        );
+    }
+}
+
 fn packet(
     source: &str,
     entries: &[RankedMarkupRule<'_>],
@@ -174,17 +198,69 @@ fn packet(
     }
     let errors = lint.error_count();
     let warnings = lint.warning_count();
-    let public = serde_json::json!({
-        "filename": "scoped.vue",
-        "diagnostics": lint.into_diagnostics(),
+    let result = LintResult {
+        filename: String::from("scoped.vue"),
+        diagnostics: lint.into_diagnostics(),
+        error_count: errors,
+        warning_count: warnings,
+    };
+    let diagnostics: Vec<_> = result
+        .diagnostics
+        .iter()
+        .map(|diagnostic| {
+            let LintDiagnostic {
+                rule_name,
+                severity,
+                message,
+                start,
+                end,
+                help,
+                labels,
+                fix,
+            } = diagnostic;
+            let labels: Vec<_> = labels
+                .iter()
+                .map(|label| {
+                    serde_json::json!({
+                        "message": label.message.as_str(),
+                        "start": label.start,
+                        "end": label.end,
+                    })
+                })
+                .collect();
+            serde_json::json!({
+                "rule_name": rule_name,
+                "severity": severity,
+                "message": message.as_str(),
+                "start": start,
+                "end": end,
+                "help": help.as_deref(),
+                "labels": labels,
+                "fix": fix,
+            })
+        })
+        .collect();
+    let fields = serde_json::json!({
+        "filename": result.filename.as_str(),
+        "diagnostics": diagnostics,
         "error_count": errors,
         "warning_count": warnings,
     });
-    (errors, warnings, public)
+    let public = format_results(
+        &[result],
+        &[(String::from("scoped.vue"), String::from(source))],
+        OutputFormat::Json,
+    );
+    let public: serde_json::Value = serde_json::from_str(public.as_str()).unwrap();
+    (
+        errors,
+        warnings,
+        serde_json::json!({ "full_fields": fields, "public_json": public }),
+    )
 }
 
 #[test]
-fn scoped_document_walk_keeps_full_public_diagnostic_packets_and_counts() {
+fn scoped_document_walk_keeps_full_result_fields_and_public_json() {
     let registry = RuleRegistry::default();
     let entries: Vec<_> = registry
         .rules()
@@ -210,6 +286,29 @@ fn scoped_document_walk_keeps_full_public_diagnostic_packets_and_counts() {
     assert!(
         diagnostics > 0,
         "whole packets must include real diagnostics"
+    );
+
+    let rich = RichPacket;
+    let entries = [RankedMarkupRule::new(17, &rich)];
+    let original = packet("<div/>", &entries, false);
+    let scoped = packet("<div/>", &entries, true);
+    assert_eq!(scoped, original);
+    assert_eq!((original.0, original.1), (0, 1));
+    assert_eq!(
+        original
+            .2
+            .pointer("/full_fields/diagnostics/0/fix/edits/0/new_text"),
+        Some(&serde_json::json!("span"))
+    );
+    assert_eq!(
+        original
+            .2
+            .pointer("/full_fields/diagnostics/0/labels/0/message"),
+        Some(&serde_json::json!("related element"))
+    );
+    assert_eq!(
+        original.2.pointer("/public_json/0/warningCount"),
+        Some(&serde_json::json!(1))
     );
 }
 
