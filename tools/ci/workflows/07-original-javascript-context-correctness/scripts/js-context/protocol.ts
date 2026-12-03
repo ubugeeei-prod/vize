@@ -45,8 +45,8 @@ export function plan(value?: unknown) {
   equal(
     source,
     {
-      head: "3b551e342945928d30eefa600089b880e593c1d1",
-      tree: "14e95781669b5b647f26ce83f1b1fe351657b329",
+      head: "10b0dfa004174f10822d20a431b3a14586d77d6d",
+      tree: "ea85b065748f2d8a88056a819b4ee2f644f73ec9",
     },
     "Frozen source identity",
   );
@@ -54,6 +54,48 @@ export function plan(value?: unknown) {
   invariant(
     sha(readFileSync(join(here, "source-review.json.txt"))) === row.sourceReceiptSha256,
     "Owning review hash",
+  );
+  const successor = record(readJson(join(here, "source-successor.json.txt")), "source successor");
+  invariant(
+    sha(readFileSync(join(here, "source-successor.json.txt"))) === row.sourceSuccessorSha256,
+    "Separate successor authority hash",
+  );
+  equal(
+    [successor.schema, successor.base, successor.baseTree, successor.source],
+    ["vize.l1-surface-case-alias-source-review.v1", original.source, original.tree, source],
+    "Exact source-only successor of the preserved historical review",
+  );
+  equal(successor.sourcePaths13Unchanged, original.paths, "All thirteen source leaves preserved");
+  equal(row.locks, original.locks, "All four historical lock identities preserved");
+  equal(
+    [successor.localCompile, successor.localCargo, successor.actions, successor.pushed],
+    [false, false, false, false],
+    "Successor source receipt grants no compiled or campaign credit",
+  );
+  equal(
+    row.sourcePaths,
+    [
+      ...array(original.paths, "historical source paths"),
+      { file: successor.file, sha256: successor.afterSha256, lines: 500 },
+    ],
+    "Historical leaves plus the one current baseline fixture",
+  );
+  equal(
+    [successor.file, successor.before, successor.after],
+    [
+      "davinci/vize_l1/tests/surface_fidelity.rs",
+      "    let cases: [(&str, &str, &[&str], &str, &[&str]); 4] = [\n",
+      "    type StructureCase<'a> = (&'a str, &'a str, &'a [&'a str], &'a str, &'a [&'a str]);\n" +
+        "    let cases: [StructureCase<'_>; 4] = [\n",
+    ],
+    "Only the local five-field alias transports the same four rows",
+  );
+  const inverse = record(row.inverse, "current inverse"),
+    fullInverse = record(successor.fullInverse, "successor inverse");
+  equal(
+    [inverse.target, inverse.tree, inverse.argv, inverse.sha256],
+    [fullInverse.target, fullInverse.tree, fullInverse.argv, fullInverse.sha256],
+    "Current canonical inverse is separately bound to the successor",
   );
   equal(row.runtimeNames, original.requiredRuntimeNames, "All exact owning runtime names");
   equal(row.runtimeCounts, original.requiredRuntimeCounts, "Owning runtime partition");

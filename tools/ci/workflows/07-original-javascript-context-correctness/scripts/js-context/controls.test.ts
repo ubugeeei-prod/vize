@@ -10,13 +10,14 @@ import { here, plan, requireReviewed, verifyDocumentation } from "./protocol.ts"
 import {
   copyLinkedElf,
   linkedElf,
+  positiveLinkRecipe,
   requireNativeLinkInputs,
   retainNativeLinkInputs,
   validatePositiveExecution,
 } from "./linked.ts";
 import { prepareEvidenceDirectory } from "./evidence-directory.ts";
 import { sourceState } from "./source-state.ts";
-import { parse, record, utf8 } from "./values.ts";
+import { array, parse, record, utf8 } from "./values.ts";
 const raw: unknown = JSON.parse(readFileSync(join(here, "protocol.json"), "utf8"));
 function clone(): Record<string, unknown> {
   return record(structuredClone(raw), "fixture plan");
@@ -25,6 +26,7 @@ test("exact frozen27 runtime and seven paired documentation controls are bound",
   const selected = plan();
   assert.equal(selected.runtimeNames.length, 27);
   assert.equal(selected.cases.length, 7);
+  positiveLinkRecipe(selected.raw.positiveLinkRecipeSha256);
   verifyDocumentation(join(here, "../../../../../.."), selected.cases);
   assert.equal(typeof selected.reviewed, "boolean");
 });
@@ -41,6 +43,18 @@ test("missing duplicate foreign runtime names and incorrect negative target caus
     },
     (row: Record<string, unknown>) => {
       row.runtimeCounts = { total: 26 };
+    },
+    (row: Record<string, unknown>) => {
+      row.sourceSuccessorSha256 = "0".repeat(64);
+    },
+    (row: Record<string, unknown>) => {
+      row.sourcePaths = array(row.sourcePaths, "source paths").slice(0, 13);
+    },
+    (row: Record<string, unknown>) => {
+      row.locks = [];
+    },
+    (row: Record<string, unknown>) => {
+      record(row.inverse, "inverse").sha256 = "0".repeat(64);
     },
   ]) {
     const row = clone();
