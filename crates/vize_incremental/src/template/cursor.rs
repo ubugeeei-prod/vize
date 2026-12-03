@@ -6,12 +6,15 @@
 use super::{TemplateProducts, TemplateRead, TemplateReadError, TemplateRefusal};
 use std::sync::{Arc, Weak};
 use vize_l0::{
-    SourceFrameError, SourceRoot, Span, String,
+    Allocator, SourceFrameError, SourceRoot, Span, String,
     config::{VueDialect, VueVersion},
     pass::PassObserver,
 };
 use vize_l1::{
-    container::{Vue, vue::DescriptorOptions},
+    container::{
+        Vue,
+        vue::{CheckedTemplateBlock, DescriptorOptions},
+    },
     markup::parse_with_options,
 };
 use vize_l1_to_l2::lower::{LegacyCaps, LowerPolicy, lower_with_caps_and_comment_policy};
@@ -110,33 +113,9 @@ impl TemplateDocument {
         };
         let block = selected.block();
         let source = block.source();
-        // Descriptor, L1 body and lowering share an arena on a content edit.
-        let mut compute = || {
-            let (tree, errors) = parse_with_options(&arena, source, selected.surface_options());
-            let mut lowered = lower_with_caps_and_comment_policy::<vize_l2::provenance::NoProvenance>(
-                &arena,
-                &tree,
-                &errors,
-                LegacyCaps::VUE3,
-                LowerPolicy::compile(false),
-                &[],
-                None,
-            );
-            let analysis = analyze(
-                &lowered.artifact.root,
-                lowered.op_count,
-                &mut lowered.artifact.provenance,
-                observer,
-            )
-            .map_err(TemplateReadError::Pass)?;
-            Ok::<_, TemplateReadError>(TemplateProducts {
-                analysis,
-                diagnostics: lowered.diagnostics,
-            })
-        };
         if let Ok(Some(entry)) = &mut self.selected {
             if entry.source.as_str() != source {
-                let products = compute()?;
+                let products = compute_products(&arena, selected, observer)?;
                 entry.source.clear();
                 entry.source.push_str(source);
                 entry.products = products;
@@ -148,9 +127,41 @@ impl TemplateDocument {
                 source: String::from(source),
                 content: block.span(),
                 opening: selected.open_tag(),
-                products: compute()?,
+                products: compute_products(&arena, selected, observer)?,
             }));
         }
         Ok(())
     }
+}
+
+// Descriptor, L1 body and lowering still share the admitted source and arena.
+// Keep their scratch frame out of equal-body and source-frame-only refreshes.
+#[inline(never)]
+fn compute_products(
+    arena: &Allocator,
+    selected: CheckedTemplateBlock<'_, '_>,
+    observer: &mut impl PassObserver,
+) -> Result<TemplateProducts, TemplateReadError> {
+    let source = selected.block().source();
+    let (tree, errors) = parse_with_options(arena, source, selected.surface_options());
+    let mut lowered = lower_with_caps_and_comment_policy::<vize_l2::provenance::NoProvenance>(
+        arena,
+        &tree,
+        &errors,
+        LegacyCaps::VUE3,
+        LowerPolicy::compile(false),
+        &[],
+        None,
+    );
+    let analysis = analyze(
+        &lowered.artifact.root,
+        lowered.op_count,
+        &mut lowered.artifact.provenance,
+        observer,
+    )
+    .map_err(TemplateReadError::Pass)?;
+    Ok(TemplateProducts {
+        analysis,
+        diagnostics: lowered.diagnostics,
+    })
 }
