@@ -93,7 +93,18 @@ fn trailing_line_comments_preserve_runtime_props() {
                 };
                 let compile = |source: &str| {
                     let descriptor = parse_sfc(source, options.parse.clone()).unwrap();
-                    let result = crate::compile_sfc(&descriptor, options.clone()).unwrap();
+                    let result = compile_sfc_for_adapter_with_project(
+                        &descriptor,
+                        options.clone(),
+                        Default::default(),
+                        Default::default(),
+                        Default::default(),
+                        SfcScriptOutputMode::SeparateTemplate,
+                        Default::default(),
+                        false,
+                        None,
+                    )
+                    .unwrap();
                     assert!(result.errors.is_empty(), "{:?}", result.errors);
                     assert!(result.warnings.is_empty(), "{:?}", result.warnings);
                     result.code
