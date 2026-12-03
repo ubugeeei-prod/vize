@@ -115,6 +115,10 @@ fn classic_map_helper_bindings_preserve_previously_accepted_public_modules() {
         "function unrelated(_createElementVNode) { return _createElementVNode; }",
         r"const \u005fcreateElementVNode = 1;",
         r"function unrelated(\u005fcreateElementVNode) { return \u005fcreateElementVNode; }",
+        "const probe = () => _createElementVNode;",
+        r"const probe = () => \u005fcreateElementVNode;",
+        "const probe = () => eval('typeof _createElementVNode');",
+        "const probe = () => (eval)('typeof _createElementVNode');",
     ] {
         let source = vize_l0::cstr!(
             "{prefix} const rows = [1]; const App = () => <ul>{{rows.map(function(value) {{ return <li title={{this.x}}/>; }})}}</ul>;"

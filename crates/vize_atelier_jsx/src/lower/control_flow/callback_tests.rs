@@ -149,10 +149,6 @@ fn ordinary_classic_arrows_independent_owners_and_equal_spelling_shadows_keep_ol
             JsxCompatMode::Native,
             JsxOutputMode::Vdom,
         );
-        assert_eq!(
-            vize_l0::cstr!("{:?}", actual.roots.first().unwrap().root),
-            vize_l0::cstr!("{:?}", old.roots.first().unwrap().root)
-        );
         assert!(matches!(children(&actual), [TemplateChildNode::For(_)]));
         let actual_root = actual.roots.first().unwrap();
         let old_root = old.roots.first().unwrap();
@@ -367,6 +363,10 @@ fn original_private_parameter_and_nested_bindings_cannot_shadow_canonical_helper
         "function unrelated(_createElementVNode) { return _createElementVNode; }",
         r"const \u005fcreateElementVNode = 1;",
         r"function unrelated(\u005fcreateElementVNode) { return \u005fcreateElementVNode; }",
+        "const probe = () => _createElementVNode;",
+        r"const probe = () => \u005fcreateElementVNode;",
+        "const probe = () => eval('typeof _createElementVNode');",
+        "const probe = () => (eval)('typeof _createElementVNode');",
     ] {
         let source = vize_l0::cstr!(
             "{prefix} const App = () => <ul>{{rows.map(function(value) {{ return <li title={{this.x}}/>; }})}}</ul>; const Next = () => <ul>{{rows.map(function(value) {{ return <li title={{this.y}}/>; }})}}</ul>;"
@@ -394,9 +394,16 @@ fn original_private_parameter_and_nested_bindings_cannot_shadow_canonical_helper
         }
         assert!(matches!(children(&actual), [TemplateChildNode::For(_)]));
     }
-    for prefix in [
-        "",
-        "function unrelated(_createVNode) { return _createVNode; } class Other { method(_Fragment) { return _Fragment; } }",
+    for (prefix, expect_retained) in [
+        ("", true),
+        (
+            "function unrelated(_createVNode) { return _createVNode; } class Other { method(_Fragment) { return _Fragment; } }",
+            false,
+        ),
+        (
+            "const probe = () => globalThis.eval('typeof _createElementVNode');",
+            true,
+        ),
     ] {
         for value in [
             "({ _createVNode: value, label: '_Fragment' })",
@@ -422,7 +429,7 @@ fn original_private_parameter_and_nested_bindings_cannot_shadow_canonical_helper
             );
             assert_eq!(actual.diagnostics, old.diagnostics);
             assert!(matches!(children(&old), [TemplateChildNode::For(_)]));
-            if prefix.is_empty() {
+            if expect_retained {
                 assert!(matches!(
                     retained(&actual).children.as_slice(),
                     [

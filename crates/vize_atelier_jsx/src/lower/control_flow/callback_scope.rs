@@ -64,14 +64,20 @@ pub(super) fn helper_binding_collision(function: &Function<'_>, scopes: &Scoping
     bindings.collision
 }
 
-/// The existing module assembler rejects helper collisions in every authored
-/// scope. The caller caches this original-Scoping query once per lowerer.
+/// Preserve the prior helper namespace when authored bindings, free names or
+/// direct eval could observe an introduced import. Cached once per lowerer.
 pub(super) fn module_helper_binding_collision(scopes: &Scoping) -> bool {
-    scopes.iter_bindings().any(|(_, bindings)| {
-        bindings.values().any(|symbol| {
-            vize_atelier_core::codegen::is_runtime_helper_alias(scopes.symbol_name(*symbol))
+    let alias = vize_atelier_core::codegen::is_runtime_helper_alias;
+    scopes.root_scope_flags().contains_direct_eval()
+        || scopes
+            .root_unresolved_references()
+            .keys()
+            .any(|name| alias(name.as_str()))
+        || scopes.iter_bindings().any(|(_, bindings)| {
+            bindings
+                .values()
+                .any(|symbol| alias(scopes.symbol_name(*symbol)))
         })
-    })
 }
 
 struct HelperBindings<'s> {
