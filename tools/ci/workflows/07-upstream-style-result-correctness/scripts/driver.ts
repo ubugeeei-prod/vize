@@ -1,0 +1,308 @@
+import assert from "node:assert/strict";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { metadataCounts, validateMetadata, verifyCreusot } from "./literal-style-creusot.ts";
+import { withFinalSource } from "./literal-style-final-source.ts";
+import {
+  array,
+  decode,
+  json,
+  keys,
+  object,
+  parse,
+  run,
+  sha,
+  string,
+  writeJson,
+  type Json,
+} from "./literal-style-io.ts";
+import {
+  bundleSha256,
+  captureArgs,
+  dataPrefix,
+  docArgs,
+  docNames,
+  inputsSha256,
+  nodeVersion,
+  planned,
+  project,
+  runtimeArgs,
+  runtimeTests,
+} from "./protocol.ts";
+import { cases } from "./inputs.ts";
+import { helperGuard, sourceGuard, verifyLocks } from "./source-guard.ts";
+import { registryContext } from "./registry-context.ts";
+import { hostedReference } from "./reference-contract.ts";
+import { compareNative } from "./native-comparison.ts";
+import { docSummary, selectedSummary } from "./runtime-summary.ts";
+
+async function execute(source: string, artifacts: string): Promise<Json> {
+  const sourceState = sourceGuard(source, artifacts);
+  const helpers = helperGuard(source, artifacts);
+  const bundleRaw = readFileSync(join(source, dataPrefix, "bundle.json"));
+  const inputRaw = readFileSync(join(source, dataPrefix, "inputs.json"));
+  writeFileSync(join(artifacts, "frozen-bundle.bin"), bundleRaw);
+  writeFileSync(join(artifacts, "frozen-inputs.bin"), inputRaw);
+  assert.equal(sha(bundleRaw), bundleSha256);
+  assert.equal(sha(inputRaw), inputsSha256);
+  const bundle = object(parse(bundleRaw), "whole frozen independent reference");
+  assert.equal(bundle.schema, "vize-independent-upstream-result-reference-v1");
+  assert.deepEqual(
+    [bundle.referenceCases, bundle.compiledCases, bundle.domainErrorCases],
+    [36, 32, 4],
+  );
+  assert.equal(bundle.producerExecuted, false);
+  assert.equal(bundle.rustBuild, false);
+  assert.equal(
+    bundle.firstB13Sha256Unchanged,
+    "b13b54fc155ec21ca723a314f831a865dd4394f39770bdce163795c753e4f94b",
+  );
+  const firstB13 = run(
+    "git",
+    [
+      "show",
+      "992bc2d4ae28e14e80386ef10376901d6ec4ce93:crates/vize_atelier_sfc/tests/preprocessor_products/reference/bundle.json",
+    ],
+    source,
+    artifacts,
+    "original-b13",
+  );
+  assert.equal(sha(firstB13), bundle.firstB13Sha256Unchanged);
+  const input = cases(parse(inputRaw));
+  const rows = array(bundle.rows, "all frozen reference rows");
+  assert.equal(rows.length, 36);
+  const folder = dirname(fileURLToPath(import.meta.url));
+  const providerControls = decode(
+    run(
+      process.execPath,
+      [
+        "--test",
+        "--test-reporter=tap",
+        join(source, "crates/vize/src/upstream_style/provider.test.ts"),
+      ],
+      source,
+      artifacts,
+      "provider-node-controls",
+      { ...process.env, VIZE_UPSTREAM_ENTRY_CONTROLS: join(artifacts, "entry-controls") },
+      { childTimeoutMs: 30000 },
+    ),
+  );
+  for (const line of ["# tests 4", "# pass 4", "# fail 0", "# skipped 0"])
+    assert(providerControls.split("\n").includes(line));
+  const guards = decode(
+    run(
+      process.execPath,
+      ["--test", "--test-reporter=tap", join(folder, "protocol.test.ts")],
+      source,
+      artifacts,
+      "controller-controls",
+      { ...process.env, VIZE_UPSTREAM_PROTOCOL_SOURCE: source },
+      { childTimeoutMs: 30000 },
+    ),
+  );
+  for (const line of ["# tests 4", "# pass 4", "# fail 0", "# skipped 0"])
+    assert(guards.split("\n").includes(line));
+  const standard = verifyCreusot(source, artifacts);
+  const env = {
+    ...process.env,
+    CARGO_TARGET_DIR: join(artifacts, "target"),
+    TMPDIR: join(artifacts, "temporary"),
+    VIZE_UPSTREAM_NODE: process.execPath,
+  };
+  mkdirSync(env.TMPDIR, { recursive: true });
+  const graphs: Json[] = [];
+  for (const [lock, count] of Object.entries(metadataCounts)) {
+    const manifest = lock.replace(/Cargo\.lock$/, "Cargo.toml");
+    const patch =
+      lock === "tests/formal/creusot/Cargo.lock"
+        ? ["--config", "patch.crates-io.creusot-std.path=" + JSON.stringify(standard)]
+        : [];
+    const raw = run(
+      "cargo",
+      [...patch, "metadata", "--locked", "--format-version", "1", "--manifest-path", manifest],
+      source,
+      artifacts,
+      "metadata-" + manifest.replaceAll("/", "-"),
+      env,
+    );
+    graphs.push({
+      lock,
+      metadata: validateMetadata(parse(raw), count, patch.length === 0 ? undefined : standard),
+    });
+  }
+  verifyLocks(source);
+  const installation = await registryContext(source, artifacts, bundle);
+  assert(
+    !existsSync(project),
+    "one fresh controlled project; no cleanup or overwrite of old evidence",
+  );
+  mkdirSync(project, { recursive: true });
+  symlinkSync(join(installation, "node_modules"), join(project, "node_modules"), "dir");
+  for (const row of input) {
+    const directory = join(project, row.id);
+    mkdirSync(directory, { recursive: true });
+    writeFileSync(join(directory, row.fileName), row.source);
+    for (const [name, body] of Object.entries(row.dependencies))
+      writeFileSync(join(directory, name), body);
+  }
+  const context = {
+    installation: realpathSync(installation),
+    physicalProject: realpathSync(project),
+  };
+  const references: Json[] = [];
+  const providers: Json[] = [];
+  for (const [index, row] of input.entries()) {
+    const raw = run(
+      process.execPath,
+      [
+        join(folder, "reference-worker.ts"),
+        join(source, dataPrefix, "inputs.json"),
+        installation,
+        project,
+        row.id,
+      ],
+      source,
+      artifacts,
+      "reference-" + row.id,
+      env,
+      { childTimeoutMs: 15000 },
+    );
+    const response = keys(parse(raw), ["provider", "row"], "whole independent runtime response");
+    const expected = hostedReference(rows[index], row, context);
+    assert.deepEqual(response.row, expected, "full frozen-to-hosted independent output");
+    const provider = keys(
+      response.provider,
+      ["package", "resolvedEntry", "reportedVersion"],
+      "actual independent provider identity",
+    );
+    assert.equal(
+      provider.package,
+      row.language === "scss" || row.language === "sass" ? "sass" : row.language,
+    );
+    assert(
+      string(provider.resolvedEntry, "actual module entry").startsWith(
+        context.installation + "/node_modules/",
+      ),
+    );
+    const expectedRow = object(expected, "whole expected independent row");
+    const stderr = readFileSync(join(artifacts, "reference-" + row.id + ".stderr.bin"));
+    if (expectedRow.kind === "compiled") assert.equal(stderr.length, 0);
+    else {
+      const error = object(expectedRow.error, "full independent domain diagnostic");
+      assert.equal(
+        decode(stderr),
+        string(error.text, "native error") +
+          "\n" +
+          (error.stack === null ? "" : string(error.stack, "whole stack") + "\n") +
+          string(error.rawInspection, "full native inspection") +
+          "\n",
+      );
+    }
+    references.push(json(response.row));
+    providers.push(json(provider));
+  }
+  writeJson(join(artifacts, "hosted-independent-reference.json"), {
+    context,
+    references,
+    providers,
+    frozenBundleSha256: bundleSha256,
+  });
+  const runtime = selectedSummary(
+    run("cargo", runtimeArgs, source, artifacts, "runtime-tests", env),
+    runtimeTests,
+  );
+  const docs = docSummary(
+    run("cargo", docArgs, source, artifacts, "public-doc-tests", env),
+    docNames,
+  );
+  const capture = join(artifacts, "native-capture.json");
+  let producerError: unknown = null;
+  let nativeRaw: Buffer | undefined;
+  try {
+    run(
+      "cargo",
+      [
+        ...captureArgs,
+        "--",
+        join(source, dataPrefix, "inputs.json"),
+        project,
+        capture,
+        process.execPath,
+      ],
+      source,
+      artifacts,
+      "native-capture",
+      env,
+      { childTimeoutMs: 600000 },
+    );
+  } catch (error: unknown) {
+    producerError = error;
+  } finally {
+    try {
+      nativeRaw = readFileSync(capture);
+      writeFileSync(join(artifacts, "native-capture.raw.json"), nativeRaw);
+      writeJson(join(artifacts, "native-capture.file.json"), {
+        bytes: nativeRaw.length,
+        sha256: sha(nativeRaw),
+        producerStatusFile: "native-capture.status.json",
+        producerErrorPreserved: producerError !== null,
+      });
+    } catch (error: unknown) {
+      writeJson(join(artifacts, "native-capture.file.json"), {
+        absentOrUnreadable: true,
+        error: error instanceof Error ? error.message : String(error),
+        producerErrorPreserved: producerError !== null,
+      });
+    }
+  }
+  if (producerError !== null) throw producerError;
+  assert(nativeRaw !== undefined, "successful producer must provide a complete retained capture");
+  const comparison = compareNative(parse(nativeRaw), input, references, providers);
+  return {
+    schema: "vize-upstream-style-result-correctness-v1",
+    source: sourceState,
+    helpers,
+    frozenBundleSha256: bundleSha256,
+    graphs,
+    referenceRows: 36,
+    runtime,
+    docs,
+    comparison,
+    pureProviderNodeControls: 4,
+    controllerControls: 4,
+    planned: json(planned),
+    finalSourceStateFile: "final-source-state.json",
+    firstB13Unchanged: true,
+    universalDescendantClaim: false,
+    normalRepositoryCiQualified: false,
+    defaultActivation: false,
+    performanceQualified: false,
+    allProductInputGatesComplete: false,
+  };
+}
+async function main(): Promise<void> {
+  assert.equal(process.version, nodeVersion);
+  const [sourceArg, artifactArg] = process.argv.slice(2);
+  assert(
+    sourceArg !== undefined &&
+      artifactArg !== undefined &&
+      process.env.VIZE_LITERAL_WORK_DEADLINE_MS !== undefined,
+  );
+  const source = resolve(sourceArg);
+  const artifacts = resolve(artifactArg);
+  mkdirSync(artifacts, { recursive: true });
+  const result = await withFinalSource(() => execute(source, artifacts), source, artifacts, {
+    sourceSha: process.env.VIZE_UPSTREAM_RESULT_SOURCE_SHA ?? "",
+    sourceTree: process.env.VIZE_UPSTREAM_RESULT_SOURCE_TREE ?? "",
+  });
+  writeJson(join(artifacts, "result.json"), result);
+}
+if (import.meta.main) await main();

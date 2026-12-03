@@ -1,0 +1,15 @@
+{
+  "name": "vize-literal-style-references",
+  "private": true,
+  "version": "1.0.0",
+  "engines": {
+    "node": "24.14.0"
+  },
+  "dependencies": {
+    "sass": "1.108.1",
+    "less": "4.2.0",
+    "stylus": "0.64.0",
+    "postcss": "8.5.6",
+    "@jridgewell/sourcemap-codec": "1.6.0"
+  }
+}

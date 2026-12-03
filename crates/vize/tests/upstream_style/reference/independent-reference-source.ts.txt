@@ -1,0 +1,208 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { inspect } from "node:util";
+import { referenceCases } from "/private/tmp/vize-upstream-result-reference-fixtures-20261203.ts";
+import { verifyInstallation } from "/private/tmp/vize-style-frontend-producer-20261203/tools/ci/workflows/07-literal-style-input-correctness/scripts/literal-style-reference.ts";
+import { pins } from "/private/tmp/vize-style-frontend-producer-20261203/tools/ci/workflows/07-literal-style-input-correctness/scripts/literal-style-pins.ts";
+import { array, call, json, object, parse, run, sha, string, writeJson, type Json } from "/private/tmp/vize-original-preprocessor-inputs-20261203/tools/ci/workflows/07-upstream-style-input-correctness/scripts/literal-style-io.ts";
+
+const installation = "/private/tmp/vize-upstream-result-map-references-20261203";
+const root = "/private/tmp/vize-upstream-result-reference-bundle-20261203-03";
+const project = "/tmp/vize-upstream-result-reference-project-20261203-03";
+const lockSha = "64b27c8f414239bbdc6d34261a27b113b335535c34d1afcb8fefe0726bc984ee";
+function read(value: unknown, name: string): unknown {
+  if (value === null || (typeof value !== "object" && typeof value !== "function")) return undefined;
+  const result: unknown = Reflect.get(value, name);
+  return result;
+}
+function optional(value: unknown): string | null {
+  return value === null || value === undefined ? null : string(value, "provider string");
+}
+// Independent native-value AST: it neither imports the producer nor uses its
+// mixed JSON/$native representation. Every array index and property is explicit.
+function nativeSnapshot(value: unknown): Json {
+  switch (typeof value) {
+    case "undefined": return { kind: "undefined" };
+    case "string": return { kind: "string", text: value };
+    case "boolean": return { kind: "boolean", value };
+    case "number": {
+      if (Number.isNaN(value)) return { kind: "nan" };
+      if (value === Infinity) return { kind: "positive-infinity" };
+      if (value === -Infinity) return { kind: "negative-infinity" };
+      return { kind: "number", value };
+    }
+    case "object": {
+      if (value === null) return { kind: "null" };
+      if (Array.isArray(value)) {
+        const entries: Json[] = [];
+        for (let index = 0; index < value.length; index++) entries.push({ index, present: Object.hasOwn(value, index), native: nativeSnapshot(value[index]) });
+        return { kind: "array", entries };
+      }
+      const fields: Json[] = [];
+      for (const key of Object.getOwnPropertyNames(value)) fields.push({ key, native: nativeSnapshot(read(value, key)) });
+      return { kind: "object", fields };
+    }
+    default: throw new Error("Unsupported native diagnostic primitive");
+  }
+}
+function edgeControls(): Json {
+  const values = [undefined, NaN, Infinity, -Infinity, "undefined", "NaN", null];
+  const snapshot = object(nativeSnapshot(values), "independent edge AST");
+  assert.deepEqual(snapshot, { kind: "array", entries: [
+    { index: 0, present: true, native: { kind: "undefined" } },
+    { index: 1, present: true, native: { kind: "nan" } },
+    { index: 2, present: true, native: { kind: "positive-infinity" } },
+    { index: 3, present: true, native: { kind: "negative-infinity" } },
+    { index: 4, present: true, native: { kind: "string", text: "undefined" } },
+    { index: 5, present: true, native: { kind: "string", text: "NaN" } },
+    { index: 6, present: true, native: { kind: "null" } },
+  ] });
+  assert.deepEqual(nativeSnapshot({ present: undefined }), { kind: "object", fields: [{ key: "present", native: { kind: "undefined" } }] });
+  assert.deepEqual(nativeSnapshot({}), { kind: "object", fields: [] });
+  assert.throws(() => nativeSnapshot(Symbol("unsupported")), /Unsupported native diagnostic primitive/);
+  return { scalarArraySlots: true, presentUndefinedDistinctFromAbsent: true, unsupportedPrimitiveRefuses: true, producerImportedOrExecuted: false };
+}
+function errorRecord(error: unknown): Json {
+  const text = String(error);
+  const stack = optional(read(error, "stack"));
+  const rawInspection = inspect(error, { colors: false, depth: null, maxArrayLength: null, maxStringLength: null, getters: false });
+  process.stderr.write(text + "\n");
+  if (stack !== null) process.stderr.write(stack + "\n");
+  process.stderr.write(rawInspection + "\n");
+  const native: Record<string, Json> = {};
+  for (const key of ["type", "filename", "line", "column", "index", "callLine", "callExtract", "extract", "sassMessage", "sassStack", "lineno", "input"]) {
+    const value = read(error, key);
+    if (error !== null && (typeof error === "object" || typeof error === "function") && Reflect.has(error, key)) native[key] = nativeSnapshot(value);
+  }
+  const span = read(error, "span");
+  if (span !== undefined && span !== null) {
+    const location = (value: unknown): Json => value === undefined || value === null ? null : json({ offset: read(value, "offset"), line: read(value, "line"), column: read(value, "column") });
+    const url = read(span, "url");
+    native.span = { text: optional(read(span, "text")), url: url instanceof URL ? url.href : optional(url), start: location(read(span, "start")), end: location(read(span, "end")) };
+  }
+  return {
+    text, message: optional(read(error, "message")), name: optional(read(error, "name")),
+    stack, rawInspection, publicNativeFields: native,
+    ownPropertyNames: error !== null && typeof error === "object" ? Object.getOwnPropertyNames(error) : [],
+    stackNormalization: "none; full raw caller frames retained and not yet producer-qualified",
+  };
+}
+async function reference(id: string): Promise<Json> {
+  const row = referenceCases.find(row => row.id === id);
+  assert(row !== undefined);
+  const directory = join(project, id);
+  const file = join(directory, row.fileName);
+  assert.deepEqual(readFileSync(file), Buffer.from(row.source));
+  for (const [path, body] of Object.entries(row.dependencies)) assert.deepEqual(readFileSync(join(directory, path)), Buffer.from(body));
+  const require = verifyInstallation(installation);
+  const name = row.language === "scss" || row.language === "sass" ? "sass" : row.language;
+  const tool: unknown = require(name);
+  let result: unknown;
+  let renderer: unknown;
+  try {
+    if (name === "sass") result = call(tool, "compileString", [row.body, { syntax: row.language === "sass" ? "indented" : "scss", url: pathToFileURL(file), loadPaths: [directory], sourceMap: true, sourceMapIncludeSources: true }]);
+    else if (name === "less") result = await call(tool, "render", [row.body, { filename: file, paths: [directory], sourceMap: { outputSourceFiles: true, sourceMapBasepath: directory } }]);
+    else {
+      assert(typeof tool === "function");
+      const created: unknown = Reflect.apply(tool, undefined, [row.body]);
+      renderer = call(created, "set", ["filename", file]);
+      renderer = call(renderer, "include", [directory]);
+      renderer = call(renderer, "set", ["sourcemap", { inline: false, comment: false, basePath: directory }]);
+      result = call(renderer, "render", []);
+    }
+  } catch (error: unknown) {
+    return { kind: "error", caseId: id, file, language: row.language, body: row.body, error: errorRecord(error) };
+  }
+  let css: string;
+  let map: unknown;
+  let dependencies: Json;
+  if (name === "sass") {
+    const output = object(result, "actual Sass output");
+    css = string(output.css, "complete Sass CSS"); map = output.sourceMap;
+    dependencies = array(output.loadedUrls, "actual Sass URLs").map(url => { assert(url instanceof URL); return url.href; });
+  } else if (name === "less") {
+    const output = object(result, "actual Less output");
+    css = string(output.css, "complete Less CSS"); map = output.map;
+    dependencies = array(output.imports, "actual Less imports").map(path => string(path, "actual import"));
+  } else {
+    css = string(result, "complete Stylus CSS"); map = read(renderer, "sourcemap"); dependencies = null;
+  }
+  const rawMap = map === undefined || map === null ? null : typeof map === "string" ? map : JSON.stringify(map);
+  assert(rawMap !== undefined);
+  const parsedMap = rawMap === null ? null : parse(Buffer.from(rawMap));
+  return { kind: "compiled", caseId: id, file, language: row.language, body: row.body, css, rawMap, parsedMap: json(parsedMap), reportedDependencies: dependencies };
+}
+async function freeze(): Promise<void> {
+  assert.equal(process.version, "v24.14.0");
+  assert(!existsSync(join(root, "bundle.json")), "An existing frozen bundle must never be overwritten");
+  const require = verifyInstallation(installation);
+  const optionalSourceMap: unknown = require("source-map/package.json");
+  assert.equal(object(optionalSourceMap, "actual map capability").version, "0.6.1");
+  assert.equal(sha(readFileSync(join(installation, "package-lock.json"))), lockSha);
+  const optionalArchive = readFileSync("/private/tmp/vize-upstream-result-map-reference-context-20261203/source-map-0.6.1.tgz");
+  const optionalIntegrity = "sha512-" + createHash("sha512").update(optionalArchive).digest("base64");
+  assert.equal(optionalIntegrity, "sha512-UjgapumWlbMhkBgzT7Ykc5YXUT46F0iKu8SGXq0bcwP5dz/h0Plj6enJqjz1Zbq2l5WaqYnrVbwWOWMyF3F47g==");
+  const first = readFileSync("/private/tmp/vize-style-frontend-producer-20261203/crates/vize_atelier_sfc/tests/preprocessor_products/reference/bundle.json");
+  assert.equal(sha(first), "b13b54fc155ec21ca723a314f831a865dd4394f39770bdce163795c753e4f94b");
+  const archiveProof = pins.map(pin => {
+    const name = pin.name.replaceAll("/", "_").replaceAll("@", "");
+    const raw = readFileSync(`/private/tmp/vize-literal-final-run-audit-20261203/files/archives/${name}-${pin.version}.tgz`);
+    assert.equal("sha512-" + createHash("sha512").update(raw).digest("base64"), pin.integrity);
+    return { ...pin, bytes: raw.length, sha256: sha(raw) };
+  });
+  mkdirSync(root, { recursive: true });
+  writeJson(join(root, "independent-edge-controls.json"), edgeControls());
+  const invoked = process.argv[1]; assert(invoked !== undefined);
+  const script = resolve(invoked);
+  writeFileSync(join(root, "reference-source.ts"), readFileSync(script));
+  writeFileSync(join(root, "fixture-source.ts"), readFileSync("/private/tmp/vize-upstream-result-reference-fixtures-20261203.ts"));
+  writeJson(join(root, "inputs.json"), json(referenceCases));
+  const deadline = Date.now() + 120000;
+  writeJson(join(root, "started.json"), { schema: "vize-independent-upstream-reference-started-v1", deadline, sourceSha256: sha(readFileSync(script)), fixturesSha256: sha(readFileSync(join(root, "inputs.json"))), producerExecuted: false, rustBuild: false });
+  const rows: Json[] = [];
+  for (const row of referenceCases) {
+    const directory = join(project, row.id);
+    mkdirSync(directory, { recursive: true });
+    writeFileSync(join(directory, row.fileName), row.source);
+    for (const [path, body] of Object.entries(row.dependencies)) {
+      assert(/^[a-z.]+$/.test(path));
+      writeFileSync(join(directory, path), body);
+    }
+    const bytes = run(process.execPath, [script, "--case", row.id], project, root, row.id, process.env, { absoluteDeadlineMs: deadline, childTimeoutMs: 10000 });
+    const actual = object(parse(bytes), "actual independent reference");
+    assert.equal(actual.kind, row.expected, row.id);
+    assert.equal(actual.caseId, row.id);
+    assert.equal(actual.file, join(directory, row.fileName));
+    assert.equal(actual.language, row.language);
+    assert.equal(actual.body, row.body);
+    rows.push(json(actual));
+  }
+  assert.equal(rows.length, 36);
+  const bundle = {
+    schema: "vize-independent-upstream-result-reference-v1", node: process.version,
+    pins: json(pins), packageLockSha256: lockSha, archiveProof, firstB13Sha256Unchanged: sha(first),
+    sourceMapCapability: { name: "source-map", version: "0.6.1", integrity: optionalIntegrity, tarballSha256: sha(optionalArchive), tarballBytes: optionalArchive.length, suppliedFromExistingLockedOptionalEntry: true, installedWithOptionalDependencies: true },
+    firstFailedReferenceAttempt: { path: "/private/tmp/vize-upstream-result-reference-bundle-20261203", frozenBundleProduced: false, firstFailure: "canonical-less-0: required optional source-map was absent", failurePreserved: true },
+    secondFailedReferenceAttempt: { path: "/private/tmp/vize-upstream-result-reference-bundle-20261203-02", frozenBundleProduced: false, firstFailure: "error-less: undefined native extract slots were not JSON values", failurePreserved: true },
+    diagnosticNativeRepresentation: "independent per-type AST; undefined/nonfinite values are not ordinary JSON scalars",
+    fixtureSha256: sha(readFileSync(join(root, "inputs.json"))), referenceSourceSha256: sha(readFileSync(script)),
+    referenceCases: 36, compiledCases: 32, domainErrorCases: 4, providerDialects: ["scss", "sass", "less", "stylus"],
+    rows, fullCssAndRawMapsRetained: true, fullDomainErrorTextAndUnmodifiedStacksRetained: true,
+    independentReferenceOnly: true, producerExecuted: false, rustBuild: false,
+    producerStackComparisonQualified: false, mapCompositionQualified: false, defaultActivation: false, performanceQualified: false,
+  };
+  writeJson(join(root, "bundle.json"), bundle);
+  writeFileSync(join(root, "bundle.sha256"), sha(readFileSync(join(root, "bundle.json"))) + "\n");
+  process.stdout.write(`${root}/bundle.json\n`);
+}
+if (process.argv[2] === "--edge") {
+  process.stdout.write(JSON.stringify(edgeControls()));
+} else if (process.argv[2] === "--case") {
+  const id = process.argv[3]; assert(id !== undefined);
+  reference(id).then(row => process.stdout.write(JSON.stringify(row))).catch((error: unknown) => { process.stderr.write(String(error)); process.exitCode = 1; });
+} else {
+  freeze().catch((error: unknown) => { process.stderr.write(error instanceof Error ? error.stack ?? error.message : String(error)); process.exitCode = 1; });
+}

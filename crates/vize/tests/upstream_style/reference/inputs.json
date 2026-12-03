@@ -1,0 +1,370 @@
+[
+  {
+    "id": "canonical-scss-0",
+    "language": "scss",
+    "rawLanguage": "scss",
+    "fileName": "canonical-scss-0.vue",
+    "body": "$gap: 2px; .card { width: $gap; }",
+    "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='scss' scoped module='theme'>$gap: 2px; .card { width: $gap; }</style>",
+    "expected": "compiled",
+    "dependencies": {}
+  },
+  {
+    "id": "canonical-scss-1",
+    "language": "scss",
+    "rawLanguage": "scss",
+    "fileName": "canonical-scss-1.vue",
+    "body": "@mixin size { width: 2px; } .card { @include size; }",
+    "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='scss' scoped module='theme'>@mixin size { width: 2px; } .card { @include size; }</style>",
+    "expected": "compiled",
+    "dependencies": {}
+  },
+  {
+    "id": "canonical-scss-2",
+    "language": "scss",
+    "rawLanguage": "scss",
+    "fileName": "canonical-scss-2.vue",
+    "body": "$name: card; .#{$name} { width: 2px; }",
+    "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='scss' scoped module='theme'>$name: card; .#{$name} { width: 2px; }</style>",
+    "expected": "compiled",
+    "dependencies": {}
+  },
+  {
+    "id": "canonical-scss-3",
+    "language": "scss",
+    "rawLanguage": "scss",
+    "fileName": "canonical-scss-3.vue",
+    "body": ".card { .child { width: 2px; } }",
+    "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='scss' scoped module='theme'>.card { .child { width: 2px; } }</style>",
+    "expected": "compiled",
+    "dependencies": {}
+  },
+  {
+    "id": "canonical-sass-0",
+    "language": "sass",
+    "rawLanguage": "sass",
+    "fileName": "canonical-sass-0.vue",
+    "body": "$gap: 2px\n.card\n  width: $gap\n",
+    "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='sass' scoped module='theme'>$gap: 2px\n.card\n  width: $gap\n</style>",
+    "expected": "compiled",
+    "dependencies": {}
+  },
+  {
+    "id": "canonical-sass-1",
+    "language": "sass",
+    "rawLanguage": "sass",
+    "fileName": "canonical-sass-1.vue",
+    "body": "=size\n  width: 2px\n.card\n  +size\n",
+    "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='sass' scoped module='theme'>=size\n  width: 2px\n.card\n  +size\n</style>",
+    "expected": "compiled",
+    "dependencies": {}
+  },
+  {
+    "id": "canonical-sass-2",
+    "language": "sass",
+    "rawLanguage": "sass",
+    "fileName": "canonical-sass-2.vue",
+    "body": "$name: card\n.#{$name}\n  width: 2px\n",
+    "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='sass' scoped module='theme'>$name: card\n.#{$name}\n  width: 2px\n</style>",
+    "expected": "compiled",
+    "dependencies": {}
+  },
+  {
+    "id": "canonical-sass-3",
+    "language": "sass",
+    "rawLanguage": "sass",
+    "fileName": "canonical-sass-3.vue",
+    "body": ".card\n  .child\n    width: 2px\n",
+    "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='sass' scoped module='theme'>.card\n  .child\n    width: 2px\n</style>",
+    "expected": "compiled",
+    "dependencies": {}
+  },
+  {
+    "id": "canonical-less-0",
+    "language": "less",
+    "rawLanguage": "less",
+    "fileName": "canonical-less-0.vue",
+    "body": "@gap: 2px; .card { width: @gap; }",
+    "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='less' scoped module='theme'>@gap: 2px; .card { width: @gap; }</style>",
+    "expected": "compiled",
+    "dependencies": {}
+  },
+  {
+    "id": "canonical-less-1",
+    "language": "less",
+    "rawLanguage": "less",
+    "fileName": "canonical-less-1.vue",
+    "body": ".size() { width: 2px; } .card { .size(); }",
+    "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='less' scoped module='theme'>.size() { width: 2px; } .card { .size(); }</style>",
+    "expected": "compiled",
+    "dependencies": {}
+  },
+  {
+    "id": "canonical-less-2",
+    "language": "less",
+    "rawLanguage": "less",
+    "fileName": "canonical-less-2.vue",
+    "body": "@name: card; .@{name} { width: 2px; }",
+    "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='less' scoped module='theme'>@name: card; .@{name} { width: 2px; }</style>",
+    "expected": "compiled",
+    "dependencies": {}
+  },
+  {
+    "id": "canonical-less-3",
+    "language": "less",
+    "rawLanguage": "less",
+    "fileName": "canonical-less-3.vue",
+    "body": ".card { .child { width: 2px; } }",
+    "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='less' scoped module='theme'>.card { .child { width: 2px; } }</style>",
+    "expected": "compiled",
+    "dependencies": {}
+  },
+  {
+    "id": "canonical-stylus-0",
+    "language": "stylus",
+    "rawLanguage": "stylus",
+    "fileName": "canonical-stylus-0.vue",
+    "body": "gap = 2px\n.card\n  width gap\n",
+    "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='stylus' scoped module='theme'>gap = 2px\n.card\n  width gap\n</style>",
+    "expected": "compiled",
+    "dependencies": {}
+  },
+  {
+    "id": "canonical-stylus-1",
+    "language": "stylus",
+    "rawLanguage": "stylus",
+    "fileName": "canonical-stylus-1.vue",
+    "body": "size(n)\n  width n\n.card\n  size(2px)\n",
+    "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='stylus' scoped module='theme'>size(n)\n  width n\n.card\n  size(2px)\n</style>",
+    "expected": "compiled",
+    "dependencies": {}
+  },
+  {
+    "id": "canonical-stylus-2",
+    "language": "stylus",
+    "rawLanguage": "stylus",
+    "fileName": "canonical-stylus-2.vue",
+    "body": "name = 'card'\n.{name}\n  width 2px\n",
+    "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='stylus' scoped module='theme'>name = 'card'\n.{name}\n  width 2px\n</style>",
+    "expected": "compiled",
+    "dependencies": {}
+  },
+  {
+    "id": "canonical-stylus-3",
+    "language": "stylus",
+    "rawLanguage": "stylus",
+    "fileName": "canonical-stylus-3.vue",
+    "body": ".card\n  .child\n    width 2px\n",
+    "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='stylus' scoped module='theme'>.card\n  .child\n    width 2px\n</style>",
+    "expected": "compiled",
+    "dependencies": {}
+  },
+  {
+    "id": "alias-scss",
+    "language": "scss",
+    "rawLanguage": "SCSS",
+    "fileName": "alias-scss.vue",
+    "body": "$gap: 2px; .card { width: $gap; }",
+    "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='SCSS' scoped module='theme'>$gap: 2px; .card { width: $gap; }</style>",
+    "expected": "compiled",
+    "dependencies": {}
+  },
+  {
+    "id": "error-scss",
+    "language": "scss",
+    "rawLanguage": "scss",
+    "fileName": "error-scss.vue",
+    "body": ".card { width: ( }",
+    "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='scss' scoped module='theme'>.card { width: ( }</style>",
+    "expected": "error",
+    "dependencies": {}
+  },
+  {
+    "id": "import-scss",
+    "language": "scss",
+    "rawLanguage": "scss",
+    "fileName": "import-scss.vue",
+    "body": "@use \"./dep.scss\" as d; .card { width: d.$gap; }",
+    "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='scss' scoped module='theme'>@use \"./dep.scss\" as d; .card { width: d.$gap; }</style>",
+    "expected": "compiled",
+    "dependencies": {
+      "dep.scss": "$gap: 2px; .imported { color: red; }"
+    }
+  },
+  {
+    "id": "empty-scss",
+    "language": "scss",
+    "rawLanguage": "scss",
+    "fileName": "empty-scss.vue",
+    "body": "",
+    "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='scss' scoped module='theme'></style>",
+    "expected": "compiled",
+    "dependencies": {}
+  },
+  {
+    "id": "unicode-scss",
+    "language": "scss",
+    "rawLanguage": "scss",
+    "fileName": "雪😀%#?.vue",
+    "body": ".雪😀 { content: \"🌸\"; width: 2px; }\r\n",
+    "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='scss' scoped module='theme'>.雪😀 { content: \"🌸\"; width: 2px; }\r\n</style>",
+    "expected": "compiled",
+    "dependencies": {}
+  },
+  {
+    "id": "alias-sass",
+    "language": "sass",
+    "rawLanguage": "Sass",
+    "fileName": "alias-sass.vue",
+    "body": "$gap: 2px\n.card\n  width: $gap\n",
+    "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='Sass' scoped module='theme'>$gap: 2px\n.card\n  width: $gap\n</style>",
+    "expected": "compiled",
+    "dependencies": {}
+  },
+  {
+    "id": "error-sass",
+    "language": "sass",
+    "rawLanguage": "sass",
+    "fileName": "error-sass.vue",
+    "body": ".card\n  width: (\n",
+    "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='sass' scoped module='theme'>.card\n  width: (\n</style>",
+    "expected": "error",
+    "dependencies": {}
+  },
+  {
+    "id": "import-sass",
+    "language": "sass",
+    "rawLanguage": "sass",
+    "fileName": "import-sass.vue",
+    "body": "@use \"./dep.sass\" as d\n.card\n  width: d.$gap\n",
+    "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='sass' scoped module='theme'>@use \"./dep.sass\" as d\n.card\n  width: d.$gap\n</style>",
+    "expected": "compiled",
+    "dependencies": {
+      "dep.sass": "$gap: 2px\n.imported\n  color: red\n"
+    }
+  },
+  {
+    "id": "empty-sass",
+    "language": "sass",
+    "rawLanguage": "sass",
+    "fileName": "empty-sass.vue",
+    "body": "",
+    "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='sass' scoped module='theme'></style>",
+    "expected": "compiled",
+    "dependencies": {}
+  },
+  {
+    "id": "unicode-sass",
+    "language": "sass",
+    "rawLanguage": "sass",
+    "fileName": "雪😀%#?.vue",
+    "body": ".雪😀\r\n  content: \"🌸\"\r\n  width: 2px\r\n",
+    "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='sass' scoped module='theme'>.雪😀\r\n  content: \"🌸\"\r\n  width: 2px\r\n</style>",
+    "expected": "compiled",
+    "dependencies": {}
+  },
+  {
+    "id": "alias-less",
+    "language": "less",
+    "rawLanguage": "LESS",
+    "fileName": "alias-less.vue",
+    "body": "@gap: 2px; .card { width: @gap; }",
+    "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='LESS' scoped module='theme'>@gap: 2px; .card { width: @gap; }</style>",
+    "expected": "compiled",
+    "dependencies": {}
+  },
+  {
+    "id": "error-less",
+    "language": "less",
+    "rawLanguage": "less",
+    "fileName": "error-less.vue",
+    "body": ".card { width: @absent; }",
+    "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='less' scoped module='theme'>.card { width: @absent; }</style>",
+    "expected": "error",
+    "dependencies": {}
+  },
+  {
+    "id": "import-less",
+    "language": "less",
+    "rawLanguage": "less",
+    "fileName": "import-less.vue",
+    "body": "@import \"./dep.less\"; .card { width: @gap; }",
+    "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='less' scoped module='theme'>@import \"./dep.less\"; .card { width: @gap; }</style>",
+    "expected": "compiled",
+    "dependencies": {
+      "dep.less": "@gap: 2px; .imported { color: red; }"
+    }
+  },
+  {
+    "id": "empty-less",
+    "language": "less",
+    "rawLanguage": "less",
+    "fileName": "empty-less.vue",
+    "body": "",
+    "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='less' scoped module='theme'></style>",
+    "expected": "compiled",
+    "dependencies": {}
+  },
+  {
+    "id": "unicode-less",
+    "language": "less",
+    "rawLanguage": "less",
+    "fileName": "雪😀%#?.vue",
+    "body": ".雪😀 { content: \"🌸\"; width: 2px; }\r\n",
+    "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='less' scoped module='theme'>.雪😀 { content: \"🌸\"; width: 2px; }\r\n</style>",
+    "expected": "compiled",
+    "dependencies": {}
+  },
+  {
+    "id": "alias-stylus",
+    "language": "stylus",
+    "rawLanguage": "STYL",
+    "fileName": "alias-stylus.vue",
+    "body": "gap = 2px\n.card\n  width gap\n",
+    "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='STYL' scoped module='theme'>gap = 2px\n.card\n  width gap\n</style>",
+    "expected": "compiled",
+    "dependencies": {}
+  },
+  {
+    "id": "error-stylus",
+    "language": "stylus",
+    "rawLanguage": "stylus",
+    "fileName": "error-stylus.vue",
+    "body": ".card\n  width (\n",
+    "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='stylus' scoped module='theme'>.card\n  width (\n</style>",
+    "expected": "error",
+    "dependencies": {}
+  },
+  {
+    "id": "import-stylus",
+    "language": "stylus",
+    "rawLanguage": "stylus",
+    "fileName": "import-stylus.vue",
+    "body": "@import './dep.styl'\n.card\n  width gap\n",
+    "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='stylus' scoped module='theme'>@import './dep.styl'\n.card\n  width gap\n</style>",
+    "expected": "compiled",
+    "dependencies": {
+      "dep.styl": "gap = 2px\n.imported\n  color red\n"
+    }
+  },
+  {
+    "id": "empty-stylus",
+    "language": "stylus",
+    "rawLanguage": "stylus",
+    "fileName": "empty-stylus.vue",
+    "body": "",
+    "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='stylus' scoped module='theme'></style>",
+    "expected": "compiled",
+    "dependencies": {}
+  },
+  {
+    "id": "unicode-stylus",
+    "language": "stylus",
+    "rawLanguage": "stylus",
+    "fileName": "雪😀%#?.vue",
+    "body": ".雪😀\r\n  content: \"🌸\"\r\n  width: 2px\r\n",
+    "source": "<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='stylus' scoped module='theme'>.雪😀\r\n  content: \"🌸\"\r\n  width: 2px\r\n</style>",
+    "expected": "compiled",
+    "dependencies": {}
+  }
+]
