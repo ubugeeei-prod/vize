@@ -1,0 +1,122 @@
+{
+  "schema": "vize.experimental-router-public-instance-props.v1",
+  "pullRequest": 14332,
+  "qualificationCredit": false,
+  "sourceHead": "e3562683a2a13c1dcaa8103d670e9023f6fc2249",
+  "entries": [
+    {
+      "previous": {
+        "file": "lf.valid.jsx-required-keys.virtual.ts.txt",
+        "bytes": 15766,
+        "sha256": "350d8c636d7d0d731f1e402b748d3b85921237072d9015829ccfade82ab2202e"
+      },
+      "current": {
+        "file": "lf.valid.public-instance-props.virtual.ts.txt",
+        "bytes": 15802,
+        "sha256": "186252ef6817e2ed8a4ef02ed359de48f0223e7ebaf012dcb0305fd678b30613"
+      }
+    },
+    {
+      "previous": {
+        "file": "lf.invalid.jsx-required-keys.virtual.ts.txt",
+        "bytes": 15770,
+        "sha256": "feb567254f559b481c0c56113af50325e7320e327fa3478db42034df706b90ce"
+      },
+      "current": {
+        "file": "lf.invalid.public-instance-props.virtual.ts.txt",
+        "bytes": 15806,
+        "sha256": "3a8b21ae0154c1d983f56238e07b77def71e65b93861a25df5d56dbe984ae46c"
+      }
+    },
+    {
+      "previous": {
+        "file": "crlf.valid.jsx-required-keys.virtual.ts.txt",
+        "bytes": 15766,
+        "sha256": "2c89685fe5296fae2ce5fa6132df98abc9dba6ac405668e3cff839d9dedeed95"
+      },
+      "current": {
+        "file": "crlf.valid.public-instance-props.virtual.ts.txt",
+        "bytes": 15802,
+        "sha256": "3e1ba277a485d83ac24ac2ba79712f8004d01f42d07f6a1aaed5cb67c31d31e6"
+      }
+    },
+    {
+      "previous": {
+        "file": "crlf.invalid.jsx-required-keys.virtual.ts.txt",
+        "bytes": 15770,
+        "sha256": "424e5909116d3f59d7f3275c0eb019e242a0ada6d584132e0ab3ca725afe53f5"
+      },
+      "current": {
+        "file": "crlf.invalid.public-instance-props.virtual.ts.txt",
+        "bytes": 15806,
+        "sha256": "bbe7e68fcfc415a0e732044ceee4234f80ebd5da4a123a6951153db53a1fbd57"
+      }
+    },
+    {
+      "previous": {
+        "file": "explicit.valid.jsx-required-keys.virtual.ts.txt",
+        "bytes": 15694,
+        "sha256": "e3889fea7ca034c28ad21425ef0ced5d9722a2bee24025bd6a9c548be3ca8297"
+      },
+      "current": {
+        "file": "explicit.valid.public-instance-props.virtual.ts.txt",
+        "bytes": 15730,
+        "sha256": "6afb0cf825c4fdfd328cc33f315b0dc42ff6807cc802f690c226ca25ddd9ff12"
+      }
+    },
+    {
+      "previous": {
+        "file": "explicit.invalid.jsx-required-keys.virtual.ts.txt",
+        "bytes": 15627,
+        "sha256": "f36901c94e345e268bdbb8f7f6d08d7e4a7cba92173518333f91c818605fe590"
+      },
+      "current": {
+        "file": "explicit.invalid.public-instance-props.virtual.ts.txt",
+        "bytes": 15663,
+        "sha256": "c6b49a70ef33a29acb12f841391ae794f35af961e757acce78d867629d975834"
+      }
+    }
+  ],
+  "expectedPackets": [
+    {
+      "variant": "lf",
+      "previous": {
+        "file": "lf.public-instance-props-predecessor.json",
+        "bytes": 12823,
+        "sha256": "590262e0daadb49991a98ffdaeb5c1fb37817ebb15580def9200eb18eec1f474"
+      },
+      "current": {
+        "file": "lf.expected.json",
+        "bytes": 12831,
+        "sha256": "4ada5535b29e77a9d7abe6e3e7fa6473f01e69ac4b877f39a83deda9373e33c4"
+      }
+    },
+    {
+      "variant": "crlf",
+      "previous": {
+        "file": "crlf.public-instance-props-predecessor.json",
+        "bytes": 12863,
+        "sha256": "42ac523030a4d863765a9992dd10ac4b2f7fcb19f19ea0fc429972d286641e05"
+      },
+      "current": {
+        "file": "crlf.expected.json",
+        "bytes": 12871,
+        "sha256": "7f42be3b1cf53305576f79516af771414650dc6a1cd06453da8f2e722e971859"
+      }
+    },
+    {
+      "variant": "explicit",
+      "previous": {
+        "file": "explicit.public-instance-props-predecessor.json",
+        "bytes": 12855,
+        "sha256": "7145617046d7f4c28496617fe2e84825922ad9367e71762e53b0fd68762ef1d4"
+      },
+      "current": {
+        "file": "explicit.expected.json",
+        "bytes": 12863,
+        "sha256": "6b6cb006a3e4cb9fee3a3ffd0440341d3dc97d909867e3b790497a6a9ac75a65"
+      }
+    }
+  ],
+  "completionDataPositions": {}
+}

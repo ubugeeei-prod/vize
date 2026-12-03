@@ -447,12 +447,12 @@
   },
   "generated": {
     "valid": {
-      "file": "explicit.valid.jsx-required-keys.virtual.ts.txt",
-      "sha256": "e3889fea7ca034c28ad21425ef0ced5d9722a2bee24025bd6a9c548be3ca8297"
+      "file": "explicit.valid.public-instance-props.virtual.ts.txt",
+      "sha256": "6afb0cf825c4fdfd328cc33f315b0dc42ff6807cc802f690c226ca25ddd9ff12"
     },
     "invalid": {
-      "file": "explicit.invalid.jsx-required-keys.virtual.ts.txt",
-      "sha256": "f36901c94e345e268bdbb8f7f6d08d7e4a7cba92173518333f91c818605fe590"
+      "file": "explicit.invalid.public-instance-props.virtual.ts.txt",
+      "sha256": "c6b49a70ef33a29acb12f841391ae794f35af961e757acce78d867629d975834"
     }
   }
 }
