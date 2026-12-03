@@ -95,6 +95,22 @@ fn primary_workspace_without_file_uris_remains_unselected() {
 }
 
 #[test]
+fn virtual_workspace_uris_do_not_register_local_folder_paths() {
+    let parent = crate::test_support::tempdir().unwrap();
+    let real = parent.path().join("real");
+    let folders = [
+        Url::parse("memfs:///virtual").unwrap(),
+        Url::from_file_path(&real).unwrap(),
+        Url::parse("untitled:workspace").unwrap(),
+    ]
+    .map(|uri| WorkspaceFolder {
+        uri,
+        name: "workspace".into(),
+    });
+    assert_eq!(super::folder_roots(&folders), vec![real]);
+}
+
+#[test]
 fn scoped_rules_and_global_ignores_match_document_paths() {
     let parent = crate::test_support::tempdir().unwrap();
     let root = folder_with_config(

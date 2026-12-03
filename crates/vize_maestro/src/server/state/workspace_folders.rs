@@ -139,18 +139,18 @@ impl ServerState {
         roots
     }
 
-    /// Resolve the primary workspace root from `initialize`: `rootUri` when
-    /// usable, otherwise the first workspace folder with a filesystem path.
+    /// Resolve the primary workspace root from `initialize`: a usable file
+    /// `rootUri`, otherwise the first workspace folder with a file URI.
     pub(crate) fn primary_workspace_path(&self, params: &InitializeParams) -> Option<PathBuf> {
         params
             .root_uri
             .as_ref()
-            .and_then(|u| u.to_file_path().ok())
+            .and_then(workspace_file_path)
             .or_else(|| {
                 params.workspace_folders.as_ref().and_then(|folders| {
                     folders
                         .iter()
-                        .find_map(|folder| folder.uri.to_file_path().ok())
+                        .find_map(|folder| workspace_file_path(&folder.uri))
                 })
             })
     }
@@ -286,8 +286,16 @@ impl ServerState {
 fn folder_roots(folders: &[WorkspaceFolder]) -> Vec<PathBuf> {
     folders
         .iter()
-        .filter_map(|folder| folder.uri.to_file_path().ok())
+        .filter_map(|folder| workspace_file_path(&folder.uri))
         .collect()
+}
+
+fn workspace_file_path(uri: &Url) -> Option<PathBuf> {
+    // Url::to_file_path also converts hierarchical virtual URIs such as memfs.
+    // Only file URIs identify local configuration and native project roots.
+    (uri.scheme() == "file")
+        .then(|| uri.to_file_path().ok())
+        .flatten()
 }
 
 fn deepest_enclosing_folder<'a>(
