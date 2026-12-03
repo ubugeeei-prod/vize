@@ -19,6 +19,7 @@ import {
 import { beforeProjectionTextBuffer } from "../../tools/support/compat/content-mapper/projection-text-buffer-transition.ts";
 import { constructorSourceTransition } from "./support/declaration-slot-constructor-source-transition.ts";
 import { noinferOutputTransition } from "./support/declaration-noinfer-output-transition.ts";
+import { readPublicPropsPredecessor } from "./support/public-instance-props-snapshot.ts";
 
 const originals = [
   [
@@ -228,7 +229,7 @@ test("the declaration constructor successor authenticates the whole source and b
   );
   const previousSource = constructorSourceTransition(sourceBytes, "inverse", source);
   assert.deepEqual(constructorSourceTransition(previousSource, "forward", source), sourceBytes);
-  const current = fs.readFileSync(path.join(repoRoot, output.path));
+  const current = readPublicPropsPredecessor(output.path);
   // #12523 is the newest layer: invert it first.
   const canonEnvelope = canonLeftoversOutputTransition(
     noinferOutputTransition(current, "inverse"),
@@ -296,7 +297,7 @@ test("the build declaration constructor adds a reversible receipt without changi
   );
   const previousSource = constructorSourceTransition(sourceBytes, "inverse", source);
   assert.deepEqual(constructorSourceTransition(previousSource, "forward", source), sourceBytes);
-  const current = fs.readFileSync(path.join(repoRoot, output.path));
+  const current = readPublicPropsPredecessor(output.path);
   const canonEnvelope = canonLeftoversBuildOutputTransition(
     noinferOutputTransition(current, "inverse"),
     "inverse",
@@ -434,7 +435,9 @@ for (const [name, digest, successorDigest] of originals) {
     const snapshotRoot = path.join(repoRoot, "crates/vize/tests/snapshots");
     const current = fs.readFileSync(path.join(snapshotRoot, `${name}.snap`));
     const original = historicalSnapshot(current, digest);
-    const currentSlot = fs.readFileSync(path.join(snapshotRoot, `${name}_slot_reexport.snap`));
+    const currentSlot = readPublicPropsPredecessor(
+      `crates/vize/tests/snapshots/${name}_slot_reexport.snap`,
+    );
     const constructor = constructorSuccessors.find(
       (successor) => `${name}_slot_reexport.snap` === path.basename(successor.output.path),
     );
