@@ -5,6 +5,7 @@ import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { setTimeout as delay } from "node:timers/promises";
 import { referenceSource } from "./n8n-reference-source.mjs";
+import { referenceDirectory } from "./n8n-reference-tree.ts";
 import { runQualificationBranches } from "./project-qualification-branches.mjs";
 
 const schema = "vize.oxlint.n8n-preparation";
@@ -38,7 +39,6 @@ function identity({ receipt, binary }) {
 function validateReplay(replay, context) {
   const { artifacts } = context;
   const expected = identity(context);
-  const packagePrefix = "npm/linter/oxlint/";
   assert.equal(replay.output, path.join(artifacts, "n8n"));
   assert.equal(replay.custody.schema, "vize.oxlint.n8n-source-native");
   assert.equal(replay.custody.version, 1);
@@ -51,6 +51,10 @@ function validateReplay(replay, context) {
   const reference = JSON.parse(fs.readFileSync(path.join(replay.output, "reference-source.json")));
   for (const key of ["source", "physicalSource", "build", "bundles", "limits"])
     assert.deepEqual(replay.reference[key], reference[key]);
+  assert.ok(
+    reference.physicalSource.length > 0,
+    "the reference source inventory must not be empty",
+  );
   assert.deepEqual(reference.build.args, ["pack"]);
   assert.equal(replay.reference.plugin, path.join(reference.build.cwd, "dist/index.mjs"));
   assert.equal(replay.reference.wrapper, path.join(reference.build.cwd, "dist/cli.mjs"));
@@ -63,9 +67,11 @@ function validateReplay(replay, context) {
     );
   }
   for (const { filename, sha256 } of reference.physicalSource) {
-    assert.ok(filename.startsWith(packagePrefix) && !filename.split("/").includes(".."));
+    assert.ok(filename.startsWith(referenceDirectory) && !filename.split("/").includes(".."));
     assert.equal(
-      hash(fs.readFileSync(path.join(reference.build.cwd, filename.slice(packagePrefix.length)))),
+      hash(
+        fs.readFileSync(path.join(reference.build.cwd, filename.slice(referenceDirectory.length))),
+      ),
       sha256,
     );
   }
