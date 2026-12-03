@@ -1,0 +1,305 @@
+/** Closed source-backed inventory; generated observations never change these references. */
+export const callablePropsOwners = [
+  {
+    id: "owner-01",
+    cohort: "typechecker",
+    binary: "canon",
+    filter:
+      "virtual_ts::loose_is_listener_tests::loose_is_listener_typed_emit_keeps_declared_payload",
+    source: "crates/vize_canon/src/virtual_ts/loose_is_listener_tests.rs",
+    sourceSha256: "e2bc8aa7fd4da6786074d37c68f71f47d4a48d9686f904d0ee12a414e418c977",
+  },
+  {
+    id: "owner-02",
+    cohort: "typechecker",
+    binary: "canon",
+    filter:
+      "virtual_ts::loose_is_listener_tests::loose_is_listener_projection_keeps_all_untyped_targets",
+    source: "crates/vize_canon/src/virtual_ts/loose_is_listener_tests.rs",
+    sourceSha256: "e2bc8aa7fd4da6786074d37c68f71f47d4a48d9686f904d0ee12a414e418c977",
+  },
+  {
+    id: "owner-03",
+    cohort: "typechecker",
+    binary: "canon",
+    filter: "virtual_ts::tests::test_component_prop_checks_respect_same_element_vif_guard",
+    source: "crates/vize_canon/src/virtual_ts/tests.rs",
+    sourceSha256: "067a1c0c2a4d993c8f8bdb9c1dcb057e26e813debd3e6b1bdfe39b36facd916f",
+  },
+  {
+    id: "owner-04",
+    cohort: "typechecker",
+    binary: "canon",
+    filter: "virtual_ts::tests::test_kebab_case_component_names_are_sanitized_in_type_helpers",
+    source: "crates/vize_canon/src/virtual_ts/tests.rs",
+    sourceSha256: "067a1c0c2a4d993c8f8bdb9c1dcb057e26e813debd3e6b1bdfe39b36facd916f",
+  },
+  {
+    id: "owner-05",
+    cohort: "typechecker",
+    binary: "canon",
+    filter: "virtual_ts::tests::test_reserved_prop_and_hyphenated_slot_names",
+    source: "crates/vize_canon/src/virtual_ts/tests.rs",
+    sourceSha256: "067a1c0c2a4d993c8f8bdb9c1dcb057e26e813debd3e6b1bdfe39b36facd916f",
+  },
+  {
+    id: "owner-06",
+    cohort: "typechecker",
+    binary: "canon",
+    filter: "virtual_ts::tests::test_scoped_slot_expressions",
+    source: "crates/vize_canon/src/virtual_ts/tests.rs",
+    sourceSha256: "067a1c0c2a4d993c8f8bdb9c1dcb057e26e813debd3e6b1bdfe39b36facd916f",
+  },
+  {
+    id: "owner-07",
+    cohort: "typechecker",
+    binary: "canon",
+    filter: "virtual_ts::tests::test_vfor_component_props_in_scope",
+    source: "crates/vize_canon/src/virtual_ts/tests.rs",
+    sourceSha256: "067a1c0c2a4d993c8f8bdb9c1dcb057e26e813debd3e6b1bdfe39b36facd916f",
+  },
+  {
+    id: "owner-08",
+    cohort: "typechecker",
+    binary: "canon",
+    filter:
+      "virtual_ts::tests::test_vfor_component_props_source_nested_in_vif_is_wrapped_for_narrowing",
+    source: "crates/vize_canon/src/virtual_ts/tests.rs",
+    sourceSha256: "067a1c0c2a4d993c8f8bdb9c1dcb057e26e813debd3e6b1bdfe39b36facd916f",
+  },
+  {
+    id: "owner-09",
+    cohort: "typechecker",
+    binary: "canon",
+    filter: "batch::virtual_project::tests::materialize_prunes_stale_virtual_project_entries",
+    source: "crates/vize_canon/src/batch/virtual_project/tests.rs",
+    sourceSha256: "a3c597287ce3118c907202aae1d3c3c493dc47ee1b1e01f970874b22d95df98c",
+  },
+  {
+    id: "owner-10",
+    cohort: "typechecker",
+    binary: "canon",
+    filter:
+      "batch::virtual_project::tests::test_virtual_ts_exposes_props_from_reexported_vue_interface",
+    source: "crates/vize_canon/src/batch/virtual_project/tests.rs",
+    sourceSha256: "a3c597287ce3118c907202aae1d3c3c493dc47ee1b1e01f970874b22d95df98c",
+  },
+  {
+    id: "owner-11",
+    cohort: "typechecker",
+    binary: "canon",
+    filter: "batch::virtual_project::tests::test_register_vue_file_rewrites_child_imports",
+    source: "crates/vize_canon/src/batch/virtual_project/tests.rs",
+    sourceSha256: "a3c597287ce3118c907202aae1d3c3c493dc47ee1b1e01f970874b22d95df98c",
+  },
+  {
+    id: "owner-12",
+    cohort: "typechecker",
+    binary: "canon",
+    filter: "tests::virtual_ts_tests::snapshot_virtual_ts_dynamic_component",
+    source: "crates/vize_canon/src/tests.rs",
+    sourceSha256: "324f6a7893fc64b756f9e221b1405306855a02c47d258b72ef32c64a6472fec0",
+  },
+  {
+    id: "owner-13",
+    cohort: "typechecker",
+    binary: "canon",
+    filter: "tests::virtual_ts_tests::snapshot_virtual_ts_scoped_slots",
+    source: "crates/vize_canon/src/tests.rs",
+    sourceSha256: "324f6a7893fc64b756f9e221b1405306855a02c47d258b72ef32c64a6472fec0",
+  },
+  {
+    id: "owner-14",
+    cohort: "typechecker",
+    binary: "canon",
+    filter:
+      "virtual_ts::scope::component_events::prop_array_share::tests::listeners_share_one_constructor_props_tuple",
+    source: "crates/vize_canon/src/virtual_ts/scope/component_events/prop_array_share.rs",
+    sourceSha256: "da1e80d5b62ba63032c9e41541b9920fea433f3505fee8c717cada37e6ffcfbb",
+  },
+  {
+    id: "owner-15",
+    cohort: "typechecker",
+    binary: "canon",
+    filter:
+      "virtual_ts::scope::event_handler::contextual_listener::tests::contextual_listener_complete_projection_and_mapping_packets",
+    source: "crates/vize_canon/src/virtual_ts/scope/event_handler/contextual_listener/tests.rs",
+    sourceSha256: "70309cd999d3b749e5b8ff80199f2a7b7958547a5958a93f1a5218f6e59b9e32",
+  },
+  {
+    id: "owner-16",
+    cohort: "typechecker",
+    binary: "canon",
+    filter:
+      "virtual_ts::dynamic_component_names_tests::computed_component_event_names_never_become_static_listener_types",
+    source: "crates/vize_canon/src/virtual_ts/dynamic_component_names_tests.rs",
+    sourceSha256: "44a135e81ca6351ad0a69e5dd0f2c3b84b171882c93002eae8b6009df6bc4388",
+  },
+  {
+    id: "owner-17",
+    cohort: "typechecker",
+    binary: "canon",
+    filter:
+      "virtual_ts::dynamic_component_names_tests::dynamic_prop_names_do_not_become_static_component_contract_keys",
+    source: "crates/vize_canon/src/virtual_ts/dynamic_component_names_tests.rs",
+    sourceSha256: "44a135e81ca6351ad0a69e5dd0f2c3b84b171882c93002eae8b6009df6bc4388",
+  },
+  {
+    id: "owner-18",
+    cohort: "typechecker",
+    binary: "canon",
+    filter:
+      "virtual_ts::dynamic_component_scope_tests::scope_bound_targets_declare_their_alias_inside_that_scope",
+    source: "crates/vize_canon/src/virtual_ts/dynamic_component_scope_tests.rs",
+    sourceSha256: "ebb0969f772a4c3fafc8d12632e549f3be9220f706c43c84180a696f69e693f2",
+  },
+  {
+    id: "owner-19",
+    cohort: "typechecker",
+    binary: "canon",
+    filter:
+      "virtual_ts::legacy_vue2_vuetify_tests::legacy_vue2_fallthrough_listener_payloads_remain_explicit_only",
+    source: "crates/vize_canon/src/virtual_ts/legacy_vue2_vuetify_tests.rs",
+    sourceSha256: "3cb962e893e139bdb588d75a295910335a20b3cfc7e1f1e24da59badb5b718fb",
+  },
+  {
+    id: "owner-20",
+    cohort: "typechecker",
+    binary: "canon",
+    filter:
+      "virtual_ts::legacy_vue2_vuetify_tests::legacy_local_import_shadow_keeps_the_original_strict_check_tail",
+    source: "crates/vize_canon/src/virtual_ts/legacy_vue2_vuetify_tests.rs",
+    sourceSha256: "3cb962e893e139bdb588d75a295910335a20b3cfc7e1f1e24da59badb5b718fb",
+  },
+  {
+    id: "owner-21",
+    cohort: "typechecker",
+    binary: "canon",
+    filter:
+      "virtual_ts::legacy_vue2_vuetify_tests::legacy_vue2_checks_external_values_with_loose_extra_attributes",
+    source: "crates/vize_canon/src/virtual_ts/legacy_vue2_vuetify_tests.rs",
+    sourceSha256: "3cb962e893e139bdb588d75a295910335a20b3cfc7e1f1e24da59badb5b718fb",
+  },
+  {
+    id: "owner-22",
+    cohort: "typechecker",
+    binary: "canon",
+    filter:
+      "virtual_ts::legacy_vue2_vuetify_tests::legacy_vue2_component_event_dollar_event_alias_stays_scoped",
+    source: "crates/vize_canon/src/virtual_ts/legacy_vue2_vuetify_tests.rs",
+    sourceSha256: "3cb962e893e139bdb588d75a295910335a20b3cfc7e1f1e24da59badb5b718fb",
+  },
+  {
+    id: "owner-23",
+    cohort: "typechecker",
+    binary: "canon",
+    filter:
+      "virtual_ts::legacy_vue2_vuetify_tests::legacy_vue2_component_event_fallback_stays_permissive",
+    source: "crates/vize_canon/src/virtual_ts/legacy_vue2_vuetify_tests.rs",
+    sourceSha256: "3cb962e893e139bdb588d75a295910335a20b3cfc7e1f1e24da59badb5b718fb",
+  },
+  {
+    id: "owner-24",
+    cohort: "typechecker",
+    binary: "canon",
+    filter:
+      "virtual_ts::legacy_vue2_vuetify_tests::legacy_vue2_component_event_object_payloads_stay_permissive",
+    source: "crates/vize_canon/src/virtual_ts/legacy_vue2_vuetify_tests.rs",
+    sourceSha256: "3cb962e893e139bdb588d75a295910335a20b3cfc7e1f1e24da59badb5b718fb",
+  },
+  {
+    id: "owner-25",
+    cohort: "typechecker",
+    binary: "canon",
+    filter:
+      "virtual_ts::legacy_vue2_vuetify_tests::legacy_vue2_unresolved_component_event_payloads_stay_variadic",
+    source: "crates/vize_canon/src/virtual_ts/legacy_vue2_vuetify_tests.rs",
+    sourceSha256: "3cb962e893e139bdb588d75a295910335a20b3cfc7e1f1e24da59badb5b718fb",
+  },
+  {
+    id: "owner-26",
+    cohort: "typechecker",
+    binary: "canon",
+    filter:
+      "virtual_ts::legacy_vue2_vuetify_tests::legacy_vue2_unresolved_keyed_props_are_unchecked",
+    source: "crates/vize_canon/src/virtual_ts/legacy_vue2_vuetify_tests.rs",
+    sourceSha256: "3cb962e893e139bdb588d75a295910335a20b3cfc7e1f1e24da59badb5b718fb",
+  },
+  {
+    id: "owner-27",
+    cohort: "typechecker",
+    binary: "canon",
+    filter:
+      "virtual_ts::tests::vif_chain::repeated_contracts::repeated_emit_resolver_is_emitted_once",
+    source: "crates/vize_canon/src/virtual_ts/tests/vif_chain/repeated_contracts.rs",
+    sourceSha256: "892668706bf4c494bc063fff73038fb64673c0f189b558fc11ed562e4033b29b",
+  },
+  {
+    id: "owner-28",
+    cohort: "typechecker",
+    binary: "canon",
+    filter:
+      "virtual_ts::tests::vif_chain::repeated_contracts::repeated_prop_value_type_is_emitted_once",
+    source: "crates/vize_canon/src/virtual_ts/tests/vif_chain/repeated_contracts.rs",
+    sourceSha256: "892668706bf4c494bc063fff73038fb64673c0f189b558fc11ed562e4033b29b",
+  },
+  {
+    id: "owner-29",
+    cohort: "typechecker",
+    binary: "canon",
+    filter:
+      "virtual_ts::tests::vif_chain::repeated_slot_contract::repeated_slot_contract_is_emitted_once",
+    source: "crates/vize_canon/src/virtual_ts/tests/vif_chain/repeated_slot_contract.rs",
+    sourceSha256: "a054427cdd0ca21614f11c5c8b999ba0fcca643cb71d8d1576385fbec3cc6d84",
+  },
+  {
+    id: "owner-30",
+    cohort: "typechecker",
+    binary: "patterned_typechecking",
+    filter: "root_pattern_generates_typed_scopes_and_authored_mappings",
+    source: "crates/vize_canon/tests/patterned_typechecking/main.rs",
+    sourceSha256: "94e3816cc5c5177acbcf24ae122d954cee3daf9b684881fe1df9b405707b1760",
+  },
+  {
+    id: "owner-31",
+    cohort: "typechecker",
+    binary: "authored_pick_inline_helpers",
+    filter: "authored_pick_alias_keeps_a_fresh_name_when_the_owned_alias_is_taken",
+    source: "crates/vize_canon/tests/authored_pick_inline_helpers.rs",
+    sourceSha256: "56541fe8c5fbca08148988ad9bc99df2e8654be8ccd2dd3d86728d3af8f70261",
+  },
+  {
+    id: "owner-32",
+    cohort: "typechecker",
+    binary: "authored_pick_inline_helpers",
+    filter: "authored_pick_alias_does_not_capture_inline_helper_references",
+    source: "crates/vize_canon/tests/authored_pick_inline_helpers.rs",
+    sourceSha256: "56541fe8c5fbca08148988ad9bc99df2e8654be8ccd2dd3d86728d3af8f70261",
+  },
+  {
+    id: "owner-33",
+    cohort: "typechecker",
+    binary: "authored_pick_inline_helpers",
+    filter: "components_without_an_authored_pick_keep_the_builtin_spelling",
+    source: "crates/vize_canon/tests/authored_pick_inline_helpers.rs",
+    sourceSha256: "56541fe8c5fbca08148988ad9bc99df2e8654be8ccd2dd3d86728d3af8f70261",
+  },
+  {
+    id: "owner-34",
+    cohort: "ecosystem-products",
+    binary: "cli",
+    filter:
+      "ecosystem-products check (type checker) > vize check does not crash and snapshot matches",
+    source: "tests/snapshots/check/ecosystem-products.ts",
+    sourceSha256: "55befa4c5725d745e61148460646aa3ad0541e6a835c64cbe2e9eef25daa9785",
+  },
+  {
+    id: "owner-35",
+    cohort: "language-server",
+    binary: "davinci_ts40_projection",
+    filter: "current_projection_matrix_is_exact_and_non_empty",
+    source: "crates/vize_maestro/tests/davinci_ts40_projection.rs",
+    sourceSha256: "f33ecd1982aa9b7a8cd6b943683b99d9922d93a08bbdd18ab98bb519d8fd4156",
+  },
+] as const;
+export type CallableOwner = (typeof callablePropsOwners)[number];
