@@ -282,12 +282,11 @@ fn read(path: &Path) -> Option<SourceText> {
     } else {
         SourceType::ts()
     };
-    let mut seen = FxHashSet::default();
+    // The owning producer already returns first-seen unique (specifier, mode)
+    // tuples. Move them into the existing Arc without a second dedup pass.
     let occurrences: Occurrences = crate::batch::ImportRewriter::new()
         .collect_all_specifier_occurrences(&content, source_type)
-        .into_iter()
-        .filter(|occurrence| seen.insert(occurrence.clone()))
-        .collect();
+        .into();
     let edges = std::iter::repeat_with(ResolvedEdge::default)
         .take(occurrences.len())
         .collect();
@@ -297,3 +296,6 @@ fn read(path: &Path) -> Option<SourceText> {
         edges,
     })
 }
+
+#[cfg(test)]
+mod tests;
