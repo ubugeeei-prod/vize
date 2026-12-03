@@ -55,7 +55,7 @@ function call(value: unknown, name: string, args: unknown[]): unknown {
 function optionalString(value: unknown): string | null {
   return value === undefined || value === null ? null : string(value);
 }
-function diagnosticValue(value: unknown): Json {
+export function diagnosticValue(value: unknown): Json {
   if (value === undefined) return { $native: "undefined" };
   if (typeof value === "number" && !Number.isFinite(value))
     return { $native: "non-finite", value: String(value) };
@@ -86,13 +86,18 @@ function point(value: unknown): Json {
   }
   return output;
 }
-function diagnostic(error: unknown): Json {
+export function diagnostic(
+  error: unknown,
+  emit: (text: string) => void = (text) => {
+    process.stderr.write(text);
+  },
+): Json {
   const text = String(error);
+  emit(text + "\n");
   const stack = optionalString(property(error, "stack"));
   // Preserve native diagnostics before any structured-field refusal. These
   // private per-request streams are retained by the version-owned outcome.
-  process.stderr.write(text + "\n");
-  if (stack !== null && stack !== text) process.stderr.write(stack + "\n");
+  if (stack !== null && stack !== text) emit(stack + "\n");
   const fields: Record<string, Json> = {};
   for (const name of [
     "type",
@@ -280,25 +285,30 @@ async function compile(tool: unknown, request: Request): Promise<Json> {
   };
 }
 
-const rawRequest = readFileSync(0);
-const decoded = new TextDecoder("utf-8", { fatal: true }).decode(rawRequest);
-const parsed: unknown = JSON.parse(decoded);
-const request = input(parsed);
-const selected = load(request);
-let outcome: Json;
-if ("packages" in selected) outcome = { kind: "unavailable", packages: selected.packages };
-else {
-  try {
-    outcome = {
-      kind: "compiled",
-      provider: selected.identity,
-      output: await compile(selected.tool, request),
-    };
-  } catch (error: unknown) {
-    if (!(error instanceof ProviderFailure)) throw error;
-    outcome = { kind: "failed", provider: selected.identity, error: diagnostic(error.original) };
+async function main(): Promise<void> {
+  const rawRequest = readFileSync(0);
+  const decoded = new TextDecoder("utf-8", { fatal: true }).decode(rawRequest);
+  const parsed: unknown = JSON.parse(decoded);
+  const request = input(parsed);
+  const selected = load(request);
+  let outcome: Json;
+  if ("packages" in selected) outcome = { kind: "unavailable", packages: selected.packages };
+  else {
+    try {
+      outcome = {
+        kind: "compiled",
+        provider: selected.identity,
+        output: await compile(selected.tool, request),
+      };
+    } catch (error: unknown) {
+      if (!(error instanceof ProviderFailure)) throw error;
+      outcome = { kind: "failed", provider: selected.identity, error: diagnostic(error.original) };
+    }
   }
+  process.stdout.write(
+    JSON.stringify({ schema: "vize-original-upstream-style-v1", request, outcome }),
+  );
 }
-process.stdout.write(
-  JSON.stringify({ schema: "vize-original-upstream-style-v1", request, outcome }),
-);
+// The embedded entry uses --eval and has no script argument. File imports are
+// pure so finite diagnostic controls can exercise the serializer independently.
+if (process.argv[1] === undefined) await main();
