@@ -13,4 +13,5 @@ runs:
       run: |
         node "$RUNNER_TEMP/js-string-types/node_modules/typescript/bin/tsc" --project tools/benchmarks/scripts/js-string-correctness-tsconfig.json --typeRoots "$RUNNER_TEMP/js-string-types/node_modules/@types"
         node "$RUNNER_TEMP/js-string-types/node_modules/typescript/bin/tsc" --project tools/benchmarks/scripts/js-string-legacy-performance-tsconfig.json --typeRoots "$RUNNER_TEMP/js-string-types/node_modules/@types"
-        node --test tools/benchmarks/scripts/js-string-legacy-performance.test.ts tools/benchmarks/scripts/js-string-correctness.test.ts tools/benchmarks/scripts/patina-command.test.ts tools/benchmarks/scripts/patina-profile-support.test.ts tools/benchmarks/scripts/patina-scoped-budget.test.ts
+        node "$RUNNER_TEMP/js-string-types/node_modules/typescript/bin/tsc" --project tools/benchmarks/scripts/js-string-cli-image-tsconfig.json --typeRoots "$RUNNER_TEMP/js-string-types/node_modules/@types"
+        node --test tools/benchmarks/scripts/pr-performance-build.test.ts tools/benchmarks/scripts/pr-performance-observation.test.ts tools/benchmarks/scripts/patina-command.test.ts tools/benchmarks/scripts/patina-profile-support.test.ts tools/benchmarks/scripts/patina-scoped-budget.test.ts
