@@ -40,6 +40,7 @@
     "virtual-ts-raw-props.d.ts",
     "virtual-ts-listeners.d.ts",
     "virtual-ts-patterns.d.ts",
+    "virtual-ts-props.d.ts",
     "virtual-ts-slots.d.ts",
     "virtual-ts-refs.d.ts",
     "virtual-ts-emits.d.ts",

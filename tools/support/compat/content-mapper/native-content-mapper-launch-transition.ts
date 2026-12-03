@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { beforeVNodeFunctionPropsLeaf } from "./vnode-function-props-leaf-transition.ts";
 
 type Identity = { bytes: number; sha256: string };
 type Entry = {
@@ -33,6 +34,7 @@ const identity = (text: string): Identity => ({
 });
 
 export function beforeNativeContentMapperLaunch(path: string, current: string): string {
+  current = beforeVNodeFunctionPropsLeaf(path, current);
   const entry = record.files.find((entry) => entry.path === path);
   if (!entry || identity(current).sha256 !== entry.after.sha256) return current;
   assert.deepEqual(identity(current), entry.after);

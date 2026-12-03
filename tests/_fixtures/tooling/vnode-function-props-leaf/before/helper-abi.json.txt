@@ -1,0 +1,275 @@
+{
+  "schema": 1,
+  "consumers": [
+    "$CallableProp",
+    "$CallablePropsResolver",
+    "$ClosedEmit",
+    "$ClosedEmitFactory",
+    "$ComponentEvents",
+    "$ComponentListenerKeys",
+    "$ComponentNavigationProps",
+    "$ComponentRawProps",
+    "$ComponentRefCallback",
+    "$DomElement",
+    "$EmitGateInput",
+    "$EmitGateResolver",
+    "$EmitListeners",
+    "$EmitOwnedKeys",
+    "$EmitPropsFactory",
+    "$ExtraFallthroughKeys",
+    "$FallthroughSpreadChecker",
+    "$ListenerArgs",
+    "$ListenerContract",
+    "$NavigationSlots",
+    "$PropChecker",
+    "$PropValue",
+    "$PropValueOr",
+    "$PropsResolverFor",
+    "$PropsSelector",
+    "$ProvidedSlotChildren",
+    "$RefInstanceFactory",
+    "$RegisteredSlotProvider",
+    "$RequiredSlots",
+    "$ResolvedContextProps",
+    "$ResolvedProp",
+    "$SlotChildren",
+    "$SlotConstructor",
+    "$SlotConstructorArgs",
+    "$SlotConstructorInstance",
+    "$SlotConstructorWithArguments",
+    "$SlotConstructorWithoutArguments",
+    "$SlotHostSelector",
+    "$SlotHostSlots",
+    "$SlotPayload",
+    "$SlotsFactory",
+    "$StructuralSlots",
+    "$TemplateComponentRef",
+    "$TemplateRefInstance",
+    "$TemplateRefUnwrap",
+    "$TemplateRefUnwrapNarrowed",
+    "$UsageEmitPropsBox",
+    "$UsageInstanceProps",
+    "$UsageLibrary",
+    "$UsageNativeFallthroughBox",
+    "$UsageProps",
+    "$UsagePropsBox",
+    "$UsageRequiredFallthrough",
+    "$UsesCallableProps",
+    "IsAny",
+    "__EmitProps"
+  ],
+  "modules": [
+    {
+      "subpath": "./content-mapper-helpers",
+      "exports": {
+        "import": {
+          "types": "./content-mapper-helpers.d.mts"
+        },
+        "require": {
+          "types": "./content-mapper-helpers.d.cts"
+        },
+        "types": "./content-mapper-helpers.d.ts"
+      },
+      "files": [
+        {
+          "path": "content-mapper-helpers.d.cts",
+          "sha256": "27f952479b2b0cba6e74909d78303e9597749ac381c872d78b28304984361a62"
+        },
+        {
+          "path": "content-mapper-helpers.d.mts",
+          "sha256": "27f952479b2b0cba6e74909d78303e9597749ac381c872d78b28304984361a62"
+        },
+        {
+          "path": "content-mapper-helpers.d.ts",
+          "sha256": "27f952479b2b0cba6e74909d78303e9597749ac381c872d78b28304984361a62"
+        },
+        {
+          "path": "generated/content-mapper-types.d.ts",
+          "sha256": "d8e62e5111a57ea2ff20eeccbc6f300cefbbda8ea70afe4765bfc585bf1fdf03"
+        }
+      ]
+    },
+    {
+      "subpath": "./virtual-ts",
+      "exports": {
+        "import": {
+          "types": "./virtual-ts.d.mts"
+        },
+        "require": {
+          "types": "./virtual-ts.d.cts"
+        },
+        "types": "./virtual-ts.d.ts"
+      },
+      "files": [
+        {
+          "path": "generated/content-mapper-types.d.ts",
+          "sha256": "d8e62e5111a57ea2ff20eeccbc6f300cefbbda8ea70afe4765bfc585bf1fdf03"
+        },
+        {
+          "path": "virtual-ts-emit-overloads.d.ts",
+          "sha256": "0b669c394a0d5c58d90090749321cf650594d6a5be74e72ed7a2797840e49268"
+        },
+        {
+          "path": "virtual-ts-emits.d.ts",
+          "sha256": "870774cb9f53d39bc7f0165695c9c4016cc01d608964a46703a520d5e9d6d5aa"
+        },
+        {
+          "path": "virtual-ts-globals.d.ts",
+          "sha256": "49158169aa3cff39187c05bbcc7c0bd956fbfde04635f68ae21543d5781a9bd7"
+        },
+        {
+          "path": "virtual-ts-instance-props.d.ts",
+          "sha256": "19648322e7e8c226c650cfb5624f7455990e0049aeccae31d63a03c81460904e"
+        },
+        {
+          "path": "virtual-ts-listeners.d.ts",
+          "sha256": "3b7c607e4e610ee416dbb80bbbd1409ca90ab695d8be5ad61ce86993f43cde1e"
+        },
+        {
+          "path": "virtual-ts-patterns.d.ts",
+          "sha256": "e42c2c431553563663e28f75b4e68f8728d928a2867c857c76ef8cf30fe0f545"
+        },
+        {
+          "path": "virtual-ts-raw-props.d.ts",
+          "sha256": "311182eed5f6317a4a10b88a37b4ae532e0621830fb71d9b4435a79a56643659"
+        },
+        {
+          "path": "virtual-ts-refs.d.ts",
+          "sha256": "34da3a2e4158669ba81c3ad0aecc2de58ca9b59ee4558a73939b224d16fa2356"
+        },
+        {
+          "path": "virtual-ts-slots.d.ts",
+          "sha256": "55894b6a1c7df549d2242f972f280850e8a253f556f259793ff2edb832f433f6"
+        },
+        {
+          "path": "virtual-ts.d.cts",
+          "sha256": "10a7d9d95abf1dfa5be30f2e27b330f5295991dc61c439dcd673fd6f7efd31f0"
+        },
+        {
+          "path": "virtual-ts.d.mts",
+          "sha256": "10a7d9d95abf1dfa5be30f2e27b330f5295991dc61c439dcd673fd6f7efd31f0"
+        },
+        {
+          "path": "virtual-ts.d.ts",
+          "sha256": "10a7d9d95abf1dfa5be30f2e27b330f5295991dc61c439dcd673fd6f7efd31f0"
+        }
+      ]
+    },
+    {
+      "subpath": "./virtual-ts-checker",
+      "exports": {
+        "types": "./virtual-ts-checker.d.ts"
+      },
+      "files": [
+        {
+          "path": "generated/content-mapper-types.d.ts",
+          "sha256": "d8e62e5111a57ea2ff20eeccbc6f300cefbbda8ea70afe4765bfc585bf1fdf03"
+        },
+        {
+          "path": "virtual-ts-checker-strict.d.ts",
+          "sha256": "1536860cbc2e431cb0e5712e39a505bb73f52c780f9daa27b220b42cd3b9ac46"
+        },
+        {
+          "path": "virtual-ts-checker.d.ts",
+          "sha256": "f9ad350fdf8db8a98ec92cc93e2986114adc92ddbb2603979f6a1bc4c716c2c7"
+        },
+        {
+          "path": "virtual-ts-emit-overloads.d.ts",
+          "sha256": "0b669c394a0d5c58d90090749321cf650594d6a5be74e72ed7a2797840e49268"
+        },
+        {
+          "path": "virtual-ts-emits.d.ts",
+          "sha256": "870774cb9f53d39bc7f0165695c9c4016cc01d608964a46703a520d5e9d6d5aa"
+        },
+        {
+          "path": "virtual-ts-globals.d.ts",
+          "sha256": "49158169aa3cff39187c05bbcc7c0bd956fbfde04635f68ae21543d5781a9bd7"
+        },
+        {
+          "path": "virtual-ts-instance-props.d.ts",
+          "sha256": "19648322e7e8c226c650cfb5624f7455990e0049aeccae31d63a03c81460904e"
+        },
+        {
+          "path": "virtual-ts-listeners.d.ts",
+          "sha256": "3b7c607e4e610ee416dbb80bbbd1409ca90ab695d8be5ad61ce86993f43cde1e"
+        },
+        {
+          "path": "virtual-ts-patterns.d.ts",
+          "sha256": "e42c2c431553563663e28f75b4e68f8728d928a2867c857c76ef8cf30fe0f545"
+        },
+        {
+          "path": "virtual-ts-raw-props.d.ts",
+          "sha256": "311182eed5f6317a4a10b88a37b4ae532e0621830fb71d9b4435a79a56643659"
+        },
+        {
+          "path": "virtual-ts-refs.d.ts",
+          "sha256": "34da3a2e4158669ba81c3ad0aecc2de58ca9b59ee4558a73939b224d16fa2356"
+        },
+        {
+          "path": "virtual-ts-slots.d.ts",
+          "sha256": "55894b6a1c7df549d2242f972f280850e8a253f556f259793ff2edb832f433f6"
+        },
+        {
+          "path": "virtual-ts.d.ts",
+          "sha256": "10a7d9d95abf1dfa5be30f2e27b330f5295991dc61c439dcd673fd6f7efd31f0"
+        }
+      ]
+    },
+    {
+      "subpath": "./virtual-ts-checker-strict",
+      "exports": {
+        "types": "./virtual-ts-checker-strict.d.ts"
+      },
+      "files": [
+        {
+          "path": "generated/content-mapper-types.d.ts",
+          "sha256": "d8e62e5111a57ea2ff20eeccbc6f300cefbbda8ea70afe4765bfc585bf1fdf03"
+        },
+        {
+          "path": "virtual-ts-checker-strict.d.ts",
+          "sha256": "1536860cbc2e431cb0e5712e39a505bb73f52c780f9daa27b220b42cd3b9ac46"
+        },
+        {
+          "path": "virtual-ts-emit-overloads.d.ts",
+          "sha256": "0b669c394a0d5c58d90090749321cf650594d6a5be74e72ed7a2797840e49268"
+        },
+        {
+          "path": "virtual-ts-emits.d.ts",
+          "sha256": "870774cb9f53d39bc7f0165695c9c4016cc01d608964a46703a520d5e9d6d5aa"
+        },
+        {
+          "path": "virtual-ts-globals.d.ts",
+          "sha256": "49158169aa3cff39187c05bbcc7c0bd956fbfde04635f68ae21543d5781a9bd7"
+        },
+        {
+          "path": "virtual-ts-instance-props.d.ts",
+          "sha256": "19648322e7e8c226c650cfb5624f7455990e0049aeccae31d63a03c81460904e"
+        },
+        {
+          "path": "virtual-ts-listeners.d.ts",
+          "sha256": "3b7c607e4e610ee416dbb80bbbd1409ca90ab695d8be5ad61ce86993f43cde1e"
+        },
+        {
+          "path": "virtual-ts-patterns.d.ts",
+          "sha256": "e42c2c431553563663e28f75b4e68f8728d928a2867c857c76ef8cf30fe0f545"
+        },
+        {
+          "path": "virtual-ts-raw-props.d.ts",
+          "sha256": "311182eed5f6317a4a10b88a37b4ae532e0621830fb71d9b4435a79a56643659"
+        },
+        {
+          "path": "virtual-ts-refs.d.ts",
+          "sha256": "34da3a2e4158669ba81c3ad0aecc2de58ca9b59ee4558a73939b224d16fa2356"
+        },
+        {
+          "path": "virtual-ts-slots.d.ts",
+          "sha256": "55894b6a1c7df549d2242f972f280850e8a253f556f259793ff2edb832f433f6"
+        },
+        {
+          "path": "virtual-ts.d.ts",
+          "sha256": "10a7d9d95abf1dfa5be30f2e27b330f5295991dc61c439dcd673fd6f7efd31f0"
+        }
+      ]
+    }
+  ]
+}

@@ -15,6 +15,7 @@ import {
 import { beforeVNodeFunctionPropsContextIn } from "../../tools/support/compat/content-mapper/vnode-function-props-context-transition.ts";
 import { beforeVNodeFunctionPropsIn } from "../../tools/support/compat/content-mapper/vnode-function-props-transition.ts";
 import { beforeComponentListenerKeysIn } from "../../tools/support/compat/content-mapper/component-listener-keys-transition.ts";
+import { beforeVNodeFunctionPropsLeaf } from "../../tools/support/compat/content-mapper/vnode-function-props-leaf-transition.ts";
 
 const read = (file: string) => readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
 const identity = (text: string) => ({
@@ -45,7 +46,7 @@ test("eight complete existing sources and one genuinely added test owner restore
   assert.equal(files.length, 8);
   for (const row of files) {
     const file = asString(row.path),
-      current = read(file),
+      current = beforeVNodeFunctionPropsLeaf(file, read(file)),
       previous = read(asString(row.beforeImage));
     assert.deepEqual(identity(current), row.after);
     assert.deepEqual(identity(previous), row.before);
@@ -77,7 +78,7 @@ test("eight complete existing sources and one genuinely added test owner restore
 test("unknown bytes missing or duplicate hunks and foreign paths stay unrecognized", () => {
   for (const row of files) {
     const file = asString(row.path),
-      current = read(file),
+      current = beforeVNodeFunctionPropsLeaf(file, read(file)),
       hunk = asString(asRecord(asArray(row.hunks)[0]).after);
     for (const unknown of [
       current + "\n",

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { asArray, asNumber, asRecord, asString, parseJson } from "../../json-value.ts";
+import { beforeVNodeFunctionPropsLeaf } from "./vnode-function-props-leaf-transition.ts";
 
 type Identity = { bytes: number; sha256: string };
 type Entry = {
@@ -101,6 +102,7 @@ function restore(current: string, entry: Entry): string {
   return current;
 }
 export function beforeVNodeExplicitOwner(path: string, current: string): string {
+  current = beforeVNodeFunctionPropsLeaf(path, current);
   const entry = files.find((row) => row.path === path);
   if (entry) return restore(current, entry);
   const addition = additions.find((row) => row.path === path);

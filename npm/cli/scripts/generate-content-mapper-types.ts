@@ -9,7 +9,7 @@ import { emitInferenceExports } from "./emit-inference-exports.ts";
 import { listenerArgumentExports } from "./listener-argument-exports.ts";
 import { instancePropExports } from "./instance-prop-exports.ts";
 import { componentRawPropExports } from "./component-raw-prop-exports.ts";
-import { vnodeFunctionPropsExports } from "./vnode-function-props-exports.ts";
+import { callablePropsLeafExports } from "./vnode-function-props-leaf.ts";
 import {
   assertForwardedSlotExports,
   deriveForwardedSlotAliases,
@@ -484,7 +484,7 @@ for (const [file, contents] of await instancePropExports(root, outputs))
   outputs.set(file, contents);
 for (const [file, contents] of await componentRawPropExports(root, outputs))
   outputs.set(file, contents);
-for (const [file, contents] of await vnodeFunctionPropsExports(root, outputs))
+for (const [file, contents] of await callablePropsLeafExports(root, outputs))
   outputs.set(file, contents);
 // Refuse every malformed or unknown input before replacing any SDK copy.
 for (const [relativePath, contents] of outputs) {

@@ -1,3 +1,4 @@
+import type * as __vizeProps from "./virtual-ts-props.js" with { "resolution-mode": "import" };
 import type {} from "./virtual-ts-globals.js" with { "resolution-mode": "import" };
 import type {} from "./virtual-ts-patterns.js" with { "resolution-mode": "import" };
 import type {} from "./virtual-ts-emit-overloads.js" with { "resolution-mode": "import" };
@@ -254,59 +255,10 @@ export type $ComponentEvents<C> = C extends {
           : {})[K];
     };
 export type $ComponentListenerKeys<C> = $ComponentListenerKeyMap<$ComponentEvents<C>>;
-export type $IsLibraryGenericExport<C> = C extends
-  | { __vizeCheck: any }
-  | { readonly __vizeComponentMarker: true }
-  ? false
-  : C extends (...args: any[]) => infer __R
-    ? 0 extends 1 & __R
-      ? false
-      : "__ctx" extends keyof __R
-        ? true
-        : false
-    : false;
-export type $UsesCallableProps<C> =
-  $IsLibraryGenericExport<C> extends true
-    ? true
-    : C extends
-          | { __vizeCheck: any }
-          | { readonly __vizeComponentMarker: true }
-          | { __vizeResolveProps?: unknown }
-      ? false
-      : C extends abstract new (...args: any[]) => any
-        ? false
-        : C extends (...args: infer __A) => infer __R
-          ? "0" extends keyof __A
-            ? __A extends [any, any, ...any[]]
-              ? false
-              : 0 extends 1 & __R
-                ? false
-                : __R extends {
-                      type: unknown;
-                      props: unknown;
-                      key: unknown;
-                      children: unknown;
-                      component: unknown;
-                      el: unknown;
-                      shapeFlag: number;
-                      patchFlag: number;
-                    }
-                  ? true
-                  : false
-            : false
-          : false;
-export type $CallablePropsResolver = {
-  <P>(component: (props: P, ...args: any[]) => any): (props: P) => { __ctx: { props: P } };
-  (component: unknown): (props: any) => {};
-};
-export type $PropsResolverFor<C, F> =
-  $IsLibraryGenericExport<C> extends true
-    ? $PropsResolver<C>
-    : C extends { __vizeResolveProps?: unknown }
-      ? $PropsResolver<C>
-      : $UsesCallableProps<C> extends true
-        ? F
-        : $PropsResolver<C>;
+export type $IsLibraryGenericExport<C> = __vizeProps.$IsLibraryGenericExport<C>;
+export type $UsesCallableProps<C> = __vizeProps.$UsesCallableProps<C>;
+export type $CallablePropsResolver = __vizeProps.$CallablePropsResolver;
+export type $PropsResolverFor<C, F> = __vizeProps.$PropsResolverFor<C, F>;
 // Per-usage aliases over `typeof Component`; `NoInfer<C>` and `keyof (C & {})` keep them non-distributive.
 export type $UsageProps<C> =
   NoInfer<C> extends { __vizeCheck: infer __F }
@@ -399,20 +351,8 @@ export type $FallthroughSpreadChecker<C, P> = <A>(
 ) => A;
 export type $CallableProp<T> =
   $IsAny<T> extends true ? T : unknown extends T ? (...args: any[]) => any : T;
-export type $PropsResolver<C> = C extends { __vizeResolveProps?: infer __F }
-  ? __F extends (...args: any[]) => any
-    ? __F
-    : (props: any) => {}
-  : $IsLibraryGenericExport<C> extends true
-    ? C
-    : (props: any) => {};
-export type $ResolvedContextProps = <R>(
-  resolved: R,
-) => R extends { __ctx?: infer __X }
-  ? NonNullable<__X> extends { props: infer __P }
-    ? __P
-    : R
-  : R;
+export type $PropsResolver<C> = __vizeProps.$PropsResolver<C>;
+export type $ResolvedContextProps = __vizeProps.$ResolvedContextProps;
 export type $PropsSelector<R> = <A extends Partial<R> & Record<string, unknown>>(props: A) => A;
 type $MissingProp = { readonly __vizeMissingProp: unique symbol };
 type $ResolvedPropEntry<R, K extends PropertyKey> = R extends unknown

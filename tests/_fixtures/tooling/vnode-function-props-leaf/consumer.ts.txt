@@ -1,0 +1,57 @@
+import type { $IsLibraryGenericExport, $UsesCallableProps, $PropsResolver, $CallablePropsResolver, $PropsResolverFor, $ResolvedContextProps, $PropChecker, $PropsSelector, $ResolvedProp, $CallableProp, $PropValueOr } from "@SDK@";
+import type { VNode } from "vue";
+type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;
+type Must<T extends true> = T;
+type Props<T> = { type: number; __ctx: { props: { user: string } }; items: T[]; onItem?: (item: T) => void };
+declare const Plain: <T>(props: Props<T>) => VNode;
+declare const Library: <T>(props: Props<T>) => VNode & { __ctx?: { props: Props<T> } };
+type PlainCall = Must<Equal<$UsesCallableProps<typeof Plain>, true>>;
+type PlainContext = Must<Equal<$IsLibraryGenericExport<typeof Plain>, false>>;
+type LibraryContext = Must<Equal<$IsLibraryGenericExport<typeof Library>, true>>;
+type OriginalResolver = Must<Equal<$PropsResolver<typeof Plain>, (props: any) => {}>>;
+type Zero = Must<Equal<$UsesCallableProps<() => VNode>, false>>;
+type RequiredContext = Must<Equal<$UsesCallableProps<(props: {value: string}, context: {}) => VNode>, false>>;
+type RestOnly = Must<Equal<$UsesCallableProps<(...args: any[]) => VNode>, false>>;
+const factory = (undefined as unknown as $CallablePropsResolver)(Plain);
+const resolve = undefined as unknown as $PropsResolverFor<typeof Plain, typeof factory>;
+const resolved = (undefined as unknown as $ResolvedContextProps)(resolve({
+  type: 1, __ctx: { props: { user: "authored" } }, items: [1],
+  onItem(value) { const wrongCallback: string = value; },
+}));
+const sourceOwnedType: number = resolved.type;
+const authoredContext: string = resolved.__ctx.props.user;
+declare const check: $PropChecker<typeof Plain, Props<unknown>, { key?: PropertyKey }>;
+check({ type: 1, __ctx: { props: { user: "authored" } }, items: [1] });
+declare const Hybrid: { new(props: { value: string }): { $props: { value: string } }; <T>(props: { value: T }): VNode };
+type HybridOwner = Must<Equal<$UsesCallableProps<typeof Hybrid>, false>>;
+declare const checkHybrid: $PropChecker<typeof Hybrid, { value: string }, { key?: PropertyKey }>;
+checkHybrid({ /* hybrid */ value: 1 });
+declare const Marker: { <T>(props: { value: T }): VNode; readonly __vizeComponentMarker: true };
+type MarkerOwner = Must<Equal<$UsesCallableProps<typeof Marker>, false>>;
+declare const checkMarker: $PropChecker<typeof Marker, { value: string }, { key?: PropertyKey }>;
+checkMarker({ /* marker */ value: 1 });
+
+// Explicit metadata retains const-generic ownership through every public suffix.
+type ExplicitProps<T> = { value: T; render: (item: T) => string };
+declare const Explicit: (<T>(props: ExplicitProps<T>) => VNode) & {
+  __vizeResolveProps: <const T>(props: ExplicitProps<T>) => { __ctx: { props: ExplicitProps<T> } };
+};
+type ExplicitOwner = Must<Equal<$UsesCallableProps<typeof Explicit>, false>>;
+const explicitFactory = (undefined as unknown as $CallablePropsResolver)(undefined as unknown as typeof Explicit);
+const explicit = (undefined as unknown as $ResolvedContextProps)((undefined as unknown as $PropsResolverFor<typeof Explicit, typeof explicitFactory>)({
+  value: { name: "Alpha" }, render: item => item.name,
+}));
+const literalName: "Alpha" = explicit.value.name;
+type LiteralOwner = Must<Equal<typeof explicit.value.name, "Alpha">>;
+type FallbackProps = { value: string; render: (item: string) => string };
+declare const Fallback: ((props: FallbackProps) => VNode) & { __vizeResolveProps: number };
+type FallbackOwner = Must<Equal<$UsesCallableProps<typeof Fallback>, false>>;
+const fallbackFactory = (undefined as unknown as $CallablePropsResolver)(undefined as unknown as typeof Fallback);
+const fallback = (undefined as unknown as $ResolvedContextProps)((undefined as unknown as $PropsResolverFor<typeof Fallback, typeof fallbackFactory>)({value: "valid", render: undefined as any}));
+const fallbackSelected = (undefined as unknown as $PropsSelector<typeof fallback>)({value: "valid", render: undefined as any});
+type FallbackValue = $UsesCallableProps<typeof Fallback> extends true ? Record<string, any> : FallbackProps;
+type RenderFallback = $CallableProp<$PropValueOr<FallbackValue, "render", typeof Fallback>>;
+const fallbackRender: $ResolvedProp<typeof fallback, typeof fallbackSelected, "render", RenderFallback> = item => item.toUpperCase();
+type FallbackParameter = Must<Equal<Parameters<typeof fallbackRender>[0], string>>;
+declare const fallbackChecker: $PropChecker<typeof Fallback, FallbackProps, { dataIndex?: number }>;
+fallbackChecker({value: "valid", render: undefined as never, dataIndex: 0});

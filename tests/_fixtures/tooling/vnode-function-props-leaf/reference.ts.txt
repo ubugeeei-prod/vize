@@ -1,0 +1,20 @@
+type Props<T> = { type: number; __ctx: { props: { user: string } }; items: T[]; onItem?: (item: T) => void };
+declare function resolve<T>(props: Props<T>): Props<T>;
+const resolved = resolve({
+  type: 1, __ctx: { props: { user: "authored" } }, items: [1],
+  onItem(value) { const wrongCallback: string = value; },
+});
+const sourceOwnedType: number = resolved.type;
+const authoredContext: string = resolved.__ctx.props.user;
+declare function checkHybrid(props: { value: string }): void;
+checkHybrid({ /* hybrid */ value: 1 });
+declare function checkMarker(props: { value: string }): void;
+checkMarker({ /* marker */ value: 1 });
+
+type ExplicitProps<T> = { value: T; render: (item: T) => string };
+declare function explicitResolver<const T>(props: ExplicitProps<T>): ExplicitProps<T>;
+const explicit = explicitResolver({value: {name: "Alpha"}, render: item => item.name});
+const literalName: "Alpha" = explicit.value.name;
+const fallbackRender: (item: string) => string = item => item.toUpperCase();
+declare function fallbackChecker(props: {value: string; render: (item: string) => string; dataIndex?: number}): void;
+fallbackChecker({value: "valid", render: undefined as never, dataIndex: 0});
