@@ -5,11 +5,18 @@ import { resolveVizeLaunchCommand, type VerifiedLspLaunch } from "./launch.ts";
 import { root } from "./paths.ts";
 import { verifyPublishedLaunch, type VerifiedPublishedLspLaunch } from "./published-launch.ts";
 import { sourceLspRuntimeEnvironment } from "./runtime-environment.ts";
+import {
+  beforeObservedLspSpawn,
+  attachLspObservation,
+  observeLspClientFrame,
+  type LspSessionObservation,
+} from "./session-observation.ts";
 
 export type BoundLspSession = {
   repoRoot: string;
   binary: string;
   published?: PublishedSessionBinding;
+  observation?: LspSessionObservation;
 };
 
 export type PublishedSessionBinding = {
@@ -30,7 +37,13 @@ const baselines = new WeakMap<ChildProcessWithoutNullStreams, BaselineObserver>(
 export function spawnBoundLspSessionProcess(
   binding: BoundLspSession,
 ): ChildProcessWithoutNullStreams {
-  return spawnLspSessionProcess(binding.repoRoot, true, binding.binary, binding.published);
+  return spawnLspSessionProcess(
+    binding.repoRoot,
+    true,
+    binding.binary,
+    binding.published,
+    binding.observation,
+  );
 }
 
 /** Reuse the existing launch and version probe; capture never starts another server. */
@@ -39,6 +52,7 @@ export function spawnLspSessionProcess(
   sourceRequired = process.env.VIZE_LSP_REQUIRE_SOURCE_BUILD === "1",
   envBinary = process.env.VIZE_LSP_BIN,
   published?: PublishedSessionBinding,
+  observation?: LspSessionObservation,
 ): ChildProcessWithoutNullStreams {
   let verified: VerifiedLspLaunch | VerifiedPublishedLspLaunch | undefined;
   const resolveStarted = process.hrtime.bigint();
@@ -76,11 +90,13 @@ export function spawnLspSessionProcess(
     ? undefined
     : newBaselineObserver(repoRoot, verified as VerifiedLspLaunch | undefined, resolveLaunchMs);
   baseline?.beforeSpawn();
+  beforeObservedLspSpawn(observation);
   const child = spawn(command, args, {
     cwd: repoRoot,
     env: published ? process.env : sourceLspRuntimeEnvironment(repoRoot),
     stdio: ["pipe", "pipe", "pipe"],
   });
+  attachLspObservation(child, observation);
   if (baseline) {
     baselines.set(child, baseline);
     baseline.attach(child);
@@ -97,6 +113,7 @@ export function spawnLspSessionProcess(
 
 /** The recorded bytes are exactly the existing client's single write, including batches. */
 export function recordLspClientWire(child: ChildProcessWithoutNullStreams, frame: string): void {
+  observeLspClientFrame(child, frame);
   captures.get(child)?.append("client", Buffer.from(frame, "utf8"));
   baselines.get(child)?.append("client", Buffer.from(frame, "utf8"));
 }
