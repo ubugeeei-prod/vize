@@ -1,6 +1,51 @@
 {
   "rows": [
     {
+      "id": "empty/fragment-conditional",
+      "file": "tests/_fixtures/tsrx/mount/empty-fragments.tsrx",
+      "component": "EmptyConditional",
+      "props": { "items": ["one"], "alternate": true, "label": "none" },
+      "steps": [
+        { "props": { "items": [] } },
+        { "props": { "alternate": false } },
+        { "props": { "label": "empty" } },
+        { "props": { "items": ["two"] } }
+      ]
+    },
+    {
+      "id": "empty/fragment-text",
+      "file": "tests/_fixtures/tsrx/mount/empty-fragments.tsrx",
+      "component": "EmptyText",
+      "props": { "items": ["one"], "label": "none" },
+      "steps": [
+        { "props": { "items": [] } },
+        { "props": { "label": "empty" } },
+        { "props": { "items": ["two"] } }
+      ]
+    },
+    {
+      "id": "empty/fragments",
+      "file": "tests/_fixtures/tsrx/mount/empty-fragments.tsrx",
+      "component": "EmptyFragments",
+      "props": { "items": ["one"], "label": "none" },
+      "steps": [
+        { "props": { "items": [] } },
+        { "props": { "label": "empty" } },
+        { "props": { "items": ["two"] } }
+      ]
+    },
+    {
+      "id": "empty/fragment-components",
+      "file": "tests/_fixtures/tsrx/mount/empty-fragments.tsrx",
+      "component": "EmptyComponents",
+      "props": { "items": ["one"], "label": "none" },
+      "steps": [
+        { "props": { "items": [] } },
+        { "props": { "label": "empty" } },
+        { "props": { "items": ["two"] } }
+      ]
+    },
+    {
       "id": "empty/consumer-walks",
       "file": "tests/_fixtures/tsrx/mount/empty-consumers.tsrx",
       "component": "EmptyConsumers",

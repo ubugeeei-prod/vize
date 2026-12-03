@@ -1,0 +1,41 @@
+{
+  "initializationOptions": {
+    "lint": false,
+    "typecheck": false,
+    "ecosystem": false
+  },
+  "virtualUri": "memfs:///virtual",
+  "scenarios": [
+    {
+      "name": "file-only",
+      "rootUri": null,
+      "folderOrder": [
+        "file"
+      ]
+    },
+    {
+      "name": "virtual-first",
+      "rootUri": null,
+      "folderOrder": [
+        "virtual",
+        "file"
+      ]
+    },
+    {
+      "name": "file-first",
+      "rootUri": null,
+      "folderOrder": [
+        "file",
+        "virtual"
+      ]
+    },
+    {
+      "name": "virtual-root-and-first-folder",
+      "rootUri": "virtual",
+      "folderOrder": [
+        "virtual",
+        "file"
+      ]
+    }
+  ]
+}
