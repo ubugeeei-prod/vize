@@ -25,7 +25,7 @@ fn write(root: &Path, name: &str, text: &str) {
     std::fs::write(root.join(name), text).unwrap();
 }
 
-fn one_error(host: &Path, root: &Path, code: &str, line: usize) {
+fn one_error(host: &Path, root: &Path, code: &str, line: usize, column: usize) {
     let output = check_project(host, root, "tsconfig.json");
     let text = output_text(&output);
     assert!(!output.status.success(), "{text}");
@@ -34,9 +34,14 @@ fn one_error(host: &Path, root: &Path, code: &str, line: usize) {
         .filter(|line| line.contains(": error "))
         .collect::<Vec<_>>();
     assert_eq!(errors.len(), 1, "{text}");
-    let prefix = vize_l0::cstr!("src/main.ts({line},");
-    assert!(errors[0].starts_with(prefix.as_str()), "{text}");
-    assert!(errors[0].contains(code), "{text}");
+    let (location, diagnostic) = errors[0].split_once(": error ").unwrap();
+    let (actual_code, _) = diagnostic.split_once(':').unwrap();
+    let expected_location = vize_l0::cstr!("src/main.ts({line},{column})");
+    assert_eq!(
+        (location, actual_code),
+        (expected_location.as_str(), code),
+        "{text}"
+    );
 }
 
 #[test]
@@ -87,13 +92,13 @@ fn unused_recursive_custom_properties_preserve_instances_and_actual_read_errors(
                 "{MAIN}\ndeclare const instance: Instance\ninstance.simple.toFixed()\n"
             ),
         );
-        one_error(&host, root, "TS2551", 6);
+        one_error(&host, root, "TS2551", 6, 17);
         write(
             root,
             "src/main.ts",
             &vize_l0::cstr!("{MAIN}\ndeclare const instance: Instance\ninstance.editorTheme\n"),
         );
-        one_error(&host, root, "TS5114", 6);
+        one_error(&host, root, "TS5114", 6, 10);
 
         write(
             root,
@@ -111,18 +116,18 @@ fn unused_recursive_custom_properties_preserve_instances_and_actual_read_errors(
             "src/main.ts",
             "import App from './App.vue'\nnew App({ label: 1 })\n",
         );
-        one_error(&host, root, "TS2322", 2);
+        one_error(&host, root, "TS2322", 2, 11);
         write(
             root,
             "src/main.ts",
             "import App from './App.vue'\nnew App({})\n",
         );
-        one_error(&host, root, "TS2345", 2);
+        one_error(&host, root, "TS2345", 2, 9);
         write(
             root,
             "src/main.ts",
             "import App from './App.vue'\ndeclare const instance: InstanceType<typeof App>\ninstance.$emit('select', 'wrong')\n",
         );
-        one_error(&host, root, "TS2345", 3);
+        one_error(&host, root, "TS2345", 3, 26);
     }
 }
