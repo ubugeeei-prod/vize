@@ -133,9 +133,22 @@ fn declaration_spelling_borrows_the_original_ast_while_ranges_keep_raw_bytes() {
 
 #[test]
 fn fatal_and_recovered_original_syntax_never_publish_earlier_names() {
+    // A contextual keyword without a following binding is an expression,
+    // rather than a malformed type-alias declaration.
+    let source = "interface Earlier { value: string } type";
+    let arena = Allocator::new();
+    let root = SourceRoot::new(source).expect("a bounded original script");
+    let original = AuthoredProgram::parse(&arena, root.whole_block(), SourceType::ts());
+    assert!(!original.parsed().panicked);
+    assert!(original.parsed().diagnostics.is_empty());
+    let mut names = Vec::new();
+    ScriptDeclarations::new(&original)
+        .expect("a contextual identifier keeps its clean original parse")
+        .visit(|row| names.push(row.name));
+    assert_eq!(names, ["Earlier"]);
     for (script, panicked, expected) in [
         (
-            "interface Earlier { value: string } type",
+            "interface Earlier { value: string } type Broken =",
             true,
             DeclarationSyntaxError::Panicked,
         ),
