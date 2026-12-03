@@ -335,9 +335,17 @@ impl Request for SfcRequest {
             "actual profiled/unprofiled SFC equality"
         );
         assert_selected(&counters);
+        // Public SFC composition requires both option layers to request maps.
+        let mut mapped_options = sfc_options(self.hoist);
+        mapped_options
+            .template
+            .compiler_options
+            .as_mut()
+            .expect("explicit mapped SFC DOM options")
+            .source_map = true;
         let mapped = compile_sfc_with_template_syntax_and_codegen_options(
             &descriptor,
-            sfc_options(self.hoist),
+            mapped_options,
             TemplateSyntaxMode::Standard,
             CodegenOptions {
                 source_map: true,
