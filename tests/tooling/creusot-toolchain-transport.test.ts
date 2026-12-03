@@ -232,6 +232,7 @@ void test("gzip expansion bound applies to actual bytes rather than compressed f
         throw new Error("must not run");
       },
     ),
+    { message: "transport expansion exceeds sealed NAR size" },
   );
   assert.equal(imported, false);
 });

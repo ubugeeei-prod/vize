@@ -460,7 +460,9 @@ void test("serializer controls require the exact two known Nix output shapes", (
     assert.deepEqual(args.slice(0, 4), ["nix", "eval", "--json", "--expr"]);
     assert(args[4]?.includes(calls === 1 ? "outputPath = dep.outPath" : "outPath = dep.outPath"));
     return JSON.stringify(
-      calls === 1 ? proofShell : { ...proofShell, nativeBuildInputs: [ROOT_OUT] },
+      calls === 1
+        ? proofShell
+        : { ...proofShell, nativeBuildInputs: [{ drvPath: ROOT_DRV, outPath: ROOT_OUT }] },
     );
   });
   assert.equal(calls, 2);

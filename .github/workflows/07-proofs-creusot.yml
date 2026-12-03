@@ -195,7 +195,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: creusot-toolchain-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/creusot-toolchain-custody
+          path: "${{ runner.temp }}/creusot-toolchain-custody\n!${{ runner.temp }}/creusot-toolchain-custody/metadata-*/**/closure.nar\n!${{ runner.temp }}/creusot-toolchain-custody/metadata-*/**/toolchain-closure.nar.gz"
           compression-level: 0
           if-no-files-found: error
           retention-days: 7
@@ -255,7 +255,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: creusot-proof-shell-${{ github.run_id }}-${{ github.run_attempt }}
-          path: "${{ runner.temp }}/creusot-toolchain-custody/toolchain.json\n${{ runner.temp }}/creusot-toolchain-custody/metadata-*/**"
+          path: "${{ runner.temp }}/creusot-toolchain-custody/toolchain.json\n${{ runner.temp }}/creusot-toolchain-custody/metadata-*/**\n!${{ runner.temp }}/creusot-toolchain-custody/metadata-*/**/closure.nar\n!${{ runner.temp }}/creusot-toolchain-custody/metadata-*/**/toolchain-closure.nar.gz"
           if-no-files-found: error
           retention-days: 7
   editor-projection-discovery:

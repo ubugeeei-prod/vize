@@ -146,19 +146,22 @@ function validateWorkflow(value: Record<string, unknown>): void {
   assert.equal(diagnostics.uses, upload.uses);
   assert.deepEqual(record(diagnostics.with), {
     name: "creusot-proof-shell-${{ github.run_id }}-${{ github.run_attempt }}",
-    path: "${{ runner.temp }}/creusot-toolchain-custody/toolchain.json\n${{ runner.temp }}/creusot-toolchain-custody/metadata-*/**",
+    path: "${{ runner.temp }}/creusot-toolchain-custody/toolchain.json\n${{ runner.temp }}/creusot-toolchain-custody/metadata-*/**\n!${{ runner.temp }}/creusot-toolchain-custody/metadata-*/**/closure.nar\n!${{ runner.temp }}/creusot-toolchain-custody/metadata-*/**/toolchain-closure.nar.gz",
     "if-no-files-found": "error",
     "retention-days": 7,
   });
   assert.deepEqual(record(upload.with), {
     name,
-    path: "${{ runner.temp }}/creusot-toolchain-custody",
+    path: "${{ runner.temp }}/creusot-toolchain-custody\n!${{ runner.temp }}/creusot-toolchain-custody/metadata-*/**/closure.nar\n!${{ runner.temp }}/creusot-toolchain-custody/metadata-*/**/toolchain-closure.nar.gz",
     "compression-level": 0,
     "if-no-files-found": "error",
     "retention-days": 7,
   });
   const verify = step(proof, "Verify the restored physical toolchain closure");
-  assert.deepEqual(verify, {
+  assert(verify.if === undefined || verify.if === "${{ success() }}");
+  const defaultGateVerify = { ...verify };
+  delete defaultGateVerify.if;
+  assert.deepEqual(defaultGateVerify, {
     name: "Verify the restored physical toolchain closure",
     env: {
       TOOLCHAIN_OPERATION: "verify",
@@ -173,6 +176,7 @@ function validateWorkflow(value: Record<string, unknown>): void {
   assert(
     proofNames.indexOf("Build the pinned toolchain") < proofNames.indexOf("Replay the proofs"),
   );
+  assert(proofNames.indexOf("Replay the proofs") < proofNames.indexOf(diagnostics.name));
   const seal = step(producer, "Seal the actual build-only toolchain closure");
   assert.deepEqual(seal, {
     name: "Seal the actual build-only toolchain closure",
@@ -276,7 +280,7 @@ for (const [name, mutate] of [
   [
     "conditional verify",
     (verify: Record<string, unknown>) => {
-      verify.if = "${{ success() }}";
+      verify.if = "${{ false }}";
     },
   ],
 ] as const)
@@ -291,6 +295,33 @@ for (const [name, mutate] of [
     changed.jobs = jobs;
     assert.throws(() => validateWorkflow(changed));
   });
+
+void test("owning workflow accepts the explicit default success verification gate", () => {
+  const changed = record(structuredClone(actualWorkflow)),
+    jobs = record(changed.jobs),
+    proof = record(jobs.prove);
+  proof.steps = steps(proof).map((entry) =>
+    entry.name === "Verify the restored physical toolchain closure"
+      ? { ...entry, if: "${{ success() }}" }
+      : entry,
+  );
+  jobs.prove = proof;
+  changed.jobs = jobs;
+  validateWorkflow(changed);
+});
+
+void test("owning workflow rejects diagnostics uploaded before their producer steps", () => {
+  const changed = record(structuredClone(actualWorkflow)),
+    jobs = record(changed.jobs),
+    proof = record(jobs.prove);
+  const diagnostics = step(proof, "Retain proof-shell custody diagnostics"),
+    remaining = steps(proof).filter((entry) => entry.name !== diagnostics.name);
+  remaining.splice(1, 0, diagnostics);
+  proof.steps = remaining;
+  jobs.prove = proof;
+  changed.jobs = jobs;
+  assert.throws(() => validateWorkflow(changed));
+});
 for (const mode of ["missing", "after replay", "after build"])
   void test(`owning workflow rejects verify ${mode}`, () => {
     const changed = record(structuredClone(actualWorkflow)),

@@ -153,14 +153,23 @@ export async function importTransport(
   inventory(paths);
   directory(artifact);
   directory(metadata);
-  const archive = join(artifact, expected.file),
-    actual = await fileHash(archive);
-  assert.equal(actual.bytes, expected.archiveBytes, "truncated transport archive");
-  assert.equal(actual.sha256, expected.archiveSha256, "transport archive digest changed");
+  const archive = join(artifact, expected.file);
+  assert.equal(regularFile(archive), expected.archiveBytes, "truncated transport archive");
   const working = mkdtempSync(join(metadata, "import-")),
     nar = join(working, "closure.nar");
   const hash = createHash("sha256");
+  const archiveHash = createHash("sha256");
   let bytes = 0;
+  let archiveBytes = 0;
+  async function* measuredArchive(source: AsyncIterable<unknown>) {
+    for await (const chunk of source) {
+      assert(Buffer.isBuffer(chunk));
+      archiveBytes += chunk.length;
+      assert(archiveBytes <= expected.archiveBytes, "transport archive exceeds sealed size");
+      archiveHash.update(chunk);
+      yield chunk;
+    }
+  }
   async function* measured(source: AsyncIterable<unknown>) {
     for await (const chunk of source) {
       assert(Buffer.isBuffer(chunk));
@@ -172,9 +181,16 @@ export async function importTransport(
   }
   await pipeline(
     createReadStream(archive),
+    measuredArchive,
     createGunzip(),
     measured,
     createWriteStream(nar, { flags: "wx", mode: 0o600 }),
+  );
+  assert.equal(archiveBytes, expected.archiveBytes, "truncated transport archive");
+  assert.equal(
+    archiveHash.digest("hex"),
+    expected.archiveSha256,
+    "transport archive digest changed",
   );
   assert.equal(bytes, expected.narBytes, "truncated exported NAR");
   assert.equal(hash.digest("hex"), expected.narSha256, "exported NAR digest changed");
