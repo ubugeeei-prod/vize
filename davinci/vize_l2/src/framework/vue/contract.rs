@@ -23,7 +23,18 @@ use oxc_ast::ast::{
     ObjectPropertyKind, PropertyKey, StringLiteral,
 };
 use oxc_span::GetSpan;
+use vize_l0::CompactString;
 use vize_l0::Span;
+
+/// Named prop metadata after a contract producer resolves its declaration.
+/// Text remains authored type/default syntax; this record performs no parsing.
+#[derive(Debug, Clone)]
+pub struct PropDefinition {
+    pub name: CompactString,
+    pub prop_type: Option<CompactString>,
+    pub required: bool,
+    pub default_value: Option<CompactString>,
+}
 
 /// The declaration a contract part is read from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -228,7 +228,7 @@ mod tests {
             let error = parse(json).unwrap_err();
             assert_eq!(
                 error.to_string(),
-                format!("{reason} at line 1 column {column}")
+                vize_l0::cstr!("{reason} at line 1 column {column}")
             );
             let value = serde_json::from_str(json).unwrap();
             assert_eq!(
