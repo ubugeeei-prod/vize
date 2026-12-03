@@ -1,4 +1,7 @@
-use super::{EvaluationOptions, TransportIssue, evaluate};
+#[cfg(unix)]
+use super::TransportIssue;
+use super::{EvaluationOptions, evaluate};
+#[cfg(unix)]
 use std::ffi::OsStr;
 use vize_l0::{
     Allocator,
