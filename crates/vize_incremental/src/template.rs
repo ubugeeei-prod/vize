@@ -93,6 +93,7 @@ impl<'source, 'read> TemplateRead<'source, 'read> {
     }
 
     /// Materialize the source ranges used by an editor response.
+    #[inline]
     pub fn report(&self) -> Result<TemplateReport, TemplateReadError> {
         let project = |span| {
             self.authored_span(span)
