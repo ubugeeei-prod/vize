@@ -6,6 +6,9 @@ import { asRecord, asString } from "../../../tools/support/json-value.ts";
 const pages = new Map<string, readonly [string, string]>([
   ["a11y/interactive-supports-focus", ["accessibility", "a11y-interactive-supports-focus"]],
   ["a11y/no-aria-hidden-on-focusable", ["accessibility", "a11y-no-aria-hidden-on-focusable"]],
+  ["a11y/no-redundant-roles", ["accessibility", "a11y-no-redundant-roles"]],
+  ["css/no-important", ["musea-and-css", "css-no-important"]],
+  ["ssr/no-browser-globals-in-ssr", ["ssr", "ssr-no-browser-globals-in-ssr"]],
   ["css/no-display-none", ["musea-and-css", "css-no-display-none"]],
   ["script/no-import-compiler-macros", ["type-and-script", "script-no-import-compiler-macros"]],
   [

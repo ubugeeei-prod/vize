@@ -14,6 +14,10 @@ import {
   assertWholeLinterCell,
   finiteSuccessor,
 } from "./support/css-engine-successors.ts";
+import {
+  currentRuleDocumentationJson,
+  currentRuleDocumentationPacket,
+} from "./support/current-rule-documentation.ts";
 
 interface FormatterCase {
   id: string;
@@ -321,7 +325,7 @@ await test("source-built CSS consumers survive exact originals and preserve whol
         assert(reference, "whole unchanged original CLI stdout authority");
         const wholeExpected = repaired
           ? [{ file: entry.options.filename, messages: [], errorCount: 0, warningCount: 0 }]
-          : expected.cases[entry.id];
+          : currentRuleDocumentationPacket(expected.cases[entry.id]);
         const filename = entry.options.filename;
         const file = path.join(directory, filename);
         fs.writeFileSync(file, entry.source);
@@ -358,7 +362,8 @@ await test("source-built CSS consumers survive exact originals and preserve whol
           row.actual = JSON.parse(row.stdout);
           persist();
           assert.deepEqual(row.actual, row.expected, `${entry.id} complete CLI vector`);
-          assertWholeLinterCell(row, entry, pass, reference.stdout);
+          // The frozen authorities keep their group pages; live output names each rule's page.
+          assertWholeLinterCell(row, entry, pass, currentRuleDocumentationJson(reference.stdout));
           if (previous !== undefined)
             assert.equal(row.stdout, previous, "fresh processes retain complete JSON bytes");
           previous = row.stdout;

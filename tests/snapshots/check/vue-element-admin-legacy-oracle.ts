@@ -411,7 +411,7 @@ function assertBrokenLint(result: VizeLintResult): void {
       messages: [
         {
           ruleId: "vue/v-bind-style",
-          ruleDocsPath: "docs/content/rules/vue.md",
+          ruleDocsPath: "docs/content/rules/reference/vue-v-bind-style.md",
           severity: 2,
           message: "[vize:vue/v-bind-style] Prefer shorthand `:` over `v-bind:`",
           line: 2,

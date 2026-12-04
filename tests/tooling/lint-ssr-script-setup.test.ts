@@ -8,6 +8,10 @@ import path from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 import { expectedBuildIdentity, validateBuildReceipt } from "../differential/build-receipt.ts";
+import {
+  currentRuleDocumentationPacket,
+  currentRuleDocumentationPlain,
+} from "./support/current-rule-documentation.ts";
 import { isDiagnosticsForUri } from "./support/lsp/assertions.ts";
 import { root } from "./support/lsp/paths.ts";
 import type { PublishDiagnosticsParams } from "./support/lsp/protocol.ts";
@@ -104,9 +108,9 @@ await test(
       fs.writeFileSync(file, original);
       writeVueConfigFixture(workspace, read("vize.config.json"));
       for (const preset of [[], ["--no-config", "--preset", "nuxt"]]) {
-        const expected = [
+        const expected = currentRuleDocumentationPacket([
           { file: "WidthLabel.vue", messages: jsonMessages, errorCount: 0, warningCount: 3 },
-        ];
+        ]);
         const json = invoke([
           "lint",
           "WidthLabel.vue",
@@ -129,13 +133,16 @@ await test(
         assert.deepEqual(
           plain,
           Buffer.from(
-            "Patina lint report: 3 warnings in 1 file\n\nWidthLabel.vue\n" +
-              spans
-                .map(
-                  ([name, line, column]) =>
-                    `  WidthLabel.vue:${line}:${column} warning ${rule} ${message(name)}\n    Reference: docs/content/rules/ssr.md\n`,
-                )
-                .join(""),
+            currentRuleDocumentationPlain(
+              "Patina lint report: 3 warnings in 1 file\n\nWidthLabel.vue\n" +
+                spans
+                  .map(
+                    ([name, line, column]) =>
+                      `  WidthLabel.vue:${line}:${column} warning ${rule} ${message(name)}\n    Reference: docs/content/rules/ssr.md\n`,
+                  )
+                  .join(""),
+              rule,
+            ),
           ),
         );
       }
@@ -158,14 +165,17 @@ await test(
           ...jsonMessages[0],
           message: `[vize:${rule}] ${message(name)}`,
         }));
-        assert.deepEqual(json, [
-          {
-            file: "DocsExample.vue",
-            messages: expectedMessages,
-            errorCount: 0,
-            warningCount: expectedNames.length,
-          },
-        ]);
+        assert.deepEqual(
+          json,
+          currentRuleDocumentationPacket([
+            {
+              file: "DocsExample.vue",
+              messages: expectedMessages,
+              errorCount: 0,
+              warningCount: expectedNames.length,
+            },
+          ]),
+        );
       }
       process.env.VIZE_LSP_BIN = binary;
       process.env.VIZE_LSP_REQUIRE_SOURCE_BUILD = "1";
