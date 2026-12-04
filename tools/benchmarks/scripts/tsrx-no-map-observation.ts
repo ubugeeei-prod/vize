@@ -283,7 +283,7 @@ export function observe(base: string, head: string, output: string) {
       root!,
       `symbols-${side}-observer`,
     );
-    for (const name of ["compile", "dom::module", "erase::erase"]) {
+    for (const name of ["compile", "dom::module", "dom::definition", "erase::erase"]) {
       const matches = symbols
         .split("\n")
         .filter((line) => line.endsWith(` vize_l4::lang::tsrx::${name}`));

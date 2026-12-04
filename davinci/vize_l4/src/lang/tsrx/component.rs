@@ -283,3 +283,59 @@ impl<'a> Visit<'a> for Returns {
 fn span(span: oxc_span::Span) -> Span {
     Span::new(span.start, span.end)
 }
+
+/// Key origins come from the accepted parameter AST, never a textual search.
+pub(super) fn prop_key(component: &Component<'_>, index: usize, key: &str) -> Option<Span> {
+    use oxc_ast::ast::{BindingPattern, PropertyKey};
+    let param = component.params.items.first()?;
+    let BindingPattern::ObjectPattern(pattern) = &param.pattern else {
+        return None;
+    };
+    match &pattern.properties.get(index)?.key {
+        PropertyKey::StaticIdentifier(id) if id.name == key => {
+            Some(Span::new(id.span.start, id.span.end))
+        }
+        _ => None,
+    }
+}
+
+pub(super) fn rest_origin(component: &Component<'_>) -> Option<Span> {
+    use oxc_ast::ast::BindingPattern;
+    let param = component.params.items.first()?;
+    let BindingPattern::ObjectPattern(pattern) = &param.pattern else {
+        return None;
+    };
+    match pattern.rest.as_ref().map(|rest| &rest.argument) {
+        Some(BindingPattern::BindingIdentifier(id)) => Some(Span::new(id.span.start, id.span.end)),
+        _ => None,
+    }
+}
+
+pub(super) fn name_origin<'a>(
+    program: &'a oxc_ast::ast::Program<'a>,
+    component: &Component<'_>,
+) -> Option<Span> {
+    use oxc_ast::ast::{Declaration, ExportDefaultDeclarationKind, Statement};
+    program.body.iter().find_map(|statement| {
+        let function = match statement {
+            Statement::FunctionDeclaration(function) => function,
+            Statement::ExportNamedDeclaration(export) => match &export.declaration {
+                Some(Declaration::FunctionDeclaration(function)) => function,
+                _ => return None,
+            },
+            Statement::ExportDefaultDeclaration(export) => match &export.declaration {
+                ExportDefaultDeclarationKind::FunctionDeclaration(function) => function,
+                _ => return None,
+            },
+            _ => return None,
+        };
+        if function.span.start != component.span.start {
+            return None;
+        }
+        let id = function.id.as_ref()?;
+        if id.name != component.name {
+            return None;
+        }
+        Some(Span::new(id.span.start, id.span.end))
+    })
+}

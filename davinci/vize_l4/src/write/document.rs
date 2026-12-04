@@ -21,6 +21,7 @@ use super::source_map::SourceMapBuilder;
 
 mod escape;
 mod expression_links;
+pub(crate) mod partial;
 pub use expression_links::expression_links;
 
 /// One generated↔authored link.

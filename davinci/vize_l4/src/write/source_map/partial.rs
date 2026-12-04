@@ -3,6 +3,7 @@
 use alloc::vec::Vec;
 use vize_l0::{String, ToCompactString};
 
+use super::super::EmitDocument;
 use super::super::source_positions::{Segment, resolve_positions};
 use super::{SourceMapBuilder, encode_vlq};
 
@@ -177,5 +178,61 @@ mod tests {
             assert!(rows[0].is_empty());
             assert_eq!(rows[1], vec![vec![1, 0, 1, 2, 1], vec![1]]);
         }
+    }
+}
+
+impl EmitDocument {
+    pub(crate) fn partial_source_map(&self, filename: &str, source: &str) -> String {
+        use alloc::collections::BTreeSet;
+        use core::cmp::Reverse;
+
+        let links = self.links();
+        let mut events = Vec::with_capacity(links.len() * 2);
+        for (index, link) in links.iter().enumerate().filter(|(_, link)| link.segment) {
+            let start = link.generated.start;
+            let mut end = link.generated.end;
+            if start == end || link.authored.start == link.authored.end {
+                // A structural unit anchor owns the scalar at its position only.
+                let Some(ch) = self
+                    .as_str()
+                    .get(start as usize..)
+                    .and_then(|text| text.chars().next())
+                else {
+                    continue;
+                };
+                end = start + ch.len_utf8() as u32;
+            }
+            events.push((start, true, index, end - start));
+            events.push((end, false, index, end - start));
+        }
+        events.sort_unstable_by_key(|(offset, starts, index, _)| (*offset, *starts, *index));
+        let mut active = BTreeSet::new();
+        let mut builder = SourceMapBuilder::new();
+        let mut unmapped = Vec::new();
+        let mut cursor = 0;
+        while let Some(&(offset, _, _, _)) = events.get(cursor) {
+            while let Some(&(_, starts, index, len)) =
+                events.get(cursor).filter(|event| event.0 == offset)
+            {
+                let key = (len, Reverse(index));
+                if starts {
+                    active.insert(key);
+                } else {
+                    active.remove(&key);
+                }
+                cursor += 1;
+            }
+            match active
+                .first()
+                .and_then(|(_, Reverse(index))| links.get(*index))
+            {
+                Some(link) => match &link.name {
+                    Some(name) => builder.add_named(offset as usize, link.authored.start, name),
+                    None => builder.add_raw(offset as usize, link.authored.start),
+                },
+                None => unmapped.push(offset),
+            }
+        }
+        builder.finish_partial(self.as_str(), filename, source, &unmapped)
     }
 }

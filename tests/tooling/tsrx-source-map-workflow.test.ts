@@ -27,6 +27,7 @@ void test("Rspack CI routes TSRX owning sources to all old and new exact oracles
     "--no-default-features",
     "--lib lang::tsrx",
     "--lib write::source_map::partial",
+    "--lib write::document::partial",
     "--test tsrx_dom --test tsrx_retained",
     "--lib napi::tsrx",
     "erased_modules_equal_the_script_erasure_of_their_typescript_output",
