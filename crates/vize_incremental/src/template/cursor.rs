@@ -6,7 +6,7 @@
 use super::{TemplateProducts, TemplateRead, TemplateReadError, TemplateRefusal};
 use std::sync::{Arc, Weak};
 use vize_l0::{
-    Allocator, SourceFrameError, SourceRoot, Span, String,
+    Allocator, SourceBlock, Span, String,
     config::{VueDialect, VueVersion},
     pass::PassObserver,
 };
@@ -72,12 +72,7 @@ impl TemplateDocument {
         let Some(entry) = self.selected.as_ref().map_err(Clone::clone)? else {
             return Ok(None);
         };
-        let content = entry.content;
-        let bytes = source
-            .get(content.start as usize..content.end as usize)
-            .ok_or(TemplateReadError::Source(SourceFrameError::BlockBoundary))?;
-        let block = SourceRoot::new(source)
-            .and_then(|root| root.block(bytes, content.start))
+        let block = SourceBlock::from_root_span(source, entry.content)
             .map_err(TemplateReadError::Source)?;
         Ok(Some(TemplateRead {
             block,

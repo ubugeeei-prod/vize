@@ -89,6 +89,54 @@ pub struct SourceBlock<'a> {
 }
 
 impl<'a> SourceBlock<'a> {
+    /// Borrow the exact root slice at an authored byte span with one lookup.
+    ///
+    /// Invalid, reversed, out-of-bounds or non-UTF-8-boundary ranges return
+    /// [`SourceFrameError::BlockBoundary`]. This check precedes the root's
+    /// [`SourceFrameError::SourceTooLarge`] check. No separately supplied slice
+    /// can substitute equal bytes from another source.
+    ///
+    /// ```
+    /// use vize_l0::{SourceBlock, Span};
+    /// let source = String::from("aéz");
+    /// let block = SourceBlock::from_root_span(&source, Span::new(1, 3))
+    ///     .expect("an actual UTF-8 slice");
+    /// assert_eq!(block.source(), "é");
+    /// assert_eq!(block.root_source().as_ptr(), source.as_ptr());
+    /// ```
+    ///
+    /// The root stays borrowed for the frame's lifetime.
+    ///
+    /// ```compile_fail
+    /// use vize_l0::{SourceBlock, Span};
+    /// let mut source = String::from("aéz");
+    /// let block = SourceBlock::from_root_span(&source, Span::new(1, 3)).unwrap();
+    /// source.clear();
+    /// assert_eq!(block.source(), "é");
+    /// ```
+    ///
+    /// ```compile_fail
+    /// use vize_l0::{SourceBlock, Span};
+    /// let block;
+    /// {
+    ///     let source = String::from("aéz");
+    ///     block = SourceBlock::from_root_span(&source, Span::new(1, 3)).unwrap();
+    /// }
+    /// assert_eq!(block.source(), "é");
+    /// ```
+    #[inline]
+    pub fn from_root_span(root: &'a str, span: Span) -> Result<Self, SourceFrameError> {
+        let source = root
+            .get(span.start as usize..span.end as usize)
+            .ok_or(SourceFrameError::BlockBoundary)?;
+        let root = SourceRoot::new(root)?;
+        Ok(Self {
+            root: root.source(),
+            source,
+            start: span.start,
+        })
+    }
+
     /// The complete authored source.
     #[must_use]
     pub const fn root_source(self) -> &'a str {
@@ -193,6 +241,8 @@ mod tests {
 
     use super::{SourceFrameError, SourceRoot};
     use crate::Span;
+
+    mod span;
 
     #[test]
     fn whole_block_is_base_zero() {
