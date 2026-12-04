@@ -385,15 +385,15 @@ for (const [name, suffix] of [
 }
 
 await test("changed whole bytes and a physical directory cannot masquerade as the committed ignored leaf", (context) => {
-  for (const directory of [false, true]) {
+  for (const kind of ["changed", "empty-directory", "vue-directory"] as const) {
     const root = fs.mkdtempSync(join(tmpdir(), "canonical-leaf-physical-"));
     try {
       const { nodes, children } = fixture(root);
       const file = join(root, "jellyfin-vue/z-metadata");
-      if (directory) {
+      if (kind !== "changed") {
         fs.unlinkSync(file);
         fs.mkdirSync(file);
-        fs.writeFileSync(join(file, "Added.vue"), "<template/>");
+        if (kind === "vue-directory") fs.writeFileSync(join(file, "Added.vue"), "<template/>");
       } else fs.writeFileSync(file, "not the committed whole bytes");
       const stat = fs.statSync;
       context.mock.method(fs, "statSync", (path: StatArguments[0], ...args: StatTail) => {
@@ -412,7 +412,11 @@ await test("changed whole bytes and a physical directory cannot masquerade as th
           collectNativePhysical(root, nodes, children, (value) => {
             raw = value;
           }),
-        directory ? /Invalid committed symlink traversal/ : /committed blob/,
+        kind === "vue-directory"
+          ? /Invalid committed symlink traversal/
+          : kind === "empty-directory"
+            ? /physical regular file/
+            : /committed blob/,
       );
       assert(
         raw?.metadata?.some((row) => row.error),
