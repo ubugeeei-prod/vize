@@ -122,11 +122,12 @@ export function run(
   const stderrPath = join(custody, `${name}.stderr.bin`);
   const childStatusPath = join(custody, `${name}.child-status.json`);
   const childStartedPath = join(custody, `${name}.child-started.json`);
+  const directStatusPath = childStatusPath + ".direct.json";
   const statusPath = join(custody, `${name}.status.json`);
   const requestPath = join(custody, `${name}.request.json`);
   // A recovery PID/terminal receipt belongs to exactly this fresh invocation.
   // Refuse stale files (including dangling links), preserving every old byte.
-  for (const file of [childStartedPath, childStatusPath]) {
+  for (const file of [childStartedPath, childStatusPath, directStatusPath]) {
     let absent = false;
     try {
       lstatSync(file);
@@ -273,11 +274,21 @@ export function run(
     groupDrained: boolean;
     forcedCleanup: boolean;
     groupError: string | null;
+    directStatusError: string | null;
   } | null = null;
   try {
     const row = keys(
       readJson(childStatusPath),
-      ["status", "signal", "spawnError", "timedOut", "groupDrained", "forcedCleanup", "groupError"],
+      [
+        "status",
+        "signal",
+        "spawnError",
+        "timedOut",
+        "groupDrained",
+        "forcedCleanup",
+        "groupError",
+        "directStatusError",
+      ],
       "child terminal status",
     );
     terminal = {
@@ -288,12 +299,57 @@ export function run(
       groupDrained: boolean(row.groupDrained, "owned process group drained"),
       forcedCleanup: boolean(row.forcedCleanup, "group required forced cleanup"),
       groupError: row.groupError === null ? null : string(row.groupError, "group drain error"),
+      directStatusError:
+        row.directStatusError === null
+          ? null
+          : string(row.directStatusError, "direct status retention error"),
     };
   } catch (error: unknown) {
     retentionErrors.push("child terminal: " + describe(error));
     recoverKnownGroup();
   }
   if (terminal !== null && !terminal.groupDrained) recoverKnownGroup();
+  let directChildOutcome: {
+    pid: number | null;
+    status: number | null;
+    signal: string | null;
+    spawnError: string | null;
+    timedOut: boolean;
+  } | null = null;
+  if (existsSync(directStatusPath)) {
+    try {
+      const direct = keys(
+        readJson(directStatusPath),
+        ["pid", "status", "signal", "spawnError", "timedOut"],
+        "direct child close witness",
+      );
+      const candidate = {
+        pid: direct.pid === null ? null : integer(direct.pid, "direct child pid"),
+        status: direct.status === null ? null : integer(direct.status, "direct child exit"),
+        signal: direct.signal === null ? null : string(direct.signal, "direct child signal"),
+        spawnError:
+          direct.spawnError === null ? null : string(direct.spawnError, "direct child start error"),
+        timedOut: boolean(direct.timedOut, "direct child timeout"),
+      };
+      if (
+        terminal !== null &&
+        (candidate.status !== terminal.status ||
+          candidate.signal !== terminal.signal ||
+          candidate.spawnError !== terminal.spawnError)
+      )
+        throw new Error("Direct and fully owned child outcomes disagree");
+      if (terminal !== null && candidate.timedOut && !terminal.timedOut)
+        throw new Error("Owned timeout cannot decrease after the direct observation");
+      const started = keys(readJson(childStartedPath), ["pid"], "actual direct child identity");
+      if (candidate.pid !== integer(started.pid, "started child pid"))
+        throw new Error("Direct child witness names another invocation");
+      directChildOutcome = candidate;
+    } catch (error: unknown) {
+      retentionErrors.push("direct status: " + describe(error));
+      if (terminal === null || !terminal.groupDrained) recoverKnownGroup();
+    }
+  }
+
   let stdout: Buffer | null = null;
   for (const [channel, file] of [
     ["stdout", stdoutPath],
@@ -307,12 +363,14 @@ export function run(
       } else ownerStatus.stderrSha256 = sha(bytes);
     } catch (error: unknown) {
       retentionErrors.push(channel + " retention: " + describe(error));
-      recoverKnownGroup();
+      if (terminal === null || !terminal.groupDrained) recoverKnownGroup();
     }
   }
   const rawComplete =
     terminal !== null &&
     terminal.groupDrained &&
+    terminal.directStatusError === null &&
+    directChildOutcome !== null &&
     !terminal.forcedCleanup &&
     !recovery.attempted &&
     retentionErrors.length === 0;
@@ -325,6 +383,7 @@ export function run(
     }),
     timedOut: ownerTimedOut || (terminal?.timedOut ?? false),
     childOutcomeKnown: terminal !== null,
+    directChildOutcome,
     rawComplete,
     hashesProvisional: !rawComplete,
     recovery,
@@ -344,6 +403,7 @@ export function run(
     !terminal.groupDrained ||
     terminal.forcedCleanup ||
     terminal.groupError !== null ||
+    terminal.directStatusError !== null ||
     !rawComplete ||
     retentionErrors.length !== 0 ||
     stdout === null

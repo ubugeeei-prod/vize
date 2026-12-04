@@ -1,4 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs";
+import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
 export function assertExpectedOwner(expected: string | undefined): number {
   if (
@@ -12,7 +14,23 @@ export function assertExpectedOwner(expected: string | undefined): number {
 }
 async function main(): Promise<void> {
   const [mode, pidFile, startedPath] = process.argv.slice(2);
-  if (mode !== "loop" && mode !== "signal-owner") throw new Error("Expected fixture mode");
+  if (mode !== "loop" && mode !== "signal-owner" && mode !== "exit-with-writer")
+    throw new Error("Expected fixture mode");
+  if (mode === "exit-with-writer") {
+    if (pidFile === undefined) throw new Error("Owned writer PID path required");
+    const child = spawn(process.execPath, [fileURLToPath(import.meta.url), "loop"], {
+      stdio: ["ignore", 1, 2],
+    });
+    await new Promise<void>((resolve, reject) => {
+      child.once("spawn", resolve);
+      child.once("error", reject);
+    });
+    if (child.pid === undefined) throw new Error("Writer PID unavailable");
+    writeFileSync(pidFile, String(child.pid));
+    child.unref();
+    process.exitCode = 7;
+    return;
+  }
   const expectedOwner = process.env.VIZE_LITERAL_EXPECTED_OWNER_PID;
   if (mode === "signal-owner") assertExpectedOwner(expectedOwner);
   if (pidFile !== undefined) writeFileSync(pidFile, String(process.pid));

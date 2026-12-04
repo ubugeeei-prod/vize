@@ -152,12 +152,16 @@ await test("stale child receipts never launch signal or truncate a new same-name
   });
   syncBuiltinESMExports();
   try {
-    for (const [index, kind] of ["started", "terminal", "dangling"].entries()) {
+    for (const [index, kind] of ["started", "terminal", "direct", "dangling"].entries()) {
       const folder = join(root, String(index));
       mkdirSync(folder);
       const stale = join(
         folder,
-        kind === "terminal" ? "same.child-status.json" : "same.child-started.json",
+        kind === "terminal"
+          ? "same.child-status.json"
+          : kind === "direct"
+            ? "same.child-status.json.direct.json"
+            : "same.child-started.json",
       );
       const witness = Buffer.from(JSON.stringify({ pid: process.pid }));
       if (kind === "dangling") fs.symlinkSync(join(folder, "missing"), stale);
