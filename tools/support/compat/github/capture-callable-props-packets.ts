@@ -9,6 +9,7 @@ import {
   readBounded,
   record,
   requireThat,
+  save,
 } from "./capture-callable-props-source.ts";
 import type { CallableOwner } from "./capture-callable-props-owners.ts";
 
@@ -278,13 +279,18 @@ export function retainUnitCaptures(options: {
   before: readonly string[];
   destination: string;
   expectedCount: number;
-  source: string;
+  productSource: string;
+  eventSha: string;
   binarySha256: string;
   unitSha256: string;
   captureSha256: string;
 }) {
   const files = retainUnitRaw(options.directory, options.before, options.destination);
   requireThat(files.length === options.expectedCount, "unit-capture-inventory");
+  requireThat(
+    /^[a-f0-9]{40}$/u.test(options.productSource) && /^[a-f0-9]{40}$/u.test(options.eventSha),
+    "unit-capture-identity-context",
+  );
   const codes: string[] = [];
   for (const file of files) {
     const sourcePath = path.join(options.destination, file);
@@ -296,8 +302,8 @@ export function retainUnitCaptures(options: {
       "unit-capture-schema",
     );
     requireThat(
-      source.head === options.source &&
-        source.compiledHead === options.source &&
+      source.head === options.eventSha &&
+        source.compiledHead === options.eventSha &&
         source.unitSha256 === options.unitSha256 &&
         source.captureSha256 === options.captureSha256,
       "unit-capture-source",
@@ -332,6 +338,16 @@ export function retainUnitCaptures(options: {
     );
     codes.push(packet.code);
   }
+  save(path.join(options.destination, "identity-roles.json"), {
+    schema: "vize.currentUnitIdentityRoles.v1",
+    qualified: false,
+    expectedProductSha: options.productSource,
+    expectedEventSha: options.eventSha,
+    rawHeadRole:
+      "GITHUB_SHA event environment at execution and compilation; not product Git identity",
+    productCustody:
+      "separate caller Git source boundary, Cargo artifact, binary and included source hashes",
+  });
   return codes;
 }
 

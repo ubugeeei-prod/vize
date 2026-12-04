@@ -117,6 +117,19 @@ export function sourceBoundary(root: string, expectedSource: string) {
   }
   return { source, tree, files: Object.fromEntries(files) };
 }
+/** The existing Rust transport keys its raw directory by the event environment. */
+export function unitCaptureDirectory(root: string, eventSha: string) {
+  requireThat(/^[a-f0-9]{40}$/u.test(eventSha), "unit-event-sha-required");
+  const run = process.env.GITHUB_RUN_ID,
+    attempt = process.env.GITHUB_RUN_ATTEMPT;
+  requireThat(/^[0-9]+$/u.test(run ?? ""), "unit-run-required");
+  requireThat(/^[0-9]+$/u.test(attempt ?? ""), "unit-attempt-required");
+  return path.join(
+    root,
+    "target/nextest/full/canon-unit-projections",
+    `${run}-${attempt}-${eventSha}`,
+  );
+}
 export const binarySpecs = {
   canon: {
     package: "vize_canon",

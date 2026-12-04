@@ -37,6 +37,7 @@ import {
   save,
   selectBinary,
   sourceBoundary,
+  unitCaptureDirectory,
 } from "./capture-callable-props-source.ts";
 import type { BinaryId } from "./capture-callable-props-source.ts";
 import type { CallableOwner } from "./capture-callable-props-owners.ts";
@@ -120,6 +121,8 @@ export async function captureCallableProps(
   );
   requireThat(process.env.NEXTEST_PROFILE === "full", "full-runtime-envelope-required");
   requireThat(expectedSource && process.env.RUNNER_TEMP, "source-and-runner-temp-required");
+  const eventSha = process.env.GITHUB_SHA;
+  requireThat(eventSha && /^[a-f0-9]{40}$/u.test(eventSha), "event-sha-required");
   for (const name of ["GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT"])
     requireThat(/^[0-9]+$/u.test(process.env[name] ?? ""), "run-identity-required");
   const root = fs.realpathSync(rootArgument),
@@ -201,14 +204,7 @@ export async function captureCallableProps(
       );
       if (staged.length) failures.push(`${owner.id}:preexisting-pending-snapshot`);
       save(path.join(ownerOutput, "preexisting.json"), staged);
-      const unitDirectory = path.join(
-        root,
-        "target",
-        "nextest",
-        "full",
-        "canon-unit-projections",
-        `${process.env.GITHUB_RUN_ID}-${process.env.GITHUB_RUN_ATTEMPT}-${expectedSource}`,
-      );
+      const unitDirectory = unitCaptureDirectory(root, eventSha);
       const beforeUnits = unitCaptureFiles(unitDirectory);
       const env = commandEnvironment(root, ownerOutput, cohort);
       const node = owner.binary === "cli";
@@ -288,7 +284,8 @@ export async function captureCallableProps(
             before: beforeUnits,
             destination: path.join(ownerOutput, "unit-projections"),
             expectedCount: owner.filter.includes("projection_keeps_all") ? 1 : 2,
-            source: expectedSource,
+            productSource: expectedSource,
+            eventSha,
             binarySha256: binary.identity.sha256,
             unitSha256: owner.sourceSha256,
             captureSha256: pin(
@@ -430,6 +427,8 @@ export async function captureCallableProps(
     schema: "vize.callablePropsClosedCapture.v1",
     runtimeSource: callableRuntimeSource,
     source: expectedSource,
+    eventSha,
+    workflowFileSha: process.env.GITHUB_WORKFLOW_SHA ?? null,
     cohort,
     ownerCount: owners.length,
     targetOutputCount: callablePropsOutputs.filter((row) =>
