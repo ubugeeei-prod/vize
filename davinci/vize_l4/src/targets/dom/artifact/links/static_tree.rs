@@ -15,6 +15,9 @@ impl<L: DomLinks> EmitCx<'_, L> {
         at: usize,
         element: &vize_l2::op::ElementOp<'_>,
     ) {
+        if self.buf.links_mut().authored_tokens_only() {
+            return;
+        }
         let mut cursor = at;
         self.link_static_element(&mut cursor, element);
     }

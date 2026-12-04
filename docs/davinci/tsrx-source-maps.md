@@ -11,7 +11,8 @@ bindings, runtime prop keys and defaults, and DOM tokens whose typed emitter
 writes their authored spans. Generated imports, wrappers and punctuation have
 explicit unmapped boundaries. Markup expression rewrites and reconstructed
 loop aliases remain unmapped until their native rewrite owners can record
-proven edits. The compiler does not infer those origins from generated text.
+proven edits. Cached static trees whose links require searching generated text
+also remain unmapped. The compiler does not infer those origins from generated text.
 
 Requesting a map does not change emitted code or the set of admitted DOM
 modules. Whole-module type erasure with maps, SSR maps and Vapor maps still
