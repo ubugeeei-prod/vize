@@ -14,6 +14,7 @@ import {
 } from "./source-identity.ts";
 import { directory, disposition, input, loadPlan, save, type Role } from "./plan.ts";
 import { loadUntimed } from "./untimed.ts";
+import { observeDriver } from "./driver-custody.ts";
 import {
   context,
   dependencies,
@@ -59,6 +60,16 @@ async function main() {
   };
   assert.equal(driverIdentity.sha, process.env.DRIVER_SHA);
   save(path.join(ctx.root, "driver.json"), driverIdentity);
+  const caller = (label: string) =>
+    observeDriver({
+      sourceRoot: ctx.driverRoot,
+      evidence: path.join(ctx.root, "driver-custody"),
+      label,
+      revision: driverIdentity.sha,
+      deadline: ctx.deadline,
+      env: ctx.env,
+    });
+  await caller("work-before");
   await greenSource(
     options("head-admission"),
     plan.candidateCheckRun,
@@ -117,8 +128,8 @@ async function main() {
     ]),
   );
   for (const line of [
-    "# tests 19",
-    "# pass 19",
+    "# tests 21",
+    "# pass 21",
     "# fail 0",
     "# cancelled 0",
     "# skipped 0",
@@ -181,6 +192,7 @@ async function main() {
     if (before) fs.writeFileSync(path.join(workspace, "App.vue"), before);
     const output = path.join(root, kind === "timed" ? "observer" : "observation");
     fs.mkdirSync(output);
+    await caller(`${kind}-${name}-before`);
     const started = Date.now(),
       config = {
         ...data,
@@ -197,6 +209,10 @@ async function main() {
       VIZE_LSP_BIN: path.join(ctx.sourceRoot, "target/ci/vize"),
       ...(kind === "timed" ? { VIZE_LSP_CURRENT_BASELINE: output } : {}),
     };
+    assert(
+      Date.now() + 125000 <= ctx.deadline,
+      "complete registered envelope must still fit immediately before launch",
+    );
     priorDrained = false;
     let result: Awaited<ReturnType<typeof capture>> | undefined,
       primary: unknown,
@@ -232,6 +248,14 @@ async function main() {
         assert.equal(hash(fs.readFileSync(build.elf.path)), build.elf.sha256);
       } catch (error) {
         secondary = error;
+      }
+      try {
+        await caller(`${kind}-${name}-after`);
+      } catch (error) {
+        secondary =
+          secondary === undefined
+            ? error
+            : new AggregateError([secondary, error], "product and caller poststate refusals");
       }
       save(path.join(root, "poststate.json"), {
         attempted: true,
@@ -314,6 +338,7 @@ async function main() {
     }
   }
   assert.deepEqual(await linker(options("final")), tools);
+  await caller("work-final");
   const result =
     failures.length === 0 && samples.length === 160
       ? assess(plan.rows, samples)
@@ -363,6 +388,18 @@ try {
       performanceQualified: false,
       rootReviewRequired: true,
       remainingRegisteredRowsMustNotBeRedrawn: true,
+      registeredRows: Array.from({ length: 160 }, (_, index) => {
+        const globalRow = index + 1,
+          directory = path.join(root, "timed", String(globalRow).padStart(4, "0"));
+        return {
+          globalRow,
+          state: fs.existsSync(path.join(directory, "sample.json"))
+            ? "accepted-sample"
+            : fs.existsSync(path.join(directory, "config.json"))
+              ? "started-without-accepted-sample"
+              : "not-started",
+        };
+      }),
     });
   throw error;
 }

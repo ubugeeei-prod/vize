@@ -4,6 +4,7 @@ import path from "node:path";
 import { asNumber, asRecord, readJson } from "../../tools/support/json-value.ts";
 import { capture } from "./capture.ts";
 import { save } from "./plan.ts";
+import { observeDriver } from "./driver-custody.ts";
 
 assert.equal(process.platform, "linux");
 assert.equal(process.version, "v24.14.0");
@@ -12,6 +13,18 @@ assert(root && path.isAbsolute(root));
 const budget = asRecord(readJson(path.join(root, "budget.json"))),
   deadline = asNumber(budget.workDeadlineMs);
 assert.equal(deadline - asNumber(budget.startedMs), 80 * 60000);
+const revision = process.env.DRIVER_SHA;
+assert(revision);
+const caller = (label: string) =>
+  observeDriver({
+    sourceRoot: fs.realpathSync(process.cwd()),
+    evidence: path.join(root, "driver-custody"),
+    label,
+    revision,
+    deadline,
+    env: process.env,
+  });
+await caller("setup-before");
 const result = await capture({
   evidence: path.join(root, "setup"),
   label: "install",
@@ -21,6 +34,7 @@ const result = await capture({
   deadline: Math.min(deadline, Date.now() + 9 * 60000),
 });
 save(path.join(root, "setup-result.json"), result);
+await caller("setup-after");
 assert(result.passed);
 for (const name of [
   "node_modules",

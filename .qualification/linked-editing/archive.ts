@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { asNumber, asRecord, readJson } from "../../tools/support/json-value.ts";
 import { capture } from "./capture.ts";
 import { save } from "./plan.ts";
+import { observeDriver } from "./driver-custody.ts";
 
 // This finalizer never signals a recorded PID. Only the live cb0 caller owns that authority.
 const selectedRoot = process.env.VIZE_LINKED_ROOT;
@@ -17,6 +18,7 @@ const report: {
   files: unknown[];
   lateSignals: number;
   performanceQualified: boolean;
+  workOutcome?: unknown;
 } = { state: "HOLD", errors: [], files: [], lateSignals: 0, performanceQualified: false };
 const explain = (error: unknown) =>
   error instanceof Error ? (error.stack ?? error.message) : String(error);
@@ -30,8 +32,8 @@ try {
   assert(Number.isSafeInteger(selectedDeadline) && Date.now() < selectedDeadline);
   archiveDeadline = selectedDeadline;
   const outer = asRecord(readJson(path.join(root, "outer-result.json")));
+  report.workOutcome = outer;
   assert.equal(outer.drained, true);
-  assert.equal(outer.passed, true);
   assert(
     fs.existsSync(path.join(root, "work-complete.json")),
     "missing work completion grants no complete custody",
@@ -43,19 +45,6 @@ if (archiveDeadline === undefined) {
   save(path.join(root, "archive-refusal.json"), report);
   throw new Error("invalid budget; no fallback traversal or upload completeness claim");
 }
-// Independently retain the actual source-session capture roots, including failed sessions.
-try {
-  const source = path.resolve("../source/target/differential/lsp-sessions");
-  if (fs.existsSync(source))
-    fs.cpSync(source, path.join(root, "source-session-captures"), {
-      recursive: true,
-      dereference: false,
-      errorOnExist: true,
-      force: false,
-    });
-} catch (error) {
-  report.errors.push(explain(error));
-}
 const buffer = Buffer.alloc(1024 * 1024);
 const finalizeDeadline = Math.min(archiveDeadline - 3 * 60000, Date.now() + 7 * 60000);
 const physical = (value: fs.BigIntStats) => ({
@@ -66,6 +55,51 @@ const physical = (value: fs.BigIntStats) => ({
   mtimeNs: value.mtimeNs,
   ctimeNs: value.ctimeNs,
 });
+// Every capture directory/byte copy consumes the same declared finalization budget.
+function copyCaptures(source: string, destination: string): void {
+  assert(Date.now() + 20000 < finalizeDeadline, "capture copy reserve exhausted");
+  const before = fs.lstatSync(source, { bigint: true });
+  assert.equal(fs.realpathSync(source), source);
+  if (before.isDirectory() && !before.isSymbolicLink()) {
+    fs.mkdirSync(destination);
+    for (const name of fs.readdirSync(source).sort())
+      copyCaptures(path.join(source, name), path.join(destination, name));
+  } else {
+    assert(before.isFile() && !before.isSymbolicLink());
+    const input = fs.openSync(source, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW),
+      output = fs.openSync(destination, "wx", Number(before.mode) & 0o777);
+    try {
+      assert.deepEqual(physical(fs.fstatSync(input, { bigint: true })), physical(before));
+      for (;;) {
+        assert(Date.now() + 20000 < finalizeDeadline, "capture byte-copy reserve exhausted");
+        const count = fs.readSync(input, buffer, 0, buffer.length, null);
+        if (count === 0) break;
+        fs.writeFileSync(output, buffer.subarray(0, count));
+      }
+      assert.deepEqual(physical(fs.fstatSync(input, { bigint: true })), physical(before));
+    } finally {
+      fs.closeSync(input);
+      fs.closeSync(output);
+    }
+  }
+  assert.deepEqual(physical(fs.lstatSync(source, { bigint: true })), physical(before));
+}
+try {
+  const revision = process.env.DRIVER_SHA;
+  assert(revision);
+  await observeDriver({
+    sourceRoot: fs.realpathSync(process.cwd()),
+    evidence: path.join(root, "driver-custody"),
+    label: "archive-before",
+    revision,
+    deadline: finalizeDeadline,
+    env: process.env,
+  });
+  const source = path.resolve("../source/target/differential/lsp-sessions");
+  if (fs.existsSync(source)) copyCaptures(source, path.join(root, "source-session-captures"));
+} catch (error) {
+  report.errors.push(explain(error));
+}
 function inventory(directory: string): void {
   for (const name of fs.readdirSync(directory).sort()) {
     assert(Date.now() + 20000 < finalizeDeadline, "archive inventory reserve exhausted");
@@ -95,8 +129,16 @@ function inventory(directory: string): void {
     if (name.endsWith(".argv0")) {
       const group = file.slice(0, -"argv0".length) + "group.json",
         exit = file.slice(0, -"argv0".length) + "exit.json";
-      assert(fs.existsSync(group) && fs.existsSync(exit), `unknown command completion ${relative}`);
-      assert.equal(asRecord(readJson(group)).drained, true);
+      assert(fs.existsSync(exit), `unknown command completion ${relative}`);
+      if (asRecord(readJson(exit)).state === "not-started")
+        assert.equal(
+          fs.readFileSync(file.slice(0, -"argv0".length) + "status", "utf8"),
+          "NOT_STARTED\n",
+        );
+      else {
+        assert(fs.existsSync(group), `missing group completion ${relative}`);
+        assert.equal(asRecord(readJson(group)).drained, true);
+      }
     }
     report.files.push({
       path: relative,

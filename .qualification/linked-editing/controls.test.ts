@@ -1,12 +1,14 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
 import { test } from "node:test";
 import { assess, endpointNames, ratioBounds, type Sample } from "./assessment.ts";
 import { assertShippingRows, cargoArtifacts } from "./source-build.ts";
 import { assignmentSha, disposition, input, loadPlan } from "./plan.ts";
 import { loadUntimed } from "./untimed.ts";
-import { hash } from "./source-identity.ts";
+import { gitBlob, hash } from "./source-identity.ts";
+import { readCallerFile } from "./driver-custody.ts";
 
 test("frozen v3 assignment is reused byte-for-byte and contains all160 ordered sessions", () => {
   const plan = loadPlan();
@@ -222,4 +224,34 @@ test("qualified FD kernel and Linux controls remain exact donor bytes", () => {
       .length,
     4,
   );
+});
+test("live caller validation reads actual helper bytes and refuses restored-mtime mutation", () => {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "linked-caller-control-"))),
+    file = path.join(root, "helper.ts"),
+    original = Buffer.from("export const x = 1;\n");
+  try {
+    fs.writeFileSync(file, original, { mode: 0o644 });
+    const before = fs.statSync(file);
+    assert.deepEqual(
+      readCallerFile(root, "helper.ts", gitBlob(original), "100644").bytes,
+      original,
+    );
+    fs.writeFileSync(file, "export const x = 2;\n");
+    fs.utimesSync(file, before.atime, before.mtime);
+    assert.throws(() => readCallerFile(root, "helper.ts", gitBlob(original), "100644"));
+  } finally {
+    fs.rmSync(root, { recursive: true });
+  }
+});
+test("live caller validation refuses symlink substitution and traversal", () => {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "linked-caller-link-"))),
+    original = Buffer.from("stable\n");
+  try {
+    fs.writeFileSync(path.join(root, "original.ts"), original);
+    fs.symlinkSync("original.ts", path.join(root, "helper.ts"));
+    assert.throws(() => readCallerFile(root, "helper.ts", gitBlob(original), "100644"));
+    assert.throws(() => readCallerFile(root, "../original.ts", gitBlob(original), "100644"));
+  } finally {
+    fs.rmSync(root, { recursive: true });
+  }
 });
