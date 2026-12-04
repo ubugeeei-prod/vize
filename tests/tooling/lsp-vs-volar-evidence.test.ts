@@ -27,6 +27,7 @@ import {
   killSurvivors,
   machineMemory,
   percentile,
+  procEntryStillAlive,
   procStatHasAddressSpace,
   psTimeSeconds,
   readTree,
@@ -436,6 +437,53 @@ test("incomplete and malformed proc memory state never proves a process exited",
     ),
   ])
     assert.equal(procStatHasAddressSpace(stat), true, stat);
+});
+
+test("unreadable process state keeps PSS incomplete unless the PID is known to be gone", () => {
+  const members = [
+    { pid: 1, cpuTicks: 7, rssPages: 1 },
+    { pid: 42, cpuTicks: 9, rssPages: 10 },
+  ];
+  const sample = (failure: unknown) => {
+    const reads: number[] = [];
+    const snapshot = reconcilePssSnapshot(
+      members,
+      (pid) => (pid === 1 ? 1000 : null),
+      (pid) =>
+        procEntryStillAlive(pid, (reading) => {
+          reads.push(reading);
+          throw failure;
+        }),
+    );
+    return { snapshot, reads };
+  };
+  for (const failure of [
+    ...["EACCES", "EPERM", "EIO", "UNKNOWN"].map((code) =>
+      Object.assign(new Error(code), { code }),
+    ),
+    new Error("unclassified read failure"),
+    null,
+    undefined,
+    "unclassified failure",
+  ]) {
+    const { snapshot, reads } = sample(failure);
+    assert.deepEqual(snapshot, {
+      members: [
+        { member: members[0], pssBytes: 1000 },
+        { member: members[1], pssBytes: null },
+      ],
+      exited: 0,
+    });
+    assert.deepEqual(reads, [42, 42], "the existing single retry remains bounded");
+  }
+  for (const code of ["ENOENT", "ESRCH"]) {
+    const { snapshot, reads } = sample(Object.assign(new Error(code), { code }));
+    assert.deepEqual(reads, [42]);
+    assert.deepEqual(snapshot, {
+      members: [{ member: members[0], pssBytes: 1000 }],
+      exited: 1,
+    });
+  }
 });
 
 test("PSS retries one transient live read and retains persistent failures", () => {

@@ -122,12 +122,21 @@ export function procStatHasAddressSpace(stat: string): boolean {
   return fields[0] !== "Z" && fields[0] !== "X" && (flags & PF_EXITING) === 0;
 }
 
-function procEntryStillAlive(pid: number): boolean {
+export function procEntryStillAlive(
+  pid: number,
+  readStat: (pid: number) => string = readProcStat,
+): boolean {
   try {
-    return procStatHasAddressSpace(readFileSync(`/proc/${pid}/stat`, "utf8"));
-  } catch {
-    return false;
+    return procStatHasAddressSpace(readStat(pid));
+  } catch (failure) {
+    // An inaccessible or failed stat read does not prove that the PID disappeared.
+    const code = (failure as NodeJS.ErrnoException | null | undefined)?.code;
+    return code !== "ENOENT" && code !== "ESRCH";
   }
+}
+
+function readProcStat(pid: number): string {
+  return readFileSync(`/proc/${pid}/stat`, "utf8");
 }
 
 function descendants<T extends { pid: number; ppid: number }>(rows: T[], roots: number[]): T[] {
