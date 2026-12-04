@@ -76,6 +76,8 @@ Tarball 在 NPM 包发布前安装烟雾。运行时烟雾检查`vize --version`
 下面的支持层级说明其当前 API 的成熟度。所有渠道目前仍以同一个版本号一起发布，因此版本相同并不代表成熟度相同。
 大多数 npm 包还会在 `metadata.vize.channel` 中记录其渠道。该表由 `tools/support/release/product-channels.ts` 生成。
 
+该表也包含正在准备首次发布的产物。npm 或 JSR 条目表示登记的分发渠道，并不表示该包已在相应注册表公开。
+
 <!-- product-channels:start -->
 
 | 渠道 | 产品 | 负责人 | 产物 |

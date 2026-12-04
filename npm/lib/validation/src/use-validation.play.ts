@@ -4,7 +4,7 @@ export const validInput: MuseaPlay = async ({ canvas, userEvent, expect, step, w
     await userEvent.type(canvas.getByRole("textbox", { name: "Amount" }), "42");
     await userEvent.click(canvas.getByRole("button", { name: "Validate" }));
     await waitFor(() =>
-      expect(canvas.getByRole("status", { name: "Validation result" })).toHaveTextContent("42"),
+      expect(canvas.getByRole("status", { name: "Validation result" })).toHaveTextContent(/^42$/),
     );
   });
 };

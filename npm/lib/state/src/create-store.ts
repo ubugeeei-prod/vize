@@ -1,5 +1,5 @@
 /** Own atom values, derived computations, and subscriptions for one app or server request. */
-import { computed, shallowRef, watch, type Ref } from "vue";
+import { computed, getCurrentScope, onScopeDispose, shallowRef, watch, type Ref } from "vue";
 
 import type { Atom, AtomGetter, AtomSetter, ValueAtom } from "./atom.ts";
 
@@ -33,9 +33,10 @@ export function createStore(): AtomStore {
   function valueRef<Value>(target: Atom<Value>): Ref<Value> {
     let reference = values.get(target);
     if (reference === undefined) {
-      reference = Object.hasOwn(target, "initial")
-        ? shallowRef((target as ValueAtom<Value>).initial)
-        : computed(() => target.read(get));
+      if (Object.hasOwn(target, "initial")) {
+        reference = shallowRef<unknown>();
+        reference.value = (target as ValueAtom<Value>).initial;
+      } else reference = computed(() => target.read(get));
       values.set(target, reference);
     }
     return reference as Ref<Value>;
@@ -75,12 +76,24 @@ export function createStore(): AtomStore {
 
   function batch<Result>(run: () => Result): Result {
     depth++;
+    let result!: Result;
+    let failure: { readonly error: unknown } | undefined;
     try {
-      return run();
+      result = run();
+    } catch (error) {
+      failure = { error };
     } finally {
       depth--;
-      flush();
     }
+    try {
+      flush();
+    } catch (error) {
+      if (failure)
+        throw new AggregateError([failure.error, error], "Atom operation and subscription failed");
+      throw error;
+    }
+    if (failure) throw failure.error;
+    return result;
   }
 
   const set: AtomSetter = (target, update) => {
@@ -122,11 +135,13 @@ export function createStore(): AtomStore {
       },
       { flush: "sync" },
     );
-    return () => {
+    const dispose = () => {
       active = false;
       pending.delete(notify);
       stop();
     };
+    if (getCurrentScope()) onScopeDispose(dispose);
+    return dispose;
   }
 
   return { get, set, subscribe, batch };

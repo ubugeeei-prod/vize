@@ -96,6 +96,8 @@ under one version number, so a shared version does not mean two channels share a
 packages also record their channel in `metadata.vize.channel`. The table is generated from
 `tools/support/release/product-channels.ts`.
 
+This table also registers artifacts awaiting their first publication. An npm or JSR entry identifies its distribution channel; it does not mean the package is already available from that registry.
+
 <!-- product-channels:start -->
 
 | Channel | Product | Owner | Artifacts |

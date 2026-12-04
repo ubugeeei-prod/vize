@@ -41,7 +41,7 @@ function __museaCreatePlayContext(canvasElement) {
       || [...(element.labels || [])].map((label) => label.textContent || '').join(' ')
       || element.getAttribute?.('alt')
       || element.getAttribute?.('title')
-      || (element.tagName === 'INPUT' ? element.value : '')
+      || (element.tagName === 'INPUT' && ['button', 'submit', 'reset'].includes(element.type) ? element.value : '')
       || element.textContent
       || '';
   };
@@ -73,7 +73,9 @@ function __museaCreatePlayContext(canvasElement) {
   const allElements = () => [canvasElement, ...canvasElement.querySelectorAll('*')];
   const queryAllByRole = (role, options = {}) => allElements().filter((element) => {
     const style = getComputedStyle(element);
-    if (element.closest('[hidden],[inert],[aria-hidden="true"]') || style.visibility === 'hidden' || !element.getClientRects().length) return false;
+    const inert = element.closest('[inert]');
+    const modal = element.closest('dialog:modal');
+    if (element.closest('[hidden],[aria-hidden="true"]') || (inert && (!modal || modal.contains(inert))) || style.visibility === 'hidden' || !element.getClientRects().length) return false;
     const actual = element.getAttribute?.('role') || implicitRole(element);
     return actual === role && (options.name === undefined || matchesText(accessibleName(element), options.name));
   });
@@ -165,23 +167,39 @@ function __museaCreatePlayContext(canvasElement) {
     };
     return api;
   };
-  const waitFor = async (assert, options = {}) => {
+  const waitFor = (assert, options = {}) => {
     const timeout = options.timeout ?? 1000;
     const interval = options.interval ?? 16;
     if (!Number.isFinite(timeout) || timeout < 0 || !Number.isFinite(interval) || interval <= 0) {
       throw new RangeError('waitFor requires a nonnegative timeout and a positive interval');
     }
-    const startedAt = performance.now();
-    while (true) {
-      const checkpoint = trace.length;
-      try {
-        return await assert();
-      } catch (error) {
-        if (performance.now() - startedAt >= timeout) throw error;
-        trace.length = checkpoint;
-        await new Promise((resolve) => setTimeout(resolve, interval));
-      }
-    }
+    return new Promise((resolve, reject) => {
+      let settled = false;
+      let retry;
+      let lastError;
+      const finish = (commit) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(deadline);
+        clearTimeout(retry);
+        commit();
+      };
+      const deadline = setTimeout(() => finish(() => reject(lastError ?? new Error('waitFor timed out after ' + timeout + ' ms'))), timeout);
+      const attempt = async () => {
+        if (settled) return;
+        const checkpoint = trace.length;
+        try {
+          const value = await assert();
+          finish(() => resolve(value));
+        } catch (error) {
+          if (settled) return;
+          lastError = error;
+          trace.length = checkpoint;
+          retry = setTimeout(attempt, interval);
+        }
+      };
+      void attempt();
+    });
   };
   return {
     canvas,

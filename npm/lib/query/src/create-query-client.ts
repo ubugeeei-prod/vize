@@ -24,13 +24,13 @@ export interface QuerySnapshot {
 export interface QueryClient {
   fetch<Value>(query: Query<Value>, options?: { readonly force?: boolean }): Promise<Value>;
   state<Value>(query: Query<Value>): Readonly<ShallowRef<QueryState<Value>>>;
-  /** Retain an entry while a view observes it. Releasing the last observer cancels its active request. */
-  retain<Value>(query: Query<Value>): () => void;
+  /** Retain an entry; disabled observers keep data alive without automatic invalidation fetches. */
+  retain<Value>(query: Query<Value>, options?: { readonly enabled?: boolean }): () => void;
   setData<Value>(
     query: Query<Value>,
     update: NoInfer<Value> | ((previous: NoInfer<Value> | undefined) => NoInfer<Value>),
   ): void;
-  /** Update optimistically. Rollback refuses to overwrite a subsequent cache write. */
+  /** Update optimistically. Rollback refuses to overwrite a subsequent cache write or invalidation. */
   optimistic<Value>(
     query: Query<Value>,
     update: (previous: NoInfer<Value> | undefined) => NoInfer<Value>,
@@ -51,6 +51,7 @@ interface Entry {
   controller?: AbortController | undefined;
   timer?: ReturnType<typeof setTimeout> | undefined;
   observers: number;
+  enabledObservers: number;
   revision: number;
 }
 
@@ -62,6 +63,21 @@ const idle = (): QueryState<unknown> => ({
   updatedAt: 0,
   invalidated: true,
 });
+
+/** Settle the operation on cancellation even when an application loader ignores its signal. */
+function loadQuery<Value>(query: Query<Value>, signal: AbortSignal): Promise<Value> {
+  return new Promise((resolve, reject) => {
+    const abort = () => reject(signal.reason);
+    signal.addEventListener("abort", abort, { once: true });
+    Promise.resolve()
+      .then(() => {
+        signal.throwIfAborted();
+        return query.load({ signal });
+      })
+      .then(resolve, reject)
+      .finally(() => signal.removeEventListener("abort", abort));
+  });
+}
 
 /** Create a cache per application or server request. No browser globals or singleton state are used. */
 export function createQueryClient(): QueryClient {
@@ -100,6 +116,7 @@ export function createQueryClient(): QueryClient {
         query: { ...query, key },
         state: shallowRef(idle()),
         observers: 0,
+        enabledObservers: 0,
         revision: 0,
       };
       entries.set(identity, entry);
@@ -116,6 +133,7 @@ export function createQueryClient(): QueryClient {
     entry.controller = undefined;
     entry.promise = undefined;
     controller.abort();
+    if (entry.controller !== undefined) return;
     const state = entry.state.value;
     entry.state.value = {
       ...state,
@@ -145,16 +163,7 @@ export function createQueryClient(): QueryClient {
     clearTimeout(entry.timer);
     const controller = new AbortController();
     entry.controller = controller;
-    entry.state.value = {
-      ...entry.state.value,
-      status: entry.state.value.updatedAt > 0 ? entry.state.value.status : "pending",
-      error: undefined,
-      isFetching: true,
-    };
-    const operation = Promise.resolve().then(() => {
-      controller.signal.throwIfAborted();
-      return query.load({ signal: controller.signal });
-    });
+    const operation = loadQuery(query, controller.signal);
     const promise = operation
       .then(
         (data) => {
@@ -187,6 +196,12 @@ export function createQueryClient(): QueryClient {
         }
       });
     entry.promise = promise;
+    entry.state.value = {
+      ...entry.state.value,
+      status: entry.state.value.updatedAt > 0 ? entry.state.value.status : "pending",
+      error: undefined,
+      isFetching: true,
+    };
     return promise;
   }
 
@@ -219,15 +234,18 @@ export function createQueryClient(): QueryClient {
     fetch: fetchQuery,
     state: <Value>(query: Query<Value>) =>
       shallowReadonly(entryFor(query).state) as Readonly<ShallowRef<QueryState<Value>>>,
-    retain(query) {
+    retain(query, options = {}) {
       const entry = entryFor(query);
+      const enabled = options.enabled !== false;
       entry.observers++;
+      if (enabled) entry.enabledObservers++;
       clearTimeout(entry.timer);
       let active = true;
       return () => {
         if (!active) return;
         active = false;
         entry.observers--;
+        if (enabled) entry.enabledObservers--;
         if (entry.observers === 0) abort(entry);
         collect(entry);
       };
@@ -259,8 +277,9 @@ export function createQueryClient(): QueryClient {
       const active: Promise<unknown>[] = [];
       for (const entry of entries.values()) {
         if (!match(entry.key)) continue;
+        entry.revision++;
         entry.state.value = { ...entry.state.value, invalidated: true };
-        if (entry.observers > 0) active.push(fetchQuery(entry.query, { force: true }));
+        if (entry.enabledObservers > 0) active.push(fetchQuery(entry.query, { force: true }));
         else abort(entry);
       }
       await Promise.all(active);
@@ -272,7 +291,7 @@ export function createQueryClient(): QueryClient {
     dehydrate() {
       check();
       return [...entries.values()]
-        .filter((entry) => entry.state.value.status === "success")
+        .filter((entry) => entry.state.value.status === "success" && !entry.state.value.invalidated)
         .map((entry) => ({
           key: entry.key,
           data: entry.state.value.data,

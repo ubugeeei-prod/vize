@@ -6,13 +6,13 @@ export interface FetchClientOptions {
   readonly fetch?: typeof globalThis.fetch;
   /** Resolve relative inputs against this absolute URL. */
   readonly baseURL?: string | URL;
-  /** Default headers; request headers take precedence, case-insensitively. */
+  /** Default headers on the baseURL origin only; explicit request headers take precedence. */
   readonly headers?: HeadersInit;
 }
 
 /** Options for an HTTP operation. Native body, credentials, cache, and signal options retain their meaning. */
 export interface FetchOptions extends RequestInit {
-  /** Deadline in milliseconds, including retries and decoding. Omit to disable. */
+  /** Nonnegative integer deadline in milliseconds, including retries, decoding, and raw response reads. */
   readonly timeout?: number;
   /** Additional attempts for GET, HEAD, or OPTIONS. Defaults to zero. */
   readonly retries?: number;
@@ -62,6 +62,22 @@ function delay(milliseconds: number, signal: AbortSignal): Promise<void> {
   });
 }
 
+/** A user decoder or injected transport may ignore cancellation; its caller still has a deadline. */
+function abortable<Value>(signal: AbortSignal, run: () => Value | Promise<Value>): Promise<Value> {
+  signal.throwIfAborted();
+  return new Promise((resolve, reject) => {
+    const abort = () => reject(signal.reason);
+    signal.addEventListener("abort", abort, { once: true });
+    Promise.resolve()
+      .then(() => {
+        signal.throwIfAborted();
+        return run();
+      })
+      .then(resolve, reject)
+      .finally(() => signal.removeEventListener("abort", abort));
+  });
+}
+
 /**
  * Create an independent HTTP client using Web Request, Response, and AbortSignal.
  * No authentication, cookies, or provider-specific state is stored implicitly.
@@ -80,55 +96,57 @@ export function createFetch(defaults: FetchClientOptions = {}): FetchClient {
     if (!Number.isInteger(finiteNonnegative(retries, "retries")))
       throw new RangeError("retries must be an integer");
     finiteNonnegative(retryDelay, "retryDelay");
-    if (timeout !== undefined) finiteNonnegative(timeout, "timeout");
+    if (timeout !== undefined && !Number.isSafeInteger(finiteNonnegative(timeout, "timeout")))
+      throw new RangeError("timeout must be a nonnegative safe integer");
     const url =
       typeof input === "string" && defaults.baseURL !== undefined
         ? new URL(input, defaults.baseURL)
         : input;
-    const headers = new Headers(defaults.headers);
+    const headers = new Headers();
     if (input instanceof Request) input.headers.forEach((value, key) => headers.set(key, value));
     new Headers(init.headers).forEach((value, key) => headers.set(key, value));
-    const controller = new AbortController();
-    const signal = init.signal ?? (input instanceof Request ? input.signal : undefined);
-    const abort = () => controller.abort(signal?.reason);
-    if (signal?.aborted) abort();
-    else signal?.addEventListener("abort", abort, { once: true });
-    const timer =
-      timeout === undefined
-        ? undefined
-        : setTimeout(
-            () => controller.abort(new DOMException("HTTP request timed out", "TimeoutError")),
-            timeout,
-          );
-    try {
-      const original = new Request(url, { ...init, headers, signal: controller.signal });
-      const safe = ["GET", "HEAD", "OPTIONS"].includes(original.method);
-      const transport = defaults.fetch ?? globalThis.fetch;
-      for (let attempt = 0; ; attempt++) {
-        controller.signal.throwIfAborted();
-        let response: Response;
-        try {
-          response = await transport(original.clone());
-        } catch (error) {
-          controller.signal.throwIfAborted();
-          if (!safe || attempt >= retries || !(error instanceof TypeError)) throw error;
-          await delay(retryDelay, controller.signal);
-          continue;
-        }
-        controller.signal.throwIfAborted();
-        if (safe && attempt < retries && [408, 429, 500, 502, 503, 504].includes(response.status)) {
-          await response.body?.cancel();
-          await delay(retryDelay, controller.signal);
-          continue;
-        }
-        if (!response.ok) throw new HTTPError(response);
-        const value = decode === undefined ? response : await decode(response);
-        controller.signal.throwIfAborted();
-        return value;
+    const external =
+      init.signal === undefined
+        ? input instanceof Request
+          ? input.signal
+          : undefined
+        : init.signal;
+    const signals = external ? [external] : [];
+    if (timeout !== undefined) signals.push(AbortSignal.timeout(timeout));
+    // Native dependent signals retain body cancellation after returning a Response without manual listeners.
+    const signal = AbortSignal.any(signals);
+    const original = new Request(url, { ...init, headers, signal });
+    const sameOrigin =
+      defaults.baseURL === undefined ||
+      new URL(original.url).origin === new URL(defaults.baseURL).origin;
+    if (sameOrigin)
+      new Headers(defaults.headers).forEach((value, key) => {
+        if (!headers.has(key)) original.headers.set(key, value);
+      });
+    const safe = ["GET", "HEAD", "OPTIONS"].includes(original.method);
+    const transport = defaults.fetch ?? globalThis.fetch;
+    for (let attempt = 0; ; attempt++) {
+      signal.throwIfAborted();
+      let response: Response;
+      try {
+        response = await abortable(signal, () => transport(safe ? original.clone() : original));
+      } catch (error) {
+        signal.throwIfAborted();
+        if (!safe || attempt >= retries || !(error instanceof TypeError)) throw error;
+        await delay(retryDelay, signal);
+        continue;
       }
-    } finally {
-      clearTimeout(timer);
-      signal?.removeEventListener("abort", abort);
+      signal.throwIfAborted();
+      if (safe && attempt < retries && [408, 429, 500, 502, 503, 504].includes(response.status)) {
+        await abortable(signal, () => response.body?.cancel());
+        await delay(retryDelay, signal);
+        continue;
+      }
+      if (!response.ok) throw new HTTPError(response);
+      const value =
+        decode === undefined ? response : await abortable(signal, () => decode(response));
+      signal.throwIfAborted();
+      return value;
     }
   }
   return request as FetchClient;

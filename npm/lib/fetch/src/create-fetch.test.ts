@@ -8,6 +8,96 @@ import { useFetch } from "./use-fetch.ts";
 import FetchExample from "./use-fetch-example.vue";
 import { requestState } from "./use-fetch.play.ts";
 
+it("scopes default credentials to the base origin for every input shape", async () => {
+  const transport = vi.fn<typeof fetch>(async (input) => {
+    const request = input as Request;
+    expect(request.headers.get("authorization")).toBe(
+      new URL(request.url).origin === "https://example.com" ? "Bearer owned" : null,
+    );
+    return new Response("ok");
+  });
+  const request = createFetch({
+    baseURL: "https://example.com/api/",
+    headers: { authorization: "Bearer owned" },
+    fetch: transport,
+  });
+  for (const input of [
+    "user",
+    "https://example.com/user",
+    new URL("https://example.com/user"),
+    new Request("https://example.com/user"),
+    "https://foreign.test/user",
+    new URL("https://foreign.test/user"),
+    new Request("https://foreign.test/user"),
+  ])
+    await request(input);
+  expect(transport).toHaveBeenCalledTimes(7);
+  transport.mockImplementation(async (input) => {
+    expect((input as Request).headers.get("authorization")).toBe("Bearer explicit");
+    return new Response("ok");
+  });
+  await request("https://foreign.test/user", { headers: { authorization: "Bearer explicit" } });
+});
+
+it("sends a body once without cloning and bounds decoders and transports that ignore abort", async () => {
+  const clone = vi.spyOn(Request.prototype, "clone");
+  try {
+    const request = createFetch({
+      fetch: async (input) => {
+        expect(await (input as Request).text()).toBe("upload");
+        return new Response("ok");
+      },
+    });
+    await request("https://example.com", { method: "POST", body: "upload", retries: 4 });
+    expect(clone).not.toHaveBeenCalled();
+  } finally {
+    clone.mockRestore();
+  }
+  const request = createFetch({ fetch: async () => new Response("ok") });
+  await expect(
+    request("https://example.com", { timeout: 10 }, () => new Promise<never>(() => {})),
+  ).rejects.toMatchObject({ name: "TimeoutError" });
+  const uncooperative = createFetch({ fetch: () => new Promise<never>(() => {}) });
+  await expect(uncooperative("https://example.com", { timeout: 10 })).rejects.toMatchObject({
+    name: "TimeoutError",
+  });
+  const blockedRelease = createFetch({
+    fetch: async () =>
+      new Response(new ReadableStream({ cancel: () => new Promise<never>(() => {}) }), {
+        status: 503,
+      }),
+  });
+  await expect(
+    blockedRelease("https://example.com", { timeout: 10, retries: 1 }),
+  ).rejects.toMatchObject({ name: "TimeoutError" });
+});
+
+it("honors an explicit null signal instead of inheriting an aborted Request signal", async () => {
+  const transport = vi.fn<typeof fetch>(async () => new Response("ok"));
+  const input = new Request("https://example.com", { signal: AbortSignal.abort() });
+  await createFetch({ fetch: transport })(input, { signal: null });
+  expect(transport).toHaveBeenCalledOnce();
+});
+
+it("retains native cancellation after returning successful and failed response headers", async () => {
+  for (const status of [200, 401]) {
+    const controller = new AbortController();
+    const request = createFetch();
+    const result = await request(`/__vize_fetch_stream__?status=${status}`, {
+      signal: controller.signal,
+    }).catch((error: unknown) => error);
+    const response = result instanceof HTTPError ? result.response : (result as Response);
+    expect(response.status).toBe(status);
+    const reader = response.body!.getReader();
+    expect((await reader.read()).done).toBe(false);
+    const pending = reader.read();
+    controller.abort();
+    await expect(pending).rejects.toMatchObject({ name: "AbortError" });
+  }
+  const response = await createFetch()("/__vize_fetch_stream__", { timeout: 1000 });
+  await expect(response.text()).rejects.toMatchObject({ name: "TimeoutError" });
+});
+
 it("uses a real browser fetch and infers an explicitly decoded response", async () => {
   const request = createFetch();
   expect(await request("data:text/plain,hello", {}, (response) => response.text())).toBe("hello");

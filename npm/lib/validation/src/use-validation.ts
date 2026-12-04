@@ -11,6 +11,8 @@ import {
 /**
  * Create explicit validation state. Each call resolves its own result; only the latest call updates state.
  * Reset and scope disposal invalidate in-flight writes without swallowing validator exceptions.
+ * Each call clears the previous error when it starts. Inspect `result.value.issues !== undefined`
+ * to detect declared failure; an empty issue array is still failure, and an absent result is unvalidated.
  */
 export function useValidation<Input, Output>(schema: StandardSchema<Input, Output>) {
   const result = shallowRef<ValidationResult<Output>>();

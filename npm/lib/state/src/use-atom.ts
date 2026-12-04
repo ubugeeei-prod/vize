@@ -14,5 +14,8 @@ export function useAtom<Value>(
   store: AtomStore,
   target: WritableAtom<Value, AtomUpdate<Value>>,
 ): WritableComputedRef<Value> {
-  return computed({ get: () => store.get(target), set: (value) => store.set(target, value) });
+  return computed({
+    get: () => store.get(target),
+    set: (value) => store.set(target, Object.hasOwn(target, "initial") ? () => value : value),
+  });
 }

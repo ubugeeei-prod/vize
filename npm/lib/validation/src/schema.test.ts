@@ -102,6 +102,38 @@ it("keeps the latest asynchronous result and invalidates pending state on reset 
   await expect(state.validate("5")).rejects.toThrow("disposed");
 });
 
+it("does not expose an older validation exception while a newer call is pending", async () => {
+  let fail!: (error: unknown) => void;
+  let finish!: (value: ValidationResult<number>) => void;
+  let count = 0;
+  const schema: StandardSchema<unknown, number> = {
+    "~standard": {
+      version: 1,
+      vendor: "example",
+      validate: () =>
+        count++ === 0
+          ? new Promise<ValidationResult<number>>((_resolve, reject) => {
+              fail = reject;
+            })
+          : new Promise<ValidationResult<number>>((resolve) => {
+              finish = resolve;
+            }),
+    },
+  };
+  const state = useValidation(schema);
+  const older = state.validate("old").catch((error: unknown) => error);
+  const latest = state.validate("new");
+  const error = new Error("older failure");
+  fail(error);
+  expect(await older).toBe(error);
+  expect(state.pending.value).toBe(true);
+  expect(state.error.value).toBeUndefined();
+  finish({ issues: [] });
+  await latest;
+  expect(state.result.value?.issues).toEqual([]);
+  expect(state.pending.value).toBe(false);
+});
+
 it("runs the authored validation Musea interaction", async () => {
   const screen = await render(ValidationExample);
   await runMuseaPlay(validInput, screen.container);

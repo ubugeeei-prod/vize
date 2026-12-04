@@ -46,10 +46,11 @@ active request. `client.dispose` clears timers and aborts all work and is safe t
 Outside an observing scope, explicitly retain and release entries if needed.
 
 Use `setData` for a direct update. `optimistic` returns a rollback function which refuses to
-overwrite a subsequent cache write. `useMutation` runs explicit writes without automatic retries;
+overwrite a subsequent cache write or invalidation. Invalidating an entry counts as a new write,
+so a rollback cannot make invalidated data fresh again. `useMutation` runs explicit writes without automatic retries;
 concurrent calls return individual results and only the latest invocation updates visible state.
 
-For SSR, create a fresh client per request. `dehydrate` returns successful entries only;
+For SSR, create a fresh client per request. `dehydrate` returns successful, non-invalidated entries only;
 `hydrate` accepts newer entries and preserves active fetches and newer local writes. Treat snapshots
 as application data: choose serializable loader outputs, validate data crossing a trust boundary,
 and use a serializer safe for embedding in HTML. Never reuse a user's snapshot for another user.

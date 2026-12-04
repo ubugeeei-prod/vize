@@ -77,6 +77,8 @@ Rust の最低対応バージョン（MSRV）は、`Cargo.toml` の `[workspace.
 `metadata.vize.channel` にもチャンネルを記録します。この表は `tools/support/release/product-channels.ts`
 から生成されます。
 
+この表には初回公開を準備中の成果物も含まれます。npm・JSR の記載は配布先の登録を表し、そのレジストリで公開済みであることを意味しません。
+
 <!-- product-channels:start -->
 
 | チャンネル | プロダクト | オーナー | 成果物 |

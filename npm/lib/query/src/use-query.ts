@@ -31,7 +31,7 @@ export function useQuery<Value>(
       const definition = current.value;
       release();
       state.value = { entry: client.state(definition) };
-      release = enabled ? client.retain(definition) : () => {};
+      release = client.retain(definition, { enabled });
       if (enabled)
         void client.fetch(definition).catch(() => {
           // Failures belong to query state. Explicit refetch still returns the rejected operation.

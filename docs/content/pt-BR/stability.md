@@ -79,6 +79,8 @@ são lançados juntos com um único número de versão, então compartilhar a ve
 compartilhar a maturidade. A maioria dos pacotes npm também registra o canal em `metadata.vize.channel`. A tabela é
 gerada a partir de `tools/support/release/product-channels.ts`.
 
+A tabela também inclui artefatos que aguardam a primeira publicação. Uma entrada npm ou JSR identifica o canal de distribuição registrado, sem indicar que o pacote já está disponível nesse registro.
+
 <!-- product-channels:start -->
 
 | Canal | Produto | Responsável | Artefatos |

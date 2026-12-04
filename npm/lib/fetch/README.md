@@ -30,7 +30,9 @@ Its deadline then covers response headers; pass a decoder to include body consum
 An injected transport or decoder must honor the request's signal to stop its own work promptly.
 The client checks cancellation again before committing a decoded result.
 
-Headers merge in order: defaults, input `Request`, per-call headers. Native body, method,
+Headers merge in order: defaults, input `Request`, per-call headers. When `baseURL` is set,
+default headers apply only to that origin. Explicit per-call and `Request` headers remain explicit
+on any destination. Native body, method,
 credentials, redirect, cache, and signal options retain their meaning. Defaults have no cookie
 jar or implicit credentials. Create clients per request when supplying user-specific headers.
 
@@ -39,6 +41,12 @@ and HTTP 408, 429, 500, 502, 503, 504. A consumed failed body is canceled before
 Writes, ordinary HTTP failures, and decoder failures are never retried. `HTTPError.response`
 preserves a terminal failed response for service-specific error decoding. Abort and timeout
 retain their reasons and remain distinct from HTTP failures.
+
+Cancellation remains connected while reading a returned `Response` or `HTTPError.response` body.
+Deadlines also bound decoders and injected transports that ignore cancellation; those operations
+must still observe their signal to release their own resources. This module uses Web Fetch and
+`AbortSignal.any`, `AbortSignal.timeout`, and `AbortSignal.throwIfAborted`; supply platform polyfills
+explicitly when targeting a runtime without these APIs. Importing it performs no environment detection or IO.
 
 `useFetch` starts IO only when `execute` is called. A newer call aborts its predecessor and
 older results cannot replace current state. Scope disposal aborts the active operation;

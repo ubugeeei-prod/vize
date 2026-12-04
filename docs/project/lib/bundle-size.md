@@ -10,15 +10,15 @@ ES2022 の最小出力であり、Vue を含む完成アプリや CLI で取得�
 | --------------------------- | ---------: | -----: | ---: |
 | `events/use-event-listener` |      491 B |  303 B |  0 B |
 | `button`                    |      644 B |  383 B | 13 B |
-| `dialog`                    |     1489 B |  800 B | 13 B |
+| `dialog`                    |     2031 B |  977 B | 13 B |
 | `state/atom`                |      171 B |  140 B |  0 B |
-| `state/create-store`        |     1089 B |  605 B |  0 B |
-| `state/use-atom`            |      172 B |  135 B |  0 B |
-| `fetch/create-fetch`        |     1793 B |  911 B |  0 B |
+| `state/create-store`        |     1301 B |  696 B |  0 B |
+| `state/use-atom`            |      205 B |  158 B |  0 B |
+| `fetch/create-fetch`        |     2050 B |  966 B |  0 B |
 | `fetch/use-fetch`           |      743 B |  435 B |  0 B |
 | `query/define-query`        |      850 B |  438 B |  0 B |
-| `query/create-query-client` |     4333 B | 1660 B |  0 B |
-| `query/use-query`           |     1482 B |  746 B |  0 B |
+| `query/create-query-client` |     4658 B | 1775 B |  0 B |
+| `query/use-query`           |     1485 B |  748 B |  0 B |
 | `query/use-mutation`        |      698 B |  427 B |  0 B |
 | `validation/schema`         |      443 B |  289 B |  0 B |
 | `validation/use-validation` |      647 B |  392 B |  0 B |
@@ -26,7 +26,8 @@ ES2022 の最小出力であり、Vue を含む完成アプリや CLI で取得�
 Vite+ core 0.1.24、Vue SFC compiler 3.5.35、Node 26.13.1 での初期計測です。
 CSS の 13 B はビルドツールが付けるマーカーだけで、編集用セレクターの宣言はありません。
 CI は同じ固定ツールチェーンで各入口のサイズ上限と未使用時の除去を確認します。
-Composable の全入口について、未使用時の出力が基準と完全に一致することを検証します。
+Composable の全入口について、ソースを独立したディレクトリへコピーし、未使用時の出力が基準と完全に一致することを検証します。
+配布パッケージの `sideEffects` 宣言を引き継がず、トップレベルの処理を追加した対照例が検出されることも確認します。
 Brotli、完成アプリとの差分、複数部品の共有、ほかのバンドラーは未計測です。
 
 ## 依存関係を機能ごとに分ける

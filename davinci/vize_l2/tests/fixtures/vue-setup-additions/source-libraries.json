@@ -46,6 +46,11 @@
     {
       "differences": [
         {
+          "name": "onActivated",
+          "native": "Some(SetupConst)",
+          "oracle": "Some(SetupMaybeRef)"
+        },
+        {
           "name": "onBeforeUnmount",
           "native": "Some(SetupConst)",
           "oracle": "Some(SetupMaybeRef)"
@@ -74,7 +79,7 @@
           "oracle": "Some(ShallowRef)"
         }
       ],
-      "sha256": "ffef64cc9e4b7d07d4f2feb96f859a12184106a2a7830e6878328a81ed671d18"
+      "sha256": "b95eefd0b2d99640b6b30c2a648f9f75e0da626f378643d3b785c8b873f65196"
     },
     {
       "differences": [

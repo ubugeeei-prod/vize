@@ -4,6 +4,8 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { parse } from "yaml";
+
 import { sourceLibraryNames } from "../../tools/support/lib/packages.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -39,8 +41,15 @@ test("the registered Babel package is published and smoked with the native compi
   for (const source of sourceLibraryNames.map((name) => `npm/lib/${name}`)) {
     assert.equal(packages.includes(source), false, "unpublished sources cannot block npm release");
   }
+  const action = parse(build);
+  const artifact = action.runs.steps.find((step: { uses?: string }) =>
+    step.uses?.startsWith("actions/upload-artifact@"),
+  );
   assert.ok(
-    build.includes("          npm/lib/*\n"),
+    artifact?.with.path
+      .split(/\r?\n/)
+      .map((entry: string) => entry.trim())
+      .includes("npm/lib/*"),
     "every modular source archive remains a build artifact",
   );
   assert.ok(

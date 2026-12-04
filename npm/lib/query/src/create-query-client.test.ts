@@ -1,4 +1,4 @@
-import { effectScope, nextTick, ref } from "vue";
+import { effectScope, nextTick, ref, watch } from "vue";
 import { expect, it, vi } from "vitest";
 import { render } from "vitest-browser-vue";
 
@@ -9,6 +9,86 @@ import { useQuery } from "./use-query.ts";
 import { useMutation } from "./use-mutation.ts";
 import QueryExample from "./use-query-example.vue";
 import { sharedQuery } from "./use-query.play.ts";
+
+it("keeps promise ownership when a synchronous state watcher cancels or replaces a request", async () => {
+  for (const replace of [false, true]) {
+    const client = createQueryClient();
+    const query = defineQuery({ key: ["reentry"], load: async () => 42 });
+    let reentered = false;
+    let replacement: Promise<number> | undefined;
+    const stop = watch(
+      client.state(query),
+      (state) => {
+        if (!state.isFetching || reentered) return;
+        reentered = true;
+        if (replace) replacement = client.fetch(query, { force: true });
+        else client.cancel();
+      },
+      { flush: "sync" },
+    );
+    const first = client.fetch(query).catch((error: unknown) => error);
+    expect(await first).toBeInstanceOf(DOMException);
+    stop();
+    if (replacement) expect(await replacement).toBe(42);
+    expect(await client.fetch(query)).toBe(42);
+    expect(client.state(query).value).toMatchObject({
+      status: "success",
+      data: 42,
+      isFetching: false,
+    });
+    client.dispose();
+  }
+});
+
+it("settles cancellation even when a loader ignores its signal and never completes", async () => {
+  const client = createQueryClient();
+  const load = vi.fn(() => new Promise<never>(() => {}));
+  const query = defineQuery({ key: ["uncooperative"], load });
+  const operation = client.fetch(query).catch((error: unknown) => error);
+  await nextTick();
+  expect(load).toHaveBeenCalledOnce();
+  client.cancel();
+  expect(await operation).toBeInstanceOf(DOMException);
+  expect(client.state(query).value).toMatchObject({ status: "idle", isFetching: false });
+  client.dispose();
+});
+
+it("keeps invalidation authoritative over optimistic rollback and transferred snapshots", async () => {
+  const client = createQueryClient();
+  const restored = createQueryClient();
+  const load = vi.fn(async () => 3);
+  const query = defineQuery({ key: ["fresh"], load, staleTime: Infinity });
+  client.setData(query, 1);
+  const rollback = client.optimistic(query, () => 2);
+  await client.invalidate();
+  expect(rollback()).toBe(false);
+  expect(client.state(query).value.invalidated).toBe(true);
+  expect(client.dehydrate()).toEqual([]);
+  await client.fetch(query);
+  restored.hydrate(client.dehydrate());
+  expect(await restored.fetch(query)).toBe(3);
+  expect(load).toHaveBeenCalledTimes(1);
+  client.dispose();
+  restored.dispose();
+});
+
+it("keeps disabled observers connected through manual fetch and zero-time collection", async () => {
+  const scope = effectScope();
+  const client = createQueryClient();
+  const load = vi.fn(async () => 42);
+  const query = defineQuery({ key: ["disabled"], load, gcTime: 0 });
+  const observer = scope.run(() => useQuery(client, query, { enabled: false }))!;
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  expect(observer.state.value.status).toBe("idle");
+  expect(await observer.refetch()).toBe(42);
+  expect(observer.data.value).toBe(42);
+  await client.invalidate();
+  expect(load).toHaveBeenCalledTimes(1);
+  expect(observer.state.value.invalidated).toBe(true);
+  scope.stop();
+  await expect(observer.refetch()).rejects.toThrow("stopped");
+  client.dispose();
+});
 
 function deferred<Value>() {
   let resolve!: (value: Value) => void;

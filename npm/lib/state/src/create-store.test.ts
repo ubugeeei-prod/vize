@@ -1,4 +1,4 @@
-import { effectScope, nextTick } from "vue";
+import { effectScope, nextTick, ref } from "vue";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-vue";
 
@@ -10,6 +10,75 @@ import StateExample from "./use-atom-example.vue";
 import { counter } from "./use-atom.play.ts";
 
 describe("atom stores", () => {
+  it("preserves ref-valued atoms without reusing a store's container", () => {
+    const initial = ref(1);
+    const target = atom(initial);
+    const first = createStore();
+    const second = createStore();
+    expect(first.get(target)).toBe(initial);
+    const replacement = ref(2);
+    first.set(target, replacement);
+    expect(first.get(target)).toBe(replacement);
+    expect(second.get(target)).toBe(initial);
+    expect(initial.value).toBe(1);
+  });
+
+  it("assigns function values through computed refs while preserving derived writer arguments", () => {
+    const store = createStore();
+    const handler = atom<() => number>(() => 1);
+    const replacement = () => 2;
+    useAtom(store, handler).value = replacement;
+    expect(store.get(handler)).toBe(replacement);
+    expect(store.get(handler)()).toBe(2);
+    const write = vi.fn();
+    const derived = derivedAtom(() => replacement, write);
+    useAtom(store, derived).value = replacement;
+    expect(write).toHaveBeenCalledWith(expect.any(Function), expect.any(Function), replacement);
+  });
+
+  it("preserves an operation failure alongside failures from committed-write notifications", () => {
+    const store = createStore();
+    const count = atom(0);
+    const operation = new Error("operation");
+    const notification = new Error("notification");
+    const stop = store.subscribe(count, () => {
+      throw notification;
+    });
+    let caught: unknown;
+    try {
+      store.batch(() => {
+        store.set(count, 1);
+        throw operation;
+      });
+    } catch (error) {
+      caught = error;
+    }
+    expect(caught).toBeInstanceOf(AggregateError);
+    const errors = (caught as AggregateError).errors;
+    expect(errors[0]).toBe(operation);
+    expect(errors[1].errors).toEqual([notification]);
+    expect(store.get(count)).toBe(1);
+    stop();
+    expect(() =>
+      store.batch(() => {
+        throw undefined;
+      }),
+    ).toThrow();
+  });
+
+  it("removes queued subscriptions when their Vue scope ends inside a batch", () => {
+    const store = createStore();
+    const count = atom(0);
+    const scope = effectScope();
+    const listener = vi.fn();
+    scope.run(() => store.subscribe(count, listener));
+    store.batch(() => {
+      store.set(count, 1);
+      scope.stop();
+    });
+    store.set(count, 2);
+    expect(listener).not.toHaveBeenCalled();
+  });
   it("isolates shared definitions across applications, including undefined values", () => {
     const count = atom<number | undefined>(undefined);
     const first = createStore();

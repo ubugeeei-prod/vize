@@ -1,6 +1,6 @@
 <!-- A native modal or non-modal dialog with explicit ownership of its open state and attributes. -->
 <script setup lang="ts">
-import { onBeforeUnmount, useTemplateRef, watch } from "vue";
+import { onActivated, onBeforeUnmount, useTemplateRef, watch } from "vue";
 
 interface DialogProps {
   /** Accessible dialog name. Keep it concise and meaningful without surrounding context. */
@@ -30,28 +30,36 @@ defineOptions({ name: "BaseDialog", inheritAttrs: false });
 /** Bind with v-model:open. Initially closed. */
 const open = defineModel<boolean>("open", { default: false });
 const dialog = useTemplateRef<HTMLDialogElement>("dialog");
+let internalCloses = 0;
+let notifiedClosed = false;
+let backdropPointer: number | undefined;
+let backdropReleased = false;
 
 function close(returnValue = ""): void {
   dialog.value?.close(returnValue);
 }
 
-watch(
-  [open, dialog, () => mode],
-  ([visible, element], previous) => {
-    if (element === null || !element.isConnected) return;
-    if (!visible) {
-      if (element.open) element.close();
-      return;
-    }
-    if (element.open && previous[2] !== mode) element.close();
-    if (!element.open) {
-      element.returnValue = "";
-      if (mode === "modal") element.showModal();
-      else element.show();
-    }
-  },
-  { flush: "post" },
-);
+function synchronize(): void {
+  const element = dialog.value;
+  if (element === null || !element.isConnected) return;
+  if (!open.value) {
+    if (element.open) element.close();
+    return;
+  }
+  if (element.open && element.matches(":modal") !== (mode === "modal")) {
+    internalCloses++;
+    element.close();
+  }
+  if (!element.open) {
+    notifiedClosed = false;
+    element.returnValue = "";
+    if (mode === "modal") element.showModal();
+    else element.show();
+  }
+}
+
+watch([open, dialog, () => mode], synchronize, { flush: "post" });
+onActivated(synchronize);
 
 function onCancel(event: Event): void {
   if (preventEscape) event.preventDefault();
@@ -59,31 +67,66 @@ function onCancel(event: Event): void {
 }
 
 function onClose(): void {
+  if (internalCloses > 0) {
+    internalCloses--;
+    return;
+  }
   const element = dialog.value;
   // Native close events are queued. A previous close must not shut a newly opened dialog.
-  if (element === null || element.open) return;
+  if (element === null || element.open || notifiedClosed) return;
+  notifiedClosed = true;
   open.value = false;
   emit("close", element.returnValue);
 }
 
-function onBackdropClick(event: MouseEvent): void {
+function outside(event: MouseEvent): boolean {
   const element = dialog.value;
-  if (!closeOnBackdrop || element === null || event.target !== element) return;
+  if (element === null || event.target !== element) return false;
   const bounds = element.getBoundingClientRect();
-  if (
+  return (
     event.clientX < bounds.left ||
     event.clientX > bounds.right ||
     event.clientY < bounds.top ||
     event.clientY > bounds.bottom
-  )
-    close();
+  );
+}
+
+function onPointerDown(event: PointerEvent): void {
+  backdropReleased = false;
+  backdropPointer =
+    event.isPrimary && event.button === 0 && outside(event) ? event.pointerId : undefined;
+}
+
+function onPointerUp(event: PointerEvent): void {
+  backdropReleased = event.pointerId === backdropPointer && outside(event);
+  backdropPointer = undefined;
+}
+
+function onPointerCancel(): void {
+  backdropPointer = undefined;
+  backdropReleased = false;
+}
+
+function onBackdropClick(event: MouseEvent): void {
+  const dismiss = closeOnBackdrop && backdropReleased && outside(event);
+  onPointerCancel();
+  if (dismiss) close();
 }
 
 watch(dialog, (element, _previous, onCleanup) => {
   if (element === null) return;
   // The native backdrop belongs to the dialog's top layer and has no separate DOM element.
   element.addEventListener("click", onBackdropClick);
-  onCleanup(() => element.removeEventListener("click", onBackdropClick));
+  element.addEventListener("pointerdown", onPointerDown);
+  element.addEventListener("pointerup", onPointerUp);
+  element.addEventListener("pointercancel", onPointerCancel);
+  onCleanup(() => {
+    element.removeEventListener("click", onBackdropClick);
+    element.removeEventListener("pointerdown", onPointerDown);
+    element.removeEventListener("pointerup", onPointerUp);
+    element.removeEventListener("pointercancel", onPointerCancel);
+    onPointerCancel();
+  });
 });
 
 onBeforeUnmount(() => dialog.value?.close());
