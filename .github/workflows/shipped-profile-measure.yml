@@ -28,8 +28,6 @@ env:
   CARGO_TERM_COLOR: never
   CARGO_BUILD_JOBS: "12"
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  ROOT_MATCH_OUT: ${{ runner.temp }}/root-match-request-capture
-  ROOT_MATCH_CONTROL_OUT: ${{ runner.temp }}/root-match-custody-controls
 jobs:
   capture:
     name: Source controls then 108 fixed request-construction conditions
@@ -65,8 +63,12 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends build-essential cmake pkg-config binutils
       - name: Refuse missing, stale, mixed, narrowed and forged evidence
+        env:
+          ROOT_MATCH_CONTROL_OUT: ${{ runner.temp }}/root-match-custody-controls
         run: node --test driver/tools/benchmarks/scripts/root-match-request-observer/contract.test.mjs driver/tools/benchmarks/scripts/root-match-request-observer/custody.test.mjs
       - name: Run mandatory Linux source controls before the first measurement
+        env:
+          ROOT_MATCH_OUT: ${{ runner.temp }}/root-match-request-capture
         run: node driver/tools/benchmarks/scripts/root-match-request-observer/controller.mjs --actions
       - name: Retain every complete or partial observation
         if: always()
@@ -74,8 +76,8 @@ jobs:
         with:
           name: root-match-request-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
-            ${{ env.ROOT_MATCH_OUT }}/
-            ${{ env.ROOT_MATCH_CONTROL_OUT }}/
+            ${{ runner.temp }}/root-match-request-capture/
+            ${{ runner.temp }}/root-match-custody-controls/
           include-hidden-files: true
           if-no-files-found: warn
           retention-days: 30
