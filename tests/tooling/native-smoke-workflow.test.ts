@@ -67,7 +67,7 @@ test("one Linux Node 24 row runs the packed Nuxt LSP release graph", () => {
     env: Record<string, string>;
   };
   assert.deepEqual(
-    native.env.RELEASE_JS_PACKAGES.split(" "),
+    [...native.env.RELEASE_JS_PACKAGES.split(" "), "npm/lib/button", "npm/lib/events"],
     release.env.RELEASE_JS_PACKAGES.split(" "),
   );
 

@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    {
+      "path": "npm/lib/button/src/button.vue",
+      "sha256": "934936fdb9432ed775e56df751ff85146957e1f19efc97eb4e3f35cd60555fbb",
+      "differences": [],
+      "reactiveSources": []
+    },
+    {
+      "path": "npm/lib/button/src/button-example.vue",
+      "sha256": "422ee0f5fe868c860f22ea686fbadacf082640416a63c6c73d461eb9af100f4b",
+      "differences": [
+        {
+          "name": "ref",
+          "native": "Some(SetupConst)",
+          "oracle": "Some(SetupMaybeRef)"
+        }
+      ],
+      "reactiveSources": [
+        {
+          "name": "count",
+          "native": "Some(Ref)",
+          "oracle": "Some(Ref)"
+        }
+      ]
+    },
+    {
+      "path": "npm/lib/events/src/use-event-listener-example.vue",
+      "sha256": "365038e058523b560c5ef9e2e70c876693ff2557e94e3b1e93405714eeaba0dc",
+      "differences": [
+        {
+          "name": "ref",
+          "native": "Some(SetupConst)",
+          "oracle": "Some(SetupMaybeRef)"
+        },
+        {
+          "name": "useTemplateRef",
+          "native": "Some(SetupConst)",
+          "oracle": "Some(SetupMaybeRef)"
+        }
+      ],
+      "reactiveSources": [
+        {
+          "name": "button",
+          "native": "Some(TemplateRef)",
+          "oracle": "Some(ShallowRef)"
+        },
+        {
+          "name": "count",
+          "native": "Some(Ref)",
+          "oracle": "Some(Ref)"
+        }
+      ]
+    }
+  ]
+}

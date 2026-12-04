@@ -232,6 +232,7 @@ mod inspector_empty_json_cli;
 mod jade_profile_cli;
 mod lib_cli;
 mod lib_real_registry_cli;
+mod library_source_packages;
 mod lint_attribute_hyphenation_ignore;
 mod lint_attribute_hyphenation_ignore_tags;
 mod lint_call_source_cli;

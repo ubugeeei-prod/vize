@@ -37,6 +37,9 @@
   "peerDependencies": {
     "vue": "^3.5.0"
   },
+  "engines": {
+    "node": ">=24"
+  },
   "metadata": {
     "vize": {
       "stability": "experimental",

@@ -37,7 +37,12 @@ fn collect(directory: &Path, files: &mut Vec<PathBuf>) {
         let path = entry.path();
         let name = entry.file_name();
         if path.is_dir() {
-            if !SKIPPED_DIRECTORIES.iter().any(|skip| name == *skip) {
+            // Source archives repeat files already compared at their authored paths.
+            let source_archive = name == "registry"
+                && directory
+                    .parent()
+                    .is_some_and(|group| group.ends_with("npm/lib"));
+            if !source_archive && !SKIPPED_DIRECTORIES.iter().any(|skip| name == *skip) {
                 collect(&path, files);
             }
         } else if path.extension().is_some_and(|extension| extension == "vue") {
