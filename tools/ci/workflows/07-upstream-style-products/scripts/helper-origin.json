@@ -1,0 +1,44 @@
+{
+  "schema": "vize-upstream-result-helper-origin-v4",
+  "source": "992bc2d4ae28e14e80386ef10376901d6ec4ce93",
+  "sourceRun": 46988630859,
+  "sourceArtifactSha256": "c5a40db0979d97cab121de8c8461a25e35b2f7ca4d56725698871bc7bd4a49dc",
+  "files": [
+    {
+      "name": "literal-style-io.ts",
+      "sha256": "5b993454fd7144ac04e02951a7999163ffbd3cf2b91aa05da7f8361b2f684ea4",
+      "historicalSha256": "a4fe439057991090a15b3ea602ee83fde6c736b7abbac27dec840d75158d7136",
+      "historicalPath": "tests/_fixtures/byte-custody/tools/ci/workflows/07-upstream-style-products/scripts/literal-style-io.ts"
+    },
+    {
+      "name": "literal-style-process-owner.ts",
+      "sha256": "f0e44c6ff7e55eaebfd9b2a3d0fe066b2a8ce3ad4e91e1f8335231053081ab79",
+      "historicalSha256": "127adb36e78faa4627ad5cec777adf75104801c5e41eb54bc9ba89d5639022ee",
+      "historicalPath": "tests/_fixtures/byte-custody/tools/ci/workflows/07-upstream-style-products/scripts/literal-style-process-owner.ts"
+    },
+    {
+      "name": "literal-style-final-source.ts",
+      "sha256": "aa8440d6859520d7124a0b0b045a309e4de49352770369dddb4187e81d489f98",
+      "historicalSha256": "5c87f908aad02d25086b0ec89afa8710ae1ee46b800838e404cdef28f214ea32",
+      "historicalPath": "tests/_fixtures/byte-custody/tools/ci/workflows/07-upstream-style-products/scripts/literal-style-final-source.ts"
+    },
+    {
+      "name": "literal-style-creusot.ts",
+      "sha256": "42c13516e45c1ae021ca0d3a535c352c4be450a19640c9325a455489f406c1f2"
+    },
+    {
+      "name": "literal-style-deadline.ts",
+      "sha256": "fd22ec412b0535dfedb1fff62c2df3e6a69be239cce5440bfb6739b6778f9cb2"
+    },
+    {
+      "name": "literal-style-process-fixture.ts",
+      "sha256": "64d35f5b56aa9ca166bd9326e9c198150f42060e5aacae5cf61f44c38969d8e0"
+    },
+    {
+      "name": "literal-style-descendant-fixture.ts",
+      "sha256": "13dd7fee9e26dfea4fdb4c2b6d13e206664b8f4b74f81e1e91fe2c4be0caf6ae"
+    }
+  ],
+  "byteIdentical": false,
+  "finalizerRetainerPrefixUnchanged": false
+}

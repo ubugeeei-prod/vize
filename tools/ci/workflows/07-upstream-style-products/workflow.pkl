@@ -1,0 +1,123 @@
+import "../../lib/Actions.pkl" as ci
+
+name = "Upstream style products"
+on {
+  pull_request {
+    paths = new Listing {
+      ".github/workflows/07-upstream-style-products.yml"
+      "tools/ci/workflows/07-upstream-style-products/**"
+      "crates/vize/Cargo.toml"
+      "crates/vize/src/lib.rs"
+      "crates/vize/src/upstream_style.rs"
+      "crates/vize/src/upstream_style/**"
+      "crates/vize/examples/upstream_style_capture.rs"
+      "crates/vize/tests/fixtures/upstream_style/**"
+      "davinci/vize_l1/src/container/vue/descriptor.rs"
+      "davinci/vize_l1_to_l2/src/style.rs"
+      "davinci/vize_l1_to_l2/src/style/**"
+      "Cargo.lock"
+      "crates/vize_incremental/providers/graph/Cargo.lock"
+      "editors/zed/Cargo.lock"
+      "tests/formal/creusot/Cargo.lock"
+    }
+  }
+}
+permissions { contents = "read" }
+concurrency {
+  group = "upstream-style-products-${{ github.event.pull_request.number }}"
+  `cancel-in-progress` = true
+}
+jobs {
+  products {
+    name = "Original upstream code maps diagnostics and version custody"
+    `runs-on` = "blacksmith-32vcpu-ubuntu-2404"
+    `timeout-minutes` = 60
+    env {
+      CARGO_BUILD_JOBS = "2"
+      CARGO_INCREMENTAL = "0"
+      RUST_MIN_STACK = "16777216"
+      RUSTUP_TOOLCHAIN = "1.100.0"
+      VIZE_UPSTREAM_RESULT_SOURCE_SHA = "${{ github.event.pull_request.head.sha }}"
+      VIZE_UPSTREAM_RESULT_DRIVER_SHA = "${{ github.workflow_sha }}"
+      VIZE_LITERAL_CREUSOT_SOURCE = "${{ github.workspace }}/creusot-context"
+    }
+    steps = new Listing {
+      new Dynamic {
+        name = "Check out the workflow's scripts"
+        uses = ci.checkout
+        `timeout-minutes` = 3
+        with {
+          ref = "${{ github.workflow_sha }}"
+          path = ".vize-workflow-tools"
+          `persist-credentials` = false
+          `sparse-checkout-cone-mode` = false
+          `sparse-checkout` = "/.github/actions/stage-workflow-scripts/\n/tools/ci/lib/scripts/\n/tools/ci/workflows/07-upstream-style-products/scripts/"
+        }
+      }
+      new Dynamic {
+        name = "Stage scripts outside the source checkout"
+        uses = "./.vize-workflow-tools/.github/actions/stage-workflow-scripts"
+        `timeout-minutes` = 1
+      }
+      new Dynamic {
+        uses = ci.setupNode
+        `timeout-minutes` = 2
+        with {
+          `node-version` = "24.14.0"
+          `package-manager-cache` = false
+        }
+      }
+      new Dynamic {
+        name = "Reserve artifact and final source retention time"
+        run = #"node "$VIZE_CI_FILES/literal-style-deadline.ts" "$RUNNER_TEMP/upstream-style-products""#
+      }
+      new Dynamic {
+        uses = ci.checkout
+        `timeout-minutes` = 3
+        with {
+          ref = "${{ github.event.pull_request.head.sha }}"
+          path = "source"
+          `persist-credentials` = false
+        }
+      }
+      new Dynamic {
+        uses = ci.checkout
+        `timeout-minutes` = 3
+        with {
+          repository = "creusot-rs/creusot"
+          ref = "65349025c67e69fcd7479f1f420fa5904f69bc27"
+          path = "creusot-context"
+          `persist-credentials` = false
+        }
+      }
+      new Dynamic {
+        uses = ci.setupRust
+        `timeout-minutes` = 5
+        with {
+          toolchain = "1.100.0"
+          components = "clippy"
+        }
+      }
+      new Dynamic {
+        uses = "./source/.github/actions/setup-wild-http-recovery"
+        `timeout-minutes` = 3
+        with { `wild-version` = "0.9.0" }
+      }
+      new Dynamic {
+        name = "Compare complete original upstream products with independent providers"
+        run = #"node "$VIZE_CI_FILES/driver.ts" "$GITHUB_WORKSPACE/source" "$RUNNER_TEMP/upstream-style-products""#
+      }
+      new Dynamic {
+        name = "Retain raw processes partial captures references and final source"
+        `if` = "always()"
+        uses = ci.uploadArtifact
+        with {
+          name = "upstream-style-products-${{ github.run_id }}-${{ github.run_attempt }}"
+          path = "${{ runner.temp }}/upstream-style-products/*.json\n${{ runner.temp }}/upstream-style-products/*.bin\n${{ runner.temp }}/upstream-style-products/archives/**\n${{ runner.temp }}/upstream-style-products/entry-controls/**\n${{ runner.temp }}/upstream-style-products/final-controls/**\n${{ runner.temp }}/upstream-style-products/owner-controls/**\n${{ runner.temp }}/upstream-style-products/domain-controls/**\n!${{ runner.temp }}/upstream-style-products/domain-controls/**/node_modules\n!${{ runner.temp }}/upstream-style-products/domain-controls/**/node_modules/**\n${{ runner.temp }}/upstream-style-products/references/*.json"
+          `if-no-files-found` = "error"
+          `retention-days` = 14
+        }
+      }
+    }
+  }
+}

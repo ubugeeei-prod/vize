@@ -322,6 +322,15 @@ impl<'o, 'a> StyleView<'o, 'a> {
     pub fn container_index(&self) -> usize {
         self.selected.index
     }
+    /// The style ordinal in the original descriptor, including plain CSS.
+    /// The private selections are recorded in authored container order.
+    pub fn style_index(&self) -> usize {
+        self.l1ir
+            .styles
+            .iter()
+            .take_while(|style| style.index < self.selected.index)
+            .count()
+    }
     pub fn block(&self) -> SourceBlock<'a> {
         self.selected.block
     }

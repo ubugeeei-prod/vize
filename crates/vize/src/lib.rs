@@ -26,6 +26,10 @@ pub mod render;
 #[doc(hidden)]
 pub mod type_projects;
 
+/// Original style requests evaluated by the project's own upstream preprocessor.
+#[cfg(feature = "original-upstream-styles")]
+pub mod upstream_style;
+
 mod commands;
 mod config;
 mod profile_support;

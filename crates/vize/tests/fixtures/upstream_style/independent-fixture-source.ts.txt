@@ -1,0 +1,55 @@
+import assert from "node:assert/strict";
+import { canonical, type Dialect } from "/private/tmp/vize-original-preprocessor-inputs-20261203/tools/ci/workflows/07-upstream-style-input-correctness/scripts/upstream-fixtures.ts";
+export type ReferenceCase = {
+  readonly id: string;
+  readonly language: Dialect;
+  readonly rawLanguage: string;
+  readonly fileName: string;
+  readonly body: string;
+  readonly source: string;
+  readonly expected: "compiled" | "error";
+  readonly dependencies: Readonly<Record<string, string>>;
+};
+function fixture(id: string, language: Dialect, body: string, rawLanguage: string = language, dependencies: Readonly<Record<string, string>> = {}, expected: ReferenceCase["expected"] = "compiled", fileName = id + ".vue"): ReferenceCase {
+  return {
+    id, language, rawLanguage, fileName, body,
+    source: `<!-- 雪😀 -->\r\n<template><div /></template>\r\n<style lang='${rawLanguage}' scoped module='theme'>${body}</style>`,
+    expected, dependencies,
+  };
+}
+const output: ReferenceCase[] = canonical.map(row => {
+  const style = row.styles.at(0);
+  assert(style !== undefined && row.styles.length === 1);
+  assert(style.lang === "scss" || style.lang === "sass" || style.lang === "less" || style.lang === "stylus");
+  return fixture("canonical-" + row.id, style.lang, style.body);
+});
+const languages: readonly Dialect[] = ["scss", "sass", "less", "stylus"];
+const aliases: Readonly<Record<Dialect, string>> = { scss: "SCSS", sass: "Sass", less: "LESS", stylus: "STYL" };
+const failures: Readonly<Record<Dialect, string>> = {
+  scss: ".card { width: ( }",
+  sass: ".card\n  width: (\n",
+  less: ".card { width: @absent; }",
+  stylus: ".card\n  width (\n",
+};
+const imports: Readonly<Record<Dialect, { body: string; dependencies: Readonly<Record<string, string>> }>> = {
+  scss: { body: '@use "./dep.scss" as d; .card { width: d.$gap; }', dependencies: { "dep.scss": "$gap: 2px; .imported { color: red; }" } },
+  sass: { body: '@use "./dep.sass" as d\n.card\n  width: d.$gap\n', dependencies: { "dep.sass": "$gap: 2px\n.imported\n  color: red\n" } },
+  less: { body: '@import "./dep.less"; .card { width: @gap; }', dependencies: { "dep.less": "@gap: 2px; .imported { color: red; }" } },
+  stylus: { body: "@import './dep.styl'\n.card\n  width gap\n", dependencies: { "dep.styl": "gap = 2px\n.imported\n  color red\n" } },
+};
+for (const language of languages) {
+  const first = output.find(row => row.language === language);
+  assert(first !== undefined);
+  output.push(fixture("alias-" + language, language, first.body, aliases[language]));
+  output.push(fixture("error-" + language, language, failures[language], language, {}, "error"));
+  output.push(fixture("import-" + language, language, imports[language].body, language, imports[language].dependencies));
+  output.push(fixture("empty-" + language, language, ""));
+  const unicode = language === "scss" || language === "less"
+    ? '.雪😀 { content: "🌸"; width: 2px; }\r\n'
+    : '.雪😀\r\n  content: "🌸"\r\n  width: 2px\r\n';
+  output.push(fixture("unicode-" + language, language, unicode, language, {}, "compiled", "雪😀%#?.vue"));
+}
+assert.equal(output.length, 36);
+assert.equal(output.filter(row => row.expected === "error").length, 4);
+assert.equal(new Set(output.map(row => row.id)).size, 36);
+export const referenceCases: readonly ReferenceCase[] = output;
