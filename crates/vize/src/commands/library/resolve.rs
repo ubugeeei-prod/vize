@@ -73,7 +73,8 @@ impl Source {
 
     fn for_modular_package(package: &str) -> Option<Self> {
         let name = package.strip_prefix("@vizejs/lib-")?;
-        super::validate::is_item_name(name).then(|| Self::Package(name.into()))
+        let source = Self::parse(name)?;
+        matches!(source, Self::Package(_)).then_some(source)
     }
 }
 

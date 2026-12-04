@@ -158,7 +158,7 @@ void test("unsafe or unresolved source graphs fail before any archive is written
         "beta.ts": '/** Beta. */\nexport * from "./alpha.ts";',
       },
       { "./alpha": "./src/alpha.ts", "./beta": "./src/beta.ts" },
-      /cyclic/,
+      /cyclic/i,
     ],
   ];
   for (const [files, exports, error] of cases) {

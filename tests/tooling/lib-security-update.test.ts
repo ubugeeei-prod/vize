@@ -14,7 +14,7 @@ void test("the library checkpoint security update changes only the vulnerable de
   assert.equal(transition.advisory, "GHSA-hrxw-jjj6-2g2j");
   for (const entry of transition.files) {
     const before = read(entry.before.source);
-    const after = read(entry.path);
+    const after = read(entry.after.source ?? entry.path);
     for (const [bytes, binding] of [
       [before, entry.before],
       [after, entry.after],

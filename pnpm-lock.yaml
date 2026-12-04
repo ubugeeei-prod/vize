@@ -1449,6 +1449,36 @@ importers:
         specifier: catalog:vue-stable
         version: 3.5.35(typescript@6.0.3)
 
+  npm/lib/button:
+    devDependencies:
+      '@types/node':
+        specifier: catalog:typescript
+        version: 25.9.2
+      '@vue/compiler-sfc':
+        specifier: catalog:vue-stable
+        version: 3.5.35
+      happy-dom:
+        specifier: catalog:testing
+        version: 21.0.4
+      typescript:
+        specifier: catalog:typescript
+        version: 6.0.3
+      vue:
+        specifier: catalog:vue-stable
+        version: 3.5.35(typescript@6.0.3)
+
+  npm/lib/events:
+    devDependencies:
+      '@types/node':
+        specifier: catalog:typescript
+        version: 25.9.2
+      typescript:
+        specifier: catalog:typescript
+        version: 6.0.3
+      vue:
+        specifier: catalog:vue-stable
+        version: 3.5.35(typescript@6.0.3)
+
   npm/linter/eslint:
     dependencies:
       '@typescript-eslint/parser':
@@ -2028,6 +2058,9 @@ importers:
       '@iarna/toml':
         specifier: catalog:repo-tooling
         version: 2.2.5
+      '@vue/compiler-sfc':
+        specifier: catalog:vue-stable
+        version: 3.5.35
       chokidar-braces-oracle:
         specifier: npm:chokidar@3.6.0
         version: chokidar@3.6.0
@@ -2037,6 +2070,9 @@ importers:
       semver:
         specifier: catalog:repo-tooling
         version: 7.8.6
+      typescript:
+        specifier: catalog:typescript
+        version: 6.0.3
       yaml:
         specifier: 2.9.1
         version: 2.9.1

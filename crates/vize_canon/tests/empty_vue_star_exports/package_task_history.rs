@@ -11,6 +11,7 @@ pub(crate) use audit_dependencies::{
 };
 mod native_host_importer;
 mod parser_free_builders;
+mod source_distribution;
 mod vite_resolver_importer;
 #[cfg(test)]
 pub(crate) use native_host_importer::current_lock_before_native_host_importer;

@@ -119,13 +119,21 @@ function description(file: string, bytes: Buffer): string {
   return summary;
 }
 
-/** Derive source units and dependency closures from a package's explicit export entries. */
-export function buildPackageRegistry(packageRoot: string): PackageRegistry {
-  const root = realpathSync(packageRoot);
-  const manifest = packageManifest(root);
-  const sourceRoot = path.join(root, "src");
-  if (lstatSync(sourceRoot).isSymbolicLink())
-    throw new Error(`${sourceRoot}: source symlinks are unsupported`);
+interface SourceEntry {
+  readonly name: string;
+  readonly subpath: string;
+  readonly file: string;
+}
+
+interface PackageSources {
+  readonly sourceRoot: string;
+  readonly manifest: SourcePackage;
+  readonly entryForFile: ReadonlyMap<string, string>;
+  readonly owners: Map<string, string>;
+  readonly files: Map<string, Buffer>;
+}
+
+function packageEntries(manifest: SourcePackage): SourceEntry[] {
   const entries = Object.entries(manifest.exports)
     .map(([subpath, target]) => {
       if (
@@ -139,136 +147,175 @@ export function buildPackageRegistry(packageRoot: string): PackageRegistry {
       }
       return { name: subpath.slice(2), subpath, file: relativePath(target.slice(6)) };
     })
-    .sort((left, right) => left.name.localeCompare(right.name, "en"));
+    .sort((left, right) => (left.name < right.name ? -1 : left.name > right.name ? 1 : 0));
   if (!entries.length) throw new Error(`${manifest.name}: no source entries`);
-  if (new Set(entries.map((entry) => entry.file)).size !== entries.length)
+  if (new Set(entries.map((entry) => entry.file)).size !== entries.length) {
     throw new Error("Source export aliases must not duplicate entries");
-  const entryForFile = new Map(entries.map((entry) => [entry.file, entry.name]));
-  const owners = new Map<string, string>();
-  const files = new Map<string, Buffer>();
-  const direct = new Map<string, Set<string>>();
-  const items: RegistryItem[] = [];
-  for (const entry of entries) {
-    const ownFiles = new Set<string>();
-    const references = new Set<string>();
-    const external = new Set<string>();
-    const visit = (file: string): void => {
-      const owner = entryForFile.get(file);
-      if (owner && owner !== entry.name) {
-        references.add(owner);
-        return;
-      }
-      if (ownFiles.has(file)) return;
-      const previous = owners.get(file);
-      if (previous && previous !== entry.name)
-        throw new Error(`${file}: shared source needs its own explicit export entry`);
-      owners.set(file, entry.name);
-      ownFiles.add(file);
-      const bytes = sourceFile(sourceRoot, file);
-      files.set(file, bytes);
-      if (file.endsWith(".vue")) external.add("vue");
-      for (const specifier of sourceImports(file, bytes.toString("utf8"))) {
-        if (specifier.startsWith("./") || specifier.startsWith("../")) {
-          visit(
-            relativePath(
-              path.posix.normalize(path.posix.join(path.posix.dirname(file), specifier)),
-            ),
-          );
-        } else {
-          const dependency = packageName(specifier);
-          if (dependency.startsWith("@vizejs/lib-"))
-            throw new Error(
-              `${file}: cross-package source references need installer rewriting before distribution`,
-            );
-          external.add(dependency);
-        }
-      }
-    };
-    visit(entry.file);
-    const published = [...ownFiles].sort().map((file) => ({
-      path: file,
-      role:
-        file === entry.file
-          ? ("entry" as const)
-          : file.endsWith(".vue")
-            ? ("component" as const)
-            : ("module" as const),
-      sha256: hash(files.get(file)!),
-      size: files.get(file)!.length,
-    }));
-    direct.set(entry.name, references);
-    items.push({
-      name: entry.name,
-      kind: manifest.vize.lib.kind,
-      title: entry.name
-        .split("-")
-        .map((part) => part[0]!.toUpperCase() + part.slice(1))
-        .join(" "),
-      description: description(entry.file, files.get(entry.file)!),
-      aliases: [],
-      packageSubpath: entry.subpath,
-      entry: entry.file,
-      files: published,
-      registryDependencies: [],
-      dependencies: [...external].sort().map((name) => {
-        const peer = manifest.peerDependencies?.[name];
-        const range = peer ?? manifest.dependencies?.[name];
-        if (!range) throw new Error(`${entry.file}: undeclared dependency ${name}`);
-        return { name, range, kind: peer ? "peer" : "runtime" };
-      }),
-      contentHash: hash(published.map((file) => `${file.path}\0${file.sha256}\n`).join("")),
-      examples: [],
-    });
   }
-  for (const item of items) {
-    const closure = new Set<string>();
-    const active = new Set([item.name]);
-    const walk = (name: string): void => {
-      if (active.has(name))
-        throw new Error(`${manifest.name}: cyclic source dependency at ${name}`);
-      if (closure.has(name)) return;
-      active.add(name);
-      for (const dependency of direct.get(name) ?? []) walk(dependency);
-      active.delete(name);
-      closure.add(name);
-    };
-    for (const dependency of direct.get(item.name) ?? []) walk(dependency);
-    item.registryDependencies = [...closure].sort();
-    const example = item.entry.replace(/\.(?:ts|vue)$/, "-example.vue");
-    if (existsSync(path.join(sourceRoot, example))) {
-      const bytes = sourceFile(sourceRoot, example);
-      const included = new Set(
-        [item, ...items.filter((candidate) => closure.has(candidate.name))].flatMap((candidate) =>
-          candidate.files.map((file) => file.path),
-        ),
-      );
-      for (const specifier of sourceImports(example, bytes.toString("utf8"))) {
-        if (specifier.startsWith("./") || specifier.startsWith("../")) {
-          const file = path.posix.normalize(
-            path.posix.join(path.posix.dirname(example), specifier),
-          );
-          if (!included.has(file))
-            throw new Error(`${example}: example references source outside its unit: ${specifier}`);
-        } else if (
-          !item.dependencies.some((dependency) => dependency.name === packageName(specifier))
-        ) {
+  return entries;
+}
+
+function collectUnit(context: PackageSources, entry: SourceEntry) {
+  const ownFiles = new Set<string>();
+  const references = new Set<string>();
+  const external = new Set<string>();
+  const visit = (file: string): void => {
+    const owner = context.entryForFile.get(file);
+    if (owner && owner !== entry.name) {
+      references.add(owner);
+      return;
+    }
+    if (ownFiles.has(file)) return;
+    const previous = context.owners.get(file);
+    if (previous && previous !== entry.name)
+      throw new Error(`${file}: shared source needs its own explicit export entry`);
+    if (/\.(?:test|types)\.[cm]?[jt]s$|-example\.vue$/.test(file))
+      throw new Error(`${file}: runtime sources cannot import tests or examples`);
+    context.owners.set(file, entry.name);
+    ownFiles.add(file);
+    const bytes = sourceFile(context.sourceRoot, file);
+    context.files.set(file, bytes);
+    if (file.endsWith(".vue")) external.add("vue");
+    for (const specifier of sourceImports(file, bytes.toString("utf8"))) {
+      if (specifier.startsWith("./") || specifier.startsWith("../")) {
+        visit(
+          relativePath(path.posix.normalize(path.posix.join(path.posix.dirname(file), specifier))),
+        );
+      } else {
+        const dependency = packageName(specifier);
+        if (dependency.startsWith("@vizejs/lib-"))
           throw new Error(
-            `${example}: example dependency is not declared by its unit: ${specifier}`,
+            `${file}: cross-package source references need installer rewriting before distribution`,
           );
-        }
+        external.add(dependency);
       }
-      files.set(example, bytes);
-      item.examples = [
-        {
-          path: example,
-          title: `${item.title} example`,
-          description: description(example, bytes),
-          sha256: hash(bytes),
-          size: bytes.length,
-        },
-      ];
+    }
+  };
+  visit(entry.file);
+  return { ownFiles: [...ownFiles].sort(), references, external: [...external].sort() };
+}
+
+function unitItem(
+  context: PackageSources,
+  entry: SourceEntry,
+  unit: ReturnType<typeof collectUnit>,
+): RegistryItem {
+  const files = unit.ownFiles.map((file) => ({
+    path: file,
+    role:
+      file === entry.file
+        ? ("entry" as const)
+        : file.endsWith(".vue")
+          ? ("component" as const)
+          : ("module" as const),
+    sha256: hash(context.files.get(file)!),
+    size: context.files.get(file)!.length,
+  }));
+  return {
+    name: entry.name,
+    kind: context.manifest.vize.lib.kind,
+    title: entry.name
+      .split("-")
+      .map((part) => part[0]!.toUpperCase() + part.slice(1))
+      .join(" "),
+    description: description(entry.file, context.files.get(entry.file)!),
+    aliases: [],
+    packageSubpath: entry.subpath,
+    entry: entry.file,
+    files,
+    registryDependencies: [],
+    dependencies: unit.external.map((name) => {
+      const peer = context.manifest.peerDependencies?.[name];
+      const range = peer ?? context.manifest.dependencies?.[name];
+      if (!range) throw new Error(`${entry.file}: undeclared dependency ${name}`);
+      return { name, range, kind: peer ? "peer" : "runtime" };
+    }),
+    contentHash: hash(files.map((file) => `${file.path}\0${file.sha256}\n`).join("")),
+    examples: [],
+  };
+}
+
+function dependencyClosure(
+  name: string,
+  direct: ReadonlyMap<string, ReadonlySet<string>>,
+): string[] {
+  const closure = new Set<string>();
+  const active = new Set([name]);
+  const visit = (dependency: string): void => {
+    if (active.has(dependency)) throw new Error(`Cyclic source dependency at ${dependency}`);
+    if (closure.has(dependency)) return;
+    active.add(dependency);
+    for (const nested of direct.get(dependency) ?? []) visit(nested);
+    active.delete(dependency);
+    closure.add(dependency);
+  };
+  for (const dependency of direct.get(name) ?? []) visit(dependency);
+  return [...closure].sort();
+}
+
+function unitExample(
+  context: PackageSources,
+  item: RegistryItem,
+  items: readonly RegistryItem[],
+): RegistryItem["examples"] {
+  const example = item.entry.replace(/\.(?:ts|vue)$/, "-example.vue");
+  if (!existsSync(path.join(context.sourceRoot, example))) return [];
+  const bytes = sourceFile(context.sourceRoot, example);
+  const dependencies = items.filter((candidate) =>
+    item.registryDependencies.includes(candidate.name),
+  );
+  const included = new Set(
+    [item, ...dependencies].flatMap((candidate) => candidate.files.map((file) => file.path)),
+  );
+  const external = new Set(
+    [item, ...dependencies].flatMap((candidate) =>
+      candidate.dependencies.map((dependency) => dependency.name),
+    ),
+  );
+  for (const specifier of sourceImports(example, bytes.toString("utf8"))) {
+    if (specifier.startsWith("./") || specifier.startsWith("../")) {
+      const file = path.posix.normalize(path.posix.join(path.posix.dirname(example), specifier));
+      if (!included.has(file))
+        throw new Error(`${example}: example references source outside its unit: ${specifier}`);
+    } else if (!external.has(packageName(specifier))) {
+      throw new Error(`${example}: example dependency is not declared by its unit: ${specifier}`);
     }
   }
+  context.files.set(example, bytes);
+  return [
+    {
+      path: example,
+      title: `${item.title} example`,
+      description: description(example, bytes),
+      sha256: hash(bytes),
+      size: bytes.length,
+    },
+  ];
+}
+
+/** Derive source units and dependency closures from a package's explicit export entries. */
+export function buildPackageRegistry(packageRoot: string): PackageRegistry {
+  const root = realpathSync(packageRoot);
+  const manifest = packageManifest(root);
+  const sourceRoot = path.join(root, "src");
+  if (lstatSync(sourceRoot).isSymbolicLink())
+    throw new Error(`${sourceRoot}: source symlinks are unsupported`);
+  const entries = packageEntries(manifest);
+  const context: PackageSources = {
+    sourceRoot,
+    manifest,
+    entryForFile: new Map(entries.map((entry) => [entry.file, entry.name])),
+    owners: new Map(),
+    files: new Map(),
+  };
+  const direct = new Map<string, ReadonlySet<string>>();
+  const items = entries.map((entry) => {
+    const unit = collectUnit(context, entry);
+    direct.set(entry.name, unit.references);
+    return unitItem(context, entry, unit);
+  });
+  for (const item of items) item.registryDependencies = dependencyClosure(item.name, direct);
+  for (const item of items) item.examples = unitExample(context, item, items);
   return {
     manifest: {
       schemaVersion: 1,
@@ -279,6 +326,6 @@ export function buildPackageRegistry(packageRoot: string): PackageRegistry {
       defaultTargetDirectory: manifest.vize.lib.defaultTargetDirectory,
       items,
     },
-    files,
+    files: context.files,
   };
 }

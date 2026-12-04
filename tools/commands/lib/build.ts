@@ -30,6 +30,8 @@ export function writePackageRegistry(packageRoot: string): string {
 }
 
 if (isEntrypoint(import.meta.url)) {
+  if (process.argv.length < 3)
+    throw new Error("Usage: node tools/commands/lib/build.ts <package-directory>...");
   for (const packageRoot of process.argv.slice(2)) {
     console.log(path.relative(process.cwd(), writePackageRegistry(packageRoot)));
   }
