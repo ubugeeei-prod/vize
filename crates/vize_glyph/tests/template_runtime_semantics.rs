@@ -23,6 +23,46 @@ fn assert_fixed_point(source: &str, expected: &str) {
     );
 }
 
+#[test]
+fn unquoted_attribute_values_keep_url_regex_and_division_slashes() {
+    for (source, expected) in [
+        ("<a href=/docs>hello</a>", r#"<a href="/docs">hello</a>"#),
+        (
+            "<a href=https://example.com/docs/api>hello</a>",
+            r#"<a href="https://example.com/docs/api">hello</a>"#,
+        ),
+        (
+            "<a href=/資料/案内>hello</a>",
+            r#"<a href="/資料/案内">hello</a>"#,
+        ),
+        ("<img src=/icons/add.svg>", r#"<img src="/icons/add.svg">"#),
+        (
+            "<Comp :pattern=/a/.test(value) />",
+            r#"<Comp :pattern="/a/.test(value)" />"#,
+        ),
+        (
+            "<div :ratio=width/height></div>",
+            r#"<div :ratio="width / height"></div>"#,
+        ),
+    ] {
+        assert_fixed_point(source, expected);
+    }
+}
+
+#[test]
+fn unquoted_trailing_slash_and_separated_self_close_keep_distinct_boundaries() {
+    for source in ["<a href=/docs/>hello</a>", "<a href=/docs/ >hello</a>"] {
+        assert_fixed_point(source, r#"<a href="/docs/">hello</a>"#);
+    }
+    for source in ["<Comp path=/docs />", r#"<Comp path="/docs"/>"#] {
+        assert_fixed_point(source, r#"<Comp path="/docs" />"#);
+    }
+    assert_fixed_point(
+        "<img src=/icons/add.svg />",
+        r#"<img src="/icons/add.svg" />"#,
+    );
+}
+
 fn snapshot_bytes(name: &str, output: &str) {
     insta::with_settings!({prepend_module_to_snapshot => false}, {
         insta::assert_binary_snapshot!(name, output.as_bytes().to_vec());
