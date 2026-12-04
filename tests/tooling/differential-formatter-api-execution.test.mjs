@@ -182,3 +182,43 @@ void test("shared formatter API history observes complete source-built output an
     },
   );
 });
+
+// Separate current owner coverage never substitutes for the original300 cases.
+void test("current ten-attribute owner matches its complete unchanged golden", (t) => {
+  const evidenceDir = path.resolve(
+    root,
+    "target/differential/formatter-api-current-attribute-owner",
+  );
+  const built = buildFormatterObserver({
+    repoRoot: root,
+    targetDir: path.resolve(root, process.env.CARGO_TARGET_DIR ?? "target"),
+    evidenceDir,
+    profile: process.env.CI ? "ci" : "dev",
+    offline: !process.env.CI,
+  });
+  const report = runFormatterApiPack({
+    manifestPath: path.join(
+      root,
+      "tests/_fixtures/differential/formatter-history/current-dynamic-attribute-owner-manifest.json",
+    ),
+    repoRoot: root,
+    ...built,
+  });
+  fs.writeFileSync(path.join(evidenceDir, "report.json"), JSON.stringify(report, null, 2) + "\n");
+  assert.deepEqual(
+    report.summary,
+    {
+      plannedCases: 1,
+      legacyByteMatches: 1,
+      legacyInternalObservations: 0,
+      legacyErrorMatches: 0,
+      legacyFailures: 0,
+      nativeUnsupported: 1,
+      nativeHandled: 0,
+      nativeEquivalent: 0,
+      pairedComparisons: 0,
+    },
+    JSON.stringify(report.rows, null, 2),
+  );
+  t.diagnostic("Complete current ten-attribute source-built observations: " + evidenceDir);
+});
