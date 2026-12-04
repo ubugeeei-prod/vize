@@ -11,6 +11,7 @@ mod edits;
 mod structural_navigation;
 mod text_batches;
 mod text_snapshot;
+mod unopened;
 mod uri_snapshot;
 
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};

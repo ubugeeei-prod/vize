@@ -3,8 +3,11 @@
 This slice reconciles the three `regression-held` rows in the pinned 255-row LSP
 history ledger. The blocker was #13384, fixed by #13889
 (`7c868fc07770f0e552375c4d348e09103a5a2150`). It adds response witnesses for the
-existing implementation; production code and the other 252 ledger rows stay
-byte-identical to `70d043ca33307ce285157ed39a3f9ddc9bd62e4f`.
+existing implementation. The other 252 ledger rows and all prior response
+oracles stay byte-identical to `70d043ca33307ce285157ed39a3f9ddc9bd62e4f`.
+Protected qualification also exposed a pending-edit virtual-cache defect; the
+[source-revision correction](./lsp-virtual-source-revisions.md) fixes that defect
+while retaining the original complete `.art` reference assertions.
 
 | Historical fix                                     | Complete response witnesses                                                                                                                                                                                                                                                                                |
 | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -12,6 +12,8 @@ use crate::virtual_code::VirtualDocuments;
 use super::ServerState;
 
 mod art;
+mod cache;
+pub(super) use cache::CachedVirtualDocuments;
 
 use art::{
     add_inline_art_template_virtual_docs, art_script_setup_isolated,
@@ -59,7 +61,9 @@ mod tests;
 impl ServerState {
     /// Generate and cache virtual documents for a document.
     pub fn update_virtual_docs(&self, uri: &Url, content: &str) {
-        let revision = self.occurrence_source_revision(uri, content);
+        let Some(revision) = self.virtual_source_revision(uri, content) else {
+            return;
+        };
         self.produce_virtual_docs(uri, content, revision);
         if let Some((document, revision)) = self.documents.get(uri).zip(revision) {
             document.claim_production(revision);
@@ -82,29 +86,34 @@ impl ServerState {
     }
 
     fn produce_virtual_docs(&self, uri: &Url, content: &str, revision: Option<u64>) {
-        self.open_imports.update(uri, content);
-        self.binding_occurrences.remove(uri);
+        let dependencies = self.open_imports.prepare_update(uri, content);
+        if !self.with_virtual_revision(uri, revision, || {
+            self.open_imports.commit_update(uri, dependencies);
+            self.binding_occurrences.remove(uri);
+        }) {
+            return;
+        }
         let config = self.occurrence_config();
         if uri.path().ends_with(".art.vue") {
-            self.update_art_virtual_docs(uri, content);
+            self.update_art_virtual_docs(uri, content, revision);
             return;
         }
 
         if is_standalone_html_path(uri.path()) {
             self.publish_legacy_occurrences(uri, content, revision, config);
-            self.update_standalone_html_virtual_docs(uri, content);
+            self.update_standalone_html_virtual_docs(uri, content, revision);
             return;
         }
 
         if crate::utils::is_plain_script_path(uri.path()) {
             self.publish_legacy_occurrences(uri, content, revision, config);
-            self.virtual_docs_cache.remove(uri);
+            self.remove_cached_virtual_docs_at_revision(uri, revision);
             return;
         }
 
         if crate::utils::is_jsx_path(uri.path()) {
             self.publish_legacy_occurrences(uri, content, revision, config);
-            self.update_jsx_virtual_docs(uri, content);
+            self.update_jsx_virtual_docs(uri, content, revision);
             return;
         }
 
@@ -115,7 +124,7 @@ impl ServerState {
         #[cfg(feature = "native")]
         descriptor_phase.finish();
         let Some(descriptor) = descriptor else {
-            self.remove_virtual_docs(uri);
+            self.remove_virtual_docs_at_revision(uri, revision);
             return;
         };
 
@@ -145,8 +154,7 @@ impl ServerState {
         generation_phase.finish();
         add_inline_art_template_virtual_docs(&mut virtual_docs, &descriptor, base_uri);
         super::art_template_context::attach(&mut virtual_docs);
-        self.virtual_docs_cache
-            .insert(uri.clone(), Arc::new(virtual_docs));
+        self.cache_virtual_docs(uri, revision, virtual_docs);
         if authored_domain {
             self.publish_occurrences(uri, content, revision, config, facts);
         } else {
@@ -155,7 +163,7 @@ impl ServerState {
     }
 
     /// Generate and cache virtual documents for standalone HTML files.
-    fn update_standalone_html_virtual_docs(&self, uri: &Url, content: &str) {
+    fn update_standalone_html_virtual_docs(&self, uri: &Url, content: &str, revision: Option<u64>) {
         use crate::virtual_code::{
             VirtualDocuments, project_petite_template_fragment, project_template_fragment,
         };
@@ -177,7 +185,7 @@ impl ServerState {
 
         let mut docs = VirtualDocuments::new();
         docs.template = Some(template_doc);
-        self.virtual_docs_cache.insert(uri.clone(), Arc::new(docs));
+        self.cache_virtual_docs(uri, revision, docs);
     }
 
     /// Generate and cache virtual documents for a `.jsx`/`.tsx` document.
@@ -188,22 +196,22 @@ impl ServerState {
     /// (see [`crate::ide::JsxService`]); this cache only needs to expose the
     /// scoped CSS so the editor's CSS service gets diagnostics + source mapping,
     /// mirroring the SFC style virtual-document path.
-    fn update_jsx_virtual_docs(&self, uri: &Url, content: &str) {
+    fn update_jsx_virtual_docs(&self, uri: &Url, content: &str, revision: Option<u64>) {
         let styles = crate::ide::JsxScopedStyleService::virtual_css_documents(content, uri);
         if styles.is_empty() {
-            self.virtual_docs_cache.remove(uri);
+            self.remove_cached_virtual_docs_at_revision(uri, revision);
             return;
         }
         let mut docs = VirtualDocuments::new();
         docs.styles = styles;
-        self.virtual_docs_cache.insert(uri.clone(), Arc::new(docs));
+        self.cache_virtual_docs(uri, revision, docs);
     }
 
     /// Generate and cache virtual documents for an art file (*.art.vue).
     ///
     /// Uses the default variant's template as the synthetic template block,
     /// and generates virtual docs for script_setup if present.
-    fn update_art_virtual_docs(&self, uri: &Url, content: &str) {
+    fn update_art_virtual_docs(&self, uri: &Url, content: &str, revision: Option<u64>) {
         use crate::virtual_code::{
             PhysicalOccurrences, ScriptCodeGenerator, VirtualDocuments,
             project_template_fragment_with_occurrences,
@@ -213,14 +221,13 @@ impl ServerState {
         let Ok(art_desc) =
             vize_musea::parse_art(&allocator, content, vize_musea::ArtParseOptions::default())
         else {
-            self.remove_virtual_docs(uri);
+            self.remove_virtual_docs_at_revision(uri, revision);
             return;
         };
 
         let base_uri = uri.path();
         let config = self.occurrence_config();
         let features = config.features;
-        let revision = self.occurrence_source_revision(uri, content);
         let capture = revision.is_some()
             && !config.legacy_vue2
             && (features.references || features.code_lens);
@@ -314,7 +321,7 @@ impl ServerState {
 
         super::art_template_context::attach(&mut docs);
 
-        self.virtual_docs_cache.insert(uri.clone(), Arc::new(docs));
+        self.cache_virtual_docs(uri, revision, docs);
         if authored_domain {
             self.publish_occurrences(uri, content, revision, config, facts);
         } else {
@@ -344,15 +351,13 @@ impl ServerState {
     /// [`crate::document::DocumentStore::text`]. The `Arc` keeps the cost at a
     /// refcount bump instead of cloning every virtual document per request.
     ///
-    /// A miss for an open revision that its notification has not produced yet
-    /// produces it here (see [`Self::prepare_virtual_docs`]).
+    /// A cached snapshot from an older open revision is a miss. Pending
+    /// notification work can be produced here before returning current facts.
     pub fn get_virtual_docs(&self, uri: &Url) -> Option<Arc<VirtualDocuments>> {
-        let cached = || {
-            self.virtual_docs_cache
-                .get(uri)
-                .map(|entry| Arc::clone(entry.value()))
-        };
-        cached().or_else(|| self.prepare_virtual_docs(uri).then(cached).flatten())
+        self.cached_virtual_docs(uri).or_else(|| {
+            self.prepare_virtual_docs(uri);
+            self.cached_virtual_docs(uri)
+        })
     }
 
     /// Remove cached virtual documents when a document is closed.
