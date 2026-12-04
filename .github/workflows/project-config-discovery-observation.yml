@@ -1,0 +1,44 @@
+name: Shared project configuration observations
+on:
+  push:
+    branches: [ci/project-config-discovery-20261205]
+  workflow_dispatch: {}
+permissions: {contents: read}
+env:
+  BASE_SHA: 9c51bffef517f75d4cc92010781a633377960fc6
+  SOURCE_SHA: 68c8d769597b9eee1d5514e1d334f7e8c81a0415
+jobs:
+  observe:
+    runs-on: blacksmith-32vcpu-ubuntu-2404
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: driver
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /tools/benchmarks/observations/project-config/
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          path: source
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /crates/vize/src/commands/check/runner/resolve/config.rs
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with: {toolchain: 1.100.0}
+      - name: Install instruction and syscall observers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends valgrind strace gcc
+      - name: Observe immutable original and current modules
+        run: python3 driver/tools/benchmarks/observations/project-config/observe.py source evidence "$BASE_SHA" "$SOURCE_SHA"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: shared-project-config-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence
+          if-no-files-found: error
+          retention-days: 30
