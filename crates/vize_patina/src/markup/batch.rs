@@ -5,6 +5,7 @@ use super::{
     MarkupElement, MarkupList, MarkupRule, MarkupText, MarkupTraversal,
 };
 use crate::context::CallbackSite;
+use crate::ir::ByteRange;
 use vize_l0::SmallVec;
 
 mod directive_indices;
