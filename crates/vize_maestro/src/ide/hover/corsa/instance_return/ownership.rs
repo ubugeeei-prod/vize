@@ -9,6 +9,8 @@ use oxc_parser::Parser;
 use oxc_semantic::{Semantic, SemanticBuilder};
 use oxc_span::SourceType;
 
+mod inferred_template;
+
 pub(in crate::ide::hover) fn at_context(ctx: &IdeContext<'_>) -> bool {
     let Some(descriptor) = ctx.descriptor() else {
         return false;
@@ -16,6 +18,9 @@ pub(in crate::ide::hover) fn at_context(ctx: &IdeContext<'_>) -> bool {
     // Cross-block aliases require a composed scope; decline this bounded proof.
     if descriptor.script.is_some() && descriptor.script_setup.is_some() {
         return false;
+    }
+    if ctx.is_in_template() {
+        return inferred_template::at_context(ctx);
     }
     for script in [descriptor.script.as_ref(), descriptor.script_setup.as_ref()]
         .into_iter()
