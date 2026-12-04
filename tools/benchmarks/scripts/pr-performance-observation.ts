@@ -6,6 +6,7 @@ import { join, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { pathToFileURL } from "node:url";
 import { collectRssStudy } from "./script-binding-rss-study.ts";
+import { collectLatencyStudy } from "./script-binding-latency-study.ts";
 import { makeTasks, laneThresholdPercent } from "./compare-pr-lanes.ts";
 import { summarizeBenchmarkRuns } from "./compare-pr-results.ts";
 import { writeObservationReport } from "./pr-performance-observation-report.ts";
@@ -266,6 +267,7 @@ export function main(argv = process.argv.slice(2)) {
         "runs",
         "warmups",
         "rss-study-pairs",
+        "latency-study-pairs",
         "threshold-percent",
         "timeout-ms",
         "tasks",
@@ -299,6 +301,10 @@ export function main(argv = process.argv.slice(2)) {
   };
   if (values["rss-study-pairs"] !== undefined) {
     collectRssStudy({ ...options, pairs: Number(values["rss-study-pairs"]) });
+    return;
+  }
+  if (values["latency-study-pairs"] !== undefined) {
+    collectLatencyStudy({ ...options, pairs: Number(values["latency-study-pairs"]) });
     return;
   }
   const report = collectObservation(options);
