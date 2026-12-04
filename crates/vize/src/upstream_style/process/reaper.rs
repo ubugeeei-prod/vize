@@ -20,7 +20,7 @@ pub(super) fn ensure() -> Result<(), &'static io::Error> {
                 .map(drop)
         })
         .as_ref()
-        .map(|()| ())
+        .copied()
 }
 
 pub(super) fn submit(child: Child) {
