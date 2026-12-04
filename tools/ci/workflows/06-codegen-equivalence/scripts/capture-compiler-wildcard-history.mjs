@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
-const source = "d291a94fa5d6930c2e380d9a43e422859f550ffe";
+const source = "22282c28bdfe2b3053ee6d987bb5d8a68898d98b";
 assert.equal(process.env.SOURCE_SHA, source);
 assert.match(process.env.DRIVER_SHA, /^[0-9a-f]{40}$/);
 const out = path.join(process.env.RUNNER_TEMP, "compiler-wildcard-target-history");
