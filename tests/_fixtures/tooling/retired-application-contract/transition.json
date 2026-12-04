@@ -1,0 +1,15 @@
+{
+  "schema": "vize.retiredApplicationDependency.v1",
+  "nativeAcceptanceCredit": false,
+  "path": "pnpm-lock.yaml",
+  "before": {
+    "bytes": 1129394,
+    "sha256": "24665ef7e98026fee362254627a6ed617aa70a32a5edd59d40767ba45fdb70ae",
+    "source": "tests/_fixtures/tooling/retired-application-contract/pnpm-lock.yaml.before.txt"
+  },
+  "after": {
+    "bytes": 1128682,
+    "sha256": "d1d3e24b134f8a89ddf8d1c8180e7c2e62d0ea98d22a650518f368756d83e79f"
+  },
+  "scope": "Remove the retired package importer and its private native-host dependency only; preserve every external resolution."
+}

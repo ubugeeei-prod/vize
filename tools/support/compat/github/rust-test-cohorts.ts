@@ -86,7 +86,6 @@ const definitions: Record<RustTestCohortId, Definition> = {
       "vize_vitrine",
       "vize_fresco",
       "vize_musea",
-      "vize_marquette",
       "vize_doctor",
       "vize_curator",
       "davinci_harness",

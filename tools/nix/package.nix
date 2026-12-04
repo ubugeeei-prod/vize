@@ -31,8 +31,8 @@ let
 
   # `filterCargoSources` keeps only what Cargo itself reads, but parts of this
   # workspace are embedded at compile time with `include_str!`: the carton
-  # message catalogues, the canon TypeScript preamble, the marquette JSON
-  # schemas, the Patina WHATWG content model TSV, and the resident resource
+  # message catalogues, the canon TypeScript preamble,
+  # the Patina WHATWG content model TSV, and the resident resource
   # preset. The CLI's config schema
   # lives outside `crates/` entirely, beside
   # the npm package that also ships it. Filtered out, they fail the build

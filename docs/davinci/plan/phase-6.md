@@ -22,7 +22,7 @@
 Measured on `origin/main` (2026-09-21):
 
 1. **Nothing of the contract layer exists yet**: no `contracts/` directory, no WIT files, no `wasmtime` or `wit-bindgen` in the workspace. P6-1 therefore **splits by world**: the input-dialect world needs only L1/L2 (startable now); the expression world needs the fact API and the mapping model (gated on P4-5a); the output-target world needs P3-9's structured emission document (gated on P3-9).
-2. **Marquette already classifies compatibility** (`crates/vize_marquette/src/compatibility*`, `canonical.rs`), so P6-8 extends its canonical serialization and additive/breaking classification to contract payloads instead of inventing a second classifier.
+2. **P6-8 requires a replacement classifier in the extension tooling.** The previous application-contract package has been retired; its historical evidence is not current acceptance.
 3. **The repository already builds MoonBit tooling** (`tools/moon/cmd/*`, with a MoonBit toolchain cached in CI), which makes the P6-4 hosting spike cheap to start now: whether a pinned `moonc` wasm runs under wasmtime with wasm-gc, or needs a Node sidecar behind the same capability boundary. **P6-4 splits**: spike (P6-4a, startable now) and dialect (P6-4b, gated on P4-5b's projection).
 4. **The v1 go/no-go document exists** (`docs/release/v1-alpha-go-no-go.md`), so P6-11 wires evidence into its checklist rather than creating one.
 5. **Charter #45 is live now, not at phase 6.** The maintainer set a public presentation target; P6-12's decision point has arrived early and is startable now (see [open questions](../open-questions.md#communications-charter-45-and-the-vue-fes-japan-2026-presentation)).
@@ -51,7 +51,7 @@ Lanes own disjoint paths within this phase; registration touchpoints (the worksp
 | D    | P6-4a, P6-4b, P6-5  | `davinci/vize_dialect_moonbit/`, `docs/davinci/plan/exprref-validation.md`                                                                       |
 | E    | P6-6                | `examples/volt-target/`                                                                                                                          |
 | F    | P6-7                | `npm/plugin-sdk/`, `crates/vize_vitrine/src/napi/plugin_sdk*`                                                                                    |
-| G    | P6-8                | `crates/vize_marquette/src/contracts*`, `docs/davinci/contracts-compat-policy.md`                                                                |
+| G    | P6-8                | Extension contract compatibility tooling; `docs/davinci/contracts-compat-policy.md` records the retired implementation                                                                |
 | H    | P6-9                | `tests/external-consumers/`                                                                                                                      |
 | I    | P6-10, P6-11        | `docs/davinci/completion-metrics.md`, `docs/release/v1-alpha-go-no-go.md`                                                                        |
 | J    | P6-12               | `docs/davinci/communications.md`                                                                                                                 |

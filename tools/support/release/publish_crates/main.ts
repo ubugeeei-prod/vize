@@ -49,7 +49,6 @@ export const publishedCrates: readonly string[] = [
   "vize_fresco",
   "vize_croquis_cf",
   "vize_atelier_jsx",
-  "vize_marquette",
   "vize_doctor",
   "vize_canon",
   "vize_patina",

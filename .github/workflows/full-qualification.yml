@@ -81,14 +81,6 @@ jobs:
         run: vp run --filter './npm/compose/core' check:conformance
       - name: Build JS packages
         run: vp run --workspace-root build:packages
-      - name: Preserve executable Marquette documentation evidence
-        if: ${{ always() }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        with:
-          name: marquette-docs-${{ github.sha }}-${{ github.run_attempt }}-${{ github.job }}-build
-          path: target/marquette-docs-evidence/**
-          if-no-files-found: warn
-          retention-days: 14
       - name: Stage shared JS build artifacts
         run: . "${{ env.VIZE_CI_FILES }}/stage-shared-js-build-artifacts.sh"
       - name: Upload shared JS build artifacts

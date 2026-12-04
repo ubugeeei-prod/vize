@@ -186,7 +186,7 @@ test("the dev shell and Rust CI jobs route rustc through the wrapper", () => {
 });
 
 // Cargo names a test's binaries `CARGO_BIN_EXE_<bin>`, and bin names may carry
-// hyphens (`vize-marquette`). Dash, the `/bin/sh` of the Linux runners, drops
+// hyphens (`a-b`). Dash, the `/bin/sh` of the Linux runners, drops
 // such variables before `exec`, so the wrapper must not run under `/bin/sh`.
 test("the rustc wrapper keeps hyphenated Cargo variables", (t) => {
   const workspace = scratchWorkspace();
@@ -203,7 +203,7 @@ test("the rustc wrapper keeps hyphenated Cargo variables", (t) => {
       env: {
         PATH: process.env.PATH,
         VIZE_RUSTC_FRONTEND_JOBS: jobs,
-        CARGO_MANIFEST_DIR: path.join(workspace.root, "crates/vize_marquette"),
+        CARGO_MANIFEST_DIR: path.join(workspace.root, "crates/example"),
         CARGO_CRATE_NAME: "cli",
         "CARGO_BIN_EXE_a-b": "/target/a-b",
       },

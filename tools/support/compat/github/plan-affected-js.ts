@@ -77,23 +77,6 @@ export function planAffectedJs(
     if (rust?.packages.includes(crate)) changed.add(pkg);
   }
   for (const path of paths) {
-    if (path === "npm/marquette/README.md" || path.startsWith("crates/vize_marquette/schema/")) {
-      changed.add("@vizejs/marquette");
-      reasons.add(`Marquette package documentation/build input: ${path}`);
-      continue;
-    }
-    if (
-      [
-        "tools/support/documentation/markdown-recipes.ts",
-        "tools/support/documentation/recipe-quality.ts",
-        "tools/support/compat/package-managers/pnpm-pack-provider.ts",
-        "tools/support/compat/package-managers/vite-managed-pnpm.ts",
-      ].includes(path)
-    ) {
-      changed.add("@vizejs/marquette");
-      reasons.add(`Marquette documentation build reads shared helper: ${path}`);
-      // Preserve the existing tooling owner and any broader selection below.
-    }
     if (path === "tools/support/compat/package-managers/pnpm-pack-provider.ts") {
       changed.add("@vizejs/nuxt");
       reasons.add(`Nuxt 2 packed-package tests read the PNPM provider: ${path}`);

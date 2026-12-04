@@ -17,7 +17,6 @@ const releasePackageJsonPaths = [
   "npm/framework/musea-nuxt/package.json",
   "npm/framework/nuxt-lint-config/package.json",
   "npm/framework/nuxt/package.json",
-  "npm/marquette/package.json",
   "npm/mcp-musea/package.json",
   "npm/native/package.json",
   "npm/linter/oxlint/package.json",

@@ -55,6 +55,8 @@ fn reconstruct(entry: &Value, path: &str, current: &[u8], previous: &[u8]) -> Op
 }
 
 pub(super) fn before_dompurify_security(path: &str, body: &[u8]) -> Option<Vec<u8>> {
+    let retired = super::audit_dependencies::before_package_retirement(path, body);
+    let body = retired.as_deref().unwrap_or(body);
     let record = record();
     let entry = record["files"]
         .as_array()?
