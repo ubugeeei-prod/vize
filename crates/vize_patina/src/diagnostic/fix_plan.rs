@@ -20,6 +20,7 @@ impl TextEdit {
     /// applying the plan, the host must check its current snapshot through
     /// [`EditSet::check_current`] or [`EditSet::apply`] under its usual document
     /// synchronization. This function never creates a host identity or version.
+    #[inline]
     pub fn checked_plan<'edits, 'source, 'replacement, K: Copy + Eq>(
         snapshot: VersionedSource<'source, K>,
         body: &str,
