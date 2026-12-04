@@ -32,10 +32,13 @@ const hostedZeroComputeJobs: Readonly<Record<string, readonly string[]>> = {
   "check.yml": ["iteration-plan", "test-report"],
   "01-rust-feature-tests.yml": ["rust-feature-plan"],
   "06-browser-oracles.yml": ["changes"],
+  // Queue cleanup frees Blacksmith slots, so it must not wait for one itself.
+  "cleanup-obsolete-merge-groups.yml": ["cleanup"],
   "parcel-transformer.yml": ["native-plugin-matrix", "native-plugin-pack", "native-plugin-publish"],
   "pr-rust-checks.yml": [],
   "pr-rust-products.yml": [],
   "pr-source-checks.yml": ["pr-source-plan", "affected-tooling-report"],
+  "title-policy.yml": ["issue-pr-title-policy"],
 };
 const hostedZeroComputeRunner = "ubuntu-24.04";
 
@@ -48,10 +51,8 @@ const smallRunnerJobs: Readonly<Record<string, readonly string[]>> = {
   "08-vite-plus-types.yml": ["real-vite-plugin-types"],
   "10-musea-browser.yml": ["plan"],
   "11-zizmor.yml": ["plan", "zizmor"],
-  "cleanup-obsolete-merge-groups.yml": ["cleanup"],
   "parcel-transformer.yml": ["packaging-changes"],
   "release-smoke-contracts.yml": ["bun-planner", "node-planner-baseline"],
-  "title-policy.yml": ["issue-pr-title-policy"],
 };
 const smallRunner = "blacksmith-4vcpu-ubuntu-2404";
 const pairedQualificationRunner = "blacksmith-16vcpu-ubuntu-2404";
