@@ -11,6 +11,7 @@ EXAMPLE = 'tsrx_no_map_observer'
 GENERATED = 'davinci/vize_l4/examples/' + EXAMPLE
 PROFILE = {'opt_level': '3', 'debuginfo': 0, 'debug_assertions': False,
            'overflow_checks': False, 'test': False}
+MAPPED_TEST = 'write::document::partial::tests::large_32_bit_finish_preserves_original_heap'
 
 
 def unique_json(text):
@@ -81,14 +82,18 @@ def actual_executable(output, metadata, root, target, metadata_target):
     return executable, package, artifact
 
 
-def actual_compiler(stderr):
+def actual_compiler(stderr, library_test=False):
     text = re.sub(r'\x1b\[[0-?]*[ -/]*[@-~]', '', stderr)
-    lines = [line for line in text.splitlines() if 'Running ' in line and '--crate-name ' + EXAMPLE in line]
+    name = 'vize_l4' if library_test else EXAMPLE
+    lines = [line for line in text.splitlines() if 'Running ' in line and '--crate-name ' + name + ' ' in line]
+    if library_test:
+        lines = [line for line in lines if re.search(r' --test(?: |`)', line)]
     assert len(lines) == 1
     command = lines[0].split('Running ', 1)[1]
     assert command.startswith('`') and command.endswith('`')
     args = shlex.split(command[1:-1])
-    assert Path(args[0]).name == 'rustc' and args[args.index('--crate-name') + 1] == EXAMPLE
+    assert Path(args[0]).name == 'rustc' and args[args.index('--crate-name') + 1] == name
+    assert ('--test' in args) is library_test
     assert '--edition=2024' in args
     codegen, cfg, targets = {}, [], []
     iterator = iter(args[1:])
@@ -107,6 +112,38 @@ def actual_compiler(stderr):
     return lines[0]
 
 
+def actual_libtest_executable(output, metadata, root, target, metadata_target):
+    root, target = root.resolve(strict=True), target.resolve(strict=True)
+    assert Path(metadata['workspace_root']).resolve() == root
+    assert Path(metadata['target_directory']).resolve() == metadata_target.resolve(strict=True)
+    packages = [p for p in metadata['packages'] if p['name'] == 'vize_l4']
+    assert len(packages) == 1
+    package = packages[0]
+    assert package['source'] is None and metadata['workspace_members'].count(package['id']) == 1
+    assert Path(package['manifest_path']).resolve() == root / 'davinci/vize_l4/Cargo.toml'
+    libraries = [t for t in package['targets'] if t['name'] == 'vize_l4' and t['kind'] == ['lib']]
+    assert len(libraries) == 1
+    library = libraries[0]
+    assert library['crate_types'] == ['lib'] and library['edition'] == '2024'
+    assert Path(library['src_path']).resolve() == root / 'davinci/vize_l4/src/lib.rs'
+    rows = [unique_json(line) for line in output.splitlines() if line.strip()]
+    finished = [row for row in rows if row.get('reason') == 'build-finished']
+    assert len(finished) == 1 and finished[0]['success'] is True
+    artifacts = [row for row in rows if row.get('reason') == 'compiler-artifact'
+                 and row.get('target', {}).get('name') == 'vize_l4'
+                 and row.get('profile', {}).get('test') is True]
+    assert len(artifacts) == 1, 'missing/duplicate actual libtest executable'
+    artifact = artifacts[0]
+    assert artifact['package_id'] == package['id'] and artifact['manifest_path'] == package['manifest_path']
+    assert artifact['target'] == library and artifact['features'] == ['typescript']
+    assert artifact['profile'] == {**PROFILE, 'test': True} and artifact['fresh'] is False
+    executable = Path(artifact['executable']).resolve(strict=True)
+    assert executable.is_file() and executable.parent == target / TARGET / 'ci-opt/deps'
+    assert re.fullmatch(r'vize_l4-[0-9a-f]+', executable.name)
+    assert artifact['filenames'] == [artifact['executable']]
+    return executable, package, artifact
+
+
 def elf32(data):
     assert len(data) >= 52 and data[:6] == b'\x7fELF\x01\x01', 'not an ELF32 little-endian executable'
     kind, machine = struct.unpack_from('<HH', data, 16)
@@ -119,6 +156,39 @@ def packet(text, names):
     assert len(rows) == len(names) == 30
     assert all(isinstance(row, list) and len(row) == 2 and row[0] == name
                and isinstance(row[1], str) and row[1] for row, name in zip(rows, names))
+    return rows
+
+
+def mapped32_receipts(stdout, stderr):
+    assert len(re.findall(r'^running 1 test$', stdout, re.M)) == 1, 'expected one actual libtest'
+    assert len(re.findall(r'^test ' + re.escape(MAPPED_TEST) + r' \.\.\. ok$', stdout, re.M)) == 1
+    summaries = re.findall(r'^test result: ok\. (\d+) passed; (\d+) failed; (\d+) ignored; (\d+) measured; (\d+) filtered out;', stdout, re.M)
+    assert len(summaries) == 1 and summaries[0][:4] == ('1', '0', '0', '0')
+    prefix = 'MAPPED32_RECEIPT '
+    lines = [line for line in stderr.splitlines() if line.startswith(prefix)]
+    assert len(lines) == 4 and stderr.count('MAPPED32_RECEIPT') == 4, 'missing/duplicate capacity receipts'
+    rows = [unique_json(line[len(prefix):]) for line in lines]
+    source = "export const 雪 = '🌸';\n"
+    links, offset = [], 0
+    for scalar in source:
+        end = offset + len(scalar.encode())
+        links.append({'generated': [offset, end], 'authored': [offset, end], 'name': None, 'segment': True})
+        offset = end
+    assert offset == 27
+    expected = [16777213, 16777214, 16777215, 16778238]
+    for row, capacity in zip(rows, expected):
+        assert set(row) == {'requestedCapacity', 'capacityBefore', 'capacityAfter', 'pointerBefore', 'pointerAfter', 'text', 'links'}
+        assert all(type(row[field]) is int for field in ['requestedCapacity', 'capacityBefore', 'capacityAfter', 'pointerBefore', 'pointerAfter'])
+        assert row['requestedCapacity'] == row['capacityBefore'] == row['capacityAfter'] == capacity, 'lost original capacity'
+        assert 0 < row['pointerBefore'] == row['pointerAfter'] <= 0xffffffff, 'lost actual32bit heap pointer'
+        assert isinstance(row['links'], list)
+        for link in row['links']:
+            assert isinstance(link, dict) and set(link) == {'generated', 'authored', 'name', 'segment'}
+            assert link['name'] is None and link['segment'] is True
+            for field in ['generated', 'authored']:
+                assert isinstance(link[field], list) and len(link[field]) == 2
+                assert all(type(value) is int for value in link[field])
+        assert row['text'] == source and row['links'] == links, 'full UTF8 or scalar-link packet changed'
     return rows
 
 
@@ -180,6 +250,10 @@ def self_test():
     for altered in [line.replace('i686-', 'x86_64-'), line.replace('linker=clang', 'linker=gcc'),
                     line[:-1] + ' --cfg tsrx_observe_alloc`', line + '\n' + line]:
         rejects(lambda altered=altered: actual_compiler(altered))
+    libline = line.replace('--crate-name tsrx_no_map_observer ', '--crate-name vize_l4 ')[:-1] + ' --test`'
+    actual_compiler(libline, library_test=True)
+    rejects(lambda: actual_compiler(libline.replace(' --test`', '`'), library_test=True))
+    rejects(lambda: actual_compiler(libline.replace('i686-', 'x86_64-'), library_test=True))
     native = bytearray(52); native[:6] = b'\x7fELF\x01\x01'
     struct.pack_into('<HH', native, 16, 3, 3); struct.pack_into('<I', native, 24, 4096)
     elf32(native)
@@ -213,6 +287,39 @@ def self_test():
         rejects(lambda: actual_executable(output(artifact) + '\n' + json.dumps(artifact), metadata, root, target, meta))
         wrong = copy.deepcopy(metadata);wrong['packages'][0]['source'] = 'foreign'
         rejects(lambda: actual_executable(output(artifact), wrong, root, target, meta))
+        library = {'name': 'vize_l4', 'kind': ['lib'], 'crate_types': ['lib'], 'edition': '2024',
+                   'src_path': str(root / 'davinci/vize_l4/src/lib.rs')}
+        package['targets'].append(library)
+        libtarget = root / 'target-libtest'; fresh_target(libtarget)
+        libexec = libtarget / TARGET / 'ci-opt/deps/vize_l4-0123456789abcdef'
+        libexec.parent.mkdir(parents=True); libexec.write_bytes(native)
+        libartifact = {**artifact, 'target': library, 'profile': {**PROFILE, 'test': True},
+                       'executable': str(libexec), 'filenames': [str(libexec)]}
+        actual_libtest_executable(output(libartifact), metadata, root, libtarget, meta)
+        for field, value in [('fresh', True), ('features', []), ('profile', PROFILE), ('target', example), ('executable', str(executable))]:
+            rejects(lambda field=field, value=value: actual_libtest_executable(output({**libartifact, field: value}), metadata, root, libtarget, meta))
+        rejects(lambda: actual_libtest_executable(output(libartifact) + '\n' + json.dumps(libartifact), metadata, root, libtarget, meta))
+    source = "export const 雪 = '🌸';\n"
+    utf8 = source.encode(); boundaries = [i for i, byte in enumerate(utf8) if byte & 0xc0 != 0x80] + [len(utf8)]
+    links = [{'generated': [a, b], 'authored': [a, b], 'name': None, 'segment': True}
+             for a, b in zip(boundaries, boundaries[1:])]
+    receipts = [{'requestedCapacity': cap, 'capacityBefore': cap, 'capacityAfter': cap,
+        'pointerBefore': 4096 + i * 32, 'pointerAfter': 4096 + i * 32, 'text': source, 'links': links}
+        for i, cap in enumerate([16777213, 16777214, 16777215, 16778238])]
+    test_stdout = ('running 1 test\ntest ' + MAPPED_TEST + ' ... ok\n'
+                   'test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 194 filtered out;\n')
+    def receipt_stderr(rows):
+        return '\n'.join('MAPPED32_RECEIPT ' + json.dumps(row) for row in rows)
+    mapped32_receipts(test_stdout, receipt_stderr(receipts))
+    for field, value in [('capacityAfter', 123), ('pointerAfter', 123), ('text', 'changed'), ('pointerBefore', 0x100000000)]:
+        bad = copy.deepcopy(receipts); bad[0][field] = value
+        rejects(lambda bad=bad: mapped32_receipts(test_stdout, receipt_stderr(bad)))
+    for field, value in [('segment', 1), ('authored', [1, 2])]:
+        bad = copy.deepcopy(receipts); bad[0]['links'][0][field] = value
+        rejects(lambda bad=bad: mapped32_receipts(test_stdout, receipt_stderr(bad)))
+    for rows in [receipts[:3], receipts + receipts[:1], receipts[::-1]]:
+        rejects(lambda rows=rows: mapped32_receipts(test_stdout, receipt_stderr(rows)))
+    rejects(lambda: mapped32_receipts(test_stdout.replace('running 1 test', 'running 0 tests'), receipt_stderr(receipts)))
     for mode in ['partial', 'custody', 'partial-and-custody', 'complete-negative']:
         m, r, saved = {}, {'failures': ['retained'] if mode == 'complete-negative' else []}, []
         def work():

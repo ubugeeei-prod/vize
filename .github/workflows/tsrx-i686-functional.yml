@@ -48,7 +48,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends gcc-multilib libc6-dev-i386 clang binutils
       - name: Reject missing stale foreign and incomplete evidence controls
         run: python3 -B driver/tools/benchmarks/observations/tsrx-i686-functional/observe.py --self-test
-      - name: Build and execute both immutable sources on i686
+      - name: Build i686 sources and check NoMap outputs and Mapped ownership
         run: python3 -B driver/tools/benchmarks/observations/tsrx-i686-functional/observe.py base head evidence
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()

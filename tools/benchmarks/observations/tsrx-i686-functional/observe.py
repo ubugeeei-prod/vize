@@ -8,13 +8,14 @@ import shutil
 import subprocess
 import sys
 
-from checks import (EXAMPLE, GENERATED, TARGET, actual_compiler, actual_executable,
-                    build_environment, elf32, final_custody, fresh_target, packet, self_test, unique_json)
+from checks import (EXAMPLE, GENERATED, MAPPED_TEST, TARGET, actual_compiler, actual_executable,
+                    actual_libtest_executable, build_environment, elf32, final_custody,
+                    fresh_target, mapped32_receipts, packet, self_test, unique_json)
 
 BASE = '70d043ca33307ce285157ed39a3f9ddc9bd62e4f'
 BASE_TREE = '758a0cbd41dbd82a67a58f3e24507a928c757430'
-HEAD = 'dcf5e08bf7277f8a580b268b9086460788994b4d'
-HEAD_TREE = '6a9accc74d271df9cb8ac575c6f4c8ecc6ef19e6'
+HEAD = 'b43797330e8b68e5be88a629babb06e00194e6fa'
+HEAD_TREE = '251f6fb1b16926998730d3ad0f0c077ae185af4c'
 OBSERVER_HASH = 'a69885081228b94183bcce4213a9f4837038637779d0f9b3a5184cac5b80e6ba'
 ALLOCATOR_HASH = 'f5b126d4dc54a930e7b0c1877934887b2df5cab6cdb9f625bef9e4d22ba25e59'
 INPUT_HASH = '2a324c180b777e07aefd3426bf1ea709b163534c2beda3df3e3b52e59be815c8'
@@ -29,6 +30,7 @@ SNAPSHOT = ['Cargo.toml', 'Cargo.lock', '.cargo/config.toml', 'rust-toolchain.to
     'davinci/vize_l4/src/lang/tsrx/erase.rs', 'davinci/vize_l4/src/targets/dom/artifact/run.rs',
     'davinci/vize_l4/src/targets/dom/artifact/buf/recorded.rs',
     'tools/benchmarks/scripts/content-mapper-normalize-alloc.rs.txt']
+HEAD_SNAPSHOT = ['davinci/vize_l4/src/write/document/partial.rs']
 
 
 def sha(data):
@@ -53,15 +55,15 @@ def main():
     manifest = {'schema': 1, 'base': BASE, 'head': HEAD, 'trees': trees, 'driver': driver_sha,
         'target': TARGET, 'profile': 'ci-opt', 'features': ['typescript'], 'driverSources': own,
         'observerSha256': OBSERVER_HASH, 'allocatorSha256': ALLOCATOR_HASH,
-        'scope': 'actual i686 compilation/cfg and all original30 raw+erased full code packets only; no latency, Ir, heap, RSS, stack-cost or shipping-size qualification',
+        'scope': 'actual i686 compilation/cfg, unchanged original30 raw+erased full code packets and production Mapped32 capacity/pointer/scalar-link functional control; no latency, Ir, heap-cost, RSS, stack-cost or shipping-size qualification',
         'observer': 'unchanged a698 NoMap observer; verify mode only, source_map=false and rejects any returned map; failures retain diagnostics in stderr',
         'allocator': 'ordinary default allocator; pinned f5 helper staged byte-for-byte but tsrx_observe_alloc is absent and helper is not compiled',
         'sources': [], 'fixtures': [], 'stagedObservers': staged, 'metadataTargets': {}, 'targets': {},
         'metadataTargetReceipts': {}, 'targetReceipts': {}, 'cargoPackages': {}, 'cargoArtifacts': {},
         'compilerCommands': {}, 'binaries': {}, 'binaryPaths': {}, 'runtimeCwd': str(base),
         'beforeExecutionCustodyAttempted': False, 'beforeExecutionCustodyFailures': None,
-        'beforeExecutionCustodyChecksPassed': None}
-    report = {'manifest': manifest, 'packets': {}, 'comparisons': [], 'failures': []}
+        'beforeExecutionCustodyChecksPassed': None, 'headOnlyTest': MAPPED_TEST}
+    report = {'manifest': manifest, 'packets': {}, 'comparisons': [], 'mapped32': None, 'failures': []}
 
     def save():
         manifest['rawFileSet'] = sorted(str(p.relative_to(out)) for p in raw.iterdir() if p.is_file())
@@ -154,8 +156,11 @@ def main():
             assert git(side + '-head', root, 'rev-parse', 'HEAD').decode().strip() == commits[side]
             assert git(side + '-tree', root, 'rev-parse', 'HEAD^{tree}').decode().strip() == trees[side]
             assert not git(side + '-clean', root, 'status', '--porcelain').strip()
-            for filename in SNAPSHOT:
+            for filename in SNAPSHOT + (HEAD_SNAPSHOT if side == 'head' else []):
                 snapshot(side, filename, 'sources')
+        absent = git('base-partial-absent', base, 'ls-tree', '--name-only', BASE, '--', HEAD_SNAPSHOT[0])
+        assert not absent.strip(), 'unexpected baseline requested-Mapped source'
+        manifest['baseAbsentSources'] = HEAD_SNAPSHOT
         git('ancestry', head, 'merge-base', '--is-ancestor', BASE, HEAD)
         for name in ['Cargo.toml', 'Cargo.lock', '.cargo/config.toml', 'rust-toolchain.toml', 'davinci/vize_l0/Cargo.toml', 'davinci/vize_l4/Cargo.toml']:
             assert (base / name).read_bytes() == (head / name).read_bytes(), 'changed build recipe: ' + name
@@ -174,6 +179,7 @@ def main():
         input_bytes = json.dumps(inputs, ensure_ascii=False, separators=(',', ':')).encode()
         assert sha(input_bytes) == INPUT_HASH
         (out / 'inputs.json').write_bytes(input_bytes); manifest['inputSha256'] = INPUT_HASH
+        metadata_by_side = {}
         for side, root in roots.items():
             directory = root / GENERATED; assert not directory.exists(); directory.mkdir(parents=True)
             for source, destination in [('observer.rs', 'main.rs'), ('allocations.rs', 'allocations.rs')]:
@@ -184,6 +190,7 @@ def main():
             manifest['metadataTargets'][side] = str(metadata_target)
             meta_env = {**env_common, 'CARGO_TARGET_DIR': str(metadata_target)}; build_environment(meta_env, metadata_target)
             metadata = unique_json(command(side + '-metadata', ['cargo', 'metadata', '--locked', '--no-deps', '--format-version', '1'], root, meta_env))
+            metadata_by_side[side] = metadata
             target = out / ('target-' + side); manifest['targetReceipts'][side] = fresh_target(target)
             manifest['targets'][side] = str(target)
             build_env = {**env_common, 'CARGO_TARGET_DIR': str(target)}; build_environment(build_env, target)
@@ -202,6 +209,29 @@ def main():
             assert re.search(r'Class:\s+ELF32', header) and re.search(r'Machine:\s+Intel 80386', header)
             assert 'Requesting program interpreter: /lib/ld-linux.so.2' in program
             manifest.setdefault('elfWitness', {})[side] = {'class': 'ELF32', 'machine': 'Intel 80386', 'interpreter': '/lib/ld-linux.so.2'}
+        # The production Mapped control uses a third empty build target. Only
+        # the immutable head package descriptor is reused, never either build.
+        test_target = out / 'target-head-libtest'
+        manifest['targetReceipts']['head-libtest'] = fresh_target(test_target)
+        manifest['targets']['head-libtest'] = str(test_target)
+        test_env = {**env_common, 'CARGO_TARGET_DIR': str(test_target)}; build_environment(test_env, test_target)
+        assert not list(test_target.iterdir()); manifest['targetReceipts']['head-libtest']['emptyBeforeFirstBuild'] = True
+        args = ['cargo', 'test', '--message-format=json-render-diagnostics', '--verbose', '--locked', '--target', TARGET,
+                '--profile', 'ci-opt', '-p', 'vize_l4', '--features', 'typescript', '--lib', '--no-run']
+        save(); output = command('head-libtest-build', args, head, test_env, 1800)
+        executable, package, artifact = actual_libtest_executable(output.decode(), metadata_by_side['head'], head, test_target, Path(manifest['metadataTargets']['head']))
+        assert package == manifest['cargoPackages']['head']
+        manifest['libtestMetadataSource'] = 'head-metadata only; third build target was empty'
+        manifest['cargoArtifacts']['head-libtest'] = artifact
+        (raw / 'head-libtest-artifact.json').write_text(json.dumps(artifact, indent=2) + '\n')
+        manifest['compilerCommands']['head-libtest'] = actual_compiler((raw / 'head-libtest-build.stderr').read_text(), library_test=True)
+        binary = out / 'head-libtest-i686'; shutil.copyfile(executable, binary); binary.chmod(0o755)
+        elf32(binary.read_bytes()); manifest['binaries']['head-libtest'] = sha(binary.read_bytes()); manifest['binaryPaths']['head-libtest'] = str(binary)
+        header = command('head-libtest-readelf-header', ['readelf', '-W', '-h', binary]).decode()
+        program = command('head-libtest-readelf-program', ['readelf', '-W', '-l', binary]).decode()
+        assert re.search(r'Class:\s+ELF32', header) and re.search(r'Machine:\s+Intel 80386', header)
+        assert 'Requesting program interpreter: /lib/ld-linux.so.2' in program
+        manifest['elfWitness']['head-libtest'] = {'class': 'ELF32', 'machine': 'Intel 80386', 'interpreter': '/lib/ld-linux.so.2'}
         manifest['beforeExecutionCustodyAttempted'] = True
         manifest['beforeExecutionCustodyFailures'] = custody('before-execution')
         manifest['beforeExecutionCustodyChecksPassed'] = not manifest['beforeExecutionCustodyFailures']
@@ -219,6 +249,8 @@ def main():
                 if not row['equal']:
                     report['failures'].append({'kind': 'full-code-packet', **row})
         assert len(report['comparisons']) == 60
+        output = command('head-mapped32-test', [out / 'head-libtest-i686', MAPPED_TEST, '--exact', '--nocapture', '--test-threads=1'], base, env_common)
+        report['mapped32'] = mapped32_receipts(output.decode(), (raw / 'head-mapped32-test.stderr').read_text())
     final_custody(work, lambda: custody('final'), manifest, report, save)
     assert not report['failures'], 'unqualified functional rows retained'
     print(json.dumps({'workloads': 30, 'rawPlusErasedComparisons': 60, 'qualified': manifest['qualified'], 'scope': manifest['scope']}))
