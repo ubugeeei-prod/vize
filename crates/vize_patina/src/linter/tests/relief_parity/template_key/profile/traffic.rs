@@ -51,9 +51,9 @@ pub(super) fn install() {
     alloc::mark_installed();
 }
 
-pub(super) fn measure<T>(routine: impl FnOnce() -> T) -> (T, u64, alloc::AllocMetrics) {
+pub(super) fn measure<T>(routine: impl FnOnce() -> T) -> Option<(T, u64, alloc::AllocMetrics)> {
     let before = REQUESTED.load(Ordering::Relaxed);
     let (value, metrics) = alloc::measure_returning(routine);
     let bytes = REQUESTED.load(Ordering::Relaxed) - before;
-    (value, bytes, metrics.unwrap())
+    Some((value, bytes, metrics.unwrap()))
 }

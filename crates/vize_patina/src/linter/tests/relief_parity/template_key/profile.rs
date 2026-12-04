@@ -1,4 +1,4 @@
-//! Branch-only, instrumented whole-input single-rule observations.
+//! Branch-only whole-input observations with pinned normal/counting adapters.
 //! The published production source remains the exact immutable candidate.
 
 #![expect(clippy::unwrap_used, reason = "immutable observer inputs fail closed")]
@@ -122,8 +122,11 @@ fn paired_positive_inputs() {
                 drop((original, selected));
                 // The validation calls also explicitly warm both registry plans.
                 for (arm, checker) in [("original", &legacy), ("selected", &native)] {
-                    let (result, bytes, allocation) =
-                        traffic::measure(|| run(black_box(checker), black_box(&source), sfc));
+                    let Some((result, bytes, allocation)) =
+                        traffic::measure(|| run(black_box(checker), black_box(&source), sfc))
+                    else {
+                        continue;
+                    };
                     positive(&result, rows);
                     assert!(
                         allocation.calls > 0 && bytes > 0 && allocation.peak_bytes_over_start > 0

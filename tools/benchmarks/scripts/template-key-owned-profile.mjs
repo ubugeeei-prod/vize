@@ -49,7 +49,7 @@ const manifest = {
   source_head: HEAD,
   source_base: BASE,
   purpose:
-    "instrumented same-ELF whole-input single-rule/default-registry observations; no automatic regression threshold",
+    "normal and instrumented same-ELF whole-input single-rule/default-registry observations; no automatic regression threshold",
   commands: [],
   started_at: new Date().toISOString(),
 };
@@ -165,7 +165,7 @@ try {
   manifest.source_files = files.map((file) => physical(head, file));
   assert.equal(hook(head), hook(base));
   assert.equal(sha256(hook(head)), HOOK_SHA256);
-  const harness = [`${ROOT}/profile.rs`, `${ROOT}/profile/traffic.rs`];
+  const harness = [`${ROOT}/profile.rs`, `${ROOT}/profile/traffic.rs`, `${ROOT}/profile/normal.rs`];
   manifest.harness = harness.map((file) => physical(driver, file));
   const footer = "\n#[cfg(test)]\nmod profile;\n";
   const owner = path.join(head, `${ROOT}.rs`);
@@ -200,85 +200,116 @@ try {
     ...process.env,
     CARGO_TARGET_DIR: target,
     LC_ALL: "C",
-    TEMPLATE_KEY_EVIDENCE: evidence,
   };
-  const build = execute(
-    "build",
-    "cargo",
-    [
-      "test",
-      "--locked",
-      "--release",
-      "-p",
-      "vize_patina",
-      "--lib",
-      "--no-run",
-      "--message-format=json",
-      "--verbose",
-    ],
-    head,
-    env,
-  );
-  const records = build
-    .split(/\r?\n/u)
-    .filter(Boolean)
-    .map((line) => JSON.parse(line));
-  assert(records.some((row) => row.reason === "build-finished" && row.success === true));
-  manifest.cargo_artifact = selectExecutable(records, head, target);
-  manifest.rustc_command = releaseTestCommand(
-    readFileSync(path.join(evidence, "build.stderr"), "utf8"),
-  );
-  const executable = manifest.cargo_artifact.executable;
-  manifest.elf = elf(executable);
-  const notes = execute("elf-notes", "readelf", ["--notes", executable]);
-  const ids = [...notes.matchAll(/Build ID: ([a-f0-9]+)/gu)];
-  assert.equal(ids.length, 1);
-  manifest.elf.build_id = ids[0][1];
-  const retained = path.join(evidence, "patina-instrumented-release-lib-test.elf");
-  copyFileSync(executable, retained);
-  assert.equal(elf(retained).sha256, manifest.elf.sha256);
-  manifest.elf.retained = path.basename(retained);
-  for (const suffix of ["paired_positive_inputs", "individual_positive_memory"]) {
-    const listing = execute(
-      `list-${suffix.replaceAll("_", "-")}`,
-      executable,
-      [`${TEST}${suffix}`, "--exact", "--ignored", "--list"],
+  manifest.variants = {};
+  const variants = {};
+  // The target starts empty. Only the test adapter changes for the second
+  // package rebuild, so unchanged dependency artifacts can be reused.
+  for (const mode of ["instrumented", "normal"]) {
+    const adapter = `${ROOT}/profile/${mode === "normal" ? "normal" : "traffic"}.rs`;
+    copyFileSync(path.join(driver, adapter), path.join(head, `${ROOT}/profile/traffic.rs`));
+    const directory = path.join(evidence, mode);
+    mkdirSync(directory);
+    const variantEnv = { ...env, TEMPLATE_KEY_EVIDENCE: directory };
+    const build = execute(
+      `build-${mode}`,
+      "cargo",
+      [
+        "test",
+        "--locked",
+        "--release",
+        "-p",
+        "vize_patina",
+        "--lib",
+        "--no-run",
+        "--message-format=json",
+        "--verbose",
+      ],
       head,
-      env,
+      variantEnv,
     );
-    assert.equal(listing.trim(), `${TEST}${suffix}: test\n\n1 test, 0 benchmarks`);
-  }
-  const stdout = execute(
-    "paired",
-    executable,
-    [`${TEST}paired_positive_inputs`, "--exact", "--ignored", "--nocapture", "--test-threads=1"],
-    head,
-    env,
-  );
-  const report = validatePairs(stdout, readFileSync(path.join(evidence, "paired.stderr"), "utf8"));
-  manifest.inputs = LABELS.map((label) => {
-    const input = readFileSync(path.join(evidence, `${label}.vue`));
-    const original = readFileSync(path.join(evidence, `${label}.original.packet`));
-    const selected = readFileSync(path.join(evidence, `${label}.selected.packet`));
-    assert.deepEqual(original, selected);
-    const measured = report.cases.find((row) => row.label === label);
-    assert(measured);
-    assert.equal(measured.allocations.original.source_bytes, input.length);
-    assert.equal(measured.allocations.selected.source_bytes, input.length);
-    return {
-      label,
-      source_bytes: input.length,
-      source_sha256: sha256(input),
-      complete_packet_bytes: original.length,
-      complete_packet_sha256: sha256(original),
+    const records = build
+      .split(/\r?\n/u)
+      .filter(Boolean)
+      .map((line) => JSON.parse(line));
+    assert(records.some((row) => row.reason === "build-finished" && row.success === true));
+    const artifact = selectExecutable(records, head, target);
+    const variant = {
+      adapter,
+      adapter_sha256: sha256(readFileSync(path.join(head, `${ROOT}/profile/traffic.rs`))),
+      cargo_artifact: artifact,
+      rustc_command: releaseTestCommand(
+        readFileSync(path.join(evidence, `build-${mode}.stderr`), "utf8"),
+      ),
+      elf: elf(artifact.executable),
     };
-  });
+    manifest.variants[mode] = variant;
+    const notes = execute(`elf-notes-${mode}`, "readelf", ["--notes", artifact.executable]);
+    const ids = [...notes.matchAll(/Build ID: ([a-f0-9]+)/gu)];
+    assert.equal(ids.length, 1);
+    variant.elf.build_id = ids[0][1];
+    const retained = path.join(evidence, `patina-${mode}-release-lib-test.elf`);
+    copyFileSync(artifact.executable, retained);
+    assert.equal(elf(retained).sha256, variant.elf.sha256);
+    variant.elf.retained = path.basename(retained);
+    for (const suffix of ["paired_positive_inputs", "individual_positive_memory"]) {
+      const listing = execute(
+        `list-${mode}-${suffix.replaceAll("_", "-")}`,
+        retained,
+        [`${TEST}${suffix}`, "--exact", "--ignored", "--list"],
+        head,
+        variantEnv,
+      );
+      assert.equal(listing.trim(), `${TEST}${suffix}: test\n\n1 test, 0 benchmarks`);
+    }
+    const stdout = execute(
+      `paired-${mode}`,
+      retained,
+      [`${TEST}paired_positive_inputs`, "--exact", "--ignored", "--nocapture", "--test-threads=1"],
+      head,
+      variantEnv,
+    );
+    const report = validatePairs(
+      stdout,
+      readFileSync(path.join(evidence, `paired-${mode}.stderr`), "utf8"),
+      mode === "instrumented",
+    );
+    variant.inputs = LABELS.map((label) => {
+      const input = readFileSync(path.join(directory, `${label}.vue`));
+      const original = readFileSync(path.join(directory, `${label}.original.packet`));
+      const selected = readFileSync(path.join(directory, `${label}.selected.packet`));
+      assert.deepEqual(original, selected);
+      if (mode === "instrumented") {
+        const measured = report.cases.find((row) => row.label === label);
+        assert(measured);
+        assert.equal(measured.allocations.original.source_bytes, input.length);
+        assert.equal(measured.allocations.selected.source_bytes, input.length);
+      }
+      return {
+        label,
+        source_bytes: input.length,
+        source_sha256: sha256(input),
+        complete_packet_bytes: original.length,
+        complete_packet_sha256: sha256(original),
+      };
+    });
+    assert.equal(elf(artifact.executable).sha256, variant.elf.sha256);
+    assert.equal(elf(retained).sha256, variant.elf.sha256);
+    variants[mode] = { report, retained, directory };
+  }
+  assert.deepEqual(manifest.variants.normal.inputs, manifest.variants.instrumented.inputs);
+  const report = {
+    ...variants.normal.report,
+    instrumented: variants.instrumented.report,
+    total_sample_count: 744,
+  };
+  const executable = variants.normal.retained;
   const memory = [];
   for (const scope of ["single", "default"])
     for (const lane of ["template", "sfc"])
       for (let pair = 0; pair < 3; pair++) {
         const label = `${scope}-${lane}-2048`;
-        const input = path.join(evidence, `${label}.vue`);
+        const input = path.join(variants.normal.directory, `${label}.vue`);
         for (const arm of pair % 2 ? ["selected", "original"] : ["original", "selected"]) {
           const id = `memory-${scope}-${lane}-${pair}-${arm}`,
             rss = path.join(evidence, `${id}.time`);
@@ -326,14 +357,14 @@ try {
             peak_rss_bytes: peakRss(readFileSync(rss, "utf8")),
             qualified: true,
             scope_note:
-              "kernel process peak RSS of an isolated arm; instrumented ELF, setup and 16 complete lint calls included",
+              "kernel process peak RSS of an isolated arm; normal System allocator ELF, setup and 16 complete lint calls included",
           });
         }
       }
   assert.equal(memory.length, 24);
   report.memory = memory;
-  assert.equal(elf(executable).sha256, manifest.elf.sha256);
-  assert.equal(elf(retained).sha256, manifest.elf.sha256);
+  for (const mode of ["instrumented", "normal"])
+    assert.equal(elf(variants[mode].retained).sha256, manifest.variants[mode].elf.sha256);
   assert.deepEqual(readFileSync(owner), Buffer.concat([original, Buffer.from(footer)]));
   assert.equal(git(head, ["rev-parse", "HEAD"]).trim(), HEAD);
   assert.deepEqual(git(head, ["diff", "--name-only"]).trim().split("\n"), [`${ROOT}.rs`]);
@@ -343,27 +374,34 @@ try {
   );
   for (const file of manifest.source_files.filter((row) => row.file !== `${ROOT}.rs`))
     assert.deepEqual(physical(head, file.file), file);
-  for (const file of manifest.harness)
-    assert.equal(sha256(readFileSync(path.join(head, file.file))), file.sha256);
+  for (const file of manifest.harness) {
+    const expected = file.file.endsWith("/traffic.rs")
+      ? manifest.variants.normal.adapter_sha256
+      : file.sha256;
+    assert.equal(sha256(readFileSync(path.join(head, file.file))), expected);
+  }
   assert.deepEqual(identity(driver, process.env.DRIVER_SHA), manifest.sources.driver);
   assert.deepEqual(identity(base, BASE), manifest.sources.base);
   writeFileSync(path.join(evidence, "report.json"), JSON.stringify(report, null, 2) + "\n");
   const summary = [
-    "Instrumented NoTemplateKey whole-input observations",
+    "Normal and instrumented NoTemplateKey whole-input observations",
     "",
     `Source head: ${HEAD}`,
     `Original hook base: ${BASE}`,
     `Driver: ${process.env.DRIVER_SHA}`,
-    `ELF SHA256: ${manifest.elf.sha256}`,
+    `Normal ELF SHA256: ${manifest.variants.normal.elf.sha256}`,
+    `Instrumented ELF SHA256: ${manifest.variants.instrumented.elf.sha256}`,
     "",
-    "372 raw latency pairs, 24 allocation windows and 24 isolated process peak-RSS observations are retained. The same ELF compares the actual native consumer with its byte-identical original hook; counting-allocator latency is a per-rule/default-registry kernel observation, distinct from the uninstrumented canonical CLI campaign. No sample is discarded and no success threshold is inferred.",
+    "372 normal System-allocator pairs plus 372 instrumented mimalloc pairs, 24 allocation windows and 24 normal isolated process peak-RSS observations are retained. Each ELF compares the actual native consumer with its byte-identical original hook. The primary latency below uses the ordinary library host's System allocator without counters; the secondary instrumented latency remains in report.json. The shipped CLI selects mimalloc separately; this campaign is distinct from canonical CLI timing. Allocation counters can amplify allocation-cost differences. Each allocation window is one observation, not a distribution. No sample is discarded and no success threshold is inferred.",
     "",
     "| Case | Original p50 ns | Native p50 ns | Original p95 ns | Native p95 ns | Median ratio | Calls old/new | Requested bytes old/new | Live peak old/new |",
     "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
-    ...report.cases.map(
-      (row) =>
-        `| ${row.label} | ${row.original_p50_ns.toFixed(3)} | ${row.selected_p50_ns.toFixed(3)} | ${row.original_p95_ns.toFixed(3)} | ${row.selected_p95_ns.toFixed(3)} | ${row.median_ratio.toFixed(6)} | ${row.allocations.original.calls}/${row.allocations.selected.calls} | ${row.allocations.original.requested_bytes}/${row.allocations.selected.requested_bytes} | ${row.allocations.original.peak_bytes_over_start}/${row.allocations.selected.peak_bytes_over_start} |`,
-    ),
+    ...report.cases.map((row) => {
+      const allocation = report.instrumented.cases.find(
+        (value) => value.label === row.label,
+      ).allocations;
+      return `| ${row.label} | ${row.original_p50_ns.toFixed(3)} | ${row.selected_p50_ns.toFixed(3)} | ${row.original_p95_ns.toFixed(3)} | ${row.selected_p95_ns.toFixed(3)} | ${row.median_ratio.toFixed(6)} | ${allocation.original.calls}/${allocation.selected.calls} | ${allocation.original.requested_bytes}/${allocation.selected.requested_bytes} | ${allocation.original.peak_bytes_over_start}/${allocation.selected.peak_bytes_over_start} |`;
+    }),
     "",
   ].join("\n");
   writeFileSync(path.join(evidence, "summary.md"), summary);

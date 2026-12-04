@@ -39,14 +39,14 @@ export function observations(stderr) {
     });
 }
 
-export function validatePairs(stdout, stderr) {
+export function validatePairs(stdout, stderr, instrumented = true) {
   requireTest(stdout, "paired_positive_inputs");
   const raw = observations(stderr);
   let at = 0;
   const cases = LABELS.map((label) => {
     const rows = Number(label.split("-").at(-1));
     const allocations = {};
-    for (const arm of ["original", "selected"]) {
+    for (const arm of instrumented ? ["original", "selected"] : []) {
       const value = raw[at++];
       assert(value && typeof value === "object");
       keys(value, "kind label arm rows source_bytes calls requested_bytes peak_bytes_over_start");
@@ -58,7 +58,8 @@ export function validatePairs(stdout, stderr) {
         positive(value[field]);
       allocations[arm] = value;
     }
-    assert.equal(allocations.original.source_bytes, allocations.selected.source_bytes);
+    if (instrumented)
+      assert.equal(allocations.original.source_bytes, allocations.selected.source_bytes);
     const samples = Array.from({ length: 31 }, (_, pair) => {
       const value = raw[at++];
       assert(value && typeof value === "object");
@@ -94,9 +95,8 @@ export function validatePairs(stdout, stderr) {
     schema: 1,
     pairs: 31,
     sample_count: 372,
-    allocation_count: 24,
-    scope:
-      "instrumented same-ELF whole-input single-rule/default-registry operations; not canonical CLI timing",
+    allocation_count: instrumented ? 24 : 0,
+    scope: `${instrumented ? "instrumented mimalloc" : "normal System allocator"} same-ELF whole-input single-rule/default-registry operations; not canonical CLI timing`,
     cases,
   };
 }

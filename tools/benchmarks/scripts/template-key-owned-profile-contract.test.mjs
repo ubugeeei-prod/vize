@@ -57,6 +57,16 @@ test("all 372 pairs and 24 allocation windows are retained without filtering", (
   assert.equal(report.cases[0].original_p95_ns, 1029 / 64);
 });
 
+test("normal allocator data has all 372 pairs and no invented allocation windows", () => {
+  const normal = raw().filter((row) => row.kind === "sample");
+  const report = validatePairs(stdout("paired_positive_inputs"), encode(normal), false);
+  assert.equal(report.sample_count, 372);
+  assert.equal(report.allocation_count, 0);
+  assert(report.cases.every((row) => Object.keys(row.allocations).length === 0));
+  assert.throws(() => paired(normal));
+  assert.throws(() => validatePairs(stdout("paired_positive_inputs"), encode(raw()), false));
+});
+
 test("exact named ignored test must actually execute once and pass", () => {
   requireTest(stdout("paired_positive_inputs"), "paired_positive_inputs");
   for (const invalid of [
