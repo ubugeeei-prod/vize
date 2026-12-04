@@ -5,11 +5,10 @@ use super::{
     MarkupElement, MarkupList, MarkupRule, MarkupText, MarkupTraversal,
 };
 use crate::context::CallbackSite;
-use crate::ir::ByteRange;
 use vize_l0::SmallVec;
 
 mod directive_indices;
-use directive_indices::{DirectiveIndexError, DirectiveIndices};
+use directive_indices::DirectiveIndices;
 
 /// A markup rule at its registry rank.
 #[derive(Clone, Copy)]
@@ -132,12 +131,6 @@ impl<'r> MarkupRules<'r> {
         batch
     }
 
-    /// Whether no rule is selected.
-    #[inline]
-    pub fn is_empty(&self) -> bool {
-        self.rules.is_empty()
-    }
-
     /// Point the context at `entry` for every rule `keeps` admits.
     #[inline]
     fn each<'a>(
@@ -147,37 +140,6 @@ impl<'r> MarkupRules<'r> {
         mut hook: impl FnMut(&RankedMarkupRule<'r>, &mut MarkupContext<'_, 'a>),
     ) {
         for &entry in entries {
-            ctx.lint().set_callback_rule(entry.rank);
-            ctx.lint().current_rule = entry.name;
-            hook(entry, ctx);
-        }
-    }
-
-    fn each_directive<'a>(
-        &self,
-        ctx: &mut MarkupContext<'_, 'a>,
-        range: ByteRange,
-        mut hook: impl FnMut(&RankedMarkupRule<'r>, &mut MarkupContext<'_, 'a>),
-    ) {
-        for position in self.directives.positions() {
-            let resolved = position.and_then(|position| {
-                self.rules
-                    .get(position)
-                    .ok_or(DirectiveIndexError::Missing(position))
-            });
-            let entry = match resolved {
-                Ok(entry) => entry,
-                Err(error) => {
-                    ctx.lint()
-                        .report_operational(crate::diagnostic::LintDiagnostic::error(
-                            "internal/markup-rule-index",
-                            vize_l0::cstr!("An internal markup rule position is invalid: {error}"),
-                            range.start,
-                            range.end,
-                        ));
-                    return;
-                }
-            };
             ctx.lint().set_callback_rule(entry.rank);
             ctx.lint().current_rule = entry.name;
             hook(entry, ctx);
