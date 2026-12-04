@@ -1,15 +1,15 @@
 export const sources = {
   base: {
-    sha: "5f4b7aa078c90d67894e89230e1e76d32e932817",
-    tree: "b49c29308788dc9408799d7fb5bca8a82a94cf2c",
+    sha: "9ace416e0613c90cca5c536e02e7472d4c62840c",
+    tree: "ab2b88c01d211187b7f527ebd686d338d11cf534",
   },
   head: {
-    sha: "d26d2affc0411659f38c14e2d063eedca76c1d84",
-    tree: "7b5a54fa63e60611fcfdf8a403fabed261cf5c03",
+    sha: "67d467d89692eb376496781f3b1c70c8a1e485a4",
+    tree: "371d6f6b378a5b3a5318c2a736289aac21416221",
   },
 } as const;
 export type Role = keyof typeof sources;
-export const patchSha256 = "96848efe3a7522db1fa645272b2bde362851a9e98a47c881125c25c6522b55c5";
+export const patchSha256 = "8613f9ae52ec5dd4bcda931e88db92405482f8fcb31f1a429695261861d29495";
 export const locks = [
   ["Cargo.lock", "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941"],
   [
@@ -112,6 +112,8 @@ export const overlays = [
 ] as const;
 export const protocol = {
   schema: "vize.glyphUnquotedExistingHarness.v1",
+  productScope:
+    "Prospective L1 closing-tag observation: exact main9ace→67d seven-path production patch. The earlier47227269339 formatter comparison qualified5f4→d26 only; none of its measurements qualify this new source. Existing public windows, six fixtures, allocation return boundary and every numeric gate remain unchanged.",
   sources,
   patchSha256,
   locks,
