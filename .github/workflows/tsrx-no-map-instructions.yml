@@ -1,0 +1,46 @@
+name: Preserved TSRX NoMap instruction observations
+on:
+  push:
+    branches: [ci/tsrx-no-map-instructions-20261205]
+  workflow_dispatch: {}
+permissions: {contents: read, actions: read}
+jobs:
+  observe:
+    runs-on: blacksmith-32vcpu-ubuntu-2404
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: driver
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /tools/benchmarks/observations/tsrx-no-map-instructions/
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: 1dcf705b99c775b8dd13357ef7cf32d963b44719
+          path: source
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/benchmarks/scripts/tsrx-no-map-observer.rs.txt
+            /tools/benchmarks/scripts/content-mapper-normalize-alloc.rs.txt
+            /tests/_fixtures/tsrx/
+      - name: Install the instruction observer
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends valgrind binutils
+      - name: Reject empty or unbound instruction windows
+        run: python3 driver/tools/benchmarks/observations/tsrx-no-map-instructions/observe.py --self-test
+      - name: Observe the preserved exact source binaries without rebuilding or timing
+        run: python3 driver/tools/benchmarks/observations/tsrx-no-map-instructions/observe.py source evidence
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: tsrx-preserved-instructions-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence
+          if-no-files-found: error
+          retention-days: 30
