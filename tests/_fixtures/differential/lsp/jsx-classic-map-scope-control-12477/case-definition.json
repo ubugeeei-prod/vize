@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "lsp/regression/jsx-classic-map-scope-control-12477-definition",
+  "provenance": {
+    "fixCommit": "ec062b5343ba8ce917b3c621124f6516ae05a0cb",
+    "witnessPath": "crates/vize/tests/check_native_lsp_jsx_classic_map_scope.rs",
+    "witnessTest": "check_native_lsp_jsx_classic_map_scope::classic_map_scope_control_preserves_complete_authored_navigation",
+    "inputOrigin": "New ordinary classic map lexical-scope control for #12477; original main source revision, not a captured native runtime result",
+    "contractOrigin": "Independently authored physical UTF-16 declaration/use coordinates and complete Location response vectors; no generated metadata"
+  },
+  "files": [
+    {
+      "source": "Scope.jsx.txt",
+      "runtimePath": "Scope.jsx",
+      "sha256": "cd67f695aa86f6aaa29473a4a8369492de72bf53e28fc1fb3a1d67f2c242d44f"
+    },
+    {
+      "source": "vite.config.mjs.txt",
+      "runtimePath": "vite.config.mjs",
+      "sha256": "3a7b420483bb3da9deefe0ee9318981110703f829a289f8392d20e8996140e35"
+    },
+    {
+      "source": "tsconfig.json.txt",
+      "runtimePath": "tsconfig.json",
+      "sha256": "44540f95cfa0e5c77dae2a4bde5092cd633b6794248264dd5e50f2c9ad226ec1"
+    }
+  ],
+  "entry": "Scope.jsx",
+  "languageId": "javascriptreact",
+  "expected": {
+    "source": "definition.expected.json",
+    "sha256": "2a18d7a30b2ddc642168767b9ca6f303e40d5058a00f63cdc750aad7339a4fe7"
+  },
+  "method": "textDocument/definition",
+  "documentVersion": 1,
+  "initializationOptions": {
+    "editor": true,
+    "lint": false,
+    "typecheck": true
+  },
+  "scope": "Ordinary tool-route parameter shadowing and private function scope only; retained Native callback policy is disabled; no native whole-product parity claim"
+}

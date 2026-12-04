@@ -1,0 +1,11 @@
+<script setup lang="ts">
+import MyCard from './MyCard.vue';
+const unrelated = 'MyCard';
+</script>
+<template>
+  😀<MyCard title="MyCard">text</MyCard>
+  <my-card>x</my-card>
+  <MyCard />
+  <!-- <MyCard> </MyCard> -->
+  <div data-name="MyCard">{{ unrelated }}</div>
+</template>

@@ -15,7 +15,7 @@ mod features;
 mod lint_hover;
 #[cfg(feature = "experimental-source-navigation")]
 mod module_links;
-#[cfg(feature = "experimental-source-navigation")]
+#[cfg(feature = "retained-program")]
 mod native_names;
 mod plugin_lint;
 #[cfg(test)]
@@ -94,7 +94,7 @@ pub(crate) use module_links::physical::{ModuleTargetGateError, ModuleTargetStamp
 pub(crate) use module_links::{
     ModuleLinkContext, ModuleLinkContextError, ModuleLinkRetirement, ModuleLinkTerminationLease,
 };
-#[cfg(feature = "experimental-source-navigation")]
+#[cfg(feature = "retained-program")]
 pub(crate) use native_names::{
     NativeLinkedNamesRoute, NativeLinkedNamesTicket, NativeNamesConfigurationError,
     NativeNamesParserTicket, NativeNamesSettings,
@@ -113,9 +113,9 @@ pub struct ServerState {
     pub documents: DocumentStore,
     #[cfg(feature = "native")]
     project_contexts: project_contexts::ProjectContexts,
-    #[cfg(feature = "experimental-source-navigation")]
+    #[cfg(feature = "retained-program")]
     native_linked_editing: AtomicBool,
-    #[cfg(feature = "experimental-source-navigation")]
+    #[cfg(feature = "retained-program")]
     native_names: RwLock<native_names::Generations>,
     #[cfg(feature = "experimental-source-navigation")]
     module_links: RwLock<module_links::Session>,
@@ -173,7 +173,7 @@ pub struct ServerState {
     /// Fast path for checking whether type-aware features are enabled.
     lsp_typecheck_enabled: AtomicBool,
     /// Test-only proof that project-independent handlers never enter Corsa routing.
-    #[cfg(test)]
+    #[cfg(all(test, feature = "native"))]
     canonical_bridge_requests: std::sync::atomic::AtomicUsize,
     /// Soft diagnostic progress threshold; native work continues after it.
     native_diagnostic_timeout_ms: std::sync::atomic::AtomicU64,

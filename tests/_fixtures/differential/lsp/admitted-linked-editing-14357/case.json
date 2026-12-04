@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "id": "lsp/source-session/admitted-linked-editing-14357",
+  "provenance": {
+    "fixCommit": "6f55114e2e323b74dc0741c99db9936f3420089a"
+  },
+  "documentVersion": 1,
+  "openDocument": false,
+  "initializationOptions": {
+    "editor": true,
+    "lint": false,
+    "typecheck": false,
+    "ecosystem": false
+  },
+  "files": [
+    {
+      "source": "App.vue.txt",
+      "runtimePath": "App.vue",
+      "sha256": "a6b9b98ede93ce6a05925dab002db48152949441499a8e362befe2078de3b135"
+    },
+    {
+      "source": "malformed.vue.txt",
+      "runtimePath": "transition/malformed.vue",
+      "sha256": "af49360812ad357c3e144f1dd40cd1c2ff1ae4c5793305b903b2059d8a95d0ca"
+    },
+    {
+      "source": "repaired.vue.txt",
+      "runtimePath": "transition/repaired.vue",
+      "sha256": "407019b0997729509f2c6251f1b4262edd18b5fbb7aa64210f6dcca0502eef20"
+    },
+    {
+      "source": "initialize.json",
+      "runtimePath": "protocol/initialize.json",
+      "sha256": "336cd0d905dc03fa7ab962c6acf41071a77df912fb92c5c070cc9543ab4afc7a"
+    }
+  ],
+  "entry": "App.vue",
+  "expected": {
+    "source": "session.expected.json",
+    "sha256": "058cd49a10d34c1b2c944e370fbf1d7dbebb85757748e7622c24ae9b0b09d8c4"
+  },
+  "method": "source-session/admitted-linked-editing",
+  "sourceSession": {
+    "kind": "admitted-linked-editing-v1",
+    "state": "source-inspected",
+    "executor": "tests/tooling/lsp-admitted-linked-editing.test.ts",
+    "sessions": 2,
+    "plannedClientRpcCount": 10,
+    "genericNativeParityChecked": 0
+  }
+}

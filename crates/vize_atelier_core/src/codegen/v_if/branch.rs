@@ -56,13 +56,13 @@ pub(super) fn generate_if_branch_nodes(
     // Single child optimization
     if let [only] = children {
         match only {
-            TemplateChildNode::Element(el) => {
+            TemplateChildNode::Element(el) if !ctx.is_authored_call(el) => {
                 // Check if it's a template element - treat as fragment
                 if el.tag_type == ElementType::Template {
                     // Template with single child -> unwrap to single element
                     if let [only_child] = el.children.as_slice() {
                         match only_child {
-                            TemplateChildNode::Element(inner) => {
+                            TemplateChildNode::Element(inner) if !ctx.is_authored_call(inner) => {
                                 // Check if inner element is a component
                                 if inner.tag_type == ElementType::Component {
                                     generate_if_branch_component(ctx, inner, branch, branch_index);

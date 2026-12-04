@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "lsp/regression/component-import-rename-namespace-negative-14311",
+  "provenance": {
+    "fixCommit": "f273934579a87dfd46950568e64c63055c2121be",
+    "witnessPath": "crates/vize_maestro/src/ide/rename/native/component_tests.rs",
+    "witnessTest": "component_namespace_root_refuses_partial_opening_only_rename",
+    "inputOrigin": "Original six binding sites plus a paired dotted component rooted in the same imported alias",
+    "contractOrigin": "Rename at the original import refuses the complete transaction rather than leave the dotted closing root unchanged; all six entrypoints are additionally exercised by the runtime matrix and witness test"
+  },
+  "files": [
+    {
+      "source": "Parent.vue.txt",
+      "runtimePath": "Parent.vue",
+      "sha256": "ff1038e156e0b4a30a85f7d36c6b7ab16a4bb0b1944f0e67690cf4ae6e3ec402"
+    },
+    {
+      "source": "MyCard.vue.txt",
+      "runtimePath": "MyCard.vue",
+      "sha256": "c4e75a2b5d0b350bf89669429d287dc39fd987d7405d4118895a8d69443898c4"
+    }
+  ],
+  "entry": "Parent.vue",
+  "documentVersion": 1,
+  "initializationOptions": {
+    "editor": true,
+    "lint": false,
+    "typecheck": false
+  },
+  "method": "textDocument/rename",
+  "expected": {
+    "source": "response.expected.json",
+    "sha256": "cf3c7490dc33598688758b402e2e7d584c3d4031dc94466e7b238623f6e91fb7"
+  },
+  "scope": "Vize own LSP refuses unsupported namespace component roots as one transaction"
+}

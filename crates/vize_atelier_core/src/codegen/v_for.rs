@@ -56,7 +56,7 @@ fn generate_for_inner(
     // Check if children have keys
     let has_key = for_node.children.iter().any(|child| {
         if let TemplateChildNode::Element(el) = child {
-            get_element_key(el).is_some()
+            !ctx.is_authored_call(el) && get_element_key(el).is_some()
         } else {
             false
         }

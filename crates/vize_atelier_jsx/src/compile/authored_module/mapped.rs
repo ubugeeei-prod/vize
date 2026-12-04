@@ -4,6 +4,8 @@ use vize_l0::String;
 
 use super::{JsxComponent, JsxDiagnostic, error};
 
+mod indexed;
+
 pub(super) struct ModuleWriter<'a> {
     source: &'a str,
     components: &'a [JsxComponent],
@@ -11,6 +13,9 @@ pub(super) struct ModuleWriter<'a> {
     maps: Vec<Option<SourceMap<'a>>>,
     code: String,
     map: Option<SourceMapBuilder>,
+    // Only successful mapped authored-call emission selects this conversion.
+    // Ordinary mapped and unmapped modules retain their existing work/storage.
+    indexed: Option<Vec<Vec<(usize, usize)>>>,
 }
 
 impl<'a> ModuleWriter<'a> {
@@ -19,6 +24,7 @@ impl<'a> ModuleWriter<'a> {
         components: &'a [JsxComponent],
         origins: &'a [crate::emission::RootSourceMap],
         map: bool,
+        dense_authored_maps: bool,
     ) -> Result<Self, JsxDiagnostic> {
         let maps = if map {
             components
@@ -52,6 +58,11 @@ impl<'a> ModuleWriter<'a> {
         } else {
             Vec::new()
         };
+        let indexed = if map && dense_authored_maps {
+            Some(indexed::offsets(source, components, origins, &maps)?)
+        } else {
+            None
+        };
         Ok(Self {
             source,
             components,
@@ -59,6 +70,7 @@ impl<'a> ModuleWriter<'a> {
             maps,
             code: String::default(),
             map: map.then(SourceMapBuilder::new),
+            indexed,
         })
     }
 
@@ -108,12 +120,27 @@ impl<'a> ModuleWriter<'a> {
                 .code()
                 .get(code_start..)
                 .ok_or_else(|| error(0, 0, "invalid JSX backend map offset"))?;
-            for token in map.get_source_view_tokens() {
-                let generated = byte_offset(mapped_code, token.get_dst_line(), token.get_dst_col())
-                    .ok_or_else(|| error(0, 0, "invalid generated UTF-16 source-map position"))?
-                    + code_start;
-                let original = byte_offset(self.source, token.get_src_line(), token.get_src_col())
-                    .ok_or_else(|| error(0, 0, "invalid authored UTF-16 source-map position"))?;
+            for (ordinal, token) in map.get_source_view_tokens().enumerate() {
+                let (generated, original) = if let Some(indexed) = &self.indexed {
+                    indexed
+                        .get(index)
+                        .and_then(|offsets| offsets.get(ordinal))
+                        .copied()
+                        .ok_or_else(|| error(0, 0, "missing indexed JSX source-map position"))?
+                } else {
+                    let generated =
+                        byte_offset(mapped_code, token.get_dst_line(), token.get_dst_col())
+                            .ok_or_else(|| {
+                                error(0, 0, "invalid generated UTF-16 source-map position")
+                            })?;
+                    let original =
+                        byte_offset(self.source, token.get_src_line(), token.get_src_col())
+                            .ok_or_else(|| {
+                                error(0, 0, "invalid authored UTF-16 source-map position")
+                            })?;
+                    (generated, original)
+                };
+                let generated = generated + code_start;
                 if start <= generated && generated < end {
                     let position = self.code.len() + generated - start;
                     if let Some(name) = token.get_name() {
@@ -129,9 +156,13 @@ impl<'a> ModuleWriter<'a> {
     }
 
     pub(super) fn finish(self, filename: &str) -> (String, Option<String>) {
-        let map = self
-            .map
-            .map(|m| m.finish(&self.code, filename, self.source));
+        let map = self.map.map(|m| {
+            if self.indexed.is_some() {
+                m.finish_indexed(&self.code, filename, self.source)
+            } else {
+                m.finish(&self.code, filename, self.source)
+            }
+        });
         (self.code, map)
     }
 }

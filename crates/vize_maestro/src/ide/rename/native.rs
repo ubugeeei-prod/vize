@@ -9,6 +9,8 @@ use super::{
 };
 
 #[cfg(test)]
+mod component_tests;
+#[cfg(test)]
 mod prepare_tests;
 #[cfg(test)]
 mod private_tests;
@@ -28,6 +30,16 @@ impl RenameService {
         // a same-spelled binding exists.
         if ctx.is_in_template()
             && crate::ide::corsa_support::in_static_attribute_value(&ctx.content, ctx.offset)
+        {
+            return None;
+        }
+        if let Some(edit) = Self::component_rename(ctx, new_name) {
+            return Some(edit);
+        }
+        // A positively owned component transaction must not fall through to a
+        // provider that can return only some of its tags after refusal.
+        if Self::component_prepare(ctx).is_some()
+            || crate::ide::references::structural::component_namespace_refusal(ctx)
         {
             return None;
         }
@@ -88,6 +100,55 @@ impl RenameService {
         // authored edits carry the other blocks of this SFC.
         corsa::merge_authored_rename(ctx, corsa_result, Self::rename(ctx, new_name))
             .filter(|edit| corsa::RenameScope::native(ctx).admits_authored(edit))
+    }
+
+    fn component_rename(ctx: &IdeContext<'_>, new_name: &str) -> Option<WorkspaceEdit> {
+        if !Self::is_valid_identifier(new_name)
+            || Self::is_keyword(new_name)
+            || !new_name
+                .as_bytes()
+                .first()
+                .is_some_and(u8::is_ascii_alphabetic)
+        {
+            return None;
+        }
+        let kebab = crate::ide::references::structural::component_hyphenate(new_name);
+        if [new_name, kebab.as_str()].iter().any(|name| {
+            vize_l0::is_platform_tag(name) || vize_croquis::builtins::is_builtin_component(name)
+        }) || (kebab != new_name
+            && crate::ide::kebab_to_pascal(&kebab) != new_name
+            && vize_l0::camelize(&kebab).as_str() != new_name)
+        {
+            // A generated tag spelling must still resolve to the renamed
+            // binding; Unicode lowercasing is not always reversible.
+            return None;
+        }
+        let resident = Self::private_rename_resident(ctx)?;
+        let edits = crate::ide::references::structural::component_rename(ctx, new_name)?;
+        if edits.is_empty() {
+            return None;
+        }
+        let mut changes = std::collections::HashMap::new();
+        changes.insert(ctx.uri.clone(), edits);
+        let edit = WorkspaceEdit {
+            changes: Some(changes),
+            ..Default::default()
+        };
+        if !corsa::RenameScope::native(ctx).admits_authored(&edit)
+            || Self::private_rename_resident(ctx)? != resident
+        {
+            return None;
+        }
+        Some(edit)
+    }
+
+    pub(super) fn component_prepare(ctx: &IdeContext<'_>) -> Option<PrepareRenameResponse> {
+        let resident = Self::private_rename_resident(ctx)?;
+        let range = crate::ide::references::structural::component_prepare(ctx)?;
+        if Self::private_rename_resident(ctx)? != resident {
+            return None;
+        }
+        Some(PrepareRenameResponse::Range(range))
     }
 
     /// Return only a complete transaction for one positively proved private

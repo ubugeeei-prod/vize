@@ -40,13 +40,13 @@ use vize_l0::ToCompactString;
 /// Generate item for v-for (as block, not regular vnode)
 pub fn generate_for_item(ctx: &mut CodegenContext, node: &TemplateChildNode<'_>, is_stable: bool) {
     match node {
-        TemplateChildNode::Element(el) => {
+        TemplateChildNode::Element(el) if !ctx.is_authored_call(el) => {
             let (key_exp, el) = (get_element_key(el), unwrap_template_sole_component(el));
             let is_template = el.tag_type == ElementType::Template;
             let is_component = el.tag_type == ElementType::Component;
             let is_dynamic = is_component && is_dynamic_component(el, ctx.source.as_str());
             let prev_skip_scope_id = ctx.skip_scope_id;
-            let unwrapped_child = unwrap_template_single_element(el);
+            let unwrapped_child = unwrap_template_single_element(ctx, el);
             let gen_is_template = is_template && unwrapped_child.is_none();
 
             // Check for v-memo directive on for item (skip if already handled by v-for)

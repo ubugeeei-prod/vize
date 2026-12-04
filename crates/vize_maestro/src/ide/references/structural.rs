@@ -8,6 +8,8 @@ use oxc_parser::Parser;
 use oxc_semantic::SemanticBuilder;
 use oxc_span::{SourceType, Span};
 
+#[cfg(feature = "native")]
+mod component;
 mod edits;
 mod guard;
 pub(super) mod snapshot;
@@ -175,7 +177,15 @@ fn select(
     new_name: Option<&str>,
     entry: &snapshot::Entry,
 ) -> Option<Vec<Occurrence>> {
-    let occurrences = &entry.facts.occurrences;
+    select_from(ctx, new_name, entry, &entry.facts.occurrences)
+}
+
+fn select_from(
+    ctx: &IdeContext<'_>,
+    new_name: Option<&str>,
+    entry: &snapshot::Entry,
+    occurrences: &[Occurrence],
+) -> Option<Vec<Occurrence>> {
     let scoping = &entry.facts.scoping;
     let candidates: FxHashSet<_> = occurrences
         .iter()
@@ -226,7 +236,14 @@ fn select(
 }
 
 pub(super) fn references(ctx: &IdeContext<'_>, include_declaration: bool) -> Option<Vec<Location>> {
-    let entries = resolve(ctx, None)?;
+    locations(ctx, resolve(ctx, None)?, include_declaration)
+}
+
+fn locations(
+    ctx: &IdeContext<'_>,
+    entries: Vec<Occurrence>,
+    include_declaration: bool,
+) -> Option<Vec<Location>> {
     let declarations: FxHashSet<_> = entries
         .iter()
         .filter(|entry| entry.declaration)
@@ -442,4 +459,17 @@ fn authored_span(
     let (authored_start, authored_end) = map_generated_range_to_source(mappings, start, end)?;
     (source.get(authored_start..authored_end)? == code.get(start..end)?)
         .then_some((authored_start, authored_end))
+}
+
+#[cfg(feature = "native")]
+pub(in crate::ide) use component::{component_prepare, component_references, component_rename};
+
+#[cfg(feature = "native")]
+pub(in crate::ide) fn component_hyphenate(name: &str) -> std::string::String {
+    component::hyphenate(name)
+}
+
+#[cfg(feature = "native")]
+pub(in crate::ide) fn component_namespace_refusal(ctx: &IdeContext<'_>) -> bool {
+    component::namespace_refusal(ctx)
 }

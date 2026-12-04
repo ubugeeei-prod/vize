@@ -7,6 +7,10 @@ import { readPinnedArtifact, sha256 } from "./harness.mjs";
 import { decodeFrames } from "./lsp-wire.ts";
 import type { FixtureData, LspRow } from "./lsp-types.ts";
 import {
+  ADMITTED_LINKED_REASON,
+  type AdmittedLinkedSession,
+} from "./lsp-admitted-linked-editing.ts";
+import {
   FIRST_FILE_WORKSPACE_REASON,
   type FirstFileWorkspaceSession,
 } from "./lsp-first-file-workspace.ts";
@@ -39,12 +43,21 @@ type LocalResolveSourceSession = {
 };
 
 export type LspSourceSession =
+  | AdmittedLinkedSession
   | FirstFileWorkspaceSession
   | LocalResolveSourceSession
   | NativeCapacitySourceSession
   | ModelBindingSourceUnit;
 
 export function sourceSessionUnsupportedLegacy(session?: LspSourceSession): LspRow["legacy"] {
+  if (session?.kind === "admitted-linked-editing-v1") {
+    return {
+      state: "unsupported",
+      verdict: "unsupported-transition",
+      comparator: "source-inspected-session",
+      reason: ADMITTED_LINKED_REASON,
+    };
+  }
   if (session?.kind === "first-file-workspace-v1") {
     return {
       state: "unsupported",

@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 use std::{future::Future, task::Context};
 use tower_lsp::LspService;
 const URI: &str = "file:///App.vue";
-const SOURCE: &str = include_str!("../../../../tests/fixtures/native-linked-history-3471.vue");
+const SOURCE: &str = include_str!("../../../../../tests/fixtures/native-linked-history-3471.vue");
 mod configuration;
 mod frame;
 fn service(native: bool, rename: bool) -> LspService<MaestroServer> {

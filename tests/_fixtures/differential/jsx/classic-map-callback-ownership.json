@@ -1,0 +1,32 @@
+[
+  {
+    "id": "arguments",
+    "construct": false,
+    "source": "export function App(){return <ul>{state.items.map(function(value,index){return <li title={record('arguments',arguments.length,arguments[0],arguments[1],arguments[2]===state.items)}>{value}</li>})}</ul>}"
+  },
+  {
+    "id": "strict-this",
+    "construct": false,
+    "source": "export function App(){return <ul>{state.items.map(function(value){return <li title={record('this',this===undefined)}>{value}</li>})}</ul>}"
+  },
+  {
+    "id": "named-self",
+    "construct": false,
+    "source": "const entry='outer'; export function App(){return <ul>{state.items.map(function entry(value){return <li title={record('self',typeof entry,entry.name)}>{value}</li>})}</ul>}"
+  },
+  {
+    "id": "new-target",
+    "construct": true,
+    "source": "export function App(){return <ul>{state.items.map(function(value){return <li title={record('target',new.target===undefined)}>{value}</li>})}</ul>}"
+  },
+  {
+    "id": "lexical-arrow",
+    "construct": false,
+    "source": "export function App(){return <ul>{state.items.map(function(value){return <li title={record('arrow',(()=>arguments.length)(),(()=>this===undefined)())}>{value}</li>})}</ul>}"
+  },
+  {
+    "id": "nested-private-self",
+    "construct": false,
+    "source": "const entry='outer'; export function App(){return <ul>{state.items.map(function entry(value){return <li title={record('nested-self',(function(){return typeof entry+':'+entry.name})())}>{value}</li>})}</ul>}"
+  }
+]

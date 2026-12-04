@@ -34,7 +34,7 @@ pub(super) use alias::normalize_bound_name_definition;
 /// directory barrel re-exporting the module, without risking a cycle walk.
 const MAX_REEXPORT_HOPS: usize = 3;
 
-#[cfg(any(test, feature = "native"))]
+#[cfg(feature = "native")]
 pub(super) fn definition(ctx: &IdeContext<'_>) -> Option<GotoDefinitionResponse> {
     let word = helpers::get_word_at_offset(&ctx.content, ctx.offset)?;
     let (specifier, exported) = importing_specifier(&ctx.content, ctx.offset, &word)?;

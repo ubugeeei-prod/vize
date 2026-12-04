@@ -24,6 +24,30 @@ use vize_relief::{
 
 use super::{Lowerer, boxed_in};
 
+pub(crate) fn root_profile_is_supported(
+    root: vize_l1_to_l2::framework::vue::jsx::JsxRoot<'_, '_>,
+) -> bool {
+    match root {
+        vize_l1_to_l2::framework::vue::jsx::JsxRoot::Element(element) => {
+            callback_scope::supports_root(element)
+        }
+        vize_l1_to_l2::framework::vue::jsx::JsxRoot::Fragment(_) => false,
+    }
+}
+
+pub(crate) fn root_profile_tag_is_supported(
+    root: vize_l1_to_l2::framework::vue::jsx::JsxRoot<'_, '_>,
+) -> bool {
+    match root {
+        vize_l1_to_l2::framework::vue::jsx::JsxRoot::Element(element) => {
+            callback_scope::supports_tag(element)
+        }
+        vize_l1_to_l2::framework::vue::jsx::JsxRoot::Fragment(_) => false,
+    }
+}
+
+mod callback_scope;
+
 impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
     /// Try to lower an expression child as JSX control flow (`&&`, `?:`, or
     /// `.map(...)`). Returns `Some` when a pattern is recognized, otherwise
@@ -166,6 +190,12 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
             return None;
         }
         let argument = call.arguments.first()?.as_expression()?;
+        if self.retains_native_map_callbacks()
+            && let Expression::FunctionExpression(function) = unwrap_parens(argument)
+            && let Some(child) = self.retained_map_call(call, function)
+        {
+            return Some(child);
+        }
         if !map_callback_is_structural(unwrap_parens(argument)) {
             if super::child::contains_jsx(argument) {
                 self.reject(call.span, MAP_CALLBACK_SHAPE);
@@ -217,6 +247,60 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
             loc: self.mapper().location(container_span),
         };
         Some(TemplateChildNode::For(self.boxed(for_node)))
+    }
+
+    /// Preserve the actual callback boundary and call receiver. Raw authored
+    /// chunks are never interpreted as incomplete standalone JS expressions.
+    fn retained_map_call(
+        &mut self,
+        call: &CallExpression<'_>,
+        function: &Function<'_>,
+    ) -> Option<TemplateChildNode<'a>> {
+        if call.optional
+            || function.r#async
+            || function.generator
+            || function.params.items.len() > 2
+            || function.params.rest.is_some()
+        {
+            return None;
+        }
+        let [Statement::ReturnStatement(returned)] = function.body.as_ref()?.statements.as_slice()
+        else {
+            return None;
+        };
+        let Expression::JSXElement(element) = unwrap_parens(returned.argument.as_ref()?) else {
+            return None;
+        };
+        let scopes = self.scoping()?;
+        if !callback_scope::requires_owner(call, Some(scopes))
+            || !callback_scope::single_render_hole(call, function)
+            || callback_scope::helper_binding_collision(function, scopes)
+            || !callback_scope::supports_element(element)
+        {
+            return None;
+        }
+        if self.module_helper_binding_collision() || !self.call_root_is_supported() {
+            return None;
+        }
+        let body = boxed_in(self.bump(), self.lower_element_node(element));
+        // Core captures the actual payload identity through from_ref(...).addr()
+        // while this Box is still here; moving the handle does not move it.
+        self.attach_call_envelope(&body, call.span);
+        self.mark_retained_map_callback();
+        Some(TemplateChildNode::Element(body))
+    }
+
+    fn module_helper_binding_collision(&mut self) -> bool {
+        if let Some(collision) = self.retained_map_module_helper_collision {
+            return collision;
+        }
+        let collision = self
+            .scoping()
+            .is_none_or(callback_scope::module_helper_binding_collision);
+        // Scoping belongs to the original immutable module. This cache remains
+        // valid across roots, including roots which keep structural lowering.
+        self.retained_map_module_helper_collision = Some(collision);
+        collision
     }
 
     /// Returned JSX of an expression-body arrow (`() => <li/>`) or a block-body
@@ -375,3 +459,6 @@ fn jsx_expression_as_expression<'e, 'a>(expr: &'e JSXExpression<'a>) -> Option<&
         other => other.as_expression(),
     }
 }
+
+#[cfg(test)]
+mod callback_tests;

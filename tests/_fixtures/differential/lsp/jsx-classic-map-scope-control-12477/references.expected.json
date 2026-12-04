@@ -1,0 +1,262 @@
+[
+  {
+    "params": {
+      "position": {
+        "line": 10,
+        "character": 9
+      },
+      "context": {
+        "includeDeclaration": true
+      }
+    },
+    "result": [
+      {
+        "uri": "${workspace}/Scope.jsx",
+        "range": {
+          "start": {
+            "line": 1,
+            "character": 6
+          },
+          "end": {
+            "line": 1,
+            "character": 9
+          }
+        }
+      },
+      {
+        "uri": "${workspace}/Scope.jsx",
+        "range": {
+          "start": {
+            "line": 10,
+            "character": 9
+          },
+          "end": {
+            "line": 10,
+            "character": 12
+          }
+        }
+      }
+    ]
+  },
+  {
+    "params": {
+      "position": {
+        "line": 10,
+        "character": 9
+      },
+      "context": {
+        "includeDeclaration": false
+      }
+    },
+    "result": [
+      {
+        "uri": "${workspace}/Scope.jsx",
+        "range": {
+          "start": {
+            "line": 10,
+            "character": 9
+          },
+          "end": {
+            "line": 10,
+            "character": 12
+          }
+        }
+      }
+    ]
+  },
+  {
+    "params": {
+      "position": {
+        "line": 5,
+        "character": 20
+      },
+      "context": {
+        "includeDeclaration": true
+      }
+    },
+    "result": [
+      {
+        "uri": "${workspace}/Scope.jsx",
+        "range": {
+          "start": {
+            "line": 4,
+            "character": 46
+          },
+          "end": {
+            "line": 4,
+            "character": 49
+          }
+        }
+      },
+      {
+        "uri": "${workspace}/Scope.jsx",
+        "range": {
+          "start": {
+            "line": 5,
+            "character": 20
+          },
+          "end": {
+            "line": 5,
+            "character": 23
+          }
+        }
+      }
+    ]
+  },
+  {
+    "params": {
+      "position": {
+        "line": 5,
+        "character": 20
+      },
+      "context": {
+        "includeDeclaration": false
+      }
+    },
+    "result": [
+      {
+        "uri": "${workspace}/Scope.jsx",
+        "range": {
+          "start": {
+            "line": 5,
+            "character": 20
+          },
+          "end": {
+            "line": 5,
+            "character": 23
+          }
+        }
+      }
+    ]
+  },
+  {
+    "params": {
+      "position": {
+        "line": 10,
+        "character": 14
+      },
+      "context": {
+        "includeDeclaration": true
+      }
+    },
+    "result": [
+      {
+        "uri": "${workspace}/Scope.jsx",
+        "range": {
+          "start": {
+            "line": 2,
+            "character": 6
+          },
+          "end": {
+            "line": 2,
+            "character": 19
+          }
+        }
+      },
+      {
+        "uri": "${workspace}/Scope.jsx",
+        "range": {
+          "start": {
+            "line": 10,
+            "character": 14
+          },
+          "end": {
+            "line": 10,
+            "character": 27
+          }
+        }
+      }
+    ]
+  },
+  {
+    "params": {
+      "position": {
+        "line": 10,
+        "character": 14
+      },
+      "context": {
+        "includeDeclaration": false
+      }
+    },
+    "result": [
+      {
+        "uri": "${workspace}/Scope.jsx",
+        "range": {
+          "start": {
+            "line": 10,
+            "character": 14
+          },
+          "end": {
+            "line": 10,
+            "character": 27
+          }
+        }
+      }
+    ]
+  },
+  {
+    "params": {
+      "position": {
+        "line": 8,
+        "character": 20
+      },
+      "context": {
+        "includeDeclaration": true
+      }
+    },
+    "result": [
+      {
+        "uri": "${workspace}/Scope.jsx",
+        "range": {
+          "start": {
+            "line": 7,
+            "character": 38
+          },
+          "end": {
+            "line": 7,
+            "character": 51
+          }
+        }
+      },
+      {
+        "uri": "${workspace}/Scope.jsx",
+        "range": {
+          "start": {
+            "line": 8,
+            "character": 20
+          },
+          "end": {
+            "line": 8,
+            "character": 33
+          }
+        }
+      }
+    ]
+  },
+  {
+    "params": {
+      "position": {
+        "line": 8,
+        "character": 20
+      },
+      "context": {
+        "includeDeclaration": false
+      }
+    },
+    "result": [
+      {
+        "uri": "${workspace}/Scope.jsx",
+        "range": {
+          "start": {
+            "line": 8,
+            "character": 20
+          },
+          "end": {
+            "line": 8,
+            "character": 33
+          }
+        }
+      }
+    ]
+  }
+]

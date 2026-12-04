@@ -373,6 +373,7 @@ fn encode_vlq(out: &mut String, value: i64) {
     }
 }
 
+mod indexed;
 mod points;
 
 pub use points::into_points;

@@ -359,6 +359,8 @@ pub fn expression_links(code: &str, span: Span, source_text: &str) -> Vec<SpanLi
 
 mod authored;
 mod member_columns;
+mod verbatim;
+pub(super) use verbatim::recorded_map_with_verbatim_gaps;
 
 pub use authored::{
     ComposedPoints, Composer, Composing, anchor_ahead, anchor_binding_read,

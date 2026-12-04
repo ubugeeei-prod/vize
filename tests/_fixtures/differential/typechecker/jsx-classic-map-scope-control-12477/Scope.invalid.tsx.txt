@@ -1,0 +1,15 @@
+// 🧭 ordinary classic callback scopes
+const row = "outer";
+const renderPrivate = "outer private";
+const rows = [1, 2];
+const text = (value: string) => value;
+export const view = <ul>{rows.map(function renderRow(row, index) {
+  return <li title={text(row)}>{index}</li>;
+})}</ul>;
+export const privateView = rows.map(function renderPrivate(row) {
+  const label: string = row.toFixed();
+  const identity: typeof renderPrivate = renderPrivate;
+  return <li title={label}>{identity.name}</li>;
+});
+export const outer: string = row;
+export const outerPrivate: string = renderPrivate;

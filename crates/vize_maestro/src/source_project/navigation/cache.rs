@@ -1,5 +1,4 @@
 //! Existing snapshot worker admission and configuration cleanup.
-#[cfg(feature = "experimental-source-navigation")]
 use super::Url;
 use super::{
     Arc, CachedNavigation, Lang, NativeNavigationProject, NavigationRefusal, NavigationWorker,
@@ -157,16 +156,15 @@ impl NativeNavigationProject<'_> {
         response
     }
 
-    #[cfg(feature = "experimental-source-navigation")]
     pub(super) fn retire_changed_configuration(&self, uri: &Url) {
         for cache in [&self.workers, &self.selected_workers, &self.names_workers] {
             let retired = {
                 let mut workers = cache.lock();
                 self.source.with_native_vue_configuration(|current| {
                     let obsolete = workers.get(uri).is_some_and(|cached| match cached.profile {
-                        Profile::Vue(configuration)
-                        | Profile::SelectedVue(configuration)
-                        | Profile::TemplateNamesVue(configuration) => {
+                        Profile::TemplateNamesVue(configuration) => Some(configuration) != current,
+                        #[cfg(feature = "experimental-source-navigation")]
+                        Profile::Vue(configuration) | Profile::SelectedVue(configuration) => {
                             Some(configuration) != current
                         }
                         _ => false,

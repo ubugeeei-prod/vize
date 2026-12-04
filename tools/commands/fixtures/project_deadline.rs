@@ -229,9 +229,18 @@ pub fn supervise(
     started: Instant,
     budget: Duration,
 ) -> Result<bool, String> {
+    supervise_with_elapsed(command, directory, budget, || started.elapsed())
+}
+
+fn supervise_with_elapsed(
+    command: &mut Command,
+    directory: &Path,
+    budget: Duration,
+    elapsed: impl Fn() -> Duration,
+) -> Result<bool, String> {
     #[cfg(not(target_os = "linux"))]
     {
-        let _ = (command, directory, started, budget);
+        let _ = (command, directory, budget, elapsed);
         return Err("whole-project typecheck containment currently requires Linux".into());
     }
     #[cfg(target_os = "linux")]
@@ -267,7 +276,7 @@ pub fn supervise(
         let flag = failed.clone();
         let err = thread::spawn(move || retain_stream(stderr, &err_path, Some(true), flag));
         let timed_out = loop {
-            if started.elapsed() >= budget {
+            if elapsed() >= budget {
                 break Ok(true);
             }
             if failed.load(Ordering::Acquire) {
@@ -291,7 +300,7 @@ pub fn supervise(
             if unsafe { info.si_pid() } != 0 {
                 break Ok(false);
             }
-            if started.elapsed() >= budget {
+            if elapsed() >= budget {
                 break Ok(true);
             }
             thread::sleep(Duration::from_millis(5));
@@ -325,7 +334,7 @@ pub fn supervise(
         };
         let retained = atomic_json(
             &directory.join("supervisor.json"),
-            &json!({"schema":"vize.typecheckProjectSupervisor","workerPid":pid,"session":pid,"budgetMs":budget.as_millis(),"elapsedMs":started.elapsed().as_millis(),"timedOut":timed_out.as_ref().ok(),"observedExitCode":status.as_ref().ok().and_then(ExitStatus::code),"cleanup":cleanup_value,"mutationRecovery":restoration_value}),
+            &json!({"schema":"vize.typecheckProjectSupervisor","workerPid":pid,"session":pid,"budgetMs":budget.as_millis(),"elapsedMs":elapsed().as_millis(),"timedOut":timed_out.as_ref().ok(),"observedExitCode":status.as_ref().ok().and_then(ExitStatus::code),"cleanup":cleanup_value,"mutationRecovery":restoration_value}),
         );
         cleanup?;
         let restored = restored?;

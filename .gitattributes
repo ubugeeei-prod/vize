@@ -91,6 +91,10 @@ tests/_fixtures/vue-language-tools/upstream/** linguist-vendored whitespace=-bla
 tests/_fixtures/differential/lsp/on-type-crlf/App.vue.txt -text whitespace=cr-at-eol
 tests/_fixtures/differential/lsp/highlight-original-crlf/Crlf.vue.txt -text whitespace=cr-at-eol
 tests/_fixtures/differential/lsp/highlight-original/witness.test.ts.txt -text
+# Component rename inputs and responses retain pinned LF/CRLF on every host.
+tests/_fixtures/differential/lsp/component-import-rename-kebab-14311/** -text whitespace=cr-at-eol
+tests/_fixtures/differential/lsp/component-import-rename-namespace-negative-14311/** -text whitespace=cr-at-eol
+tests/_fixtures/differential/lsp/component-import-rename-static-negative-14311/** -text whitespace=cr-at-eol
 
 # Literal completion inputs retain original LF and authored dirty CRLF bytes.
 tests/_fixtures/differential/lsp/string-literal-completion-original/*.vue.txt -text whitespace=cr-at-eol

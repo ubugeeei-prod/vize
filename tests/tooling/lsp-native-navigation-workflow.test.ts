@@ -19,6 +19,18 @@ test("native Program and Vue whole responses share the same actual feature valid
   assert.notEqual(step["continue-on-error"], true);
   assert.equal(step.if, undefined);
   assert.deepEqual(step.run.trim().split("\n"), [
+    "cargo test --locked -p vize_maestro --test file_rename_declarations -- --nocapture",
+    "cargo test --locked -p vize_maestro --features experimental-source-navigation --test file_rename_declarations -- --nocapture",
+    "cargo test --locked -p vize_maestro --lib server::state::project_contexts::lock_order_tests::linked_admission:: -- --nocapture",
+    "cargo test --locked -p vize_maestro --features experimental-source-navigation --lib server::state::project_contexts::lock_order_tests::linked_admission:: -- --nocapture",
+    "cargo test --locked -p vize_maestro --lib source_project::navigation::linked_tests:: -- --nocapture",
+    "cargo test --locked -p vize_maestro --lib server::linked_editing:: -- --nocapture",
+    "cargo test --locked -p vize_maestro --lib server::state::native_names:: -- --nocapture",
+    "cargo test --locked -p vize_maestro --no-default-features --features retained-program --lib server::linked_editing:: -- --nocapture",
+    "cargo test --locked -p vize_maestro --no-default-features --features retained-program --lib source_project::navigation::linked_tests:: -- --nocapture",
+    "cargo test --locked -p vize_maestro --features experimental-source-navigation --lib server::linked_editing:: -- --nocapture",
+    "cargo clippy --locked -p vize_maestro --all-targets -- -D warnings",
+    "cargo clippy --locked -p vize_maestro --no-default-features --features retained-program --all-targets -- -D warnings",
     "cargo test --locked -p vize_maestro --features experimental-source-navigation --lib source_project:: -- --nocapture",
     "cargo test --locked -p vize_maestro --features experimental-source-navigation --lib server::native_navigation:: -- --nocapture",
     "cargo test --locked -p vize_maestro --features experimental-source-navigation --lib server::project_contexts:: -- --nocapture",

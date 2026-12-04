@@ -386,6 +386,13 @@
     "test": "fix_history_cases::inline_named_value_exports_6237::inline_plain_script_value_exports_keep_authored_bytes",
     "sourceRevision": "2b0a8604c1d33afa766153b9fcb11292b9ecf95e"
   },
+  "jsx-classic-map-scope-control-12477": {
+    "test": "fix_history_cases::jsx_classic_map_scope_control_12477::ordinary_classic_map_scopes_preserve_complete_batch_diagnostics",
+    "sourceRevision": "ec062b5343ba8ce917b3c621124f6516ae05a0cb",
+    "checkerOptions": {
+      "jsxTypecheck": true
+    }
+  },
   "kebab-component-type-helpers-641": {
     "test": "fix_history_cases::kebab_component_type_helpers_641::kebab_component_prop_and_event_helpers_are_sanitized",
     "sourceRevision": "93a5c14e4032bbf361b5b989a497b2b16c13139c"

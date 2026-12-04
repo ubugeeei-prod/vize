@@ -42,6 +42,7 @@ pub(super) fn source_offset_to_virtual_position(
 /// A completion cursor follows the token being typed, including its end.
 /// Hover positions remain right-affine so adjacent authored tokens keep their
 /// own mappings.
+#[cfg(feature = "native")]
 pub(super) fn source_cursor_to_virtual_position(
     projection: &JsxVirtualTs,
     offset: usize,

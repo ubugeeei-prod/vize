@@ -91,6 +91,7 @@ pub(super) mod inline_arrow_event_handler_1141;
 pub(super) mod inline_callback_free_dollar_event_2271;
 pub(super) mod inline_callback_inference_copies;
 pub(super) mod inline_named_value_exports_6237;
+pub(super) mod jsx_classic_map_scope_control_12477;
 pub(super) mod kebab_component_type_helpers_641;
 pub(super) mod kebab_slot_host_binding_3009;
 pub(super) mod leading_semicolon_handler_3091;

@@ -6,6 +6,8 @@ node --test --test-concurrency=1 \
   tests/tooling/canon-type-admission.test.ts \
   tests/tooling/canon-global-ref-admission.test.ts \
   tests/tooling/lsp-type-admission.test.ts \
+  tests/tooling/lsp-versioned-lint-manifest.test.ts \
+  tests/tooling/lsp-code-action-utf16-fix-history.test.ts \
   tests/tooling/lsp-vue-language-tools-oracles.test.ts \
   tests/tooling/lsp-editor-feature-isolation.test.ts \
   tests/tooling/lsp-local-completion-resolve.test.ts \

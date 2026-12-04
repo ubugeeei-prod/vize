@@ -2,6 +2,7 @@
 //!
 //! This module generates JavaScript render function code from the transformed AST.
 
+mod authored_calls;
 mod children;
 mod component_binding;
 mod context;
@@ -42,6 +43,9 @@ mod component_name_literal_tests;
 #[cfg(test)]
 use crate::options::CodegenOptions;
 
+pub use authored_calls::{
+    AuthoredElementCalls, CallEnvelopeError, generate_with_authored_element_calls,
+};
 pub use context::{CodegenContext, CodegenResult, CodegenResultWithSections, CodegenSections};
 pub use expression::convert_line_comments_to_block;
 // `pub` (P2-9 series 6): the Davinci differential comparator drives the
@@ -49,6 +53,7 @@ pub use expression::convert_line_comments_to_block;
 // lane's deliberately weaker const rule diverges (`consts_templates`),
 // so the oracle is this function itself rather than a drift-prone copy.
 pub use helpers::is_constant_simple_expression;
+pub use helpers::is_runtime_helper_alias;
 // Shared with the dialect-gated Vue 2 filter transform, which builds the same
 // `_filter_<name>` asset id the codegen preamble declares.
 pub use entry::{

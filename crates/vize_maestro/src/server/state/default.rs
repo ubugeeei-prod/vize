@@ -10,10 +10,12 @@ use super::{LspFeatureConfig, ServerState, config::host::ProjectModel, resident}
 use crate::document::DocumentStore;
 use crate::virtual_code::VirtualCodeGenerator;
 
+#[cfg(feature = "experimental-source-navigation")]
+use super::module_links;
+#[cfg(feature = "retained-program")]
+use super::native_names;
 #[cfg(feature = "native")]
 use super::{BatchTypeCheckCache, corsa_overlays, global_components, workspace_project_files};
-#[cfg(feature = "experimental-source-navigation")]
-use super::{module_links, native_names};
 #[cfg(feature = "native")]
 use futures::lock::Mutex as AsyncMutex;
 #[cfg(feature = "native")]
@@ -48,7 +50,7 @@ impl ServerState {
             workspace_project_files: workspace_project_files::Inventory::default(),
             lsp_features: RwLock::new(default_features),
             lsp_typecheck_enabled: AtomicBool::new(default_features.typecheck),
-            #[cfg(test)]
+            #[cfg(all(test, feature = "native"))]
             canonical_bridge_requests: std::sync::atomic::AtomicUsize::new(0),
             native_diagnostic_timeout_ms: std::sync::atomic::AtomicU64::new(10_000),
             completion_documentation_resolve: AtomicBool::new(false),
@@ -69,9 +71,9 @@ impl ServerState {
             // JSX/TSX stays off so React sources remain untouched (#1498).
             type_checker_jsx_typecheck: RwLock::new(false),
             experimental_patterned_template: AtomicBool::new(false),
-            #[cfg(feature = "experimental-source-navigation")]
+            #[cfg(feature = "retained-program")]
             native_linked_editing: AtomicBool::new(false),
-            #[cfg(feature = "experimental-source-navigation")]
+            #[cfg(feature = "retained-program")]
             native_names: RwLock::new(native_names::Generations::default()),
             linter_config: RwLock::default(),
             linter_rule_options: RwLock::new(vize_l0::config::ConfigLintRuleOptions::default()),

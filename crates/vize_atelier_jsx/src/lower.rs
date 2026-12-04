@@ -34,12 +34,13 @@ use oxc_semantic::Scoping;
 use oxc_span::Span;
 use vize_l0::{Allocator, Box, String, ToCompactString, Vec};
 use vize_l1_to_l2::framework::vue::jsx::BooleanBindings;
-use vize_relief::{RootNode, TemplateChildNode};
+use vize_relief::{ElementNode, RootNode, TemplateChildNode};
 
 use crate::BabelIsCustomElement;
 use crate::compat::JsxCompatMode;
 use crate::diagnostics::JsxDiagnostic;
 use crate::span::SpanMapper;
+pub(crate) use control_flow::{root_profile_is_supported, root_profile_tag_is_supported};
 
 /// The `@vue/babel-plugin-jsx` options that change *lowering* rather than code
 /// generation (#3391).
@@ -65,6 +66,9 @@ pub(crate) struct BabelLoweringOptions<'m> {
     /// as it withholds the `transformOn` / `enableObjectSlots` /
     /// `isCustomElement` inputs there.
     pub vdom_lane: bool,
+    /// Preserve authored classic callbacks in the unoptimized native JSX lane.
+    /// Other producers keep their existing structural lowering contract.
+    pub retain_classic_map_callbacks: bool,
 }
 
 #[derive(Clone, Copy, Default)]
@@ -108,6 +112,14 @@ pub struct Lowerer<'a, 'm, 's: 'a> {
     pending_styles: std::vec::Vec<RawScopedStyle>,
     /// Published at the actual client-VDOM raw child mint, never by a later scan.
     pending_vdom_value_children: bool,
+    retain_classic_map_callbacks: bool,
+    pending_retained_map_callback: bool,
+    /// Original module binding policy, computed only for a retained candidate.
+    retained_map_module_helper_collision: Option<bool>,
+    capture_call_envelopes: bool,
+    call_envelopes: crate::native_calls::CallEnvelopes<'a>,
+    root_compatibility: Option<&'m dyn crate::native_calls::RootCompatibility>,
+    call_root: Option<crate::native_calls::RootKey>,
 }
 
 impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
@@ -152,6 +164,13 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
             diagnostics: std::vec::Vec::new(),
             pending_styles: std::vec::Vec::new(),
             pending_vdom_value_children: false,
+            retain_classic_map_callbacks: babel.retain_classic_map_callbacks,
+            pending_retained_map_callback: false,
+            retained_map_module_helper_collision: None,
+            capture_call_envelopes: false,
+            call_envelopes: Default::default(),
+            root_compatibility: None,
+            call_root: None,
         }
     }
 
@@ -167,7 +186,54 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
     }
 
     pub(crate) fn take_vdom_value_children(&mut self) -> bool {
+        self.pending_retained_map_callback = false;
         std::mem::take(&mut self.pending_vdom_value_children)
+    }
+
+    pub(crate) fn retains_native_map_callbacks(&self) -> bool {
+        self.retain_classic_map_callbacks
+            && self.capture_call_envelopes
+            && self.owns_native_vdom_child_values()
+    }
+
+    pub(crate) fn enable_call_envelopes(
+        &mut self,
+        frame: &'m dyn crate::native_calls::RootCompatibility,
+    ) {
+        self.capture_call_envelopes = !self.preserve_slot_parameter_types;
+        self.root_compatibility = self.capture_call_envelopes.then_some(frame);
+    }
+
+    pub(crate) fn set_call_root(&mut self, root: Option<crate::native_calls::RootKey>) {
+        self.call_root = root;
+    }
+
+    pub(crate) fn call_root_is_supported(&self) -> bool {
+        self.root_compatibility
+            .zip(self.call_root)
+            .is_some_and(|(frame, root)| frame.supports(self.mapper.source(), root))
+    }
+
+    pub(crate) fn attach_call_envelope(&mut self, body: &ElementNode<'_>, span: Span) {
+        self.call_envelopes.attach(
+            self.mapper.source(),
+            body,
+            vize_l0::Span::new(span.start, span.end),
+        );
+    }
+
+    pub(crate) fn has_pending_call_envelopes(&self) -> bool {
+        self.call_envelopes.has_pending()
+    }
+
+    pub(crate) fn finish_call_root(&mut self, ordinal: usize) {
+        self.call_envelopes.finish_root(ordinal);
+        self.call_root = None;
+    }
+
+    pub(crate) fn mark_retained_map_callback(&mut self) {
+        self.pending_retained_map_callback = true;
+        self.pending_vdom_value_children = true;
     }
 
     /// Drain the `<style scoped>` blocks accumulated while lowering the current
@@ -209,6 +275,20 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
         self,
     ) -> (std::vec::Vec<JsxDiagnostic>, std::vec::Vec<(u32, u32)>) {
         (self.diagnostics, self.custom_element_spans)
+    }
+
+    pub(crate) fn into_compile_parts(
+        self,
+    ) -> (
+        std::vec::Vec<JsxDiagnostic>,
+        std::vec::Vec<(u32, u32)>,
+        crate::native_calls::CallEnvelopes<'a>,
+    ) {
+        (
+            self.diagnostics,
+            self.custom_element_spans,
+            self.call_envelopes,
+        )
     }
 
     /// Record a diagnostic.
@@ -298,7 +378,11 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
     /// Whether the shared L1→L2 JSX lowering produces this root's L2: native
     /// client VDOM, where a sole expression child is a JSX child value.
     pub(crate) fn admits_level_l2(&self) -> bool {
-        self.owns_native_vdom_child_values() && !self.vapor_client_active
+        self.owns_native_vdom_child_values()
+            && !self.vapor_client_active
+            // The shared structural producer cannot retain the authored call.
+            // Keep this root on its already-lowered expression representation.
+            && !self.pending_retained_map_callback
     }
 
     pub(crate) fn scoping(&self) -> Option<&Scoping> {
