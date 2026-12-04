@@ -177,7 +177,7 @@ jobs {
       new Dynamic {
         uses = ci.checkout
         `timeout-minutes` = 4
-        with { path = "source"; ref = "${{ env.BASE_SHA }}"; `fetch-depth` = 0; `persist-credentials` = false }
+        with { path = "source"; ref = "${{ env.HEAD_SHA }}"; `fetch-depth` = 0; `persist-credentials` = false }
       }
       new Dynamic {
         uses = ci.setupRust

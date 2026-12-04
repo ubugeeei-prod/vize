@@ -142,7 +142,7 @@ jobs:
         timeout-minutes: 4
         with:
           path: source
-          ref: ${{ env.BASE_SHA }}
+          ref: ${{ env.HEAD_SHA }}
           fetch-depth: 0
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
