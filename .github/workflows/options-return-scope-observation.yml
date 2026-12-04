@@ -1,0 +1,66 @@
+name: Options return scope observations
+on:
+  push:
+    branches: [ci/vue-options-scope-profile-20261205]
+  workflow_dispatch: {}
+permissions: {contents: read}
+env:
+  BASE_SHA: 9c51bffef517f75d4cc92010781a633377960fc6
+  SOURCE_SHA: ddde0c16ce9db14adae8f7f78397f2249a94c37d
+  RUSTUP_TOOLCHAIN: "1.100.0"
+  CARGO_BUILD_JOBS: "16"
+  CARGO_INCREMENTAL: "0"
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+jobs:
+  observe:
+    runs-on: blacksmith-32vcpu-ubuntu-2404
+    timeout-minutes: 45
+    steps:
+      - name: Check out immutable measurement driver
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: driver
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /tools/benchmarks/observations/options-return-scope/
+      - name: Check out exact predecessor
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ env.BASE_SHA }}
+          path: base
+          persist-credentials: false
+      - name: Check out exact candidate
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          path: head
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with: {toolchain: "1.100.0"}
+      - name: Install real instruction observer
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends valgrind
+      - name: Validate auditor and compare actual native scopes
+        run: |
+          python3 driver/tools/benchmarks/observations/options-return-scope/observe.py --self-test
+          python3 driver/tools/benchmarks/observations/options-return-scope/observe.py base head evidence "$BASE_SHA" "$SOURCE_SHA"
+      - name: Retain all raw counters, source custody, and failures
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: options-return-scope-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            evidence/manifest.json
+            evidence/cases.json
+            evidence/observations.json
+            evidence/summary.json
+            evidence/raw/
+            evidence/sources/
+            evidence/binaries/
+            evidence/source-closure-*.tar.gz
+            evidence/Cargo.lock
+            evidence/driver/
+          if-no-files-found: error
+          retention-days: 90
