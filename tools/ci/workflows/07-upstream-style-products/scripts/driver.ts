@@ -28,6 +28,8 @@ import {
 import {
   bundleSha256,
   captureArgs,
+  checkpointArgs,
+  checkpointTests,
   dataPrefix,
   docArgs,
   docNames,
@@ -90,7 +92,7 @@ async function execute(source: string, artifacts: string): Promise<Json> {
       { childTimeoutMs: 30000 },
     ),
   );
-  for (const line of ["# tests 4", "# pass 4", "# fail 0", "# skipped 0"])
+  for (const line of ["# tests 5", "# pass 5", "# fail 0", "# skipped 0"])
     assert(providerControls.split("\n").includes(line));
   const guards = decode(
     run(
@@ -178,7 +180,7 @@ async function execute(source: string, artifacts: string): Promise<Json> {
       { childTimeoutMs: 30000 },
     ),
   );
-  for (const line of ["# tests 4", "# pass 4", "# fail 0", "# skipped 0"])
+  for (const line of ["# tests 6", "# pass 6", "# fail 0", "# skipped 0"])
     assert(domainControls.split("\n").includes(line));
   assert(
     !existsSync(project),
@@ -287,6 +289,10 @@ async function execute(source: string, artifacts: string): Promise<Json> {
     run("cargo", runtimeArgs, source, artifacts, "runtime-tests", env),
     runtimeTests,
   );
+  const checkpoint = selectedSummary(
+    run("cargo", checkpointArgs, source, artifacts, "checkpoint-tests", env),
+    checkpointTests,
+  );
   const docRaw = run("cargo", docArgs, source, artifacts, "public-doc-tests", env);
   const capture = join(artifacts, "native-capture.json");
   const nativeRaw = runWithRetainedCapture(
@@ -322,12 +328,13 @@ async function execute(source: string, artifacts: string): Promise<Json> {
     referenceRows: 36,
     requests,
     runtime,
+    checkpoint,
     docs,
     comparison,
-    pureProviderNodeControls: 4,
+    pureProviderNodeControls: 5,
     controllerControls: 18,
     processOwnerControls: 4,
-    providerDomainControls: 4,
+    providerDomainControls: 6,
     planned: json(planned),
     finalSourceStateFile: "final-source-state.json",
     firstB13Unchanged: true,

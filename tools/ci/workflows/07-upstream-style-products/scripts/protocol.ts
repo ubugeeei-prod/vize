@@ -31,6 +31,9 @@ export const runtimeTests = [
   "upstream_style::process::tests::private_response_keeps_provider_stdout_and_stderr_independent",
   "upstream_style::process::tests::live_writer_during_drain_obeys_capture_bound",
   "upstream_style::process::tests::selected_group_drain_cannot_extend_the_work_deadline",
+  "upstream_style::process::tests::elapsed_setup_deadline_marks_timeout_without_inventing_a_child",
+  "upstream_style::process::tests::late_direct_child_keeps_a_wait_owner_until_actual_reaping",
+  "upstream_style::transport::tests::symlink_parent_traversal_selects_the_filesystem_project_with_a_virtual_leaf",
 ] as const;
 export const runtimeArgs = [
   "test",
@@ -75,6 +78,22 @@ export const docArgs = [
   "original-upstream-styles",
   "upstream_style::",
 ] as const;
+export const checkpointTests = [
+  "checkpoint_tests::last_complete_checkpoint_survives_an_abandoned_partial_replacement",
+] as const;
+export const checkpointArgs = [
+  "test",
+  "--locked",
+  "--profile",
+  "ci-opt",
+  "-p",
+  "vize",
+  "--example",
+  "upstream_style_capture",
+  "--features",
+  "original-upstream-styles",
+  "checkpoint_tests::",
+] as const;
 export const docNames = [
   "crates/vize/src/upstream_style.rs - upstream_style::evaluate (line 179)",
   "crates/vize/src/upstream_style.rs - upstream_style::evaluate (line 195)",
@@ -99,14 +118,17 @@ export const planned = {
   domainErrors: 4,
   maps: 31,
   mapSources: 32,
-  runtimeTests: 12,
+  runtimeTests: 15,
+  atomicCheckpointTests: 1,
   publicPositiveDocs: 2,
   namedCompileFailExamples: 2,
   ignored: 0,
-  pureProviderNodeControls: 4,
+  pureProviderNodeControls: 5,
   ownedProcessNodeControls: 4,
-  independentProviderDomainControls: 4,
-  independentProviderDomainCases: 5,
+  independentProviderDomainControls: 6,
+  independentProviderDomainCases: 8,
+  independentProviderDomainCompiledCases: 7,
+  independentProviderDomainNativeErrorCases: 1,
   failedProviderEntryControls: 1,
   pureControllerNodeControls: 18,
   originalRequestTests: 5,
